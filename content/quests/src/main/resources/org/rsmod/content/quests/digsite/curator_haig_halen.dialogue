@@ -1,0 +1,24 @@
+# Generated from the OSRS Wiki page "Transcript:Curator Haig Halen" by tools/quests/transcript_to_dialogue.py
+# Trimmed to the "Showing digsite certificates" sections (the curator's other talk belongs to Shield of Arrav / The Golem).
+0	section	Showing digsite certificates
+0	section	Level 1 certificate
+1	line	Player	Look what I have been awarded.
+1	line	Curator Haig Halen	Well that's great, well done. I'll take that for safekeeping; come and tell me when you are the next level.
+1	action	end
+0	section	Level 2 certificate
+1	line	Curator Haig Halen	Excellent work! I'll take that for safekeeping. Remember to come and see me when you have graduated.
+1	action	end
+0	section	Level 3 certificate
+1	line	Player	Look at this certificate, curator...
+1	line	Curator Haig Halen	Well, well - a level 3 graduate! I'll keep your certificate safe for you. I feel I must reward you for your work...
+1	line	Curator Haig Halen	What would you prefer: something to eat or drink?
+1	select	Select an option
+1	option	Something to eat please.
+2	line	Player	Something to eat please.
+2	line	Curator Haig Halen	Very good! Come and eat this cake I baked!
+2	action	end
+1	option	Something to drink please.
+2	line	Player	Something to drink please.
+2	line	Curator Haig Halen	Certainly; have this... It's a new recipe from the gnome kingdom. You'll like it I'm sure!
+2	line	Player	A cocktail? Cheers!
+2	action	end

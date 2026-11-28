@@ -1,0 +1,11 @@
+# Generated from the OSRS Wiki page "Transcript:Student" by tools/quests/transcript_to_dialogue.py
+0	section	Post-quest dialogue (animal skull)
+1	line	Student	Oh, hi again. News of your find has spread fast; you are quite famous around here now.
+1	action	end
+0	section	Post-quest dialogue (special cup)
+1	line	Student	Hey it's the great explorer! Thanks a lot for the help earlier!
+1	action	end
+0	section	Post-quest dialogue (Teddy)
+1	line	Player	Hello there.
+1	line	Student	Hi there! Thanks again. Hey, maybe I'll be asking you for help next time. It seems you are something of an expert now!
+1	action	end

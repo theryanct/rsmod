@@ -1,0 +1,8 @@
+# Generated from the OSRS Wiki page "Transcript:Doug Deeping" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue after The Dig Site
+1	line	Doug Deeping	Well, hello again. Congratulations on your finds.
+1	action	end
+0	section	Attempting to steal from him
+1	line	Doug Deeping	Hey! Trying to steal from me are you? What do you think I am, stupid or something?!
+1	line	Player	Err... Sorry.
+1	action	end
