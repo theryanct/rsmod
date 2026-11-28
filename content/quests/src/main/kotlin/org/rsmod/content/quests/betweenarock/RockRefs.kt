@@ -21,6 +21,8 @@ internal object RockNpcs : NpcReferences() {
     val being = find("dwarf_rock_actual_demon")
     val ferryman_entrance = find("dwarfrock_ferryman1")
     val ferryman_mines = find("dwarfrock_ferryman2")
+    /** The docks boatman: multi on `giantdwarf_quest` (0 pre-quest child, else post-quest). */
+    val boatman_mines = find("dwarf_city_boatman_mines")
     val boatman_entrance = find("dwarf_city_boatman_mines_postquest")
     val boatman_city = find("dwarf_city_boatman_city")
 

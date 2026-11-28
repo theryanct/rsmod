@@ -5,9 +5,13 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpc2
+import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.script.onOpNpc5
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -29,9 +33,13 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   takes what you have if it's less than 2;
  * - the Dwarven Boatman at the docks (2842,10129) and his partner in the city (2888,10227), free.
  *
- * Simplified: the boatman by the docks is spawned as his post-Giant Dwarf self (Travel, no quest
- * intro, no guards' cutscene); The Giant Dwarf isn't built. Arrival tiles are the nearest walkable
- * tile to each landing (check in game). Talk-to on the ferrymen and boatmen stays unbound.
+ * The boatman by the docks is spawned as his multi (`dwarf_city_boatman_mines`): the client shows
+ * his pre-quest self (Talk-to only, The Giant Dwarf's start) until that quest is started, then
+ * Travel. Npc op events key on the spawned (base) id, so Travel binds on the base at the
+ * post-quest child's slot; his Talk-to is The Giant Dwarf's (QuestTalk.forwardBase).
+ *
+ * Simplified: arrival tiles are the nearest walkable tile to each landing (check in game). Talk-to
+ * on the ferrymen and the city boatman stays unbound.
  */
 class KeldagrimTravel
 @Inject
@@ -48,7 +56,9 @@ constructor(
 
         bindNpc(RockNpcs.ferryman_entrance, "Travel") { ferry(toMines = true) }
         bindNpc(RockNpcs.ferryman_mines, "Travel") { ferry(toMines = false) }
-        bindNpc(RockNpcs.boatman_entrance, "Travel") { boat(CITY_DOCK, "The boatman takes you up the river to Keldagrim.") }
+        bindNpc(RockNpcs.boatman_mines, "Travel", labelsFrom = RockNpcs.boatman_entrance) {
+            boat(CITY_DOCK, "The boatman takes you up the river to Keldagrim.")
+        }
         bindNpc(RockNpcs.boatman_city, "Travel") { boat(MINES_DOCK, "The boatman takes you down the river to the mines.") }
     }
 
@@ -61,10 +71,22 @@ constructor(
         }
     }
 
-    private fun ScriptContext.bindNpc(npc: NpcType, label: String, action: suspend ProtectedAccess.() -> Unit) {
-        val op = npcTypes[npc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+    /** Binds [npc]'s op at the slot [labelsFrom] shows [label] (a multi base has no ops itself). */
+    private fun ScriptContext.bindNpc(
+        npc: NpcType,
+        label: String,
+        labelsFrom: NpcType = npc,
+        action: suspend ProtectedAccess.() -> Unit,
+    ) {
+        val op = npcTypes[labelsFrom].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
         if (op == 0 || isNpcOpBound(npc, op)) return
-        onNpcOpLabel(npcTypes, npc, label) { action() }
+        when (op) {
+            1 -> onOpNpc1(npc) { action() }
+            2 -> onOpNpc2(npc) { action() }
+            3 -> onOpNpc3(npc) { action() }
+            4 -> onOpNpc4(npc) { action() }
+            else -> onOpNpc5(npc) { action() }
+        }
     }
 
     private suspend fun ProtectedAccess.ferry(toMines: Boolean) {

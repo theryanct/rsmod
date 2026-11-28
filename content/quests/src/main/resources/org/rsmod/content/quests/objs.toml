@@ -70,3 +70,12 @@ coords = '0_52_153_36_36'
 [[spawn]]
 obj = 'arcenia_root'
 coords = '0_52_153_40_42'
+
+# The Giant Dwarf: Dromund's boots on his display tables (Wiki item spawns 2838,10220 / 2836,10226).
+[[spawn]]
+obj = 'dwarf_perfect_left_boot'
+coords = '0_44_159_22_44'
+
+[[spawn]]
+obj = 'dwarf_perfect_right_boot'
+coords = '0_44_159_20_50'

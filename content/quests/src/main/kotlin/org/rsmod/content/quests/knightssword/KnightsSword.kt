@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -57,7 +58,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, KnightsSwordNpcs.squire, "Talk-to") { talkSquire(it) }
-        onNpcOpLabel(npcTypes, KnightsSwordNpcs.thurgo, "Talk-to") { talkThurgo(it) }
+        // Thurgo's Talk-to goes through QuestTalk so The Giant Dwarf can add its axe branch.
+        with(QuestTalk) { default(npcTypes, KnightsSwordNpcs.thurgo) { talkThurgo(it) } }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_shut, "Open") { openCupboard(it) }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_open, "Search") { searchCupboard() }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_open, "Shut") { shutCupboard(it) }
