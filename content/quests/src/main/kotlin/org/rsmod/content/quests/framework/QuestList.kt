@@ -71,6 +71,7 @@ import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
+import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
@@ -175,6 +176,7 @@ public object BuiltQuests {
             PRINCE_ALI_RESCUE,
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
+            RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,
             RUNE_MYSTERIES,
