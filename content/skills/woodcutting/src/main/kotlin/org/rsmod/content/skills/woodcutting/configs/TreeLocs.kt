@@ -103,9 +103,9 @@ internal object WoodcuttingTrees : LocEditor() {
 
     /**
      * Wiki levels, xp and despawn ticks (camphor 200, ironwood 400, rosewood 458); respawn from the
-     * Wiki table (8.4s, 59.4s, 1m59.4s, 2m3s). Authored: jatoba despawn 50 (not on the Wiki, uses
-     * the willow/teak value), and every tree reuses maple_tree_axes because no new enum symbols are
-     * allowed. That is the Wiki's exact jatoba chart and close to camphor; ironwood and rosewood
+     * Wiki table (59.4s, 1m59.4s, 2m3s). Jatoba has no row in that table: its respawn of 15 ticks
+     * follows the "8.4 seconds" on its own page and its despawn of 50 is authored (the willow/teak
+     * value). Every tree reuses maple_tree_axes because no new enum symbols are allowed. That is the Wiki's exact jatoba chart and close to camphor; ironwood and rosewood
      * cut about 15-30% faster than their Wiki charts.
      */
     private fun hardwood(
