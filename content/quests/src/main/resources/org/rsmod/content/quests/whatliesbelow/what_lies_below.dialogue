@@ -1,0 +1,934 @@
+# Generated from the OSRS Wiki page "Transcript:What Lies Below" by tools/quests/transcript_to_dialogue.py
+0	section	Starting the quest
+0	section	Before the quest is started
+1	cond	If the player does not have 35 Runecraft:
+2	line	Player	Hello there!
+2	line	Rat Burgiss	Oh, hello. I'd love to chat right now, but I'm a bit busy. Perhaps you could come back and chat another time?
+2	line	Player	Of course. Sorry to bother you!
+2	line	Rat Burgiss	Not at all! Farewell!
+2	action	end
+1	cond	If the player has 35 Runecraft:
+2	line	Rat Burgiss	Hello there. I'm Rat.
+2	line	Player	You're a what?
+2	line	Rat Burgiss	No, no. My name is Rat. Rat Burgiss.
+2	line	Player	Ohhhhh, well, what's up, Ratty?
+2	line	Rat Burgiss	It's Rat, thank you. And I, uh...heh...I seem to be in a bit of trouble here, as you can probably see.
+2	line	Player	Why, what seems to be the matter?
+2	line	Rat Burgiss	Well, I'm a trader by nature and I was on the way to Varrock with my cart here when I was set upon by outlaws! They ransacked my cart and stole some very important papers that I must get back.
+2	select	Select an option
+2	option	That's awful! You're lucky to be alive!
+3	line	Player	That's awful! You're lucky to be alive!
+3	line	Rat Burgiss	Yes, I know! I don't know how I survived.
+3	line	Player	Maybe you weren't worth killing?
+3	line	Rat Burgiss	...
+3	line	Rat Burgiss	Look, do you want to help me or not?
+3	select	Start the What Lies Below quest?
+3	option	Yes.
+4	line	Player	Of course! Tell me what you need me to do.
+4	line	Rat Burgiss	Right, now I heard those outlaws say something about having a small camp site somewhere to the north-west of Varrock. They headed off to the north-west of here. They took 5 pages with them.
+4	cond	If the player has inventory space:
+5	line	Rat Burgiss	Kill the outlaws and get those papers back from them for me. Here's a folder in which you can put the pages. Be careful, though; those outlaws are tough.
+5	action	
+5	line	Rat Burgiss	When you find all 5 pages, put them in the folder and bring them back to me!
+5	line	Player	Don't worry, Ratty! I won't let you down!
+5	line	Rat Burgiss	...
+5	action	end
+4	cond	If the player does not have inventory space:
+5	line	Rat Burgiss	Oh, wait a minute. I was going to give you a folder in which to collect my papers, but you haven't got enough room for it. Talk to me when you do.
+5	action	end
+3	option	No.
+4	line	Player	No, sorry, I have to go!
+4	line	Rat Burgiss	Oh well. I'll just wait here then and maybe some nice person will help me. Perhaps...one day...
+4	line	Player	Uh, are you guilt tripping me?
+4	line	Rat Burgiss	No! Not at all! Nuh-uh! Nope! Hardly! Noooo, no no no!
+4	line	Rat Burgiss	Well, maybe a bit...
+4	line	Player	Well, good luck with that!
+4	line	Rat Burgiss	Thanks!
+4	line	Player	No, that's not what...oh, never mind!
+4	action	end
+2	option	The papers were the only valuable thing you had?
+3	line	Player	The papers were the only valuable thing you had?
+3	line	Rat Burgiss	Uh...yes. I guess so.
+3	line	Player	So you don't sell anything worth having?
+3	line	Rat Burgiss	Ah! Uhh...no, not really.
+3	line	Player	You're not much of a trader are you?
+3	line	Rat Burgiss	No...I mean yes... Look, that's besides the point. Can you help me?
+3	action	above
+2	option	Shall I get them back for you?
+3	line	Player	Shall I get them back for you?
+3	line	Rat Burgiss	You mean you want to help?
+3	action	above
+2	option	Oh dear. Well, I hope you get to Varrock okay!
+3	line	Player	Oh dear. Well, I hope you get to Varrock okay!
+3	line	Rat Burgiss	Uh...so you can't help me?
+3	line	Player	Sorry. I'm a bit busy right now.
+3	line	Rat Burgiss	Don't you want another quest?
+3	line	Player	No thanks. I'm too busy right now.
+3	line	Rat Burgiss	Well, fine!
+3	line	Player	Fine!
+3	line	Rat Burgiss	Good!
+3	line	Player	Good!!
+3	line	Rat Burgiss	So go then!
+3	line	Player	I'm going!
+3	line	Rat Burgiss	Go then!
+3	line	Player	I'm gone!
+3	action	end
+0	section	Talking to Rat Burgiss again
+1	cond	If the player did not have inventory space for the folder:
+2	line	Rat Burgiss	Ah! You're back! Excellent!
+2	line	Player	Of course! Tell me what you need me to do.
+2	line	Rat Burgiss	Right, now I heard those outlaws say something about having a small camp site somewhere to the north-west of Varrock. They headed off to the north-west of here. They took 5 pages with them.
+2	line	Rat Burgiss	Kill the outlaws and get those papers back from them for me. Here's a folder in which you can put the pages. Be careful, though; those outlaws are tough.
+2	line	Rat Burgiss	When you find all 5 pages, put them in the folder and bring them back to me!
+2	line	Player	Don't worry, Ratty! I won't let you down!
+2	line	Rat Burgiss	...
+2	action	end
+1	cond	If the player has the folder and talks to Rat Burgiss again:
+2	line	Player	I can't remember what I am supposed to do!
+2	line	Rat Burgiss	Head north-west from here into the forest north-west of Varrock. Find the Outlaw Camp and kill the outlaws there.
+2	line	Rat Burgiss	Collect the pages of my document for me and put them into the folder I gave you. When the folder contains 5 pages, bring it to me!
+2	cond	If the player lost the folder:
+3	line	Player	I lost the folder you gave me. Do you have another one?
+3	line	Rat Burgiss	Sure. Here you go. I'll add it to your account.
+3	action	
+3	line	Player	My account? Am I in debt?
+3	line	Rat Burgiss	No, it's just the way you're standing!
+3	line	Player	Okay, thanks!
+3	action	end
+1	cond	If the player uses the empty folder on Rat Burgiss:
+2	line	Rat Burgiss	Yes, that's the folder I gave you. I need you to fill it with pages for me.
+2	action	end
+0	section	Collecting the pages
+0	section	Using the folder and pages on Rat Burgiss
+1	cond	If the player uses one of Rat's papers on Rat Burgiss:
+2	line	Rat Burgiss	Yes! That's one of my papers! Gather all 5 of them and put them into that folder I gave to you.
+2	action	end
+1	cond	If the player uses a used folder on Rat Burgiss:
+2	line	Rat Burgiss	Ah! It looks like you have found some of the pages I need. You still need more, though.
+2	action	end
+0	section	Using the pages on the folder
+1	cond	If the player uses one of the papers on the empty folder:
+2	box	You add the page to the folder that Rat gave you.
+2	box	You need to find [1-4] more page[s].
+2	action	end
+1	cond	If the player uses the last paper on the used folder:
+2	box	You add the last page to Rat's folder. You should take this back to Rat as soon as possible.
+2	box	You have added all the pages to the folder that Rat gave to you. You should take this folder back to Rat.
+2	action	end
+0	section	Reading the documents
+1	cond	If the player reads the empty folder:
+2	box	The folder is empty at the moment so there is nothing inside to read!
+2	action	end
+1	cond	If the player reads one of the pages or reads the used folder:
+2	box	The piece of paper appears to contain lots of facts and figures. They look like accounts and lists of items. You're not sure what they all mean.
+2	action	end
+0	section	Handing the completed folder over to Rat
+1	line	Player	Hey, Rat! I got your pages back!
+1	line	Rat Burgiss	Excellent! I knew you could help! Let me take those from you, there.
+1	action	
+1	line	Rat Burgiss	Now, I liked the way you handled yourself on that last little 'mission' I gave you there, so I'm going to let you in on a little secret!
+1	line	Player	Wait! Wait! Let me guess! You're actually a rich prince in disguise who wants to help poor people like me!?
+1	line	Rat Burgiss	Uhhh...no. No, that's not it. You know, on second thought, I think I'll keep my secret for now. Look, instead, you can do another job for me.
+1	line	Player	All work and no play makes {player} a dull adventurer!
+1	line	Rat Burgiss	Yes, well, I'm sure that may be the case. However, what I want you to do is take this letter to someone for me. It's in a different language so, trust me, you won't be able to read it.
+1	line	Rat Burgiss	Take it to a wizard named Surok Magis who resides in the Varrock Place Library. I'll see about some sort of reward for your work when I get myself sorted out here.
+1	action	
+1	line	Player	Letter. Wizard. Varrock. Library. Got it!
+1	line	Rat Burgiss	Yes, good luck then.
+1	action	end
+0	section	Talking to Rat Burgiss again
+1	cond	If the player loses the letter to Surok:
+2	line	Player	Rat, I think I lost that letter you gave me!
+2	cond	If the player does not have inventory space:
+3	line	Rat Burgiss	That's probably because you've replaced it with something else, by the looks of it! Talk to me when you have some space in your inventory!
+3	action	continues
+2	action	
+2	line	Rat Burgiss	Goodness me! Not much of a messenger, are you? Here's another one; try not to lose it this time! I've charged the parchment to your account.
+2	line	Player	Will you take a cheque?
+2	line	Rat Burgiss	No thanks. I prefer tartan.
+2	action	end
+0	section	Talking to Surok Magis
+1	line	Surok Magis	Hah! Come for my Aphro-Dizzy-Yak spell! Want someone to fall madly in love with you, eh? Not surprised with a face like that, to be honest!
+1	line	Player	I didn't come here to be insulted!
+1	line	Surok Magis	Really? Well, with ears like that, you do surprise me!
+1	line	Player	No, look. I have a letter for you.
+1	line	Surok Magis	Really? Well then, let me see it!
+1	action	If the player does not have the letter:
+2	line	Player	Oh. I had it here a moment ago. Where is it?
+2	line	Surok Magis	Hah! You've lost it already? You can't get good help these days!
+2	line	Player	I'm very sorry! Let me go get another one!
+2	line	Surok Magis	As you must! Now be off with you! I'm busy studying here!
+2	action	end
+1	action	If the player has the letter:
+2	line	Player	Here it is!
+1	line	Surok Magis	Of all the luck!
+1	line	Player	Why did you destroy the letter?
+1	line	Surok Magis	None of your business! It's a secret!
+1	line	Player	Yes, there seems to be a lot of them going around at the moment.
+1	line	Surok Magis	Of course. Hmmm. However, I could let you in on another secret, if you like?
+1	select	Select an option
+1	option	Go on, then!
+2	line	Player	Go on, then!
+2	line	Surok Magis	My secret is this. I have been spending time here in the palace library trying to discover some ancient spells and magics.
+2	line	Surok Magis	In my research, I have uncovered a most astounding spell that will allow me to transform simple clay into solid gold bars!
+2	line	Player	Okay, what do you need?
+2	line	Surok Magis	I will only need a couple of items. The first is very simple: an ordinary bowl to use as a casting vessel.
+2	line	Surok Magis	You should be able to find one of these at any local store here in Varrock. I would go myself but I am...uh...busy with my research.
+2	line	Surok Magis	The other item is much harder. I need a metal wand infused with chaos magic.
+2	line	Player	How would I get something like that?
+2	line	Surok Magis	Take this metal wand. You will also need 15 chaos runes. When you get to the Chaos Altar, use the wand on the altar itself. This should infuse the runes into the wand.
+2	action	wand]] and Sin'keth's diary
+2	line	Player	How on earth do you know about Runecrafting? I thought only a few people knew of it.
+2	line	Surok Magis	Hah! Don't presume to think that those wizards in their fancy tower are the only people to have heard of Runecrafting! Now pay attention!
+2	line	Surok Magis	You will need to have the 15 chaos runes in your inventory. Make sure you also have either a chaos talisman or chaos tiara to complete the infusion.
+2	line	Player	Where can I get a talisman or a tiara?
+2	line	Surok Magis	I'm afraid I don't know. You will need to search for one.
+2	line	Surok Magis	Bring the infused wand and a bowl back to me and I will make us both rich!
+2	line	Surok Magis	One more thing. I have uncovered information here in the library which may be of use to you. It tells of a safe route to the Chaos Altar that avoids the Wilderness.
+2	line	Player	Great! What is it?
+2	line	Surok Magis	It is an old tome...a history book of sorts. It's somewhere here in the library. I forget where I left it, but it should be easy enough for you to find.
+2	line	Surok Magis	I have also given you a copy of a diary I...uh...acquired. It may also help you to find that which you seek.
+2	action	end
+1	option	Is it a BIG secret?
+2	line	Player	Is it a BIG secret?
+2	line	Surok Magis	It's a very big secret!
+2	line	Player	Bigger than a house?
+2	line	Surok Magis	Er, yes! It's...
+2	line	Player	Bigger than a volcano??
+2	line	Surok Magis	Yes. Look, it's big, alright? Now listen and I'll tell you.
+2	line	Surok Magis	My secret is this. I have been spending time here in the palace library trying to discover some ancient spells and magics.
+2	line	Surok Magis	In my research, I have uncovered a most astounding spell that will allow me to transform simple clay into solid gold bars!
+2	line	Surok Magis	Now I am ready to use the spell to create all the gold I...uh...the city wants. I would gladly share this gold with you; I simply need a few more things!
+2	line	Player	Okay, what do you need?
+2	line	Surok Magis	I will only need a couple of items. The first is very simple: an ordinary bowl to use as a casting vessel.
+2	line	Surok Magis	You should be able to find one of these at any local store here in Varrock. I would go myself but I am...uh...busy with my research.
+2	line	Surok Magis	The other item is much harder. I need a metal wand infused with chaos magic.
+2	line	Player	How would I get something like that?
+2	line	Surok Magis	Take this metal wand. You will also need 15 chaos runes. When you get to the Chaos Altar, use the wand on the altar itself. This should infuse the runes into the wand.
+2	line	Player	How on earth do you know about Runecrafting? I thought only a few people knew of it.
+2	line	Surok Magis	Hah! Don't presume to think that those wizards in their fancy tower are the only people to have heard of Runecrafting! Now pay attention!
+2	line	Surok Magis	You will need to have the 15 chaos runes in your inventory. Make sure you also have either a chaos talisman or chaos tiara to complete the infusion.
+2	line	Player	Where can I get a talisman or a tiara?
+2	line	Surok Magis	I'm afraid I don't know. You will need to search for one.
+2	line	Surok Magis	Bring the infused wand and a bowl back to me and I will make us both rich!
+2	line	Surok Magis	One more thing. I have uncovered information here in the library which may be of use to you. It tells of a safe route to the Chaos Altar that avoids the Wilderness.
+2	line	Player	Great! What is it?
+2	line	Surok Magis	It is an old tome...a history book of sorts. It's somewhere here in the library. I forget where I left it, but it should be easy enough for you to find.
+2	line	Surok Magis	I have also given you a copy of a diary I...uh...acquired. It may also help you to find that which you seek.
+2	action	end
+1	option	No thanks. I have other things to do for now!
+2	line	Player	No thanks. I have other things to do for now!
+2	line	Surok Magis	Very well, then. I hope these other matters of 'great' importance outweigh the need to make a LOT of gold. A WHOLE lot of gold. Gold. Yes, gold.
+2	line	Player	Uh, why are you repeating yourself like that?
+2	line	Surok Magis	Dramatic effect.
+2	line	Player	Oh.
+2	action	end
+0	section	Talking to Surok Magis again
+1	line	Surok Magis	Ah! You're back. Have you found the things I need yet?
+1	select	Select an option
+1	option	Remind me what I am doing again?
+2	line	Player	Remind me what I am doing again?
+2	line	Surok Magis	Take this metal wand. You will also need 15 chaos runes. When you get to the Chaos Altar, use the wand on the altar itself. This should infuse the runes into the wand.
+2	action	above
+1	option	I lost the wand!
+2	line	Player	I lost the wand!
+2	line	Surok Magis	Somehow, I knew that would happen so I have made a few spares for just such an occasion!
+2	cond	If the wand is still in the player's inventory:
+3	line	Surok Magis	Here you g...hang on! There's one still in your inventory! I just saw it! You don't need two and they're not worth anything...yet! Now get going already; there's not much time!
+3	action	end
+2	cond	If the wand is in the player's bank:
+3	line	Surok Magis	You would lie to an arch-wizard? There is one in your bank! I can sense it! Go and retrieve that one first!
+3	action	end
+2	cond	If the player has no inventory space:
+3	line	Surok Magis	You have no space for another one! Lose some of that useless junk in your inventory first!
+3	action	end
+2	cond	If the player has inventory space:
+3	line	Surok Magis	Here you are. Try not to lose this one!
+3	action	end
+1	option	How much gold will I get?
+2	line	Player	How much gold will I get?
+2	line	Surok Magis	Hmmmm. That all depends on how quickly you get me that infused wand! Work fast and well for me, {player}, and I will make you rich, famous and powerful!
+2	line	Player	Really? Powerful, eh? How powerful?
+2	line	Surok Magis	That depends.
+2	line	Player	Depends on what?
+2	line	Surok Magis	On how soon you stop yapping and get me that wand! Now get moving!
+2	action	end
+1	option	Can I ask about the diary?
+2	line	Player	Can I ask about the diary?
+2	line	Surok Magis	Of course. What would you like to know?
+2	select	Select an option
+2	option	Who is this Sin'keth?
+3	line	Player	Who is this Sin'keth?
+3	line	Surok Magis	Sin'keth Magis? From what I have read, it would appear he was a great leader of the Dagon'hai Mages.
+3	line	Player	The Dagon-what?
+3	line	Surok Magis	Hmph! If you read the diary or perused that tome I mentioned, you would know who they are.
+3	line	Player	Hey, wait! Isn't your last name Magis too? Are you related to him?
+3	line	Surok Magis	No. Not at all. Purely coincidence! Now, haven't you got work to do already?
+3	action	previous
+2	option	Where did it come from?
+3	line	Player	Where did it come from?
+3	line	Surok Magis	How I came to have the diary is of no concern to you!
+3	line	Player	Oooo, tetchy!
+3	line	Surok Magis	I suggest that you concentrate on getting the things I need and stop asking pointless questions!
+3	action	previous
+2	option	Where is the safe route?
+3	line	Player	Where is the safe route?
+3	line	Surok Magis	I could tell you, of course; I know more or less exactly where it is. However, that would take all the fun out of this, wouldn't it?
+3	line	Player	No, really! It's okay! You can tell me where it is!
+3	line	Surok Magis	No, I think you should see if you can find it for yourself. I have given you the diary and, along with the tome around here, you should be able to find that alternate route easily enough on your own!
+2	option	Can I have another one?
+3	line	Player	Can I have another one?
+3	line	Surok Magis	You want another copy of the diary?
+3	line	Player	Yes, I seem to have misplaced the last one.
+3	cond	If the diary is still in the player's inventory:
+4	line	Surok Magis	Hang on! I can see the last copy I gave you in your inventory there! You don't need another one!
+4	action	end
+3	cond	If the player does not have the diary in their inventory:
+4	line	Surok Magis	Fine, but this diary is important you know! It has secrets that you should not share around with just anybody!
+4	action	
+4	action	end
+2	option	Never mind, I forgot the question.
+3	line	Player	Never mind, I forgot the question.
+3	line	Surok Magis	Fair enough. Go then. I expect you have a lot of work to do!
+3	action	end
+1	option	Where is that tome you mentioned again?
+2	line	Player	Where is that tome you mentioned, again?
+2	line	Surok Magis	Like I said, it's lying around here in the library somewhere. It should be easy enough to find.
+2	action	end
+0	section	Using the wand or diary on Surok Magis
+1	cond	If the player uses the wand on Surok:
+2	line	Surok Magis	Yes, I just gave that to you. Don't break it already!
+2	action	end
+1	cond	If the player uses the diary on Surok:
+2	line	Surok Magis	No thanks, I don't need that.
+2	action	end
+0	section	Talking to Rat Burgiss after handing the letter to Surok Magis
+1	line	Rat Burgiss	Ah, {player}! Good to see you! I heard you got my letter to Surok. Well done!
+1	line	Player	That's right! I did your leg work. Now, how about a reward?
+1	line	Rat Burgiss	Yes, of course! I'd be happy to give you a reward, but I have a lot on my mind with...you know...trader...stuff!
+1	line	Player	Indeed!
+1	action	end
+0	section	Statue of Saradomin
+0	section	Attempting to dig the statue of Saradomin before talking to Anna Jones
+1	line	Anna Jones	You're going to need a bronze pickaxe to get through there!
+1	line	Player	A bronze one? Why bronze? They're pretty cheap and tacky.
+1	line	Anna Jones	Well, I don't claim to have a lot of knowledge about the ways of magic, but there's a strange protection spell on there.
+1	line	Player	A protection spell?
+1	line	Anna Jones	Yes. Apparently the makers of this tunnel protected it against all forms of pickaxes except bronze.
+1	line	Player	Oh. Why bronze?
+1	line	Anna Jones	I don't think they thought anyone would actually try and use a bronze pickaxe as it's such a poor instrument!
+1	line	Player	I see. Well, thanks for the help.
+1	line	Anna Jones	Any time! Good luck!
+1	action	end
+0	section	Talking to Anna Jones before digging the statue of Saradomin
+1	line	Anna Jones	Ah. You must be {player}, right? I have a bronze pickaxe here for you!
+1	cond	If the player does not have a bronze pickaxe:
+2	action	
+2	line	Player	Thanks very much!
+2	line	Anna Jones	My employer, Surok Magis, sent word to me that you may come to use the tunnel. You will need something to help you get in there. The pickaxe I've given to you should help.
+2	line	Player	Uh, thanks.
+2	line	Anna Jones	Okay, then. The tunnel awaits...
+2	action	continues
+1	cond	If the player has a bronze pickaxe in their inventory:
+2	line	Player	Thanks, but I already have one.
+2	line	Anna Jones	Oh. Alright then! My employer, Surok Magis, sent word to me that you may come to use the tunnel. You'll need your bronze pickaxe to get in there.
+2	line	Player	Uh, thanks.
+2	line	Anna Jones	Okay, then. The tunnel awaits...
+2	action	continues
+1	select	Select an option
+1	option	What tunnel?
+2	line	Player	What tunnel?
+2	line	Anna Jones	Why, the Chaos Tunnel of course! I imagine Surok will have told you of it.
+2	line	Player	Oh, I see. Well, what can you tell me about it?
+2	line	Anna Jones	Well, story and rumour has it that the Dagon'hai built a tunnel here under the statue of Saradomin that would allow them to visit the Chaos Altar without having to go through the Wilderness.
+2	line	Player	That's extremely handy!
+2	line	Anna Jones	Yes, it is. Or, at least, it would be. Unfortunately, I haven't been able to get in there so far.
+2	line	Player	Why not?
+2	line	Anna Jones	The tunnel entrance needs to be cleared before anyone can get in there. However, my Mining skill isn't high enough at all to do it myself. Perhaps you could have a go?
+2	action	previous
+1	option	Sorry, who are you?
+2	line	Player	Sorry, who are you?
+2	line	Anna Jones	My name is Louisiana Jones, although most people call me Anna. I'm an archaeologist.
+2	line	Player	Pleased to meet you.
+2	line	Anna Jones	Likewise!
+2	select	Select an option
+2	option	What tunnel were you talking about?
+3	action	above
+2	option	Who does this statue represent?
+3	line	Player	Who does this statue represent?
+3	line	Anna Jones	That, my dear, is the statue of the great god Saradomin himself. Stand and admire in awe for you are in the presence of greatness!
+3	line	Player	Consider me awed!
+3	line	Anna Jones	Indeed!
+3	action	previous
+2	option	Why are you here?
+3	line	Player	What are you doing here?
+3	line	Anna Jones	Well story and rumour has it that the Dagon'hai built a tunnel under this statue of Saradomin that would allow them to visit the Chaos Altar without having to go through the Wilderness.
+3	line	Player	That's extremely handy!
+3	line	Anna Jones	Yes, it is. Or, at least, it would be. I came to excavate the tunnel but, unfortunately, there so far.
+3	line	Player	Why not?
+3	line	Anna Jones	The tunnel entrance needs to be cleared before anyone can get in there. However, my Mining skill just isn't what it used to be. Perhaps you could have a go?
+3	line	Player	Maybe. I might do.
+3	action	end
+2	option	Okay, I'd better go.
+3	line	Player	Okay, I'd better go.
+3	line	Anna Jones	Okay, then!
+3	action	end
+1	option	Who does this statue represent?
+2	line	Player	Who does this statue represent?
+2	action	above
+1	option	What are you doing here?
+2	line	Player	What are you doing here?
+2	action	above
+1	option	Okay, I'd better go.
+2	action	above
+0	section	Excavating the statue after talking to Anna Jones
+1	cond	If the player does not have level 42 Mining:
+2	line	Player	Hmm...
+2	line	Anna Jones	Be careful! You're going to bring the statue down on both of our heads if you go swinging wildly away like that.
+2	line	Player	So what should I do?
+2	line	Anna Jones	I would suggest you improve your Mining skills a bit before you attempt this.
+2	line	Player	Okay, I'd better go and train some more then!
+2	box	The statue begins to shake. You're going to need a Mining level of at least 42 to excavate under here!
+2	action	end
+1	cond	If the player has at least level 42 Mining:
+2	line	Player	Hmm...
+2	box	TThe tunnel shudders as you carefully dig away enough of the crumbling rock to make an entrance big enough to climb through.
+2	line	Anna Jones	You did it! Oh, well done! How exciting!
+2	line	Player	Right, well, I better see what's down there, then.
+2	action	end
+1	cond	If the player talks to Anna Jones before entering the tunnel:
+2	line	Anna Jones	You opened the tunnel; well done!
+2	line	Player	Aren't you going to go inside?
+2	line	Anna Jones	I'd better not. My orders were to open up the entrance and wait for Surok to arrive. When he gets here, we'll go in together. He promised me a lot of gold for this job!
+2	line	Player	Okay, then. I'm going in to have a look!
+2	action	end
+0	section	Imbuing the wand at the Chaos Altar
+1	cond	If the player attempts to use the wand on the altar without 15 chaos runes:
+2	box	The wand sparks and glows, but the infusion does not appear to take hold. It looks like you will need more chaos runes to complete the infusion.
+2	action	end
+1	cond	If the player uses the wand on the altar with 15 chaos runes in their inventory:
+2	box	The metal wand bursts into life and crackles with arcane power. This is a powerful instrument indeed!
+2	action	end
+0	section	Talking to Rat Burgiss with the infused wand/diary
+1	cond	If the player uses the infused wand on Rat Burgiss:
+2	line	Rat Burgiss	What on earth is that?
+2	line	Player	I can't tell you. It's a secret!
+2	line	Rat Burgiss	I see! It looks pretty magical; I'd be careful with that if I were you!
+2	action	end
+1	cond	If the player uses the diary on Rat Burgiss:
+2	box	Rat doesn't need that. You should keep it.
+2	action	end
+0	section	Talking to Surok after imbuing the wand
+0	section	Missing items
+1	cond	If the player loses the imbued wand or uses an empty bowl with the imbued wand in their bank:
+2	line	Player	I made the wand that you asked me for, but I seem to have lost it!
+2	line	Surok Magis	You lost it? Those wands are extremely powerful and dangerous in the wrong hands! You better hope someone doesn't find it!
+2	line	Surok Magis	Hmph! In the meantime, here's another metal wand. Go and make another infused wand for me...and be more careful this time! My patience is growing thin!
+2	action	end
+1	cond	If the player infuses the wand but has a regular wand in their inventory:
+2	line	Surok Magis	Well?
+2	line	Surok Magis	You say you made the infused wand for me? Then why do you still have that metal wand I gave you? Go and do what I ask before I lose my temper and turn you into a worm or something!
+2	action	end
+0	section	Delivering the items
+2	line	Surok Magis	Well?
+2	select	Select an option
+2	option	I have the things you wanted!
+3	line	Player	I have the things you wanted!
+3	cond	If the player does not have a bowl in their inventory:
+4	line	Surok Magis	No, it looks like you still need to find me a bowl first. An ordinary bowl. You can get one from one of the stores around here.
+4	action	end
+3	cond	If the player has a bowl in their inventory:
+4	line	Player	I have the things you wanted!
+4	line	Surok Magis	Excellent! Well done! I knew that you would not let me down.
+4	line	Player	So...about this gold that you're going to give me?
+4	line	Surok Magis	All in good time. I must prepare the spell first, and that will take a little time. While I am doing that, please take this letter to Rat, the trader outside the city who sent you here.
+4	action	
+4	line	Player	Okay, but I'll be back for my gold.
+4	line	Surok Magis	Yes, yes, yes. Now off you go!
+4	action	end
+2	option	Can I ask about the diary?
+3	line	Player	Can I ask about the diary?
+3	line	Surok Magis	Of course. What would you like to know?
+3	select	Select an option
+3	option	Who is this Sin'keth?
+4	action	above
+3	option	Where did it come from?
+4	action	above
+3	option	Where is the safe route?
+4	action	above
+3	option	Can I have another one?
+4	action	above
+3	option	Never mind, I forgot the question.
+3	line	Player	Never mind, I forgot the question.
+3	line	Surok Magis	Fair enough. Go then. I expect you have a lot of work to do!
+3	action	end
+2	option	Never mind, I forgot the question.
+3	action	above
+0	section	Talking to Surok Magis again
+1	cond	If the player destroys the letter without reading it:
+2	line	Player	I seem to have lost that letter you gave me!
+2	cond	If the player has inventory space:
+3	line	Surok Magis	Goodness me! You do lose a lot of things! It's a wonder you can make it out of bed in the mornings! Well, here's another one!
+3	action	letter to Surok]]
+3	line	Player	Thanks!
+3	action	end
+2	cond	If the player has no inventory space:
+3	line	Surok Magis	It's not surprising with all that junk in your inventory! Get some room, first, then speak to me again!
+3	action	end
+1	cond	If the player destroys the letter after reading it:
+2	line	Player	That letter was treasonous so I destroyed it!
+2	line	Surok Magis	Really? You destroyed it?
+2	line	Player	Yes!
+2	line	Surok Magis	You want another one, don't you?
+2	line	Player	Ah...uh...yes...yes, I do.
+2	line	Surok Magis	Fine. Here you are. And stop all this complaining; it's getting me down!
+2	select	Select an option
+2	option	Who are you really?
+3	line	Player	Who are you really?
+3	line	Surok Magis	That is not your concern! I am Surok Magis and I am more powerful than you can possibly imagine!
+3	line	Player	So what's in it for me?
+3	line	Surok Magis	You get to live. For now.
+3	line	Player	Not that I'm complaining about the living part, but I was expecting something of more...er...value?
+3	line	Surok Magis	Ah, yes. The gold. Don't you worry, I am still working on that. Just deliver my letter for me, first. Now be off!
+3	line	Player	Fine. I will deliver the letter, but I will be back soon.
+3	line	Surok Magis	I am sure you will.
+3	action	end
+2	option	Do I still get the gold?
+3	line	Player	Do I still get the gold?
+3	line	Surok Magis	If that is your only concern, then yes, you do. But I must warn you, my patience with you is wearing thin. So go now and do my bidding!
+3	line	Player	Fine. I will deliver the letter, but I will be back soon.
+3	line	Surok Magis	I am sure you will.
+3	action	end
+2	option	Never mind, I forgot the question.
+3	action	above
+0	section	Talking to King Roald with Surok's letter in their inventory
+1	line	Player	Greetings, your majesty.
+1	line	King Roald	Yes, citizen. Do you need something?
+1	select	Select an option
+1	option	I'm looking for a quest!
+1	option	Your majesty, I think that you should see this letter.
+2	line	Player	Your majesty, I think that you should see this letter.
+2	line	King Roald	Letter? Let me see. Where's Postie Pete? He usually deals with the mail around here.
+2	line	Player	This letter was delivered to me by hand, your majesty. I think you may be in some danger.
+2	line	King Roald	Hmmm. I see. I appreciate your concern. However, I assure you, I am quite safe here. My guards are on full alert at all times.
+2	line	Player	I don't think you understand...
+2	line	King Roald	I understand perfectly. Now, for all I know, that letter could be a fake ruse. We get a lot of that sort of thing and it causes a lot of hassle.
+2	line	Player	I'm trying to save your life!
+2	line	King Roald	And you are shouting at your king! People who yell at their monarchs often find their heads become...loose!
+2	line	Player	I'm just saying that the letter is real.
+2	line	King Roald	Then why do you have it?
+2	line	Player	Because I'm supposed to deliv...oh.
+2	line	King Roald	It seems to me that if that letter were genuine, I would be forced to arrest its bearer for treason. You understand.
+2	line	King Roald	So what do you say?
+2	line	Player	I...er...I reckon it's a fake! ...I guess...
+2	line	King Roald	Just as I thought! Now off you go!
+2	action	end
+1	option	Not really.
+0	section	Giving the letter to Rat Burgiss
+1	line	Rat Burgiss	Ah, {player}! You've returned!
+1	select	Select an option
+1	option	Yes! I have a letter for you.
+2	line	Player	Yes! I have a letter for you.
+2	action	The player gives the letter to Rat, and he takes a few seconds to read it.
+2	line	Rat Burgiss	This letter is treasonous! This does indeed confirm my worst fears. It is time I let you into my secret and hopefully this will answer any questions you may have.
+2	line	Player	Okay. Go on.
+2	line	Rat Burgiss	I am not really a trader. I am the Commander of the Varrock Palace Secret Guard. VPSG for short.
+2	line	Player	Okay, I had a feeling you weren't a real trader due to the fact that you had nothing to sell! So why the secrecy?
+2	line	Rat Burgiss	I'm just getting to that. A short while ago, we received word that Surok had discovered a powerful mind-control spell and intended to use it on King Roald himself!
+2	line	Rat Burgiss	He could control the whole kingdom that way!
+2	line	Player	I think I can believe that. Surok's not the nicest person in Misthalin!
+2	line	Rat Burgiss	Yes, but until now, the spell has been useless to him as he is currently under guard at the palace and not allowed to leave. He could not get the tools for the spell because if he left the palace he would be arrested!
+2	line	Player	Uh oh! I think I may have helped him by mistake, here. He promised me a big reward if I collected some items for him...but he said it was for a spell to make gold!
+2	line	Rat Burgiss	Yes, we heard that somehow Surok had obtained the things he needed but we were not sure how. I thought it might have been you.
+2	line	Rat Burgiss	However, I assumed you did not know of his plans; that is why you weren't arrested!
+2	line	Player	Thank you! How can I help fix this mistake?
+2	line	Rat Burgiss	Okay, here's what I need you to do. One of my contacts has devised a spell that he is sure will be able to counteract the effects of the mind-control spell. I need you to visit him.
+2	line	Player	Okay, who is it?
+2	line	Rat Burgiss	His name is Zaff. He runs a staff shop in Varrock. Go and speak to him and he will tell you what you should do. I will send word to him to let him know that you are coming.
+2	line	Player	Yes, sir! I'm on my way!
+2	action	end
+1	option	Yes, and you have some explaining to do!
+2	line	Player	Yes, and you have some explaining to do!
+2	line	Rat Burgiss	Why? Whatever do you mean?
+2	line	Player	This letter from Surok to you implies that you're involved in a treasonous plot! I should tell the guards about you!
+2	line	Rat Burgiss	I'm sure I don't know what you mean. Let me see the letter, please.
+2	line	Rat Burgiss	This letter is treasonous! This does indeed confirm my worst fears. It is time I let you into my secret and hopefully this will answer any questions you may have.
+2	line	Player	Okay. Go on.
+2	line	Rat Burgiss	I am not really a trader. I am the Commander of the Varrock Palace Secret Guard. VPSG for short.
+2	line	Player	Okay, I had a feeling you weren't a real trader due to the fact that you had nothing to sell! So why the secrecy?
+2	line	Rat Burgiss	I'm just getting to that. A short while ago, we received word that Surok had discovered a powerful mind-control spell and intended to use it on King Roald himself!
+2	line	Rat Burgiss	He could control the whole kingdom that way!
+2	line	Player	I think I can believe that. Surok's not the nicest person in Misthalin!
+2	line	Rat Burgiss	Yes, but until now, the spell has been useless to him as he is currently under guard at the palace and not allowed to leave. He could not get the tools for the spell because if he left the palace he would be arrested!
+2	line	Player	Uh oh! I think I may have helped him by mistake, here. He promised me a big reward if I collected some items for him...but he said it was for a spell to make gold!
+2	line	Rat Burgiss	Yes, we heard that somehow Surok had obtained the things he needed but we were not sure how. I thought it might have been you.
+2	line	Rat Burgiss	However, I assumed you did not know of his plans; that is why you weren't arrested!
+2	line	Player	Thank you! How can I help fix this mistake?
+2	line	Rat Burgiss	Okay, here's what I need you to do. One of my contacts has devised a spell that he is sure will be able to counteract the effects of the mind-control spell. I need you to visit him.
+2	line	Player	Okay, who is it?
+2	line	Rat Burgiss	His name is Zaff. He runs a staff shop in Varrock. Go and speak to him and he will tell you what you should do. I will send word to him to let him know that you are coming.
+2	line	Player	Yes, sir! I'm on my way!
+2	action	end
+1	option	What, you're still here?
+2	line	Player	What, you're still here?
+2	line	Rat Burgiss	Yes. I still haven't found someone to help me yet, but I hear you've been very busy yourself!
+2	line	Player	You have? Who told you that?
+2	line	Rat Burgiss	Oh, I have my sources. Was there anything else?
+2	action	previous
+0	section	Talking to Rat Burgiss again
+1	line	Rat Burgiss	Yes, {player}?
+1	select	Select an option
+1	option	What am I doing now?
+2	line	Player	What am I doing now?
+2	line	Rat Burgiss	You need to go and see Zaff. He can be found at 'Zaffs Staffs', the staff shop in Varrock. He will tell you what to do next.
+2	select	Select an option
+2	option	What am I doing now?
+3	action	above
+2	option	Do you think we can stop Surok?
+3	line	Player	Do you think we can stop Surok?
+3	line	Rat Burgiss	Surok is a powerful mage and ruthless too. Who knows what will happen. I am sure that we will prevail, though. Don't worry, {player}! You'll be fine!
+3	select	Select an option
+3	option	What am I doing now?
+4	action	above
+3	option	Do you think we can stop Surok?
+4	action	above
+3	option	Do you have anything to trade yet?
+4	line	Player	Do you have anything to trade yet?
+4	line	Rat Burgiss	No, I'm afraid I have nothing in stock, largely due to the fact that I'm not really a trader, as I just mentioned.
+4	line	Player	Ah yes, I remember!
+4	action	previous
+3	option	You know, your cart IS kind of small!
+4	line	Player	You know, your cart IS kind of small!
+4	line	Rat Burgiss	What are you implying?
+4	line	Player	Oh, nothing! It's very...er...cute!
+4	line	Rat Burgiss	Why exactly are you still here?
+4	action	previous
+3	option	Okay, I better go!
+4	line	Player	Okay, I better go!
+4	line	Rat Burgiss	Okay, good luck!
+4	action	end
+2	option	Do you have anything to trade yet?
+3	action	above
+2	option	Hey, your cart has no donkey!
+3	action	above
+2	option	Okay, I better go!
+3	action	above
+1	option	Do you think we can stop Surok?
+2	action	above
+1	option	Do you have anything to trade yet?
+2	action	above
+1	option	Hey, your cart has no donkey!
+2	action	above
+0	section	Confronting Surok Magis
+1	line	Player	I've been told of your foul plans, Surok! You lied to me about the gold, so I've come to stop you!
+1	line	Surok Magis	Oh really? And what makes you think you have even the slightest chance of doing that?
+1	line	Player	I'll fight you if I have to!
+1	line	Surok Magis	Enough! You have been of use to me before but now you are wasting my time! Be gone!
+1	box	Surok teleports you out of his presence.
+1	action	end
+0	section	Talking to Zaff
+1	line	Zaff	Would you like to buy or sell some staffs? Or is there something else you need?
+1	select	Select an option
+1	option	Yes, please!
+1	option	Have you any extra stock of battlestaffs I can buy?
+1	option	No, thank you.
+1	option	Rat Burgiss sent me!
+2	line	Player	Rat Burgiss sent me!
+2	line	Zaff	Ah, yes; You must be {player}! Rat sent word that you would be coming. Everything is prepared. I have created a spell that will remove the mind control from the king.
+2	line	Player	Okay, so what's the plan?
+2	line	Zaff	Listen carefully. For the spell to succeed, the king must be made very weak. If his mind is controlled, you will need to fight him until he is all but dead.
+2	line	Zaff	Then and ONLY then, use your ring to summon me. I will teleport to you and cast the spell that will cure the king.
+2	line	Player	Why must I summon you? Can't you come with me?
+2	line	Zaff	I cannot. I must look after my shop here and I have lots to do. Rest assured, I will come when you summon me.
+2	line	Player	Okay, so what do I do now?
+2	cond	If the player does not have two free inventory spaces:
+3	line	Zaff	First, free up 2 inventory spaces so I can give you a couple of things.
+3	action	end
+2	cond	If the player has at least two inventory spaces free:
+3	line	Zaff	Take this beacon ring and some instructions.
+3	action	
+3	line	Zaff	Once you have read the instructions, it will be time for you to arrest Surok.
+3	line	Player	Won't he be disinclined to acquiesce to that request?
+3	line	Zaff	Won't he what?
+3	line	Player	Won't he refuse?
+3	line	Zaff	I very much expect so. It may turn nasty, so be on your guard. I hope we can stop him before he can cast his spell! Make sure you have that ring I gave you.
+3	line	Player	Okay, thanks, Zaff!
+3	line	Zaff	Rat has told me that you are to be made an honorary member of the VPSG so that you can arrest Surok. If you have any questions about this, ask Rat.
+3	line	Zaff	One last thing: you must remember that as part of the VPSG, we must remain secretive at all times. For this reason, I cannot discuss matters such as this unless absolutely necessary!
+3	line	Player	Of course! Thanks again!
+3	action	end
+0	section	Talking to Zaff again
+1	line	Zaff	Would you like to buy or sell some staffs? Or is there something else you need?
+1	select	Select an option
+1	option	Yes, please!
+1	option	Have you any extra stock of battlestaffs I can buy?
+1	option	No, thank you.
+1	option	I need to ask you something else.
+2	line	Player	I need to ask you something else.
+2	line	Zaff	Go ahead!
+2	select	Select an option
+2	option	What am I doing again?
+3	line	Player	What am I doing again?
+3	line	Zaff	Make sure you have read the instructions I gave you about the ring. Then, when you are ready, go to Surok and arrest him!
+3	line	Player	Okay, thanks!
+3	action	end
+2	option	Can I have another ring?
+3	line	Player	Can I have another ring?
+3	cond	If the player already has a ring in their inventory:
+4	line	Zaff	You have one already. It's there in your inventory!
+4	action	end
+3	cond	If the player destroyed their ring:
+4	cond	If the player has no inventory space:
+5	line	Zaff	Yes, I have another one, but you don't have any space for it. Speak to me when your inventory is less full!
+5	action	end
+4	cond	If the player has inventory space:
+5	line	Zaff	Well, I do happen to have another one here that you can have. Please try and be a bit more careful with this one!
+5	action	
+5	action	end
+2	option	Can I have the instructions again?
+3	line	Player	Can I have the instructions again?
+3	cond	If the player already has the instructions in their inventory:
+4	line	Zaff	You have one already. It's there in your inventory!
+4	action	end
+3	cond	If the player destroyed the instructions and has no inventory space:
+4	line	Zaff	Yes, I have another one, but you don't have any space for it. Speak to me when your inventory is less full!
+4	action	end
+3	cond	If the player destroyed the instructions and has one free inventory space:
+4	line	Zaff	Well, I do happen to have another one here that you can have. Please try and be a bit more careful with this one!
+4	action	set of instructions]]
+4	action	end
+0	section	Operating the ring
+1	cond	If the player operates the ring whilst 9 tiles or less of Zaff's shop:
+2	line	Zaff	What are you doing, {player}? I'm right here! Why are you trying to summon me again?
+2	line	Player	Sorry, I was just testing the ring.
+2	line	Zaff	Well, stop playing around; I'm a busy man!
+2	action	end
+1	cond	If the player operates the ring whilst 10 tiles or more away from Zaff's shop:
+2	line	Zaff	Okay, Surok, your time is ov...hey! What gives? You don't need me yet! Why did you use the ring?
+2	line	Player	Sorry, I was just testing the ring.
+2	line	Zaff	Look, stop messing around! My shop doesn't look after itself, you know! Hmm. Perhaps I could invent a spell that would do that...
+2	action	end
+1	cond	If the player is 100 blocks away from Varrock or is underground:
+2	box	Nothing appears to happen. You may be too far away from Varrock for the ring to work.
+2	action	end
+1	cond	If the player attempts to use the ring on Surok:
+2	line	Surok Magis	Is that supposed to amuse me?
+2	action	end
+0	section	Interacting with Zaff's instructions
+1	cond	If the player uses Zaff's instructions on Surok:
+2	line	Surok Magis	No thanks, I don't need that.
+2	action	end
+0	section	Talking to Rat Burgiss
+1	cond	If the player uses Zaff's instructions on Rat Burgiss:
+2	box	Rat doesn't need that. You should keep it.
+2	action	end
+1	cond	If the player uses the ring on Rat Burgiss:
+2	line	Rat Burgiss	Ooh! Shiny! I would take it, but I'd probably have to sell it. I have a wife and 17 children to feed!
+2	line	Rat Burgiss	Besides, you probably need it more than me right now!
+2	action	continues
+1	cond	If the player talks to Rat Burgiss without using the instructions or ring:
+2	line	Player	I have been to see Zaff and he has told me to go and arrest Surok.
+2	line	Rat Burgiss	Excellent! In that case, we are all set and ready to foil Surok's plans!
+2	line	Player	So what happens now?
+2	line	Rat Burgiss	Now it is all down to you, {player}. As you have proven yourself in the tasks I have set you, I am making you an honorary member of the VPSG!
+2	line	Player	Oooh! Do we have adventurer's insurance?
+2	line	Rat Burgiss	Well...no. But we do have a nice lady called Emma who makes the tea on Mondays.
+2	line	Player	Oh, well that sounds just as good!
+2	line	Rat Burgiss	Right then. You have an important task set out for you. Good luck, {player}!
+2	select	Select an option
+2	option	What are my orders again?
+3	line	Player	What are my orders again?
+3	line	Rat Burgiss	You will need to go and speak to Surok now. Arrest him under the authority of the Varrock Palace Secret Guard.
+3	line	Player	Right then.
+3	line	Rat Burgiss	It may be tough and Surok will most likely not be arrested without a fight, so be on your guard!
+3	select	Select an option
+3	option	Can you tell me of the Dagon'hai?
+4	line	Player	Can you tell me of the Dagon'hai?
+4	line	Rat Burgiss	How do you know of them?
+4	line	Player	Surok gave me a diary that spoke of them. Do you know anything about them?
+4	line	Rat Burgiss	I see. The Dagon'hai were a powerful order of Zamorakian mages who resided here in this very city.
+4	line	Rat Burgiss	However, the priests of Saradomin warred ferociously with them and tried to destroy them. The Dagon'hai, though, were very clever and extremely cunning.
+4	line	Player	What do you mean?
+4	line	Rat Burgiss	They hid themselves away within the city and, rumour has it, they even had a way of getting to the Wilderness and back without ever being seen, although I have no idea how that might have been.
+4	line	Player	So where are they now?
+4	line	Rat Burgiss	Nobody knows. They disappeared from the city a hundred years ago and very few people even remember who they were.
+4	line	Player	So how do you know about them?
+4	line	Rat Burgiss	My grandfather's brother, my great uncle, was a priest of Saradomin and he would tell me stories of the wars with the Dagon'hai as a child.
+4	line	Player	Oh, I see.
+4	action	initial
+3	option	I've lost that ring I had!
+4	line	Player	I've lost that ring I had!
+4	line	Rat Burgiss	Then you will have to go and speak to Zaff at Zaff's Staffs to get another one!
+4	action	initial
+3	option	You're in the army now!!
+4	line	Player	At ease, soldier!
+4	line	Rat Burgiss	You shouldn't mock your commanding officer, private! Don't forget, I can still have you arrested for conspiracy with Surok!
+4	line	Player	Uh, yes, sorry! I forgot about that!
+5	select	Select an option
+5	option	So, what next?
+5	line	Player	What are my orders again?
+5	action	above
+5	option	Can you tell me of the Dagon'hai?
+6	action	above
+5	option	I've lost that ring I had!
+6	action	above
+5	option	What benefits do I get in the VPSG?
+6	line	Player	What benefits do I get in the VPSG?
+6	line	Rat Burgiss	Unfortunately, as an honorary member of the VPSG, you only get to act under our authority. You aren't entitled to the full Secret Guard package.
+6	line	Player	So I don't get the secret spy-pack then?
+6	line	Rat Burgiss	I'm afraid not. No.
+5	option	Okay, I need to go!
+6	line	Player	Okay, I need to go!
+6	line	Rat Burgiss	Yes, you have an important job! Good luck, {player}!
+6	action	end
+3	option	What benefits do I get in the VPSG?
+4	action	above
+3	option	Okay, I need to go!
+4	action	above
+2	option	Can you tell me of the Dagon'hai?
+3	action	above
+2	option	At ease, soldier!
+3	action	above
+2	option	What benefits do I get in the VPSG?
+3	action	above
+2	option	I've lost that ring I had!
+3	action	above
+0	section	Confronting Surok Magis
+1	line	Player	Surok!! Your plans have been uncovered! You are hereby under arrest on the authority of the Varrock Palace Secret Guard!
+1	line	Surok Magis	So! You're with the Secret Guard, eh? I should have known! I knew you had ugly ears from the start...and your nose is too short!
+1	line	Player	Give yourself up, Surok!
+1	line	Surok Magis	Never! I am Surok Magis, descendant of the High Elder Sin'keth Magis, rightful heir of the Dagon'hai Order! I will have my revenge on those who destroyed my people!
+1	line	Player	The place is surrounded. There is nowhere to run!
+1	line	Surok Magis	Do you really wish to die so readily? Are you prepared to face your death?
+1	select	Select an option
+1	option	Bring it on!
+2	line	Player	Bring it on!
+2	line	Surok Magis	I am a Dagon'hai! I run from nothing. My spell has been completed and it is time for you to meet your end, {player}! The king is now under my control!
+2	box	The room grows dark and you sense objects moving...
+2	line	Surok Magis	Annach Narh Hin Dei!
+2	line	King Roald	What's going on...?
+2	line	King Roald	I... must... kill... {player}!
+2	line	Player	Uh oh! King Roald looks evil!
+2	action	continues
+1	option	Fine! You win this time!
+2	line	Player	Fine! You win this time!
+2	line	Surok Magis	Get out of my sight then!
+2	action	end
+0	section	While fighting King Roald
+1	option	Dialogue 1
+2	line	King Roald	I will smite you, cur!
+1	option	Dialogue 2
+2	line	King Roald	Have at you!
+1	option	Dialogue 3
+2	line	King Roald	Take that, knave!
+1	option	Dialogue 4
+2	line	King Roald	A member of the Phoenix Gang!
+1	option	Dialogue 5
+2	line	King Roald	Your gang isn't here now!
+1	option	Dialogue 6
+2	line	King Roald	That garden was awful!
+1	option	Dialogue 7
+2	line	King Roald	I'm allergic to roses!
+1	option	Dialogue 8
+2	line	King Roald	I hate gardens!
+1	option	Dialogue 9
+2	line	King Roald	Back, minion of evil!
+1	option	Dialogue 10
+2	line	King Roald	You're with the Vampyres!
+1	cond	If King Roald has less than 5 hitpoints:
+2	box	Now would be a good time to summon Zaff!
+2	action	end
+1	cond	If the player activates the ring while King Roald is at or above 5 hitpoints:
+2	line	Zaff	The king's still too strong! We had better get out of here!
+2	line	Player	Wait! Let me keep fighting!
+2	line	Zaff	It's too late! I cast the spell as soon as you summoned me, but it was too early! We need to withdraw and plan our attack again!
+2	action	end
+1	cond	If the player activates the ring when King Roald is below 5 hitpoints:
+2	line	Zaff	Sin danna nim borha!
+2	line	King Roald	Wh...!
+2	line	Zaff	The king's mind has been restored to him and he has been teleported away to safety. Now, to deal with Surok!
+2	line	Surok Magis	No! All is lost! I must escape!
+2	box	Surok looks like he's trying to teleport away.
+2	line	Zaff	You will not escape justice this time, Surok!
+2	line	Surok Magis	Mirra din namus!
+2	line	Zaff	Stop!!
+2	line	Zaff	Your teleport spell has been corrupted, Surok! I have placed a magic block on this room. You will remain here, under guard, in the library from now on.
+2	line	Surok Magis	No! My plans have been ruined! I was so close to success!
+2	line	Zaff	Thank you for your help, {player}. I will put the room back in order and then I must leave. Surok is defeated and will be no more trouble for us. We will guard him more closely from now on!
+2	box	The room grows dark again and you sense objects moving...
+2	action	end
+1	cond	If the player attempts to talk to Surok during the fight:
+2	box	Surok's eyes are glazed over. He must be concentrating hard on the spell over King Roald.
+2	action	end
+1	cond	If the player uses the ring on Surok during the fight:
+2	line	Surok Magis	Is that supposed to amuse me?
+2	action	end
+1	cond	If the player leaves the fight by exiting through the door:
+2	box	supposed to be "the room"}} seems to grow dim. You can hear Surok muttering a spell behind you...
+2	box	Zaff will now sell you battlestaves in his store, as a thank you for your help.
+2	action	end
+0	section	Talking to Zaff if the player operates the ring too soon
+1	line	Zaff	Would you like to buy or sell some staffs? Or is there something else you need?
+1	select	Select an option
+1	option	Yes, please!
+1	option	Have you any extra stock of battlestaffs I can buy?
+1	option	Why did you teleport us?
+2	line	Player	Why did you teleport us? We were winning!
+2	line	Zaff	The king was not weak enough and Surok's power over him was still too strong! You must weaken the king further before summoning me. Otherwise, we will fail.
+2	line	Player	So what do I do now?
+2	line	Zaff	I am afraid we must try again. We will defeat Surok this time. I am sure of it!
+2	action	end
+1	option	Can I have another ring?
+2	action	above
+1	option	Can I have the instructions again?
+2	action	above
+0	section	After Surok has been defeated
+1	cond	If the player attempts to use the operate function on the ring on Surok, away from Varrock, or anyone else from the quest:
+2	box	Zaff has removed the summon charges from the ring. It will not summon him again.
+2	action	end
+0	section	Talking to Surok
+1	line	Surok Magis	You have foiled my plans, {player}... I obviously underestimated you.
+1	line	Player	Yes. Let this be a lesson to you.
+1	line	Surok Magis	...
+1	action	end
+0	section	Talking to Zaff
+1	line	Zaff	Would you like to buy or sell some staffs? Or is there something else you need?
+1	select	Select an option
+1	option	Yes, please!
+1	option	Have you any extra stock of battlestaffs I can buy?
+1	option	No, thank you.
+1	option	We did it! We beat Surok!
+2	line	Player	We did it! We beat Surok!
+2	line	Zaff	Yes. You have done well, {player}. You are to be commended for your actions!
+2	line	Player	It was all in the call of duty!
+2	line	Player	What will happen with Surok now?
+2	line	Zaff	Well, when I disrupted Surok's spell, he will have been sealed in the library, but we will still need to keep an eye on him, just in case.
+2	line	Zaff	When you are ready, report back to Rat and he will reward you.
+2	line	Player	Okay, I will.
+2	line	Zaff	Sadly, however, after this I will not be able to discuss these matters with you again. They are secret and we must be vigilant. The VPSG will prevail!
+2	line	Player	Of course. I understand. Goodbye!
+0	section	Talking to Rat Burgiss
+1	line	Rat Burgiss	Well, {player}, how did it go?
+1	line	Player	You should have been there! There was this...and Surok was like...and I was...and then the King...and, and...uh...ahem! The mission was accomplished and the king has been saved.
+1	line	Rat Burgiss	I take it that it went alright, then? That's great news!
+1	line	Rat Burgiss	Zaff has already briefed me on the events. We will arrange for Surok to be fed and watched. I think he will not be a problem any more.
+1	line	Player	You know, one thing bothers me. He's now stuck in the library, but wasn't that the reason we were in this mess in the first place?
+1	line	Rat Burgiss	Yes, you are right. But rest assured, we will be watching him much more closely from now on.
+1	line	Rat Burgiss	You've done very well and have been a credit to the VPSG; perhaps one day there may be a place for you here!
+1	line	Rat Burgiss	In the meantime, let me reward you for what you've done, give you a little training. I will be sure to call on you if we ever need help in the future.
+1	box	Continuing and completing the quest will grant you defence experience. You have already unlocked the ability to buy battlestaves. Are you sure you wish to continue?
+1	select	Complete the quest and gain experience?
+1	option	Yes, give me the experience.
+2	box	What Lies Below}}
+2	action	end
+1	option	No.
+2	action	end
+0	section	Post-quest dialogue
+0	section	Talking to Rat Burgiss
+1	line	Player	Hi, Rat!
+1	line	Rat Burgiss	Ah! {player}! You did a fine service for us. You might make a good member of the VPSG one day, with a little training and a bit more muscle!
+1	line	Player	So, do you have any more jobs for me to do?
+1	line	Rat Burgiss	At the moment, no. Things seem pretty quiet. However, I have heard a rumour about something strange going on in...hmm, no, I think we can handle this one for now.
+1	line	Rat Burgiss	But, who knows? We may need your assistance again soon. Thank you, {player}.
+1	line	Player	Any time, Rat!
+1	action	end
