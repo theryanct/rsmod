@@ -92,7 +92,12 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * chaos-side Surok portal returns to the tunnel; Zaff's battlestaff stock isn't locked behind the
  * quest; the letters, diary, history book and Zaff's instructions can't be read; the diary/tome
  * Dagon'hai kudos isn't modelled. The generated dialogue had two option groups nested under their
- * "Select an option" line (Anna Jones); they were dedented so the menus show.
+ * "Select an option" line (Anna Jones); they were dedented so the menus show. Rat's "Shall I get
+ * them back for you?" ended in "above" (back to the same menu, so the quick guide's start path
+ * never reached the start prompt); its branch now carries the "Start the What Lies Below quest?"
+ * prompt copied from "That's awful!". Leaving the Chaos Altar by the temple's own exit portal
+ * goes to the Wilderness ruins (Runecraft), so the shortcut is one way: bring a Varrock teleport.
+ * Rat, Surok, Anna, the outlaws, Zaff and King Roald were already spawned (no spawns added).
  */
 class WhatLiesBelow
 @Inject

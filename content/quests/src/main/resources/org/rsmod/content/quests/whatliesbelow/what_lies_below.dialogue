@@ -57,7 +57,30 @@
 2	option	Shall I get them back for you?
 3	line	Player	Shall I get them back for you?
 3	line	Rat Burgiss	You mean you want to help?
-3	action	above
+3	select	Start the What Lies Below quest?
+3	option	Yes.
+4	line	Player	Of course! Tell me what you need me to do.
+4	line	Rat Burgiss	Right, now I heard those outlaws say something about having a small camp site somewhere to the north-west of Varrock. They headed off to the north-west of here. They took 5 pages with them.
+4	cond	If the player has inventory space:
+5	line	Rat Burgiss	Kill the outlaws and get those papers back from them for me. Here's a folder in which you can put the pages. Be careful, though; those outlaws are tough.
+5	action	
+5	line	Rat Burgiss	When you find all 5 pages, put them in the folder and bring them back to me!
+5	line	Player	Don't worry, Ratty! I won't let you down!
+5	line	Rat Burgiss	...
+5	action	end
+4	cond	If the player does not have inventory space:
+5	line	Rat Burgiss	Oh, wait a minute. I was going to give you a folder in which to collect my papers, but you haven't got enough room for it. Talk to me when you do.
+5	action	end
+3	option	No.
+4	line	Player	No, sorry, I have to go!
+4	line	Rat Burgiss	Oh well. I'll just wait here then and maybe some nice person will help me. Perhaps...one day...
+4	line	Player	Uh, are you guilt tripping me?
+4	line	Rat Burgiss	No! Not at all! Nuh-uh! Nope! Hardly! Noooo, no no no!
+4	line	Rat Burgiss	Well, maybe a bit...
+4	line	Player	Well, good luck with that!
+4	line	Rat Burgiss	Thanks!
+4	line	Player	No, that's not what...oh, never mind!
+4	action	end
 2	option	Oh dear. Well, I hope you get to Varrock okay!
 3	line	Player	Oh dear. Well, I hope you get to Varrock okay!
 3	line	Rat Burgiss	Uh...so you can't help me?
