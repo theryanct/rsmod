@@ -88,6 +88,7 @@ import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
 import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
@@ -199,6 +200,7 @@ public object BuiltQuests {
             SLEEPING_GIANTS,
             TAI_BWO_WANNAI_TRIO,
             SPIRITS_OF_THE_ELID,
+            TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
             THE_FEUD,

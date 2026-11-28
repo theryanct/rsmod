@@ -1,0 +1,244 @@
+# Generated from the OSRS Wiki page "Transcript:Juna" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Juna	Tell me... a story...
+1	option	Okay...
+2	line	Player	Okay...
+2	cond	If the player does not have empty hands:
+3	line	Juna	Perhaps you should empty your hands before you begin.
+3	action	end
+2	action	list of stories]] below.
+2	cond	If the player has not gained at least 1 quest point or 100,000 experience since entering the cave, via dialogue:
+3	line	Juna	Your story has entertained me. But it is a poor sort of adventurer who only tells stories of the past and does not find new stories to tell. I will not let you into the cave again until you have had more adventures!
+3	box	You cannot enter the cave again until you have gained either one quest point or [experience due] total XP.
+3	action	end
+2	cond	If the player has gained at least 1 quest point or 100,000 experience since entering the cave, and has entered the cave less than 7 days ago, via "Story" action:
+3	line	Juna	It has not been long since your last visit. Come back [tomorrow/in [amount] days].
+3	action	end
+2	cond	If the player has not gained at least 1 quest point or 100,000 experience since entering the cave, and the player hasn't entered the cave in 7 days, via "Story" action:
+3	line	Juna	I fear you will have no new stories to tell me. Come again when you have had more adventures.
+3	box	You cannot enter the cave again until you have gained either one quest point or [experience due] total XP.
+3	action	end
+2	cond	If the player has not gained at least 1 quest point or 100,000 experience since entering the cave, and the player has entered the cave less than 7 days ago, via "Story" action:
+3	line	Juna	I fear you will have no new stories to tell me. Come again [tomorrow/in [amount] days] if you have had more adventures by then.
+3	box	You cannot enter the cave again until you have gained either one quest point or [experience due] total XP.
+3	action	end
+2	cond	If the player is eligible to enter the cave:
+3	line	Juna	Your stories have entertained me. I will let you into the cave for a short time.
+3	cond	During the Sailing XP embargo:
+4	line	Juna	I must warn you though, the Tears cannot help you with your sailing abilities at this time, for Guthix does not wish to interfere with the balance.
+4	select	Do you wish to collect the tears anyway?
+4	option	Yes, I understand that I won't get Sailing XP.
+5	line	Player	I understand.
+5	line	Juna	Collect as much as you can from the blue streams. If you let in water from the green streams, it will take away from the blue. For Guthix is god of balance, and balance lies in the juxtaposition of opposites.
+5	action	end
+4	option	No, I'll come back another day.
+5	line	Player	I'll come back another day.
+5	line	Juna	As you wish, {player}.
+5	action	end
+3	line	Juna	Collect as much as you can from the blue streams. If you let in water from the green streams, it will take away from the blue. For Guthix is god of balance, and balance lies in the juxtaposition of opposites.
+1	option	You tell me a story.
+2	line	Player	You tell me a story.
+2	cond	If the player has not asked Juna to tell them a story before:
+3	line	Juna	The Third Age of the world was a time of great conflict, of destruction never seen before or since, when all the gods save Guthix warred for control.
+3	line	Juna	The colossal Wyrms, of whom today's dragons are a pale reflection, turned all the sky to fire, while on the ground armies of foot soldiers, goblins and trolls and humans, filled the valleys and plains with blood.
+3	line	Juna	In time the noise of the conflict woke Guthix from His deep slumber, and He rose and stood in the centre of the battlefield so that the splendour of His wrath filled the world, and He called for the conflict to cease!
+3	line	Juna	Silence fell, for the gods knew that none could challenge the power of the mighty Guthix -- for His power is that of nature itself, to which all other things are subject, in the end.
+3	line	Juna	Guthix reclaimed that which had been stolen from Him, and went back underground to return to His sleep and continue to draw the world's power into Himself.
+3	line	Juna	But on His way into the depths of the earth He sat and rested in this cave; and, thinking of the battle-scarred desert that now stretched from one side of His world to the other, He wept.
+3	line	Juna	And so great was His sorrow, and so great was His life- giving power, that the rocks themselves began to weep with Him.
+3	line	Juna	Later, Guthix noticed that the rocks continued to weep, and that their tears were infused with a small part of His power.
+3	line	Juna	So He set me, His servant, to guard the cave, and He entrusted to me the task of judging who was and was not worthy to access the tears.
+3	action	end
+2	cond	If the player has asked Juna to tell them a story once before:
+3	option	Tell me about the Tears of Guthix
+4	line	Player	Tell me about the Tears of Guthix.
+4	action	above
+3	option	Tell me a new story.
+4	line	Juna	I will tell you the story of the light-creatures.
+4	line	Juna	Myriad and beautiful were the creatures and civilizations of the early ages of the world. Gielinor was a work of art, shaped lovingly over the millennia by the creative mind of Guthix.
+4	line	Juna	Only the sturdiest races survived the Godwars, and even then only by abandoning their high culture and gearing their societies towards war. Of the more delicate races there is now no trace, and almost no memory.
+4	line	Juna	One such race had bodies as fragile as snowflakes, yet they built crystal cities that stood for a thousand years.
+4	line	Juna	The wind would whisper through the spires and fill them with sweet harmonies, and the rising sun would shine through the precious gems that studded the towers and create inter plays of light as if rainbows were dancing.
+4	line	Juna	Indeed, so marvellous was this light-show at its height that the patterns of light themselves became alive, and great flocks of luminous creatures rode along the gem- cast beams, each drawn to its own colour.
+4	line	Juna	The creatures you see floating in this chasm are the last sorry remnants of that age. I do not know how they made their way here and survived to this time, but I am grateful for their company.
+4	action	end
+2	cond	If the player has asked Juna to tell them a new story twice before:
+3	option	Tell me about the Tears of Guthix
+4	action	above
+3	option	Tell me about the light-creatures
+4	line	Player	Tell me about the light-creatures.
+4	action	above
+3	option	Tell me a new story.
+4	line	Juna	Not long after the start of my vigil a party of goblins happened on my cave. These were the ugly brutes of the gods' armies, but their armour bore a faded patch where the symbol of a god had been removed.
+4	line	Juna	They looked around hesitantly, squinting in the light of crude torches, but as soon as they saw me they raised their spears and charged.
+4	line	Juna	No one may access the Tears of Guthix by force. I sent them tumbling into the chasm.
+4	line	Juna	Two hundred years later another goblin found me. This one was unarmed, and although she was very wary I succeeded in engaging her in conversation.
+4	line	Juna	Since then I have had many more visits from the descendants of those lost warriors, and over the centuries I have seen them change.
+4	line	Juna	They have become timid rather than aggressive, and I have seen the light of intelligence grow in their bulging eyes.
+4	line	Juna	Their stories are repetitive and grim, of scraping a living out of the harsh rock and through ingenuity and toil shaping it into a home.
+4	line	Juna	I have followed the progress of their race, but their individual stories hold little interest for me.
+4	action	end
+2	cond	If the player has asked Juna to tell them a new story thrice before:
+3	option	Tell me about the Tears of Guthix
+4	action	above
+3	option	Tell me about the light-creatures
+4	action	above
+3	option	Tell me about the Cave Goblins
+4	line	Player	Tell me about the Cave Goblins.
+4	action	above
+1	option	I'd like to receive messages prompting me to return here.
+2	line	Player	I'd like to receive messages prompting me to return here.
+2	line	Juna	Very well, when you are eligible to drink from the Tears, you shall be reminded daily.
+2	action	end
+1	option	I don't want any messages reminding me to return here.
+2	line	Player	I don't want any messages reminding me to return here.
+2	line	Juna	Very well, it will be up to you to remember when you can return. It is good that you are willing to take responsibility for yourself in this way.
+2	action	end
+1	option	Can you do something with this icon?
+2	line	Player	Can you do something with this icon?
+2	box	Juna examines your Guthixian icon.
+2	line	Juna	So many aeons have passed since these were made. So many mortals have been born, lived their lives, then died as Balance requires. What stories they must have known!
+2	cond	If the player has a Staff of the Dead either equipped or in their inventory:
+3	line	Juna	I would be happy to honour the dead by combining such an icon with your Staff of the Dead. Give the items to me, if you wish.
+3	select	Select an Option
+3	option	Okay, here you go...
+4	line	Player	Okay, here you go...
+4	line	Juna	I would happily honour the dead, and all the stories they must have known, by combining your Staff of the Dead with your icon of my master, Guthix. But this cannot be undone; they will be bound forever.
+4	select	Select an Option
+4	option	Combine them. I understand it can't be undone.
+5	line	Player	Combine them. I understand it can't be undone.
+5	cond	If the player has only one Guthixian icon and Staff of the Dead in their inventory:
+6	box	Juna combines your icon and staff to make a staff of balance.
+6	action	end
+5	cond	If the player has more than one Guthixian icon and Staff of the Dead in their inventory:
+6	box	Juna will offer to make multiple Staves of balance
+6	action	Player chooses how many Staves of balance to create
+6	cond	If the player chooses to make one Staff of Balance:
+7	action	above
+6	cond	If the player chooses to make more than one Staff of Balance:
+7	box	Juna combines your icons and staffs to make [2-27] Staffs of Balance.
+7	action	end
+4	option	No thanks.
+5	line	Player	No thanks.
+5	action	end
+3	option	Maybe another time.
+4	line	Player	Maybe another time.
+4	action	end
+2	cond	If the player does not have a Staff of the Dead, and any other bladed staff either equipped or in their inventory, or if the player has no bladed staves in their inventory:
+3	line	Juna	I would be happy to honour the dead by combining such an icon with a Staff of the Dead, if you bring one to me.
+3	cond	If the player either has a Staff of Balance, a Staff of Light, a Toxic staff (uncharged) or a Toxic staff of the Dead equipped:
+4	line	Player	My weapon is sort of like a Staff of the Dead, don't you think?
+4	cond	If the equipped weapon is a Staff of Balance:
+5	line	Juna	It was, but I appear to have combined it with an icon already.
+5	action	end
+4	cond	If the equipped weapon is either a Staff of Light, a Toxic staff (uncharged) or a Toxic Staff of the Dead:
+5	line	Juna	I cannot combine it with that.
+5	action	end
+3	cond	If the player either has a Staff of Balance, a Staff of Light, a Toxic staff (uncharged) or a Toxic Staff of the Dead in their inventory, and no bladed staff equipped:
+4	line	Player	I've got a weapon in my inventory that's sort of like a Staff of the Dead.
+4	line	Juna	It is not what I seek.
+4	action	end
+2	cond	If the player has no kind of bladed staff equipped or in their inventory:
+3	line	Player	A Staff of the Dead, you say? Okay, thanks.
+3	action	end
+1	option	Not now.
+2	line	Player	Not now.
+2	action	end
+0	section	List of stories
+0	section	Talking to Juna while collecting tears
+1	line	Juna	I will not permit you to be in the cave for long. Collect as many tears as you can.
+1	option	Okay.
+2	line	Player	Okay.
+2	action	end
+1	option	I want to get out now.
+2	line	Player	I want to get out now.
+0	section	Talking to Juna for the first time after completing The Fractured Archive miniquest
+1	line	Player	I wanted to ask you about something. Does the name Ocellus mean anything to you?
+1	line	Juna	Ocellus... I have not heard that name in a long time. How did you come to learn of him?
+1	line	Player	I encountered him down in the caverns deep below us, guarding some sort of powerful sword.
+1	line	Juna	So my master's blade has been discovered once more. This is troubling news. Tell me more of your encounter with Ocellus?
+1	line	Player	It's not good news I'm afraid. His time down there seems to have driven him somewhat mad. He's been trying to claim the sword for himself. He refuses to listen to reason.
+1	line	Juna	That is... unfortunate to hear. I trust you understand, {player}, that a weapon as powerful as that was not meant for any mortal. None can be allowed to claim it... not even a fellow servant of Guthix.
+1	line	Player	I understand, but... what is this sword? All the stories I've heard about Guthix... none of them imply he'd have need of such a weapon.
+1	line	Juna	That is a question that only my master could truly answer. What I can tell you is that it is one of a select few items that holds a power beyond even the gods.
+1	line	Player	Like the Stone of Jas or the Staff of Armadyl?
+1	line	Juna	Indeed. My master hid them away for good reason. For so many of them to now be making their way back into the world... and to hear that even some of Guthix's most faithful are faltering...
+1	line	Player	Don't worry. Lucien, Ocellus, or anyone else who tries to use them... Well, they'll first have to contend with me, and with all of us who oppose their evil.
+1	line	Juna	Let us hope that you are right, for these are dark times indeed, {player}.
+1	action	end
+0	section	Right-click Story option
+0	section	Story option while collecting tears
+1	line	Juna	If you wish to tell me more stories, come out here first.
+1	action	end
+0	section	Using items on Juna
+0	section	Staff of the Dead without having a Guthixian icon
+1	line	Juna	A Staff of the Dead! I would happily honour the dead, and all the stories they must have known, by combining your staff with an icon of my master, Guthix.
+1	line	Juna	Perhaps you can find such an icon and bring it to me.
+1	action	end
+0	section	Guthixian icon without having a Staff of the Dead
+1	line	Player	Can you do something with this icon?
+1	box	Juna examines your Guthixian icon.
+1	line	Juna	So many aeons have passed since these were made. So many mortals have been born, lived their lives, then died as Balance requires. What stories they must have known!
+1	line	Juna	I would happily honour the dead by combining such an icon with a Staff of the Dead, if you bring one to me.
+1	line	Player	A Staff of the Dead, you say? Okay, thanks.
+1	action	end
+0	section	Guthixian icon or a Staff of the Dead while having both
+1	line	Juna	I would happily honour the dead, and all the stories they must have known, by combining your Staff of the Dead with your icon of my master, Guthix. But this cannot be undone; they will be bound forever.
+1	select	Select an Option
+1	option	Combine them. I understand it can't be undone.
+2	line	Player	Combine them. I understand it can't be undone.
+2	cond	If the player has only one Guthixian icon and Staff of the Dead in their inventory:
+3	box	Juna combines your icon and staff to make a staff of balance.
+3	action	end
+2	cond	If the player has more than one Guthixian icon and Staff of the Dead in their inventory:
+3	box	Juna will offer to make multiple Staves of balance
+3	action	Player chooses how many Staves of balance to create
+3	cond	If the player chooses to make one Staff of Balance:
+4	action	above
+3	cond	If the player chooses to make more than one Staff of Balance:
+4	box	Juna combines your icons and staffs to make [2-27] Staffs of Balance.
+4	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Guthixian icon while having any other bladed staff equipped
+1	line	Player	Can you do something with this icon?
+1	box	Juna examines your Guthixian icon.
+1	line	Juna	So many aeons have passed since these were made. So many mortals have been born, lived their lives, then died as Balance requires. What stories they must have known!
+1	line	Juna	I would happily honour the dead by combining such an icon with a Staff of the Dead, if you bring one to me.
+1	line	Player	My weapon is sort of like a Staff of the Dead, don't you think?
+1	cond	If the equipped weapon is a Staff of Balance:
+2	line	Juna	It was, but I appear to have combined it with an icon already.
+2	action	end
+1	cond	If the equipped weapon is either a Staff of Light, a Toxic staff (uncharged) or a Toxic Staff of the Dead:
+2	line	Juna	I cannot combine it with that.
+2	action	end
+0	section	Guthixian icon while having any other bladed staff in the inventory
+1	line	Player	Can you do something with this icon?
+1	box	Juna examines your Guthixian icon.
+1	line	Juna	So many aeons have passed since these were made. So many mortals have been born, lived their lives, then died as Balance requires. What stories they must have known!
+1	line	Juna	I would be happy to honour the dead by combining such an icon with a Staff of the Dead, if you bring one to me.
+1	line	Player	I've got a weapon in my inventory that's sort of like a Staff of the Dead.
+1	line	Juna	It is not what I seek.
+1	action	end
+0	section	Staff of Balance
+1	line	Juna	I can do nothing more with that.
+1	action	end
+0	section	Staff of Light, Toxic staff (uncharged) or Toxic Staff of the Dead with a Guthixian icon in the inventory
+1	line	Juna	I cannot combine your icon with that weapon.
+1	action	end
+0	section	Using a Staff of Light, Toxic staff (uncharged) or Toxic Staff of the Dead without Guthixian icon, or using any other item on Juna
+1	line	Juna	I do not need that from you.
+1	action	end
+0	section	Treasure Trails
+0	section	Master
+1	cond	If the player has no room in their inventory:
+2	line	Juna	Hey, I have something for you but you don't have any space for it!
+2	line	Juna	Your dedication to balance is astounding adventurer.
+2	action	end
+1	cond	If the player has room in their inventory:
+2	action	
+2	line	Juna	Here you go.
+2	box	You are handed a torn part of a clue scroll.
+2	line	Juna	Your dedication to balance is astounding adventurer.
+2	action	end
