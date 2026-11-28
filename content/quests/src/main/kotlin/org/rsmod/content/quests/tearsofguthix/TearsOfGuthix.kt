@@ -186,8 +186,15 @@ constructor(
             return
         }
         var accepted = false
-        val hooks = TogHooks(this, dialogue, options = mapOf("Yes." to { accepted = true }))
-        section(null, "Starting off", hooks)
+        var askedStory = false
+        var okay = false
+        val options: Map<String, suspend () -> Unit> =
+            mapOf("Yes." to { accepted = true }, "A story?" to { askedStory = true }, "Okay..." to { okay = true })
+        section(null, "Starting off", TogHooks(this, dialogue, options = options))
+        // "A story?" then "Okay..." is a bare "above" in the transcript: run the start prompt.
+        if (!accepted && askedStory && okay) {
+            runQuestBranch(null, dialogue, "Starting off", "Okay...", TogHooks(this, dialogue, options = options), togSpeakers)
+        }
         if (accepted && state == 0) player.setQuestState(TEARS_OF_GUTHIX, STARTED)
     }
 

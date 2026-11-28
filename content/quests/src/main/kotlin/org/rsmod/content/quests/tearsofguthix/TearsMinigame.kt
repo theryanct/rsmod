@@ -83,10 +83,10 @@ constructor(
         val wall = TogLocs.weeping_wall
         val op = locTypes[wall].op.indexOfFirst { it.equals("Collect-from", ignoreCase = true) } + 1
         if (op != 0 && !isLocOpBound(wall, op)) {
-            onLocOpLabel(locTypes, wall, "Collect-from") { collect(it) }
+            onLocOpLabel(locTypes, wall, "Collect-from") { togCollect(it) }
         }
-        onPlayerSoftTimer(TogTimers.collect) { player.tick() }
-        onPlayerLogout { player.logoutInCave() }
+        onPlayerSoftTimer(TogTimers.collect) { player.togTick() }
+        onPlayerLogout { player.togLogout() }
         onPlayerLogin {
             if (player.vars[TogVarps.in_cave] != 0) {
                 ejects += player.uid.packed
@@ -134,15 +134,15 @@ constructor(
     suspend fun leaveEarly(access: ProtectedAccess) {
         val player = access.player
         val run = runs[player.uid.packed] ?: return
-        player.endRun()
+        player.togEndRun()
         VarPlayerIntMapSetter.set(player, TogVarps.in_cave, 0)
         access.anim(TogSeqs.drink)
         access.delay(2)
         access.telejump(run.exit)
-        player.drink(run.tears)
+        player.togDrink(run.tears)
     }
 
-    private fun ProtectedAccess.collect(loc: BoundLocInfo) {
+    private fun ProtectedAccess.togCollect(loc: BoundLocInfo) {
         val run = runs[player.uid.packed] ?: return
         val index = walls().indexOfFirst { it.coords == loc.coords }
         if (index < 0) return
@@ -151,12 +151,12 @@ constructor(
         anim(TogSeqs.lean_forward)
     }
 
-    private fun Player.tick() {
+    private fun Player.togTick() {
         val key = uid.packed
         val run = runs[key]
         if (run == null) {
             clearSoftTimer(TogTimers.collect)
-            if (ejects.remove(key)) eject()
+            if (ejects.remove(key)) togEject()
             return
         }
         moveStreams(currentMapClock)
@@ -173,29 +173,29 @@ constructor(
         }
         run.remaining--
         VarPlayerIntMapSetter.set(this, TogVarBits.countdown, run.remaining.coerceIn(0, COUNTDOWN_MAX))
-        if (run.remaining <= 0) finish(run)
+        if (run.remaining <= 0) togFinish(run)
     }
 
     @OptIn(InternalApi::class)
-    private fun Player.finish(run: Run) {
-        endRun()
+    private fun Player.togFinish(run: Run) {
+        togEndRun()
         VarPlayerIntMapSetter.set(this, TogVarps.in_cave, 0)
         val tears = run.tears
         launcher.launchLenient(this) {
             anim(TogSeqs.drink)
             delay(2)
             telejump(run.exit)
-            player.drink(tears)
+            player.togDrink(tears)
         }
     }
 
-    private fun Player.logoutInCave() {
+    private fun Player.togLogout() {
         val run = runs[uid.packed] ?: return
-        endRun()
-        drink(run.tears)
+        togEndRun()
+        togDrink(run.tears)
     }
 
-    private fun Player.endRun() {
+    private fun Player.togEndRun() {
         runs.remove(uid.packed)
         clearSoftTimer(TogTimers.collect)
         ifCloseOverlay(TogInterfaces.sidepanel, eventBus)
@@ -204,14 +204,14 @@ constructor(
     }
 
     @OptIn(InternalApi::class)
-    private fun Player.eject() {
+    private fun Player.togEject() {
         VarPlayerIntMapSetter.set(this, TogVarps.in_cave, 0)
         VarPlayerIntMapSetter.set(this, TogVarBits.collecting, 0)
         launcher.launchLenient(this) { telejump(JUNA_SIDE) }
     }
 
     /** The xp for [tears] in the lowest eligible skill (Wiki formula and messages). */
-    private fun Player.drink(tears: Int) {
+    private fun Player.togDrink(tears: Int) {
         VarPlayerIntMapSetter.set(this, TogVarBits.tears, 0)
         if (tears <= 0) return
         val eligible =
@@ -281,8 +281,11 @@ constructor(
                     }
                     Wall(loc.coords, standTile(loc), tears, tears?.id == leftId)
                 }
-        walls = result
-        streams = IntArray(result.size)
+        // Cached only once found (an empty scan is retried next time).
+        if (result.isNotEmpty()) {
+            walls = result
+            streams = IntArray(result.size)
+        }
         return result
     }
 
