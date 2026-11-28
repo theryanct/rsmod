@@ -166,10 +166,10 @@ constructor(
         if (player.pitState(index) != STATE_CATCHING) {
             return
         }
-        val caught =
+        val fell =
             tease.refusedPit != index &&
                 (tease.prey.low < 0 || statRandom(stats.hunter, tease.prey.low, tease.prey.high, 0))
-        if (!caught) {
+        if (!fell) {
             setState(player, index, STATE_SET)
             tease.refusedPit = index
             mes("The ${tease.prey.title} leaps over your trap.")
