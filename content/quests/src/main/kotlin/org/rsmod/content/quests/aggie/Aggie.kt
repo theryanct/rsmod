@@ -6,6 +6,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -32,7 +33,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 
     override fun ScriptContext.startup() {
         for (aggie in AggieNpcs.variants) {
-            onNpcOpLabel(npcTypes, aggie, "Talk-to") { talk(it) }
+            // QuestTalk default, so quests (One Small Favour) can add a branch.
+            with(QuestTalk) { default(npcTypes, aggie) { talk(it) } }
             onNpcOpLabel(npcTypes, aggie, "Dyes") { dyes(it) }
         }
     }

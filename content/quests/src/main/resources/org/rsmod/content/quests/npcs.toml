@@ -2727,3 +2727,34 @@ coords = '1_48_145_19_27'
 [[spawn]]
 npc = 'enakh_dummy_furnace_multinpc'
 coords = '1_48_145_43_43'
+
+# One Small Favour: Tassie Slipcast (Barbarian Village pottery), Hammerspike Stoutbeard and his
+# three gang members (Dwarven Mine, west end), Phantuwti Fanstuwi Farsight (Seers' Village) and
+# Johanhus Ulsbrecht (H.A.M. Hideout). OSRS Wiki map positions.
+[[spawn]]
+npc = 'favour_tassie_slipcast'
+coords = '0_48_53_13_17'
+
+[[spawn]]
+npc = 'favour_hammerspike_stoutbeard'
+coords = '0_46_153_21_19'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf'
+coords = '0_46_153_22_21'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf_2'
+coords = '0_46_153_23_21'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf_3'
+coords = '0_46_153_24_21'
+
+[[spawn]]
+npc = 'favour_phantuwti_farsight'
+coords = '0_42_54_14_17'
+
+[[spawn]]
+npc = 'favour_johanhus_ulsbrecht'
+coords = '0_49_150_36_20'
