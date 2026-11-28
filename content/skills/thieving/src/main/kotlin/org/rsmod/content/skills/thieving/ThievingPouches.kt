@@ -126,6 +126,8 @@ internal object Pouches {
             "Cave goblin (Dorgesh-Kaan)" to "cavegoblin",
             "Fremennik citizen" to "fremennik",
             "Pirate (Thieving)" to "pirate",
+            "Gnome child" to "gnome",
+            "Knight of Varlamore" to "knight",
         )
 
     /** The pouch obj name a pickpocket target's coins come in, or null to keep plain coins. */
