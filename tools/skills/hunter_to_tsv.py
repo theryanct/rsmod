@@ -58,7 +58,7 @@ SWARMS = [
     ("Swarm of wasps", "baw_wasp_swarm", "baw_wasp_swarm_furious", "baw_wasp_sting"),
     ("Swarm of killer wasps", "baw_killer_wasp_swarm", "baw_killer_wasp_swarm_furious", "baw_killer_wasp_sting"),
 ]
-BUTTERFLIES = ["Ruby harvest", "Sapphire glacialis", "Snowy knight", "Black warlock"]
+BUTTERFLIES = ["Ruby harvest", "Sapphire glacialis", "Snowy knight", "Black warlock", "Sunlight Moth", "Moonlight moth"]
 FALLBACK_CHART = "Black warlock"
 
 
