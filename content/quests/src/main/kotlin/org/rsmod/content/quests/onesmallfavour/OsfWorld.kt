@@ -7,6 +7,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
@@ -259,10 +260,24 @@ constructor(
                     mesbox("and a broken rotating pillar.")
                 }
             }
+            state == PARTS_TAKEN && lostParts().isNotEmpty() -> {
+                // Simplified: lost parts are found on the vane again (Wiki: Farsight sells them for 1,000).
+                val lost = lostParts()
+                if (inv.freeSpace() < lost.size) {
+                    mes("You don't have enough inventory space.") // Authored (not Wiki).
+                    return
+                }
+                for (part in lost) invAdd(inv, part.broken())
+                mes("You find the broken parts you lost.") // Authored (not Wiki).
+            }
             state in PARTS_TAKEN until VANE_FIXED -> section("Searching after retrieving its parts")
             else -> section("Searching")
         }
     }
+
+    /** Parts not yet on the vane that the player has neither broken nor fixed. */
+    private fun ProtectedAccess.lostParts(): List<VanePart> =
+        VanePart.entries.filter { bit(it.varbit()) == 0 && !owns(it.broken()) && !owns(it.fixed()) }
 
     private suspend fun ProtectedAccess.hammerVane() {
         if (state != VANE_TOLD) {
@@ -274,7 +289,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.repairPart(part: VanePart) {
-        if (!carries(OsfObjs.hammer)) {
+        if (!player.hasTool(OsfObjs.hammer)) {
             mes("You need a hammer to work the metal with.") // Authored (not Wiki).
             return
         }
