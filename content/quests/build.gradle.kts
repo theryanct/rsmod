@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.skills.cooking)
+    implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.sailing)
     implementation(projects.content.travel.ships)
