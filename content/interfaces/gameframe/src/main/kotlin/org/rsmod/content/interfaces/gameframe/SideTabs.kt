@@ -16,6 +16,8 @@ import org.rsmod.game.type.obj.ObjType
  *
  * - side9 (Friends) -> the tool belt (`interfaces.tool_belt_side`, drawn by
  *   content/interfaces/tool-belt).
+ * - side7 (Chat-channel) -> Companions (`interfaces.companions_side`, drawn by
+ *   content/interfaces/companions-tab).
  *
  * The icon is an obj sprite on the stone's graphic component (IF_SETOBJECT); the stone's tooltip
  * still reads the original tab's name (client-side).
@@ -23,7 +25,11 @@ import org.rsmod.game.type.obj.ObjType
 internal object SideTabs {
     private class Tab(val icons: List<ComponentType>, val icon: ObjType)
 
-    private val tabs = listOf(Tab(SideTabComponents.icon9, SideTabObjs.tool_belt_icon))
+    private val tabs =
+        listOf(
+            Tab(SideTabComponents.icon9, SideTabObjs.tool_belt_icon),
+            Tab(SideTabComponents.icon7, SideTabObjs.companions_icon),
+        )
 
     fun send(player: Player, topLevel: InterfaceType) {
         for (tab in tabs) {
@@ -41,8 +47,17 @@ internal object SideTabComponents : ComponentReferences() {
             find("toplevel_osrs_stretch:icon9"),
             find("toplevel_pre_eoc:icon9"),
         )
+
+    /** side7's stone icon in each toplevel. */
+    val icon7 =
+        listOf(
+            find("toplevel:icon7"),
+            find("toplevel_osrs_stretch:icon7"),
+            find("toplevel_pre_eoc:icon7"),
+        )
 }
 
 internal object SideTabObjs : ObjReferences() {
     val tool_belt_icon = find("castlewars_toolkit")
+    val companions_icon = find("myarm_hardytubers")
 }
