@@ -777,6 +777,7 @@ constructor(
                 setFlag(TALISMAN_GIVEN)
                 if (remainsGiven == null) talk(npc, "Using the monkey talisman on Zooknock first") else makeGreegree(npc)
             }
+            else -> Unit
         }
     }
 
