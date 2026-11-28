@@ -6,11 +6,13 @@ import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.BELOW_ICE_MOUNTAIN
+import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.BETWEEN_A_ROCK
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.birdsandwasps.BirdsAndWasps.Companion.BIRDS_AND_WASPS
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress.Companion.BLACK_KNIGHTS_FORTRESS
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.clocktower.ClockTower.Companion.CLOCK_TOWER
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -125,11 +127,13 @@ public object BuiltQuests {
             BARCRAWL,
             BEAR_YOUR_SOUL,
             BELOW_ICE_MOUNTAIN,
+            BETWEEN_A_ROCK,
             BIOHAZARD,
             BIG_CHOMPY,
             BIRDS_AND_WASPS,
             BLACK_KNIGHTS_FORTRESS,
             CHILDREN_OF_THE_SUN,
+            CLIENT_OF_KOUREND,
             CLOCK_TOWER,
             COLD_WAR,
             COOKS_ASSISTANT,

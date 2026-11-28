@@ -7,6 +7,7 @@ import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.content.generic.locs.transports.LocTransports
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
@@ -80,7 +81,10 @@ constructor(
             if (loc.shape == LocShape.WallStraight || loc.shape == LocShape.WallDiagonal) return false
             val type = locTypes[loc]
             if (!type.isContainer()) return false
-            if (action(type.op.getOrNull(op.slot - 1)) == null) return false
+            val label = type.op.getOrNull(op.slot - 1)
+            if (action(label) == null) return false
+            // A recorded transport (e.g. Draynor Manor's secret bookcase) knows what it really does.
+            if (LocTransports.near(type.id, label, loc.coords) != null) return false
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }
@@ -91,7 +95,8 @@ constructor(
             shape != LocShape.WallStraight.id &&
                 shape != LocShape.WallDiagonal.id &&
                 type.isContainer() &&
-                action(type.op.getOrNull(op - 1)) != null
+                action(type.op.getOrNull(op - 1)) != null &&
+                LocTransports.near(type.id, type.op.getOrNull(op - 1), coords) == null
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val type = locTypes[loc]
@@ -136,10 +141,15 @@ constructor(
     private fun UnpackedLocType.isContainer(): Boolean {
         val n = name.lowercase()
         if (n.isBlank() || n == "null") return false
+        // Secret doors, passages and levers dressed as furniture are never plain containers.
+        val internal = internalName?.lowercase() ?: ""
+        if (SPECIAL_WORDS.any { it in internal || it in n }) return false
         return CONTAINER_WORDS.any { word -> n.split(' ', '\'').any { it == word || it == word + "s" } }
     }
 
     private companion object {
+        val SPECIAL_WORDS = listOf("haunted", "secret", "passage", "lever", "hidden", "trapdoor")
+
         /** How long an opened container stays open (ticks), like the doors. */
         const val DURATION = 500
 

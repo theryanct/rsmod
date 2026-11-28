@@ -153,6 +153,8 @@ constructor(
      * the list is longer than the chatbox.
      */
     private suspend fun ProtectedAccess.openStation(station: Station, all: List<Recipe>, used: ObjType?) {
+        // A quest may answer this use first (Between a Rock...: golden cannonball; FurnaceHooks).
+        if (station == Station.Furnace && used != null && with(FurnaceHooks) { handled(used) }) return
         var recipes = all
         if (used != null) {
             recipes = recipes.filter { r -> objOrNull(r.tool) == used || r.materials.any { obj(it.obj) == used } }
