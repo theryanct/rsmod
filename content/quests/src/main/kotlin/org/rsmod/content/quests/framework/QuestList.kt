@@ -95,6 +95,7 @@ import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
+import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANCE
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
@@ -206,6 +207,7 @@ public object BuiltQuests {
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
+            TROLL_ROMANCE,
             TROLL_STRONGHOLD,
             VAMPYRE_SLAYER,
             WATCHTOWER,

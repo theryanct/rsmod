@@ -1,0 +1,285 @@
+# Generated from the OSRS Wiki page "Transcript:Troll Romance" by tools/quests/transcript_to_dialogue.py
+0	section	Getting started
+0	section	Talking to Ug
+1	line	Ug	Arrrghhh, die man-thing!
+1	line	Ug	Ahhh, it no use, I too sad!
+1	select	Select an option
+1	option	Awww, you poor troll. What seems to be the problem?
+2	line	Player	Awww, you poor troll. What seems to be the problem?
+2	line	Ug	I love Aga, she so beautiful, she smell so nice, like rotting dead ice wolf!
+2	line	Ug	But Arrg that... arrrrrg! He together with Aga and he much stronger than Ug. He rip Ug apart!
+2	line	Player	Who is Aga?
+2	line	Ug	She most beautiful troll in world.
+2	line	Ug	Ug want to marry Aga, but she with Arrg!
+2	select	Start the Troll Romance quest?
+2	option	Yes.
+3	line	Player	Don't worry now, I'll see what I can do.
+3	line	Ug	You help Ug? You nice, maybe Ug not eat you!
+3	line	Player	Errrr... thanks... I think?
+3	line	Player	I will go and talk to Aga.
+3	action	end
+2	option	No.
+3	line	Player	A crying troll who's in love?! This just gets better and better!
+3	action	end
+1	option	Hahahahaha... a crying Troll
+2	line	Player	Hahahahaha... a crying Troll.
+2	line	Player	I bet all the other trolls laugh at you!
+2	line	Ug	Go away, man-thing, leave Ug alone!
+2	line	Player	Hahahahaa!
+2	action	end
+0	section	Talking to Ug again
+1	line	Ug	You talk to Aga yet?
+1	line	Player	Sorry not yet...
+1	action	end
+0	section	Talking to Aga
+1	line	Aga	What you want, man-thing?
+1	select	Select an option
+1	option	Well... you're big and hairy?
+2	line	Player	Well... you're big and hairy?
+2	line	Aga	Thanks, me very careful about looks!
+2	line	Player	Errr...
+2	action	other
+1	option	So... how's your... um... love life?
+2	line	Player	(I can't believe I am asking a troll about her love life!!)
+2	line	Player	So... how's your... um... love life?
+2	line	Aga	It ok, I with Arrg, he very strong and mighty but sometimes...
+2	line	Aga	I not know if he love Aga, He say he will show he love by bringing me flower Trollweiss.
+2	line	Aga	It a very rare, beautiful flower, it very special!
+2	line	Aga	It grow somewhere in these mountains.
+2	line	Player	(Maybe trolls DO have a romantic streak!)
+2	line	Player	And Arrg said he would get you the flower?
+2	line	Aga	He very strong, if he love Aga he will get Trollweiss.
+2	select	Select an option
+2	option	Errr... I've got to go.
+3	action	below
+2	option	So... what do you think about Ug?
+3	line	Player	So... what do you think about Ug?
+3	line	Aga	Who?
+3	line	Player	You know that wimpy, crying... nevermind.
+3	action	end
+1	option	Errr... I've got to go.
+2	line	Player	Errr... I've got to go.
+2	action	end
+0	section	Talking to Aga again
+1	line	Aga	Aga can't wait for Trollweiss. Arrg will show his love!
+1	option	Well, got to go... see you.
+2	line	Player	Errr... I've got to go.
+2	action	end
+1	option	So... what do you think about Ug?
+2	action	above
+0	section	Talking to Arrg
+1	line	Arrg	Whaaaaaaaat?
+1	line	Player	Ehh, Excuse me... Mr. Troll, sir,
+1	select	Select an option
+1	option	How did you grow so big and strong?
+2	line	Player	How did you grow so big and strong?
+2	line	Arrg	Get away from Arrg, puny man-maggot. Or you lunch!
+2	action	end
+1	option	Your girlfriend said you know where to find Trollweiss?
+2	line	Player	Your girlfriend said you know where to find Trollweiss?
+2	line	Arrg	Girlfriend? Which one?
+2	line	Player	Errr... Aga.
+2	line	Arrg	Yes, she good cook and wash but talk too many. Arrg strong troll, Arrg mighty troll, Arrg have many girlfriends!
+2	line	Player	(What a jerk!)
+2	line	Player	Yes, yes, you're great, but what about the Trollweiss?
+2	line	Arrg	I no know, I just say to make Aga shut up!
+2	line	Player	So you don't actually know where to find the Trollweiss?
+2	line	Player	Great...
+2	action	end
+1	option	I've got to go.
+2	line	Player	I've got to go.
+2	action	end
+0	section	Returning to Ug
+1	line	Ug	You talk to Aga yet?
+1	line	Player	Yes, she said that she really wants a certain flower! Trollweiss, I think she called it.
+1	line	Ug	Oh no! Then Ug no chance, Trollweiss not found in years!
+1	line	Player	Don't worry I'll find it for you!
+1	line	Ug	You no chance, Ug no chance, need someone who live whole life in mountains. Ug no know anyone like that...
+1	line	Player	Hang on a sec...
+1	action	end
+0	section	Finding the flowers
+0	section	Talking to Tenzing
+1	select	Select an option
+1	option	Can I buy some Climbing boots?
+1	option	What does a Sherpa do?
+1	option	How did you find out about the secret way?
+1	option	Do you know where I can find Trollweiss?
+2	line	Player	Do you know where I can find Trollweiss?
+2	line	Tenzing	It has been a long time since someone has asked me about Trollweiss.
+2	line	Tenzing	In the old days Trollweiss could be found all over the mountains, but recently it has been disappearing!
+2	line	Tenzing	There is one place, where I am sure it still grows, but it is impossible to get to.
+2	line	Player	Nothing's impossible, if you put your mind to it!
+2	line	Tenzing	Ahhh, the youth of today. So sure of their prowess. But who am I to stop you from walking into your doom, if that is what you wish to do!
+2	line	Player	Spare me with the lectures and tell me where to find this flower!
+2	line	Tenzing	Well, you will need to enter the domain of the ice trolls! This is an area full of wicked beasts and biting cold. From there you will find a way down a slope to a plateau where the Trollweiss grows.
+2	line	Tenzing	It used to be easy to get to this plateau, but it is now snowed over and virtually inaccessible. That's global warming for you!
+2	line	Player	There must be a way to get there.
+2	line	Tenzing	There is maybe one thing...
+2	line	Player	Go on.
+2	line	Tenzing	If you could make some sort of sled, you could probably get down there but I don't know where that would lead you, as you will not be able to go up the mountain again.
+2	option	That doesn't sound like a very good idea to me!
+3	line	Player	That doesn't sound like a very good idea to me!
+3	line	Tenzing	Pah, who are you to talk? Without me you would never have found the secret path to the plateau!!
+3	action	end
+2	option	What would I need to make such a sled?
+3	line	Player	What would I need to make such a sled?
+3	line	Tenzing	Well, I'm no expert. Maybe you should speak to someone who knows more about such technical stuff.
+3	line	Player	Like who?
+3	line	Tenzing	Why don't you ask Dunstan. He's always helped me with my spiked boots.
+3	line	Player	Thank you very much for the information.
+3	action	end
+2	option	I've got to go.
+3	line	Player	I've got to go.
+3	line	Tenzing	See you later
+3	action	end
+1	option	Nothing, thanks!
+0	section	Talking to Dunstan
+1	select	Select an option
+1	option	Talk about a quest.
+2	line	Player	Hi!
+2	line	Dunstan	Hi! Did you want something?
+2	option	Can you put some spikes on my Climbing boots?
+1	option	I need a sled!!
+2	line	Player	I need a sled!!
+2	line	Dunstan	Haha, very funny! Aren't you a bit old for rolling around in the snow?
+3	option	Yes.
+4	line	Player	Yes.
+4	line	Dunstan	So why do you need a sled then?
+4	line	Player	I need the sled to get to a certain location in the mountains.
+4	action	below
+3	option	No.
+4	line	Player	No.
+4	line	Dunstan	Hahahaha.
+4	line	Player	No, I actually still like rolling around in the snow.
+4	line	Dunstan	Well, I guess some of us never grow up!
+4	line	Player	I need the sled to get to a certain location in the mountains.
+4	line	Dunstan	Well, since you've helped my family out a couple of times, I'd be glad to build a sled for you.
+4	line	Dunstan	Let me think...
+4	line	Dunstan	...
+4	line	Dunstan	Yeah, that should do it. I will need some yew or maple logs, a bar of iron and some rope.
+4	line	Dunstan	I should have my designs ready by the time you have brought me all the materials.
+4	action	end
+2	option	Is it OK if I use your anvil?
+2	option	Nothing, thanks.
+2	line	Player	Nothing, thanks.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Dunstan again without materials
+1	select	Select an option
+1	option	Talk about a quest.
+2	line	Dunstan	Have you got all the materials for the sled yet?
+2	line	Player	No, I haven't got everything yet.
+2	line	Dunstan	Well, unfortunately I can't make the sled without all the materials.
+2	select	Select an option
+2	option	Can you put some spikes on my Climbing boots?
+2	option	How is your son getting on?
+2	option	Is it OK if I use your anvil?
+2	option	Nothing, thanks.
+1	option	Talk about something else.
+0	section	Talking to Dunstan with materials
+1	select	Select an option
+1	option	Talk about a quest.
+2	line	Dunstan	Have you got all the materials for the sled yet?
+2	line	Player	Yes, I have all the materials for the sled.
+2	box	Dunstan takes the materials and some of his tools and starts making a sled. After a while Dunstan hands you a finished sled.
+2	line	Dunstan	Well, here's the sled but it will need to be waxed. The wax will need to both protect the sled as well as smoothen it.
+2	line	Dunstan	Maybe if you mix some wax with a bit of swamp tar it will achieve the desired effect. You'll also need something to store the wax in... like a cake tin.
+2	select	Select an option
+2	option	Where can I get wax from?
+3	line	Player	Where can I get wax from?
+3	line	Dunstan	I don't know. I'm a smith! But maybe you should look for some bees.
+3	action	other
+2	option	Where can I get swamp tar from?
+3	line	Player	Where can I get swamp tar from?
+3	line	Dunstan	The swamp of course! It's south of Lumbridge.
+3	action	other
+2	option	What else do I need?
+3	line	Player	What else do I need?
+3	line	Dunstan	You will also need a cake tin to store the wax in.
+3	action	other
+2	option	See you!
+3	line	Player	See you!
+3	line	Dunstan	Thank you, come again.
+3	action	end
+1	option	Talk about something else.
+0	section	Talking to Dunstan again before waxing the Sled
+1	select	Select an option
+1	option	Talk about a quest.
+2	line	Dunstan	Hello again.
+2	select	Select an option
+2	option	Where can I get wax from?
+3	action	above
+2	option	Where can I get swamp tar from?
+3	action	above
+2	option	What else do I need?
+3	action	above
+2	option	See you!
+3	action	above
+1	option	Talk about something else.
+0	section	Making sled wax
+1	box	You make some sled wax.
+0	section	Waxing the sled
+1	box	You wax the slex. You're now ready to go.
+0	section	Talking to Ug
+1	line	Ug	Have you got flower yet?
+1	line	Player	Sorry, I'm still looking.
+1	action	end
+0	section	Sledding
+1	line	Player	Here we go!
+1	line	Player	That was quite a ride!
+0	section	Crashing
+1	line	Player	Here we go!
+1	line	Player	O-oh, this doesn't look good!
+1	line	Player	And I thought snow was soft...
+1	line	Player	Although it was a little softer than the rock I hit.
+1	action	end
+0	section	Returning to Ug
+0	section	Talking to Ug
+1	line	Ug	Have you got flower yet?
+1	line	Player	Yes, I've got it right here.
+1	line	Ug	Thanks man-thing. Ug so happy!
+1	line	Ug	But me too scared to give Trollweiss to Aga because Arrg will eat Ug for breakfast.
+1	line	Player	What? So I have to get rid of Arrg as well? After all this trouble I should be the one getting the girl...
+1	line	Player	Then again maybe not.
+1	line	Ug	You no touch Aga. Ug kill you.
+1	line	Player	Ok, I'll tell Arrg you said that. Shall I tell him to meet you here?
+1	line	Ug	No, no, no, wait! Ug just joke, oh great man-legend. Ug puny, you strong.
+1	line	Player	I suppose I am a bit of a legend. Ok I'll do it!
+1	action	end
+0	section	Talking to Ug before defeating Argg
+1	line	Ug	You defeat Arrg yet?
+1	line	Player	No, not yet. Something like this requires careful planning.
+1	action	end
+0	section	Using trollweiss on Aga
+1	box	That's probably not a good idea...
+0	section	Challenging Argg
+1	line	Arrg	Whaaaaaaaat?
+1	line	Player	Ehh, Excuse me... Mr. Troll, sir,
+1	select	Select an option
+1	option	I am here to kill you!
+2	line	Player	I am here to kill you!
+2	line	Arrg	Very good, Arrg was getting hungry.
+2	line	Player	But not in front of the lady, let's take it outside.
+1	option	Aga deserves better than you.
+2	line	Player	Aga deserves better than you.
+2	line	Arrg	What you mean? Arrg strong troll, Arrg mighty troll. Every troll woman want Arrg.
+2	line	Player	But you don't love her!
+2	line	Arrg	This concept of 'love' confuses and infuriates Arrg.
+2	line	Player	Looks like I'm going to have to teach you a lesson in 'love'.
+2	line	Player	But not in front of the lady, let's take it outside.
+1	option	I've got to go.
+2	line	Player	I've got to go.
+2	action	end
+0	section	Defeating Arrg
+1	line	Arrg	Arrg!
+0	section	Talking to Arrg after defeating him
+1	line	Arrg	Oh mighty man-warrior, please no hurt Arrg.
+1	action	end
+0	section	Talking to Ug after defeating Arrg
+1	line	Ug	You defeat Arrg yet?
+1	line	Player	Yes, he has been defeated.
+1	line	Ug	You very strong and nice. Take pretty rocks as thanks.
+1	line	Player	Thanks, Ug. So, now you can go and speak to Aga!
+1	line	Ug	I too scared.
+1	line	Player	Has anyone ever told you that you are a useless troll? My grandmother has more guts than you and she doesn't even have her teeth anymore!
+1	line	Ug	Whaaat? Man-thing want to die? Ug no scared of you or your grandmother! Ug show you. Ug go to Aga now.
