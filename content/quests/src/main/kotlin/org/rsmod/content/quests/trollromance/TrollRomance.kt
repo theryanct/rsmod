@@ -48,8 +48,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Troll Romance (OSRS Wiki). Cache quest varp `troll_love` (the quest list's cs2 4024 reads it),
- * end state 45, 2 QP (needs Troll Stronghold and 28 Agility, boostable). No cache multis key on
- * the varp, so the stages are ours:
+ * end state 45, 2 QP. Troll Stronghold is needed to start; 28 Agility (boostable) only for the
+ * slope (the cache row doesn't check skills on start). No cache multis key on the varp, so the
+ * stages are ours:
  * - 10 Ug (Troll Stronghold, middle floor) loves Aga; 20 Aga (the room north of Ug) wants the rare
  *   Trollweiss flower from Arrg (Arrg himself doesn't know where it grows); 25 told Ug.
  * - 30 Tenzing: Trollweiss still grows on a snowed-over plateau of the ice trolls' mountain; a sled
@@ -71,7 +72,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * arena (he spawns there for 5 minutes per challenge, attacks at once; no despawn-and-return to
  * Ug's spot, his "Arrg!" death line isn't shown); the wedding is a game message (no cutscene);
  * swamp tar and bucket of wax combine in either order; a lost sled is rebuilt by Dunstan from the
- * logs, bar and rope (re-wax it yourself).
+ * logs, bar and rope (re-wax it yourself); Tenzing talks about Trollweiss only until you ask him
+ * about the sled (stage 25), and Dunstan offers a rebuilt sled after the flower only while you
+ * carry the logs, bar and rope, so Troll Stronghold's default Tenzing / Dunstan stay reachable.
  */
 class TrollRomance
 @Inject
@@ -90,7 +93,9 @@ constructor(
             default(npcTypes, TrNpcs.ug) { talkUg(it) }
             default(npcTypes, TrNpcs.aga) { talkAga(it) }
             default(npcTypes, TrNpcs.arrg) { talkArrg(it) }
-            register(npcTypes, TrNpcs.tenzing, TROLL_ROMANCE, wants = { state in FLOWER_HUNT until SLED }) {
+            // Only while you still need his directions, so his boot sale (Troll Stronghold's
+            // default) stays reachable.
+            register(npcTypes, TrNpcs.tenzing, TROLL_ROMANCE, wants = { state == FLOWER_HUNT }) {
                 talkTenzing(it)
             }
             register(npcTypes, TrNpcs.dunstan, TROLL_ROMANCE, wants = { wantsDunstan() }) { talkDunstan(it) }
@@ -164,17 +169,17 @@ constructor(
         }
     }
 
+    /** Agility 28 isn't checked on start (cache `requirement_check_skills_on_start` 0); the slope checks it. */
     private suspend fun ProtectedAccess.startQuest(npc: Npc) {
+        if (!player.isQuestComplete(TROLL_STRONGHOLD)) {
+            // Authored (not Wiki).
+            startDialogue(npc) { chatNpc(neutral, "Ahhh, Ug too sad! Go away, man-thing.") }
+            return
+        }
         var start = false
         val hooks = SimpleQuestHooks(options = mapOf("Yes." to { start = true }))
         runQuestSection(npc, dialogue, "Talking to Ug", hooks)
-        if (!start) return
-        if (!player.isQuestComplete(TROLL_STRONGHOLD) || stat(stats.agility) < AGILITY_LEVEL) {
-            // Authored (not Wiki).
-            mes("You need to have completed Troll Stronghold and have 28 Agility to help Ug.")
-            return
-        }
-        setState(STARTED)
+        if (start) setState(STARTED)
     }
 
     private suspend fun ProtectedAccess.finishQuest(npc: Npc) {
@@ -259,8 +264,14 @@ constructor(
         if (sled && state == FLOWER_HUNT) setState(TENZING)
     }
 
+    /**
+     * Until the sled is made; afterwards only to rebuild a lost one (materials in hand), so Troll
+     * Stronghold's default Dunstan (the law talisman) isn't shadowed.
+     */
     private fun ProtectedAccess.wantsDunstan(): Boolean =
-        state >= TENZING && (state < COMPLETE || !hasSled())
+        state in TENZING until SLED ||
+            (state in SLED until FLOWER_GIVEN) ||
+            (state >= SLED && !hasSled() && materials() != null)
 
     private suspend fun ProtectedAccess.talkDunstan(npc: Npc) {
         when {
@@ -275,10 +286,11 @@ constructor(
                 }
             else -> {
                 // The Wiki abbreviates these answers to "above": replay them from the first visit.
+                val answers = SLED_QUESTIONS.associateWith { dialogue.branch(WITH_MATERIALS, it) }
                 val hooks =
                     object : QuestDialogueHooks {
                         override suspend fun Dialogue.onOption(label: String) {
-                            val answer = dialogue.branch(WITH_MATERIALS, label)
+                            val answer = answers[label] ?: return
                             QuestDialogueRunner(SimpleQuestHooks()).run(this, answer)
                         }
                     }
@@ -403,6 +415,8 @@ constructor(
         private const val QUEST = "Talk about a quest."
         private const val WITH_MATERIALS = "Talking to Dunstan with materials"
         private const val ASK_UG = "So... what do you think about Ug?"
+        private val SLED_QUESTIONS =
+            listOf("Where can I get wax from?", "Where can I get swamp tar from?", "What else do I need?", "See you!")
 
         /** "No.", "Hahahaha.", the snow lines and "I need the sled..." (the "Yes." path says it). */
         private const val NO_ONLY_LINES = 5

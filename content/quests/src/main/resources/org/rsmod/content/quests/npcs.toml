@@ -2393,7 +2393,7 @@ coords = '0_51_147_9_12'
 npc = 'slave_rowdy'
 coords = '0_51_147_24_38'
 
-# Troll Romance: Arrg, by Aga in the Troll Stronghold (the Wiki puts him in her room).
+# Troll Romance: Arrg, by Aga in the Troll Stronghold (Wiki 2828,10095, plane 1).
 [[spawn]]
 npc = 'trollromance_arrg'
-coords = '1_44_157_10_54'
+coords = '1_44_157_12_47'
