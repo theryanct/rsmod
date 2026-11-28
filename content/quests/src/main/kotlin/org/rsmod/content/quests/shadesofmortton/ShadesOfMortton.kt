@@ -76,7 +76,7 @@ constructor(
     private val invTypes: InvTypeList,
     private val objRepo: ObjRepository,
     private val shops: Shops,
-    private val random: GameRandom,
+    private val rng: GameRandom,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -316,7 +316,7 @@ constructor(
         if (!useDose(SmObjs.serum208, dose)) return
         player.setSmFlag(FLAG_RAZMIRE_CURED)
         npc.transmog(npcTypes[SmNpcs.razmire], CURE_TICKS)
-        val coins = random.of(186, 197)
+        val coins = rng.of(186, 197)
         val hooks =
             SmHooks(
                 this,
@@ -526,7 +526,7 @@ constructor(
         if (!useDose(SmObjs.serum208, dose)) return
         player.setSmFlag(FLAG_ULSQUIRE_CURED)
         npc.transmog(npcTypes[SmNpcs.ulsquire], CURE_TICKS)
-        val coins = random.of(180, 220)
+        val coins = rng.of(180, 220)
         val ready = state == BURNED
         val hooks =
             SmHooks(
@@ -560,7 +560,7 @@ constructor(
 
     private suspend fun ProtectedAccess.gibberish(npc: Npc) {
         // Wiki: one random phrase of 1-6 of these "words" every time.
-        val phrase = List(random.of(1, 6)) { AFFLICTED_WORDS[random.of(AFFLICTED_WORDS.size)] }.joinToString(" ")
+        val phrase = List(rng.of(1, 6)) { AFFLICTED_WORDS[rng.of(AFFLICTED_WORDS.size)] }.joinToString(" ")
         startDialogue(npc) {
             chatNpc(neutral, phrase)
             chatNpc(neutral, "<col=0000ff>~ This person doesn't make any sense at all. ~</col>")
@@ -603,9 +603,9 @@ constructor(
     /** The Wiki's cure reward tables ("Mort'ton local", Serum 207 /256 and Serum 208 /128). */
     private fun cureReward(perm: Boolean): Pair<ObjType, Int> {
         val table = if (perm) PERM_REWARDS else SERUM_REWARDS
-        var roll = random.of(table.sumOf { it.weight })
+        var roll = rng.of(table.sumOf { it.weight })
         for (entry in table) {
-            if (roll < entry.weight) return entry.obj() to random.of(entry.min, entry.max)
+            if (roll < entry.weight) return entry.obj() to rng.of(entry.min, entry.max)
             roll -= entry.weight
         }
         return SmObjs.coins to 10
