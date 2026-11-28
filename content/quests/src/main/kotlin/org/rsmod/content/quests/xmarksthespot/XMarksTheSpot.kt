@@ -11,12 +11,12 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
-import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -57,8 +57,12 @@ constructor(
     private val lastOrbDistance = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
-        for (veos in XMarksNpcs.veos) {
-            onNpcOpLabel(npcTypes, veos, "Talk-to") { talkVeos(it) }
+        // Veos's Talk-to is shared with Client of Kourend (QuestTalk). His spawned bases have no ops
+        // and op events carry the base id, so their Talk-to is forwarded to `veos_visible`.
+        with(QuestTalk) {
+            for (veos in XMarksNpcs.veos) default(npcTypes, veos) { talkVeos(it) }
+            forwardBase(npcTypes, XMarksNpcs.veos_lumbridge, XMarksNpcs.veos.first())
+            forwardBase(npcTypes, XMarksNpcs.veos_sarim, XMarksNpcs.veos.first())
         }
         onPlayerLogin { player.showVeos() }
         for (clue in XMarksObjs.scrolls) {
@@ -255,6 +259,8 @@ constructor(
 internal object XMarksNpcs : NpcReferences() {
     /* Multinpc children of veos_lumbridge / veos_sarim. */
     val veos = listOf(find("veos_visible"), find("veos_visible_travel"))
+    val veos_lumbridge = find("veos_lumbridge")
+    val veos_sarim = find("veos_sarim")
 }
 
 internal object XMarksObjs : ObjReferences() {
