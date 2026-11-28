@@ -92,6 +92,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Shaping and empowering chances are ours: Crafting / Runecraft level + 40 percent (max 95).
  *   The Wiki has no water rune line, so that box is Authored. The desk drawer opens on a Thieving
  *   roll.
+ * - Lost items: Tiffy replaces a lost Commorb v2 (and a destroyed Commorb before the start), the
+ *   desk and Ezekial hand Pages 1 and 2 out again until the doors open, and a possessed O'Niall
+ *   hands back a lost glued Page 3 (Authored line). Ezekial's "fishing supplies" option doesn't
+ *   open his shop (use Shop).
  * - The Fishing Platform trip back is Sea Slug's Holgart (Jeb doesn't ride back). No cave lobsters.
  * - Proselyte armour: Sir Tiffy's armour shop isn't built (Recruitment Drive), so the promotion is
  *   the scroll line only. Tiffy's other menu options do nothing.
@@ -139,9 +143,7 @@ constructor(
             }
             register(npcTypes, SlugNpcs.bailey, SLUG_MENACE, wants = { wantsBailey() }) { talkBailey(it) }
             register(npcTypes, SlugNpcs.lovecraft, SLUG_MENACE, wants = { wantsLovecraft() }) { talkLovecraft(it) }
-            default(npcTypes, SlugNpcs.lovecraft) {
-                startDialogue(it) { chatNpc(neutral, "Welcome to my shop. Bait and tackle, mostly.") } // Authored (not Wiki).
-            }
+            default(npcTypes, SlugNpcs.lovecraft) { section(it, "Talking to Ezekial Lovecraft", speakers = emptyMap()) }
             for (oniall in SlugNpcs.oniall) default(npcTypes, oniall) { talkOniall(it) }
             for (hobb in SlugNpcs.hobb) default(npcTypes, hobb) { talkHobb(it) }
             for (maledict in SlugNpcs.maledict) default(npcTypes, maledict) { talkMaledict(it) }
@@ -263,7 +265,11 @@ constructor(
             statBase(stats.slayer) >= REQUIRED_LEVEL
 
     private suspend fun ProtectedAccess.talkTiffy(npc: Npc) {
-        if (stage in STARTED until COMPLETE && !hasAnywhere(SlugObjs.orb)) {
+        // A lost Commorb v2 is replaced; so is Wanted!'s Commorb if it was destroyed before the start
+        // (the Wiki's start needs one carried): Tiffy hands over a v2.
+        val lostV2 = stage in STARTED until COMPLETE && !hasAnywhere(SlugObjs.orb)
+        val noOrb = stage == 0 && eligible() && !hasAnywhere(SlugObjs.orb) && !hasAnywhere(SlugObjs.old_orb)
+        if (lostV2 || noOrb) {
             val space = inv.hasFreeSpace()
             val hooks = slugHooks(conditions = mapOf(NO_SPACE to { !space }, SPACE to { space }))
             section(npc, "Talking to Sir Tiffy Cashien after losing the commorb", hooks)
@@ -353,6 +359,11 @@ constructor(
                 section(npc, "Talking to Col. O'Niall after learning about Mother Mallum")
             }
             stage >= PAGES && missingFragments().isNotEmpty() -> giveFragments(npc)
+            stage in PAGE_FIXED until FIGHT && vars[SlugVarbits.fixed_page] == 1 && !hasAnywhere(SlugObjs.page3) -> {
+                // Authored (not Wiki): a lost glued page is handed back.
+                startDialogue(npc) { chatNpc(neutral, "Careless. Here, take the page. It is already mended.") }
+                invAddOrDrop(objRepo, SlugObjs.page3)
+            }
             stage >= PAGES ->
                 startDialogue(npc) { chatNpc(neutral, "You have what you need. Go.") } // Authored (not Wiki).
             else -> play(npc, preface("Talking to Col. O'Niall again") + oniallMenu)
@@ -379,17 +390,25 @@ constructor(
         when {
             stage < MET_ONIALL -> section(npc, "Talking to Mayor Hobb", speakers = emptyMap())
             stage == MET_ONIALL && vars[SlugVarbits.track3] == 0 -> {
+                // Both set up front: walking away mid-talk must not lose Savant's scan request.
                 vars[SlugVarbits.track3] = 1
+                vars[SlugVarbits.savant_scan] = 1
                 section(npc, "Talking to Mayor Hobb (2)", speakers = emptyMap())
-                if (vars[SlugVarbits.scan_mayor] == 0) {
-                    vars[SlugVarbits.savant_scan] = 1
-                    startDialogue {
-                        // Authored (not Wiki): the transcript has only the scan's result.
-                        chatNpcSpecific("Savant", voices.getValue("Savant"), neutral, "${player.displayName}, hang on. Can you scan the Mayor with your CommOrb for me?")
-                    }
-                }
+                askForScan()
             }
-            else -> play(npc, preface("Talking to Mayor Hobb again") + hobbMenu, speakers = emptyMap())
+            else -> {
+                play(npc, preface("Talking to Mayor Hobb again") + hobbMenu, speakers = emptyMap())
+                if (stage == MET_ONIALL) askForScan()
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.askForScan() {
+        if (vars[SlugVarbits.scan_mayor] != 0) return
+        vars[SlugVarbits.savant_scan] = 1
+        startDialogue {
+            // Authored (not Wiki): the transcript has only the scan's result.
+            chatNpcSpecific("Savant", voices.getValue("Savant"), neutral, "${player.displayName}, hang on. Can you scan the Mayor with your CommOrb for me?")
         }
     }
 
@@ -469,7 +488,7 @@ constructor(
     /* Ezekial Lovecraft (fishing shop) */
 
     private fun ProtectedAccess.wantsLovecraft(): Boolean =
-        stage in PAGES until PAGE_FIXED && !hasAnywhere(SlugObjs.page2)
+        stage in PAGES until FIGHT && !hasAnywhere(SlugObjs.page2)
 
     private suspend fun ProtectedAccess.talkLovecraft(npc: Npc) {
         val space = inv.hasFreeSpace()
@@ -507,7 +526,7 @@ constructor(
     /* The Mayor's study desk */
 
     private suspend fun ProtectedAccess.searchDesk() {
-        if (stage !in PAGES until FIGHT || hasAnywhere(SlugObjs.page1) || vars[SlugVarbits.fixed_page] == 1) {
+        if (stage !in PAGES until FIGHT || hasAnywhere(SlugObjs.page1)) {
             section(null, "Opening Hobb's desk again")
             return
         }

@@ -1042,3 +1042,43 @@
 2	line	Player	Right, no problem. Well, I'll see you soon.
 2	line	Sir Tiffy Cashien	Ta ta, old bean.
 1	option	Something else.
+# Ezekial Lovecraft's standard dialogue, from the OSRS Wiki page "Transcript:Ezekial Lovecraft" (same tool and edits).
+0	section	Talking to Ezekial Lovecraft
+1	line	Ezekial Lovecraft	Well hello there; welcome to our little village. Pray, stay awhile.
+1	select	Select an Option
+1	option	You know, you sound just like the mayor?
+2	line	Player	You know, you sound just like the mayor?
+2	line	Ezekial Lovecraft	Really? That's the nicest thing anyone has ever said.
+2	line	Ezekial Lovecraft	I admire him a great deal. He works so hard for this town.
+2	line	Player	You look like him as well?
+2	line	Ezekial Lovecraft	Hmm, I don't think I do.
+2	line	Player	No really, what with the unhealthy skin tone and bulging eyes. The resemblance is uncanny.
+2	line	Ezekial Lovecraft	Well, I haven't spoken to him in a while. I don't get out much.
+2	line	Player	I can see why.
+2	line	Ezekial Lovecraft	Maybe the Mayor has finally seen how much I admire him and has grown to admire me?
+2	line	Player	Anything's possible I suppose. Wait a minute, you mean you've always looked that odd?
+2	line	Ezekial Lovecraft	Hey, I resent that!
+2	line	Player	I'm sorry, it's just... Nevermind.
+2	action	above
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Ezekial Lovecraft	I supply the local fishermen with the tools and bait they need to do their job.
+2	line	Player	Interesting. Have you been doing it long?
+2	line	Ezekial Lovecraft	Why yes, all of my life. I took over from my father, who inherited the business from his father and so on.
+2	line	Ezekial Lovecraft	In fact, there have been Lovecraft's selling bait for over ten generations.
+2	line	Player	Wow, that's some lineage.
+2	line	Ezekial Lovecraft	Oh yes, we have a long and interesting family history. For one reason or another the Lovecraft's have always been bait sellers or writers.
+2	line	Player	Hmm, yes well. I'm sure it's all fascinating, but I...
+2	line	Ezekial Lovecraft	Oh very, very fascinating, for instance my great grandfather Howard...
+2	line	Player	Yawn. Oh, I'm sorry but I really must be getting on. I think my giraffe needs feeding.
+2	line	Ezekial Lovecraft	Your?
+2	line	Player	Giraffe. Sorry, but he gets cranky without enough sugar. Bye now!
+2	line	Ezekial Lovecraft	Oh right, goodbye.
+2	action	end
+1	option	Can I buy some fishing supplies please?
+2	line	Player	Can I buy some fishing supplies please?
+2	action	
+1	option	You are a bit too strange for me. Bye.
+2	line	Player	You are a bit too strange for me. Bye.
+2	line	Ezekial Lovecraft	Sniff. Yes, everyone says that.
+2	action	end
