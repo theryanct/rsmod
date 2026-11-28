@@ -2684,3 +2684,9 @@ coords = '2_50_148_30_51'
 [[spawn]]
 npc = 'tog_light_creature'
 coords = '2_50_148_24_50'
+
+# Enlightened Journey: Assistant Marrow at the Castle Wars balloon (multinpc, shown once the
+# route is opened; Wiki map 2459,3108).
+[[spawn]]
+npc = 'zep_multi_assistant_cast'
+coords = '0_38_48_30_35'

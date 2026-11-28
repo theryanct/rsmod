@@ -31,6 +31,7 @@ import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.eaglespeak.EaglesPeak.Companion.EAGLES_PEAK
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.ELEMENTAL_WORKSHOP_I
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
+import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.ENLIGHTENED_JOURNEY
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -154,6 +155,7 @@ public object BuiltQuests {
             EAGLES_PEAK,
             ELEMENTAL_WORKSHOP_I,
             ELEMENTAL_WORKSHOP_II,
+            ENLIGHTENED_JOURNEY,
             ERNEST,
             FAIRYTALE_I,
             FAMILY_CREST,

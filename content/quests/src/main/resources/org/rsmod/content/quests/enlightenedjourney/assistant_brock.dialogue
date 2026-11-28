@@ -1,0 +1,14 @@
+# Generated from the OSRS Wiki page "Transcript:Assistant Brock" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Assistant Brock	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	option	Yes.
+2	action	
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Assistant Brock	I am Assistant Brock. I serve under Auguste as his number two assistant.
+2	line	Assistant Brock	Do you want to use the balloon?
+2	option	Yes.
+3	action	above
+2	option	No.
+3	line	Player	No.
+3	action	end

@@ -1,0 +1,19 @@
+# Generated from the OSRS Wiki page "Transcript:Assistant Le Smith" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Assistant Le Smith	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	select	Select an Option
+1	option	Yes.
+2	action	
+1	option	No.
+2	line	Player	No.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Assistant Le Smith	I am Assistant Le Smith. I used to work as a glider pilot, but they kicked me off.
+2	line	Player	Why?
+2	line	Assistant Le Smith	They said I was too full of hot air.
+2	line	Assistant Le Smith	Do you want to use the balloon?
+2	select	Select an Option
+2	option	Yes.
+3	action	above
+2	option	No.
+3	action	above
