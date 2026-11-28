@@ -1,0 +1,60 @@
+name: Batch boot
+
+# Full CI for integration batches (and main): downloads the game cache INSIDE the runner (transient,
+# never cached, never uploaded), packs it, builds the server install and boot-tests it headless.
+# Uploads ONLY the compiled server install (code; this repo is public). The laptop deploy downloads
+# that artifact and re-packs its local cache only when cache inputs changed.
+on:
+  push:
+    branches:
+      - 'integ/**'
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: batch-boot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+        with:
+          validate-wrappers: true
+
+      # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
+      - name: Install (cache download + packCache)
+        run: ./gradlew install --console=plain
+
+      - name: Build server install
+        run: ./gradlew :server:app:installDist --console=plain
+
+      - name: Headless boot test
+        run: bash tools/ci/boot-test.sh boot.log
+
+      - name: Boot log excerpt (no cache data)
+        if: failure()
+        run: grep -nE 'Exception|Caused by|already registered|Loaded|Bound' boot.log | head -80 || true
+
+      # Code only: the install dir (jars + start scripts). Never .data (cache, rsa key, saves).
+      - name: Upload server install
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-install-${{ github.sha }}
+          path: server/app/build/install/app
+          retention-days: 3
+          if-no-files-found: error

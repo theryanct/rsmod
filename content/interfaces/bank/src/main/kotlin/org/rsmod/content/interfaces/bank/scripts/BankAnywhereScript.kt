@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.modlevels
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.events.DigRequest
 import org.rsmod.api.player.events.ToolBeltOpenRequest
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -39,6 +40,7 @@ constructor(
                     IfButtonOp.Op2 -> player.bankAnywhere()
                     IfButtonOp.Op3 -> player.sortInventory()
                     IfButtonOp.Op4 -> eventBus.publish(ToolBeltOpenRequest(player))
+                    IfButtonOp.Op5 -> eventBus.publish(DigRequest(player))
                     else -> Unit
                 }
             }
