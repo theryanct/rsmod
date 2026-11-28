@@ -74,3 +74,77 @@ loot	rock_sample1	1	1	3	11	0
 
 pickpocket	Villager	feud_villager_1_1,feud_villager_1_2,feud_villager_1_3,feud_villager_2_1,feud_villager_2_2,feud_villager_2_3,feud_villager_3_1,feud_villager_3_2,feud_villager_3_3	30	8.0	75	240	8	2
 loot	coins	5	5	1	1	1
+
+# Batch C (2026-11-28): generator-skipped Wiki targets. Gnome child / Knight of Varlamore have no Wiki success
+# chart (stand-in: Gnome 33/140, Knight of Ardougne 50/240). Port Roberts stalls: the generator logged "stall
+# without loc ids"; they don't deplete (Wiki), so no empty loc and the generator's default 4-tick cooldown.
+# Silver stall's Medallion fragment (quest-conditional) is not modelled.
+
+pickpocket	Gnome child	gnomechildgreen,gnomechildblue,gnomechild	75	133.5	33	140	8	1
+loot	arrow_shaft	2	4	7	16	0
+loot	coins	300	300	15	64	0
+loot	swamp_toad	1	1	3	16	0
+loot	gold_ore	1	1	1	16	0
+loot	earthrune	1	1	5	128	0
+loot	king_worm	1	1	3	128	0
+loot	fire_orb	1	1	1	64	0
+
+pickpocket	Knight of Varlamore	varlamore_knight_m_1,varlamore_knight_m_2,varlamore_knight_m_3,varlamore_knight_f_1,varlamore_knight_f_2,varlamore_knight_f_3	55	84.3	50	240	8	3
+loot	coins	50	50	1	1	1
+
+stall	Veg stall (Port Roberts)	port_roberts_market_stall_veg	2	5.0	4	-
+loot	potato	1	1	3	10	0
+loot	cabbage	1	1	1	5	0
+loot	onion	1	1	1	5	0
+loot	tomato	1	1	1	5	0
+loot	garlic	1	1	1	10	0
+
+stall	Silk stall (Port Roberts)	port_roberts_market_stall_silk	20	24.0	4	-
+loot	silk	1	1	1	1	1
+
+stall	Fur stall (Port Roberts)	port_roberts_market_stall_fur	35	38.5	4	-
+loot	fur	1	1	7	8	0
+loot	grey_wolf_fur	1	1	1	8	0
+
+stall	Fish stall (Port Roberts)	port_roberts_market_stall_fish	42	49.5	4	-
+loot	raw_salmon	1	1	85	128	0
+loot	raw_tuna	1	1	31	128	0
+loot	raw_lobster	1	1	3	64	0
+loot	raw_swordtip_squid	1	1	7	256	0
+loot	raw_giant_krill	1	1	1	64	0
+loot	raw_haddock	1	1	1	256	0
+
+stall	Silver stall (Port Roberts)	port_roberts_market_stall_silver	50	80.0	4	-
+loot	silver_ore	1	1	3	5	0
+loot	silver_bar	1	1	3	10	0
+loot	tiara	1	1	1	10	0
+
+stall	Spice stall (Port Roberts)	port_roberts_market_stall_spice	65	110.0	4	-
+loot	spicespot	1	1	1	1	1
+
+stall	Gem stall (Port Roberts)	port_roberts_market_stall_gems	75	129.5	4	-
+loot	uncut_sapphire	1	1	35	64	0
+loot	sapphire	1	1	35	128	0
+loot	uncut_emerald	1	1	17	192	0
+loot	emerald	1	1	17	384	0
+loot	uncut_ruby	1	1	5	192	0
+loot	ruby	1	1	5	384	0
+loot	uncut_diamond	1	1	1	192	0
+loot	diamond	1	1	1	384	0
+
+stall	Ore stall (Port Roberts)	port_roberts_market_stall_ore	82	191.0	4	-
+loot	iron_ore	1	1	1	3	0
+loot	coal	1	1	1	5	0
+loot	silver_ore	1	1	2	15	0
+loot	gold_ore	1	1	2	15	0
+loot	mithril_ore	1	1	2	15	0
+loot	adamantite_ore	1	1	4	75	0
+loot	runite_ore	1	1	1	75	0
+
+stall	Cannonball stall	port_roberts_market_stall_cball	87	223.0	4	-
+loot	bronze_cannonball	1	1	79	256	0
+loot	iron_cannonball	1	1	1	4	0
+loot	mcannonball	1	1	7	32	0
+loot	mithril_cannonball	1	1	3	32	0
+loot	adamant_cannonball	1	1	3	32	0
+loot	rune_cannonball	1	1	1	32	0

@@ -1,4 +1,5 @@
 store	item	reason	detail
+Aemad's Adventuring Supplies.		no inv matches the store by name; container inv	werewolfstore1_uim
 Agility Arena Store		non-coin currency (not supported yet)	brimhaven voucher
 Agmundi Quality Clothes		no usable stock	
 Agmundi Quality Clothes	Shirt (lilac)	skipped stock line	obj=None stock=3
@@ -11,11 +12,15 @@ Agmundi Quality Clothes	Trousers (blue)	skipped stock line	obj=None stock=3
 Agmundi Quality Clothes	Trousers (lilac)	skipped stock line	obj=None stock=3
 Agmundi Quality Clothes	Woven top (blue)	skipped stock line	obj=None stock=3
 Agmundi Quality Clothes	Woven top (yellow)	skipped stock line	obj=None stock=3
+Al Kharid General Store		no inv matches the store by name; container inv	piscarilius_generalstore_gim
 Aleck's Hunter Emporium.	Net trap (item)	skipped stock line	obj=None stock=25
+Ali's Discount Wares.		no inv matches the store by name; container inv	league_trailblazer_varrock_armour_shop
 Ali's Discount Wares.	Desert top (overcoat)	skipped stock line	obj=None stock=25
 Alliance Supplies	Quartermaster (The Fractured Archive)	owner has no npc id with a Trade op	
 Alry the Angler's Angling Accessories		non-coin currency (not supported yet)	molch pearl
 Apothecary's Potions	Apothecary	owner has no npc id with a Trade op	
+Arhein's General Goods		no inv matches the store by name; container inv	werewolfstore1_gim
+Arnold's Eclectic Supplies.		no inv matches the store by name; container inv	ahoy_generalshop
 Atlazora's Rest		no usable stock	
 Atlazora's Rest	Beer	skipped stock line	obj=beer stock=inf
 Atlazora's Rest	Cider	skipped stock line	obj=cider stock=inf
@@ -41,20 +46,29 @@ Auburn Pub	Stew	skipped stock line	obj=stew stock=inf
 Auburn Pub	Sunbeam ale	skipped stock line	obj=sunbeam_ale stock=inf
 Auburn Pub	Vodka	skipped stock line	obj=vodka stock=inf
 Auburn Pub	Whisky	skipped stock line	obj=whisky stock=inf
+Bandit Duty Free		no inv matches the store by name; container inv	ranging_guild_armourshop_skillcape_trimmed
 Barbarian Assault Reward Shop	Commander Connad	owner has no npc id with a Trade op	
-Bea's Hunting Gear	Farmer Bea	owner has no npc id with a Trade op	
+Barkers' Haberdashery		no inv matches the store by name; container inv	brew_reward_shop
+Bea's Hunting Gear	Farmer Bea	hand-written content trades with this owner	
 Beach Cocktails	Cocktail seller	owner has no npc id with a Trade op	
 Beach Kit	Romettini	owner has no npc id with a Trade op	
+Blair's Armour		no inv matches the store by name; container inv	deadman_armourshop
 Blue Moon Inn	Bartender (Blue Moon Inn)	owner has no npc id with a Trade op	
 Blurberry Bar	Barman (Blurberry Bar)	owner not spawned and page has no map coords	
+Bob's Brilliant Axes.	Bob	hand-written content trades with this owner	
+Bolkoy's Village Shop		no inv matches the store by name; container inv	keldagrim_general_shop
 Bounty Hunter Shop (Deadman Mode)	Emblem Trader	owner has no npc id with a Trade op	
 Bounty Hunter Shop (historical)	Emblem Trader	owner has no npc id with a Trade op	
 Bounty Hunter Store	Emblem Trader	owner has no npc id with a Trade op	
+Branwen's Farming Shop		no inv matches the store by name; container inv	magearena_runeshop_uim
+Brian's Archery Supplies.		no inv matches the store by name; container inv	forestry_shop_log_storage
 Brimhaven Agility Arena Ticket Exchange		non-coin currency (not supported yet)	agility arena ticket (discontinued)
 Bunbridge General Store	Shop keeper (2020 Easter event)	owner has no npc id with a Trade op	
 Castle Wars Ticket Exchange		non-coin currency (not supported yet)	castle wars ticket
+Construction supplies	Sawmill operator	owner not spawned and page has no map coords	
 Contraband yak produce.	Vanligga Gastfrihet	owner has no npc id with a Trade op	
 Dancing Donkey Inn	Bartender (Dancing Donkey Inn)	owner has no npc id with a Trade op	
+Darkmeyer General Store		no inv matches the store by name; container inv	werewolfgeneralstore_tblr
 Darkmeyer Seamstress	Vyre noble blazer (grey)	skipped stock line	obj=None stock=10
 Darkmeyer Seamstress	Vyre noble blazer (purple)	skipped stock line	obj=None stock=10
 Darkmeyer Seamstress	Vyre noble blazer (red)	skipped stock line	obj=None stock=10
@@ -82,13 +96,19 @@ Darkmeyer Seamstress	Vyre noble vest (red)	skipped stock line	obj=None stock=10
 Dead Man's Chest	Bartender (Dead Man's Chest)	owner has no npc id with a Trade op	
 Deadman Reward Store		non-coin currency (not supported yet)	deadman points
 Death (shop)	Death (NPC)	owner has no npc id with a Trade op	
-Deepfin Inn	Brikka	owner has no npc id with a Trade op	
-Deepfin Point Ore Exchange	Korgan	owner has no npc id with a Trade op	
+Deepfin Inn		no usable stock	
+Deepfin Inn	Beer	skipped stock line	obj=beer stock=inf
+Deepfin Inn	Cider	skipped stock line	obj=cider stock=inf
+Deepfin Inn	Dwarven stout	skipped stock line	obj=dwarven_stout stock=inf
+Deepfin Inn	Jug of wine	skipped stock line	obj=jug_wine stock=inf
+Deepfin Inn	Kebab	skipped stock line	obj=kebab stock=inf
+Deepfin Inn	Meat pie	skipped stock line	obj=meat_pie stock=inf
+Deepfin Inn	Stew	skipped stock line	obj=stew stock=inf
+Deepfin Inn	Vodka	skipped stock line	obj=vodka stock=inf
+Deepfin Inn	Whisky	skipped stock line	obj=whisky stock=inf
+Diango's Toy Store		no inv matches the store by name; container inv	deadman_archeryshop2_skillcape
 Diango's Toy Store	Beach boxing gloves (pink)	skipped stock line	obj=None stock=5
 Diango's Toy Store	Beach boxing gloves (yellow)	skipped stock line	obj=None stock=5
-Diango's Toy Store	Painted kiteshield	skipped stock line	obj=None stock=30
-Diango's Toy Store	Painted shortbow	skipped stock line	obj=None stock=30
-Diango's Toy Store	Painted shortsword	skipped stock line	obj=None stock=30
 Dodgy Mike's Second Hand Clothing.	Pirate bandana (blue)	skipped stock line	obj=None stock=20
 Dodgy Mike's Second Hand Clothing.	Pirate bandana (brown)	skipped stock line	obj=None stock=20
 Dodgy Mike's Second Hand Clothing.	Pirate bandana (red)	skipped stock line	obj=None stock=20
@@ -103,29 +123,44 @@ Dodgy Mike's Second Hand Clothing.	Stripy pirate shirt (brown)	skipped stock lin
 Dodgy Mike's Second Hand Clothing.	Stripy pirate shirt (red)	skipped stock line	obj=None stock=10
 Dom Onion's Reward Shop	Dominic Onion	owner has no npc id with a Trade op	
 Dragon Inn	Bartender (Dragon Inn)	owner has no npc id with a Trade op	
-Durrik's Goods	Durrik	owner has no npc id with a Trade op	
+Durrik's Goods	Durrik	owner not spawned and page has no map coords	
 Dusuri's Star Shop		non-coin currency (not supported yet)	stardust
-Efaritay's Supplies	Efaritay Hallow	owner has no npc id with a Trade op	
-Elder Blunn's Spear and Shield Stall	Elder Blunn	owner has no npc id with a Trade op	
-Elder Coco's Crafting Stall	Elder Coco	owner has no npc id with a Trade op	
-Elder Krill's Fishing Stall	Elder Krill	owner has no npc id with a Trade op	
-Elder Raley's Herblore Stall	Mag	owner has no npc id with a Trade op	
-Elder Reggle's Farming Shop	Elder Reggle	owner has no npc id with a Trade op	
-Elder Strom's Hunting Stall	Elder Strom	owner has no npc id with a Trade op	
+Dwarven shopping store		no inv matches the store by name; container inv	ranging_guild_armourshop_skillcape
+Edgeville General Store		no inv matches the store by name; container inv	upassgeneralshop_gim
+Efaritay's Supplies		no usable stock	
+Efaritay's Supplies	Blisterwood flail	skipped stock line	obj=blisterwood_flail stock=inf
+Efaritay's Supplies	Blisterwood sickle	skipped stock line	obj=blisterwood_sickle stock=inf
+Efaritay's Supplies	Blisterwood sickle (e)	skipped stock line	obj=blisterwood_sickle_enhanced stock=inf
+Efaritay's Supplies	Hallowed flail	skipped stock line	obj=hallowed_flail stock=inf
+Efaritay's Supplies	Ivandis flail	skipped stock line	obj=ivandis_flail stock=inf
+Efaritay's Supplies	Rod of Ivandis	skipped stock line	obj=None stock=inf
+Efaritay's Supplies	Silver sickle	skipped stock line	obj=silver_sickle stock=inf
+Efaritay's Supplies	Silver sickle (b)	skipped stock line	obj=silver_sickle_blessed stock=inf
+Efaritay's Supplies	Sunspear	skipped stock line	obj=sunspear stock=inf
+Elder Blunn's Spear and Shield Stall		no inv matches the store by name; container inv	deadman_craftingshop2
+Elder Krill's Fishing Stall		no inv matches the store by name; container inv	deadman_fishingshop
+Elder Reggle's Farming Shop		no inv matches the store by name; container inv	magearena_runeshop_gim
+Elder Strom's Hunting Stall	Elder Strom	owner not spawned and page has no map coords	
 Emelio's Kebab Shop	Emelio	owner has no npc id with a Trade op	
-Events Reward Shop	Nevet	owner has no npc id with a Trade op	
+Events Reward Shop		non-coin currency (not supported yet)	event points
+Fairy Fixit's Fairy Enchantment		no inv matches the store by name; container inv	dt2_vault_shop
+Falador General Store		no inv matches the store by name; container inv	regicide_general_shop_2
 Falador Party Room	Lucy	owner has no npc id with a Trade op	
 Falador Party Room	Megan	owner has no npc id with a Trade op	
 Fancy Clothes Store	Priest gown (bottom)	skipped stock line	obj=None stock=3
 Fancy Clothes Store	Priest gown (top)	skipped stock line	obj=None stock=3
 Farmer Gricoller's Rewards	Farmer Gricoller	owner has no npc id with a Trade op	
 Fight Arena Bar	Khazard barman	owner has no npc id with a Trade op	
-Flakes 'n' Flotsam	Spirit Angler (Reward pool)	owner has no npc id with a Trade op	
+Filamina's Wares		no inv matches the store by name; container inv	skill_guide_thieving_stalls
+Flakes 'n' Flotsam		non-coin currency (not supported yet)	spirit flakes
+Floria's Fashion		no inv matches the store by name; container inv	deadman_lletyaarcheryshop1
+Flosi's Fishmongers		no inv matches the store by name; container inv	warguild_food_shop_uim
 Flying Horse Inn	Bartender (Flying Horse Inn)	owner has no npc id with a Trade op	
 Forester's Arms	Bartender (Forester's Arms)	owner has no npc id with a Trade op	
 Forestry Shop		non-coin currency (not supported yet)	anima-infused bark
 Gabooty's Tai Bwo Wannai Cooperative.	Gabooty	owner has no npc id with a Trade op	
 Gabooty's Tai Bwo Wannai Drinky Store.	Gabooty	owner has no npc id with a Trade op	
+Garden Centre		no inv matches the store by name; container inv	kebos_farming_seed_iron_shop
 Garden Centre	Fancy hedge (bagged)	skipped stock line	obj=None stock=20
 Garden Centre	Nice hedge (bagged)	skipped stock line	obj=None stock=20
 Garden Centre	Small box hedge (bagged)	skipped stock line	obj=None stock=20
@@ -133,28 +168,54 @@ Garden Centre	Tall box hedge (bagged)	skipped stock line	obj=None stock=20
 Garden Centre	Tall fancy hedge (bagged)	skipped stock line	obj=None stock=20
 Garden Centre	Thorny hedge (bagged)	skipped stock line	obj=None stock=20
 Garden Centre	Topiary hedge (bagged)	skipped stock line	obj=None stock=20
-Garlic Cocktail Supply	Werewolf (Darkmeyer)	owner has no npc id with a Trade op	
+Garlic Cocktail Supply	Werewolf (Darkmeyer)	owner spawned elsewhere under a non-Trade id	
+General Store (Canifis)		no inv matches the store by name; container inv	generalshop9_easter
+Gerrant's Fishy Business.		no inv matches the store by name; container inv	deadman_shantayshop
 Giants' Foundry Reward Shop	Kovac	owner has no npc id with a Trade op	
 Grace's Graceful Clothing		non-coin currency (not supported yet)	mark of grace
+Greengrocer of Miscellania		no inv matches the store by name; container inv	warguild_food_shop_gim
+Guinevere's Dyes		no inv matches the store by name; container inv	magicguildshop2_skillcape
+Gunslik's Assorted Items		no inv matches the store by name; container inv	fortis_shop_general_league_6
+Gwyn's Mining Emporium		no inv matches the store by name; container inv	magicguildshop2_skillcape_trimmed
 Hair of the Dog		no usable stock	
 Hair of the Dog	Moonlight mead	skipped stock line	obj=moonlight_mead stock=∞
 Hair of the Dog	Pickled brain	skipped stock line	obj=fenk_brain stock=∞
+Happy Heroes' H'emporium.		no inv matches the store by name; container inv	kourendgemstall_gim
 Hefin Inn	Eira	owner has no npc id with a Trade op	
-Henderson's Catch of the Day	Henderson	owner has no npc id with a Trade op	
+Henderson's Catch of the Day		no inv matches the store by name; container inv	gotr_reward_shop_law
+Hendor's Awesome Ores		no inv matches the store by name; container inv	deadman_axeshop
+Herquin's Gems.		no inv matches the store by name; container inv	gemshop_uim
 Honest Jimmy's House of Stuff		non-coin currency (not supported yet)	pieces of eight
+Ifaba's General Store		no inv matches the store by name; container inv	deadman_adventureshop
+Imia's Supplies		no inv matches the store by name; container inv	deadman_pest_archery_store
 Imia's Supplies	Net trap (item)	skipped stock line	obj=None stock=25
 Initiate Temple Knight Armoury	Sir Tiffy Cashien	owner has no npc id with a Trade op	
-Island Fishmonger	misc_fish_monger	npc already trades for another store	
-Island Greengrocer	misc_veg_monger	npc already trades for another store	
+Irksol (shop)		no inv matches the store by name; container inv	potion_store_temp_inv
+Ishmael's Fish He Sells		no inv matches the store by name; container inv	gotr_reward_shop_all
+Island Fishmonger	etc_fish_monger	npc already trades for another store	
+Island Greengrocer	etc_veg_monger	npc already trades for another store	
 Ivan's Supplies	Ivan Strom	owner not spawned and page has no map coords	
+Jennifer's General Supplies		no inv matches the store by name; container inv	upassgeneralshop
+Jiminua's Jungle Store.		no inv matches the store by name; container inv	generalshop2
 Jolly Boar Inn	Bartender (Jolly Boar Inn)	owner has no npc id with a Trade op	
+Jukat (shop)		no inv matches the store by name; container inv	deadman_mm_scimitar_shop2
 Justine's stuff for the Last Shopper Standing		non-coin currency (not supported yet)	points
+Karamja General Store		no inv matches the store by name; container inv	generalshop7
+Karamja Wines, Spirits, and Beers.		no inv matches the store by name; container inv	silvershop_uim
+Keepa Kettilon's store		no inv matches the store by name; container inv	deadman_legsshop
+Kenelme's Wares		no inv matches the store by name; container inv	deadman_helmetshop
+Khazard General Store		no inv matches the store by name; container inv	league_3_generalshop1
+King Narnode's Royal Seed Pods		no inv matches the store by name; container inv	shipyard_shop_gim
 King's Axe Inn	Barman (King's Axe Inn)	owner has no npc id with a Trade op	
 Kjut's Kebabs	Kjut	owner has no npc id with a Trade op	
-Kourend Castle Baker's Stall.	baker_merchant_ardougne2	npc already trades for another store	
+Kourend Castle Baker's Stall.	baker_merchant	npc already trades for another store	
 Laughing Miner Pub	Barmaid	owner has no npc id with a Trade op	
 Leagues Reward Shop		non-coin currency (not supported yet)	league points
+Legends Guild General Store.		no inv matches the store by name; container inv	deadman_kourendgemstall
 Leprechaun Larry's Farming Supplies.	Rock (elemental)	skipped stock line	obj=None stock=3
+Little Munty's Little Shop		no inv matches the store by name; container inv	roguesden_shop_skillcape
+Little Shop of Horace		no inv matches the store by name; container inv	league_trailblazer_generalshop1
+Lliann's Wares		no inv matches the store by name; container inv	lletyaarcheryshop_uim
 Lliann's Wares	Crystal crown (Ithell)	skipped stock line	obj=None stock=3
 Lliann's Wares	Elven skirt (white)	skipped stock line	obj=None stock=100
 Lliann's Wares	Elven skirt (yellow)	skipped stock line	obj=None stock=100
@@ -162,9 +223,16 @@ Lliann's Wares	Elven top (white vest)	skipped stock line	obj=None stock=100
 Lliann's Wares	Elven top (white)	skipped stock line	obj=None stock=100
 Lliann's Wares	Elven top (yellow vest)	skipped stock line	obj=None stock=100
 Lliann's Wares	Elven top (yellow)	skipped stock line	obj=None stock=100
+Logava Gricoller's Cooking Supplies		no inv matches the store by name; container inv	tzhaar_shop_oreandgem_uim
+Lost Property shop	Chris	owner not spawned and page has no map coords	
+Lost Property shop	Perdu	owner not spawned and page has no map coords	
 Lovecraft's Tackle	Ezekial Lovecraft	owner has no npc id with a Trade op	
+Lumbridge Blacksmith		no inv matches the store by name; container inv	lletyaarcheryshop_gim
+Lumbridge General Store	Shop assistant (Lumbridge)	hand-written content trades with this owner	
+Lumbridge General Store	Shop keeper (Lumbridge)	hand-written content trades with this owner	
 Mahogany Homes Reward Shop	Amy	owner has no npc id with a Trade op	
 Mairin's Market		non-coin currency (not supported yet)	mermaid's tear
+Martin Thwait's Lost and Found.		no inv matches the store by name; container inv	werewolfgeneralstore
 Mining Guild Mineral Exchange		non-coin currency (not supported yet)	unidentified minerals
 Miscellanian Clothes Shop	Shirt (lilac)	skipped stock line	obj=None stock=3
 Miscellanian Clothes Shop	Shirt (yellow)	skipped stock line	obj=None stock=3
@@ -177,10 +245,19 @@ Miscellanian Clothes Shop	Trousers (lilac)	skipped stock line	obj=None stock=3
 Miscellanian Clothes Shop	Woven top (blue)	skipped stock line	obj=None stock=3
 Miscellanian Clothes Shop	Woven top (yellow)	skipped stock line	obj=None stock=3
 Mixology Rewards	Supervisor Lalo	owner has no npc id with a Trade op	
+Moon Clan General Store.		no inv matches the store by name; container inv	werewolfstore1_iron
+Multicannon parts for sale		no inv matches the store by name; container inv	deadman_skirtshop
 Multicannon parts for sale	Dwarf cannon set	skipped stock line	obj=set_cannon stock=inf
-Myreque's Rest	Veliaf Hurtz	owner has no npc id with a Trade op	
+Myreque's Rest		no usable stock	
+Myreque's Rest	Beer	skipped stock line	obj=beer stock=inf
+Myreque's Rest	Meat pie	skipped stock line	obj=meat_pie stock=inf
 Mysterious Hallowed Goods		non-coin currency (not supported yet)	hallowed mark
+Mysterious Stranger (shop)		no inv matches the store by name; container inv	razmirebuildingstore_iron
+Myths' Guild Armoury		no inv matches the store by name; container inv	shipyard_shop_iron
+Myths' Guild Herbalist		no inv matches the store by name; container inv	deadman_memberstaffshop
 Nardah Hunter Shop.	Net trap (item)	skipped stock line	obj=None stock=25
+Nathifa's Bake Stall.		no inv matches the store by name; container inv	deadman_scimitarshop
+Ned's Handmade Rope (100% Wool)		no inv matches the store by name; container inv	shipyard_shop_uim
 Nemus Retreat (pub)		no usable stock	
 Nemus Retreat (pub)	Axeman's folly	skipped stock line	obj=axemans_folly stock=inf
 Nemus Retreat (pub)	Beer	skipped stock line	obj=beer stock=inf
@@ -192,26 +269,29 @@ Nemus Retreat (pub)	Stew	skipped stock line	obj=stew stock=inf
 Nemus Retreat (pub)	Sunbeam ale	skipped stock line	obj=sunbeam_ale stock=inf
 Nemus Retreat (pub)	Vodka	skipped stock line	obj=vodka stock=inf
 Nemus Retreat (pub)	Whisky	skipped stock line	obj=whisky stock=inf
+Obli's General Store.		no inv matches the store by name; container inv	generalshop3
 Old Man Ral's Supplies	Old Man Ral	owner has no npc id with a Trade op	
+Oziach (shop)		no inv matches the store by name; container inv	silvershop_gim
 Paramaya Inn	Kaleb Paramaya	owner has no npc id with a Trade op	
+Pelters' Veg Stall	Fadli	owner has no npc id with a Trade op	
+Pelters' Veg Stall	Tramp (pillory)	owner has no npc id with a Trade op	
+Perry's Chop-chop Shop		no inv matches the store by name; container inv	memberstaffshop_uim
 Petrified Pete's Ore Shop		non-coin currency (not supported yet)	volcanic mine points
 Pickaxe-Is-Mine	Sune	owner has no npc id with a Trade op	
-Port Roberts Cannonball Stall	Iron Bill	owner has no npc id with a Trade op	
-Port Roberts Fish Stall	Gregory	owner has no npc id with a Trade op	
-Port Roberts Fur Stall	Perdie	owner has no npc id with a Trade op	
-Port Roberts Gem Stall	Eleanor	owner has no npc id with a Trade op	
-Port Roberts General Store	Shopkeeper (Port Roberts)	owner has no npc id with a Trade op	
-Port Roberts Ore Stall	Delf	owner has no npc id with a Trade op	
-Port Roberts Silk Stall	Doria	owner has no npc id with a Trade op	
-Port Roberts Silver Stall	Amos	owner has no npc id with a Trade op	
-Port Roberts Spice Stall	Samir	owner has no npc id with a Trade op	
-Port Roberts Veg Stall	Marla (Port Roberts)	owner has no npc id with a Trade op	
+Port Roberts Cannonball Stall		no inv matches the store by name; container inv	anma_shop_uim
+Port Roberts Fish Stall		no inv matches the store by name; container inv	darkruneshop_crap_uim
+Port Roberts Fur Stall		no inv matches the store by name; container inv	darkruneshop_crap_gim
+Prifddinas General Store		no inv matches the store by name; container inv	upassgeneralshop_uim
+Prifddinas Herbal Supplies		no inv matches the store by name; container inv	memberstaffshop_gim
+Prifddinas Spice Stall		no inv matches the store by name; container inv	pvpa_shop_inv
 Proselyte Temple Knight Armoury	Sir Tiffy Cashien	owner has no npc id with a Trade op	
-Prospector Percy's Nugget Shop		non-coin currency (not supported yet)	golden nugget
+Prospector Percy's Nugget Shop	Prospector Percy	hand-written content trades with this owner	
 PvP Arena Rewards		non-coin currency (not supported yet)	points
+Quartermaster's Stores		no inv matches the store by name; container inv	piscarilius_generalstore_iron
 Raetul and Co's Cloth Store.	Linen (Icthlarin's Little Helper)	skipped stock line	obj=None stock=14
 Raetul and Co's Cloth Store.	Linen (Icthlarin's Little Helper)	skipped stock line	obj=None stock=20
 Ranging Guild Ticket Exchange		non-coin currency (not supported yet)	archery ticket
+Rasolo the Wandering Merchant		no inv matches the store by name; container inv	generalshop6
 Rasolo the Wandering Merchant	Poison (item)	skipped stock line	obj=None stock=1
 Rasolo the Wandering Merchant	Shantay pass (item)	skipped stock line	obj=None stock=1
 Rat & Bat	Carl	owner has no npc id with a Trade op	
@@ -222,12 +302,33 @@ Ratpit bar (Port Sarim)	Barman (Ratpit bar)	owner has no npc id with a Trade op
 Ratpit bar (Varrock)	Barman (Ratpit bar)	owner has no npc id with a Trade op	
 Razmire Builders Merchants.	Razmire Keelgan	owner has no npc id with a Trade op	
 Razmire General Store.	Razmire Keelgan	owner has no npc id with a Trade op	
+Regath's Wares		no inv matches the store by name; container inv	generalshop8
+Rellekka Longhall Bar		no inv matches the store by name; container inv	ardougnegemstall_uim
+Rimmington General Store		no inv matches the store by name; container inv	regicide_general_shop
 Rising Sun Inn	Emily	owner has no npc id with a Trade op	
 Rising Sun Inn	Kaylee	owner has no npc id with a Trade op	
 Rising Sun Inn	Tina	owner has no npc id with a Trade op	
+Rufus' Meat Emporium		no inv matches the store by name; container inv	gemshop_gim
 Rusty Anchor Inn	Bartender (Rusty Anchor Inn)	owner has no npc id with a Trade op	
-Seb's Shipyard Supplies	Shipwright Seb	owner has no npc id with a Trade op	
+Sawmill	Sawmill operator	owner not spawned and page has no map coords	
+Sawmill	auburn_sawmill_operator	npc already trades for another store	
+Sawmill	prif_sawmill_operator	npc already trades for another store	
+Shantay Pass Shop	Shantay pass (item)	skipped stock line	obj=None stock=500
 Shop of Distaste	Fadli	owner has no npc id with a Trade op	
+Slayer Equipment (shop)	Achtryn	owner not spawned and page has no map coords	
+Slayer Equipment (shop)	Aya	owner not spawned and page has no map coords	
+Slayer Equipment (shop)	Fungicide spray	skipped stock line	obj=None stock=50
+Slayer Equipment (shop)	Kuradal	owner not spawned and page has no map coords	
+Slayer Equipment (shop)	Mortimer	owner not spawned and page has no map coords	
+Slayer Equipment (shop)	Spria	owner not spawned and page has no map coords	
+Slayer Equipment (shop)	Steve	owner not spawned and page has no map coords	
+Slayer Rewards		non-coin currency (not supported yet)	points
+Slayer Rewards	Achtryn	owner not spawned and page has no map coords	
+Slayer Rewards	Aya	owner not spawned and page has no map coords	
+Slayer Rewards	Kuradal	owner not spawned and page has no map coords	
+Slayer Rewards	Mortimer	owner not spawned and page has no map coords	
+Slayer Rewards	Spria	owner not spawned and page has no map coords	
+Slayer Rewards	Steve	owner not spawned and page has no map coords	
 Soul Wars Reward Shop		non-coin currency (not supported yet)	zeal tokens
 Speedrunning Reward Shop		non-coin currency (not supported yet)	speedrun points
 Stick Your Ore Inn		no usable stock	
@@ -241,6 +342,7 @@ Stick Your Ore Inn	Stew	skipped stock line	obj=stew stock=inf
 Stick Your Ore Inn	Sun-shine	skipped stock line	obj=sunshine stock=inf
 Stick Your Ore Inn	Whisky	skipped stock line	obj=whisky stock=inf
 Stick Your Ore Inn	Wizard's mind bomb	skipped stock line	obj=wizards_mind_bomb stock=inf
+Stonecutter Supplies		no inv matches the store by name; container inv	anma_shop_gim
 Sunlight's Sanctum		no usable stock	
 Sunlight's Sanctum	Beer	skipped stock line	obj=beer stock=inf
 Sunlight's Sanctum	Blackbird red	skipped stock line	obj=blackbird_red stock=inf
@@ -259,10 +361,14 @@ Sunlight's Sanctum	Stew	skipped stock line	obj=stew stock=inf
 Sunlight's Sanctum	Sunbeam ale	skipped stock line	obj=sunbeam_ale stock=inf
 Sunlight's Sanctum	Vodka	skipped stock line	obj=vodka stock=inf
 Sunlight's Sanctum	Whisky	skipped stock line	obj=whisky stock=inf
-Supplies's Supplies	Mr Supplies Jnr	owner has no npc id with a Trade op	
-Temple Supplies		non-coin currency (not supported yet)	abyssal pearls
+Tamayu's Spear Stall		no inv matches the store by name; container inv	darkruneshop_uber_uim
+Temple Supplies	Apprentice Felix	hand-written content trades with this owner	
+The Asp & Snake Bar.		no inv matches the store by name; container inv	staffshop_uim
+The Big Heist Lodge		no inv matches the store by name; container inv	razmirebuildingstore_uim
 The Burrow	Huntmaster Gilman (Novice)	owner has no npc id with a Trade op	
+The Cloak and Stagger		no inv matches the store by name; container inv	poh_sawmill_shop_iron
 The Crypt	Despoina Callidra	owner has no npc id with a Trade op	
+The Esoterican Arms		no inv matches the store by name; container inv	mguild_rewardshop
 The Flaming Arrow		no usable stock	
 The Flaming Arrow	Beer	skipped stock line	obj=beer stock=inf
 The Flaming Arrow	Blackbird red	skipped stock line	obj=blackbird_red stock=inf
@@ -279,6 +385,7 @@ The Flaming Arrow	Stew	skipped stock line	obj=stew stock=inf
 The Flaming Arrow	Sunbeam ale	skipped stock line	obj=sunbeam_ale stock=inf
 The Flaming Arrow	Vodka	skipped stock line	obj=vodka stock=inf
 The Flaming Arrow	Whisky	skipped stock line	obj=whisky stock=inf
+The Golden Field		no inv matches the store by name; container inv	keldagrim_gem_stall_uim
 The Green Ghost	Metarialus	owner has no npc id with a Trade op	
 The Haymaker's Arms	hosidius_bartender_1	npc already trades for another store	
 The King's Inn		no usable stock	
@@ -298,6 +405,7 @@ The King's Inn	Sunbeam ale	skipped stock line	obj=sunbeam_ale stock=inf
 The King's Inn	Vodka	skipped stock line	obj=vodka stock=inf
 The King's Inn	Whisky	skipped stock line	obj=whisky stock=inf
 The Legless Faun	Bast	owner has no npc id with a Trade op	
+The Lighthouse Store		no inv matches the store by name; container inv	generalshop5
 The Lighthouse Store	Poison (item)	skipped stock line	obj=None stock=10
 The Lost Pickaxe		no usable stock	
 The Lost Pickaxe	Beer	skipped stock line	obj=beer stock=inf
@@ -311,9 +419,39 @@ The Lost Pickaxe	Sun-shine	skipped stock line	obj=sunshine stock=inf
 The Lost Pickaxe	Whisky	skipped stock line	obj=whisky stock=inf
 The Lost Pickaxe	Wizard's mind bomb	skipped stock line	obj=wizards_mind_bomb stock=inf
 The Old Nite	Camarst	owner has no npc id with a Trade op	
-The Pandemonium (pub)	'Squawking' Steve Beanie	owner has no npc id with a Trade op	
-The Rolling Tide	Bartender (Port Roberts)	owner has no npc id with a Trade op	
+The Other Inn.		no inv matches the store by name; container inv	keldagrim_gem_stall_gim
+The Pandemonium (pub)		no usable stock	
+The Pandemonium (pub)	Barnacle blaster	skipped stock line	obj=barnacle_blaster stock=inf
+The Pandemonium (pub)	Beer	skipped stock line	obj=beer stock=inf
+The Pandemonium (pub)	Cider	skipped stock line	obj=cider stock=inf
+The Pandemonium (pub)	Gin	skipped stock line	obj=gin stock=inf
+The Pandemonium (pub)	Grog	skipped stock line	obj=grog stock=inf
+The Pandemonium (pub)	Jug of wine	skipped stock line	obj=jug_wine stock=inf
+The Pandemonium (pub)	Kraken colada	skipped stock line	obj=kraken_colada stock=inf
+The Pandemonium (pub)	Meat pie	skipped stock line	obj=meat_pie stock=inf
+The Pandemonium (pub)	Rum	skipped stock line	obj=rum stock=inf
+The Pandemonium (pub)	Sailor's mirage	skipped stock line	obj=sailors_mirage stock=inf
+The Pandemonium (pub)	Stew	skipped stock line	obj=stew stock=inf
+The Pandemonium (pub)	Vodka	skipped stock line	obj=vodka stock=inf
+The Pandemonium (pub)	Whirlpool surprise	skipped stock line	obj=whirlpool_surprise stock=inf
+The Pandemonium (pub)	Whisky	skipped stock line	obj=whisky stock=inf
+The Rolling Tide		no usable stock	
+The Rolling Tide	Beer	skipped stock line	obj=beer stock=inf
+The Rolling Tide	Cider	skipped stock line	obj=cider stock=inf
+The Rolling Tide	Gin	skipped stock line	obj=gin stock=inf
+The Rolling Tide	Grog	skipped stock line	obj=grog stock=inf
+The Rolling Tide	Meat pie	skipped stock line	obj=meat_pie stock=inf
+The Rolling Tide	Rum	skipped stock line	obj=rum stock=inf
+The Rolling Tide	Stew	skipped stock line	obj=stew stock=inf
+The Rolling Tide	Vodka	skipped stock line	obj=vodka stock=inf
+The Rolling Tide	Whisky	skipped stock line	obj=whisky stock=inf
+The Sheared Ram		no usable stock	
+The Sheared Ram	Beer	skipped stock line	obj=beer stock=∞
+The Sheared Ram	Cider	skipped stock line	obj=cider stock=∞
+The Sheared Ram	Cooked meat	skipped stock line	obj=cooked_meat stock=∞
+The Shrimp and Parrot		no inv matches the store by name; container inv	staffshop_gim
 The Shrimp and Parrot	Charlie the cook	owner has no npc id with a Trade op	
+The Toad and Chicken		no inv matches the store by name; container inv	ardougnegemstall_gim
 The Windbreaker		no usable stock	
 The Windbreaker	Beer	skipped stock line	obj=beer stock=inf
 The Windbreaker	Cider	skipped stock line	obj=cider stock=inf
@@ -329,6 +467,11 @@ The Windbreaker	Whisky	skipped stock line	obj=whisky stock=inf
 Theatre of Blood Supplies	Chest (Theatre of Blood)	owner has no npc id with a Trade op	
 Thessalia's Fine Clothes.	Priest gown (bottom)	skipped stock line	obj=None stock=3
 Thessalia's Fine Clothes.	Priest gown (top)	skipped stock line	obj=None stock=3
+Tiadeche's Karambwan Stall		no inv matches the store by name; container inv	kourendgemstall_uim
+Toothy's Pickaxes		no inv matches the store by name; container inv	gemshop2_uim
+Trader Stan's Trading Post		no inv matches the store by name; container inv	generalshop4
+Trader Stan's Trading Post	Trader Stan	owner not spawned and page has no map coords	
+Tutab's Magical Market		no inv matches the store by name; container inv	darkruneshop_uber_gim
 TzHaar-Hur-Lek's Ore and Gem Store		non-coin currency (not supported yet)	tokkul
 TzHaar-Hur-Rin's Ore and Gem Store		non-coin currency (not supported yet)	tokkul
 TzHaar-Hur-Tel's Equipment Store		non-coin currency (not supported yet)	tokkul
@@ -336,12 +479,77 @@ TzHaar-Hur-Zal's Equipment Store		non-coin currency (not supported yet)	tokkul
 TzHaar-Mej-Roh's Rune Store		non-coin currency (not supported yet)	tokkul
 Useful Supplies	Chest (The Blood Moon Rises)	owner has no npc id with a Trade op	
 Vale Research Exchange		non-coin currency (not supported yet)	points
+Vannah's Farming Stall		no inv matches the store by name; container inv	gotr_reward_shop_death
+Varrock General Store		no inv matches the store by name; container inv	razmiregeneralstore
 Vermundi's Clothes Stall	Shirt (brown)	skipped stock line	obj=None stock=3
 Vermundi's Clothes Stall	Shorts (brown)	skipped stock line	obj=None stock=3
 Vermundi's Clothes Stall	Skirt (brown)	skipped stock line	obj=None stock=3
 Vermundi's Clothes Stall	Trousers (brown)	skipped stock line	obj=None stock=3
 Vermundi's Clothes Stall	Woven top (brown)	skipped stock line	obj=None stock=3
 Void Knights' Reward Options	Void Knight	owner has no npc id with a Trade op	
-Where Wyrmscraig's Wear Wares Were	Declan	owner has no npc id with a Trade op	
+Warrens General Store		no inv matches the store by name; container inv	roguesden_shop_skillcape_trimmed
+West Ardougne General Store		no inv matches the store by name; container inv	piscarilius_generalstore_uim
+Where Wyrmscraig's Wear Wares Were	Noble robe top (black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Noble robe top (yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig noble skirt (yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (A, yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe bottom (B, yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, beige)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (A, yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager robe top (B, yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager skirt (yellow)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (beige)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (black)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (blue)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (green)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (pink)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (red)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (white)	skipped stock line	obj=None stock=5
+Where Wyrmscraig's Wear Wares Were	Wyrmscraig villager work skirt (yellow)	skipped stock line	obj=None stock=5
 White Knight Armoury	Sir Vyvin	owner has no npc id with a Trade op	
+Wine Shop.		no inv matches the store by name; container inv	poh_sawmill_shop_uim
 Worm Tongue's Wares	Worm Tongue	owner has no npc id with a Trade op	
+Yrsa's Accoutrements		no inv matches the store by name; container inv	ranging_guild_bowshop_skillcape_trimmed
+Zanaris General Store		no inv matches the store by name; container inv	mm_general_shop
+Zenesha's Plate Mail Body Shop.		no inv matches the store by name; container inv	poh_sawmill_shop_gim

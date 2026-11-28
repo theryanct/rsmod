@@ -1329,6 +1329,252 @@ coords = '1_41_63_13_12'
 npc = 'peng_pushups'
 coords = '1_41_63_17_11'
 
+# Creature of Fenkenstrain: Fenkenstrain by his table, his tower form, and his monster in the
+# tower (multinpcs on varp fenk_quest). Authored placements (Ryan-test).
+[[spawn]]
+npc = 'fenk_fenkenstrain'
+coords = '0_55_55_31_27'
+
+[[spawn]]
+npc = 'fenk_fenkenstrain_in_tower'
+coords = '2_55_55_29_36'
+
+[[spawn]]
+npc = 'fenk_creature'
+coords = '2_55_55_31_37'
+
+# Shilo Village: undead ones in Ah Za Rhoon (none in the world spawns).
+[[spawn]]
+npc = 'zqskeleton_armed'
+coords = '0_45_146_10_21'
+
+[[spawn]]
+npc = 'zqzombie_unarmed'
+coords = '0_45_146_30_5'
+
+[[spawn]]
+npc = 'zqskeleton_unarmed'
+coords = '0_45_146_45_10'
+
+[[spawn]]
+npc = 'zqzombie_armed'
+coords = '0_45_146_20_4'
+
+[[spawn]]
+npc = 'zqskeleton_armed2'
+coords = '0_45_145_35_20'
+
+[[spawn]]
+npc = 'zqzombie_unarmed2'
+coords = '0_45_145_28_30'
+
+[[spawn]]
+npc = 'zqskeleton_unarmed2'
+coords = '0_45_145_48_5'
+
+[[spawn]]
+npc = 'zqzombie_armed2'
+coords = '0_45_145_55_40'
+
+# Shilo Village: undead ones in Rashiliyia's Tomb.
+[[spawn]]
+npc = 'zqzombie_armed3'
+coords = '0_45_148_25_33'
+
+[[spawn]]
+npc = 'zqskeleton_armed'
+coords = '0_45_148_35_23'
+
+[[spawn]]
+npc = 'zqzombie_unarmed3'
+coords = '0_45_148_40_33'
+
+[[spawn]]
+npc = 'zqskeleton_unarmed'
+coords = '0_45_148_30_6'
+
+[[spawn]]
+npc = 'zqzombie_armed'
+coords = '0_45_148_38_16'
+
+
+
+# Zogre Flesh Eaters: Jiggig Dungeon (level 2) zogres and a skogre (Wiki: 27 zogres, 9 skogres;
+# a handful here, the surface pen already has its own).
+[[spawn]]
+npc = 'zogre_1'
+coords = '2_38_147_28_32'
+
+[[spawn]]
+npc = 'zogre_2'
+coords = '2_38_147_18_37'
+
+[[spawn]]
+npc = 'zogre_3'
+coords = '2_38_147_38_17'
+
+[[spawn]]
+npc = 'zogre_4'
+coords = '2_38_147_6_56'
+
+[[spawn]]
+npc = 'zogre_5'
+coords = '2_38_147_38_54'
+
+[[spawn]]
+npc = 'zogre_skele'
+coords = '2_38_147_8_7'
+
+# Watchtower: the Watchtower's other wizards (top floor and first floor).
+[[spawn]]
+npc = 'qip_watchtower_wizard_02'
+coords = '2_39_48_48_45'
+
+[[spawn]]
+npc = 'qip_watchtower_wizard_03'
+coords = '2_39_48_48_40'
+
+[[spawn]]
+npc = 'qip_watchtower_wizard_04'
+coords = '1_39_48_53_40'
+
+# Watchtower: Gu'Tanoth's ogre guards at the north-west gate, the battlement and the bridge.
+[[spawn]]
+npc = 'ogre_guard1'
+coords = '0_39_47_9_54'
+
+[[spawn]]
+npc = 'ogre_guard1'
+coords = '0_39_47_11_54'
+
+[[spawn]]
+npc = 'ogre_guard2'
+coords = '0_39_47_5_4'
+
+[[spawn]]
+npc = 'ogre_guard2'
+coords = '0_39_47_7_3'
+
+[[spawn]]
+npc = 'ogre_guard3'
+coords = '0_39_47_30_10'
+
+[[spawn]]
+npc = 'ogre_guard3'
+coords = '0_39_47_33_11'
+
+# Watchtower: the scared skavid and three of the four skavids in the skavid caves.
+[[spawn]]
+npc = 'scared_skavid'
+coords = '0_39_147_3_25'
+
+[[spawn]]
+npc = 'skavidtalker2'
+coords = '0_39_147_19_44'
+
+[[spawn]]
+npc = 'skavidtalker3'
+coords = '0_39_147_4_43'
+
+[[spawn]]
+npc = 'skavidtalker4'
+coords = '0_39_147_7_7'
+
+# Watchtower: the six ogre shamans of the Ogre Enclave (multinpc bases, watchtower_shaman_1-6).
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_01'
+coords = '0_40_147_17_43'
+
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_02'
+coords = '0_40_147_22_29'
+
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_03'
+coords = '0_40_147_32_28'
+
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_04'
+coords = '0_40_147_39_53'
+
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_05'
+coords = '0_40_147_46_30'
+
+[[spawn]]
+npc = 'qip_watchtower_ogre_shaman_06'
+coords = '0_40_147_47_43'
+
+# Rum Deal: Pirate Pete on Braindeath Island, by the row boat (authored spot; the Wiki has no pin).
+[[spawn]]
+npc = 'deal_island_pete'
+coords = '0_33_79_46_58'
+
+
+# Rum Deal: the island fishing spots (sluglings), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_1_18'
+
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_50_5'
+
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_61_18'
+
+
+# Rum Deal: brewers 2-8 in the brewery (brewer 1 is in the world spawns), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_brewer_2'
+coords = '1_33_79_39_38'
+
+[[spawn]]
+npc = 'deal_brewer_3'
+coords = '1_33_79_42_38'
+
+[[spawn]]
+npc = 'deal_brewer_4'
+coords = '1_33_79_46_38'
+
+[[spawn]]
+npc = 'deal_brewer_5'
+coords = '1_33_79_46_40'
+
+[[spawn]]
+npc = 'deal_brewer_6'
+coords = '1_33_79_48_38'
+
+[[spawn]]
+npc = 'deal_brewer_7'
+coords = '1_33_79_40_40'
+
+[[spawn]]
+npc = 'deal_brewer_8'
+coords = '1_33_79_36_40'
+
+
+# Rum Deal: zombie protesters 2-6 outside the brewery (1 is in the world spawns), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_zombie_protester_2'
+coords = '0_33_79_46_27'
+
+[[spawn]]
+npc = 'deal_zombie_protester_3'
+coords = '0_33_79_38_30'
+
+[[spawn]]
+npc = 'deal_zombie_protester_4'
+coords = '0_33_79_42_29'
+
+[[spawn]]
+npc = 'deal_zombie_protester_5'
+coords = '0_33_79_38_29'
+
+[[spawn]]
+npc = 'deal_zombie_protester_6'
+coords = '0_33_79_41_30'
 # Spirits of the Elid: the cave's golems (one outside each door), the target over the north
 # channel (multinpc on elid_rangingchannel) and the genie in the crevice. Authored placements
 # (Ryan-test).
@@ -1797,3 +2043,352 @@ coords = '0_54_153_46_41'
 [[spawn]]
 npc = 'chronozon'
 coords = '0_48_155_15_17'
+
+# Temple of Ikov: Lucien in the Flying Horse Inn (dbrow startcoord) and at his house (Wiki 3122,3483).
+[[spawn]]
+npc = 'ikov_lucien1'
+coords = '0_40_51_14_57'
+
+[[spawn]]
+npc = 'ikov_lucien2'
+coords = '0_48_54_50_27'
+
+# Temple of Ikov dungeon (Wiki LocLines; none in the world spawns): Winelda, the guardians and the monsters.
+[[spawn]]
+npc = 'ikov_winelda'
+coords = '0_41_154_31_20'
+
+[[spawn]]
+npc = 'ikov_guardianmale'
+coords = '0_41_154_12_54'
+
+[[spawn]]
+npc = 'ikov_guardianfemale'
+coords = '0_41_154_14_43'
+
+[[spawn]]
+npc = 'ikov_guardianmale'
+coords = '0_41_154_22_50'
+
+[[spawn]]
+npc = 'ikov_guardianfemale'
+coords = '0_41_154_24_45'
+
+[[spawn]]
+npc = 'ikov_guardianmale'
+coords = '0_41_154_25_56'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_2_15'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_5_24'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_7_34'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_8_47'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_20_50'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_31_53'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_43_53'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_56_48'
+
+[[spawn]]
+npc = 'ice_spider'
+coords = '0_42_153_57_37'
+
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_41_154_6_11'
+
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_41_154_7_24'
+
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_41_154_8_18'
+
+[[spawn]]
+npc = 'giantskeleton'
+coords = '0_41_154_13_35'
+
+[[spawn]]
+npc = 'giantskeleton2'
+coords = '0_41_154_17_33'
+
+[[spawn]]
+npc = 'giantskeleton'
+coords = '0_41_154_21_35'
+
+[[spawn]]
+npc = 'giantskeleton2'
+coords = '0_41_154_24_34'
+
+[[spawn]]
+npc = 'giantskeleton'
+coords = '0_41_154_29_36'
+
+[[spawn]]
+npc = 'giantskeleton2'
+coords = '0_41_154_33_38'
+
+[[spawn]]
+npc = 'giantskeleton'
+coords = '0_41_154_34_32'
+
+[[spawn]]
+npc = 'giantskeleton2'
+coords = '0_41_154_36_29'
+
+[[spawn]]
+npc = 'giantskeleton'
+coords = '0_41_154_36_34'
+
+[[spawn]]
+npc = 'giantskeleton2'
+coords = '0_41_154_40_21'
+
+[[spawn]]
+npc = 'skeleton_armed'
+coords = '0_41_153_34_28'
+
+[[spawn]]
+npc = 'skeleton_armed2'
+coords = '0_41_153_40_39'
+
+[[spawn]]
+npc = 'skeleton_armed3'
+coords = '0_41_153_43_32'
+
+[[spawn]]
+npc = 'skeleton_armed4'
+coords = '0_41_153_46_36'
+
+[[spawn]]
+npc = 'skeleton_armed5'
+coords = '0_41_153_47_30'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_41_153_35_17'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_41_153_39_12'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_41_153_41_20'
+
+# The Tourist Trap: Irena once Ana is home (Wiki version 2), Ana by the Shantay Pass (authored spot).
+[[spawn]]
+npc = 'tourtrap_qip_irena_multi_happy'
+coords = '0_51_48_40_40'
+
+[[spawn]]
+npc = 'tourtrap_qip_ana_shanty_multi'
+coords = '0_51_48_41_41'
+
+# The Tourist Trap: the mercenaries outside the Desert Mining Camp gate (Wiki LocLine).
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_merc_1'
+coords = '0_51_47_1_23'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_merc_2'
+coords = '0_51_47_2_19'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_merc_3'
+coords = '0_51_47_5_23'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_merc_4'
+coords = '0_51_47_6_19'
+
+# The Tourist Trap: the camp's guards (Wiki LocLine, surface and upstairs).
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_1'
+coords = '0_51_47_12_18'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_2'
+coords = '0_51_47_13_22'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_3'
+coords = '0_51_47_16_18'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_4'
+coords = '0_51_47_23_22'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_5'
+coords = '0_51_47_24_10'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_6'
+coords = '0_51_47_27_27'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_1'
+coords = '0_51_47_32_10'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_2'
+coords = '0_51_47_32_18'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_3'
+coords = '0_51_47_37_14'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_4'
+coords = '0_51_47_38_24'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_5'
+coords = '0_51_47_39_27'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_1'
+coords = '1_51_47_22_28'
+
+# The Tourist Trap: the mine's guards: the cave guards (pineapple), the winch guard, the prison-mine guard, patrols (Wiki LocLine).
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_still_1'
+coords = '0_51_147_15_6'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_still_2'
+coords = '0_51_147_15_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_still_3'
+coords = '0_51_147_23_6'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_2'
+coords = '0_51_147_23_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_still_desert_mining_guard'
+coords = '0_51_147_27_15'
+
+[[spawn]]
+npc = 'rowdymineguard'
+coords = '0_51_147_29_27'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_3'
+coords = '0_51_147_22_58'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_4'
+coords = '0_51_147_35_59'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_5'
+coords = '0_51_147_13_44'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_6'
+coords = '0_51_147_53_33'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_1'
+coords = '0_51_147_4_9'
+
+[[spawn]]
+npc = 'tourtrap_qip_desert_mining_guard_2'
+coords = '0_51_147_34_24'
+
+# The Tourist Trap: Captain Siad in his quarters, the male slave by the mine doors (Wiki).
+[[spawn]]
+npc = 'capt_siad'
+coords = '1_51_47_27_25'
+
+[[spawn]]
+npc = 'tourtrap_qip_mineslave_clothes_multi'
+coords = '0_51_47_39_17'
+
+# The Tourist Trap: slaves in the camp and the mine (Wiki maps, a selection).
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_female_1'
+coords = '0_51_47_28_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_female_1'
+coords = '0_51_47_36_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_female_1'
+coords = '0_51_47_40_14'
+
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_female_2'
+coords = '0_51_47_21_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_slave_male_1'
+coords = '0_51_47_30_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_male_2'
+coords = '0_51_47_23_8'
+
+[[spawn]]
+npc = 'tourtrap_qip_mining_slave_male_2'
+coords = '0_51_47_39_8'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_58_18'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_42_17'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_34_5'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_41_35'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_25_51'
+
+[[spawn]]
+npc = 'mining_slave_female'
+coords = '0_51_147_9_14'
+
+# The Tourist Trap: the rowdy slaves (Wiki LocLine).
+[[spawn]]
+npc = 'slave_rowdy'
+coords = '0_51_147_9_12'
+
+[[spawn]]
+npc = 'slave_rowdy'
+coords = '0_51_147_24_38'
