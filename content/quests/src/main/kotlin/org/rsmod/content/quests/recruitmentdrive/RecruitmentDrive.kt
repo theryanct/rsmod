@@ -85,7 +85,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   left alone together on the side you leave is eaten at once.
  * - Miss Cheevers: which shelf holds which chemical, the crates (any gives the cake tin) and the
  *   chest (bronze wire) are guesses; wrong combinations just do nothing; the alchemical notes can't
- *   be read.
+ *   be read. "Nothing interesting happens." is the standard engine message, not transcript text.
  * - Sir Leye's blade check runs on his death; the failure is given when you next talk to Sir Kuam or
  *   try his door.
  * - Sir Tiffy's armour shop and the Falador respawn option are not done (the sallet is given).
