@@ -2670,3 +2670,34 @@ coords = '0_44_158_39_32'
 [[spawn]]
 npc = 'dwarf_city_boatman_mines_postquest'
 coords = '0_44_158_26_17'
+
+# Enakhra's Lament: Lazim inside the temple (by the fallen statue at 3129,9325 and by the pedestal
+# at 3104,9312, the Camulet's teleport spot 3105,9315), Pentyn, Enakhra, the freed Akthanakos and the
+# two spell-target dummies (Wiki map pins); the multinpcs hide them by quest varbits.
+[[spawn]]
+npc = 'enakh_lazim_fallen_statue_east_multinpc'
+coords = '0_48_145_55_47'
+
+[[spawn]]
+npc = 'enakh_lazim_pedestal_multinpc'
+coords = '1_48_145_34_34'
+
+[[spawn]]
+npc = 'enakh_pentyn'
+coords = '1_48_145_19_44'
+
+[[spawn]]
+npc = 'enakh_enakhra_multinpc'
+coords = '1_48_145_32_6'
+
+[[spawn]]
+npc = 'enakh_akthanakos_multinpc'
+coords = '1_48_145_33_17'
+
+[[spawn]]
+npc = 'enakh_dummy_fountain_multinpc'
+coords = '1_48_145_19_27'
+
+[[spawn]]
+npc = 'enakh_dummy_furnace_multinpc'
+coords = '1_48_145_43_43'
