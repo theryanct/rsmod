@@ -55,3 +55,8 @@ coords = '0_19_57_26_31'
 [[spawn]]
 obj = 'bucket_empty'
 coords = '0_19_57_22_30'
+
+# The Slug Menace: the dead sea slug by the Imposing Doors (Wiki ItemSpawnLine 2352,5095).
+[[spawn]]
+obj = 'slug2_seaslug_young'
+coords = '0_36_79_48_39'

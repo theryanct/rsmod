@@ -1971,3 +1971,30 @@ coords = '0_54_153_46_41'
 [[spawn]]
 npc = 'chronozon'
 coords = '0_48_155_15_17'
+
+# The Slug Menace: Witchaven villagers. Each tile holds both multinpcs: the normal child shows until
+# the cache's switch stage (villager 1/2/3: 1/5/9), the possessed one from then. Tiles are ours
+# (walkable, Ryan-test).
+[[spawn]]
+npc = 'slug2_villager1_stage1_multi'
+coords = '0_42_51_30_36'
+
+[[spawn]]
+npc = 'slug2_villager1_stage2_multi'
+coords = '0_42_51_30_36'
+
+[[spawn]]
+npc = 'slug2_villager2_stage1_multi'
+coords = '0_42_51_18_33'
+
+[[spawn]]
+npc = 'slug2_villager2_stage2_multi'
+coords = '0_42_51_18_33'
+
+[[spawn]]
+npc = 'slug2_villager3_stage1_multi'
+coords = '0_42_51_34_26'
+
+[[spawn]]
+npc = 'slug2_villager3_stage2_multi'
+coords = '0_42_51_34_26'

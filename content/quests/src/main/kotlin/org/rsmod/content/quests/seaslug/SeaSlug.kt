@@ -12,6 +12,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -59,13 +60,17 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, SsNpcs.caroline, "Talk-to") { talkCaroline(it) }
-        for (holgart in SsNpcs.holgart_land) {
-            onNpcOpLabel(npcTypes, holgart, "Talk-to") { talkHolgartLand(it) }
+        // Holgart and Bailey are Sea Slug's by default; The Slug Menace registers them while it
+        // wants the player (QuestTalk).
+        with(QuestTalk) {
+            for (holgart in SsNpcs.holgart_land) {
+                default(npcTypes, holgart) { talkHolgartLand(it) }
+            }
+            default(npcTypes, SsNpcs.bailey) { talkBailey(it) }
         }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_platform, "Talk-to") { talkHolgartPlatform(it) }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_platform, "Travel") { talkHolgartPlatform(it) }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_island, "Talk-to") { talkHolgartIsland(it) }
-        onNpcOpLabel(npcTypes, SsNpcs.bailey, "Talk-to") { talkBailey(it) }
         onNpcOpLabel(npcTypes, SsNpcs.kennith, "Talk-to") { talkKennith(it) }
         onNpcOpLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
         onNpcOpLabel(npcTypes, SsNpcs.sea_slug, "Take") {

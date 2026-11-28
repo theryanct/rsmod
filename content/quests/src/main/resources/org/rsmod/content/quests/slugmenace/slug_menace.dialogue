@@ -1,0 +1,1044 @@
+# Generated from the OSRS Wiki page "Transcript:The Slug Menace" by tools/quests/transcript_to_dialogue.py
+# Edited by hand: "Melee User3" (a Wiki editor's name) -> {player}; "action initial" -> "action above" (re-show the menu).
+0	section	Starting off
+0	section	Talking to Sir Tiffy Cashien without the requirements
+1	line	Sir Tiffy Cashien	Jolly good show on getting into the White Knights, what?
+1	line	Sir Tiffy Cashien	Now how can I help you old [boy/gal/bean]?
+1	select	Select an Option
+1	option	Do you have any jobs for me yet?
+2	line	Player	Okay... So when can I start doing missions for the Temple Knights, and get some better Temple Knight armour and weapons and stuff?
+2	line	Sir Tiffy Cashien	Well, I may have a mission for you, but it seems you are not quite ready for it yet.
+2	box	You do not meet all of the requirements to start The Slug Menace quest.
+2	action	end
+1	option	Can you explain the Gaze of Saradomin to me?
+1	option	Can I buy some armour?
+1	option	Can I switch respawns please?
+1	option	Goodbye.
+0	section	Talking to Sir Tiffy Cashien to start the quest
+1	line	Sir Tiffy Cashien	Jolly good show on getting into the White Knights, what?
+1	line	Sir Tiffy Cashien	Now how can I help you young [fellow/mistress]?
+1	select	Select an Option
+1	option	Do you have any jobs for me yet?
+2	line	Player	Okay... So when can I start doing missions for the Temple Knights, and get some better Temple Knight armour and weapons and stuff?
+2	line	Sir Tiffy Cashien	Well, now that you are a White Knight we can process your application form correctly.
+2	line	Player	And how long will that take?
+2	line	Sir Tiffy Cashien	Already done, old bean! The scales of justice never sleep.
+2	line	Player	Uh, right.
+2	line	Sir Tiffy Cashien	So then, dear gal; with that in mind, we have a mission for you.
+2	line	Player	Really? Great! Am I to be flung to some far off and exotic land to defeat some evil genius?
+2	line	Sir Tiffy Cashien	What? Ah, no actually. We're sending you to Ardougne.
+2	line	Player	Ardougne?
+2	line	Sir Tiffy Cashien	Hmm, what's happening in Ardougne?
+2	line	Player	I don't know, you were about to tell me.
+2	line	Sir Tiffy Cashien	No, no, no, nothing happening in Ardougne. However, there is something going on in Witchaven to the south-east of Ardougne.
+2	select	Start The Slug Menace quest?
+2	option	Yes.
+3	line	Player	Are you sure? I mean, you're not a little... senile, maybe?
+3	line	Sir Tiffy Cashien	Haw, Haw, Haw, very funny old bean. I need you to report to Col O'Niall in Witchaven. He's a retired Temple Knight, but his clearance is still active. He will be able to fill you in.
+3	line	Sir Tiffy Cashien	Remember to use the Temple Knight code phrase: 'In Falador, the geese fly backwards on Tuesdays'.
+3	line	Player	You know, I'm still not sure this isn't some giant wind up.
+3	line	Sir Tiffy Cashien	Nonsense, my [man/gal], we take our work very seriously. The fate of the world rests in our hands, don't you know.
+3	cond	If the player does not have the commorb:
+4	line	Sir Tiffy Cashien	Hmm, you'll need to get your CommOrb before I send you off old bean.
+3	cond	If the player has the commorb:
+4	line	Sir Tiffy Cashien	Oh, before you go, I just need to update your CommOrb with the new mission parameters.
+3	line	Sir Tiffy Cashien	Now, is there anything else I can do for you?
+3	action	other
+2	option	No.
+3	line	Player	Sorry, but I'm not interested.
+3	line	Sir Tiffy Cashien	As you wish, old bean. Do let me know if you reconsider.
+3	action	end
+1	option	Can you explain the Gaze of Saradomin to me?
+1	option	Can I buy some armour?
+1	option	Can I switch respawns please?
+1	option	Goodbye.
+0	section	Talking to Sir Tiffy Cashien after losing the commorb
+1	line	Player	Hey Tiffy, I lost my CommOrb...
+1	cond	If the player has no inventory space:
+2	line	Sir Tiffy Cashien	Free up some inventory space first, what?
+1	cond	If the player has inventory space:
+2	line	Sir Tiffy Cashien	Very careless of you, what? Here, take another, but be careful of this one!
+1	action	Continues with standard dialogue.
+0	section	Talking to Sir Tiffy Cashien after starting the quest
+1	line	Sir Tiffy Cashien	Jolly good show on getting into the White Knights, what?
+1	line	Sir Tiffy Cashien	Now how can I help you young [fellow/mistress]?
+1	select	Select an Option
+1	option	Slug Menace.
+2	line	Player	Hey, Sir Tiffy.
+2	line	Sir Tiffy Cashien	Greetings, {player}. Anything to report?
+2	line	Player	Not yet, sir, but I'm working on it.
+2	line	Sir Tiffy Cashien	Good show! That's the spirit.
+2	select	Select an Option
+2	option	Can you explain the Gaze of Saradomin to me?
+2	option	Can I buy some armour?
+2	option	Can I switch respawns, please?
+2	option	Goodbye.
+1	option	Something else.
+0	section	Contact with commorb v2
+1	line	Player	Hey, Savant! Good to speak to you again!
+1	line	Savant	{player}, I am so glad you've been assigned this mission.
+1	line	Player	Me too. So, do you have anything you can tell me?
+1	line	Savant	Only what is already available through your CommOrb I'm afraid. I'm currently collating a lot of other data pertaining to Witchaven. I'll keep you updated if anything turns up.
+1	line	Player	Thanks Savant. I know I can count on you.
+1	line	Savant	Savant out.
+1	action	end
+0	section	Playback with commorb v2
+1	select	Select Information
+1	option	Current Assignment
+2	select	Choose information log.
+2	option	Witchaven
+3	select	Select Information Log
+3	option	Dossier on Witchaven
+3	option	Related Information
+4	select	Select Dossier
+4	option	Col O'Niall
+5	cond	Before Col. O'Niall is possessed
+5	cond	After Col. O'Niall is possessed
+5	cond	Before Col. O'Niall is possessed
+5	cond	After Col. O'Niall is possessed
+4	option	Cancel
+5	action	end
+3	option	Cancel
+4	action	end
+2	option	Cancel
+3	action	end
+1	option	Previous Assignments
+2	action	above
+0	section	Witchaven
+0	section	Talking to a possessed Witchaven villager
+1	line	Player	Hello there.
+1	box	Their eyes are staring vacantly into space.
+1	option	Dialogue 1
+2	line	Witchaven villager	Can you see it?
+2	line	Player	Which 'it' are you referring to?
+2	line	Witchaven villager	The light, the hot bright light.
+2	line	Player	What light?
+2	line	Witchaven villager	It is all around us. Scalding, burning, blinding light.
+2	line	Player	Oh, you mean the sunlight.
+2	line	Witchaven villager	Sunlight...
+2	action	end
+1	option	Dialogue 2
+2	line	Witchaven villager	Well, hello there...
+2	line	Player	Hel...
+2	line	Witchaven villager	Welcome to our little village.
+2	line	Player	Than...
+2	line	Witchaven villager	Pray, stay a while.
+2	line	Player	You know, that seems like less and less of a good idea.
+2	action	end
+1	option	Dialogue 3
+2	line	Witchaven villager	Are you with us?
+2	line	Player	What do you mean?
+2	line	Witchaven villager	No.
+2	line	Player	No what?
+2	line	Witchaven villager	You are not with us.
+2	action	end
+0	section	Talking to a normal Witchaven villager
+1	option	Dialogue 1
+2	line	Player	Hello there.
+2	line	Witchaven villager	Huh? Oh, hello.
+2	line	Player	Are you alright?
+2	line	Witchaven villager	Uh? No... I, Uh, don't feel so good.
+2	line	Player	What happened to you?
+2	line	Witchaven villager	Hmm? Oh... I, Uh, don't remember.
+2	line	Player	I think you'd best go and lie down.
+2	line	Witchaven villager	What? Oh. Right. Yes.
+2	action	end
+1	option	Dialogue 2
+2	line	Player	Hello there.
+2	line	Witchaven villager	We're going away to leave you now.
+2	line	Witchaven villager	Goodbye, fare thee well, Goodbye, fare thee well,
+2	line	Witchaven villager	We're going away to leave you now,
+2	line	Witchaven villager	Hoorah, me boys, we're homeward bound.
+2	line	Player	Wow, nice shanty.
+2	line	Witchaven villager	Aye lad, it's not bad.
+2	action	end
+1	option	Dialogue 3
+2	line	Player	Hello there.
+2	line	Witchaven villager	Have you seen a group of lads around here?
+2	line	Player	Um, not recently.
+2	line	Witchaven villager	That's strange; we are supposed to be helping the Mayor today.
+2	line	Witchaven villager	Ah well, never mind. I'm sure I'll find them soon.
+2	action	end
+1	option	Dialogue 4
+2	line	Witchaven villager	What is happening to the people in this town?
+2	line	Player	Wha...
+2	line	Witchaven villager	I mean, why are people acting so strange?
+2	line	Player	Who?
+2	line	Witchaven villager	People I've know for years are acting like they've never met me.
+2	line	Player	How?
+2	line	Witchaven villager	I think something bad is about to happen.
+2	line	Player	Excuse...
+2	line	Witchaven villager	I'm sorry, I'm too afraid to speak right now. Goodbye
+2	action	end
+1	option	Dialogue 5
+2	line	Player	Hello there.
+2	line	Witchaven villager	Hmm? Oh, hello there.
+2	line	Player	Are you okay? You seem a bit pre-occupied.
+2	line	Witchaven villager	It's nothing stranger. No need to concern yourself.
+2	action	end
+0	section	Talking to Mayor Hobb
+1	line	Mayor Hobb	Well hello there; welcome to our little village. Pray, stay awhile.
+1	action	end
+0	section	Talking to Brother Maledict
+1	line	Brother Maledict	The blessings of Saradomin be with you child.
+1	action	end
+0	section	Talking to Col. O'Niall
+1	line	Player	Excuse me sir, would you be Col. O'Niall?
+1	line	Col. O'Niall	I might. Who's asking?
+1	line	Player	{player}, sir. Sir Tiffy Cashien sent me.
+1	line	Col. O'Niall	And?
+1	line	Player	Umm... In Falador the geese fly backwards on Tuesdays?
+1	line	Col. O'Niall	What? Are you mad [boy/girl]?
+1	line	Player	Uhh. I thought it was a Temple Knight, secret code phrase.
+1	line	Col. O'Niall	I see Sir Tiffy still has his fun with the Initiates. Sigh, I asked for a Knight and I get a whelp.
+1	line	Player	Whelp? I am a full member of the Temple Knights, sir!
+1	line	Col. O'Niall	Like I said, a whelp. And don't 'Sir' me [boy/girl], I work for a living.
+1	line	Player	Right sir, I mean Colonel.
+1	line	Col. O'Niall	Jake will do fine [boy/girl].
+1	line	Col. O'Niall	Now what do you want to know.
+1	select	Select an Option
+1	option	What's the mission?
+2	line	Player	What's the mission?
+2	line	Col. O'Niall	Well, I started to notice something about three weeks ago.
+2	line	Col. O'Niall	The Mayor called a meeting of the town council. Nothing too strange about that, in and of itself.
+2	line	Col. O'Niall	He was acting a bit strange, like he'd taken a blow to the head or something. At the end of the meeting he announces that he's going to be renovating the shrine just west of the town.
+2	line	Col. O'Niall	Now, I thought that was a bit off since he's about as religious as a dead dog on a termite mound.
+2	line	Player	Eeew!
+2	line	Col. O'Niall	Quiet down, I'm talking here.
+2	line	Col. O'Niall	I could have let that slip, save for the things he's been bringing in.
+2	line	Player	What, like surface to air ballistas, intercontinental exploding fireballs and quasi-futuristic henchman uniforms?
+2	line	Player	The essential tools for world domination?
+2	line	Col. O'Niall	No, mining equipment.
+2	line	Player	That doesn't sound very evil?
+2	line	Col. O'Niall	As well as the mining equipment, he's been bringing in rune essence in large quantities.
+2	line	Col. O'Niall	Far beyond what's needed for a small village such as this.
+2	line	Player	Okay, that sounds suspicious. I'll look into it.
+2	line	Player	Anything else?
+2	line	Col. O'Niall	Yes, some of the villagers have been disappearing overnight and reappearing the next day in a dazed and confused state.
+2	line	Player	Are you sure they're not just getting drunk?
+2	line	Col. O'Niall	They could be I suppose, but I'd rather you made sure.
+2	line	Player	Sure thing.
+2	line	Col. O'Niall	Anything else you need to know?
+2	action	above
+1	option	Tell me about Witchaven.
+2	line	Player	Tell me about Witchaven.
+2	line	Col. O'Niall	Well, what's to say. This place is falling apart.
+2	line	Player	I noticed it's a bit run down.
+2	line	Col. O'Niall	Run down? Hah! This place used to be a bustling hive of industry.
+2	line	Player	What happened to it?
+2	line	Col. O'Niall	The Fishing Platform happened to it.
+2	line	Col. O'Niall	When you introduce a large scale operation like the Fishing Platform, it takes away the business from the little guy.
+2	line	Col. O'Niall	Almost overnight Witchaven became a ghost town.
+2	line	Player	That's very sad. However, you can't stand in the way of progress.
+2	line	Col. O'Niall	I'm going to pretend you didn't say that [boy/girl].
+2	line	Col. O'Niall	Remember, bigger is not always better.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	line	Player	Who are the important people in Witchaven?
+2	line	Col. O'Niall	Hmm. There are only three people I recommend speaking to.
+2	line	Player	Right, who would that be?
+2	line	Col. O'Niall	Firstly go speak to Mayor Hobb. He was the first to be acting strangely.
+2	line	Col. O'Niall	As well as that, he isn't looking too healthy.
+2	line	Player	Speak to the Mayor, check.
+2	line	Col. O'Niall	Next, speak to Brother Maledict at the church.
+2	line	Col. O'Niall	He speaks to a lot of the villagers and has a good feel for what's going on in town.
+2	line	Player	Brother Maledict, right.
+2	line	Col. O'Niall	Finally, speak to Holgart the fisherman. I haven't seen him sailing in a while. That is definitely a bit off.
+2	line	Player	Holgart, oh yes I've spoken to him before.
+2	line	Col. O'Niall	That covers about everyone, but don't just limit yourself to those three. Others may have some insight into what's been happening.
+2	line	Player	Will do Col. O'Niall. Thanks for the advice.
+2	action	above
+1	option	That's enough for now.
+2	line	Player	That's enough for now.
+2	line	Col. O'Niall	Stay sharp [boy/girl].
+2	action	end
+0	section	Talking to Col. O'Niall again before getting any information
+1	line	Col. O'Niall	Anything new to report?
+1	line	Player	Not yet, but I was wondering if I could ask you some more questions?
+1	select	Select an Option
+1	option	What's the mission?
+2	action	above
+1	option	Tell me about Witchaven.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	Talking to Col. O'Niall before getting all the information
+1	line	Player	Excuse me Col. O'Niall. I need some more information.
+1	line	Col. O'Niall	What do you want to know?
+1	select	Select an Option
+1	option	What's the mission?
+2	action	above
+1	option	Tell me about Witchaven.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	Contacting Savant after talking to Col. O'Niall
+1	line	Player	So, Savant, what do you think?
+1	line	Savant	Hmm, sounds like Witchaven has some problems at the moment.
+1	line	Player	Yes, it does look a little unloved. What do you think could be the problem?
+1	line	Savant	I really don't know at this point, {player}.
+1	line	Savant	You really need to investigate that area further.
+1	line	Player	Well, that's what Colonel O'Niall suggested. Best get on with it then.
+1	line	Savant	Good luck, {player}. Savant out.
+1	action	end
+0	section	Talking to Jeb
+1	line	Jeb	You are not part of us. Leave us alone.
+1	action	end
+0	section	Talking to Holgart
+1	line	Player	Hello again, Holgart.
+1	line	Holgart	Well, hello again m'hearty. How're yer fare?
+1	line	Player	Busy as always. Is everything okay?
+1	line	Holgart	'Fraid not [lad/lass]. I've been washed up and left to dry.
+1	line	Player	Pardon?
+1	line	Holgart	Scuppered I am, keelhauled and bottomed out.
+1	line	Player	What?
+1	line	Holgart	I'm destitute. I can sail no more.
+1	line	Player	Oh my, that's terrible! What happened?
+1	line	Holgart	About two weeks ago, I was hauled up in front of the Mayor and he tells me I've broken his new 'Articles of sailing'.
+1	line	Holgart	He tells me that under his new laws my boat is forfeit.
+1	line	Player	He took your boat?
+1	line	Holgart	Aye. The Mayor has given it to Jeb Wormwood. He is running the boat to the Fishing Platform now.
+1	line	Holgart	Speaking of which, since you were last there it's got a might bit stranger. You really should take a look.
+1	line	Player	I'll do that Holgart. I hope you get your boat back soon.
+1	line	Holgart	Aye. Fare thee well.
+1	action	end
+0	section	Talking to Holgart again
+1	line	Holgart	I don't know what to do without my boat.
+1	action	end
+0	section	Talking to Jeb after Holgart says to ask him about a boat
+1	line	Player	I understand you can take me to the Fishing Platform.
+1	line	Jeb	Yes, we can do that.
+1	line	Player	Will you take me please?
+1	line	Jeb	Board the boat and we shall depart.
+1	box	You arrive at the fishing platform.
+1	action	end
+0	section	Talking to Bailey at the Fishing platform
+1	line	Player	Hello Bailey.
+1	line	Bailey	Well, hello again, {player}. What brings you back out here?
+1	line	Player	Just looking around.
+1	line	Bailey	Are you insane? Have you seen what's happening out there?
+1	line	Player	You mean the sickly looking lobsters?
+1	line	Bailey	Yes the mutant lobsters! I swear at any minute they are going to break down the door and attack me.
+1	line	Player	They seem fairly peaceful so far.
+1	line	Bailey	Well, true, but you can't be too careful.
+1	line	Player	When did they start appearing?
+1	line	Bailey	Not long after you rescued Kennith.
+1	line	Bailey	They get hauled out of the sea as ordinary giant lobsters, the fishermen hit them with a mallet then a Sea Slug jumps into the crack.
+1	line	Bailey	After a while they turn green, before jumping back into the sea and swimming off towards the mainland.
+1	line	Player	This sounds very serious. Hmm, I'd best get back to the mainland and see where these lobsters are heading.
+1	line	Bailey	Please be quick, I can't leave whilst those things are out there.
+1	action	end
+0	section	Talking to Jeb at the Fishing platform
+1	line	Player	Hey, Jeb.
+1	line	Jeb	Business here is complete. Do you wish to return to the dry land?
+1	select	Select an Option
+1	option	No, I'm going to stay a while.
+2	line	Player	No, I'm going to stay a while.
+2	line	Jeb	Then stay if that is your wish.
+2	action	end
+1	option	Okay, let's go back.
+2	line	Player	Okay, let's go back.
+2	line	Jeb	Then board the rowing boat.
+2	box	The boat arrives at Witchaven.
+2	action	end
+0	section	Talking to Brother Maledict
+1	line	Player	Good day to you, sir.
+1	line	Brother Maledict	And a good day to you my [son/daughter].
+1	line	Brother Maledict	I am Brother Maledict, at your service.
+1	line	Player	{player}, at yours. How are you?
+1	line	Brother Maledict	Well, to be perfectly honest with you, I am a little concerned.
+1	line	Player	Really, what's up?
+1	line	Brother Maledict	It's my congregation. They seem to be drifting away from me.
+1	line	Brother Maledict	With all the hardships this small village has endured in the past few years, the people of Witchaven have never needed the solace of Saradomin more.
+1	line	Player	Well that's understandable.
+1	line	Brother Maledict	Yes indeed. However, less and less people have been attending my services lately.
+1	line	Player	I can see why that would worry you. Do you have any idea why they would not attend?
+1	line	Brother Maledict	The only thing I can think of, is that the Mayor has asked them to help improve the shrine.
+1	line	Player	Well, that would make sense. Hmm, one more thing.
+1	select	Select an Option
+1	option	Tell me again, what's worrying you?
+2	line	Player	Tell me again, what's worrying you?
+2	line	Brother Maledict	It's my congregation. They seem to be drifting away from me.
+2	line	Brother Maledict	With all the hardships this small village has endured in the past few years, the people of Witchaven have never needed the solace of Saradomin more.
+2	line	Player	Well that's understandable.
+2	line	Brother Maledict	Yes indeed. However, less and less people have been attending my services lately.
+2	line	Player	I can see why that would worry you. Do you have any idea why they would not attend?
+2	line	Brother Maledict	The only thing I can think of, is that the Mayor has asked them to help improve the shrine.
+2	line	Player	Well, that would make sense. Hmm, one more thing.
+2	action	above
+1	option	What can you tell me about the shrine?
+2	line	Player	What can you tell me about the shrine?
+2	line	Brother Maledict	Ah yes, one of the wonders of Witchaven. That particular shrine has existed since before Witchaven was even founded.
+2	line	Player	Wow! Now that is old.
+2	line	Brother Maledict	Over one hundred and fifty years old in fact.
+2	line	Brother Maledict	The role I now fulfill was originally given to one of the Temple Guardians, but in time that has been delegated to one of the ordained, such as myself.
+2	line	Brother Maledict	The shrine was abandoned when the village came into being. Since then it has fallen into disrepair and other less savoury elements have moved in.
+2	line	Player	You must be pleased that the Mayor is renovating the shrine.
+2	line	Brother Maledict	Well yes, it came as something of a pleasant shock. I only hope he will let me visit it soon.
+2	line	Brother Maledict	He wants me to wait until it's ready to unveil.
+2	line	Brother Maledict	Anything else I can help you with?
+2	action	above
+1	option	Tell me about the people of Witchaven.
+2	line	Player	Tell me about the people of Witchaven.
+2	line	Brother Maledict	Ah, the people of Witchaven are the salt of the earth. Hardworking and very generous. Well, usually that is.
+2	line	Player	Not anymore?
+2	line	Brother Maledict	Oh, most of them certainly. It's just that something has changed over the past few weeks.
+2	line	Brother Maledict	It's nothing I can put my finger on. My flock aren't exactly unfriendly anymore, just different.
+2	line	Player	How so?
+2	line	Brother Maledict	Well, they used to be very rigorous in attending my services. Now they seem almost apathetic.
+2	line	Brother Maledict	They wander around the village in a listless state, everyone except the Mayor that is.
+2	line	Brother Maledict	Since the opening of the Fishing Platform he was a man beset by worries. The only thing that occupied his mind was how to rescue his village from financial collapse.
+2	line	Brother Maledict	Ordinarily, I would welcome his new found drive and energy, especially as it is directed towards renovating the shrine
+2	line	Brother Maledict	I'm not sure but something about him has me worried.
+2	line	Player	Perhaps he thinks the shrine could bring new interest to the village?
+2	line	Brother Maledict	Perhaps. Maybe I'm being a little paranoid. I'll give it some thought.
+2	line	Brother Maledict	In the meantime, is there anything else I can help you with?
+2	action	above
+1	option	That's enough for now.
+2	line	Player	That's enough for now.
+2	line	Brother Maledict	Peace be with you child.
+2	action	end
+0	section	Talking to Brother Maledict again
+1	line	Player	Good day to you, Brother Maledict.
+1	line	Brother Maledict	And a good day to you again, {player}. How can I help?
+1	select	Select an Option
+1	option	Tell me again, what's worrying you?
+2	action	above
+1	option	What can you tell me about the shrine?
+2	action	above
+1	option	Tell me about the people of Witchaven.
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	Talking to Mayor Hobb
+1	line	Mayor Hobb	Well hello there; welcome to our little village. Pray, stay a while.
+1	line	Player	Good day to you. Would you be the Mayor?
+1	line	Mayor Hobb	Indeed. Mayor Eustace Hobb, in fact. Do you like our home?
+1	line	Player	It's certainly very quiet.
+1	line	Mayor Hobb	Yes, quiet and undisturbed. Just how we like it.
+1	line	Mayor Hobb	Tell me, what brings you to Witchaven?
+1	select	Select an Option
+1	option	I'm here to relax.
+2	line	Player	I'm here to relax.
+2	line	Mayor Hobb	That's good, yes, that's good. Witchaven is a nice quiet village - very relaxing, good fishing.
+2	line	Player	Are you alright? You seem a little, hazy.
+2	line	Mayor Hobb	It's nothing, I'm just a little tired at the moment. So much work, so much to do.
+2	line	Player	Really, what are you working on?
+2	line	Mayor Hobb	To the West, the shrine needs... work, yes work. Things must be made better.
+2	line	Player	Well, um. Yes. Indeed. I'm sure Saradomin would be pleased.
+2	line	Mayor Hobb	Saradomin... Why are you really here?
+2	line	Player	Like I said, I'm here to...
+2	line	Mayor Hobb	Are you sure that's the only reason you are here, {player}?
+2	line	Player	Well, I'm also here to visit a friend, Jake O'Niall.
+2	line	Mayor Hobb	Ahh, then this all makes sense. Yes, this is very good.
+2	line	Player	Err, how did you know my name?
+2	line	Mayor Hobb	You told me when you came in.
+2	line	Player	No, no I didn't.
+2	line	Mayor Hobb	It does not matter. One of my... villagers, must have mentioned that you are here.
+2	line	Mayor Hobb	Is there anything else you need to know?
+2	select	Select an Option
+2	option	What can you tell me about Witchaven?
+3	line	Player	What can you tell me about Witchaven?
+3	line	Mayor Hobb	The land has seen much sorrow, much loss.
+3	line	Player	Are you talking about the Fishing Platform?
+3	line	Mayor Hobb	Fishing Platform? Oh yes, that. No. The platform will do much for this place.
+3	line	Mayor Hobb	The platform heralds a new beginning for Witchaven, undreamed of by those who built it.
+3	line	Player	I thought it took away all the trade?
+3	line	Mayor Hobb	This is true, but it has brought us so much more in return, so much more.
+3	line	Player	Hmm, and I thought the village hated the Fishing Platform.
+3	line	Mayor Hobb	It was... a necessary step.
+3	line	Mayor Hobb	Is there anything else you need to know?
+3	action	above
+2	option	What improvements are you making to the shrine?
+3	line	Player	What improvements are you making to the shrine?
+3	line	Mayor Hobb	Ahh, the shrine - the future, our destiny, our heritage.
+3	line	Player	How so?
+3	line	Mayor Hobb	That which the shrine holds can unlock a new path for all the village of Witchaven. And in time the whole of Gielinor.
+3	line	Player	Wow, the whole of Gielinor? I thought it was just some old shrine to Saradomin.
+3	line	Mayor Hobb	The history of that shrine should not be overlooked. It is ancient beyond your knowledge and much that shaped our history is contained within its walls.
+3	line	Player	Sounds like a very interesting place. I may have to take a look.
+3	line	Mayor Hobb	There is much to be done before it is opened.
+3	line	Player	So it's not completed yet?
+3	line	Mayor Hobb	When you are ready, it may be that you will be unable to keep yourself away.
+3	line	Player	You know, you really are a strange person.
+3	line	Mayor Hobb	Is there anything else you need to know?
+3	action	above
+2	option	Do you know you look very ill?
+3	line	Player	Do you know you look very ill?
+3	line	Mayor Hobb	Ill? No, merely tired.
+3	line	Player	But you've turned a slightly sickly colour.
+3	line	Mayor Hobb	A touch of food poisoning perhaps.
+3	line	Mayor Hobb	This has been known to turn the face and give the impression of severe illness.
+3	line	Player	I've seen food poisoning. People normally don't look like... that.
+3	line	Mayor Hobb	Time is all that is needed. Yes, time to... get better.
+3	line	Player	Well, I hope you get better soon.
+3	line	Mayor Hobb	Soon, all will be well again. Have no fear.
+3	line	Mayor Hobb	Is there anything else you need to know?
+3	action	above
+2	option	Nothing at the moment thanks.
+3	line	Player	Nothing at the moment thanks.
+3	line	Mayor Hobb	Then please feel free to stay in our village a while longer. Farewell.
+3	action	end
+1	option	I'm just looking around.
+2	line	Player	I'm just looking around.
+2	line	Mayor Hobb	That's good, yes, that's good. Witchaven is a nice quiet village - very relaxing, good fishing.
+2	action	above
+1	option	I'm here to fish.
+2	line	Player	I'm here to fish.
+2	line	Mayor Hobb	That's good, yes, that's good. Witchaven is a nice quiet village - very relaxing, good fishing.
+2	action	above
+0	section	Talking to Mayor Hobb again
+1	line	Mayor Hobb	Hello again, {player}.
+1	line	Mayor Hobb	Is there anything else you need to know?
+1	select	Select an Option
+1	option	What can you tell me about Witchaven?
+2	action	above
+1	option	What improvements are you making to the shrine?
+2	action	above
+1	option	Do you know you look very ill?
+2	action	above
+1	option	Nothing at the moment thanks.
+2	action	above
+0	section	Scanning when out of range
+1	box	You need to get closer for the scan to work.
+0	section	Scanning Mayor Hobb
+1	line	Savant	Okay, {player}, I'm looking at the scan results now.
+1	line	Savant	Hmm, that's odd. He doesn't seem possessed by any spirits and I can detect no residual magic around him.
+1	line	Player	But?
+1	line	Savant	The CommOrb must need calibrating, as I can register two life forms present at his location.
+1	line	Player	Are you sure you're not just reading me?
+1	line	Savant	I could have been but I doubt it. Hmm, I'll continue to analyse the results and see what I can come up with.
+1	line	Savant	Savant Out.
+1	action	end
+0	section	Talking to Col. O'Niall after talking to Mayor Hobb
+1	line	Col. O'Niall	So [boy/girl], what have you learned?
+1	line	Player	Something is definitely very wrong here.
+1	line	Player	Mayor Hobb has confiscated Holgart's boat and given it to someone else.
+1	line	Player	As well as this, there's something very... fishy about him.
+1	line	Col. O'Niall	Hmm, fishy you say. Anything else?
+1	line	Player	Yes, Brother Maledict is worried that his congregation is being led astray.
+1	line	Col. O'Niall	Did he say anything more?
+1	line	Player	The shrine to the west of the village has been consecrated to Saradomin for centuries.
+1	line	Player	However, last time he was there, there was a very definite unpleasant feeling in the air.
+1	line	Col. O'Niall	Sounds like this shrine needs a thorough investigation.
+1	line	Col. O'Niall	I recommend taking a good look down there - see if anything is amiss.
+1	line	Player	I was thinking the same thing. I'll get right on it.
+1	line	Col. O'Niall	Anything else I can do for you?
+1	select	Select an Option
+1	option	What's the mission?
+2	action	above
+1	option	Tell me about Witchaven.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	The shrine
+0	section	Attempting to push the wall before talking about the shrine
+1	box	You push the wall. It looks a bit odd, but not immediately interesting.
+1	action	end
+0	section	Pushing the wall
+1	box	The wall creaks open to reveal a hidden entrance!
+1	cond	If the player doesn't have the Commorb v2:
+2	line	Player	I'd better carry my CommOrb so that Savant can see what's in there.
+1	action	end
+0	section	Attempting to enter the open wall without the commorb
+1	line	Player	I'd better carry my CommOrb so that Savant can see what's in there.
+1	action	end
+0	section	Contacting commorb before scanning the shrine
+1	line	Savant	Hello, {player}. What can I do for you?
+1	line	Player	Nothing thanks Savant. I was just checking this thing still worked!
+1	line	Savant	You shouldn't really waste my time like this, {player}...
+1	line	Savant	Still, no harm done I guess! Call me if you need me!
+1	line	Player	Okay Savant, will do.
+1	line	Savant	Savant out.
+1	action	end
+0	section	Failing the agility shortcut
+1	box	You slip and fail to climb through the hole.
+0	section	Scanning the commorb in the wrong place
+1	box	You need to get closer to the doors for the scan to work.
+0	section	Scanning the commorb while in combat
+1	box	You can't use the orb while you're in combat!
+0	section	Scanning the commorb near the door
+1	line	Savant	{player}, hang on a second.
+1	line	Player	What's the problem?
+1	line	Savant	The markings on that door look familiar. Can you take a scan for me please?
+1	line	Player	I'll get right on it.
+1	action	end
+0	section	Attempting to open the door
+1	box	A flash of light springs from the door, burning your hand.
+0	section	Approaching door without commorb
+1	line	Player	Savant needs to see this. I better get my Comm Orb.
+0	section	Scanning commorb near the door
+1	line	Savant	I thought so. Those glyphs look similar to some ancient Saradomin runes I studied at the academy.
+1	line	Savant	Hmm, I know a man who can translate them for us, just be careful as he's not a member of the Knights.
+1	cond	If the player has no inventory space:
+2	line	Player	Um... So how am I supposed to show him the glyphs?
+2	line	Savant	Empty some space out of your pack and use the CommOrb to get a transcription of the glyphs.
+2	action	end
+1	line	Savant	I have added a transcript of the runes into your pack.
+1	line	Savant	The man you need to see is called Jorral. You can find him in his tower north-west of Ardougne.
+1	line	Player	Fantastic - I'll get right on it.
+1	action	end
+0	section	Picking up the dead sea slug
+1	line	Savant	{player}, come in, this is Savant.
+1	line	Savant	I've detected a sea slug on you. Is everything okay?
+1	line	Player	It's okay Savant. It's dead.
+1	line	Savant	Phew. I was very worried there for a moment.
+1	line	Savant	Hmm, I'm going to take a quick scan of the slug and perform some analysis.
+1	line	Savant	Don't worry, there's nothing you need to do. I'll get back to you when I have something.
+1	line	Player	Righty ho Savant. I look forward to your results.
+1	action	end
+0	section	Contacting the commorb after scanning the doors
+1	line	Player	Hey Savant?
+1	line	Savant	Yes, {player}?
+1	line	Player	What did you think of those doors? Spooky hey?
+1	line	Savant	Very, though I can't shake the feeling that I've seen something like that before.
+1	line	Player	They did look really out of place. I wonder who put them there?
+1	line	Savant	The answer is probably contained within those strange glyphs.
+1	line	Player	I only hope that Jorral can translate them.
+1	line	Savant	He has a very good track record in translation of ancient runes.
+1	line	Savant	Although, to be fair he does tend to get a bit obsessive at times.
+1	line	Player	Thanks for the warning Savant.
+1	line	Player	Speak to you soon.
+1	line	Savant	Savant out.
+1	action	end
+0	section	Contacting commorb after losing door transcription
+1	select	Select Information
+1	option	Current Assignment
+2	select	Choose information log.
+2	option	Witchaven
+3	action	above
+2	option	Receive Glyph Transcription
+3	cond	If the player has no inventory space:
+4	box	You do not have enough space in your inventory.
+4	action	end
+3	action	
+2	option	Cancel
+1	option	Previous Assignments
+2	action	above
+0	section	The pages
+0	section	Talking to Jorral
+1	select	What do you want to talk about?
+1	option	History
+1	option	Translations
+2	line	Player	Excuse me?
+2	line	Jorral	Yes, can I help you?
+2	line	Player	I understand that you are something of a historian?
+2	line	Jorral	Hah! I am the foremost historian in the world.
+2	line	Player	Great, I was wondering if you could translate something for me please?
+2	line	Jorral	Possibly, I am very busy you see and my services don't come cheap.
+2	line	Player	Hmm, how much are we talking?
+2	line	Jorral	Well, I am very busy, but I could fit you in sometime next month.
+2	line	Player	That was a bit longer than I was willing to wait. Can't you fit me in anytime sooner?
+2	line	Jorral	I'm afraid not. You see, I have this ongoing series of texts that need to be catalogued as soon as possible.
+2	line	Savant	Psst, {player}.
+2	line	Player	Savant?
+2	line	Jorral	What?
+2	line	Savant	Drat, I was hoping he wouldn't notice.
+2	line	Jorral	Excuse me, but are you talking to your backpack?
+2	line	Player	Um, no. (whispers) Savant, help.
+2	line	Savant	Uh. Tell him that you're working for a wizard who's sending you telepathic instructions.
+2	line	Player	I, err, am working for a wizard who is giving me telepathic instructions.
+2	line	Jorral	Riiiight. Okay. What does this err, voice, want you to do?
+2	line	Savant	We have a front company who's keeping Jorral on retainer.
+2	line	Player	We have a...
+2	line	Savant	No! Hang on, I wasn't finished.
+2	line	Player	Sorry.
+2	line	Jorral	Pardon?
+2	line	Player	Not you.
+2	line	Savant	Can I finish now? Anyway, tell him you are working for Petmel Books.
+2	line	Player	Apparently, I'm working for Petmel Books and this document is from them.
+2	line	Jorral	Oh, right! That explains the mild insanity. No problem; hand over the document and I'll have a look
+2	cond	If the player is not holding the door transcription:
+3	line	Player	Um, I don't appear to have it on me.
+3	line	Jorral	Well, run along and fetch it then.
+3	action	end
+2	line	Jorral	Hmm. Interesting, very interesting.
+2	line	Jorral	It's an early variation on a script used by the priests of Saradomin a long time ago.
+2	line	Player	What does it say?
+2	line	Jorral	Look, you can see how the sentence structure and grammar evolved from the...
+2	line	Player	Yes, yes I'm sure it's very interesting but what does it say?
+2	line	Jorral	Hmph. It seems this text pertains to a great battle between the temple of Saradomin and something called the Mahey'ish Medron.
+2	line	Player	The Mavis Merton?
+2	line	Jorral	Mahey'sh Medron. I think it's a corruption of an even earlier language and actually refers to something called Mother Mallum.
+2	line	Player	And?
+2	line	Jorral	Well, there isn't a whole lot more. They managed to trap the Mother Mallum behind a mystical prison where she was to wait for all time.
+2	line	Player	Well, thanks for that. You have been a great help.
+2	line	Jorral	Any time. I recommend a doctor for those voices, though.
+2	line	Player	Uh, right. Goodbye.
+2	action	end
+0	section	After talking to Jorral
+1	line	Savant	{player}, come in. This is Savant.
+1	line	Player	Fantastic, I'm here Savant.
+1	line	Savant	That was the final piece of the puzzle I needed.
+1	line	Savant	I've cross-referenced the name Mahey'ish Medron with some other texts and been able to piece together some of the history.
+1	line	Player	Finally, some solid information.
+1	line	Savant	Indeed. It seems this isn't the first time the Temple Knights have run across this Mother Mallum character.
+1	line	Player	Now, why doesn't that surprise me?
+1	line	Savant	Yes, it seems that centuries ago we discovered that a great evil had taken control of some of the most influential people in the world.
+1	line	Savant	That great evil was the Mother Mallum.
+1	line	Player	So what happened?
+1	line	Savant	Well, it took the few remaining uncorrupted knights all their wit and strength to devise a method of removing sea slug possession.
+1	line	Player	Great, that means we can free those poor people who have already fallen.
+1	line	Savant	Once freed, the Temple Knights pursued a great crusade to destroy the Mother Mallum. Unfortunately, she was too powerful and the best they could do was to trap her inside a mystical prison.
+1	line	Player	It looks like she's breaking free of that prison.
+1	line	Savant	Right, the best thing we can do then is to repair or reenforce it before she escapes.
+1	line	Player	Did your research reveal how she was trapped in the first place?
+1	line	Savant	No, I hit a brick wall after that. We had a dragon crash land on our headquarters a few years ago and the resulting fire destroyed a lot of our records.
+1	line	Player	Drat, that complicates things.
+1	line	Savant	I think the best thing you can do is take a look around Witchaven, speak to some of the locals and see if there are any clues to be found.
+1	line	Player	Righty ho. I'll get to it. Thanks Savant.
+1	line	Savant	Don't mention it, {player}.
+1	line	Savant	Savant out.
+1	action	end
+0	section	Contacting the commorb after learning about Mother Mallum
+1	line	Player	So, Savant. Can you tell me about the Mother Mallum again please?
+1	line	Savant	Sure thing, {player}.
+1	line	Savant	Well, this isn't the first time the Temple Knights have encountered the Mother Mallum.
+1	line	Savant	Centuries ago we discovered that a great evil had taken control of some of the most influential people in the world.
+1	line	Savant	That great evil was the Mother Mallum.
+1	line	Savant	It took the few remaining uncorrupted knights all their wit and strength to devise a method of removing sea slug possession.
+1	line	Savant	Now the best thing we could to is to repair or reinforce it before she escapes.
+1	line	Player	Thanks for the reminder Savant.
+1	line	Savant	Don't mention it, {player}.
+1	line	Savant	Savant out.
+1	action	end
+0	section	Talking to a Witchaven villager after learning about Mother Mallum
+1	line	Player	Hello there.
+1	box	Their eyes are staring vacantly into space.
+1	option	Dialogue 1
+2	line	Witchaven villager	She is close now... so close
+2	line	Player	Who is?
+2	line	Witchaven villager	So close I can almost hear her.
+2	line	Player	Hear who?
+2	line	Witchaven villager	. . .
+2	action	end
+1	option	Dialogue 2
+2	line	Witchaven villager	The family grows...
+2	line	Player	What?
+2	line	Witchaven villager	Soon we will all be together...
+2	line	Player	Erm... I'll leave you to it then.
+2	action	end
+1	option	Dialogue 3
+2	line	Witchaven villager	Well, hello there...
+2	line	Player	Hel...
+2	line	Witchaven villager	Welcome to our little village.
+2	line	Player	Than...
+2	line	Witchaven villager	Pray, stay a while.
+2	line	Player	You know, that seems like less and less of a good idea.
+2	action	end
+1	option	Dialogue 4
+2	line	Witchaven villager	Are you with us?
+2	line	Player	What do you mean?
+2	line	Witchaven villager	No.
+2	line	Player	No what?
+2	line	Witchaven villager	You are not with us.
+2	action	end
+0	section	Talking to Col. O'Niall after learning about Mother Mallum
+1	line	Player	Col. O'Niall, this is worse than we thought.
+1	line	Col. O'Niall	I doubt that, but go on.
+1	line	Player	There is something trapped under the town of Witchaven.
+1	line	Player	Something the Temple Knights fought in ages past.
+1	line	Player	Something ancient and very, very evil.
+1	line	Col. O'Niall	That's an awful big something [boy/girl].
+1	line	Col. O'Niall	Care to be more specific?
+1	line	Player	It's called the Mother Mallum and may have some connection to the sea slugs.
+1	line	Col. O'Niall	Hmm, it can't be a coincidence that the Mayor is 'renovating' the shrine. He must be preparing to break the Mother Mallum free.
+1	line	Player	I agree, but what can we do about it?
+1	line	Col. O'Niall	Hmm, it might be worth speaking to that priest of Saradomin.
+1	line	Col. O'Niall	See if he's got any more light to shed on this.
+1	line	Player	Of course! The temple of Saradomin has had a shrine here for centuries. I'll get right on it.
+1	line	Player	That's enough for now.
+1	line	Col. O'Niall	Stay sharp [boy/girl].
+1	action	end
+0	section	Talking to Col. O'Niall again
+1	line	Col. O'Niall	Anything new to report?
+1	line	Player	Not yet, but I was wondering if I could ask you some more questions?
+1	select	Select an Option
+1	option	What's the mission?
+2	action	above
+1	option	Tell me about Witchaven.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	During the cutscene where Maledict is possessed
+1	line	Mayor Hobb	Welcome to the family Brother Maledict
+0	section	Talking to Maledict after learning about Mother Mallum
+1	line	Player	So Maledict.
+1	line	Brother Maledict	. . . . .
+1	line	Player	Uh, Maledict.
+1	line	Brother Maledict	Hmm. Oh, yes. We are Maledict.
+1	line	Player	Are you feeling alright?
+1	line	Brother Maledict	It's nothing, just a little tired at the moment. So much work, so much to do.
+1	line	Player	That sounds hauntingly familiar.
+1	line	Brother Maledict	Was there something you wanted?
+1	line	Player	I wanted to ask you something about the Shrine to Saradomin.
+1	line	Brother Maledict	Yes?
+1	line	Player	Well I have discovered a hidden passageway leading to a huge pair of double doors.
+1	line	Brother Maledict	And?
+1	line	Player	And I thought you might know something about what is behind them.
+1	line	Brother Maledict	Ahh. Right. No.
+1	line	Player	What do you mean, no?
+1	line	Brother Maledict	Most of the history of the shrine is contained within the holy book of Saradomin. We have yet to read that portion of the text.
+1	line	Player	Great! Can I have a look please?
+1	line	Brother Maledict	No.
+1	line	Player	Again with this no business. Why not?
+1	line	Brother Maledict	Because the three pages pertaining to the shrine's history have been stolen.
+1	line	Player	Ah, right, sorry. Would you like me to find them for you?
+1	line	Brother Maledict	It is imperative that you find them.
+1	line	Player	I'll get right on it.
+1	line	Brother Maledict	Peace be with you.
+1	action	end
+0	section	Talking to Brother Maledict again
+1	line	Brother Maledict	The joys of family are not to be underestimated child.
+1	action	end
+0	section	Opening Hobb's desk
+1	box	You open the locked drawer and find a page of Maledict's holy book.
+1	cond	If the player has no inventory space:
+2	box	However, you have no inventory space to store it.
+1	action	end
+0	section	Opening Hobb's desk again
+1	box	The desk is empty.
+0	section	Talking to Ezekial Lovecraft after Brother Maledict asks about the pages
+1	line	Ezekial Lovecraft	Hello again, {player}. How are things?
+1	line	Player	Frustrating, to be honest.
+1	line	Ezekial Lovecraft	Sorry to hear that.
+1	line	Ezekial Lovecraft	Is there any way I can help?
+1	line	Player	Well, I'm not sure. Brother Maledict has asked me to find some pages that were torn out of his holy book.
+1	line	Ezekial Lovecraft	What, like this?
+1	line	Player	Yes, just like that, but I can't seem to find...
+1	line	Player	. . . .
+1	line	Player	Where on Gielinor did you get that?
+1	line	Ezekial Lovecraft	Someone pushed it under my door just before you arrived. I went outside to see who it was but they'd already gone by the time I got there.
+1	line	Player	Strange. Do you mind if I take that?
+1	action	If the player has no inventory space:
+2	line	Ezekial Lovecraft	Sure, but I don't think you have enough space in your pack to hold it.
+2	line	Player	Hang on, I'll just make some room.
+2	action	end
+1	line	Ezekial Lovecraft	Sure, here you go.
+1	line	Player	Thanks very much.
+1	line	Ezekial Lovecraft	Glad I could be of service. Anything else you need?
+1	select	Select an Option
+1	option	You know, you sound just like the mayor?
+2	line	Player	You know, you sound just like the mayor?
+2	line	Ezekial Lovecraft	Really? That's the nicest thing anyone has ever said.
+2	line	Ezekial Lovecraft	I admire him a great deal. He works so hard for this town.
+2	line	Player	You look like him as well?
+2	line	Ezekial Lovecraft	Hmm, I don't think I do.
+2	line	Player	No really, what with the unhealthy skin tone and bulging eyes. The resemblance is uncanny.
+2	line	Ezekial Lovecraft	Well, I haven't spoken to him in a while. I don't get out much.
+2	line	Player	I can see why.
+2	line	Ezekial Lovecraft	Maybe the Mayor has finally seen how much I admire him and has grown to admire me?
+2	line	Player	Anything's possible I suppose. Wait a minute, you mean you've always looked that odd?
+2	line	Ezekial Lovecraft	Hey, I resent that!
+2	line	Player	I'm sorry, it's just... Nevermind.
+2	action	above
+1	option	What do you do here?
+1	option	Can I buy some fishing supplies please?
+1	option	You are a bit too strange for me. Bye.
+2	line	Player	You are a bit too strange for me. Bye.
+2	line	Ezekial Lovecraft	Sniff. Yes, everyone says that.
+2	action	end
+0	section	Talking to Col. O'Niall while looking for the final page
+1	line	Col. O'Niall	{player}, there you are.
+1	line	Player	Jake, I hope you can help me out here.
+1	line	Col. O'Niall	Perhaps. What is it that you need?
+1	line	Player	Well I... Hang on a moment, you're looking a bit sickly.
+1	line	Player	Oh no. They got to you too, didn't they?
+1	line	Col. O'Niall	Are you sure this is not some elaborate deception on my part, to fool them?
+1	line	Player	Well, I don't know, but how can I trust you?
+1	line	Col. O'Niall	Because you seek the last page of Maledict's holy book. It is right here for you.
+1	line	Player	That seems a tad convenient.
+1	line	Col. O'Niall	Perhaps, but at the end of the day it is what you need. Do you want it or not?
+1	line	Player	I'm not so sure that this is a good idea, but yes, I'll take it.
+1	cond	If the player has no inventory space:
+2	line	Col. O'Niall	Well, you'll need to free up space for three items in your backpack first.
+2	line	Player	Right, I'll do that now.
+2	action	end
+1	line	Col. O'Niall	It has been torn into three pieces. You will need to stick them back together before you can use them.
+1	line	Player	Great, another complication I didn't need. I wonder if swamp paste will do the trick?
+1	line	Col. O'Niall	Don't mention it.
+1	action	end
+0	section	Using swamp paste on the pages without the Commorb
+0	section	Using swamp paste on the pages
+1	line	Savant	{player}, stop!
+1	line	Player	What? I'm only trying to glue these pages back together.
+1	line	Savant	Please don't use oil-rich swamp paste on an ancient parchment. It'll ruin it.
+1	line	Player	So, how do I stick the pages back together?
+1	line	Savant	Well, lucky for you, my preliminary sea slug analysis has just finished.
+1	line	Savant	It shows that if you render the slug down, it will form a very sticky glue that will dry clear.
+1	line	Savant	You will need to find someone who has years of experience in aquatic cooking or it could go horribly wrong.
+1	line	Player	No problem Savant. I'll snap to it right away.
+1	action	end
+0	section	Talking to Bailey before learning about the glue
+1	line	Player	Hello Bailey.
+1	line	Bailey	Well, hello again, {player}. What brings you back out here?
+1	line	Player	Just looking around.
+1	line	Bailey	Well, be very careful out there! Those dratted slugs have been joined by giant lobsters!
+1	action	end
+0	section	Talking to Bailey after learning about the glue
+1	line	Bailey	Waaaaah!
+1	line	Player	Arrrgh!
+1	line	Bailey	Oh, sorry, {player}. I thought you were one of those fishermen.
+1	line	Player	N-No problem. It was just a surprise that's all.
+1	line	Bailey	Well, I am scared half to death out here.
+1	line	Player	Well, I have something that could help you out.
+1	line	Bailey	Really, great!
+1	line	Bailey	What is it?
+1	line	Player	Well, I have a page that should give me the instructions on how to eliminate what could be the source of the sea slugs.
+1	line	Bailey	Then why haven't you used it?
+1	line	Player	It's been torn up into three pieces.
+1	line	Player	I have it on good authority that you may be able to help me out by rendering a dead sea slug down for glue.
+1	line	Bailey	Well, you are in luck. I had been cooking a new batch of gumbo for my dinner. However, I've let it cook too long and it's become very thick and sticky.
+1	line	Bailey	It should make the perfect base for your glue.
+1	line	Player	Wow! That was good timing wasn't it.
+1	line	Bailey	Uncanny really.
+1	line	Bailey	Do you have a dead sea slug I can use?
+1	cond	If the player has no sea slug:
+2	line	Player	Ah. Um. No, not at the moment.
+2	line	Bailey	Well, get back to me when you have.
+2	line	Player	Sure.
+2	action	end
+1	line	Player	Yes, here you go.
+1	line	Bailey	Right, I'll get cooking.
+1	line	Bailey	Right, there you go.
+1	line	Bailey	That should do the trick.
+1	line	Player	Thanks very much. I'll get right to work on the parchment.
+1	line	Bailey	Good luck.
+1	action	end
+0	section	Gluing the page together
+0	section	Crafting the runes
+0	section	Shaping a rune
+1	cond	If the player has no chisel:
+2	box	You need a chisel to be able to craft the rune
+2	action	end
+1	cond	If the player has no rune essence:
+2	box	You need some rune essence to be able to craft the rune.
+2	action	end
+1	cond	If the shaping is not successful:
+2	box	You attempt to craft the stone but fail, destroying the essence.
+2	action	end
+1	cond	If the shaping is successful:
+2	box	You managed to shape the rune essence into the desired shape.
+2	action	end
+0	section	Failing to enchant a rune
+1	box	You attempt to empower the rune but fail, destroying the essence.
+0	section	Enchanting the air rune
+1	box	You manage to empower the required air rune.
+0	section	Enchanting the earth rune
+1	box	You manage to empower the required earth rune.
+0	section	Enchanting the fire rune
+1	box	You manage to empower the required fire rune.
+0	section	Enchanting the mind rune
+1	box	You manage to empower the required mind rune.
+0	section	Talking to Col. O'Niall after losing the commorb
+1	line	Player	Um Colonel, I lost my CommOrb...
+1	line	Col. O'Niall	Very careless of you, what? Here, take another, but be careful with this one!
+1	select	Select an Option
+1	option	What's the mission?
+2	action	above
+1	option	Tell me about Witchaven.
+2	action	above
+1	option	Who are the important people in Witchaven?
+2	action	above
+1	option	That's enough for now.
+2	action	above
+0	section	The imposing door
+0	section	Opening the door without the commorb
+1	line	Player	I'd better carry my CommOrb so that Savant can see what's in there.
+1	action	end
+0	section	Opening the door with the runes and commorb
+1	line	Mayor Hobb	Ah, so good of you to finally join us {player}. To be honest, I never thought you'd make it this far.
+1	line	Player	What? Mayor Hobb.
+1	line	Player	What's going on?
+1	line	Mayor Hobb	Oh come now {player}. Surely you are smart enough to know when you've been played for a fool?
+1	line	Player	Ahh, the penny drops. You got me to do your dirty work for you.
+1	line	Mayor Hobb	Indeed. The enchantment placed upon this door by the Temple Knights prevented anyone not working in their interests from opening it.
+1	line	Mayor Hobb	With your superb timing, our plans have been advanced quicker than even we could have anticipated.
+1	line	Player	And what are they? What are your plans?
+1	line	Mayor Hobb	You'd really like to know? Well, it seems the least I can do for you after all your hard work.
+1	line	Mayor Hobb	Behold, the beauteous visage of our beloved Prince.
+1	line	Player	So this is the Mother Mallum?
+1	line	Mayor Hobb	Mwahahaha... Fool. No, this is not our Great Mother, though I sincerely wish you had the chance to gaze upon her.
+1	line	Mayor Hobb	Sadly for you, this will be the last thing you ever see.
+1	action	end
+0	section	Reentering the fight
+1	line	Mayor Hobb	Behold, the beauteous visage of our beloved Prince.
+1	line	Player	So this is the Mother Mallum?
+1	line	Mayor Hobb	Mwahahaha... Fool. No, this is not our Great Mother, though I sincerely wish you had the chance to gaze upon her.
+1	action	end
+0	section	After killing the slug prince
+1	line	Mayor Hobb	No! Do you realise what you have done?
+1	line	Player	Yes. I have destroyed one of the great evils infesting this world.
+1	line	Mayor Hobb	You fool! Did you think it would be so easy? The Prince will be reborn in all his glory!
+1	line	Mayor Hobb	Now you face the true wrath of the Mother Mallum!
+1	line	Mother Mallum	Calm yourself, my child. We anticipated this eventuality. Go now and prepare the throne for our arrival.
+1	line	Mayor Hobb	By your command, my queen.
+1	line	Mother Mallum	So then, {player}, it is just us. What shall we do with you?
+1	line	Mother Mallum	Your mind is like an open book to us. Your very essence laid bare before our sight.
+1	line	Mother Mallum	You have great potential, {player}. We should destroy you now, lest you interfere with our plans further.
+1	line	Mother Mallum	Or we could take you whole and make you an extension of our will.
+1	line	Mother Mallum	After millennia, this husk is almost spent and requires replacement. Yes, you will make an excellent host.
+1	line	Player	Never! I'll never serve you. I shall fight until my last breath before giving in.
+1	line	Mother Mallum	Yes, that's it, fight, fight with all your heart.
+1	line	Mother Mallum	It's always so much sweeter when they resist us.
+1	line	Player	Nooooooooo!
+1	line	Savant	{player}, are you there? We've been having a few technical problems...
+1	line	Player	Savant! Help me, please, for the love of Saradomin!
+1	line	Savant	By the gods! I'll get you out of there immediately! Initiating emergency teleport.
+1	line	Mother Mallum	Come with us, {player}. Come and be with us for all eternity.
+1	line	Player	Savant!
+1	line	Savant	She's blocking my magic! One second, I'll try something else.
+1	line	Mother Mallum	Ahh, {player}, it is useless to resist. Now we shall become as one.
+1	line	Player	Savant, now would be a good time!
+1	line	Savant	Right, I think I've got it this time. Just one more second.
+1	line	Savant	{player}, are you there?
+1	line	Savant	{player}, are you okay? Speak to me!
+1	line	Player	Phew! Yes, Savant. That was too close for comfort.
+1	line	Savant	Thank Saradomin!
+1	line	Savant	I thought we'd lost you there for a moment.
+1	line	Savant	I think you'd better talk to Sir Tiffy about this.
+1	line	Player	Indeed. I'll just get my breath back first.
+1	action	end
+0	section	Talking to Sir Tiffy Cashien after killing the slug prince
+1	line	Sir Tiffy Cashien	Free up some inventory space first, what?
+1	line	Sir Tiffy Cashien	Jolly good show on getting into the White Knights, what?
+1	line	Sir Tiffy Cashien	Now how can I help you [old boy|young mistress]?
+1	select	Select an Option
+1	option	Slug Menace.
+2	line	Sir Tiffy Cashien	Greetings, {player}. Anything to report?
+2	line	Player	Sir Tiffy, it's all gone horribly wrong!
+2	line	Sir Tiffy Cashien	Nonsense, [old bean|dear gal], it can't be as bad as all that.
+2	line	Sir Tiffy Cashien	Why don't you relax a little and tell Sir Tiffy what's wrong, hmm?
+2	line	Player	The town of Witchaven has been overrun by mind controlling sea slugs!
+2	line	Sir Tiffy Cashien	Hmm, go on.
+2	line	Player	Well, the Mayor of the town was first, then brother Maledict, and finally Colonel O'Niall.
+2	line	Sir Tiffy Cashien	Oh dear, that is a shame. Please go on.
+2	line	Player	Well, they tricked me into opening the prison that kept their Queen imprisoned.
+2	line	Sir Tiffy Cashien	Ahh, the Mother Mallum. Dear-oh-dear, this isn't good news at all.
+2	line	Player	Well, it isn't all bad. I did manage to kill the Prince.
+2	line	Sir Tiffy Cashien	Excellent! That should delay her plans somewhat. If she follows the same pattern as last time, the important figures of Gielinor will be her next targets.
+2	line	Player	That cannot be allowed to happen! What can we do about it?
+2	line	Sir Tiffy Cashien	I think we are going to have to increase our surveillance somewhat.
+2	line	Sir Tiffy Cashien	Seeing as you already have a familiarity with the sea slugs, I am going to place you personally in charge of this mission.
+2	line	Player	If you think I'm ready for it, Sir Tiffy.
+2	line	Sir Tiffy Cashien	Of course you are, [old boy|my gal]. Now you will need access to some of the more restricted resources of the Temple Knights.
+2	line	Sir Tiffy Cashien	So, with immediate effect, I am promoting you within the Temple Knights. Congratulations!
+2	line	Sir Tiffy Cashien	I only wish it were under better circumstances.
+2	line	Player	Wow! I am honoured.
+2	line	Sir Tiffy Cashien	Tish, pashaw and nonsense. It's about time you were rewarded for your work.
+2	line	Sir Tiffy Cashien	Now, with this promotion comes some new responsibilities. In due time you will have access to the Temple Knight headquarters, but for now we need to collate our
+2	line	Sir Tiffy Cashien	information and plan ahead.
+2	line	Sir Tiffy Cashien	Report back to me in a little while and I'll have some new tasks for you.
+2	line	Player	Yes sir, I'll keep my eyes open for any signs of sea slug infiltration.
+2	line	Sir Tiffy Cashien	[Good stuff, old boy|Good lass]. Oh and Colonel O'Niall has been placed on our disavowed list. He should be considered extremely dangerous and is to be killed on sight.
+2	line	Player	Right, no problem. Well, I'll see you soon.
+2	line	Sir Tiffy Cashien	Ta ta, old bean.
+1	option	Something else.
