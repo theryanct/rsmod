@@ -307,7 +307,7 @@ constructor(
         val xp: Double,
         val maxRemains: Int,
         val visual: Int,
-        val prayer: DoubleArray,
+        val prayer: List<Double>,
     )
 
     private class KeyReward(
@@ -345,12 +345,12 @@ constructor(
          */
         val LOGS =
             listOf(
-                PyreLog({ SmObjs.logs }, { SmObjs.pyre_logs }, 2, 5, 50.0, 1, 0, doubleArrayOf(25.0, 37.5)),
-                PyreLog({ SmObjs.oak_logs }, { SmObjs.oak_pyre }, 2, 20, 70.0, 1, 1, doubleArrayOf(33.0, 45.5)),
-                PyreLog({ SmObjs.willow_logs }, { SmObjs.willow_pyre }, 3, 35, 100.0, 2, 2, doubleArrayOf(33.5, 46.0, 61.0)),
-                PyreLog({ SmObjs.teak_logs }, { SmObjs.teak_pyre }, 3, 40, 120.0, 2, 3, doubleArrayOf(33.7, 46.2, 61.2)),
-                PyreLog({ SmObjs.arctic_logs }, { SmObjs.arctic_pyre }, 2, 47, 158.5, 2, 2, doubleArrayOf(33.9, 46.4, 61.4)),
-                PyreLog({ SmObjs.maple_logs }, { SmObjs.maple_pyre }, 3, 50, 175.0, 2, 4, doubleArrayOf(34.0, 46.5, 61.5)),
+                PyreLog({ SmObjs.logs }, { SmObjs.pyre_logs }, 2, 5, 50.0, 1, 0, listOf(25.0, 37.5)),
+                PyreLog({ SmObjs.oak_logs }, { SmObjs.oak_pyre }, 2, 20, 70.0, 1, 1, listOf(33.0, 45.5)),
+                PyreLog({ SmObjs.willow_logs }, { SmObjs.willow_pyre }, 3, 35, 100.0, 2, 2, listOf(33.5, 46.0, 61.0)),
+                PyreLog({ SmObjs.teak_logs }, { SmObjs.teak_pyre }, 3, 40, 120.0, 2, 3, listOf(33.7, 46.2, 61.2)),
+                PyreLog({ SmObjs.arctic_logs }, { SmObjs.arctic_pyre }, 2, 47, 158.5, 2, 2, listOf(33.9, 46.4, 61.4)),
+                PyreLog({ SmObjs.maple_logs }, { SmObjs.maple_pyre }, 3, 50, 175.0, 2, 4, listOf(34.0, 46.5, 61.5)),
                 PyreLog(
                     { SmObjs.mahogany_logs },
                     { SmObjs.mahogany_pyre },
@@ -359,9 +359,9 @@ constructor(
                     210.0,
                     2,
                     5,
-                    doubleArrayOf(34.3, 46.8, 61.8),
+                    listOf(34.3, 46.8, 61.8),
                 ),
-                PyreLog({ SmObjs.yew_logs }, { SmObjs.yew_pyre }, 4, 65, 255.0, 3, 6, doubleArrayOf(34.5, 47.0, 62.0, 79.5)),
+                PyreLog({ SmObjs.yew_logs }, { SmObjs.yew_pyre }, 4, 65, 255.0, 3, 6, listOf(34.5, 47.0, 62.0, 79.5)),
                 PyreLog(
                     { SmObjs.magic_logs },
                     { SmObjs.magic_pyre },
@@ -370,7 +370,7 @@ constructor(
                     404.5,
                     4,
                     7,
-                    doubleArrayOf(35.0, 47.5, 62.5, 80.0, 100.0),
+                    listOf(35.0, 47.5, 62.5, 80.0, 100.0),
                 ),
                 PyreLog(
                     { SmObjs.redwood_logs },
@@ -380,7 +380,7 @@ constructor(
                     500.0,
                     5,
                     7,
-                    doubleArrayOf(35.5, 48.0, 63.0, 80.5, 100.5, 120.5),
+                    listOf(35.5, 48.0, 63.0, 80.5, 100.5, 120.5),
                 ),
             )
 
