@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -102,6 +103,11 @@ constructor(
         onHeldOpLabel(objTypes, PirateObjs.message, "Read") { readMessage() }
         QuestDigSpots.register { dig() }
         onHeldOpLabel(objTypes, PirateObjs.casket, "Open") { openCasket() }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(PIRATES_TREASURE) {
+            invAddOrDrop(objRepo, PirateObjs.casket)
+            statAdvance(stats.cooking, COOKING_XP * xpMods.get(player, stats.cooking))
+        }
 
         // Rev 243: the sailors and customs officer are multinpcs on `sailing_intro`; the default
         // child travels with "Travel", the Sailing-unlocked one names the port.
@@ -412,11 +418,9 @@ constructor(
             gardener.opPlayer2(player, aiInteractions)
             return true
         }
-        invAddOrDrop(objRepo, PirateObjs.casket)
         mes("You dig a hole in the ground... and find a casket!")
-        statAdvance(stats.cooking, COOKING_XP * xpMods.get(player, stats.cooking))
         setFlag(GARDENER_ANGRY, on = false)
-        completeQuest(PIRATES_TREASURE)
+        completeQuest(PIRATES_TREASURE) // The casket and xp come from the reward hook.
         return true
     }
 

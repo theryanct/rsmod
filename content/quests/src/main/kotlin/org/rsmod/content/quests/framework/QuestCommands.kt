@@ -75,12 +75,25 @@ constructor(
                 continue
             }
             done++
-            if (rewards) grantRewards(player, quest)
+            val hooked = rewards && QuestRewards.has(quest)
+            if (rewards && !hooked) grantRewards(player, quest)
             if (quests.size == 1) {
-                // A single quest shows the real scroll and chat line; `all` stays a summary.
-                val shown = protectedAccess.launch(player) { showQuestComplete(quest) }
-                if (!shown) player.mes("Completed ${quest.name} (scroll skipped: you're busy).")
+                // A single quest grants through its real reward hook (if it has one) and shows the
+                // real scroll and chat line; `all` stays a summary.
+                val shown =
+                    protectedAccess.launch(player) {
+                        if (hooked) with(QuestRewards) { grant(quest) }
+                        showQuestComplete(quest)
+                    }
+                if (!shown) {
+                    if (hooked) player.mes("${quest.name}: you're busy, so its rewards weren't granted.")
+                    else player.mes("Completed ${quest.name} (scroll skipped: you're busy).")
+                }
                 return
+            }
+            if (hooked) {
+                val granted = protectedAccess.launch(player) { with(QuestRewards) { grant(quest) } }
+                if (!granted) player.mes("${quest.name}: you're busy, so its rewards weren't granted.")
             }
         }
         if (quests.isNotEmpty()) {
