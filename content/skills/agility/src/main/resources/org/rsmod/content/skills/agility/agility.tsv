@@ -122,3 +122,10 @@ shortcut	alkharid_mine_sc_top,alkharid_mine_sc_bottom	38	0	human_reachforladder	
 # x 3335/3337 and 3349/3351, crossing guessed as the decor tile on each side of the ridge.
 shortcut	ntk_agility_climbing_rocks_1	1	0	human_reachforladder	3	3335,*,0	3337,*,0
 shortcut	ntk_agility_climbing_rocks_2	30	0	human_reachforladder	3	3349,*,0	3351,*,0
+# Eagles' Peak shortcuts (Wiki: Rocky handholds 35 / Rocks 25, 1 xp each way; ids 19846,19847 / 19849).
+# Handholds: cache rows on level 1 at 2741-2743,3830 (the Rellekka Hunter area floor is level 1 there); the polar
+# eyrie exit (EaglesPeak Eyrie.Polar.outside 2744,3830,1) is a pocket only these lead out of, to 2740,3830,1.
+# Rocks: rows at 2322,3501 (bottom) and 2323,3497 / 2324,3498 (top); 2321,3501 is under a rockslide, so the
+# sides are the free tiles beside them: 2322,3502 by the tent and 2324,3497 by the peak's door.
+shortcut	hunting_polar_climbing_rocks,hunting_polar_climbing_rocks_inactive	35	1	human_reachforladder	4	2740,3830,1	2744,3830,1
+shortcut	ep_climbing_rocks01	25	1	human_reachforladder	5	2322,3502,0	2324,3497,0
