@@ -2655,3 +2655,8 @@ coords = '0_52_152_56_20'
 [[spawn]]
 npc = 'skeleton_unarmed3'
 coords = '0_52_152_43_24'
+
+# Horror from the Deep: Larrissa outside the Lighthouse (Wiki start map 2508,3634).
+[[spawn]]
+npc = 'horror_girlfriend_prequest'
+coords = '0_39_56_12_50'
