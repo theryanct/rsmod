@@ -133,6 +133,9 @@ internal object MagicUtilityObjs : ObjReferences() {
 
 internal object MagicUtilitySeqs : SeqReferences() {
     val teleport = find("human_castteleport")
+    val teleport_ancient = find("zaros_teleport")
+    val teleport_lunar = find("lunar_teleport")
+    val teleport_arceuus = find("human_spellcast_arceuus_teleport")
     val low_alchemy = find("human_castlowlvlalchemy")
     val high_alchemy = find("human_casthighlvlalchemy")
     val superheat = find("human_castsuperheatitem")
@@ -148,6 +151,9 @@ internal object MagicUtilitySeqs : SeqReferences() {
 
 internal object MagicUtilitySpots : SpotanimReferences() {
     val teleport = find("teleport_casting")
+    val teleport_ancient = find("zaros_teleport")
+    val teleport_lunar = find("lunar_teleport_spotanim")
+    val teleport_arceuus = find("arceuus_teleport_spotanim")
     val low_alchemy = find("lowlvlalchemy_casting")
     val high_alchemy = find("highlvlalchemy_casting")
     val superheat = find("superheatitem_casting")
