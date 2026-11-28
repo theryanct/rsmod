@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
@@ -24,18 +25,25 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Rocks with more than one product (OSRS Wiki Mining info, drop tables and success charts):
- * - Gem rocks (40, 65 xp): opal 60, jade 30, red topaz 15, sapphire 9, emerald 5, ruby 5,
- *   diamond 4 (/128); the rock is empty for ~1 minute after each gem.
- * - Granite (45) and sandstone (35): the Wiki cascade - try the biggest size first; the rocks
- *   never deplete. Granite 5kg/2kg/500g 75/60/50 xp; sandstone 10/5/2/1kg 60/50/40/30 xp.
+ * - Gem rocks (40, 65 xp): opal 60, jade 30, red topaz 15, sapphire 9, emerald 5, ruby 5, diamond 4
+ *   (/128); the rock is empty for ~1 minute after each gem.
+ * - Granite (45) and sandstone (35): the Wiki cascade - try the biggest size first; the rocks never
+ *   deplete. Granite 5kg/2kg/500g 75/60/50 xp; sandstone 10/5/2/1kg 60/50/40/30 xp.
  * - Amethyst crystals (Mining Guild, 92, 240 xp): empty for ~75 seconds after each amethyst.
- * Depleted gem/amethyst rocks keep their look (no empty loc in the cache); mining them tells you
- * they're empty until they're back.
+ * - Gold veins (Dondakan's mine, Between a Rock..., 40, 65 xp): the gold rock chart (Wiki: "a
+ *   variant of gold rocks"); deplete to the depleted vein for 1 minute.
+ * - Lovakite rocks (Lovakengj, 65, 60 xp, ~35 s respawn). The Wiki has no success chart yet ("Needs
+ *   skilling success chart"), so the chart is Authored (adamantite's 2/25 nudged up).
+ * - Limestone (10, 26.5 xp, chart 95/350): three limestones per rock, one stage per success (Full
+ *   -> 2 -> 1 -> Pile of rock); the Wiki respawn is 23.4/11.4/5.4 s after one/two/three are mined,
+ *   and the rock comes back full. Depleted gem/amethyst/lovakite rocks keep their look (no empty
+ *   loc in the cache); mining them tells you they're empty until they're back.
  */
 class SpecialRocks
 @Inject
 constructor(
     private val objTypes: ObjTypeList,
+    private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
@@ -44,12 +52,18 @@ constructor(
     private val emptyUntil = HashMap<CoordGrid, Int>()
 
     override fun ScriptContext.startup() {
-        for ((type, rock) in SpecialRockData.rocks()) {
-            if (!isLocOpBound(type, 1)) onOpLoc1(type) { mine(it.loc, rock) }
+        for ((name, rock) in SpecialRockData.rocks()) {
+            val type = SpecialRockLocs.byName.getValue(name)
+            val deplete = rock.depleteTo[name]
+            if (!isLocOpBound(type, 1)) onOpLoc1(type) { mine(it.loc, rock, deplete) }
         }
     }
 
-    private fun ProtectedAccess.mine(loc: BoundLocInfo, rock: SpecialRockData.Rock) {
+    private fun ProtectedAccess.mine(
+        loc: BoundLocInfo,
+        rock: SpecialRockData.Rock,
+        deplete: SpecialRockData.Deplete?,
+    ) {
         if (player.miningLvl < rock.level) {
             mes("You need a Mining level of ${rock.level} to mine this rock.")
             return
@@ -81,6 +95,11 @@ constructor(
             if (product != null) {
                 invAddGathered(SpecialRockObjs.byName.getValue(product.obj))
                 statAdvance(stats.mining, product.xp * xpMods.get(player, stats.mining))
+                if (deplete != null) {
+                    locRepo.change(loc, SpecialRockLocs.byName.getValue(deplete.loc), deplete.ticks)
+                    resetAnim()
+                    return
+                }
                 if (rock.respawn > 0) {
                     emptyUntil[loc.coords] = this@SpecialRocks.mapClock.cycle + rock.respawn
                     resetAnim()
@@ -110,7 +129,9 @@ constructor(
             }
             // Wiki cascade: biggest first, each with its own chart.
             SpecialRockData.Mode.Cascade ->
-                rock.products.firstOrNull { statRandom(stats.mining, it.low, it.high, invisibleLvls) }
+                rock.products.firstOrNull {
+                    statRandom(stats.mining, it.low, it.high, invisibleLvls)
+                }
         }
 }
 
@@ -121,7 +142,16 @@ internal object SpecialRockData {
         Cascade,
     }
 
-    class Product(val obj: String, val xp: Double, val low: Int = 0, val high: Int = 0, val weight: Int = 0)
+    class Product(
+        val obj: String,
+        val xp: Double,
+        val low: Int = 0,
+        val high: Int = 0,
+        val weight: Int = 0,
+    )
+
+    /** The loc a rock turns into after a product, and for how many ticks. */
+    class Deplete(val loc: String, val ticks: Int)
 
     class Rock(
         val locs: List<String>,
@@ -132,6 +162,8 @@ internal object SpecialRockData {
         val respawn: Int,
         val low: Int = 0,
         val high: Int = 0,
+        /** Mined loc name -> what it turns into (overrides [respawn] for those locs). */
+        val depleteTo: Map<String, Deplete> = emptyMap(),
     )
 
     val list: List<Rock> =
@@ -183,18 +215,53 @@ internal object SpecialRockData {
                 listOf(Product("amethyst", 240.0, -18, 10)),
                 respawn = 125,
             ),
+            Rock(
+                listOf("dwarf_gold_mine", "dwarf_gold_mine_r", "dwarf_gold_mine_l"),
+                40,
+                Mode.Single,
+                listOf(Product("gold_ore", 65.0, 7, 75)),
+                respawn = 100,
+                depleteTo =
+                    listOf("dwarf_gold_mine", "dwarf_gold_mine_r", "dwarf_gold_mine_l")
+                        .associateWith { Deplete("dwarf_gold_depleted", 100) },
+            ),
+            Rock(
+                listOf("lovakite_rock1", "lovakite_rock2"),
+                65,
+                Mode.Single,
+                listOf(Product("lovakite_ore", 60.0, 3, 30)),
+                respawn = 58,
+            ),
+            Rock(
+                listOf("limestone_rock1", "limestone_rock2", "limestone_rock3"),
+                10,
+                Mode.Single,
+                listOf(Product("limestone", 26.5, 95, 350)),
+                respawn = 0,
+                depleteTo =
+                    mapOf(
+                        "limestone_rock1" to Deplete("limestone_rock2", 39),
+                        "limestone_rock2" to Deplete("limestone_rock3", 19),
+                        "limestone_rock3" to Deplete("limestone_rock_noore", 9),
+                    ),
+            ),
         )
 
-    fun rocks(): List<Pair<LocType, Rock>> =
-        list.flatMap { rock -> rock.locs.map { SpecialRockLocs.byName.getValue(it) to rock } }
+    fun rocks(): List<Pair<String, Rock>> = list.flatMap { rock -> rock.locs.map { it to rock } }
 }
 
 internal object SpecialRockLocs : LocReferences() {
     val byName: Map<String, LocType> =
-        SpecialRockData.list.flatMap { it.locs }.distinct().associateWith { find(it) }
+        SpecialRockData.list
+            .flatMap { rock -> rock.locs + rock.depleteTo.values.map { it.loc } }
+            .distinct()
+            .associateWith { find(it) }
 }
 
 internal object SpecialRockObjs : ObjReferences() {
     val byName: Map<String, ObjType> =
-        SpecialRockData.list.flatMap { r -> r.products.map { it.obj } }.distinct().associateWith { find(it) }
+        SpecialRockData.list
+            .flatMap { r -> r.products.map { it.obj } }
+            .distinct()
+            .associateWith { find(it) }
 }
