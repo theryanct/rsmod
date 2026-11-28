@@ -162,7 +162,6 @@ constructor(
 
     private suspend fun ProtectedAccess.startJorral(npc: Npc) {
         val meets = player.isQuestComplete(PRIEST_IN_PERIL) && player.isQuestComplete(RESTLESS_GHOST)
-        var start = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -171,10 +170,10 @@ constructor(
                         "If the player does not meet the requirements for Making History:" to { !meets },
                         "If the player meets the requirements for Making History:" to { meets },
                     ),
-                options = mapOf("Yes." to { start = true }),
+                // Started in the hook, so walking off during the help menu keeps it.
+                options = mapOf("Yes." to { if (stage == 0) player.setQuestState(MAKING_HISTORY, STARTED) }),
             )
         section(npc, "Talking to Jorral", hooks)
-        if (start && stage == 0) player.setQuestState(MAKING_HISTORY, STARTED)
     }
 
     private suspend fun ProtectedAccess.reportToJorral(npc: Npc) {
@@ -444,11 +443,11 @@ constructor(
             section(npc, "Talking to Dron")
             return
         }
-        var passed = false
         val hooks =
             object : QuestDialogueHooks {
                 override suspend fun Dialogue.onOption(label: String) {
-                    if (label == PASS_OPTION) passed = true
+                    // Recorded on the last answer, before Dron's long story.
+                    if (label == PASS_OPTION && warr < WARR_TOLD) setBit(MhVarBits.warr, WARR_TOLD)
                 }
 
                 override suspend fun Dialogue.onAction(tag: String) {
@@ -456,7 +455,6 @@ constructor(
                 }
             }
         section(npc, "Talking to Dron again", hooks)
-        if (passed && warr < WARR_TOLD) setBit(MhVarBits.warr, WARR_TOLD)
     }
 
     /* King Lathas */
