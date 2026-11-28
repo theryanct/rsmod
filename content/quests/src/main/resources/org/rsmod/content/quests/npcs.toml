@@ -2690,3 +2690,9 @@ coords = '2_50_148_24_50'
 [[spawn]]
 npc = 'zep_multi_assistant_cast'
 coords = '0_38_48_30_35'
+
+# Icthlarin's Little Helper: the High Priest at the ceremony in Klenter's Pyramid's east chamber
+# (multinpc base: Talk-to from state 23; the world spawn in town is the town multinpc).
+[[spawn]]
+npc = 'ics_little_hipriest_ceremony'
+coords = '0_51_143_44_43'
