@@ -1,0 +1,12 @@
+# Generated from the OSRS Wiki page "Transcript:Mort'ton local" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Mort'ton local	Oh I feel much better for that super serum, I really hate it when I'm afflicted!
+1	action	end
+0	section	Using Serum 207 on Afflicted
+1	line	Mort'ton local	Oh... thank you, you used the serum on me. Here have something for your trouble.
+1	box	The local gives you [reward].
+1	action	end
+0	section	Using or Serum 208 on Afflicted
+1	line	Mort'ton local	Oh... thank you, you used the permanent serum on me. Here have something for your trouble.
+1	box	The local gives you [reward].
+1	action	end

@@ -1,0 +1,36 @@
+# Generated from the OSRS Wiki page "Transcript:Razmire Keelgan" by tools/quests/transcript_to_dialogue.py
+0	section	Before Shades of Mort'ton as an afflicted
+1	action	afflicted]] dialogue.)
+0	section	Using a serum 207 on him before making one in the quest
+1	line	Razmire Keelgan	The serum works...but it's not too fresh, make some yourself and then it might work for longer.
+1	action	afflicted]] dialogue.)
+0	section	After Shades of Mort'ton
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Player	Can you open a store for me?
+1	line	Razmire Keelgan	Sure, which store do you wanna see?
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	
+2	action	end
+1	option	Can I see the building store please?
+2	action	
+2	action	end
+1	option	Ok, thanks.
+2	line	Player	Ok, thanks
+2	action	end
+0	section	Using Serum 208 on him
+1	line	Razmire Keelgan	Well done...I feel this serum is really working on me. I think you've cracked it my friend! I'd like to give you something for your trouble!
+1	box	Razmire gives you [186-197] gold coins
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Player	Can you open a store for me?
+1	line	Razmire Keelgan	Sure, which store do you wanna see?
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	above
+1	option	Can I see the building store please?
+2	action	above
+1	option	Ok, thanks.
+2	action	above
+0	section	Using serum 208 on him again
+1	line	Razmire Keelgan	You've already used the permanent serum on me, you don't need to use that any more.
+1	action	end
