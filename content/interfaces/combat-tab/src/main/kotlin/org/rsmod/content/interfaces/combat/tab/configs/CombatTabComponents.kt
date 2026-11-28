@@ -13,4 +13,11 @@ object CombatTabComponents : ComponentReferences() {
     val special_attack = find("combat_interface:special_attack", 4152416858776729212)
 
     val special_attack_orb = find("orbs:specbutton", 7062014522453936719)
+
+    /**
+     * The dual-wield layout's special attack bars (unbound-ifbuttons audit). There are no offhand
+     * specials yet, so both toggle the normal (mainhand) special.
+     */
+    val special_attack_mainhand = find("combat_interface:special_attack_mainhand")
+    val special_attack_offhand = find("combat_interface:special_attack_offhand")
 }
