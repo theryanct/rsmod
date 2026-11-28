@@ -2601,3 +2601,42 @@ coords = '0_51_147_24_38'
 [[spawn]]
 npc = 'trollromance_arrg'
 coords = '1_44_157_12_47'
+
+# The Dig Site: the other two examiners and the researcher in the Exam Centre, two more digsite
+# workmen, Doug Deeping in the north-east winch's chamber (Wiki maps), and level 22 skeletons in the
+# altar chamber (Wiki Digsite Dungeon; tiles from the rev 243 map).
+[[spawn]]
+npc = 'qip_digsite_examiner_02'
+coords = '0_52_52_32_15'
+
+[[spawn]]
+npc = 'qip_digsite_examiner_03'
+coords = '0_52_52_36_11'
+
+[[spawn]]
+npc = 'qip_digsite_researcher'
+coords = '0_52_52_34_9'
+
+[[spawn]]
+npc = 'qip_digsite_digworkman_03'
+coords = '0_52_53_34_24'
+
+[[spawn]]
+npc = 'qip_digsite_digworkman_04'
+coords = '0_52_53_45_26'
+
+[[spawn]]
+npc = 'digworkman2'
+coords = '0_52_152_23_28'
+
+[[spawn]]
+npc = 'skeleton_unarmed'
+coords = '0_52_152_38_20'
+
+[[spawn]]
+npc = 'skeleton_unarmed2'
+coords = '0_52_152_56_20'
+
+[[spawn]]
+npc = 'skeleton_unarmed3'
+coords = '0_52_152_43_24'

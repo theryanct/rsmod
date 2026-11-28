@@ -1,0 +1,76 @@
+# Generated from the OSRS Wiki page "Transcript:Digsite workman" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello there.
+1	line	Digsite workman	Good day; what can I do for you?
+1	select	Select an option
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Digsite workman	I am involved in various stages of the dig, from the initial investigation to the installation of the mine shafts.
+2	line	Player	Oh, okay, thanks.
+2	action	end
+1	option	I'm not sure...
+2	line	Player	I'm not sure...
+2	line	Digsite workman	Well, let me know when you are.
+2	action	end
+1	option	Can I dig around here?
+2	line	Player	Can I dig around here?
+2	line	Digsite workman	You can only use a site you have the appropriate exam level for.
+2	select	Select an option
+2	option	Appropriate exam level?
+3	line	Player	Appropriate exam level?
+3	line	Digsite workman	Yes, only persons with the correct Earth Sciences certificate can dig here. A level 1 certificate will let you dig in a level 1 site and so on.
+3	line	Player	Ah, yes; I understand.
+3	action	end
+2	option	I am already skilled in digging.
+3	line	Player	I am already skilled in digging.
+3	line	Digsite workman	Well that's nice for you. You can't dig around here without a certificate though.
+3	action	end
+0	section	Trying to search the specimen tray without a specimen jar
+1	line	Digsite workman	Oi! What are you doing?
+1	select	Select an option
+1	option	I am on an errand.
+2	line	Player	I am on an errand.
+2	line	Digsite workman	Oh yeah? And whose errand is that then? Where is your specimen jar?
+2	line	Player	Oh I don't have one.
+2	line	Digsite workman	And you reckon you have been sent on an errand - without a specimen jar? Sorry, I can't let you do that!
+2	action	end
+1	option	I am searching this tray.
+2	line	Player	I am searching this tray.
+2	line	Digsite workman	Oh you are, are you? Well where's your specimen jar?
+2	line	Player	Ah... I don't have one.
+2	line	Digsite workman	Well how can you handle the specimens without it? As you should know, specimens are to be kept in specimen jars to keep them safe and preserved. Next time bring it along!
+2	action	end
+0	section	Trying to use the western winch before getting permission
+1	line	Digsite workman	Sorry; this area is private. The only way you'll get to use these is by impressing the archaeological expert up at the centre.
+1	line	Digsite workman	Find something worthwhile and he might let you use the winches. Until then, get lost!
+1	action	end
+0	section	Digging with a spade in soil
+1	line	Digsite workman	Oi! What do you think you're doing? There's fragile specimens around here!
+1	action	end
+0	section	Using a specimen brush on soil
+1	line	Digsite workman	Use your brush on specimens to clean them, not the dirt!
+1	action	end
+0	section	Using a trowel on soil in a level 1 site without wearing leather gloves
+1	line	Digsite workman	Hey, where are your leather gloves?
+1	line	Player	Err... I haven't got any.
+1	line	Digsite workman	Well get some and put them on first!
+1	action	end
+0	section	Using a trowel on soil in a level 1 site while wearing leather gloves but not leather boots
+1	line	Digsite workman	Oi! No boots! No leather boots: no digging!
+1	action	end
+0	section	Using a trowel on soil in a level 2 site
+1	line	Digsite workman	Sorry, you must use a rock pick to dig at a level 2 site.
+1	action	end
+0	section	Using a trowel on the specimen tray
+1	line	Digsite workman	Excuse me! No digging in the specimen trays please.
+1	action	end
+0	section	Using a rock pick on a level 1 or 3 site
+1	line	Digsite workman	No, no; rock picks should only be used to dig at a level 2 site.
+1	action	end
+1	line	Player	Maybe I should try my trowel here. Then I can clean the specimens with my brush. -->
+0	section	After The Dig Site
+1	line	Player	Hello there.
+1	line	Digsite workman	Ah, it's the great archaeologist! Congratulations on your discovery.
+1	action	end
+0	section	Getting caught when thieving
+1	line	Digsite workman	What do you think you're doing?

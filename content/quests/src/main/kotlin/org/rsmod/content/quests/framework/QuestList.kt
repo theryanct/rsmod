@@ -20,6 +20,7 @@ import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
 import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CREATURE_OF_FENKENSTRAIN
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
@@ -134,6 +135,7 @@ public object BuiltQuests {
             DADDYS_HOME,
             DEATH_PLATEAU,
             DEMON_SLAYER,
+            DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
             DRUIDIC_RITUAL,

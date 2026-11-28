@@ -1,0 +1,799 @@
+# Generated from the OSRS Wiki page "Transcript:The Dig Site" by tools/quests/transcript_to_dialogue.py
+0	section	Starting the quest
+1	line	Player	Hello.
+1	line	Examiner	Ah hello there! I am the resident lecturer on antiquities and artefacts. I also set the Earth Sciences exams.
+1	line	Player	Earth Sciences?
+1	line	Examiner	That is right dear, the world of Gielinor holds many wonders beneath its surface. Students come to me to take exams so that they may join in on the archaeological dig going on just north of here.
+1	line	Player	So if they don't pass the exams they can't dig at all?
+1	line	Examiner	That's right! We have to make sure that students know enough to be able to dig safely and not damage the artefacts.
+1	option	Can I take an exam?
+2	line	Player	Can I take an exam?
+2	line	Examiner	Are you sure you want to? Our exams are serious business.
+2	box	Before starting this quest, be aware that one or more of your skill levels are lower than what is required to fully complete it.
+2	select	Start The Dig Site quest?
+2	option	Yes.
+3	line	Player	Of course.
+3	line	Examiner	Very well. You can if you get this letter stamped by the Curator of Varrock's museum.
+3	line	Player	Why's that then?
+3	line	Examiner	Because he is a very knowledgeable man and employs our archaeological expert. I'm sure he knows a lot about your exploits and can judge whether you'd make a good archaeologist or not.
+3	line	Examiner	Besides, the museum contributes funds to the dig.
+3	line	Player	But why are you writing the letter? Shouldn't he?
+3	line	Examiner	He's also a very busy man, so I write the letters and he justs stamps them if he approves.
+3	line	Player	Oh, I see. I'll ask him if he'll approve me, and bring my stamped letter back here. Thanks.
+3	action	end
+2	option	No.
+3	line	Player	On second thoughts, I'd better not.
+3	action	end
+1	option	Interesting...
+2	line	Player	Interesting...
+2	line	Examiner	You could gain much with an understanding of the world below.
+2	action	end
+0	section	Talking to an examiner again
+1	line	Player	Hello.
+1	line	Examiner	Hello again.
+1	line	Examiner	I am still waiting for your letter of recommendation.
+1	select	Select an option
+1	option	I have lost the letter you gave me.
+2	line	Player	I have lost the letter you gave me.
+2	cond	If the player still has the letter:
+3	line	Examiner	Oh now come on. You have it with you!
+3	action	end
+2	cond	If the player lost the letter:
+3	line	Examiner	That was foolish. Take this one and don't lose it!
+3	action	end
+1	option	Alright I'll try and get it.
+2	line	Player	Alright, I'll try and get it.
+2	line	Examiner	I am sure you won't get any problems. Speak to the Curator of Varrock's museum.
+2	action	end
+0	section	Using an unstamped letter on the examiner
+1	line	Examiner	I don't really want this back until it's been stamped!
+1	action	end
+0	section	Getting the Curator's approval
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	line	Player	I have been given this letter by the examiner at the digsite; can you stamp it for me?
+1	line	Curator Haig Halen	What have we here? A letter of recommendation indeed!
+1	cond	If neither Shield of Arrav or Romeo & Juliet have been completed:
+2	line	Curator Haig Halen	Normally, I wouldn't do this... but in this instance I don't see why not.
+2	action	continues
+1	cond	If Shield of Arrav hasn't been completed but Romeo & Juliet has:
+2	line	Curator Haig Halen	The letter here says your name is {player}. Well, {player}, I wouldn't normally do this for just anyone, but I heard what you did for Romeo and Juliet so I don't see why not. Run this letter back to
+2	line	Curator Haig Halen	the Examiner to begin your adventure into the world of Earth Sciences. Enjoy your studies, Student!
+2	action	continues
+1	cond	If Shield of Arrav has been completed:
+2	line	Curator Haig Halen	The letter here says your name is {player}. Well, {player}, I wouldn't normally do this for just anyone, but as you did us such a great service with the Shield of Arrav I don't see why not. Run this letter
+2	line	Curator Haig Halen	back to the Examiner to begin your adventure into the world of Earth Sciences. Enjoy your studies, Student!
+2	action	continues
+1	line	Curator Haig Halen	There you go, good luck student... Be sure to come back and show me your certificates. I would like to see how you get on.
+1	line	Player	Ok, I will. Thanks; see you later.
+1	select	Select an option
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Talking the curator again
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	cond	If the player lost the letter:
+2	line	Player	I seem to have lost the letter of recommendation that you stamped for me.
+2	line	Curator Haig Halen	Yes, I saw you drop it as you walked off last time. Here it is.
+2	line	Player	Thanks!
+2	action	continues
+1	cond	If the player still has the letter:
+2	line	Curator Haig Halen	I see you still have that letter I stamped for you. Why don't you run it back to the Examiner at the Exam Centre?
+2	action	continues
+1	cond	If the player still has another unstamped letter:
+2	line	Player	I have another letter here; could you stamp it for me again?
+2	line	Curator Haig Halen	You've already given me one of those! But... ok, give it here...
+2	line	Player	Thanks!
+2	action	continues
+1	select	Select an option
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Using the stamped letter on the curator
+1	line	Curator Haig Halen	No I don't want it back thank you, you'll need to take that back to the examiner at the Digsite.
+1	action	end
+0	section	The first exam
+0	section	Taking the exam
+1	line	Player	Hello.
+1	line	Examiner	Hello again.
+1	line	Player	Here is the stamped letter you asked for.
+1	line	Examiner	Good good, we will begin the exam...
+1	line	Examiner	Okay, we will start with the first exam: Earth Sciences level 1 - Beginner.
+1	line	Examiner	Question 1 - Earth Sciences overview. Can you tell me what Earth Sciences is?
+1	select	Select an option
+1	option	The study of the earth, its contents and history.
+2	line	Player	The study of the earth, its contents and history.
+2	action	continues
+1	option	The study of gardening, planting and fruiting vegetation.
+2	line	Player	The study of gardening, planting and fruiting vegetation.
+2	action	continues
+1	option	The study of planets and the history of the worlds.
+2	line	Player	The study of planets and the history of the worlds.
+2	action	continues
+1	option	The combination of archaeology and vegetarianism.
+2	line	Player	The combination of archaeology and vegetarianism.
+2	action	continues
+1	line	Examiner	Okay, next question...
+1	line	Examiner	Earth Sciences level 1, question 2 - Eligibility. Can you tell me which people are allowed to use the digsite?
+1	option	Magic users, miners and their escorts.
+2	line	Player	Magic users, miners and their escorts.
+2	action	continues
+1	option	Professors, students and workmen only.
+2	line	Player	Professors, students and workmen only.
+2	action	continues
+1	option	Local residents, contractors and small pink fish.
+2	line	Player	Local residents, contractors and small pink fish.
+2	action	continues
+1	option	All that have passed the appropriate Earth Sciences exam.
+2	line	Player	All that have passed the appropriate Earth Sciences exam.
+2	action	continues
+1	line	Examiner	Okay, next question...
+1	line	Examiner	Earth Sciences level 1, question 3 - Health and safety. Can you tell me the proper safety points when working on a digsite?
+1	option	Heat-resistant clothing to be worn at all times.
+2	line	Player	Heat-resistant clothing to be worn at all times.
+2	action	continues
+1	option	Rubber chickens to be worn on the head at all times.
+2	line	Player	Rubber chickens to be worn on the head at all times.
+2	action	continues
+1	option	Gloves and boots to be worn at all times; proper tools must be used.
+2	line	Player	Gloves and boots to be worn at all times; proper tools must be used.
+2	action	continues
+1	option	Protective clothing to be worn; tools kept away from site.
+2	line	Player	Protective clothing to be worn; tools kept away from site.
+2	action	continues
+1	line	Examiner	That concludes the exam for Earth Sciences level 1.
+1	line	Examiner	Let's see how you did...
+1	cond	If the player didn't answer any questions correctly:
+2	line	Examiner	Oh deary me! This is appalling, none correct at all! I suggest you go and study properly.
+2	line	Player	Oh dear...
+2	line	Examiner	Why don't you use the resources here? There are books and the researchers, and you could even ask other students who are also studying for these exams.
+2	action	end
+1	cond	If the player answered one question correctly:
+2	line	Examiner	You got 1 question correct. Better luck next time.
+2	line	Player	Oh bother!
+2	line	Examiner	Do some more research. I'm sure other students could help you out.
+2	action	end
+1	cond	If the player answered two questions correctly:
+2	line	Examiner	You got 2 questions correct. Not bad, just a little more revision needed.
+2	line	Player	Oh well...
+2	action	end
+1	cond	You got all the questions correct. Well done!
+2	line	Examiner	You got all of the questions correct! Well done!
+2	line	Player	Hey! Excellent!
+2	line	Examiner	You have now passed the Earth Sciences level 1 general exam. Here is your certificate to prove it. You also get a decent trowel to dig with. Of course, you'll want to get studying for your next exam now!
+2	action	end
+0	section	Repeating the exam
+1	line	Player	Hello.
+1	line	Examiner	Hello again. Are you ready for another shot at the exam?
+1	option	Yes, I certainly am.
+2	action	above
+1	option	No, not at the moment.
+2	line	Player	No, not at the moment.
+2	line	Examiner	Okay, take your time if you wish.
+2	action	end
+0	section	Using another stamped letter on the examiner
+1	line	Examiner	You've already shown me that! Get digging!
+1	action	end
+0	section	Searching the bookcases
+1	box	The label on this shelf reads 'Earth Sciences'; however, the helpful books have been taken. It looks like the other students got to them first.
+1	action	end
+0	section	The student in the green top
+0	section	Asking the student for help
+1	line	Player	Hello there.
+1	line	Player	Can you help me with the Earth Sciences exams at all?
+1	line	Student	Well... Maybe I will if you help me with something.
+1	line	Player	What's that?
+1	line	Student	I have lost my recent good find.
+1	line	Player	What does it look like?
+1	line	Student	Err... Like an animal skull!
+1	line	Player	Well, that's not too helpful, there are lots of those around here; can you remember where you last had it?
+1	line	Student	It was around here for sure. Maybe someone picked it up?
+1	line	Player	Okay, I'll have a look for you.
+1	action	end
+0	section	Returning to the student without the skull
+1	line	Player	Hello there.
+1	line	Player	How's the study going?
+1	line	Student	Very well thanks. Have you found my animal skull yet?
+1	line	Player	No sorry, not yet.
+1	line	Student	Oh well, I am sure it's been picked up. Couldn't you try looking through some pockets?
+1	action	end
+0	section	Stealing the animal skull
+1	box	You steal an animal skull.
+1	action	end
+0	section	Returning the skull
+1	line	Player	Hello there.
+1	line	Player	Is this your animal skull?
+1	line	Student	Oh wow! You've found it! Thank you so much. I'll be glad to tell you what I know about the exam.
+1	line	Student	The study of Earth Sciences is: The study of the earth, its contents and history.
+1	line	Player	Okay, I'll remember that.
+1	action	end
+0	section	Talking to the student again
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	I need more help with the exam.
+1	line	Student	Well ok, this is what I have learned since I last spoke to you...
+1	line	Student	The study of Earth Sciences is: The study of the earth, its contents and history.
+1	line	Player	Okay, I'll remember that.
+1	action	end
+0	section	The student in the purple skirt
+0	section	Asking the student for help
+1	line	Player	Can you help me with the Earth Sciences exams at all?
+1	line	Student	I can if you help me...
+1	line	Player	How can I do that?
+1	line	Student	I have lost my teddy bear. He was my lucky mascot.
+1	line	Player	Do you know where you dropped him?
+1	line	Student	Well, I was doing a lot of walking that day... Oh yes, that's right - we were studying ceramics in fact, near the edge of the digsite.
+1	line	Student	I found some pottery that seemed to match the design on those large urns.
+1	line	Student	I was in the process of checking this out, and when we got back to the centre my lucky mascot had gone!
+1	line	Player	Leave it to me, I'll find it.
+1	line	Student	Oh great! Thanks!
+1	action	end
+0	section	Returning to the student without the teddy bear
+1	line	Player	How's the study going?
+1	line	Student	Very well thanks. Have you found my lucky mascot yet?
+1	line	Player	No sorry, not yet.
+1	line	Student	I'm sure it's just outside the digsite somewhere...
+1	action	end
+0	section	Searching the bush for the teddy
+1	line	Player	Hey, something has been dropped here...
+1	box	You find... something
+1	action	end
+0	section	Returning the teddy bear
+1	line	Player	Guess what I found.
+1	line	Student	Hey! My lucky mascot! Thanks ever so much. Let me help you with those questions now.
+1	line	Student	The proper health and safety points are: Leather gloves and boots to be worn at all times; proper tools must be used.
+1	line	Player	Great, thanks for your advice.
+1	action	end
+0	section	Talking to the student again
+1	line	Student	How's it going?
+1	line	Player	I am stuck on some more exam questions.
+1	line	Student	Okay, I'll tell you my latest notes...
+1	line	Student	The proper health and safety points are: Leather gloves and boots to be worn at all times; proper tools must be used.
+1	line	Player	Great, thanks for your advice.
+1	action	end
+0	section	The student in the orange shirt
+0	section	Asking the student for help
+1	line	Player	Hello there.
+1	line	Player	Can you help me with the Earth Sciences exams at all?
+1	line	Student	I can't do anything unless I find my special cup.
+1	line	Player	Your what?
+1	line	Student	My special cup. I won it for a particularly good find last month.
+1	line	Player	Oh, right. So if I find it you'll help me?
+1	line	Student	I sure will!
+1	line	Player	Any ideas where it may be?
+1	line	Student	All I remember is that I was working near the tents when I lost it.
+1	line	Player	Okay, I'll see what I can do.
+1	action	end
+0	section	Returning to the student without the cup
+1	line	Player	Hello there.
+1	line	Player	How's the study going?
+1	line	Player	I'm getting there. Have you found my special cup yet?
+1	line	Player	No sorry, not yet.
+1	line	Student	Oh dear, I hope it didn't fall into the stream; I might never find it again.
+1	action	end
+0	section	Talking to the panning guide
+1	line	Player	Hello, who are you?
+1	line	Panning guide	Hello, I am the panning guide. I teach students how to pan in these waters. They're not permitted to do so until after they've had training and, of course, they must be invited to pan here too.
+1	line	Player	So how do I become invited then?
+1	line	Panning guide	I'm not supposed to let people pan here unless they have permission from the authorities first. Mind you, I could let you have a go if you're willing to do me a favour.
+1	line	Player	What's that?
+1	line	Panning guide	Well, to be honest, what I would really like is... a nice cup of tea!
+1	cond	If the player has a cup of tea:
+2	line	Player	I've some here that you can have.
+2	line	Panning guide	Ah! Lovely! You can't beat a good cuppa... You're free to pan all you want.
+2	action	end
+1	cond	If the player has a cup of nettle tea:
+2	line	Player	I've some here that you can have.
+2	line	Panning guide	Urg! Is that what you call tea? Oh well, I suppose it will do; you can pan all you want.
+2	action	end
+1	cond	If the player does not have a cup of tea:
+2	line	Player	Tea?!
+2	line	Panning guide	Absolutely, I'm parched!
+2	line	Panning guide	If you could bring me one of those, I would be more than willing to let you pan here. I usually get some from Varrock but I'm busy at the moment.
+2	action	end
+0	section	Attempting to pan with a full tray
+1	line	Player	I already have a full panning tray; perhaps I should search it first.
+1	action	end
+0	section	Finding the cup
+1	box	You find a shiny cup covered in mud.
+1	action	end
+0	section	Returning the cup
+1	line	Player	Hello there.
+1	line	Player	Look what I found!
+1	line	Student	Excellent! I'm so happy. Let me now help you with your exams...
+1	line	Student	The people eligible to use the digsite are: All that have passed the appropriate Earth Sciences exams.
+1	line	Player	Thanks for the information.
+1	action	end
+0	section	Talking to the student again
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	There are more exam questions I'm stuck on.
+1	line	Student	Hey, I'll tell you what I've learned. That may help.
+1	line	Student	The people eligible to use the digsite are: All that have passed the appropriate Earth Sciences exams.
+1	line	Player	Thanks for the information.
+1	action	end
+0	section	Talking to the researcher before completing the first exam
+1	line	Researcher	Hello there. What are you doing here?
+1	line	Player	I'm going to pass the Earth Sciences exams so I can dig at the site north of here.
+1	line	Researcher	A good goal to work towards, and it should prove rewarding for you. So where are you starting your studies?
+1	line	Player	I'm not quite sure.
+1	line	Researcher	Well, you could try looking in the Earth Sciences section of the shelves over there, although the other students may have beaten you to it.
+1	line	Researcher	You could even ask the students themselves. I'm sure I saw a group of them on their way to the digsite earlier today.
+1	line	Player	Anything else?
+1	line	Researcher	If you need something identified or are not sure about something, give it to Terry; he's the archaeological expert in the next room.
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	line	Player	Can you tell me more about the tools an archaeologist uses?
+2	line	Researcher	Of course! Let's see now... Rock picks are for splitting rocks or scraping away soil; you can get one from a cupboard in the Education Centre.
+2	line	Player	What about sample jars?
+2	line	Researcher	I think you'll find them scattered about pretty much everywhere, but I know you can get one from a cupboard somewhere in the Education Centre, just like the rock pick!
+2	line	Player	Okay, what about a specimen brush?
+2	line	Researcher	We have a bit of a shortage of those at the moment. You could try borrowing one from a workman on the site... but I don't think they'd give it willingly.
+2	line	Player	Sounds like I'll need to be sneaky to get one of those, then... Okay - trowel?
+2	line	Researcher	Ahh... that you must earn by passing your exams! The examiner holds those.
+2	line	Player	Anything else?
+2	line	Researcher	If you need something identified or are not sure about something, give it to Terry; he's the archaeological expert in the next room.
+2	line	Player	Ahh, ok thanks.
+2	action	end
+1	option	Thank you!
+2	line	Player	Thank you!
+2	action	end
+0	section	Talking to the researcher after completing the first exam
+1	line	Player	Hello!
+1	line	Researcher	Oh, hello there. Congratulations on passing your first exam, I saw your performance, well done. Are you going to go for the next level?
+1	line	Player	Of course! I should probably talk to those students again; they were very helpful.
+1	line	Researcher	Glad to hear it!
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	action	above
+1	option	Thank you!
+2	action	above
+0	section	The second exam
+1	line	Player	Hello.
+1	line	Examiner	Hi there!
+1	option	I am ready for the next exam.
+2	line	Player	I am ready for the next exam.
+2	line	Examiner	Okay, this is the next part of the Earth Sciences exam: Earth Sciences level 2 - Intermediate.
+2	line	Examiner	Question 1 - Sample transportation. Can you tell me how we transport samples?
+2	option	Samples cut and cleaned before transportation.
+3	line	Player	Samples cut and cleaned before transportation.
+3	action	continues
+2	option	Samples ground and suspended in an acid solution.
+3	line	Player	Samples ground and suspended in an acid solution.
+3	action	continues
+2	option	Samples to be given to the melon-collecting monkey.
+3	line	Player	Samples to be given to the melon-collecting monkey.
+3	action	continues
+2	option	Samples taken in rough form; kept only in sealed containers.
+3	line	Player	Samples taken in rough form; kept only in sealed containers.
+3	action	continues
+2	line	Examiner	Okay, next question...
+2	line	Examiner	Earth Sciences level 2, question 2 - Handling of finds. What is the proper way to handle finds?
+2	option	Finds must not be handled by anyone.
+3	line	Player	Finds must not be handled by anyone.
+3	action	continues
+2	option	Finds must be carefully handled, and gloves worn.
+3	line	Player	Finds must be carefully handled, and gloves worn.
+3	action	continues
+2	option	Finds to be given to the site workmen.
+3	line	Player	Finds to be given to the site workmen.
+3	action	continues
+2	option	Drop them on the floor and jump on them.
+3	line	Player	Drop them on the floor and jump on them.
+3	action	continues
+2	line	Examiner	Okay, next question...
+2	line	Examiner	Earth Sciences level 2, question 3 - Rock pick usage. Can you tell me the proper use for a rock pick?
+2	option	Strike rock repeatedly until powdered.
+3	line	Player	Strike rock repeatedly until powdered.
+3	action	continues
+2	option	Rock pick must be used flat and with a strong force.
+3	line	Player	Rock pick must be used flat and with a strong force.
+3	action	continues
+2	option	Always handle with care; strike cleanly on its cleaving point.
+3	line	Player	Always handle with care; strike cleanly on its cleaving point.
+3	action	continues
+2	option	Rock picks are to be used to milk cows on a rainy morning.
+3	line	Player	Rock picks are to be used to milk cows on a rainy morning.
+3	action	continues
+2	line	Examiner	Okay, that concludes the level 2 Earth Sciences exam.
+2	line	Examiner	Let me add up your total..
+2	cond	If the player didn't answer any questions correctly:
+3	line	Examiner	No, no, no! This will not do. They are all wrong; start again!
+3	line	Player	Oh no!
+3	line	Examiner	More studying for you my [boy/girl/friend].
+2	cond	If the player answered one question correctly:
+3	line	Examiner	You got 1 question correct. At least it's a start.
+3	line	Player	Oh well...
+3	line	Examiner	Get out and explore the digsite, talk to people and learn!
+3	action	end
+2	cond	If the player answered two question correctly:
+3	line	Examiner	You got 2 questions correct. Not too bad, but you can do better...
+3	line	Player	Nearly got it.
+3	action	end
+2	cond	If the player answered three question correctly:
+3	line	Examiner	You got all the questions correct, well done!
+3	line	Player	Great, I'm getting good at this.
+3	line	Examiner	You have now passed the Earth Sciences level 2 intermediate exam. Here is your certificate. Of course, you'll want to get studying for your next exam now!
+3	action	end
+1	option	I am stuck on a question.
+2	line	Player	I am stuck on a question.
+2	line	Examiner	Well, well, have you not been doing any studies? I am not giving you the answers, talk to the other students and remember the answers.
+2	action	end
+1	option	Sorry, I didn't mean to disturb you.
+2	line	Player	Sorry, I didn't mean to disturb you.
+2	line	Examiner	Oh, no problem at all.
+2	action	end
+1	option	I have lost my trowel.
+2	line	Player	I have lost my trowel.
+2	cond	The player does not have a trowel:
+3	line	Examiner	Deary me... That was a good one as well. It's a good job I have another. Here you go...
+3	action	end
+2	cond	The player has a trowel:
+3	line	Examiner	Really? Look in your backpack and make sure first.
+3	action	end
+0	section	The student in the green top
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	I need more help with the exam.
+1	line	Student	Well ok, this is what I have learned since I last spoke to you...
+1	line	Student	Correct rock pick usage: Always handle with care; strike the rock cleanly on its cleaving point.
+1	line	Player	Okay, I'll remember that.
+1	action	end
+0	section	The student in the purple skirt
+1	line	Student	How's it going?
+1	line	Player	I am stuck on some more exam questions.
+1	line	Student	Okay, I'll tell you my latest notes...
+1	line	Student	Finds handling: Finds must be carefully handled, and gloves worn.
+1	line	Player	Great, thanks for your advice.
+1	action	end
+0	section	The student in the orange shirt
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	There are more exam questions I'm stuck on.
+1	line	Student	Hey, I'll tell you what I've learned. That may help.
+1	line	Student	Correct sample transportation: Samples taken in rough form; kept only in sealed containers.
+1	line	Player	Thanks for the information.
+1	action	end
+0	section	Talking to the researcher
+1	line	Player	Hi there! I passed my second Earth Sciences exam.
+1	line	Researcher	Well done! Are you planning on going for level 3?
+1	line	Player	Yes! Someday I'll know as much as you! Now, where did I leave those students....
+1	line	Researcher	Have fun and good luck!
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	action	above
+1	option	Thank you!
+2	action	above
+0	section	The third exam
+1	line	Player	Hello.
+1	line	Examiner	Ah, hello again.
+1	option	I am ready for the last exam...
+2	line	Player	I am ready for the last exam...
+2	line	Examiner	Attention, this is the final part of the Earth Sciences exam: Earth Sciences level 3 - Advanced.
+2	line	Examiner	Question 1 - Sample preparation. Can you tell me how we prepare samples?
+2	option	Samples may be mixed together safely.
+3	line	Player	Samples may be mixed together safely.
+3	action	continues
+2	option	Samples cleaned, and carried only in specimen jars.
+3	line	Player	Samples cleaned, and carried only in specimen jars.
+3	action	continues
+2	option	Sample types catalogued and carried by hand only.
+3	line	Player	Sample types catalogued and carried by hand only.
+3	action	continues
+2	option	Samples to be spread thickly with mashed banana.
+3	line	Player	Samples to be spread thickly with mashed banana.
+3	action	continues
+2	line	Examiner	Okay, next question...
+2	line	Examiner	Earth Sciences level 3, question 2 - Specimen brush use. What is the proper way to use a specimen brush?
+2	option	Brush quickly using a wet brush.
+3	line	Player	Brush quickly using a wet brush.
+3	action	continues
+2	option	Brush carefully and slowly using short strokes.
+3	line	Player	Brush carefully and slowly using short strokes.
+3	action	continues
+2	option	Dipped in glue and stuck to a sheep's back.
+3	line	Player	Dipped in glue and stuck to a sheep's back.
+3	action	continues
+2	option	Brush quickly and with force.
+3	line	Player	Brush quickly and with force.
+3	action	continues
+2	line	Examiner	Okay, next question...
+2	line	Examiner	Earth Sciences level 3, question 3 - Advanced techniques. Can you describe the technique for handling bones?
+2	option	Bones must not be taken from the digsite.
+3	line	Player	Bones must not be taken from the digsite.
+3	action	continues
+2	option	Feed to hungry dogs.
+3	line	Player	Feed to hungry dogs.
+3	action	continues
+2	option	Bones to be ground and tested for mineral content.
+3	line	Player	Bones to be ground and tested for mineral content.
+3	action	continues
+2	option	Handle bones very carefully and keep them away from other samples.
+3	line	Player	Handle bones very carefully and keep them away from other samples.
+3	action	continues
+2	line	Examiner	Okay, that concludes the level 3 Earth Sciences exam.
+2	line	Examiner	Let me add up the results..
+2	cond	If the player didn't answer any questions correctly:
+3	line	Examiner	I cannot believe this! Absolutely none right at all. I doubt you did any research before you took this exam...
+3	line	Player	Ah... Yes... Erm... I think I had better go and revise first!
+3	action	end
+2	cond	If the player answered one question correctly:
+3	line	Examiner	You got 1 question correct. Try harder!
+3	line	Player	Oh bother!
+3	action	end
+2	cond	If the player answered two question correctly:
+3	line	Examiner	You got 2 questions correct. A little more study and you will pass it.
+3	line	Player	I'm nearly there...
+3	action	end
+2	cond	If the player answered three question correctly:
+3	line	Examiner	You got all the questions correct, well done!
+3	line	Player	Hooray!
+3	line	Examiner	Congratulations! You have now passed the Earth Sciences level 3 exam. Here is your level 3 certificate.
+3	line	Player	I can dig wherever I want now!
+3	line	Examiner	Perhaps you should use your newfound skills to find an artefact on the digsite that will impress the archaeological expert.
+3	action	end
+3	action	end
+1	option	I am stuck on a question.
+2	action	above
+1	option	Sorry, I didn't mean to disturb you.
+2	action	above
+1	option	I have lost my trowel.
+2	action	above
+0	section	The student in the green top
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	I need more help with the exam.
+1	line	Student	Well ok, this is what I have learned since I last spoke to you...
+1	line	Student	Specimen brush use: Brush carefully and slowly using short strokes.
+1	line	Player	Okay, I'll remember that. Thanks for all your help.
+1	action	end
+0	section	The student in the purple skirt
+1	line	Player	Hello there.
+1	line	Student	What, you want more help?
+1	line	Player	Err... Yes please!
+1	line	Student	Well... It's going to cost you...
+1	line	Player	Oh, well how much?
+1	line	Student	I'll tell you what I would like: a precious stone. I don't find many of them. My favourites are opals; they are beautiful.
+1	line	Student	Just like me! Tee hee hee!
+1	line	Player	Err... OK I'll see what I can do, but I'm not sure where I'd get one.
+1	line	Student	Well, I have seen people get them from panning occasionally.
+1	line	Player	OK, I'll see what I can turn up for you.
+1	action	end
+0	section	Returning without an opal
+1	line	Player	Hello there.
+1	line	Student	Oh, hi again. Did you bring me the opal?
+1	line	Player	I haven't found one yet.
+1	line	Student	Oh well, tell me when you do. Remember that they can be found around the digsite; perhaps try panning the river.
+1	action	end
+0	section	Giving the student the opal
+1	line	Player	Hello there.
+1	line	Student	Oh, hi again. Did you bring me the opal?
+1	line	Player	Would an opal look like this by any chance?
+1	line	Student	Wow, great, you've found one. This will look beautiful set in my necklace. Thanks for that; now I'll tell you what I know...
+1	line	Student	Sample preparation: Samples cleaned, and carried only in specimen jars.
+1	line	Player	Great, thanks for your advice.
+1	action	end
+0	section	Talking to the student again
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	I am stuck on some more exam questions.
+1	line	Student	Okay, I'll tell you my latest notes...
+1	line	Student	Sample preparation: Samples cleaned, and carried only in specimen jars.
+1	line	Player	Great, thanks for your advice.
+1	action	end
+0	section	The student in the orange shirt
+1	line	Player	Hello there.
+1	line	Student	How's it going?
+1	line	Player	There are more exam questions I'm stuck on.
+1	line	Student	Hey, I'll tell you what I've learned. That may help.
+1	line	Student	The proper technique for handling bones is: Handle bones carefully and keep them away from other samples.
+1	line	Player	Thanks for the information.
+1	action	end
+0	section	Talking to the researcher
+1	line	Player	I did it! Level 3 Earth Sciences!
+1	line	Researcher	Bravo! Well done indeed! What are your plans now?
+1	line	Player	Well, I'm not really sure; I guess I should see what I can find around the site.
+1	line	Researcher	I hear that the third level digs yield the best artefacts for display; Terry, the archaeological expert, has found many good things there that he's excited about.
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	action	above
+1	option	Thank you!
+2	action	above
+0	section	Talking to the examiner again
+1	line	Examiner	Well, what are you doing here? Get digging!
+1	action	end
+0	section	Making a discovery
+0	section	Searching the south cupboard
+1	box	You find a specimen jar.
+1	action	end
+0	section	Searching the north cupboard
+1	box	You find a rock pick.
+1	action	end
+0	section	Digging up the talisman
+1	box	You find a strange talisman.
+1	action	end
+0	section	Talking to Terry Balando
+1	line	Player	Take a look at this talisman.
+1	line	Terry Balando	Unusual... This object doesn't appear right...
+1	line	Terry Balando	Hmmm...
+1	line	Terry Balando	I wonder... Let me check my guide... Could it be? Surely not!
+1	line	Terry Balando	From the markings on it, it seems to be a ceremonial ornament to a god named...
+1	line	Terry Balando	...Zaros? I haven't heard much about him before. This is a great discovery; we know very little of the pagan gods that people worshipped.
+1	line	Terry Balando	There is some strange writing embossed upon it - it says, 'Zaros will return and wreak his vengeance upon Zamorak the pretender.'
+1	line	Terry Balando	I wonder what it means by that? Some silly superstition, probably.
+1	line	Terry Balando	Still, I wonder what this is doing around here. I'll tell you what; as you have found this, I will allow you to use the private dig shafts.
+1	line	Terry Balando	You obviously have a keen eye. Take this letter and give it to one of the workmen, and they will allow you to use them.
+1	action	end
+0	section	Talking to Terry again
+1	line	Player	Hello. Who are you?
+1	line	Terry Balando	Good day to you. My name is Terry Balando; I am an expert on digsite finds.
+1	line	Terry Balando	I am employed by the museum in Varrock to oversee all finds at this digsite. Anything you find must be reported to me.
+1	line	Player	Oh, ok. If I find anything of interest I will bring it here.
+1	line	Terry Balando	Can I help you at all?
+1	select	Select an option
+1	option	I have something I need checking out.
+1	option	No thanks.
+1	option	Can you tell me anything about the digsite?
+1	option	I lost the letter you gave me.
+2	line	Player	I lost the letter you gave me.
+2	cond	If you still have the letter:
+3	line	Terry Balando	No you haven't! You have one in your pack!
+3	action	end
+2	cond	If you have the letter in the bank:
+3	line	Terry Balando	No you haven't! You have one in your bank!
+3	action	end
+2	cond	If you lost the letter:
+3	line	Terry Balando	I can't believe it! I go to all the effort of writing you a letter of recommendation and you lose it! Here, I'll write another... Don't lose it again!
+3	action	end
+1	option	Can you tell me more about the tools an archaeologist uses?
+0	section	Using the invitation on Terry
+1	line	Terry Balando	There's no point in giving me this back!
+1	action	end
+0	section	Reading the invitation
+1	line	Player	It says, 'I give permission for the bearer... to use the mine shafts on site. - signed Terrance Balando, Archaeological Expert, City of Varrock.'
+1	action	end
+0	section	Giving a workman the invitation
+1	line	Player	Here, have a look at this...
+1	line	Digsite workman	I give permission... blah de blah... etc. Okay, that's all in order; you may use the mineshaft now. I'll hang onto this scroll, shall I?
+1	action	end
+0	section	Using a second invitation on a workman
+1	line	Digsite workman	What on earth are you giving me another scroll for?
+1	action	end
+0	section	Talking to Terry after giving the workman the invitation
+1	line	Terry Balando	Oh, hello. I hope you're getting on well in the dig shafts.
+1	line	Terry Balando	Can I help you at all?
+1	select	Select an option
+1	option	I have something I need checking out.
+1	option	No thanks.
+1	option	Can you tell me anything about the digsite?
+1	option	I lost the letter you gave me.
+2	action	above
+1	option	Can you tell me more about the tools an archaeologist uses?
+0	section	Operating the winch
+1	cond	Before using a rope:
+2	box	You operate the winch.
+2	box	The bucket descends, but does not reach the bottom.
+2	line	Player	Hey, I think I could fit down here. I need something to help me get all the way down.
+2	action	end
+1	cond	After using a rope:
+2	box	You try to climb down the rope.
+2	cond	Without 10 Agility:
+3	box	You need an Agility level of 10 to squeeze down the shaft.
+2	cond	With 10 Agility:
+3	box	You lower yourself into the shaft.
+3	box	You find yourself in a cavern...
+0	section	Using a rope on the winch
+1	box	You tie the rope to the bucket.
+0	section	Searching the bricks
+1	line	Player	Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...
+1	action	end
+0	section	Talking to Doug Deeping
+1	line	Player	Hello.
+1	line	Doug Deeping	Well, well... I have a visitor. What are you doing here?
+1	select	Select an option
+1	option	I have been invited to research here.
+2	line	Player	I have been invited to research here.
+2	line	Doug Deeping	Indeed, you must be someone special to be allowed down here.
+2	option	Do you know where to find a specimen jar?
+3	line	Player	Do you know where to find a specimen jar?
+3	line	Doug Deeping	Hmmm, let me think... Nope, can't help you there I'm afraid.
+3	action	end
+2	option	I have things to do...
+3	line	Player	I have things to do...
+3	line	Doug Deeping	Of course, don't let me keep you.
+3	action	end
+1	option	I am not sure really
+2	line	Player	I am not sure really.
+2	line	Doug Deeping	A miner without a clue - how funny!
+2	action	end
+1	option	I'm here to get rich, rich, rich!
+2	line	Player	I'm here to get rich, rich, rich!
+2	line	Doug Deeping	Oh, well, don't forget that wealth and riches aren't everything.
+2	action	end
+1	option	How could I move a large pile of rocks?
+2	line	Player	How do you move a large pile of rocks?
+2	line	Doug Deeping	There used to be this chap that worked in the other shaft. He was working on an explosive chemical mixture to be used for clearing blocked areas underground.
+2	line	Doug Deeping	He left in a hurry one day; something in the shaft scared him to death, but he didn't say what.
+2	line	Player	Oh?
+2	line	Doug Deeping	Rumour has it he'd been writing a book on his chemical mixture. I'm not sure what goes in it but I'm sure you'll find the stuff he was using scattered around the digsite. He left so quickly he didn't take anything with
+2	line	Doug Deeping	him. In fact, I still have a chest key he gave me to look after; perhaps it's more useful to you.
+2	cond	If the player doesn't have the key:
+3	box	Doug hands you a key.
+3	action	end
+2	cond	If the player already has the key:
+3	line	Player	It's ok, I already have one.
+3	action	end
+0	section	Creating the explosive
+0	section	Searching the chest
+1	box	You find some unusual powder inside...
+1	action	end
+0	section	Opening the barrel
+1	line	Player	Mmmm... The lid is shut tight; I'll have to find something to lever it off.
+1	action	end
+0	section	Searching the barrel
+1	line	Player	It's closed tight.
+1	action	end
+0	section	Using a trowel on the barrel
+1	line	Player	Great! It's opened.
+1	action	end
+0	section	Searching the barrel
+1	line	Player	I can't pick this up with my bare hands! I'll need something to put it in. It looks and smells rather dangerous though, so it'll need to be something small and capable of containing dangerous chemicals.
+1	action	end
+0	section	Using a vial on the barrel
+1	box	You fill the vial with the liquid.
+1	line	Player	I'm not sure what this stuff is. I had better be VERY careful with it; I had better not drop it either...
+1	box	You put the lid back on the barrel just in case it's dangerous.
+1	action	end
+0	section	Identifying the liquid
+1	line	Player	Do you know what this is?
+1	line	Terry Balando	Where did you get this?
+1	line	Player	From one of the barrels at the digsite.
+1	line	Terry Balando	This is a VERY dangerous liquid called nitroglycerin. Be careful how you handle it. Don't drop it or it will explode!
+1	action	end
+0	section	Identifying the powder
+1	line	Player	Do you know what this powder is?
+1	line	Terry Balando	Really, you do find the most unusual items. I know what this is, it's a strong chemical called ammonium nitrate. Why you want this I'll never know...
+1	action	end
+0	section	Adding the arcenia root to the mixed chemicals
+1	line	Player	Excellent! This looks just right!
+1	action	end
+0	section	Using a tinderbox on the bricks before pouring the mixture on them
+1	line	Player	Now, what am I trying to achieve here?
+0	section	Using a rock pick on the bricks
+1	line	Player	That would be like cutting the lawn with nail scissors! It would take a year to chip away these rocks!
+1	action	end
+0	section	Using a pickaxe on the bricks
+1	line	Player	That was a good idea, but these blocks are huge. I' m going to need something much more powerful to shift these...
+1	action	end
+0	section	Spreading the mixture
+1	box	You pour the compound over the bricks...
+1	line	Player	Okay, the mixture is all over the bricks. I need some way to ignite this compound.
+1	action	end
+0	section	Lighting the mixture
+1	box	You strike the tinderbox...
+1	box	Fizz...
+1	line	Player	Whoa! This is going to blow! I'd better run!
+1	line	Player	Wow, that was a big explosion! What's that noise I can hear? Sounds like bones moving or something...
+1	action	end
+0	section	Reading the stone tablet
+1	line	Player	It says: Tremble mortal, before the altar of our dread lord Zaros.
+1	action	end
+0	section	Talking to the researcher
+1	line	Researcher	I hear you've been given access to the private mining shafts. You're very lucky.
+1	line	Player	I managed to find something... interesting.
+1	line	Researcher	Oh? What was that?
+1	line	Player	A talisman linked to Zaros, so Terry says.
+1	line	Researcher	Wow! That's a serious find! Good luck in the lower digs.
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	action	above
+1	option	Thank you!
+2	action	above
+0	section	Turning in the stone table
+1	line	Player	I found this in a hidden cavern beneath the digsite.
+1	line	Terry Balando	Incredible!
+1	line	Player	There is an altar down there. The place is crawling with skeletons!
+1	line	Terry Balando	Yuck!
+1	line	Terry Balando	This is an amazing discovery! All this while we were convinced that no other race had lived here.
+1	line	Terry Balando	It seems the followers of Saradomin have tried to cover up the evidence of the Zaros altar. This whole city must have been built over it!
+1	line	Terry Balando	Thanks for your help; your sharp eyes have spotted what many have missed. Here, take this gold as your reward.
+1	box	The expert gives you 2 gold bars as payment.

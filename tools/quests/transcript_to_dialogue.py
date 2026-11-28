@@ -49,7 +49,8 @@ def template_arg(body, name):
 
 rows = []
 for raw in text.splitlines():
-    line = raw.rstrip()
+    # Headings can carry an editor comment after them ("==Title== <!--note-->").
+    line = re.sub(r"<!--.*?-->", "", raw).rstrip()
     sec = re.match(r"^==+\s*(.*?)\s*==+$", line)
     if sec:
         rows.append(("0", "section", clean(sec.group(1))))
