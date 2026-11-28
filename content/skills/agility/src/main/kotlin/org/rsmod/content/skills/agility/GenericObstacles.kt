@@ -63,6 +63,11 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             "tobanblock",
             "tanothjump1",
             "tanothjump2",
+            // The Garden of Death's vines (quest stage; gardenofdeath/) and Zogre Flesh Eaters'
+            // crushed barricade (zogre/).
+            "tgod_vines_squeeze",
+            "ogre_barricade_collapsedl",
+            "ogre_barricade_collapsedr",
         )
 
     private enum class Kind(val labels: Set<String>) {

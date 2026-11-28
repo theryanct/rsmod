@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -68,7 +69,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        onNpcOpLabel(npcTypes, BkfNpcs.amik, "Talk-to") { talkAmik(it) }
+        // Sir Amik's Talk-to is shared (Recruitment Drive registers with QuestTalk); this is his default.
+        with(QuestTalk) { default(npcTypes, BkfNpcs.amik) { talkAmik(it) } }
         for (guard in BkfNpcs.guards) {
             onNpcOpLabel(npcTypes, guard, "Talk-to") { talkGuard(it) }
         }

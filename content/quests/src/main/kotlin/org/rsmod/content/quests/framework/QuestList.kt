@@ -55,6 +55,7 @@ import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWOR
 import org.rsmod.content.quests.learningtheropes.LearningTheRopes.Companion.LEARNING_THE_ROPES
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.misthalinmystery.MisthalinMystery.Companion.MISTHALIN_MYSTERY
@@ -72,6 +73,7 @@ import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
+import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
 import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
@@ -167,6 +169,7 @@ public object BuiltQuests {
             MAGE_ARENA_I,
             MERLINS_CRYSTAL,
             LOST_TRIBE,
+            MAKING_HISTORY,
             MISTHALIN_MYSTERY,
             MONKS_FRIEND,
             MOUNTAIN_DAUGHTER,
@@ -182,6 +185,7 @@ public object BuiltQuests {
             PRINCE_ALI_RESCUE,
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
+            RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,
             RUM_DEAL,

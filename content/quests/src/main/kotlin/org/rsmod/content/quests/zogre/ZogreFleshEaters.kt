@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.zogre
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
@@ -12,6 +13,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -94,11 +96,19 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   generic shop (brutal arrows, comp ogre bows, balms); Zavistic buys the prism for 2,000 once
  *   Sithik has talked (`thzfe_prismsold`). Disease: [ZogreDisease].
  *
+ * - The plain ogre coffins (Wiki "Ogre Coffin", "Transcript:Ogre Coffin"), from the quest's start:
+ *   Open with an ogre coffin key (it crumbles) or Pick-lock (Thieving 20; 27 xp, 0.5 on a fail;
+ *   success 0-127 toolless, 0-191 with a lockpick); a fail drains 1-4 Thieving and may snap the
+ *   lockpick; any attempt may release a spore cloud (disease). The bones (/128) and other loot
+ *   (/100) tables roll independently. The signposts read the warning shown before the first pick.
+ *
  * Simplified: Sithik turns into an ogre the next time you talk to him (no leaving the house); the
  * tea takes the potion through the drawers it stands on (no item-on-ground-obj op); Sithik's
  * unlocks come per answer rather than after all three; Slash Bash's drops and the zombie's
  * backpack land on the floor at once; the comp ogre bow's wield gate isn't enforced; the
- * flee/despawn line isn't shown; the dungeon's plain ogre coffins aren't built.
+ * flee/despawn line isn't shown. Coffins: the surface guard doesn't knock failed thieves down the
+ * chute; the spore, lockpick-snap and drain rates and the spore severity are authored (the Wiki
+ * gives none); the coffin shows open for a few ticks.
  */
 class ZogreFleshEaters
 @Inject
@@ -108,6 +118,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
+    private val locRepo: LocRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
@@ -170,6 +181,11 @@ constructor(
         }
         for (door in ZfeLocs.doors) locOp(door, "Open") { openDoor(it) }
         locOp(ZfeLocs.stand, "Search") { searchStand() }
+        for (coffin in ZfeLocs.plain_coffins) {
+            locOp(coffin, "Open") { openCoffin(it) }
+            locOp(coffin, "Pick-lock") { pickCoffin(it) }
+        }
+        locOp(ZfeLocs.signpost, "Search") { startDialogue { mesbox(SIGN) } }
         onModifyNpcHit(ZfeNpcs.slash_bash) { bashDamage(hit) }
         onEvent<NpcKilledEvent> { npcKilled(this) }
 
@@ -611,6 +627,177 @@ constructor(
         objRepo.add(Obj.fromOwner(player, at, obj, 1), DROP_TICKS)
     }
 
+    /* The plain ogre coffins */
+
+    private val coffinOpen: Map<Int, LocType> by lazy {
+        mapOf(
+            ZfeLocs.plain_coffins[0].id to ZfeLocs.coffin_open,
+            ZfeLocs.plain_coffins[1].id to ZfeLocs.wall_coffin_open,
+            ZfeLocs.plain_coffins[2].id to ZfeLocs.wall_coffin_open,
+            ZfeLocs.plain_coffins[3].id to ZfeLocs.dark_coffin_open,
+        )
+    }
+
+    /** Bones table (Wiki, /128; the rest is nothing): obj, weight, name in the message. */
+    private val coffinBones: List<Triple<ObjType, Int, String>> by lazy {
+        listOf(
+            Triple(ZfeObjs.zogre_bones, 64, "standard zogre bones"),
+            Triple(ZfeObjs.fayrg_bones, 14, "ancestral fayrg bones"),
+            Triple(ZfeObjs.raurg_bones, 10, "ancestral raurg bones"),
+            Triple(ZfeObjs.ourg_bones, 5, "ancestral ourg bones"),
+        )
+    }
+
+    /** Other loot (Wiki, /100 scaled to /12800 for the herbs; the rest is nothing): obj, weight, amount. */
+    private val coffinLoot: List<Triple<ObjType, Int, IntRange>> by lazy {
+        val one = 1..1
+        val nails = 1..11
+        listOf(
+            Triple(ZfeObjs.coins, 15 * 128, 6..20),
+            Triple(ZfeObjs.bronze_axe, 3 * 128, one),
+            Triple(ZfeObjs.iron_axe, 3 * 128, one),
+            Triple(ZfeObjs.steel_axe, 3 * 128, one),
+            Triple(ZfeObjs.bronze_pickaxe, 3 * 128, one),
+            Triple(ZfeObjs.iron_pickaxe, 3 * 128, one),
+            Triple(ZfeObjs.steel_pickaxe, 3 * 128, one),
+            Triple(ZfeObjs.bronze_dagger, 3 * 128, one),
+            Triple(ZfeObjs.iron_dagger, 3 * 128, one),
+            Triple(ZfeObjs.steel_dagger, 3 * 128, one),
+            Triple(ZfeObjs.bronze_nails, 2 * 128, nails),
+            Triple(ZfeObjs.iron_nails, 2 * 128, nails),
+            Triple(ZfeObjs.steel_nails, 2 * 128, nails),
+            Triple(ZfeObjs.black_nails, 2 * 128, nails),
+            Triple(ZfeObjs.knife, 3 * 128, one),
+            Triple(ZfeObjs.rusty_sword, 4 * 128, one),
+            Triple(ZfeObjs.damaged_armour, 4 * 128, one),
+            Triple(ZfeObjs.leather_body, 3 * 128, one),
+            Triple(ZfeObjs.tinderbox, 2 * 128, one),
+            Triple(ZfeObjs.buttons, 2 * 128, one),
+            Triple(ZfeObjs.uncut_opal, 3 * 128, one),
+            Triple(ZfeObjs.uncut_jade, 3 * 128, one),
+            Triple(ZfeObjs.grimy_lantadyme, 125, one),
+            Triple(ZfeObjs.grimy_dwarf_weed, 3, one),
+            Triple(ZfeObjs.clue_easy, 128, one),
+        )
+    }
+
+    private fun ProtectedAccess.coffinAllowed(): Boolean {
+        if (state >= STARTED) return true
+        // Authored (Wiki: an Ogre guard tells you to speak with Grish; no transcript line).
+        mes("Ogre Guard: Oi! Yous leaves dem dead-uns boxes 'lone 'til yous talks ta Grish!")
+        return false
+    }
+
+    private suspend fun ProtectedAccess.openCoffin(coffin: BoundLocInfo) {
+        if (!coffinAllowed()) return
+        if (!carries(ZfeObjs.coffin_key)) {
+            startDialogue {
+                mesbox(
+                    "The lid to the coffin feels very solid, it won't budge. However, you can see a very " +
+                        "crude lock mechanism, maybe a key will open it?"
+                )
+            }
+            return
+        }
+        mes("You unlock the coffin with your zogre coffin key...")
+        invDel(inv, ZfeObjs.coffin_key)
+        mes("The key crumbles in the lock!")
+        lootCoffin(coffin)
+    }
+
+    private suspend fun ProtectedAccess.pickCoffin(coffin: BoundLocInfo) {
+        if (!coffinAllowed()) return
+        if (stat(stats.thieving) < PICK_LEVEL) {
+            mes("You need a Thieving level of $PICK_LEVEL to pick the lock on this coffin.") // Authored (not Wiki).
+            return
+        }
+        if (inv.isFull()) {
+            mes("You have no space in your inventory for any loot you might find.")
+            return
+        }
+        if (isInCombat()) {
+            mes("You're in mortal danger, thieving is the last thing on your mind.")
+            return
+        }
+        if (!hasFlag(SIGN_READ)) {
+            var go = false
+            startDialogue {
+                mesbox("You see a sign nearby which catches your attention.")
+                mesbox(SIGN)
+                go =
+                    choice2(
+                        "Yes, I'll continue picking the lock.",
+                        true,
+                        "No, I've had second thoughts.",
+                        false,
+                        title = "Are you sure you want to pick the lock?",
+                    )
+            }
+            if (!go) return
+            setFlag(SIGN_READ)
+        }
+        mes("You attempt to pick the lock on the coffin.")
+        anim(seqs.human_pickuptable)
+        delay(2)
+        val sporeChance = (SPORE_BASE - stat(stats.agility) / SPORE_AGILITY_STEP).coerceAtLeast(SPORE_MIN)
+        if (random.of(0, 99) < sporeChance) {
+            mes("Your clumsiness releases a disease ridden spore cloud.")
+            if (infectDisease(player, SPORE_PERIODS)) mes("You have become diseased!")
+        }
+        val lockpick = carries(ZfeObjs.lockpick)
+        val high = if (lockpick) LOCKPICK_HIGH else TOOLLESS_HIGH
+        if (!statRandom(stats.thieving, 0, high, 0)) {
+            mes("You fail to pick the lock - your fingers get numb from fumbling with the lock.")
+            statSub(stats.thieving, random.of(1, MAX_PICK_DRAIN), 0)
+            if (lockpick && random.of(0, 99) < SNAP_CHANCE) {
+                invDel(inv, ZfeObjs.lockpick)
+                mes("Your lockpick snaps.")
+            }
+            statAdvance(stats.thieving, PICK_FAIL_XP * xpMods.get(player, stats.thieving))
+            return
+        }
+        statAdvance(stats.thieving, PICK_XP * xpMods.get(player, stats.thieving))
+        mes("You unlock the coffin...")
+        lootCoffin(coffin)
+    }
+
+    private suspend fun ProtectedAccess.lootCoffin(coffin: BoundLocInfo) {
+        coffinOpen[coffin.id]?.let { locRepo.change(coffin, it, COFFIN_OPEN_TICKS) }
+        var found = false
+        val bones = roll(coffinBones.map { it.first to it.second }, BONES_TOTAL)
+        if (bones != null) {
+            found = true
+            val text = "You find some ${coffinBones.first { it.first == bones }.third}."
+            if (invAdd(inv, bones).failure) {
+                mes("You have no more inventory space for the items you found.")
+            } else {
+                mes(text)
+                startDialogue { mesbox(text) }
+            }
+        }
+        val loot = roll(coffinLoot.map { it.first to it.second }, LOOT_TOTAL)
+        if (loot != null) {
+            found = true
+            val range = coffinLoot.first { it.first == loot }.third
+            if (invAdd(inv, loot, random.of(range.first, range.last)).failure) {
+                mes("You have no more inventory space for the items you found.")
+            } else {
+                startDialogue { mesbox("You find something...") }
+            }
+        }
+        if (!found) mes("You find nothing of interest.") // Authored (not Wiki).
+    }
+
+    /** One weighted pick out of [total]; null when the roll lands past every entry. */
+    private fun ProtectedAccess.roll(table: List<Pair<ObjType, Int>>, total: Int): ObjType? {
+        var left = random.of(0, total - 1)
+        for ((obj, weight) in table) {
+            if (left < weight) return obj
+            left -= weight
+        }
+        return null
+    }
+
     /* Yanille: the bartender and Zavistic */
 
     private suspend fun ProtectedAccess.tankardOnBartender(npc: Npc) {
@@ -934,6 +1121,7 @@ constructor(
         private const val Q_ARROWS = 4
         private const val Q_DISEASE = 8
         private const val PRISM_SHOWN = 16
+        private const val SIGN_READ = 32
 
         private const val SMITHING_REQ = 4
         private const val HERBLORE_REQ = 8
@@ -950,6 +1138,26 @@ constructor(
         private const val LID_MAX = 90
         private const val PORTRAIT_BASE = 40 // Authored sketch roll: 40% + 1% per Crafting level.
         private const val PORTRAIT_MAX = 95
+
+        /* Plain ogre coffins (Wiki "Ogre Coffin"); the spore / snap / drain rates are authored. */
+        private const val PICK_LEVEL = 20
+        private const val PICK_XP = 27.0
+        private const val PICK_FAIL_XP = 0.5
+        private const val TOOLLESS_HIGH = 127
+        private const val LOCKPICK_HIGH = 191
+        private const val MAX_PICK_DRAIN = 4
+        private const val SNAP_CHANCE = 20
+        private const val SPORE_BASE = 25
+        private const val SPORE_MIN = 5
+        private const val SPORE_AGILITY_STEP = 5
+        private const val SPORE_PERIODS = 10 // Wiki: severity 10.
+        private const val COFFIN_OPEN_TICKS = 3
+        private const val BONES_TOTAL = 128
+        private const val LOOT_TOTAL = 12800
+        private const val SIGN =
+            "<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>" +
+                "gonna get bashed and shoved down da under-earth wiv da zogries,<br>" +
+                "yous gonna get da sickies by da zogries and end up a </col><col=800000>dead-un! ~</col>"
 
         private const val BARRICADE_X = 2456
         private const val BARRICADE_Z_MIN = 3048
@@ -1044,6 +1252,13 @@ internal object ZfeLocs : LocReferences() {
     val coffins = listOf(find("zogre_coffin_special"), find("zogre_coffin_special_searched"))
     val doors = listOf(find("ogre_cavedoorr"), find("ogre_cavedoorl"))
     val stand = find("zogre_stand")
+    /** Standalone, recessed, recessed (mirrored) and dark plain coffins (Wiki "Ogre Coffin"). */
+    val plain_coffins =
+        listOf(find("ogre_coffin"), find("ogre_wall_coffin"), find("ogre_wall_coffinl"), find("ogre_dark_coffin"))
+    val coffin_open = find("zogre_coffin_open")
+    val wall_coffin_open = find("zogre_wall_coffin_open")
+    val dark_coffin_open = find("zogre_dark_coffin_open")
+    val signpost = find("zogre_signpost")
     val drawers = find("sithiks_drawers")
     val cupboard = find("sithiks_cupboard")
     val wardrobe = find("sithiks_wardrobe")
@@ -1078,6 +1293,34 @@ internal object ZfeObjs : ObjReferences() {
     val ourg_bones = find("zogre_ancestral_bones_ourg")
     val zogre_bones = find("zogre_bones")
     val crumble_undead = find("39_crumble_undead")
+    val coffin_key = find("zogre_coffinkey")
+    val lockpick = find("lockpick")
+    val fayrg_bones = find("zogre_ancestral_bones_fayg")
+    val raurg_bones = find("zogre_ancestral_bones_raurg")
+    val bronze_axe = find("bronze_axe")
+    val iron_axe = find("iron_axe")
+    val steel_axe = find("steel_axe")
+    val bronze_pickaxe = find("bronze_pickaxe")
+    val iron_pickaxe = find("iron_pickaxe")
+    val steel_pickaxe = find("steel_pickaxe")
+    val bronze_dagger = find("bronze_dagger")
+    val iron_dagger = find("iron_dagger")
+    val steel_dagger = find("steel_dagger")
+    val bronze_nails = find("nails_bronze")
+    val iron_nails = find("nails_iron")
+    val steel_nails = find("nails")
+    val black_nails = find("nails_black")
+    val rusty_sword = find("digsitesword")
+    val damaged_armour = find("digsitearmour1")
+    val leather_body = find("leather_armour")
+    val tinderbox = find("tinderbox")
+    val buttons = find("digsitebuttons")
+    val uncut_opal = find("uncut_opal")
+    val uncut_jade = find("uncut_jade")
+    val grimy_lantadyme = find("unidentified_lantadyme")
+    val grimy_dwarf_weed = find("unidentified_dwarf_weed")
+    /** The tier's representative clue id, as drop_tables.tsv uses for its clue rows. */
+    val clue_easy = find("trail_clue_easy_simple001")
     /** Relicym's balm (1) .. (4). */
     val balms = listOf(find("relicyms_balm1"), find("relicyms_balm2"), find("relicyms_balm3"), find("relicyms_balm4"))
     val brutals =
@@ -1112,7 +1355,10 @@ internal object ZfeVarBits : VarBitReferences() {
 }
 
 internal object ZfeVarps : VarpReferences() {
-    /** Server varp (65975): bit 0 asked Sithik to look around, 1-3 his three answers, 4 prism shown. */
+    /**
+     * Server varp (65975): bit 0 asked Sithik to look around, 1-3 his three answers, 4 prism shown,
+     * 5 the coffin warning sign read.
+     */
     val progress = find("zogre_progress")
 }
 

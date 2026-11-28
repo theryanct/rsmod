@@ -12,6 +12,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
@@ -85,7 +86,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * 11-step solution works (the original's exact rules aren't documented); the shout / ferret
  * cutscenes are plain dialogue; the silver trail is the cache's multilocs (no extra decals); the
  * Feldip vine grows at once instead of after ~40 minutes; Asyff's single costume (5 feathers) and
- * the remote eyries' entrances (desert boulder = a 45 Strength check) are authored; box traps
+ * the remote eyries' entrances (desert boulder = a 45 Strength check) are authored, and each
+ * eyrie's big cave mouth exits where its small one does (the Wiki doesn't say); box traps
  * stay usable before the quest (main has no Hunter quest gate); the zoo ferret multinpc isn't
  * spawned, the kebbit's decline-combat-xp choice and Nickolaus's crawl npc are unused, the
  * Rellekka eyrie's 35 Agility climb isn't checked, and the puzzle rooms' spawned locs re-sync only
@@ -199,6 +201,10 @@ constructor(
         onLocOpLabel(locTypes, EpLocs.desert_cave_out, "Exit") { telejump(Eyrie.Desert.outside) }
         onLocOpLabel(locTypes, EpLocs.jungle_cave_in, "Enter") { enterJungleEyrie() }
         onLocOpLabel(locTypes, EpLocs.jungle_cave_out, "Exit") { telejump(Eyrie.Jungle.outside) }
+        // Each eyrie's second, larger cave mouth (where the eagles fly out) leads out the same way.
+        for ((exit, eyrie) in EpLocs.big_exits.zip(listOf(Eyrie.Polar, Eyrie.Desert, Eyrie.Jungle))) {
+            if (!isLocOpBound(exit, 1)) onLocOpLabel(locTypes, exit, "Exit") { telejump(eyrie.outside) }
+        }
         for (vine in EpLocs.vines) onLocOpLabel(locTypes, vine, "Climb") { enterJungleEyrie() }
         onOpLocU(EpLocs.vines.first()) { plantCane(it.objType) }
     }
@@ -1196,6 +1202,13 @@ internal object EpLocs : LocReferences() {
     val desert_cave_out = find("eaglepeak_desert_cave_exit")
     val jungle_cave_in = find("eaglepeak_cavein_jungle")
     val jungle_cave_out = find("eaglepeak_jungle_cave_entrance")
+    /** The eyries' big cave mouths (polar, desert, jungle), beside the small exits. */
+    val big_exits =
+        listOf(
+            find("eaglepeak_ice_cave_entrance_big"),
+            find("eaglepeak_desert_cave_exit_big"),
+            find("eaglepeak_jungle_cave_entrance_big"),
+        )
     /** The Feldip vine multiloc's children (`eaglepeak_jungle_vine` 0-3); the young one takes a cane. */
     val vines =
         listOf(

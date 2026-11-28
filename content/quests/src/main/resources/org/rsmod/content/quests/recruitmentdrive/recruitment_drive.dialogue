@@ -1,0 +1,352 @@
+# Generated from the OSRS Wiki page "Transcript:Recruitment Drive" by tools/quests/transcript_to_dialogue.py
+# Edited by hand: Sir Amik's requirement refusal (children of the player's line) now sits under an authored cond, so the start dialogue can run.
+0	section	Starting out
+0	section	Talking to Sir Amik Varze
+1	line	Player	Hello Sir Amik.
+1	line	Sir Amik Varze	Hello, friend!
+1	line	Player	Do you have any other quests for me to do?
+1	cond	If the player does not meet the requirements:
+2	line	Sir Amik Varze	Nothing I can think of at the moment...
+2	box	You do not meet all of the requirements to start the Recruitment Drive quest.
+2	action	end
+1	line	Sir Amik Varze	Quests, eh? Well, I don't have anything on the go at the moment, but there is an organisation that is always looking for capable adventurers to assist them.
+1	line	Sir Amik Varze	Your excellent work sorting out those Black Knights means I will happily write you a letter of recommendation.
+1	line	Sir Amik Varze	Would you like me to put your name forwards to them?
+1	select	Start the Recruitment Drive quest?
+1	option	Yes.
+2	line	Player	Sure thing Sir Amik, sign me up!
+2	line	Sir Amik Varze	Erm, well, this is a little embarrassing, I already HAVE put you forward as a potential member.
+2	line	Sir Amik Varze	They are called the Temple Knights, and you are to meet Sir Tiffy Cashien in Falador park for testing immediately.
+2	line	Player	Okey dokey, I'll go do that then.
+2	action	end
+1	option	No.
+2	line	Player	No thanks, that doesn't sound like the kind of thing that would interest me...
+2	line	Sir Amik Varze	As you wish adventurer, let's say no more about it.
+2	action	end
+0	section	Talking to Sir Amik Varze again
+1	line	Player	Hello Sir Amik.
+1	line	Sir Amik Varze	Hello, friend!
+1	line	Player	Do you have any other quests for me to do?
+1	line	Sir Amik Varze	No, I am afraid not. I suggest you go meet Sir Tiffy in Falador Park, he will be expecting you.
+1	action	end
+0	section	Talking to Sir Tiffy Cashien after starting the quest
+1	line	Player	Sir Amik Varze sent me to meet you here for some sort of testing...?
+1	line	Sir Tiffy Cashien	Ah, {player}! Amik told me all about you, dontchaknow! Spiffing job you did with the old Black Knights there, absolutely first class.
+1	line	Player	...thanks, I think.
+1	line	Sir Tiffy Cashien	Well, a top-notch fellow like yourself is just the right sort we've been seeking for our organisation.
+1	select	Select an Option
+1	option	Testing...?
+2	line	Player	...testing? What exactly do you mean by testing?
+2	line	Sir Tiffy Cashien	Jolly bad show! Varze was supposed to have informed you about all this before sending you here!
+2	line	Sir Tiffy Cashien	Well, not your fault I suppose, what? Anywho, our organisation is looking for a certain specific type of person to join.
+2	line	Player	So... You want me to go kill some monster or something for you?
+2	line	Sir Tiffy Cashien	Not at all, old bean. There's plenty of warriors around should we require dumb muscle.
+2	line	Sir Tiffy Cashien	That's really not the kind of thing our organisation is after, what?
+2	line	Player	So you want me to go and fetch you some kind of common item, and then take it for delivery somewhere on the other side of the country?
+2	line	Player	Because I really hate doing that!
+2	line	Sir Tiffy Cashien	Haw haw haw What a dull thing to ask of someone, what?
+2	line	Sir Tiffy Cashien	I know what you mean though, I did my fair share of running errands when I was a young adventurer, myself!
+2	line	Player	So what exactly will this test consist of?
+2	line	Sir Tiffy Cashien	Can't let just any old riff-raff in, what? The mindless thugs and bully boys are best left in the White Knights or the Guards, we look for the top-shelf brains to join us.
+2	line	Player	So you want to test my brains? Will it hurt?
+2	line	Sir Tiffy Cashien	Haw Haw Haw That's a good one!
+2	line	Sir Tiffy Cashien	Not in the slightest... Well, maybe a bit, but we all have to make sacrifices occasionally, what?
+2	line	Player	What do you want me to do then?
+2	line	Sir Tiffy Cashien	It's a test of wits, what? I'll take you to our secret training grounds, and you will have to pass through a series of five separate intelligence tests to prove you're our sort of
+2	line	Sir Tiffy Cashien	adventurer.
+2	line	Sir Tiffy Cashien	Standard puzzle room rules will apply.
+2	line	Player	Erm... what are 'standard puzzle room rules' exactly?
+2	line	Sir Tiffy Cashien	Never done this sort of thing before, what?
+2	line	Sir Tiffy Cashien	The simple rules are: No items or equipment to be brought with you. Each room is a self contained puzzle. You may quit at any time.
+2	line	Sir Tiffy Cashien	Of course, if you quit a room, then all your progress up to that point will be cleared, and you'll have to start again from scratch.
+2	line	Sir Tiffy Cashien	Our organisation manages to filter all the top-notch adventurers this way. So, are you ready to go?
+2	action	other
+1	option	Organisation...?
+2	line	Player	This organisation you keep mentioning... Perhaps you could tell me a little about it?
+2	line	Sir Tiffy Cashien	Oh, that Amik! Jolly bad form, did he not tell you anything that he was supposed to?
+2	line	Player	No... He didn't really tell me anything except to come here and meet you...
+2	line	Sir Tiffy Cashien	Well now old sport, let me give you the heads up and the low down, what?
+2	line	Sir Tiffy Cashien	I represent the Temple Knights. We are the premier order of Knights in Asgarnia, if not the world. Saradomin himself personally founded our order
+2	line	Sir Tiffy Cashien	centuries ago, and we answer only to him.
+2	line	Sir Tiffy Cashien	Only the very best of the best are permitted to join, and the powers we command are formidable indeed.
+2	line	Sir Tiffy Cashien	You might say that we are the front line of defence for the entire kingdom!
+2	line	Player	So what's the difference between you and the White Knights?
+2	line	Sir Tiffy Cashien	Well, in simple terms, we're better! Any fool with a sword can manage to get into the White Knights, which is mostly the reason they are so very, very incompetent, what?
+2	line	Sir Tiffy Cashien	The Temple Knights on the other hand have to be smarter, stronger, better than all others. We are the elite. No man controls us for our orders come directly from
+2	line	Sir Tiffy Cashien	Saradomin himself!
+2	line	Player	Cool, you mean I get to meet Saradomin?
+2	line	Sir Tiffy Cashien	Well, uh, not exactly... Sir Vey Lance, our head of operations, is the only one of our order who has ever personally met Saradomin, but everything he tells us to do is done with
+2	line	Sir Tiffy Cashien	Saradomin's implicit permission.
+2	line	Sir Tiffy Cashien	It's not every job where you have more authority than the king, now is it?
+2	line	Player	Wait... You can order the King around?!?!
+2	line	Sir Tiffy Cashien	Well, not me personally, I'm only in the recruitment side of things dontchaknow, but the higher ranking members of the organisation have almost absolute power over this kingdom.
+2	line	Sir Tiffy Cashien	Plus a few others, so I hear....
+2	line	Sir Tiffy Cashien	Anyway, this is why we keep our organisation shrouded in secrecy, and why we demand such rigorous testing for all potential recruits. Speaking of which, are you ready to begin your
+2	line	Sir Tiffy Cashien	testing?
+2	action	other
+1	option	Yes, let's go!
+2	line	Player	Yeah, this sounds right up my street. Let's go!
+2	cond	If the player does not have an empty inventory or has equipped items:
+3	line	Sir Tiffy Cashien	Well, bad luck old [boy/gal/bean], you'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.
+3	line	Sir Tiffy Cashien	Don't want people cheating by smuggling stuff in, what?
+3	line	Sir Tiffy Cashien	Come and see me again after you've been to the old bank to drop your stuff off, what?
+3	action	end
+2	cond	If the player has an empty inventory and no equipped items:
+3	line	Sir Tiffy Cashien	Jolly good show! Now, the training grounds location is a secret so...
+3	line	Sir Tiffy Cashien	Here we go! Mind your head!
+3	line	Sir Tiffy Cashien	Oops, ignore the smell! Nearly there!
+3	line	Sir Tiffy Cashien	And... Here we are! Best of luck!
+3	action	end
+1	option	No, I've changed my mind.
+2	line	Player	Well... I don't know... This doesn't really sound like my kind of thing...
+2	line	Player	To be honest, I'd rather go kill stuff for loot than use my mind to work things out...
+2	line	Sir Tiffy Cashien	Well, it takes all sorts to make the world spin, what? Maybe you'll find a nice job with the Guards sometime.
+2	line	Sir Tiffy Cashien	Sad though, your intelligence file seemed quite promising. Should you change your mind, you come back and let me know, what?
+2	action	end
+0	section	The tests
+0	section	Upon failing a test
+1	line	Sir Tiffy Cashien	Oh, jolly bad luck, what? Not quite the brainbox you thought you were, eh?
+1	line	Sir Tiffy Cashien	Well, never mind! You have an open invitation to join our organisation, so when you're feeling a little smarter, come back and talk to me again!
+1	action	end
+0	section	Talking to Sir Tiffy Cashien after attempting the tests once
+1	line	Sir Tiffy Cashien	Ah, what ho! Back for another go at the old testing, what?
+1	select	Select an Option
+1	option	Yes, let's go!
+2	action	above
+1	option	No, I've changed my mind.
+2	action	above
+0	section	Sir Ren Itchood
+0	section	Entering the room
+1	line	Sir Ren Itchood	Greetings friend, and welcome here, you'll find my puzzle not so clear. Hidden amongst my words, it's true, the password for the door as a clue.
+1	select	Select an Option
+1	option	Can I have the clue for the door?
+2	cond	If the answer is word 1:
+3	line	Sir Ren Itchood	Better than me, you'll not find In rhyming and in puzzles. This clue so clear will tax your mind Entirely as it confuzzles!
+2	cond	If the answer is word 2:
+3	line	Sir Ren Itchood	This riddle of mine may confuse, I am quite sure of that. Mayhap you should closely peruse Every word i have spat?
+2	cond	If the answer is word 3:
+3	line	Sir Ren Itchood	Feel the aching of your mind In puzzlement, confused. See the clue hidden behind His words, as you perused.
+2	cond	If the answer is word 4:
+3	line	Sir Ren Itchood	More than words, i have not for you Except the things i say today. Aware are you, this is a clue? Take note of what i say!
+2	cond	If the answer is word 5:
+3	line	Sir Ren Itchood	Look closely at the words i speak; And study closely every part. See for yourself the word you seek Trapped for you if you're smart.
+2	cond	If the answer is word 6:
+3	line	Sir Ren Itchood	Rare it is that you will see A puzzle such as this! In many ways it tickles me Now, watching you hit and miss!
+2	action	end
+1	option	Can I have a different clue?
+2	line	Player	I don't get that riddle...
+2	line	Player	Can I have a different one?
+2	cond	If the answer is word 1:
+3	line	Sir Ren Itchood	Before you hurry through that door Inspect the words i spoke. There is a simple hidden flaw Ere you think my rhyme a joke.
+2	cond	If the answer is word 2:
+3	line	Sir Ren Itchood	Twice it is now, i have stated In a rhyme, what is the pass. Maybe my words obfuscated Entirely beyond your class.
+2	cond	If the answer is word 3:
+3	line	Sir Ren Itchood	First my clue you did not see, I really wish you had. Such puzzling wordplay devilry Has left you kind of mad!
+2	cond	If the answer is word 4:
+3	line	Sir Ren Itchood	Many types have passed through here Even such as you amongst their sort. And in the end, the puzzles clear; The hidden word you saught.
+2	cond	If the answer is word 5:
+3	line	Sir Ren Itchood	Last time my puzzle did not help Apparently, so you've bidden. Study my speech carefully, whelp To find the answer, hidden.
+2	cond	If the answer is word 6:
+3	line	Sir Ren Itchood	Repetition, once again Against good sense it goes. In my words, the answers plain Now that you see rhyme flows.
+2	action	end
+0	section	Talking to Sir Ren Itchood after getting the second clue
+1	select	Select an Option
+1	option	Can I have the clue for the door?
+2	action	above
+1	option	Can I have the final clue?
+2	line	Player	I don't get that riddle...
+2	line	Player	Can I have the final clue for the door?
+2	cond	If the answer is word 1:
+3	line	Sir Ren Itchood	Betrayed by words the answer is In that what i say is the key There is no more help after this Especially no more from me.
+2	cond	If the answer is word 2:
+3	line	Sir Ren Itchood	Three times now, my riddle said; I hope you finally see the clue. Maybe think on what you've read; Easy when you know what to do.
+2	cond	If the answer is word 3:
+3	line	Sir Ren Itchood	For the last time i will state In simple words, the clue. Such tricky words make you irate Having no idea what to do...
+2	cond	If the answer is word 4:
+3	line	Sir Ren Itchood	Maybe i will do my best; Especially at giving clues. Attempt to help you pass the test! That should help me pay my dues.
+2	cond	If the answer is word 5:
+3	line	Sir Ren Itchood	Lo! my final speech is now Attended to by you. Study my words, and find out how To understand my clue!
+2	cond	If the answer is word 6:
+3	line	Sir Ren Itchood	Repeat myself to give the clue Again, i now do speak. It's hidden in my words - hey you! Now find the answer you seek.
+2	action	end
+0	section	Entering the Combination Lock Door
+1	cond	If the answer is correct:
+2	line	Sir Ren Itchood	Your wit is sharp, your brains quite clear; You solved my puzzle with no fear. At puzzles I rank you quite the best, now enter the portal for your next test.
+2	action	end
+1	cond	If the answer is incorrect:
+2	line	Sir Ren Itchood	It's sad to say, this test beat you. I'll send you to Tiffy, what to do?
+2	box	You have failed to solve the riddle.
+2	action	end
+0	section	Ms. Hynn Terprett
+0	section	Entering the room
+1	line	Ms. Hynn Terprett	Greetings, {player}. I am here to test your wits with a simple riddle.
+1	cond	If the player has riddle 1:
+2	line	Ms. Hynn Terprett	Here is my riddle: I estimate there to be 1 million inhabitants in the world of Gielinor, creatures and people both.
+2	line	Ms. Hynn Terprett	What would be the number you would get if you multiply the number of fingers on everythings left hand, to the nearest million?
+2	action	continues
+1	cond	If the player has riddle 2:
+2	line	Ms. Hynn Terprett	Here is my riddle: I have both a husband and daughter.
+2	line	Ms. Hynn Terprett	My husband is four times older than my daughter. In twenty years time, he will be twice as old as my daughter.
+2	line	Ms. Hynn Terprett	How old is my daughter now?
+2	action	continues
+1	cond	If the player has riddle 3:
+2	line	Ms. Hynn Terprett	Here is my riddle: Which of the following statements is true?
+2	select	Which of the following is true?
+2	option	The number of false statements here is one
+3	action	continues
+2	option	The number of false statements here is two
+3	action	continues
+2	option	The number of false statements here is three.
+3	action	continues
+2	option	The number of false statements here is four.
+3	action	continues
+1	cond	If the player has riddle 4:
+2	line	Ms. Hynn Terprett	Here is my riddle: Imagine that you have been captured by an enemy. You are to be killed, but in a moment of mercy, the enemy has allowed you to pick your own demise.
+2	line	Ms. Hynn Terprett	Your first choice is to be drowned in a lake of acid.
+2	line	Ms. Hynn Terprett	Your second choice is to be burned on a fire.
+2	line	Ms. Hynn Terprett	Your third choice is to be thrown to a pack of wolves that have not been fed in over a month.
+2	line	Ms. Hynn Terprett	Your final choice of fate is to be thrown from the walls of a castle, many hundreds of feet high.
+2	line	Ms. Hynn Terprett	Which fate would you be wise to choose?
+2	select	Select your fate
+2	option	The lake of acid.
+3	action	continues
+2	option	The large fire.
+3	action	continues
+2	option	The wolves.
+3	action	continues
+2	option	The castle walls.
+3	action	continues
+1	cond	If the player has riddle 5:
+2	line	Ms. Hynn Terprett	Here is my riddle: I dropped four identical stones, into four identical buckets, each containing an identical amount of water.
+2	line	Ms. Hynn Terprett	The first bucket's water was at 32 degrees Fahrenheit, the second was at 33 degrees, the third at 34 and the fourth was at 35 degrees.
+2	line	Ms. Hynn Terprett	Which bucket's stone dropped to the bottom of the bucket last?
+2	select	Which bucket's stone dropped last?
+2	option	Bucket A (32 degrees)
+3	action	continues
+2	option	Bucket B (33 degrees)
+3	action	continues
+2	option	Bucket C (34 degrees)
+3	action	continues
+2	option	Bucket D (35 degrees)
+3	action	continues
+1	cond	If the player answered correctly:
+2	line	Ms. Hynn Terprett	Excellent work, {player}. Please step through the portal to meet your next challenge.
+2	action	end
+1	cond	If the player answered incorrectly:
+2	line	Ms. Hynn Terprett	No... I am very sorry. Apparently you are not up to the challenge. I will return you where you came from, better luck in the future.
+2	action	(Continues with failure dialogue.)
+0	section	Lady Table
+0	section	Entering the room
+1	line	Lady Table	Welcome, {player}. This room will test your observation skills.
+1	line	Lady Table	Study the statues closely. There is one missing statue in this room.
+1	line	Lady Table	We will also mix the order up a little to make things interesting for you!
+1	line	Lady Table	You have 10 seconds to memorise the statues... starting NOW!
+1	action	end
+0	section	After waiting 10 seconds
+1	line	Lady Table	We will now dim the lights and bring the missing statue back in.
+1	line	Lady Table	Please touch the statue you think has been added.
+1	action	end
+0	section	Talking to Lady Table after the statues have shuffled
+1	line	Player	What am I supposed to be doing again?
+1	line	Lady Table	Touch the statue that was brought in after you entered.
+1	line	Lady Table	If you touch the wrong one, you will fail this task, and will be escorted back to Falador.
+1	action	end
+0	section	Touching a statue
+1	cond	If the statue is correct:
+2	line	Lady Table	Excellent work, {player}. Please step through the portal to meet your next challenge.
+2	action	end
+1	cond	If the statue is incorrect:
+2	line	Lady Table	No... I am very sorry. Apparently you are not up to the challenge. I will return you where you came from, better luck in the future.
+2	action	end
+0	section	Sir Tinley
+0	section	Entering the room
+1	line	Sir Tinley	Ah, {player}, you have arrived. Speak to me to begin your task.
+1	action	end
+0	section	Talking to Sir Tinley
+1	line	Sir Tinley	Ah, welcome {player}. I have but one clue for you to pass this room's puzzle: 'Patience'.
+1	action	end
+0	section	Interacting with anything before completing the challenge
+1	line	Sir Tinley	No... I am very sorry. Apparently you are not up to the challenge. I will return you where you came from, better luck in the future.
+1	action	(Continues with failure dialogue.)
+0	section	After completing the challenge
+1	line	Sir Tinley	Excellent work, {player}. Please step through the portal to meet your next challenge.
+1	action	end
+0	section	Sir Kuam Ferentse
+0	section	Entering the Room
+1	line	Sir Kuam Ferentse	Ah, {player}, you're finally here. Your task for this room is to defeat Sir Leye. He has been blessed by Saradomin to be undefeatable by any blade, so it should be quite a challenge for you.
+1	line	Sir Kuam Ferentse	If you are having problems, remember; A true warrior uses his wits as much as his brawn. Fight smarter, not harder.
+1	action	(Sir Leye spawns.)
+1	line	Sir Leye	No blade may defeat me!
+1	action	end
+0	section	Talking to Sir Leye
+1	line	Sir Leye	AH-HA HA HA! You can NEVER defeat ME! I am blessed by Saradomin himself! NO BLADE MAY DEFEAT ME!
+1	action	end
+0	section	Defeating Sir Leye
+1	cond	If the player has completed 1-3 rooms:
+2	line	Sir Kuam Ferentse	Excellent work, {player}. Please step through the portal to meet your next challenge.
+2	action	end
+1	cond	If the player has completed 4 rooms:
+2	line	Sir Kuam Ferentse	Well done, that was your fourth test, you only have one more to go.
+2	line	Sir Kuam Ferentse	Please step through the portal to your final test... ...and good luck, {player}.
+2	action	end
+1	cond	If the player has completed 5 rooms:
+2	line	Sir Kuam Ferentse	Excellent work! You have passed all five of the required tests! Please accept my congratulations!
+2	action	end
+0	section	Miss Cheevers
+0	section	Entering the room
+1	line	Miss Cheevers	Greetings, {player}. Welcome to my challenge.
+1	line	Miss Cheevers	All you need to do is leave from the opposite door to where you came in by.
+1	line	Miss Cheevers	I will warn you that this is more complicated than it may at first appear.
+1	line	Miss Cheevers	I should also warn you that there are limited supplies of the items in this room, so think carefully before using them, or you may find yourself stuck, and have to leave to start again!
+1	line	Miss Cheevers	Best of luck!
+1	action	end
+0	section	Talking to Miss Cheevers once
+1	line	Player	Can you give me any help?
+1	line	Miss Cheevers	No, I am sorry, but that is forbidden by our rules.
+1	line	Miss Cheevers	If you are having a particularly tough time of it, I suggest you leave and come back later when you are in a more receptive frame of mind.
+1	line	Miss Cheevers	Sometimes a break from concentration will yield fresh insight. Our aim is to test you, but not to the point of frustration!
+1	line	Player	Okay, thanks!
+1	action	end
+0	section	Talking to Miss Cheevers a second time
+1	line	Player	Please... I am REALLY stuck... Isn't there ANYTHING you can do to help me...?
+1	line	Miss Cheevers	Well... Look, I really shouldn't say anything about this room, but...
+1	line	Miss Cheevers	When I was attempting to join the Temple Knights I myself had to do this puzzle myself.
+1	line	Miss Cheevers	It was slightly different, but the idea behind it was the same, and I left the notes I had made while doing it hidden in one of the bookcases.
+1	line	Miss Cheevers	If you look carefully you may find them, and they may be of some use to you.
+1	line	Miss Cheevers	I really can't be any more help than that I'm afraid, it is more than my job's worth to have given you the help I already have.
+1	line	Player	Okay, thanks a lot, you've been very helpful!
+1	line	Miss Cheevers	Best of luck with the test {player}, I hope your application is successful.
+1	action	end
+0	section	Sir Spishyus
+0	section	Entering the room
+1	line	Sir Spishyus	Ah, welcome {player}.
+1	line	Player	Hello there. What am I supposed to be doing in this room?
+1	line	Sir Spishyus	Well, your task is to take this fox, this chicken and this bag of grain across that bridge there to the other side of the room.
+1	line	Sir Spishyus	When you have done that, your task is complete.
+1	line	Player	Is that it?
+1	line	Sir Spishyus	Well, it is not quite as simple as that may sound.
+1	line	Sir Spishyus	Firstly, you may only carry one of the objects across the room at a time, for the bridge is old and fragile.
+1	line	Sir Spishyus	Secondly, the fox wants to eat the chicken, and the chicken wants to eat the grain. Should you ever leave the fox unattended with the chicken, or the grain unattended with the chicken, then
+1	line	Sir Spishyus	one of them will be eaten, and you will be unable to complete the test.
+1	line	Player	Okay, I'll see what I can do.
+1	action	end
+0	section	Talking to Sir Spishyus once
+1	line	Player	Listen, this is really annoying me. Can't you just stop the fox eating the chicken or the chicken eating the grain for me, while I carry the other stuff across the bridge?
+1	line	Sir Spishyus	I am afraid not, {player}. My task is solely to observe your progress, we have explicit instructions not to assist you in any way..
+1	action	end
+0	section	Talking to Sir Spishyus a second time
+1	line	Player	No, but seriously, please? Think of the poor chicken and grain! Being eaten!
+1	line	Sir Spishyus	I am truly sorry, but my hands are tied. I suggest you think carefully before taking any items across the bridge with you, to ensure nothing gets eaten while you are not paying attention.
+1	line	Sir Spishyus	This is the only help I may give you...
+1	line	Player	Well, thanks I guess...
+1	action	end
+0	section	Attempting to cross the precarious bridge with too much weight
+1	line	Player	I really don't think I should be carrying more than 5 Kg across that rickety bridge...
+1	action	end
+0	section	Talking to Sir Spishyus after failing the challenge
+1	line	Sir Spishyus	No... I am very sorry. Apparently you are not up to the challenge. I will return you where you came from, better luck in the future.
+1	action	(Continues with failure dialogue.)
+0	section	Finishing up
+1	line	Player	I believe I've managed to pass the tests!
+1	line	Sir Tiffy Cashien	Oh, jolly well done! Your performance will need to be evaluated by Sir Vey personally, but I don't think it's going too far ahead of myself to welcome you to the team!
+1	box	Your respawn point has been left alone, but you can now speak to Sir Tiffy to change it to Falador.

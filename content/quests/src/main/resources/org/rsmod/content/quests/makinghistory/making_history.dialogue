@@ -1,0 +1,607 @@
+# Generated from the OSRS Wiki page "Transcript:Making History" by tools/quests/transcript_to_dialogue.py
+# Hand-edited for the quest code (MakingHistory.kt); all spoken text is the Wiki's:
+# - Narration lines are boxes; Jorral's help menu is one looping menu (the people loop back).
+# - "Finding the chest", "Talking to Droalak again", "After talking to the last person" were split
+#   into one section per occasion (section names authored); mangled item actions are "give <item>".
+# - The second "Talking to Jorral" is "Delivering the scroll to Jorral"; the "last person" conds
+#   are handled in code. Dron's quiz: wrong-answer actions re-indented under their options.
+0	section	Talking to Jorral
+1	line	Player	Hi there.
+1	cond	If the player has a master clue with instructions to talk to Jorral:
+2	line	Jorral	Stop! I can't help you unless you help me out first.
+2	line	Player	Okay then, moving on...
+2	action	continue
+1	line	Jorral	All is lost!
+1	line	Player	Sorry?
+1	cond	If the player does not meet the requirements for Making History:
+2	line	Jorral	Don't bother, you're not experienced enough to help me!
+2	action	end
+1	cond	If the player meets the requirements for Making History:
+2	line	Jorral	Just look around you! This great building will soon be in ruin.
+2	line	Player	Great building?
+2	line	Jorral	Of course! This building has a history spanning generations!
+2	line	Player	Ah, I see, a great history. But why will it be in ruin?
+2	line	Jorral	It's to be ripped apart to make way for King Lathas' new alchemists' lab.
+2	line	Player	Does the king not respect the outpost's GREAT history?
+2	line	Jorral	Well, actually nobody knows what the history is. But there must be something.
+2	line	Jorral	Wait a minute. You could help me!
+2	line	Player	Me?
+2	line	Jorral	Yes! Uncover the history of this building to convince King Lathas to leave it alone. Do you want to know more?
+2	select	Select an option
+2	option	Tell me more.
+3	line	Player	Tell me more.
+3	box	With many occupants over the years...
+3	box	...the building has seen much action.
+3	box	It started life as an outpost...
+3	box	... its sole purpose being to see invading armies...
+3	box	... before they saw the city of Ardougne.
+3	line	Jorral	If all goes well, I hope to be able to turn it into a museum as a monument to the area's history. What do you think?
+3	select	Start the Making History quest?
+3	option	Yes.
+4	line	Player	OK, I will make a stand for history!
+4	line	Jorral	Oh thank you so much, you really are my saviour!
+4	line	Player	But where should I start?
+4	line	Player	What do I need to do now?
+4	line	Jorral	There are three people that may be able to help:
+4	select	Select an option
+4	option	A trader in Ardougne
+5	line	Jorral	There is a silver trader in East Ardougne called Erin, who I believe can help.
+5	line	Player	In what way can he help?
+5	line	Jorral	His Great Grandfather lived in this outpost according to the records. He must know something!
+5	line	Player	OK, I'll see what he has to say.
+5	action	above
+4	option	A ghost in Port Phasmatys
+5	line	Jorral	I've been told that there's a ghost far off in Port Phasmatys that moans of losing his life to this place.
+5	line	Player	Sounds ominous. Does he have a name?
+5	line	Jorral	He does indeed. It's Droalak.
+5	line	Player	I'll track him down.
+5	line	Jorral	It might not be so simple! You'll need an amulet of ghostspeak to talk to him!
+5	line	Player	I've conversed with the dead before, that shouldn't be too much of a problem.
+5	action	above
+4	option	A warrior in Rellekka
+5	line	Jorral	Up near the mountains, in Rellekka is a warrior called Dron whom I have spoken to in the past. He is always on the lookout for information that can improve his fighting and commanding skills.
+5	line	Player	And how's he related to this outpost?
+5	line	Jorral	He isn't directly, but he's studied many wars, and as this used to be an outpost it should have been involved in some war.
+5	line	Player	That sounds simple enough.
+5	line	Jorral	He isn't the easiest person to talk to, so you may need to speak to his brother, Blanin, first.
+5	action	above
+4	option	What's the story so far?
+5	line	Player	What's the story so far?
+5	line	Jorral	What do you mean? You've discovered nothing!
+5	action	end
+4	option	Got to go, bye!
+5	line	Player	Got to go, bye!
+5	action	end
+3	option	No.
+4	line	Player	I don't care about some dusty building.
+4	line	Jorral	It's doomed. DOOMED!
+4	action	end
+2	option	I don't care about some dusty building
+3	line	Player	I don't care about some dusty building.
+3	line	Jorral	It's doomed. DOOMED!
+3	action	end
+0	section	Talking to Jorral again after getting the information
+1	line	Player	Hi there.
+1	line	Jorral	How's it going?
+1	select	Select an option
+1	option	A trader in Ardougne
+2	line	Jorral	There is a silver trader in East Ardougne called Erin, who I believe can help.
+2	line	Player	In what way can he help?
+2	line	Jorral	His Great Grandfather lived in this outpost according to the records. He must know something!
+2	line	Player	OK, I'll see what he has to say.
+2	action	above
+1	option	A ghost in Port Phasmatys
+2	line	Jorral	I've been told that there's a ghost far off in Port Phasmatys that moans of losing his life to this place.
+2	line	Player	Sounds ominous. Does he have a name?
+2	line	Jorral	He does indeed. It's Droalak.
+2	line	Player	I'll track him down.
+2	line	Jorral	It might not be so simple! You'll need an amulet of ghostspeak to talk to him!
+2	line	Player	I've conversed with the dead before, that shouldn't be too much of a problem.
+2	action	above
+1	option	A warrior in Rellekka
+2	line	Jorral	Up near the mountains, in Rellekka is a warrior called Dron whom I have spoken to in the past. He is always on the lookout for information that can improve his fighting and commanding skills.
+2	line	Player	And how's he related to this outpost?
+2	line	Jorral	He isn't directly, but he's studied many wars, and as this used to be an outpost it should have been involved in some war.
+2	line	Player	That sounds simple enough.
+2	line	Jorral	He isn't the easiest person to talk to, so you may need to speak to his brother, Blanin, first.
+2	action	above
+1	option	Got to go, bye!
+2	line	Player	Got to go, bye!
+2	action	end
+0	section	Talking to Erin
+1	cond	If the player talks to the silver merchant after stealing from his stall:
+2	line	Erin	You're the one who stole something from me!
+2	line	Erin	Guards guards!
+2	action	end
+1	cond	If the player talks to the silver merchant without stealing from his stall:
+2	line	Silver merchant	Silver! Silver! Best prices for buying and selling in all Kandarin!
+2	select	Select an option
+2	option	Yes please.
+2	option	Ask about the outpost.
+3	line	Player	Are you Erin?
+3	line	Silver merchant	That I am. What do you want? You realise I'm working here.
+3	line	Player	This shouldn't take too long. I just want to ask you a bit about your great Grandfather, the one who lived in the outpost?
+3	line	Silver merchant	What's it to you?
+3	line	Player	I'm doing some research for a man called Jorral. Apparently the King is going to make the outpost into his very own alchemists' lab.
+3	line	Silver merchant	That can only cause chaos! Well, my great Grandfather lived and died there according to my mother, but even she knows very little about him.
+3	line	Player	I see.
+3	line	Silver merchant	The only thing I have of his is a key. It's a strange key, it changes temperature by itself as you walk around. I'm afraid I don't know what it's for though.
+3	line	Player	No idea at all?
+3	line	Silver merchant	Well, I imagine it's to some sort of chest of his belongings as it's too small for a door. Perhaps if you find some of his belongings you will discover some clues amongst them.
+3	line	Player	It's better than nothing. Will you lend it to me then?
+3	line	Silver merchant	Why not. I can't use it anyway. Try feeling its change in temperature as you walk around.
+3	action	end
+2	option	No thank you.
+0	section	Talking to Erin again
+1	line	Silver merchant	Silver! Silver! Best prices for buying and selling in all Kandarin!
+1	select	Select an option
+1	option	Yes please.
+1	option	Ask about the outpost.
+2	line	Player	I haven't found anything yet.
+2	line	Silver merchant	Keep trying. Have you noticed that the key changes temperature as you walk around?
+2	action	end
+1	option	No thank you.
+0	section	Interacting with the key for the first time
+1	cond	If the journal is below the player's feet:
+2	box	The key is steaming. It must be right below your feet.
+2	action	end
+1	cond	If the player is within 50 tiles from the journal:
+2	box	Ouch! It's burning hot
+2	action	end
+1	cond	If the player is within 100 tiles from the journal:
+2	box	It's hot
+2	action	end
+1	cond	If the player is within 150 tiles from the journal:
+2	box	It's warm
+2	action	end
+1	cond	If the player is within 200 tiles from the journal:
+2	box	It's cold
+2	action	end
+1	cond	If the player is more than 200 tiles from the journal:
+2	box	It's freezing
+2	action	end
+0	section	After interacting with the key
+1	cond	If the player is within 50 tiles and moves further away:
+2	box	Ouch! It's burning hot but colder than last time
+2	action	end
+1	cond	If the player is within 50 tiles and moves closer:
+2	box	Ouch! It's burning hot and warmer than last time
+2	action	end
+1	cond	If the player is within 100 tiles and moves further away:
+2	box	It's hot but colder than last time
+2	action	end
+1	cond	If the player is within 100 tiles and moves closer:
+2	box	It's hot and warmer than last time
+2	action	end
+1	cond	If the player is within 150 tiles and moves further away:
+2	box	It's warm but colder than last time
+2	action	end
+1	cond	If the player is within 150 tiles and moves closer:
+2	box	It's warm and warmer than last time
+2	action	end
+1	cond	If the player is within 200 tiles and moves further away:
+2	box	It's cold but colder than last time
+2	action	end
+1	cond	If the player is within 200 tiles and moves closer:
+2	box	It's cold and warmer than last time
+2	action	end
+1	cond	If the player is more than 200 tiles and moves further away:
+2	box	It's freezing but colder than last time
+2	action	end
+1	cond	If the player is more than 200 tiles and moves closer:
+2	box	It's freezing and warmer than last time
+2	action	end
+0	section	Digging up the chest
+1	box	You use the spade and find a chest. Wonder what's inside?
+1	action	end
+0	section	Feeling the key after finding the chest
+1	cond	If the player feels the key while the chest is in their inventory:
+2	box	You already have the chest
+2	action	end
+1	cond	If the player feels the key after delivering the journal:
+2	box	You've already delivered the journal
+2	action	end
+1	cond	If the player feels the key while the journal is in their inventory:
+2	box	You already have the journal
+2	action	end
+0	section	Talking to Jorral after finding the chest
+1	line	Player	Hi there.
+1	line	Jorral	How's it going?
+1	line	Player	Hi. I found a chest.
+1	line	Jorral	Best you look inside then.
+1	action	end
+0	section	Opening the chest
+1	box	You look in the chest and find a journal, and then you throw away the chest.
+1	action	end
+0	section	Showing Erin the journal
+1	line	Silver merchant	Silver! Silver! Best prices for buying and selling in all Kandarin!
+1	select	Select an option
+1	option	Yes please.
+1	option	Ask about the outpost.
+2	line	Player	Would you like to see the journal I have found?
+2	line	Silver merchant	Let's have a look.
+2	box	Erin reads the Journal.
+2	line	Silver merchant	Very interesting. Best you show it to Jorral at the outpost.
+2	line	Player	I was just about to. Do you want the key back?
+2	line	Silver merchant	Keep it, it may come in handy.
+2	action	end
+1	option	No thank you.
+0	section	Delivering the journal to Jorral
+1	line	Player	Hi there.
+1	line	Jorral	How's it going?
+1	line	Player	I found a journal!
+1	line	Jorral	Good work. Let's see what it says.
+1	box	Jorral reads through the journal.
+1	line	Jorral	The person who wrote the journal spent time living in the outpost, following the order of Zamorak.
+1	line	Player	I see.
+1	line	Jorral	He talks of all the nasty things they did to the people of Ardougne, which I don't care to mention! It looks like they were stopped by someone. But it doesn't say who.
+1	line	Player	Interesting.
+1	action	end
+0	section	Talking to Droalak
+1	cond	If the player does not have the ghostspeak amulet equipped:
+2	line	Droklak	wooo wooo
+2	action	end
+1	cond	If the player talks to Droalak with the amulet equipped:
+2	line	Player	Hello. Are you Droalak?
+2	line	Droalak	Wow. I haven't spoken to the living for... for... I don't remember how long.
+2	line	Player	So your name IS Droalak?
+2	line	Droalak	Sorry, yes I am he.
+2	line	Player	Great. Do you know anything about the outpost North of Ardougne?
+2	line	Droalak	I don't really like to talk about it, but I died there.
+2	line	Player	Oh dear.
+2	line	Droalak	I do have a scroll which might interest you that describes the timeline of the outpost. But first I wonder if I could ask you to tie up a problem?
+2	line	Player	Like what?
+2	line	Droalak	Well, I left to go to the outpost against the wishes of my wife. I promised I would return to her, but obviously I did not as I died there. She's a ghost nearby, but won't listen to my apologies.
+2	line	Player	You want me to patch things up?
+2	line	Droalak	Yes, how'd you guess?
+2	line	Player	Call it 'traveller's intuition'.
+2	line	Droalak	OK, well perhaps you could give her a strung sapphire amulet, because this is what I gave her the day I left. Her name is Melina by the way.
+2	line	Player	No problem.
+2	action	end
+1	cond	If the player speaks to them again with the amulet equipped:
+2	cond	If the player has an unstrung sapphire amulet:
+3	line	Player	I have a sapphire amulet!
+3	line	Droalak	I said it needed to be a STRUNG sapphire amulet - best get some string!
+3	action	end
+2	cond	If the player has a strung sapphire amulet:
+3	line	Player	I have a sapphire amulet!
+3	line	Droalak	Good work. Just give it to Melina, who's wandering somewhere nearby.
+3	action	end
+2	cond	If the player has another amulet or no amulet:
+3	line	Player	What do you want me to do again?
+3	line	Droalak	Make a strung sapphire amulet and give it to Melina!
+3	line	Player	Ok. Ok.
+3	action	end
+1	cond	If the player speaks to them again without the amulet equipped:
+2	line	Droklak	wooo wooo
+2	action	end
+0	section	Talking to Melina
+1	cond	If the player talks to Melina without a ghostspeak amulet equipped:
+2	line	Melina	wooo wooo
+2	action	end
+1	cond	If the player talks to Melina with a ghostspeak amulet equipped:
+2	cond	If the player has an unstrung sapphire amulet or another amulet:
+3	line	Player	Hi.
+3	line	Melina	Oh why did he leave me? Did he truly love me?
+3	line	Player	Erm. I think you're talking about Droalak. I believe he did love you and he's very sorry for leaving you!
+3	line	Melina	You're giving me empty words. That is all.
+3	action	end
+2	cond	If the player has an strung sapphire amulet in their inventory:
+3	line	Player	If you don't mind me asking, are you Melina?
+3	line	Melina	That I am. What's it to you?
+3	line	Player	I've been talking to Droalak. I believe he left you but never returned.
+3	line	Melina	He did. I suppose he has asked you to tell me he's sorry. What an empty gesture!
+3	line	Player	Well actually he told me to give you this amulet.
+3	line	Melina	A sapphire amulet! He remembers! It's just like the one he gave me before he left.
+3	line	Player	I honestly believe he's sorry.
+3	line	Melina	I'm so glad. Please, tell him I forgive him!
+3	line	Player	I will.
+3	line	Melina	At last I feel complete. Fare well.
+3	line	Player	Goodbye.
+3	action	Melina disappears, taking the player's sapphire amulet.
+3	action	end
+0	section	Talking to Droalak again
+1	cond	If the player does not have a ghostspeak amulet equipped:
+2	line	Droalak	wooo wooo
+2	action	end
+1	cond	If the player has a ghostspeak amulet equipped:
+2	line	Player	I've given her the amulet. She was very pleased and said she just wanted to know you still cared.
+2	line	Droalak	Excellent! I am so glad she believes me. I can finally rest in peace.
+2	line	Player	Could I have that scroll you mentioned first?
+2	line	Droalak	Of course. Let me know if it was of any use and then I can be forever free.
+2	action	give scroll
+2	line	Player	Thank you.
+2	action	end
+0	section	Talking to Droalak after receiving the scroll
+1	cond	If the player does not have a ghostspeak amulet equipped:
+2	line	Droalak	wooo wooo
+2	action	end
+1	cond	If the player talks to Droalak with the scroll in their inventory:
+2	line	Droalak	Take that scroll to Jorral in the outpost.
+2	action	end
+1	cond	If the player has lost the scroll:
+2	line	Player	Thank's for the scroll, but I seem to have lost it.
+2	line	Droalak	It's a good job I stuck around then isn't it! Have another copy.
+2	action	give scroll
+2	action	end
+0	section	Delivering the scroll to Jorral
+1	line	Player	Hi there.
+1	line	Jorral	How's it going?
+1	line	Player	I have been in contact with the ghost you suggested, and I've recovered this:
+1	box	Jorral skims over the contents of the scroll
+1	line	Jorral	Very interesting. So there was a great battle at the outpost. Then one of the survivors became king, and the other started the market place. Good work.
+1	action	end
+0	section	Talking to Dron
+1	line	Player	Excuse me.
+1	line	Dron	Look, I don't have time for weaklings, if you want conversation, talk to my brother Blanin!
+1	action	end
+0	section	Talking to Blanin
+1	line	Player	Hello there. Are you the brother of Dron?
+1	line	Blanin	That I am. Why? Has he killed one of your family?
+1	line	Player	Not that I know of...
+1	line	Blanin	Oh good, how can I help you?
+1	line	Player	Well I'd like to talk to your brother Dron about the outpost North of Ardougne.
+1	line	Blanin	I'm afraid he's not easy to talk to, so it's good that you came to see me. You'll need to remember a few things when talking to him.
+1	line	Player	Like?
+1	line	Blanin	You must be firm with him and don't mention that I sent you. In case he asks, he wields an iron mace in battle, eats rats for breakfast, kittens for lunch and bunnies for tea!
+1	line	Blanin	His favorite drink is red spider blood, he's 36 years, 8 months and 21 days old, studies famous battles of the Fourth and Fifth ages, lives on the North East side of town and his, erm... pet cat is called Fluffy.
+1	line	Player	O..K....
+1	line	Blanin	I know this sounds strange but Dron won't talk to anyone unless they know him well - he's a secretive guy.
+1	action	end
+0	section	Talking to Dron again
+1	line	Player	I need to talk to you.
+1	line	Dron	Why should I?
+1	select	Select an option
+1	option	Erm, sorry I don't mean to cause offence.
+2	line	Player	Erm, sorry I don't mean to cause offence.
+2	action	A random incorrect dialogue from below is shown.
+2	action	end
+1	option	Please don't hurt me.
+2	line	Player	Please don't hurt me.
+2	action	A random incorrect dialogue from below is shown.
+2	action	end
+1	option	I'm after important answers.
+2	line	Player	I'm after important answers.
+2	line	Dron	But how do you know me?
+2	select	Select an option
+2	option	I just talked to your brother.
+3	line	Player	I just talked to your brother.
+3	line	Dron	Don't talk of my brother. He's not on my good side at the moment.
+3	action	end
+2	option	Why, you're the famous warrior Dron!
+3	line	Player	Why, you're the famous warrior Dron!
+3	line	Dron	If so, what weapon do I use?
+3	select	Select an option
+3	option	An iron axe
+4	action	A random incorrect dialogue from below is shown.
+4	action	end
+3	option	An iron mace
+4	line	Player	An iron mace.
+4	line	Dron	When do I like to eat rats?
+4	select	Select an option
+4	option	Breakfast
+5	line	Player	Breakfast.
+5	line	Dron	When are kittens best devoured?
+5	select	Select an option
+5	option	Tea
+6	action	A random incorrect dialogue from below is shown.
+6	action	end
+5	option	Lunch
+5	line	Player	Lunch.
+5	line	Dron	What do I usually eat for tea?
+5	select	Select an option
+5	option	Bunnies
+6	line	Player	Bunnies.
+6	line	Dron	What colour spider blood tastes the best?
+6	select	Select an option
+6	option	Green
+7	action	A random incorrect dialogue from below is shown.
+7	action	end
+6	option	Red
+7	line	Player	Red.
+7	line	Dron	How many years old am I?
+7	select	Select an option
+7	option	38
+8	action	A random incorrect dialogue from below is shown.
+8	action	end
+7	option	36
+8	line	Player	36
+8	line	Dron	and months?
+8	select	Select an option
+8	option	8
+9	line	Player	8
+9	line	Dron	What are the most interesting ages for battles?
+9	select	Select an option
+9	option	Fourth
+10	action	A random incorrect dialogue from below is shown.
+10	action	end
+9	option	Third and Fourth
+10	action	A random incorrect dialogue from below is shown.
+10	action	end
+9	option	Fifth and Fourth
+10	line	Player	Fifth and Fourth.
+10	line	Dron	And my house is situated where?
+10	select	Select an option
+10	option	North side of the town
+11	action	A random incorrect dialogue from below is shown.
+11	action	end
+10	option	North West side of town
+11	action	A random incorrect dialogue from below is shown.
+11	action	end
+10	option	North East side of town
+11	line	Player	North East side of town.
+11	line	Dron	What is my brother's name?
+11	select	Select an option
+11	option	Blanin
+12	line	Player	Blanin.
+12	line	Dron	And my pet cat is called?
+12	select	Select an option
+12	option	Fluffy
+13	line	Player	Fluffy.
+13	line	Dron	What's 5 plus 7?
+13	select	Select an option
+13	option	12, but what does that have to do with anything?
+14	line	Player	12, but what does that have to do with anything?
+14	line	Dron	Everything! Besides, it's 13!
+14	line	Player	Er, I think you'll find it's 12.
+14	line	Dron	....
+14	line	Dron	..........
+14	line	Dron	Very well, you seem to know me quite well, I'll answer your questions best I can.
+14	line	Player	Phew!
+14	line	Dron	Well what are they then?
+14	line	Player	I'm trying to find out the history of the outpost near Ardougne. I was hoping you could help me.
+14	line	Dron	Let me see. Ah yes, I remember reading of a battle that took place at the outpost many years ago. Two ex- friends led forces in a small battle that ended with them pitted against each other at the top of the outpost as the
+14	line	Dron	sole survivors because of their superior strength.
+14	line	Player	Ex-friends?
+14	line	Dron	They were once friends but a difference in their beliefs meant they fell out. One chose to follow the god Zamorak, whilst the other chose Saradomin. But finding themselves in this extreme situation at the top of the
+14	line	Dron	outpost caused them to see the errors of their ways, like the waste of life, the lost friendship and the wasted time. They both then decided to unite under Guthix.
+14	line	Player	Ah, I like happy endings.
+14	line	Dron	You would.
+14	line	Player	Thank you, I can report this back to Jorral now.
+14	line	Dron	Anything else?
+14	line	Player	Well, I was wondering how you get the blood stains out of your clothes?
+14	line	Dron	BE GONE!
+14	action	end
+13	option	14
+14	action	A random incorrect dialogue from below is shown.
+14	action	end
+12	option	Snowy
+13	action	A random incorrect dialogue from below is shown.
+13	action	end
+11	option	Dave
+12	line	Player	Dave.
+12	line	Dron	Dev?
+12	line	Player	No. D-A-V-E
+12	line	Dron	What a strange name. Unlike my brothers!
+12	action	end
+11	option	Blanon
+12	action	A random incorrect dialogue from below is shown.
+12	action	end
+8	option	21
+9	action	A random incorrect dialogue from below is shown.
+9	action	end
+8	option	5
+9	action	A random incorrect dialogue from below is shown.
+9	action	end
+6	option	Blue
+7	action	A random incorrect dialogue from below is shown.
+7	action	end
+5	option	Kittens
+6	line	Player	Kittens.
+6	line	Dron	Eww. Gross. You have some strange tastes.
+6	line	Player	You can't lecture ME on eating habits.
+6	action	end
+5	option	Puppies
+6	action	A random incorrect dialogue from below is shown.
+6	action	end
+4	option	Tea
+5	action	A random incorrect dialogue from below is shown.
+5	action	end
+4	option	Lunch
+5	action	A random incorrect dialogue from below is shown.
+5	action	end
+3	option	A steel mace
+4	action	A random incorrect dialogue from below is shown.
+4	action	end
+0	section	If the player chooses the wrong option
+1	option	Dialogue 1
+2	line	Dron	Don't waste my time!
+2	action	end
+1	option	Dialogue 2
+2	line	Dron	You know nothing!
+2	action	end
+1	option	Dialogue 3
+2	line	Dron	Leave me alone!
+2	action	end
+1	option	Dialogue 4
+2	line	Dron	Wrong, wrong, wrong!
+2	action	end
+0	section	Talking to Jorral after receiving information from Dron
+1	line	Player	Hi there.
+1	line	Jorral	How's it going?
+1	line	Player	I've talked to the warrior.
+1	line	Jorral	Excellent! What did he say?
+1	line	Player	Well...
+1	line	Player	And then I asked him about getting the blood stains out of his clothes, but he didn't like that!
+1	line	Jorral	It seems you're lucky he didn't beat you up! Well done, that's another piece of the puzzle.
+1	action	end
+0	section	After talking to the last person
+1	line	Jorral	It all makes sense now, I never realised there was quite so much history to this place, it was more than I could have hoped.
+1	line	Player	I'm glad to hear. What's the whole story?
+1	line	Jorral	Many years ago, there were two friends who fell out over their difference of opinion in religion. One decided to dedicate his life to Saradomin, the other to Zamorak. Years passed and the follower of Zamorak moved into
+1	line	Jorral	this outpost with a group of others to cause havoc for the city of Ardougne. The people of the city called upon some Saradomin followers, who happened to be led by the other friend. A battle ensued that ended with the
+1	line	Jorral	two ex-friends at the top of the outpost as the sole survivors. Realising their mistakes they made friends again. One decided to become King and spread the word of equality, and the other chose to start up a
+1	line	Jorral	market where all could trade their wares equally and fairly. The one that became king is the great grandfather of the King Lathas that we know!
+1	line	Player	So what should I do now?
+1	line	Jorral	Well, what I'll do is write down the details you have provided in a more easy to digest manner, along with my plans for using this building as a museum.
+1	cond	If the player does not have enough inventory space for the letter:
+2	line	Jorral	Well I would give you the letter if you had space to carry it.
+2	action	end
+1	cond	If the player has one free inventory space:
+2	action	give letter
+2	line	Player	Then I suppose you want ME to deliver it to the king?
+2	line	Jorral	You've got that right!
+2	action	end
+0	section	Asking Jorral for another letter
+1	line	Player	Don't suppose you could give me the letter again?
+1	line	Jorral	Ok. Just don't lose it again!
+1	action	give letter
+1	action	end
+0	section	Talking to Jorral again
+1	line	Jorral	Have you taken that letter to King Lathas in Ardougne yet?
+1	line	Player	No, sorry.
+1	line	Jorral	Any time soon would be great.
+1	action	end
+0	section	Talking to King Lathas
+1	cond	If the player forgot to get the letter from Jorral:
+2	line	Player	Excuse me. I have been asked to give you from Jorral... Ooops, I had a letter, but I don't have it with me - be right back!
+2	action	end
+1	cond	If the player has the letter from Jorral:
+2	select	Select an option
+2	option	Talk about the outpost.
+3	line	Player	Excuse me. I have been asked to hand you this from Jorral at the outpost.
+3	line	King Lathas	I see.
+3	box	The King reads the letter.
+3	line	King Lathas	I had no idea that place had any value at all! All this about my Great Grandfather and Jorral's plans to make it into a museum makes for a convincing case.
+3	line	Player	I am sure he only wants what is best.
+3	line	King Lathas	Very well, I will comply with his request. Take this letter back to him with my kind regards.
+3	action	give letter
+3	line	Player	Thank you.
+3	action	end
+2	option	Talk about something else.
+1	cond	If the player loses the letter:
+2	select	Select an option
+2	option	Talk about the outpost.
+3	line	Player	Excuse me sire, but I seem to have lost that letter you gave me.
+3	line	King Lathas	Very well, take another.
+3	action	give letter
+3	action	end
+2	option	Talk about something else.
+0	section	Talking to King Lathas again
+1	select	Select an option
+1	option	Talk about the outpost.
+2	line	King Lathas	Have you taken that letter to Jorral yet?
+2	line	Player	I'm working on it!
+2	action	end
+1	option	Talk about something else.
+0	section	Delivering the letter to Jorral
+1	cond	If the player forgot to get the letter from King Lathas:
+2	line	Player	I was given a letter to give to you from the king! But I seem to have lost it!
+2	line	Jorral	Perhaps he will give you another one.
+2	action	end
+1	cond	If the player has the letter from King Lathas:
+2	line	Player	I've been to see the king and he gave me this letter.
+2	line	Jorral	Quick, let me see.
+2	box	Jorral reads the letter.
+2	line	Jorral	Hurrah! Good work, you've done it. You've saved the outpost!
+2	line	Player	My pleasure.
+2	line	Jorral	I can now continue with my plans for this place. Thank you.
+2	line	Jorral	Take a look at the artefacts in the new museum room. You may find something of interest.
+2	action	end
+0	section	Talking to Drolak
+1	line	Player	I have delivered the scroll, you can rest in peace now.
+1	line	Droalak	Thanks for telling me! I've been waiting for ages!
+1	line	Player	Good bye.
+1	line	Droalak	Bye!
+1	action	Drolak disappears.
+1	action	end
