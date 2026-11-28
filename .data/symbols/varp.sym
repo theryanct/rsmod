@@ -3534,6 +3534,7 @@
 65941	birdhouse_3_time
 65942	birdhouse_4_state
 65943	birdhouse_4_time
+65945	dig_progress
 65786	ahoy_progress
 65787	ns_progress
 65310	trail_beginner_step
@@ -3599,7 +3600,9 @@
 65801	sb_rage_kills
 65802	rb2_progress
 65803	hq_progress
+65806	upass_progress
 65804	feud_progress
+65805	myarm_progress
 65440	crest_progress
 65559	mh_points
 65560	mh_contract
@@ -3644,3 +3647,5 @@
 65970	tourist_trap_progress
 65990	tgod_seen
 65991	tgod_known
+65950	mortton_flags
+65951	mortton_bag

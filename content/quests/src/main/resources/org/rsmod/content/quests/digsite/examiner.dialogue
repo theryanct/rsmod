@@ -1,0 +1,41 @@
+# Generated from the OSRS Wiki page "Transcript:Examiner" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After completing The Dig Site quest
+1	line	Examiner	Hello there! My colleague tells me you helped to uncover a hidden altar to the god Zaros.
+1	line	Examiner	A great scholar and archaeologist indeed! Good health and prosperity to you.
+1	option	Thanks.
+2	line	Player	Thanks.
+2	action	end
+1	option	I have lost my trowel.
+2	line	Player	I have lost my trowel.
+2	cond	If the player does not have a trowel in their inventory:
+3	line	Examiner	Deary me... That was a good one as well. It's a good job I have another. Here you go...
+3	action	
+3	action	end
+2	cond	If the player does have a trowel in their inventory:
+3	line	Examiner	Really? Look in your backpack and make sure first.
+3	action	end
+0	section	Treasure Trails
+0	section	Hard
+1	line	Examiner	Hi! Please complete this.
+1	box	The examiner has given you a puzzle box!
+1	action	
+1	action	end
+0	section	Talking while holding the puzzle box
+1	cond	If talked to without having solved the puzzle box:
+2	line	Examiner	I'm afraid you have not finished the puzzle.
+2	action	end
+1	cond	If talked to having solved the puzzle box:
+2	line	Examiner	Correct! Well done!
+2	cond	When given another clue scroll:
+3	box	The examiner gives you another clue scroll!
+3	action	
+3	action	end
+2	cond	When given a reward casket:
+3	line	Examiner	Correct! Well done!
+3	box	You've obtained a casket!
+3	action	end
+0	section	Leagues
+1	line	Examiner	Here you go.
+1	action	
+1	action	end

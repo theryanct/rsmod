@@ -2,6 +2,11 @@ package org.rsmod.content.quests.framework
 
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpc2
+import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.script.onOpNpc5
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -53,6 +58,28 @@ public object QuestTalk {
         bindOnce(npcTypes, npc)
         check(npc.id !in defaults) { "QuestTalk: two default conversations for npc ${npc.id}" }
         defaults[npc.id] = talk
+    }
+
+    private val forwarded = HashSet<Int>()
+
+    /**
+     * Npc op events key on the spawned (base) npc's id, so a multinpc base with no ops of its own
+     * (e.g. `kinglathas`, whose `kinglathas_vis` child carries Talk-to) never reaches the
+     * conversations registered on [vis]. This binds the base's op at [vis]'s Talk-to slot and runs
+     * [vis]'s conversations from it. Safe to call from several quests.
+     */
+    public fun ScriptContext.forwardBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType) {
+        if (!forwarded.add(base.id)) return
+        bindOnce(npcTypes, vis)
+        val action: suspend ProtectedAccess.(Npc) -> Unit = { target -> dispatch(target, vis.id) }
+        when (npcTypes[vis].op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) } + 1) {
+            1 -> onOpNpc1(base) { action(it.npc) }
+            2 -> onOpNpc2(base) { action(it.npc) }
+            3 -> onOpNpc3(base) { action(it.npc) }
+            4 -> onOpNpc4(base) { action(it.npc) }
+            5 -> onOpNpc5(base) { action(it.npc) }
+            else -> error("QuestTalk: npc ${vis.id} has no Talk-to op to forward")
+        }
     }
 
     private fun ScriptContext.bindOnce(npcTypes: NpcTypeList, npc: NpcType) {

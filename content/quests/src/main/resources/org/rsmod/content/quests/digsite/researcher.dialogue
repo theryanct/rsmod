@@ -1,0 +1,25 @@
+# Generated from the OSRS Wiki page "Transcript:Researcher" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue before The Dig Site
+1	line	Researcher	Hello there. What are you doing here?
+1	line	Player	Just looking around at the moment.
+1	line	Researcher	Well, feel free to talk to me should you come across anything you can't figure out.
+1	action	end
+0	section	Standard dialogue after The Dig Site
+1	line	Researcher	Hello there! I heard all about your big find; well done!
+1	select	Select an option
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	line	Player	Can you tell me more about the tools an archaeologist uses?
+2	line	Researcher	Of course! Let's see now... Rock picks are for splitting rocks or scraping away soil; you can get one from a cupboard in the Education Centre.
+2	line	Player	What about sample jars?
+2	line	Researcher	I think you'll find them scattered about pretty much everywhere, but I know you can get one from a cupboard somewhere in the Education Centre, just like the rock pick!
+2	line	Player	Okay, what about a specimen brush?
+2	line	Researcher	We have a bit of a shortage of those at the moment. You could try borrowing one from a workman on the site... but I don't think they'd give it willingly.
+2	line	Player	Sounds like I'll need to be sneaky to get one of those, then... Okay - trowel?
+2	line	Researcher	Ahh... that you must earn by passing your exams! The examiner holds those.
+2	line	Player	Anything else?
+2	line	Researcher	If you need something identified or are not sure about something, give it to Terry; he's the archaeological expert in the next room.
+2	line	Player	Ahh, ok thanks.
+2	action	end
+1	option	Thank you!
+2	line	Player	Thank you!
+2	action	end

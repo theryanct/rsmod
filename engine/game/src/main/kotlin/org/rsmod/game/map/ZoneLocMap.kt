@@ -57,6 +57,19 @@ public value class ZoneLocMap(private val entries: Int2ObjectMap<Byte2IntOpenHas
     public operator fun get(key: ZoneKey): Byte2IntOpenHashMap? =
         entries.getOrDefault(key.packed, null)
 
+    /** Every populated zone (for audits: no 2048x2048x4 key scan). Don't modify while iterating. */
+    public inline fun forEachZone(action: (ZoneKey, Byte2IntOpenHashMap) -> Unit) {
+        val iter = zoneEntries().iterator()
+        while (iter.hasNext()) {
+            val entry = iter.next()
+            action(ZoneKey(entry.intKey), entry.value)
+        }
+    }
+
+    @PublishedApi
+    internal fun zoneEntries(): Iterable<Int2ObjectMap.Entry<Byte2IntOpenHashMap>> =
+        entries.int2ObjectEntrySet()
+
     public operator fun get(zone: ZoneKey, locZoneKey: LocZoneKey): Int? {
         val map = entries.getOrDefault(zone.packed, null) ?: return null
         return map.getOrDefault(locZoneKey.packed, null)

@@ -1,0 +1,402 @@
+# Generated from the OSRS Wiki page "Transcript:Shades of Mort'ton" by tools/quests/transcript_to_dialogue.py
+0	section	Finding the diary
+1	box	You find an interesting looking book on the shelf.
+0	section	Searching the shelf with the diary in the inventory
+1	box	You find nothing useful here.
+0	section	Searching the smashed table
+1	box	You find a selection of herbs.
+0	section	Searching the table again
+1	box	You search the table but find nothing.
+0	section	Reading the book
+1	select	Start the Shades of Mort'ton quest?
+1	option	Yes.
+2	action	
+1	option	No.
+2	action	end
+0	section	Making a serum 207
+1	box	You make serum 207.
+0	section	Curing Ulsquire
+1	line	Ulsquire Shauncy	Ah, excellent, you've made your own serum and it seems to work well! Many thanks for using the Serum on me! But beware, I may start to change back soon!
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Ulsquire Shauncy	My name is Ulsquire Shauncy, I'm the local teacher and priest around here. You've really come at a time when Mort'ton is in a terrible state.
+2	line	Ulsquire Shauncy	The emanations from the rest of Morytania affect the people here terribly turning them into mindless creatures. And, as if that wasn't enough, we get picked off by the evil Shades that exist in this area.
+2	line	Player	Wow, you guys seem to be really at the bottom of the food chain around here.
+2	action	previous
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Ulsquire Shauncy	This sad and afflicted little town is called 'Mort'ton'. In it's heyday it was a busy and bustling market town with a speciality for interring the dead.
+2	line	Ulsquire Shauncy	The vile emanations from the Sanguinesti area started to spread and the town hasn't been the same since. The serum you made was the one that Herbi Flax was working on. Unfortunately the serum isn't permanent.
+2	line	Player	Do you know how I could make the serum permanent?
+2	line	Ulsquire Shauncy	I remember Herbi Flax talking about the serum. He said it worked on what he called the 'biological' effects of the affliction but that some other secondary effect was at work which he didn't quite understand.
+2	line	Ulsquire Shauncy	He was interested in 'Flaemtaer', the ruined temple to the North. I found this odd. A man of science studying a structure dedicated to faith and the struggle of good verus evil, another concept he didn't understand.
+2	action	previous
+1	option	What's going on around here?
+2	line	Player	What's going on around here?
+2	line	Ulsquire Shauncy	The people are affected by the emanations from the rest of Morytania and the dead from the tombs have manifested into shadow creatures.
+2	action	previous
+1	option	What are all these shadowy creatures?
+2	line	Player	What are all these shadowy creatures?
+2	line	Ulsquire Shauncy	They are the disturbed spirits of those interred in the earth beneath Mort'ton. Their eternal spirits have been poisoned by the close vicinity to the evil nature of the inhabitants of the Sanguinesti area.
+2	action	previous
+1	option	Is there anyone else worth talking to around here?
+2	line	Player	Is there anyone else worth talking to around here?
+2	line	Ulsquire Shauncy	Well, there's my good friend Razmire Keelgan. He's a prominent shop owner in Mort'ton, at least he was before he was affected by the area.
+2	line	Ulsquire Shauncy	I know he tried to gather the militia together to fight the shades. He might know something about the temple. Razmire lives in the building to the west just over there, go and talk to him.
+2	action	end
+0	section	Talking to him again
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	select	Select an Option
+1	option	Who are you?
+2	action	above
+1	option	What is this place?
+2	action	above
+1	option	What's going on around here?
+2	action	above
+1	option	What are all these shadowy creatures?
+2	action	above
+1	option	Is there anyone else worth talking to around here?
+2	action	above
+0	section	Curing Razmire
+1	line	Razmire Keelgan	Ah, excellent, you've made your own serum and it seems to work well! Many thanks for using the Serum on me! But beware, I may start to change back soon!
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Razmire Keelgan	My name is Razmire Keelgan, I run a couple of shops in Mort'ton but don't get much custom these days.
+2	line	Player	Which stores do you run?
+2	line	Razmire Keelgan	I run a general store with a few useful items, and I have a building supplies store, I'm hoping that when things get better down here, people will want to buy items to repair their buildings.
+2	select	Select an Option
+2	option	Can I see your general store please
+3	line	Razmire Keelgan	Well to be honest, all of my stock is packed away right now seeing as the town is all overrun with these Shades. I tell you what. You put an end to five Shades for me and I'll open the store for you!
+3	line	Razmire Keelgan	I have details on that dilapidated temple to the North. These shades have a purpose - they jealously guard their burial treasure! If you can do me some favours, I could help you to locate it!
+3	select	Kill five Shades?
+3	option	Yes, I'll dispatch those dark and evil creatures.
+4	action	below
+3	option	Sorry, not right now, I need to do something else first.
+4	action	below
+3	option	I have another question.
+4	action	below
+2	option	Can I see your build supplies store please
+3	line	Razmire Keelgan	Well to be honest, all of my stock is packed away right now seeing as the town is all overrun with these Shades. I tell you what. You put an end to five Shades for me and I'll open the store for you!
+3	line	Razmire Keelgan	I have details on that dilapidated temple to the North. These shades have a purpose - they jealously guard their burial treasure! If you can do me some favours, I could help you to locate it!
+3	select	Kill five Shades?
+3	option	Yes, I'll dispatch those dark and evil creatures.
+4	action	below
+3	option	Sorry, not right now, I need to do something else first.
+4	action	below
+3	option	I have another question.
+4	action	below
+2	option	I have other questions for you.
+3	action	initial
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Razmire Keelgan	This place is called Mort'ton, it used to be a quiet town with a specialism in death. That is to say that many burial tombs were created here in the naturally formed caves under this very village.
+2	action	previous
+1	option	What's going on around here?
+2	line	Player	What's going on around here?
+2	line	Razmire Keelgan	Well, the people of the village, my usual customers... are all affected by the emanations from some place to the North East. Ulsquire can give you the name.
+2	line	Razmire Keelgan	Needless to say Herbi was working on a serum to help us and you stumbled across the recipe! I for one am grateful to you, but there's a lot left to do before Mort'ton is returned to it's former glory.
+2	action	previous
+1	option	What are all these shadowy creatures?
+2	line	Player	What are all these shadowy creatures?
+2	line	Razmire Keelgan	Those disgusting entities are the filth that have ruined my life. They're the restless spirits of the dead who jealously guard their burial treasure yet feed on the life force of the living.
+2	line	Razmire Keelgan	I've heard that they jealously guard their tomb treasure and that it's worth plundering. I need you to kill five shades and bring me their remains so that I can conduct some experiments. Will you do it?
+2	select	Kill five Shades?
+2	option	Yes, I'll dispatch those dark and evil creatures.
+3	line	Player	Yes, I'll dispatch those dark and evil creatures.
+3	line	Razmire Keelgan	Great, that's what I wanted to hear. When you've done it, bring back all the remains, I want to inspect them.
+3	action	end
+2	option	Sorry, not right now, I need to do something else first.
+3	line	Player	Sorry, not right now, I need to do something else first.
+3	line	Razmire Keelgan	Ok, fair enough...
+3	action	end
+2	option	I have another question.
+3	action	initial
+1	option	Is there anything worth doing around here?
+2	line	Player	Is there anything worth doing around here?
+2	line	Razmire Keelgan	Life is a daily struggle with those Shades around here. They attack when you least expect it...it's terrifying! I tell you what, if you kill five of those Shades I'll see if I can help you out! Is it a deal?
+2	select	Kill five Shades?
+2	option	Yes, I'll dispatch those dark and evil creatures.
+3	action	above
+2	option	Sorry, not right now, I need to do something else first.
+3	action	above
+2	option	I have another question.
+3	action	above
+0	section	Talking to him again before accepting to kill shades
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	select	Select an Option
+1	option	Who are you?
+2	action	above
+1	option	What is this place?
+2	action	above
+1	option	What's going on around here?
+2	action	above
+1	option	What are all these shadowy creatures?
+2	action	above
+1	option	Is there anything worth doing around here?
+2	action	above
+0	section	Returning before killing 5 shade remains
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Razmire Keelgan	Hey, have you killed the five shades yet?
+1	line	Player	No not yet!
+1	line	Razmire Keelgan	Come back then when you have. And remember to bring me the remains, Ulsquire seems to think we might be able to send these poor souls to a better place.
+1	action	end
+0	section	Talking to Ulsquire before giving Razmire 5 shade remains
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	How's it going? I talked to Razmire and he's asked me to slay five shades.
+1	line	Ulsquire Shauncy	I can't say that I'm surprised, Razmire hates them, but it would be interesting to see the remains of one and investigate it somehow. I might find something useful!
+1	select	Select an Option
+1	option	Who are you?
+2	action	above
+1	option	What is this place?
+2	action	above
+1	option	What's going on around here?
+2	action	above
+1	option	What are all these shadowy creatures?
+2	action	above
+1	option	Is there anyone else worth talking to around here?
+2	action	above
+1	option	Ok, thanks
+2	line	Player	Ok, thanksNo period.
+2	action	end
+0	section	Killing shades
+1	box	That's one Shade!
+0	section	Talking to Razmire
+1	line	Razmire Keelgan	Have you killed those Shades yet?
+1	line	Player	No, sorry, not yet.
+1	line	Razmire Keelgan	Well, come back when you have.
+1	action	end
+0	section	Killing a second shade
+1	box	That's two Shades!
+0	section	Killing a third shade
+1	box	That's three Shades!
+0	section	Killing a fourth shade
+1	box	That's four Shades!
+0	section	Killing a fifth shade
+1	box	That's all five Shades!
+0	section	Returning without the five shade remains
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Razmire Keelgan	Hey, have you killed the five shades yet?
+1	line	Player	Yes I have actually!
+1	line	Razmire Keelgan	Hmm, yes, but you don't have the five shade remains I asked of you! Come back when you have them.
+1	action	end
+0	section	Giving Razmire his shades
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Razmire Keelgan	Hey, have you killed the five shades yet?
+1	line	Player	Yes I have actually!
+1	box	Razmire takes two Shade remains.
+1	line	Razmire Keelgan	Great, I'll experiment on these! I think that Ulsquire might be keen to see some shade remains, if you take some over to him, he can possibly give you some extra information about them.
+1	line	Razmire Keelgan	Now that you've slayed some of those nasty shades, I feel motivated to help you out, I can trade with you now if you like.
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	
+1	option	Can I see the building store please?
+2	action	
+1	option	I have another question.
+2	select	Select an Option
+2	option	Shouldn't exist}} about the shades?
+3	line	Player	What do you know about the shades?
+3	line	Razmire Keelgan	Ulsqire says they're the incarnation of the dead who were interred in the tombs under Mort'ton. If you can find a way to put these spirits to rest, I'll show you a way into their lair!
+3	line	Razmire Keelgan	Mind you...there must be thousands of them buried under there! Just imagine all the treasure they must have buried under there!
+3	action	previous
+2	option	What can you tell me about that temple?
+3	line	Player	What can you tell me about that temple?
+3	line	Razmire Keelgan	It's ancient and has been desecrated since before I was born. I've always felt that it was quite a nice place to sit and have a picnic, quite a nice view out of the swamps of Mort Myre.
+3	line	Razmire Keelgan	I told Ulsquire that if he can afford to go half's with me on the building materials, I'd help him to try and fix it up one day. I've always wondered what it looked like back in pagan times.
+3	action	previous
+2	option	Do you know how I could make this serum permanent?
+3	line	Player	Do you know how I could make this serum permanent?
+3	line	Razmire Keelgan	I'd say not my friend. That clever Flax chap was always experimentatin', I guess he was a scholarly type. He always dismissed Ulsquires learned speculations about the temple, I'd say that was a bit short sighted myself.
+3	line	Player	What's that supposed to mean?
+3	line	Razmire Keelgan	Well, you made the serum yourself so I guess you'll experimentate with it. I'd say that the temple might be able to change the serum in some way. Well, yes, I guess it sounds superstitious, but what's to be lost?
+3	action	previous
+2	option	Can you open a store for me?
+3	line	Player	Can you open a store for me?
+3	line	Razmire Keelgan	Sure, which store do you wanna see?
+3	select	Select an Option
+3	option	Can I see the general store please?
+4	action	above
+3	option	Can I see the building store please?
+4	action	above
+3	option	Ok, thanks.
+4	action	below
+2	option	Ok, thanks
+3	action	below
+1	option	Ok, thanks.
+2	line	Player	Ok, thanks
+2	action	end
+0	section	Talking to Razmire again
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Razmire Keelgan	Hello again...what can I do for you now?
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	above
+1	option	Can I see the building store please?
+2	action	above
+1	option	I have another question.
+2	action	above
+1	option	Ok, thanks.
+2	action	above
+0	section	Going to Ulsquire without remains
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	Razmire said to come and talk to you.
+1	line	Ulsquire Shauncy	Oh yes, well, that's very nice.
+1	line	Player	I just slayed five shades for Razmire...he said that you might be interested in seeing the shade remains. Unfortunately I don't have any with me at the moment...
+1	line	Ulsquire Shauncy	That is a shame, I would have liked to have seen the remains. Razmire was right. I'm keen to study them and perhaps see if I can work out a way to put their spirits to rest.
+1	action	end
+0	section	Giving Ulsquire the remains
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	Razmire said to come and talk to you.
+1	line	Ulsquire Shauncy	Oh yes, well, that's very nice.
+1	line	Player	I just slayed 5 shades for Razmire, he said you might be interested in seeing some shade remains?
+1	line	Ulsquire Shauncy	Oh yes, that would be interesting!
+1	box	You show the shade remains to the priest. He wanders off to study the bones.
+1	action	end
+0	section	Talking with Ulsquire again
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	select	Select an Option
+1	option	What did you find out about the remains?
+2	line	Player	What did you find out about the remains.
+2	line	Ulsquire Shauncy	The shade remains are made of a strange substance which I've not come across before. I believe we should put these tormented spirits to rest.
+2	line	Player	How can we do that? You can't even bury the remains!
+2	line	Ulsquire Shauncy	Quite right...I was thinking that a holy cremation would do the trick, but the funeral pyres need specially prepared 'pyre logs' - normal logs that have been treated with 'sacred oil' to give it a nice holy touch.
+2	line	Player	How would I make some sacred oil?
+2	line	Ulsquire Shauncy	You won't! It's a pagan secret lost a long time ago. Normally I would try to bless some commonly found vegetable oil, but I'm so weak from this illness that I know I just won't be able to do it.
+2	line	Ulsquire Shauncy	Huh! I used to joke with Herbi Flax that if 'Flaemtaer temple' was still standing, we could practice some ancient pagan rituals and incite the sacred flame! Huh, I'm not surprised that he never took me seriously!
+2	action	previous
+1	option	What can you tell me about that temple?
+2	line	Player	What can you tell me about that temple?
+2	line	Ulsquire Shauncy	Hmm, interesting question. It is an ancient pagan temple referred to as Flaemtaer. I've studied it quite &nbsp; a lot, one day I hope to be able to rebuild it, who knows what ancient power it could unleash?
+2	line	Player	How can you rebuild a totally destroyed temple?
+2	line	Ulsquire Shauncy	I couldn't do it alone, I'd need a few expert artisans to help with the construction. I'd also need a good supply of limestone bricks, swamp paste and timber beams. Thankfully Razmire stocks all these items. (Sigh)
+2	action	previous
+1	option	Do you know how I could make this serum permanent?
+2	line	Player	Do you know how I could make this serum permanent?
+2	line	Ulsquire Shauncy	The serum is a product of science. Herbi was a clever man to have made it, but he didn't integrate anything from the spiritual world into his work - and for all of his hard science there is still something missing.
+2	line	Player	So, you don't know then!
+2	line	Ulsquire Shauncy	I'm a man of faith...that's all I know. Sometimes I feel that we should experiment with the sacred and the holy, not just the crude matter we find around us everyday.
+2	action	previous
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	line	Ulsquire Shauncy	That's up to you my friend! I once heard someone say that making your own decisions is the only real freedom you have. Exercise your freedom my friend, while you still can.
+2	action	previous
+1	option	Ok, thanks
+2	action	above
+0	section	Once the holy fire goes out
+1	box	The holy fire altar appears sanctified, it can now be lit!
+0	section	Gaining the first sanctity
+1	box	You are now allowed to light the holy fire altar.
+0	section	Attempting to repair the temple without the required materials
+1	box	To repair the temple you need to increase your material resource pool by bringing limestone bricks, timber beams (or wooden planks) and swamp paste, either in your inventory or in a Flamtaer bag.}}
+0	section	Returning to Ulsquire before making sacred oil
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	Hello there, I've started repairing the temple.
+1	line	Ulsquire Shauncy	That's great, carry on the good work. I'm sure that the temple is the key to unlocking a better life for all of us in Mort'ton.
+1	select	Select an Option
+1	option	What should I do when the temple is built?
+2	line	Player	What should I do when the temple is built?
+2	line	Ulsquire Shauncy	I've researched this much, it seems that the temple was dedicated to the worship of elemental flame or fire. The sacred flame was said to be very holy and was used somehow to sanctify oil for use in cremations.
+2	cond	If the player has not already received olive oil:
+3	line	Ulsquire Shauncy	The pagans believed that sacred oil sanctified the cremation ceremony and thus helped the deceased pass onto the next life, and it helped the logs to burn! In case there's any truth in the story, have this!
+3	action	
+3	line	Player	Thanks!
+3	action	previous
+2	cond	If the player has received olive oil already:
+3	line	Ulsquire Shauncy	The pagans believed that sacred oil sanctified the cremation ceremony and thus helped the deceased pass onto the next life, and it helped the logs to burn! You can buy olive oil from Razmire, it's quite cheap.
+3	action	previous
+1	option	The Shades keep knocking the temple down!
+2	line	Player	The Shades keep knocking the temple down!
+2	line	Ulsquire Shauncy	I'm not surprised. The temple represents holiness. They may feel that it has power over them in some way. My advice is to carry on and finish the temple if you can, and see what happens. You may need help though!
+2	line	Player	How do you mean?
+2	line	Ulsquire Shauncy	You may need help building the temple or defending yourself against the Shades. I'm sure if you ask around nicely you would be able to get some help.
+2	select	Select an Option
+2	option	Tell me more about the Shades.
+3	line	Player	Tell me more about the Shades.
+3	line	Ulsquire Shauncy	All undead hate mortal spirituality. It's a symbol of mortal hope in the face of death and the unknown. The temple represents the finality of true death where all ties to the mortal world are lost.
+3	line	Ulsquire Shauncy	The Shades wish to forever possess the value of their tomb treasures and jealously guard them in death as they did in life. They are afraid of true death and so try to destroy anything which reminds them of it.
+3	action	initial
+2	option	What should I do when the temple is built?
+3	action	above
+2	option	I keep running out of building materials!
+3	action	below
+2	option	Ok, thanks.
+3	action	below
+1	option	I keep running out of building materials!
+2	line	Player	I keep running out of building materials!
+2	line	Ulsquire Shauncy	I'd go and see Razmire, perhaps he has some items in stock?
+2	action	previous
+1	option	Ok, thanks.
+2	action	above
+0	section	Returning to Razmire before making sacred oil
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Player	Hello there, I've started repairing the temple.
+1	line	Razmire Keelgan	That's great, carry on the good work.
+1	select	Select an Option
+1	option	What should I do when the temple is built?
+2	line	Player	What should I do when the temple is built?
+2	line	Razmire Keelgan	Well, you could always have a nice picnic... oh.. but then there's the problem with the Shades... hmmm, not nice... not nice at all! Well, I'll be honest, I don't really know! But I bet Ulsquire will know.
+2	action	previous
+1	option	The Shades keep knocking the temple down!
+2	line	Player	The Shades keep knocking the temple down!
+2	line	Razmire Keelgan	Interesting...perhaps they have something against the temple? Perhaps it represents something bad to them? Hmm, interesting stuff, but you'd best speak to Ulsquire about that sort of thing... do you need any supplies?
+2	action	previous
+1	option	I keep running out of building materials!
+2	line	Player	I keep running out of building materials!
+2	line	Razmire Keelgan	Oh really... that's interesting... I have just the thing for you!
+2	action	
+1	option	Can you open a store for me?
+2	action	above
+1	option	Ok, thanks.
+2	action	above
+0	section	Making sacred oil
+1	box	You carefully sanctify the oil in the sacred flame.
+0	section	Talking to Ulsquire
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	Hello there, I used the olive oil on the flame and it gave me sacred oil! What should I do now?
+1	line	Ulsquire Shauncy	From what I've learned, the ancients used to use the sacred oil on logs in order to make pyre logs for cremation. You could try that!
+1	action	end
+0	section	Making pyre logs
+1	box	You use the sacred oil on the logs and get pyre logs.
+0	section	Talking to Razmire
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	above
+1	option	Can I see the building store please?
+2	action	above
+1	option	Ok, thanks.
+2	action	above
+0	section	Returning to Ulsquire after making pyre logs
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	Hello there, I used the sacred oil on the logs and I made pyre logs! What should I do now?
+1	line	Ulsquire Shauncy	Now you need to place the sacred logs on the pyre, then add the remains of a shade, then set fire to the pyre. This should release the Shade from it's eternal damnation and help it pass on to the other side.
+1	action	end
+0	section	Burning the remains
+0	section	Putting the logs on the funeral pyre
+1	box	You put some logs on the pyre.
+0	section	Talking to Ulsquire
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	I've placed the logs on the pyre. What do I do now?
+1	line	Ulsquire Shauncy	You need to place the remains of the shade on top of the logs and then set alight to it.
+1	action	end
+0	section	Putting the remains on the funeral pyre
+1	box	You place the shade's remains on the logs.
+0	section	Lighting the remains
+1	action	A reward appears on the stand
+0	section	Returning to Razmire after burning shade remains
+1	line	Razmire Keelgan	Ah, it's you, how's it going?
+1	line	Player	Hey, I've laid a Shade to rest, can you tell me where the Shade lair is now?
+1	line	Razmire Keelgan	Yeah, great job on putting that Shade to rest. The entrance to the Shade Lair is due North of my shop. Good hunting in the lair my friend!
+1	line	Player	Can you open a store for me?
+1	line	Razmire Keelgan	Sure, which store do you wanna see?
+1	select	Select an Option
+1	option	Can I see the general store please?
+2	action	above
+1	option	Can I see the building store please?
+2	action	above
+1	option	Ok, thanks.
+2	action	above
+0	section	Talking to Ulsquire after burning shade remains
+1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
+1	line	Player	I've put the Shade's spirit to rest!
+1	line	Ulsquire Shauncy	Great! Well done my friend!

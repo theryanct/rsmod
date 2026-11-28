@@ -1,0 +1,41 @@
+# Generated from the OSRS Wiki page "Transcript:Panning guide" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello, who are you?
+1	line	Panning guide	Hello, I am the panning guide. I'm here to teach you how to pan for gold.
+1	line	Player	Excellent!
+1	line	Panning guide	Let me explain how panning works. First you need a panning tray. Use the tray in the panning points in the water and then search your tray.
+1	line	Panning guide	If you find any gold, take it to the archaeological expert up in the museum storage facility. He will calculate its value for you.
+1	option	Can you tell me more about the tools an archaeologist uses?
+2	line	Player	Can you tell me more about the tools an archaeologist uses?
+2	line	Panning guide	Of course! Let's see now... Rock picks are for splitting rocks or scraping away soil; you can get one from a cupboard in the Education Centre.
+2	line	Player	What about sample jars?
+2	line	Panning guide	I think you'll find them scattered about pretty much everywhere, but I know you can get one from a cupboard somewhere in the Education Centre, just like the rock pick!
+2	line	Player	Okay, what about a specimen brush?
+2	line	Panning guide	We have a bit of a shortage of those at the moment. You could try borrowing one from a workman on the site... but I don't think they'd give it willingly.
+2	line	Player	Sounds like I'll need to be sneaky to get one of those, then... Okay - trowel?
+2	line	Panning guide	Ahh... that you must earn by passing your exams! The examiner holds those.
+2	line	Player	Anything else?
+2	line	Panning guide	If you need something identified or are not sure about something, give it to Terry; he's the archaeological expert in the next room.
+2	line	Player	Ahh, ok thanks.
+2	action	end
+1	option	Thank you!
+2	line	Player	Thank you!
+2	action	end
+0	section	Trying to pan before getting permission
+1	line	Panning guide	Hey! You can't pan yet!
+1	line	Player	Why not?
+1	line	Panning guide	We do not allow the uninvited to pan here.
+1	select	Select an option
+1	option	OK, forget it.
+2	line	Player	Okay, forget it.
+2	line	Panning guide	You can of course use this place when you know what you are doing...
+2	action	end
+1	option	So how do I become invited then?
+2	line	Player	So how do I become invited then?
+2	line	Panning guide	I'm not supposed to let people pan here unless they have permission from the authorities first. Mind you, I could let you have a go if you're willing to do me a favour.
+2	line	Player	What's that?
+2	line	Panning guide	Well, to be honest, what I would really like is... a nice cup of tea!
+2	line	Player	Tea?!
+2	line	Panning guide	Absolutely, I'm parched!
+2	line	Panning guide	If you could bring me one of those, I would be more than willing to let you pan here. I usually get some from Varrock but I'm busy at the moment.
+2	action	end

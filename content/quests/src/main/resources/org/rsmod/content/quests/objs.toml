@@ -55,3 +55,18 @@ coords = '0_19_57_26_31'
 [[spawn]]
 obj = 'bucket_empty'
 coords = '0_19_57_22_30'
+
+# Underground Pass: a bucket in the dwarves' larger building (authored spot by Niloof).
+[[spawn]]
+obj = 'bucket_empty'
+coords = '0_36_153_13_14'
+
+# The Dig Site: arcenia roots in the bricked copy of the west winch chamber (the open copy's two
+# spawns, mirrored 64 tiles north; the quest's west winch leads there until the explosion).
+[[spawn]]
+obj = 'arcenia_root'
+coords = '0_52_153_36_36'
+
+[[spawn]]
+obj = 'arcenia_root'
+coords = '0_52_153_40_42'

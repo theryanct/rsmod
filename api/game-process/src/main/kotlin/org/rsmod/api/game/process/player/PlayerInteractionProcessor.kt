@@ -1,5 +1,6 @@
 package org.rsmod.api.game.process.player
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
 import org.rsmod.api.npc.isValidTarget
@@ -42,6 +43,8 @@ import org.rsmod.interact.InteractionTarget
 import org.rsmod.interact.Interactions
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.flag.CollisionFlag
+
+private val reachLogger = InlineLogger("CantReach")
 
 public class PlayerInteractionProcessor
 @Inject
@@ -136,6 +139,13 @@ constructor(
 
             if (!interaction.interacted && routeDestination.isEmpty() && !hasMovedThisCycle) {
                 clearInteractionRoute()
+                val target =
+                    when (interaction) {
+                        is InteractionLoc -> "loc ${interaction.target.id} at ${interaction.target.coords}"
+                        is InteractionNpc -> "npc ${interaction.target.id} at ${interaction.target.coords}"
+                        else -> interaction::class.simpleName
+                    }
+                reachLogger.info { "CANT-REACH $target from $coords" }
                 mes(Constants.dm_reach, ChatType.Engine)
             }
         }

@@ -2044,6 +2044,225 @@ coords = '0_54_153_46_41'
 npc = 'chronozon'
 coords = '0_48_155_15_17'
 
+# Underground Pass: Koftik outside the pass (Wiki map 2436,3315; base multinpc).
+[[spawn]]
+npc = 'caveguide1'
+coords = '0_38_51_4_51'
+
+# Underground Pass: Koftik by the camp fire before the bridge (authored spot, Wiki: next to the fire).
+[[spawn]]
+npc = 'caveguide2'
+coords = '0_38_151_17_51'
+
+# Underground Pass: Koftik before the grid, the stone bridge maze's end and inside Iban's lair (authored spots).
+[[spawn]]
+npc = 'caveguide3'
+coords = '0_38_151_52_14'
+
+[[spawn]]
+npc = 'caveguide4'
+coords = '0_37_150_54_7'
+
+[[spawn]]
+npc = 'caveguide5'
+coords = '1_33_73_59_53'
+
+# Underground Pass: the slaves in the cells below the well (authored cells).
+[[spawn]]
+npc = 'cave_slave1'
+coords = '0_37_150_13_52'
+
+[[spawn]]
+npc = 'cave_slave2'
+coords = '0_37_150_16_52'
+
+[[spawn]]
+npc = 'cave_slave3'
+coords = '0_37_150_19_52'
+
+[[spawn]]
+npc = 'cave_slave4'
+coords = '0_37_150_22_52'
+
+[[spawn]]
+npc = 'cave_slave5'
+coords = '0_37_150_25_52'
+
+[[spawn]]
+npc = 'cave_slave6'
+coords = '0_37_150_14_53'
+
+[[spawn]]
+npc = 'cave_slave7'
+coords = '0_37_150_17_53'
+
+# Underground Pass: the caged unicorn (Wiki map 2397,9603) and the boulder (authored spot in the cage room).
+[[spawn]]
+npc = 'unicorn_upass'
+coords = '0_37_150_29_3'
+
+[[spawn]]
+npc = 'boulder_upass'
+coords = '0_37_150_34_8'
+
+# Underground Pass: Sir Jerro (Wiki 2424,9721), Sir Carl and Sir Harry round their fire.
+[[spawn]]
+npc = 'upass_paladin1'
+coords = '0_37_151_56_57'
+
+[[spawn]]
+npc = 'upass_paladin2'
+coords = '0_37_151_54_57'
+
+[[spawn]]
+npc = 'upass_paladin3'
+coords = '0_37_151_58_55'
+
+# Underground Pass: Niloof (Wiki 2315,9807), Klank and Kamen (the Song of the Elves copy's offsets).
+[[spawn]]
+npc = 'upassdwarf1'
+coords = '0_36_153_11_15'
+
+[[spawn]]
+npc = 'upassdwarf2'
+coords = '0_36_153_25_25'
+
+[[spawn]]
+npc = 'upassdwarf3'
+coords = '0_36_153_27_18'
+
+# Underground Pass: Kalrag (Wiki 2356,9911).
+[[spawn]]
+npc = 'kalrag'
+coords = '0_36_154_52_55'
+
+# Underground Pass: Kardia in her house (Wiki map), her cat on the walkways (authored spot).
+[[spawn]]
+npc = 'cavewitch'
+coords = '1_33_71_42_23'
+
+[[spawn]]
+npc = 'cavewitchcat'
+coords = '1_33_72_11_11'
+
+# Underground Pass: Othainian, Doomion and Holthion (Wiki LocLines; the lair is level 1 on the static map).
+[[spawn]]
+npc = 'othainian'
+coords = '1_33_71_10_18'
+
+[[spawn]]
+npc = 'doomion'
+coords = '1_33_71_22_21'
+
+[[spawn]]
+npc = 'holthion'
+coords = '1_33_71_20_10'
+
+# Underground Pass: Iban in his temple and the Disciples of Iban (Wiki maps, level 1).
+[[spawn]]
+npc = 'iban'
+coords = '1_33_72_23_42'
+
+[[spawn]]
+npc = 'ibanmonk'
+coords = '1_33_72_37_38'
+
+[[spawn]]
+npc = 'ibanmonk'
+coords = '1_33_72_41_41'
+
+[[spawn]]
+npc = 'ibanmonk'
+coords = '1_33_72_47_34'
+
+[[spawn]]
+npc = 'ibanmonk'
+coords = '1_33_72_51_45'
+
+[[spawn]]
+npc = 'ibanmonk'
+coords = '1_33_72_48_54'
+
+# Underground Pass: the half-soulless in their cages (cache map cage positions).
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_8_36'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_9_42'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_10_23'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_10_48'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_11_29'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_16_47'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_17_26'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_17_35'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_17_53'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_22_30'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_24_46'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_25_53'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_27_25'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_29_37'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_33_31'
+
+[[spawn]]
+npc = 'soulman'
+coords = '1_33_73_33_49'
+
+# My Arm's Big Adventure: My Arm in Burntmeat's kitchen (multinpc base; shows at myarm 20-70).
+[[spawn]]
+npc = 'myarm_multi_kitchen'
+coords = '1_44_157_27_6'
+
+# My Arm's Big Adventure: My Arm just east of Jiminua's Jungle Store (multinpc bases; shows at
+# myarm 160, then 170-210).
+[[spawn]]
+npc = 'myarm_multi_brimhaven'
+coords = '0_43_48_23_50'
+
+[[spawn]]
+npc = 'myarm_multi_village'
+coords = '0_43_48_23_50'
+
 # Temple of Ikov: Lucien in the Flying Horse Inn (dbrow startcoord) and at his house (Wiki 3122,3483).
 [[spawn]]
 npc = 'ikov_lucien1'
@@ -2392,3 +2611,47 @@ coords = '0_51_147_9_12'
 [[spawn]]
 npc = 'slave_rowdy'
 coords = '0_51_147_24_38'
+
+# Troll Romance: Arrg, by Aga in the Troll Stronghold (Wiki 2828,10095, plane 1).
+[[spawn]]
+npc = 'trollromance_arrg'
+coords = '1_44_157_12_47'
+
+# The Dig Site: the other two examiners and the researcher in the Exam Centre, two more digsite
+# workmen, Doug Deeping in the north-east winch's chamber (Wiki maps), and level 22 skeletons in the
+# altar chamber (Wiki Digsite Dungeon; tiles from the rev 243 map).
+[[spawn]]
+npc = 'qip_digsite_examiner_02'
+coords = '0_52_52_32_15'
+
+[[spawn]]
+npc = 'qip_digsite_examiner_03'
+coords = '0_52_52_36_11'
+
+[[spawn]]
+npc = 'qip_digsite_researcher'
+coords = '0_52_52_34_9'
+
+[[spawn]]
+npc = 'qip_digsite_digworkman_03'
+coords = '0_52_53_34_24'
+
+[[spawn]]
+npc = 'qip_digsite_digworkman_04'
+coords = '0_52_53_45_26'
+
+[[spawn]]
+npc = 'digworkman2'
+coords = '0_52_152_23_28'
+
+[[spawn]]
+npc = 'skeleton_unarmed'
+coords = '0_52_152_38_20'
+
+[[spawn]]
+npc = 'skeleton_unarmed2'
+coords = '0_52_152_56_20'
+
+[[spawn]]
+npc = 'skeleton_unarmed3'
+coords = '0_52_152_43_24'

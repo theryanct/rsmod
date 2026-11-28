@@ -1,5 +1,6 @@
 package org.rsmod.api.game.process.npc
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.npc.hunt.NpcHuntProcessor
 import org.rsmod.api.game.process.npc.mode.NpcModeProcessor
@@ -31,7 +32,7 @@ constructor(
     private val exceptionHandler: GameExceptionHandler,
 ) {
     /** Packed (mapsquare x, z) keys within one map square of any player this tick. */
-    private val awakeSquares = HashSet<Int>()
+    private val awakeSquares = IntOpenHashSet()
 
     public fun process() {
         val sleepEnabled = REGION_SLEEP_ENABLED

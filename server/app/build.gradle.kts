@@ -9,7 +9,7 @@ application {
         listOf(
             "-XX:AutoBoxCacheMax=65535",
             "-Xms1g",
-            "-Xmx3g",
+            "-Xmx2g",
             // GC + safepoint pauses, rotated; relative to the run workingDir (repo root).
             "-Xlog:gc*,safepoint:file=.data/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
         )

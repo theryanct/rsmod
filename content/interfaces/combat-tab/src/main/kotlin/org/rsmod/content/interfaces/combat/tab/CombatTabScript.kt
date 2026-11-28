@@ -93,6 +93,8 @@ constructor(
 
         onIfOverlayButton(combat_components.special_attack) { player.toggleSpecialAttack() }
         onIfOverlayButton(combat_components.special_attack_orb) { player.toggleSpecialAttack() }
+        onIfOverlayButton(combat_components.special_attack_mainhand) { player.toggleSpecialAttack() }
+        onIfOverlayButton(combat_components.special_attack_offhand) { player.toggleSpecialAttack() }
         onPlayerQueue(combat_queues.sa_instant_spec) { activateInstantSpecial() }
     }
 

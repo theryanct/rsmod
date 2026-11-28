@@ -105,6 +105,16 @@ constructor(
         addDelayed.add(objDuration)
     }
 
+    /**
+     * Moves a pending [addDelayed] spawn of [obj] (same instance) to [spawnDelay] ticks from now.
+     * Returns `false` when it has already spawned or was never scheduled.
+     */
+    public fun rescheduleDelayed(obj: Obj, spawnDelay: Int): Boolean {
+        val pending = addDelayed.firstOrNull { it.obj === obj } ?: return false
+        pending.triggerCycle = mapClock + spawnDelay
+        return true
+    }
+
     public fun findAll(zone: ZoneKey): Sequence<Obj> = registry.findAll(zone)
 
     public fun findAll(coords: CoordGrid): Sequence<Obj> = registry.findAll(coords)

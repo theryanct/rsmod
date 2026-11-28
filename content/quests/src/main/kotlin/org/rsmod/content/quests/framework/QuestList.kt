@@ -20,6 +20,7 @@ import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
 import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CREATURE_OF_FENKENSTRAIN
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
@@ -62,6 +63,7 @@ import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure.Companion.MUDFOOT
 import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYSTERY
+import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure.Companion.MY_ARMS_BIG_ADVENTURE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
@@ -81,6 +83,7 @@ import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPI
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.sheepherder.SheepHerder.Companion.SHEEP_HERDER
 import org.rsmod.content.quests.sheepshearer.SheepShearer.Companion.SHEEP_SHEARER
+import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES_OF_MORTTON
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_THE_MOGRES
@@ -95,10 +98,14 @@ import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
+import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANCE
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
+import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.quests.witchspotion.WitchsPotion.Companion.WITCHS_POTION
 import org.rsmod.content.quests.writingsonthewall.WritingsOnTheWall.Companion.WRITINGS_ON_THE_WALL
@@ -131,6 +138,7 @@ public object BuiltQuests {
             DADDYS_HOME,
             DEATH_PLATEAU,
             DEMON_SLAYER,
+            DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
             DRUIDIC_RITUAL,
@@ -173,6 +181,7 @@ public object BuiltQuests {
             MOUNTAIN_DAUGHTER,
             MUDFOOT,
             MURDER_MYSTERY,
+            MY_ARMS_BIG_ADVENTURE,
             NATURE_SPIRIT,
             OBSERVATORY_QUEST,
             PANDEMONIUM,
@@ -190,6 +199,7 @@ public object BuiltQuests {
             RUNE_MYSTERIES,
             SCORPION_CATCHER,
             SEA_SLUG,
+            SHADES_OF_MORTTON,
             SHEEP_HERDER,
             SHEEP_SHEARER,
             SHIELD_OF_ARRAV,
@@ -206,10 +216,14 @@ public object BuiltQuests {
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
+            TROLL_ROMANCE,
             TROLL_STRONGHOLD,
+            UNDERGROUND_PASS,
             VAMPYRE_SLAYER,
+            WANTED,
             WATCHTOWER,
             WATERFALL_QUEST,
+            WHAT_LIES_BELOW,
             WITCHS_HOUSE,
             WITCHS_POTION,
             WRITINGS_ON_THE_WALL,

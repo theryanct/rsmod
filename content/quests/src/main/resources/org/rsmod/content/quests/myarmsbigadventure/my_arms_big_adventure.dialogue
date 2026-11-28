@@ -1,0 +1,761 @@
+# Generated from the OSRS Wiki page "Transcript:My Arm's Big Adventure" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Talking to Burntmeat without meeting the requirements
+1	line	Burntmeat	Oh, it you again. I bin thinking 'bout you.
+1	line	Player	I probably won't feel happy for knowing the answer to this, but why have you been thinking about me?
+1	line	Burntmeat	Ohhh, Burntmeat not finished thinking yet. Maybe next time you come here I tell you.
+1	box	You do not meet all of the requirements to start the My Arm's Big Adventure quest.
+1	action	end
+0	section	Talking to Burntmeat
+1	line	Burntmeat	Oh, it you again. I bin thinking 'bout you.
+1	line	Player	I probably won't feel happy for knowing the answer to this, but why have you been thinking about me?
+1	line	Burntmeat	Well, Burntmeat need big important job doing, and you bin helpful before. You fetch Burntmeat tasty human for stew that time.
+1	select	Start the My Arm's Big Adventure quest?
+1	option	Yes.
+2	line	Player	What do you want now?
+2	line	Burntmeat	You remember you come in here asking me questions about goutweed, yah?
+2	line	Player	Yes, you told me trolls had picked it all until there wasn't any left.
+2	line	Burntmeat	Yah. But Burntmeat is hearing where goutweed is growing again.
+2	line	Player	Oh? How did you hear that?
+2	line	Burntmeat	Well, I was cooking dis adventurer...
+2	line	Adventurer	You like my armour? If you let me go, I'll let you keep it!
+2	line	Burntmeat	Nah, silly red metal just hurt troll teeth.
+2	line	Burntmeat	Huh? What dis? You got goutweed here!
+2	line	Adventurer	You can have that too! Just let me go!
+2	line	Burntmeat	Only place find goutweed is my storeroom. You bin stealing?
+2	line	Adventurer	No! I-I- I grew that myself!
+2	line	Burntmeat	What say? Goutweed not grow now. Trolls pick it all.
+2	line	Adventurer	No, no; I grew it.
+2	line	Burntmeat	Humans grow goutweed? You lying to Burntmeat!
+2	line	Adventurer	You can get the gout tuber from Tai Bwo Wannai Village. Go there and ask Murcaily. Then you plant it in a farming patch.
+2	line	Burntmeat	Mmmm. Burntmeat think that sound good. But Burntmeat cook you first.
+2	line	Adventurer	Oh b...
+2	line	Player	You killed that poor chap! What had he ever done to you?
+2	line	Burntmeat	Well, he give me mighty sore tummy later. I think I forget to wash his feet.
+2	line	Player	Anyway, why did you tell me about all that?
+2	line	Burntmeat	Ah! Der man I cooked, he say humans growing goutweed again. Now, if humans growing goutweed, maybe trolls can grow goutweed too, yah?
+2	line	Player	You want to become a farmer?
+2	line	Burntmeat	No, not me. Burntmeat stick to what he best at doing. But I got me an assistant wanting to learn farming. He called My Arm.
+2	line	Player	Your assistant's called WHAT?
+2	line	Burntmeat	He called My Arm.
+2	line	Player	My...?
+2	line	Burntmeat	My Arm.
+2	line	My Arm	Yep, My Arm.
+2	line	Player	But why is he called...
+2	line	Burntmeat	It a perfectly good troll name.
+2	line	Player	Alright, enough! What do you want me to do for this Arm person?
+2	line	Burntmeat	You gonna help My Arm grow goutweed.
+2	line	Player	Look, you're a vicious monster who eats innocent people! Why should I ever help you again?
+2	line	Burntmeat	See, {player}, if My Arm learns to grow goutweed, I get as much goutweed as I ever want. If dat happens, I promise you I never cook another human in my life.
+2	line	Player	Never?
+2	line	Burntmeat	Never. Burntmeat promises. Goat taste just as good as human if you add enough goutweed. Now you go talk to My Arm; he tell you what to do.
+2	select	What would you like to say?
+2	option	Can I have all that dragon stuff as my reward?
+3	line	Player	Can I have all that dragon stuff as my reward?
+3	line	Burntmeat	What dragon stuff you talking 'bout?
+3	line	Player	When you were telling me about the man you cooked who talked about goutweed, there was loads of valuable stuff on the floor. Can I have it? PLEASE!
+3	line	Burntmeat	Sorry, Player - Burntmeat chucked dat stuff away. It no good to eat. Red metal clothes hurt troll teeth, and big whip thing get stuck in throat.
+3	cond	If the player has completed Swan Song:
+4	line	Player	Gah! You're worse than the old man who wouldn't give me his hat!
+3	cond	If the player has not completed Swan Song:
+4	line	Player	...
+3	line	Burntmeat	You go help My Arm now.
+3	action	end
+2	option	Alright, I'll lend him a hand.
+3	line	Player	Alright, I'll lend him a hand. But you'd better keep that promise about not cooking any more people!
+3	action	end
+1	option	No.
+2	line	Player	You're disgusting! I'm not helping you again.
+2	line	Burntmeat	Aww, now you done hurt Burntmeat's feelings.
+2	action	end
+0	section	If the Burntmeat cutscene is interrupted
+1	line	Burntmeat	If you not paying attention, Burntmeat not going to talk to you!
+1	action	end
+0	section	Talking to Burntmeat after interrupting his cutscene
+1	line	Player	You were about to tell me about some job...
+1	line	Burntmeat	Yep, I remember. See, when you come here asking me 'bout goutweed dat other time, I tell you how we trolls had picked it all, and it not grow no more.
+1	line	Player	Right, you told me the only goutweed anywhere in the world was in your storage room.
+1	action	Continues above from "Yah. But Burntmeat is hearing where goutweed is growing again."
+0	section	Talking to Burntmeat after agreeing to help My Arm
+1	line	Burntmeat	You get on with helping My Arm, yah?
+1	line	Player	Okay, okay, I'll do it.
+1	action	end
+0	section	Talking to My Arm
+1	line	Player	Before I start helping you with the whole farming thing, could you just explain why you're called My Arm?
+1	line	My Arm	Dat's easy! You know we trolls named after der first thing wot we try to eat when we young?
+1	line	Player	Okay, so what did you try to eat?
+1	line	My Arm	It were my dad's arm. I remember it look so big holding me, I just gotta give it a chew. So he done named me My Arm.
+1	line	Player	And no one thinks it's a silly name?
+1	cond	If My Arm has recently spoken to another player:
+2	line	My Arm	Well, I seen worse. Most humans come through here, dey got names with like all numbers and things wot aren't even words! I met some [man/woman] earlier wot called [himself/herself] [other player's name].
+1	cond	If My Arm has not recently spoken to another player:
+2	line	My Arm	Well, I seen worse. Most humans come through here, dey got names with like all numbers and things wot aren't even words!
+1	line	Player	Okay, okay, I'm sorry! #800000|(snicker)
+1	line	My Arm	If you happy 'bout my name now, I tell you 'bout dis farming job.
+1	line	Player	Alright, My Arm #800000|(snicker snicker), tell me about it.
+1	line	My Arm	Okieday. Now, I heard 'bout dese gouty thingies before. Da cooks up on Death Plateau were saying dey cooked a man wot had a lump in his pocket dat tasted like goutweed, but wasn't goutweed.
+1	line	My Arm	My Arm is thinking this is da thingy we need.
+1	line	Player	So what do we do about it?
+1	line	My Arm	You go to Death Plateau and search da big cooking pot for da goutweedy lump!
+1	cond	If the player has a gout tuber:
+2	line	Player	There's no need for that. I already have a tuber. Do you want to see it?
+2	line	My Arm	Just do as I say, yah?
+2	line	Player	But there's no point in worrying about some weird lump on Death Plateau when I've got a tuber.
+2	line	My Arm	I not want to see your tuber! My Arm is organised troll who gets one thing done at a time. I need da goutweedy lump from da cooking pot on Death Plateau.
+2	line	Player	Hmph.
+1	cond	If the player doesn't have a gout tuber:
+2	line	Player	Why do I need to go there? Can't I just get you a proper gout tuber?
+2	line	My Arm	Never mind tubers. You fetch me da goutweedy lump from da cooking pot of Dung 'n' Ash on Death Plateau.
+2	line	Player	Hmph.
+1	line	My Arm	Go see Burntmeat - he give good directions for getting there.
+1	action	end
+0	section	Talking to My Arm again
+1	line	My Arm	You got da goutweedy lump yet?
+1	select	What would you like to say?
+1	option	No, not yet.
+2	line	Player	No, not yet.
+2	line	My Arm	You go getting yourself a move on, yah? My Arm getting bored. Ask Burntmeat if you needin' help findin' da place.
+2	action	end
+1	option	What was it you wanted?
+2	line	Player	What was it you wanted?
+2	line	My Arm	You is a bit forgetful. If you like, My Arm give you nice tap on head to clear out cobbiewebs from brain.
+2	line	Player	No! Just tell me what it was you wanted.
+2	line	My Arm	Okieday, maybe some other time. Now, what you gotta do is go to Death Plateau and fetch me da goutweedy lump from da big cooking pot.
+2	line	Player	Oh yes, how could I forget?
+2	line	My Arm	Perhaps you is a bit thick in da head. Ask Burntmeat if you needin' help findin' da place.
+2	action	end
+0	section	Talking to Burntmeat after talking to My Arm
+1	line	Burntmeat	How you an' My Arm getting on with da goutweed?
+1	line	Player	He wants me to fetch something from a cauldron on Death Plateau.
+1	line	Burntmeat	Death Plateau, huh? Dat's quite a long way. Do you know how to get dere?
+1	select	What would you like to say?
+1	option	I am a navigational genius; I'll be fine.
+2	line	Player	I am a navigational genius; I'll be fine.
+2	line	Burntmeat	Okieday. Just you mind out for dem troll cooks on Death Plateau - dey not as friendly as Burntmeat.
+2	action	end
+1	option	This place is a maze - got any advice?
+2	line	Player	This place is a maze - got any advice?
+2	line	Burntmeat	Okieday, listen up an' Burntmeat tell you da best way to Death Plateau...
+2	line	Burntmeat	You go out da north door of my kitchen an' walk all da way down da corridor.
+2	line	Burntmeat	Turn right at da end, and go down da stairs to da prison where we keep meat fresh.
+2	line	Player	A prison where you keep meat fresh?
+2	line	Burntmeat	Yup. Can't keep people in crates like goutweed, dey go all dead an' smelly. Burntmeat tried it.
+2	line	Player	...
+2	line	Burntmeat	Walk straight through da prison. Da back door of da Stronghold is at da south end.
+2	line	Player	Okay, so I've gone northwards up the corridor, down the stairs, then southwards through the prison.
+2	line	Burntmeat	Dat is correct. Now you gettin' outside...
+2	line	Burntmeat	When you outside, you turn left an' go long way south-east along path.
+2	cond	If the player has climbing boots:
+3	line	Burntmeat	At the end, you gotta turn left for Death Plateau. You got da special boots, so you gonna be okay on da rocks there.
+2	cond	If the player doesn't have climbing boots:
+3	line	Burntmeat	At the end, you gotta turn left for Death Plateau. But watch out for da tricky rocks - maybe you gonna have trouble climbing dem.
+3	line	Player	How do I get to Death Plateau if I can't climb the rocks?
+3	line	Burntmeat	Burntmeat heard where da humans going on Death Plateau wear funny boots to help climb rocks. Dey get da boots from little dwarf woman wot lives near da plateau. Turn right to go to her house.
+2	line	Player	Thanks, you've been remarkably helpful, considering that you're a horrible monster who eats innocent people.
+2	line	Burntmeat	Aww! You hurry up an' get My Arm what he wanting.
+2	action	end
+0	section	Obtaining the goutweedy lump
+1	box	You dip the bucket into the pot...
+1	box	... And find something lumpy.
+1	action	lump found
+1	line	Player	Ow - HOT!
+0	section	Attempting to scoop from the pot again
+1	box	You dip the bucket into the pot...
+1	box	...but you don't find anything nice.
+0	section	Talking to Burntmeat after obtaining the goutweedy lump
+1	line	Burntmeat	How you an' My Arm getting on with da goutweed?
+1	line	Player	So far he's had me go to Death Plateau to fetch a weird lump from the cauldron there.
+1	line	Burntmeat	Da cooks on da plateau not as good as Burntmeat.
+1	action	end
+0	section	Giving the goutweedy lump to My Arm
+1	line	My Arm	You got da goutweedy lump yet?
+1	line	Player	Yes, I have it. Here, take the thing.
+1	line	My Arm	Huh. It looking a bit tatty...
+1	line	Player	So are you.
+1	line	My Arm	... but it smelling like goutweed.
+1	action	lump eaten
+1	box	My Arm has eaten the goutweedy lump.
+1	line	Player	You ate it!
+1	line	My Arm	Yep, it tasting like goutweed too.
+1	line	Player	So what are you going to do now?
+1	line	My Arm	Well, now My Arm know dese goutweedy lump things exist, you help me grow one, yah?
+1	line	Player	Alright. Where do you need me to start?
+1	line	My Arm	My Arm done tried farming before. I stick all kindsa things in da ground, but nothing ever grow, not even when I water 'em.
+1	line	Player	What did you plant?
+1	line	My Arm	I bin planting everythin', {player}. Sticks, rocks, dead goats... you name it.
+1	line	Player	And none of those things grew?
+1	line	My Arm	Nope, not even a smidgen. My Arm dug 'em up again to see.
+1	line	Player	So did you try getting help from someone who knows about farming?
+1	line	My Arm	Yah, My Arm found a nice farmer and ate him, but he not help much. He taste kinda boring too.
+1	line	Player	You're not very clever, are you?
+1	line	My Arm	My ol' mum say I clever enough. What you getting at?
+1	line	Player	Oh, nothing. Maybe I should see where you've been doing all this farming?
+1	line	My Arm	Sure t'ing, Player. I show you...
+1	box	My Arm leads you through the Troll Stronghold...
+1	line	My Arm	Hurry up, {player}!
+1	line	My Arm	Dis is Troll Generals' cave.
+1	line	My Arm	Climb up 'ere.
+0	section	Interrupting the dialogue after giving My Arm the goutweedy lump
+1	line	My Arm	You done good fetching dat goutweedy lump. My Arm very impressed.
+1	action	Continues from "So what are you going to do now?" above.
+0	section	Talking to Burntmeat after My Arm eats the goutweedy lump
+1	line	Burntmeat	How you an' My Arm getting on with da goutweed?
+1	line	Player	So far he's had me fetch some kind of lump from a pot on Death Plateau. I can't imagine what he'll want next.
+1	line	Burntmeat	Huh... Let me know when we got goutweed growing.
+1	line	Player	Yeah, whatever.
+1	action	end
+0	section	Fertiliser
+0	section	Talking to My Arm on the roof
+1	line	My Arm	Dis is my quiet place. No other trolls come up here. It where I bin trying to grow stuff.
+1	line	Player	It's a bit windy up here.
+1	cond	If the player has Ugthanki dung:
+2	line	My Arm	Dat is good, cos you smellin' distinctly whiffy. It like you got all dung in your pockets or something. Or maybe you needing a wash.
+2	line	Player	I wash more than enough!
+2	line	My Arm	Okieday, maybe My Arm imagining da smell.
+1	cond	If the player doesn't have Ugthanki dung:
+2	line	My Arm	Yup, but My Arm not mind. We trolls not get blown around by wind like diddy little humans.
+1	line	Player	So you think you could grow things here?
+1	line	My Arm	I t'ink so, yah. I got book 'bout farming for you to read.
+1	line	Player	Where in the world did YOU get a book?
+1	line	My Arm	Dat farmer I ate had a book with him. My Arm is hopin' you knows how to read.
+1	action	manual given
+1	line	Player	Farmer Gricoller's Farming Manual?
+1	line	My Arm	My Arm not know what in book, so you read it, yuh? Perhaps it tell you how to grow t'ings up on mountain.
+1	line	Player	Alright, I'll have a look inside.
+1	action	end
+0	section	Talking to My Arm again before reading the manual
+1	line	My Arm	You know how to read book I got off farmer?
+1	line	Player	Of course I can read it! Just give me a moment.
+1	line	My Arm	If you forget how to read, it not a problem. My Arm give you little tap on head and maybe you remember again, no trouble.
+1	line	Player	No thanks, that won't be necessary.
+1	action	end
+0	section	Talking to My Arm after losing the manual
+# Copied from "Talking to My Arm on the roof" (was a "Continues from" pointer).
+1	line	My Arm	Dat farmer I ate had a book with him. My Arm is hopin' you knows how to read.
+1	action	manual given
+1	line	Player	Farmer Gricoller's Farming Manual?
+1	line	My Arm	My Arm not know what in book, so you read it, yuh? Perhaps it tell you how to grow t'ings up on mountain.
+1	line	Player	Alright, I'll have a look inside.
+1	action	end
+0	section	Talking to My Arm again after reading the manual
+1	line	My Arm	You know how to read book I got off farmer?
+1	line	Player	Of course; I've been reading it.
+1	line	My Arm	Dat's good. Is it any use?
+1	line	Player	There's a useful section about preparing soil for growing crops. For a mountain area, it says we need to mix three buckets of camel dung and seven buckets of supercompost into the soil.
+1	line	My Arm	Urgh. Dat's a lotta camel dung.
+1	cond	If the player has 3 ugthanki dung:
+2	line	Player	Fortunately, I've got enough dung with me.
+2	line	My Arm	My Arm not like to say so earlier, but you bin smellin' like you done a whoopsie.
+2	line	Player	Thanks a lot!
+2	action	end
+1	cond	If the player doesn't have 3 ugthanki dung:
+2	line	Player	Have you any dung in the Stronghold I could use?
+2	line	My Arm	Why you think trolls keep dung in Stronghold? Do you keep dung in your house?
+2	line	Player	It was worth a try.
+2	line	My Arm	You could go ask a camel for some dung. I bet dey got plenty.
+2	line	Player	Ask a camel for dung?
+2	line	My Arm	Best way to get somefing: find someone who got plenty of it wot they don't want.
+2	cond	If the player is wearing a camulet:
+3	line	Player	How handy - I've got an amulet that lets me talk to camels.
+3	line	My Arm	Clever human. Off you go now.
+3	action	end
+2	cond	If the player has a camulet in their inventory:
+3	line	Player	How handy - I'm already carrying my Camulet.
+3	line	My Arm	Clever human. Off you go now.
+3	action	end
+2	cond	If the player has a camulet in the bank:
+3	line	Player	Okay, I guess it's time for me to dig that old Camulet out of the bank.
+3	line	My Arm	That could help. Off you go now.
+3	action	end
+2	cond	If the player has completed Enakhra's Lament and doesn't have their camulet:
+3	line	Player	If only I still had that Camulet I got in that weird temple in the desert...
+3	line	My Arm	Wot a shame; off you go now.
+3	action	end
+2	cond	If the player has not completed Enakhra's Lament:
+3	line	Player	Of course, it'd be silly for me to ask a camel. I can't talk to camels. But I do remember getting some camel dung before, in some desert town once...
+3	line	My Arm	My Arm is sure you'll find some way to get dung out of a camel. Now trot along.
+3	action	end
+0	section	Talking to My Arm after being told to fetch camel dung
+1	line	My Arm	You put all dat dung and stuff in da soil yet?
+1	line	Player	No, not yet. I'm working on it.
+1	line	My Arm	You be getting move on, {player}.
+1	action	end
+0	section	Preparing the patch
+0	section	Using supercompost on the patch without a spade
+1	line	Player	I need a spade to dig the supercompost in properly.
+1	action	end
+0	section	Using ugthanki dung on the patch without a spade
+1	line	Player	I'm not mixing dung into the soil with my hands! I need a spade to dig it in properly.
+1	action	end
+0	section	Using normal compost or ultracompost on the patch
+1	line	Player	Unfortunately the book definitely said SUPERcompost.
+1	action	end
+0	section	Using an irrelevant item on the patch
+1	line	Player	I don't think that's going to help just now.
+1	action	end
+0	section	Adding the last supercompost to the patch
+1	line	Player	Great, that's enough supercompost.
+1	action	end
+0	section	Adding more supercompost than needed
+1	line	Player	I don't think it'll need any more supercompost.
+1	action	end
+0	section	Adding the last ugthanki dung to the patch
+1	line	Player	Phew - that's enough dung.
+1	action	end
+0	section	Adding more ugthanki dung than needed
+1	line	Player	I think I've given it enough dung already.
+0	section	Using an item on the patch after adding enough compost and dung
+1	line	Player	My Arm can tend the patch himself. I'm not growing the goutweed for him.
+1	action	end
+0	section	Talking to My Arm after treating the patch
+1	line	Player	I've finished treating that soil patch for you.
+1	line	My Arm	Good, good. Always I bin wanting a farming patch to grow things in. Da soggy bits south of here, they not work at all.
+1	line	Player	So what do we need to do now?
+1	line	My Arm	Now we do like dat man say to Burntmeat. We gotta go to Tai Bwo Wannai Village and see Murcaily 'bout growing goutweed.
+1	cond	If the player has a gout tuber:
+2	line	Player	We don't need to go there. I've got a gout tuber.
+2	line	My Arm	I not wanna be gettin' confused with your tuber. Man tell Burntmeat we need to go see Murcaily to grow goutweed, so dat where we going.
+2	line	Player	You really need to be more flexible.
+2	line	My Arm	Trolls not flexible creatures. Humans too flexible; dey got little necks wot snap easy as anything.
+1	line	Player	It's a long way to Tai Bwo Wannai Village. We're going to need a boat...
+# Section split here (heading not Wiki) so the trip can be offered again after declining.
+0	section	Asking Captain Barnaby for passage
+1	line	Captain Barnaby	What in the world is that THING?
+1	select	What would you like to say?
+1	option	That is My Arm. We'd like to go to Karamja.
+2	line	Player	That is My Arm. We'd like to go to Karamja.
+2	line	Captain Barnaby	This is your what?
+2	line	Player	He's a troll. His name is My Arm.
+2	line	My Arm	Yup, My Arm.
+2	line	Captain Barnaby	Whose arm?
+2	line	Player	Never mind that now, we just want to go to Karamja. Can you take us?
+2	line	My Arm	It was my dad's arm.
+2	line	Captain Barnaby	What about your dad's arm?
+2	line	My Arm	My Arm tried to eat it.
+2	line	Captain Barnaby	Your arm did what?
+2	line	Player	Will you take us to Karamja?
+2	line	Captain Barnaby	I don't think I want the mad troll.
+2	line	Captain Barnaby	Or his arm.
+2	line	Player	Either you can take us to Karamja, or you can discuss it with My Arm.
+2	line	Captain Barnaby	Oh no, not your arm too...
+2	line	Player	So you'll take us?
+2	line	Captain Barnaby	Alright, just get the arm thing onto the ship.
+2	box	My Arm is thinking...
+2	line	My Arm	Urrrgh!
+2	line	Player	What?
+2	line	My Arm	My Arm not liking dis.
+2	line	Player	What's wrong with your ar... What's wrong with you?
+2	line	My Arm	You ever hear stories of troll sailors or troll pirates?
+2	line	Player	Um... can't think of any just now.
+2	line	My Arm	Dat 'cos trolls don't like da sea. We kinda sink.
+2	cond	If the player has started Swan Song:
+3	line	Player	I'm sure I've met some trolls that lived in the sea. There's a Fishing Colony up in the north-west.
+2	cond	If the player has not started Swan Song:
+3	line	Player	Aren't there... river trolls and sea trolls and things? They seem happy enough in the sea.
+2	line	My Arm	Them not proper trolls. Proper trolls live in mountains.
+2	line	Player	But they look just like land trolls!
+2	line	My Arm	We trolls. Them not trolls. 'Nuff said.
+2	line	Player	Oh, please yourself!
+2	box	My Arm is thinking...
+2	line	My Arm	Are we dere yet?
+2	line	Player	No! Look - no land.
+2	box	My Arm is thinking...
+2	line	My Arm	How 'bout now?
+2	line	Player	Still. No. Land.
+2	box	My Arm is thinking...
+2	line	My Arm	You gettin' angry with My Arm, huh?
+2	line	Player	No, no.
+2	line	My Arm	Is it 'cos I is thick?
+2	line	Player	I'm not angry with you.
+2	line	My Arm	Oh, right.
+2	box	My Arm is thinking...
+2	line	My Arm	Are we dere now?
+2	line	My Arm	Urrrgh! My Arm feeling sick...
+2	line	My Arm	We will meet at dat village, yah?
+2	line	Player	What?
+2	line	Player	Oh, he's gone. I hope he knows the way to Tai Bwo Wannai Village.
+2	action	end
+# Removed the option "I'd like to go to Rimmington." (no transcript lines).
+1	option	I think I'll come back another time.
+2	line	Player	I think I'll come back another time.
+2	line	Captain Barnaby	But... that thing?
+2	line	Player	Oh, he'll be fine just standing here.
+2	action	end
+0	section	Talking to My Arm at Ardougne docks
+1	line	My Arm	What we waitin' for here?
+1	line	Player	I have to ask Captain Barnaby to let us onto his ship.
+1	line	My Arm	Okieday, My Arm gonna let you do the talking. He not seem to like me standin' here.
+1	action	end
+0	section	Periodically while sailing
+1	line	Captain Barnaby	Aaaaargh!
+0	section	Karamja
+0	section	Talking to My Arm outside Tai Bwo Wannai
+1	line	My Arm	So dis is Tai Bwo Wannai Village, huh?
+1	line	Player	Yes, that's right. I've been here before when the villagers thought their village was cursed. I had to fetch some special herbs for their shaman.
+1	line	My Arm	You doin' a lot of favours for people. Is dere anything in it for you?
+1	line	Player	I usually get something. Except that time when Burntmeat made me fetch him a 'tasty human' for his stew. All he gave me was some burnt meat.
+1	line	My Arm	You not like Burntmeat's cooking?
+1	line	Player	Believe it or not, I didn't like it at all.
+1	line	My Arm	Dat a pity. He planning to give you more burnt meat when you done helpin' me. Maybe My Arm think of something better for you. But first you go find Murcaily - he gotta help us grow goutweed.
+1	line	Player	Murcaily, right.
+1	action	end
+0	section	Talking to My Arm again
+1	line	My Arm	You done spoken to Murcaily 'bout goutweed yet?
+1	line	Player	I'll get around to it.
+1	line	My Arm	You slow. My Arm gettin' bored.
+1	action	end
+0	section	Talking to Murcaily before talking to My Arm
+1	line	Murcaily	Is there anything I can do for you, Bwana?
+1	line	Player	Have you seen My Arm around here?
+1	line	Murcaily	Umm... Bwana... I can see both of them. They are attached to your shoulders, yes?
+1	line	Player	What? Oh, forget I said that! Have you seen a troll around here?
+1	line	Murcaily	I do not know what one of those is, Bwana, but I am sure there are none in our village.
+1	line	Player	Dratted creature - where can he be? He was meant to be coming here.
+1	line	Murcaily	Well, Bwana, when I am looking for someone, I find it helps to think about where they may be. If your friend was travelling this way, he is surely between here and the place where you last saw him.
+1	line	Player	Let's see... I saw him in Brimhaven, but he ran off. He was coming this way to your village.
+1	line	Murcaily	Then perhaps you should look for your friend along the route to Brimhaven.
+1	line	Player	Thanks!
+1	action	end
+0	section	Talking to Murcaily after talking to My Arm
+1	line	Murcaily	Is there anything I can do for you, Bwana?
+1	select	What would you like to say?
+1	option	A troll called My Arm wants a favour...
+2	line	Player	A troll called My Arm wants a favour from you. He wants to grow goutweed and he thinks you can help.
+2	line	Murcaily	What's a troll? And what was that about your arm, Bwana?
+2	line	Player	I really don't want to discuss it. Can you help this creature grow goutweed?
+2	line	Murcaily	Goutweed? People grow it in farming patches all the time. Have you tried planting a gout tuber in your patch?
+2	line	Player	No, the silly troll won't listen. He had me bring him all the way down from the mountains to ask you about it.
+2	line	Murcaily	You want to grow it in the mountains, Bwana? That might be more difficult. Gout tubers only grow well in warm places with plenty of sun.
+2	line	Player	You mean we aren't going to be able to grow it in the mountains?
+2	line	Murcaily	No, not with a normal gout tuber. Those just won't survive the conditions. You'll need a special hardy gout tuber.
+2	line	Player	Oh, wonderful. Can you give me some of those, please?
+2	line	Murcaily	Oh no, Bwana. Those are far too valuable to give away.
+2	line	Player	You owe me a bit of favour for the work I've been doing around the village. Are you sure you can't let me have some hardy gout tubers for the troll?
+2	cond	If the player has enough favour:
+3	line	Murcaily	Oh, I suppose I could let you have one. But only because you've got over sixty percent favour. If we didn't owe you so much for your help, I'd not be giving out hardy gout tubers.
+3	line	Player	So this hardy tuber will grow like any other herb seed?
+3	line	Murcaily	It grows much faster than any other I have seen, Bwana. But remember, although it is hardy enough to grow in the cold mountain lands, it may still become diseased.
+3	cond	If the player's inventory is full:
+4	line	Player	Hang on. I can't hold any more stuff just now. I'll get back to you in a minute.
+4	line	Murcaily	You are wise, Bwana. I have seen many an adventurer accidentally drop valuable items on the floor through trying to hold too many things.
+4	action	end
+3	cond	If the player's inventory isn't full:
+4	box	Murcaily has given you a hardy gout tuber.
+4	line	My Arm	My Arm bored...
+4	box	Da Rumble in da Jungle!
+4	line	Murcaily	What is this noise?
+4	line	My Arm	Where's da goutweed?
+4	line	Qutiedoll	Agh - a troll!
+4	line	My Arm	Want goutweed!
+4	line	Qutiedoll	Eek!
+4	line	Murcaily	Hey!
+4	line	Murcaily	What are you doing?
+4	line	My Arm	My Arm want goutweed!
+4	line	Murcaily	Be careful!
+4	line	Murcaily	A broodoo man!
+4	line	My Arm	Has you got goutweed?
+4	line	My Arm	Ow!
+4	line	My Arm	Grrr!
+4	line	My Arm	Still want goutweed!
+4	line	Murcaily	Jagdakobo - here is the monster!
+4	line	Jagdakobo	Prepare to die!
+4	line	My Arm	Where you keep goutweed?
+4	line	My Arm	Ow!
+4	line	My Arm	You got issues!
+4	line	My Arm	Humans all mental.
+4	line	Murcaily	Make it go away!
+4	line	Murcaily	I'll give you anything!
+4	line	My Arm	My Arm want goutweed!
+4	line	Murcaily	Okay, here you go.
+4	box	Murcaily has given you lots more hardy gout tubers.
+4	line	Player	What the heck was all THAT about?
+4	line	My Arm	You take far too long chattin' with Murcaily. My Arm come in to hurry things up.
+4	line	Player	You could have really damaged their village!
+4	line	My Arm	Silly humans got such flimsy homes. One good thump an' der walls come down.
+4	line	Player	If you ever come to [location of player-owned house], I'm not letting you into my house.
+4	line	My Arm	Anyway, you got da goutweedy stuff, right?
+4	cond	If the player has the hardy gout tubers:
+5	line	Player	Yes, I've got plenty of hardy gout tubers.
+5	line	My Arm	Right. Let's get back to da ship an' go back to Ardougne. My Arm fink you need to go to da bank.
+5	line	Player	What do you think I need from the bank?
+5	line	My Arm	See, {player}, My Arm done tried planting stuff before, an' da birds around Trollheim Mountain, dey got... interested.
+5	line	Player	The birds got interested in watching your farm?
+5	line	My Arm	Yuh, an' dere was a great BIG one wot started trying to eat whatever I planted.
+5	line	Player	Exactly how BIG was this bird?
+5	line	My Arm	It pretty BIG. You might wanna get some food an' stuff.
+5	line	Player	Are we talking bigger than... a pigeon?
+5	line	My Arm	How 'bout we just go back to Ardougne so you can get your fightin' stuff...
+5	box	My Arm is thinking...
+5	line	My Arm	Dat captain didn't look very happy to see us again.
+5	line	Player	No, he wasn't.
+5	box	My Arm is thinking...
+5	line	My Arm	What was dat you said to him?
+5	line	Player	I told him he'd better take us back, or else...
+5	line	My Arm	Or else what?
+5	line	Player	Or else I'd let my arm loose on him.
+5	box	My Arm is thinking...
+5	line	My Arm	So... are we dere yet?
+5	box	Ardougne has never seemed so far away...
+5	line	My Arm	You probably wanna go to bank now to fetch yer fightin' stuff. When you finished, go back to da Troll Stronghold. My Arm gonna be waitin' by our farming patch on da roof.
+5	line	Player	How are you going to get back to the Troll Stronghold?
+5	line	My Arm	Dat not your problem.
+5	line	Player	Alright, I'll see you there.
+5	action	end
+4	cond	If the player doesn't have the hardy gout tubers:
+5	line	Player	Actually, I seem to have thrown it away.
+5	line	My Arm	You is dumber than a spotted kebbit! Go back an' ask Murcaily for some more!
+5	action	end
+2	cond	If the player doesn't have enough favour:
+3	line	Murcaily	Oh, I hadn't thought of that...
+3	line	Murcaily	No, Bwana, I'm very sorry, but you'll need to do a bit more work for us before we'll be able to spare you any hardy gout tubers.
+3	line	Player	Roughly how much more favour do I need?
+3	line	Murcaily	Let me see... I think if you get it up to 60 percent, I'd be able to let you have a hardy gout tuber for your friend.
+3	line	Player	I don't suppose you'd accept trading sticks instead?
+3	line	Murcaily	Sorry, Bwana, but I don't need those. I get plenty of trading sticks from all the people wanting to use my hardwood grove. Hardy gout tubers are too precious to be bought like that.
+3	action	end
+# Removed the option "What do you do here?" (no transcript lines).
+# Removed the option "Is there anything interesting to do around here?" (no transcript lines).
+0	section	Talking to Murcaily again after previously lacking favour or inventory space
+1	line	Player	I was asking you about hardy goutweed...
+1	cond	If the player doesn't have enough favour:
+2	line	Murcaily	Yes, Bwana, I remember. You wanted a hardy gout tuber so your friend could grow goutweed on his mountain. But you only have [0-59] percent favour in our village. Come back to me with at least 60 percent favour and I will let you have what you need.
+2	line	Player	Fair enough.
+2	action	end
+1	cond	If the player has enough favour:
+2	line	Murcaily	Yes, Bwana, I remember. We owe you big-time for the work you done in Tai Bwo Wannai Village, so I can let you have a hardy gout tuber for your friend to grow on his mountain.
+# Copied from "Talking to Murcaily after talking to My Arm" (was a "Continues from" pointer).
+2	line	Player	So this hardy tuber will grow like any other herb seed?
+2	line	Murcaily	It grows much faster than any other I have seen, Bwana. But remember, although it is hardy enough to grow in the cold mountain lands, it may still become diseased.
+2	cond	If the player's inventory is full:
+3	line	Player	Hang on. I can't hold any more stuff just now. I'll get back to you in a minute.
+3	line	Murcaily	You are wise, Bwana. I have seen many an adventurer accidentally drop valuable items on the floor through trying to hold too many things.
+3	action	end
+2	cond	If the player's inventory isn't full:
+3	box	Murcaily has given you a hardy gout tuber.
+3	line	My Arm	My Arm bored...
+3	box	Da Rumble in da Jungle!
+3	line	Murcaily	What is this noise?
+3	line	My Arm	Where's da goutweed?
+3	line	Qutiedoll	Agh - a troll!
+3	line	My Arm	Want goutweed!
+3	line	Qutiedoll	Eek!
+3	line	Murcaily	Hey!
+3	line	Murcaily	What are you doing?
+3	line	My Arm	My Arm want goutweed!
+3	line	Murcaily	Be careful!
+3	line	Murcaily	A broodoo man!
+3	line	My Arm	Has you got goutweed?
+3	line	My Arm	Ow!
+3	line	My Arm	Grrr!
+3	line	My Arm	Still want goutweed!
+3	line	Murcaily	Jagdakobo - here is the monster!
+3	line	Jagdakobo	Prepare to die!
+3	line	My Arm	Where you keep goutweed?
+3	line	My Arm	Ow!
+3	line	My Arm	You got issues!
+3	line	My Arm	Humans all mental.
+3	line	Murcaily	Make it go away!
+3	line	Murcaily	I'll give you anything!
+3	line	My Arm	My Arm want goutweed!
+3	line	Murcaily	Okay, here you go.
+3	box	Murcaily has given you lots more hardy gout tubers.
+3	line	Player	What the heck was all THAT about?
+3	line	My Arm	You take far too long chattin' with Murcaily. My Arm come in to hurry things up.
+3	line	Player	You could have really damaged their village!
+3	line	My Arm	Silly humans got such flimsy homes. One good thump an' der walls come down.
+3	line	Player	If you ever come to [location of player-owned house], I'm not letting you into my house.
+3	line	My Arm	Anyway, you got da goutweedy stuff, right?
+3	cond	If the player has the hardy gout tubers:
+4	line	Player	Yes, I've got plenty of hardy gout tubers.
+4	line	My Arm	Right. Let's get back to da ship an' go back to Ardougne. My Arm fink you need to go to da bank.
+4	line	Player	What do you think I need from the bank?
+4	line	My Arm	See, {player}, My Arm done tried planting stuff before, an' da birds around Trollheim Mountain, dey got... interested.
+4	line	Player	The birds got interested in watching your farm?
+4	line	My Arm	Yuh, an' dere was a great BIG one wot started trying to eat whatever I planted.
+4	line	Player	Exactly how BIG was this bird?
+4	line	My Arm	It pretty BIG. You might wanna get some food an' stuff.
+4	line	Player	Are we talking bigger than... a pigeon?
+4	line	My Arm	How 'bout we just go back to Ardougne so you can get your fightin' stuff...
+4	box	My Arm is thinking...
+4	line	My Arm	Dat captain didn't look very happy to see us again.
+4	line	Player	No, he wasn't.
+4	box	My Arm is thinking...
+4	line	My Arm	What was dat you said to him?
+4	line	Player	I told him he'd better take us back, or else...
+4	line	My Arm	Or else what?
+4	line	Player	Or else I'd let my arm loose on him.
+4	box	My Arm is thinking...
+4	line	My Arm	So... are we dere yet?
+4	box	Ardougne has never seemed so far away...
+4	line	My Arm	You probably wanna go to bank now to fetch yer fightin' stuff. When you finished, go back to da Troll Stronghold. My Arm gonna be waitin' by our farming patch on da roof.
+4	line	Player	How are you going to get back to the Troll Stronghold?
+4	line	My Arm	Dat not your problem.
+4	line	Player	Alright, I'll see you there.
+4	action	end
+3	cond	If the player doesn't have the hardy gout tubers:
+4	line	Player	Actually, I seem to have thrown it away.
+4	line	My Arm	You is dumber than a spotted kebbit! Go back an' ask Murcaily for some more!
+4	action	end
+0	section	The Rocs
+0	section	Talking to My Arm at the patch
+1	line	My Arm	Ah, dulce domum.
+1	line	Player	What did you say?
+1	line	My Arm	It mean somefing like 'Home sweet home' in some old language. My Arm is well ed-oo-cated troll, not some no-brain rockhead.
+1	line	Player	Riiight. Shall we get on with growing the goutweed now?
+1	line	My Arm	Yup, dat sound good. You show me how to do dat.
+1	line	Player	Ok, I'll hand you what you need, and you can use it on the patch.
+0	section	Giving My Arm farming items
+0	section	Talking to My Arm before weeding
+1	line	My Arm	How's my farming coming along?
+1	line	Player	Well, you've got a nice crop of weeds.
+1	line	My Arm	I not go to all dis trouble to grow weedies! You supposed to help me grow goutweed!
+1	line	Player	Yeah, yeah, we'll get to that in a bit.
+1	line	My Arm	You give me what stuff I need to use on da patch and I use it. And hurry up, My Arm gettin' bored.
+1	line	Player	We should start by raking it.
+1	line	My Arm	Okieday, you gimme a rake an' My Arm do it.
+1	action	end
+0	section	Giving seed dibber before weeding
+1	line	My Arm	I can't get da goutweed thing in da ground with all these weeds here.
+1	action	end
+0	section	Plant cure before weeding
+1	line	My Arm	Da weedies look healthy enough, t'anks.
+1	action	end
+0	section	Giving spade before weeding
+1	line	My Arm	Da spade not working on dese weedies.
+1	action	end
+0	section	Giving an irrelevant item
+1	line	My Arm	I not sure what you want me to do with dat.
+1	line	Player	Oh, forget it.
+1	action	end
+0	section	Giving banknotes
+1	line	My Arm	I not want your bitty bit of paper.
+1	action	end
+0	section	Giving compost after the patch is already treated
+1	line	My Arm	I t'ink we already treated da soil.
+1	action	end
+0	section	Giving rake head
+1	line	My Arm	Dat lookin' a bit short!
+1	line	Player	Oh... there should be more of it than that. Sorry.
+1	action	end
+0	section	Giving rake handle
+1	line	My Arm	What you t'ink I want with a stick, huh?
+1	line	Player	Oh... there should be more of it than that. Sorry.
+1	action	end
+0	section	Attaching the rake handle and head
+1	box	You reattach the rake head to the handle.
+0	section	Talking to My Arm after weeding
+1	line	My Arm	How's my farming coming along?
+1	line	Player	The patch is free from weeds, so we could plant a hardy tuber in it.
+1	line	My Arm	Already?
+1	line	Player	Well, I suppose we could treat the soil with compost first.
+1	cond	If My Arm was not given the hardy gout tubers:
+2	line	My Arm	After dat you probably wanna give me da hardy gout tuber thingies, an' maybe somefing to poke 'em into da soil.
+2	action	end
+1	cond	If My Arm was given the hardy gout tubers:
+2	line	My Arm	Also, I got plenty of da hardy gout tuber thingies, but I gonna need somefing to poke 'em into da soil.
+2	action	end
+0	section	Giving rake or spade after weeding
+1	line	My Arm	Nuffing' interesting happened.
+1	action	end
+0	section	Giving seed dibber before tubers
+1	line	My Arm	Don't I need somefing to plant?
+1	line	Player	Oh yes, you'll need the gout tubers.
+1	action	end
+0	section	Giving hardy gout tubers
+1	line	My Arm	T'anks, {player}.
+1	action	end
+0	section	After My Arm plants the gout tubers
+1	line	Drunken dwarf	'Ello, matey!
+1	line	My Arm	You a dwarf.
+1	line	My Arm	You not my matey!
+1	line	Drunken dwarf	Aaaargh - matey!
+1	line	Unnamed troll child	Ooh. Food for me?
+1	line	Player	Aww, poor dwarfie. But he's sure to turn up again one of these days - drunken dwarves always keep coming back...
+1	action	end
+# Section split here (heading not Wiki): the birds arrive once the goutweed is fully grown.
+0	section	The birds notice the goutweed
+1	line	My Arm	Uh-oh - I fink da birds noticed us farming...
+1	line	My Arm	Akka akka!
+1	line	My Arm	Save da goutweed!
+1	line	Tool leprechaun	Heheh - ickle birdie!
+1	line	My Arm	Akka!
+1	line	Player	You're worried about that?
+1	line	My Arm	It gonna eat da goutweed - kill it, quick!
+1	action	end
+0	section	After killing the baby roc
+1	line	My Arm	T'anks for saving da goutweed, {player}. But I fink dis other birdie not happy with you...
+1	line	Player	What other birdie?
+1	line	My Arm	Dat birdie behind you.
+1	action	end
+0	section	Talking to My Arm after defeating the giant roc
+1	line	My Arm	Ah, lovely goutweed all grown up.
+1	line	Player	Yep, you can harvest it now.
+1	line	My Arm	I gonna need a spade.
+1	line	Player	Alright, I think I can arrange a spade for you.
+1	action	end
+0	section	Giving My Arm an item other than a spade
+1	line	My Arm	T'ank you very much for da kind offer, but My Arm not really needin' one of those just now.
+1	action	end
+0	section	Attempting to pick the goutweed
+1	line	Player	I think My Arm should do the honours.
+1	action	end
+0	section	Giving My Arm a spade
+1	box	As My Arm harvests his crop, you gain Farming XP.
+1	line	My Arm	W00t - farming level!
+1	box	Congratulations! My Arm just advanced a Farming level.
+1	line	My Arm	T'ank you so much for all da help! Burntmeat gonna be very pleased.
+1	line	Player	I'm just glad the goutweed grew up okay.
+1	line	My Arm	My Arm just check dis da right stuff...
+1	line	My Arm	Yup, dis is goutweed. It lovverley.
+1	line	Player	Don't eat it all!
+1	line	My Arm	Aww, too late.
+1	line	Player	...
+1	line	My Arm	You gotta go back to kitchen an' tell Burntmeat da good news. Maybe he give you nice reward for all da hard work you bin doin' for us. But if he not give you anyfing good, you come back an' see My Arm.
+1	line	Player	Thanks, I'll remember that.
+1	action	end
+0	section	Talking to My Arm again before talking to Burntmeat
+1	line	My Arm	Did Burntmeat give you nice reward?
+1	line	Player	No, I haven't asked him yet.
+1	line	My Arm	He downstairs in da kitchen. An' if he give you somefing rubbish, come tell My Arm. Maybe I can reward you better.
+1	action	end
+0	section	Talking to Burntmeat
+1	line	Player	We've done it! My Arm's managed to grow some goutweed on the roof of the Stronghold!
+1	line	Burntmeat	So now we can grow goutweed whenever we want it?
+1	line	Player	Yes, he's got plenty of hardy gout tubers to grow in his little farming patch.
+1	line	Burntmeat	T'ank you so much! I dunno what we'd have done if you not come through here to help us.
+1	line	Player	So... you mentioned a reward?
+1	line	Burntmeat	Oh yup, Burntmeat cooked you SPECIAL reward.
+1	action	burnt meat given
+1	line	Burntmeat	LOTS of burnt meat!
+1	line	Player	...
+1	line	Burntmeat	See, Burntmeat promised you a reward! Anyway, it been nice to see you again, Player. Enjoy your meal.
+1	action	end
+0	section	Talking to Burntmeat again
+1	line	Burntmeat	Burntmeat hope you like your reward. It very special recipe Burntmeat learned when much younger troll.
+1	select	What would you like to say?
+1	option	It was very kind of you.
+2	line	Player	Yes, it was very... kind of you.
+2	line	Burntmeat	Ah, you polite human. Off you go now and see what My Arm want.
+2	action	end
+1	option	That was the worst reward EVER!
+2	line	Player	That was the worst quest reward EVER! I get better things from killing goblins! I get better things from killing SPIDERS! Why in the world did I ever do a quest for a troll? I could have been training my skills
+2	line	Player	instead!
+2	cond	If the player has completed Gertrude's Cat:
+3	line	Player	I could have trained a cat and got a load of death runes!
+2	cond	If the player has played Pest Control:
+3	line	Player	I could have gone back to Pest Control and helped save the universe from hideous monsters!
+2	line	Player	But no, I did a quest for a troll, and what did I get?
+2	line	Player	BURNT MEAT! What am I meant to do with burnt meat? I don't WANT burnt meat!
+2	line	Burntmeat	Human so funny, pretending [he/she] don't like lovely burnt meat! Off you go now and see what My Arm wants.
+2	action	end
+0	section	Talking to My Arm after talking to Burntmeat
+1	line	My Arm	Did Burntmeat give you nice reward?
+1	line	Player	No, he jolly well didn't. He gave me burnt meat. Again!
+1	line	My Arm	Aww, dat a shame. See, Burntmeat like burnt meat. It his favourite thing to cook, an' he do it better than any other troll.
+1	line	Player	You said you might be able to give me something better?
+1	line	My Arm	Yup, an' I will. My Arm gonna tell you big hushy-hushy secret about herbs...
+1	box	My Arm tells you a secret about herbs.
+1	line	Player	Aha!
+1	line	My Arm	Now you know more 'bout herbs. Also, I made a new farming patch like you showed me. Whatever you plant in it, I make sure it don't get disease.
+1	box	Congratulations, you've completed a quest: My Arm's Big Adventure
+1	action	end
