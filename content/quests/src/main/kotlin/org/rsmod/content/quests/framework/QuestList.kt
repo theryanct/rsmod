@@ -101,6 +101,7 @@ import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERG
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.quests.witchspotion.WitchsPotion.Companion.WITCHS_POTION
 import org.rsmod.content.quests.writingsonthewall.WritingsOnTheWall.Companion.WRITINGS_ON_THE_WALL
@@ -214,6 +215,7 @@ public object BuiltQuests {
             VAMPYRE_SLAYER,
             WATCHTOWER,
             WATERFALL_QUEST,
+            WHAT_LIES_BELOW,
             WITCHS_HOUSE,
             WITCHS_POTION,
             WRITINGS_ON_THE_WALL,
