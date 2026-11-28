@@ -683,7 +683,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                         mapOf(
                             "(Hammerspike's men attack the player.)" to {
                                 setState(GANG)
-                                OsfFight.attack(player, npc)
+                                OsfFight.attack(player)
                             }
                         ),
                 )
@@ -1011,7 +1011,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     boxes = mapOf("You pay ten coins for the chisel." to { if (pay(10)) give(OsfObjs.chisel); false }),
                 )
             state == GNORMADIUM -> {
-                val gem = OsfLights.replacementFor(player)
+                val gem = with(OsfLights) { replacementGem() }
                 if (gem == null || !carries(OsfObjs.crushed_gem)) {
                     talk(npc, type, "Before repairing the lights")
                     return
