@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
@@ -100,15 +101,17 @@ constructor(
                 talkAuguste(it)
             }
             default(npcTypes, EjNpcs.auguste) { augusteAfter(it) }
-            for ((npc, file, _) in assistants) {
+            for ((npc, file, name) in assistants) {
                 val talk by lazy { QuestDialogue.load(EnlightenedJourney::class.java, file) }
-                default(npcTypes, npc) { talkAssistant(it, talk) }
+                default(npcTypes, npc) { talkAssistant(it, talk, npc, name) }
             }
         }
-        for (npc in listOf(EjNpcs.auguste) + assistants.map { it.first }) {
+        // Bound on the visible (child) types: the spawns are multinpcs.
+        val flyers = listOf(EjNpcs.auguste to "Auguste") + assistants.map { it.first to it.third }
+        for ((npc, name) in flyers) {
             val op = npcTypes[npc].op.indexOfFirst { it.equals("Fly", ignoreCase = true) } + 1
             if (op > 0 && !isNpcOpBound(npc, op)) {
-                onNpcOpLabel(npcTypes, npc, "Fly") { with(balloons) { travelMenu(it) } }
+                onNpcOpLabel(npcTypes, npc, "Fly") { with(balloons) { travelMenu(it, name to npc) } }
             }
         }
         if (!isLocOpBound(EjLocs.basket_entrana, 1)) {
@@ -122,9 +125,12 @@ constructor(
         }
 
         locU(EjLocs.metal_frame, EjObjs.willow_branch) { weaveBasket() }
-        locU(EjLocs.sandpit, EjObjs.empty_sack) { fillSandbags() }
-        onOpNpcU(EjNpcs.auguste, EjObjs.willow_branch) {
-            runQuestSection(it.npc, dialogue, "Using a willow branch on Auguste", speakers = speakers)
+        for (pit in EjLocs.sandpits) locU(pit, EjObjs.empty_sack) { fillSandbags() }
+        val branchKey = EventBus.composeLongKey(EjNpcs.auguste.id, EjObjs.willow_branch.id)
+        if (!eventBus.contains(NpcUEvents.Op::class.java, branchKey)) {
+            onOpNpcU(EjNpcs.auguste, EjObjs.willow_branch) {
+                runQuestSection(it.npc, dialogue, "Using a willow branch on Auguste", speakers = speakers)
+            }
         }
 
         heldU(EjObjs.papyrus, EjObjs.ball_of_wool) { foldStructure() }
@@ -222,8 +228,9 @@ constructor(
         val papyrus = invTotal(inv, EjObjs.papyrus)
         val wool = carries(EjObjs.ball_of_wool)
         val sack = carries(EjObjs.sack_of_potatoes)
-        val candle = candle() != null
-        val all = papyrus >= 3 && wool && sack && candle
+        val hasCandle = candle() != null
+        val all = papyrus >= 3 && wool && sack && hasCandle
+        var yes = false
         // The Wiki writes the hand-in checks as "With ..." actions, which the runner doesn't
         // evaluate: keep only the branch matching the player's items under "Yes.".
         val section = dialogue.section("Returning to Auguste")
@@ -232,16 +239,17 @@ constructor(
                 if (node !is Node.Option || node.label != "Yes.") return@map node
                 val pick =
                     node.children.filterIsInstance<Node.Action>().let { actions ->
-                        actions.firstOrNull { matches(it.tag, papyrus, wool, sack, candle, strict = true) }
-                            ?: actions.firstOrNull { matches(it.tag, papyrus, wool, sack, candle, strict = false) }
+                        actions.firstOrNull { matches(it.tag, papyrus, wool, sack, hasCandle, strict = true) }
+                            ?: actions.firstOrNull { matches(it.tag, papyrus, wool, sack, hasCandle, strict = false) }
                     }
                 Node.Option(node.label).also { option ->
                     option.children += node.children.filterIsInstance<Node.Line>()
                     if (pick != null) option.children += pick.children
                 }
             }
-        startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes) }
-        if (all) setState(ORIGAMI)
+        val hooks = SimpleQuestHooks(options = mapOf("Yes." to { yes = true }))
+        startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
+        if (all && yes) setState(ORIGAMI)
     }
 
     /** Whether a Wiki "With ..." / "If the player has all ..." hand-in branch fits the items. */
@@ -577,7 +585,7 @@ constructor(
                 }
         }
         when (labels.getOrNull(picked)) {
-            YES -> with(balloons) { travelMenu(npc) }
+            YES -> with(balloons) { travelMenu(npc, "Auguste" to EjNpcs.auguste) }
             REPLACE -> replaceItems(npc)
             COMBINE -> combine(npc)
             NO,
@@ -657,13 +665,12 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.talkAssistant(npc: Npc, talk: QuestDialogue) {
+    private suspend fun ProtectedAccess.talkAssistant(npc: Npc, talk: QuestDialogue, type: NpcType, name: String) {
         if (state < COMPLETE) return
         var fly = false
         val hooks = SimpleQuestHooks(options = mapOf("Yes." to { fly = true }))
-        val name = assistants.first { it.first.id == npc.type.id }.third
-        runQuestSection(npc, talk, "Standard dialogue", hooks, mapOf(name to npc.type))
-        if (fly) with(balloons) { travelMenu(npc) }
+        runQuestSection(npc, talk, "Standard dialogue", hooks, mapOf(name to type))
+        if (fly) with(balloons) { travelMenu(npc, name to type) }
     }
 
     /* Items */

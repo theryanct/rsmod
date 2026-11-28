@@ -29,7 +29,17 @@ internal object EjLocs : LocReferences() {
     /** The basket at every other station (child 1 of each station's multi). */
     val basket = find("zep_basket")
     val candles = find("zep_candles")
-    val sandpit = find("sandpit")
+    /** Wiki "Sand pit": Entrana/Zanaris, Rellekka, Yanille, Dorgesh-Kaan, Prifddinas, others. */
+    val sandpits =
+        listOf(
+            find("sandpit"),
+            find("viking_sandpit_op"),
+            find("viking_sandpit_noop"),
+            find("handsand_sandpit_anim"),
+            find("dorgesh_sandpit"),
+            find("prif_sandpit"),
+            find("sandpit_2"),
+        )
 }
 
 internal object EjObjs : ObjReferences() {

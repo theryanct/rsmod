@@ -144,7 +144,7 @@ internal class Balloons(
      * After the quest: the destination menu ("Fly", "Use" on a basket, or "Yes." to an assistant).
      * Opened routes from anywhere; unopened ones only from Entrana (they need the flight).
      */
-    suspend fun ProtectedAccess.travelMenu(npc: Npc?) {
+    suspend fun ProtectedAccess.travelMenu(npc: Npc?, speaker: Pair<String, NpcType>? = null) {
         if (!player.isQuestComplete(EnlightenedJourney.ENLIGHTENED_JOURNEY)) return
         val here = nearestStation() ?: return
         val dests =
@@ -154,7 +154,7 @@ internal class Balloons(
         var picked = -1
         startDialogue { picked = menu(labels, "Where would you like to fly?") }
         val dest = dests.getOrNull(picked) ?: return
-        fly(here, dest, npc)
+        fly(here, dest, npc, speaker)
     }
 
     private suspend fun Dialogue.menu(labels: List<String>, title: String): Int =
@@ -169,13 +169,13 @@ internal class Balloons(
                 )
         }
 
-    private suspend fun ProtectedAccess.fly(here: Station, dest: Station, npc: Npc?) {
+    private suspend fun ProtectedAccess.fly(here: Station, dest: Station, npc: Npc?, speaker: Pair<String, NpcType>?) {
         if (stat(stats.firemaking) < dest.fmLevel) {
             mes("You need a Firemaking level of ${dest.fmLevel} to fly to ${dest.label}.") // Authored.
             return
         }
         if (!weightOk()) return
-        if (dest == Station.ENTRANA && !searched(npc)) return
+        if (dest == Station.ENTRANA && !searched(npc, speaker)) return
         if (isOpen(dest)) {
             if (!carries(dest.log())) {
                 // Wiki (assistant transcripts): "You need 1 [type] logs to make this trip."
@@ -215,20 +215,27 @@ internal class Balloons(
     }
 
     /** Wiki (assistant transcripts): the Entrana weapons search. */
-    suspend fun ProtectedAccess.searched(npc: Npc?): Boolean {
+    suspend fun ProtectedAccess.searched(npc: Npc?, speaker: Pair<String, NpcType>?): Boolean {
         val arms = carriesArms()
-        startDialogue {
-            if (npc != null) chatNpc(neutral, "Weapons are not allowed on Entrana. I must search you first.")
-            mesbox("You are quickly searched.")
-            if (arms && npc != null) {
-                chatNpc(
-                    neutral,
-                    "I'm sorry, no weapons or armour may be worn to Entrana. Come back when you " +
-                        "have laid them down.",
-                )
+        if (npc != null && speaker != null) {
+            val (name, type) = speaker
+            startDialogue(npc) {
+                chatNpcSpecific(name, type, neutral, "Weapons are not allowed on Entrana. I must search you first.")
+                mesbox("You are quickly searched.")
+                if (arms) {
+                    chatNpcSpecific(
+                        name,
+                        type,
+                        neutral,
+                        "I'm sorry, no weapons or armour may be worn to Entrana. Come back when you " +
+                            "have laid them down.",
+                    )
+                }
             }
+        } else {
+            startDialogue { mesbox("You are quickly searched.") }
+            if (arms) mes("No weapons or armour may be taken to Entrana.") // Authored.
         }
-        if (arms && npc == null) mes("No weapons or armour may be taken to Entrana.") // Authored.
         return !arms
     }
 
@@ -267,7 +274,8 @@ internal class Balloons(
                 picked =
                     choice4(
                         shuffled[0], 0, shuffled[1], 1, shuffled[2], 2, "Bail.", 3,
-                        title = "Screen ${screen + 1} of 3: choose your controls", // Authored.
+                        // Authored: S sandbag, L log, R relax, N rope, X red rope (Wiki controls).
+                        title = "Screen ${screen + 1}/3 - S bag, L log, R relax, N rope, X red",
                     )
             }
             if (shuffled.getOrNull(picked) != right) {
@@ -304,29 +312,18 @@ internal class Balloons(
         }
     }
 
-    private fun label(plan: String): String {
-        val text =
-            plan.split(' ').joinToString(", ") { token ->
-                val n = token.drop(1).toInt()
-                val word =
-                    when (token[0]) {
-                        'S' -> "Bag"
-                        'L' -> "Log"
-                        'R' -> "Relax"
-                        'N' -> "Rope"
-                        else -> "Red rope"
-                    }
-                if (n > 1) "$word x$n" else word
-            }
-        return if (text.length <= MAX_LABEL) text else text.take(MAX_LABEL - 3) + "..."
-    }
+    /**
+     * The whole plan in the Wiki's step order, compact so even the longest (13 steps) fits one
+     * line: "S1 L1 R9 X1 R2 N1 R5" = sandbag x1, log x1, relax x9, red rope x1, ... (key in the
+     * menu title).
+     */
+    private fun label(plan: String): String = plan
 
     private companion object {
         const val STATION_RADIUS = 20
         const val MAX_GRAMS = 40_000
         const val FLIGHT_TICKS = 4
         const val UNLOCK_XP = 2000.0
-        const val MAX_LABEL = 56
         val ARMS_SLOTS = setOf(0, 3, 4, 5, 7, 9, 10)
         /** Outside Falador's eastern wall (Wiki "Leaving the crash site"). */
         val FALADOR_EAST = CoordGrid(3067, 3368, 0)

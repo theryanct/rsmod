@@ -211,6 +211,8 @@ internal object FarmingData {
         woodLevel: Int,
         woodXp: Double,
         sapling: String = "plantpot_${key}_sapling",
+        payment: String? = null,
+        paymentCount: Int = 0,
     ) =
         Crop(
             key = key,
@@ -230,6 +232,8 @@ internal object FarmingData {
             woodLevel = woodLevel,
             logs = "${key}_logs",
             woodXp = woodXp,
+            payment = payment,
+            paymentCount = paymentCount,
         )
 
     val crops: List<Crop> =
@@ -305,8 +309,9 @@ internal object FarmingData {
                 19,
                 49.2,
             ),
-            tree("oak", 15, 14.0, 467.3, 4, 8, 15, 37.5),
-            tree("willow", 30, 25.0, 1456.5, 6, 15, 30, 67.5),
+            // Wiki farmer payments: oak 1 basket of tomatoes, willow 1 basket of apples.
+            tree("oak", 15, 14.0, 467.3, 4, 8, 15, 37.5, payment = "basket_tomato_5", paymentCount = 1),
+            tree("willow", 30, 25.0, 1456.5, 6, 15, 30, 67.5, payment = "basket_apple_5", paymentCount = 1),
         ) + Pr3.crops + // PR3: appended only (the saved crop id is the list index).
             // Batch B (2026-11-28): appended after PR3, so farming_pr3.tsv crop rows are now FROZEN
             // (a new tsv crop row would shift these saved ids). New crops go at the end of this list.
