@@ -131,7 +131,8 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, RdNpcs.amik, RECRUITMENT_DRIVE, wants = { wantsAmik() }) { talkAmik(it) }
-            register(npcTypes, RdNpcs.tiffy, RECRUITMENT_DRIVE, wants = { true }) { talkTiffy(it) }
+            // Sir Tiffy's default conversation (Wanted! registers him while it wants the player).
+            default(npcTypes, RdNpcs.tiffy) { talkTiffy(it) }
             register(npcTypes, RdNpcs.spishyus, RECRUITMENT_DRIVE, wants = { true }) { talkSpishyus() }
             register(npcTypes, RdNpcs.table, RECRUITMENT_DRIVE, wants = { true }) { talkTable() }
             register(npcTypes, RdNpcs.kuam, RECRUITMENT_DRIVE, wants = { true }) { talkKuam() }
