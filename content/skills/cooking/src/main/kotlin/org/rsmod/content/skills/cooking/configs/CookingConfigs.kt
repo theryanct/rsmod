@@ -18,6 +18,26 @@ internal object CookingObjs : ObjReferences() {
     val byName: Map<String, ObjType> = CookingData.objNames.associateWith { find(it) }
 }
 
+/**
+ * Deliberate burning (OSRS Wiki "Burnt meat"/"Burnt chicken"): using cooked meat, cooked mystery
+ * meat or cooked chicken on a fire or range always burns it, for no xp.
+ */
+internal object DeliberateBurnObjs : ObjReferences() {
+    val cooked_meat = find("cooked_meat")
+    val cooked_mystery_meat = find("cooked_mystery_meat")
+    val cooked_chicken = find("cooked_chicken")
+    val burnt_meat = find("burnt_meat")
+    val burnt_chicken = find("burnt_chicken")
+
+    /** Cooked -> burnt obj, and the noun in "You deliberately burn the nicely cooked ...". */
+    val burns: List<Triple<ObjType, ObjType, String>> =
+        listOf(
+            Triple(cooked_meat, burnt_meat, "meat"),
+            Triple(cooked_mystery_meat, burnt_meat, "meat"),
+            Triple(cooked_chicken, burnt_chicken, "chicken"),
+        )
+}
+
 internal object CookingLocs : LocReferences() {
     /** Lumbridge Castle kitchen range (lower burn rates; Cook's Assistant gate skipped). */
     val lumbridge_range = find("cooksquestrange")
