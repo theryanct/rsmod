@@ -68,6 +68,8 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             "tgod_vines_squeeze",
             "ogre_barricade_collapsedl",
             "ogre_barricade_collapsedr",
+            // The Underground Pass's long pipe into the unicorn room (undergroundpass/).
+            "upass_pipe6",
         )
 
     private enum class Kind(val labels: Set<String>) {

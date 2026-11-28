@@ -97,6 +97,7 @@ import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
 import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANCE
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
@@ -209,6 +210,7 @@ public object BuiltQuests {
             TRIBAL_TOTEM,
             TROLL_ROMANCE,
             TROLL_STRONGHOLD,
+            UNDERGROUND_PASS,
             VAMPYRE_SLAYER,
             WATCHTOWER,
             WATERFALL_QUEST,

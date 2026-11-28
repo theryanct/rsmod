@@ -1,0 +1,1021 @@
+# Generated from the OSRS Wiki page "Transcript:Underground Pass" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	line	Player	Good day King Lathas.
+1	line	King Lathas	And to you adventurer. I assume you're here about King Tyras?
+1	select	Select an Option
+1	option	I am. What's our plan?
+2	line	Player	I am. What's our plan?
+2	line	King Lathas	Well, as we've previously discussed, my brother is currently gathering strength in the lands west of here. The only known way into those lands is through the Underground Pass.
+2	line	King Lathas	Unfortunately, the pass is a treacherous place. Some of my best soldiers have fallen trying to find a way though.
+2	line	King Lathas	To make matters worse, some crazed group of cultists has recently made their home in the pass. Their leader, some madman named Iban, claims to be the son of Zamorak himself.
+2	line	Player	Well that doesn't sound good. So what do you need from me?
+2	line	King Lathas	If my brother is to be stopped, a way through the Underground Pass must be found. This is the task I have for you. Do you think you're up for it?
+2	select	Start the Underground Pass quest?
+2	option	Yes.
+3	line	Player	There's only one way to find out. Where do I start?
+3	line	King Lathas	You'll find the entrance to the Underground Pass at the far end of West Ardougne. My main tracker, Koftik, will meet you there.
+3	line	King Lathas	Together, you are to find a way through the pass. Once you have done so, return to me.
+3	line	Player	I'll do my best.
+3	line	King Lathas	Remember, the Underground Pass is lethal. Go prepared with food and armour or you won't last long.
+3	action	end
+2	option	No.
+3	line	Player	It sounds too dangerous for me. I'd better prepare more first.
+3	line	King Lathas	Very well. Return to me when you are ready.
+3	action	end
+1	option	I'm just passing through.
+2	line	Player	I'm just passing through.
+2	line	King Lathas	Fair enough. Return to me when you are ready and we will discuss our next steps.
+2	action	end
+0	section	Talking to King Lathas again
+1	line	Player	Good day King Lathas.
+1	line	King Lathas	And to you adventurer. Have you found a way through the Underground Pass yet?
+1	line	Player	Not yet.
+1	line	King Lathas	Well keep at it. Come to me when you have something to report.
+1	action	end
+0	section	The Underground Pass
+0	section	Talking to Koftik or attempting to enter the pass
+1	line	Player	Hello there, you must be Koftik.
+1	line	Koftik	That I am adventurer. King Lathas told me to expect you. I assume he has told you our goal?
+1	line	Player	He said we need to find a way through the Underground Pass. Shouldn't be too bad, I've travelled through many a cave in my time.
+1	line	Koftik	These caves are different... There is a darkness in there unlike any other. You can feel it as you wind your way round the stalagmites... an icy chill that penetrates the very fabric of your being...
+1	line	Player	You've been in before?
+1	line	Koftik	I have. I didn't go far though, nor did I stay for long. People change in these caves...
+1	select	Select an Option
+1	option	I'll take my chances.
+2	line	Player	I'll take my chances.
+2	line	Koftik	Okay traveller, I'll catch up with you by the bridge.
+2	action	end
+1	option	Tell me more...
+2	line	Player	Tell me more...
+2	line	Koftik	I remember one warrior. His name was Randas. He stood tall and proud like an elven king...
+2	line	Koftik	That same pride made him vulnerable. Randas' worthy desire to be a great and mighty warrior also made him corruptible.
+2	line	Koftik	Within the cave, he heard the voice of Zamorak himself...
+2	line	Koftik	Zamorak showed him a way to achieve his goals by appealing to that most base and dark nature... One that resides in all of us.
+2	line	Player	What happened to him?
+2	line	Koftik	No one knows...
+2	line	Koftik	Anyway, head on in when you're ready. You'll soon come to a bridge, I will catch up with you there.
+2	action	end
+0	section	Talking to Koftik outside the pass again
+1	line	Player	Hello. What are you up to?
+1	line	Koftik	Nothing exciting, just keeping an eye out.
+1	action	end
+0	section	Entering the cave entrance
+1	box	You cautiously enter the cave...
+0	section	Exiting back out to West Ardougne
+1	box	You leave the Underground Pass...
+1	action	end
+0	section	Attempting to enter the cave you exit from after getting sucked into the area below the swamp
+1	box	It looks dark and narrow in there. It's probably best if you don't go in.
+1	action	end
+0	section	Attempting to cross the swamp
+1	box	You try to cross the swamp...
+1	line	Player	Gulp!
+1	box	...but you are pulled below.
+1	line	Player	Aargh!
+0	section	Climbing over rockslides
+1	box	You climb over the rocks.
+0	section	Climbing back to the beginning after falling through the swamp
+1	box	You climb up the rocks and into a dark tunnel...
+1	box	...you surface by the swamp, covered in muck.
+1	action	end
+0	section	Reading the stone tablets
+0	section	Firing arrows at the bridge
+1	cond	Without having a bow:
+2	box	You'll need a bow to do that.
+2	action	end
+1	cond	Without fire arrows:
+2	box	You don't have anything suitable to fire. You need something that will make the bridge drop.
+2	action	end
+1	cond	From the wrong position:
+2	box	You can't get a clear shot from here.
+2	action	end
+1	cond	From the right position:
+2	box	You fire your arrow at the rope supporting the bridge
+2	box	...the arrow impales the rope support.
+2	box	You rush across the bridge as it falls.
+2	action	end
+1	cond	From the other side of the bridge:
+2	box	You can't shoot the bridge from this side.
+2	action	end
+0	section	Searching the abandoned equipment
+1	cond	Before talking to Koftik:
+2	box	You have no reason to do that.
+2	action	end
+1	cond	After talking to Koftik but with a full inventory:
+2	box	You find some cloth but you don't don't have enough inventory room to take any.
+2	action	end
+1	cond	Taking one cloth:
+2	box	You take some cloth. It's coated in an oily substance.
+2	action	end
+1	cond	Taking more than one cloth:
+2	box	You take some pieces of cloth. They're coated in an oily substance.
+2	action	end
+0	section	Talking to Koftik at the bridge
+1	line	Player	Hi Koftik.
+1	line	Koftik	Hello adventurer. We seem to have a bit of an issue ahead of us. The bridge is up and I can't see another way across.
+1	line	Player	Do you not know how to get the bridge down?
+1	line	Koftik	I'm afraid not. This is the furthest I've ever been. It does look like someone was here before us though, there's the remains of a camp.
+1	line	Koftik	I had a look through their things and found some cloth along with the charred remains of some arrows.
+1	line	Player	Charred arrows? They must have been trying to burn something. Or someone!
+1	cond	If the player has no room in their inventory:
+2	box	Koftik tries to give you some cloth but you don't have room for it.
+2	action	end
+1	cond	If the player has room in their inventory:
+2	box	Koftik gives you some cloth. It's coated in an oily substance.
+2	line	Koftik	There's plenty more cloth by the fire. I also found the remains of a book...
+2	select	Select an Option
+2	option	Probably just litter.
+3	line	Player	Probably just litter.
+3	line	Koftik	Well... maybe?
+3	action	end
+2	option	What does it say?
+3	line	Player	What does it say?
+3	line	Koftik	It seems to be written by the adventurer Randas. Have a look.
+3	action	The Diary of Randas interface opens
+0	section	Pulling the lever to lower the bridge
+1	select	Cross the bridge?
+1	option	Yes.
+2	box	You pull the old lever...
+2	box	You cross the lowered bridge
+2	action	end
+1	option	No.
+2	action	end
+0	section	Talking to Koftik after lowering the bridge
+1	line	Player	Hi Koftik.
+1	line	Koftik	Hello adventurer. I'll catch up with you further on. Have a look by the fire if you need more cloth.
+1	action	end
+0	section	Mysterious Voice
+1	line	Mysterious Voice	Join us...
+1	line	Mysterious Voice	Death is only the beginning...
+1	line	Mysterious Voice	I will release you...
+1	line	Mysterious Voice	I'll swallow your soul...
+1	line	Mysterious Voice	I can set you free...
+1	line	Mysterious Voice	Blood... Pain... Hate...
+1	line	Mysterious Voice	You can't hide...
+1	line	Mysterious Voice	Give in to your desires...
+1	line	Mysterious Voice	The power of the gods could be yours...
+1	line	Mysterious Voice	Hear me...
+1	line	Mysterious Voice	Make them all pay...
+1	line	Mysterious Voice	Kill... Maim... Murder...
+0	section	Squeezing through the pipe
+1	cond	From the wrong side:
+2	box	The other end of the pipe is blocked by a grill.
+2	action	end
+1	cond	From the right side:
+2	box	It doesn't look like you'll be able to get back through this pipe from the other side. Are you sure you want to enter?
+2	select	Are you sure you want to enter?
+2	option	Yes.
+3	box	You open the grate.
+3	box	You crawl through the pipe.
+3	box	You hear the grate slam shut behind you.
+3	action	end
+2	option	No.
+3	action	end
+0	section	Rope swinging across
+1	cond	Tying the rope:
+2	box	You tie the rope to the rock...
+2	box	...and skillfully swing across.
+2	action	end
+1	cond	Swinging back the other way:
+2	box	You skillfully swing across the rope swing.
+2	action	end
+0	section	Talking to Koftik at the grid puzzle
+1	line	Player	Hello Koftik.
+1	line	Koftik	Do you hear them? The voices tell me things.
+1	line	Player	Are you okay?
+1	line	Koftik	The path of the righteous man is beset on all sides by the iniquities of the selfish and the tyranny of evil men.
+1	line	Player	Tyranny of the righteous? What?
+1	line	Koftik	So many paths to choose... Here we must all take our own path.
+1	action	end
+0	section	Stepping on the wrong tile
+1	box	It's a trap!
+1	box	You fall through and onto some spikes.
+1	line	Player	Ouch!
+1	action	end
+0	section	Pulling the lever next to the portcullis
+1	box	You pull the lever.
+1	box	The portcullis opens.
+1	box	The portcullis closes.
+1	action	end
+0	section	Odd markings
+1	select	It's a trap! Do you want to try and disarm it?
+1	option	Yes, I'll give it a go.
+2	box	You try to disarm the trap...
+2	cond	If successfully disarmed:
+3	box	...and succeed, you quickly walk past.
+3	action	end
+2	cond	If unsuccessfully disarmed:
+3	box	...and fail, activating the trap!
+3	line	Player	Ouch!
+3	action	end
+1	option	No thanks, I'll leave it alone.
+2	action	end
+0	section	Trying to climb down the well before destroying the orbs
+1	box	You try to climb into the well but you feel a magical force holding you back. You notice an inscription carved into the well...
+1	box	The Well of Iban None may enter while light still remains.
+1	action	end
+0	section	Flat rock
+1	cond	Searching the rock:
+2	box	The rock appears to move slightly as you touch it... It's a trap! You don't see any way to disarm it. Maybe you can find a way to cross over it...
+2	action	end
+1	cond	Crossing the rock with a plank:
+2	box	You place the plank across the flat rock...
+2	box	...and quickly walk over.
+2	action	end
+0	section	Trying to pick up duplicate orbs of light
+1	box	You are already carrying this orb.
+0	section	Using an orb on the well
+1	box	You place the orb in the well...
+1	box	A mystical force blasts the orb back out.
+0	section	Destroying the orbs in the furnace
+1	box	You throw the glowing orb into the furnace...
+1	box	You feel a cold shudder run down your spine as the light of the orb fades.
+1	action	end
+0	section	Flat rock beneath an orb
+1	box	The rock appears to move slightly as you touch it... It's a trap!
+1	select	Do you want to try and disarm it?
+1	option	Yes, I'll give it a go.
+2	box	You try to disarm the trap...
+2	cond	If successfully disarmed with a full inventory:
+3	box	You succeed at disarming the trap. You try to take the orb but you don't have enough room for it. You hear the trap resetting itself.
+3	action	end
+2	cond	If successfully disarmed with free space in the inventory:
+3	box	You succeed at disarming the trap. You take the orb. You hear the trap resetting itself as you do so.
+3	action	end
+2	cond	If unsuccessfully disarmed:
+3	box	You accidentally trigger the trap!
+3	action	end
+1	option	No thanks, I'll leave it alone.
+2	action	end
+1	cond	While already having the orb in your inventory:
+2	box	You no longer feel the need to mess around with this.
+2	action	end
+0	section	Climbing down the well
+1	box	You climb into the well...
+1	box	...you feel the grip of icy hands slowly dragging you further into the caverns.
+1	action	end
+0	section	Climbing back up the well
+1	box	You climb up into the pipe...
+1	box	...and out of the well.
+1	action	end
+0	section	Searching crate
+1	cond	Without 4 or more inventory spaces open:
+2	box	You search the crate and find some food but you don't have enough room to take it.
+2	action	end
+1	cond	With 4 or more inventory spaces open:
+2	box	You search the crate and find some food.
+2	action	end
+1	cond	Searching the crate again after getting the food:
+2	box	You search the crate but find nothing of interest.
+2	action	end
+0	section	Attempting to use the pipe shortcut
+1	box	The pipe is blocked and can't be used.
+1	action	end
+0	section	Talking to the slaves
+0	section	Slave 1
+1	line	Player	Hello.
+1	line	Slave	Eating me... they keep eating me! Eating me from the inside! Please stop them! I can feel them wriggling around inside me right now... please stop them!
+1	action	end
+0	section	Slave 2
+1	line	Player	Hi.
+1	line	Slave	Blood, blood... never enough blood to go round. When I lift up my arm like this, it all pours back into my body.
+1	line	Slave	I hope it remembers to go back inside my arm. And don't even ask me about my legs... how much blood are they going to need?
+1	line	Slave	Blood is important. We must offer it to Zamorak every day as proof of our devotion. I just hope I don't run out!
+1	action	end
+0	section	Slave 3
+1	line	Player	Hello, are you okay?
+1	line	Slave	Oh yes, you're a fine one. Nice red cheeks, shiny hair.
+1	line	Slave	Let's see now, some potatoes, some cabbage... Maybe half a clove of garlic...
+1	line	Slave	Yes I think you'd make a fine soup. You don't mind do you?
+1	line	Player	Actually I do.
+1	line	Slave	You're welcome to have some with me of course...
+1	action	end
+0	section	Slave 4
+1	line	Player	Hello there.
+1	line	Slave	Mwaarrr fnnntchh. Gbpp dng sktd delp?
+1	line	Player	Pardon?
+1	line	Slave	Kjp lar falut: Gbpp dng sktd delp?
+1	line	Player	Sorry, I don't under..
+1	line	Slave	Mwaarrr fnnntchh. Gbpp dng sktd delp? GBPP DNG SKTD DELP!
+1	action	end
+0	section	Slave 5
+1	line	Player	Hello...
+1	line	Slave	Kill the villagers, burn them all... every last one! I want nothing to survive... nothing but the sweet smell of burning flesh...
+1	line	Player	You're ill!
+1	line	Slave	What's that? You've never smelt it before? Well, let's just say that it's an acquired taste...
+1	action	end
+0	section	Slave 6
+1	line	Player	Hello.
+1	line	Slave	Danger, everywhere danger! But not from man nor beast! This is the danger that is inside you.
+1	line	Slave	Bring it out, nurture it, cherish it. Stroke it like you would stroke a wounded bird... then strangle it before it takes hold of your very being. Don't say I didn't warn you.
+1	action	end
+0	section	Slave 7
+1	line	Player	Hello.
+1	line	Slave	What's that... Is that a dagger I see before me? Why should I bear the slings and arrows of outrageous fortune.
+1	line	Slave	For what is a man but this quintessence of dust? And so I say goodnight sweet prince. The rest is silence.
+1	action	end
+0	section	Digging the loose mud
+1	box	You dig through the mud and find it's a filled in tunnel.
+0	section	Climbing back through the tunnel
+1	box	You climb up through the tunnel.
+0	section	Crossing the ledge
+1	cond	Failing to cross:
+2	box	You put your foot on the ledge and try to edge across...
+2	box	...but you fall into the rat pit.
+2	action	end
+1	cond	Successfully crossing:
+2	box	You put your foot on the ledge and try to edge across...
+2	box	...you make it across safely.
+2	action	end
+0	section	Crossing the stone bridge maze
+1	box	You start to cross the rock bridge...
+1	box	...and make it.
+0	section	Talking to Koftik after the stone bridge maze
+1	line	Koftik	The voices, they've been telling me things...
+1	line	Player	Koftik, is everything okay? You're getting me worried.
+1	line	Koftik	Don't be friend. Anyway, do you know the definition of insanity?
+1	line	Player	Err... what?
+1	line	Koftik	The definition of insanity is doing the same thing over and over, expecting things to change.
+1	line	Koftik	I spent years doing the same thing, day in and day out. I always wanted more but I never got it. Now, I finally see why...
+1	line	Koftik	You see, once I was insane. But now... now I am finally free...
+1	line	Player	Err... what?
+1	action	end
+0	section	Crawling through the pipe into the unicorn room
+1	box	You crawl through the pipe.
+0	section	Searching the cage
+1	cond	If the player has no room in their inventory:
+2	box	You find a broken piece of railing lying on the floor but you don't have enough room to take it.
+2	action	end
+1	cond	If the player has room in their inventory:
+2	box	You find a broken piece of railing lying on the floor. You take it.
+2	action	end
+1	cond	While already having a railing piece:
+2	box	You search the cage but find nothing.
+2	action	end
+0	section	Pushing the boulder
+1	cond	Without a railing piece:
+2	line	Player	It's too heavy to move with just my hands.
+2	action	end
+1	cond	With a railing piece:
+2	box	You use the railing as leverage to dislodge the boulder...
+2	box	You hear a loud crash as the boulder reaches the bottom.
+2	action	end
+0	section	Searching smashed cage
+1	cond	If the player has no room in their inventory:
+2	box	You find a damaged horn amongst the remains but you don't have enough room to take it.
+2	action	end
+1	cond	If the player has room in their inventory:
+2	box	You find a damaged horn amongst the remains. You take it.
+2	action	end
+1	cond	While already having the unicorn horn:
+2	box	You search the cage remains but find nothing.
+2	action	end
+0	section	Passing through the unicorn room tunnel
+1	box	You pass through the tunnel.
+1	action	end
+0	section	Speaking to any of the paladins
+1	line	Player	Hello Paladin. I wasn't expecting to see anyone else down here.
+1	line	Sir Jerro	Nor were we traveller. What are you doing in this most unholy place?
+1	line	Player	I'm looking for a safe route through these caverns, under order of King Lathas.
+1	line	Sir Jerro	Ah, the king tasked us with the same mission. Alas, a little further on lies the great doors of Iban. We've tried everything, but we cannot enter.
+1	line	Sir Jerro	Anyway, you've done well to get this far traveller. Here eat...
+1	cond	If the player doesn't have enough room in their inventory:
+2	box	The Paladin tries to give you some supplies but you don't have enough room to take them.
+2	action	end
+1	cond	If the player has 7 or more free inventory slots:
+2	box	The Paladin gives you some supplies.
+2	line	Player	Great, thanks a lot.
+2	action	end
+0	section	Talking to the paladins again after receiving supplies
+1	line	Sir Carl	Hello again traveller. You should consider leaving this place. Let us handle things here.
+1	action	end
+0	section	Searching the well
+0	section	Throwing the items into the well
+0	section	Sir Harry
+1	box	You throw the coat of arms into the well. You hear a howl in the distance as you do.
+1	action	end
+0	section	Sir Jerro
+1	box	You throw the coat of arms into the well. You hear a howl in the distance as you do.
+1	action	end
+0	section	Sir Carl
+1	box	You throw the coat of arms into the well. You hear a howl in the distance as you do.
+1	action	end
+0	section	Unicorn Horn
+1	box	You throw the unicorn horn into the well. You hear a howl in the distance as you do.
+1	action	end
+0	section	After throwing all 4 items in
+1	box	You hear a click from the skull above the door.
+1	action	end
+0	section	Opening the door
+1	cond	Before throwing all 4 items in:
+2	box	The door is locked.
+2	action	end
+1	cond	After unlocking the doors:
+2	box	You pass through the doors...
+2	action	end
+0	section	Talking to Koftik in Iban's Lair
+1	line	Koftik	Ah, you've arrived. We've been waiting for you.
+1	line	Player	Koftik, you're still here? You should leave.
+1	line	Koftik	Leave? But this is my home now. Home with my lord. He talks to me, he's my friend.
+1	line	Player	Koftik, you really should leave these caverns.
+1	line	Koftik	Not now, we're all the same down here. There's just you and those dwarves left.
+1	line	Player	Dwarves?
+1	line	Koftik	Foolish dwarves, still believing that they can resist. No one resists Iban.
+1	line	Koftik	You could help! Deep down you know you want it! I know you already dealt with those Paladins. Now you just need to kill the dwarves!
+1	line	Koftik	Head south and through the tunnel. You'll find the dwarves at the other end. Go slay them. Slay them for our lord!
+1	action	end
+0	section	Talking to Koftik again
+1	line	Koftik	Nice job killing those Paladins. You're much closer to his side now. Perhaps you could kill those dwarves as well. That would really please him.
+1	line	Koftik	Head south and through the tunnel. You'll find the dwarves at the other end. Go slay them. Slay them for our lord!
+1	action	end
+0	section	Jumping across the gaps in the bridges
+1	box	You attempt to jump over the gap...
+1	box	...you manage to cross safely.
+0	section	Iban's temple cutscene
+1	box	You see a large temple in the middle of the cavern.
+1	action	end
+0	section	Talking to the Disciples of Iban
+0	section	If not wearing Zamorak robes
+1	line	Player	Hi.
+1	line	Disciple of Iban	An impostor... Die, scum!
+1	action	end
+0	section	While wearing Zamorak robes
+1	line	Player	Hi.
+1	option	Dialogue 1
+2	line	Disciple of Iban	Iban is our father, our guide. Soon he will rule all life.
+2	action	end
+1	option	Dialogue 2
+2	line	Disciple of Iban	Som Molica Aniul Demonte.
+2	line	Player	Pardon?
+2	action	end
+1	option	Dialogue 3
+2	line	Disciple of Iban	Hail the great one, my lord Iban. I die for you again and again.
+2	line	Player	Is that possible?
+2	line	Disciple of Iban	Under Iban anything is possible. Death is only the beginning.
+2	action	end
+1	option	Dialogue 4
+2	line	Disciple of Iban	Succumb to the might of Iban, the ruler of this world.
+2	action	end
+0	section	Tunnel to the dwarf outpost
+1	cond	Going down:
+2	box	You climb down through the tunnel.
+2	action	end
+1	cond	Going back up:
+2	box	You climb up through the tunnel.
+2	action	end
+0	section	Talking to Niloof
+1	line	Niloof	Back away! Back away! Wait... you're human!
+1	line	Niloof	Well good luck with that. We came here as miners, completely unaware of the evil that lurked here. There's no way through, not while Iban still rules. He controls the gateway, the only way to the other side.
+1	line	Player	What gateway?
+1	line	Niloof	The Well of Voyage. It acts as a portal through the last section of the caverns. It's the only way into the west. Iban has corrupted it though. Now he uses it to dispose of those who displease him.
+1	line	Player	Well I'll just have to kill him then.
+1	line	Niloof	Ha! Good luck with that. If we knew how, we'd have slain him already.
+1	line	Niloof	Seek out the witch, his guide, his only confidante. Only she knows how to rid us of Iban.
+1	line	Niloof	She lives on the platforms above, we dare not go there.
+1	action	end
+0	section	Talking to Niloof again
+1	line	Player	Hello.
+1	line	Niloof	You're brave to come to this place. Not many survive down here.
+1	line	Player	As I can see.
+1	line	Niloof	Don't stay too long traveller. Iban's calls will soon penetrate your delicate human mind.
+1	line	Niloof	You'll also become one of his minions... You must go and find the witch Kardia. She holds the secret to Iban's destruction. She lives on the platforms above.
+1	action	end
+0	section	Talking to Kamen
+1	line	Player	Hi there, you okay?
+1	line	Kamen	Ooooh, my head... I'm fried.
+1	line	Player	What's wrong?
+1	line	Kamen	Too much of this home brew my friend. We make it from plant roots, but it blows your head off.
+1	line	Kamen	You don't wanna put it near any naked flames. I've got a barrel full of it here, want some?
+1	select	Select an Option
+1	option	Okay then.
+2	line	Player	Okay then.
+2	line	Kamen	Here you go... Hic!
+2	box	You take a sip of brew from Kamen's glass...
+2	line	Player	Aaarrgghh!
+2	box	...it tastes horrific and burns your throat.
+2	line	Kamen	Ha ha! I warned you that it's strong stuff. Have a good meal. It may sober you up a bit.
+2	cond	With 3 or more inventory spaces open:
+3	box	The dwarf gives you some food.
+3	line	Player	Thanks. Enjoy your brew.
+3	line	Kamen	Oh I will.
+3	action	end
+2	cond	Without enough inventory space:
+3	box	The dwarf tries to give you some food but you don't have enough room for it.
+3	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Kamen	Your losh... Hic!
+2	line	Kamen	Well maybe a good meal? I've got some spare.
+2	cond	With 3 or more inventory spaces open:
+3	box	The dwarf gives you some food.
+3	line	Player	Thanks. Enjoy your brew.
+3	line	Kamen	Oh I will.
+3	action	end
+2	cond	Without enough inventory space:
+3	box	The dwarf tries to give you some food but you don't have enough room for it.
+3	action	end
+0	section	Talking to Kamen again after receiving free food
+1	line	Player	Hi there, you okay?
+1	line	Kamen	Ooooh, my head... I'm fried.
+1	line	Player	What's wrong?
+1	line	Kamen	Too much of this home brew my friend. We make it from plant roots, but it blows your head off.
+1	line	Kamen	You don't wanna put it near any naked flames. I've got a barrel full of it here, want some?
+1	select	Select an Option
+1	option	Okay then.
+2	line	Player	Okay then.
+2	line	Kamen	Here you go... Hic!
+2	box	You take a sip of brew from Kamen's glass...
+2	line	Player	Aaarrgghh!
+2	box	...it tastes horrific and burns your throat.
+2	line	Kamen	Ha ha! I warned you that it's strong stuff. Have a good meal. It may sober you up a bit. I could part with some food for a few coins.
+2	select	Select an Option
+2	option	Okay then.
+3	cond	Without enough inventory space:
+4	line	Kamen	75 coins pleashe.
+4	line	Kamen	You'll need to make some room in your inventory first.
+4	action	end
+3	cond	Without enough coins:
+4	line	Kamen	75 coins pleashe.
+4	line	Player	Oh dear, I haven't enough money...
+4	line	Kamen	Sorry, I can't just give it away to anyone that walks past.
+4	action	end
+3	cond	With enough coins and inventory space:
+4	line	Player	Okay then.
+4	line	Kamen	75 coins pleashe.
+4	box	The dwarf gives you some food.
+4	line	Kamen	Enjoy.
+4	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	line	Kamen	Well come back any time.
+3	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Kamen	Your losh... Hic!
+2	line	Kamen	Well maybe a good meal? I could part with some food for a few coins.
+2	select	Select an Option
+2	option	Okay then.
+3	cond	Without enough inventory space:
+4	line	Kamen	75 coins pleashe.
+4	line	Kamen	You'll need to make some room in your inventory first.
+4	action	end
+3	cond	Without enough coins:
+4	line	Kamen	75 coins pleashe.
+4	line	Player	Oh dear, I haven't enough money...
+4	line	Kamen	Sorry, I can't just give it away to anyone that walks past.
+4	action	end
+3	cond	With enough coins and inventory space:
+4	line	Player	Okay then.
+4	line	Kamen	75 coins pleashe.
+4	box	The dwarf gives you some food.
+4	line	Kamen	Enjoy.
+4	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	line	Kamen	Well come back any time.
+3	action	end
+0	section	Kamen overhead dialogue
+1	line	Kamen	Hic!
+0	section	Talking to Klank
+1	line	Player	Hello my good man.
+1	line	Klank	Good day to you outsider. You should be careful down here. We're the only ones that haven't yet turned.
+1	line	Klank	If you're not careful you'll become one of them too!
+1	line	Player	Who? Iban's followers?
+1	line	Klank	They're not followers, they're slaves, they're the soulless...
+1	select	Select an Option
+1	option	What happened to them?
+2	line	Player	What happened to them?
+2	line	Klank	They were normal once, adventurers, treasure hunters. But men are weak, they couldn't ignore the voices.
+2	line	Klank	Now they all seem to think with one conscience... As if they're being controlled by one being...
+2	line	Player	Iban?
+2	line	Klank	Maybe... maybe Zamorak himself. Those who try and fight it are locked in cages, until their minds are too weak to resist.
+2	line	Klank	Eventually they all fall to his control...
+2	cond	Without having Klank's gauntlets in the inventory:
+3	line	Klank	Anyway, I have something that might help you. I crafted these to protect myself from the teeth of the soulless, their bite is vicious.
+3	line	Klank	I haven't seen another pair which can withstand their jaws...
+3	cond	Without room in the inventory:
+4	box	Klank tries to give you some gauntlets but you don't have enough room for them.
+4	action	end
+3	cond	With open inventory space:
+4	box	Klank gives you some gauntlets.
+4	line	Player	Thank you.
+4	line	Klank	No problem traveller. Good luck.
+4	action	end
+1	option	No wonder their breath is so bad!
+2	line	Player	No wonder their breath is so bad!
+2	line	Klank	You think this is funny... Eh?
+2	line	Player	Not really, just trying to lighten up the conversation.
+2	cond	Without having Klank's gauntlets in the inventory:
+3	line	Klank	Anyway, I have something that might help you. I crafted these to protect myself from the teeth of the soulless, their bite is vicious.
+3	line	Klank	I haven't seen another pair which can withstand their jaws...
+3	cond	Without room in the inventory:
+4	box	Klank tries to give you some gauntlets but you don't have enough room for them.
+4	action	end
+3	cond	With open inventory space:
+4	box	Klank gives you some gauntlets.
+4	line	Player	Thank you.
+4	line	Klank	No problem traveller. Good luck.
+4	action	end
+0	section	Talking to Klank (unknown conditions)
+1	line	Player	Hi Klank.
+1	line	Klank	Traveller, I hear you plan to destroy Iban?
+1	line	Player	That's right.
+1	line	Klank	I have a gift for you, they may help. I crafted these to protect myself from the teeth of the soulless, their bite is vicious.
+1	line	Klank	I haven't seen another pair which can withstand their jaws...
+1	cond	Without room in the inventory:
+2	box	Klank tries to give you some gauntlets but you don't have enough room for them.
+2	action	end
+1	cond	With open inventory space:
+2	box	Klank gives you some gauntlets.
+2	line	Player	Thanks Klank.
+2	line	Klank	Good luck traveller, give Iban a slap for me!
+2	action	end
+0	section	Attempting to open Iban's Tomb
+1	box	You try to open the lid of the tomb but it refuses to open.
+1	box	You hear a strange noise from below.
+0	section	Attempting to open the door or search the window of the witch's house before talking to Niloof
+1	box	Inside you hear a witch. She sounds angry.
+1	line	Kardia	Blast them dwarves! We need to deal with them!
+1	action	end
+0	section	Brew barrel
+1	cond	Filling bucket:
+2	box	You fill a bucket with dwarf brew.
+2	action	end
+1	cond	Without a bucket:
+2	box	The barrel is filled with dwarf brew. You don't have anything suitable to hold any in.
+2	action	end
+0	section	Opening the witch's door or searching window
+1	box	Inside you hear a witch. It sounds like she's looking for something.
+1	line	Kardia	Here kitty, kitty!
+1	line	Player	That witch probably won't take kindly to me going in there. Maybe I can distract her...
+1	action	end
+0	section	The Witch's cat
+1	cond	Without a catspeak amulet:
+2	line	Witch's cat	Miaoww
+2	action	end
+1	cond	Trying to pick it up with a full inventory:
+2	box	You don't have enough inventory space to hold the cat.
+2	action	end
+1	cond	Picking it up with inventory space early:
+2	box	You don't have any need to pick the cat up.
+2	action	end
+1	cond	With a catspeak amulet:
+2	line	Witch's cat	Sssss! Thou art brave to wander so far into the domain of Kardia, mine mistress!
+2	line	Witch's cat	But soon thou shalt become a soulless servant of Lord Iban, like all who come here.
+2	line	Witch's cat	Glad shall mine heart be when I see thee prostrate thineself before the altars of Zamorak the Mighty.
+2	line	Player	No milk for you, puss!
+2	action	end
+1	cond	Dropping the cat:
+2	box	The cat runs off and hides.
+2	action	end
+1	cond	Trying to pick up a second cat:
+2	box	You already have a cat in your inventory. Trying to squeeze another in would just be plain cruel!
+2	action	end
+0	section	Opening the witch's door after finding the cat
+1	box	You place the cat on the floor and then knock on the door...
+1	box	...the witch takes the cat inside while you hide around the corner.
+1	action	end
+0	section	Distracted witch
+1	cond	Searching the window:
+2	box	The witch is busy with her cat...
+1	cond	Opening the door:
+2	box	You open the door...
+2	box	...the witch is busy talking to her cat.
+1	cond	Trying to talk to the witch:
+2	box	Kardia is busy talking to her cat.
+2	action	end
+0	section	Opening the witch's chest
+1	cond	Without enough inventory spots open:
+2	box	You search the chest and find a doll, a book and some potions. However, you don't have enough room to take them.
+2	action	end
+1	cond	With 4 or more inventory spots open:
+2	box	You search the chest and find a doll, a book and some potions.
+2	action	end
+1	cond	Searching the chest after dropping the doll and/or book while not having any open inventory spaces:
+2	box	You search the chest and find a doll and a book. However, you don't have enough room to take them.
+2	action	end
+1	cond	Searching the chest after dropping the doll with open inventory spaces:
+2	box	You search the chest and find a doll.
+2	action	end
+1	cond	Searching the chest after dropping the book with open inventory spaces:
+2	box	You search the chest and find a book.
+2	action	end
+1	cond	Searching the chest after dropping both the book and doll with only 1 open inventory space:
+2	box	You search the chest and find a doll. The chest also contains a book but you don't have enough room to take it.
+2	action	end
+1	cond	Searching the chest after dropping both the book and doll with 2 or more open inventory space:
+2	box	You search the chest and find a doll and a book.
+2	action	end
+0	section	Returning to Niloof
+1	cond	Without the doll of Iban or book:
+2	line	Niloof	And...?
+2	line	Player	I found a strange doll, but I've lost it.
+2	line	Niloof	Well it's a good job I found it.
+2	cond	With a full inventory:
+3	box	Niloof tries to give you the doll but you don't have enough room for it.
+3	action	end
+2	cond	With open inventory space:
+3	box	Niloof gives you the doll.
+3	line	Niloof	I've heard about these dolls. This here be dark magic traveller. They say the witch resurrected Iban from death. She must have used this doll to do it.
+3	line	Niloof	If this doll created Iban, it can also be his end. Find out what process the witch used to revive him and reverse it. Once that's done, cast it into the Well of Voyage. Iban will be destroyed with it.
+3	line	Player	Where is the well?
+3	line	Niloof	On the platforms above. Within Iban's foul temple.
+3	cond	With a full inventory:
+4	line	Niloof	I found this old book as well. It seems to detail how Iban was resurrected. It might hold the information you need to destroy him.
+4	box	Niloof tries to give you a book but you don't have enough room for it.
+4	action	end
+3	cond	With open inventory space:
+4	line	Niloof	I found this old book by the way. It seems to detail how Iban was resurrected. It might hold the information you need to destroy him.
+4	box	Niloof gives you a book.
+4	line	Player	Thanks Niloof.
+4	action	end
+1	cond	With the doll and book:
+2	line	Player	Niloof, I found the witch's house.
+2	line	Niloof	And...?
+2	line	Player	I found a strange doll.
+2	box	You show the doll to Niloof.
+2	line	Niloof	Ah, I've heard about these dolls. This here be dark magic traveller. They say the witch resurrected Iban from death. She must have used this doll to do it.
+2	line	Niloof	If this doll created Iban, it can also be his end. Find out what process the witch used to revive him and reverse it. Once that's done, cast it into the Well of Voyage. Iban will be destroyed with it.
+2	line	Player	Where is the well?
+2	line	Niloof	On the platforms above. Within Iban's foul temple.
+2	action	end
+0	section	Iban's tomb
+1	cond	Attempting to use dwarf brew on the tomb before reading the history of Iban:
+2	box	You have no reason to do that.
+2	action	end
+1	cond	After reading the history of Iban:
+2	box	You pour the brew over the tomb.
+2	action	end
+1	cond	Attempting to pour brew on the tomb a second time:
+2	box	You have already poured brew over the tomb.
+2	action	end
+1	cond	Lighting the tomb:
+2	box	You light the tomb and it bursts into flames.
+2	cond	Without open inventory space:
+3	box	You search the remains of the tomb and find the ashes of Iban's corpse but you don't have enough room to take them.
+3	action	end
+2	cond	With open inventory space:
+3	box	You search the remains of the tomb and find the ashes of Iban's corpse.
+3	action	end
+1	cond	Searching the tomb while already having Iban's ashes:
+2	box	You have already obtained the flesh of Iban.
+2	action	end
+1	cond	After smearing the ashes on the doll:
+2	box	You try to open the lid of the tomb but it refuses to open.
+2	action	end
+0	section	Killing Kalrag
+1	cond	Before reading the history of Iban:
+2	box	Kalrag slumps to the floor...
+2	action	end
+1	cond	After reading the history of Iban and without the doll:
+2	box	Kalrag slumps to the floor...
+2	box	...poisonous blood flows from the corpse over the soil.
+2	box	But it seeps away into the earth. You can't collect it without the doll.
+2	action	end
+1	cond	After reading the history of Iban and with the doll:
+2	box	Kalrag slumps to the floor...
+2	box	...poisonous blood flows from the corpse over the soil.
+2	box	You smear the doll of Iban in the poisoned blood.
+2	action	end
+0	section	Opening Iban's shadow chest
+1	cond	Without all 3 amulets:
+2	box	You attempt to open the chest but it's magically sealed.
+2	action	end
+1	cond	With all 3 amulets:
+2	box	The three amulets glow red so you place them on the chest.
+2	box	The chest opens and inside you find a strange dark liquid.
+2	action	end
+1	cond	Searching again after getting Iban's shadow:
+2	box	The three amulets glow red so you place them on the chest.
+2	box	The chest opens but it contains nothing.
+2	action	end
+0	section	Searching half-soulless cages
+1	box	You search through the bottom of the cage but find nothing.
+1	cond	Without wearing Klank's gauntlets:
+2	box	The soulless being bites into your arm.
+2	line	Player	Aaarrgghh!
+2	line	Half-soulless	Kuluf Ali Monopiate!
+2	action	end
+1	cond	While wearing Klank's gauntlets:
+2	box	The soulless being bites into your arm but Klank's gauntlets protect you.
+2	line	Half-soulless	Kuluf Ali Monopiate!
+2	action	end
+0	section	Searching the cage with the dove
+1	cond	With a full inventory:
+2	box	You search the cage and find Iban's dove but you don't have enough room to take it.
+2	cond	Without wearing Klank's gauntlets:
+3	box	The soulless being bites into your arm.
+3	line	Player	Aaarrgghh!
+3	line	Half-soulless	Kuluf Ali Monopiate!
+3	action	end
+2	cond	While wearing Klank's gauntlets:
+3	box	The soulless being bites into your arm but Klank's gauntlets protect you.
+3	line	Half-soulless	Kuluf Ali Monopiate!
+3	action	end
+1	cond	With open inventory space while wearing the gauntlets:
+2	box	You search through the bottom of the cage and find Iban's dove.
+2	box	The soulless being bites into your arm but Klank's gauntlets protect you.
+2	action	end
+0	section	Searching empty cages
+1	box	You search through the bottom of the cage but find nothing.
+1	action	end
+0	section	Smearing the doll
+0	section	Ashes
+1	box	You smear the ashes onto the doll.
+0	section	Dove
+1	box	You smear the remains of the dove onto the doll.
+0	section	Shadow
+1	box	You pour the strange liquid over the doll.
+0	section	Searching the doll
+1	box	You carefully search the doll...
+1	box	Blood has been smeared onto the doll.
+1	box	Crushed bones have been spread onto the doll.
+1	box	Burnt ash has been smeared onto the doll.
+1	box	A dark liquid has been smeared onto the doll.
+0	section	Entering Iban's Temple
+1	cond	Before reading the history of Iban:
+2	box	You have no reason to go in there.
+2	action	end
+1	cond	After reading the history of Iban:
+2	box	You should wait until you have the finished doll before going in there.
+2	action	end
+1	cond	Without wearing Zamorak robes:
+2	box	The door refuses to open. Only followers of Zamorak may enter.
+2	action	end
+1	cond	While wearing Zamorak robes with the finished doll:
+2	box	You pull open the large doors...
+2	box	...and enter the temple.
+2	line	Iban	The doll? You mean to destroy Iban? No! I am the son of Zamorak! I can't die! And you... You are his slave now! Even if you kill me you will hear his calls forever! You have already fallen!
+2	line	Iban	You dare to defy me?
+2	action	end
+1	cond	Leaving the temple:
+2	box	You pull open the large doors...
+2	box	...and walk out of the temple
+2	action	end
+1	cond	After killing Iban:
+2	box	The door refuses to open.
+2	action	end
+0	section	Talking to Niloof after encountering Iban
+1	line	Player	Hi Niloof.
+1	line	Niloof	Traveller, thank the stars you're still around! I thought your time had come.
+1	line	Player	I've still a few years in me yet.
+1	cond	If the player lost the doll:
+2	line	Niloof	I found something I think you need traveller...
+2	line	Player	The doll?
+2	line	Niloof	I found it while slaying some of the soulless. Here you go.
+2	cond	With a full inventory:
+3	box	Niloof tries to give you the doll but you don't have enough room for it.
+3	action	end
+2	cond	With open inventory space:
+3	box	Niloof gives you the doll.
+3	cond	If the player also lost the book:
+4	line	Niloof	I found this old book as well. It seems to detail how Iban was resurrected. It might hold the information you need to destroy him.
+4	cond	With a full inventory:
+5	box	Niloof tries to give you a book but you don't have enough room for it.
+5	action	end
+4	cond	With open inventory space:
+5	box	Niloof gives you a book.
+5	line	Niloof	Good luck to you, you'll need it.
+5	line	Player	Take care Niloof.
+5	action	end
+3	action	end
+1	action	end
+0	section	Talking to Klank again
+1	line	Player	Hello Klank.
+1	line	Klank	Hello again adventurer, so you're still around?
+1	line	Player	Still here!
+1	select	Select an Option
+1	option	Have you anymore gauntlets?
+2	line	Player	Have you any more gauntlets?
+2	line	Klank	Well..yes, but they're not cheap to make. I'll have to sell you a pair...
+2	line	Player	How much?
+2	line	Klank	5,000 coins.
+2	select	Select an Option
+2	option	5,000, you must be joking!
+3	line	Player	5,000, you must be joking!
+3	line	Klank	We don't joke down here friend...
+3	action	end
+2	option	Okay then, I'll take a pair.
+3	line	Player	Okay then, I'll take a pair.
+3	cond	Without enough coins:
+4	line	Player	Oh dear, I haven't got enough money...
+4	line	Klank	Sorry, I can't sell them any cheaper than that.
+4	action	end
+1	option	Take care Klank.
+2	line	Player	Take care Klank.
+2	line	Klank	You too adventurer...
+2	action	end
+0	section	Facing Iban
+1	option	Dialogue 1
+2	line	Iban	I am the great Iban, I cannot die!
+1	option	Dialogue 2
+2	line	Iban	You will die, frail mortal!
+1	option	Dialogue 3
+2	line	Iban	Fool!
+1	option	Dialogue 4
+2	line	Iban	I'll swallow your soul!
+1	option	Dialogue 5
+2	line	Iban	You belong in the slave pits!
+1	option	Dialogue 6
+2	line	Iban	Begone from my temple!
+0	section	The Well of Voyage
+1	cond	Without the doll of Iban:
+2	box	The Well of Voyage has been corrupted by Iban.
+2	action	end
+1	cond	Throwing the doll into the well:
+2	box	You throw the doll of Iban into the pit.
+2	box	A huge roar comes from the well as the temple starts to collapse.
+2	box	You're thrown from the temple platform and down into the depths...
+2	box	You land in a cave. Iban's staff lands next to you. You pick it up.
+2	action	end
+0	section	Talking to Koftik
+1	line	Koftik	Adventurer, where am I? I can't remember a thing!
+1	line	Player	We were losing you to Iban's influence...
+1	line	Koftik	What? Of course, the voices... But they've stopped. What happened?
+1	line	Player	Iban's dead, I destroyed him.
+1	line	Koftik	You've done well! Thank you for saving me.
+1	line	Koftik	But what about you, adventurer? Did the voices not affect you?
+1	box	Your mind is filled with strange images. A unicorn. A boulder. Some paladins. They seem real... but were they?
+1	line	Player	I... I don't think so...
+1	line	Koftik	I see. Well we must now inform the king. Follow me, I'll lead you out.
+1	line	Player	At last! I've had enough of these caves.
+1	box	Koftik leads you back through the winding caverns to the entrance. But it feels like part of you has been left behind...
+1	box	You leave the Underground Pass...
+1	action	end
+0	section	Talking to Koftik outside the pass after killing Iban
+1	line	Player	Thanks for showing me the way out Koftik.
+1	line	Koftik	Always a pleasure. Have you informed the king about Iban?
+1	line	Player	No, not yet.
+1	line	Koftik	This is no time to linger. The King must know that Iban is dead. This is a truly historical moment for Ardougne.
+1	action	end
+0	section	Talking to Niloof after killing Iban
+1	line	Player	Hi Niloof.
+1	line	Niloof	Traveller, thank the stars you're still around! I thought your time had come.
+1	line	Player	I've still a few years in me yet. So what are you still doing down here?
+1	line	Niloof	Well with Iban and his lot gone, we've been left with a great cavern filled with resources. We thought we'd actually do what we came here for and get mining.
+1	line	Player	Fair enough. Well you take care of yourselves.
+1	line	Niloof	And you.
+1	action	end
+0	section	Finishing up
+1	line	King Lathas	The adventurer returns, any news?
+1	line	Player	Indeed, the quest is complete. I have defeated Iban and his minions.
+1	line	King Lathas	Incredible, you are a true warrior. So do we now have a way through to the west?
+1	line	Player	Not quite. The portal through the last section of the pass has been damaged. It will need repairing.
+1	line	King Lathas	I see. I will send our best mages in at once. Once they have made the repairs, we will finally be ready to stop King Tyras.
+1	line	King Lathas	For now, I thank you for your help adventurer. Your loyalty is an inspiration to all.
+1	line	Player	So how long do you think the repairs will take?
+1	line	King Lathas	It shouldn't take the mages long at all. Once their work is done we will finally be ready to move against my brother.
+1	select	Select an Option
+1	option	I assume you have a plan?
+2	line	Player	I assume you have a plan?
+2	line	King Lathas	I do indeed. However, I fear you are not yet ready to carry it out. Return to me when you are and we will begin.
+2	action	end
+1	option	What's the deal with your brother again?
+2	line	Player	What's the deal with your brother again?
+2	line	King Lathas	My brother, King Tyras, was always a bit of an explorer. He went on numerous expeditions to the lands west of here. On one of these expeditions, he was captured by the forces of the Dark Lord.
+2	line	King Lathas	The Dark Lord agreed to spare his life, but only on one condition... That he would drink from the Chalice of Eternity. The chalice corrupted him. He joined forces with the Dark Lord, the embodiment of pure evil...
+2	line	King Lathas	As a result, I had a wall built around West Ardougne to act as a barrier between him and the rest of the world. Tyras is king of West Ardougne, sealing off the city was the only way to stop him and the Dark Lord.
+2	line	King Lathas	I knew people would never believe the truth, so I had the plague made up as an excuse for the cordon. I'm not proud of it, but it was the only way to keep people safe.
+2	line	Player	But now we're ready to stop him.
+2	line	King Lathas	Indeed we are. My brother has been gathering strength in the west, preparing to move against us. But now that we have a way through, we can move against him first.
+2	option	Excellent. Do you have a plan in place?
+3	line	King Lathas	I do indeed. However, I fear you are not yet ready to carry it out. Return to me when you are and we will begin.
+3	action	end
+2	option	Sounds good. See you later.
+3	line	Player	Sounds good. See you later.
+3	line	King Lathas	Farewell adventurer. Return to me once you are ready to begin.
+3	action	end
+1	option	Sounds good. See you later.
+2	line	Player	Sounds good. See you later.
+2	line	King Lathas	Farewell adventurer. Return to me once you are ready to begin.
+2	action	end
+0	section	Talking to King Lathas again
+1	line	Player	Good day my liege. Any progress with the Well of Voyage?
+1	line	King Lathas	Ahh... adventurer. The repair work on the Well of Voyage has been completed. We're finally ready to move against my brother.
+1	select	Select an Option
+1	option	I assume you have a plan?
+2	line	Player	I assume you have a plan?
+2	line	King Lathas	I do indeed. However, I fear you are not yet ready to carry it out. Return to me when you are and we will begin.
+2	action	end
+1	option	What's the deal with your brother again?
+2	line	Player	What's the deal with your brother again?
+2	line	King Lathas	My brother, King Tyras, was always a bit of an explorer. He went on numerous expeditions to the lands west of here. On one of these expeditions, he was captured by the forces of the Dark Lord.
+2	line	King Lathas	The Dark Lord agreed to spare his life, but only on one condition... That he would drink from the Chalice of Eternity. The chalice corrupted him. He joined forces with the Dark Lord, the embodiment of pure evil...
+2	line	King Lathas	As a result, I had a wall built around West Ardougne to act as a barrier between him and the rest of the world. Tyras is king of West Ardougne, sealing off the city was the only way to stop him and the Dark Lord.
+2	line	King Lathas	I knew people would never believe the truth, so I had the plague made up as an excuse for the cordon. I'm not proud of it, but it was the only way to keep people safe.
+2	line	Player	But now we're ready to stop him.
+2	line	King Lathas	Indeed we are. My brother has been gathering strength in the west, preparing to move against us. But now that we have a way through, we can move against him first.
+2	option	Excellent. Do you have a plan in place?
+3	line	King Lathas	I do indeed. However, I fear you are not yet ready to carry it out. Return to me when you are and we will begin.
+3	action	end
+2	option	Sounds good. See you later.
+3	line	Player	Sounds good. See you later.
+3	line	King Lathas	Farewell adventurer. Return to me once you are ready to begin.
+3	action	end
+1	option	Sounds good. See you later.
+2	line	Player	Sounds good. See you later.
+2	line	King Lathas	Farewell adventurer. Return to me once you are ready to begin.
+2	action	end
+0	section	Historical
+0	section	Talking to any of the paladins post-quest
+1	line	Sir Carl/Harry/Jerro	You again... die Zamorakian scum!
