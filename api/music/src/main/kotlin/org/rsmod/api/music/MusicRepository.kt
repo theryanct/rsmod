@@ -35,6 +35,10 @@ constructor(private val random: GameRandom, private val dbTables: DbTableResolve
         return classicAreas[area.id]
     }
 
+    /** The track with Wiki display name [name] (case-insensitive), or null. */
+    public fun forName(name: String): Music? =
+        musicRows.values.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+
     public fun getAll(): Collection<Music> {
         return musicRows.values
     }
