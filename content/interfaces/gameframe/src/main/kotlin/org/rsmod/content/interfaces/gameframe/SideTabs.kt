@@ -59,5 +59,6 @@ internal object SideTabComponents : ComponentReferences() {
 
 internal object SideTabObjs : ObjReferences() {
     val tool_belt_icon = find("castlewars_toolkit")
-    val companions_icon = find("myarm_hardytubers")
+    /** A custom obj from content/interfaces/companions-tab (CompanionIcons). */
+    val companions_icon = find("companion_icon_myarm")
 }

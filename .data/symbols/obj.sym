@@ -35076,3 +35076,8 @@
 35075	graveyard_treasure_note_mine
 35076	graveyard_exploration_note_skeleton
 65534	template_for_transform
+65300	companion_icon_doric
+65301	companion_icon_doric_locked
+65302	companion_icon_myarm
+65303	companion_icon_myarm_locked
+65304	companion_icon_minigames
