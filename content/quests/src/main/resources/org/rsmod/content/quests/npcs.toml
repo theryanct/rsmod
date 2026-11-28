@@ -1398,6 +1398,7 @@ npc = 'zqzombie_armed'
 coords = '0_45_148_38_16'
 
 
+
 # Zogre Flesh Eaters: Jiggig Dungeon (level 2) zogres and a skogre (Wiki: 27 zogres, 9 skogres;
 # a handful here, the surface pen already has its own).
 [[spawn]]
@@ -1503,6 +1504,77 @@ coords = '0_40_147_46_30'
 [[spawn]]
 npc = 'qip_watchtower_ogre_shaman_06'
 coords = '0_40_147_47_43'
+
+# Rum Deal: Pirate Pete on Braindeath Island, by the row boat (authored spot; the Wiki has no pin).
+[[spawn]]
+npc = 'deal_island_pete'
+coords = '0_33_79_46_58'
+
+
+# Rum Deal: the island fishing spots (sluglings), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_1_18'
+
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_50_5'
+
+[[spawn]]
+npc = 'deal_squid'
+coords = '0_33_79_61_18'
+
+
+# Rum Deal: brewers 2-8 in the brewery (brewer 1 is in the world spawns), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_brewer_2'
+coords = '1_33_79_39_38'
+
+[[spawn]]
+npc = 'deal_brewer_3'
+coords = '1_33_79_42_38'
+
+[[spawn]]
+npc = 'deal_brewer_4'
+coords = '1_33_79_46_38'
+
+[[spawn]]
+npc = 'deal_brewer_5'
+coords = '1_33_79_46_40'
+
+[[spawn]]
+npc = 'deal_brewer_6'
+coords = '1_33_79_48_38'
+
+[[spawn]]
+npc = 'deal_brewer_7'
+coords = '1_33_79_40_40'
+
+[[spawn]]
+npc = 'deal_brewer_8'
+coords = '1_33_79_36_40'
+
+
+# Rum Deal: zombie protesters 2-6 outside the brewery (1 is in the world spawns), OSRS Wiki pins.
+[[spawn]]
+npc = 'deal_zombie_protester_2'
+coords = '0_33_79_46_27'
+
+[[spawn]]
+npc = 'deal_zombie_protester_3'
+coords = '0_33_79_38_30'
+
+[[spawn]]
+npc = 'deal_zombie_protester_4'
+coords = '0_33_79_42_29'
+
+[[spawn]]
+npc = 'deal_zombie_protester_5'
+coords = '0_33_79_38_29'
+
+[[spawn]]
+npc = 'deal_zombie_protester_6'
+coords = '0_33_79_41_30'
 # Spirits of the Elid: the cave's golems (one outside each door), the target over the north
 # channel (multinpc on elid_rangingchannel) and the genie in the crevice. Authored placements
 # (Ryan-test).
