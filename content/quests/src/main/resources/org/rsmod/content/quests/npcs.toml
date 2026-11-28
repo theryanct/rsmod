@@ -154,6 +154,11 @@ coords = '0_50_50_28_42'
 npc = 'veos_sarim'
 coords = '0_47_50_46_53'
 
+# Client of Kourend: Veos on the Port Piscarilius dock (multinpc on veos_pisc_vis; Wiki map pin).
+[[spawn]]
+npc = 'veos'
+coords = '0_28_57_32_42'
+
 # Below Ice Mountain: Willow (start + ruins entrance), the crew at home and at the entrance
 # (multinpcs on their bim_* varbits), Atlas, the Blue Moon Inn cook. Approximate.
 [[spawn]]
@@ -2655,3 +2660,13 @@ coords = '0_52_152_56_20'
 [[spawn]]
 npc = 'skeleton_unarmed3'
 coords = '0_52_152_43_24'
+
+# Between a Rock...: the mines-side Dwarven Ferryman and the docks boatman (Wiki maps; the boatman
+# as his post-Giant Dwarf self so Travel works without that quest).
+[[spawn]]
+npc = 'dwarfrock_ferryman2'
+coords = '0_44_158_39_32'
+
+[[spawn]]
+npc = 'dwarf_city_boatman_mines_postquest'
+coords = '0_44_158_26_17'

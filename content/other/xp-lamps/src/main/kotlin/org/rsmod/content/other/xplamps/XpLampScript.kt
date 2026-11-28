@@ -107,6 +107,8 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.mba_lamp) { 500.0 },
                 // The Ides of Milk (Gillie Groats): 1,000 XP (OSRS limits it to combat skills).
                 Lamp(LampObjs.cowboss_lamp) { 1_000.0 },
+                // Client of Kourend (two from Veos): 500 XP each in any skill.
+                Lamp(LampObjs.veos_lamp) { 500.0 },
             )
     }
 }
@@ -160,6 +162,7 @@ internal object LampObjs : ObjReferences() {
     val cluequest_lamp = find("cluequest_lamp")
     val mba_lamp = find("mba_lamp")
     val cowboss_lamp = find("cowboss_reward_lamp")
+    val veos_lamp = find("veos_lamp")
 }
 
 internal object LampVarps : VarpReferences() {
