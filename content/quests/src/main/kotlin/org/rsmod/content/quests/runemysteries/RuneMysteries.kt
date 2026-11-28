@@ -45,6 +45,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         for (sedridor in RuneMysteriesNpcs.sedridors) {
             with(QuestTalk) { default(npcTypes, sedridor) { talkSedridor(it) } }
         }
+        // We spawn the op-less base `head_wizard`: its clicks arrive on the base id, so forward
+        // them to the variants' conversations (Rune Mysteries, Temple of the Eye...).
+        with(QuestTalk) { forwardBase(npcTypes, RuneMysteriesNpcs.head_wizard, RuneMysteriesNpcs.sedridors[0]) }
         val aubury = RuneMysteriesNpcs.aubury
         onOpNpcU(aubury, RuneMysteriesObjs.research_package) { auburyStep(it.npc) }
         onOpNpcU(aubury, RuneMysteriesObjs.research_notes) { auburyStep(it.npc) }
@@ -203,6 +206,7 @@ internal object RuneMysteriesNpcs : NpcReferences() {
 
     /** The spawned head_wizard is a multinpc; its variants carry Talk-to. */
     val sedridors = listOf(find("head_wizard_1op"), find("head_wizard_2op"))
+    val head_wizard = find("head_wizard")
 }
 
 internal object RuneMysteriesObjs : ObjReferences() {
