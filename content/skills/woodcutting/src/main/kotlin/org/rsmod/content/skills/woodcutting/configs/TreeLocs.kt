@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.type.editors.loc.LocEditor
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams.success_rates
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.game.type.loc.LocType
@@ -92,6 +93,40 @@ internal object WoodcuttingTrees : LocEditor() {
         yew(trees.yewtree_update, stumps.yew_stump_40757)
         yew(trees.tree_yew_default01, stumps.yew_stump_42392)
         yew(trees.deadman_yewtree_insurancestall, stumps.yew_stump_9714)
+        // Sailing-era hardwoods (OSRS Wiki "Jatoba tree", "Camphor tree", "Ironwood tree",
+        // "Rosewood tree", and the Woodcutting despawn/respawn table).
+        hardwood(trees.jatoba_tree, stumps.jatoba_stump, HardwoodObjs.jatoba_logs, 40, 92.0, despawn = 50, respawn = 15)
+        hardwood(trees.camphor_tree, stumps.camphor_stump, HardwoodObjs.camphor_logs, 66, 143.5, despawn = 200, respawn = 100)
+        hardwood(trees.ironwood_tree, stumps.ironwood_stump, HardwoodObjs.ironwood_logs, 80, 175.0, despawn = 400, respawn = 200)
+        hardwood(trees.rosewood_tree, stumps.rosewood_stump, HardwoodObjs.rosewood_logs, 92, 212.5, despawn = 458, respawn = 205)
+    }
+
+    /**
+     * Wiki levels, xp and despawn ticks (camphor 200, ironwood 400, rosewood 458); respawn from the
+     * Wiki table (8.4s, 59.4s, 1m59.4s, 2m3s). Authored: jatoba despawn 50 (not on the Wiki, uses
+     * the willow/teak value), and every tree reuses maple_tree_axes because no new enum symbols are
+     * allowed. That is the Wiki's exact jatoba chart and close to camphor; ironwood and rosewood
+     * cut about 15-30% faster than their Wiki charts.
+     */
+    private fun hardwood(
+        type: LocType,
+        stump: LocType,
+        logs: ObjType,
+        level: Int,
+        xp: Double,
+        despawn: Int,
+        respawn: Int,
+    ) {
+        edit(type) {
+            contentGroup = content.tree
+            param[params.despawn_time] = despawn
+            param[params.respawn_time] = respawn
+            param[params.levelrequire] = level
+            param[params.skill_xp] = PlayerStatMap.toFineXP(xp).toInt()
+            param[params.skill_productitem] = logs
+            param[params.next_loc_stage] = stump
+            param[success_rates] = axe_enums.maple_tree_axes
+        }
     }
 
     private fun regular(type: LocType, stump: LocType, logs: ObjType = objs.logs) {
@@ -347,6 +382,17 @@ internal object TreeLocs : LocReferences() {
     val yewtree_update = find("yewtree_update")
     val tree_yew_default01 = find("tree_yew_default01")
     val deadman_yewtree_insurancestall = find("deadman_yewtree_insurancestall")
+    val jatoba_tree = find("jatoba_tree")
+    val camphor_tree = find("camphor_tree")
+    val ironwood_tree = find("ironwood_tree")
+    val rosewood_tree = find("rosewood_tree")
+}
+
+internal object HardwoodObjs : ObjReferences() {
+    val jatoba_logs = find("jatoba_logs")
+    val camphor_logs = find("camphor_logs")
+    val ironwood_logs = find("ironwood_logs")
+    val rosewood_logs = find("rosewood_logs")
 }
 
 internal object StumpLocs : LocReferences() {
@@ -404,4 +450,8 @@ internal object StumpLocs : LocReferences() {
     val yew_stump_40757 = find("yewtree_update_stump")
     val yew_stump_42392 = find("tree_yew_stump01")
     val yew_stump_9714 = find("yew_tree_stump_new")
+    val jatoba_stump = find("jatoba_tree_stump")
+    val camphor_stump = find("camphor_tree_update_stump")
+    val ironwood_stump = find("ironwood_tree_update_stump")
+    val rosewood_stump = find("rosewood_tree_update_stump")
 }
