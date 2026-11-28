@@ -27,6 +27,10 @@ internal object FarmingObjs : ObjReferences() {
     val plantpot = find("plantpot_empty")
     val magic_secateurs = find("fairy_enchanted_secateurs")
 
+    /** Enlightened Journey: Auguste's willow sapling and the branches a farmed willow grows. */
+    val auguste_sapling = find("zep_plantpot_willow_sapling")
+    val willow_branch = find("willow_branch")
+
     /** Watering cans by charges remaining (index 0 = empty). */
     val watering_cans: List<ObjType> = (0..8).map { find("watering_can_$it") }
 
@@ -95,6 +99,11 @@ internal object FarmingVarBits : VarBitReferences() {
         (FarmingData.patches.map { it.transmit } + FarmingData.bins.map { it.transmit })
             .distinct()
             .associateWith { find(it) }
+}
+
+/** Enlightened Journey's "Auguste's sapling planted" flag (he won't sell another after this). */
+internal object FarmingQuestVarBits : VarBitReferences() {
+    val zep_sapling_check = find("zep_sapling_check")
 }
 
 internal object FarmingTimers : TimerReferences() {

@@ -7303,7 +7303,7 @@ coords = '0_43_51_43_15'
 
 # Auguste
 [[spawn]]
-npc = 'zep_multi_piccard'
+npc = 'zep_piccard'
 coords = '0_43_52_58_28'
 
 # Francis

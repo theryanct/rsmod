@@ -1,0 +1,103 @@
+# Generated from the OSRS Wiki page "Transcript:Auguste" by tools/quests/transcript_to_dialogue.py
+0	section	Before Enlightened Journey
+1	cond	Without the requirements:
+2	line	Auguste	Greetings!
+2	line	Player	What are you doing?
+2	line	Auguste	Ah, it's a secret I'm afraid.
+2	box	You do not meet all of the requirements to start the Enlightened Journey quest.
+1	line	Auguste	Greetings! Would you like to be my number one accomplice? I mean, assistant?
+1	line	Player	Who are you?
+1	line	Auguste	I am Auguste. I am going to be the first balloonist in all of Gielinor!
+1	line	Player	Balloo-what? I thought only monks lived on Entrana.
+1	line	Auguste	Well, they do... I was a monk. But I'm so sick of living on this island! I want to explore new frontiers!
+1	line	Player	And go where no man has gone before?
+1	line	Auguste	Maybe! That sounds good. I was thinking just over to Taverley, though.
+1	line	Player	Why not take the boat then?
+1	line	Auguste	Ugh! Ocean! Don't talk to me about the ocean...oh dear...I feel ill.
+1	line	Player	Whoa, ok, no ocean. How exactly are you going to get off the island, then?
+1	line	Auguste	I have devised a new way to travel. But I need an assistant balloonist to help me build my design.
+1	line	Auguste	Are you an experienced adventurer willing to help me?
+1	select	Start the Enlightened Journey quest?
+1	option	Yes.
+2	line	Player	Yes! Sign me up.
+2	line	Auguste	Wonderful! Let's get started.
+2	line	Player	Wait, I still don't know exactly what we're doing.
+2	line	Auguste	Of course, of course, how foolish of me. Well, we are going to make a balloon.
+2	line	Player	Which is what exactly?
+2	line	Auguste	Let me show you!
+2	action	
+1	option	No.
+2	line	Player	I don't think so.
+2	line	Auguste	Oh, never mind then.
+2	action	end
+0	section	Initial dialogue after Enlightened Journey
+1	line	Auguste	Hello, {player}. It is good to see you again. My enterprise has grown since we last met. I've expanded all over Gielinor!
+1	line	Auguste	If you'd like to go to a new location, you will have to help fly the balloon again. Some of the routes are very dangerous!
+1	line	Auguste	But each route you complete will earn you Firemaking experience.
+1	line	Auguste	Once you've opened a route, it only costs 1 log of the corresponding type to travel there again, from any location you've already opened!
+1	line	Auguste	I have also hired assistants to watch over the balloons at each new location we go to. They will help you get where you want to go.
+1	line	Auguste	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	select	Select an Option
+1	option	Yes.
+2	action	
+1	option	No.
+2	line	Player	No.
+2	action	end
+1	option	Could you tell me how to make an origami balloon?
+2	line	Player	Could you tell me how to make an origami balloon?
+2	line	Auguste	First, use the papyrus on the ball of wool. The papyrus is folded into an origami box and the yarn will support the heat source.
+2	line	Auguste	Next, add the unlit candle to the balloon structure. It will act as the heat source.
+2	line	Auguste	Now you have an origami balloon!
+2	line	Auguste	If you use your origami balloon with any dye, you can change the colour.
+2	line	Auguste	You can release the balloon and watch it float in the air, just use a tinderbox on it.
+2	action	end
+1	option	Could you replace some items for me?
+2	cond	If the bomber cap has not been lost:
+1	line	Auguste	You still seem to have your cap.
+3	action	continues
+2	cond	If the bomber cap has been lost but there is no free inventory space:
+3	line	Auguste	You don't have enough free space for your cap.
+3	action	continues
+2	cond	If the bomber cap has been lost:
+3	line	Auguste	Here's your cap. Try to keep better track of it.
+3	action	continues
+2	cond	If the bomber jacket has not been lost:
+3	line	Auguste	You don't need a new jacket; you still have your original one.
+3	action	continues
+2	cond	If the bomber jacket has been lost but there is no free inventory space:
+3	line	Auguste	You don't have enough free space for your jacket.
+3	action	end
+2	cond	If the bomber jacket has been lost:
+3	line	Auguste	Here's your jacket, to keep you warm during flight.
+3	action	continues
+1	option	Could you combine my cap and goggles?
+2	line	Auguste	There you go! You look like a true airship pilot now.
+2	action	end
+2	cond	If the player is wearing them:
+3	line	Auguste	I can't combine them if you are wearing them.
+3	action	end
+2	cond	If the player doesn't have space for the cap and goggles:
+3	line	Auguste	You don't have enough free space for the cap and goggles.
+3	action	end
+1	option	What motivates you?
+2	line	Player	What motivates you to do all of this?
+2	line	Auguste	Well...
+2	line	Auguste	What we leave behind is not as important as how we've lived.
+2	line	Player	Wise words.
+2	line	Auguste	That's what I think, anyway.
+2	action	end
+0	section	Subsequent dialogues after Enlightened Journey
+1	line	Auguste	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	select	Select an Option
+1	option	Yes.
+2	action	above
+1	option	No.
+2	action	above
+1	option	Could you tell me how to make an origami balloon?
+2	action	above
+1	option	Could you replace some items for me?
+2	action	above
+1	option	Could you combine my cap and goggles?
+2	action	above
+1	option	What motivates you?
+2	action	above

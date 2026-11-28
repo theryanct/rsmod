@@ -1,0 +1,28 @@
+# Generated from the OSRS Wiki page "Transcript:Assistant Stan" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Assistant Stan	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	option	Yes.
+2	action	
+2	cond	If the player does not have the required logs
+3	action	You need 1 [type] logs to make this trip.
+3	action	end
+2	cond	If the player attempts to fly to Entrana:
+3	line	Assistant Stan	Weapons are not allowed on Entrana. I must search you first.
+3	box	You are quickly searched.
+3	cond	If the player has weapons or amour on them:
+4	line	Assistant Stan	I'm sorry, no weapons or armour may be worn to Entrana. Come back when you have laid them down.
+4	action	end
+3	cond	If the player does not have weapons or armour on them:
+4	action	end
+1	option	No.
+2	line	Player	No.
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Assistant Stan	I am Stan. Auguste hired me to look after this balloon. I make sure people are prepared to fly.
+2	line	Assistant Stan	Do you want to use the balloon?
+2	option	Yes.
+3	action	above
+2	option	No.
+3	line	Player	No.
+3	action	end
