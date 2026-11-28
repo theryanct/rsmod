@@ -5,6 +5,7 @@
 set -u
 log=${1:-boot.log}
 timeout=${BOOT_TIMEOUT:-600}
+mkdir -p .data/logs .data/saves  # the -Xlog:gc file target must exist
 ./server/app/build/install/app/bin/app >"$log" 2>&1 &
 pid=$!
 for ((t = 0; t < timeout; t += 3)); do
@@ -17,6 +18,7 @@ for ((t = 0; t < timeout; t += 3)); do
     || ! kill -0 "$pid" 2>/dev/null; then
     echo "BOOT FAILED after ${t}s"
     grep -nE 'Exception|Caused by|already registered|at org\.rsmod\.content' "$log" | head -40
+    echo "--- tail ---"; tail -25 "$log"
     kill "$pid" 2>/dev/null
     exit 1
   fi
