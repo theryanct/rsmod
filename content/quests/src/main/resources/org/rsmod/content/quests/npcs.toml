@@ -1797,3 +1797,18 @@ coords = '0_54_153_46_41'
 [[spawn]]
 npc = 'chronozon'
 coords = '0_48_155_15_17'
+
+# My Arm's Big Adventure: My Arm in Burntmeat's kitchen (multinpc base; shows at myarm 20-70).
+[[spawn]]
+npc = 'myarm_multi_kitchen'
+coords = '1_44_157_27_6'
+
+# My Arm's Big Adventure: My Arm just east of Jiminua's Jungle Store (multinpc bases; shows at
+# myarm 160, then 170-210).
+[[spawn]]
+npc = 'myarm_multi_brimhaven'
+coords = '0_43_48_23_50'
+
+[[spawn]]
+npc = 'myarm_multi_village'
+coords = '0_43_48_23_50'

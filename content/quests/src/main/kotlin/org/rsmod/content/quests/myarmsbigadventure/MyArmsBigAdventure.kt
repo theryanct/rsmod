@@ -1,0 +1,908 @@
+package org.rsmod.content.quests.myarmsbigadventure
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.interact.NpcUDefaultEvents
+import org.rsmod.api.player.events.interact.NpcUEvents
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onHeldOpLabel
+import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * My Arm's Big Adventure (OSRS Wiki). Cache quest varbit `myarm` (myarm_quest bits 0-9), end state
+ * 320 (quest dbrow `quest_myarmsbigadventure`). Needs Eadgar's Ruse, The Feud and Jungle Potion, 29
+ * Farming (boostable) and 10 Woodcutting; 1 QP, 10,000 Herblore xp, 5,000 Farming xp (plus 315 as
+ * My Arm harvests), 29 burnt meat and the roof herb patch (the patch itself is skilling's; this
+ * only sets the quest state it checks). The stage values follow the cache npc multis: the kitchen
+ * My Arm (`myarm_multi_kitchen`) shows at 20-70, the one east of Jiminua's store
+ * (`myarm_multi_brimhaven`) at 160 and the village one (`myarm_multi_village`) at 170-210; the
+ * roof My Arm is the companion `myarm_fixed`. Stages:
+ * - 20 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming; 30 My Arm
+ *   wants the goutweedy lump from the cooking pot on Death Plateau (use a bucket on it: 40); give it
+ *   to My Arm (talk or use it on him), who leads you to the roof (90).
+ * - 90 My Arm gives you Farmer Gricoller's farming manual (100); read it and talk to him (110): 3
+ *   ugthanki dung (The Feud's camel dung) and 7 supercompost used on his patch with a spade
+ *   (varbits `myarm_dung` / `myarm_supercompost`; the patch loc follows `myarm_fakepatch`) treats it
+ *   (120).
+ * - 120 My Arm wants to see Murcaily: Captain Barnaby's ship (150 if you decline) lands you in
+ *   Brimhaven (160); My Arm waits east of Jiminua's store (170); Murcaily gives the hardy gout
+ *   tubers and you sail back to Ardougne (220).
+ * - 220 On the roof: give My Arm a rake (240), the tubers (`myarm_tubers`), a seed dibber (250,
+ *   the drunken dwarf), then supercompost, ultracompost or plant cure: the goutweed grows and a baby
+ *   roc attacks (260); killing it brings the giant roc (270); dead (280); My Arm wants a spade (290),
+ *   harvests (300); Burntmeat's reward (310); My Arm's secret about herbs completes it (320).
+ *
+ * Simplified: the cutscenes are dialogue plus teleports (roof, Brimhaven docks, Ardougne docks);
+ * the Ardougne docks visit is folded into talking to My Arm (Captain Barnaby speaks in the same
+ * conversation); Tai Bwo Wannai Cleanup isn't built, so the 60% favour requirement and deduction
+ * are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
+ * he is visible); the crop never sickens and the compost/plant cure step just finishes it; the rake
+ * never breaks; My Arm keeps no tools (you keep them); the Burntmeat cutscene can't be interrupted.
+ * The rocs are per-player fighters like The Feud's (others can see them). Items used on My Arm while
+ * the quest is inactive go on to the companion storage (Companions owns `myarm_fixed`'s Talk-to
+ * default and its item-on-npc default). Lines marked "Authored (not Wiki)" fill gaps.
+ */
+class MyArmsBigAdventure
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
+    private val npcRepo: NpcRepository,
+    private val xpMods: XpModifiers,
+    private val aiInteractions: AiPlayerInteractions,
+    private val launcher: ProtectedAccessLauncher,
+) : PluginScript() {
+    private val dialogue by lazy { QuestDialogue.load(MyArmsBigAdventure::class.java, "my_arms_big_adventure") }
+
+    private val babyRocs = HashMap<Int, Npc>()
+    private val giantRocs = HashMap<Int, Npc>()
+    private var manualReadable = true
+
+    private val speakers by lazy {
+        mapOf(
+            "My Arm" to MabaNpcs.my_arm,
+            "Adventurer" to MabaNpcs.adventurer,
+            "Captain Barnaby" to MabaNpcs.barnaby,
+            "Qutiedoll" to MabaNpcs.qutiedoll,
+            "Jagdakobo" to MabaNpcs.jagbakoba,
+            "Drunken dwarf" to MabaNpcs.drunken_dwarf,
+            "Unnamed troll child" to MabaNpcs.troll_child,
+            "Tool leprechaun" to MabaNpcs.leprechaun,
+        )
+    }
+
+    override fun ScriptContext.startup() {
+        with(QuestTalk) {
+            // Eadgar's Ruse owns Burntmeat's default conversation.
+            register(npcTypes, MabaNpcs.burntmeat, MY_ARMS_BIG_ADVENTURE, wants = { player.isQuestComplete(EADGARS_RUSE) }) {
+                talkBurntmeat(it)
+            }
+            // Companions owns the roof My Arm's default (post-quest companion) conversation.
+            register(npcTypes, MabaNpcs.my_arm, MY_ARMS_BIG_ADVENTURE, wants = { state in STARTED until COMPLETE }) {
+                talkMyArm(it)
+            }
+        }
+        // The other My Arms are multis whose child is `myarm_fixed`: the op resolves through the child's
+        // Talk-to (bound above) but publishes on the base id, so bind each base's op1 directly.
+        for (base in MabaNpcs.my_arm_multis) onOpNpc1(base) { talkMyArm(it.npc) }
+        onOpNpc1(MabaNpcs.murcaily) { talkMurcaily(it.npc) }
+
+        // Items used on any My Arm resolve on the child `myarm_fixed`.
+        for (obj in MabaObjs.given) onOpNpcU(MabaNpcs.my_arm, obj) { itemOnMyArm(it) }
+
+        onOpLocU(MabaLocs.cooking_pot, MabaObjs.bucket) { bucketOnPot() }
+
+        onOpLocU(MabaLocs.soil_untreated, MabaObjs.dung) { dungOnPatch() }
+        onOpLocU(MabaLocs.soil_untreated, MabaObjs.supercompost) { supercompostOnPatch() }
+        onOpLocU(MabaLocs.soil_untreated, MabaObjs.compost) { talkPatch("Using normal compost or ultracompost on the patch") }
+        onOpLocU(MabaLocs.soil_untreated, MabaObjs.ultracompost) { talkPatch("Using normal compost or ultracompost on the patch") }
+        onOpLocU(MabaLocs.soil_untreated) { talkPatch("Using an irrelevant item on the patch") }
+        onOpLocU(MabaLocs.soil_treated) { talk(null, "Using an item on the patch after adding enough compost and dung") }
+        bindLoc(MabaLocs.goutweed, "Pick") { pickGoutweed() }
+
+        bindLoc(MabaLocs.cave_ladder, "Climb-up") { climbToRoof() }
+        bindLoc(MabaLocs.roof_ladder, "Climb-down") { telejump(CAVE_LANDING) }
+
+        // If another script owns the manual's Read, carrying it counts as having read it.
+        manualReadable = onHeldOpLabel(objTypes, MabaObjs.manual, "Read") { readManual() }
+
+        onEvent<NpcKilledEvent> { rocKilled(this) }
+    }
+
+    private fun ScriptContext.bindLoc(
+        loc: LocType,
+        label: String,
+        action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
+    ) {
+        check(onLocOpLabel(locTypes, loc, label, action)) {
+            "My Arm's Big Adventure: ${loc.internalName} has no $label"
+        }
+    }
+
+    /* Vars */
+
+    private val ProtectedAccess.state: Int
+        get() = player.questState(MY_ARMS_BIG_ADVENTURE)
+
+    private fun ProtectedAccess.setStage(stage: Int) = player.setQuestState(MY_ARMS_BIG_ADVENTURE, stage)
+
+    private fun ProtectedAccess.flag(bit: Int): Boolean = player.vars[MabaVarps.progress] and bit != 0
+
+    private fun ProtectedAccess.setFlag(bit: Int) {
+        VarPlayerIntMapSetter.set(player, MabaVarps.progress, player.vars[MabaVarps.progress] or bit)
+    }
+
+    private fun Player.setBit(varbit: VarBitType, value: Int) =
+        VarPlayerIntMapSetter.set(this, varbit, value)
+
+    private fun ProtectedAccess.setPatch(value: Int) = player.setBit(MabaVarBits.fakepatch, value)
+
+    private fun ProtectedAccess.wears(obj: ObjType): Boolean = invTotal(worn, obj) > 0
+
+    private fun ProtectedAccess.has(obj: ObjType): Boolean = carries(obj) || wears(obj)
+
+    private fun ProtectedAccess.xp(stat: StatType, amount: Double) {
+        statAdvance(stat, amount * xpMods.get(player, stat))
+    }
+
+    private suspend fun ProtectedAccess.talk(
+        npc: Npc?,
+        section: String,
+        hooks: SimpleQuestHooks = SimpleQuestHooks(),
+    ) = runQuestSection(npc, dialogue, section, hooks, speakers)
+
+    /* Burntmeat */
+
+    private fun ProtectedAccess.meetsRequirements(): Boolean =
+        player.isQuestComplete(EADGARS_RUSE) &&
+            player.isQuestComplete(THE_FEUD) &&
+            player.isQuestComplete(JUNGLE_POTION) &&
+            stat(stats.farming) >= FARMING_LEVEL &&
+            statBase(stats.woodcutting) >= WOODCUTTING_LEVEL
+
+    private suspend fun ProtectedAccess.talkBurntmeat(npc: Npc) {
+        when (state) {
+            0 ->
+                if (!meetsRequirements()) {
+                    talk(npc, "Talking to Burntmeat without meeting the requirements")
+                } else {
+                    val hooks =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    "If the player has completed Swan Song:" to { false },
+                                    "If the player has not completed Swan Song:" to { true },
+                                ),
+                            options = mapOf("Yes." to { if (state == 0) setStage(STARTED) }),
+                        )
+                    talk(npc, "Talking to Burntmeat", hooks)
+                }
+            STARTED -> talk(npc, "Talking to Burntmeat after agreeing to help My Arm")
+            FETCH_LUMP -> {
+                val boots = has(MabaObjs.climbing_boots) || has(MabaObjs.climbing_boots_g)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has climbing boots:" to { boots },
+                                "If the player doesn't have climbing boots:" to { !boots },
+                            )
+                    )
+                talk(npc, "Talking to Burntmeat after talking to My Arm", hooks)
+            }
+            HAVE_LUMP -> talk(npc, "Talking to Burntmeat after obtaining the goutweedy lump")
+            HARVESTED -> rewardBurntmeat(npc)
+            in REWARDED..COMPLETE -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has completed Gertrude's Cat:" to { player.isQuestComplete(GERTRUDES_CAT) },
+                                "If the player has played Pest Control:" to { false },
+                            )
+                    )
+                talk(npc, "Talking to Burntmeat again", hooks)
+            }
+            else -> talk(npc, "Talking to Burntmeat after My Arm eats the goutweedy lump")
+        }
+    }
+
+    private suspend fun ProtectedAccess.rewardBurntmeat(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                actions =
+                    mapOf(
+                        "burnt meat given" to {
+                            if (state == HARVESTED) {
+                                setStage(REWARDED)
+                                repeat(BURNT_MEAT) { invAddOrDrop(objRepo, MabaObjs.burnt_meat) }
+                            }
+                        }
+                    )
+            )
+        talk(npc, "Talking to Burntmeat (2)", hooks)
+    }
+
+    /* My Arm */
+
+    private suspend fun ProtectedAccess.talkMyArm(npc: Npc) {
+        when (state) {
+            STARTED -> {
+                val tuber = carries(MabaObjs.gout_tuber)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If My Arm has recently spoken to another player:" to { false },
+                                "If My Arm has not recently spoken to another player:" to { true },
+                                "If the player has a gout tuber:" to { tuber },
+                                "If the player doesn't have a gout tuber:" to { !tuber },
+                            )
+                    )
+                talk(npc, "Talking to My Arm", hooks)
+                if (state == STARTED) setStage(FETCH_LUMP)
+            }
+            FETCH_LUMP,
+            HAVE_LUMP ->
+                if (carries(MabaObjs.lump)) giveLump(npc) else talk(npc, "Talking to My Arm again")
+            ROOF -> {
+                val dung = carries(MabaObjs.dung)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has Ugthanki dung:" to { dung },
+                                "If the player doesn't have Ugthanki dung:" to { !dung },
+                            ),
+                        actions = mapOf("manual given" to { giveManual() }),
+                    )
+                talk(npc, "Talking to My Arm on the roof", hooks)
+            }
+            MANUAL ->
+                when {
+                    flag(MANUAL_READ) || (!manualReadable && has(MabaObjs.manual)) -> fertiliserTalk(npc)
+                    has(MabaObjs.manual) -> talk(npc, "Talking to My Arm again before reading the manual")
+                    else ->
+                        talk(
+                            npc,
+                            "Talking to My Arm after losing the manual",
+                            SimpleQuestHooks(actions = mapOf("manual given" to { giveManual() })),
+                        )
+                }
+            FERTILISE -> talk(npc, "Talking to My Arm after being told to fetch camel dung")
+            TREATED -> {
+                val tuber = carries(MabaObjs.gout_tuber)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has a gout tuber:" to { tuber },
+                                "If the player doesn't have a gout tuber:" to { !tuber },
+                            )
+                    )
+                talk(npc, "Talking to My Arm after treating the patch", hooks)
+                if (state == TREATED) setStage(TRIP)
+                askBarnaby()
+            }
+            TRIP -> {
+                talk(npc, "Talking to My Arm at Ardougne docks")
+                askBarnaby()
+            }
+            BRIMHAVEN -> {
+                talk(npc, "Talking to My Arm outside Tai Bwo Wannai")
+                if (state == BRIMHAVEN) setStage(MURCAILY)
+            }
+            MURCAILY -> talk(npc, "Talking to My Arm again (2)")
+            ARDOUGNE -> {
+                talk(npc, "Talking to My Arm at the patch")
+                if (state == ARDOUGNE) {
+                    setStage(WEEDS)
+                    setPatch(PATCH_WEEDS)
+                }
+            }
+            WEEDS -> talk(npc, "Talking to My Arm before weeding")
+            WEEDED -> {
+                val given = player.vars[MabaVarBits.tubers] != 0
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If My Arm was not given the hardy gout tubers:" to { !given },
+                                "If My Arm was given the hardy gout tubers:" to { given },
+                            )
+                    )
+                talk(npc, "Talking to My Arm after weeding", hooks)
+            }
+            PLANTED ->
+                startDialogue(npc) {
+                    // Authored (not Wiki).
+                    chatNpc(neutral, "Da goutweed growin'! You give me somefing to make it big an' strong, yah?")
+                }
+            BABY_ROC -> {
+                startDialogue(npc) { chatNpc(neutral, "It gonna eat da goutweed - kill it, quick!") }
+                spawnRoc(babyRocs, MabaNpcs.baby_roc, BABY_ROC_TILE)
+            }
+            GIANT_ROC -> {
+                startDialogue(npc) { chatNpc(neutral, "Dat birdie behind you.") }
+                spawnRoc(giantRocs, MabaNpcs.giant_roc, GIANT_ROC_TILE)
+            }
+            ROC_DEAD,
+            HARVEST -> {
+                talk(npc, "Talking to My Arm after defeating the giant roc")
+                if (state == ROC_DEAD) setStage(HARVEST)
+            }
+            HARVESTED -> talk(npc, "Talking to My Arm again before talking to Burntmeat")
+            REWARDED -> finishQuest(npc)
+            else -> // Authored (not Wiki): stages without a My Arm conversation (e.g. 0).
+                startDialogue(npc) { chatNpc(neutral, "My Arm busy. Go 'way, diddy human.") }
+        }
+    }
+
+    private fun ProtectedAccess.giveManual() {
+        if (!has(MabaObjs.manual)) invAddOrDrop(objRepo, MabaObjs.manual)
+        if (state == ROOF) setStage(MANUAL)
+    }
+
+    private suspend fun ProtectedAccess.readManual() {
+        // Authored (not Wiki): the manual's text isn't in the transcript.
+        startDialogue {
+            mesbox(
+                "You read the section on preparing mountain soil: mix three buckets of camel dung and seven buckets of " +
+                    "supercompost into the soil."
+            )
+        }
+        if (state >= MANUAL) setFlag(MANUAL_READ)
+    }
+
+    private suspend fun ProtectedAccess.fertiliserTalk(npc: Npc) {
+        val dung = carries(MabaObjs.dung, DUNG_NEEDED)
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player has 3 ugthanki dung:" to { dung },
+                        "If the player doesn't have 3 ugthanki dung:" to { !dung },
+                        "If the player is wearing a camulet:" to { wears(MabaObjs.camulet) },
+                        "If the player has a camulet in their inventory:" to { carries(MabaObjs.camulet) },
+                        "If the player has a camulet in the bank:" to { false },
+                        "If the player has completed Enakhra's Lament and doesn't have their camulet:" to { false },
+                        "If the player has not completed Enakhra's Lament:" to { true },
+                    )
+            )
+        talk(npc, "Talking to My Arm again after reading the manual", hooks)
+        if (state == MANUAL) setStage(FERTILISE)
+    }
+
+    private suspend fun ProtectedAccess.giveLump(npc: Npc) {
+        val handing = state in FETCH_LUMP..HAVE_LUMP
+        val hooks =
+            SimpleQuestHooks(
+                actions =
+                    mapOf(
+                        "lump eaten" to {
+                            // Set the stage with the deletion so walking away can't lose the lump.
+                            if (state in FETCH_LUMP..HAVE_LUMP) {
+                                invDel(inv, MabaObjs.lump)
+                                setStage(ROOF)
+                            }
+                        }
+                    )
+            )
+        talk(npc, "Giving the goutweedy lump to My Arm", hooks)
+        if (handing && state == ROOF) telejump(ROOF_LANDING)
+    }
+
+    /* Captain Barnaby and Karamja */
+
+    private suspend fun ProtectedAccess.askBarnaby() {
+        var sail = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player has started Swan Song:" to { false },
+                        "If the player has not started Swan Song:" to { true },
+                    ),
+                options = mapOf("That is My Arm. We'd like to go to Karamja." to { sail = true }),
+            )
+        talk(null, "Asking Captain Barnaby for passage", hooks)
+        if (!sail || state != TRIP) return
+        setStage(BRIMHAVEN)
+        // Simplified: Tai Bwo Wannai Cleanup isn't built, so Murcaily's multi var may still be unset.
+        if (player.vars[MabaVarBits.chat_murc] == 0) player.setBit(MabaVarBits.chat_murc, 1)
+        telejump(BRIMHAVEN_DOCK)
+    }
+
+    private suspend fun ProtectedAccess.talkMurcaily(npc: Npc) {
+        when (state) {
+            BRIMHAVEN -> talk(npc, "Talking to Murcaily before talking to My Arm")
+            MURCAILY -> askMurcaily(npc)
+            else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
+        }
+    }
+
+    private suspend fun ProtectedAccess.askMurcaily(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        // Simplified: no Tai Bwo Wannai favour; Murcaily always has enough.
+                        "If the player has enough favour:" to { true },
+                        "If the player doesn't have enough favour:" to { false },
+                        "If the player's inventory is full:" to { inv.isFull() && !carries(MabaObjs.tubers) },
+                        "If the player's inventory isn't full:" to { !inv.isFull() || carries(MabaObjs.tubers) },
+                        "If the player has the hardy gout tubers:" to { carries(MabaObjs.tubers) },
+                        "If the player doesn't have the hardy gout tubers:" to { !carries(MabaObjs.tubers) },
+                    ),
+                boxes =
+                    mapOf(
+                        "Murcaily has given you a hardy gout tuber." to {
+                            if (!carries(MabaObjs.tubers)) invAddOrDrop(objRepo, MabaObjs.tubers)
+                            false
+                        }
+                    ),
+                // Simplified: player-owned houses aren't tracked; the default house location.
+                rewrites = { it.replace("[location of player-owned house]", "Rimmington") },
+            )
+        val section =
+            if (flag(MURCAILY_ASKED)) {
+                "Talking to Murcaily again after previously lacking favour or inventory space"
+            } else {
+                "Talking to Murcaily after talking to My Arm"
+            }
+        talk(npc, section, hooks)
+        when {
+            state != MURCAILY -> return
+            carries(MabaObjs.tubers) -> {
+                setStage(ARDOUGNE)
+                telejump(ARDOUGNE_DOCK)
+            }
+            else -> setFlag(MURCAILY_ASKED)
+        }
+    }
+
+    /* Death Plateau */
+
+    private suspend fun ProtectedAccess.bucketOnPot() {
+        if (state in FETCH_LUMP..HAVE_LUMP && !carries(MabaObjs.lump)) {
+            val hooks = SimpleQuestHooks(actions = mapOf("lump found" to { invAddOrDrop(objRepo, MabaObjs.lump) }))
+            talk(null, "Obtaining the goutweedy lump", hooks)
+            if (state == FETCH_LUMP) setStage(HAVE_LUMP)
+            return
+        }
+        talk(null, "Attempting to scoop from the pot again")
+    }
+
+    /* The roof patch */
+
+    private suspend fun ProtectedAccess.talkPatch(section: String) {
+        if (state != FERTILISE) {
+            talk(null, "Using an irrelevant item on the patch")
+            return
+        }
+        talk(null, section)
+    }
+
+    private suspend fun ProtectedAccess.dungOnPatch() {
+        val added = player.vars[MabaVarBits.dung]
+        when {
+            state != FERTILISE -> talk(null, "Using an irrelevant item on the patch")
+            added >= DUNG_NEEDED -> talk(null, "Adding more ugthanki dung than needed")
+            !carries(MabaObjs.spade) -> talk(null, "Using ugthanki dung on the patch without a spade")
+            else -> {
+                invReplace(inv, MabaObjs.dung, 1, MabaObjs.bucket)
+                player.setBit(MabaVarBits.dung, added + 1)
+                if (added + 1 == DUNG_NEEDED) {
+                    talk(null, "Adding the last ugthanki dung to the patch")
+                } else {
+                    mes("You dig the dung into the soil.") // Authored (not Wiki).
+                }
+                checkTreated()
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.supercompostOnPatch() {
+        val added = player.vars[MabaVarBits.supercompost]
+        when {
+            state != FERTILISE -> talk(null, "Using an irrelevant item on the patch")
+            added >= SUPERCOMPOST_NEEDED -> talk(null, "Adding more supercompost than needed")
+            !carries(MabaObjs.spade) -> talk(null, "Using supercompost on the patch without a spade")
+            else -> {
+                invReplace(inv, MabaObjs.supercompost, 1, MabaObjs.bucket)
+                player.setBit(MabaVarBits.supercompost, added + 1)
+                if (added + 1 == SUPERCOMPOST_NEEDED) {
+                    talk(null, "Adding the last supercompost to the patch")
+                } else {
+                    mes("You dig the supercompost into the soil.") // Authored (not Wiki).
+                }
+                checkTreated()
+            }
+        }
+    }
+
+    private fun ProtectedAccess.checkTreated() {
+        val done =
+            player.vars[MabaVarBits.dung] >= DUNG_NEEDED &&
+                player.vars[MabaVarBits.supercompost] >= SUPERCOMPOST_NEEDED
+        if (!done || state != FERTILISE) return
+        setPatch(PATCH_TREATED)
+        setStage(TREATED)
+    }
+
+    private suspend fun ProtectedAccess.pickGoutweed() {
+        if (state >= COMPLETE) {
+            startDialogue { chatPlayer(neutral, "This is My Arm's problem now.") }
+            return
+        }
+        talk(null, "Attempting to pick the goutweed")
+    }
+
+    /* Giving My Arm the farming items */
+
+    private suspend fun ProtectedAccess.itemOnMyArm(event: NpcUEvents.Op) {
+        if (state !in STARTED until COMPLETE) {
+            // Not ours: the companion storage (or its "not unlocked" line) handles it.
+            publish(NpcUDefaultEvents.OpType(event.npc, event.invSlot, event.objType, npcTypes[MabaNpcs.my_arm]))
+            return
+        }
+        val npc = event.npc
+        val obj = event.objType.id
+        val compost = obj == MabaObjs.supercompost.id || obj == MabaObjs.ultracompost.id || obj == MabaObjs.compost.id
+        when {
+            obj == MabaObjs.lump.id && state in FETCH_LUMP..HAVE_LUMP -> giveLump(npc)
+            obj == MabaObjs.rake_head.id && state in WEEDS..WEEDED -> talk(npc, "Giving rake head")
+            obj == MabaObjs.rake_handle.id && state in WEEDS..WEEDED -> talk(npc, "Giving rake handle")
+            obj == MabaObjs.tubers.id && state in WEEDS..WEEDED && player.vars[MabaVarBits.tubers] == 0 -> {
+                invDel(inv, MabaObjs.tubers)
+                player.setBit(MabaVarBits.tubers, 1)
+                talk(npc, "Giving hardy gout tubers")
+            }
+            state == WEEDS ->
+                when {
+                    obj == MabaObjs.rake.id -> rakePatch()
+                    obj == MabaObjs.dibber.id -> talk(npc, "Giving seed dibber before weeding")
+                    obj == MabaObjs.plant_cure.id -> talk(npc, "Plant cure before weeding")
+                    obj == MabaObjs.spade.id -> talk(npc, "Giving spade before weeding")
+                    compost -> talk(npc, "Giving compost after the patch is already treated")
+                    else -> irrelevant(npc)
+                }
+            state == WEEDED ->
+                when {
+                    obj == MabaObjs.rake.id || obj == MabaObjs.spade.id -> talk(npc, "Giving rake or spade after weeding")
+                    obj == MabaObjs.dibber.id && player.vars[MabaVarBits.tubers] == 0 ->
+                        talk(npc, "Giving seed dibber before tubers")
+                    obj == MabaObjs.dibber.id -> plantTubers(npc)
+                    compost -> talk(npc, "Giving compost after the patch is already treated")
+                    else -> irrelevant(npc)
+                }
+            state == PLANTED &&
+                (obj == MabaObjs.supercompost.id || obj == MabaObjs.ultracompost.id || obj == MabaObjs.plant_cure.id) ->
+                growGoutweed(
+                    when (obj) {
+                        MabaObjs.supercompost.id -> MabaObjs.supercompost
+                        MabaObjs.ultracompost.id -> MabaObjs.ultracompost
+                        else -> MabaObjs.plant_cure
+                    }
+                )
+            state in ROC_DEAD..HARVEST ->
+                if (obj == MabaObjs.spade.id) harvest(npc) else talk(npc, "Giving My Arm an item other than a spade")
+            else -> irrelevant(npc)
+        }
+    }
+
+    private suspend fun ProtectedAccess.irrelevant(npc: Npc) = talk(npc, "Giving an irrelevant item")
+
+    private suspend fun ProtectedAccess.rakePatch() {
+        mes("My Arm rakes the weeds out of the patch.") // Authored (not Wiki).
+        for (stage in RAKE_STAGES) {
+            setPatch(stage)
+            delay(RAKE_TICKS)
+        }
+        setPatch(PATCH_EMPTY)
+        if (state == WEEDS) setStage(WEEDED)
+    }
+
+    private suspend fun ProtectedAccess.plantTubers(npc: Npc) {
+        setStage(PLANTED)
+        setPatch(PATCH_SEED)
+        talk(npc, "After My Arm plants the gout tubers")
+        setPatch(PATCH_GROWING)
+    }
+
+    private suspend fun ProtectedAccess.growGoutweed(obj: ObjType) {
+        if (obj == MabaObjs.plant_cure) invDel(inv, obj) else invReplace(inv, obj, 1, MabaObjs.bucket)
+        mes("My Arm treats the goutweed. It grows big and strong.") // Authored (not Wiki).
+        setPatch(PATCH_GROWN)
+        setStage(BABY_ROC)
+        talk(null, "The birds notice the goutweed")
+        spawnRoc(babyRocs, MabaNpcs.baby_roc, BABY_ROC_TILE)
+    }
+
+    private suspend fun ProtectedAccess.harvest(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                boxes =
+                    mapOf(
+                        "As My Arm harvests his crop, you gain Farming XP." to {
+                            if (state in ROC_DEAD..HARVEST) {
+                                setStage(HARVESTED)
+                                xp(stats.farming, HARVEST_XP)
+                            }
+                            false
+                        }
+                    )
+            )
+        talk(npc, "Giving My Arm a spade", hooks)
+        setPatch(PATCH_EMPTY)
+    }
+
+    private suspend fun ProtectedAccess.finishQuest(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                // completeQuest posts this itself.
+                boxes = mapOf("Congratulations, you've completed a quest: My Arm's Big Adventure" to { true })
+            )
+        talk(npc, "Talking to My Arm after talking to Burntmeat", hooks)
+        if (state != REWARDED) return
+        xp(stats.herblore, HERBLORE_XP)
+        xp(stats.farming, FARMING_XP)
+        // After the quest My Arm keeps the goutweed growing beside the herb patch.
+        setPatch(PATCH_GROWN)
+        completeQuest(MY_ARMS_BIG_ADVENTURE)
+    }
+
+    /* The rocs */
+
+    private fun ProtectedAccess.spawnRoc(rocs: HashMap<Int, Npc>, type: NpcType, at: CoordGrid) {
+        val existing = rocs[player.uid.packed]
+        if (existing != null && existing.isSlotAssigned) {
+            existing.opPlayer2(player, aiInteractions)
+            return
+        }
+        val roc = Npc(npcTypes[type], at)
+        npcRepo.add(roc, FIGHT_TICKS)
+        rocs[player.uid.packed] = roc
+        roc.opPlayer2(player, aiInteractions)
+    }
+
+    private fun rocKilled(event: NpcKilledEvent) {
+        val player = event.hero
+        when (event.npc.type.id) {
+            npcTypes[MabaNpcs.baby_roc].id -> {
+                babyRocs.remove(player.uid.packed)
+                if (player.questState(MY_ARMS_BIG_ADVENTURE) != BABY_ROC) return
+                player.setQuestState(MY_ARMS_BIG_ADVENTURE, GIANT_ROC)
+                launcher.launch(player) {
+                    talk(null, "After killing the baby roc")
+                    spawnRoc(giantRocs, MabaNpcs.giant_roc, GIANT_ROC_TILE)
+                }
+            }
+            npcTypes[MabaNpcs.giant_roc].id -> {
+                giantRocs.remove(player.uid.packed)
+                if (player.questState(MY_ARMS_BIG_ADVENTURE) == GIANT_ROC) {
+                    player.setQuestState(MY_ARMS_BIG_ADVENTURE, ROC_DEAD)
+                }
+            }
+        }
+    }
+
+    /* Getting onto the roof */
+
+    private suspend fun ProtectedAccess.climbToRoof() {
+        if (state < ROOF) {
+            mes("You don't have any reason to go up there.") // Authored (not Wiki).
+            return
+        }
+        telejump(ROOF_LADDER_LANDING)
+    }
+
+    companion object {
+        const val STARTED = 20
+        private const val FETCH_LUMP = 30
+        private const val HAVE_LUMP = 40
+        private const val ROOF = 90
+        private const val MANUAL = 100
+        private const val FERTILISE = 110
+        private const val TREATED = 120
+        private const val TRIP = 150
+        private const val BRIMHAVEN = 160
+        private const val MURCAILY = 170
+        private const val ARDOUGNE = 220
+        private const val WEEDS = 230
+        private const val WEEDED = 240
+        private const val PLANTED = 250
+        private const val BABY_ROC = 260
+        private const val GIANT_ROC = 270
+        private const val ROC_DEAD = 280
+        private const val HARVEST = 290
+        private const val HARVESTED = 300
+        private const val REWARDED = 310
+        const val COMPLETE = 320
+
+        /* myarm_progress bits */
+        private const val MANUAL_READ = 1
+        private const val MURCAILY_ASKED = 1 shl 1
+
+        /* myarm_fakepatch values (the patch loc's multi children) */
+        private const val PATCH_TREATED = 1
+        private const val PATCH_WEEDS = 2
+        private val RAKE_STAGES = listOf(3, 4)
+        private const val PATCH_EMPTY = 6
+        private const val PATCH_SEED = 8
+        private const val PATCH_GROWING = 12
+        private const val PATCH_GROWN = 14
+
+        private const val FARMING_LEVEL = 29
+        private const val WOODCUTTING_LEVEL = 10
+        private const val DUNG_NEEDED = 3
+        private const val SUPERCOMPOST_NEEDED = 7
+        private const val BURNT_MEAT = 29
+        private const val HARVEST_XP = 315.0
+        private const val HERBLORE_XP = 10_000.0
+        private const val FARMING_XP = 5_000.0
+        private const val RAKE_TICKS = 2
+        private const val FIGHT_TICKS = 500
+
+        private val ROOF_LANDING = CoordGrid(2829, 3693, 0)
+        private val ROOF_LADDER_LANDING = CoordGrid(2831, 3678, 0)
+        private val CAVE_LANDING = CoordGrid(2830, 10076, 2)
+        private val BRIMHAVEN_DOCK = CoordGrid(2772, 3228, 0)
+        private val ARDOUGNE_DOCK = CoordGrid(2683, 3267, 0)
+        private val BABY_ROC_TILE = CoordGrid(2827, 3692, 0)
+        private val GIANT_ROC_TILE = CoordGrid(2824, 3686, 0)
+
+        val MY_ARMS_BIG_ADVENTURE =
+            QuestDef(
+                name = "My Arm's Big Adventure",
+                varbit = { MabaVarBits.quest },
+                complete = COMPLETE,
+                questPoints = 1,
+                rewards =
+                    listOf(
+                        "10,000 Herblore XP",
+                        "5,000 Farming XP",
+                        "Troll Stronghold herb patch",
+                        "29 Burnt meat",
+                    ),
+                scrollObj = { MabaObjs.tubers },
+                listRow = "quest_myarmsbigadventure",
+            )
+    }
+}
+
+internal object MabaNpcs : NpcReferences() {
+    val burntmeat = find("eadgar_troll_chief_cook")
+    /** The roof My Arm (also every My Arm multi's child); Companions spawns and defaults it. */
+    val my_arm = find("myarm_fixed")
+    val my_arm_multis =
+        listOf(find("myarm_multi_kitchen"), find("myarm_multi_brimhaven"), find("myarm_multi_village"))
+    val murcaily = find("tbwcu_murcaily_multinpc")
+    val adventurer = find("myarm_man_in_pot")
+    val barnaby = find("myarm_barnaby_ship")
+    val qutiedoll = find("wom_fakeplayer2")
+    val jagbakoba = find("myarm_jagbakoba")
+    val drunken_dwarf = find("macro_dwarf")
+    val troll_child = find("myarm_troll_child")
+    val leprechaun = find("myarm_leprechaun")
+    val baby_roc = find("myarm_baby_roc")
+    val giant_roc = find("myarm_giant_roc")
+}
+
+internal object MabaLocs : LocReferences() {
+    val cooking_pot = find("death_troll_cauldron")
+    /** `myarm_fakefarmingpatch` children (varbit `myarm_fakepatch`): 0 untreated, 1 treated, 14 grown. */
+    val soil_untreated = find("myarm_fakepatch_soil1")
+    val soil_treated = find("myarm_fakepatch_soil2")
+    val goutweed = find("myarm_fakepatch_fullygrown")
+    val cave_ladder = find("myarm_ladder")
+    val roof_ladder = find("myarm_exit")
+}
+
+internal object MabaObjs : ObjReferences() {
+    val bucket = find("bucket_empty")
+    val lump = find("myarm_lump")
+    val manual = find("myarm_book")
+    val tubers = find("myarm_hardytubers")
+    val gout_tuber = find("village_rare_tuber")
+    val dung = find("feud_camel_pooh_bucket")
+    val supercompost = find("bucket_supercompost")
+    val ultracompost = find("bucket_ultracompost")
+    val compost = find("bucket_compost")
+    val spade = find("spade")
+    val rake = find("rake")
+    val rake_head = find("rake_head")
+    val rake_handle = find("rake_handle")
+    val dibber = find("dibber")
+    val plant_cure = find("plant_cure")
+    val burnt_meat = find("burnt_meat")
+    val climbing_boots = find("death_climbingboots")
+    val climbing_boots_g = find("climbing_boots_g")
+    val camulet = find("camulet")
+
+    /** Items with a My Arm response (item-on-npc keys on the obj; the rest go to Companions). */
+    val given =
+        listOf(
+            lump,
+            tubers,
+            supercompost,
+            ultracompost,
+            compost,
+            spade,
+            rake,
+            rake_head,
+            rake_handle,
+            dibber,
+            plant_cure,
+        )
+}
+
+internal object MabaVarBits : VarBitReferences() {
+    val quest = find("myarm")
+    val dung = find("myarm_dung")
+    val supercompost = find("myarm_supercompost")
+    val tubers = find("myarm_tubers")
+    val fakepatch = find("myarm_fakepatch")
+    /** Tai Bwo Wannai Cleanup's Murcaily multi var (0 hides him). */
+    val chat_murc = find("chat_murc")
+}
+
+internal object MabaVarps : VarpReferences() {
+    /** Server varp (65805): the `myarm_progress` bits in [MyArmsBigAdventure.Companion]. */
+    val progress = find("myarm_progress")
+}
+
+internal object MabaVarpBuilds : VarpBuilder() {
+    init {
+        build("myarm_progress")
+    }
+}
