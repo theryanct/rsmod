@@ -61,6 +61,7 @@ import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HIS
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.misthalinmystery.MisthalinMystery.Companion.MISTHALIN_MYSTERY
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure.Companion.MUDFOOT
@@ -181,6 +182,7 @@ public object BuiltQuests {
             LOST_TRIBE,
             MAKING_HISTORY,
             MISTHALIN_MYSTERY,
+            MONKEY_MADNESS_I,
             MONKS_FRIEND,
             MOUNTAIN_DAUGHTER,
             MUDFOOT,

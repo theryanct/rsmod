@@ -2670,3 +2670,30 @@ coords = '0_44_158_39_32'
 [[spawn]]
 npc = 'dwarf_city_boatman_mines_postquest'
 coords = '0_44_158_26_17'
+
+# Monkey Madness I: Daero and Waydar in the Underground Military Glider Hangar (near the Wiki's
+# hangar pin 2392,9888; exact spots unconfirmed), Lumdo on the Ape Atoll beach, and Zooknock,
+# Waymottin and Bunkwicket at the end of the Ape Atoll dungeon (Wiki maps). All multinpc bases.
+[[spawn]]
+npc = 'mm_daero'
+coords = '0_37_154_26_33'
+
+[[spawn]]
+npc = 'mm_waydar'
+coords = '0_37_154_22_28'
+
+[[spawn]]
+npc = 'mm_lumdo'
+coords = '0_43_42_51_19'
+
+[[spawn]]
+npc = 'mm_zooknock'
+coords = '0_43_142_53_57'
+
+[[spawn]]
+npc = 'mm_waymottin'
+coords = '0_43_142_53_59'
+
+[[spawn]]
+npc = 'mm_bunkwicket'
+coords = '0_43_142_51_60'
