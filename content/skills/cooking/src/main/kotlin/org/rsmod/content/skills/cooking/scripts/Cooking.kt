@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.cookingLvl
@@ -22,9 +23,11 @@ import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.cooking.configs.CookingData
 import org.rsmod.content.skills.cooking.configs.CookingTimers
+import org.rsmod.content.skills.cooking.configs.DeliberateBurnObjs
 import org.rsmod.content.skills.cooking.configs.cooking_locs
 import org.rsmod.content.skills.cooking.configs.cooking_objs
 import org.rsmod.content.skills.cooking.configs.cooking_seqs
+import org.rsmod.events.EventBus
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -54,6 +57,27 @@ constructor(
         bindCombinations()
         bindMulti()
         onPlayerTimer(CookingTimers.wine_ferment) { ferment() }
+    }
+
+    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
+        for ((cooked, burnt, noun) in DeliberateBurnObjs.burns) {
+            val key = EventBus.composeLongKey(type.id, cooked.id)
+            if (eventBus.contains(LocUEvents.Op::class.java, key)) continue
+            onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
+        }
+    }
+
+    /** Wiki: always burns, no xp. One item per use. */
+    private suspend fun ProtectedAccess.burnDeliberately(
+        heat: HeatSource,
+        cooked: ObjType,
+        burnt: ObjType,
+        noun: String,
+    ) {
+        anim(if (heat == HeatSource.Range) cooking_seqs.human_cooking else cooking_seqs.human_firecooking)
+        delay(2)
+        if (invReplace(inv, cooked, 1, burnt).failure) return
+        mes("You deliberately burn the nicely cooked $noun.")
     }
 
     private fun ScriptContext.bindHeatSources() {
@@ -86,6 +110,7 @@ constructor(
                 bindCookOp(type, cookOp + 1, heat, bonus)
                 cookOps++
             }
+            bindDeliberateBurns(type, heat)
             if (heat == HeatSource.Range) ranges++ else fires++
         }
         logger.info {
