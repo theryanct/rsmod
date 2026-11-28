@@ -102,6 +102,7 @@ import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANC
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
+import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
@@ -219,6 +220,7 @@ public object BuiltQuests {
             TROLL_STRONGHOLD,
             UNDERGROUND_PASS,
             VAMPYRE_SLAYER,
+            WANTED,
             WATCHTOWER,
             WATERFALL_QUEST,
             WHAT_LIES_BELOW,
