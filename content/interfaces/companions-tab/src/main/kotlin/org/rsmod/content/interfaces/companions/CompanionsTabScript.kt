@@ -40,7 +40,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   teleport); that panel's first tab (Chat-channel, unused here) comes back to Companions.
  * - Redrawn on open and whenever the roster changes ([CompanionRoster.onChanged]).
  *
- * Icons are existing objs for now; NPC chathead objs need custom obj types (cache pack).
+ * Icons are custom objs (CompanionIcons) with the npc chathead models; locked ones are darkened.
  */
 class CompanionsTabScript
 @Inject
@@ -95,11 +95,14 @@ constructor(
         UpdateInventory.updateInvFull(this, display())
     }
 
+    /** Custom icon objs (CompanionIcons): named after the companion, darkened while locked. */
     private fun icon(entry: CompanionRoster.Entry?): ObjType =
         when (entry?.key) {
-            null -> CompanionsTabObjs.minigames
-            "doric" -> CompanionsTabObjs.doric
-            "myarm" -> CompanionsTabObjs.myarm
+            null -> CompanionIconObjs.minigames
+            "doric" ->
+                if (entry.unlocked) CompanionIconObjs.doric else CompanionIconObjs.doric_locked
+            "myarm" ->
+                if (entry.unlocked) CompanionIconObjs.myarm else CompanionIconObjs.myarm_locked
             else -> CompanionsTabObjs.unknown
         }
 
@@ -115,8 +118,9 @@ constructor(
             when (op) {
                 IfButtonOp.Op1 -> summonOrDismiss(entry)
                 IfButtonOp.Op2 -> recall(entry)
-                IfButtonOp.Op3,
-                IfButtonOp.Op10 -> details()
+                IfButtonOp.Op3 -> details()
+                // Examine: the unlock hint while locked, else the perk line.
+                IfButtonOp.Op10 -> mes(if (entry.unlocked) entry.perk else entry.unlockHint)
                 else -> Unit
             }
         }
@@ -214,8 +218,6 @@ internal object CompanionsTabInvs : InvReferences() {
 }
 
 internal object CompanionsTabObjs : ObjReferences() {
-    val doric = find("hammer")
-    val myarm = find("myarm_hardytubers")
-    val minigames = find("necklace_of_minigames_8")
+    /** A companion the tab has no icon for yet. */
     val unknown = find("myarm_book")
 }
