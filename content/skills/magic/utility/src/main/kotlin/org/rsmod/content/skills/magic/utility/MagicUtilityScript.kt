@@ -90,12 +90,16 @@ constructor(
      * Arceuus teleports and the rest of the standard ones did nothing). The spell objs carry their
      * destination in param `spell_telecoord` (api/spells SpellObjEditor, Wiki tiles). Runs after the
      * explicit binds above, and skips any button another script already handles. Group teleports
-     * teleport only the caster. Quest unlocks are left to the client's spellbook.
+     * teleport only the caster. Quest unlocks are left to the client's spellbook for now: the cache
+     * spell_questreq_struct params are unnamed, and some unlock quests (Monkey Madness I, Client of
+     * Kourend) aren't built yet, so a server check would lock those teleports permanently.
      */
     private fun ScriptContext.bindOtherTeleports() {
         var bound = 0
         for (type in objTypes.values) {
             val dest = type.paramOrNull(params.spell_telecoord) ?: continue
+            // Placeholder destinations (0,0) aren't real tiles (skilling review).
+            if (dest.x == 0 && dest.z == 0) continue
             val spell = spells.getObjSpell(type) ?: continue
             val button = spell.component
             if (eventBus.keyed[IfOverlayButton::class.java, button.packed] != null) continue
