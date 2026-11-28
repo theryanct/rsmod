@@ -291,7 +291,7 @@ constructor(
         elSection(null, "Pass through Magic barrier")
         // Wiki map: the barrier spans x 3103-3105 at y 9319 (tsv: 9318 <-> 9320).
         val x = player.coords.x.coerceIn(BARRIER_X)
-        val z = if (player.coords.z <= BARRIER_Z) BARRIER_Z + 1 else BARRIER_Z - 1
+        val z = if (player.coords.z <= BARRIER_Z) BARRIER_Z + 2 else BARRIER_Z
         telejump(CoordGrid(x, z, 1))
     }
 
