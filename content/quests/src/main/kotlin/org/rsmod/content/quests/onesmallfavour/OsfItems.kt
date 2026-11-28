@@ -181,7 +181,7 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
 
     private fun ProtectedAccess.addKey(index: Int, key: ObjType) {
         val stored = player.vars[OsfVarps.keyring]
-        if (stored and (1 shl index) != 0) {
+        if ((stored and (1 shl index)) != 0) {
             mes("You already have a ${keyName(key)} on your key ring.") // Authored (not Wiki).
             return
         }
@@ -192,7 +192,7 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
     }
 
     private suspend fun ProtectedAccess.checkKeys() {
-        val held = OsfObjs.ring_keys.indices.filter { player.vars[OsfVarps.keyring] and (1 shl it) != 0 }
+        val held = OsfObjs.ring_keys.indices.filter { (player.vars[OsfVarps.keyring] and (1 shl it)) != 0 }
         if (held.isEmpty()) {
             mes("There are no keys on your key ring.") // Authored (not Wiki).
             return

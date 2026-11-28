@@ -106,7 +106,10 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         for (bleemadge in OsfNpcs.bleemadges) {
             osfTalk(bleemadge, { state in SANFEW until BLEEMADGE_DONE }) { npc, type -> talkBleemadge(npc, type) }
         }
-        osfTalk(OsfNpcs.arhein, { state == BLEEMADGE || state in REPORT until BLEEMADGE_DONE }) { npc, type ->
+        val reporting: ProtectedAccess.() -> Boolean = { state == REPORT && carries(OsfObjs.weather_report) }
+        osfTalk(OsfNpcs.arhein, { state == BLEEMADGE || reporting() || state in ARHEIN_DONE until BLEEMADGE_DONE }) {
+            npc,
+            type ->
             talkArhein(npc, type)
         }
         osfTalk(OsfNpcs.farsight, { state in ARHEIN until ARHEIN_DONE }) { npc, type -> talkFarsight(npc, type) }
@@ -127,9 +130,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     private fun ScriptContext.osfTalk(
         type: NpcType,
         wants: ProtectedAccess.() -> Boolean,
-        talk: suspend ProtectedAccess.(Npc, NpcType) -> Unit,
+        conversation: suspend ProtectedAccess.(Npc, NpcType) -> Unit,
     ) {
-        with(QuestTalk) { register(npcTypes, type, ONE_SMALL_FAVOUR, wants) { talk(it, type) } }
+        with(QuestTalk) { register(npcTypes, type, ONE_SMALL_FAVOUR, wants) { conversation(it, type) } }
     }
 
     /* Shared helpers */
@@ -768,7 +771,6 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                             }
                         ),
                 )
-            state == REPORT -> talk(npc, type, "Talking T.R.A.S.H. to Arhein", option = "I need to talk T.R.A.S.H. to you.")
             else -> talk(npc, type, "After submitting the weather report")
         }
     }
