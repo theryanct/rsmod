@@ -100,7 +100,8 @@ constructor(
     private fun handleCommand(body: String) {
         when (val cmd = body.trim().lowercase()) {
             "status" -> writeStatus()
-            "unboundops" -> logger.info { "unboundops via $CMD_FILE: ${unboundOps.dumpAll()}" }
+            "unboundops" ->
+                unboundOps.dumpAsync().thenAccept { logger.info { "unboundops via $CMD_FILE: $it" } }
             else -> logger.warn { "Ignoring $CMD_FILE command not on the allow-list: '$cmd'." }
         }
     }
