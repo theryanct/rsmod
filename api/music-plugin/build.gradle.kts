@@ -7,8 +7,10 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.bundles.logging)
     implementation(libs.guice)
     implementation(projects.api.config)
+    implementation(projects.api.music)
     implementation(projects.api.player)
     implementation(projects.api.script)
     implementation(projects.api.type.typeReferences)
