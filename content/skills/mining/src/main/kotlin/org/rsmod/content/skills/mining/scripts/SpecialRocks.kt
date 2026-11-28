@@ -38,6 +38,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   -> 2 -> 1 -> Pile of rock); the Wiki respawn is 23.4/11.4/5.4 s after one/two/three are mined,
  *   and the rock comes back full. Depleted gem/amethyst/lovakite rocks keep their look (no empty
  *   loc in the cache); mining them tells you they're empty until they're back.
+ * - Ash piles (Fossil Island Volcano, 22, 10 xp): volcanic ash 19/20 (1 at 22, +1 per 15 levels, 6
+ *   at 97) or soda ash 1/20; a 1/4 chance to deplete per product, back after ~30 s.
  */
 class SpecialRocks
 @Inject
@@ -93,14 +95,15 @@ constructor(
         } else if (actionDelay == mapClock) {
             val product = roll(rock)
             if (product != null) {
-                invAddGathered(SpecialRockObjs.byName.getValue(product.obj))
+                invAddGathered(SpecialRockObjs.byName.getValue(product.obj), quantity(rock, product))
                 statAdvance(stats.mining, product.xp * xpMods.get(player, stats.mining))
-                if (deplete != null) {
+                val depletes = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
+                if (depletes && deplete != null) {
                     locRepo.change(loc, SpecialRockLocs.byName.getValue(deplete.loc), deplete.ticks)
                     resetAnim()
                     return
                 }
-                if (rock.respawn > 0) {
+                if (depletes && rock.respawn > 0) {
                     emptyUntil[loc.coords] = this@SpecialRocks.mapClock.cycle + rock.respawn
                     resetAnim()
                     return
@@ -109,6 +112,16 @@ constructor(
             actionDelay = mapClock + pickaxeType.pickaxeTicks
         }
         opLoc1(loc)
+    }
+
+    /** Products that scale with level: one more every [SpecialRockData.Product.perLevels] levels. */
+    private fun ProtectedAccess.quantity(
+        rock: SpecialRockData.Rock,
+        product: SpecialRockData.Product,
+    ): Int {
+        if (product.perLevels <= 0) return 1
+        val extra = (player.miningLvl - rock.level).coerceAtLeast(0) / product.perLevels
+        return (1 + extra).coerceAtMost(product.maxQuantity)
     }
 
     /** Null = no success this roll. */
@@ -148,6 +161,9 @@ internal object SpecialRockData {
         val low: Int = 0,
         val high: Int = 0,
         val weight: Int = 0,
+        /** >0: one more of this product every [perLevels] levels above the rock's level. */
+        val perLevels: Int = 0,
+        val maxQuantity: Int = 1,
     )
 
     /** The loc a rock turns into after a product, and for how many ticks. */
@@ -164,6 +180,8 @@ internal object SpecialRockData {
         val high: Int = 0,
         /** Mined loc name -> what it turns into (overrides [respawn] for those locs). */
         val depleteTo: Map<String, Deplete> = emptyMap(),
+        /** Chance (1 in N) that a product depletes the rock; 1 = every product. */
+        val depleteOneIn: Int = 1,
     )
 
     val list: List<Rock> =
@@ -244,6 +262,21 @@ internal object SpecialRockData {
                         "limestone_rock2" to Deplete("limestone_rock3", 19),
                         "limestone_rock3" to Deplete("limestone_rock_noore", 9),
                     ),
+            ),
+            Rock(
+                listOf("fossil_ashpile"),
+                22,
+                Mode.Weighted,
+                listOf(
+                    Product("fossil_volcanic_ash", 10.0, weight = 19, perLevels = 15, maxQuantity = 6),
+                    Product("soda_ash", 10.0, weight = 1),
+                ),
+                respawn = 0,
+                // Authored: the Wiki has no ash-pile success chart; iron's 96/350 (level 15 rock).
+                low = 96,
+                high = 350,
+                depleteTo = mapOf("fossil_ashpile" to Deplete("fossil_ashpile_empty", 50)),
+                depleteOneIn = 4,
             ),
         )
 
