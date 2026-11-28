@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
+import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
@@ -111,7 +112,8 @@ constructor(
             mes("You need a Construction level of $level to build this STASH unit.")
             return
         }
-        if (invTotal(inv, TrailObjs.hammer) == 0 || invTotal(inv, TrailObjs.saw) == 0) {
+        // Carried, worn or on the tool belt.
+        if (!player.hasTool(TrailObjs.hammer) || !player.hasTool(TrailObjs.saw)) {
             mes("You need a hammer and a saw to build this STASH unit.")
             return
         }

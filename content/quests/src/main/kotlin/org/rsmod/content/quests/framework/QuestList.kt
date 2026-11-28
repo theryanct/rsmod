@@ -73,6 +73,7 @@ import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_B
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
+import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
@@ -83,8 +84,12 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_THE_MOGRES
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
+import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
+import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
+import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
@@ -178,6 +183,7 @@ public object BuiltQuests {
             RAG_AND_BONE_MAN_II,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,
+            RUM_DEAL,
             RUNE_MYSTERIES,
             SCORPION_CATCHER,
             SEA_SLUG,
@@ -188,8 +194,12 @@ public object BuiltQuests {
             SKIPPY_AND_THE_MOGRES,
             SOULS_BANE,
             SLEEPING_GIANTS,
+            TAI_BWO_WANNAI_TRIO,
             SPIRITS_OF_THE_ELID,
+            TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
+            THE_FEUD,
+            TOURIST_TRAP,
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
