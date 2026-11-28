@@ -117,6 +117,21 @@ class ZogreDisease @Inject constructor(private val random: GameRandom) : PluginS
     }
 }
 
+/**
+ * Infects [player] with at least [periods] disease periods and starts the drain timer if they were
+ * healthy. Returns true when they weren't diseased before (the caller shows its own message).
+ */
+internal fun infectDisease(player: Player, periods: Int): Boolean {
+    val current = player.vars[DiseaseVarps.disease]
+    if (current >= periods) return false
+    VarPlayerIntMapSetter.set(player, DiseaseVarps.disease, periods)
+    if (current > 0) return false
+    player.softTimer(DiseaseTimers.tick, DISEASE_PERIOD)
+    return true
+}
+
+private const val DISEASE_PERIOD = 30
+
 internal object DiseaseNpcs : NpcReferences() {
     val slash_bash = find("zogre_slash_bash")
     val fever_spider = find("deal_fever_spiders1")

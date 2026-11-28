@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -100,6 +101,9 @@ constructor(
 
         // The vines in the second garden (multiloc on tgod: Inspect / Cut / Squeeze-through, Search).
         onOpLoc1(TgodLocs.vines) { vines(it.loc) }
+        // The squeeze child's own label would otherwise go to GenericObstacles (it's in its
+        // QUEST_OWNED list); a child binding wins over the parent's, so bind it here too.
+        if (!isLocOpBound(TgodLocs.vines_squeeze, 1)) onOpLoc1(TgodLocs.vines_squeeze) { vines(it.loc) }
         onOpLoc2(TgodLocs.vines) { vineNote() }
 
         // The Lake Molch boaty.
@@ -730,6 +734,7 @@ internal object TgodLocs : LocReferences() {
             find("tgod_garden_4_tablet_table"),
         )
     val vines = find("tgod_vines")
+    val vines_squeeze = find("tgod_vines_squeeze")
     val boaty = find("aerial_fishing_boat")
 
     val g1_lake_map_table = find("tgod_garden_1_lake_map_table")

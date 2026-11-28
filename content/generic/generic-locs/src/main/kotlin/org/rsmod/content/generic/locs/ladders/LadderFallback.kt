@@ -21,6 +21,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * Generic fallback for ladders, staircases, trapdoors and the like (Ryan: the Wizards' Tower
@@ -149,27 +150,35 @@ constructor(
     }
 
     /**
-     * A free tile touching a side of [loc]'s footprint (not a corner) with no wall between it and
-     * the loc, closest to [target]. The wall check keeps a staircase's landing inside its building:
-     * the tile across an outer wall is free too, but on the wrong side.
+     * A free tile from which [loc] can be used (the engine's own reach check, so walls and the
+     * loc's rotation/size/access flags count), closest to [target]. Landing there means the paired
+     * staircase/ladder is clickable to climb straight back.
      */
     private fun besideLoc(loc: LocInfo, type: UnpackedLocType, target: CoordGrid): CoordGrid? {
-        val turned = loc.angleId and 1 == 1
-        val width = if (turned) type.length else type.width
-        val length = if (turned) type.width else type.length
+        val span = maxOf(type.width, type.length)
         val base = loc.coords
         val tiles = ArrayList<CoordGrid>()
-        for (x in 0 until width) {
-            tiles += base.translate(x, -1).takeIf { it.isFree(facing = CollisionFlag.WALL_NORTH) } ?: continue
-        }
-        for (x in 0 until width) {
-            tiles += base.translate(x, length).takeIf { it.isFree(facing = CollisionFlag.WALL_SOUTH) } ?: continue
-        }
-        for (z in 0 until length) {
-            tiles += base.translate(-1, z).takeIf { it.isFree(facing = CollisionFlag.WALL_EAST) } ?: continue
-        }
-        for (z in 0 until length) {
-            tiles += base.translate(width, z).takeIf { it.isFree(facing = CollisionFlag.WALL_WEST) } ?: continue
+        for (dx in -1..span) {
+            for (dz in -1..span) {
+                val tile = base.translate(dx, dz)
+                if (!tile.isFree()) continue
+                val reached =
+                    ReachStrategy.reached(
+                        flags = collision,
+                        level = base.level,
+                        srcX = tile.x,
+                        srcZ = tile.z,
+                        destX = base.x,
+                        destZ = base.z,
+                        destWidth = type.width,
+                        destLength = type.length,
+                        srcSize = 1,
+                        locAngle = loc.angleId,
+                        locShape = loc.shapeId,
+                        blockAccessFlags = type.forceApproachFlags,
+                    )
+                if (reached) tiles += tile
+            }
         }
         return tiles.minByOrNull { it.chebyshevDistance(target) }
     }
