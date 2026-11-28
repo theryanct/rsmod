@@ -54,6 +54,7 @@ import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWOR
 import org.rsmod.content.quests.learningtheropes.LearningTheRopes.Companion.LEARNING_THE_ROPES
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.misthalinmystery.MisthalinMystery.Companion.MISTHALIN_MYSTERY
@@ -165,6 +166,7 @@ public object BuiltQuests {
             MAGE_ARENA_I,
             MERLINS_CRYSTAL,
             LOST_TRIBE,
+            MAKING_HISTORY,
             MISTHALIN_MYSTERY,
             MONKS_FRIEND,
             MOUNTAIN_DAUGHTER,
