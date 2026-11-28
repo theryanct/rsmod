@@ -2392,3 +2392,13 @@ coords = '0_51_147_9_12'
 [[spawn]]
 npc = 'slave_rowdy'
 coords = '0_51_147_24_38'
+
+# Between a Rock...: the mines-side Dwarven Ferryman and the docks boatman (Wiki maps; the boatman
+# as his post-Giant Dwarf self so Travel works without that quest).
+[[spawn]]
+npc = 'dwarfrock_ferryman2'
+coords = '0_44_158_39_32'
+
+[[spawn]]
+npc = 'dwarf_city_boatman_mines_postquest'
+coords = '0_44_158_26_17'
