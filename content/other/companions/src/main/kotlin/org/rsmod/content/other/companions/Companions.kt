@@ -373,12 +373,13 @@ constructor(
         override fun recall(access: ProtectedAccess) {
             val player = access.player
             val companion = active(player) ?: return
-            if (followers[player.uid.packed] == null) {
+            if (followers[player.uid.packed] == null && session(player).koTicks > 0) {
                 access.mes("${companion.display} has been knocked out and will be back soon.")
                 return
             }
             removeFollower(player)
             spawnFollower(player, companion)
+            CompanionRoster.changed(player)
             access.mes("${companion.display} catches up with you.")
         }
     }
