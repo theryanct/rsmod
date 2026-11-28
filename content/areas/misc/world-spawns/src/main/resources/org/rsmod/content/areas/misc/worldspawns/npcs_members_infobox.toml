@@ -5821,20 +5821,8 @@ npc = 'farmer_brumty'
 coords = '0_40_52_33_32'
 
 # Yellow Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_4_enclosure'
-coords = '0_40_52_36_31'
-
 # Red Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_1_enclosure'
-coords = '0_40_52_37_34'
-
 # Green Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_2_enclosure'
-coords = '0_40_52_38_33'
-
 # Red Sheep
 [[spawn]]
 npc = 'plaguesheep_1'
@@ -12584,10 +12572,6 @@ npc = 'falador_man4'
 coords = '1_47_52_28_17'
 
 # Brian O'Richard
-[[spawn]]
-npc = 'roguesden_mazemaster'
-coords = '1_47_77_41_49'
-
 # Mark (dog)
 [[spawn]]
 npc = 'rooftops_grace_dog'

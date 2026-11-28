@@ -147,10 +147,6 @@ coords = '0_50_53_22_5'
 
 # X Marks the Spot: Veos in the Sheared Ram (Lumbridge) and on the Port Sarim dock (multinpcs).
 [[spawn]]
-npc = 'veos_lumbridge'
-coords = '0_50_50_28_42'
-
-[[spawn]]
 npc = 'veos_sarim'
 coords = '0_47_50_46_53'
 
@@ -203,14 +199,6 @@ coords = '0_50_53_30_8'
 
 # Misthalin Mystery: Abigale + Hewey (Lumbridge Swamp), Mandy outside the manor, the showdown
 # mirror and Abigale (multinpcs on mistmyst_progress). Approximate.
-[[spawn]]
-npc = 'mistmyst_abigale'
-coords = '0_50_49_37_19'
-
-[[spawn]]
-npc = 'mistmyst_hewey'
-coords = '0_50_49_37_17'
-
 [[spawn]]
 npc = 'mistmyst_mandy_post'
 coords = '0_25_75_36_21'
@@ -349,10 +337,6 @@ coords = '1_48_49_40_21'
 # Dragon Slayer I: Guildmaster, the Oracle, Wormbrain (Port Sarim jail), Klarense, Elvarg's lair
 # (multinpc), Ned on the ship / Crandor and Jenkins (multinpcs on dragonquest), Melzar's Maze key
 # carriers, Melzar and the lesser demon. Maze positions approximate.
-[[spawn]]
-npc = 'duke_of_lumbridge'
-coords = '1_50_50_10_22'
-
 [[spawn]]
 npc = 'guildmaster'
 coords = '0_49_52_55_32'
@@ -803,22 +787,6 @@ npc = 'priestperilevilmonk3'
 coords = '0_53_54_19_33'
 
 # Lost City: the Lumbridge Swamp adventurers' camp, the Entrana cave monk, the Monks of Entrana (Port Sarim and Entrana).
-[[spawn]]
-npc = 'warrioradventurerpg'
-coords = '0_49_50_14_5'
-
-[[spawn]]
-npc = 'archeradventurerpg'
-coords = '0_49_50_15_7'
-
-[[spawn]]
-npc = 'wizardadventuterpg'
-coords = '0_49_50_12_6'
-
-[[spawn]]
-npc = 'monkadventurerpg'
-coords = '0_49_50_14_3'
-
 [[spawn]]
 npc = 'cave_monk'
 coords = '0_44_52_5_44'
