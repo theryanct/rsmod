@@ -63,6 +63,7 @@ import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure.Companion.MUDFOOT
 import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYSTERY
+import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure.Companion.MY_ARMS_BIG_ADVENTURE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
@@ -178,6 +179,7 @@ public object BuiltQuests {
             MOUNTAIN_DAUGHTER,
             MUDFOOT,
             MURDER_MYSTERY,
+            MY_ARMS_BIG_ADVENTURE,
             NATURE_SPIRIT,
             OBSERVATORY_QUEST,
             PANDEMONIUM,

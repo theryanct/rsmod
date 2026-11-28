@@ -2248,6 +2248,21 @@ coords = '1_33_73_33_31'
 npc = 'soulman'
 coords = '1_33_73_33_49'
 
+# My Arm's Big Adventure: My Arm in Burntmeat's kitchen (multinpc base; shows at myarm 20-70).
+[[spawn]]
+npc = 'myarm_multi_kitchen'
+coords = '1_44_157_27_6'
+
+# My Arm's Big Adventure: My Arm just east of Jiminua's Jungle Store (multinpc bases; shows at
+# myarm 160, then 170-210).
+[[spawn]]
+npc = 'myarm_multi_brimhaven'
+coords = '0_43_48_23_50'
+
+[[spawn]]
+npc = 'myarm_multi_village'
+coords = '0_43_48_23_50'
+
 # Temple of Ikov: Lucien in the Flying Horse Inn (dbrow startcoord) and at his house (Wiki 3122,3483).
 [[spawn]]
 npc = 'ikov_lucien1'
