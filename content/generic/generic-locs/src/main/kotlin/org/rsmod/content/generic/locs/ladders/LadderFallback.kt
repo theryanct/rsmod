@@ -90,6 +90,9 @@ constructor(
         val here = player.coords
         val target =
             when {
+                // The Grand Tree's ladders: "Top-Floor" / "Bottom-Floor" go all the way.
+                dir == TOP -> if (here.level >= MAX_LEVEL) null else here.translateLevel(MAX_LEVEL - here.level)
+                dir == BOTTOM -> if (here.level == 0) null else here.translateLevel(-here.level)
                 dir == UP && here.level == 0 && here.z >= UNDERGROUND_OFFSET -> here.translateZ(-UNDERGROUND_OFFSET)
                 dir == UP -> if (here.level >= MAX_LEVEL) null else here.translateLevel(1)
                 here.level > 0 -> here.translateLevel(-1)
@@ -100,14 +103,14 @@ constructor(
             mes("This doesn't seem to lead anywhere.")
             return
         }
-        anim(if (dir == UP) seqs.human_reachforladder else seqs.human_pickupfloor)
+        anim(if (dir > 0) seqs.human_reachforladder else seqs.human_pickupfloor)
         delay(1)
         telejump(dest)
     }
 
     /** Beside the paired loc near [target] if there is one, else [target] or the nearest free tile. */
     private fun landing(target: CoordGrid, dir: Int): CoordGrid? {
-        val back = if (dir == UP) DOWN else UP
+        val back = if (dir > 0) DOWN else UP
         val pair =
             nearbyLocs(target)
                 .filter { info ->
@@ -187,6 +190,8 @@ constructor(
             "climb-up", "walk-up", "go-up" -> UP
             "climb-down", "walk-down", "go-down" -> DOWN
             "climb" -> ASK
+            "top-floor" -> TOP
+            "bottom-floor" -> BOTTOM
             else -> null
         }
     }
@@ -195,6 +200,8 @@ constructor(
         const val UP = 1
         const val DOWN = -1
         const val ASK = 0
+        const val TOP = 2
+        const val BOTTOM = -2
         const val MAX_LEVEL = 3
         const val UNDERGROUND_OFFSET = 6400
         const val PAIR_RADIUS = 20
