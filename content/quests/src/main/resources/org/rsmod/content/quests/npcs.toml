@@ -2665,3 +2665,17 @@ coords = '0_42_51_34_26'
 [[spawn]]
 npc = 'slug2_villager3_stage2_multi'
 coords = '0_42_51_34_26'
+
+# Tears of Guthix: light creatures over the chasm, below the ledge the Shortest Path transport
+# attracts them from (3227,9526,2); none in the world spawns.
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_27_52'
+
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_30_51'
+
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_24_50'

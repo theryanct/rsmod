@@ -1,0 +1,780 @@
+# Generated from the OSRS Wiki page "Transcript:Tears of Guthix" by tools/quests/transcript_to_dialogue.py
+# "Random stories" options relabelled with each story's quest (the converter drops the {{topt|cond=...}} condition).
+0	section	Starting off
+1	line	Juna	Tell me... a story...
+1	select	Select an Option
+1	option	Okay...
+2	line	Player	Okay...
+2	select	Start the Tears of Guthix quest?
+2	option	Yes.
+3	box	You tell Juna some stories of your adventures.
+3	action	(A random story is selected from below.)
+3	line	Juna	Your stories have entertained me. I will let you into the cave for a short time.
+3	line	Juna	But first you will need to make a bowl in which to collect the tears.
+3	action	The camera pans south to the part of the cave containing guthix-infused rocks.
+3	line	Juna	There is a cave on the south side of the chasm that is similarly infused with the power of Guthix. The stone in that cave is the only substance that can catch the Tears of Guthix.
+3	line	Juna	Mine some stone from that cave, make it into a bowl, and bring it to me, and then I will let you catch the Tears.
+3	action	end
+2	option	No.
+3	line	Player	Actually, I don't really have one.
+3	line	Juna	Hmm. Maybe you should come back when you do.
+3	action	end
+1	option	A story?
+2	line	Player	A story?
+2	line	Juna	I have been waiting here three thousand years, guarding the Tears of Guthix. I serve my master faithfully, but I am bored.
+2	line	Juna	An adventurer such as yourself must have many tales to tell. If you can entertain me, I will let you into the cave for a time.
+2	line	Juna	The more I enjoy your story, the more time I will give you in the cave.
+2	line	Juna	Then you can drink of the power of balance, which will make you stronger in whatever area you are weakest.
+2	select	Select an Option
+2	option	Okay...
+3	action	above
+2	option	What are the Tears of Guthix?
+3	line	Player	What are the Tears of Guthix?
+3	line	Juna	The Third Age of the world was a time of great conflict, of destruction never seen before or since, when all the gods save Guthix warred for control.
+3	line	Juna	The colossal Wyrms, of whom today's dragons are a pale reflection, turned all the sky to fire, while on the ground armies of foot soldiers, goblins and trolls and humans, filled the valleys and plains with blood.
+3	line	Juna	In time the noise of the conflict woke Guthix from His deep slumber, and He rose and stood in the centre of the battlefield so that the splendour of His wrath filled the world, and He called for the conflict to cease!
+3	line	Juna	Silence fell, for the gods knew that none could challenge the power of the mighty Guthix -- for His power is that of nature itself, to which all other things are subject, in the end.
+3	line	Juna	Guthix reclaimed that which had been stolen from Him, and went back underground to return to His sleep and continue to draw the world's power into Himself.
+3	line	Juna	But on His way into the depths of the earth He sat and rested in this cave; and, thinking of the battle-scarred desert that now stretched from one side of His world to the other, He wept.
+3	line	Juna	And so great was His sorrow, and so great was His life- giving power, that the rocks themselves began to weep with Him.
+3	line	Juna	Later, Guthix noticed that the rocks continued to weep, and that their tears were infused with a small part of His power.
+3	line	Juna	So He set me, His servant, to guard the cave, and He entrusted to me the task of judging who was and was not worthy to access the tears.
+3	line	Juna	Tell me... a story...
+3	action	initial
+2	option	Not now
+3	action	below
+1	option	You tell me a story.
+2	line	Player	You tell me a story.
+2	select	Select an Option
+2	option	Tell me about the Tears of Guthix
+3	line	Player	Tell me about the Tears of Guthix.
+3	line	Juna	The Third Age of the world was a time of great conflict, of destruction never seen before or since, when all the gods save Guthix warred for control.
+3	line	Juna	The colossal Wyrms, of whom today's dragons are a pale reflection, turned all the sky to fire, while on the ground armies of foot soldiers, goblins and trolls and humans, filled the valleys and plains with blood.
+3	line	Juna	In time the noise of the conflict woke Guthix from His deep slumber, and He rose and stood in the centre of the battlefield so that the splendour of His wrath filled the world, and He called for the conflict to cease!
+3	line	Juna	Silence fell, for the gods knew that none could challenge the power of the mighty Guthix -- for His power is that of nature itself, to which all other things are subject, in the end.
+3	line	Juna	Guthix reclaimed that which had been stolen from Him, and went back underground to return to His sleep and continue to draw the world's power into Himself.
+3	line	Juna	But on His way into the depths of the earth He sat and rested in this cave; and, thinking of the battle-scarred desert that now stretched from one side of His world to the other, He wept.
+3	line	Juna	And so great was His sorrow, and so great was His life- giving power, that the rocks themselves began to weep with Him.
+3	line	Juna	Later, Guthix noticed that the rocks continued to weep, and that their tears were infused with a small part of His power.
+3	line	Juna	So He set me, His servant, to guard the cave, and He entrusted to me the task of judging who was and was not worthy to access the tears.
+3	line	Juna	Tell me... a story...
+3	action	initial
+2	option	Tell me a new story.
+3	line	Player	Tell me a new story.
+3	line	Juna	I have already told you my story, and you have not told me yours!
+3	line	Juna	Tell me... a story...
+3	action	initial
+1	option	Not now.
+2	line	Player	Not now.
+2	action	end
+0	section	Random stories
+1	option	Animal Magnetism
+2	line	Player	... so Ava's devices can retrieve ammunition for me when I'm ranging, using the power of the magnet and the undead chicken.
+2	line	Juna	A magnet and an undead chicken? Really?
+2	line	Player	It's useful.
+2	action	continues
+1	option	Another Slice of H.A.M.
+2	line	Player	... and the Dorgeshuun city is now connected to Keldagrim by a rapid train line.
+2	line	Juna	I am always glad to hear tales of the Dorgeshuun.
+2	action	continues
+1	option	The Ascent of Arceuus
+2	line	Player	... and with the device destroyed, the people of Arceuus were safe.
+2	action	continues
+1	option	At First Light
+2	line	Player	... at the end of the day, I wonder what happened to Fox's equipment...
+2	action	continues
+1	option	Below Ice Mountain
+2	line	Player	... after Willow betrayed me, I managed to defeat the guardian. Then I found the Imcando city of Camdozaal!
+2	action	continues
+1	option	Beneath Cursed Sands
+2	line	Player	... but Pharaoh Kemesis agreed to begin preparations to reopen Menaphos.
+2	action	continues
+1	option	Between a Rock...
+2	line	Player	... I had to be shot out of a cannon into a rock! But finally I banished the spirit of the rock and Dondakan could mine his gold.
+2	action	continues
+1	option	Big Chompy Bird Hunting
+2	line	Player	... Poor Rantz was so clumsy he couldn't shoot anything! But I managed to kill the Chompy Bird.
+2	action	continues
+1	option	Biohazard
+2	line	Player	... So it turned out there was no plague after all!
+2	line	Juna	Deception of the people by their rulers is a terrible thing.
+2	action	continues
+1	option	The Birds and the Wasps
+2	line	Player	... so now I know about the delicate ecosystem of wasps and birds.
+2	line	Juna	It is good to hear about a balance being found in nature.
+2	action	continues
+1	option	Black Knights' Fortress
+2	line	Player	... So in the end the Black Knights were defeated by cabbage!
+2	line	Juna	One should never underestimate the uses of the vegetables of Guthix.
+2	action	continues
+1	option	The Blood Moon Rises
+2	line	Player	... and I was able to finally defeat Drakan, but it was too late to stop Safalaan's transformation...
+2	line	Juna	To adapt to a new form is no easy task. Guide your friend, {player}. He will need your help in coming to terms with this.
+2	action	continues
+1	option	Bone Voyage
+2	line	Player	... and that's how I got the archaeologists to Fossil Island!
+2	action	continues
+1	option	Cabin Fever
+2	line	Player	... So I holed the enemy ship with another cannon shot, and the Adventurous sailed triumphantly into Mos Le'Harmless!
+2	action	continues
+1	option	Children of the Sun
+2	line	Player	... and that's how I stopped the murder of the Teokan of Ralos!
+2	line	Juna	I have no knowledge of this Ralos you speak of. How curious...
+2	action	continues
+1	option	Client of Kourend
+2	line	Player	... but Veos had no idea what was going on. He'd been controlled remotely by his mysterious client the whole time!
+2	action	continues
+1	option	Clock Tower
+2	line	Player	... So it was I who repaired the clock tower.
+2	action	continues
+1	option	Cold War
+2	line	Player	... so I told Larry about the penguins' plot!
+2	line	Juna	The paranoia and ambition of the penguins' leaders will not serve their people well.
+2	action	continues
+1	option	Cook's Assistant
+2	line	Player	... and in the end I found all the ingredients, so the Duke of Lumbridge had a birthday cake after all.
+2	line	Juna	Ah, a happy ending. It would not be good for such an anniversary to go unmarked.
+2	action	continues
+1	option	Contact!
+2	line	Player	... and after I'd defeated the giant scarab, the High Priest gave me a reward lamp to teach me more combat skills.
+2	action	continues
+1	option	The Corsair Curse
+2	line	Player	... where Captain Tock thanked me profusely for solving the mysterious 'curse' and killing the traitor.
+2	action	continues
+1	option	Crab Quest
+2	line	Player	... and then I woke up on the beach with a fuzzy head, wondering whether this whole crab adventure was all a dream...
+2	action	continues
+1	option	Creature of Fenkenstrain
+2	line	Player	... But in the end I stopped Fenkenstrain from continuing his horrible experiments.
+2	line	Juna	With the power to create life comes responsibility. I see that Fenkenstrain was not up to the task.
+2	action	continues
+1	option	Current Affairs
+2	line	Player	... and that's how I was able to deal with the questionable politics of Catherby.
+2	line	Juna	It seems you humans are always coming up with new political systems. This one sounds like it might need a bit more work...
+2	action	continues
+1	option	The Curse of Arrav
+2	line	Player	... and so I escaped with the heart of Arrav!
+2	line	Juna	The separation of heart from man is not natural. It is good you are looking to resolve such matters.
+2	action	continues
+1	option	Daddy's Home
+2	line	Player	... and I was rewarded for all my help.
+2	action	continues
+1	option	Darkness of Hallowvale
+2	line	Player	... I gave Safalaan the book on Haemalchemy, and he recommended me for a position on the Myreque.
+2	line	Juna	I am sure you will have many more adventures on behalf of the Myreque. Then, perhaps, you will have even more stories to tell me.
+2	action	continues
+1	option	Death Plateau
+2	line	Player	... So from then on the Imperial Guard was able to access Death Plateau safely and take the trolls by surprise.
+2	action	continues
+1	option	Death to the Dorgeshuun
+2	line	Player	... Sigmund escaped again, but Zanik and I destroyed the machine and Dorgesh-Kaan was saved!
+2	line	Juna	Zanik still has her destiny to fulfil, and I have a feeling you will have a part in that.
+2	action	continues
+1	option	Death on the Isle
+2	line	Player	... and so that's how I solved the case of the murder on the isle.
+2	line	Juna	Ambition is so often the death of reason. It is good you were able to find the culprit.
+2	action	continues
+1	option	Defender of Varrock
+2	line	Player	... the Shield of Arrav glowed with lightning, and Dimintheis used it to defeat the zombie army!
+2	action	continues
+1	option	Demon Slayer
+2	line	Player	... So I destroyed the demon Delrith and saved Varrock!
+2	line	Juna	I remember Delrith. A most unpleasant character; I am glad he has been dispatched.
+2	action	continues
+1	option	The Depths of Despair
+2	line	Player	... and I returned the Royal Accord of Twill to Lord Hosidius.
+2	action	continues
+1	option	Desert Treasure I
+2	line	Player	... In the pyramid I discovered a whole new set of magic spells!
+2	line	Juna	I suggest you think about the origin of those spells. Ancient magics are not to be toyed with.
+2	action	continues
+1	option	Desert Treasure II - The Fallen Empire
+2	line	Player	... and it turns out the treasure in the vault was actually the Elder Horn!
+2	line	Juna	For an artefact like that to be unleashed upon this world... Let us hope this is not the end of the story.
+2	action	continues
+1	option	Devious Minds
+2	line	Player	... So it was me who accidentally brought a teleport beacon onto Entrana! But the Temple Knights are investigating so it should all be all right.
+2	action	continues
+1	option	The Dig Site
+2	line	Player	... and the examiner was very impressed that I had discovered an ancient altar of Zaros.
+2	line	Juna	Zaros? I had not heard that name for a thousand years even before the start of my sojourn here.
+2	action	continues
+1	option	Doric's Quest
+2	line	Player	... So once I had got all the ores he wanted, Doric let me use his anvils.
+2	line	Juna	Such a small task hardly seems worthy of the term 'quest'.
+2	action	continues
+1	option	Dragon Slayer I
+2	line	Player	... So with Elvarg the dragon dead, the master of the Champions' Guild let me in, and I was able to wear Rune Plate!
+2	action	continues
+1	option	Dragon Slayer II
+2	line	Player	... so I slew the dragon which killed the dragonkin as well.
+2	line	Player	Not everyone survived the fight though.
+2	line	Juna	The dragonkin once brought this world to the brink of ruin. It is good you stopped them from doing so again.
+2	action	continues
+1	option	Dream Mentor
+2	line	Player	... so Cyrisus was free of his fear of combat, and he headed off to be an adventurer.
+2	line	Juna	Fear is the most insidious enemy of all.
+2	action	continues
+1	option	Druidic Ritual
+2	line	Player	... So Kaqemeex taught me how to use the Herblore skill.
+2	line	Juna	A generous reward indeed.
+2	action	continues
+1	option	Dwarf Cannon
+2	line	Player	... and that was how I fixed the Dwarf multicannon.
+2	line	Juna	So war still rages in the world above? Will you never tire of creating machines of destruction?
+2	action	continues
+1	option	Eadgar's Ruse
+2	line	Player	... Eadgar's ruse was absurd, but it worked! The trolls ate a fake human, and I got the herb for the druids' ritual.
+2	action	continues
+1	option	Eagles' Peak
+2	line	Player	... so Nickolaus taught me how to catch a new ferret for the zoo.
+2	action	continues
+1	option	Elemental Workshop I
+2	line	Player	... and once I had repaired the Elemental Workshop I was able to make an Elemental Shield.
+2	action	continues
+1	option	Elemental Workshop II
+2	line	Player	... so I instilled the power of my mind into the primed bar and smithed it into an Elemental Mind Helm!
+2	line	Juna	You should be careful about meddling with your own head.
+2	action	continues
+1	option	Enakhra's Lament
+2	line	Player	... and then Akthanakos and Enakhra went away to the north to continue fighting!
+2	line	Juna	A battle between two such powerful beings will take much time and unleash much energy. I hope that the natural world is not damaged in this conflict!
+2	action	continues
+1	option	Enlightened Journey
+2	line	Player	... so we landed the balloon in Taverley, and Auguste thanked me for helping him get his idea off the ground.
+2	action	continues
+1	option	Ernest the Chicken
+2	line	Player	... So once I had found all the parts for the machine, poor Ernest could be himself once more.
+2	line	Juna	That was a good deed. It is a terrible thing to be locked out of one's natural form.
+2	action	continues
+1	option	Ethically Acquired Antiquities
+2	line	Player	... and I know they meant well, but I did have to explain to them that they couldn't just go 'borrowing' from other museums!
+2	line	Juna	Is it ever right to steal? It is a conundrum older than time, though I think in this case, the answer is clear.
+2	action	continues
+1	option	The Eyes of Glouphrie
+2	line	Player	... the machine revealed that the cute creatures were actually Arposandran spies! I destroyed them, and King Narnode gave me a crystal seed that belonged to Oaknock the Engineer.
+2	action	continues
+1	option	Fairytale I - Growing Pains
+2	line	Player	... So I defeated the tanglefoot and returned the Fairy Queen's Enchanted Secateurs to the Fairy Godfather.
+2	line	Juna	These fairies seem to be well versed in the powers of nature.
+2	action	continues
+1	option	Fairytale II - Cure a Queen
+2	line	Player	... the Fairy Queen awoke, and we realised that the Godfather had betrayed her!
+2	line	Juna	Politics is never straightforward.
+2	action	continues
+1	option	Fallen From Grace
+2	line	Player	... and now the people of Wyrmscraig are protected by a golem of Elessia's making.
+2	action	continues
+1	option	Family Crest
+2	line	Player	... So all three parts of the family crest were reunited.
+2	action	continues
+1	option	The Feud
+2	line	Player	...So despite the failure of my original task, Ali Morrisane was very happy about his nephew's fortunes.
+2	action	continues
+1	option	Fight Arena
+2	line	Player	... and I defeated General Khazard, and won the Servils their freedom!
+2	action	continues
+1	option	The Final Dawn
+2	line	Player	... and so it turned out that the archive was never completed. Everything Metzli did was for nothing...
+2	line	Juna	She let her greed consume her, and paid the ultimate price.
+2	action	continues
+1	option	Fishing Contest
+2	line	Player	... and after I had won the fishing contest, the Dwarves let me go under White Wolf Mountain.
+2	line	Juna	Fishing? A strange test of worthiness to pass through an underground tunnel!
+2	action	continues
+1	option	Forgettable Tale...
+2	line	Player	... I think I did something with a drunken dwarf... but I can't remember what.
+2	line	Juna	You must be careful not to let drink muddle your brain!
+2	action	continues
+1	option	The Forsaken Tower
+2	line	Player	... and so I took the hammer to Undor and he used it to repair the Doors of Dinh.
+2	action	continues
+1	option	The Fremennik Exiles
+2	line	Player	... and that's how we defeated the Jormungand once and for all!
+2	action	continues
+1	option	The Fremennik Isles
+2	line	Player	... so I presented the head of the Troll King to the Burgher and he gave me his own helm!
+2	action	continues
+1	option	The Fremennik Trials
+2	line	Player	... and that was how I became an honourary member the Fremennik, and was given my Fremennik name, [Fremennik name].
+2	action	continues
+1	option	The Garden of Death
+2	line	Player	... so it seems that in trying to prevent it, the Old Ones managed to cause their extinction instead.
+2	action	continues
+1	option	Garden of Tranquillity
+2	line	Player	... So the garden at Varrock palace is all my work!
+2	line	Juna	It is good that you can take time from slaying and adventuring to grow a beautiful garden.
+2	action	continues
+1	option	Gertrude's Cat
+2	line	Player	...I returned Fluffs safely to Gertrude, and then she gave me a cat of my own!
+2	line	Juna	Cats are one of the most mysterious creatures of Guthix. I hope you take your responsibility seriously.
+2	action	continues
+1	option	Getting Ahead
+2	line	Player	... and so I ended up having to make a pretend head. Not exactly how I expected things to go, but at least I managed to keep my head up throughout it all!
+2	action	continues
+1	option	Ghosts Ahoy
+2	line	Player	... So the people of Port Phasmatys were finally able to rest.
+2	action	continues
+1	option	The Giant Dwarf
+2	line	Player	... So the statue in Keldagrim was rebuilt, and I witnessed a meeting of the Consortium of mining companies.
+2	line	Juna	I have a feeling that Keldagrim will be the setting of many great adventures for you.
+2	action	continues
+1	option	Goblin Diplomacy
+2	line	Player	... So the goblins ended up wearing the armour colour they had to start off with!
+2	line	Juna	Poor silly goblins! Their race had such potential, if only they could rise above their petty squabbles.
+2	action	continues
+1	option	The Golem
+2	line	Player	... and I had to reprogram the golem before it would believe that the demon was dead.
+2	line	Juna	I remember well the battle of Uzer.
+2	action	continues
+1	option	The Grand Tree
+2	line	Player	... Glough fled like the coward he really is, and the Grand Tree was saved!
+2	action	continues
+1	option	The Graveyard
+2	line	Player	... and even though I stopped the herald, I can't help but feel something bad is coming...
+2	action	continues
+1	option	The Great Brain Robbery
+2	line	Player	... so I defeated Mi-Gor's barrel-chested bodyguard, and the monks were saved.
+2	action	continues
+1	option	Grim Tales
+2	line	Player	... and once I'd chopped down the beanstalk, Sylas let me keep Rupert's helmet.
+2	line	Juna	Your tales are often very curious, {player}.
+2	action	continues
+1	option	The Hand in the Sand
+2	line	Player	... So that was how I gave Bert a hand solving the murder and returned the wizard's head to solve the riddle of the ever full sand pits!
+2	line	Juna	A victim dies and a murderer is punished. That is balance.
+2	action	continues
+1	option	Haunted Mine
+2	line	Player	... and from the legendary crystals I cut a salve shard to fight the undead.
+2	action	continues
+1	option	Hazeel Cult
+2	cond	If the player stopped the cultists:
+3	line	Player	... So that was how I foiled the cultists in their plan to resurrect Hazeel.
+2	cond	If the player helped the cultists:
+3	line	Player	... So that was how I helped return Hazeel to his followers.
+2	line	Juna	So the vile Mahjarrat still walk the earth above? Then Zamorak's defeat was not as thorough as I had thought.
+2	action	continues
+1	option	The Heart of Darkness
+2	line	Player	... but it all went wrong and Itzla was captured!
+2	action	continues
+1	option	Heroes' Quest
+2	line	Player	... So after I had retrieved all the items, I became a member of the Heroes' Guild!
+2	action	continues
+1	option	Holy Grail
+2	line	Player	... and out of all the Knights of the Round Table, it was I who found the Holy Grail.
+2	action	continues
+1	option	Horror from the Deep
+2	line	Player	... and that was the end of the horror from the deep!
+2	action	continues
+1	option	Icthlarin's Little Helper
+2	line	Player	... and with the amulet I received, I could understand the language of cats!
+2	line	Juna	It is a rare privilege to understand the language of those beings. You should listen carefully to all that they say - but not believe too much of it.
+2	action	continues
+1	option	The Ides of Milk
+2	line	Player	... so I think Cassius was just stealing the milk instead.
+2	action	continues
+1	option	Imp Catcher
+2	line	Player	... It took some time, but I finally got all four beads back, and Mizgog gave me my reward.
+2	line	Juna	Imps! I remember the age of great war, when armies of Zamorak's imps bloodied the ankles of the other gods' creatures.
+2	action	continues
+1	option	In Aid of the Myreque
+2	line	Player	... Veliaf was very impressed by the 'Rod of Ivandis', and I can use it to kill Juves and the Juvinates!
+2	action	continues
+1	option	In Search of the Myreque
+2	line	Player	... So I suppose it was my fault that the young members of the Myreque were killed by Vanstrom.
+2	action	continues
+1	option	Jungle Potion
+2	line	Player	... and once I had gathered all the herbs, Trufitus Shakaya was able to commune with his gods.
+2	action	continues
+1	option	A Kingdom Divided
+2	line	Player	... and that's how Kourend came to be ruled by a king again. It just wasn't quite the king we initially expected.
+2	action	continues
+1	option	King's Ransom
+2	line	Player	... meanwhile Merlin used his magic to eject the Sinclairs from Camelot. King Arthur rewarded me for saving him.
+2	action	continues
+1	option	The Knight's Sword
+2	line	Player	... So that was how I found the Imcando Dwarves and got the Knight a new sword.
+2	action	continues
+1	option	Land of the Goblins
+2	line	Player	... Oldak and I escaped from Yu'biusk before the portal closed, but Zanik was trapped in the box.
+2	action	continues
+1	option	Legends' Quest
+2	line	Player	... and when I had completed all the tasks, I became a member of the Legends' Guild!
+2	action	continues
+1	option	Lost City
+2	line	Player	... and when I entered the door carrying the Dramen Staff, I was transported to a whole new world -- a world populated by magical fairies!
+2	action	continues
+1	option	The Lost Tribe
+2	line	Player	... So Sigmund was dismissed, and the duke and ruler of the cave goblins signed a peace treaty.
+2	line	Juna	The Dorgeshuun goblins have been good neighbors during my vigil here. They are a timid race, but not cowardly, and I am glad they have the peace they desire.
+2	action	continues
+1	option	Lunar Diplomacy
+2	line	Player	... so I defeated my mirror image, won the respect of the Moon Clan and persuaded them to communicate with the Fremenniks!
+2	line	Juna	The Moon Clan's reliance on magic is no more balanced than the Fremennik's hatred of it.
+2	action	continues
+1	option	Making Friends with My Arm
+2	line	Player	... while Snowflake and My Arm live happily together in Weiss.
+2	action	continues
+1	option	Making History
+2	line	Player	... so that's how the Outpost was saved and converted into a museum.
+2	line	Juna	By remembering the past, one should be able to avoid repeating its mistakes. Yet the mortal races show no sign of abandoning their obsession with war and bloodshed.
+2	action	continues
+1	option	Meat and Greet
+2	line	Player	... and that's how we brought kebabs to Varlamore!
+2	action	continues
+1	option	Merlin's Crystal
+2	line	Player	... and when I told King Arthur that I had single-handedly freed Merlin from his crystal prison, he made me a Knight of the Round Table!
+2	action	continues
+1	option	Misthalin Mystery
+2	line	Player	... but I was able to stab the killer with her own knife!
+2	line	Juna	A masked killer slashing vulnerable young people in a deserted mansion? Is that what stories have become in this day and age? How formulaic!
+2	action	continues
+1	option	Monk's Friend
+2	line	Player	... and the monks threw a big birthday party for the child, with lots of wine.
+2	line	Juna	I hope they supplied something more suitable for the child to drink.
+2	action	continues
+1	option	Monkey Madness I
+2	line	Player	... so I defeated the Jungle Demon and stopped the Monkeys' plot to take over Karamja.
+2	line	Juna	I see they couldn't make a monkey out of you!
+2	line	Player	Well, actually, I was a monkey for a bit.
+2	action	continues
+1	option	Monkey Madness II
+2	line	Player	... so I defeated Glough in his mutant form and prevented a war. King Narnode Shareen & King Awowogei signed a peace treaty.
+2	line	Juna	Glough's evil plans always threaten to upset the balance of our world. I am pleased you were able to stop him.
+2	action	continues
+1	option	Mountain Daughter
+2	line	Player	... I was too late to save the chieftain's daughter, but at least I gave her a proper burial.
+2	line	Juna	Brief is life, but more precious if its passing is properly honoured.
+2	action	continues
+1	option	Mourning's End Part I
+2	line	Player	... So that's how I found out about the lost temple in the mountains that the mourners were searching for.
+2	action	continues
+1	option	Mourning's End Part II
+2	line	Player	... What kind of twisted mind would come up with the light-beam puzzle in that temple?
+2	action	continues
+1	option	Mudfoot's Big Adventure
+2	line	Player	... and so we were successful in dealing with the outlaws, but Mudfoot did try to claim he did all the work...
+2	action	continues
+1	option	Murder Mystery
+2	line	Player	... and that's how I solved the murder of Lord Sinclair.
+2	action	continues
+1	option	My Arm's Big Adventure
+2	cond	If the player has not completed Making Friends with My Arm:
+3	line	Player	... My Arm is still up on that rooftop, growing goutweed in his little farming patch!
+3	line	Juna	It is good that a troll wishes to study the complex skill that is Farming.
+3	action	continues
+2	cond	If the player has finished Making Friends with My Arm:
+3	line	Player	... My Arm carried on growing goutweed in his little farming patch on that rooftop, until Drunken Dwarf's Leg took over.
+3	line	Juna	The names of trolls never cease to amaze me.
+3	action	continues
+1	option	Nature Spirit
+2	line	Player	... thus Filliman Tarlock became a Nature Spirit!
+2	line	Juna	That is a fitting reward for a dedicated servant of Guthix. Thank you for helping him.
+1	option	A New Leaf
+2	line	Player	... so the Church of Brassica has re-emerged and Dishop Dennis has contact with Brassica Prime.
+2	line	Juna	I was unaware that cabbages had their own god...
+2	action	continues
+1	option	A Night at the Theatre
+2	line	Player	... and so it turned out it wasn't actually Verzik at all. It was a nylocas!
+2	action	continues
+1	option	Observatory Quest
+2	line	Player	... and when I had fixed the telescope, I looked through and saw the stars.
+2	line	Juna	It is long since I have seen the stars...
+2	action	continues
+1	option	Olaf's Quest
+2	line	Player	... where I found a note from Ulfric Longbeard and some treasure!
+2	action	continues
+1	option	One Small Favour
+2	line	Player	... I still can't believe how long that 'one small favour' took me! I ended up walking all over the world doing small favours for all and sundry!
+2	action	continues
+1	option	Pandemonium
+2	line	Player	... so even though Will and Anne got away, at least I survived the ordeal.
+2	action	continues
+1	option	The Path of Glouphrie
+2	line	Player	... the room filled up with gas and I nearly died, but Hazelmere came to my rescue.
+2	line	Juna	A truly exciting tail of failing and needing to be rescued.
+2	action	continues
+1	option	Perilous Moons
+2	line	Player	... and whilst we managed to reset the seal, Eyatlalli still needs my help to keep the Moons of Peril in check.
+2	line	Juna	A nagua? It has been a long time since I last heard of their kind...
+2	action	continues
+1	option	Pirate's Treasure
+2	line	Player	... and when I dug in the middle of the park in Falador, I found the pirate's treasure!
+2	line	Juna	Such is ever the folly of pirates, the bury their loot in the ground so that another can dig it up.
+2	action	continues
+1	option	Plague City
+2	line	Player	... and that was how I rescued Elena from West Ardougne.
+2	action	continues
+1	option	A Porcine of Interest
+2	line	Player	... but using my new goggles, I was able to avoid the acidic attack of the Sourhog and I came out victorious.
+2	action	continues
+1	option	Priest in Peril
+2	line	Player	... But with Drezel's help I was able to purify the Salve.
+2	action	continues
+1	option	Prince Ali Rescue
+2	line	Player	... and I had to disguise Prince Ali in order to smuggle him out!
+2	action	continues
+1	option	Prying Times
+2	line	Player	... so I guess I'll never be short on crowbars again.
+2	action	continues
+1	option	The Queen of Thieves
+2	line	Player	... so Councillor Hughes was arrested, and Lady Piscarilius rewarded me for my help.
+2	action	continues
+1	option	Rag and Bone Man I
+2	line	Player	... So I fetched all the bones the Odd Old Man wanted, and he gave me a reward!
+2	line	Juna	What could that man have wanted all those bones for? Collecting that many bones cannot be a balanced activity.
+2	action	continues
+1	option	Rag and Bone Man II
+2	line	Player	... So I fetched all the bones on the old man's wish-list, as well as the ones I'd brought him earlier.
+2	action	continues
+1	option	Rag and Bone Man III
+2	line	Player	... and the whole thing was very... strange, but I'm just glad that I'll never need to collect bones again.
+2	action	continues
+1	option	Ratcatchers
+2	line	Player	... Those rat-catchers are odd people. But by the end of it I had caught a huge number of rats all over Gielinor!
+2	line	Juna	Rats are a highly unbalanced creature and it is right that their numbers be controlled.
+2	action	continues
+1	option	Recipe for Disaster
+2	line	Player	... So after I had freed all the dinner guests I was finally able to face the Culinaromancer and put an end to his mad schemes!
+2	line	Juna	That evil wizard's time spells sent a ripple through the fabric of balance. I am glad he is no longer at large!
+2	action	continues
+1	option	Recruitment Drive
+2	line	Player	... So I figured out their weird puzzles, and the Temple Knights asked me to join as an initiate member!
+2	line	Juna	I have heard tales of these 'Temple Knights' from many years past. Be wary, their motivations are not what they might lead you to believe.
+2	action	continues
+1	option	The Red Reef
+2	line	Player	... so I managed to infiltrate the Red Reef Trading Company.
+2	action	continues
+1	option	Regicide
+2	line	Player	... I returned to tell King Lathas that the assassination was successful, and he rewarded me.
+2	action	continues
+1	option	The Ribbiting Tale of a Lily Pad Labour Dispute
+2	line	Player	... and that was how I negotiated peace between frogs and humans.
+2	line	Juna	Forgive me, {player}, but that story was quite... unusual.
+2	line	Player	Yeah...
+2	action	continues
+1	option	The Restless Ghost
+2	line	Player	... and once I returned the skull, the ghost was able to rest.
+2	line	Juna	A strange attachment to an item that has no use after one's death.
+2	action	continues
+1	option	Romeo & Juliet
+2	line	Player	... I gave the message to Romeo, but he misunderstood, so they never were together.
+2	line	Juna	Never was a story of more woe That this of Juliet and her Romeo.
+2	action	continues
+1	option	Roving Elves
+2	line	Player	... and when I planted the shard, it grew into a crystal tree!
+2	action	continues
+1	option	Royal Trouble
+2	line	Player	... So I showed that the war was based on a misunderstanding, and now Miscellania and Etceteria were at peace again!
+2	line	Juna	War? What is it good for?
+2	line	Player	Absolutely nothing!
+2	action	continues
+1	option	A Ruff Situation
+2	line	Player	... and so the dog shelter now has plenty of dogs!
+2	action	continues
+1	option	Rum Deal
+2	line	Player	... So that was how I helped keep the zombie pirates drunk!
+2	line	Juna	Drunken zombie pirates? What is the world coming to?
+2	action	continues
+1	option	Rune Mysteries
+2	line	Player	... So I brought Aubury's notes to Sedridor, and from then on I was able to mine Rune Essence.
+2	line	Juna	So the Order of Wizards have discovered the Rune Essence Mine once more? Very interesting.
+2	action	continues
+1	option	Scorpion Catcher
+2	line	Player	... I would never have thought that three scorpions would take that long to find!
+2	action	continues
+1	option	Scrambled!
+2	line	Player	... Alan was convinced by the new egg, but he then may have had a little accident himself...
+2	action	continues
+1	option	Sea Slug
+2	line	Player	... and that was how I rescued Caroline's family from the Sea Slugs.
+2	action	continues
+1	option	Secrets of the North
+2	line	Player	... and so the assassin captured Jhallan and teleported him away.
+2	line	Juna	Be very careful of the Mahjarrat, {player}. None of them are to be trusted.
+2	action	continues
+1	option	Shades of Mort'ton
+2	line	Player	... So Mort'ton returned pretty much to normal, and I was able to put the shades to rest.
+2	action	continues
+1	option	Shadow of the Storm
+2	line	Player	... So Denath was Agrith-Naar all along! But I managed to summon the demon again and slay him.
+2	line	Juna	Agrith-Naar was one of the demons my master banished at the end of the great war. It seems he found a way to work around the ban on direct intervention.
+2	action	continues
+1	option	Shadows of Custodia
+2	line	Player	... and that was how I saved the townsfolk from the custodians!
+2	line	Juna	Ever curious, the continued evolution of creatures, isn't it?
+2	action	continues
+1	option	Sheep Herder
+2	line	Player	... and I incinerated the bones of the sheep in the furnace.
+2	action	continues
+1	option	Sheep Shearer
+2	line	Player	... Shearing all those sheep was hard work, but the pay was good!
+2	line	Juna	Nature gave sheep their wool for a reason, you know. I hope they were not too cold.
+2	action	continues
+1	option	A Shell of a Friend
+2	line	Player	... and then I came back and he was gone, massacred by some random adventurer...
+2	line	Juna	It is never easy to come to terms with loss. I am sorry for what you had to go through.
+2	action	continues
+1	option	Shield of Arrav
+2	line	Player	... So that's how I helped return the Shield of Arrav.
+2	action	continues
+1	option	Shilo Village
+2	line	Player	... So what Rashiliyia wanted all along was to be reunited with her son in the afterlife.
+2	action	continues
+1	option	Sins of the Father
+2	line	Player	... but Lord Drakan was too strong, and we were unable to defeat him. The Myreque were defeated and Safalaan was taken!
+2	action	continues
+1	option	Sleeping Giants
+2	line	Player	... and once I finished making Kovac his sword, he gave me full access to the Foundry
+2	action	continues
+1	option	The Slug Menace
+2	line	Player	... when I told Sir Tiffy that I had accidentally freed the Mother Mallum, he promoted me to the rank of Proselyte within the Temple Knights.
+2	line	Juna	That was a strange response to such an unfortunate event. But the motives of the Temple Knights have always been incomprehensibly unbalanced.
+2	action	continues
+1	option	Song of the Elves
+2	line	Player	... and so the Iorwerth elves were finally defeated and the clan elders restored the city of Prifddinas!
+2	action	continues
+1	option	A Soul's Bane
+2	line	Player	...So I defeated all the monsters in Tolna's subconscious and he escaped from the rift.
+2	line	Juna	The most fearsome monsters are to be found in the darkness of our own minds.
+2	action	continues
+1	option	Spirits of the Elid
+2	line	Player	... So it turned out that the people of Nardah were dying of thirst because the spirits of the Elid had cursed them for turning away from their goddess.
+2	line	Juna	It is a terrible thing for people to turn away from their religion. I think the spirits taught the town a lesson.
+2	action	continues
+1	option	Swan Song
+2	line	Player	... So the Wise Old Man said it was time for him to retire, and he left the Colony and went home. He gave me loads of XP, but he wouldn't let me have his hat!
+2	line	Juna	A hat is just a hat, {player}.
+2	line	Player	Grrr!
+2	action	continues
+1	option	Tai Bwo Wannai Trio
+2	line	Player	... So that was how I helped the people of Tai Bwo Wannai village return.
+2	action	continues
+1	option	A Tail of Two Cats
+2	cond	If the player has not finished Dragon Slayer II:
+3	line	Player	...now Bob and Neite are very happy together!
+3	line	Juna	Bob the Cat? I have heard of that strange creature but have never been able to fathom him. It is no small achievement for you to be able to!
+3	action	continues
+2	cond	If the player has finished Dragon Slayer II:
+3	line	Player	... So Bob and Neite were very happy together, at least for a while.
+3	line	Juna	The loss of a friend is never easy. However, you should always remember to be thankful of the time you had together.
+3	action	continues
+1	option	Tale of the Righteous
+2	cond	If the player has not completed A Kingdom Divided:
+3	line	Player	... and Lord Shayzien ordered an investigation into the disappearance of Phileas.
+3	action	continues
+2	cond	If the player completed A Kingdom Divided:
+3	line	Player	... and Lord Shayzien ordered an investigation into the disappearance of Phileas, but in the end, it turned out he was the one responsible!
+3	action	continues
+1	option	A Taste of Hope
+2	line	Player	... and Safalaan rewarded me for defeating Ranis and bringing a true taste of hope to the people of Meiyerditch.
+2	action	continues
+1	option	Tears of Guthix
+2	line	Player	... so you said you'd look after my bowl for me, and let me access the Tears if I kept telling you stories.
+2	line	Juna	I knew that story already, in fact, but I suppose your own perspective of the events is a valid tale in itself.
+2	action	continues
+1	option	Temple of the Eye
+2	line	Player	... luckily for us, the Guardians of the Rift are now working to keep the Abyss at bay. I just hope we can find out how to close the rift permanently.
+2	action	continues
+1	option	Temple of Ikov
+2	cond	If the player killed Lucien:
+3	line	Player	... I killed Lucien and banished him from the world!
+3	action	continues
+2	cond	If the player helped Lucien:
+3	line	Player	... Lucien said that the Staff of Armadyl I gave him had made him more powerful.
+3	action	continues
+1	option	Throne of Miscellania
+2	line	Player	... So that was how I became [King/Queen] of Miscellania!
+2	action	continues
+1	option	The Tourist Trap
+2	line	Player	... Ana wasn't too happy to be cooped up in that barrel! But at least I got her out of the mining camp.
+2	action	continues
+1	option	Tower of Life
+2	line	Player	... and the homunculus now lives in the basement of the Tower, creating living creatures of its own.
+2	line	Juna	The alchemists walked a dangerous path when they created that homunculus. I am glad that events ended well for the creature.
+2	action	continues
+1	option	Tree Gnome Village
+2	line	Player	... and King Bolren thanked me for defeating the warlord and returning the orbs to the gnome people.
+2	action	continues
+1	option	Tribal Totem
+2	line	Player	... So I returned the totem, and the Rantuki tribe rewarded me for my help.
+2	action	continues
+1	option	Troll Romance
+2	line	Player	... So Ug and Aga lived happily ever after.
+2	action	continues
+1	option	Troll Stronghold
+2	line	Player	... and after I had rescued Godric, Dunstan gave me the Law Talisman as a reward!
+2	action	continues
+1	option	Troubled Tortugans
+2	line	Player	... and that was how I helped the tortugans of the Great Conch deal with their gryphon problem.
+2	action	continues
+1	option	Twilight's Promise
+2	line	Player	... so I was able to defend the Teomat, but someone attacked the Teokan anyway!
+2	action	continues
+1	option	Underground Pass
+2	line	Player	... I don't know who put all those traps in the underground pass!
+2	action	continues
+1	option	Vampyre Slayer
+2	line	Player	... and once the vampyre was dead, the people of Draynor no longer lived in fear.
+2	action	continues
+1	option	Wanted!
+2	line	Player	... and after I finally managed to track him down, let me tell you, that Solus Dellagar fellow was almost as powerful as he was insane!
+2	line	Juna	Yes, it seems he sacrificed his sanity for power. Power often comes with a cost, and the highest cost is often the one you do not immediately see...
+2	action	continues
+1	option	Watchtower
+2	line	Player	... and with the shield generator working, the ogres could never threaten Yanille again.
+2	action	continues
+1	option	Waterfall Quest
+2	line	Player	... and that was how I retrieved the treasure from the waterfall.
+2	action	continues
+1	option	What Lies Below
+2	line	Player	... so King Roald was freed from Surok's spell, and Rat thanked me for all my help.
+2	action	continues
+1	option	While Guthix Sleeps
+2	line	Player	... but Lucien took the Stone of Jas and teleported away!
+2	line	Juna	The last time a Mahjarrat was in possession of the Stone, this world saw destruction unlike anything imaginable. Still, good may yet come of this. We shall see.
+2	action	continues
+1	option	Witch's House
+2	line	Player	... All that trouble just to get a ball out of someone's garden!
+2	line	Juna	It is often hard to know how long a task will take when we begin it.
+2	action	continues
+1	option	Witch's Potion
+2	line	Player	... and once I got her all the ingredients, Hetty's potion increased my magical power!
+2	line	Juna	I see you are on your way to becoming strong in the magical arts.
+2	action	continues
+1	option	The Writing's on the Wall
+2	line	Player	... so it turns out Betty was the killer all along!
+2	action	continues
+1	option	X Marks the Spot
+2	line	Player	... and in the end I managed to solve the clues and find the treasure for Veos.
+2	action	continues
+1	option	Zogre Flesh Eaters
+2	line	Player	... Those Zogres were disgusting! But I learned how to fight them with brutal arrows and disease balm.
+2	line	Juna	Zombie Ogres!? Some of the foulest creatures of Zamorak. In the great wars the zogre armies could repel the forces of Saradomin with their stench alone!
+2	action	continues
+0	section	Talking to her before making the stone bowl
+1	line	Juna	Before you can collect the Tears of Guthix you must make a bowl out of the stone in the cave on the south of the chasm.
+1	select	Select an Option
+1	option	But I don't know how to reach the cave!
+2	line	Player	But I don't know how to reach the cave!
+2	line	Juna	I will tell you the story of the light-creatures.
+2	line	Juna	Myriad and beautiful were the creatures and civilizations of the early ages of the world. Gielinor was a work of art, shaped lovingly over the millennia by the creative mind of Guthix.
+2	line	Juna	Only the sturdiest races survived the Godwars, and even then only by abandoning their high culture and gearing their societies towards war. Of the more delicate races there is now no trace, and almost no memory.
+2	line	Juna	One such race had bodies as fragile as snowflakes, yet they built crystal cities that stood for a thousand years.
+2	line	Juna	The wind would whisper through the spires and fill them with sweet harmonies, and the rising sun would shine through the precious gems that studded the towers and create inter plays of light as if rainbows were dancing.
+2	line	Juna	Indeed, so marvellous was this light-show at its height that the patterns of light themselves became alive, and great flocks of luminous creatures rode along the gem- cast beams, each drawn to its own colour.
+2	line	Juna	The creatures you see floating in this chasm are the last sorry remnants of that age. I do not know how they made their way here and survived to this time, but I am grateful for their company.
+2	action	end
+1	option	What are the Tears of Guthix?
+2	action	above
+1	option	Okay.
+2	line	Player	Okay.
+2	action	end
+0	section	Using the magic stone on Juna
+1	line	Juna	Perhaps you should use it with a chisel, rather than with my face.
+1	action	end
+0	section	Returning with a stone bowl
+1	line	Juna	Before you can collect the Tears of Guthix you must make a bowl out of the stone in the cave on the south of the chasm.
+1	line	Player	I have a bowl.
+1	line	Juna	I will keep your bowl for you, so that you may collect the tears many times in the future.
+1	line	Juna	Now... tell me another story, and I will let you collect the tears for the first time.
