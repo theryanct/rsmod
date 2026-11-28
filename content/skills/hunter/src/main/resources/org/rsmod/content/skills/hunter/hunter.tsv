@@ -37,6 +37,12 @@ loot	butterfly_jar_snowy	1	1
 net	Black warlock	butterfly_warlock	45	54	20	296
 loot	butterfly_jar_warlock	1	1
 
+net	Sunlight Moth	moth_sunlight	65	74	20	296
+loot	butterfly_jar_sunmoth	1	1
+
+net	Moonlight moth	moth_moonlight,moth_moonlight_low_wander	75	84	0	276
+loot	butterfly_jar_moonmoth	1	1
+
 box	Ferret	hunting_ferret	27	115.2	76	338	-	hunting_boxtrap_full_ferret	# no wiki chart; grey chinchompa curve shifted to level 27
 loot	hunting_ferret	1	1
 
