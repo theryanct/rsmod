@@ -1,0 +1,988 @@
+# Generated from the OSRS Wiki page "Transcript:Enakhra's Lament" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Talking to Lazim
+1	line	Lazim	Ah, an adventurer. Could you spare some of your time to help me?
+1	line	Player	Why, what's the matter?
+1	line	Lazim	It's a sorry tale. I was once an accomplished sculptor, you see.
+1	line	Lazim	I made statues for the kings, queens and rulers of Gielinor. But then there was the accident...
+1	line	Lazim	After that, I could never hold a chisel again.
+1	line	Lazim	But I have been struck by my muse while travelling the desert, and want nothing more than to build a statue in this area.
+1	line	Lazim	The desert's plain and full of sand, and needs more decoration.
+1	line	Player	So, what would you need my help with?
+1	line	Lazim	As I said, I can't hold a chisel, but I can guide you in crafting the statue for me.
+1	line	Lazim	I'd need you to quarry the stone for it, as well.
+1	line	Lazim	Well, will you help me with my art?
+1	option	Of course!
+2	line	Player	Of course!
+2	line	Player	You'll have to explain it to me as you go along, but count me in.
+2	line	Lazim	Excellent.
+2	line	Player	What should I be doing to make your statue?
+2	line	Lazim	There is a stone quarry nearby; I require several blocks of sandstone in order to make the statue.
+2	line	Lazim	Each of these blocks should be around... well, let's say thirty two kilograms for the first one.
+2	line	Player	I can't mine a block that big!
+2	line	Lazim	Well, then, bring me enough smaller blocks to make thirty two kilograms, and I will deal with it.
+2	option	So, how much do different blocks of sandstone weigh?
+3	line	Player	So, how much do different blocks of sandstone weigh?
+3	line	Lazim	From what the last adventurer told me, there are tiny blocks that weigh 1 kg, small blocks that weigh 2 kg, and medium-sized blocks that weigh 5 kg.
+3	line	Lazim	There are also large blocks that weigh 10 kg, but I doubt a weedy adventurer like you could even carry one, let alone mine one cleanly.
+3	line	Lazim	Apparently, the more skilled you are at mining, the larger the blocks you can chip off the rock.
+3	action	end
+2	option	Okay, I'll get on with it.
+3	line	Player	Okay, I'll get on with it.
+3	action	end
+1	option	I don't know, that sounds like a lot of work.
+2	line	Player	I don't know, that sounds like a lot of work.
+2	line	Lazim	All true art requires work.
+2	action	end
+0	section	Talking to Lazim again before accepting the quest
+1	line	Player	What should I be doing to make your statue?
+1	line	Lazim	There is a stone quarry nearby; I require several blocks of sandstone in order to make the statue.
+1	line	Lazim	Each of these blocks should be around... well, let's say thirty two kilograms for the first one.
+1	line	Player	I can't mine a block that big!
+1	line	Lazim	Well, then, bring me enough smaller blocks to make thirty two kilograms, and I will deal with it.
+1	option	So, how much do different blocks of sandstone weigh?
+2	action	above
+1	option	Okay, I'll get on with it.
+2	action	above
+0	section	Talking to Lazim while holding sandstone for the base
+1	line	Player	I have some sandstone for you!
+1	cond	If the player has not given any sandstone yet:
+2	line	Lazim	Well, hand it over, then.
+1	cond	If the player has already given some sandstone:
+2	option	Dialogue 1
+3	line	Lazim	That makes [1-32] kg I'm carrying now.
+2	option	Dialogue 2
+3	line	Lazim	I'm now carrying [1-32] kg of your inexpertly-quarried stone.
+2	option	Dialogue 3
+3	line	Lazim	That's [1-32] kg I have now.
+1	option	Dialogue 1
+2	line	Lazim	I need [1-32] kg more stone to make the base. Any more stone you want to burden me down with?
+1	option	Dialogue 2
+2	line	Lazim	I need [1-32] kg more stone to make the base. Have you any more to make me carry?
+1	option	Dialogue 3
+2	line	Lazim	I need [1-32] kg more stone to make the base. Do you have any more stone you want to offload onto me?
+1	select	Select an Option
+1	option	Yes, I have more stone.
+2	line	Player	Yes, I have more stone.
+2	option	Here's a large 10 kg block.
+3	line	Player	Here's a large 10 kg block.
+3	line	Lazim	Thank you, adventurer.
+3	action	continues
+2	option	Here's a medium 5 kg block.
+3	line	Player	Here's a medium 5 kg block.
+3	line	Lazim	Oh, joy. I'm sure I'll treasure it.
+3	action	continues
+2	option	Here's a small 2 kg block.
+3	line	Player	Here's a small 2 kg block.
+3	line	Lazim	So generous of you, adventurer.
+3	action	continues
+2	option	Here's a tiny 1 kg block.
+3	line	Player	Here's a tiny 1 kg block.
+3	line	Lazim	Either you've been splitting stone into smaller blocks, or you're worse at quarrying stone than I expected.
+3	action	continues
+2	option	Why won't you take more than 32 kg of stone?
+3	line	Player	Why won't you take more than 32 kg of stone?
+3	line	Lazim	Because, adventurer, I'm not going to carry more of your blocks than I absolutely must.
+3	line	Lazim	If your blocks are too big, break them with a chisel or a pick.
+3	action	end
+2	option	Dialogue 1
+3	line	Lazim	That makes [1-32] kg I'm carrying now.
+2	option	Dialogue 2
+3	line	Lazim	I'm now carrying [1-32] kg of your inexpertly-quarried stone.
+2	option	Dialogue 3
+3	line	Lazim	That's [1-32] kg I have now.
+2	cond	If the player has not yet given 32 kg:
+3	action	Continues above from "I need..."
+2	cond	If the player has given 32 kg:
+3	line	Lazim	That's enough for the base of the statue, certainly.
+3	line	Lazim	Here you are, adventurer. Now, use a chisel to craft it into a base for the statue.
+3	line	Player	How am I supposed to carry that? It's huge!
+3	line	Lazim	Oh, stop whining. The last adventurer who helped me was carrying around a girl in a barrel.
+3	line	Lazim	Zamorak only knows why, but [he/she] didn't complain.
+3	action	end
+1	option	No, that's all for now.
+2	line	Player	No, that's all for now.
+2	action	end
+0	section	Talking to Lazim after getting the Sandstone (32kg)
+1	line	Player	I have this large block of sandstone you gave me...
+1	line	Lazim	I told you to carve it into the base of the statue, correct?
+1	line	Player	Yes, you did.
+1	line	Lazim	Then why are you standing around brainlessly? Get on with it!
+1	action	end
+0	section	Using chisel on the Sandstone (32kg)
+1	box	You chisel away at the block of sandstone, and form the statue's base and legs.
+1	action	end
+0	section	Talking to Lazim with the Sandstone base
+1	line	Player	I've made the base of the statue!
+1	line	Lazim	Excellent. Now, just put it on the flat ground next to me.
+1	action	end
+0	section	Talking to Lazim after placing the Sandstone base
+1	line	Player	What do you want me to do now?
+1	line	Lazim	Hmph. Well, the base of the statue is done, but it needs a body. Twenty kilograms should be enough for you to make it.
+1	option	So, how much do different blocks of sandstone weigh?
+2	action	above
+1	option	I'll do it right away!
+2	line	Player	I'll do it right away!
+2	action	end
+0	section	Talking to Lazim while holding sandstone for the body
+1	line	Player	I have some sandstone for you!
+1	cond	If the player has not given any sandstone yet:
+2	line	Lazim	Well, hand it over, then.
+1	cond	If the player has already given some sandstone:
+2	option	Dialogue 1
+3	line	Lazim	That makes [1-20] kg I'm carrying now.
+2	option	Dialogue 2
+3	line	Lazim	I'm now carrying [1-20] kg of your inexpertly-quarried stone.
+2	option	Dialogue 3
+3	line	Lazim	That's [1-20] kg I have now.
+1	option	Dialogue 1
+2	line	Lazim	I need [1-20] kg more stone to make the body. Any more stone you want to burden me down with?
+1	option	Dialogue 2
+2	line	Lazim	I need [1-20] kg more stone to make the body. Have you any more to make me carry?
+1	option	Dialogue 3
+2	line	Lazim	I need [1-20] kg more stone to make the body. Do you have any more stone you want to offload onto me?
+1	option	Yes, I have more stone.
+2	line	Player	Yes, I have more stone.
+2	option	Here's a large 10 kg block.
+3	line	Player	Here's a large 10 kg block.
+3	line	Lazim	Thank you, adventurer.
+3	action	continues
+2	option	Here's a medium 5 kg block.
+3	line	Player	Here's a medium 5 kg block.
+3	line	Lazim	Oh, joy. I'm sure I'll treasure it.
+3	action	continues
+2	option	Here's a small 2 kg block.
+3	line	Player	Here's a small 2 kg block.
+3	line	Lazim	So generous of you, adventurer.
+3	action	continues
+2	option	Here's a tiny 1 kg block.
+3	line	Player	Here's a tiny 1 kg block.
+3	line	Lazim	Either you've been splitting stone into smaller blocks, or you're worse at quarrying stone than I expected.
+3	action	continues
+2	option	Why won't you take more than 20 kg of stone?
+3	line	Player	Why won't you take more than 32 kg of stone?
+3	line	Lazim	Because, adventurer, I'm not going to carry more of your blocks than I absolutely must.
+3	line	Lazim	If your blocks are too big, break them with a chisel or a pick.
+3	action	end
+2	option	Dialogue 1
+3	line	Lazim	That makes [1-20] kg I'm carrying now.
+2	option	Dialogue 2
+3	line	Lazim	I'm now carrying [1-20] kg of your inexpertly-quarried stone.
+2	option	Dialogue 3
+3	line	Lazim	That's [1-20] kg I have now.
+2	cond	If the player has not yet given 20 kg:
+3	action	Continues above from "I need..."
+2	cond	If the player has given 20 kg:
+3	line	Lazim	That should be enough to use for the statue's body.
+3	line	Lazim	All you have to do with it, adventurer, is chisel it into the body of the statue.
+3	action	end
+1	option	No, that's all for now.
+2	line	Player	No, that's all for now.
+2	action	end
+0	section	Talking to Lazim while holding the Sandstone (20kg)
+1	line	Player	I have this large block of sandstone you gave me.
+1	line	Lazim	Very nice, adventurer. You're supposed to make it into the statue's body.
+1	line	Lazim	Get your chisel ready and start working.
+1	action	end
+0	section	Using chisel on the Sandstone (20kg)
+1	box	You chisel away at the block of sandstone, and form the statue's body.
+1	action	end
+0	section	Talking to Lazim while holding the Sandstone body
+1	line	Player	I've made the statue's body!
+1	line	Lazim	Well done, adventurer. Not as dense as you look.
+1	line	Lazim	Go on, add it to the base of the statue.
+1	action	end
+0	section	Talking to Lazim after using the body on the statue
+1	line	Lazim	You utter incompetent! Have you added the body to the statue yet?
+1	line	Player	Of course I have!
+1	line	Lazim	Hmm, then perhaps I'm still missing something...
+1	line	Player	What do you want me to do next?
+1	line	Lazim	Oh, I don't know, adventurer. Go and chisel the statue a bit more, or something.
+1	line	Player	Okay then.
+1	action	end
+0	section	Talking to Lazim after chiseling the statue
+1	line	Lazim	It shouldn't have taken this long... did I miscalculate?
+1	line	Lazim	Ah, adventurer. As you can see, the statue is nearly complete. All it needs is a head.
+1	line	Lazim	The head should be made out of granite, which you can find in that quarry nearby.
+1	line	Lazim	As for whose head... well, perhaps I'll let you impose your own artistic vision on it.
+1	line	Lazim	Whose head do you think should be on the statue?
+1	option	I think it should have my head!
+2	line	Player	I think it should have my head!
+2	line	Lazim	Are you mad?
+2	line	Lazim	You'd start carving it, then you'd take a helmet off or change your hairstyle, and nobody would know who on Gielinor it was supposed to be!
+2	line	Lazim	Statues are far more permanent than you adventurers and your fashions.
+2	line	Player	So I can't put my head on the statue?
+2	line	Lazim	No. Now choose something sensible.
+2	action	other
+1	option	I think it should have your head.
+2	line	Player	I think it should have your head.
+2	line	Player	After all, it's your statue.
+2	line	Lazim	Why, that's very generous of you, adventurer.
+2	line	Lazim	Are you hoping for a bigger reward for saying that?
+2	line	Player	Er, maybe.
+2	line	Lazim	Wonderful. Well, at least you have me here for reference.
+2	line	Lazim	Now, go and find a suitable block of granite and make that head.
+2	line	Lazim	And do try to remember which one it is you're carving.
+2	action	end
+1	option	I think it should have a god's head.
+2	line	Player	I think it should have a god's head.
+2	line	Lazim	I see...
+2	line	Lazim	And which god were you thinking of? There's very little reference material here in the desert.
+2	line	Player	That's true.
+2	line	Player	Whose head do you think I should make?
+2	line	Lazim	Well, some of the people in the desert worship a god called Icthlarin.
+2	line	Lazim	Or, if you prefer, I'm sure you could sculpt Zamorak instead.
+2	option	I'll use Zamorak's head for the statue.
+3	line	Player	I'll use Zamorak's head for the statue.
+3	line	Lazim	Ah, an excellent choice.
+3	line	Lazim	Now you should find a suitable block of granite, and make that head.
+3	line	Lazim	Try to remember which head you've decided to carve - I know you adventurers. Memories like fishing nets.
+3	action	end
+2	option	I'll use Icthlarin's head for the statue.
+3	line	Player	I'll use Icthlarin's head for the statue.
+3	line	Lazim	An interesting choice - I'm sure there's some reference material you can use around here.
+3	line	Lazim	Find a suitable block of granite, and get carving.
+3	line	Lazim	And make sure to remember which one you're supposed to be carving. I've known some of you adventurers to forget things you were told three seconds ago.
+3	action	end
+1	option	I think it should have a camel's head.
+2	line	Lazim	A human statue with a camel's head? Is there any particular reason?
+2	line	Player	Er, no. I just thought it would be funny.
+2	line	Lazim	Well, it is appropriate, all things considered...
+2	line	Lazim	Very well, it'll work well in a desert setting. Now, find a suitable block of granite, and carve that head.
+2	line	Lazim	Make sure you remember which head you're carving. The last adventurer who tried to help me forgot half- way through carving, and produced the strangest mixture of camel and human I've ever seen.
+2	action	end
+1	option	You know, I've done something like this before...
+2	line	Player	You know, I've done something like this before.
+2	line	Player	I had to help rebuild a statue in the city of Keldagrim, and then choose whose head should be placed on the top!
+2	line	Lazim	Keldagrim? Hmph. Technically good sculptors, the dwarves, but they have no sense of art.
+2	line	Lazim	I'm sure that none of them would even think of travelling to the desert and building a statue here.
+2	line	Player	Can I use the head I chose for that statue on yours?
+2	line	Lazim	Do you even remember what it looked like?
+2	line	Player	Er... no.
+2	line	Lazim	Then no, you can't. Now, choose something else.
+2	action	other
+0	section	Using chisel on the Granite (5kg)
+1	line	Player	Hmm. Which head did I decide to use for the statue?
+1	select	Select an Option
+1	option	The head of Lazim, the sculptor
+2	cond	If the player said they would make Lazim:
+2	cond	If the player said they would make something else:
+1	option	The head of the god Zamorak
+2	cond	If the player said they would make Zamorak:
+2	cond	If the player said they would make something else:
+1	option	The head of the god Icthlarin
+2	cond	If the player said they would make Icthlarin:
+3	line	Player	There, that looks good.
+3	action	end
+2	cond	If the player said they would make something else:
+1	option	The head of a camel
+2	cond	If the player said they would make a camel:
+3	line	Player	There, that looks good.
+2	cond	If the player said they would make something else:
+3	line	Player	Was it supposed to look like that?
+2	box	You carefully chisel the granite block into the likeness of a camel.
+1	action	end
+0	section	Talking to Lazim after choosing a head
+0	section	Talking to Lazim after creating a head
+1	line	Player	I have a head for the statue, but...
+1	line	Player	I'm not sure it's the right one.
+1	line	Lazim	Let me see...
+1	cond	If the player said they would make Lazim's head:
+2	cond	If the player made Lazim's head:
+3	line	Lazim	You decided to make the statue's head look like me, you said.
+3	line	Lazim	Hmm. I don't think much of your artistic skills, adventurer, but it's a passable likeness.
+3	action	end
+2	cond	If the player made something else:
+3	line	Lazim	...You really have a shorter attention span than a grain of sand, don't you?
+3	line	Lazim	You said you'd make the statue's head look like me, not like modern art!
+3	line	Player	I'm sorry, I'll remember next time.
+3	line	Lazim	Perhaps it was too difficult for you. Do you want to change what head you'll make?
+3	option	No, I'll stay with the one I chose first.
+5	line	Player	No, I'll stay with the one I chose first.
+5	line	Lazim	Fair enough. Remember, you're carving my head for the statue.
+5	action	end
+3	option	Yes, I'd like to change my choice.
+4	line	Player	Yes, I'd like to change my choice.
+4	line	Lazim	Well, which will you choose this time?
+4	select	Select an Option
+4	option	I think it should have my head!
+5	action	above
+4	option	I think it should have your head.
+5	action	above
+4	option	I think it should have a god's head.
+5	action	above
+4	option	I think it should have a camel's head.
+5	action	above
+1	cond	If the player said they would make Zamorak's head:
+2	cond	If the player made Zamorak's head:
+3	line	Lazim	You said you'd make the statue's head look like Zamorak.
+3	line	Lazim	Hmm. You're not a particularly good sculptor, adventurer, but it's at least recognisable.
+3	action	end
+2	cond	If the player made something else:
+3	line	Lazim	Do you even remember who you were supposed be carving?
+3	line	Lazim	It was supposed to be Zamorak, not the horrific monstrosity you've carved!
+3	line	Player	But I thought that was what he looked like.
+3	line	Lazim	How dare you?
+3	line	Lazim	Ahem, that is to say, er...
+3	line	Lazim	Well, it was obviously too tough for you. Do you want to change what head you'll make?
+3	select	Select an Option
+3	option	No, I'll stay with the one I chose first.
+4	action	above
+3	option	Yes, I'd like to change my choice.
+4	action	above
+1	cond	If the player said they would make Icthlarin's head:
+2	cond	If the player made Icthlarin's head:
+3	line	Lazim	Well, you said that you'd make the statue's head look like Icthlarin.
+3	line	Lazim	You're not much of an artist, but at least you did your research. It'll pass.
+3	action	end
+2	cond	If the player made something else:
+3	line	Lazim	Weren't you supposed to be carving Icthlarin's head?
+3	line	Player	...I was?
+3	line	Lazim	Well, you're paying lots of attention, aren't you? Honestly, you adventurers.
+3	line	Lazim	It would be easier on your poor little brain if you changed what head you'll make, don't you agree?
+3	select	Select an Option
+3	option	No, I'll stay with the one I chose first.
+4	action	above
+3	option	Yes, I'd like to change my choice.
+4	action	above
+1	cond	If the player said they would make a camel's head:
+2	cond	If the player made a camel head:
+3	line	Lazim	You said you'd make the statue's head look like a camel, and that looks like...
+3	line	Lazim	Well, it wouldn't fool a camel, but it's close enough for the statue.
+3	action	end
+2	cond	If the player made something else:
+3	line	Lazim	I don't believe it. You said you were planning to make a camel head, but what's this?
+3	line	Player	Er, not a camel head?
+3	line	Lazim	Correct, adventurer! Have a cake.
+3	line	Player	Really?
+3	line	Lazim	Of course not! Why would I give something to you for having a worse memory than a piece of burnt fish?
+3	line	Lazim	Do you want to change what head you'll make to something you have a chance of remembering?
+3	select	Select an Option
+3	option	No, I'll stay with the one I chose first.
+4	action	above
+3	option	Yes, I'd like to change my choice.
+4	action	above
+0	section	Using the head on the statue before talking to Lazim
+1	line	Lazim	Hold it! I know you adventurers.
+1	line	Lazim	I bet you've managed to make the wrong head, or something like that.
+1	line	Player	I know what I'm doing, honest...
+1	line	Lazim	I don't care if you think you know what you're doing. Let me have a look at that head.
+1	line	Player	Fine, fine...
+1	action	Continues above from after "Let me see..."
+0	section	Using the head on the statue after confirming it with Lazim
+1	line	Player	What's going on?
+1	line	Player	Ow!
+1	line	Player	Ouch!
+1	line	Player	Argh, my duodenum!
+1	line	Player	Ow... Lazim has some explaining to do!
+1	action	end
+0	section	Bottom floor of Enakhra's Temple
+0	section	Talking to Lazim inside the temple
+1	line	Lazim	Ah, excellent, it's all gone as planned.
+1	line	Player	Gone as planned?
+1	line	Player	We just fell through the ground into some weird temple!
+1	line	Lazim	Of course we did! That's why I had you build a statue.
+1	line	Player	I don't think you really are a sculptor. What are you looking for in this temple?
+1	line	Lazim	Oh, nothing. No treasure here. No priceless artefacts from the lost ages of Gielinor, or anything like that.
+1	line	Player	I'll be leaving, then.
+1	line	Lazim	Wait! If you help me, then...
+1	line	Lazim	I'll give you a share of whatever we find.
+1	line	Player	That sounds better. So, where's the treasure?
+1	line	Lazim	At the top of the temple. We've fallen through to the very bottom, so you'll have to climb up to the next floor.
+1	line	Player	That's good, but...
+1	line	Player	How do I get further into the temple?
+1	line	Lazim	The stories I've heard say there are odd doors in this temple, that have locks that don't need keys, but... rather large limbs.
+1	line	Player	Yuck!
+1	line	Lazim	You can use your chisel or pick to take them from the statue. They should be the right size.
+1	line	Lazim	Be thankful they're the statue's limbs and not yours, adventurer.
+1	action	end
+0	section	Talking to Lazim again
+1	select	Select an Option
+1	option	How do I get further into the temple?
+2	line	Player	How do I get further into the temple?
+2	line	Lazim	The stories I've heard say there are odd doors in this temple, that have locks that don't need keys, but... rather large limbs.
+2	line	Player	Yuck!
+2	line	Lazim	You can use your chisel or pick to take them from the statue. They should be the right size.
+2	line	Lazim	Be thankful they're the statue's limbs and not yours, adventurer.
+2	action	end
+1	option	Do you know where the statue's head is?
+2	line	Player	Do you know where the statue's head is?
+2	line	Lazim	Ah, it fell off when the statue dropped through the ceiling. I've been keeping it safe since then.
+2	line	Lazim	Try not to lose it, adventurer.
+2	action	end
+0	section	Talking to Lazim after getting the stone head once
+1	select	Select an Option
+1	option	How do I get further into the temple?
+2	action	above
+1	option	Do you know where the statue's head is?
+2	line	Player	Do you know where the statue's head is?
+2	cond	If the player lost the stone head:
+3	line	Lazim	You didn't get far from here before you mislaid it.
+3	line	Lazim	This time, try not to drop it.
+3	action	end
+2	cond	If the player still has the stone heead:
+3	line	Player	Do you know where the statue's head is?
+3	line	Lazim	...You're carrying it, adventurer.
+3	line	Lazim	Been at the Asgarnian Ale a little too much, have we?
+3	action	end
+0	section	Using chisel on the Fallen statue
+1	option	Remove the statue's left arm
+2	action	end
+1	option	Remove the statue's right arm
+2	action	end
+1	option	Remove the statue's left leg
+2	action	end
+1	option	Remove the statue's right leg
+2	action	end
+0	section	Talking to Lazim while holding the stone limbs
+1	select	Select an Option
+1	option	How do I get further into the temple?
+2	action	above
+1	option	Could you make these stone limbs easier to carry?
+2	line	Player	Could you make these stone limbs easier to carry?
+2	line	Player	They're really heavy, and they weigh me down.
+2	line	Lazim	Of course not! I'm not a carnival conjurer.
+2	line	Lazim	Adversity builds character, adventurer. Heft them around by yourself.
+2	line	Player	Oh, okay.
+2	action	end
+1	option	Do you know where the statue's head is?
+2	action	above
+0	section	Talking to Lazim after losing the stone limbs
+1	cond	If the player lost the right arm:
+2	line	Player	I mislaid the statue's right arm.
+2	line	Lazim	I suppose I'm useful to have around at these times. I found it when you dropped it around here.
+2	action	end
+1	cond	If the player lost the left arm:
+2	line	Player	I can't find the statue's left arm.
+2	line	Lazim	It's lucky for you that I notice these things. Here, you managed to drop it in this room.
+2	action	end
+1	cond	If the player lost the left leg:
+2	line	Player	Er... I don't know where I put the statue's left leg.
+2	line	Lazim	You dropped it near the statue. Do I have to hold your hand through everything?
+2	line	Lazim	Here it is.
+2	action	end
+1	cond	If the player lost the right left:
+2	line	Player	I lost the statue's right leg.
+2	line	Lazim	Well, it didn't go far - I found it in here. Take better care of it next time.
+2	action	end
+0	section	Open door to the north
+1	line	Player	Ow, my head...
+1	box	You place the arm in the lock. It fits exactly.
+1	line	Enakhra	At last, it's complete. A temple fit for my lord.
+1	action	end
+0	section	Take-sigil from Pedestal
+1	box	You take the metal sigil. It's cold to the touch.
+1	action	end
+0	section	Open door to the north-west
+1	line	Player	Ow, my head...
+1	box	You place the leg in the lock. It fits exactly.
+1	line	Knight	All right, men, destroy that evil sorceress... and her temple with her!
+1	line	Enakhra	You will never have this temple - it belongs to my lord!
+1	line	Knight	F-for Avarrocka!
+1	line	Enakhra	Ah ha ha ha ha!
+1	line	Knight	Aaaaaargh!
+1	action	end
+0	section	Open door to the south-west
+1	line	Player	Ow, my head...
+1	box	You place the arm in the lock. It fits exactly.
+1	line	Akthanakos	Well, why would Zamorak want a temple? You said he needed weapons instead.
+1	line	Enakhra	I wish I'd never supported him.
+1	line	Akthanakos	So you've seen sense? You'll join our side?
+1	line	Enakhra	Of course.
+1	line	Enakhra	Heh heh heh...
+1	action	end
+0	section	Open door to the south-east
+1	line	Player	Ow, my head...
+1	box	You place the leg in the lock. It fits exactly.
+1	line	Enakhra	Surely this would make a good weapon...
+1	line	Enakhra	No, no! Curse it, that doesn't work!
+1	action	end
+0	section	Placing sigil in the door
+1	box	You place the sigil in the lock. It fits exactly.
+1	action	end
+0	section	Middle floor of Enakhra's Temple
+0	section	Talking to Lazim after going upstairs
+1	select	Select an Option
+1	option	How do I get further into the temple?
+2	action	above
+1	option	Do you know where the statue's head is?
+2	action	above
+1	option	Can you help me with this pedestal I've found?
+2	line	Player	Can you help me with this pedestal I've found?
+2	line	Lazim	What pedestal?
+2	line	Player	It's on the floor above this. It looks sort of important.
+2	line	Lazim	Really? Did it have some sort of recess on the top?
+2	line	Player	Now that you mention it, it did...
+2	line	Lazim	In that case, perhaps you should try using the head of the statue on it.
+2	line	Player	Do you know where the statue's head is?
+2	cond	If the player never got the statue's head:
+3	line	Lazim	Ah, it fell off when the statue dropped through the ceiling. I've been keeping it safe since then.
+2	cond	If the player still has the statue's head:
+3	line	Lazim	...You're carrying it, adventurer.
+3	line	Lazim	Been at the Asgarnian Ale a little too much, have we?
+2	cond	If the player lost the statue's head:
+3	line	Lazim	You didn't get far from here before you mislaid it.
+2	action	end
+0	section	Talking to Lazim after trying to use the statue's head on the pedestal
+1	select	Select an Option
+1	option	How do I get further into the temple?
+2	action	above
+1	option	Do you know where the statue's head is?
+2	action	above
+1	option	Can you help me with this pedestal I've found?
+2	line	Player	Can you help me with this pedestal I've found?
+2	line	Lazim	What pedestal?
+2	line	Player	It's on the floor above this. It looks sort of important.
+2	line	Lazim	Really? Did it have some sort of recess on the top?
+2	line	Player	Yes, and I tried using the statue's head with it...
+2	line	Player	...but it didn't fit properly.
+2	line	Lazim	Hmm. Intriguing, adventurer.
+2	line	Lazim	Perhaps you should find out what shape the recess is, so you can sculpt something that will fit in it.
+2	line	Player	Are you sure that will work?
+2	line	Lazim	Adventurer, I know more about this temple than you do.
+2	line	Lazim	All you need to do is make a mould of the recess somehow, then use it as a guide to make another head.
+2	line	Lazim	It should be made from the same granite as the statue's head was.
+2	action	end
+0	section	Using soft clay on the pedestal
+1	box	You press the soft clay into the hollow, and make a positive mould of it.
+1	action	end
+0	section	Using chisel on Granite (5kg) while holding the mould
+1	box	You carefully chisel the granite block to match the mould you made.
+1	action	end
+0	section	Using the stone head (cavity) on the pedestal
+1	box	You place the stone head into the hollow. It fits exactly.
+1	line	Player	Ow, not another headache...
+1	line	Enakhra	But it's still a nice temple, isn't it?
+1	line	Akthanakos	Wait... What is this?
+1	line	Enakhra	Ha ha ha. You believed me, didn't you?
+1	line	Enakhra	I would never desert my lord!
+1	action	end
+0	section	Talking to Lazim on the middle floor
+1	line	Lazim	Well done unlocking those doors, adventurer. Did you have any problems?
+1	line	Player	I saw some really strange visions. Everything went grey...
+1	line	Lazim	Those are some of the traps to keep people away from this temple.
+1	line	Lazim	Thankfully, they didn't send you mad this time.
+1	line	Player	That doesn't sound good.
+1	line	Player	So, are we at the top of the temple now?
+1	line	Lazim	No, there is another floor above this. You have to go up a ladder in the room to the north.
+1	line	Player	Hah, that's easy. Treasure, here I come!
+1	line	Lazim	There's a magic barrier in the way. And right now, it won't let anything through.
+1	line	Player	Oh...
+1	line	Player	Is there any other way to get upstairs?
+1	line	Lazim	No, but I suspect the other rooms on this floor have magical properties. If you solve all the puzzles they present, then...
+1	line	Player	How will I know when I've solved them?
+1	line	Lazim	Oh, it'll be quite obvious.
+1	line	Lazim	The globes on the pedestal here will also light when you've solved the room they correspond to.
+1	action	end
+0	section	Talking to Pentyn
+1	line	Pentyn	Have you come to torture me again?
+1	line	Player	What?
+1	line	Pentyn	Oh, you may look human, but I know you're not. I've heard stories.
+1	line	Pentyn	How you Mahjarrat can take on any form, and use magic to inflict pain without any weapons.
+1	line	Player	I, er... what?
+1	line	Player	I have no idea what you're talking about, but I'm just as human as you are.
+1	line	Pentyn	You'll never get what you want from me. I'm a soldier of Avarrocka, and will stand strong!
+1	line	Player	Look, I'm not going to hurt you!
+1	line	Pentyn	Besides, I am already wounded, and have been so for many years, thanks to this spell you cast on me. And hungry. So very, very hungry.
+1	action	end
+0	section	Using food on Pentyn
+1	option	Dialogue 1
+2	line	Player	I've got some food you can have. It's quite tasty.
+1	option	Dialogue 2
+2	line	Player	Here, try this. It should fill you up.
+1	option	Dialogue 3
+2	line	Player	Have some of this food. It's really good, I promise!
+1	cond	If the player gives bread:
+2	line	Pentyn	My daughter was learning to cook this when I left.
+2	line	Pentyn	I haven't remembered her in so long... thank you for reminding me of her.
+2	action	continues
+1	cond	If the player gives pizza:
+2	line	Pentyn	My son loved this dish. He would have eaten it every day if we had let him.
+2	line	Pentyn	I haven't remembered him in so long... thank you for reminding me of him.
+2	action	continues
+1	cond	If the player gives cake:
+2	line	Pentyn	A cake? There's nothing to celebrate, is there?
+2	line	Pentyn	So many years gone by. My children must have grown up and left home.
+2	line	Pentyn	I haven't remembered them in so long... thank you for reminding me of them.
+2	action	continues
+1	cond	If the player gives a baked potato:
+2	line	Pentyn	Did you just dig that up and throw it into an oven?
+2	line	Pentyn	It doesn't look good at all.
+2	line	Pentyn	I'd prefer it with some sort of topping...
+2	action	continues
+1	cond	If the player gives a baked potato with toppings:
+2	line	Pentyn	That doesn't look too bad at all.
+2	line	Pentyn	It could almost be my wife's wonderful cooking.
+2	line	Pentyn	I haven't remembered her in so long... thank you for reminding me of her.
+2	action	continues
+1	cond	If the player gives cabbage:
+2	line	Pentyn	What do you take me for? A rabbit?
+2	action	continues
+1	cond	If the player gives a vegetable:
+2	line	Pentyn	What's this? Did you just dig it out of the ground?
+2	action	continues
+1	cond	If the player gives cooked meat or fish:
+2	option	Dialogue 1
+3	line	Pentyn	What do you think I am, a bear? It's not even seasoned!
+3	action	continues
+2	option	Dialogue 2
+3	line	Pentyn	I'm a civilised man, not a barbarian gnawing on his kill!
+3	action	continues
+2	option	Dialogue 3
+3	line	Pentyn	Oh, how pleasant. I'm surprised you remembered to cook it after you killed it!
+3	action	continues
+1	cond	If the player gives something half-eaten:
+2	option	Dialogue 1
+3	line	Pentyn	I'm hungry, but not so hungry that I'll eat your leftovers.
+3	action	continues
+2	option	Dialogue 2
+3	line	Pentyn	That's revolting! Why would you give people food you've already eaten half of?
+3	action	continues
+2	option	Dialogue 3
+3	line	Pentyn	I'm not touching that!
+3	action	continues
+2	option	Dialogue 4
+3	line	Pentyn	I might have enjoyed that food if you hadn't already eaten part of it.
+3	action	continues
+2	option	Dialogue 5
+3	line	Pentyn	So, you're throwing scraps of food to me like I'm a dog, are you?
+3	action	continues
+2	option	Dialogue 6
+3	line	Pentyn	If only you could feel the bite of my sword!
+3	action	continues
+1	cond	If the player gives gnome food:
+2	line	Pentyn	Do you think I'm a gnome, or something? I'm not going to eat that!
+2	action	continues
+1	cond	If the player gives anything else he doesn't like:
+2	option	Dialogue 1
+3	line	Pentyn	What are you trying to feed me? I don't want that!
+3	action	continues
+2	option	Dialogue 2
+3	line	Pentyn	Are you just trying to feed me everything you have?
+3	action	continues
+2	option	Dialogue 3
+3	line	Pentyn	What do you take me for? A goat who'll eat whatever's in front of him?
+3	action	continues
+1	cond	If the player gives something inedible:
+2	option	Dialogue 1
+3	line	Pentyn	What are you trying to do, kill me?
+3	action	continues
+2	option	Dialogue 2
+3	line	Pentyn	Oh, I get it, you're experimenting on me with different things to see what I'll eat.
+3	action	continues
+2	option	Dialogue 3
+3	line	Pentyn	I'm not going to eat something your cat dragged in!
+3	action	continues
+1	cond	After giving him something he rejected:
+2	option	Dialogue 1
+3	line	Pentyn	I'd rather have some good human home baking.
+3	action	end
+2	option	Dialogue 2
+3	line	Pentyn	Some fresh home baking would be delicious.
+3	action	end
+2	option	Dialogue 3
+3	line	Pentyn	I'd like something that's had some care put into making it.
+3	action	end
+2	option	Dialogue 4
+3	line	Pentyn	I'd like to have a hearty meal fresh from the oven.
+3	action	end
+1	cond	After he eats something:
+1	line	Player	Are you feeling better now?
+1	line	Pentyn	Yes, thank you.
+1	line	Pentyn	The food you gave me healed my wounds, and it also reminded me of my family; that helped me to remember who I was.
+1	line	Pentyn	I'm afraid that I'm trapped here, but I still remember something of this floor of the temple.
+1	line	Pentyn	If you need any hints about the rooms nearby, I can give you some help.
+1	select	Select an Option
+1	option	Tell me about the room with the fountain.
+2	line	Pentyn	When we came to the temple, that fountain was frosted with ice.
+2	line	Pentyn	Even chipping at it with swords or lighting fires under it didn't do anything.
+2	line	Pentyn	My guess is that some sort of magic is keeping it that way.
+2	action	end
+1	option	Tell me about the room with the furnace.
+2	line	Player	Tell me about the room with the furnace.
+2	line	Pentyn	I tried to go in there, but the smoke was so thick I could barely see the furnace.
+2	line	Pentyn	It may be that it's blocked, in which case you'll have to clear it out.
+2	line	Pentyn	A good breeze should do the trick.
+2	action	end
+1	option	Tell me about the dark room.
+2	line	Player	Tell me about the dark room.
+2	line	Pentyn	I never went in there myself, but I peered through the door.
+2	line	Pentyn	There seemed to be fires of some sort all around the room, but they were burning low.
+2	line	Pentyn	I'd imagine they've gone out by now.
+2	action	end
+1	option	It's okay, I don't need any help.
+2	line	Player	It's okay, I don't need any help.
+2	action	end
+0	section	Cast Fire Bolt, Blast, Wave, or Surge on Crust of ice
+1	box	With a hiss of steam, the ice melts away from the fountain.
+1	action	end
+0	section	Investigating Braziers
+1	cond	For the north-west brazier:
+2	box	It looks like there was once a maple log fire burning here.
+1	cond	For the south-west brazier:
+2	box	It looks like there was once a normal log fire burning here.
+1	cond	For the south brazier:
+2	box	It looks like there was once an oak fire burning here.
+1	cond	For the north brazier:
+2	box	It looks like there was once a candle burning here.
+1	cond	For the north-east brazier:
+2	box	It looks like there was once a coal fire burning here.
+1	cond	For the south-east brazier:
+2	box	It looks like there was once a willow log fire burning here.
+1	action	end
+0	section	Using items on Braziers
+1	cond	For the north-west brazier:
+2	box	You place the maple logs in the brazier, and carefully light them.
+1	cond	For the south-west brazier:
+2	box	You place the logs in the brazier, and carefully light them.
+1	cond	For the south brazier:
+2	box	You place the oak logs in the brazier, and carefully light them.
+1	cond	For the north brazier:
+2	box	You place the lit candle carefully in the brazier.
+1	cond	For the north-east brazier:
+2	box	You place the coal in the brazier, and carefully light it.
+1	cond	For the south-east brazier:
+2	box	You place the willow logs in the brazier, and carefully light them.
+1	action	end
+0	section	Casting Wind Bolt, Blast, Wave, or Surge on Furnace grate
+1	box	Wind rushes through the furnace, clearing away what's blocking it.
+1	box	The smoke clears from the room.
+1	action	end
+0	section	Pass through Magic barrier
+1	box	You walk through the barrier easily.
+1	action	end
+0	section	Talking to Lazim after unlocking the gate
+1	line	Lazim	The treasure's up ahead, adventurer. Be careful of the traps.
+1	line	Player	What traps?
+1	line	Lazim	Oh, I don't know. Perhaps, say, huge skeletons that'll tear your arms and legs off?
+1	line	Player	What?
+1	line	Lazim	Nothing, adventurer, nothing. You just trot along and get that treasure, now.
+1	action	end
+0	section	Talking to the first Boneguard
+1	line	Boneguard	Leave this temple at once, or I shall be forced to attack!
+1	option	Dialogue 1
+2	line	Boneguard	I will defend this door until I am released from this prison of bone...
+1	option	Dialogue 2
+2	line	Boneguard	You shall not pass me, unless I crumble into dust!
+1	option	Dialogue 3
+2	line	Boneguard	These bones that trap me will block your path!
+1	line	Boneguard	Now, flee before I attack you!
+1	action	The Boneguard attacks the player.
+0	section	Casting crumble undead on the Boneguard
+1	line	Freed Spirit	Thank you, kind [sir/lady]... now I am free from my imprisonment.
+1	line	Freed Spirit	I no longer need these bones - take them, please, and bury what you can.
+1	box	The spirit disappears with a soft sigh.
+1	action	end
+0	section	Talking to Enakhra before the second Boneguard
+1	line	Enakhra	Don't interrupt me, human! I have to concentrate.
+1	line	Player	What are you doing?
+1	line	Enakhra	I'm keeping a weapon under control. If my attention wavers...
+1	line	Enakhra	...then it tries to escape me. I must keep it safe for my lord Zamorak.
+1	action	end
+0	section	Talk to the second Boneguard
+1	line	Boneguard	Leave this place, before I am forced to attack!
+1	cond	If the player does not have protect from melee enabled:
+2	action	The Boneguard attacks the player once.
+2	line	Boneguard	Someone so easy to hit isn't worth my time!
+1	cond	If the player has protect from melee enabled:
+2	line	Boneguard	If you value your life, young [man/woman/one], then flee!
+2	line	Boneguard	You should not be here! This is a dangerous place for beings such as you!
+2	line	Boneguard	I am impressed, young [man/woman/one]. You seem to have more resilience than those I have fought off before.
+2	line	Boneguard	Perhaps, then, you could help me with my predicament?
+2	line	Player	Why, what's wrong?
+2	line	Boneguard	I am trapped in this form against my will... it has been a long and painful struggle to even regain control over my own mind.
+2	select	Select an Option
+2	option	Who's trapped you in this form?
+3	action	Same as below from "Who's trapped you in this form?"
+2	option	Why did you attack me?
+3	line	Player	Why did you attack me?
+3	line	Player	I didn't do anything to deserve it!
+3	line	Boneguard	As I said, I am trapped like this against my will.
+3	line	Boneguard	I am forced to defend the one who enslaved me from any harm, even though it disgusts me to do so!
+3	line	Player	Who's trapped you in this form?
+3	line	Boneguard	SHE has. She was my rival before we came to this world, and supported that upstart Zamorak in his quest to be a god.
+3	line	Boneguard	It angers me to think at how she tricked me into slavery...
+3	line	Player	Yes, I understand, but who is 'she'?
+3	line	Boneguard	Her name is Enakhra, and she is the one who made this accursed temple and this boneguard that I am trapped in.
+3	line	Boneguard	Now, since you show some interest in my situation, will you help me?
+3	line	Player	Of course, I'll help you out. But first of all, do you have any treasure?
+3	line	Player	I, er, was just wondering...
+3	line	Boneguard	Certainly, young [man/woman/one]. If you help me, I will give you a valuable amulet, and some of my knowledge.
+3	line	Player	That's good enough for me. What do I have to do?
+3	line	Boneguard	Enakhra keeps me trapped in this form with magic.
+3	line	Boneguard	Her hold over me grew weaker over the years, and I began to build a wall to keep her trapped in her own temple forever.
+3	line	Boneguard	Unfortunately, she has strengthened her spells lately, and I can no longer will myself to continue building.
+3	line	Boneguard	I want you to finish building this wall, that we might seal her in this temple forever, where she cannot taint the world with her creations again.
+3	select	Select an Option
+3	option	About this wall...
+4	line	Player	About this wall...
+4	option	Where do I get the stone?
+5	line	Player	Where do I get the stone?
+5	line	Boneguard	There is a pile of rubble nearby, made of blocks that have fallen from the walls and the ceiling over time.
+5	line	Boneguard	I have been trapped here for several thousand years, after all...
+5	line	Boneguard	Is there anything else you wish to know?
+5	action	other
+4	option	How do I build the wall?
+5	line	Player	How do I build the wall?
+5	line	Boneguard	Since the blocks are heavy, you will need to be quite strong in order to lift them up to the wall.
+5	line	Boneguard	Once you have placed the stones up on the wall, you must trim them with a chisel so that they do not fall off when you place the next layer.
+5	line	Boneguard	Is there anything else you wish to know?
+5	action	other
+4	option	How long will it take?
+5	line	Player	How long will it take?
+5	line	Boneguard	I was not far from finishing, I must say. It will most likely only take you three loads to finish building it.
+5	line	Boneguard	Is there anything else you wish to know?
+5	action	other
+3	option	Could you tell me more about Enakhra?
+4	line	Player	Could you tell me more about Enakhra?
+4	line	Boneguard	She is a coward, and a despicable traitor. She even supported Zamorak when he tried to become a god.
+4	line	Boneguard	Of course, even though she built a temple for him, he didn't care, and she's been hiding here ever since.
+4	line	Boneguard	Is there anything else you wish to know?
+4	action	other
+3	option	Could you tell me more about yourself?
+4	line	Player	Could you tell me more about yourself?
+4	line	Boneguard	I was once a proud mage, and now look at me. Trapped inside a bone skeleton and forced to defend my rival's temple.
+4	line	Boneguard	To think I believed her when she said she wanted to become allies and make amends for our rivalry!
+4	line	Boneguard	That two-faced, conniving, backstabbing wretch...
+4	line	Boneguard	I suppose it is our nature, after all.
+4	line	Boneguard	Is there anything else you wish to know?
+4	action	other
+3	option	Okay, I'll start building.
+4	line	Player	Okay, I'll start building.
+4	line	Boneguard	Thank you. Once you are finished, the wall itself will shield me from most of her magic, and I will be free to move once more.
+4	action	end
+2	option	Of course, I'll help you out.
+3	action	Same as above from "Of course, I'll help you out. But first of all, do you have any treasure?"
+0	section	Talking to Enakhra after the second Boneguard
+1	line	Enakhra	So, you're determined to meddle in other people's business?
+1	line	Player	What do you mean?
+1	line	Enakhra	That weapon has suddenly become a lot harder to control.
+1	line	Enakhra	And I know it's your doing. He's tried to get you to help, hasn't he?
+1	line	Player	If you're talking about Akthanakos, then yes!
+1	line	Enakhra	Of course, I don't suppose he's told you who he's trying to support, has he?
+1	line	Player	Er, no. But if you hate him so much, I suppose he doesn't support Zamorak...
+1	line	Enakhra	How dare you throw around his name so casually?
+1	line	Enakhra	No, Akthanakos never supported Zamorak. Not even after these thousands of years...
+1	line	Enakhra	He has pledged his allegiance to someone much more foul.
+1	line	Player	Who?
+1	line	Enakhra	...There are some names it is wiser not to mention, human.
+1	line	Enakhra	Such as the name of my lord Zamorak, that you seem so fond of throwing around.
+1	line	Player	But you said 'Zamorak' first!
+1	line	Enakhra	Out of my sight, you unworthy scum, before I rend your flesh from your bones.
+1	line	Enakhra	Never dishonour his name again.
+1	line	Player	Okay...
+1	action	end
+0	section	Talking to Lazim after before building the wall
+1	line	Lazim	Well, adventurer, do you have the treasure yet?
+1	line	Player	There doesn't seem to be any treasure there.
+1	line	Lazim	None at all?
+1	line	Player	Hmm... the big skeleton promised to give me something if I helped him.
+1	line	Lazim	Ah ha! So, it's not attacking you? Well done, adventurer. Your second brain cell must be working overtime today.
+1	action	end
+0	section	Using sandstone on the wall
+1	box	You add the stone to the wall.
+1	action	end
+0	section	Using chisel on the wall
+1	box	You trim the stone that was added to the wall.
+1	action	end
+0	section	Finishing the wall
+1	line	Enakhra	No! What have you done?
+1	action	end
+0	section	Talking to the Boneguard after finishing the wall
+1	line	Player	The wall's finally built!
+1	line	Boneguard	Thank you. Thank you very much for all your help.
+1	line	Boneguard	I can feel Enakhra's control over me fading. Finally, I can be free from this imprisonment...
+1	action	The Boneguard turns into Akthanakos.
+1	line	Akthanakos	After thousands of years... finally, I am no longer her slave.
+1	cond	If the player has no inventory space:
+2	line	Akthanakos	Honour demands that I reward you... and yet you have no room to carry my reward. Please, return when you can take it from me.
+2	action	end
+1	line	Akthanakos	As thanks for your help, young [man/woman/one], please take this amulet of mine.
+1	line	Player	Wow. Er, what does it do?
+1	line	Akthanakos	It allows you to understand the speech of the Ugthanki, my patron animals, and other camels.
+1	line	Akthanakos	It is also bound to the desert, and can thus transport you back to this temple if you wish.
+1	action	Continues with Enakhra cutscene.
+0	section	Talking to Akthanakos before finishing the cutscene
+1	line	Akthanakos	After thousands of years... finally, I am no longer her slave.
+1	cond	If the player has no inventory space:
+2	line	Akthanakos	Honour demands that I reward you... and yet you have no room to carry my reward. Please, return when you can take it from me.
+2	action	end
+1	line	Akthanakos	As thanks for your help, young [man/woman/one], please take this amulet of mine.
+1	line	Player	Wow. Er, what does it do?
+1	line	Akthanakos	It allows you to understand the speech of the Ugthanki, my patron animals, and other camels.
+1	line	Akthanakos	It is also bound to the desert, and can thus transport you back to this temple if you wish.
+1	action	Continues with Enakhra cutscene.
+0	section	Enakhra cutscene
+1	line	Enakhra	After so many years, why didn't you just give up?
+1	line	Enakhra	Now my lord will punish you for destroying his weapon.
+1	line	Akthanakos	Ha ha... in that case, I'm sure lord Zaros will be happy to intervene.
+1	line	Enakhra	I'll be waiting for you in the north, Akthanakos.
+1	line	Akthanakos	It'll be a pleasure to fight you once more...
+0	section	Post-quest
+0	section	Talking to Lazim after the quest
+1	line	Lazim	Well, thank you, adventurer. You've just deprived me of a wonderful chance to learn from one of Zamorak's first followers.
+1	line	Player	What? What about that treasure you were looking for?
+1	line	Lazim	You utter imbecile! Did you think I was looking for gold?
+1	line	Lazim	I want knowledge!
+1	line	Player	Um... sorry.
+1	line	Lazim	'Sorry' won't bring those Mahjarrat back.
+1	line	Lazim	blue|*sigh* I might as well stay to study this temple. It has some interesting magical properties.
+1	line	Player	Ooh, you're a mage? Can you teach me any spells?
+1	line	Lazim	Well...
+1	line	Lazim	I'm sure I've dropped hints the size of Varrock, but you might not have noticed. I'm a Zamorakian mage.
+1	line	Lazim	If you really want to learn my spells, you'll have to dedicate yourself to Zamorak.
+1	select	Select an Option
+1	option	I couldn't do that!
+2	line	Player	I couldn't do that!
+2	line	Lazim	Then you won't be learning any of my spells.
+2	line	Lazim	Ha ha ha ha!
+2	line	Player	You're not very nice, are you?
+2	line	Lazim	What did you expect from a Zamorakian mage?
+2	action	end
+1	option	Sure, sign me up!
+2	line	Lazim	You really thought I would teach you my secrets just like that? Ha ha ha! You are a naive fool.
+2	line	Player	That's not very nice of you.
+2	line	Lazim	I'm a mage of Zamorak, after all. What else do you expect?
+2	action	end
+0	section	Talking to Lazim again after the quest
+1	line	Lazim	How are you and your defective brain doing nowadays, adventurer?
+1	cond	If the player lost the camulet:
+2	line	Player	I've lost the amulet that Akthanakos gave me.
+2	cond	If the player has no inventory space:
+3	line	Lazim	You scatterbrained fool. You dropped it in here. Since you have no space to carry it, I can't give it back yet.
+3	action	end
+2	cond	If the player has inventory space:
+3	line	Lazim	You really are an idiot, aren't you? You dropped it in here when you left. Try not to lose it next time.
+3	box	Lazim returns the Camulet to you.
+3	action	end
+1	line	Player	Hey! That's not very nice.
+1	line	Lazim	I'm not very nice. If you want to see who ruined all of my plans, adventurer, just look in a mirror.
+1	line	Player	Suit yourself. At least I got a nice amulet for my trouble.
+1	cond	If the player unlocked unlimited charges:
+2	line	Lazim	And don't forget who gave it unlimited charges for you!
+2	action	end
+1	line	Lazim	About that amulet - I might be able to improve it for you, for a fee. Have you got it with you?
+1	cond	If the player has the amulet in the bank:
+2	line	Player	No, I don't have it on me at the moment. I must have stored it somewhere.
+2	line	Lazim	Of course you did. I bet you spend your life collecting junk, storing it, then complaining you've run out of storage space. Fetch the amulet if you want my help.
+2	action	end
+1	cond	If the player has the amulet:
+2	line	Player	Yes, I've got it here.
+2	line	Lazim	Yes, it's what I thought. This amulet will run out of charges all the time, if you keep using it. For one million coins I can give it unlimited charges.
+2	option	Why do you need so much money for it?
+3	line	Player	Why do you need so much money for it?
+3	line	Lazim	Three reasons. Firstly, I'm a Zamorakian mage - we're not big on charity work. Secondly, I want the money. Finally, in case you need reminding, I hate you.
+3	cond	If the player doesn't have the coins:
+4	line	Player	Right. Well, I haven't got that kind of money on me.
+4	action	end
+3	select	Select an Option
+3	option	Okay, here's one million coins.
+4	line	Player	Okay, here's one million coins.
+4	action	end
+3	option	I'm not interested.
+4	line	Player	I'm not interested.
+4	line	Lazim	Your loss.
+4	action	end
+2	option	Maybe another time.
+3	line	Player	Maybe another time.
+3	action	end
