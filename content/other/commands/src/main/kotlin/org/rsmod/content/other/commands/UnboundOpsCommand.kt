@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
 import org.rsmod.api.player.events.interact.LocContentEvents
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.events.interact.LocDefaultEvents
@@ -14,6 +16,7 @@ import org.rsmod.api.player.events.interact.NpcDefaultEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.events.interact.NpcUnimplementedEvents
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.events.EventBus
@@ -25,7 +28,6 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocZoneKey
 import org.rsmod.game.map.LocZoneStorage
-import org.rsmod.game.map.ZoneLocMap
 import org.rsmod.game.type.comp.ComponentTypeList
 import org.rsmod.game.type.comp.UnpackedComponentType
 import org.rsmod.game.type.loc.LocTypeList
@@ -33,7 +35,6 @@ import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -72,6 +73,7 @@ constructor(
     private val npcList: NpcList,
     private val componentTypes: ComponentTypeList,
     private val playerList: PlayerList,
+    private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val componentsByInterface: Map<Int, List<UnpackedComponentType>> by lazy {
         componentTypes.values.groupBy { it.interfaceId }
@@ -129,16 +131,83 @@ constructor(
         return null
     }
 
-    private fun dump(cheat: Cheat) {
-        cheat.player.mes(dumpAll(cheat.player))
+    /**
+     * The game-thread part: loc / npc / open-interface lists only (cheap). Everything else runs on
+     * [worker] (Ryan was disconnected when the whole scan ran on the game thread, 2026-11-28).
+     */
+    private class Snapshot(
+        /** Pairs of (packed LocEntity, packed CoordGrid). */
+        val locs: IntArray,
+        /** Pairs of (npc type id, packed CoordGrid). */
+        val npcs: IntArray,
+        /** (interface id, isOverlay) open for the player(s). */
+        val open: List<Pair<Int, Boolean>>,
+    )
+
+    private fun snapshot(player: Player?): Snapshot {
+        var locs = IntArray(1 shl 20)
+        var size = 0
+        for (map in listOf(locZones.mapLocs, locZones.spawnedLocs)) {
+            map.forEachZone { zone, zoneLocs ->
+                val iter = zoneLocs.byte2IntEntrySet().iterator()
+                while (iter.hasNext()) {
+                    val entry = iter.next()
+                    val key = LocZoneKey(entry.byteKey)
+                    val coords =
+                        CoordGrid(zone.x * ZONE_SIZE + key.x, zone.z * ZONE_SIZE + key.z, zone.level)
+                    if (size + 2 > locs.size) locs = locs.copyOf(locs.size * 2)
+                    locs[size++] = entry.intValue
+                    locs[size++] = coords.packed
+                }
+            }
+        }
+        val npcs = IntArray(npcList.count() * 2)
+        var n = 0
+        for (npc in npcList) {
+            if (n + 2 > npcs.size) break
+            npcs[n++] = npc.type.id
+            npcs[n++] = npc.coords.packed
+        }
+        val players = if (player != null) listOf(player) else playerList.toList()
+        val open =
+            players
+                .flatMap { p ->
+                    p.ui.overlays.values.map { it to true } + p.ui.modals.values.map { it to false }
+                }
+                .distinct()
+        return Snapshot(locs.copyOf(size), npcs.copyOf(n), open)
     }
 
     /**
-     * Writes both TSVs and returns the summary line. [player] adds the interfaces open for that
-     * player to the button TSV; without one (e.g. a devops trigger file) only the logged clicks
-     * are listed.
+     * Snapshots on the calling (game) thread, then scans and writes the TSVs on [worker]. The
+     * future completes with the summary line (or the failure).
      */
-    fun dumpAll(player: Player? = null): String {
+    fun dumpAsync(player: Player? = null): CompletableFuture<String> {
+        val snapshot = snapshot(player)
+        return CompletableFuture.supplyAsync({ scan(snapshot) }, worker)
+            .exceptionally { e ->
+                logger.error(e) { "unboundops failed" }
+                "unboundops failed: $e"
+            }
+    }
+
+    private fun dump(cheat: Cheat) {
+        val player = cheat.player
+        val result = dumpAsync(player)
+        player.mes("unboundops: scanning in the background; you'll get a message when it's done.")
+        val launched =
+            protectedAccess.launch(player) {
+                while (!result.isDone) delay(1)
+                mes(result.get())
+            }
+        if (!launched) result.thenAccept { logger.info { it } }
+    }
+
+    /** Synchronous version (blocks the caller for the whole scan): prefer [dumpAsync]. */
+    fun dumpAll(player: Player? = null): String = scan(snapshot(player))
+
+    /** Writes both TSVs and returns the summary line. Runs off the game thread. */
+    private fun scan(snapshot: Snapshot): String {
         val rows = LinkedHashMap<Long, Row>()
         val covered = LinkedHashMap<Long, Row>()
         fun add(kind: String, id: Int, name: String, op: Int, label: String, coords: String, by: String?) {
@@ -153,10 +222,14 @@ constructor(
         }
 
         var locs = 0
-        for (map in listOf(locZones.mapLocs, locZones.spawnedLocs)) {
-            forEachLoc(map) { entity, coords ->
+        var i = 0
+        while (i < snapshot.locs.size) {
+            val entity = LocEntity(snapshot.locs[i])
+            val coords = CoordGrid(snapshot.locs[i + 1])
+            i += 2
+            run {
                 locs++
-                val base = locTypes.getOrDefault(entity.id, null) ?: return@forEachLoc
+                val base = locTypes.getOrDefault(entity.id, null) ?: return@run
                 val sample = "${coords.x},${coords.z},${coords.level}"
                 val region = regionNote(coords)?.let { "note: $it" }
                 for (type in locVariants(base)) {
@@ -172,16 +245,21 @@ constructor(
         }
 
         var npcs = 0
-        for (npc in npcList) {
+        var j = 0
+        while (j < snapshot.npcs.size) {
+            val npcType = npcTypes.getOrDefault(snapshot.npcs[j], null)
+            val npcCoords = CoordGrid(snapshot.npcs[j + 1])
+            j += 2
+            npcType ?: continue
             npcs++
-            val coords = npc.coords.let { "${it.x},${it.z},${it.level}" }
-            val region = regionNote(npc.coords)?.let { "note: $it" }
-            for (type in npcVariants(npc.type)) {
+            val coords = npcCoords.let { "${it.x},${it.z},${it.level}" }
+            val region = regionNote(npcCoords)?.let { "note: $it" }
+            for (type in npcVariants(npcType)) {
                 for (op in 1..OPS) {
                     val label = type.op.getOrNull(op - 1) ?: continue
                     if (label.isBlank() || label.equals("hidden", ignoreCase = true)) continue
-                    if (npcHandled(type, op) || (type !== npc.type && npcHandled(npc.type, op))) continue
-                    val by = region ?: OpInterceptors.auditNpc(type, npc.coords, op)
+                    if (npcHandled(type, op) || (type !== npcType && npcHandled(npcType, op))) continue
+                    val by = region ?: OpInterceptors.auditNpc(type, npcCoords, op)
                     add("npc", type.id, type.name, op, label, coords, by)
                 }
             }
@@ -218,13 +296,13 @@ constructor(
             "unboundops: ${sorted.size} unhandled ops (${sorted.count { it.kind == "loc" }} loc, " +
                 "${sorted.count { it.kind == "npc" }} npc) across $locs locs and $npcs npcs -> $out " +
                 "(${covered.size} covered by fallbacks/claims/notes -> $coveredOut)"
-        val buttons = dumpButtons(player)
+        val buttons = dumpButtons(snapshot.open)
         val all = "$summary; $buttons interface button rows -> .data/logs/unbound-ifbuttons.tsv"
         logger.info { all }
         return all
     }
 
-    private fun dumpButtons(player: Player?): Int {
+    private fun dumpButtons(open: List<Pair<Int, Boolean>>): Int {
         val clicked = HashMap<String, Int>()
         val lastSeen = HashMap<String, String>()
         val logs = Path.of(".data", "logs")
@@ -252,12 +330,7 @@ constructor(
                 w.write("clicked\t$key\t\t$count\t${lastSeen[key]}\t\n")
                 rows++
             }
-            val players = if (player != null) listOf(player) else playerList.toList()
-            val open =
-                players.flatMap { p ->
-                    p.ui.overlays.values.map { it to true } + p.ui.modals.values.map { it to false }
-                }
-            for ((interfaceId, overlay) in open.distinct()) {
+            for ((interfaceId, overlay) in open) {
                 for (comp in componentsByInterface[interfaceId].orEmpty()) {
                     val handled =
                         if (overlay) eventBus.keyed[IfOverlayButton::class.java, comp.packed] != null
@@ -275,26 +348,6 @@ constructor(
             }
         }
         return rows
-    }
-
-    /** Every loc in [map]: brute force over the zone grid (ZoneLocMap has no iterator). */
-    private fun forEachLoc(map: ZoneLocMap, action: (LocEntity, CoordGrid) -> Unit) {
-        for (level in 0 until LEVELS) {
-            for (zx in 0 until ZONES) {
-                for (zz in 0 until ZONES) {
-                    val zone = ZoneKey(zx, zz, level)
-                    val locs = map[zone] ?: continue
-                    val iter = locs.byte2IntEntrySet().iterator()
-                    while (iter.hasNext()) {
-                        val entry = iter.next()
-                        val key = LocZoneKey(entry.byteKey)
-                        val x = zx * ZONE_SIZE + key.x
-                        val z = zz * ZONE_SIZE + key.z
-                        action(LocEntity(entry.intValue), CoordGrid(x, z, level))
-                    }
-                }
-            }
-        }
     }
 
     private fun locVariants(type: UnpackedLocType): List<UnpackedLocType> {
@@ -335,9 +388,11 @@ constructor(
     }
 
     private companion object {
+        /** One background thread for audits (daemon: never holds up shutdown). */
+        private val worker =
+            Executors.newSingleThreadExecutor { r -> Thread(r, "unboundops").apply { isDaemon = true } }
+
         const val OPS = 5
-        const val LEVELS = 4
-        const val ZONES = 2048
         const val ZONE_SIZE = 8
         const val DEFAULT_KEY = -1
 
