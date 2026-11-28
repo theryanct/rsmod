@@ -89,7 +89,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Final fight: Scan or Contact anywhere in the rune essence mine (no instance, no rangers
  *   cutscene) spawns `wanted_solus_attackable` (cache combat stats, 40 hp) to fight normally. Its
  *   death gives Solus's hat; "After defeating Solus" plays on the next Contact.
- * - Daquarius' Black Knight kill: any "Black Knight" killed within 30 tiles of him after he refused
+ * - Daquarius' Black Knight kill: any "Black Knight" killed within 40 tiles of him after he refused
  *   counts; his "Stop!" line is shown as a game message, the rest on the next Talk-to.
  * - The Mage of Zamorak: the Wilderness first meeting is skipped (Enter the Abyss is read as done);
  *   either cache mage variant works anywhere; he wants Daquarius' hint first (Authored line). 20
@@ -195,6 +195,13 @@ constructor(
             (stage > 0 || eligible())
 
     private suspend fun ProtectedAccess.talkTiffy(npc: Npc) {
+        // A lost Commorb is replaced at any point after it was handed out (Savant replaces a lost hat
+        // through it, so stage 10 needs it too).
+        if (stage in HAS_ORB..DEFEATED && !hasAnywhere(WantedObjs.orb)) {
+            val hooks = WantedHooks(options = mapOf(ASK to act { invAddOrDrop(objRepo, WantedObjs.orb) }))
+            runQuestSection(npc, dialogue, "Claiming another Communication Orb from Tiffy", hooks, speakers)
+            return
+        }
         when (stage) {
             0 -> startQuest(npc)
             STARTED,
@@ -211,13 +218,7 @@ constructor(
             DEPUTISED,
             ORB_EXPLAINED -> missionDetails(npc)
             in HAS_ORB..HUNT ->
-                if (!hasAnywhere(WantedObjs.orb)) {
-                    val hooks =
-                        WantedHooks(options = mapOf(ASK to act { invAddOrDrop(objRepo, WantedObjs.orb) }))
-                    runQuestSection(npc, dialogue, "Claiming another Communication Orb from Tiffy", hooks, speakers)
-                } else {
-                    runQuestSection(npc, dialogue, "Talking to Tiffy before using the Communication Orb", speakers = speakers)
-                }
+                runQuestSection(npc, dialogue, "Talking to Tiffy before using the Communication Orb", speakers = speakers)
             else -> runQuestSection(npc, dialogue, "Talking to Tiffy", speakers = speakers)
         }
     }
@@ -820,7 +821,8 @@ constructor(
 
         /** Lord Daquarius' spawn (world-spawns 0_45_151_12_16). */
         private val DAQUARIUS = CoordGrid(2892, 9680, 0)
-        private const val DAQUARIUS_RANGE = 30
+        /** Covers every Black Knight spawn in his base (the farthest is 31 tiles away). */
+        private const val DAQUARIUS_RANGE = 40
 
         /** Camelot teleport landing (seers_diary_wedge spawn 2759,3476). */
         private val CAMELOT = CoordGrid(2759, 3476, 0)
