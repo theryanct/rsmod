@@ -56,8 +56,19 @@ obj_sym, npc_sym, inv_sym = read_sym("obj.sym"), read_sym("npc.sym"), read_sym("
 npc_by_name = {v: k for k, v in npc_sym.items()}
 spawned = set()
 for path in spawn_files:
+    if os.path.abspath(path) == os.path.abspath(spawns_out): continue  # our own output: see prev_spawns
     text = open(path, encoding="utf-8").read()
     spawned |= {npc_by_name[n] for n in re.findall(r"npc = '([^']+)'", text) if n in npc_by_name}
+# Shopkeepers this generator spawned on a previous run keep their spawn (and coords) instead of being
+# rejected because another id of their wiki page (e.g. a quest variant) is now spawned elsewhere.
+# Comment lines inside a spawn (hand-moved coords) are kept too.
+prev_spawns, spawn_notes = {}, {}
+if os.path.exists(spawns_out):
+    prev_text = open(spawns_out, encoding="utf-8").read().replace("\r", "")
+    for n, note, c in re.findall(r"npc = '([^']+)'\n((?:#[^\n]*\n)*)coords = '([^']+)'", prev_text):
+        if n in npc_by_name and npc_by_name[n] not in spawned:
+            prev_spawns[npc_by_name[n]] = c
+            if note: spawn_notes[npc_by_name[n]] = note
 
 trade_op, talk_op, npc_display = {}, {}, {}
 for line in open(npcs_dump, encoding="utf-8").read().splitlines()[1:]:
@@ -69,13 +80,46 @@ for line in open(npcs_dump, encoding="utf-8").read().splitlines()[1:]:
         if op.strip().lower() == "talk-to" and int(p[0]) not in talk_op:
             talk_op[int(p[0])] = i
 
-# Npcs referenced by hand-written content already have their own op handlers.
-handled = set()
-for path in glob.glob("content/**/*.kt", recursive=True):
-    text = open(path, encoding="utf-8").read()
-    if "NpcReferences()" in text:
-        handled |= set(re.findall(r'find\("([^"]+)"', text))
-HAND_STOCKED_INVS = {"axeshop", "generalshop1"}
+# Hand-written content that already binds an owner's Trade op (onOpNpcN with the Trade op slot,
+# onNpcOp(npc, "Trade")) or opens its own shop (shops.open) keeps the owner. Other references
+# (a quest binding Talk-to or an item-on-npc) do not block the generated Trade handler.
+# Invs that hand-written content finds by name are never allocated.
+ref_names, kt_texts = {}, {}
+for path in glob.glob("content/**/*.kt", recursive=True) + glob.glob("api/config/**/*.kt", recursive=True):
+    if "generic-shops" in path.replace("\\", "/"): continue
+    text = kt_texts[path] = open(path, encoding="utf-8").read()
+    for ident, name in re.findall(r'val\s+(\w+)\s*(?::\s*\w+\s*)?=\s*find\("([^"]+)"', text):
+        ref_names.setdefault(ident, set()).add(name)
+handled_all, handled_ops, hand_invs = set(), set(), set()
+for path, text in kt_texts.items():
+    if not path.replace("\\", "/").startswith("content/"): continue
+    if "NpcReferences()" in text and re.search(r"shops\.open\(|openShop\(", text):
+        handled_all |= set(re.findall(r'find\("([^"]+)"', text))
+    # Loop variables over a list of refs (for (npc in listOf(Npcs.a, Npcs.b)) onOpNpc3(npc) ...).
+    loop_names = {}
+    for ident, items in re.findall(r"for\s*\(\s*(\w+)\s+in\s+listOf\(([^)]*)\)", text):
+        for item in re.findall(r"[\w.]+", items):
+            loop_names.setdefault(ident, set()).update(ref_names.get(item.split(".")[-1], ()))
+    def names(expr):
+        last = expr.split(".")[-1]
+        return ref_names.get(last, set()) | (loop_names.get(last, set()) if "." not in expr else set())
+    for op, expr in re.findall(r"onOpNpc([1-5])\(\s*([\w.]+)\s*[,)]", text):
+        handled_ops |= {(n, int(op)) for n in names(expr)}
+    for expr, op in re.findall(r'onNpcOp\(\s*([\w.]+)\s*,\s*"([^"]+)"', text):
+        handled_ops |= {(n, op) for n in names(expr)}
+    for expr in re.findall(r"\bdefault\(\s*\w+\s*,\s*([\w.]+)\s*\)", text):  # QuestTalk default Talk-to
+        handled_ops |= {(n, "Talk-to") for n in names(expr)}
+    if "InvReferences()" in text:
+        hand_invs |= set(re.findall(r'find\("([^"]+)"', text))
+HAND_STOCKED_INVS = {"axeshop", "generalshop1"} | hand_invs
+
+
+def hand_binds(nid, ops, op_name):
+    n = npc_sym.get(nid)
+    return n in handled_all or (n, ops.get(nid)) in handled_ops or (n, op_name) in handled_ops
+
+
+def hand_trades(nid): return hand_binds(nid, trade_op, "Trade")
 MAX_RESTOCK_CYCLES = 65535  # InvTypeEncoder writes restockCycles with writeShort
 MAX_STOCK_ENTRIES = 255     # InvTypeEncoder: "Can only store up to 255 default stock"
 
@@ -84,15 +128,18 @@ inv_size = {}
 for iid, data in Cache(cache_dir).group_files(2, 5).items():
     if len(data) >= 3 and data[0] == 2:
         inv_size[iid] = struct.unpack_from(">H", data, 1)[0]
-# Invs reserved for game modes, minigame reward shops or other regions' variants are never used.
-SPECIAL_INV = re.compile(r"uim|deadman|league|trailblazer|reward|gotr|_dt_|tal_teklan|fortis|shayzien|viking|ogre|"
-                         r"kourend|zeah|varlamore|prif|wint|lms|tob|cox|toa|soul|pvp|bh_|ironman|gim|hcim|magearena")
+# Game-mode variants (ironman/UIM/GIM, Deadman, Leagues), the skillcape/post-quest variants of a
+# shop, and minigame reward/temp invs never back a
+# matching store; they are only the container pool for stores whose own inv cannot be identified.
+SPECIAL_INV = re.compile(r"uim|gim|_im$|_iron|ironman|hcim|deadman|league|trailblazer|tblr|reward|gotr|lms|pvp|"
+                         r"temp|omnishop|vault|log_storage|skill_guide|skillcape|trimmed|_compl$")
+SHOP_INV = re.compile(r"shop|store|stall")
+inv_id = {v: k for k, v in inv_sym.items()}
 shop_invs = {inv_sym[i]: s for i, s in inv_size.items()
-             if i in inv_sym and "shop" in inv_sym[i] and inv_sym[i] not in HAND_STOCKED_INVS
+             if i in inv_sym and SHOP_INV.search(inv_sym[i]) and inv_sym[i] not in HAND_STOCKED_INVS
              and not SPECIAL_INV.search(inv_sym[i])}
-# Fallback pool once the standard invs run out: the variants (only used as containers).
 spare_invs = {inv_sym[i]: s for i, s in inv_size.items()
-              if i in inv_sym and "shop" in inv_sym[i] and inv_sym[i] not in HAND_STOCKED_INVS
+              if i in inv_sym and SHOP_INV.search(inv_sym[i]) and inv_sym[i] not in HAND_STOCKED_INVS
               and inv_sym[i] not in shop_invs}
 
 log, stats = [], Counter()
@@ -174,6 +221,19 @@ def owner_coords(page):
     return f"{plane}_{x >> 6}_{z >> 6}_{x & 63}_{z & 63}"
 
 
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
+                                      "september", "october", "november", "december"], start=1)}
+
+
+def release_key(text):
+    """'[[4 January]] [[2001]]' -> (2001, 1, 4); unknown dates sort last."""
+    t = re.sub(r"[\[\]]", "", text).lower()
+    y = re.search(r"\b(19|20)\d\d\b", t)
+    m = next((v for k, v in MONTHS.items() if k in t), 13)
+    d = re.search(r"\b(\d{1,2})\b", t)
+    return (int(y.group(0)) if y else 9999, m, int(d.group(1)) if d else 99)
+
+
 new_spawns = {}
 plans = []
 for title, text in sorted(stores.items()):
@@ -186,13 +246,16 @@ for title, text in sorted(stores.items()):
     npcs = []
     for page in owners:
         ids = owner_ids(page)
-        if any(npc_sym.get(i) in handled for i in ids):
-            stats["hand_written_owner"] += 1; continue
+        if any(hand_trades(i) for i in ids):
+            stats["hand_written_owner"] += 1
+            log.append((title, page, "hand-written content trades with this owner", "")); continue
         traders = [i for i in ids if i in trade_op and npc_sym.get(i)]
         if not traders:
             log.append((title, page, "owner has no npc id with a Trade op", "")); continue
-        nid = next((i for i in traders if i in spawned), traders[0])
-        if nid not in spawned and any(i in spawned for i in ids):
+        nid = next((i for i in traders if i in spawned), next((i for i in traders if i in prev_spawns), traders[0]))
+        if nid in prev_spawns and nid not in new_spawns:
+            new_spawns[nid] = prev_spawns[nid]
+        if nid not in spawned and nid not in new_spawns and any(i in spawned for i in ids):
             # Another id of this owner page is already spawned elsewhere; do not spawn a second one.
             log.append((title, page, "owner spawned elsewhere under a non-Trade id", "")); continue
         if nid not in spawned and nid not in new_spawns:
@@ -225,39 +288,107 @@ for title, text in sorted(stores.items()):
     if not stock and not general:
         stats["no_stock"] += 1; log.append((title, "", "no usable stock", "")); continue
     plans.append({"title": title, "npcs": sorted(set(npcs)), "stock": stock, "general": general,
-                  "sell": sell, "buy": buy, "delta": delta})
+                  "sell": sell, "buy": buy, "delta": delta, "release": release_key(info.get("release", ""))})
 
-# Inv allocation: general stores -> generalshopN; others -> best name/size match among unused invs.
+# An npc can only have one Trade handler: the first store (by title) keeps it.
+registered = set()
+for plan in sorted(plans, key=lambda p: p["title"]):
+    keep = [(n, op) for n, op in plan["npcs"] if n not in registered]
+    for n, _ in plan["npcs"]:
+        if n in registered: log.append((plan["title"], n, "npc already trades for another store", ""))
+    registered |= {n for n, _ in keep}
+    plan["npcs"] = keep
+plans = [p for p in plans if p["npcs"]]
+
+# Inv allocation. The cache has an inv per real shop, named after what it sells or where it is
+# (staffshop = Zaff's Superior Staffs!, magearena_runeshop = Lundail's shop, whose npc shares the
+# name). Every (store, inv) pair is scored and the best pairs are assigned first across all stores,
+# so a store with no name match can never take the inv of a store that does match. Cache inv ids
+# follow release order (sizes are mostly a flat 40, so they say little), so on a tie the store
+# released first gets the lowest-id inv: Horvik (2001) armourshop, Blair's Armour (2024) a later one.
+STOP_WORDS = {"shop", "store", "stall", "general", "the", "and", "for", "olde", "npc"}
+
+
+def norm_word(w):
+    w = re.sub(r"(?<=.{3})(shop|store|stall)$", "", w)
+    return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+
+def words(s):
+    s = re.sub(r"'s\b", "", s.lower())
+    return {norm_word(w) for w in re.findall(r"[a-z]+", s)} - STOP_WORDS - {""}
+
+
+def similar(w, t):
+    """Same word, one contains the other (armour/armourer) or a shared 4-letter stem (fishy/fishing)."""
+    return w == t or (len(w) >= 4 and len(t) >= 4 and (w in t or t in w or w[:4] == t[:4]))
+
+
+def inv_score(plan, inv):
+    """Sum over the inv name's words of how well the store matches each one: title word 2 (1 if
+    only similar), shopkeeper npc name word 1 (0.5). Scoring per inv word keeps a store with many
+    overlapping words (Moon Clan Fine Clothes) from outscoring the real owner (Thessalia's Fine
+    Clothes) of a one-word inv (clotheshop). An npc named like the inv (magearena_runeshop) wins."""
+    iw = {w for w in words(inv.replace("_", " ")) if len(w) >= 3}
+    npc_exact = any(re.sub(r"\d+$", "", n) == inv for n, _ in plan["npcs"])
+    tw = {w for w in words(plan["title"]) if len(w) >= 3}
+    nw = {w for n, _ in plan["npcs"] for w in words(n.replace("_", " ")) if len(w) >= 3}
+    score = 0
+    def part(t, ws, exact):
+        # Compound inv words count each whole word they contain (magicguild = magic + guild).
+        whole = sum(1 for w in ws if w == t or (len(w) >= 4 and w in t))
+        return exact * whole if whole else exact / 2 if any(similar(w, t) for w in ws) else 0
+
+    for t in iw:
+        score += max(part(t, tw, 2), part(t, nw, 1))
+    return 10 * npc_exact + score
+
+
+def fits(plan, inv):
+    return ("general" in inv) == plan["general"] and (not plan["general"] or (shop_invs.get(inv) or spare_invs[inv]) >= 40)
+
+
+def tie_key(plan, size, inv):
+    return (tuple(-x for x in plan["release"]), -inv_id[inv],
+            size == len(plan["stock"]))
+
+
+pairs = []
+for pi, plan in enumerate(plans):
+    for inv, size in shop_invs.items():
+        if not fits(plan, inv): continue
+        score = inv_score(plan, inv)
+        if score >= 1: pairs.append(((score,) + tie_key(plan, size, inv), pi, inv))
 used = set()
+for _, pi, inv in sorted(pairs, reverse=True):
+    plan = plans[pi]
+    if "inv" in plan or inv in used: continue
+    plan["inv"], plan["size"] = inv, max(shop_invs[inv], len(plan["stock"]))
+    used.add(inv)
+# Stores whose inv cannot be identified by name only borrow an inv as a container: general stores
+# take the numbered generalshopN, the rest a game-mode variant first so real shops' invs stay free.
 for plan in sorted(plans, key=lambda p: (not p["general"], -len(p["stock"]), p["title"])):
+    if "inv" in plan: continue
     need = len(plan["stock"])
-    tw = words(plan["title"])
-    cands = [(n, s) for n, s in shop_invs.items() if n not in used] or         [(n, s) for n, s in spare_invs.items() if n not in used]
+    pool = [(n, s, 1) for n, s in spare_invs.items() if n not in used] + \
+           [(n, s, 0) for n, s in shop_invs.items() if n not in used]
     if plan["general"]:
-        # Numbered generalshopN first (generalshop2, generalshop3, ...), then any other 40-slot inv.
-        cands = [c for c in cands if c[1] >= 40]
-        key = lambda c: (bool(re.fullmatch(r"generalshop\d+", c[0])), -int((re.findall(r"\d+", c[0]) or ["999"])[0]))
+        cands = [c for c in pool if c[1] >= 40]
+        key = lambda c: (bool(re.fullmatch(r"generalshop\d+", c[0])), "general" in c[0], c[2],
+                         -int((re.findall(r"\d+", c[0]) or ["999"])[0]))
     else:
-        # A name match wins even if the cache size is a little smaller (the inv is sized to the stock).
-        key = lambda c: (len(tw & words(c[0].replace("shop", " "))) + (1 if any(w in c[0] for w in tw) else 0),
-                         c[1] >= need, c[1] == need, -abs(c[1] - need), c[0])
+        cands = [c for c in pool if "general" not in c[0]] or pool
+        key = lambda c: (c[2], c[1] >= need, c[1] == need, -abs(c[1] - need), -inv_id[c[0]])
     if not cands:
         stats["no_inv"] += 1; log.append((plan["title"], "", "no free shop inv", str(need)))
         continue
     best = max(cands, key=key)
     plan["inv"], plan["size"] = best[0], max(best[1], need)
     used.add(best[0])
+    stats["container_inv"] += 1
+    log.append((plan["title"], "", "no inv matches the store by name; container inv", best[0]))
 
 done = [p for p in plans if p.get("inv")]
-# An npc can only have one Trade handler: the first store (by title) keeps it.
-registered = set()
-for plan in sorted(done, key=lambda p: p["title"]):
-    keep = [(n, op) for n, op in plan["npcs"] if n not in registered]
-    for n, _ in plan["npcs"]:
-        if n in registered: log.append((plan["title"], n, "npc already trades for another store", ""))
-    registered |= {n for n, _ in keep}
-    plan["npcs"] = keep
-done = [p for p in done if p["npcs"]]
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki store pages by tools/shops/wiki_shops_to_tsv.py - do not edit.\n")
     for plan in sorted(done, key=lambda p: p["title"]):
@@ -291,16 +422,17 @@ for title, text in sorted(stores.items()):
     if not items: continue
     for page in store_owners(box):
         ids = owner_ids(page)
-        if any(npc_sym.get(i) in handled or npc_sym.get(i) in registered for i in ids): continue
+        if any(hand_binds(i, talk_op, "Talk-to") or npc_sym.get(i) in registered for i in ids): continue
         # Talk-to is on almost every npc, so also require the cache name to match the page name
         # (the wiki id for "Barman (Ratpit bar)" is a gambler in this cache).
         base = re.sub(r"\s*\(.*\)$", "", page).strip().lower()
         talkers = [i for i in ids if i in talk_op and i not in trade_op and npc_sym.get(i)
                    and npc_display.get(i, "").strip().lower() == base]
         if not talkers: continue
-        nid = next((i for i in talkers if i in spawned), talkers[0])
+        nid = next((i for i in talkers if i in spawned), next((i for i in talkers if i in prev_spawns), talkers[0]))
         if npc_sym[nid] in vendor_npcs: continue
-        if nid not in spawned and any(i in spawned for i in ids): continue
+        if nid in prev_spawns and nid not in new_spawns: new_spawns[nid] = prev_spawns[nid]
+        if nid not in spawned and nid not in new_spawns and any(i in spawned for i in ids): continue
         if nid not in spawned and nid not in new_spawns:
             coords = owner_coords(page)
             if coords is None:
@@ -320,7 +452,7 @@ with open(spawns_out, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Shopkeepers spawned by tools/shops/wiki_shops_to_tsv.py (wiki {{Map}} point of the owner page).\n")
     for nid, coords in sorted(new_spawns.items(), key=lambda t: t[1]):
         if npc_sym[nid] in used_npcs:
-            w.write(f"\n[[spawn]]\nnpc = '{npc_sym[nid]}'\ncoords = '{coords}'\n")
+            w.write(f"\n[[spawn]]\nnpc = '{npc_sym[nid]}'\n{spawn_notes.get(nid, '')}coords = '{coords}'\n")
             stats["spawned"] += 1
 with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("store\titem\treason\tdetail\n")

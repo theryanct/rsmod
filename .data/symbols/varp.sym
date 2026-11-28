@@ -3404,6 +3404,10 @@
 65674	pets_active
 65675	pets_obtained_1
 65676	pets_obtained_2
+65690	wilderness_ditch_warned
+65677	farming_herb_troll_stronghold_state
+65678	farming_herb_troll_stronghold_time
+65680	falconry_invested
 65700	slayer_task
 65701	slayer_task_count
 65702	slayer_points
@@ -3636,5 +3640,8 @@
 65960	ft_swensen
 65961	ft_peer
 65962	ft_thorvald
+65975	zogre_progress
+65976	rumdeal_progress
+65970	tourist_trap_progress
 65990	tgod_seen
 65991	tgod_known

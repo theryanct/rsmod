@@ -16,13 +16,14 @@ internal object BankAnywhereComponents : ComponentReferences() {
 
 /**
  * "Bank anywhere": adds op2 "Bank" to the inventory tab buttons, plus op3 "Sort" (inventory sort,
- * BankSortScript) and op4 "Tool belt" (content/interfaces/tool-belt). All stone ops live in this
+ * BankSortScript), op4 "Tool belt" (content/interfaces/tool-belt) and op5 "Dig" (quests SpadeDig,
+ * with a carried or belted spade). All stone ops live in this
  * one edit: a second ComponentEditor on the same component would overwrite these.
  */
 internal object BankAnywhereEdits : ComponentEditor() {
     init {
         for (stone in BankAnywhereComponents.inventory_stones) {
-            editOps(stone, 2 to "Bank", 3 to "Sort", 4 to "Tool belt")
+            editOps(stone, 2 to "Bank", 3 to "Sort", 4 to "Tool belt", 5 to "Dig")
         }
     }
 }

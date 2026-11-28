@@ -17,6 +17,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.crabquest.CrabQuest.Companion.CRAB_QUEST
 import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
+import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CREATURE_OF_FENKENSTRAIN
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
@@ -73,28 +74,35 @@ import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_B
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
+import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.sheepherder.SheepHerder.Companion.SHEEP_HERDER
 import org.rsmod.content.quests.sheepshearer.SheepShearer.Companion.SHEEP_SHEARER
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_THE_MOGRES
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
+import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
 import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
+import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
+import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.quests.witchspotion.WitchsPotion.Companion.WITCHS_POTION
 import org.rsmod.content.quests.writingsonthewall.WritingsOnTheWall.Companion.WRITINGS_ON_THE_WALL
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
+import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 
 /**
  * Every quest this server implements. **Add a quest here when it's built**: quest points and
@@ -117,6 +125,7 @@ public object BuiltQuests {
             COLD_WAR,
             COOKS_ASSISTANT,
             CORSAIR_CURSE,
+            CREATURE_OF_FENKENSTRAIN,
             CRAB_QUEST,
             DADDYS_HOME,
             DEATH_PLATEAU,
@@ -175,28 +184,35 @@ public object BuiltQuests {
             RAG_AND_BONE_MAN_II,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,
+            RUM_DEAL,
             RUNE_MYSTERIES,
             SCORPION_CATCHER,
             SEA_SLUG,
             SHEEP_HERDER,
             SHEEP_SHEARER,
             SHIELD_OF_ARRAV,
+            SHILO_VILLAGE,
             SKIPPY_AND_THE_MOGRES,
             SOULS_BANE,
             SLEEPING_GIANTS,
+            TAI_BWO_WANNAI_TRIO,
             SPIRITS_OF_THE_ELID,
+            TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
             THE_FEUD,
+            TOURIST_TRAP,
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
             TROLL_STRONGHOLD,
             VAMPYRE_SLAYER,
+            WATCHTOWER,
             WATERFALL_QUEST,
             WITCHS_HOUSE,
             WITCHS_POTION,
             WRITINGS_ON_THE_WALL,
             X_MARKS_THE_SPOT,
+            ZOGRE,
         )
 
     public val rows: Set<String> = all.mapTo(HashSet()) { it.listRow }
