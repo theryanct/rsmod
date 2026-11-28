@@ -9600,12 +9600,12 @@ coords = '0_51_37_6_40'
 
 # High Priest (Sophanem)
 [[spawn]]
-npc = 'ics_little_hipriest_ceremony'
+npc = 'ics_little_hipriest_town'
 coords = '0_51_43_17_18'
 
 # Priest (Sophanem)
 [[spawn]]
-npc = 'ics_little_priest_ceremony'
+npc = 'ics_little_priest'
 coords = '0_51_43_17_19'
 
 # Menaphite Guard
@@ -9675,7 +9675,7 @@ coords = '0_51_43_51_34'
 
 # Wanderer
 [[spawn]]
-npc = 'ics_little_redheadlady_normeyes'
+npc = 'ics_little_multi_wanderer'
 coords = '0_51_44_51_33'
 
 # Mine cart driver

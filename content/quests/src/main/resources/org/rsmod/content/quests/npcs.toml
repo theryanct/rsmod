@@ -2670,3 +2670,9 @@ coords = '0_44_158_39_32'
 [[spawn]]
 npc = 'dwarf_city_boatman_mines_postquest'
 coords = '0_44_158_26_17'
+
+# Icthlarin's Little Helper: the High Priest at the ceremony in Klenter's Pyramid's east chamber
+# (multinpc base: Talk-to from state 23; the world spawn in town is the town multinpc).
+[[spawn]]
+npc = 'ics_little_hipriest_ceremony'
+coords = '0_51_143_44_43'

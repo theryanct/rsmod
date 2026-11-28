@@ -74,6 +74,11 @@ OVERRIDES = {
     "Burntmeat": (None, "1_44_157_30_8"),
     "Aga": (None, "1_44_157_12_52"),
     "Eadgar": (None, "0_45_157_10_29"),
+    # Icthlarin's Little Helper: the town multinpcs (the ceremony ones have no ops until state 23,
+    # the wanderer leaves once she has hypnotised you).
+    "High Priest (Sophanem)": ("ics_little_hipriest_town", None),
+    "Priest (Sophanem)": ("ics_little_priest", None),
+    "Wanderer": ("ics_little_multi_wanderer", None),
 }
 
 
