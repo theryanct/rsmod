@@ -89,6 +89,7 @@ import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIR
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
 import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
+import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
@@ -197,6 +198,7 @@ public object BuiltQuests {
             TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
             THE_FEUD,
+            TOURIST_TRAP,
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
