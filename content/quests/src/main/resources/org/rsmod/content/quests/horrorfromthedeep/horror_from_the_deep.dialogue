@@ -1,0 +1,324 @@
+# Generated from the OSRS Wiki page "Transcript:Horror from the Deep" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	line	Larrissa	Oh, thank Armadyl! I am in such a worry... please help me!
+1	select	Select an Option
+1	option	With what?
+2	line	Player	With what?
+2	line	Larrissa	Oh... it is terrible... horrible... My boyfriend lives here in this lighthouse, but I haven't seen him the last few days! I think something terrible has happened!
+2	line	Larrissa	Look, you can see for yourself that the light has gone out, and the front door is locked up tight! He would NEVER do that!
+2	line	Larrissa	With the light off this coastline is terribly dangerous to ships! And to lock the front door so that nobody can turn the light back on?
+2	line	Player	Maybe he just went on holiday or something? Must be pretty boring living in a lighthouse.
+2	line	Larrissa	That is terribly irresponsible! He is far too thoughtful for that! He would never leave it unattended! He would also never leave without telling me!
+2	line	Larrissa	Please, I know something terrible has happened to him... I can sense it! Please... please help me adventurer!
+2	select	Select an Option
+2	option	But how can I help?
+3	line	Player	But how can I help?
+3	line	Larrissa	Well, we have to do something to get the lighthouse working again! Also, as you may have noticed, the storm that knocked the bridge out
+3	line	Larrissa	has trapped me on this causeway! You seem to have got here okay somehow, so if you could go and visit my cousin and get the spare key I left him,
+3	line	Larrissa	as well as fix the bridge enough so that I can go and speak to my family in Rellekka and tell them whats happened, I will be eternally grateful!
+3	select	Start the Horror from the Deep quest?
+3	option	Yes.
+4	line	Player	Okay, I'll help!
+4	line	Larrissa	OH! THANK YOU SO MUCH! I know my darling would never have left with the lighthouse lights off and without even telling me where he's gone!
+4	select	Select an Option
+4	option	Where is your cousin?
+5	line	Player	Where is your cousin?
+5	line	Larrissa	My cousin was always interested in agility. He left our home in Rellekka many moons ago, so that he could pursue this interest.
+5	line	Larrissa	I don't exactly know where he has gone, but I am sure he went somewhere to practise his agility. If you see him, his name is Gunnjorn. Mention my name, he will recognise it.
+5	action	other
+4	option	How can I fix the bridge?
+5	line	Player	How can I fix the bridge?
+5	line	Larrissa	Well, I am not just some helpless girl! I have pretty good agility, so you will only need to use two planks to make a ledge that I can balance along.
+5	line	Larrissa	Just use a plank on each side of the bridge. You will need a hammer, and thirty steel nails for each plank you use as well. I believe there are some planks near here...
+5	action	other
+4	option	I'll see what I can do
+5	line	Player	I'll see what I can do.
+5	line	Larrissa	Thank you so much!
+5	action	end
+3	option	No.
+4	line	Player	Sorry, just passing through.
+4	line	Larrissa	Oh... my poor darling Jossik... I just know something terrible has happened...
+4	action	end
+2	option	Sorry, just passing through
+3	line	Player	Sorry, just passing through.
+3	line	Larrissa	Oh... my poor darling Jossik... I just know something terrible has happened...
+3	action	end
+1	option	Sorry, just passing through
+2	line	Player	Sorry, just passing through.
+2	line	Larrissa	Oh... my poor darling Jossik... I just know something terrible has happened...
+2	action	end
+0	section	Talking to her again
+1	line	Player	Hello again.
+1	line	Larrissa	Oh, please find my darling! I just know something horrible has happened!
+1	select	Select an Option
+1	option	Where is your cousin?
+2	line	Player	Where is your cousin?
+2	line	Larrissa	My cousin was always interested in agility. He left our home in Rellekka many moons ago, so that he could pursue this interest.
+2	line	Larrissa	I don't exactly know where he has gone, but I am sure he went somewhere to practise his agility. If you see him, his name is Gunnjorn. Mention my name, he will recognise it.
+2	action	other
+1	option	How can I fix the bridge?
+2	line	Player	How can I fix the bridge?
+2	line	Larrissa	Well, I am not just some helpless girl! I have pretty good agility, so you will only need to use two planks to make a ledge that I can balance along.
+2	line	Larrissa	Just use a plank on each side of the bridge. You will need a hammer, and thirty steel nails for each plank you use as well. I believe there are some planks near here...
+2	action	other
+1	option	I'll see what I can do
+2	line	Player	I'll see what I can do.
+2	line	Larrissa	Thank you so much!
+2	action	end
+0	section	Getting the key
+1	line	Gunnjorn	Haha welcome to my obstacle course. Have fun, but remember this isn't a child's playground. People have died here.
+1	line	Player	Hi, are you called Gunnjorn?
+1	line	Gunnjorn	Why, indeed I am. I own this agility course, it can be very dangerous!
+1	line	Player	Yeah, that's great. Anyway, I understand you have a cousin named Larrissa who gave you a key...?
+1	line	Gunnjorn	Yes, she did! How do you know of this? She said she probably wouldn't need it, but gave it to me for safe keeping just in case.
+1	line	Player	Well, something has happened at the lighthouse, and she has been locked out. I need you to give me her key.
+1	cond	With a full inventory:
+2	line	Gunnjorn	Well, I would give you the key, but apparently you don't have any room.
+2	action	end
+1	cond	With open inventory spaces:
+2	line	Gunnjorn	Sure. Here you go.
+2	action	end
+0	section	After obtaining the key
+1	line	Gunnjorn	Welcome again to my obstacle course. Have fun, but remember this isn't a child's playground. People have died here.
+1	line	Player	Hello again, Gunnjorn. I'm afraid I've lost that key you gave me.
+1	cond	With a full inventory:
+2	line	Gunnjorn	Well, I would give you another, but apparently you don't have any room.
+2	action	end
+1	cond	With open inventory spaces:
+2	line	Gunnjorn	No problem. Here you go.
+2	action	end
+0	section	Unknown condition
+1	line	Player	Hello again.
+1	line	Larrissa	Oh, please find my darling! I just know something horrible has happened!
+1	select	Select an Option
+1	option	Where is your cousin?
+2	line	Larrissa	What? My cousin is the one who gave you my spare copy of the lighthouse key. Do you have memory problems, adventurer?
+2	line	Player	Um... no... I was just... Testing you. Yeah. Testing.
+2	action	end
+1	option	How can I fix the bridge?
+2	line	Player	How can I fix the bridge?
+2	line	Larrissa	Well, I am not just some helpless girl! I have pretty good agility, so you will only need to use two planks to make a ledge that I can balance along.
+2	line	Larrissa	Just use a plank on each side of the bridge. You will need a hammer, and thirty steel nails for each plank you use as well. I believe there are some planks near here...
+2	action	other
+1	option	I'll see what I can do
+2	line	Player	I'll see what I can do.
+2	line	Larrissa	Thank you so much!
+2	action	end
+0	section	Returning the key to Larrissa before repairing the bridge
+1	line	Player	I've got your key for you!
+1	line	Larrissa	Thank you adventurer, but I need you to fix the bridge for me. The key to the lighthouse is of little comfort while I am trapped here on this causeway!
+1	action	end
+0	section	Returning to Larrissa after repairing the bridge but without the key
+1	line	Player	I've fixed the bridge for you!
+1	line	Larrissa	Oh, thank you so much!
+1	line	Larrissa	Please find the key to the lighthouse for me though!
+1	line	Larrissa	I cannot bear to think that something bad may have happened to my darling Jossik...
+1	action	end
+0	section	Unlocking the lighthouse with the lighthouse key
+1	box	You unlock the Lighthouse front door.
+0	section	Attempting to enter the lighthouse before repairing the bridge
+1	line	Larrissa	Please adventurer... We are both curious as to what has happened in that lighthouse, but you need to fix the bridge for me!
+1	action	end
+0	section	Using any non-plank item on the bridge before it is repaired
+1	box	That won't help fix the bridge.
+1	action	end
+0	section	Repairing one side of the bridge
+1	box	You create half a makeshift walkway out of the plank.
+1	action	end
+0	section	Repairing the second side of the bridge
+1	box	You have now made a makeshift walkway over the bridge.
+1	action	end
+0	section	Returning with the key or door unlocked and the bridge repaired
+1	line	Player	I've got your key for you!
+1	line	Larrissa	Oh, thank you so much!
+1	line	Larrissa	Quickly, we must go inside and find out what has happened to my beloved Jossik!
+1	action	end
+0	section	Talking to her again before going inside
+1	line	Larrissa	Quickly, we must go inside and find out what has happened to my beloved Jossik!
+1	action	end
+0	section	Attempting to go down the iron ladder before talking to her inside
+1	line	Larrissa	Please adventurer... Do not let curiosity get the better of you! We Have to fix the lighthouse before any accidents happen!
+1	action	end
+0	section	Talking to Larrissa inside the lighthouse
+1	line	Larrissa	This is terrible...
+1	line	Larrissa	What can have happened here? Please, you must fix the light, we cannot let my darling Jossik take the blame for any shipwrecks!
+1	line	Player	Okay, I will see what I can do.
+1	action	end
+0	section	Talking to Larrissa again
+1	line	Player	What am I supposed to be doing again?
+1	line	Larrissa	You MUST find a way to fix the lighthouse! The ships are in terrible danger as long as the light is not working properly!
+1	line	Player	Do you have any idea how I could do that?
+1	line	Larrissa	I'm sorry adventurer, I do not know anything about lighthouses.
+1	line	Larrissa	I'm sure there must be some kind of user's guide around here somewhere though.
+1	line	Larrissa	My darling Jossik knew nothing about Lighthouses when he first came here, so the council must have left him some kind of manual or something.
+1	action	end
+0	section	Talking to Larrissa outside the lighthouse before repairing the lighting mechanism
+1	line	Larrissa	Adventurer! You MUST do something about the broken light!
+1	line	Larrissa	It is terribly important that ships coming round this coastline do not crash here!
+1	line	Player	Okay, I will see what I can do.
+1	action	end
+0	section	Attempting to climb down the iron ladder before fixing the lighthouse
+1	line	Larrissa	Please adventurer... Do not let curiosity get the better of you! We Have to fix the lighthouse before any accidents happen!
+1	action	end
+0	section	Searching the bookcase in the uk=1
+1	box	There are three books here that look important... What would you like to do?
+1	select	Select an Option
+1	option	Take the Lighthouse Manual
+2	cond	If the player does not have an open inventory space:
+3	box	You do not have enough room to take that.
+2	cond	If the player does have inventory space:
+3	action	
+2	action	end
+1	option	Take the ancient Diary
+2	cond	If the player does not have an open inventory space:
+3	box	You do not have enough room to take that.
+2	cond	If the player does have inventory space:
+3	action	
+2	action	end
+1	option	Take Jossiks' Journal
+2	cond	If the player does not have an open inventory space:
+3	box	You do not have enough room to take that.
+2	cond	If the player does have inventory space:
+3	action	
+2	action	end
+1	option	Take all three books
+2	cond	If the player does not have three open inventory spaces:
+3	box	You do not have enough room to take all three.
+2	cond	If the player does have inventory space for all three:
+3	action	
+2	action	end
+0	section	Using swamp tar on the lighting mechanism
+1	box	You use the swamp tar to make the torch flammable again.
+0	section	Talking to Larrissa after using swamp tar on the mechanism
+1	line	Player	What am I supposed to be doing again?
+1	line	Larrissa	You MUST find a way to fix the lighthouse! The ships are in terrible danger as long as the light is not working properly!
+1	line	Player	Do you have any idea how I could do that?
+1	line	Larrissa	I'm sorry adventurer, I do not know anything about lighthouses.
+1	line	Larrissa	I'm sure there must be some kind of user's guide around here somewhere though.
+1	line	Larrissa	My darling Jossik knew nothing about Lighthouses when he first came here, so the council must have left him some kind of manual or something.
+1	action	end
+0	section	Using a tinderbox on the lighting mechanism
+1	box	You light the torch with your tinderbox
+0	section	Talking to Larrissa after using the tinderbox on the mechanism
+1	line	Player	What am I supposed to be doing again?
+1	line	Larrissa	You MUST find a way to fix the lighthouse! The ships are in terrible danger as long as the light is not working properly!
+1	line	Player	Do you have any idea how I could do that?
+1	line	Larrissa	I'm sorry adventurer, I do not know anything about lighthouses.
+1	line	Larrissa	I'm sure there must be some kind of user's guide around here somewhere though.
+1	line	Larrissa	My darling Jossik knew nothing about Lighthouses when he first came here, so the council must have left him some kind of manual or something.
+1	action	end
+0	section	Using molten glass on the lighting mechanism
+1	box	You use the molten glass to repair the lens
+0	section	Talking to Larrissa after using molten glass on the mechanism
+1	line	Player	What am I supposed to be doing again?
+1	line	Larrissa	You MUST find a way to fix the lighthouse! The ships are in terrible danger as long as the light is not working properly!
+1	line	Player	Do you have any idea how I could do that?
+1	line	Larrissa	I'm sorry adventurer, I do not know anything about lighthouses.
+1	line	Larrissa	I'm sure there must be some kind of user's guide around here somewhere though.
+1	line	Larrissa	My darling Jossik knew nothing about Lighthouses when he first came here, so the council must have left him some kind of manual or something.
+1	action	end
+0	section	After repairing the lighthouse torch
+1	box	You have managed to repair the lighthouse torch!
+0	section	Returning to Larrissa
+1	line	Player	I have managed to fix the light!
+1	line	Larrissa	Excellent work, adventurer!
+1	line	Larrissa	Now you can devote all of your energies to finding out what has happened to my darling Jossik!
+1	action	end
+0	section	Talking to Larrissa outside
+1	line	Larrissa	Have you found any sign of my darling Jossik yet?
+1	line	Player	Not yet...
+1	line	Larrissa	I came out here to see if I could find some sign of him...
+1	line	Larrissa	But there is nothing at all. I am so worried...
+1	line	Player	Don't worry, I'm sure he's fine. I'll find him somehow.
+1	line	Larrissa	Oh, thank you so much!
+1	action	end
+0	section	Using a fire, water, air, or earth rune on the strange wall
+1	line	Player	I don't think I'll get that back if I put it in there.
+1	select	Really place the rune into the door?
+1	option	Yes
+2	action	If the rune was a air rune:
+3	box	You place an air rune into the slow in the wall.
+2	action	If the rune was a earth rune:
+3	box	You place an earth rune into the slow in the wall.
+2	action	If the rune was a fire rune:
+3	box	You place a fire rune into the slow in the wall.
+2	action	If the rune was a water rune:
+3	box	You place a water rune into the slow in the wall.
+2	action	end
+1	option	No
+2	action	end
+0	section	Using a valid arrow on the strange wall
+1	line	Player	I don't think I'll get that back if I put it in there.
+1	select	Really place the arrow into the door?
+1	option	Yes
+2	box	You place an arrow into the slot in the wall.
+2	action	end
+1	option	No
+2	action	end
+0	section	Using a valid sword on the strange wall
+1	line	Player	I don't think I'll get that back if I put it in there.
+1	select	Really place the weapon into the door?
+1	option	Yes
+2	box	does this change if its a longsword
+2	action	end
+1	option	No
+2	action	end
+0	section	Talking to Larrissa after starting to put things in the strange wall
+1	line	Player	I have managed to fix the light!
+1	line	Larrissa	Excellent work, adventurer!
+1	action	end
+0	section	After everything has been put into the strange wall
+1	box	You hear the sound of something moving within the wall.
+0	section	Talking to Larrissa after putting evrything in the strange wall
+1	line	Player	I have managed to fix the light!
+1	line	Larrissa	Excellent work, adventurer!
+1	line	Larrissa	Now you can devote all of your energies to finding out what has happened to my darling Jossik!
+1	action	end
+0	section	Talking to Jossik in the basement
+1	line	Jossik	*cough* Please... please help me... I think my leg is broken, and those creatures will be back any minute now!
+1	line	Player	I guess you're Jossik then... What creatures are you talking about?
+1	line	Jossik	I... I do not know. I have never seen their like before!
+1	line	Jossik	I was searching for information about my uncle Silas, who vanished mysteriously from this lighthouse many months ago. I found the secret of that strange wall, and discovered that I could use it as a door, but when I
+1	line	Jossik	came down here I was attacked by...
+1	line	Jossik	Well, I do not know what they are, but they are very strong! They hurt me badly enough to trap me here, and I have been fearing for my life ever since!
+1	line	Player	Don't worry, I'm here now. Larrissa was worried about you and asked for my help.
+1	line	Player	I'll go back upstairs and let her know that I've found you and that you're still alive, and then we can work out some way of getting you out of here, okay?
+1	line	Jossik	NO! No, you can't leave me now! Look! They're coming again! Do something!
+0	section	Upon killing the dagannoth or talking to Jossik
+1	line	Jossik	NO! No, you can't leave me now! Look! They're coming again! Do something!
+1	line	Player	Okay, now that the creature's dead we can get you out of here.
+1	line	Jossik	No... you do not understand...
+1	line	Jossik	That was not the creature that attacked me...
+1	line	Jossik	That was one of its babies...
+0	section	Talking to Larrissa after killing the dagannoth
+1	line	Player	I found Jossik! He's in a cavern underground...
+1	line	Larrissa	That is wonderful news! But why does he not come up out of there?
+1	line	Player	Um... well, there's a big monster down there with him stopping him leaving.
+1	line	Larrissa	What?!?! You MUST save him! I beseech you, please! Do something!
+1	line	Player	Okay, okay, sheesh, keep your hair on...
+1	action	end
+0	section	When dagannoth mother changes to blue
+1	line	Dagannoth mother	Krrrrrrk
+1	box	The Dagannoth changes to blue...
+0	section	When dagannoth mother changes to orange
+1	line	Dagannoth mother	Chkhkhkhkhk
+1	box	The Dagannoth changes to orange...
+0	section	When dagannoth mother changes to brown
+1	line	Dagannoth mother	Krrrrrrssssssss
+1	box	The Dagannoth changes to brown...
+0	section	When dagannoth mother changes to red
+1	line	Dagannoth mother	Sssssrrrkkkkk
+1	box	The Dagannoth changes to red...
+0	section	When dagannoth mother changes to green
+1	line	Dagannoth mother	Krkrkrkrkrkrkrkr
+1	box	The Dagannoth changes to green...
+0	section	When dagannoth mother changes to white
+1	line	Dagannoth mother	Tktktktktktkt
+1	box	The Dagannoth changes to white...
+0	section	Upon killing the dagannoth mother
+1	action	(The player is teleported to outside the strange wall.)
+1	line	Player	Okay, it's dead! Let's get out of here!
+1	line	Jossik	Yes, quickly, the mother might be dead, but it's children are not!
+1	line	Jossik	Follow me upstairs, I might be able to help you with that casket you found.
+1	line	Jossik	Bring it to my library, it looks familiar somehow...
+1	action	end

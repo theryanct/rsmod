@@ -49,6 +49,7 @@ import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
+import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
@@ -171,6 +172,7 @@ public object BuiltQuests {
             HAZEEL_CULT,
             HEROES_QUEST,
             HOLY_GRAIL,
+            HORROR_FROM_THE_DEEP,
             IDES_OF_MILK,
             IMP_CATCHER,
             IN_SEARCH_OF_THE_MYREQUE,
