@@ -278,7 +278,8 @@ constructor(
         if (state < GAVE_RAZMIRE) return
         when (hooks.last) {
             GENERAL_STORE -> openStore(general = true)
-            BUILDING_STORE -> openStore(general = false)
+            BUILDING_STORE,
+            MATERIALS -> openStore(general = false)
         }
     }
 
@@ -386,7 +387,11 @@ constructor(
                 runWeight = false,
                 dummyInv = false,
                 placeholders = false,
-                stock = stock.map { (obj, count, cycles) -> InvStock(obj, count, cycles) }.toTypedArray(),
+                stock =
+                    Array<InvStock?>(stock.size) { index ->
+                        val (obj, count, cycles) = stock[index]
+                        InvStock(obj, count, cycles)
+                    },
                 internalId = type.id,
                 internalName = base.internalName ?: "razmire_store",
             )
@@ -659,6 +664,8 @@ constructor(
         private const val ACCEPT = "Yes, I'll dispatch those dark and evil creatures."
         private const val GENERAL_STORE = "Can I see the general store please?"
         private const val BUILDING_STORE = "Can I see the building store please?"
+        /** Razmire's answer opens the builders store (the transcript's {{tact|opens=...}}). */
+        private const val MATERIALS = "I keep running out of building materials!"
 
         private val KILL_MES =
             listOf(

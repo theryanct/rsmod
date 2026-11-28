@@ -10560,12 +10560,12 @@ coords = '0_54_51_24_52'
 
 # Razmire Keelgan
 [[spawn]]
-npc = 'razmire_keelgan'
+npc = 'razmire_keelgan_afflicted'
 coords = '0_54_51_33_32'
 
 # Ulsquire Shauncy
 [[spawn]]
-npc = 'ulsquire_shauncy'
+npc = 'ulsquire_shauncy_afflicted'
 coords = '0_54_51_40_26'
 
 # Cyreg Paddlehorn
