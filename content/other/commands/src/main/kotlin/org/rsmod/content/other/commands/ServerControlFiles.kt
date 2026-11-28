@@ -46,7 +46,10 @@ constructor(
     }
 
     private fun process() {
-        if (exitArmed) checkExit()
+        if (exitArmed) {
+            skipCountdownIfEmpty()
+            checkExit()
+        }
         if (++tick % POLL_TICKS != 0) return
         readAndDelete(UPDATE_FILE)?.let(::handleUpdate)
         readAndDelete(CMD_FILE)?.let(::handleCommand)
@@ -73,6 +76,16 @@ constructor(
             player.mes(text)
         }
         logger.info { "Update countdown started via $UPDATE_FILE: ${seconds}s ($cycles cycles)." }
+    }
+
+    /** Ryan: if everyone has logged out during a countdown, don't wait for the timer. */
+    private fun skipCountdownIfEmpty() {
+        val state = update.state
+        if (state !is GameUpdate.State.Countdown || playerList.any()) return
+        if (state.current > 1) {
+            logger.info { "Server empty during countdown; updating now (${state.current} cycles early)." }
+            state.current = 1
+        }
     }
 
     private fun checkExit() {
