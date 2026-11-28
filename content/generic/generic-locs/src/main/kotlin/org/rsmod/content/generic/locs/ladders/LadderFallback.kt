@@ -108,7 +108,7 @@ constructor(
             mes("This doesn't seem to lead anywhere.")
             return
         }
-        logger.info { "LADDER ${loc.coords} ${if (dir > 0) "up" else "down"}: $here -> $dest" }
+        logger.info { "LADDER loc ${loc.id} ${loc.coords} ${if (dir > 0) "up" else "down"} (no transport row): $here -> $dest" }
         anim(if (dir > 0) seqs.human_reachforladder else seqs.human_pickupfloor)
         delay(1)
         telejump(dest)

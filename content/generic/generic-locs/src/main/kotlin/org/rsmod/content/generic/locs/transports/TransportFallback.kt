@@ -88,7 +88,19 @@ internal object LocTransports {
     val keys: Int
         get() = rows.size
 
-    private fun key(id: Int, label: String): String = "$id:${label.lowercase()}"
+    private fun key(id: Int, label: String): String = "$id:${normal(label)}"
+
+    /**
+     * The data's menu options and our cache's op labels differ by revision for the same move
+     * (Draynor Manor's crypt stairs: "Walk-Down" there, "Climb-down" here), so up/down synonyms
+     * share one key.
+     */
+    private fun normal(label: String): String =
+        when (val l = label.trim().lowercase().replace(' ', '-')) {
+            "climb-up", "walk-up", "go-up", "ascend", "climb-up-stairs" -> "~up"
+            "climb-down", "walk-down", "go-down", "descend", "climb-down-stairs" -> "~down"
+            else -> l
+        }
 
     private fun usable(label: String?): Boolean =
         label != null && !label.equals("Open", ignoreCase = true) && !label.equals("Close", ignoreCase = true)
