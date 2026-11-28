@@ -86,6 +86,7 @@ import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
+import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
@@ -191,6 +192,7 @@ public object BuiltQuests {
             TAI_BWO_WANNAI_TRIO,
             SPIRITS_OF_THE_ELID,
             TEMPLE_OF_THE_EYE,
+            THE_FEUD,
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,
             TRIBAL_TOTEM,
