@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -39,7 +38,6 @@ class DaddysHomePlaythroughTest {
      * dropped on the floor. Fix: give the cert_ (noted) objs for the planks, bars, oak planks and
      * cloth.
      */
-    @Disabled("BUG: Daddy's Home Marlo's crate gives unnoted materials and drops most of them")
     @Test
     fun GameTestState.`daddys home open marlos crate`() =
         runPlaythrough(
@@ -85,7 +83,6 @@ class DaddysHomePlaythroughTest {
      * (DaddysHome.yarloHelp computes `missing` once, DaddysHome.kt:186). OSRS: back to Yarlo's
      * options. Fix: `other` under a nested menu should return to the enclosing (outer) menu.
      */
-    @Disabled("BUG: Daddy's Home Yarlo's tools menu loops on [Yes please., No thanks.]")
     @Test
     fun GameTestState.`daddys home ask yarlo for tools`() =
         runPlaythrough(
