@@ -688,7 +688,7 @@
 1	option	Dialogue 22
 2	line	Lumo	Look at that Bunkdo, [he/she/they] almost looks like they're praying.
 2	action	end
-1	option	May have been removed}}
+1	option	Dialogue 23
 2	line	Lumo	{player}, {player}, he's our man! If he can't do it, nobody can!
 2	cond	If the player is male:
 3	line	Bunkdo	I don't think that's helping, Lumo.

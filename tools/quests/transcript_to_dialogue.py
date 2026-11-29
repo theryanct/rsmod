@@ -9,6 +9,7 @@ kinds:
   line    <speaker> <text> '''Speaker:''' text  (speaker "Player" for the player)
   select  <title>          {{tselect|...}}  title for the option group that follows
   option  <label>          {{topt|...}}      a dialogue option; its children follow, deeper
+                                            ("Dialogue N" options are random variants, no menu)
   cond    <text>           {{tcond|...}}     a branch taken when the quest's condition holds
   box     <text>           {{tbox|...}}      an item/message box
                            {{mes|...}}       a game message (also emitted as a box)
@@ -74,6 +75,11 @@ for raw in text.splitlines():
                        ("box", "tbox"), ("box", "mes"), ("box", "Mes"), ("action", "tact")):
         arg = template_arg(body, name)
         if arg is not None:
+            if kind == "option":
+                # Wiki random-variant headings ("Dialogue 1", "Dialogue4"): one canonical spelling,
+                # which the runner (QuestDialogue VARIANT_LABEL) plays at random instead of a menu.
+                arg = arg.replace("}}", "").strip()
+                arg = re.sub(r"^Dialogue\s*(\d+)$", lambda m: "Dialogue " + m.group(1), arg, flags=re.I)
             rows.append((depth, kind, arg))
             break
     else:
