@@ -278,6 +278,12 @@ sealed class PlaythroughStep {
             get() = "expect varbit $varbit = $value"
     }
 
+    /** Asserts the player stands on plane [level] (a ladder or stairs moved them). */
+    class ExpectLevel(val level: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect level $level"
+    }
+
     class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
         override val desc: String
             get() = "expect not carrying $obj"
@@ -467,6 +473,10 @@ class PlaythroughBuilder {
     /** Asserts a quest sub-state kept in its own varbit (e.g. a tutorial or a step's flag). */
     fun expectVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.ExpectVarbit(varbit, value)
+    }
+
+    fun expectLevel(level: Int) {
+        steps += PlaythroughStep.ExpectLevel(level)
     }
 
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */

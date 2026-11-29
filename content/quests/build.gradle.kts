@@ -20,6 +20,7 @@ dependencies {
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.content.other.xpLamps)
+    integrationImplementation(projects.content.generic.genericLocs)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)

@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 
@@ -20,7 +22,12 @@ class GertrudesCatPlaythroughTest {
     @Test
     fun GameTestState.`gertrudes cat playthrough`() =
         runPlaythrough(
-            playthrough(GERTRUDES_CAT, GertrudesCat::class) {
+            playthrough(
+                GERTRUDES_CAT,
+                GertrudesCat::class,
+                LadderFallback::class,
+                TransportFallback::class,
+            ) {
                 // Quick guide 1: Gertrude, west of Varrock.
                 talk("gertrude", at = GERTRUDE, options = listOf("Yes."))
                 expectState(GertrudesCat.STARTED)
@@ -114,7 +121,10 @@ class GertrudesCatPlaythroughTest {
 
     /** Quick guide 3-6: Fluffs drinks the milk, the seasoned sardine is made and eaten. */
     private fun PlaythroughBuilder.fluffsFed() {
-        // Quick guide 3: up the lumber mill's ladder, Fluffs won't be picked up.
+        // Quick guide 3: up the lumber mill's ladder (the real loc, as a player climbs it), Fluffs
+        // won't be picked up.
+        locOp("fai_varrock_ladder", "Climb-up", near = LADDER, radius = 2)
+        expectLevel(1)
         npcOp("gertrudescat", "Pick-up", at = FLUFFS)
         expectState(GertrudesCat.TOLD)
         // Quick guide 4: a bucket of milk.
@@ -145,5 +155,7 @@ class GertrudesCatPlaythroughTest {
         val FLUFFS = coords("1_51_54_46_50")
         /** The Lumber Yard's ground floor, under Fluffs. */
         val YARD = coords("0_51_54_46_50")
+        /** The lumber mill's ladder up to Fluffs (3310, 3509, 0). */
+        val LADDER = coords("0_51_54_46_53")
     }
 }

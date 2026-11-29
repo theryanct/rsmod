@@ -118,6 +118,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
+            is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
         }
     }
 
@@ -192,6 +193,11 @@ class PlaythroughRunner(
         if (actual != step.value) {
             fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
         }
+    }
+
+    private fun expectLevel(level: Int) {
+        val coords = player.coords
+        if (coords.level != level) fail("expected to be on level $level, standing at $coords")
     }
 
     private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
