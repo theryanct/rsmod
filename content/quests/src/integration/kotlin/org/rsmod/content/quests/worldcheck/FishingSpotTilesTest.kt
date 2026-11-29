@@ -21,6 +21,7 @@ class FishingSpotTilesTest {
         var checked = 0
         val onLand = mutableListOf<String>()
         for ((file, npc, coords) in spawns) {
+            if (npc in exempt || exempt.any { it.endsWith("*") && npc.startsWith(it.dropLast(1)) }) continue
             val id = PlaythroughNames.npcOrNull(npc) ?: continue
             val type = cacheTypes.npcs[id] ?: continue
             if (type.name.lowercase() !in spotNames) continue
@@ -36,6 +37,11 @@ class FishingSpotTilesTest {
         assertTrue(checked > 0) { "No fishing spot spawns found." }
         assertTrue(onLand.isEmpty()) { "Fishing spots on walkable tiles:\n" + onLand.joinToString("\n") }
     }
+
+    // Cache map spawns that sit on walkable collision by design: Lake Molch aerial spots
+    // (the bird fishes, the lake surface is flat collision) and the lava/cave fish spots
+    // (lava and cave pools are not collision-blocked in the cache). First run: ci 46226148882.
+    private val exempt = setOf("fishing_spot_aerial*", "0_42_138_lavafish", "0_45_90_cavefish")
 
     private data class Spawn(val file: File, val npc: String, val coords: String)
 
