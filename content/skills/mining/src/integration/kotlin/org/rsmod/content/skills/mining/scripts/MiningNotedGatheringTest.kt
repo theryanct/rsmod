@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
@@ -65,6 +66,26 @@ class MiningNotedGatheringTest {
             ) {
                 val floor = objRepo.findAll(player.coords).joinToString { "${objTypes[it.type]?.internalName}x${it.count}" }
                 "ON + full inv: gem not dropped after 30 ticks; floor=[$floor] msgs=$log inv=${invDump()}"
+            }
+        }
+
+    @Test
+    fun GameTestState.`overflow helper drops a gathered item it cannot hold`() =
+        runGameTest(Mining::class) {
+            player.setFeature(Feature.NotedGathering, true)
+            setUp()
+            player.fillInv()
+            val sapphire = firstObjType { it.internalName == "uncut_sapphire" }
+            var error: Throwable? = null
+            var added: Boolean? = null
+            player.withProtectedAccess {
+                error = runCatching { added = invAddGatheredOrDrop(objTypes, objRepo, sapphire) }.exceptionOrNull()
+            }
+            advance(ticks = 1)
+            assertTrue(error == null) { "helper threw: ${error?.stackTraceToString()?.take(2500)}" }
+            val ids = setOf(sapphire.id, objTypes.cert(sapphire).id)
+            assertTrue(added == false && objRepo.findAll(player.coords).any { it.type in ids }) {
+                "added=$added floor=${objRepo.findAll(player.coords).map { it.type }.toList()}"
             }
         }
 

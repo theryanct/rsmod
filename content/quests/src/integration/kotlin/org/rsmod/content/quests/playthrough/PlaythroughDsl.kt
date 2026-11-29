@@ -71,6 +71,15 @@ private fun CloseAt?.suffix(): String = if (this == null) "" else " (${this.desc
 sealed class PlaythroughStep {
     abstract val desc: String
 
+    /**
+     * Places a [loc] at [at] that a skill outside the test would create (e.g. a lit `fire`); never
+     * for map locs, which must be found where they really are.
+     */
+    class PlaceLoc(val loc: String, val at: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "place $loc at $at"
+    }
+
     /** Puts [count] of [obj] straight into the inventory (gathering is not under test). */
     class Give(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
@@ -259,6 +268,17 @@ sealed class PlaythroughStep {
             get() = "requirement: ${other.name} complete"
     }
 
+    /**
+     * Dialogue tree walk (quest definition of done #4): at each of [states] (null: 0, every state
+     * constant the quest's classes declare, and the end state) talks to [npc] (null: every npc the
+     * quest binds via QuestTalk) and walks every option branch, failing on a crash, a loop or a
+     * dead end. Each path starts from the same inventory and quest state.
+     */
+    class WalkTalk(val npc: String?, val states: List<Int>?, val maxPaths: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
         override val desc: String
@@ -290,6 +310,17 @@ sealed class PlaythroughStep {
     class PauseButton(val component: String, val sub: Int) : PlaythroughStep() {
         override val desc: String
             get() = "pause button $component sub $sub"
+    }
+
+    /**
+     * Logs out and back in: the player is saved to a real SQLite db through the production save
+     * pipelines, dropped, and a fresh player is loaded from that db (production load pipelines +
+     * appliers) and registered at the saved coords. Later steps play on the reloaded player. Fails
+     * if a `Perm` varp, a `Perm` inv (inv / worn / bank), a stat or the coords differ afterwards.
+     */
+    object Relog : PlaythroughStep() {
+        override val desc: String
+            get() = "relog"
     }
 
     class ExpectState(val state: Int) : PlaythroughStep() {
@@ -339,6 +370,10 @@ sealed class PlaythroughStep {
 @PlaythroughDslMarker
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
+
+    fun placeLoc(loc: String, at: CoordGrid) {
+        steps += PlaythroughStep.PlaceLoc(loc, at)
+    }
 
     fun give(obj: String, count: Int = 1) {
         steps += PlaythroughStep.Give(obj, count)
@@ -482,6 +517,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.SetLevel(stat, level)
     }
 
+    /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
+    fun walkTalk(npc: String? = null, states: List<Int>? = null, maxPaths: Int = 40) {
+        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths)
+    }
+
     /** Skips a random roll by setting the quest state (comment which roll). */
     fun forceState(state: Int) {
         steps += PlaythroughStep.ForceState(state)
@@ -511,6 +551,11 @@ class PlaythroughBuilder {
 
     fun pauseButton(component: String, sub: Int) {
         steps += PlaythroughStep.PauseButton(component, sub)
+    }
+
+    /** Logs out and back in through the real save/load pipelines (an interruption test). */
+    fun relog() {
+        steps += PlaythroughStep.Relog
     }
 
     fun expectState(state: Int) {

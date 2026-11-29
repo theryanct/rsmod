@@ -101,10 +101,10 @@ internal class FtPeer(private val ft: FtContext) {
             }
         }
         onHeldOpLabel(ft.objTypes, FtObjs.vase, "Shake") {
-            mesbox("You shake the strangely shaped vase. From the sound of it there is something metallic inside, but the neck of the vase is too narrow for it to come out.")
+            mesbox("You shake the strangely shaped Vase. From the sound of it there is something metallic inside, but the neck of the vase is too narrow for it to come out.")
         }
         onHeldOpLabel(ft.objTypes, FtObjs.vase_water, "Shake") {
-            mesbox("You shake the strangely shaped vase. The water inside it sloshes around a little. Some spills out of the neck of the vase.")
+            mesbox("You shake the strangely shaped Vase. The water inside it sloshes around a little. Some spills out of the neck of the vase.")
         }
         onHeldOpLabel(ft.objTypes, FtObjs.vase_frozen, "Shake") {
             mesbox("You shake the strangely shaped Vase. Whatever is at the bottom of it is packed with ice and does not rattle.")

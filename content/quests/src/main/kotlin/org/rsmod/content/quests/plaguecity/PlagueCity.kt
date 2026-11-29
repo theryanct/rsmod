@@ -251,6 +251,7 @@ constructor(
                 else -> "Talking to Alrena after freeing Elena"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(sad, "Oh, I do hope Elena is alright...") }
             return
         }
@@ -385,6 +386,7 @@ constructor(
                     ),
             )
         when {
+            // authored: fallback line, the Wiki transcript has none
             state < GRILL_OFF -> startDialogue(npc) { chatNpc(neutral, "Clear off, stranger.") }
             state == GRILL_OFF && !carries(PcObjs.picture) -> {
                 runQuestSection(npc, dialogue, JETHICK_NO_PICTURE, hooks)
@@ -554,6 +556,7 @@ constructor(
                 else -> "Talking to Bravek after receiving the warrant"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(angry, "Who let you in here?") }
             return
         }
@@ -602,6 +605,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkElena(npc: Npc) {
         if (state != WARRANT) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Thank you for rescuing me!") }
             return
         }

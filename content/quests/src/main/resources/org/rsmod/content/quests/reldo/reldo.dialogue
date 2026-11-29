@@ -1,0 +1,234 @@
+# Generated from the OSRS Wiki page "Transcript:Reldo" by tools/quests/transcript_to_dialogue.py
+0	section	Before Shield of Arrav is started
+1	cond	If talking to Reldo for the first time ever:
+2	line	Reldo	Hello, stranger.
+2	line	Player	Hello there! The name's {player}. Who are you?
+2	line	Reldo	My name is Reldo. I'm the palace librarian.
+2	line	Player	Ah, that explains why you're in the library then.
+2	line	Reldo	Well, truth be told, I would probably be here even if it wasn't where I worked. I very much like reading, not to mention sharing what I learn with all who are interested.
+2	line	Player	Sounds like a very noble goal!
+2	action	continues
+1	cond	Otherwise:
+2	line	Reldo	Hello there, {player}.
+2	action	continues
+1	select	Select an Option
+1	option	I'm in search of a quest.
+2	line	Player	I'm in search of a quest.
+2	line	Reldo	Hmm... I don't believe there are any here.
+2	line	Reldo	Let me think actually...
+2	line	Reldo	Ah, yes. I think I have something, if you're definitely interested?
+2	cond	If the player's combat level is less than 10.
+3	box	Before starting this quest, be aware that you combat level is lower than the recommended level of 10.
+2	select	Start the Shield of Arrav quest?
+2	option	Yes.
+3	line	Player	Of course.
+3	line	Reldo	Well, if you look around for book called The Shield of Arrav, you'll find a quest in there.
+3	line	Reldo	I'm not sure where the book is mind you... but I'm sure it's around here somewhere.
+3	line	Player	Great! Thank you.
+3	action	end
+2	option	No.
+3	line	Player	Actually, I don't think I am. Goodbye.
+3	action	end
+1	option	The Wise Old Man of Draynor Village sent you this message.
+2	line	Player	The Wise Old Man of Draynor Village sent you this message.
+2	line	Reldo	Ah, I am always delighted to hear from him. You would not imagine the depths of his wisdom!
+2	cond	If the player has no inventory space for a reward:
+3	line	Reldo	I'd give you a reward, but you don't seem to have any space for it. Come back when you do.
+3	action	end
+2	cond	If the player has at least one inventory space for a reward:
+3	option	If the player receives coins:
+4	box	Reldo gives you some coins.
+4	action	
+4	line	Reldo	King Roald has been very generous with my salary, so I can spare you some coins for your trouble.
+4	action	end
+3	option	If the player receives seeds:
+4	box	Reldo gives you some seeds.
+4	action	
+4	line	Reldo	These little things seem to be everywhere these days! Perhaps you'd like them?
+4	action	end
+3	option	If the player receives runes:
+4	box	Reldo gives you some runes.
+4	action	
+4	line	Reldo	My old friend Aubury sent me some runes in return for some books he wanted. Perhaps you'd like them?
+4	action	end
+1	option	Do you have anything to trade?
+2	line	Player	Do you have anything to trade?
+2	line	Reldo	Only knowledge.
+2	line	Player	How much do you want for that then?
+2	line	Reldo	No, sorry, that was just my little joke. I'm not the trading type.
+2	line	Player	Ah well.
+2	action	end
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	line	Reldo	Until next time.
+2	action	end
+0	section	Standard dialogue after Shield of Arrav
+1	line	Reldo	Hello there, {player}.
+1	option	Do you have anything to trade?
+2	line	Player	Do you have anything to trade?
+2	line	Reldo	Only knowledge.
+2	line	Player	How much do you want for that then?
+2	line	Reldo	No, sorry, that was just my little joke. I'm not the trading type.
+2	line	Player	Ah well.
+2	action	end
+1	option	The Wise Old Man of Draynor Village sent you this message.
+2	action	above
+1	option	I'd better get going.
+2	action	above
+0	section	During The Knight's Sword or The Giant Dwarf
+1	line	Reldo	Hello there, {player}.
+1	option	I'm in search of a quest.
+2	action	above
+1	option	What do you know about the Imcando dwarves?
+2	line	Player	What do you know about the Imcando dwarves?
+2	line	Reldo	The Imcando dwarves, you say? Let's see...
+2	line	Reldo	Ah, yes... For many hundreds of years, they were the world's most skilled smiths. They used secret smithing knowledge passed down from generation to generation.
+2	line	Reldo	Unfortunately, about a century ago, the once thriving group was wiped out during the barbarian invasions of that time.
+2	line	Reldo	I believe a few of them survived, but with the bulk of their population destroyed, their numbers dwindled even further. If any are left now, they'll no doubt keep to themselves.
+2	line	Reldo	However, I have heard tales of their love for redberry pie. Perhaps one of those could convince one to reveal their true heritage.
+2	line	Player	So I just go around offering random dwarves redberry pie?
+2	line	Reldo	Well, not totally random. Apparently some of the surviving Imcando made a home for themselves near the cliffs on the Asgarnian southern peninsula. That would be a good place to start.
+2	action	end
+1	option	Do you have anything to trade?
+2	action	above
+1	option	I'd better get going.
+2	action	above
+0	section	During The Lost Tribe
+1	option	Ask about the brooch.
+2	line	Player	What can you tell me about this brooch?
+2	line	Reldo	I've never seen that symbol before. Where did you find it?
+2	line	Player	In a cave beneath Lumbridge.
+2	line	Reldo	Very odd. Have you any idea how it got there?
+2	line	Player	A goblin might have dropped it.
+2	line	Reldo	I've never heard of a goblin carrying a brooch like this. But just a minute...
+2	line	Reldo	The other day I filed a book about ancient goblin tribes. It's somewhere at the west end of the library, I think. Maybe that will be of some use.
+2	action	end
+1	option	Talk about something else.
+2	option	Do you have anything to trade?
+3	action	above
+2	option	I'd better get going.
+3	action	above
+0	section	During A Tail of Two Cats
+1	line	Reldo	Hello there, {player}.
+1	select	Select an option
+1	option	I have a cat related question.
+2	line	Player	I have a cat related question.
+2	line	Reldo	Yes?
+2	line	Player	Well...
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Cat	Meow.
+3	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+3	action	end
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	Go on... ask him.
+3	line	Player	Okay, okay. I'm on it.
+3	line	Player	Do you know anything about Robert the Strong?
+3	line	Reldo	Ah, Robert the Strong. There's some details on him in one of my books on the history of Gielinor. Let's see now...
+3	line	Reldo	Fourth Age... Popular Lore... Ah here we are, Robert the Strong!
+3	line	Reldo	'Not much is known about the hero called Robert the Strong. Most folk tales describe him as being taller than the tallest human and far stronger than the strongest warrior.'
+3	line	Reldo	'He wields a six foot tall longbow and travels with his faithful panther, Odysseus. He is said to have had a personal crusade against the dragonkin...'
+3	line	Player	Dragonkin?
+3	line	Reldo	I'm coming to that.
+3	line	Reldo	'The stories tell of the dragonkin being an intelligent race of bird-like creatures that walked rather than using their wings. They are said to be immortal, but cannot reproduce.'
+3	line	Reldo	'Because of this, they became very afraid of death and shunned all other races.'
+3	line	Reldo	'Some even say the dragonkin made corrupted versions of themselves for protection, what we now know as dragons. However, this has never been proven.'
+3	line	Player	Hmm... Doesn't sound very believable.
+3	line	Reldo	There's no doubt that some elements of these tales have been overexaggerated for storytelling purposes, but you should be careful of outright dismissing them.
+3	line	Reldo	Robert the Strong is a name that often comes up in stories from the Fourth Age. There's no reason not to believe that these folk tales are based on events that actually happened.
+3	line	Player	Thank you Reldo, you've been most... helpful.
+3	line	Player	That was a nice tale for mothers to tell their children, but I don't see how this helps Bob?
+3	line	Cat	Don't you think it's odd that no one knows where Bob came from?
+3	line	Player	I guess, but he's just a cat... right?
+3	line	Cat	I'd hoped you would've understood by now that there's more to cats than humans believe!
+3	line	Player	Ok, ok! I get your point, after all I'm being dragged round Gielinor by... my cat!
+3	line	Cat	I wouldn't say dragged... let's call it a partnership!
+3	line	Player	Ok!
+3	line	Player	So are you saying that Robert the Strong is... is...
+3	line	Player	Bob?!
+3	line	Cat	Let's ask Bob!
+3	line	Player	Let's go!
+3	action	end
+1	option	Do you have anything to trade?
+2	action	above
+1	option	I'd better get going.
+2	action	above
+0	section	During Dragon Slayer II
+1	option	Ask about Tristan.
+2	line	Player	Hello. I was wondering if you could help me with something.
+2	line	Reldo	What do you need?
+2	line	Player	I'm looking for information on a Fourth Age hero. His name was Tristan and he fought alongside Robert the Strong.
+2	line	Reldo	Ah you must mean Tristan Corvo. I can't remember anyone ever asking about him before, most prefer to hear about the bigger heroes like Arrav or Robert.
+2	line	Player	But you know about Tristan?
+2	line	Reldo	Oh yes. What was it you wanted to learn?
+2	line	Player	I'd like to learn about his descendants. I know they lived in this area.
+2	line	Reldo	Well we do have census records which date back to when the city was still called Avarrocka. I'm afraid we don't have anything from before that time though.
+2	line	Player	Hmmm. It might still be worth a look. Where can I find this information?
+2	line	Reldo	I have a book around here somewhere with all of the details, why don't you see if you can find it. It's red if I remember right.
+2	action	end
+1	option	Talk about something else.
+2	action	above
+0	section	Talking to him again
+1	option	Ask about Tristan.
+2	line	Reldo	Have you found that book yet?
+2	cond	If the player has found Varrock census records:
+3	line	Player	I have it here.
+3	line	Reldo	Wonderful, let's have a look.
+3	line	Player	So what does the book say?
+3	line	Reldo	Okay let's see... The Corvo family... Here we are! According to this there was a family by the name of Corvo living in Avarrocka for most of the Fourth Age.
+3	line	Reldo	The last entry is from the year 1770 of the Fourth Age.
+3	line	Player	What happened to them?
+3	line	Reldo	Impossible to say for sure but it was around that time that many people left Misthalin to settle in Morytania. It's possible that the Corvo family was among them.
+3	line	Reldo	I'm afraid that's all the help I can provide. Port Phasmatys is where most of the Morytania settlers wound up. Perhaps you'll find what you're looking for there.
+3	line	Player	Okay, thanks Reldo.
+3	action	end
+2	cond	If the player has found Varrock census records but dropped them:
+3	line	Player	I found it but then I lost it.
+3	line	Reldo	You lost it?
+3	line	Player	I'm sorry. I'm a terrible person.
+3	line	Reldo	Well you'd better find it again. These books are very valuable.
+3	action	end
+2	cond	If the player has not found Varrock census records:
+3	line	Player	Not yet.
+3	line	Reldo	I know it's around here somewhere. It's red if I remember right.
+3	action	end
+1	option	Talk about something else.
+2	action	above
+0	section	Talking to him after showing him the Varrock census records
+1	option	Ask about Tristan.
+2	line	Player	Hello.
+2	line	Reldo	Did you have any luck finding the Corvo family?
+2	line	Player	Not yet.
+2	line	Reldo	Port Phasmatys might be a good place to look. It's where most of the Morytania settlers wound up.
+2	action	end
+1	option	Talk about something else.
+2	action	above
+0	section	Treasure Trails
+0	section	Beginner
+1	cond	If the player does not possess a strange device:
+2	line	Player	Hi Reldo, I have come to ask you to help with something.
+2	line	Reldo	What can I do for you {player}?
+2	box	You show Reldo your clue scroll.
+2	line	Reldo	Ah! Do you know about hot and cold clues?
+2	option	Yes, I do.
+3	line	Player	Yes, I do.
+3	line	Reldo	Well then use this strange device to feel where your destination is and dig.
+3	cond	If the player has enough inventory space:
+4	action	
+4	action	end
+3	cond	If the player does not have enough inventory space:
+4	line	Reldo	You should make some room for it before I can give you it.
+4	action	end
+2	option	No, I don't.
+3	line	Player	No, I don't.
+3	line	Reldo	Ah, you use a strange device to tell you how far away you are from the place you need to be. When you get to your destination you dig.
+3	line	Reldo	Well then use this strange device to feel where your destination is and dig.
+3	cond	If the player has enough inventory space:
+4	action	
+4	action	end
+3	cond	If the player does not have enough inventory space:
+4	line	Reldo	You should make some room for it before I can give you it.
+4	action	end
+1	cond	If the player possesses a strange device:
+2	line	Player	Hey Reldo, I have one of those clue scrolls again, do you have any advice?
+2	line	Reldo	That strange device will guide you in the same way the key did. Feel it, but be careful as it is very powerful. Good luck.
+2	action	end

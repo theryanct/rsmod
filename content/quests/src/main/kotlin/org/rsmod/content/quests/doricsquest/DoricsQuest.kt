@@ -109,7 +109,8 @@ constructor(
                 }
                 else ->
                     startDialogue(npc) {
-                        chatNpc(happy, "Hello traveller, feel free to use my anvils any time.")
+                        // wiki: Transcript:Doric after the quest
+                        chatNpc(happy, "Hello traveller, how is your metalworking coming along?")
                     }
             }
         } finally {

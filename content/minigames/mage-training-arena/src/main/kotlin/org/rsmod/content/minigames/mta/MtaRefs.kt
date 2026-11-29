@@ -6,6 +6,7 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 
@@ -243,4 +244,74 @@ internal object MtaEnchantVarbits : VarBitReferences() {
     val orbtotal = find("magictraining_enchan_orbtotal")
     /** Shapes enchanted since the last "tenth shape" double (4 bits, 0..9). */
     val convcount = find("magictraining_ench_convcount")
+}
+
+// Authored: Creature Graveyard refs (branch 4).
+internal object MtaGraveyardNpcs : NpcReferences() {
+    val guardian = find("magictraining_guard_grave")
+}
+
+internal object MtaGraveyardLocs : LocReferences() {
+    /** "Bones" piles (Grab); the map places them. Index 0..3 is the pile's own bone cycle. */
+    val piles =
+        listOf(
+            find("magictraining_bones_pile1"),
+            find("magictraining_bones_pile2"),
+            find("magictraining_bones_pile3"),
+            find("magictraining_bones_pile4"),
+        )
+    /** "Food chute" (Deposit): eight in the walls (Wiki map pins). */
+    val chute = find("magictraining_grave_foodshute")
+}
+
+internal object MtaGraveyardObjs : ObjReferences() {
+    /** The four "Animals' bones" types, worth 1, 2, 3 and 4 fruit each (the Wiki). */
+    val bones =
+        listOf(
+            find("magictraining_bones1"),
+            find("magictraining_bones2"),
+            find("magictraining_bones3"),
+            find("magictraining_bones4"),
+        )
+    val banana = find("banana")
+    val peach = find("peach")
+    /** Plain bones: not allowed into the room since the 2024 change (they'd make fruit too). */
+    val plain_bones = find("bones")
+    /** The exit rune rewards (one per point). */
+    val water_rune = find("waterrune")
+    val earth_rune = find("earthrune")
+    val nature_rune = find("naturerune")
+    val death_rune = find("deathrune")
+    val blood_rune = find("bloodrune")
+}
+
+internal object MtaGraveyardSpots : SpotanimReferences() {
+    /** The falling bones (one look per bone type). */
+    val drops =
+        listOf(
+            find("magictraining_bone_drop1"),
+            find("magictraining_bone_drop2"),
+            find("magictraining_bone_drop3"),
+            find("magictraining_bone_drop4"),
+        )
+}
+
+internal object MtaGraveyardInterfaces : InterfaceReferences() {
+    /** The bottom-right overlay: Pizazz points and the bone key (cache text/models). */
+    val hud = find("magictraining_grave")
+}
+
+internal object MtaGraveyardComponents : ComponentReferences() {
+    /** "Pizazz Points:" value. */
+    val points = find("magictraining_grave:magictrain_grave_pts")
+}
+
+/**
+ * Exit runes still owed (one per point scored since the last exit). No cache var is meant for
+ * this; it reuses the room's own cache varbits magictraining_grave_bone1count (low 6 bits) and
+ * magictraining_grave_bone2count (high 6 bits), so up to 4,095 runes survive a logout inside.
+ */
+internal object MtaGraveyardVarbits : VarBitReferences() {
+    val owed_low = find("magictraining_grave_bone1count")
+    val owed_high = find("magictraining_grave_bone2count")
 }

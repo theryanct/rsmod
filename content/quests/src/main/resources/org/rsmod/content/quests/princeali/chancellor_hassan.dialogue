@@ -1,0 +1,43 @@
+# Generated from the OSRS Wiki page "Transcript:Chancellor Hassan" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Chancellor Hassan	Greetings! I am Hassan, Chancellor to the Emir of Al Kharid.
+1	select	Select an Option
+1	option	Is there anything I can help you with?
+2	action	See Quest transcript.
+1	option	It's just too hot here. How can you stand it?
+2	line	Player	It's just too hot here. How can you stand it?
+2	line	Chancellor Hassan	We manage, in our humble way. We are a wealthy town and we have water. It cures many thirsts.
+2	box	The chancellor hands you some water.
+2	action	other
+1	option	Do you mind if I just kill your warriors?
+2	line	Player	Do you mind if I just kill your warriors?
+2	line	Chancellor Hassan	Kill our warriors? I assume this is some sort of joke?
+2	line	Player	I'll take that as a no. Forget I asked.
+2	action	other
+1	option	I'd better be off.
+2	line	Player	I'd better be off.
+2	action	end
+0	section	After completing Prince Ali Rescue
+1	line	Chancellor Hassan	Thank you for being a friend to Al Kharid. You are always welcome here.
+1	action	end
+0	section	Attempting to climb through the big window
+1	cond	If the player has not completed Prince Ali Rescue:
+2	line	Hassan	Hey, do not treat the Emir's palace like a climbing frame for children, whoever you are!
+1	cond	If the player has completed Prince Ali Rescue:
+2	line	Hassan	Hey, while you have our gratitude for saving the prince, you must earn our trust more fully before the Emir will tolerate you climbing through his windows like a thief!
+1	box	You need to complete the hard tier of the Desert achievement diary and get an Agility level of 70 to use this shortcut.
+1	action	end
+0	section	Historical dialogue (prior to 27 April 2022)
+1	line	Hassan	Greetings I am Hassan, Chancellor to the Emir of Al- Kharid.
+1	option	Can I help you? You must need some help here in the desert.
+2	action	See Historical quest transcript.
+1	option	It's just too hot here. How can you stand it?
+2	line	Hassan	We manage, in our humble way. We are a wealthy town and we have water. It cures many thirsts.
+2	box	The chancellor hands you some water.
+2	action	end
+1	option	Do you mind if I just kill your warriors?
+2	line	Hassan	You are welcome. They are not expensive. We have them here to stop the elite guard being bothered. They are a little harder to kill.
+2	action	end
+0	section	After completing Prince Ali Rescue
+1	line	Hassan	You are a friend of the town of Al-Kharid. If we have more tasks to complete, we will ask you. Please, keep in contact. Good employees are not easy to find.
+1	action	end
