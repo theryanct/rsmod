@@ -42,7 +42,7 @@ class WorldBoundNpcSpawnsTest {
 
     @Test
     fun GameTestState.`every op-bound npc is world-spawned`() = runInjectedGameTest(Deps::class) { deps ->
-        val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
+        val names: NameMapping = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val nameOf = HashMap<Int, String>().apply { names.npcs.forEach { (n, id) -> putIfAbsent(id, n) } }
         val context = deps.injector.getInstance(ScriptContext::class.java)
         val failedScripts = ArrayList<String>()
@@ -67,14 +67,14 @@ class WorldBoundNpcSpawnsTest {
 
         val spawns = readSpawns()
         check(spawns.isNotEmpty()) { "No npc spawns read under $repoRoot" }
-        val spawnedIds = spawns.mapNotNull { names.npcs[it] }.toSet()
+        val spawnedIds: Set<Int> = spawns.mapNotNull { names.npcs[it] }.toSet()
         // Every type a spawned npc can show: itself, its multinpc children and default.
-        val showable = HashSet<Int>()
+        val showable: MutableSet<Int> = HashSet()
         for (id in spawnedIds) {
-            showable += id
+            showable.add(id)
             val type = cacheTypes.npcs[id] ?: continue
-            type.multiNpc.forEach { showable += it.toInt() and 0xFFFF }
-            if (type.multiNpcDefault > 0) showable += type.multiNpcDefault
+            for (child in type.multiNpc) showable.add(child.toInt() and 0xFFFF)
+            if (type.multiNpcDefault > 0) showable.add(type.multiNpcDefault)
         }
 
         val typesPerOwner = HashMap<String, MutableSet<Int>>()

@@ -11,6 +11,8 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.type.typeSymbols)
     integrationImplementation(projects.engine.events)
+    integrationImplementation(projects.engine.game)
+    integrationImplementation(projects.engine.module)
     integrationImplementation(projects.engine.plugin)
     integrationImplementation(projects.server.shared)
 }
