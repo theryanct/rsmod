@@ -25,12 +25,20 @@ import org.rsmod.map.CoordGrid
  * typeless hits. Npc poison and recoil damage don't exist yet (no npc poison api; recoil is a
  * TODO in StandardNpcHitProcessor.takeHit), so they have no case here.
  *
- * Also pins the guardian's combat anims to its own dog rig (dm_attack/dm_block/dm_death), which
- * the enricher used to leave unset (human punch / death on a dog skeleton: bones broke).
+ * Also pins the combat anims of npcs Ryan saw mangle (Temple guardian, the Observatory goblin
+ * guard) to seqs on their own skeleton; the enricher used to leave them unset, so the human
+ * punch / death played on a non-human rig and the bones broke.
  */
 class NpcExactKillTest {
     private val types =
-        listOf("priestperilguarddog", "priestperil_guardian_model", "cow", "man", "lesser_demon")
+        listOf(
+            "priestperilguarddog",
+            "priestperil_guardian_model",
+            "goblin_guard",
+            "cow",
+            "man",
+            "lesser_demon",
+        )
     private val hitTypes = listOf(HitType.Melee, HitType.Ranged, HitType.Magic, HitType.Typeless)
 
     @Test
@@ -97,20 +105,29 @@ class NpcExactKillTest {
     }
 
     @Test
-    fun GameTestState.`temple guardian combat anims are on its dog rig`() =
+    fun GameTestState.`reported npcs have combat anims on their own rig`() =
         runGameTest {
-            for (name in listOf("priestperilguarddog", "priestperil_guardian_model")) {
+            for ((name, want) in pinnedAnims) {
                 val type = npcTypes.types[PlaythroughNames.npc(name)] ?: error("no npc type $name")
                 val attack = type.paramOrNull(params.attack_anim)?.id
                 val defend = type.paramOrNull(params.defend_anim)?.id
                 val death = type.paramOrNull(params.death_anim)?.id
-                assertEquals(18, attack, "$name attack_anim (dm_attack)")
-                assertEquals(19, defend, "$name defend_anim (dm_block)")
-                assertEquals(20, death, "$name death_anim (dm_death)")
+                assertEquals(want, listOf(attack, defend, death), "$name attack/defend/death")
             }
         }
 
     private companion object {
+        /** attack/defend/death seq ids on each npc's own skeleton (Ryan's live reports). */
+        val pinnedAnims =
+            mapOf(
+                // Temple guardian (dog rig 284): dm_attack, dm_block, dm_death.
+                "priestperilguarddog" to listOf(18, 19, 20),
+                "priestperil_guardian_model" to listOf(18, 19, 20),
+                // Observatory goblin guard (goblin rig 1415, shield+spear stance):
+                // slice_surface_goblin_squat_spear_attack_shield, _defend_spear, _death_spear.
+                "goblin_guard" to listOf(6199, 6189, 6190),
+            )
+
         const val DEATH_TICKS = 20
     }
 }
