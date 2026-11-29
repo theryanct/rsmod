@@ -58,6 +58,9 @@ private val INV_U_BRIDGES =
         LocUOpScript::class,
         PlayerUOpScript::class,
         HeldUOpScript::class,
+        // Ground-item Take (pickUp steps; Nature Spirit's bowl and mirror said "Nothing
+        // interesting happens" without it).
+        org.rsmod.api.obj.plugin.ObjTakePlugin::class,
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
     )
