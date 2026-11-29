@@ -2,14 +2,11 @@ package org.rsmod.content.quests.magearena
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -18,6 +15,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -74,7 +72,6 @@ constructor(
         for ((statue, god) in MaLocs.statues.zip(God.entries)) {
             onLocOpLabel(locTypes, statue, "Pray-at") { pray(god) }
         }
-        onEvent<NpcKilledEvent> { formKilled(this) }
     }
 
     private val ProtectedAccess.stage: Int
@@ -132,19 +129,23 @@ constructor(
         spawnForm(player, form)
     }
 
+    /** QUEST BLOCK 2: Kolodion's form is a personal temp spawn (one at a time, owner-credited). */
     private fun spawnForm(player: Player, form: Int) {
         val type = MaNpcs.forms[form - FIRST_FORM]
-        val npc = Npc(npcTypes[type], FORM_SPAWN)
-        npcRepo.add(npc, FORM_TICKS)
+        val npc =
+            TempSpawns.spawn(
+                player,
+                FORM_KEY,
+                type,
+                FORM_SPAWN,
+                FORM_TICKS,
+                attack = true,
+                onKilled = { formKilled(it, form) },
+            )
         npc.say(FORM_LINES[form - FIRST_FORM])
-        npc.opPlayer2(player, aiInteractions)
     }
 
-    private fun formKilled(event: NpcKilledEvent) {
-        val index = MaNpcs.forms.indexOfFirst { it.id == event.npc.type.id }
-        if (index < 0) return
-        val player = event.hero
-        val form = index + FIRST_FORM
+    private fun formKilled(player: Player, form: Int) {
         if (player.questState(MAGE_ARENA_I) != form) return
         if (form < LAST_FORM) {
             player.setQuestState(MAGE_ARENA_I, form + 1)
@@ -240,6 +241,7 @@ constructor(
 
         private const val MAGIC_REQUIRED = 60
         private const val FORM_TICKS = 500
+        private const val FORM_KEY = "mage_arena_kolodion"
 
         /** The Wiki's duel lines, one per form. */
         private val FORM_LINES =
