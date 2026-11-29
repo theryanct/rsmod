@@ -38,6 +38,7 @@ import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
+import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
@@ -174,6 +175,7 @@ public object BuiltQuests {
             ENTER_THE_ABYSS,
             ERNEST,
             FAIRYTALE_I,
+            FAIRYTALE_II,
             FAMILY_CREST,
             FIGHT_ARENA,
             THE_GOLEM,

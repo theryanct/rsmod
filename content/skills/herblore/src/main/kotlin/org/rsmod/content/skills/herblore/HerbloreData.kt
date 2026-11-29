@@ -65,6 +65,8 @@ internal object HerbloreData {
             Unfinished("irit_leaf", "unfinished_antidote++", 79, "vial_coconut_milk"),
             // Zogre Flesh Eaters (Wiki "Relicym's balm"): rogue's purse unfinished potion.
             Unfinished("rogues_purse", "rogues_purse_sol", 8),
+            // Fairytale II (Wiki "Magic essence (unf)"): star flower + vial of water, 57, no xp.
+            Unfinished("fairytale2_flower_herbs", "fairytale2_starflowervial", 57),
         )
 
     val potions: List<Potion> =
@@ -131,6 +133,15 @@ internal object HerbloreData {
             // Venom batch (Wiki): antidotes make four doses. Anti-venoms: HerbloreMixes.
             Potion("Antidote+", "unfinished_antidote+", "yew_roots", "antidote+4", 68, 155.0),
             Potion("Antidote++", "unfinished_antidote++", "magic_roots", "antidote++4", 79, 177.5),
+            // Fairytale II (Wiki "Magic essence"): + gorak claw powder, 57, 130 xp, 3 doses.
+            Potion(
+                "Magic essence",
+                "fairytale2_starflowervial",
+                "fairytale2_ground_gorak_claws",
+                "3dosemagicess",
+                57,
+                130.0,
+            ),
         )
 
     /** Pestle and mortar on [source] grinds it into [product]. */
@@ -143,6 +154,7 @@ internal object HerbloreData {
             Grind("chocolate_bar", "chocolate_dust"),
             Grind("desert_goat_horn", "ground_desert_goat_horn"),
             Grind("bird_nest_empty", "crushed_bird_nest"), // Saradomin brew secondary
+            Grind("fairytale2_gorak_claws", "fairytale2_ground_gorak_claws"), // Magic essence
         )
 
     const val PESTLE = "pestle_and_mortar"
@@ -224,6 +236,8 @@ internal object HerbloreData {
             ),
             Drink("agility potion", doses("1agility"), Effect.Boost(listOf("agility"), 3, 0)),
             Drink("fishing potion", doses("fisherspotion"), Effect.Boost(listOf("fishing"), 3, 0)),
+            // Wiki "Magic essence": Magic +3.
+            Drink("magic essence", doses("magicess"), Effect.Boost(listOf("magic"), 3, 0)),
             Drink("restore potion", doses("statrestore"), Effect.Restore(restoreStats, 10, 30)),
             Drink(
                 "super restore",

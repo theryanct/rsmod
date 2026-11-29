@@ -30,7 +30,6 @@ import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.skills.thieving.ThievingData.Loot
 import org.rsmod.content.skills.thieving.ThievingData.Pickpocket
 import org.rsmod.content.skills.thieving.ThievingData.Stall
@@ -216,7 +215,7 @@ constructor(
      * Ardougne, hard everywhere; diaries are not built yet, so [ardougneDiaryBoost] is off).
      */
     private fun ProtectedAccess.pickpocketSucceeds(low: Int, high: Int): Boolean {
-        var rate = SkillingSuccessRate.successRate(low, high, player.thievingLvl.coerceIn(1, 99), 99)
+        var rate = with(ThievingHooks) { thievingRate(low, high) }
         if (player.worn.any { it.isType(PickpocketBoostObjs.gloves_of_silence) }) rate *= 1.05
         if (PickpocketBoostObjs.capes.any { cape -> player.worn.any { it.isType(cape) } }) rate *= 1.10
         if (ardougneDiaryBoost()) rate *= 1.10

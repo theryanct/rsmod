@@ -2975,3 +2975,39 @@ coords = '0_26_152_18_24'
 [[spawn]]
 npc = 'hosidiusquest_snake'
 coords = '0_26_152_30_28'
+
+# Fairytale II: Fairy Very Wise in the Fairy Resistance Hideout during the quest (fairyliquid_multi,
+# 45-90; the world's fairyliquid_multi2 is her post-quest spawn), the awake Fairy Queen (80-90).
+[[spawn]]
+npc = 'fairyliquid_multi'
+coords = '0_36_69_50_38'
+
+[[spawn]]
+npc = 'fairy_queen_multi2'
+coords = '0_36_69_48_39'
+
+# Fairytale II: the Cosmic Being and the star flower seedlings on the cosmic plane (CKP, level 1).
+[[spawn]]
+npc = 'fairytale2_cosmic_entity'
+coords = '1_32_75_32_42'
+
+[[spawn]]
+npc = 'fairy2_starflower_seed'
+coords = '1_32_75_34_46'
+
+[[spawn]]
+npc = 'fairy2_starflower_seed'
+coords = '1_32_75_24_40'
+
+# Fairytale II: goraks on the Gorak Plane (DIR).
+[[spawn]]
+npc = 'fairytale2_gorak'
+coords = '0_47_83_34_33'
+
+[[spawn]]
+npc = 'fairytale2_gorak'
+coords = '0_47_83_26_34'
+
+[[spawn]]
+npc = 'fairytale2_gorak'
+coords = '0_47_83_38_36'
