@@ -1360,6 +1360,7 @@ class PlaythroughRunner(
     /* Dialogue tree walk */
 
     private fun walkTalk(step: PlaythroughStep.WalkTalk) {
+        walkVarps = step.varps
         val npcs = step.npc?.let(::listOf) ?: questNpcs()
         if (npcs.isEmpty()) fail("no quest npcs bound via QuestTalk to walk")
         val states = step.states ?: questStates()
@@ -1445,10 +1446,17 @@ class PlaythroughRunner(
         if (taken.isEmpty()) "(no menu)"
         else taken.indices.joinToString(" > ") { "\"${menus[it].getOrNull(taken[it])}\"" }
 
+    /** The current walk's [PlaythroughStep.WalkTalk.varps], set again before every path. */
+    private var walkVarps: Map<String, Int> = emptyMap()
+
     private fun restoreFor(state: Int, held: List<org.rsmod.game.inv.InvObj>) {
         closeIdleModal()
         with(scope) { player.ifClose() }
         player.setQuestState(quest, state)
+        for ((name, value) in walkVarps) {
+            val type = deps.varpTypes[PlaythroughNames.varp(name)] ?: fail("no varp type '$name'")
+            VarPlayerIntMapSetter.set(player, type, value)
+        }
         with(scope) { player.clearInv() }
         val types = held.mapNotNull { obj -> scope.objTypes.types[obj.id]?.let { it to obj.count } }
         if (types.isNotEmpty()) launch { for ((type, count) in types) invAdd(inv, type, count) }

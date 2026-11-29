@@ -304,9 +304,17 @@ sealed class PlaythroughStep {
      * Dialogue tree walk (quest definition of done #4): at each of [states] (null: 0, every state
      * constant the quest's classes declare, and the end state) talks to [npc] (null: every npc the
      * quest binds via QuestTalk) and walks every option branch, failing on a crash, a loop or a
-     * dead end. Each path starts from the same inventory and quest state.
+     * dead end. Each path starts from the same inventory and quest state, and with [varps] (sym
+     * name -> value) set again: a quest whose progress is in its own varps (Shield of Arrav's
+     * gangs) is walked at each of those states, and a pick that advances them doesn't leak into
+     * the next path.
      */
-    class WalkTalk(val npc: String?, val states: List<Int>?, val maxPaths: Int) : PlaythroughStep() {
+    class WalkTalk(
+        val npc: String?,
+        val states: List<Int>?,
+        val maxPaths: Int,
+        val varps: Map<String, Int> = emptyMap(),
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
     }
@@ -644,8 +652,13 @@ class PlaythroughBuilder {
     }
 
     /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
-    fun walkTalk(npc: String? = null, states: List<Int>? = null, maxPaths: Int = 40) {
-        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths)
+    fun walkTalk(
+        npc: String? = null,
+        states: List<Int>? = null,
+        maxPaths: Int = 40,
+        varps: Map<String, Int> = emptyMap(),
+    ) {
+        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths, varps)
     }
 
     /** Skips a random roll by setting the quest state (comment which roll). */
