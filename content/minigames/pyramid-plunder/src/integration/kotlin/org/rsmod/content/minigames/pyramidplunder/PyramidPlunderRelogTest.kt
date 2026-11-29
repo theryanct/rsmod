@@ -7,7 +7,6 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.game.type.varbit.UnpackedVarBitType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -37,13 +36,14 @@ class PyramidPlunderRelogTest {
             player.clearInv()
             player.placeAt(ROOM_3)
             player.inv[0] = InvObj(comb())
-            player.setVarBit(urn1(), 1)
+            val urn1 = cacheTypes.varbits.values.first { it.internalName == "ntk_urn1_state" }
+            player.setVarBit(urn1, 1)
 
             eventBus.publish(SessionStateEvent.Login(player))
             advance(ticks = 1)
             assertEquals(OUTSIDE, player.coords)
             assertEquals(1, player.inv.count(comb()))
-            assertEquals(0, player.vars[urn1()])
+            assertEquals(0, player.vars[urn1])
         }
 
     @Test
@@ -57,9 +57,6 @@ class PyramidPlunderRelogTest {
         }
 
     private fun GameTestScope.comb(): UnpackedObjType = firstObjType { it.internalName == "ntk_ivory_comb" }
-
-    private fun GameTestScope.urn1(): UnpackedVarBitType =
-        cacheTypes.varbits.values.first { it.internalName == "ntk_urn1_state" }
 
     private fun GameTestScope.startRun() {
         player.setBaseLevel(stats.thieving, 99)
