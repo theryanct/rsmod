@@ -252,6 +252,8 @@ constructor(
     /** "Yes.": Fairy Nuff's grotto is ransacked; she and the sleeping Queen are gone. */
     private fun ProtectedAccess.start() {
         setBit(Ft2VarBits.queen_check, 0)
+        // Fairytale I shows the Godfather in his throne room (fairy_godfather_check 1); keep him there.
+        if (player.vars[Ft2VarBits.godfather_check] == 0) setBit(Ft2VarBits.godfather_check, 1)
         setBit(Ft2VarBits.nuff_hidden)
         setBit(Ft2VarBits.cert_taken, CERT_ON_FLOOR)
         setState(STARTED)

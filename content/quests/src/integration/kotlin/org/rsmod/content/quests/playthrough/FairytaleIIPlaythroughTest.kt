@@ -140,9 +140,10 @@ class FairytaleIIPlaythroughTest {
 
     /** Rings opened on Fairytale I before Fairytale II was built: such accounts keep them. */
     @Test
-    fun GameTestState.`an account with fairytale i done keeps the rings after login`() =
+    fun GameTestState.`an account with fairytale i done keeps the rings after login`() {
+        // QuestTalk's registries are JVM-global: clear them before this scope's scripts start.
+        resetQuestTalk()
         runInjectedGameTest(MigrationDeps::class, null, FairytaleII::class) { deps ->
-            resetQuestTalk()
             val marker = deps.varbit("fairy2_varbits_changed")
             val permission = deps.varbit("fairyring_permission")
             player.setVarBit(marker, 0)
@@ -155,12 +156,14 @@ class FairytaleIIPlaythroughTest {
             val again = relog()
             assertEquals(0, again.vars[permission], "the migration ran twice")
         }
+    }
 
     /** A new account: Fairytale I done later doesn't open the rings (OSRS: Fairytale II's stage). */
     @Test
-    fun GameTestState.`a new account gets no rings from fairytale i`() =
+    fun GameTestState.`a new account gets no rings from fairytale i`() {
+        // QuestTalk's registries are JVM-global: clear them before this scope's scripts start.
+        resetQuestTalk()
         runInjectedGameTest(MigrationDeps::class, null, FairytaleII::class) { deps ->
-            resetQuestTalk()
             val marker = deps.varbit("fairy2_varbits_changed")
             val permission = deps.varbit("fairyring_permission")
             player.setVarBit(marker, 0)
@@ -171,6 +174,7 @@ class FairytaleIIPlaythroughTest {
             val later = relog()
             assertEquals(0, later.vars[permission], "Fairytale I alone must not open the rings")
         }
+    }
 
     class MigrationDeps @Inject constructor(private val varbits: VarBitTypeList) {
         fun varbit(name: String) = varbits.types.getValue(PlaythroughNames.varbit(name))
