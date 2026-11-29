@@ -1,0 +1,226 @@
+package org.rsmod.content.quests.playthrough
+
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.shadesofmortton.MorttonPyres
+import org.rsmod.content.quests.shadesofmortton.MorttonTemple
+import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton
+import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES_OF_MORTTON
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Shades of Mort'ton, one step per OSRS Wiki Quick guide step, in segments that start from a seeded
+ * state:
+ * - the start (shelf, smashed table, diary): disabled, see below;
+ * - Serum 207 to Ulsquire's temple talk (seeded at "diary read");
+ * - the first temple repair and Ulsquire's olive oil (seeded at "temple explained");
+ * - repairing the temple to 100%, lighting the altar and sacred oil: disabled, see below;
+ * - the pyre to the end (seeded at "sacred oil made").
+ *
+ * Razmire and Ulsquire spawn afflicted (`*_afflicted`); a Serum 207 dose turns them into the cured
+ * type for a while. Not driven: the Loar Shade fights (their kill events are published; the
+ * remains are given), Razmire's stores (shop interface; supplies are given) and collecting the
+ * random pyre reward from the stand.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class ShadesOfMorttonPlaythroughTest {
+    @Test
+    fun GameTestState.`shades of mortton start`() =
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
+                completeOtherQuest(PRIEST_IN_PERIL)
+                // The ruined house in the south-west of Mort'ton: the shelf and the smashed table.
+                locOp("shades_experimentshelf", "Search", near = HOUSE, expectDialogue = true)
+                expectCarrying("serum_book")
+                locOp("shades_experimenttable", "Search", near = HOUSE, expectDialogue = true)
+                expectCarrying("unidentified_tarromin", 2)
+                expectCarrying("unidentified_rogues_purse")
+                heldOp("serum_book", "Read", options = listOf("Yes."), expectDialogue = true)
+                expectState(ShadesOfMortton.READ)
+            }
+        )
+
+    @Test
+    fun GameTestState.`shades of mortton serum 207 to the temple`() =
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
+                // Seed: the diary is read (the start segment above).
+                forceState(ShadesOfMortton.READ)
+                // Two Serum 207: tarromin potion (unf) + ashes, 15 Herblore.
+                setLevel("herblore", 15)
+                give("tarrominvial", 2)
+                give("ashes", 2)
+                useOnHeld("tarrominvial", "ashes")
+                expectState(ShadesOfMortton.MADE_SERUM)
+                expectCarrying("mort_serum3", 2)
+                expectNotCarrying("tarrominvial")
+                // A dose on Razmire in the general store; he asks for five Loar Shades.
+                useOnNpc(
+                    "mort_serum3",
+                    "razmire_keelgan_afflicted",
+                    at = RAZMIRE,
+                    options =
+                        listOf(
+                            "What are all these shadowy creatures?",
+                            "Yes, I'll dispatch those dark and evil creatures.",
+                        ),
+                )
+                expectState(ShadesOfMortton.KILLS)
+                expectCarrying("mort_serum2")
+                // Five Loar Shades (kill events) and their remains (given).
+                repeat(ShadesOfMortton.KILLS_NEEDED) { npcKilled("shade_level1", at = SHADE) }
+                expectState(ShadesOfMortton.KILLS + ShadesOfMortton.KILLS_NEEDED)
+                give("shade_bones1", 5)
+                // Back to Razmire with the remains: he takes two and opens his stores.
+                talk("razmire_keelgan_afflicted", options = listOf("Ok, thanks."))
+                expectState(ShadesOfMortton.GAVE_RAZMIRE)
+                expectCarrying("shade_bones1", 3)
+                // Serum on Ulsquire, east of the store: he takes a remains to study.
+                useOnNpc("mort_serum3", "ulsquire_shauncy_afflicted", at = ULSQUIRE)
+                expectState(ShadesOfMortton.SHOWED_ULSQUIRE)
+                expectCarrying("shade_bones1", 2)
+                // Ask him about the remains and the temple.
+                talk(
+                    "ulsquire_shauncy_afflicted",
+                    options =
+                        listOf(
+                            "What did you find out about the remains?",
+                            "What can you tell me about that temple?",
+                            "Ok, thanks",
+                        ),
+                )
+                expectState(ShadesOfMortton.TEMPLE)
+            }
+        )
+
+    @Test
+    fun GameTestState.`shades of mortton first repair`() =
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
+                // Seed: Ulsquire has explained the temple (the segment above).
+                forceState(ShadesOfMortton.TEMPLE)
+                // One set of materials (a timber beam, a limestone brick, five swamp paste).
+                setLevel("crafting", 20)
+                give("hammer")
+                give("timberbeam")
+                give("limestonebrick")
+                give("swamppaste", 5)
+                locOp("templewall_base", "Repair|Reinforce", near = FIRST_WALL, radius = 0)
+                expectState(ShadesOfMortton.REPAIRED)
+                expectNotCarrying("timberbeam")
+                // Ulsquire (cured again) hands over olive oil for the sacred flame.
+                give("mort_serum3")
+                useOnNpc(
+                    "mort_serum3",
+                    "ulsquire_shauncy_afflicted",
+                    at = ULSQUIRE,
+                    options = listOf("What should I do when the temple is built?", "Ok, thanks."),
+                )
+                expectCarrying("oliveoil3")
+                expectState(ShadesOfMortton.REPAIRED)
+            }
+        )
+
+    @Disabled(
+        "harness: the 15 shared wall pieces decay (a random one every 30 ticks) while the sweep " +
+            "runs, so a fixed list of repairs can't be sure to reach the 100% the altar needs"
+    )
+    @Test
+    fun GameTestState.`shades of mortton temple and sacred oil`() =
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
+                forceState(ShadesOfMortton.REPAIRED)
+                setLevel("crafting", 20)
+                setLevel("firemaking", 5)
+                give("hammer")
+                give("tinderbox")
+                give("oliveoil3")
+                // 45 repairs at 0.5% each: six sets of materials.
+                give("timberbeam", 6)
+                give("limestonebrick", 6)
+                give("swamppaste", 30)
+                for (wall in WALLS) {
+                    locOp("templewall_base", "Repair|Reinforce", near = wall, radius = 0)
+                }
+                for (corner in CORNERS) {
+                    locOp("templewallcorner_base", "Repair|Reinforce", near = corner, radius = 0)
+                }
+                expectState(ShadesOfMortton.REPAIRED)
+                useOnLoc("tinderbox", "templefire_altar_nofire", near = ALTAR, radius = 0)
+                useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
+                expectState(ShadesOfMortton.SACRED)
+                expectCarrying("sacred_oil3")
+            }
+        )
+
+    @Test
+    fun GameTestState.`shades of mortton burning a shade`() =
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
+                // Seed: sacred oil made at the lit altar (the segment above).
+                forceState(ShadesOfMortton.SACRED)
+                setLevel("firemaking", 5)
+                give("sacred_oil4")
+                give("logs")
+                give("shade_bones1")
+                give("tinderbox")
+                // Sacred oil on a log: a pyre log.
+                useOnHeld("sacred_oil4", "logs")
+                expectState(ShadesOfMortton.PYRE_LOGS)
+                expectCarrying("logs_pyre")
+                expectNotCarrying("logs")
+                // A funeral pyre west of the store: the pyre log, then the remains, then light it.
+                useOnLoc("logs_pyre", "temple_pyre", near = PYRE)
+                expectState(ShadesOfMortton.LOGS_ON_PYRE)
+                expectNotCarrying("logs_pyre")
+                useOnLoc("shade_bones1", "temple_pyre_logs", near = PYRE)
+                expectState(ShadesOfMortton.REMAINS_ON_PYRE)
+                expectNotCarrying("shade_bones1")
+                useOnLoc("tinderbox", "temple_pyre_bones_logs", near = PYRE)
+                expectState(ShadesOfMortton.BURNED)
+                // Serum 208 on Ulsquire: he hears the spirit is at rest.
+                give("mort_serum_perm3")
+                useOnNpc("mort_serum_perm3", "ulsquire_shauncy_afflicted", at = ULSQUIRE)
+                expectComplete()
+                expectCarrying("mort_serum_perm2")
+            }
+        )
+
+    private companion object {
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(ShadesOfMortton::class, MorttonTemple::class, MorttonPyres::class)
+
+        /** Wiki "Smashed table (Mort'ton)" (3482,3278), in the start house. */
+        val HOUSE = coords("0_54_51_26_14")
+        val RAZMIRE = coords("0_54_51_33_32")
+        val ULSQUIRE = coords("0_54_51_40_26")
+        /** A Loar Shade world spawn. */
+        val SHADE = coords("0_54_51_18_16")
+        /** `MorttonTemple.ALTAR` (3506,3316) and its wall pieces. */
+        val ALTAR = coords("0_54_51_50_52")
+        val FIRST_WALL = coords("0_54_51_48_51")
+        val WALLS =
+            listOf(
+                "0_54_51_48_51",
+                "0_54_51_48_52",
+                "0_54_51_48_53",
+                "0_54_51_49_50",
+                "0_54_51_49_54",
+                "0_54_51_50_54",
+                "0_54_51_51_50",
+                "0_54_51_51_54",
+                "0_54_51_52_51",
+                "0_54_51_52_52",
+                "0_54_51_52_53",
+            ).map(::coords)
+        val CORNERS =
+            listOf("0_54_51_48_50", "0_54_51_48_54", "0_54_51_52_50", "0_54_51_52_54").map(::coords)
+        /** Wiki "Funeral Pyre": the group around (3465,3282). */
+        val PYRE = coords("0_54_51_9_18")
+    }
+}

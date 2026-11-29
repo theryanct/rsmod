@@ -1,0 +1,214 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.inv.HeldUOpScript
+import org.rsmod.api.inv.LocUOpScript
+import org.rsmod.api.inv.NpcUOpScript
+import org.rsmod.api.inv.PlayerUOpScript
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.betweenarock.BetweenARock
+import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.BETWEEN_A_ROCK
+import org.rsmod.content.quests.betweenarock.RockMine
+import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
+import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.skills.crafting.Crafting
+import org.rsmod.map.CoordGrid
+
+/**
+ * Between a Rock..., one step per OSRS Wiki Quick guide step. Dwarf Cannon and Fishing Contest (the
+ * quest requirements) are marked complete before the first step. Dondakan is spawned as the world's
+ * `dwarfrock_multi_dondakan` base (the quest binds its two children).
+ *
+ * Not driven: the ferry/boat rides (the runner teleports next to each target); Rolad's three pages
+ * (a 1 in 4 scorpion drop, a 1 in 3 cart search and the mining override: the pages are given); the
+ * schematic overlay puzzle (the quest's "Assemble" op stands in for it); mining the 15 gold ore
+ * (given after the launch, which takes any gold carried).
+ *
+ * The fight is split off: the Arzinian Avatar is spawned by the quest (`RockMine.faceTheBeing`) and
+ * only that npc instance counts; the runner's `kill` / `npcKilled` spawn their own npc, so the kill
+ * can't be driven. The last segment starts from "avatar defeated" (stage 100).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BetweenARockPlaythroughTest {
+    @Test
+    fun GameTestState.`between a rock playthrough to the avatar`() =
+        runWithRequirements(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class, Crafting::class) {
+                // The rock: Dondakan in the Keldagrim mines.
+                talk(
+                    "dwarfrock_multi_dondakan",
+                    at = DONDAKAN,
+                    options = listOf("Why are you firing a cannon at a wall?", "Yes."),
+                )
+                expectState(BetweenARock.STARTED)
+                // The Dwarven Engineer in the Consortium's palace smithing shop.
+                talk("dwarfrock_engineer1", at = ENGINEER)
+                expectState(BetweenARock.ROLAD)
+                expectVarbit("dwarfrock_met_engineer", 1)
+                // Finding the pages: Rolad at the Ice Mountain camp.
+                talk("dwarfrock_rolad", at = ROLAD)
+                expectState(BetweenARock.PAGES)
+                // The three pages (scorpion, mine cart, rock: see the class doc).
+                give("dwarf_rock_page1")
+                give("dwarf_rock_page2")
+                give("dwarf_rock_page3")
+                talk("dwarfrock_rolad", options = listOf("Of course. (lie)"))
+                expectState(BetweenARock.BOOK)
+                expectNotCarrying("dwarf_rock_page1")
+                expectNotCarrying("dwarf_rock_page2")
+                expectNotCarrying("dwarf_rock_page3")
+                expectCarrying("dwarf_rock_book")
+                // Read Dwarven lore in its entirety.
+                heldOp("dwarf_rock_book", "Read", expectDialogue = true)
+                expectState(BetweenARock.READ)
+                expectCarrying("dwarf_rock_book")
+                // The golden cannonball: back to Dondakan, then a gold bar on him.
+                talk("dwarfrock_multi_dondakan", options = listOf("I'll be back later."))
+                expectState(BetweenARock.GOLD)
+                give("gold_bar")
+                useOnNpc("gold_bar", "dwarfrock_multi_dondakan")
+                expectState(BetweenARock.CANNONBALL)
+                expectCarrying("gold_bar")
+                // A gold bar on a furnace (Edgeville) with an ammo mould.
+                give("ammo_mould")
+                useOnLoc(
+                    "gold_bar",
+                    "furnace",
+                    near = EDGEVILLE_FURNACE,
+                    options = listOf("Yes."),
+                    expectDialogue = true,
+                )
+                expectNotCarrying("gold_bar")
+                expectCarrying("dwarf_rock_cannonball_gold")
+                // The golden cannonball on Dondakan: his schematic.
+                useOnNpc(
+                    "dwarf_rock_cannonball_gold",
+                    "dwarfrock_multi_dondakan",
+                    options =
+                        listOf(
+                            "Yes, I'm sure this will crack open the rock.",
+                            "So you want to... fire me into the rock?",
+                            "I can't argue with that, shoot me in!",
+                        ),
+                )
+                expectState(BetweenARock.SCHEMATICS)
+                expectNotCarrying("dwarf_rock_cannonball_gold")
+                expectCarrying("dwarf_rock_schematic1")
+                // The gold helmet and schematics: tear the base schematic out of the book.
+                heldOp("dwarf_rock_book", "Read", options = listOf("Yes."), expectDialogue = true)
+                expectNotCarrying("dwarf_rock_book")
+                expectCarrying("dwarf_rock_base_schematic")
+                // The Dwarven Engineer's schematic.
+                talk("dwarfrock_engineer1")
+                expectCarrying("dwarf_rock_schematic2")
+                // Three gold bars on the nearby anvil (50 Smithing, a hammer).
+                setLevel("smithing", 50)
+                give("hammer")
+                give("gold_bar", 3)
+                useOnLoc("gold_bar", "anvil", near = ENGINEER, radius = 12)
+                expectNotCarrying("gold_bar")
+                expectCarrying("dwarf_goldrock_helmet")
+                // Completing the schematics: Khorvak in the White Wolf Mountain pub.
+                talk(
+                    "dwarfrock_engineer2",
+                    at = KHORVAK,
+                    options = listOf("No, I've had enough of buying drinks for people!"),
+                )
+                expectCarrying("dwarf_rock_schematic3")
+                // Assemble the four pieces.
+                heldOp("dwarf_rock_base_schematic", "Assemble")
+                expectState(BetweenARock.ASSEMBLED)
+                expectVarbit("dwarfrock_schematics_solved", 1)
+                expectCarrying("dwarf_rock_schematic_assembled")
+                expectNotCarrying("dwarf_rock_schematic1")
+                // Final battle: helmet on, Dondakan fires you into the rock.
+                wear("dwarf_goldrock_helmet")
+                expectNotCarrying("dwarf_goldrock_helmet")
+                talk("dwarfrock_multi_dondakan", options = listOf("You may fire when ready!"))
+                expectVarbit("dwarfrock_inside_visited", 1)
+                expectState(BetweenARock.ASSEMBLED)
+                // 15 gold ore mined inside (see the class doc): the level 75 avatar.
+                give("gold_ore", 15)
+                // Through the first set of flames.
+                locOp("dwarf_firewall_straight", "Jump-through", near = OUTER_FLAMES, radius = 6)
+                expectState(BetweenARock.ASSEMBLED)
+                // Talk to the second set of flames: the Arzinian Being summons its avatar.
+                locOp(
+                    "dwarf_firewall_centre_straight",
+                    "Talk-to",
+                    near = CENTRE_FLAMES,
+                    radius = 16,
+                    expectDialogue = true,
+                )
+                expectState(BetweenARock.ASSEMBLED)
+                expectCarrying("gold_ore", 15)
+            }
+        )
+
+    /** Finishing up, from "avatar defeated" (see the class doc): Dondakan's reward. */
+    @Test
+    fun GameTestState.`between a rock finishing up`() =
+        runWithRequirements(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class) {
+                forceState(BetweenARock.DEFEATED)
+                talk("dwarfrock_multi_dondakan", at = DONDAKAN)
+                expectComplete()
+                expectCarrying("rune_pickaxe")
+            }
+        )
+
+    /** Without Dwarf Cannon and Fishing Contest Dondakan won't offer the quest. */
+    @Test
+    fun GameTestState.`between a rock needs its requirements`() =
+        runPlaythrough(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class) {
+                talk("dwarfrock_multi_dondakan", at = DONDAKAN)
+                expectState(0)
+            }
+        )
+
+    /**
+     * [runPlaythrough] with Dwarf Cannon and Fishing Contest complete on the fresh scope (the
+     * runner's own entry has no setup hook).
+     */
+    private fun GameTestState.runWithRequirements(playthrough: Playthrough) {
+        resetQuestTalk()
+        val mapLocs = realMapLocs()
+        val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
+        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+            complete(DWARF_CANNON)
+            complete(FISHING_CONTEST)
+            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+        }
+    }
+
+    private companion object {
+        val INV_U_BRIDGES =
+            listOf(
+                NpcUOpScript::class,
+                LocUOpScript::class,
+                PlayerUOpScript::class,
+                HeldUOpScript::class,
+            )
+
+        val DONDAKAN = coords("0_44_158_8_56")
+        val ENGINEER = coords("0_44_159_55_23")
+        val ROLAD = coords("0_47_53_13_60")
+        val KHORVAK = coords("0_44_154_48_20")
+        /** Edgeville's furnace (the quick guide's suggestion). */
+        val EDGEVILLE_FURNACE = CoordGrid(3108, 3500, 0)
+        /** RockMine: the outer wall of flame west of the landing tile (2344,4958). */
+        val OUTER_FLAMES = CoordGrid(2347, 4958, 0)
+        /** The centre of the flame rings (guessed: east of the outer wall). */
+        val CENTRE_FLAMES = CoordGrid(2357, 4958, 0)
+
+        fun GameTestScope.complete(quest: QuestDef) {
+            player.setQuestState(quest, quest.complete)
+        }
+    }
+}
