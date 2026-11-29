@@ -425,13 +425,20 @@ constructor(
         player.setVar(GeVarBits.newoffer_quantity, quantity.coerceAtLeast(1))
     }
 
-    /** Server copy of `script5156` ("All" when buying): as many as the coins carried can pay. */
+    /** Server copy of `script5156` ("All" when buying): as many as the coins available can pay. */
     private fun ProtectedAccess.buyAll() {
         val price = player.vars[GeVarps.newoffer_price]
-        val coins = invTotal(inv, objs.coins)
+        val coins = availableCoins()
         val quantity = if (price > 0) maxOf(1, coins / price) else 1
         player.setVar(GeVarBits.newoffer_quantity, quantity)
     }
+
+    /** Coins the GE can spend: inventory plus bank (capped at Int.MAX_VALUE). */
+    private fun ProtectedAccess.availableCoins(): Int =
+        minOf(
+            invTotal(inv, objs.coins).toLong() + invTotal(bank, objs.coins).toLong(),
+            Int.MAX_VALUE.toLong(),
+        ).toInt()
 
     /** Snapshot mid price; objs without market data fall back to their store value. */
     private fun marketPrice(type: UnpackedObjType): Int = (prices[type] ?: type.cost).coerceAtLeast(1)
@@ -539,12 +546,21 @@ constructor(
         price: Int,
         total: Int,
     ): GeSlot? {
-        if (invTotal(inv, objs.coins) < total) {
+        if (availableCoins() < total) {
             mes("You don't have enough coins.")
             return null
         }
-        val removed = invDel(inv, objs.coins, total)
-        if (removed.failure) {
+        // Wiki (Grand Exchange): coins come from the inventory first, the rest from the bank.
+        // (When the coin pouch lands: pouch -> inventory -> bank.)
+        val fromInv = minOf(invTotal(inv, objs.coins).toLong(), total.toLong()).toInt()
+        val fromBank = total - fromInv
+        if (fromInv > 0 && invDel(inv, objs.coins, fromInv).failure) {
+            mes("You don't have enough coins.")
+            return null
+        }
+        if (fromBank > 0 && invDel(bank, objs.coins, fromBank).failure) {
+            // Put the inventory part back rather than leave a half-paid offer.
+            if (fromInv > 0) invAdd(inv, objs.coins, fromInv)
             mes("You don't have enough coins.")
             return null
         }
