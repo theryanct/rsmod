@@ -146,6 +146,51 @@ test should catch.
 - Before each action, an idle modal (such as the quest-complete scroll) is closed, as a client
   click would close it.
 
+## Strict mode (report only)
+
+`PlaythroughMode.strict` plays a quest the way a client would. `StrictQuestReportTest` runs every
+`*PlaythroughTest` class's main playthrough (its enabled test that ends complete with the most
+steps) in strict mode and never fails the build:
+
+```
+STRICT_QUESTS=1 ./gradlew :content:quests:integration --tests "*StrictQuestReport*"
+./gradlew :content:quests:integration --tests "*StrictQuestReport*" -Pstrict=true
+```
+
+Report: `build/reports/strict-quest-report.md` + `.tsv` (CI artifact `strict-quest-report`). Env:
+`STRICT_FILTER=Cook,Demon` (class-name substrings), `STRICT_SHARDS=n` + `STRICT_SHARD=i` (0-based,
+files suffixed `-shard<i>`).
+
+- **Start**: one placement at `strictStart = CoordGrid(...)` (builder property), else on a walkable
+  tile next to the first step's target (logged as `strict start`).
+- **No teleports**: every step that needs the player somewhere walks there (`StrictWalk.kt`). An A*
+  over the real map's collision (the engine's `StepValidator` step rules, doors passable) plans
+  the route; each waypoint (16 tiles max) is a real ctrl-click `MoveGameClick` through the
+  handler, route request and `PlayerMovementProcessor`; ticks run back to back. A door on the
+  path is opened with its real op first. If no path exists on the level (or the target is on
+  another level), the nearest reachable ladder / stairs / cave loc whose op goes the right way is
+  used and the walk re-planned (8 tries max). Every walk has a 3000-tick budget. Stuck:
+  `[NO_ROUTE] no route from X to Y`. The last tiles to an npc or loc are walked by the engine's
+  own interaction route (that is where `REACH_REFUSED` comes from). `from =`, `standAt` and
+  `npcOpFrom` walk too.
+- **Teleport-allowed steps** (`PlaythroughStep.teleportAllowed`): `forceState`, `server`,
+  `relog` (and undoing a declared login relocation), and `standAt(coords, teleport = true)`, a move
+  OSRS itself makes by teleport. Quest scripts that teleport the player still do. Dialogue walks
+  (`walkTalk`) are skipped.
+- **Npcs**: world spawns only (as in plain mode); a quest-spawned npc (`scripted = true`, or no
+  world spawn anywhere) is staged beside the player with a WARN.
+- **Region loading**: the test world gets the real map's collision and locs zone by zone, only
+  around each walk's path (16 tiles either side), the start and each spawn.
+- **Doors, ladders**: the bound door / gate / ladder / stairs scripts (`STRICT_LOC_SCRIPTS`) are
+  loaded. The generic fallbacks (DoorFallback, LadderFallback, TransportFallback) are global
+  interceptors the booted server already registered; a door they open in the booted world is
+  mirrored into the test world.
+- **Failures**: a gameplay-problems line during a step (`REACH_REFUSED`, `NOTHING`, `NOOP`,
+  `UNHANDLED`, `SCRIPT_ERROR`; `UNHANDLED resume-without-dialog` is its own class) fails it. These
+  come from a logback appender (`StrictProblems`), not the log files; the once-per-JVM dedupe sets
+  of REACH_REFUSED and NOOP are cleared before each step. A step whose dialogue ends without the
+  Expect* steps right after it holding fails `[NO_STATE_CHANGE]`.
+
 ## Known limits
 
 - Use-item steps (`useOnNpc` / `useOnLoc`) enter at `NpcTInteractions` / `LocTInteractions`, not

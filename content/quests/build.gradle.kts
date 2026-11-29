@@ -47,4 +47,11 @@ dependencies {
     integrationImplementation(projects.api.type.typeSymbols)
     integrationImplementation(projects.engine.module)
     integrationImplementation(projects.server.shared)
+    // Strict playthrough mode: the gameplay-problems listener is a logback appender.
+    integrationImplementation(libs.logback.classic)
+}
+
+// Strict quest report (StrictQuestReportTest): `-Pstrict=true` turns it on (or env STRICT_QUESTS=1).
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("strict").orNull?.let { systemProperty("strict", it) }
 }
