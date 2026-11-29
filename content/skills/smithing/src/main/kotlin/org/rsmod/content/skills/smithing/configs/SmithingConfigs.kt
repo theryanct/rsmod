@@ -148,4 +148,8 @@ internal object SmithingSeqs : SeqReferences() {
 internal object SmithingQueues : QueueReferences() {
     val smelting = find("smelting")
     val smithing = find("smithing")
+    /** Barbarian anvil spears/hastae Make-X. */
+    val barbarian = find("smithing_barbarian")
+    /** Hammer-on-anvil pickaxes Make-X. */
+    val pickaxe = find("smithing_pickaxe")
 }

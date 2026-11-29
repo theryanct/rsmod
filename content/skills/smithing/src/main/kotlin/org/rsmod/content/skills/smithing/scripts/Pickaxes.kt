@@ -9,9 +9,11 @@ import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.smithing.configs.AnvilObjs
+import org.rsmod.content.skills.smithing.configs.SmithingQueues
 import org.rsmod.content.skills.smithing.configs.SmithingSeqs
 import org.rsmod.content.skills.smithing.configs.smithing_objs
 import org.rsmod.game.type.loc.LocTypeList
@@ -54,6 +56,7 @@ constructor(
             bound++
         }
         logger.info { "Smithing: hammer-on-anvil pickaxes bound on $bound anvil locs." }
+        onPlayerQueueWithArgs<PickaxeJob>(SmithingQueues.pickaxe) { smithNext(it.args) }
     }
 
     private suspend fun ProtectedAccess.choosePickaxe() {
@@ -70,16 +73,20 @@ constructor(
                 products = products,
                 maxQuantity = max,
             )
-        val pickaxe = Pickaxe.entries[choice.index]
-        repeat(choice.quantity) { made ->
-            if (!smith(pickaxe)) {
-                return
-            }
-            if (made < choice.quantity - 1) {
-                delay(SMITH_TICKS)
-            }
+        smithNext(PickaxeJob(Pickaxe.entries[choice.index], choice.quantity))
+    }
+
+    /** Make-X: one pickaxe, the next [SMITH_TICKS] later on a weak queue (a walk or click stops it). */
+    private fun ProtectedAccess.smithNext(job: PickaxeJob) {
+        if (job.remaining <= 0 || !smith(job.pickaxe)) {
+            return
+        }
+        if (job.remaining > 1) {
+            weakQueue(SmithingQueues.pickaxe, SMITH_TICKS, PickaxeJob(job.pickaxe, job.remaining - 1))
         }
     }
+
+    private class PickaxeJob(val pickaxe: Pickaxe, val remaining: Int)
 
     private fun ProtectedAccess.smith(pickaxe: Pickaxe): Boolean {
         val name = objTypes[pickaxe.pickaxe()].name
