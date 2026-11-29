@@ -73,9 +73,7 @@ class PetFollowersTest {
             println("PET FOLLOWERS: ${followers.size} pick-up follower npcs checked, ${problems.size} problems")
             problems.forEach { println("PET FOLLOWER PROBLEM: $it") }
             assertTrue(followers.size >= MIN_FOLLOWER_NPCS) { "Only ${followers.size} follower npcs found." }
-            assertTrue(problems.isEmpty()) { "Follower npcs without a pet item:
-" + problems.joinToString("
-") }
+            assertTrue(problems.isEmpty()) { "Follower npcs without a pet item:\n" + problems.joinToString("\n") }
         }
 
     @Test
