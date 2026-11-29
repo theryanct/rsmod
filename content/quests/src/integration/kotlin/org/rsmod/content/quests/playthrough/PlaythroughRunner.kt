@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
 import kotlin.math.abs
+import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
@@ -42,6 +43,7 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.comp.UnpackedComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
@@ -74,6 +76,9 @@ internal val INV_U_BRIDGES =
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
     )
+
+/** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
+private val IF1_BUTTON_TYPES = setOf(1, 4, 5)
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
 private val HELD_BUTTON_OPS =
@@ -1122,13 +1127,21 @@ class PlaythroughRunner(
         drive(emptyList(), expectDialogue = false) { "kill of ${describe(npc)}" }
     }
 
-    /** An interface click, as the client sends it; the open modal is left open for it. */
+    /**
+     * An interface click, as the client sends it; the open modal is left open for it. The packet
+     * type follows the component's cache format, as the real client does: an old-style (if1)
+     * component sends If1Button (no slot, no op, no if3 events), an if3 one If3Button.
+     */
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
-        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
-        // The server drops a click on a button with no static or server-set events (Dwarf
-        // Cannon's toolkit): fail here instead of "state unchanged" later.
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
+        if (!comp.v3) {
+            if1Button(step, packed, comp)
+            return
+        }
+        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // The server drops a click on a button with no static or server-set events: fail here
+        // instead of "state unchanged" later.
         val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
         val slot = if (step.sub < 0) 0 else step.sub
         val static = step.sub < 0 && comp.hasEvent(event)
@@ -1141,6 +1154,28 @@ class PlaythroughRunner(
             If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
+    }
+
+    /**
+     * An if1 click (Dwarf Cannon's toolkit, Animal Magnetism's notes, the tanner): the client only
+     * offers a menu entry, and sends If1Button, for if1 button types 1 (ok), 4 (toggle) and 5
+     * (select). The packet carries just the component, so a slot or op on the step is a test bug.
+     */
+    private fun if1Button(step: PlaythroughStep.IfButton, packed: Int, comp: UnpackedComponentType) {
+        if (comp.buttonType !in IF1_BUTTON_TYPES) {
+            fail("${step.component} is an if1 buttontype ${comp.buttonType}: the client sends no If1Button for it")
+        }
+        if (step.sub >= 0 || step.op != 1) {
+            fail("${step.component} is if1: its click has no slot or op (sub=${step.sub} op=${step.op})")
+        }
+        val interfaceType = deps.interfaceTypes[org.rsmod.game.ui.Component(packed)]
+        if (!player.ui.containsModal(interfaceType) && !player.ui.containsOverlay(interfaceType)) {
+            fail("${step.component}'s interface is not open")
+        }
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        scope.client.queue(deps.if1Button, If1Button(CombinedId(packed ushr 16, packed and 0xFFFF)))
+        drive(emptyList(), expectDialogue = false) { "if1 click ${step.component}" }
     }
 
     private fun unequip(step: PlaythroughStep.Unequip) {

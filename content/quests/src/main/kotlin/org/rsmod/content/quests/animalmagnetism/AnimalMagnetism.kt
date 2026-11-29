@@ -34,7 +34,6 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -494,8 +493,8 @@ constructor(
         runQuestSection(null, dialogue, "Reading the research notes")
         setOrbs(0)
         ifOpenMainModal(AmInterfaces.notes)
-        // The orbs have no static click events: enable them (buttons without events are dropped).
-        for (orb in AmComponents.orbs_on + AmComponents.orbs_off) ifSetEvents(orb, -1..-1, IfEvent.Op1)
+        // anma_rgb is an if1 interface (buttontype 1 orbs): the client sends If1Button, no
+        // IF_SETEVENTS needed.
         refreshNotes()
     }
 
