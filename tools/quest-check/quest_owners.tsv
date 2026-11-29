@@ -1,0 +1,63 @@
+# Quest owner per quest name (from ~/code/rsmod-quests-claims.md and rsmod-short-quests.md, 2026-11-28).
+# Used by tools/quest-check/quest_check.py and the boot QuestCheck. Add a row when you claim a quest.
+(minigame) Mage Training Arena	skilling
+A Porcine of Interest	world
+A Ruff Situation	ui
+A Soul's Bane	world
+Bear Your Soul	skilling
+Between a Rock...	skilling
+Children of the Sun	world
+Client of Kourend	world
+Crab Quest	skilling
+Creature of Fenkenstrain	ui
+Daddy's Home	world
+Eadgar's Ruse	world
+Eagles' Peak	skilling
+Enakhra's Lament	skilling
+Enlightened Journey	skilling
+Family Crest	ui
+Getting Ahead	skilling
+Haunted Mine	ui
+Heroes' Quest	world
+Horror from the Deep	world
+Icthlarin's Little Helper	world
+In Search of the Myreque	ui
+Learning the Ropes	world
+Lost Lover	skilling
+Mage Arena I	ui
+Making History	ui
+Monkey Madness I	world
+Mudfoot's Big Adventure	world
+My Arm's Big Adventure	world
+One Small Favour	skilling
+Pandemonium	skilling
+Rag and Bone Man II	world
+Recruitment Drive	ui
+Rum Deal	skilling
+Shades of Mort'ton	skilling
+Shilo Village	skilling
+Skippy and the Mogres	ui
+Sleeping Giants	skilling
+Spirit of Adventure	skilling
+Spirits of the Elid	ui
+Tai Bwo Wannai Trio	ui
+Tears of Guthix	skilling
+Temple of Ikov	skilling
+The Birds and the Wasps	skilling
+The Dig Site	skilling
+The Feud	world
+The Garden of Death	skilling
+The Giant Dwarf	skilling
+The Hand in the Sand	ui
+The Ides of Milk	world
+The Slug Menace	ui
+The Tourist Trap	skilling
+The Writing's on the Wall	ui
+Throne of Miscellania	world
+Troll Romance	ui
+Troll Stronghold	world
+Underground Pass	world
+Wanted!	ui
+Watchtower	ui
+What Lies Below	ui
+Zogre Flesh Eaters	skilling

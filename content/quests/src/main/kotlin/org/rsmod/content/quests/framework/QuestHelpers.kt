@@ -35,7 +35,9 @@ public fun ScriptContext.onNpcOpLabel(
     label: String,
     action: suspend ProtectedAccess.(Npc) -> Unit,
 ): Boolean {
-    when (npcTypes[npc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1) {
+    val slot = npcTypes[npc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+    if (slot > 0) QuestAudit.record(QuestAudit.Kind.Npc, npc, "op$slot $label")
+    when (slot) {
         1 -> onOpNpc1(npc) { action(it.npc) }
         2 -> onOpNpc2(npc) { action(it.npc) }
         3 -> onOpNpc3(npc) { action(it.npc) }
@@ -53,7 +55,9 @@ public fun ScriptContext.onLocOpLabel(
     label: String,
     action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
 ): Boolean {
-    when (locTypes[loc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1) {
+    val slot = locTypes[loc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+    if (slot > 0) QuestAudit.record(QuestAudit.Kind.Loc, loc, "op$slot $label")
+    when (slot) {
         1 -> onOpLoc1(loc) { action(it.loc) }
         2 -> onOpLoc2(loc) { action(it.loc) }
         3 -> onOpLoc3(loc) { action(it.loc) }
@@ -85,6 +89,7 @@ public fun ScriptContext.onHeldOpLabel(
             else -> return false
         }
     if (eventBus.contains(event, obj.id)) return false
+    QuestAudit.record(QuestAudit.Kind.Obj, obj, "held op$op $label")
     when (op) {
         1 -> onOpHeld1(obj) { action() }
         2 -> onOpHeld2(obj) { action() }
