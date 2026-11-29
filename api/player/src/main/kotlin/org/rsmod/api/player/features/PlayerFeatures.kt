@@ -162,6 +162,31 @@ public fun Player.setSlayerPointMultiplier(multiplier: Int?) {
 
 public const val MAX_SLAYER_POINT_MULTIPLIER: Int = 1000
 
+/**
+ * Whole-number multiplier on minigame reward points (one global rate: MTA pizazz, GotR, Tempoross
+ * permits, Wintertodt, Tithe Farm, ...); default 1 (Ryan: every multiplier defaults to 1x).
+ */
+public val Player.minigamePointMultiplier: Int
+    get() = vars[FeatureVarps.minigamePoints].takeIf { it > 0 } ?: 1
+
+/** Sets (or with `null`, resets to 1x) the minigame point multiplier. */
+public fun Player.setMinigamePointMultiplier(multiplier: Int?) {
+    val value = multiplier?.coerceIn(1, MAX_MINIGAME_POINT_MULTIPLIER) ?: 0
+    VarPlayerIntMapSetter.set(this, FeatureVarps.minigamePoints, value)
+}
+
+/**
+ * [base] minigame reward points scaled by the player's multiplier. Every minigame that awards a
+ * reward currency goes through this; a positive award stays at least 1.
+ */
+public fun Player.minigamePoints(base: Int): Int {
+    if (base <= 0) return base
+    val scaled = base.toLong() * minigamePointMultiplier
+    return scaled.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+}
+
+public const val MAX_MINIGAME_POINT_MULTIPLIER: Int = 1000
+
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
 public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, 0)
@@ -169,6 +194,7 @@ public fun Player.resetAllFeatures() {
         FeatureVarps.skillXpAt(index)?.let { VarPlayerIntMapSetter.set(this, it, 0) }
     }
     VarPlayerIntMapSetter.set(this, FeatureVarps.slayerPoints, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.minigamePoints, 0)
 }
 
 private const val STATE_ON = 1
@@ -206,6 +232,7 @@ public val featureSkillNames: List<String> =
 internal object FeatureVarps : VarpReferences() {
     val flags = find("feature_flags")
     val slayerPoints = find("feature_slayer_points")
+    val minigamePoints = find("feature_minigame_points")
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 
