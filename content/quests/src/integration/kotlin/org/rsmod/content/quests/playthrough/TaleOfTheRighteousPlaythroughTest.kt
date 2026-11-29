@@ -110,6 +110,8 @@ class TaleOfTheRighteousPlaythroughTest {
                 standAt(INSIDE_HOUSE)
                 server("walk into Phileas' house (area totr_phileas_house)") { it.engineQueueArea(PHILEAS_HOUSE_AREA) }
                 expectState(16)
+                // The player's line on entering ("Err, this doesn't look good..."): clicked on.
+                pauseButton("chat_right:continue", -1)
                 talk("shiro_shayzien")
                 expectComplete()
                 expectCarrying("coins", 8000)
