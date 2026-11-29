@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -100,6 +101,12 @@ constructor(
         onLocOpLabel(locTypes, Ew2Locs.press_lever, "Pull") { pullPressLever() }
 
         onOpLocU(Ew2Locs.broken_piping, Ew2Objs.pipe) { repairPiping() }
+        // The piping sits behind the catwalk railing's gap (elem2_rail_open: blockwalk, but
+        // blockrange=no): no tile passes the walk reach, so OSRS uses it across the rail. An ap
+        // trigger (range + line of sight) does that; "I can't reach that!" otherwise (EW2 runner).
+        onApLocU(Ew2Locs.broken_piping, Ew2Objs.pipe) {
+            if (isWithinApRange(it.loc, OVER_RAIL_RANGE)) repairPiping()
+        }
         onLocOpLabel(locTypes, Ew2Locs.water_lever, "Pull") { pullWaterLever() }
         onLocOpLabel(locTypes, Ew2Locs.corkscrew, "Turn") { turnCorkscrew() }
         onLocOpLabel(locTypes, Ew2Locs.fill_valve, "Turn") { turnValve(fill = true) }
@@ -108,6 +115,9 @@ constructor(
         for ((pin, varbit) in Ew2Locs.pins.zip(Ew2VarBits.cogs)) {
             for ((size, cog) in Ew2Objs.cogs.withIndex()) {
                 onOpLocU(pin, cog) { placeCog(varbit, size + 1) }
+                // Same for the fan pins on the wall across the walkway (the low pin's tile passes
+                // no walk reach).
+                onApLocU(pin, cog) { if (isWithinApRange(it.loc, OVER_RAIL_RANGE)) placeCog(varbit, size + 1) }
             }
         }
         for ((pin, cogs) in Ew2Locs.pinCogs.withIndex()) {
@@ -601,6 +611,8 @@ constructor(
         get() = Ew2Dialogue.dialogue
 
     companion object {
+        /** Use across a rail/gap: the adjacent tile, checked with line of sight. */
+        private const val OVER_RAIL_RANGE = 1
         const val STARTED = 1
         const val KEY = 2
         const val HATCH = 3
