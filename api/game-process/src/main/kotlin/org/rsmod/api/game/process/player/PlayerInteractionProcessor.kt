@@ -48,7 +48,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
 private val reachLogger = InlineLogger("CantReach")
 
 /** Targets already logged as REACH_REFUSED this run (deduped like NoopDetector). */
-private val reachRefused = HashSet<String>()
+private val reachRefused: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 private const val MAX_REACH_KEYS = 10_000
 
 public class PlayerInteractionProcessor
