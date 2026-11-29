@@ -1,0 +1,16 @@
+# Generated from the OSRS Wiki page "Transcript:Mori" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After The Ascent of Arceuus
+1	line	Player	Hello Mori.
+1	line	Mori	Hello there. Thank you for helping us, you are a good friend to the people of Arceuus.
+1	line	Player	It's not a problem. What brings you here?
+1	line	Mori	I come here quite often now. This is a nice quiet place for me to think and reflect. It's my way of remembering Thana.
+1	line	Player	I'll leave you in peace then.
+1	line	Mori	Thank you friend.
+1	action	end
+0	section	After A Kingdom Divided
+1	line	Player	Hello Mori.
+1	line	Mori	Hello there. Did you manage to get that device hidden?
+1	line	Player	Oh yes. Got it all done with no problems at all.
+1	line	Mori	Good. Hopefully Kourend will have no more issues with the Disciples of Yama.
+1	action	end

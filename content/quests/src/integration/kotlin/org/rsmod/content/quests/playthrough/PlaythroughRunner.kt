@@ -768,8 +768,19 @@ class PlaythroughRunner(
         with(scope) { player.teleport(stand) }
         scope.advance()
         if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
-        val diagnosis = clickNpc(npc, step.op)
+        val spell = step.spell
+        val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
         drive(step.options, step.expectDialogue) { diagnosis }
+    }
+
+    /** A spellbook spell cast on [npc], as the client's spell-on-npc targeting sends it. */
+    private fun castOnNpc(npc: Npc, spell: String): String {
+        val type = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(spell))]
+        val bound = deps.npcTInteractions.hasApTrigger(player, npc, type, -1, null) ||
+            deps.npcTInteractions.hasOpTrigger(player, npc, type, -1, null)
+        beginAction()
+        deps.npcTInteractions.interact(player, npc, type, -1, null)
+        return "${describe(npc)}: spell $spell trigger bound=$bound"
     }
 
     private fun interrupt(step: PlaythroughStep.Interrupt) {

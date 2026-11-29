@@ -1,0 +1,63 @@
+# Generated from the OSRS Wiki page "Transcript:Pagida" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Pagida	Hello there, what can I do for you?
+1	line	Player	I don't know, what can you do for me?
+1	line	Pagida	Well, I am somewhat of an expert in the field of magical traps.
+1	line	Player	Magical traps? What does that have to do with the Historical Archive?
+1	line	Pagida	A good question. The Archive is actually part of the Tower of Magic, and was repurposed many decades ago.
+1	line	Pagida	Unfortunately, we don't possess full understanding of the Tower of Magic and its many enchantments, so we often discover remnants of traps.
+1	line	Pagida	The task has fallen to me to investigate and study what we can of these enchantments in the hopes of understanding their magical power.
+1	option	What exactly is the Tower of Magic?
+2	line	Player	What exactly is the Tower of Magic?
+2	line	Pagida	The Tower of Magic is a uniquely enchanted building located just west of the library, though many levels and rooms are hidden from sight.
+2	line	Pagida	I have dedicated my life to studying the powerful enchantments that conceal the many levels of the Tower, though it proves difficult at times.
+2	line	Pagida	Is there anything else I can help you with?
+2	action	other
+1	option	Tell me about the history of the Tower
+2	line	Player	Tell me about the history of the Tower.
+2	line	Pagida	The Tower was constructed by King Rada III. We don't know exactly when, since dates were not recorded before the Twill Accord.
+2	line	Pagida	Following the rebellion of the five houses against King Rada III, the Council of Elders was formed. They used the Tower as a meeting place for the Council.
+2	line	Pagida	Since then, it has mostly been used as a residence by the various rulers of the kingdom, with each ruler using the Tower however they saw fit.
+2	line	Pagida	Eventually, after Kourend Castle was built, ownership of the Tower was passed over to Lord Arceuus.
+2	line	Pagida	Is there anything else I can help you with?
+2	action	other
+1	option	This room is part of the Tower?
+2	line	Player	This room is part of the Tower?
+2	line	Pagida	Indeed. During the invasion of the Wintertodt, it was feared that all of Kourend might be lost to the cold. In order to preserve the history of the kingdom, this archive was created during the fifth decade.
+2	line	Pagida	Unfortunately, as it is a former chamber of the Tower, and we do not fully understand the magic that conceals it, we often discover strange enchantments that we believe to be old traps.
+2	line	Pagida	Just recently we lost a scholar when she accidentally activated a portal and fell through it.
+2	line	Player	Was she okay?
+2	line	Pagida	Yes, she turned up a few days later, a little confused but physically fine. It happens every now and then, but most people turn up eventually.
+2	line	Player	I guess I'd better be careful then.
+2	line	Pagida	Just be cautious of walking into walls. Is there anything else I can help you with?
+2	action	other
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	During Tale of the Righteous
+1	line	Pagida	Hello there, what can I do for you?
+1	option	I don't know, what can you do for me?
+2	action	above
+1	option	I have a question about King Shayzien VII.
+2	line	Player	I have a question about King Shayzien VII.
+2	line	Pagida	What do you wish to know?
+2	line	Player	I'm trying to find out more about the expedition he ordered to Mount Quidamortem.
+2	line	Pagida	I'm afraid I don't have any information on that expedition. You're probably better off talking to one of the others.
+2	line	Pagida	I could tell you about the kings' work on the Tower of Magic though.
+2	cond	If the player is not an ironman:
+3	line	Player	Well it's either this or buying rubbish at the Grand Exchange, fire away.
+2	cond	If the player is an ironman:
+3	line	Player	Well it's either this or running around telling everyone I'm an Ironman.
+2	line	Pagida	During the time of King Shayzien VII, the Tower of Magic was the seat of power in Kourend. The king spent a lot of his time at the Tower, more than any other king.
+2	line	Pagida	In fact, he oversaw the construction of various new sections, most notably the prison.
+2	line	Player	When was this?
+2	line	Pagida	Well now that I think about it, it was around the same time as the expedition you were asking about. I doubt the two are connected though.
+2	line	Player	I see. Would it be possible to visit the prison?
+2	line	Pagida	Well the prison is abandoned and has been for many years so I suppose there's no harm in letting you see it.
+2	line	Pagida	Be aware that the magic in that part of the tower is a bit unstable so any items left in the prison will be lost. Would you like me to teleport you there now?
+2	option	Yes please.
+3	line	Pagida	Very well, prepare yourself.
+3	action	end
+2	option	No thanks.
+3	line	Pagida	I'll be here if you change your mind.
+3	action	end

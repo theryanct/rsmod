@@ -364,9 +364,11 @@ sealed class PlaythroughStep {
         val dz: Int,
         val options: List<String>,
         val expectDialogue: Boolean,
+        /** A spellbook component sym (`magic_spellbook:wind_strike`): cast it on the npc instead. */
+        val spell: String? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $npc from ($dx, $dz)"
+            get() = if (spell != null) "cast $spell on $npc from ($dx, $dz)" else "$op $npc from ($dx, $dz)"
     }
 
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
@@ -707,6 +709,15 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
     ) {
         steps += PlaythroughStep.NpcOpFrom(npc, op, dx, dz, options, expectDialogue)
+    }
+
+    /**
+     * Casts [spell] (a spellbook component sym, e.g. `magic_spellbook:wind_strike`) on the closest
+     * quest-spawned [npc], standing at its tile + ([dx], [dz]) first: the spell-on-npc (OpNpcT /
+     * ApNpcT) path, entered at NpcTInteractions like the use-item steps. The runes must be carried.
+     */
+    fun castOnNpcFrom(spell: String, npc: String, dx: Int, dz: Int, expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.NpcOpFrom(npc, "Cast", dx, dz, emptyList(), expectDialogue, spell)
     }
 
     /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */

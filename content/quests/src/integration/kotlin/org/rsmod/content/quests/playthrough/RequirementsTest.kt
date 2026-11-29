@@ -46,6 +46,14 @@ class RequirementsTest {
         check(BearYourSoulPlaythroughTest::class, "bear your soul aretha beside the altar")
 
     @Test
+    fun GameTestState.`ascent of arceuus`() =
+        check(
+            AscentOfArceuusPlaythroughTest::class,
+            "ascent of arceuus playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("hunter", 12)),
+        )
+
+    @Test
     fun GameTestState.`between a rock`() =
         check(
             BetweenARockPlaythroughTest::class,
@@ -148,6 +156,14 @@ class RequirementsTest {
         check(SpiritOfAdventurePlaythroughTest::class, "spirit of adventure playthrough")
 
     @Test
+    fun GameTestState.`tale of the righteous`() =
+        check(
+            TaleOfTheRighteousPlaythroughTest::class,
+            "tale of the righteous playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("strength", 16), skill("mining", 10)),
+        )
+
+    @Test
     fun GameTestState.`tears of guthix`() =
         check(
             TearsOfGuthixPlaythroughTest::class,
@@ -195,6 +211,14 @@ class RequirementsTest {
             "giant dwarf playthrough",
             later =
                 listOf(skill("crafting", 12), skill("firemaking", 16), skill("magic", 33), skill("thieving", 14)),
+        )
+
+    @Test
+    fun GameTestState.`the queen of thieves`() =
+        check(
+            QueenOfThievesPlaythroughTest::class,
+            "queen of thieves playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("thieving", 20)),
         )
 
     @Test

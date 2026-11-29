@@ -38,6 +38,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -135,7 +136,12 @@ constructor(
             onLocOpLabel(locTypes, up, "Climb-up") { climbLadder(it.coords.translate(-delta.first, -delta.second)) }
         }
 
-        for (fungus in HmLocs.fungi) onLocOpLabel(locTypes, fungus, "Pick") { pickFungus() }
+        for (fungus in HmLocs.fungi) {
+            onLocOpLabel(locTypes, fungus, "Pick") { pickFungus() }
+            // Reach sweep SEE-NOT-REACH (glowing_mushroom2 2781,4492): wall fungi picked from
+            // an adjacent tile with line of sight.
+            onLocApLabel(locTypes, fungus, "Pick") { pickFungus() }
+        }
         // The fungus has no cache iops and server objs don't get the client's default "Drop", so the
         // label bind found nothing (skilling review): bind op5 (Drop) directly, like Pets.
         if (!isHeldOpBound(HmObjs.glowing_fungus, 5)) onOpHeld5(HmObjs.glowing_fungus) { dropFungus() }

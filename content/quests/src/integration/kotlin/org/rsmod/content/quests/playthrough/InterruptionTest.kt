@@ -23,6 +23,7 @@ import org.rsmod.api.testing.GameTestState
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class InterruptionTest {
+    @Test fun GameTestState.`ascent of arceuus`() = sweep(AscentOfArceuusPlaythroughTest::class)
     @Test fun GameTestState.`bear your soul`() = sweep(BearYourSoulPlaythroughTest::class)
     @Test fun GameTestState.`between a rock`() = sweep(BetweenARockPlaythroughTest::class)
     @Test fun GameTestState.`crab quest`() = sweep(CrabQuestPlaythroughTest::class)
@@ -45,6 +46,8 @@ class InterruptionTest {
 
     @Test fun GameTestState.`spirit of adventure`() = sweep(SpiritOfAdventurePlaythroughTest::class)
 
+    @Test fun GameTestState.`tale of the righteous`() = sweep(TaleOfTheRighteousPlaythroughTest::class)
+
     @Test fun GameTestState.`tears of guthix`() = sweep(TearsOfGuthixPlaythroughTest::class)
     @Test fun GameTestState.`temple of ikov`() = sweep(TempleOfIkovPlaythroughTest::class)
 
@@ -57,6 +60,7 @@ class InterruptionTest {
     @Test fun GameTestState.`the garden of death`() = sweep(GardenOfDeathPlaythroughTest::class)
 
     @Test fun GameTestState.`the giant dwarf`() = sweep(GiantDwarfPlaythroughTest::class)
+    @Test fun GameTestState.`the queen of thieves`() = sweep(QueenOfThievesPlaythroughTest::class)
     @Test fun GameTestState.`the tourist trap`() = sweep(TouristTrapPlaythroughTest::class)
     @Test
     fun GameTestState.`zogre flesh eaters`() =
