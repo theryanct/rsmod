@@ -291,8 +291,13 @@ class UiPlaythroughTest {
                 talk(
                     "kw_butcher_lan",
                     at = LAN,
+                    // Carrying the knife adds its line: six options, so the way out is on page 2.
                     options =
-                        listOf("What do you know about the victim?", "Actually, I'll be back later."),
+                        listOf(
+                            "What do you know about the victim?",
+                            "More...",
+                            "Actually, I'll be back later.",
+                        ),
                 )
                 expectState(WritingsOnTheWall.DETECTIVE)
                 expectCarrying("wotw_knife_lands_end")
@@ -327,8 +332,7 @@ class UiPlaythroughTest {
                     "What do you know about the victim?",
                     "Did you see or hear anything around the time of the murder?",
                     "Do you know why someone would want the victim dead?",
-                    // His menu has six options; only the first five are shown, so "That's all
-                    // for now." is never offered and this is the way out.
+                    // No knife yet, so its line is hidden and all five fit on one page.
                     "Actually, I'll be back later.",
                 ),
         )
