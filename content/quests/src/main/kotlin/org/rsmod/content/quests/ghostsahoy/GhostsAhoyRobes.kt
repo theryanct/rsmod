@@ -9,6 +9,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -17,6 +18,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -407,45 +410,50 @@ constructor(
                         (manual || bit(GaVarBits.given_manual) != 0) &&
                         (robes || bit(GaVarBits.given_robes) != 0)
                 val amulet = carries(GaObjs.ghostspeak) || invTotal(worn, GaObjs.ghostspeak) > 0
+                // The Wiki's per-item branches each end in `initial` (the crone takes it and the chat
+                // goes on), so each carried item gets its own pass, then the "all three" ritual.
+                suspend fun handIn(cond: String, obj: ObjType, varbit: VarBitType) {
+                    val only = SimpleQuestHooks(conditions = mapOf(cond to { true }))
+                    runQuestSection(npc, dialogue, MATERIALS, only, GaNpcs.speakers)
+                    invDel(inv, obj)
+                    setBit(varbit, 1)
+                }
+                if (book) handIn("If the player has the Book of Haricanto:", GaObjs.book, GaVarBits.given_book)
+                if (manual) handIn("If the player has the translation manual:", GaObjs.manual, GaVarBits.given_manual)
+                if (robes) handIn("If the player has the robes of Necrovarus:", GaObjs.robes, GaVarBits.given_robes)
+                if (!allAfter) return@with
+                var glowed = false
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
-                                "If the player has the Book of Haricanto:" to { book },
-                                "If the player has the translation manual:" to { manual },
-                                "If the player has the robes of Necrovarus:" to { robes },
-                                "If the player gave all three materials to the Old crone:" to { allAfter },
+                                "If the player gave all three materials to the Old crone:" to { true },
                                 "If the player does not have the amulet of ghostspeak:" to { !amulet },
                                 "If the player has the amulet of ghostspeak:" to { amulet },
-                            )
+                            ),
+                        boxes =
+                            mapOf(
+                                "The ghostspeak amulet emits a green glow from its gem." to {
+                                    glowed = true
+                                    false
+                                }
+                            ),
                     )
-                runQuestSection(
-                    npc,
-                    dialogue,
-                    "Talking to the Old crone with the materials",
-                    hooks,
-                    GaNpcs.speakers,
-                )
-                if (book) {
-                    invDel(inv, GaObjs.book)
-                    setBit(GaVarBits.given_book, 1)
+                // Enchanted with the glow; otherwise (no amulet, or closed before it) the materials
+                // stay given and the ritual replays next time.
+                commitOnClose({
+                    if (glowed) {
+                        val where = if (invTotal(worn, GaObjs.ghostspeak) > 0) worn else inv
+                        invReplace(where, GaObjs.ghostspeak, 1, GaObjs.ghostspeak_enchanted)
+                        setGaState(GhostsAhoy.ENCHANTED)
+                    } else {
+                        setGaState(GhostsAhoy.MATERIALS_GIVEN)
+                    }
+                }) {
+                    runQuestSection(npc, dialogue, MATERIALS, hooks, GaNpcs.speakers)
                 }
-                if (manual) {
-                    invDel(inv, GaObjs.manual)
-                    setBit(GaVarBits.given_manual, 1)
-                }
-                if (robes) {
-                    invDel(inv, GaObjs.robes)
-                    setBit(GaVarBits.given_robes, 1)
-                }
-                if (!allAfter) return@with
-                if (!amulet) {
-                    setGaState(GhostsAhoy.MATERIALS_GIVEN)
-                    return@with
-                }
-                val where = if (invTotal(worn, GaObjs.ghostspeak) > 0) worn else inv
-                invReplace(where, GaObjs.ghostspeak, 1, GaObjs.ghostspeak_enchanted)
-                setGaState(GhostsAhoy.ENCHANTED)
             }
+
+        private const val MATERIALS = "Talking to the Old crone with the materials"
     }
 }

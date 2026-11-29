@@ -11,10 +11,13 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -79,6 +82,10 @@ constructor(
     private suspend fun ProtectedAccess.talkVelorina(npc: Npc) {
         val state = gaState()
         when {
+            state == 0 && !(player.isQuestComplete(PRIEST_IN_PERIL) && player.isQuestComplete(RESTLESS_GHOST)) ->
+                // Wiki: Priest in Peril and The Restless Ghost are needed to start (the 25 Agility
+                // and 20 Cooking are not).
+                mes("You need to have completed Priest in Peril and The Restless Ghost to start this quest.") // Authored (not Wiki).
             state == 0 -> {
                 var start = false
                 val hooks = ghostHooks(options = mapOf("Yes." to { start = true }))

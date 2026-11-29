@@ -426,14 +426,17 @@ constructor(
             )
             return
         }
+        // Wiki: only three bloated toads may be carried; a fourth isn't caught (no gas used).
+        if (invTotal(inv, BcObjs.bloated_toad) >= MAX_TOADS) {
+            mes("You can't carry any more bloated toads.") // Authored (not Wiki).
+            return
+        }
         runQuestSection(null, dialogue, "Getting a bloated toad")
         invReplace(inv, charged, 1, BcObjs.bellowsAfter.getValue(charged))
         npcRepo.del(toad, TOAD_RESPAWN)
         mes("You manage to catch the toad and inflate it with the swamp gas.")
-        if (invTotal(inv, BcObjs.bloated_toad) < MAX_TOADS) {
-            invAdd(inv, BcObjs.bloated_toad)
-            mes("You add the bloated toad to you inventory.")
-        }
+        invAdd(inv, BcObjs.bloated_toad)
+        mes("You add the bloated toad to you inventory.")
     }
 
     /* The bait and the hunt */

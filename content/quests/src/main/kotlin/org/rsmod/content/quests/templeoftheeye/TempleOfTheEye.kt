@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -89,7 +90,7 @@ constructor(
                     talkMage(it)
                 }
             }
-            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN }) {
+            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN || state == TEA }) {
                 talkTeaSeller(it)
             }
             register(npcTypes, TeNpcs.dark_mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS..INCANTATION }) {
@@ -143,6 +144,7 @@ constructor(
     private fun ProtectedAccess.invHooks(
         extra: Map<String, () -> Boolean> = emptyMap(),
         options: Map<String, suspend () -> Unit> = emptyMap(),
+        extraBoxes: Map<String, suspend () -> Boolean> = emptyMap(),
     ) =
         SimpleQuestHooks(
             options = options,
@@ -170,13 +172,13 @@ constructor(
                     "If the player did not ask \"Who are you?\":" to { true },
                 ) + extra,
             boxes =
-                mapOf(
+                mapOf<String, suspend () -> Boolean>(
                     "Persten hands you the amulet." to { give(TeObjs.amulet); false },
                     "Persten hands you an amulet." to { give(TeObjs.amulet); false },
                     "The Tea Seller hands you a strong cup of tea." to { give(TeObjs.tea); false },
                     "The Dark Mage hands you an incantation." to { give(TeObjs.incantation); false },
                     "Persten hands you a copy of the incantation." to { give(TeObjs.incantation); false },
-                ),
+                ) + extraBoxes,
         )
 
     /* Wizard Persten (Al Kharid) and the Mage of Zamorak */
@@ -197,8 +199,23 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten again", invHooks())
             state == INCANTATION -> {
                 var teleport = false
-                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
-                runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
+                var handed = false
+                // She takes the amulet back (or, if it was lost, keeps the one she found).
+                val hooks =
+                    invHooks(
+                        options = mapOf("Yes." to { teleport = true }),
+                        extraBoxes =
+                            mapOf(
+                                "You give the amulet back to Persten." to {
+                                    invDel(inv, TeObjs.amulet)
+                                    handed = true
+                                    false
+                                }
+                            ),
+                    )
+                commitOnClose({ if (handed) setState(TOWER) }) {
+                    runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
+                }
                 setState(TOWER)
                 if (teleport) telejump(TOWER_BASEMENT)
             }
@@ -248,6 +265,7 @@ constructor(
             ),
         )
         give(TeObjs.tea)
+        if (state == SHOWN) setState(TEA)
     }
 
     /* The Abyss */
@@ -313,17 +331,18 @@ constructor(
                 setBit(TeVarBits.pre_story, 1)
             }
             state == SEDRIDOR && seen -> {
+                // His menu first; the number is asked after "Oh? Do tell." (Wiki).
+                val section = "Talking to Traiborn after seeing all three riddles"
+                val guess = "I think I know what a thingummywut is!"
+                var guessing = false
+                runQuestSection(npc, dialogue, section, SimpleQuestHooks(options = mapOf(guess to { guessing = true })))
+                if (!guessing) return
                 val answer = countDialog("Enter amount:")
-                val hooks =
-                    SimpleQuestHooks(
-                        conditions =
-                            mapOf(
-                                "If the input is 11:" to { answer == RIDDLE_ANSWER },
-                                "If the input is any other number:" to { answer != RIDDLE_ANSWER },
-                            ),
-                        rewrites = { it.replace("[number]", answer.toString()) },
-                    )
-                runQuestSection(npc, dialogue, "Talking to Traiborn after seeing all three riddles", hooks)
+                val cond = if (answer == RIDDLE_ANSWER) "If the input is 11:" else "If the input is any other number:"
+                val nodes =
+                    dialogue.branch(section, guess).filterIsInstance<QuestDialogue.Node.Cond>().firstOrNull { it.text == cond }?.children.orEmpty()
+                val hooks = SimpleQuestHooks(rewrites = { it.replace("[number]", answer.toString()) })
+                startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
                 if (answer == RIDDLE_ANSWER) setState(RIDDLE)
             }
             state == SEDRIDOR -> runQuestSection(npc, dialogue, "Talking to Traiborn again")

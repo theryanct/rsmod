@@ -106,6 +106,8 @@ constructor(
             register(npcTypes, FtNpcs.godfather, FAIRYTALE_I, wants = { state in GODFATHER until COMPLETE }) {
                 talkGodfather(it)
             }
+            // The world spawns the op-less `fairy_godfather_multi` base; clicks arrive on its id.
+            forwardBase(npcTypes, FtNpcs.godfather_multi, FtNpcs.godfather)
             register(npcTypes, FtNpcs.nuff, FAIRYTALE_I, wants = { wantsNuff() }) { talkNuff(it) }
             register(npcTypes, FtNpcs.zandar, FAIRYTALE_I, wants = { state == LIST }) { talkZandar(it) }
             register(npcTypes, FtNpcs.malignius, FAIRYTALE_I, wants = { state >= ZANDAR }) {
@@ -640,6 +642,7 @@ constructor(
 internal object FtNpcs : NpcReferences() {
     val martin = find("martin_the_master_farmer")
     val godfather = find("fairy_godfather")
+    val godfather_multi = find("fairy_godfather_multi")
     val rocco = find("fairy_henchman2")
     val nuff = find("fairy_nuff")
     val zandar = find("zandar_horfyre")
