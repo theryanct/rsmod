@@ -306,6 +306,12 @@ class PlaythroughRunner(
             if (now != value) lost += "stat $stat $value -> $now"
         }
         if (after.coords != before.coords) lost += "coords ${before.coords} -> ${after.coords}"
+        // String varps are not persisted at all yet (no table; V12 reserved for devops): any
+        // quest that starts using one fails here until persistence is built.
+        for ((varp, value) in before.strVars) {
+            val now = after.strVars[varp]
+            if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
+        }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
 
         val dropped = before.tempVarps.filterValues { it != 0 }.keys.map(::varpName)
@@ -326,6 +332,7 @@ class PlaythroughRunner(
         val tempInvs: Map<String, List<String>>,
         val stats: Map<String, String>,
         val coords: CoordGrid,
+        val strVars: Map<Int, String>,
     )
 
     private fun snapshot(player: Player): Snapshot {
@@ -357,6 +364,7 @@ class PlaythroughRunner(
             tempInvs = tempInvs,
             stats = stats,
             coords = player.coords,
+            strVars = HashMap(player.strVars.backing),
         )
     }
 
