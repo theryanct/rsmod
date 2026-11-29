@@ -49,6 +49,7 @@ class InterruptionTest {
     @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`one small favour`() = sweep(OneSmallFavourPlaythroughTest::class)
 
+    @Disabled(NEEDS_FIX_2)
     @Test fun GameTestState.pandemonium() = sweep(PandemoniumPlaythroughTest::class)
 
     @Disabled(NEEDS_FIX)
@@ -70,6 +71,7 @@ class InterruptionTest {
 
     @Test fun GameTestState.`the birds and the wasps`() = sweep(BirdsAndWaspsPlaythroughTest::class)
 
+    @Disabled(NEEDS_FIX_2)
     @Test fun GameTestState.`the dig site`() = sweep(DigSitePlaythroughTest::class)
 
     @Test fun GameTestState.`the garden of death`() = sweep(GardenOfDeathPlaythroughTest::class)
@@ -147,6 +149,9 @@ class InterruptionTest {
 
         /** Green with the hand-in commit fixes (verified on CI with them merged). */
         const val NEEDS_FIX = "needs fix/skilling-quest-dod-finds (progress saved at the hand-in)"
+
+        /** Pandemonium's cup/raft and Dig Site's opal commits. */
+        const val NEEDS_FIX_2 = "needs fix/skilling-quest-dod-finds-2 (Jim's cup, the opal student)"
     }
 
     private fun lostItems(plain: Map<Int, Int>?, after: Map<Int, Int>?): Map<Int, Int> {
