@@ -6,6 +6,7 @@ import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.interact.NpcUInteractions
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onOpNpcT
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.plugin.scripts.PluginScript
@@ -17,6 +18,13 @@ private constructor(private val interactions: NpcUInteractions, private val objT
     PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpcT(components.inv_items) { opNpcU(it) }
+        // As LocUOpScript: bridge the ap too, so onApNpcU scripts run (no script: apRange(-1)).
+        onApNpcT(components.inv_items) { apNpcU(it) }
+    }
+
+    private suspend fun ProtectedAccess.apNpcU(ap: NpcTDefaultEvents.Ap) {
+        val objType = ap.objType?.let(objTypes::get) ?: return apRange(-1)
+        interactions.interactAp(this, ap.npc, inv, ap.comsub, objType)
     }
 
     private suspend fun ProtectedAccess.opNpcU(op: NpcTDefaultEvents.Op) {
