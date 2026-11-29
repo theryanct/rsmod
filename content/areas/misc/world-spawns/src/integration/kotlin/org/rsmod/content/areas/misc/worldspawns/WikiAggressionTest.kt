@@ -1,75 +1,101 @@
 package org.rsmod.content.areas.misc.worldspawns
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.huntmodes
-import org.rsmod.api.script.onAiOpPlayer2
+import org.rsmod.api.hit.plugin.hit_queues
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcWanderRules
-import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Wiki-aggressive npcs hunt players (Ryan 2026-11-29: at combat ~40s the level-64 wolves south of
- * West Ardougne, by the Khazard warlord, ignored him; nothing in the cache sets a hunt mode). The
- * OSRS rule: an aggressive npc attacks a player whose combat level is at most twice its own.
- * Uses the real cache types + aggressive_npcs.tsv through [WikiAggression.apply]; an attack is the
- * npc's op2 (Attack) on the player reaching the AI script.
+ * Wiki-aggressive npcs hunt players and their hits land (Ryan 2026-11-29: at combat ~40s the
+ * level-64 wolves south of West Ardougne, by the Khazard warlord, ignored him; nothing in the
+ * cache sets a hunt mode). OSRS rule: an aggressive npc attacks a player whose combat level is at
+ * most twice its own. Real cache types + aggressive_npcs.tsv ([WikiAggression.apply]), the real
+ * NvP combat script, the real map: each npc starts 3+ tiles from the player on open ground south
+ * of Ardougne, walks up (melee) or casts from range (magic) and the hit reaches the player's hit
+ * queue (recorded, then processed as normal).
+ *
+ * Each test uses its own spot: the collision map is shared by every test in the JVM and npcs from
+ * an earlier test stay on it (their block-walk flags), which is what stopped the level-64 wolf
+ * short of the player on the shared tile.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WikiAggressionTest {
     @Test
-    fun GameTestState.`level 64 wolf attacks a level 40 player in hunt range`() =
-        runGameTest(AttackRecorder::class) {
+    fun GameTestState.`level 64 wolf walks up to a level 40 player and hits`() =
+        runGameTest(NVP_COMBAT, HitRecorder::class) {
             val wolf = aggressiveType("wolf")
             assertTrue(wolf.vislevel * 2 >= 40, "wolf level ${wolf.vislevel}")
-            val npc = huntSetup(wolf, playerLevel = 40)
-            assertAttacks(npc, player)
+            val npc = huntSetup(wolf, CoordGrid(2465, 3272), gap = 3, playerLevel = 40)
+            assertHitLands(npc)
             // constant_melee keeps hunting after a fight (cowardly would stop until respawn).
             assertTrue(npc.huntRange > 0, "wolf stopped hunting after its first target")
         }
 
     @Test
-    fun GameTestState.`level 92 greater demon attacks a level 45 player in hunt range`() =
-        runGameTest(AttackRecorder::class) {
+    fun GameTestState.`level 92 greater demon walks up to a level 45 player and hits`() =
+        runGameTest(NVP_COMBAT, HitRecorder::class) {
             val demon = aggressiveType("greater_demon")
             assertTrue(demon.vislevel in 80..120, "greater demon level ${demon.vislevel}")
-            val npc = huntSetup(demon, playerLevel = 45)
-            assertAttacks(npc, player)
+            val npc = huntSetup(demon, CoordGrid(2445, 3272), gap = 3, playerLevel = 45)
+            assertHitLands(npc)
         }
 
     @Test
-    fun GameTestState.`level 25 wolf attacks a player at exactly twice its level`() =
-        runGameTest(AttackRecorder::class) {
+    fun GameTestState.`level 25 wolf hits a player at exactly twice its level`() =
+        runGameTest(NVP_COMBAT, HitRecorder::class) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
-            val npc = huntSetup(wolf, playerLevel = wolf.vislevel * 2)
-            assertAttacks(npc, player)
+            val npc =
+                huntSetup(wolf, CoordGrid(2455, 3264), gap = 3, playerLevel = wolf.vislevel * 2)
+            assertHitLands(npc)
         }
 
     @Test
     fun GameTestState.`level 25 wolf ignores a player over twice its level`() =
-        runGameTest(AttackRecorder::class) {
+        runGameTest(NVP_COMBAT, HitRecorder::class) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
             // One over 2x: left alone (no tolerance timer; the 2x rule alone).
-            huntSetup(wolf, playerLevel = wolf.vislevel * 2 + 1)
+            val level = wolf.vislevel * 2 + 1
+            val npc = huntSetup(wolf, CoordGrid(2442, 3265), gap = 3, playerLevel = level)
             advance(ticks = HUNT_TICKS)
-            assertTrue(attacks.isEmpty(), "attacked a player over 2x its level: $attacks")
+            assertTrue(hits.isEmpty(), "hit a player over 2x its level: $hits")
+            assertEquals(null, npc.interaction, "targeted a player over 2x its level")
             restoreWander()
+        }
+
+    @Test
+    fun GameTestState.`aggressive dark wizard casts at a level 30 player from range`() =
+        runGameTest(NVP_COMBAT, HitRecorder::class) {
+            val wizard = aggressiveType("bearded_dark_wizard")
+            assertTrue(wizard.vislevel * 2 >= 30, "dark wizard level ${wizard.vislevel}")
+            assertTrue(wizard.attackRange > 1, "dark wizard attack range ${wizard.attackRange}")
+            val start = CoordGrid(2475, 3264)
+            val ranged = huntmodes.constant_ranged.id
+            val npc = huntSetup(wizard, start, gap = 4, playerLevel = 30, mode = ranged)
+            assertHitLands(npc)
+            // A caster fights from its attack range: it never had to walk up to melee distance.
+            assertTrue(
+                npc.coords.chebyshevDistance(player.coords) > 1,
+                "dark wizard walked into melee range (${npc.coords} vs ${player.coords})",
+            )
         }
 
     private fun GameTestState.aggressiveType(name: String): UnpackedNpcType {
@@ -79,39 +105,44 @@ class WikiAggressionTest {
         return types.first { it.internalName == name }
     }
 
-    private fun GameTestScope.huntSetup(type: UnpackedNpcType, playerLevel: Int): Npc {
-        attacks.clear()
-        // The test loads the real map: stand on a real wolf spawn tile south of West Ardougne
-        // (2465,3272, open ground a size-2 npc fits on), not inside Lumbridge castle's walls.
-        val npcCoords = CoordGrid(0, 38, 51, 33, 8)
-        // Right beside the npc's east edge: this tests the hunt (the npc picks the player and
-        // runs op2), not routing. At 3 tiles the size-2 level-64 wolf targeted the player
-        // (OpPlayer2, op trigger) but never stepped the last tile on this map spot.
-        val playerCoords = npcCoords.translate(type.size, 0)
-        allocZoneCollision(npcCoords)
-        allocZoneCollision(playerCoords)
+    private fun GameTestScope.huntSetup(
+        type: UnpackedNpcType,
+        npcCoords: CoordGrid,
+        gap: Int,
+        playerLevel: Int,
+        mode: Int = huntmodes.constant_melee.id,
+    ): Npc {
+        hits.clear()
+        // `gap` free tiles between the npc's east edge and the player.
+        val playerCoords = npcCoords.translate(type.size + gap, 0)
+        for (dx in -8..16 step 8) for (dz in -8..8 step 8) {
+            allocZoneCollision(npcCoords.translate(dx, dz))
+        }
         player.placeAt(playerCoords)
         player.appearance.combatLevel = playerLevel
-        // Hold the npc on its spawn tile: a Wiki wander range (WikiWanderRanges) can walk it out
-        // of hunt range during the single-way combat delay. Restored by restoreWander().
+        // Hold the npc on its spawn tile until it hunts: a Wiki wander range (WikiWanderRanges)
+        // could walk it away first. Restored by restoreWander().
         wanderBefore[type.id] = NpcWanderRules.wanderRange(type.id, type.wanderRange)
         NpcWanderRules.setWanderRange(type.id, 0)
         val npc = spawnNpc(npcCoords, type)
         // Hunt pauses while no client observes the npc; the test has no npc-info client.
         npc.infoProtocol = ObservedNpcInfo
-        assertEquals(huntmodes.constant_melee.id, npc.huntMode, "${type.internalName} hunt mode")
-        assertTrue(npc.huntRange >= 3, "${type.internalName} hunt range ${npc.huntRange}")
+        assertEquals(mode, npc.huntMode, "${type.internalName} hunt mode")
+        assertTrue(npc.huntRange > gap, "${type.internalName} hunt range ${npc.huntRange}")
         return npc
     }
 
-    private fun GameTestScope.assertAttacks(npc: Npc, target: Player) {
-        advanceUntil({ attacks.isNotEmpty() }, timeoutTicks = HUNT_TICKS) {
-            "${npc.type.internalName} (level ${npc.type.vislevel}) never attacked a level " +
-                "${target.combatLevel} player: npc at ${npc.coords} mode=${npc.mode} " +
+    private fun GameTestScope.assertHitLands(npc: Npc) {
+        val hpBefore = player.hitpoints
+        advanceUntil({ hits.isNotEmpty() }, timeoutTicks = HUNT_TICKS) {
+            "${npc.type.internalName} (level ${npc.type.vislevel}) never hit a level " +
+                "${player.combatLevel} player: npc at ${npc.coords} mode=${npc.mode} " +
                 "interaction=${npc.interaction} huntRange=${npc.huntRange} " +
-                "huntClock=${npc.huntClock} size=${npc.type.size}, player at ${target.coords}"
+                "size=${npc.type.size}, player at ${player.coords}"
         }
-        assertEquals(target, attacks.first())
+        val hit = hits.first()
+        assertTrue(hit.isFromNpc, "hit not from an npc: $hit")
+        assertEquals(hpBefore - hit.damage, player.hitpoints, "hit ${hit.damage} not applied")
         restoreWander()
     }
 
@@ -124,21 +155,27 @@ class WikiAggressionTest {
         override fun isActive(): Boolean = true
     }
 
-    /** Records every op2 (Attack) an aggressive test npc lands on a player. */
-    class AttackRecorder @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+    /** Stands in for PlayerHitScript: records each queued hit as it lands, then applies it. */
+    class HitRecorder : PluginScript() {
         override fun ScriptContext.startup() {
-            for (name in TEST_NPCS) {
-                val type = npcTypes.values.first { it.internalName == name }
-                onAiOpPlayer2(type) { attacks += it.target }
+            onPlayerQueueWithArgs<Hit>(hit_queues.standard) {
+                hits += it.args
+                processQueuedHit(it.args)
             }
         }
     }
 
     private companion object {
-        /** Past the single-way `lastcombat` delay on a fresh map clock, plus walking 2 tiles. */
-        const val HUNT_TICKS = 40
-        val TEST_NPCS = listOf("wolf", "greater_demon", "pack_wolf_whiter")
-        val attacks = mutableListOf<Player>()
+        /** Past the single-way `lastcombat` delay on a fresh map clock, the walk and the swing. */
+        const val HUNT_TICKS = 60
+
+        /** NvPCombatScript is internal to api:combat:combat-scripts; load it by name. */
+        @Suppress("UNCHECKED_CAST")
+        val NVP_COMBAT =
+            Class.forName("org.rsmod.api.combat.scripts.NvPCombatScript").kotlin
+                as kotlin.reflect.KClass<out PluginScript>
+
+        val hits = mutableListOf<Hit>()
         val wanderBefore = HashMap<Int, Int>()
     }
 }
