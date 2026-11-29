@@ -15,7 +15,14 @@ import org.rsmod.server.shared.PluginConstants
  */
 internal object StrictScripts {
     /** Scripts that can't coexist in a test world, with why (class name -> reason). */
-    val EXCLUDED: Map<String, String> = emptyMap()
+    val EXCLUDED: Map<String, String> =
+        mapOf(
+            // These need bindings from the excluded infrastructure modules below (round 7:
+            // "No injectable constructor for type NetworkService<Player>").
+            "org.rsmod.api.net.rsprot.NetworkScript" to "starts the network service (NetworkModule; test clients are capture clients)",
+            "org.rsmod.api.realm.config.updater.RealmConfigUpdaterScript" to "realm config updates (RealmConfigUpdaterModule; test realm)",
+            "org.rsmod.content.other.commands.RealmConfigCommands" to "admin realm-config commands (GameDbManager / RealmConfigUpdater: no db, test realm)",
+        )
 
     /**
      * Server infrastructure PluginModules a test world must not install (class name -> reason);
