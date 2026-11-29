@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -52,7 +51,6 @@ class VampyreSlayerPlaythroughTest {
      * another beer. Fix: grant the stake/state in a `finally` (as KnightsSword / Doric do), or
      * take the beer at the stake box.
      */
-    @Disabled("Vampyre Slayer: closing at Dr Harlow's beer box loses the beer, no stake")
     @Test
     fun GameTestState.`vampyre slayer close the beer hand-in then talk again`() =
         runPlaythrough(
