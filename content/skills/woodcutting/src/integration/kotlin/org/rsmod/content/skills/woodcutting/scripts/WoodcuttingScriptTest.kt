@@ -72,6 +72,8 @@ class WoodcuttingScriptTest {
         runGameTest(Woodcutting::class) {
             // Noted gathering defaults ON; these tests check unnoted logs.
             player.setFeature(Feature.NotedGathering, false)
+            // Auto-resume would re-chop the respawned tree back into a stump.
+            player.setFeature(Feature.AutoResumeGathering, false)
             // A chance-depleting level-1 tree (not one on a despawn timer).
             val type = findLocType(content.tree) {
                 it.treeLevelReq == 1 && !it.hasParam(params.despawn_time) && it.hasParam(params.deplete_chance)
