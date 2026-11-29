@@ -46,6 +46,9 @@ private constructor(
     /** [title]'s nodes without recording a lookup (null when there is no such section). */
     public fun peek(title: String): List<Node>? = sections[title]
 
+    /** Every section title, in transcript order. */
+    public fun titles(): List<String> = sections.keys.toList()
+
     /**
      * The nodes under [section]'s first option labelled [option] (searched depth-first), for when
      * a conversation starts mid-menu (e.g. an item used on an npc whose Talk-to another module

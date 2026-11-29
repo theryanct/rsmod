@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import java.io.File
+import java.lang.reflect.Modifier
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -204,7 +205,9 @@ class SharedNpcTalkTest {
                         Playthrough(
                             quests.first(),
                             scripts,
-                            listOf(PlaythroughStep.Probe("menu rules $npc") { lines += sweepNpc(npc, quests.toList()) }),
+                            listOf(PlaythroughStep.Probe("menu rules $npc") {
+                                lines += sweepNpc(npc, quests.toList(), npc in defaultPkg)
+                            }),
                         )
                     )
                 }
@@ -236,13 +239,13 @@ class SharedNpcTalkTest {
     }
 
     /** One report row per quest on [npc]: OK, SKIP or FAIL with each wrong state. */
-    private fun PlaythroughProbe.sweepNpc(npc: String, quests: List<QuestDef>): List<String> {
+    private fun PlaythroughProbe.sweepNpc(npc: String, quests: List<QuestDef>, hasDefault: Boolean): List<String> {
         for (quest in BuiltQuests.all) if (quest !in quests) runCatching { setState(quest, quest.complete) }
         maxStats()
         val rows = ArrayList<String>()
         for (quest in quests) {
             val restOn = quests.filter { it != quest }
-            val states = declaredQuestStates(quest, packageScripts(quest.definedIn))
+            val states = questStates(quest)
             val problems = ArrayList<String>()
             val notes = ArrayList<String>()
             var anySection = false
@@ -257,7 +260,11 @@ class SharedNpcTalkTest {
                 }
                 val offered =
                     quest.name in dispatch.offered || (dispatch.offered.isEmpty() && dispatch.ran == quest.name)
-                if (dispatch.offered.isEmpty() && dispatch.ran == null) problems += "$state: Talk-to runs nothing"
+                // Only an npc with no QuestTalk default anywhere is really silent (the default may
+                // live in a module this probe doesn't load, e.g. generic shops).
+                if (dispatch.offered.isEmpty() && dispatch.ran == null && !hasDefault) {
+                    problems += "$state: Talk-to runs nothing"
+                }
                 val truncated = dispatch.offered.size >= MENU_MAX && quest.name !in dispatch.offered
                 val walk = walkForced(npc, quest, STAGE_PATHS, restore)
                 val own =
@@ -265,7 +272,8 @@ class SharedNpcTalkTest {
                         d.origin == quest.definedIn || d.origin.startsWith(quest.definedIn + ".")
                     }
                 if (own.isNotEmpty()) anySection = true
-                val stage = own.filter { (_, title) -> !isSmallTalk(title) && !isPostQuest(quest, title) }
+                val post = own.filter { (d, title) -> isPostQuest(quest, d, title) }
+                val stage = own.filter { it !in post && !isSmallTalk(it.second) }
                 val signal = stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) }
                 // No start menu/action in the transcript: does a deeper path start it?
                 val starts =
@@ -275,16 +283,23 @@ class SharedNpcTalkTest {
                 val expected =
                     when {
                         state == 0 -> starts
-                        state >= quest.complete -> own.any { (_, title) -> isPostQuest(quest, title) }
+                        state >= quest.complete -> post.isNotEmpty()
                         else -> stage.isNotEmpty()
                     }
                 val seen = own.map { it.second }.distinct().take(3).joinToString(" | ").ifEmpty { "no section" }
                 when {
                     offered == expected -> {}
-                    state >= quest.complete && !offered -> notes += "$state: post-quest not offered"
                     truncated && expected -> notes += "$state: menu full, dropped"
+                    state >= quest.complete && !offered -> notes += "$state: post-quest not offered"
+                    // An item gate ("Without a ghostspeak amulet") hides what the npc says next.
+                    state >= quest.complete && own.isNotEmpty() && own.all { GATE.containsMatchIn(it.second.lowercase()) } ->
+                        notes += "$state: offered behind a gate ($seen)"
                     offered -> problems += "$state: offered, nothing for it ($seen)"
-                    else -> problems += "$state: hidden, has '$seen'"
+                    // Hidden counts only with proof the npc has this stage: it starts Q, or a path
+                    // moves Q on. A forced handler's fallback section alone isn't (Arhein's
+                    // "After submitting the weather report" at every One Small Favour state).
+                    state == 0 || walk.moved -> problems += "$state: hidden, has '$seen'"
+                    else -> notes += "$state: maybe hidden ('$seen')"
                 }
             }
             val tag = "$npc\t${quest.name}"
@@ -299,10 +314,42 @@ class SharedNpcTalkTest {
         return rows
     }
 
+    /**
+     * [quest]'s states: 0, complete and the public Int constants in its package's scripts
+     * (private ones are counts, prices and bit masks: Priest in Peril's ESSENCE_NEEDED = 50).
+     */
+    private fun questStates(quest: QuestDef): List<Int> {
+        val found = sortedSetOf(0, quest.complete)
+        for (script in packageScripts(quest.definedIn)) {
+            for (cls in listOf(script.java) + script.java.declaredClasses.toList()) {
+                for (field in cls.declaredFields) {
+                    val mods = field.modifiers
+                    if (!Modifier.isStatic(mods) || !Modifier.isFinal(mods) || Modifier.isPrivate(mods)) continue
+                    if (field.type != Int::class.javaPrimitiveType) continue
+                    val value = runCatching { field.isAccessible = true; field.getInt(null) }.getOrNull()
+                    if (value != null && value in 1..quest.complete) found += value
+                }
+            }
+        }
+        return found.toList()
+    }
+
     private fun isSmallTalk(title: String): Boolean = SMALL_TALK.containsMatchIn(title.lowercase())
 
-    /** Q's own post-quest section: generic ("Post-quest", "after the quest") or naming Q itself. */
-    private fun isPostQuest(quest: QuestDef, title: String): Boolean {
+    /**
+     * Q's own post-quest section: generic ("Post-quest", "after the quest"), naming Q itself, a
+     * lost-item reclaim, or an npc subsection under a "Post-quest" heading (Ghosts Ahoy's
+     * "Old crone", Monkey Madness I's "King Narnode").
+     */
+    private fun isPostQuest(quest: QuestDef, dialogue: QuestDialogue, title: String): Boolean {
+        if (isPostTitle(quest, title)) return true
+        val titles = dialogue.titles()
+        val at = titles.indexOf(title)
+        val header = titles.indexOfFirst { isPostTitle(quest, it) && dialogue.peek(it).isNullOrEmpty() }
+        return header in 0 until at
+    }
+
+    private fun isPostTitle(quest: QuestDef, title: String): Boolean {
         val t = title.lowercase()
         if (POST_GENERIC.containsMatchIn(t)) return true
         val rest = POST_NAMED.find(t)?.groupValues?.get(2) ?: return false
@@ -446,7 +493,10 @@ class SharedNpcTalkTest {
         val SMALL_TALK =
             Regex("standard dialogue|^standard|small ?talk|general dialogue|^general|trad(e|es|ing|er)\\b|shop|generic")
         val POST_GENERIC =
-            Regex("post[- ]?quest|after (the )?quest\\b|quest complet|\\(completed\\)|after quest completion")
+            Regex("post[- ]?quest|after (the )?quest\\b|quest complet|\\(completed\\)|after quest completion|after losing")
+
+        /** An item-gate section: what the npc says next needs an item the probe doesn't carry. */
+        val GATE = Regex("^without|without (a|an|the) |after losing")
         val POST_NAMED = Regex("after (finishing|completing|having completed|the completion of|completion of) (.+)")
 
         /** Option paths walked per default per state to find one that moves the quest. */
