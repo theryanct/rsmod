@@ -568,7 +568,7 @@ constructor(
         val phrase = List(rng.of(1, 6)) { AFFLICTED_WORDS[rng.of(AFFLICTED_WORDS.size)] }.joinToString(" ")
         startDialogue(npc) {
             chatNpc(neutral, phrase)
-            chatNpc(neutral, "<col=0000ff>~ This person doesn't make any sense at all. ~</col>")
+            chatNpc(neutral, "<col=0000ff>~ This person doesn't make any sense at all. ~</col>") // wiki: Afflicted
         }
     }
 

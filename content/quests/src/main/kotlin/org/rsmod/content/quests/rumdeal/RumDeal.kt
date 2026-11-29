@@ -219,8 +219,8 @@ constructor(
             startDialogue(npc) {
                 chatPlayer(neutral, "Hello there!")
                 chatNpc(neutral, "Mornin'.")
-                chatPlayer(neutral, "Got any quests?")
-                chatNpc(neutral, "I may have a quest, but you don't look like you'd be able to handle the kind of monsters I have problems with.")
+                chatPlayer(neutral, "Got any quests?") // wiki: Pirate Pete
+                chatNpc(neutral, "I may have a quest, but you don't look like you'd be able to handle the kind of monsters I have problems with.") // wiki: Pirate Pete
             }
             return
         }
@@ -271,17 +271,17 @@ constructor(
     private suspend fun ProtectedAccess.peteLift(npc: Npc, island: Boolean) {
         var go = false
         startDialogue(npc) {
-            chatPlayer(neutral, "Do I know you?")
-            chatNpc(neutral, "Yes, you owe me some money.")
+            chatPlayer(neutral, "Do I know you?") // wiki: Pirate Pete
+            chatNpc(neutral, "Yes, you owe me some money.") // wiki: Pirate Pete
             if (!island) {
-                chatNpc(neutral, "Want a lift to Braindeath Island?")
-                chatPlayer(neutral, "Well, possibly, but could I go to Mos Le'Harmless instead?")
-                chatNpc(neutral, "Nope. It's Braindeath island or nothing. Interested?")
+                chatNpc(neutral, "Want a lift to Braindeath Island?") // wiki: Pirate Pete
+                chatPlayer(neutral, "Well, possibly, but could I go to Mos Le'Harmless instead?") // wiki: Pirate Pete
+                chatNpc(neutral, "Nope. It's Braindeath island or nothing. Interested?") // wiki: Pirate Pete
             } else {
-                chatNpc(neutral, "Want a lift to Port Phasmatys?")
+                chatNpc(neutral, "Want a lift to Port Phasmatys?") // wiki: Pirate Pete
             }
             when (
-                choice4(
+                choice4( // wiki: Pirate Pete
                     "Okay!", 0,
                     "Not now", 1,
                     "Why do I get a headache every time I see you?", 2,
@@ -289,44 +289,44 @@ constructor(
                 )
             ) {
                 0 -> {
-                    chatPlayer(neutral, "Okay!")
+                    chatPlayer(neutral, "Okay!") // wiki: Pirate Pete
                     for ((speaker, text) in LIFT_LINES[random.of(0, LIFT_LINES.size - 1)]) {
                         if (speaker) chatNpc(neutral, text) else chatPlayer(neutral, text)
                     }
                     go = true
                 }
                 1 -> {
-                    chatPlayer(neutral, "Not now.")
-                    chatPlayer(neutral, "I'm getting an awful headache talking to you. Any idea why?")
-                    chatNpc(neutral, "No idea whatsoever.")
+                    chatPlayer(neutral, "Not now.") // wiki: Pirate Pete
+                    chatPlayer(neutral, "I'm getting an awful headache talking to you. Any idea why?") // wiki: Pirate Pete
+                    chatNpc(neutral, "No idea whatsoever.") // wiki: Pirate Pete
                 }
                 2 -> {
-                    chatPlayer(neutral, "Why do I get a headache every time I see you?")
-                    chatNpc(neutral, "Well, it's possibly the weight of all of your expensive items giving you a sore back.")
-                    chatNpc(neutral, "As a doctor I can tell you that sometimes a bad back can manifest as a headache.")
-                    chatPlayer(neutral, "You're a doctor?")
-                    chatNpc(neutral, "I'm on a break.")
-                    chatNpc(neutral, "Regardless, I can tell you that if you hand me your most expensive items, then the pain will disappear.")
-                    chatNpc(neutral, "CoughonceyouturnaroundagainCough!")
-                    chatPlayer(neutral, "What was that last bit?")
+                    chatPlayer(neutral, "Why do I get a headache every time I see you?") // wiki: Pirate Pete
+                    chatNpc(neutral, "Well, it's possibly the weight of all of your expensive items giving you a sore back.") // wiki: Pirate Pete
+                    chatNpc(neutral, "As a doctor I can tell you that sometimes a bad back can manifest as a headache.") // wiki: Pirate Pete
+                    chatPlayer(neutral, "You're a doctor?") // wiki: Pirate Pete
+                    chatNpc(neutral, "I'm on a break.") // wiki: Pirate Pete
+                    chatNpc(neutral, "Regardless, I can tell you that if you hand me your most expensive items, then the pain will disappear.") // wiki: Pirate Pete
+                    chatNpc(neutral, "CoughonceyouturnaroundagainCough!") // wiki: Pirate Pete
+                    chatPlayer(neutral, "What was that last bit?") // wiki: Pirate Pete
                     chatNpc(neutral, "Nothing...")
                 }
                 else -> {
-                    chatPlayer(neutral, "Are you any relation to Party Pete?")
-                    chatNpc(neutral, "Yes I am, he's my cousin.")
-                    chatPlayer(neutral, "Well, you don't sound too happy about it. What happened?")
-                    chatNpc(neutral, "Well, I arranged with all my friends to have a party at his place.")
-                    chatNpc(neutral, "But then I humiliated myself by trying to dance with the knights.")
-                    chatNpc(neutral, "All of them collapsed on me in a horrific, jangling pile.")
-                    chatNpc(neutral, "I tried to salvage the night by having all the balloons come down...")
-                    chatPlayer(neutral, "So what happened?")
-                    chatNpc(neutral, "I didn't know that someone had swapped the balloons with cannonballs!")
-                    chatNpc(neutral, "The casualties were horrific...")
-                    chatNpc(neutral, "That was the worst fifth birthday party in the history of the world.")
-                    chatPlayer(neutral, "I'm sure it wasn't that bad.")
-                    chatNpc(neutral, "Not according to the Official History of Gielinor!")
-                    chatNpc(neutral, "Every edition... the pictures bring it all back...")
-                    chatPlayer(neutral, "Ouch...")
+                    chatPlayer(neutral, "Are you any relation to Party Pete?") // wiki: Pirate Pete
+                    chatNpc(neutral, "Yes I am, he's my cousin.") // wiki: Pirate Pete
+                    chatPlayer(neutral, "Well, you don't sound too happy about it. What happened?") // wiki: Pirate Pete
+                    chatNpc(neutral, "Well, I arranged with all my friends to have a party at his place.") // wiki: Pirate Pete
+                    chatNpc(neutral, "But then I humiliated myself by trying to dance with the knights.") // wiki: Pirate Pete
+                    chatNpc(neutral, "All of them collapsed on me in a horrific, jangling pile.") // wiki: Pirate Pete
+                    chatNpc(neutral, "I tried to salvage the night by having all the balloons come down...") // wiki: Pirate Pete
+                    chatPlayer(neutral, "So what happened?") // wiki: Pirate Pete
+                    chatNpc(neutral, "I didn't know that someone had swapped the balloons with cannonballs!") // wiki: Pirate Pete
+                    chatNpc(neutral, "The casualties were horrific...") // wiki: Pirate Pete
+                    chatNpc(neutral, "That was the worst fifth birthday party in the history of the world.") // wiki: Pirate Pete
+                    chatPlayer(neutral, "I'm sure it wasn't that bad.") // wiki: Pirate Pete
+                    chatNpc(neutral, "Not according to the Official History of Gielinor!") // wiki: Pirate Pete
+                    chatNpc(neutral, "Every edition... the pictures bring it all back...") // wiki: Pirate Pete
+                    chatPlayer(neutral, "Ouch...") // wiki: Pirate Pete
                 }
             }
         }
@@ -340,12 +340,12 @@ constructor(
         closeFadeOverlay()
         val other = npcTypes[if (island) RdNpcs.pete else RdNpcs.island_pete]
         startDialogue {
-            chatPlayer(neutral, "Ooooh... my head...")
-            chatNpcSpecific("Pirate Pete", other, neutral, "Are you ok? You, errr...")
+            chatPlayer(neutral, "Ooooh... my head...") // wiki: Pirate Pete
+            chatNpcSpecific("Pirate Pete", other, neutral, "Are you ok? You, errr...") // wiki: Pirate Pete
             for (text in BRUISE_LINES[random.of(0, BRUISE_LINES.size - 1)]) {
                 chatNpcSpecific("Pirate Pete", other, neutral, text)
             }
-            chatPlayer(neutral, "Wow... I'm lucky I wasn't seriously hurt!")
+            chatPlayer(neutral, "Wow... I'm lucky I wasn't seriously hurt!") // wiki: Pirate Pete
         }
     }
 
