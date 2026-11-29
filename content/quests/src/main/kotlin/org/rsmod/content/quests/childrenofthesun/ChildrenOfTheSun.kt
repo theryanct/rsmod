@@ -148,7 +148,9 @@ constructor(
     private fun endTail(player: Player) {
         val tail = tails.remove(player.uid.packed) ?: return
         player.clearSoftTimer(CotsTimers.tail)
-        npcRepo.del(tail.guard, 1)
+        // The guard despawns on his own after TAIL_TICKS: deleting him again threw on logout
+        // ("Failed to delete npc", Ryan's client froze during a deploy countdown, b81).
+        if (tail.guard.isSlotAssigned) runCatching { npcRepo.del(tail.guard, 1) }
     }
 
     private fun tailTick(player: Player) {
