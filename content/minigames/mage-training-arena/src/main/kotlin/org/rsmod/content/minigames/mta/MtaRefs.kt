@@ -191,3 +191,56 @@ internal object MtaAlchemyVarbits : VarBitReferences() {
     /** Coin reward still owed when the bank and inventory were full (paid with the next deposit). */
     val coinreward = find("magictraining_alchem_coinreward")
 }
+
+// Authored: Enchanting Chamber refs (branch 3).
+internal object MtaEnchantNpcs : NpcReferences() {
+    /** The Enchantment Guardian (Wiki pin 3364,9647,0). */
+    val guardian = find("magictraining_guard_encha")
+}
+
+internal object MtaEnchantLocs : LocReferences() {
+    /** Take-from piles; the map places several of each (one of each kind in every corner). */
+    val cube_pile = find("magictraining_enchan_shapepile1")
+    val cylinder_pile = find("magictraining_enchan_shapepile2")
+    val icosahedron_pile = find("magictraining_enchan_shapepile3")
+    val pentamid_pile = find("magictraining_enchan_shapepile4")
+    /** The "Hole" in the middle of the room (3363,9640,0): Deposit. */
+    val hole = find("magictraining_encha_hole")
+}
+
+internal object MtaEnchantObjs : ObjReferences() {
+    val cube = find("magictraining_enchan_cube")
+    val cylinder = find("magictraining_enchan_cylinder")
+    /** Spelled "icosahendron" in the cache (the item itself was renamed in 2006). */
+    val icosahedron = find("magictraining_enchan_icosahendron")
+    val pentamid = find("magictraining_enchan_pentamid")
+    val orb = find("magictraining_enchan_shapeorb")
+    /** The room's own dragonstone (world-spawns places six; piles give one 1/32 of the time). */
+    val dragonstone = find("magictraining_dragonstone")
+    /** The orb reward runes (own refs: BaseObjs.death_rune points at chaosrune). */
+    val death_rune = find("deathrune")
+    val cosmic_rune = find("cosmicrune")
+    val blood_rune = find("bloodrune")
+}
+
+internal object MtaEnchantInterfaces : InterfaceReferences() {
+    /** The bottom-right overlay: Pizazz points and the current bonus shape. */
+    val hud = find("magictraining_encha")
+}
+
+internal object MtaEnchantComponents : ComponentReferences() {
+    /** "Pizazz Points:" value. */
+    val points = find("magictraining_encha:magictrain_encha_pts")
+    /** One layer per shape (the shape model inside); only the bonus shape's is shown. */
+    val lay_cube = find("magictraining_encha:magictrain_encha_laycube")
+    val lay_cylinder = find("magictraining_encha:magictrain_encha_laycyl")
+    val lay_icosahedron = find("magictraining_encha:magictrain_encha_layico")
+    val lay_pentamid = find("magictraining_encha:magictrain_encha_laypent")
+}
+
+internal object MtaEnchantVarbits : VarBitReferences() {
+    /** Orbs deposited and not yet paid out in runes (12 bits; the Wiki's 4,000-orb cap). */
+    val orbtotal = find("magictraining_enchan_orbtotal")
+    /** Shapes enchanted since the last "tenth shape" double (4 bits, 0..9). */
+    val convcount = find("magictraining_ench_convcount")
+}

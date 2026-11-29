@@ -116,11 +116,17 @@ constructor(
     /* Lobby HUD */
 
     private fun updateHuds() {
-        // Authored (branch 2): both HUDs use the same overlay slot, so one pass closes the wrong
-        // one before opening the right one (the lobby points, or the Alchemists' values table).
+        // Authored (branch 2): the HUDs use the same overlay slot, so one pass closes the wrong
+        // one before opening the right one (the lobby points, the Alchemists' values table or,
+        // branch 3, the Enchanting Chamber's points and bonus shape).
         for (player in playerList) {
             val inside = inLobby(player.coords)
             val inAlchemy = !inside && MtaAlchemy.inRoom(player.coords) // Authored
+            val inEnchant = !inside && MtaEnchanting.inRoom(player.coords) // Authored (branch 3)
+            if (!inEnchant && MtaEnchanting.isHudOpen(player)) { // Authored (branch 3)
+                player.ifCloseOverlay(MtaEnchantInterfaces.hud, eventBus) // Authored (branch 3)
+                MtaEnchanting.hudClosed(player) // Authored (branch 3)
+            } // Authored (branch 3)
             if (!inAlchemy && MtaAlchemy.isHudOpen(player)) { // Authored
                 player.ifCloseOverlay(MtaAlchemyInterfaces.table, eventBus) // Authored
                 MtaAlchemy.hudClosed(player) // Authored
@@ -136,6 +142,10 @@ constructor(
                 player.ifOpenOverlay(MtaAlchemyInterfaces.table, components.toplevel_target_overlay_hud, eventBus) // Authored
                 MtaAlchemy.hudOpened(player) // Authored
             } // Authored
+            if (inEnchant && !MtaEnchanting.isHudOpen(player)) { // Authored (branch 3)
+                player.ifOpenOverlay(MtaEnchantInterfaces.hud, components.toplevel_target_overlay_hud, eventBus) // Authored (branch 3)
+                MtaEnchanting.hudOpened(player) // Authored (branch 3)
+            } // Authored (branch 3)
         }
     }
 
@@ -177,6 +187,11 @@ constructor(
             // can't run now). ProtectedAccess.random/bank: the game's GameRandom and your bank.
             MtaAlchemy.settle(player, bank, random.of(100), takeItems = true) // Authored
         } // Authored
+        if (room == MtaRoom.Enchantment) { // Authored (branch 3)
+            // Takes the shapes / orbs / dragonstones and pays the stored orb runes (the room's
+            // cycle check retries if this can't run now). ProtectedAccess.random: GameRandom.
+            MtaEnchanting.settle(player, bank, random, takeItems = true) // Authored (branch 3)
+        } // Authored (branch 3)
     }
 
     // Authored (branch 2).
