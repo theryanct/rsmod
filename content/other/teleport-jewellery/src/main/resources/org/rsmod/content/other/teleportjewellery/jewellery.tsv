@@ -1,0 +1,183 @@
+# Teleport jewellery data for RSMod (rev 243 cache). Generated 2026-11-28 from OSRS Wiki (cached in ~/code/wiki-cache) + .data/symbols/obj.sym.
+# Sections: ITEM, DEST, SLAYER_MASTER. Lines starting with # are comments. Tab-separated.
+# ITEM  family  obj_sym  charges  next_obj_sym  display_name
+#    charges: int; -1 = unlimited; 0 = uncharged/empty (cannot teleport; rechargeable at a fountain).
+#    next_obj_sym: obj after one use; CRUMBLE = item is deleted; "-" = no transition (unlimited, or uncharged so no use is possible).
+#    Exception: slayer_ring_1 -> slayer_gem (the ring crumbles and leaves an Enchanted gem, obj 4155).
+# DEST  family  menu_index  label  x  z  level  max_wilderness_level  notes
+#    label = equipped right-click op text from the Wiki infobox (wornoptions); Rub dialog text may differ, see notes.
+#    menu_index = order of the Wiki wornoptions list (same order as the Wiki teleport table except games necklace, whose table is alphabetical).
+#    x/z/level = Wiki {{TeleportLocationLine}}/{{Map}} tile (Wiki y = z). "r=N" in notes = Wiki marks a random landing within N tiles of this tile.
+# SLAYER_MASTER  name  x  z  level  location   (server-custom slayer ring sub-menu; tile is adjacent to the master)
+#
+# ==================== ITEM rows ====================
+ITEM	games_necklace	necklace_of_minigames_8	8	necklace_of_minigames_7	Games necklace(8)
+ITEM	games_necklace	necklace_of_minigames_7	7	necklace_of_minigames_6	Games necklace(7)
+ITEM	games_necklace	necklace_of_minigames_6	6	necklace_of_minigames_5	Games necklace(6)
+ITEM	games_necklace	necklace_of_minigames_5	5	necklace_of_minigames_4	Games necklace(5)
+ITEM	games_necklace	necklace_of_minigames_4	4	necklace_of_minigames_3	Games necklace(4)
+ITEM	games_necklace	necklace_of_minigames_3	3	necklace_of_minigames_2	Games necklace(3)
+ITEM	games_necklace	necklace_of_minigames_2	2	necklace_of_minigames_1	Games necklace(2)
+ITEM	games_necklace	necklace_of_minigames_1	1	CRUMBLE	Games necklace(1)
+ITEM	ring_of_dueling	ring_of_dueling_8	8	ring_of_dueling_7	Ring of dueling(8)
+ITEM	ring_of_dueling	ring_of_dueling_7	7	ring_of_dueling_6	Ring of dueling(7)
+ITEM	ring_of_dueling	ring_of_dueling_6	6	ring_of_dueling_5	Ring of dueling(6)
+ITEM	ring_of_dueling	ring_of_dueling_5	5	ring_of_dueling_4	Ring of dueling(5)
+ITEM	ring_of_dueling	ring_of_dueling_4	4	ring_of_dueling_3	Ring of dueling(4)
+ITEM	ring_of_dueling	ring_of_dueling_3	3	ring_of_dueling_2	Ring of dueling(3)
+ITEM	ring_of_dueling	ring_of_dueling_2	2	ring_of_dueling_1	Ring of dueling(2)
+ITEM	ring_of_dueling	ring_of_dueling_1	1	CRUMBLE	Ring of dueling(1)
+ITEM	amulet_of_glory	amulet_of_glory_6	6	amulet_of_glory_5	Amulet of glory(6)
+ITEM	amulet_of_glory	amulet_of_glory_5	5	amulet_of_glory_4	Amulet of glory(5)
+ITEM	amulet_of_glory	amulet_of_glory_4	4	amulet_of_glory_3	Amulet of glory(4)
+ITEM	amulet_of_glory	amulet_of_glory_3	3	amulet_of_glory_2	Amulet of glory(3)
+ITEM	amulet_of_glory	amulet_of_glory_2	2	amulet_of_glory_1	Amulet of glory(2)
+ITEM	amulet_of_glory	amulet_of_glory_1	1	amulet_of_glory	Amulet of glory(1)
+ITEM	amulet_of_glory	amulet_of_glory	0	-	Amulet of glory
+ITEM	amulet_of_glory	amulet_of_glory_inf	-1	-	Amulet of eternal glory
+ITEM	skills_necklace	jewl_necklace_of_skills_6	6	jewl_necklace_of_skills_5	Skills necklace(6)
+ITEM	skills_necklace	jewl_necklace_of_skills_5	5	jewl_necklace_of_skills_4	Skills necklace(5)
+ITEM	skills_necklace	jewl_necklace_of_skills_4	4	jewl_necklace_of_skills_3	Skills necklace(4)
+ITEM	skills_necklace	jewl_necklace_of_skills_3	3	jewl_necklace_of_skills_2	Skills necklace(3)
+ITEM	skills_necklace	jewl_necklace_of_skills_2	2	jewl_necklace_of_skills_1	Skills necklace(2)
+ITEM	skills_necklace	jewl_necklace_of_skills_1	1	jewl_necklace_of_skills	Skills necklace(1)
+ITEM	skills_necklace	jewl_necklace_of_skills	0	-	Skills necklace
+ITEM	combat_bracelet	jewl_bracelet_of_combat_6	6	jewl_bracelet_of_combat_5	Combat bracelet(6)
+ITEM	combat_bracelet	jewl_bracelet_of_combat_5	5	jewl_bracelet_of_combat_4	Combat bracelet(5)
+ITEM	combat_bracelet	jewl_bracelet_of_combat_4	4	jewl_bracelet_of_combat_3	Combat bracelet(4)
+ITEM	combat_bracelet	jewl_bracelet_of_combat_3	3	jewl_bracelet_of_combat_2	Combat bracelet(3)
+ITEM	combat_bracelet	jewl_bracelet_of_combat_2	2	jewl_bracelet_of_combat_1	Combat bracelet(2)
+ITEM	combat_bracelet	jewl_bracelet_of_combat_1	1	jewl_bracelet_of_combat	Combat bracelet(1)
+ITEM	combat_bracelet	jewl_bracelet_of_combat	0	-	Combat bracelet
+ITEM	digsite_pendant	necklace_of_digsite_5	5	necklace_of_digsite_4	Digsite pendant (5)
+ITEM	digsite_pendant	necklace_of_digsite_4	4	necklace_of_digsite_3	Digsite pendant (4)
+ITEM	digsite_pendant	necklace_of_digsite_3	3	necklace_of_digsite_2	Digsite pendant (3)
+ITEM	digsite_pendant	necklace_of_digsite_2	2	necklace_of_digsite_1	Digsite pendant (2)
+ITEM	digsite_pendant	necklace_of_digsite_1	1	CRUMBLE	Digsite pendant (1)
+ITEM	burning_amulet	burning_amulet_5	5	burning_amulet_4	Burning amulet(5)
+ITEM	burning_amulet	burning_amulet_4	4	burning_amulet_3	Burning amulet(4)
+ITEM	burning_amulet	burning_amulet_3	3	burning_amulet_2	Burning amulet(3)
+ITEM	burning_amulet	burning_amulet_2	2	burning_amulet_1	Burning amulet(2)
+ITEM	burning_amulet	burning_amulet_1	1	CRUMBLE	Burning amulet(1)
+ITEM	ring_of_wealth	ring_of_wealth_5	5	ring_of_wealth_4	Ring of wealth (5)
+ITEM	ring_of_wealth	ring_of_wealth_4	4	ring_of_wealth_3	Ring of wealth (4)
+ITEM	ring_of_wealth	ring_of_wealth_3	3	ring_of_wealth_2	Ring of wealth (3)
+ITEM	ring_of_wealth	ring_of_wealth_2	2	ring_of_wealth_1	Ring of wealth (2)
+ITEM	ring_of_wealth	ring_of_wealth_1	1	ring_of_wealth	Ring of wealth (1)
+ITEM	ring_of_wealth	ring_of_wealth	0	-	Ring of wealth
+ITEM	ring_of_wealth	ring_of_wealth_i5	5	ring_of_wealth_i4	Ring of wealth (i5)
+ITEM	ring_of_wealth	ring_of_wealth_i4	4	ring_of_wealth_i3	Ring of wealth (i4)
+ITEM	ring_of_wealth	ring_of_wealth_i3	3	ring_of_wealth_i2	Ring of wealth (i3)
+ITEM	ring_of_wealth	ring_of_wealth_i2	2	ring_of_wealth_i1	Ring of wealth (i2)
+ITEM	ring_of_wealth	ring_of_wealth_i1	1	ring_of_wealth_i	Ring of wealth (i1)
+ITEM	ring_of_wealth	ring_of_wealth_i	0	-	Ring of wealth (i)
+ITEM	necklace_of_passage	necklace_of_passage_5	5	necklace_of_passage_4	Necklace of passage(5)
+ITEM	necklace_of_passage	necklace_of_passage_4	4	necklace_of_passage_3	Necklace of passage(4)
+ITEM	necklace_of_passage	necklace_of_passage_3	3	necklace_of_passage_2	Necklace of passage(3)
+ITEM	necklace_of_passage	necklace_of_passage_2	2	necklace_of_passage_1	Necklace of passage(2)
+ITEM	necklace_of_passage	necklace_of_passage_1	1	CRUMBLE	Necklace of passage(1)
+ITEM	slayer_ring	slayer_ring_8	8	slayer_ring_7	Slayer ring (8)
+ITEM	slayer_ring	slayer_ring_7	7	slayer_ring_6	Slayer ring (7)
+ITEM	slayer_ring	slayer_ring_6	6	slayer_ring_5	Slayer ring (6)
+ITEM	slayer_ring	slayer_ring_5	5	slayer_ring_4	Slayer ring (5)
+ITEM	slayer_ring	slayer_ring_4	4	slayer_ring_3	Slayer ring (4)
+ITEM	slayer_ring	slayer_ring_3	3	slayer_ring_2	Slayer ring (3)
+ITEM	slayer_ring	slayer_ring_2	2	slayer_ring_1	Slayer ring (2)
+ITEM	slayer_ring	slayer_ring_1	1	slayer_gem	Slayer ring (1)
+ITEM	slayer_ring	slayer_ring_eternal	-1	-	Slayer ring (eternal)
+# NOTE: slayer_gem (4155, "Enchanted gem" per Wiki id) is the remnant of slayer_ring_1; it has no ITEM row (not teleport jewellery).
+# NOTE: display names for necklace_of_minigames_8, ring_of_dueling_8, slayer_ring_8, slayer_gem are absent from gallery objs.tsv; taken from Wiki infobox names.
+# NOTE: the (i) ring of wealth shares family ring_of_wealth; its chain ends at ring_of_wealth_i, not ring_of_wealth.
+#
+# ==================== DEST rows ====================
+DEST	games_necklace	1	Burthorpe	2899	3553	0	20	r=3 (approx); outside Burthorpe Games Room (Wiki row "Burthorpe Games Room"; menu renamed to Burthorpe)
+DEST	games_necklace	2	Barbarian Outpost	2520	3571	0	20	r=2 (approx)
+DEST	games_necklace	3	Corporeal Beast	2967	4254	2	20	r=2 (approx); Wiki map 10031 gives no plane - level 2 assumed (Corp lair is plane 2 per Wiki) - UNVERIFIED
+DEST	games_necklace	4	Tears of Guthix	3245	9500	2	20	exact pin; requires Tears of Guthix quest; Wiki map 10146 gives no plane - level 2 assumed - UNVERIFIED
+DEST	games_necklace	5	Wintertodt Camp	1631	3940	0	20	r=4 (approx); requires having visited Zeah/Kourend once
+DEST	ring_of_dueling	1	Emir's Arena	3315	3235	0	20	r=2 (approx); formerly PvP Arena/Duel Arena - Wiki worn op is Emir's Arena
+DEST	ring_of_dueling	2	Castle Wars	2440	3090	0	20	exact (Wiki: Castle Wars Arena)
+DEST	ring_of_dueling	3	Ferox Enclave	3151	3635	0	20	r=2 (approx); safe zone inside the Wilderness
+DEST	ring_of_dueling	4	Fortis Colosseum	1793	3107	0	20	r=2 (approx); unlocked on earning the Hero title in the Colosseum (Wiki footnote)
+DEST	amulet_of_glory	1	Edgeville	3087	3496	0	30	exact pin
+DEST	amulet_of_glory	2	Karamja	2918	3176	0	30	exact pin
+DEST	amulet_of_glory	3	Draynor Village	3105	3251	0	30	exact pin
+DEST	amulet_of_glory	4	Al Kharid	3293	3163	0	30	exact pin
+DEST	skills_necklace	1	Fishing Guild	2611	3390	0	30	exact; outside guild entrance
+DEST	skills_necklace	2	Mining Guild	3049	9763	0	30	exact; underground (Wiki map 6 = Dwarven Mine, level 0)
+DEST	skills_necklace	3	Crafting Guild	2933	3295	0	30	r=2 (approx)
+DEST	skills_necklace	4	Cooking Guild	3144	3438	0	30	exact; Wiki destination page is Cooks' Guild; worn op is Cooking Guild
+DEST	skills_necklace	5	Woodcutting Guild	1662	3505	0	30	exact
+DEST	skills_necklace	6	Farming Guild	1248	3719	0	30	exact; inside the guild if Farming >= 45, otherwise outside (Wiki footnote; outside tile not given)
+DEST	combat_bracelet	1	Warriors' Guild	2882	3547	0	30	exact
+DEST	combat_bracelet	2	Champions' Guild	3192	3368	0	30	exact
+DEST	combat_bracelet	3	Monastery	3052	3490	0	30	exact; Edgeville Monastery
+DEST	combat_bracelet	4	Ranging Guild	2653	3439	0	30	exact
+DEST	digsite_pendant	1	Digsite	3341	3445	0	20	exact; requires The Dig Site (to make/use)
+DEST	digsite_pendant	2	Fossil Island	3763	3869	1	20	exact; House on the Hill upper floor; requires Bone Voyage + using a pendant on the Strange Machine there
+DEST	digsite_pendant	3	Lithkren Dungeon	3549	10456	0	20	exact; Wiki map 10101 (Lithkren Vault); requires Dragon Slayer II + using a pendant on the Strange Machine north of the rune dragons; Rub label may be "Lithkren" - UNVERIFIED
+DEST	burning_amulet	1	Chaos Temple	3234	3634	0	20	exact; level 15 Wilderness; wilderness warning before teleport
+DEST	burning_amulet	2	Bandit Camp	3038	3651	0	20	r=2 (approx); level 17 Wilderness; wilderness warning before teleport
+DEST	burning_amulet	3	Lava Maze	3028	3842	0	20	r=2 (approx); level 41 Wilderness; wilderness warning before teleport
+DEST	ring_of_wealth	1	Miscellania	2534	3862	0	30	exact; requires Throne of Miscellania
+DEST	ring_of_wealth	2	Grand Exchange	3163	3478	0	30	r=2 (approx); GE entrance
+DEST	ring_of_wealth	3	Falador	2995	3375	0	30	exact; Falador Park; worn op "Falador", Rub label likely "Falador Park" - UNVERIFIED
+DEST	ring_of_wealth	4	Dondakan	2824	10168	0	30	exact; Keldagrim south-west mine (level 0 confirmed by repo Dondakan spawn); requires Between a Rock...; worn op "Dondakan", Rub label likely "Dondakan's Rock" - UNVERIFIED
+DEST	necklace_of_passage	1	Wizards' Tower	3114	3179	0	20	r=2 (approx)
+DEST	necklace_of_passage	2	The Outpost	2430	3349	0	20	exact
+DEST	necklace_of_passage	3	Eagles' Eyrie	3405	3158	0	20	exact; Wiki spelling is Eagles' Eyrie
+DEST	necklace_of_passage	4	Wyrmscraig	2591	2221	0	20	exact; requires Fallen From Grace; added 29 Jul 2026 (content present in rev 243 cache syms)
+DEST	slayer_ring	1	Stronghold Slayer Cave	2431	3422	0	30	approx (Wiki square marker r=3 centre); outside the cave next to Nieve/Steve
+DEST	slayer_ring	2	Slayer Tower	3421	3537	0	30	approx (r=3 centre); ground floor just inside; requires Priest in Peril
+DEST	slayer_ring	3	Fremennik Slayer Dungeon	2802	9999	0	30	approx (r=3 centre); just inside the entrance
+DEST	slayer_ring	4	Tarn's Lair	3185	4601	0	30	approx (r=3 centre); room before the terror dogs; requires Haunted Mine
+DEST	slayer_ring	5	Dark Beasts	2028	4636	0	30	approx (r=3 centre); Mourner Tunnels dark beast chamber; requires Mourning's End Part II; label from Wiki row - in-game text UNVERIFIED
+DEST	slayer_ring	6	Wyrmscraig Cavern	2581	8633	0	30	approx (r=3 centre); northern end near Mortimer; requires Fallen From Grace; added 29 Jul 2026
+# NOTE: slayer_ring_eternal uses the slayer_ring DEST rows; amulet_of_glory_inf uses amulet_of_glory rows; RoW (i) uses ring_of_wealth rows.
+#
+# ==================== SLAYER_MASTER rows ====================
+# Source tile = Wiki {{Map}} for the NPC (matches repo spawns in content/skills/slayer npcs.toml and world-spawns *_infobox.toml).
+# Row tile = 1 tile south (z-1) of that spawn tile unless noted. Collision NOT verified - test in game.
+SLAYER_MASTER	Turael	2931	3535	0	Burthorpe (spawn 2931,3536)
+SLAYER_MASTER	Aya	2931	3535	0	Burthorpe (alternate of Turael; spawn 2931,3536)
+SLAYER_MASTER	Spria	3091	3266	0	Draynor Village (spawn 3091,3267; requires Porcine of Interest)
+SLAYER_MASTER	Mazchna	3511	3508	0	Canifis (spawn 3511,3509)
+SLAYER_MASTER	Achtryn	3511	3508	0	Canifis (alternate of Mazchna; spawn 3511,3509)
+SLAYER_MASTER	Vannaka	3147	9913	0	Edgeville Dungeon (spawn 3147,9914)
+SLAYER_MASTER	Chaeldar	2444	4430	0	Zanaris (spawn 2444,4431; requires Lost City)
+SLAYER_MASTER	Konar quo Maten	1309	3784	0	Mount Karuulm summit (spawn 1309,3785)
+SLAYER_MASTER	Nieve	2431	3422	0	Tree Gnome Stronghold, outside Stronghold Slayer Cave (spawn 2432,3423; tile = slayer ring landing tile)
+SLAYER_MASTER	Steve	2431	3422	0	Tree Gnome Stronghold, outside Stronghold Slayer Cave (replaces Nieve after Monkey Madness II; same tile)
+SLAYER_MASTER	Duradel	2869	2981	1	Shilo Village, upstairs (spawn 2869,2982,1; requires Shilo Village)
+SLAYER_MASTER	Kuradal	2869	2981	1	Shilo Village, upstairs (alternate of Duradel; spawn 2869,2982,1)
+SLAYER_MASTER	Krystilia	3109	3515	0	Edgeville guardhouse (spawn 3109,3516)
+SLAYER_MASTER	Mortimer	2589	8613	0	Wyrmscraig Cavern (Wiki map 2589,8614 r=4; requires partial Fallen From Grace; extra - not in requested list)
+#
+# ==================== BEHAVIOUR / MESSAGES (comments) ====================
+# General Rub: inventory op "Rub" opens a destination menu; each worn destination is its own equipped right-click op (except slayer ring). Wiki does not give the exact Rub dialog text.
+# General: uncharged glory/skills/combat/RoW have worn op "Rub" only (Wiki wornoptions1 = Rub) and cannot teleport.
+# General: dragonstone jewellery (glory, skills, combat, RoW) and the slayer ring work up to Wilderness level 30; the others up to 20 (Wiki Wilderness#Teleport restrictions).
+# General: Rub dialogs conventionally end with a "Nowhere." cancel option - UNVERIFIED.
+#
+# [games_necklace] inv ops: Wear, Rub, Drop. Worn ops: Burthorpe, Barbarian Outpost, Corporeal Beast, Tears of Guthix, Wintertodt Camp
+# [games_necklace] msg (Wiki): "You rub the necklace..." then purple "Your games necklace has three uses left." ; last charge: purple "Your games necklace crumbles to dust."
+# [ring_of_dueling] inv ops: Wear, Rub, Drop. Worn ops: Emir's Arena, Castle Wars, Ferox Enclave, Fortis Colosseum
+# [ring_of_dueling] msg (Wiki): "You rub the ring..." then purple "Your ring of dueling has four uses left." ; last: purple "Your ring of dueling crumbles to dust."
+# [amulet_of_glory] inv ops: Wear, Rub, Drop. Worn ops (charged + eternal): Edgeville, Karamja, Draynor Village, Al Kharid ; uncharged worn op: Rub
+# [amulet_of_glory] msg UNVERIFIED (not on Wiki): "You rub the amulet..." then purple "Your amulet of glory has three charges left." ; last charge: "You use your amulet's last charge." (becomes uncharged, does NOT crumble)
+# [amulet_of_glory] msg (Wiki): Fountain of Rune charge, 1/25,000 eternal: "The power of the fountain is transferred into an amulet of eternal glory. It will now have unlimited charges."
+# [skills_necklace] inv ops: Wear, Rub, Drop. Worn ops: Fishing Guild, Mining Guild, Crafting Guild, Cooking Guild, Woodcutting Guild, Farming Guild ; uncharged: Rub
+# [skills_necklace] msg UNVERIFIED: "You rub the necklace..." then purple "Your skills necklace has three charges left." ; last: "You use your necklace's last charge." (becomes uncharged). In-game Rub may open a guild interface rather than chat options - UNVERIFIED.
+# [combat_bracelet] inv ops: Wear, Rub, Drop. Worn ops: Warriors' Guild, Champions' Guild, Monastery, Ranging Guild ; uncharged: Rub
+# [combat_bracelet] msg UNVERIFIED: "You rub the bracelet..." then purple "Your combat bracelet has three charges left." ; last: "You use your bracelet's last charge." (becomes uncharged). Wiki: charged bracelet reports Slayer task count every 10 kills.
+# [digsite_pendant] inv ops: Wear, Rub, Drop. Worn ops: Digsite, Fossil Island, Lithkren Dungeon
+# [digsite_pendant] msg (Wiki): "You rub the necklace..." then purple "Your Digsite Pendant has two uses left." ; last: purple "Your Digsite Pendant crumbles to dust." ; locked dest: "You have not yet unlocked that destination."
+# [burning_amulet] inv ops: Wear, Rub, Drop. Worn ops: Chaos Temple, Bandit Camp, Lava Maze ; Wiki: player is warned before teleporting into the Wilderness (warning text UNVERIFIED)
+# [burning_amulet] msg UNVERIFIED: "You rub the amulet..." then purple "Your burning amulet has four charges left." ; last: purple "Your burning amulet crumbles to dust." (Wiki confirms it disintegrates after 5 charges)
+# [ring_of_wealth] inv ops: Wear, Features, Rub, Drop. Worn ops (charged): Miscellania, Grand Exchange, Falador, Dondakan, Boss Log, Coin Collection ; uncharged: Rub
+# [ring_of_wealth] msg UNVERIFIED: "You rub the ring..." then purple "Your ring of wealth has four charges left." ; last: "You use your ring's last charge." (becomes uncharged). Only rechargeable at the Fountain of Rune (5 charges). (i) variants identical.
+# [necklace_of_passage] inv ops: Wear, Rub, Drop. Worn ops: Wizards' Tower, The Outpost, Eagles' Eyrie, Wyrmscraig
+# [necklace_of_passage] msg (Wiki): "You rub the necklace..." then purple "Your necklace of passage has three uses left." ; last: purple "Your necklace of passage crumbles away." (note "away", not "to dust")
+# [slayer_ring] inv ops: Wear, Rub, Teleport, Check, Drop (eternal: Wear, Rub, Check, Drop). Worn ops: Check, Teleport, Master, Partner, Log - teleports go through the Teleport/Rub menu, not per-destination ops.
+# [slayer_ring] msg UNVERIFIED: purple "Your slayer ring has 7 uses left." ; last: purple "Your slayer ring crumbles to dust." leaving an Enchanted gem (slayer_gem; the gem is Wiki-confirmed). Wiki: decanting via Murky Matt leaves no gems.
+# [slayer_ring] msg (Wiki): Wyrmscraig locked: "You must have completed Fallen From Grace to teleport to the Wyrmscraig Cavern."

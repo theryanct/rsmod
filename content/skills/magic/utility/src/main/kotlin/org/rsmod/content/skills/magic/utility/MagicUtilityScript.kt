@@ -15,6 +15,7 @@ import org.rsmod.api.player.events.interact.OpObjTEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.repo.obj.ObjRepository
@@ -24,6 +25,8 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
+import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Player
@@ -248,13 +251,21 @@ constructor(
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {
         val target = inv[slot] ?: return
+        // Authored: minigames may price (or refuse) their own items first, see AlchemyHooks.
+        val answer = alchemyAnswer(objTypes[target], high)
+        if (answer is AlchemyHooks.Answer.Refuse) { // Authored
+            mes(answer.message) // Authored
+            return // Authored
+        } // Authored
+        val pay = answer as? AlchemyHooks.Answer.Pay // Authored
         if (target.id == MagicUtilityObjs.coins.id) {
             mes("Coins are already made of gold.")
             return
         }
         val type = objTypes.uncert(objTypes[target])
-        val coins = if (high) type.cost * 3 / 5 else type.cost * 2 / 5
-        val spell = cast(if (high) MagicUtilitySpells.high_alchemy else MagicUtilitySpells.low_alchemy) ?: return
+        val coins = pay?.count ?: if (high) type.cost * 3 / 5 else type.cost * 2 / 5 // Authored (pay)
+        val spellObj = if (high) MagicUtilitySpells.high_alchemy else MagicUtilitySpells.low_alchemy
+        val spell = (if (pay?.free == true) freeCast(spellObj) else cast(spellObj)) ?: return // Authored
         if (high) {
             anim(MagicUtilitySeqs.high_alchemy)
             spotanim(MagicUtilitySpots.high_alchemy, height = 92)
@@ -266,10 +277,21 @@ constructor(
         }
         invDel(inv, objTypes[target], 1, slot = slot)
         if (coins > 0) {
-            invAdd(inv, MagicUtilityObjs.coins, coins)
+            invAdd(inv, pay?.coins ?: MagicUtilityObjs.coins, coins) // Authored (pay)
         }
         magicXp(spell)
-        delay(if (high) 5 else 3)
+        // Authored: a hooked item (the Alchemists' Playground) gives Low the High cooldown (Wiki).
+        delay(if (high || pay != null) 5 else 3)
+    }
+
+    // Authored: a cast that uses no runes (AlchemyHooks free conversions); still level-checked.
+    private fun ProtectedAccess.freeCast(spellObj: ObjType): MagicSpell? {
+        val spell = spells.getObjSpell(spellObj) ?: return null
+        if (player.magicLvl < spell.levelReq) {
+            mes("Your Magic level is not high enough for this spell.")
+            return null
+        }
+        return spell
     }
 
     private suspend fun ProtectedAccess.superheat(slot: Int) {
@@ -319,8 +341,15 @@ constructor(
 
     private suspend fun ProtectedAccess.enchant(slot: Int, level: Int) {
         val target = inv[slot] ?: return
+        // Authored: minigames may convert (or refuse) their own items first, see EnchantHooks.
+        val answer = enchantAnswer(objTypes[target], level) // Authored
+        if (answer is EnchantHooks.Answer.Refuse) { // Authored
+            mes(answer.message) // Authored
+            return // Authored
+        } // Authored
+        val hooked = answer as? EnchantHooks.Answer.Convert // Authored
         val table = if (level == 1) SAPPHIRE else EMERALD
-        val into = table().firstOrNull { (from, _) -> from.id == target.id }?.second
+        val into = hooked?.into ?: table().firstOrNull { (from, _) -> from.id == target.id }?.second
         if (into == null) {
             val gem = if (level == 1) "sapphire" else "emerald"
             mes("This spell can only be cast on $gem amulets, necklaces, rings and bracelets.")
@@ -337,14 +366,23 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
 
     /** Enchant 3-7: ruby, diamond, dragonstone, onyx, zenyte jewellery (Wiki products). */
     private suspend fun ProtectedAccess.enchantHigh(slot: Int, level: Int) {
         val target = inv[slot] ?: return
+        // Authored: minigames may convert (or refuse) their own items first, see EnchantHooks.
+        val answer = enchantAnswer(objTypes[target], level) // Authored
+        if (answer is EnchantHooks.Answer.Refuse) { // Authored
+            mes(answer.message) // Authored
+            return // Authored
+        } // Authored
+        val hooked = answer as? EnchantHooks.Answer.Convert // Authored
         val into =
-            MagicUtilityObjs.enchant_pairs.getValue(level).firstOrNull { (from, _) -> from.id == target.id }?.second
+            hooked?.into
+                ?: MagicUtilityObjs.enchant_pairs.getValue(level).firstOrNull { (from, _) -> from.id == target.id }?.second
         if (into == null) {
             val gem = listOf("ruby", "diamond", "dragonstone", "onyx", "zenyte")[level - 3]
             mes("This spell can only be cast on $gem amulets, necklaces, rings and bracelets.")
@@ -381,6 +419,7 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
 

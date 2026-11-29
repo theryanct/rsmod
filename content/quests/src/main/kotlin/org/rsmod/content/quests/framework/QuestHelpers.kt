@@ -26,6 +26,7 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** Binds [npc]'s op labelled [label] (e.g. "Talk-to"); returns `false` if it has no such op. */
@@ -105,19 +106,41 @@ public fun ScriptContext.onHeldOpLabel(
  * edge, 1 north, 2 east, 3 south), for quest doors that never visibly open.
  */
 public suspend fun ProtectedAccess.passThroughWall(door: BoundLocInfo) {
-    val at = door.coords
-    val (outside, inside) =
-        when (door.angleId and 3) {
-            0 -> at.translate(-1, 0) to at
-            1 -> at to at.translate(0, 1)
-            2 -> at to at.translate(1, 0)
-            else -> at.translate(0, -1) to at
-        }
+    val (a, b) = wallTiles(door)
     val here = player.coords
-    val dest =
-        if (here.chebyshevDistance(outside) <= here.chebyshevDistance(inside)) inside else outside
+    val dest = if (here.chebyshevDistance(a) <= here.chebyshevDistance(b)) b else a
     telejump(dest)
     delay(1)
+}
+
+/**
+ * True when [a] and [b] are on the same side of wall-shaped [door] (from its angle: 0 west edge,
+ * 1 north, 2 east, 3 south). Use it instead of comparing a raw x or z with the door's: which axis
+ * the wall crosses depends on the angle. Pass a tile known to be on one side (an npc's spawn, a
+ * landing tile) as [b]. Only meaningful for straight-wall shapes (`wall_straight`, shape 0).
+ */
+public fun sameSideOfWall(door: BoundLocInfo, a: CoordGrid, b: CoordGrid): Boolean =
+    onDoorTileSide(door, a) == onDoorTileSide(door, b)
+
+private fun onDoorTileSide(door: BoundLocInfo, c: CoordGrid): Boolean {
+    val at = door.coords
+    return when (door.angleId and 3) {
+        0 -> c.x >= at.x
+        1 -> c.z <= at.z
+        2 -> c.x <= at.x
+        else -> c.z >= at.z
+    }
+}
+
+/** The two tiles a wall-shaped [door] separates, in passThroughWall's original order. */
+private fun wallTiles(door: BoundLocInfo): Pair<CoordGrid, CoordGrid> {
+    val at = door.coords
+    return when (door.angleId and 3) {
+        0 -> at.translate(-1, 0) to at
+        1 -> at to at.translate(0, 1)
+        2 -> at to at.translate(1, 0)
+        else -> at.translate(0, -1) to at
+    }
 }
 
 /** Hooks from lambdas, for quests that only need a few conditions and side effects. */
@@ -128,7 +151,10 @@ public class SimpleQuestHooks(
     private val boxes: Map<String, suspend () -> Boolean> = emptyMap(),
     private val actions: Map<String, suspend () -> Unit> = emptyMap(),
     private val rewrites: (String) -> String = { it },
+    private val visibility: Map<String, () -> Boolean> = emptyMap(),
 ) : QuestDialogueHooks {
+    override fun visible(label: String): Boolean = visibility[label]?.invoke() ?: true
+
     override fun condition(text: String): Boolean =
         conditions[text]?.invoke() ?: defaultCondition(text)
 

@@ -116,6 +116,10 @@ shortcut	yanille_castlewall_sc,yanille_castlehole_sc	16	0	agilty_shortcut_tunnel
 shortcut	monkeybars_end1	15	20	human_monkeybars_walk	7	3120,9963,0	3120,9970,0
 shortcut	mine_log_balance1	20	8.5	human_walk_logbalance	5	2598,3477,0	2603,3477,0
 shortcut	varrock_sc_tunnel_west,varrock_sc_tunnel_east	21	0	agilty_shortcut_tunnel_walk	5	3137,3516,0	3143,3514,0
+# Draynor underwall tunnel (Wiki: 42 Agility, 0 xp; diary TASK only, never diary-gated since May 2024). East loc
+# 19036 at 3069,3257 (live log); Wiki map centre 3068,3257, so the wall is x 3068 and the sides are guessed one
+# tile out from each entrance. Confirm in game.
+shortcut	draynor_diary_under_wall_w,draynor_diary_under_wall_e	42	0	agilty_shortcut_tunnel_walk	4	3066,3257,0	3070,3257,0
 shortcut	falador_sc_castlewall_south,falador_sc_castlewall_north	26	0	agilty_shortcut_tunnel_walk	4	2948,3309,0	2948,3313,0
 shortcut	alkharid_mine_sc_top,alkharid_mine_sc_bottom	38	0	human_reachforladder	4	3306,3315,0	3302,3315,0
 # Agility Pyramid approach (Wiki: the first rocks have no requirement, the second need 30 Agility); cache loc rows at

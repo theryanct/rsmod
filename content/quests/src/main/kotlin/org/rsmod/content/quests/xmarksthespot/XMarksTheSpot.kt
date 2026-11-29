@@ -64,6 +64,7 @@ constructor(
             invAddOrDrop(objRepo, XMarksObjs.coins, REWARD_COINS)
             invAddOrDrop(objRepo, XMarksObjs.lamp)
             invAddOrDrop(objRepo, XMarksObjs.beginner_clue)
+            VarPlayerIntMapSetter.set(player, XMarksVarBits.sarim_vis, SARIM_TRAVEL)
         }
         // Veos's Talk-to is shared with Client of Kourend (QuestTalk). His spawned bases have no ops
         // and op events carry the base id, so their Talk-to is forwarded to `veos_visible`.
@@ -89,7 +90,9 @@ constructor(
     private fun Player.showVeos() {
         val done = isQuestComplete(X_MARKS_THE_SPOT)
         VarPlayerIntMapSetter.set(this, XMarksVarBits.lumbridge_vis, if (done) 0 else VEOS_SHOWN)
-        VarPlayerIntMapSetter.set(this, XMarksVarBits.sarim_vis, SARIM_SHOWN)
+        // After the quest the Port Sarim Veos shows his travel variant (Port Piscarilius / Land's
+        // End ops: clientofkourend.VeosBoat).
+        VarPlayerIntMapSetter.set(this, XMarksVarBits.sarim_vis, if (done) SARIM_TRAVEL else SARIM_SHOWN)
     }
 
     /** The clue item the player should hold at [state], if any. */
@@ -227,6 +230,8 @@ constructor(
     companion object {
         private const val VEOS_SHOWN = 2
         private const val SARIM_SHOWN = 3
+        /** `veos_sarim_vis` 4: veos_visible_travel. */
+        private const val SARIM_TRAVEL = 4
         private const val LUMBRIDGE_MIN_X = 3150
         private const val DIG_RADIUS = 1
         private const val REWARD_COINS = 200

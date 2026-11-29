@@ -24,6 +24,7 @@ import org.rsmod.content.skills.fishing.configs.fishing_objs
 import org.rsmod.content.skills.fishing.configs.fishing_seqs
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjType
@@ -35,7 +36,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 // Barbarian fishing (Use-rod: leaping trout/salmon/sturgeon, + Agility/Strength xp) and karambwan
 // fishing (Fish at karambwan spots with a loaded vessel) use the same per-type op binding.
-// Not yet: moving spots (skipped by decision), special members spots (anglerfish, dark crab,
+// Spot relocation lives in FishingSpotRelocation.kt. Not yet: special members spots (anglerfish, dark crab,
 // eels), big net junk items, angler outfit, clue bottles, heron pet, karambwanji net fishing.
 // Barbarian Training (Otto, content/quests barbariantraining): the barbarian rod stays usable
 // without Otto's lesson (kept ungated on purpose so existing saves keep working); a leaping catch
@@ -63,6 +64,8 @@ constructor(
             if (!name.equals("Fishing spot", ignoreCase = true) && !name.equals("Rod Fishing spot", ignoreCase = true)) {
                 continue
             }
+            // Fishing spots never random-walk (the cache wander range walked them onto land).
+            NpcWanderRules.holdInPlace(type.id)
             // Spots whose catch the generic op mapping would get wrong (eels, dark crabs, minnows,
             // minigame fish...) stay unbound until their own method exists.
             if (UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }) {

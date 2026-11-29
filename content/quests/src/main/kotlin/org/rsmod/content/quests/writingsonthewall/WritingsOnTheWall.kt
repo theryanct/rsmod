@@ -106,9 +106,13 @@ constructor(
                 interview(it, "Talking to Kyle", mapOf(SEE_OR_HEAR to WotwVarBits.shay_witness))
             }
         }
-        onOpNpcU(WotwNpcs.lan, WotwObjs.knife) {
-            runQuestBranch(it.npc, dialogue, LAN, SHOW_KNIFE)
-            if (stage >= DETECTIVE) setFlag(WotwVarBits.le_butcher, 1)
+        // Use-on clicks arrive on the spawned multinpc base, not the shown variant (playthrough:
+        // "OpU trigger bound=false" on kw_butcher_lan), so bind both.
+        for (lan in listOf(WotwNpcs.lan, WotwNpcs.lan_base)) {
+            onOpNpcU(lan, WotwObjs.knife) {
+                runQuestBranch(it.npc, dialogue, LAN, SHOW_KNIFE)
+                if (stage >= DETECTIVE) setFlag(WotwVarBits.le_butcher, 1)
+            }
         }
 
         // Land's End
@@ -146,10 +150,12 @@ constructor(
         onLocOpLabel(locTypes, WotwLocs.wardrobe, "Search") {
             runQuestSection(null, dialogue, "Inspecting the wardrobe")
             if (stage >= JAILED) setFlag(WotwVarBits.pisc_wardrobe, 1)
+            checkPiscarilius()
         }
         onLocOpLabel(locTypes, WotwLocs.pisc_bed, "Search") {
             runQuestSection(null, dialogue, "Inspecting the bed")
             if (stage >= JAILED) setFlag(WotwVarBits.pisc_bed, 1)
+            checkPiscarilius()
         }
         onLocOpLabel(locTypes, WotwLocs.cell_blood, "Inspect") { inspectCellBlood() }
 
@@ -207,7 +213,9 @@ constructor(
     private suspend fun ProtectedAccess.talkBetty(npc: Npc) {
         when {
             stage == 0 -> {
-                val reqs = stat(stats.agility) >= AGILITY_REQUIRED && stat(stats.thieving) >= THIEVING_REQUIRED
+                val reqs =
+                    statBase(stats.agility) >= AGILITY_REQUIRED &&
+                        statBase(stats.thieving) >= THIEVING_REQUIRED
                 var start = false
                 val hooks =
                     SimpleQuestHooks(
@@ -394,7 +402,10 @@ constructor(
                         SHOW_KNIFE to { if (knife) setFlag(WotwVarBits.le_butcher, 1) },
                         "Do you know why someone would want the victim dead?" to
                             { setFlag(WotwVarBits.le_history, 1) },
-                    )
+                    ),
+                // Six transcript options: the knife line only with the knife (then the menu
+                // pages with "More...").
+                visibility = mapOf(SHOW_KNIFE to { knife }),
             )
         section(npc, LAN, hooks)
     }
@@ -511,6 +522,16 @@ constructor(
                     )
             )
         section(null, "Inspecting Jensen's body", hooks)
+        checkPiscarilius()
+    }
+
+    /**
+     * Every Piscarilius clue found (after the escape): stage CELL_BLOOD, the only stages where the
+     * cell's blood (wotw_blood_piscarilius, multiloc 32-34) shows its Inspect op (skilling review:
+     * nothing set 32, so Shayzien was unreachable).
+     */
+    private fun ProtectedAccess.checkPiscarilius() {
+        if (stage in JAILED until CELL_BLOOD && all(PISCARILIUS_CLUES)) advance(CELL_BLOOD)
     }
 
     private suspend fun ProtectedAccess.inspectDrawers() {
@@ -529,10 +550,11 @@ constructor(
             // Authored (not Wiki): the transcript's action note, as a message.
             mes("The blood has been smeared into a key: the code's letters 'S', 'I' and 'N'.")
         }
+        checkPiscarilius()
     }
 
     private fun ProtectedAccess.inspectCellBlood() {
-        if (stage < JAILED || !all(PISCARILIUS_CLUES)) {
+        if (stage < CELL_BLOOD || !all(PISCARILIUS_CLUES)) {
             mes("There's blood smeared on the wall. You should look into what happened at Jensen's house first.")
             return
         }
@@ -700,6 +722,8 @@ internal object WotwNpcs : NpcReferences() {
     val campter = find("wotw_soldier_child_2")
     /** Child of kw_butcher_lan (wotw). */
     val lan = find("kw_butcher_lan_vis")
+    /** The multinpc Lan spawns as (use-on clicks land here). */
+    val lan_base = find("kw_butcher_lan")
     val hugor = find("kw_hugor")
     val monk = find("wotw_monk")
     val joyce = find("wotw_farmer")

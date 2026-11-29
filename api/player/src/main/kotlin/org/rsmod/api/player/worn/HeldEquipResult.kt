@@ -15,6 +15,9 @@ public sealed class HeldEquipResult {
 
         public class NotEnoughWornSpace(message: String) : Fail(listOf(message))
 
+        /** The obj has a Wear op but players can never wear it (e.g. goblin mail). */
+        public class Unwearable(message: String) : Fail(listOf(message))
+
         public class StatRequirements(messages: List<String>) : Fail(messages) {
             public constructor(
                 messages: Pair<String, String>

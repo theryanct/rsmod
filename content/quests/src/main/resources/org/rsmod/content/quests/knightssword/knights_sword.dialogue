@@ -89,6 +89,7 @@
 2	line	Player	I'll come back another time.
 2	action	end
 1	option	What is that cape you're wearing?
+0	section	Talking to Reldo
 1	line	Reldo	Hello stranger.
 1	option	I'm in search of a quest.
 1	option	Do you have anything to trade?

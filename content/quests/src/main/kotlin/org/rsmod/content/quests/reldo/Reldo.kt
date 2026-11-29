@@ -43,15 +43,40 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
         shieldOfArrav(npc)
     }
 
+    /** The Knight's Sword transcript's Reldo lines ("What do you know about the Imcando dwarves?"). */
     private suspend fun ProtectedAccess.imcandoDwarves(npc: Npc) {
         startDialogue(npc) {
+            chatNpc(happy, "Hello stranger.")
             chatPlayer(quiz, "What do you know about the Imcando dwarves?")
+            chatNpc(neutral, "The Imcando dwarves, you say? Let's see...")
             chatNpc(
                 neutral,
-                "The Imcando dwarves, you say? They were the world's most skilled smiths. A few " +
-                    "of them still live south of Port Sarim, I believe - near Mudskipper Point.",
+                "Ah, yes... For many hundreds of years, they were the world's most skilled smiths. " +
+                    "They used secret smithing knowledge passed down from generation to generation.",
             )
-            chatNpc(neutral, "They're very fond of redberry pie, I hear.")
+            chatNpc(
+                sad,
+                "Unfortunately, about a century ago, the once thriving group was wiped out during " +
+                    "the barbarian invasions of that time.",
+            )
+            chatNpc(
+                neutral,
+                "I believe a few of them survived, but with the bulk of their population destroyed, " +
+                    "their numbers dwindled even further. If any are left now, they'll no doubt keep " +
+                    "to themselves.",
+            )
+            chatNpc(
+                neutral,
+                "However, I have heard tales of their love for redberry pie. Perhaps one of those " +
+                    "could convince one to reveal their true heritage.",
+            )
+            chatPlayer(confused, "So I just go around offering random dwarves redberry pie?")
+            chatNpc(
+                neutral,
+                "Well, not totally random. Apparently some of the surviving Imcando made a home for " +
+                    "themselves near the cliffs on the Asgarnian southern peninsula. That would be a " +
+                    "good place to start.",
+            )
         }
         player.setQuestState(KNIGHTS_SWORD, 2)
     }

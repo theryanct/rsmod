@@ -121,8 +121,12 @@ constructor(
         }
 
         // Thalzar's door and the Oracle's chest
-        for (item in Ds1Objs.oracle_items) {
-            onOpLocU(Ds1Locs.magic_door, item) { useOnMagicDoor(item) }
+        // Bound on every magic-door variant: the map's door can show as another one (skilling's
+        // F2P runner: silk on the door at 3050,9839 said "Nothing interesting happens").
+        for (door in Ds1Locs.magic_doors) {
+            for (item in Ds1Objs.oracle_items) {
+                onOpLocU(door, item) { useOnMagicDoor(item) }
+            }
         }
         onLocOpLabel(locTypes, Ds1Locs.magic_door, "Open") { magicDoor(it) }
         onLocOpLabel(locTypes, Ds1Locs.oracle_chest, "Open") {
@@ -226,8 +230,11 @@ constructor(
             }
             state == TO_OZIACH -> runQuestSection(npc, dialogue, GUILDMASTER_BEFORE_OZIACH, hooks)
             state == TASK -> {
-                runQuestSection(npc, dialogue, GUILDMASTER_AFTER_OZIACH, hooks)
+                // Advance as the chat starts: its map-piece submenu has no exit option (each
+                // answer is `action other`), so players close it and code after it never ran
+                // (skilling's F2P runner: state stuck at TASK, maze/Oracle chests empty).
                 setState(EXPLAINED)
+                runQuestSection(npc, dialogue, GUILDMASTER_AFTER_OZIACH, hooks)
             }
             state in EXPLAINED until ELVARG_DEAD ->
                 runQuestSection(npc, dialogue, "Talking to the Guildmaster again", hooks)
@@ -389,7 +396,8 @@ constructor(
         when {
             id == Ds1Npcs.wormbrain.id && player.vars[Ds1VarBits.told_wormbrain] == 1 ->
                 objRepo.add(Ds1Objs.map_lozar, at, DROP_TICKS, player)
-            id == Ds1Npcs.elvarg.id && state == WRECKED -> {
+            // The world spawns the multinpc base `elvarg` (its child is elvarg_alive).
+            (id == Ds1Npcs.elvarg.id || id == Ds1Npcs.elvarg_base.id) && state == WRECKED -> {
                 player.setQuestState(DRAGON_SLAYER, ELVARG_DEAD)
                 objRepo.add(Ds1Objs.elvarg_head, at, DROP_TICKS, player)
                 player.mes("You have slain Elvarg! Tell Oziach or the Guildmaster.")
@@ -688,6 +696,7 @@ internal object Ds1Npcs : NpcReferences() {
     val ned_ship = find("ned_1op")
     val jenkins = find("dragonslayer_jenkins_there")
     val elvarg = find("elvarg_alive")
+    val elvarg_base = find("elvarg")
     val ned_cutscene = find("dragonslayer_ned_cutscene")
     val jenkins_cutscene = find("dragonslayer_jenkins_cutscene")
     val elvarg_cutscene = find("dragonslayer_elvarg_cutscene")
@@ -730,6 +739,14 @@ internal object Ds1Locs : LocReferences() {
     val bookshelves = find("dragon_slayer_qip_spookybookshelves")
     val melzar_chest = find("funchestshut")
     val magic_door = find("dragon_slayer_qip_magic_door")
+    val magic_doors =
+        listOf(
+            magic_door,
+            find("dragon_slayer_qip_magic_door_close"),
+            find("dragon_slayer_qip_magic_door_left"),
+            find("dragon_slayer_qip_magic_door_right"),
+            find("dragon_slayer_qip_magic_door2"),
+        )
     val oracle_chest = find("oraclechestshut")
     val gangplank_on = find("dragonshipgangplank_on")
     val gangplank_off = find("dragonshipgangplank_off")

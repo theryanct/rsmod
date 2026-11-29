@@ -8,8 +8,10 @@ import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.LocTInteractions
+import org.rsmod.api.player.interact.LocUInteractions
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.interact.NpcTInteractions
+import org.rsmod.api.player.interact.NpcUInteractions
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -17,6 +19,8 @@ import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.server.shared.module.SymbolModule
@@ -37,12 +41,16 @@ constructor(
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,
     val locTInteractions: LocTInteractions,
+    val locUInteractions: LocUInteractions,
+    val npcUInteractions: NpcUInteractions,
     val heldUInteractions: HeldUInteractions,
     val protectedAccess: ProtectedAccessLauncher,
     val npcList: NpcList,
     val collision: CollisionFlagMap,
     val varBitTypes: VarBitTypeList,
     val statTypes: StatTypeList,
+    val objRegistry: ObjRegistry,
+    val objRepo: ObjRepository,
 )
 
 /** Sym name -> id, read from the same `.sym` files the server resolves `find()` with. */
@@ -52,6 +60,8 @@ object PlaythroughNames {
     }
 
     fun npc(name: String): Int = mapping.npcs[name] ?: error("No npc sym named '$name'.")
+
+    fun npcOrNull(name: String): Int? = mapping.npcs[name]
 
     fun loc(name: String): Int = mapping.locs[name] ?: error("No loc sym named '$name'.")
 

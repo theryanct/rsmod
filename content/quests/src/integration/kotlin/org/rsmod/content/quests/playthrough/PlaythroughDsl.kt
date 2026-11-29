@@ -91,6 +91,15 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * Takes (op3) the ground [obj] nearest [near] within [radius]; if none is in the test world
+     * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
+     */
+    class PickUp(val obj: String, val near: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "take $obj near $near"
+    }
+
+    /**
      * Clicks the loc op labelled [op] (`"A|B"` tries each label) on the [loc] found within [radius]
      * tiles of [near].
      */
@@ -183,6 +192,8 @@ sealed class PlaythroughStep {
         val op: String,
         val options: List<String>,
         val expectDialogue: Boolean,
+        /** false: don't wait for the player to settle (the op suspends on an interface). */
+        val settle: Boolean = true,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $obj (inventory)"
@@ -329,6 +340,10 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue, closeAt)
     }
 
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
+        steps += PlaythroughStep.PickUp(obj, near, radius)
+    }
+
     fun locOp(
         loc: String,
         op: String,
@@ -400,8 +415,9 @@ class PlaythroughBuilder {
         op: String,
         options: List<String> = emptyList(),
         expectDialogue: Boolean = false,
+        settle: Boolean = true,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */

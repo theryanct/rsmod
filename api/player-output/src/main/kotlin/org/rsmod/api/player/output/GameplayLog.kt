@@ -52,6 +52,11 @@ public object GameplayLog {
         logger.info { "TRANSPORT player=${player.username} ${what()}" }
     }
 
+    /** An inventory op as the server resolved it (slot, op, iop label, busy). */
+    public fun held(player: Player, what: () -> String) {
+        logger.info { "HELD player=${player.username} ${what()}" }
+    }
+
     public fun session(player: Player, what: () -> String) {
         logger.info { "SESSION player=${player.username} at=${player.coords} ${what()}" }
     }

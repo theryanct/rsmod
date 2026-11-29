@@ -180,8 +180,9 @@ constructor(
     private suspend fun ProtectedAccess.talkTransmute(npc: Npc) {
         val title =
             when (state) {
-                in 0 until BUILDER -> "Talking to 'Transmute' The Alchemist before starting"
-                BUILDER -> "Talking to 'Transmute' The Alchemist after starting"
+                // "Before starting" is state 0 only (review: it played at 2-3, mid-quest).
+                0 -> "Talking to 'Transmute' The Alchemist before starting"
+                in 1..BUILDER -> "Talking to 'Transmute' The Alchemist after starting"
                 CREATED -> "'Transmute' the Alchemist"
                 SENT_TO_HOMUNCULUS -> "Talking to 'Transmute' the Alchemist again"
                 MIND_FIXED -> "'Transmute' the Alchemist (2)"
@@ -193,8 +194,8 @@ constructor(
     private suspend fun ProtectedAccess.talkCurrency(npc: Npc) {
         val title =
             when (state) {
-                in 0 until BUILDER -> "Talking to 'Currency' the Alchemist before starting"
-                BUILDER -> "Talking to 'Currency' the Alchemist"
+                0 -> "Talking to 'Currency' the Alchemist before starting"
+                in 1..BUILDER -> "Talking to 'Currency' the Alchemist"
                 CREATED -> "'Currency' the Alchemist"
                 SENT_TO_HOMUNCULUS -> "Talking to 'Currency' the Alchemist again"
                 MIND_FIXED -> "'Currency' the Alchemist (2)"
@@ -238,6 +239,7 @@ constructor(
     private suspend fun ProtectedAccess.talkBlackEye(npc: Npc) {
         when {
             state < OUTFIT -> authoredBuilder(npc, "Can't you see we're on a break?")
+            lostPiece(TolObjs.hard_hat) -> spare(npc, TolObjs.hard_hat, "hard hat")
             owns(TolObjs.hard_hat) || state >= BUILDER -> section(npc, "Talking to 'Black-eye' again")
             else ->
                 section(
@@ -251,6 +253,7 @@ constructor(
     private suspend fun ProtectedAccess.talkTheGuns(npc: Npc) {
         when {
             state < OUTFIT -> authoredBuilder(npc, "Hurrmph... on strike... urrgh.")
+            lostPiece(TolObjs.shirt) -> spare(npc, TolObjs.shirt, "builder's shirt")
             owns(TolObjs.shirt) || state >= BUILDER ->
                 if (carries(objs.beer)) {
                     section(
@@ -283,6 +286,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkGummy(npc: Npc) {
+        if (lostPiece(TolObjs.trousers)) {
+            spare(npc, TolObjs.trousers, "builder's trousers")
+            return
+        }
         if (state < OUTFIT || state >= BUILDER || owns(TolObjs.trousers)) {
             authoredBuilder(npc, "Leave me be, I'm busy.")
             return
@@ -293,6 +300,7 @@ constructor(
     private suspend fun ProtectedAccess.talkNoFingers(npc: Npc) {
         when {
             state < OUTFIT -> authoredBuilder(npc, "No work today. We're on strike.")
+            lostPiece(TolObjs.boots) -> spare(npc, TolObjs.boots, "builder's boots")
             owns(TolObjs.boots) || state >= BUILDER -> section(npc, "Talking to 'No fingers' again")
             else -> {
                 section(npc, "Obtaining Builder's boots")
@@ -305,6 +313,19 @@ constructor(
         if (invAdd(inv, obj, 1).failure) {
             mes("You don't have enough inventory space.")
         }
+    }
+
+    /**
+     * The door wants the whole outfit until the quest is done, but every source of a piece shut
+     * at BUILDER (review: a lost piece was a dead end). Past BUILDER the builders hand out a spare.
+     */
+    private fun ProtectedAccess.lostPiece(piece: ObjType): Boolean =
+        state in BUILDER until COMPLETE && !owns(piece)
+
+    private suspend fun ProtectedAccess.spare(npc: Npc, piece: ObjType, name: String) {
+        // Authored (not Wiki): no transcript line for a replacement.
+        authoredBuilder(npc, "Lost your $name? Here, take my spare. Don't lose this one.")
+        giveOutfitPiece(piece)
     }
 
     private suspend fun ProtectedAccess.searchPlant() {
