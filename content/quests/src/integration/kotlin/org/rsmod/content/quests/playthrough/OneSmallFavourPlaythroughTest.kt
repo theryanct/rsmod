@@ -300,6 +300,8 @@ class OneSmallFavourPlaythroughTest {
                         "I have a special tea here for you from Sanfew!",
                         "Ok, I'll go and get you some T.R.A.S.H.",
                     ),
+                // After the tea (the chat closed): his menu picks up from it.
+                resume = listOf("How was that tea?"),
             )
             expectState(OneSmallFavour.BLEEMADGE)
             expectNotCarrying("cup_guthix_rest_3")

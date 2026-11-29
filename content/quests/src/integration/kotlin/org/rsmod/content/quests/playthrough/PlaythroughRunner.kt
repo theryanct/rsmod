@@ -19,6 +19,8 @@ import org.rsmod.api.player.events.interact.LocUDefaultEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
@@ -74,6 +76,10 @@ private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
+    PlaythroughMode.capture?.let {
+        it += playthrough
+        return
+    }
     resetQuestTalk()
     val mapLocs = realMapLocs()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
@@ -119,7 +125,23 @@ class PlaythroughRunner(
     /** The quest state when the last action step began (for "state unchanged" failures). */
     private var lastActionState: Int? = null
 
+    /** What each interruption did, for failure messages (interrupt mode). */
+    private val closes = ArrayList<String>()
+
+    /** Interrupt mode: close the step's dialogue once this many pages are answered. */
+    private var softCloseAfter: Int? = null
+
+    /** Whether the last [drive] closed the dialogue at [softCloseAfter]. */
+    private var softClosed = false
+
+    /** A step done again after an interruption: menus may differ (see [PlaythroughMode]). */
+    private var lenientRedo = false
+
     fun run() {
+        PlaythroughMode.capture?.let {
+            it += playthrough
+            return
+        }
         with(scope) {
             player.clearAllInvs()
             // A real login sets this; player-owned ground objs need it (Recruitment Drive,
@@ -135,7 +157,12 @@ class PlaythroughRunner(
             stepIndex = index + 1
             currentStep = step
             val before = state()
-            execute(step)
+            when {
+                PlaythroughMode.interrupt && interruptible(step) ->
+                    interruptStep(step, expectsAfter(index))
+                PlaythroughMode.swallowFailures && step.isAction() -> tolerant(step)
+                else -> execute(step)
+            }
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
@@ -144,6 +171,7 @@ class PlaythroughRunner(
                 autoRelog(after)
             }
         }
+        PlaythroughMode.finalItems = items()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)})")
     }
 
@@ -166,6 +194,235 @@ class PlaythroughRunner(
             relog()
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
+        }
+    }
+
+    /* Interruptions (PlaythroughMode.interrupt) */
+
+    private fun interruptible(step: PlaythroughStep): Boolean =
+        when (step) {
+            is PlaythroughStep.NpcOp -> step.closeAt == null
+            is PlaythroughStep.UseOnNpc -> step.closeAt == null
+            is PlaythroughStep.UseOnLoc -> step.closeAt == null
+            is PlaythroughStep.LocOp -> true
+            is PlaythroughStep.UseOnHeld -> true
+            is PlaythroughStep.HeldOp -> step.settle
+            is PlaythroughStep.NpcKilled -> true
+            else -> false
+        }
+
+    /** The Expect* steps right after step [index] (0-based): what the step must achieve. */
+    private fun expectsAfter(index: Int): List<PlaythroughStep> =
+        playthrough.steps.drop(index + 1).takeWhile { !it.isAction() }
+
+    /** Whether every one of [expects] holds now (no failure is raised). */
+    private fun reached(expects: List<PlaythroughStep>): Boolean =
+        expects.all { step ->
+            when (step) {
+                is PlaythroughStep.ExpectState -> state() == step.state
+                is PlaythroughStep.ExpectComplete -> player.isQuestComplete(quest)
+                is PlaythroughStep.ExpectStarted -> state() > 0
+                is PlaythroughStep.ExpectCarrying -> player.inv.count(objType(step.obj)) >= step.count
+                is PlaythroughStep.ExpectNotCarrying -> player.inv.count(objType(step.obj)) == 0
+                is PlaythroughStep.ExpectVarbit -> {
+                    if (step.plainOnly) return@all true
+                    val type = deps.varBitTypes.types[PlaythroughNames.varbit(step.varbit)]
+                    type != null && player.vars[type] == step.value
+                }
+                is PlaythroughStep.ExpectLevel -> player.coords.level == step.level
+                else -> true
+            }
+        }
+
+    /**
+     * Plays [step] with its dialogue closed after 0, 1, 2, ... pages, as a player closing the
+     * chatbox (or walking off) would, until the dialogue ends before the close. After each close,
+     * if the step's outcome ([expects], the Expect* steps after it) already holds, the playthrough
+     * carries on from there; if not, the step is done again (a re-talk), and closed one page
+     * later. (With no Expect* after it, any change of state or items counts as its outcome.) A
+     * hand-in or reward lost to a close shows up as a later step failing, with the closes listed
+     * in its message.
+     */
+    private fun interruptStep(step: PlaythroughStep, expects: List<PlaythroughStep>) {
+        // Expects that already held before the step say nothing about it: play it to the end.
+        val trivial = expects.isNotEmpty() && reached(expects)
+        val first = closeSnapshot()
+        firstAttempt = first
+        redoPicked.clear()
+        var pages = 0
+        while (true) {
+            val before = closeSnapshot()
+            softCloseAfter = pages
+            softClosed = false
+            lenientRedo = pages > 0
+            redoMoved = pages > 0 && state() != first.state
+            try {
+                execute(step)
+            } catch (e: RedoUnavailable) {
+                closes += "step $stepIndex can't be done again (${e.message}); carrying on"
+                return
+            } finally {
+                softCloseAfter = null
+                lenientRedo = false
+                redoMoved = false
+            }
+            if (!softClosed) {
+                if (pages > 0 && !trivial && expects.isNotEmpty() && !reached(expects)) {
+                    retalk(step, expects, first)
+                }
+                return
+            }
+            settleAfterClose()
+            val after = closeSnapshot()
+            val note =
+                "step $stepIndex ${step.desc} closed after $pages page(s): state " +
+                    "${before.state} -> ${after.state}${itemDiff(before.items, after.items)}"
+            closes += note
+            log("step $stepIndex interrupt", note)
+            val changed = after.state != before.state || after.items != before.items
+            val done =
+                when {
+                    expects.isEmpty() -> changed
+                    trivial -> false
+                    else -> reached(expects)
+                }
+            if (done) return
+            pages++
+            if (pages > MAX_INTERRUPT_PAGES) {
+                fail("the dialogue was still open after $MAX_INTERRUPT_PAGES pages")
+            }
+        }
+    }
+
+    /**
+     * A re-done step ended without its outcome, having made progress: a re-talk picks up one part
+     * at a time (Irena's two skills after a close), so talk again while each one moves the state
+     * or items, a few times at most.
+     */
+    private fun retalk(step: PlaythroughStep, expects: List<PlaythroughStep>, first: CloseSnapshot) {
+        redoPicked.clear()
+        retalking = true
+        try {
+            retalkLoop(step, expects, first)
+        } finally {
+            retalking = false
+        }
+        if (!reached(expects)) {
+            val missing = expects.filter { !reached(listOf(it)) }.map { it.desc }
+            closes += "step $stepIndex done again after the closes ended without $missing"
+        }
+    }
+
+    private fun retalkLoop(step: PlaythroughStep, expects: List<PlaythroughStep>, first: CloseSnapshot) {
+        var tries = 0
+        while (!reached(expects) && tries++ < MAX_RETALKS) {
+            lenientRedo = true
+            redoMoved = state() != first.state
+            try {
+                execute(step)
+            } catch (e: RedoUnavailable) {
+                break
+            } finally {
+                lenientRedo = false
+                redoMoved = false
+            }
+        }
+    }
+
+    /** The step can't be clicked again after an interruption (its npc's op is gone). */
+    private class RedoUnavailable(message: String) : RuntimeException(message)
+
+    /** Menu labels re-talks of the current step already picked (interrupt mode). */
+    private val redoPicked = HashSet<String>()
+
+    /** In [retalk]: menus prefer options earlier re-talks didn't pick (a question menu). */
+    private var retalking = false
+
+    /** Interrupt mode: the state and items before the step's first attempt. */
+    private var firstAttempt: CloseSnapshot? = null
+
+    /** A re-done step after the quest state moved (an npc's [PlaythroughStep.NpcOp.resumeNpc]). */
+    private var redoMoved = false
+
+    private fun settleAfterClose() {
+        repeat(SETTLE_TICKS * 2) {
+            if (isIdle() && player.ui.modals.isEmpty()) return
+            scope.advance()
+        }
+    }
+
+    private class CloseSnapshot(val state: Int, val items: Map<Int, Int>)
+
+    private fun closeSnapshot(): CloseSnapshot = CloseSnapshot(state(), items())
+
+    /** Inventory + worn obj counts by obj id. */
+    private fun items(): Map<Int, Int> {
+        val counts = HashMap<Int, Int>()
+        for (inv in listOf(player.inv, player.worn)) {
+            for (slot in inv.indices) {
+                val obj = inv[slot] ?: continue
+                counts[obj.id] = (counts[obj.id] ?: 0) + obj.count
+            }
+        }
+        return counts
+    }
+
+    private fun itemDiff(before: Map<Int, Int>, after: Map<Int, Int>): String {
+        fun diff(a: Map<Int, Int>, b: Map<Int, Int>): List<String> =
+            a.mapNotNull { (id, n) ->
+                val d = n - (b[id] ?: 0)
+                if (d > 0) "${objName(id)} x$d" else null
+            }
+        val lost = diff(before, after)
+        val gained = diff(after, before)
+        val parts = ArrayList<String>()
+        if (lost.isNotEmpty()) parts += "lost $lost"
+        if (gained.isNotEmpty()) parts += "gained $gained"
+        return if (parts.isEmpty()) "" else "; " + parts.joinToString("; ")
+    }
+
+    private fun objName(id: Int): String = scope.objTypes.types[id]?.internalName ?: id.toString()
+
+    /* Requirement checks (PlaythroughMode.swallowFailures) */
+
+    private fun PlaythroughStep.isTargetAction(): Boolean =
+        this is PlaythroughStep.NpcOp ||
+            this is PlaythroughStep.LocOp ||
+            this is PlaythroughStep.UseOnNpc ||
+            this is PlaythroughStep.UseOnLoc ||
+            this is PlaythroughStep.HeldOp
+
+    private fun PlaythroughStep.isAction(): Boolean =
+        when (this) {
+            is PlaythroughStep.ExpectState,
+            is PlaythroughStep.ExpectComplete,
+            is PlaythroughStep.ExpectStarted,
+            is PlaythroughStep.ExpectCarrying,
+            is PlaythroughStep.ExpectNotCarrying,
+            is PlaythroughStep.ExpectVarbit,
+            is PlaythroughStep.ExpectLevel -> false
+            else -> true
+        }
+
+    /** Action steps run so far under [tolerant]. */
+    private var tolerantActions = 0
+
+    /**
+     * Runs [step]; a failure (e.g. the start was refused, so a later step can't run) is logged.
+     * Not for the first action: the attempt to start must itself run (or a blocked check could
+     * pass on an unreachable npc).
+     */
+    private fun tolerant(step: PlaythroughStep) {
+        val target = step.isTargetAction()
+        val first = target && tolerantActions == 0
+        if (target) tolerantActions++
+        try {
+            execute(step)
+        } catch (e: PlaythroughFailure) {
+            if (first) throw e
+            log("step $stepIndex skipped", e.message ?: "failed")
+            if (player.ui.modals.isNotEmpty()) with(scope) { player.ifClose() }
+            settleAfterClose()
         }
     }
 
@@ -197,6 +454,11 @@ class PlaythroughRunner(
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
+            is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
+            is PlaythroughStep.SetQuestPoints -> setQuestPoints(step.points)
+            is PlaythroughStep.SetOtherQuestState -> player.setQuestState(step.other, step.state)
+            is PlaythroughStep.ExpectStarted ->
+                if (state() <= 0) fail("expected the quest to have started, state ${state()}")
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
@@ -244,6 +506,12 @@ class PlaythroughRunner(
         }
     }
 
+    private fun setQuestPoints(points: Int) {
+        val type = deps.varpTypes.types[PlaythroughNames.varp("qp")] ?: fail("no qp varp type")
+        VarPlayerIntMapSetter.set(player, type, points)
+        if (player.vars[type] != points) fail("quest points read ${player.vars[type]}, set $points")
+    }
+
     private fun forceState(state: Int) {
         closeIdleModal()
         player.setQuestState(quest, state)
@@ -287,6 +555,7 @@ class PlaythroughRunner(
     }
 
     private fun expectVarbit(step: PlaythroughStep.ExpectVarbit) {
+        if (step.plainOnly && PlaythroughMode.interrupt) return
         val id = PlaythroughNames.varbit(step.varbit)
         val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
         val actual = player.vars[type]
@@ -408,9 +677,21 @@ class PlaythroughRunner(
     /* Actions */
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
-        val npc = npcFor(step.npc, step.at)
-        val diagnosis = clickNpc(npc, step.op)
-        drive(step.options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+        val resume = step.resumeNpc
+        val from = step.resumeFromState
+        val handOver = redoMoved && resume != null && (from == null || state() >= from)
+        var npc = if (handOver) npcFor(resume!!.first, resume.second) else npcFor(step.npc, step.at)
+        val diagnosis =
+            try {
+                clickNpc(npc, step.op)
+            } catch (e: RedoUnavailable) {
+                // The npc changed form part-way (its op is gone): whoever carries on instead.
+                if (resume == null) throw e
+                npc = npcFor(resume.first, resume.second)
+                clickNpc(npc, "Talk-to")
+            }
+        val options = if (lenientRedo) step.options + step.resume else step.options
+        drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
     }
 
     private fun interrupt(step: PlaythroughStep.Interrupt) {
@@ -422,7 +703,11 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
-        val slot = opSlot(shown.op.toList(), op)
+        var slot = opSlot(shown.op.toList(), op)
+        // A step done again after an interruption: the op may be gone (Sleeping Giants' "Strike"
+        // becomes "Talk-to" once the quest starts); a player would talk to the npc.
+        if (slot !in 1..5 && lenientRedo) slot = opSlot(shown.op.toList(), "Talk-to")
+        if (slot !in 1..5 && lenientRedo) throw RedoUnavailable("${describe(npc)} has no '$op' op")
         if (slot !in 1..5) {
             fail(
                 "${describe(npc)} has no '$op' op (ops=${shown.op.toList()}); " +
@@ -501,6 +786,15 @@ class PlaythroughRunner(
 
     private fun useOnNpc(step: PlaythroughStep.UseOnNpc) {
         val npc = npcFor(step.npc, step.at)
+        // Done again after an interruption with the item already used up (a serum dose): the
+        // npc it worked on is talked to instead.
+        val held = player.inv.count(objType(step.obj))
+        val before = firstAttempt?.items?.get(objType(step.obj).id) ?: 0
+        if (lenientRedo && (held == 0 || held < before)) {
+            val diagnosis = clickNpc(npc, "Talk-to")
+            drive(step.options, expectDialogue = false) { diagnosis }
+            return
+        }
         val (type, slot) = heldSlot(step.obj)
         val hasTrigger = npcUBound(npc, type)
         beginAction()
@@ -699,6 +993,10 @@ class PlaythroughRunner(
         var settled = false
         var pages = 0
         var closed = false
+        val hardCloseAfter = closeAfter
+        val closeAfterPages = closeAfter ?: softCloseAfter
+        val lenient = PlaythroughMode.lenientOptions || lenientRedo
+        var firstPicks = 0
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
@@ -729,10 +1027,11 @@ class PlaythroughRunner(
                         "${seen.takeLast(LINES_SHOWN)}"
                 )
             }
-            if (closeAfter != null && pages >= closeAfter) {
+            if (closeAfterPages != null && pages >= closeAfterPages) {
                 log("step $stepIndex close", "closed '${dialogue.name}' after $pages page(s)")
                 with(scope) { player.ifClose() }
                 closed = true
+                if (hardCloseAfter == null) softClosed = true
                 continue
             }
             stuckTicks = if (texts.isNotEmpty() || menu != null) 0 else stuckTicks + 1
@@ -757,6 +1056,9 @@ class PlaythroughRunner(
                 }
             }
             pages++
+            if (lenientRedo && !dialogue.menu) {
+                log("step $stepIndex re-do page", "${dialogue.name}: ${texts.lastOrNull() ?: ""}")
+            }
             if (!dialogue.menu) {
                 if (pending.isEmpty()) pagesAfterOptions++
                 resume(dialogue.button, dialogue.sub)
@@ -776,11 +1078,39 @@ class PlaythroughRunner(
                 resume(dialogue.button, picked + 1)
                 continue
             }
+            if (lenient) {
+                // Pick the first listed option this menu offers (the rest stay listed), one not
+                // picked by an earlier re-talk of this step first (a question menu re-asked).
+                val offered = pending.filter { labelIndex(shown, it) >= 0 }
+                val pick =
+                    (if (retalking) offered.firstOrNull { it !in redoPicked } else null)
+                        ?: offered.firstOrNull()
+                if (pick != null) {
+                    pending.remove(pick)
+                    if (retalking) redoPicked += pick
+                    log("step $stepIndex menu", "picked \"$pick\" from $shown (lenient)")
+                    labels = null
+                    resume(dialogue.button, labelIndex(shown, pick) + 1)
+                    continue
+                }
+                // A re-talk after an interruption: a resume menu the plain run never sees.
+                // Carry on with its first option, as a player picking up the conversation would.
+                if (lenientRedo && firstPicks < MAX_FIRST_PICKS) {
+                    firstPicks++
+                    closes += "step $stepIndex re-talk offered none of the listed options, picked the first: $shown"
+                    labels = null
+                    resume(dialogue.button, 1)
+                    continue
+                }
+                log("step $stepIndex lenient", "no listed option in $shown; closing")
+                with(scope) { player.ifClose() }
+                closed = true
+                continue
+            }
             val want =
                 pending.firstOrNull()
                     ?: fail("a menu opened with no option left to pick; options seen: $shown")
-            var index = shown.indexOf(want)
-            if (index < 0) index = shown.indexOfFirst { it.equals(want, ignoreCase = true) }
+            val index = labelIndex(shown, want)
             if (index < 0) {
                 fail("option label not found: \"$want\"; options seen: $shown")
             }
@@ -796,12 +1126,18 @@ class PlaythroughRunner(
                     "${seen.takeLast(LINES_SHOWN)}"
             )
         }
+        if (lenient) {
+            if (lenientRedo && !sawDialogue) {
+                log("step $stepIndex re-done", "no dialogue opened; messages: ${seen.takeLast(LINES_SHOWN)}")
+            }
+            return
+        }
         if (expectDialogue && !sawDialogue) {
             fail(
                 "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}"
             )
         }
-        if (closeAfter != null && !closed) {
+        if (hardCloseAfter != null && !closed) {
             fail(
                 "the dialogue ended after $pages page(s), before the close after $closeAfter; " +
                     "lines seen: ${seen.takeLast(LINES_SHOWN)}"
@@ -816,6 +1152,11 @@ class PlaythroughRunner(
                     "$pagesAfterOptions page(s) after the options)"
             )
         }
+    }
+
+    private fun labelIndex(shown: List<String>, label: String): Int {
+        val exact = shown.indexOf(label)
+        return if (exact >= 0) exact else shown.indexOfFirst { it.equals(label, ignoreCase = true) }
     }
 
     private class Pause(
@@ -1331,13 +1672,16 @@ class PlaythroughRunner(
     }
 
     private fun log(where: String, text: String) {
-        println("PLAYTHROUGH ${quest.name} $where: $text")
+        val line = "PLAYTHROUGH ${quest.name} $where: $text"
+        println(line)
+        PlaythroughMode.lines += line
     }
 
     private fun fail(what: String): Nothing {
         val step = currentStep
         val at = if (step != null) "step $stepIndex ${step.desc}" else "setup"
-        throw PlaythroughFailure("PLAYTHROUGH ${quest.name} $at: $what")
+        val recent = if (closes.isEmpty()) "" else "; last closes: ${closes.takeLast(LINES_SHOWN)}"
+        throw PlaythroughFailure("PLAYTHROUGH ${quest.name} $at: $what$recent")
     }
 
     private companion object {
@@ -1367,6 +1711,9 @@ class PlaythroughRunner(
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6
+        const val MAX_INTERRUPT_PAGES = 200
+        const val MAX_FIRST_PICKS = 3
+        const val MAX_RETALKS = 3
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
         const val PAUSE_TICKS = 3
