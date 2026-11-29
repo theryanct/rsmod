@@ -139,7 +139,7 @@ constructor(
         delay(DENSE_TICKS)
         val logs = random.of(0, DENSE_MAX_LOGS)
         repeat(logs) {
-            if (inv.isFull()) return@repeat
+            if (invFullForGathering(objTypes, listOf(objs.logs))) return@repeat
             invAddGathered(objs.logs)
             statAdvance(stats.woodcutting, DENSE_XP * xpMods.get(player, stats.woodcutting))
         }

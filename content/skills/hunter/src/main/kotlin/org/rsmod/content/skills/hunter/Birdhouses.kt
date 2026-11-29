@@ -2,7 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.hunterLvl
@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -44,6 +45,7 @@ class Birdhouses
 @Inject
 constructor(
     private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -204,7 +206,7 @@ constructor(
         val tierIndex = (state and 15) - 1
         val tier = BirdhouseData.tiers.getOrNull(tierIndex) ?: return
         val full = player.full(spot)
-        invAdd(inv, BirdhouseObjs.clockwork)
+        invAddOrDrop(objRepo, BirdhouseObjs.clockwork)
         player.save(spot, 0, seeded = 0)
         if (!full) {
             mes("You dismantle the bird house and recover the clockwork.")
@@ -212,9 +214,9 @@ constructor(
         }
         statAdvance(stats.hunter, tier.hunterXp * xpMods.get(player, stats.hunter))
         objRepo.add(BirdhouseObjs.raw_bird_meat, player.coords, MEAT_DURATION, player, count = 10)
-        invAdd(inv, BirdhouseObjs.feather, FEATHERS.random())
+        invAddOrDrop(objRepo, BirdhouseObjs.feather, FEATHERS.random())
         val level = player.hunterLvl.coerceAtMost(99)
-        if (random.of(1, 1000) <= (785 * (level - 1)) / 98) invAdd(inv, BirdhouseObjs.nest_seeds)
+        if (random.of(1, 1000) <= (785 * (level - 1)) / 98) invAddGatheredOrDrop(objTypes, objRepo, BirdhouseObjs.nest_seeds)
         val p99 = BirdhouseData.nestChance99[tierIndex]
         val chance = if (level <= 50) p99 / 2 else p99 * (0.5 + 0.5 * (level - 50) / 49.0)
         repeat(NEST_ROLLS) {
@@ -226,7 +228,7 @@ constructor(
                         roll <= 85 -> BirdhouseObjs.nest_ring
                         else -> BirdhouseObjs.nest_egg
                     }
-                invAddGathered(nest)
+                invAddGatheredOrDrop(objTypes, objRepo, nest)
             }
         }
         mes("You dismantle and discard the trap, retrieving the clockwork and the bird house's loot.")

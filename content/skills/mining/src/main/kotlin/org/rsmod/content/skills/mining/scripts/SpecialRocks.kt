@@ -3,10 +3,11 @@ package org.rsmod.content.skills.mining.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.gatheredStacksInto
-import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
@@ -47,6 +48,7 @@ class SpecialRocks
 constructor(
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
@@ -96,7 +98,8 @@ constructor(
         } else if (actionDelay == mapClock) {
             val product = roll(rock)
             if (product != null) {
-                invAddGathered(SpecialRockObjs.byName.getValue(product.obj), quantity(rock, product))
+                val obj = SpecialRockObjs.byName.getValue(product.obj)
+                invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
                 statAdvance(stats.mining, product.xp * xpMods.get(player, stats.mining))
                 val depletes = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
                 if (depletes && deplete != null) {
