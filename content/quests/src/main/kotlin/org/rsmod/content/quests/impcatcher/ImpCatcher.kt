@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -40,6 +41,11 @@ constructor(
         // The spawned base type is a multinpc; its quest/post-quest variants carry Talk-to.
         for (mizgog in ImpCatcherNpcs.variants) {
             onNpcOpLabel(npcTypes, mizgog, "Talk-to") { talk(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(mizgog, ImpCatcherObjs.black_bead) { talk(it.npc) }
+            onOpNpcU(mizgog, ImpCatcherObjs.red_bead) { talk(it.npc) }
+            onOpNpcU(mizgog, ImpCatcherObjs.white_bead) { talk(it.npc) }
+            onOpNpcU(mizgog, ImpCatcherObjs.yellow_bead) { talk(it.npc) }
         }
     }
 

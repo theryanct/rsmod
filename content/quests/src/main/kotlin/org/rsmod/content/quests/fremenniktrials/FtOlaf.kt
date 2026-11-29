@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
@@ -15,6 +16,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.game.entity.Npc
@@ -45,6 +47,8 @@ internal class FtOlaf(private val ft: FtContext) {
             register(ft.npcTypes, FtNpcs.fossegrimen, FREMENNIK_TRIALS, wants = { player.onTrial(Trial.Olaf) }) {
                 talkFossegrimen(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(FtNpcs.fossegrimen, FtObjs.lyre) { questTalk(it.npc, FtNpcs.fossegrimen) }
             register(ft.npcTypes, FtNpcs.bouncer, FREMENNIK_TRIALS, wants = { player.onTrial(Trial.Olaf) }) { talkBouncer(it) }
         }
         ft.bound("swaying_tree Cut-branch") { onLocOpLabel(ft.locTypes, FtLocs.swaying_tree, "Cut-branch") { cutBranch() } }

@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
@@ -108,6 +109,16 @@ public object QuestTalk {
         defaults[type.id]?.invoke(this, npc)
     }
 
+    /**
+     * Runs [type]'s shared Talk-to with [npc] exactly as the op would (same quest pick and menu),
+     * or "Nothing interesting happens." when no conversation wants the player. For a quest item
+     * used on the npc: OSRS takes a hand-in by Use as well as by Talk-to (see [questTalk]).
+     */
+    public suspend fun ProtectedAccess.talkAs(npc: Npc, type: NpcType) {
+        val any = handlers[type.id].orEmpty().any { it.wants(this) } || type.id in defaults
+        if (any) dispatch(npc, type.id) else mes(constants.dm_default)
+    }
+
     private val forwarded = HashSet<Int>()
 
     /**
@@ -199,4 +210,13 @@ public object QuestTalk {
 
     private const val MAX_QUEST_CHOICES = 4
     private const val SOMETHING_ELSE = "Something else"
+}
+
+/**
+ * [QuestTalk.talkAs] for a hand-in used on a QuestTalk npc:
+ * `onOpNpcU(npcs.doric, objs.clay) { questTalk(it.npc, npcs.doric) }`
+ * (tools/quest-check/handin_use_on.py lists the hand-ins that still lack one).
+ */
+public suspend fun ProtectedAccess.questTalk(npc: Npc, type: NpcType) {
+    with(QuestTalk) { talkAs(npc, type) }
 }

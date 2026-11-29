@@ -12,6 +12,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -86,6 +87,8 @@ constructor(
         }
         onNpcOpLabel(npcTypes, CorsairNpcs.gnocci, "Talk-to") { talkGnocci(it) }
         onNpcOpLabel(npcTypes, CorsairNpcs.tess, "Talk-to") { talkTess(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(CorsairNpcs.tess, CorsairObjs.relic) { talkTess(it.npc) }
         onLocOpLabel(locTypes, CorsairLocs.telescope, "Observe") { telescope() }
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
         QuestDigSpots.register { digDoll() }
