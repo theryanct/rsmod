@@ -30,8 +30,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * hasta share level and xp: 5/25, 20/50, 35/75, 55/100, 75/125, 90/150. Spears need Otto's spear
  * lesson (`brut_smith_spear` >= 1) and hastae his hasta lesson (`brut_smith_hasta` >= 1); the first
  * one made during a lesson completes it (1 -> 2). Click the anvil or use a bar or logs on it.
- *
- * Not done: Tai Bwo Wannai Trio (not on this server) is not required for the spear lesson.
+ * Otto only teaches the spear lesson after Tai Bwo Wannai Trio (content/quests barbariantraining).
  */
 class BarbarianSmithing
 @Inject
