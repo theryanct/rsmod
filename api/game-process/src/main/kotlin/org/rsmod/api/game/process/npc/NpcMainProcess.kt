@@ -6,7 +6,6 @@ import org.rsmod.api.game.process.npc.hunt.NpcHuntProcessor
 import org.rsmod.api.game.process.npc.mode.NpcModeProcessor
 import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.repo.NpcRevealProcessor
-import org.rsmod.api.utils.logging.GameExceptionHandler
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
@@ -29,7 +28,7 @@ constructor(
     private val modes: NpcModeProcessor,
     private val interactions: NpcInteractionProcessor,
     private val mapClock: MapClock,
-    private val exceptionHandler: GameExceptionHandler,
+    private val scriptErrors: NpcScriptErrors,
 ) {
     /** Packed (mapsquare x, z) keys within one map square of any player this tick. */
     private val awakeSquares = IntOpenHashSet()
@@ -143,15 +142,7 @@ constructor(
     }
 
     private inline fun Npc.tryOrDespawn(block: Npc.() -> Unit) =
-        try {
-            block(this)
-        } catch (e: Exception) {
-            registry.del(this)
-            exceptionHandler.handle(e) { "Error processing main cycle for npc: $this." }
-        } catch (e: NotImplementedError) {
-            registry.del(this)
-            exceptionHandler.handle(e) { "Error processing main cycle for npc: $this." }
-        }
+        scriptErrors.guard(this, "main", block)
 }
 
 /** Region sleep toggle (default on); see [NpcMainProcess]. */
