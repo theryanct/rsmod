@@ -13,3 +13,8 @@ coords = '1_52_51_35_54'
 [[spawn]]
 npc = 'magictraining_guard_alchem'
 coords = '2_52_150_36_36'
+
+# Authored: the Enchantment Guardian, at its Wiki map pin (3364,9647,0) in the Enchanting Chamber.
+[[spawn]]
+npc = 'magictraining_guard_encha'
+coords = '0_52_150_36_47'

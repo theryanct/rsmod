@@ -26,6 +26,7 @@ import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
+import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Player
@@ -340,8 +341,15 @@ constructor(
 
     private suspend fun ProtectedAccess.enchant(slot: Int, level: Int) {
         val target = inv[slot] ?: return
+        // Authored: minigames may convert (or refuse) their own items first, see EnchantHooks.
+        val answer = enchantAnswer(objTypes[target], level) // Authored
+        if (answer is EnchantHooks.Answer.Refuse) { // Authored
+            mes(answer.message) // Authored
+            return // Authored
+        } // Authored
+        val hooked = answer as? EnchantHooks.Answer.Convert // Authored
         val table = if (level == 1) SAPPHIRE else EMERALD
-        val into = table().firstOrNull { (from, _) -> from.id == target.id }?.second
+        val into = hooked?.into ?: table().firstOrNull { (from, _) -> from.id == target.id }?.second
         if (into == null) {
             val gem = if (level == 1) "sapphire" else "emerald"
             mes("This spell can only be cast on $gem amulets, necklaces, rings and bracelets.")
@@ -358,14 +366,23 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
 
     /** Enchant 3-7: ruby, diamond, dragonstone, onyx, zenyte jewellery (Wiki products). */
     private suspend fun ProtectedAccess.enchantHigh(slot: Int, level: Int) {
         val target = inv[slot] ?: return
+        // Authored: minigames may convert (or refuse) their own items first, see EnchantHooks.
+        val answer = enchantAnswer(objTypes[target], level) // Authored
+        if (answer is EnchantHooks.Answer.Refuse) { // Authored
+            mes(answer.message) // Authored
+            return // Authored
+        } // Authored
+        val hooked = answer as? EnchantHooks.Answer.Convert // Authored
         val into =
-            MagicUtilityObjs.enchant_pairs.getValue(level).firstOrNull { (from, _) -> from.id == target.id }?.second
+            hooked?.into
+                ?: MagicUtilityObjs.enchant_pairs.getValue(level).firstOrNull { (from, _) -> from.id == target.id }?.second
         if (into == null) {
             val gem = listOf("ruby", "diamond", "dragonstone", "onyx", "zenyte")[level - 3]
             mes("This spell can only be cast on $gem amulets, necklaces, rings and bracelets.")
@@ -402,6 +419,7 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
 
