@@ -40,6 +40,21 @@ class FishingNotedGatheringTest {
         }
 
     @Test
+    fun GameTestState.`full inventory stops when a rollable catch has no note stack with noted gathering on`() =
+        runGameTest(Fishing::class) {
+            player.setFeature(Feature.NotedGathering, true)
+            val spot = setUp()
+            // Level 15 can also roll anchovies, which have no note stack to grow.
+            player.stats[stats.fishing] = 15
+            player.fillInv()
+            player.inv[0] = InvObj(objTypes.cert(shrimps()), 5)
+            player.inv[1] = InvObj(smallNet())
+            opSpot(spot)
+            advance(ticks = 1)
+            assertMessageSent("You can't carry any more fish.")
+        }
+
+    @Test
     fun GameTestState.`full inventory stops fishing with noted gathering off`() =
         runGameTest(Fishing::class) {
             player.setFeature(Feature.NotedGathering, false)

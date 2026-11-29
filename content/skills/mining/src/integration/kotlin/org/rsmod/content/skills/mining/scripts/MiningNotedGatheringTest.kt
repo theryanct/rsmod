@@ -43,6 +43,25 @@ class MiningNotedGatheringTest {
         }
 
     @Test
+    fun GameTestState.`full inventory drops a gem with no stack to the floor with noted gathering on`() =
+        runGameTest(Mining::class) {
+            player.setFeature(Feature.NotedGathering, true)
+            val (rock, ore) = setUp()
+            player.fillInv()
+            player.inv[0] = InvObj(objTypes.cert(ore), 5)
+            val sapphire = firstObjType { it.internalName == "uncut_sapphire" }
+            val ids = setOf(sapphire.id, objTypes.cert(sapphire).id)
+            player.opLoc1(rock)
+            advance(ticks = 1)
+            random.next = 0 // Hit the 1/256 gem table roll.
+            random.then = 80 // Gem table: sapphire (71..102 of 128).
+            advanceUntil({ objRepo.findAll(player.coords).any { it.type in ids } }, timeoutTicks = 30) {
+                val floor = objRepo.findAll(player.coords).joinToString { "${objTypes[it.type]?.internalName}x${it.count}" }
+                "ON + full inv: gem not dropped after 30 ticks; floor=[$floor] inv=${invDump()}"
+            }
+        }
+
+    @Test
     fun GameTestState.`full inventory stops mining with noted gathering off`() =
         runGameTest(Mining::class) {
             player.setFeature(Feature.NotedGathering, false)
