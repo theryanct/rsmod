@@ -4,10 +4,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.gatheredStacksInto
-import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.thievingLvl
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -45,6 +46,7 @@ class ThievingChests
 constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     /** Chest tile -> map clock when it can be looted again (shared, as in OSRS). */
@@ -136,7 +138,7 @@ constructor(
     private fun ProtectedAccess.give(entry: Loot) {
         val obj = ChestObjs.byName.getValue(entry.obj)
         val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
-        invAddGathered(obj, count)
+        invAddGatheredOrDrop(objTypes, objRepo, obj, count)
     }
 
     private companion object {

@@ -290,8 +290,10 @@ constructor(
         // Nuggets stack; ores fill the free slots, best ore first.
         val nuggets = vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]]
         if (nuggets > 0) {
-            invAdd(inv, MotherlodeObjs.nugget, nuggets)
-            vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
+            // Nuggets stay in the sack when there is no room for them (no silent loss).
+            if (invAdd(inv, MotherlodeObjs.nugget, nuggets).success) {
+                vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
+            }
         }
         var taken = 0
         for (index in MotherlodeData.collectOrder) {

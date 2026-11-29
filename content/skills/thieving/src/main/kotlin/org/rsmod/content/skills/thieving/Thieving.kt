@@ -8,12 +8,13 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
-import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpLoc1
@@ -71,6 +72,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
     private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -353,12 +355,12 @@ constructor(
     /** Coins from a pickpocket target with a Wiki coin pouch come as one pouch instead. */
     private fun ProtectedAccess.give(entry: Loot, pouch: String? = null) {
         if (pouch != null && entry.obj == "coins") {
-            invAdd(inv, PouchObjs.byName.getValue(pouch))
+            invAddOrDrop(objRepo, PouchObjs.byName.getValue(pouch))
             return
         }
         val obj = ThievingObjs.byName.getValue(entry.obj)
         val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
-        invAddGathered(obj, count)
+        invAddGatheredOrDrop(objTypes, objRepo, obj, count)
     }
 
     private companion object {
