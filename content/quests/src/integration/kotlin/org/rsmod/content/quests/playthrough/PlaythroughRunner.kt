@@ -230,8 +230,34 @@ class PlaythroughRunner(
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val npc = npcFor(step.npc, step.at)
         val diagnosis = clickNpc(npc, step.op)
-        drive(step.options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+        drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
+            diagnosis + reachDump(npc)
+        }
     }
+
+    /** Where the runner stood vs the npc, for CANT-REACH failures (diag). */
+    private fun reachDump(npc: Npc): String {
+        val c = npc.coords
+        val grid = buildString {
+            for (dz in 2 downTo -2) {
+                for (dx in -2..2) {
+                    val x = c.x + dx
+                    val z = c.z + dz
+                    val f =
+                        if (deps.collision.isZoneAllocated(x, z, c.level)) deps.collision[x, z, c.level]
+                        else -1
+                    append(if (f < 0) "--------" else "%08x".format(f)).append(' ')
+                }
+                append('/')
+            }
+        }
+        return "; REACH npc@$c size=${npc.size} player@${player.coords} approach=$lastApproach " +
+            "(reachOk=$lastApproachReached, ring=$lastRingSize) flags5x5(N->S)=$grid"
+    }
+
+    private var lastApproach: CoordGrid? = null
+    private var lastApproachReached = false
+    private var lastRingSize = 0
 
     private fun interrupt(step: PlaythroughStep.Interrupt) {
         val npc = npcFor(step.npc, step.at)
@@ -845,7 +871,7 @@ class PlaythroughRunner(
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
         val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
-        val dest =
+        val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
                     flags = deps.collision,
@@ -861,7 +887,11 @@ class PlaythroughRunner(
                     locShape = shape,
                     blockAccessFlags = blockAccess,
                 )
-            } ?: walkable.firstOrNull() ?: target
+            }
+        val dest = reachDest ?: walkable.firstOrNull() ?: target
+        lastApproach = dest
+        lastApproachReached = reachDest != null
+        lastRingSize = walkable.size
         with(scope) { player.teleport(dest) }
         scope.advance()
     }

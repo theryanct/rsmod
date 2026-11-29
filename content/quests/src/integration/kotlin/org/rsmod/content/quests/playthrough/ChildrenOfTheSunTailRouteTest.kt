@@ -40,6 +40,22 @@ class ChildrenOfTheSunTailRouteTest {
                         (last && end != null && maxOf(abs(end.x - to.x), abs(end.z - to.z)) <= 2))
             if (!reached) bad += "leg $leg: $from -> $to (success=${result.success}, end=$end)"
         }
+        if (bad.isNotEmpty()) {
+            // diag: the real route from the 2nd waypoint to the hideout, to re-pick waypoints.
+            val from = route[1]
+            val to = route.last()
+            val full =
+                routes.findRoute(
+                    level = from.level,
+                    srcX = from.x,
+                    srcZ = from.z,
+                    destX = to.x,
+                    destZ = to.z,
+                    moveNear = true,
+                )
+            bad += "full $from -> $to: success=${full.success} alt=${full.alternative} " +
+                "waypoints=${full.waypoints.map { "${it.x},${it.z}" }}"
+        }
         check(bad.isEmpty()) { "Guard route legs not walkable:\n" + bad.joinToString("\n") }
     }
 
