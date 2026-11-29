@@ -23,6 +23,7 @@ import org.rsmod.api.testing.GameTestState
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class InterruptionTest {
+    @Test fun GameTestState.`ascent of arceuus`() = sweep(AscentOfArceuusPlaythroughTest::class)
     @Test fun GameTestState.`bear your soul`() = sweep(BearYourSoulPlaythroughTest::class)
     @Test fun GameTestState.`between a rock`() = sweep(BetweenARockPlaythroughTest::class)
     @Test fun GameTestState.`crab quest`() = sweep(CrabQuestPlaythroughTest::class)

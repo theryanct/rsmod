@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
@@ -42,6 +43,14 @@ class RequirementsTest {
     @Test
     fun GameTestState.`bear your soul`() =
         check(BearYourSoulPlaythroughTest::class, "bear your soul aretha beside the altar")
+
+    @Test
+    fun GameTestState.`ascent of arceuus`() =
+        check(
+            AscentOfArceuusPlaythroughTest::class,
+            "ascent of arceuus playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("hunter", 12)),
+        )
 
     @Test
     fun GameTestState.`between a rock`() =

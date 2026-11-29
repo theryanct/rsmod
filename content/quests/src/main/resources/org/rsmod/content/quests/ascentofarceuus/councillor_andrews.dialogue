@@ -1,0 +1,36 @@
+# Generated from the OSRS Wiki page "Transcript:Councillor Andrews" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hi there.
+1	line	Councillor Andrews	Good day to you.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Councillor Andrews	My name is David Andrews. I'm the Head Councillor of the Kourend Council.
+2	action	other
+1	option	Tell me about the Kourend Council.
+2	line	Player	Tell me about the Kourend Council.
+2	line	Councillor Andrews	Kourend's last King, Kharedst IV, had only one child when he died. She was too young to take the throne, so the Kourend Council was formed to look after things until she came of age.
+2	line	Councillor Andrews	Alas, she was very close to her father and his sudden death drove her to insanity. With no suitable ruler, the Kourend Council was made permanent.
+2	line	Player	How is the Council structured?
+2	line	Councillor Andrews	The Kourend Council is made up of four councillors. Every four years there is an election for the people to decide who the councillors should be.
+2	line	Councillor Andrews	One of the councillors holds the position of Head Councillor and this rotates every year. I am the current Head Councillor.
+2	cond	If the player has not completed The Queen of Thieves:
+3	line	Councillor Andrews	The other councillors are Councillor Hughes, Councillor Unkar and Councillor Orson.
+2	cond	If the player has completed The Queen of Thieves:
+3	line	Councillor Andrews	The other councillors are Councillor Unkar and Councillor Orson. The fourth seat on the Council is currently vacent after the recent arrest of Councillor Hughes.
+2	line	Player	So where do the five houses fit in?
+2	line	Councillor Andrews	The five houses of Kourend each have their own leader who rules over their city. The leaders of the individual houses must enforce and obey the laws set out by the Kourend Council, but can otherwise rule as they see fit.
+2	line	Councillor Andrews	I hope that helps.
+2	line	Player	Yes, thank you.
+2	action	end
+1	option	Time for me to go.
+2	line	Player	Time for me to go.
+2	line	Councillor Andrews	Good day citizen.
+2	action	end
+0	section	After completing A Kingdom Divided
+1	line	David Andrews	Come to gloat?
+1	line	Player	Well I do enjoy it when people get what they deserve.
+1	line	David Andrews	You'll never know what it's like to be on top of the world. The power I had was unconquerable. I'd do it all again without hesitation.
+1	line	Player	You never had any power. You were just a puppet. You've always been nothing, and that's all you'll ever be.
+1	line	David Andrews	That's not true!
+1	line	Player	Enjoy your cell, puppet. Won't be seeing you.
+1	action	end

@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework
 import org.rsmod.api.type.refs.dbrow.DbRowReferences
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.barbariantraining.BarbarianTraining.Companion.BARBARIAN_TRAINING
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
@@ -138,6 +139,7 @@ public object BuiltQuests {
         listOf(
             A_RUFF_SITUATION,
             ANIMAL_MAGNETISM,
+            ASCENT_OF_ARCEUUS,
             BARBARIAN_TRAINING,
             BARCRAWL,
             BEAR_YOUR_SOUL,

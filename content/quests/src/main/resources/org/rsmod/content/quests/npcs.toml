@@ -2937,3 +2937,51 @@ coords = '0_42_158_24_20'
 [[spawn]]
 npc = 'olaf2_cave_boulder'
 coords = '0_42_158_2_12'
+
+# The Ascent of Arceuus: Mori beside Thana (multinpc on arcquest 0-5) and in the Arceuus church
+# after the quest (14), Councillor Andrews (Kourend Castle 1st floor), the Tower of Magic's second
+# guard and its mages, Asteros and both Lord Trobins (in a trance until the device is smashed).
+# OSRS Wiki map positions (Mori, Andrews, Tower Mage, Asteros, Lord Trobin Arceuus).
+[[spawn]]
+npc = 'arcquest_mori'
+coords = '0_26_58_35_31'
+
+[[spawn]]
+npc = 'arcquest_mori_postquest'
+coords = '2_26_59_42_23'
+
+[[spawn]]
+npc = 'zeah_head_councillor'
+coords = '1_25_57_21_26'
+
+[[spawn]]
+npc = 'arcquest_towermage1'
+coords = '0_24_59_61_42'
+
+[[spawn]]
+npc = 'arcquest_towermage2'
+coords = '0_24_59_54_43'
+
+[[spawn]]
+npc = 'arcquest_towermage3'
+coords = '0_24_59_41_40'
+
+[[spawn]]
+npc = 'arcquest_towermage4'
+coords = '0_24_59_37_39'
+
+[[spawn]]
+npc = 'arcquest_towermage5'
+coords = '1_24_59_52_43'
+
+[[spawn]]
+npc = 'asteros_arceuus'
+coords = '1_24_59_43_43'
+
+[[spawn]]
+npc = 'trobin_arceuus_focus'
+coords = '1_24_59_40_44'
+
+[[spawn]]
+npc = 'trobin_arceuus'
+coords = '1_24_59_40_44'
