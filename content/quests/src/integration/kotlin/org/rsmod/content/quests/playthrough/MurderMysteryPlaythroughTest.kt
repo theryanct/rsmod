@@ -100,11 +100,8 @@ class MurderMysteryPlaythroughTest {
                 for ((index, letter) in listOf("a", "b", "c", "d", "e", "f").withIndex()) {
                     if (index > 0) give("murderfingerprint1")
                     expectCarrying("murderfingerprint$letter")
-                    useOnHeld(
-                        "murderfingerprint$letter",
-                        "murderfingerprint1",
-                        expectDialogue = true,
-                    )
+                    // Innocent: a box; the killer's: a message only (transcript).
+                    useOnHeld("murderfingerprint$letter", "murderfingerprint1")
                 }
                 expectCarrying("murderfingerprint")
                 // 9: the thread, the lie and the print to the guard.
