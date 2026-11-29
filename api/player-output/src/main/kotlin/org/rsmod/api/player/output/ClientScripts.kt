@@ -20,8 +20,12 @@ public fun Player.runClientScript(id: Int, args: List<Any>) {
 }
 
 public object ClientScripts {
-    public fun settingsInterfaceScaling(player: Player, scale: Int) {
-        player.runClientScript(2358, scale)
+    /**
+     * Rev 243's `settings_interface_scaling` takes no args (it only calls proc 5719); an int arg
+     * overflows its empty int arg array: client error "2358 -1 AIOOBE".
+     */
+    public fun settingsInterfaceScaling(player: Player) {
+        player.runClientScript(2358)
     }
 
     public fun buffBarLayoutRedraw(player: Player) {
