@@ -30,7 +30,8 @@ class FiremakingGroundDecorTest {
             player.inv[1] = InvObj(logs)
 
             player.withProtectedAccess { deps.heldU.interact(this, player.inv, tinderbox, 0, logs, 1) }
-            advance(ticks = 1)
+            // Item-on-item ops are processed on a later tick (cf. BarbarianGuttingRepeatCancelTest).
+            advanceUntil({ player.count(logs) == 0 }, timeoutTicks = 10)
             assertMessageNotSent("You can't light a fire here.")
             assertMessageSent("You attempt to light the logs.")
         }
