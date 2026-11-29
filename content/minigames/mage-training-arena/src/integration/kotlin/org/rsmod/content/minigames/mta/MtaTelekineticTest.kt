@@ -30,6 +30,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.comp.UnpackedComponentType
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varp.VarpLifetime
 import org.rsmod.map.CoordGrid
 
@@ -47,7 +48,7 @@ class MtaTelekineticTest {
             println("MTA TELE: telegrab TgtNpc=${telegrab.hasEvent(IfEvent.TgtNpc)}")
             // The client only lets the spell target npcs when the cache component allows it.
             assertTrue(telegrab.hasEvent(IfEvent.TgtNpc)) { "magic_spellbook:telegrab has no TgtNpc event" }
-            enterMaze(NORTH_SIDE)
+            enterMaze(NORTH_SIDE, varbit(STREAK_VARBIT))
             val statue = statue(deps.npcs)
             assertEquals(START, statue.coords)
 
@@ -65,7 +66,7 @@ class MtaTelekineticTest {
     fun GameTestState.`solving credits points through minigamePoints`() =
         runSpellTest { deps ->
             val telegrab = telegrabButton()
-            enterMaze(PAD_SIDE)
+            enterMaze(PAD_SIDE, varbit(STREAK_VARBIT))
             val statue = statue(deps.npcs)
             // One pull north from (3342,9681) lands on the pad.
             statue.telejump(ONE_FROM_PAD)
@@ -95,7 +96,7 @@ class MtaTelekineticTest {
             val telegrab = telegrabButton()
             // Four mazes solved already (streak bits 0-2), maze 0 saved (bits 3-6 = index + 1).
             player.setVarBit(varbit(STREAK_VARBIT), 4 or (1 shl MAZE_SHIFT))
-            enterMaze(PAD_SIDE, saved = false)
+            enterMaze(PAD_SIDE, varbit(STREAK_VARBIT), saved = false)
             val statue = statue(deps.npcs)
             statue.telejump(ONE_FROM_PAD)
             player.setMinigamePointMultiplier(MULTIPLIER)
@@ -126,7 +127,7 @@ class MtaTelekineticTest {
             assertEquals(VarpLifetime.Perm, varbit(POINTS_TELE_VARBIT).baseVar.scope)
 
             player.setVarBit(streak, 3 or (1 shl MAZE_SHIFT))
-            enterMaze(NORTH_SIDE, saved = false)
+            enterMaze(NORTH_SIDE, varbit(STREAK_VARBIT), saved = false)
             val statue = statue(deps.npcs)
             player.setVarBit(varbit(SOLVED_VARBIT), 1)
 
@@ -158,11 +159,11 @@ class MtaTelekineticTest {
         }
 
     /** Allocates the maze room and stands the player at [at] with maze 0 saved (as the portal). */
-    private fun GameTestScope.enterMaze(at: CoordGrid, saved: Boolean = true) {
+    private fun GameTestScope.enterMaze(at: CoordGrid, streak: VarBitType, saved: Boolean = true) {
         for (x in ROOM_MIN.x..ROOM_MAX.x step 8) {
             for (z in ROOM_MIN.z..ROOM_MAX.z step 8) allocZoneCollision(CoordGrid(x, z, 0))
         }
-        if (saved) player.setVarBit(varbit(STREAK_VARBIT), 1 shl MAZE_SHIFT)
+        if (saved) player.setVarBit(streak, 1 shl MAZE_SHIFT)
         player.clearInv()
         player.setBaseLevel(stats.magic, 99)
         player.setCurrentLevel(stats.magic, 99)
@@ -173,7 +174,7 @@ class MtaTelekineticTest {
     private fun GameTestScope.statue(npcs: NpcList): Npc =
         npcs.firstOrNull { it.type.internalName == STATUE } ?: error("No statue spawned")
 
-    private fun GameTestScope.telegrabButton(): UnpackedComponentType =
+    private fun GameTestState.telegrabButton(): UnpackedComponentType =
         cacheTypes.components.values.first { it.internalName == "magic_spellbook:telegrab" }
 
     private fun GameTestScope.cast(deps: Deps, statue: Npc, button: UnpackedComponentType) {
@@ -190,7 +191,7 @@ class MtaTelekineticTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    private fun GameTestScope.varbit(id: Int) = cacheTypes.varbits.getValue(id)
+    private fun GameTestState.varbit(id: Int): VarBitType = cacheTypes.varbits.getValue(id)
 
     class Deps @Inject constructor(val npcT: NpcTInteractions, val npcs: NpcList)
 
