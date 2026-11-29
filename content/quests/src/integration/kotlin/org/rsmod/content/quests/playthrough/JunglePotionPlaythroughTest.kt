@@ -47,8 +47,12 @@ class JunglePotionPlaythroughTest {
                 herb("volencia_moss_rock_full", "volencia_moss", MOSS_ROCK)
                 expectState(9)
                 // Rogue's purse: the rocks into the Pothole Dungeon, then the fungus wall.
-                // A lone "Yes, I'll enter the cave." is auto-picked (no menu): straight in.
-                locOp("pothole_cave_entrance", "Search", near = POTHOLE)
+                locOp(
+                    "pothole_cave_entrance",
+                    "Search",
+                    near = POTHOLE,
+                    options = listOf("Yes, I'll enter the cave."),
+                )
                 herb("rogues_purse_cave_full", "rogues_purse", FUNGUS_WALL, radius = 6)
                 expectComplete()
             }
