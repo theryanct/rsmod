@@ -133,7 +133,7 @@ class ElementalWorkshopIPlaythroughTest {
         // Repairing 6-7: the leather crate north of the stairs, the needle crates in the west room.
         locOp("elemental_workshop_box_7", "Search", near = LEATHER_CRATE, radius = 3)
         expectCarrying("leather")
-        locOp("elem_crate_3", "Search", near = NEEDLE_CRATES, radius = 3)
+        locOp("elemental_workshop_box_2", "Search", near = NEEDLE_CRATES, radius = 3)
         expectCarrying("needle")
         // Repairing 8-10: fix the bellows in the east room and pull their lever.
         give("thread")
@@ -193,6 +193,7 @@ class ElementalWorkshopIPlaythroughTest {
         val WEST_VALVES = CoordGrid(2713, 9906, 0)
         /** The map's elemental_workshop_box_7 (the runner's nearest real one). */
         val LEATHER_CRATE = CoordGrid(2713, 9898, 0)
+        /** Wiki: the two stacked crates (id 3395, elemental_workshop_box_2). */
         val NEEDLE_CRATES = CoordGrid(2700, 9887, 0)
         val BOWL_BOXES = CoordGrid(2724, 9894, 0)
         val WORKBENCH = CoordGrid(2717, 9887, 0)
