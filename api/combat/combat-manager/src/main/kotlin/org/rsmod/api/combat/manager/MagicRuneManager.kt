@@ -70,10 +70,14 @@ constructor(
             return accessFailure
         }
         // Local feature toggle (default on): spells need and consume no runes.
-        if (player.isFeatureOn(Feature.InfiniteRunes)) {
-            return CastResult.Success.AllUnlimited
-        }
-        return delReqs(player, spell)
+        val result =
+            if (player.isFeatureOn(Feature.InfiniteRunes)) {
+                CastResult.Success.AllUnlimited
+            } else {
+                delReqs(player, spell)
+            }
+        if (result !is CastResult.Failure) SpellCastHooks.afterCast(player, spell, book)
+        return result
     }
 
     /**

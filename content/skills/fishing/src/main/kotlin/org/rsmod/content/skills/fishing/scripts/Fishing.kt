@@ -24,6 +24,7 @@ import org.rsmod.content.skills.fishing.configs.fishing_objs
 import org.rsmod.content.skills.fishing.configs.fishing_seqs
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjType
@@ -63,6 +64,8 @@ constructor(
             if (!name.equals("Fishing spot", ignoreCase = true) && !name.equals("Rod Fishing spot", ignoreCase = true)) {
                 continue
             }
+            // Fishing spots never random-walk (the cache wander range walked them onto land).
+            NpcWanderRules.holdInPlace(type.id)
             // Spots whose catch the generic op mapping would get wrong (eels, dark crabs, minnows,
             // minigame fish...) stay unbound until their own method exists.
             if (UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }) {

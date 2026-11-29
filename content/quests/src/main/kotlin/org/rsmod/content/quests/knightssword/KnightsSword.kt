@@ -2,6 +2,7 @@ package org.rsmod.content.quests.knightssword
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -14,7 +15,9 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -213,7 +216,14 @@ constructor(
                     }
                 else -> "After the sword has been made"
             }
-        runQuestSection(npc, dialogue, section, hooks)
+        // The cape option (every section) runs Thurgo's Wiki skillcape talk (content/other/skillcapes).
+        val withCape =
+            object : QuestDialogueHooks by hooks {
+                override suspend fun Dialogue.onOption(label: String) {
+                    if (label == THURGO_CAPE_OPTION) skillcapeTalk(stats.smithing) else with(hooks) { onOption(label) }
+                }
+            }
+        runQuestSection(npc, dialogue, section, withCape)
         if (made) {
             player.setQuestState(KNIGHTS_SWORD, 6)
         }
@@ -274,6 +284,7 @@ constructor(
                 LocEvents.Op4::class.java,
                 LocEvents.Op5::class.java,
             )
+        private const val THURGO_CAPE_OPTION = "What is that cape you're wearing?"
         private const val SWORD_BOX =
             "You give the blurite ore and iron bars to Thurgo. Thurgo makes you a sword."
 
