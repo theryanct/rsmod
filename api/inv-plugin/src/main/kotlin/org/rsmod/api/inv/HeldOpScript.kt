@@ -84,15 +84,16 @@ private constructor(
             "subop slot=$comsub op=${heldOp.slot} subop=$subop obj=${type.internalName} " +
                 "label=$label subs=${subs?.toList()} busy=${player.isAccessProtected}"
         }
-        ifClose(eventBus)
+        // ifClose/resendSlot are Player extensions; this handler's receiver is the event.
+        player.ifClose(eventBus)
         if (player.isAccessProtected) {
-            resendSlot(player.inv, 0)
+            player.resendSlot(player.inv, 0)
             return
         }
         val handler = HeldSubOps.handler(type.id)
         protectedAccess.launch(player) {
             clearPendingAction()
-            val handled = label != null && handler != null && handler(comsub, label)
+            val handled = label != null && handler != null && handler.invoke(this, comsub, label)
             if (!handled) interactions.interact(this, inv, comsub, heldOp)
         }
     }
