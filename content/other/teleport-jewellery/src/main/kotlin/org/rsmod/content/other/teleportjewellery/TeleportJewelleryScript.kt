@@ -3,6 +3,7 @@ package org.rsmod.content.other.teleportjewellery
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.events.interact.WornObjEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldLabel
@@ -47,7 +48,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             val type = item.obj
             val family = JewelleryData.families[item.family] ?: continue
             if (!onOpHeldLabel(objTypes, type, "Rub") { rub(item, family) }) {
-                logger.debug { "Teleport jewellery: ${item.sym} has no free Rub op." }
+                logger.warn { "Teleport jewellery: ${item.sym} has no free Rub op." }
             }
             bindWornOps(item, family)
         }
@@ -55,11 +56,17 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
 
     private fun ScriptContext.bindWornOps(item: JewelleryItem, family: JewelleryFamily) {
         val unpacked = objTypes[item.obj]
+        var bound = 0
         for ((index, param) in WEAR_OPS.withIndex()) {
             val label = unpacked.paramOrNull(param) ?: continue
             val dest = family.dests.firstOrNull { it.matches(label) } ?: continue
+            val op = index + 2
+            // Label-scan binder: never take an op another script already owns (a second handler
+            // for one op id crash-loops the boot).
+            if (eventBus.contains(WORN_EVENTS.getValue(op), item.obj.id)) continue
+            bound++
             val action: suspend ProtectedAccess.() -> Unit = { teleport(item, dest, worn = true) }
-            when (index + 2) {
+            when (op) {
                 2 -> onOpWorn2(item.obj) { action() }
                 3 -> onOpWorn3(item.obj) { action() }
                 4 -> onOpWorn4(item.obj) { action() }
@@ -69,6 +76,9 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
                 8 -> onOpWorn8(item.obj) { action() }
                 9 -> onOpWorn9(item.obj) { action() }
             }
+        }
+        if (bound == 0 && item.charges != 0) {
+            logger.warn { "Teleport jewellery: ${item.sym}'s worn ops match no destination label." }
         }
     }
 
@@ -80,12 +90,13 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         val choices = ArrayList<Pair<String, Any?>>()
         family.dests.mapTo(choices) { it.label to it }
         if (family.name == SLAYER) choices += SLAYER_MASTERS_LABEL to SLAYER_MASTERS
-        choices += "Nothing." to null
+        // Esc closes the menu anyway: only add a way out when it doesn't push a page break.
+        if (choices.size < MENU_PAGE) choices += "Nothing." to null
         val picked = pick(choices, "Where would you like to teleport to?")
         if (picked === SLAYER_MASTERS) {
             val masters = ArrayList<Pair<String, Any?>>()
             JewelleryData.masters.mapTo(masters) { it.label to it }
-            masters += "Nothing." to null
+            if (masters.size < MENU_PAGE) masters += "Nothing." to null
             val master = pick(masters, "Which Slayer master?") as? JewelleryDest ?: return
             teleport(item, master, worn = false)
             return
@@ -176,6 +187,19 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         val SLAYER_MASTERS = Any()
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
+        const val MENU_PAGE = 5
+
+        val WORN_EVENTS =
+            mapOf(
+                2 to WornObjEvents.Op2::class.java,
+                3 to WornObjEvents.Op3::class.java,
+                4 to WornObjEvents.Op4::class.java,
+                5 to WornObjEvents.Op5::class.java,
+                6 to WornObjEvents.Op6::class.java,
+                7 to WornObjEvents.Op7::class.java,
+                8 to WornObjEvents.Op8::class.java,
+                9 to WornObjEvents.Op9::class.java,
+            )
 
         val WEAR_OPS =
             listOf(
