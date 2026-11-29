@@ -351,7 +351,8 @@ constructor(
         private const val STUCK_TICKS = 8
 
         /** The bag guard's route: Varrock Square to the hideout door south of Aubury's. */
-        internal val ROUTE =
+        /** Public for ChildrenOfTheSunTailRouteTest (integration source set). */
+        val ROUTE =
             listOf(
                 CoordGrid(3211, 3434, 0),
                 CoordGrid(3222, 3428, 0),
