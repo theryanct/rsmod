@@ -130,9 +130,9 @@ class ShadesOfMorttonPlaythroughTest {
      * (`standing[rng.of(standing.size)]`, MorttonTemple.decayWalls) loses 2 of its 10 stages. The
      * test random is queued with zeros, so each decay hits the lowest-index standing piece, and the
      * repairs run from the last piece to the first: in the first pass the piece hit is the one being
-     * (or just) repaired; in the second pass every piece stands, so piece 0 takes every decay and is
-     * repaired last (a Repair carries on to full), the step that reaches 100%. Deterministic, and the
-     * same in the interruption sweep (repairs open no dialogue).
+     * (or just) repaired; in the second pass every piece stands, so piece 0 takes every decay (it is
+     * topped up so it never falls to 0) and is repaired last (a Repair carries on to full), the step
+     * that reaches 100%. Deterministic, and the same in the interruption sweep (no dialogue).
      */
     @Test
     fun GameTestState.`shades of mortton temple and sacred oil`() =
@@ -148,20 +148,24 @@ class ShadesOfMorttonPlaythroughTest {
                 give("hammer")
                 give("tinderbox")
                 give("oliveoil3")
-                // About 70 repairs at 0.5% each (45 to build, the rest after decay): ten sets.
-                give("timberbeam", 10)
-                give("limestonebrick", 10)
-                give("swamppaste", 50)
+                // About 85 repairs at 0.5% each (45 to build, the rest after decay): 11 sets.
+                give("timberbeam", 11)
+                give("limestonebrick", 11)
+                give("swamppaste", 55)
                 val pieces = WALLS.map { "templewall_base" to it } +
                     CORNERS.map { "templewallcorner_base" to it }
-                repeat(2) { pass ->
-                    for ((type, at) in pieces.reversed()) {
-                        // Second pass: piece 0 (taking the decay) last, on its own below.
-                        if (pass == 1 && at == pieces.first().second) continue
-                        locOp(type, "Repair|Reinforce", near = at, radius = 0)
-                    }
+                val (firstType, firstAt) = pieces.first()
+                // First pass, last piece to first.
+                for ((type, at) in pieces.reversed()) {
+                    locOp(type, "Repair|Reinforce", near = at, radius = 0)
                 }
-                locOp(pieces.first().first, "Repair|Reinforce", near = pieces.first().second, radius = 0)
+                // Second pass: piece 0 takes every decay now (all stand), so it is topped up
+                // after every two pieces and never falls to 0; it is repaired last.
+                for ((n, piece) in pieces.drop(1).reversed().withIndex()) {
+                    locOp(piece.first, "Repair|Reinforce", near = piece.second, radius = 0)
+                    if (n % 2 == 1) locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
+                }
+                locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
                 expectState(ShadesOfMortton.REPAIRED)
                 useOnLoc("tinderbox", "templefire_altar_nofire", near = ALTAR, radius = 0)
                 useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
