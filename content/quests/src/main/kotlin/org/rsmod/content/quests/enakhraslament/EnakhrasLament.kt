@@ -113,14 +113,24 @@ constructor(
                 elSection(npc, "Talking to Lazim", elHooks(options = mapOf("Of course!" to { accepted = true })))
                 if (accepted && elStage == 0) setElStage(STARTED)
             }
-            STARTED -> if (carriesStone()) handIn(npc, BASE_KG, "base") else lazimAgain(npc)
+            STARTED ->
+                when {
+                    elVar(ElVarBits.carrying_stone) >= BASE_KG -> blockDone(BASE_KG)
+                    carriesStone() -> handIn(npc, BASE_KG, "base")
+                    else -> lazimAgain(npc)
+                }
             BASE_BLOCK ->
                 when {
                     carries(ElObjs.block_32) -> elSection(npc, "Talking to Lazim after getting the Sandstone (32kg)")
                     carries(ElObjs.base) -> elSection(npc, "Talking to Lazim with the Sandstone base")
                     else -> regive(npc, ElObjs.block_32, BASE_DONE_LINES)
                 }
-            BASE_PLACED -> if (carriesStone()) handIn(npc, BODY_KG, "body") else afterBase(npc)
+            BASE_PLACED ->
+                when {
+                    elVar(ElVarBits.carrying_stone) >= BODY_KG -> blockDone(BODY_KG)
+                    carriesStone() -> handIn(npc, BODY_KG, "body")
+                    else -> afterBase(npc)
+                }
             BODY_BLOCK ->
                 when {
                     carries(ElObjs.block_20) -> elSection(npc, "Talking to Lazim while holding the Sandstone (20kg)")
@@ -185,7 +195,6 @@ constructor(
     /** The Wiki hand-in loop ("Continues above from 'I need...'"), driven here. */
     private suspend fun ProtectedAccess.handIn(npc: Npc, need: Int, part: String) {
         var carried = elVar(ElVarBits.carrying_stone)
-        var done = false
         startDialogue(npc) {
             chatPlayer(neutral, "I have some sandstone for you!")
             if (carried == 0) chatNpc(neutral, "Well, hand it over, then.") else chatNpc(neutral, carryingLine(carried))
@@ -222,13 +231,17 @@ constructor(
                 chatNpc(neutral, stone.reply)
                 chatNpc(neutral, carryingLine(carried))
                 if (carried == need) {
+                    // Saved before his lines: a chat closed now keeps the block and the stage.
+                    blockDone(need)
                     for (line in if (need == BASE_KG) BASE_DONE_LINES else BODY_DONE_LINES) chatNpc(neutral, line)
-                    done = true
                     break
                 }
             }
         }
-        if (!done) return
+    }
+
+    /** Lazim has all [need] kg: the 32 / 20 kg block is handed over and the stage moves on. */
+    private fun ProtectedAccess.blockDone(need: Int) {
         setElVar(ElVarBits.carrying_stone, 0)
         player.invAddOrDrop(objRepo, if (need == BASE_KG) ElObjs.block_32 else ElObjs.block_20)
         setElStage(if (need == BASE_KG) BASE_BLOCK else BODY_BLOCK)

@@ -276,10 +276,11 @@ constructor(
         invDel(inv, ElObjs.akth_head, 1)
         setElVar(ElVarBits.pedestal_head, 1)
         setElVar(ElVarBits.seen_pedestal, 1)
-        elSection(null, "Using the stone head (cavity) on the pedestal")
+        // Saved before the vision: a chat closed part-way keeps the head placed and the stage.
         // Wiki: Lazim appears next to you after the vision.
         setElVar(ElVarBits.where_is_lazim, 2)
         if (elStage < HEAD_PLACED) setElStage(HEAD_PLACED)
+        elSection(null, "Using the stone head (cavity) on the pedestal")
     }
 
     private val ProtectedAccess.allRooms: Boolean

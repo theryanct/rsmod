@@ -572,7 +572,6 @@ constructor(
             r < HALF_ROCK || (r == HALF_ROCK && !carries(MdObjs.half_rock)) ->
                 runQuestSection(npc, dialogue, "Talking to Brundt before receiving the rock")
             r == HALF_ROCK -> {
-                var gave = false
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -584,17 +583,16 @@ constructor(
                         actions =
                             mapOf(
                                 "Player gives half a rock to Brundt" to {
+                                    // Saved at the hand-in: a chat closed after it keeps the
+                                    // guarantee (it used to be given after the whole section).
                                     invDel(inv, MdObjs.half_rock)
-                                    gave = true
+                                    raiseRelations(GUARANTEE)
+                                    setBit(MdVarBits.brundt_done, 1)
+                                    invAddOrDrop(objRepo, MdObjs.guarantee)
                                 }
                             ),
                     )
                 runQuestSection(npc, dialogue, "Talking to Brundt the Chieftain after obtaining half a rock", hooks)
-                if (gave) {
-                    raiseRelations(GUARANTEE)
-                    setBit(MdVarBits.brundt_done, 1)
-                    invAddOrDrop(objRepo, MdObjs.guarantee)
-                }
             }
             r == GUARANTEE -> {
                 val lost = !owns(MdObjs.guarantee)
