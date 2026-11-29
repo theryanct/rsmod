@@ -106,9 +106,13 @@ constructor(
                 interview(it, "Talking to Kyle", mapOf(SEE_OR_HEAR to WotwVarBits.shay_witness))
             }
         }
-        onOpNpcU(WotwNpcs.lan, WotwObjs.knife) {
-            runQuestBranch(it.npc, dialogue, LAN, SHOW_KNIFE)
-            if (stage >= DETECTIVE) setFlag(WotwVarBits.le_butcher, 1)
+        // Use-on clicks arrive on the spawned multinpc base, not the shown variant (playthrough:
+        // "OpU trigger bound=false" on kw_butcher_lan), so bind both.
+        for (lan in listOf(WotwNpcs.lan, WotwNpcs.lan_base)) {
+            onOpNpcU(lan, WotwObjs.knife) {
+                runQuestBranch(it.npc, dialogue, LAN, SHOW_KNIFE)
+                if (stage >= DETECTIVE) setFlag(WotwVarBits.le_butcher, 1)
+            }
         }
 
         // Land's End
@@ -715,6 +719,8 @@ internal object WotwNpcs : NpcReferences() {
     val campter = find("wotw_soldier_child_2")
     /** Child of kw_butcher_lan (wotw). */
     val lan = find("kw_butcher_lan_vis")
+    /** The multinpc Lan spawns as (use-on clicks land here). */
+    val lan_base = find("kw_butcher_lan")
     val hugor = find("kw_hugor")
     val monk = find("wotw_monk")
     val joyce = find("wotw_farmer")
