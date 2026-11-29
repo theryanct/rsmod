@@ -83,6 +83,56 @@ class ShortcutBindingsTest {
         }
     }
 
+    /**
+     * Wider sweep (2026-11-29: the strict runner reported the Giants' Plateau rocks unclimbable):
+     * every spawned loc with a crossing-type op (Climb*, Jump*, Squeeze*, Crawl*, Cross, Balance*,
+     * Swing*, Shimmy, Vault, Leap, Hop, Walk-across ...), whatever its name or minimap icon, must be
+     * bound (as above) or allowlisted by name prefix with the reason ([WIDE_ALLOWLIST]). Ladders,
+     * stairs, doors and gates are left to the op interceptors. Prints
+     * `UNBOUND CROSSING <name> <id> op<n> '<text>' at ...` and a per-prefix count.
+     */
+    @Test
+    fun GameTestState.`every map loc with a crossing op is bound`() = runAdvancedGameTest { advanced ->
+        val locTypes = cacheTypes.locs
+        val storage = advanced.readOnly.locRegistry.zoneStorage()
+        val bus = eventBus
+        val unbound = LinkedHashMap<String, MutableList<String>>()
+        val allowed = sortedSetOf<String>()
+        var checked = 0
+        forEachLoc(storage) { entity, coords ->
+            val base = locTypes.getOrDefault(entity.id, null) ?: return@forEachLoc
+            val where = "${coords.x},${coords.z},${coords.level} shape=${entity.shape} angle=${entity.angle}"
+            for (type in variants(locTypes, base)) {
+                val name = type.internalName ?: "loc_${type.id}"
+                if (WIDE_EXCLUDED.containsMatchIn(name) || WIDE_EXCLUDED.containsMatchIn(type.name.lowercase())) continue
+                for (op in 1..5) {
+                    val text = type.op.getOrNull(op - 1)?.trim()?.lowercase() ?: continue
+                    if (!isCrossingVerb(text)) continue
+                    checked++
+                    if (bus.handled(type, op) || (type !== base && bus.handled(base, op))) continue
+                    if (OpInterceptors.auditLoc(type, entity.shape, coords, op) != null) continue
+                    if (allowlisted(name) != null || wideAllowlisted(name) != null) {
+                        allowed += name
+                        continue
+                    }
+                    unbound.getOrPut("$name ${type.id} op$op '$text'") { mutableListOf() } += "$where '${type.name}'"
+                }
+            }
+        }
+        println("CROSSING BINDINGS: checked $checked crossing ops, ${unbound.size} unbound, ${allowed.size} allowlisted")
+        val prefixes = unbound.keys.groupingBy { it.substringBefore(' ').split('_').take(2).joinToString("_") }.eachCount()
+        for ((prefix, count) in prefixes.entries.sortedByDescending { it.value }) println("UNBOUND CROSSING PREFIX $prefix $count")
+        for ((key, spots) in unbound) println("UNBOUND CROSSING $key at ${spots.first()} (${spots.size} spawns)")
+        assertTrue(checked > 0) { "No crossing locs found in the map." }
+        assertTrue(unbound.isEmpty()) {
+            "Unbound crossing loc ops (bind, add an agility.tsv row, or allowlist with the reason):\n" +
+                unbound.keys.joinToString("\n")
+        }
+    }
+
+    private fun isCrossingVerb(text: String): Boolean =
+        text in WIDE_VERBS || WIDE_VERB_PREFIXES.any { text.startsWith(it) }
+
     /** Map element ids the cache puts on the agility.tsv shortcut locs (the shortcut minimap icons). */
     private fun shortcutIcons(locTypes: LocTypeList): Set<Int> {
         val names = tsvShortcutLocs()
@@ -236,6 +286,121 @@ class ShortcutBindingsTest {
                 "archeuus_runestone_shortcut_boulder" to "dense essence boulder: single loc",
                 "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
+
+        val WIDE_VERB_PREFIXES = listOf("climb", "squeeze", "crawl", "jump", "balance", "swing", "shimmy", "vault", "leap")
+        val WIDE_VERBS = setOf("cross", "hop", "walk-across", "walk-along", "run-across", "tightrope", "teeth-grip")
+
+        /** Interceptor-owned (ladders, stairs, doors, gates, trapdoors, portals). */
+        val WIDE_EXCLUDED = Regex("""ladder|stair|door|gate|trapdoor|hatch|portal""")
+
+        /**
+         * Name prefixes outside [ALLOWLIST] that the wide sweep leaves unbound, with why (first wide
+         * sweep, CI 46303940822: 223 unbound loc ops). The "not built yet" shortcuts are the backlog.
+         */
+        val WIDE_ALLOWLIST =
+            linkedMapOf(
+                // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
+                "gnome_stronghold_sc_rock_" to "Wiki agility shortcut, not built yet",
+                "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
+                "trollheim_wildy_climb_rocks" to "Wiki agility shortcut, not built yet",
+                "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
+                "falador_wallclimb" to "Wiki agility shortcut, not built yet",
+                "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
+                "av_balance_" to "Wiki agility shortcut, not built yet",
+                "av_scramble_" to "Wiki agility shortcut, not built yet",
+                "av_tunnel_" to "Wiki agility shortcut, not built yet",
+                "fossil_shortcut_basecamp_" to "Wiki agility shortcut, not built yet",
+                "fossil_flora_swamp_fallen_trunk" to "Wiki agility shortcut, not built yet",
+                "zeah_cata_stepstone" to "Wiki agility shortcut, not built yet",
+                "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
+                "pollnivneach_scramble_" to "Wiki agility shortcut, not built yet",
+                "karuulm_wall_tunnel" to "Wiki agility shortcut, not built yet",
+                "karuulm_lava_jump" to "Wiki agility shortcut, not built yet",
+                "karuulm_safe_stepover" to "Wiki agility shortcut, not built yet",
+                "ectopool_sc_" to "Wiki agility shortcut, not built yet",
+                "karam_dungeon_" to "Wiki agility shortcut, not built yet",
+                "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
+                "wildclimbingrock" to "Wiki agility shortcut, not built yet",
+                "climbingcaverocks" to "Wiki agility shortcut, not built yet",
+                "caverockpile" to "Wiki agility shortcut, not built yet",
+                "obstical_" to "Wiki agility shortcut, not built yet",
+                "swamp_bridge1" to "Wiki agility shortcut, not built yet",
+                "balancing_ledge3" to "Wiki agility shortcut, not built yet",
+                "climbing_tree2" to "Wiki agility shortcut, not built yet",
+                "kharid_poshwall_topless" to "Wiki agility shortcut, not built yet",
+                "dorgesh_cave_juttingwall" to "Wiki agility shortcut, not built yet",
+                "dorgesh_caves_" to "Wiki agility shortcut, not built yet",
+                "dorgesh_cablebalance_start" to "Wiki agility shortcut, not built yet",
+                "wyrmscraig_cathedral_pew_broken_climb" to "Wiki agility shortcut, not built yet",
+                // Agility course or minigame obstacle (course not built / minigame-owned)
+                "werewolf_" to "Agility course or minigame obstacle",
+                "wilderness_log_balance" to "Agility course or minigame obstacle",
+                "castlewars_" to "Agility course or minigame obstacle",
+                "pest_lander_gangplank" to "Agility course or minigame obstacle",
+                "mm_jumping_square" to "Agility course or minigame obstacle",
+                "brew_stepping_log" to "Agility course or minigame obstacle",
+                "sinkingbarrel" to "Agility course or minigame obstacle",
+                "anchor_middle" to "Agility course or minigame obstacle",
+                "monkeybars_end2" to "Agility course or minigame obstacle",
+                "xmas20_" to "Agility course or minigame obstacle",
+                "raids_" to "Agility course or minigame obstacle",
+                "horror_jumping_spot" to "Agility course or minigame obstacle",
+                // Boss / raid / dungeon entrance mechanic (not a crossing shortcut; owned by that content)
+                "huey_fight_entrance_" to "Boss / raid / dungeon entrance mechanic",
+                "karuulm_hydra_room_entrance" to "Boss / raid / dungeon entrance mechanic",
+                "inferno_entrance" to "Boss / raid / dungeon entrance mechanic",
+                "rat_boss_" to "Boss / raid / dungeon entrance mechanic",
+                "wild_vetion_entrance" to "Boss / raid / dungeon entrance mechanic",
+                "wild_boss_escape" to "Boss / raid / dungeon entrance mechanic",
+                "kalphite_" to "Boss / raid / dungeon entrance mechanic",
+                "godwars_" to "Boss / raid / dungeon entrance mechanic",
+                "slayer_cave_kraken_hole" to "Boss / raid / dungeon entrance mechanic",
+                "sailing_islands_dragon_island_dungeon_" to "Boss / raid / dungeon entrance mechanic",
+                "royal_cave_exit_hole" to "Boss / raid / dungeon entrance mechanic",
+                "royal_light_exit" to "Boss / raid / dungeon entrance mechanic",
+                "sos_" to "Boss / raid / dungeon entrance mechanic",
+                "soulbane_" to "Boss / raid / dungeon entrance mechanic",
+                "cave_rock02_entrance01_gemstone" to "Boss / raid / dungeon entrance mechanic",
+                "dream_cave_wall_entrance" to "Boss / raid / dungeon entrance mechanic",
+                "brain_statue_" to "Boss / raid / dungeon entrance mechanic",
+                "enakh_secret_boulder" to "Boss / raid / dungeon entrance mechanic",
+                "luc2_raid_entry" to "Boss / raid / dungeon entrance mechanic",
+                "route_treebase_initial" to "Boss / raid / dungeon entrance mechanic",
+                "fossil_volcano_entrance" to "Boss / raid / dungeon entrance mechanic",
+                "fossil_mining_start_exit" to "Boss / raid / dungeon entrance mechanic",
+                "fossil_zipwire_start" to "Boss / raid / dungeon entrance mechanic",
+                "fossil_jumpshroom" to "Boss / raid / dungeon entrance mechanic",
+                "archeuus_library_railing_" to "Boss / raid / dungeon entrance mechanic",
+                "viking_pike_defence_broken" to "Boss / raid / dungeon entrance mechanic",
+                "bridgecollapsed" to "Boss / raid / dungeon entrance mechanic",
+                // Quest content not built (quest obstacle)
+                "mm2_" to "Quest content not built",
+                "luc2_" to "Quest content not built",
+                "my2arm_" to "Quest content not built",
+                "myq3_" to "Quest content not built",
+                "myq4_" to "Quest content not built",
+                "regicide_" to "Quest content not built",
+                "graveyard_" to "Quest content not built",
+                "gy_" to "Quest content not built",
+                "grim_" to "Quest content not built",
+                "vmq4_" to "Quest content not built",
+                "sote_" to "Quest content not built",
+                "surok_" to "Quest content not built",
+                "quest_lunar_" to "Quest content not built",
+                "akd_" to "Quest content not built",
+                "upass_" to "Quest content not built",
+                "eyeglo_" to "Quest content not built",
+                "fenk_" to "Quest content not built",
+                "leviathan_" to "Quest content not built",
+                "lotr_" to "Quest content not built",
+                "fever_" to "Quest content not built",
+                "vc_" to "Quest content not built",
+                "xbows_" to "Quest content not built",
+                "asc_troll_mountain" to "Quest content not built",
+            )
+
+        fun wideAllowlisted(name: String): String? =
+            WIDE_ALLOWLIST.entries.firstOrNull { name.startsWith(it.key) }?.value
 
         fun allowlisted(name: String): String? =
             ALLOWLIST.entries.firstOrNull { name.startsWith(it.key) }?.value
