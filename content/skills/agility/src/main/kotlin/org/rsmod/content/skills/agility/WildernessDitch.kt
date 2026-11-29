@@ -73,9 +73,13 @@ class WildernessDitch @Inject constructor(private val locRepo: LocRepository) : 
             exactMove(player.coords, start, 0, CLIENT_CYCLES_PER_TICK, direction(start, dest))
             delay(1)
         }
-        anim(DitchSeqs.jump)
-        exactMove(start, dest, JUMP_START_CYCLES, JUMP_END_CYCLES, direction(start, dest))
-        delay(JUMP_TICKS)
+        try {
+            anim(DitchSeqs.jump)
+            exactMove(start, dest, JUMP_START_CYCLES, JUMP_END_CYCLES, direction(start, dest))
+            delay(JUMP_TICKS)
+        } finally {
+            agilityLand(dest)
+        }
     }
 
     /**

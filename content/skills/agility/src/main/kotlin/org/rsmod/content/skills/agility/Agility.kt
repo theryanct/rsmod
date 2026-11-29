@@ -20,6 +20,7 @@ import org.rsmod.content.skills.agility.AgilityData.Obstacle
 import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -56,10 +57,20 @@ constructor(
 
     override fun ScriptContext.startup() {
         val registered = HashSet<Int>()
+        // One loc type can be several steps of a course (the Barbarian Outpost crumbling walls):
+        // the row whose start/end is nearest the player is the one used.
+        val obstacleRows = LinkedHashMap<String, MutableList<Obstacle>>()
         for (obstacle in AgilityData.obstacles) {
             for (name in obstacle.locs) {
-                register(name, registered) { obstacle(obstacle) }
+                obstacleRows.getOrPut(name) { ArrayList() } += obstacle
             }
+        }
+        for ((name, rows) in obstacleRows) {
+            register(name, registered) { obstacle(rows, it) }
+            // Obstacles used across a gap or over a wall edge (no walkable tile reaches them, so the
+            // op route says "I can't reach that!"): also answer from AP_REACH tiles away.
+            val reach = AP_REACH[name] ?: continue
+            registerAp(name, reach) { obstacle(rows, it) }
         }
         // One loc type can sit at several shortcuts (Mount Karuulm, the Great Conch, copies in
         // other map squares): the row whose sides are nearest the player is the one used.
@@ -77,17 +88,21 @@ constructor(
         }
     }
 
-    private fun ScriptContext.registerAp(name: String, action: suspend ProtectedAccess.() -> Unit) {
+    private fun ScriptContext.registerAp(
+        name: String,
+        reach: Int = STONE_REACH,
+        action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
+    ) {
         val loc = AgilityLocs.byName.getValue(name)
         val op = locTypes[loc].op.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) }
         if (op != 0 || eventBus.isClaimed(LocEvents.Ap1::class.java, loc.id)) return
-        onApLoc1(loc) { if (isWithinApRange(it.loc, STONE_REACH)) this.action() }
+        onApLoc1(loc) { if (isWithinApRange(it.loc, reach)) this.action(it.loc) }
     }
 
     private fun ScriptContext.register(
         name: String,
         registered: MutableSet<Int>,
-        action: suspend ProtectedAccess.() -> Unit,
+        action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
     ) {
         val loc = AgilityLocs.byName.getValue(name)
         if (!registered.add(loc.id)) {
@@ -95,15 +110,21 @@ constructor(
         }
         val op = locTypes[loc].op.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) }
         when (op + 1) {
-            1 -> if (!isLocOpBound(loc, 1)) onOpLoc1(loc) { this.action() }
-            2 -> if (!isLocOpBound(loc, 2)) onOpLoc2(loc) { this.action() }
-            3 -> if (!isLocOpBound(loc, 3)) onOpLoc3(loc) { this.action() }
-            4 -> if (!isLocOpBound(loc, 4)) onOpLoc4(loc) { this.action() }
-            5 -> if (!isLocOpBound(loc, 5)) onOpLoc5(loc) { this.action() }
+            1 -> if (!isLocOpBound(loc, 1)) onOpLoc1(loc) { this.action(it.loc) }
+            2 -> if (!isLocOpBound(loc, 2)) onOpLoc2(loc) { this.action(it.loc) }
+            3 -> if (!isLocOpBound(loc, 3)) onOpLoc3(loc) { this.action(it.loc) }
+            4 -> if (!isLocOpBound(loc, 4)) onOpLoc4(loc) { this.action(it.loc) }
+            5 -> if (!isLocOpBound(loc, 5)) onOpLoc5(loc) { this.action(it.loc) }
         }
     }
 
-    private suspend fun ProtectedAccess.obstacle(obstacle: Obstacle) {
+    private suspend fun ProtectedAccess.obstacle(rows: List<Obstacle>, loc: BoundLocInfo) {
+        val obstacle =
+            if (rows.size == 1) {
+                rows.single()
+            } else {
+                rows.minBy { distance(loc.coords, resolve(it.start ?: it.end)) }
+            }
         if (player.agilityLvl < obstacle.level) {
             mes("You need an Agility level of ${obstacle.level} to attempt this.")
             return
@@ -113,7 +134,7 @@ constructor(
             mes("You can't do that from here.")
             return
         }
-        move(obstacle.anim, obstacle.ticks, resolve(obstacle.end), obstacle.climb)
+        move(obstacle.anim, obstacle.ticks, resolve(obstacle.end), obstacle.climb, start?.let(::resolve))
         statAdvance(stats.agility, obstacle.xp * xpMods.get(player, stats.agility))
         trackLap(obstacle)
     }
@@ -181,15 +202,25 @@ constructor(
         return state >= gate.complete
     }
 
-    private suspend fun ProtectedAccess.move(anim: String, ticks: Int, end: CoordGrid, climb: Boolean) {
+    private suspend fun ProtectedAccess.move(
+        anim: String,
+        ticks: Int,
+        end: CoordGrid,
+        climb: Boolean,
+        start: CoordGrid? = null,
+    ) {
         val seq = AgilitySeqs.byName.getValue(anim)
         if (climb) {
-            anim(seq)
-            delay(ticks)
-            telejump(end)
+            AgilityTrace.report(player, AgilityTrace.Event.Anim(anim))
+            try {
+                anim(seq)
+                delay(ticks)
+            } finally {
+                agilityLand(end)
+            }
             return
         }
-        agilityCross(collision, seq, anim, ticks, end)
+        agilityCross(collision, seq, anim, ticks, end, start)
     }
 
     private fun ProtectedAccess.isNear(target: Target): Boolean {
@@ -215,7 +246,17 @@ constructor(
         const val MAX_REACH = 12
 
         const val STEPPING_STONE_ANIM = "human_steppingstonejump"
-        /** Tiles from a stepping stone the jump starts from (shortcut sides sit 2 tiles off). */
-        const val STONE_REACH = 2
+
+        /**
+         * Course locs used from across a gap or over a wall edge, with the ap reach in tiles:
+         * - Al Kharid tropical tree (3318,3166,1): behind the roof's south-edge wall
+         *   (desertroofwall_noblockrange), used from the roof tile 3318,3165 (Ryan: "out of reach").
+         */
+        val AP_REACH = mapOf("rooftops_kharid_bamboo_tree_top" to 2)
+        /**
+         * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
+         * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
+         */
+        const val STONE_REACH = 3
     }
 }

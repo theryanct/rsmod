@@ -1,0 +1,457 @@
+package org.rsmod.content.skills.agility
+
+import kotlin.math.abs
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocZoneKey
+import org.rsmod.game.map.LocZoneStorage
+import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+
+/**
+ * Every built agility course, lapped like a player (Ryan, 2026-11-29: "verify every agility course
+ * can be completed"). The player is placed beside the first obstacle once; every later obstacle is
+ * reached by the engine's own route (the client OpLoc packet on the loc's op slot, as clicked from
+ * wherever the previous obstacle landed). Each obstacle must:
+ * - not answer "I can't reach that!" / "Nothing interesting happens." / "You can't do that from
+ *   here." (the Al Kharid tropical tree, the Barbarian ropeswing);
+ * - play the reference anim in [AgilityCourseSeqs] (no generic Climb-over vault on a course net);
+ * - land on its agility.tsv end tile, on a walkable tile (Draynor's narrow wall dropped the player
+ *   in the air) unless [AgilityLandingTilesTest] allowlists that row;
+ * - end in agilityLand (the seq cleared: the zip line held its slide pose) with the default BAS,
+ *   and leave the player free to walk a tile (and back) on the next ticks.
+ * A full lap must grant the obstacles' xp plus the course's lap bonus (agility.tsv, Wiki values).
+ *
+ * Real map locs are copied into the test world as the quest PlaythroughRunner does; collision is
+ * the booted server's real map. Lines are printed as `AGILITY <course> ...`.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class AgilityCourseRunnerTest {
+    @Test fun GameTestState.`gnome stronghold course`() = runCourse("gnome")
+
+    @Test fun GameTestState.`draynor rooftop course`() = runCourse("draynor")
+
+    @Test fun GameTestState.`al kharid rooftop course`() = runCourse("alkharid")
+
+    @Test fun GameTestState.`varrock rooftop course`() = runCourse("varrock")
+
+    @Test fun GameTestState.`barbarian outpost course`() = runCourse("barbarian")
+
+    @Test fun GameTestState.`canifis rooftop course`() = runCourse("canifis")
+
+    @Test fun GameTestState.`falador rooftop course`() = runCourse("falador")
+
+    @Test fun GameTestState.`seers rooftop course`() = runCourse("seers")
+
+    @Test fun GameTestState.`pollnivneach rooftop course`() = runCourse("pollnivneach")
+
+    @Test fun GameTestState.`rellekka rooftop course`() = runCourse("rellekka")
+
+    @Test fun GameTestState.`ardougne rooftop course`() = runCourse("ardougne")
+
+    @Disabled("not built: Wilderness Agility Course has no agility.tsv rows")
+    @Test
+    fun GameTestState.`wilderness course`() = runCourse("wilderness")
+
+    @Disabled("not built: Ape Atoll Agility Course (Monkey Madness I) has no agility.tsv rows")
+    @Test
+    fun GameTestState.`ape atoll course`() = runCourse("apeatoll")
+
+    @Disabled("not built: Werewolf Agility Course has no agility.tsv rows")
+    @Test
+    fun GameTestState.`werewolf course`() = runCourse("werewolf")
+
+    @Disabled("not built: Penguin Agility Course (Cold War) has no agility.tsv rows")
+    @Test
+    fun GameTestState.`penguin course`() = runCourse("penguin")
+
+    /**
+     * Ryan: the zip line played its anim, jumped straight to the end and left the player stuck in
+     * the slide pose. It must exactmove along the line (3302 -> 3315 on z 3163, over its 7 ticks),
+     * drop onto the level-1 roof, clear the seq and let the player walk.
+     */
+    @Test
+    fun GameTestState.`al kharid zip line slides along the line and releases the player`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        runGameTest(Agility::class, GenericObstacles::class) {
+            CourseRun(this, map, mapLocs, "alkharid", types).zipline()
+        }
+    }
+
+    /** A jump (Draynor wall scramble) and a walked crossing (tightrope), each cancelled part-way. */
+    @Test
+    fun GameTestState.`interrupted crossings still land with the default bas and no seq`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        runGameTest(Agility::class, GenericObstacles::class) {
+            val run = CourseRun(this, map, mapLocs, "draynor", types)
+            run.interrupted(step = 5)
+            run.interrupted(step = 2)
+        }
+    }
+
+    private fun GameTestState.runCourse(key: String) {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        runGameTest(Agility::class, GenericObstacles::class) { CourseRun(this, map, mapLocs, key, types).lap() }
+    }
+
+    private fun cacheLocs(state: GameTestState): (Int) -> UnpackedLocType? = { id ->
+        state.cacheTypes.locs.getOrDefault(id, null)
+    }
+
+    private fun GameTestState.realMapLocs(): LocRegistry {
+        var registry: LocRegistry? = null
+        runAdvancedGameTest { advanced -> registry = advanced.readOnly.locRegistry }
+        return checkNotNull(registry)
+    }
+}
+
+/** One course's lap (or a single obstacle) through the real op path. */
+private class CourseRun(
+    private val scope: GameTestScope,
+    private val map: CollisionFlagMap,
+    private val mapLocs: LocRegistry,
+    private val key: String,
+    private val locType: (Int) -> UnpackedLocType?,
+) {
+    private val player: Player
+        get() = scope.player
+
+    private val rows = AgilityCourseData.obstacles.filter { it.course == key }.sortedBy { it.step }
+    private val events = ArrayList<AgilityTrace.Event>()
+    private val log = StringBuilder()
+    private val placed = HashSet<CoordGrid>()
+
+    init {
+        check(rows.isNotEmpty()) { "AGILITY $key: no agility.tsv obstacle rows (course not built)." }
+        with(scope) { player.stats[stats.agility] = 99 }
+    }
+
+    fun lap() =
+        traced {
+            val course = AgilityCourseData.courses.first { it.key == key }
+            placeBeside(rows.first())
+            val before = player.statMap.getFineXP(stats.agility)
+            val lapMessages = ArrayList<String>()
+            for (row in rows) {
+                if (key == "barbarian" && row.step == BARBARIAN_WALLS_STEP) ladderDown()
+                lapMessages += cross(row)
+            }
+            val gained = player.statMap.getFineXP(stats.agility) - before
+            val expected = ((rows.sumOf { it.xp } + course.lapBonus) * 10).toInt()
+            say("lap: gained ${gained / 10.0} xp, expected ${expected / 10.0} (obstacles + lap bonus ${course.lapBonus})")
+            check(abs(gained - expected) <= rows.size + 1) {
+                "AGILITY $key: lap gave ${gained / 10.0} xp, expected ${expected / 10.0}.\n$log"
+            }
+            check(lapMessages.any { it.startsWith("You complete a lap") }) {
+                "AGILITY $key: no lap completion message.\n$log"
+            }
+            say("PASS ${course.title}: ${rows.size} obstacles")
+            print(log)
+        }
+
+    fun zipline() =
+        traced {
+            val row = rows.first { it.locs.first() == "rooftops_kharid_slide_side" }
+            placeBeside(row)
+            cross(row)
+            val move = events.filterIsInstance<AgilityTrace.Event.ExactMove>().singleOrNull()
+            check(move != null) { "AGILITY zip line: no exactmove along the line (teleported?).\n$log" }
+            check(move.from == CoordGrid(3302, 3163, 3) && move.to == CoordGrid(3315, 3163, 3)) {
+                "AGILITY zip line: exactmove ${move.from} -> ${move.to}, expected 3302,3163,3 -> 3315,3163,3.\n$log"
+            }
+            check(move.cycles == row.ticks * 30) { "AGILITY zip line: ${move.cycles} client cycles.\n$log" }
+            check(arrivalTicks >= row.ticks) { "AGILITY zip line: arrived after $arrivalTicks ticks.\n$log" }
+            print(log)
+        }
+
+    fun interrupted(step: Int) =
+        traced {
+            val row = rows.first { it.step == step }
+            placeBeside(row)
+            val loc = locFor(row)
+            events.clear()
+            op(loc)
+            // Cancel the script once the crossing has started (its anim reported), as a teleport,
+            // death or logout does.
+            var started = false
+            for (tick in 1..20) {
+                scope.advance()
+                if (events.any { it is AgilityTrace.Event.Anim }) {
+                    started = true
+                    scope.advance()
+                    break
+                }
+            }
+            check(started) { "AGILITY interrupt ${row.key}: the crossing never started.\n$log" }
+            player.cancelActiveCoroutine()
+            scope.advance()
+            val end = row.end.resolve(player.coords)
+            say("interrupt ${row.key}: at ${player.coords} bas=${player.bas?.internalName} events=$events")
+            check(row.end.matches(player.coords)) { "AGILITY interrupt ${row.key}: at ${player.coords}, not $end.\n$log" }
+            check(player.bas == null) { "AGILITY interrupt ${row.key}: bas ${player.bas?.internalName} kept.\n$log" }
+            check(events.any { it is AgilityTrace.Event.Land }) { "AGILITY interrupt ${row.key}: never landed.\n$log" }
+            repeat(INTERRUPT_SETTLE_TICKS) { scope.advance() }
+            checkCanMove(row)
+            print(log)
+        }
+
+    private var arrivalTicks = 0
+
+    /** Ops [row]'s loc and waits for the landing; returns the game messages seen. */
+    private fun cross(row: AgilityCourseData.Obstacle): List<String> {
+        val loc = locFor(row)
+        events.clear()
+        val from = player.coords
+        op(loc)
+        val messages = ArrayList<String>()
+        var arrived = false
+        arrivalTicks = 0
+        for (tick in 1..MAX_TICKS) {
+            scope.advance()
+            messages += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            val bad = messages.firstOrNull { m -> REFUSALS.any { m.startsWith(it) } }
+            check(bad == null) {
+                "AGILITY $key ${row.step} ${row.locs.first()} at ${loc.coords}: '$bad' (player $from -> ${player.coords}).\n$log"
+            }
+            if (events.any { it is AgilityTrace.Event.Land } && row.end.matches(player.coords) && isIdle()) {
+                arrived = true
+                arrivalTicks = tick
+                break
+            }
+        }
+        val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+        say(
+            "${row.step} ${row.locs.first()} at ${loc.coords}: $from -> ${player.coords} in $arrivalTicks ticks " +
+                "anim=$anim bas=${player.bas?.internalName} events=$events messages=$messages"
+        )
+        check(arrived) {
+            "AGILITY $key ${row.step} ${row.locs.first()}: never landed on ${row.end} (at ${player.coords}, " +
+                "events=$events, messages=$messages).\n$log"
+        }
+        val expected = AgilityCourseSeqs.expected[row.key]
+        check(anim == expected) { "AGILITY $key ${row.step}: anim $anim, expected $expected.\n$log" }
+        val flags = AgilityCourseData.blockedFlags(map, player.coords)
+        if (flags != null) {
+            check(LANDING_ALLOWED.any { row.key == it }) {
+                "AGILITY $key ${row.step}: landed on a non-walkable tile ${player.coords} ($flags).\n$log"
+            }
+            say("${row.step}: landing ${player.coords} is $flags (allowlisted in AgilityLandingTilesTest)")
+        }
+        scope.advance()
+        check(player.bas == null) { "AGILITY $key ${row.step}: bas ${player.bas?.internalName} after landing.\n$log" }
+        checkCanMove(row)
+        return messages
+    }
+
+    /** Walks one tile off the landing and back (a jump stance / lock would keep the player put). */
+    private fun checkCanMove(row: AgilityCourseData.Obstacle) {
+        val here = player.coords
+        val options =
+            listOf(here.translate(1, 0), here.translate(-1, 0), here.translate(0, 1), here.translate(0, -1))
+                .filter { AgilityCourseData.blockedFlags(map, it) == null }
+        if (options.isEmpty()) {
+            say("${row.step}: no walkable tile beside ${player.coords} (floored ridge); move check skipped")
+            return
+        }
+        for (next in options) {
+            with(scope) { player.moveGameClick(next) }
+            scope.advance(MOVE_TICKS)
+            if (player.coords == next) {
+                with(scope) { player.moveGameClick(here) }
+                scope.advance(MOVE_TICKS)
+                check(player.coords == here) { "AGILITY $key ${row.step}: could not walk back to $here.\n$log" }
+                return
+            }
+        }
+        error("AGILITY $key ${row.step}: can't walk off $here to any of $options (stuck after landing).\n$log")
+    }
+
+    /** The row's loc nearest the player on its level, copied from the real map into the test world. */
+    private fun locFor(row: AgilityCourseData.Obstacle): BoundLocInfo {
+        val ids = row.locs.map { AgilityLocs.byName.getValue(it).id }.toSet()
+        val here = player.coords
+        val found =
+            AgilityMapLocs.index(mapLocs)
+                .filter { it.id in ids && it.coords.level == here.level }
+                .minByOrNull { it.coords.chebyshevDistance(here) }
+        check(found != null && found.coords.chebyshevDistance(here) <= LOC_RADIUS) {
+            "AGILITY $key ${row.step}: no ${row.locs} within $LOC_RADIUS of $here (nearest ${found?.coords}).\n$log"
+        }
+        val type = checkNotNull(locType(found.id)) { "No loc type ${found.id}" }
+        if (placed.add(found.coords)) {
+            return scope.placeMapLoc(found.coords, type, found.shape, found.angle)
+        }
+        return BoundLocInfo(found, type)
+    }
+
+    private fun op(loc: BoundLocInfo) {
+        val ops = checkNotNull(locType(loc.id)).op
+        with(scope) {
+            when (ops.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) } + 1) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                5 -> player.opLoc5(loc)
+                else -> error("No op on ${loc.id}: ${ops.toList()}")
+            }
+        }
+    }
+
+    /** Teleports beside [row]'s loc (only the first obstacle of a run): the walkable ring tile nearest its start. */
+    private fun placeBeside(row: AgilityCourseData.Obstacle) {
+        val ids = row.locs.map { AgilityLocs.byName.getValue(it).id }.toSet()
+        val level = row.start?.level ?: if (row.climb) null else row.end.level
+        val loc =
+            AgilityMapLocs.index(mapLocs)
+                .filter { it.id in ids && (level == null || it.coords.level == level) }
+                .minByOrNull { candidate -> row.start?.let { distanceTo(candidate.coords, it) } ?: 0 }
+        checkNotNull(loc) { "AGILITY $key ${row.step}: ${row.locs} not in the map." }
+        val type = checkNotNull(locType(loc.id)) { "No loc type ${loc.id}" }
+        val odd = loc.angleId and 1 != 0
+        val width = if (odd) type.length else type.width
+        val length = if (odd) type.width else type.length
+        fun inside(tile: CoordGrid): Boolean =
+            tile.x in loc.coords.x until loc.coords.x + width && tile.z in loc.coords.z until loc.coords.z + length
+        val target = row.start?.takeIf { it.x != null && it.z != null }?.resolve(loc.coords)
+        val tiles =
+            (1..4).flatMap { r ->
+                (-r..r + maxOf(width, length)).flatMap { dx ->
+                    (-r..r + maxOf(width, length)).map { dz -> loc.coords.translate(dx, dz) }
+                }
+            }.distinct().sortedBy { tile -> target?.chebyshevDistance(tile) ?: tile.chebyshevDistance(loc.coords) }
+        val tile =
+            (listOfNotNull(target) + tiles)
+                .filterNot(::inside)
+                .firstOrNull { AgilityCourseData.blockedFlags(map, it) == null }
+                ?: error("AGILITY $key ${row.step}: no walkable tile near ${loc.coords}.")
+        with(scope) { player.teleport(tile) }
+        scope.advance()
+        say("start beside ${row.locs.first()} at ${loc.coords}: $tile")
+    }
+
+    /** Barbarian Outpost: the ladder down from the ledge roof (generic ladder; not an agility row). */
+    private fun ladderDown() {
+        val ladder = AgilityMapLocs.byName(mapLocs, "barbarian_laddertop_norim", player.coords)
+        if (ladder != null) {
+            val type = checkNotNull(locType(ladder.id))
+            val bound = if (placed.add(ladder.coords)) scope.placeMapLoc(ladder.coords, type, ladder.shape, ladder.angle) else BoundLocInfo(ladder, type)
+            op(bound)
+            repeat(LADDER_TICKS) { scope.advance() }
+        }
+        if (player.coords.level != 0) {
+            // The generic ladder script is not loaded in this scope: step down as it would.
+            say("WARN ladder did not move the player (${player.coords}); stepping down beside it")
+            val bottom = CoordGrid(2532, 3546, 0)
+            with(scope) { player.teleport(bottom) }
+            scope.advance()
+        }
+        say("ladder down: ${player.coords}")
+    }
+
+    private fun isIdle(): Boolean = player.interaction == null && !player.isDelayed
+
+    private fun distanceTo(coords: CoordGrid, tile: AgilityCourseData.Tile): Int =
+        (tile.x?.let { abs(it - coords.x) } ?: 0) + (tile.z?.let { abs(it - coords.z) } ?: 0)
+
+    private fun say(line: String) {
+        log.append("AGILITY $key $line\n")
+    }
+
+    private inline fun traced(block: () -> Unit) {
+        val me = player
+        AgilityTrace.listener = { p, e -> if (p === me) events += e }
+        try {
+            block()
+        } catch (t: Throwable) {
+            print(log)
+            throw t
+        } finally {
+            AgilityTrace.listener = null
+        }
+    }
+
+    private companion object {
+        const val MAX_TICKS = 60
+        const val MOVE_TICKS = 3
+        const val LADDER_TICKS = 4
+        const val LOC_RADIUS = 20
+        const val INTERRUPT_SETTLE_TICKS = 4
+        const val BARBARIAN_WALLS_STEP = 5
+        val REFUSALS =
+            listOf(
+                "I can't reach that",
+                "Nothing interesting happens",
+                "You can't do that from here",
+                "You need an Agility level",
+                "Invalid teleport",
+                "You cannot climb that from this side",
+            )
+        /** Rows landing on a floored blockwalk tile (see AgilityLandingTilesTest.ALLOWLIST). */
+        val LANDING_ALLOWED = setOf("draynor 2", "draynor 3", "pollnivneach 8", "ardougne 6")
+    }
+}
+
+/** Real map locs of the agility data rows, indexed once (map + boot-spawned locs, by reflection). */
+private object AgilityMapLocs {
+    @Volatile private var cached: List<LocInfo>? = null
+
+    fun index(registry: LocRegistry): List<LocInfo> {
+        cached?.let { return it }
+        val ids = AgilityLocs.byName.values.map { it.id }.toHashSet() + ids(registry, "barbarian_laddertop_norim")
+        val out = ArrayList<LocInfo>()
+        val storage = registry.zoneStorage()
+        for (map in listOf(storage.mapLocs, storage.spawnedLocs)) {
+            map.forEachZone { zone, zoneLocs ->
+                val iter = zoneLocs.byte2IntEntrySet().iterator()
+                while (iter.hasNext()) {
+                    val entry = iter.next()
+                    val entity = LocEntity(entry.intValue)
+                    if (entity.id !in ids) continue
+                    val locKey = LocZoneKey(entry.byteKey)
+                    val coords = CoordGrid(zone.x * 8 + locKey.x, zone.z * 8 + locKey.z, zone.level)
+                    out += LocInfo(locKey.layer, coords, entity)
+                }
+            }
+        }
+        cached = out
+        return out
+    }
+
+    fun byName(registry: LocRegistry, name: String, near: CoordGrid): LocInfo? {
+        val wanted = ids(registry, name)
+        return index(registry)
+            .filter { it.id in wanted && it.coords.level == near.level }
+            .minByOrNull { it.coords.chebyshevDistance(near) }
+            ?.takeIf { it.coords.chebyshevDistance(near) <= 6 }
+    }
+
+    private fun ids(registry: LocRegistry, name: String): Set<Int> = setOfNotNull(LADDER_IDS[name])
+
+    private fun LocRegistry.zoneStorage(): LocZoneStorage {
+        val field = LocRegistry::class.java.getDeclaredField("locZones")
+        field.isAccessible = true
+        return field.get(this) as LocZoneStorage
+    }
+
+    /** Non-agility locs a course runner uses (loc.sym ids). */
+    private val LADDER_IDS = mapOf("barbarian_laddertop_norim" to 42487)
+}
