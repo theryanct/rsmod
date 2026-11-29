@@ -19,7 +19,9 @@ object LumbridgeNpcs : NpcReferences() {
     val donie = find("lumbridge_guide2_woman", 3864107068297254351)
     val hans = find("hans", 6542439647165622063)
     val bartender = find("ram_bartender", 8992800129813020972)
-    val hatius_lumbridge_diary = find("hatius_cosaintus")
+    val hatius_cosaintus = find("hatius_cosaintus")
+    // 3 Nov 2026 Lumbridge Tidy-Up: Mikasi (ex Magic tutor) is the Lumbridge & Draynor diary master.
+    val mikasi = find("mikasi_lumbridge_diary")
     // Lumbridge tutors renamed in the 3 Nov 2026 "Lumbridge Tidy-Up" (rev 243 ids).
     val arthur = find("clue_hunter_arthur")
     val feoras = find("lumbridge_blacksmith")

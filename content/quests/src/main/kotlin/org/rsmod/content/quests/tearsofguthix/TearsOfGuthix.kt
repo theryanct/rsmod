@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -382,7 +383,11 @@ internal class TogHooks(
         QuestDialogueRunner(this@TogHooks, togSpeakers).run(this, dialogue.branch(STORIES, story))
     }
 
-    override fun rewrite(text: String): String = rewrites(text)
+    /** The Fremennik story's `[Fremennik name]` is the player's Fremennik Trials name. */
+    override fun rewrite(text: String): String =
+        rewrites(
+            if (FREMENNIK_NAME in text) text.replace(FREMENNIK_NAME, access.player.fremennikName) else text
+        )
 
     private fun pickStory(): String? {
         val stories = dialogue.section(STORIES).filterIsInstance<Node.Option>().map { it.label }
@@ -394,6 +399,7 @@ internal class TogHooks(
     }
 
     private companion object {
+        const val FREMENNIK_NAME = "[Fremennik name]"
         const val STORIES = "Random stories"
 
         fun storyKey(name: String): String =
