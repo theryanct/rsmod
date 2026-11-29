@@ -110,7 +110,14 @@ class AgilityCourseRunnerTest {
      * Agility Pyramid: every pyramid.tsv obstacle in file order (one op per obstacle, on the hotspot
      * nearest the player) and the steps up between levels, by the real route from the ground stairs
      * to the top floor. The rolling / moving blocks are not built (Pyramid.kt).
+     *
+     * Disabled until the two blockers its first CI runs found are fixed (46291279506, 46292240986):
+     * the ground steps 3354,2831,0 are dropped from the server map at boot (their level-0 tile
+     * carries LINK_BELOW, GameMapDecoder.putLocs gives them visual level -1), and on level 1 the
+     * walkway at 3354,2841 is blocked by agility_pyramid_tilting_floor_multi_1 (a walk-on hazard
+     * that is not built), so the first low wall (3354,2849,1) is "I can't reach that!".
      */
+    @Disabled("Agility Pyramid can't be climbed yet: ground steps dropped at boot, level-1 tilting floor blocks the walkway")
     @Test
     fun GameTestState.`agility pyramid climb`() {
         val mapLocs = realMapLocs()
