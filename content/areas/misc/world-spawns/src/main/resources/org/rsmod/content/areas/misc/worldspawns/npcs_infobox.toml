@@ -665,10 +665,8 @@ coords = '0_48_50_7_29'
 npc = 'pmod_town_crier_draynor'
 coords = '0_48_50_9_51'
 
-# Cool Mom227
-[[spawn]]
-npc = 'wom_fakeplayer5'
-coords = '0_48_50_9_53'
+# Cool Mom227 (wom_fakeplayer5) removed: a player spoof seen only in the Draynor Bank Robbery
+# cutscene (Wiki), not a permanent market npc (Ryan, 2026-11-29).
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
