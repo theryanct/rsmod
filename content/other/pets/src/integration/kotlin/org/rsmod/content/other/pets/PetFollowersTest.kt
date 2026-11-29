@@ -164,9 +164,7 @@ class PetFollowersTest {
             println("PET PICKUP: ${PetForms.forms.size} forms, $checked picked up, ${problems.size} problems")
             problems.forEach { println("PET PICKUP PROBLEM: $it") }
             assertTrue(checked >= MIN_FOLLOWER_NPCS) { "Only $checked forms checked." }
-            assertTrue(problems.isEmpty()) { "Follower forms that don't pick up:
-" + problems.joinToString("
-") }
+            assertTrue(problems.isEmpty()) { "Follower forms that don't pick up:" + problems.joinToString("\n", prefix = "\n") }
         }
 
     /** A kitten that grew up out in the world is a cat whose Pick-up (op 1) returns the cat item. */
