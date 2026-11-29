@@ -27,6 +27,11 @@ internal object StrictScripts {
             "org.rsmod.api.net.rsprot.NetworkModule" to "the network stack (test clients are capture clients)",
             "org.rsmod.api.realm.config.RealmConfigModule" to "realm config loading (the test injector binds a test realm)",
             "org.rsmod.api.realm.config.updater.RealmConfigUpdaterModule" to "realm config updates (test realm)",
+            // GameTestScope's TestModule owns the InvisibleLevelMod multibinder; a child injector
+            // can't add to a parent's set (Guice: "Set<InvisibleLevelMod> was bound multiple
+            // times"), so these guild boosts (invisible +levels) are off in strict test worlds.
+            "org.rsmod.content.skills.mining.MiningModule" to "adds to the test parent's InvisibleLevelMod set (Mining Guild boost)",
+            "org.rsmod.content.skills.woodcutting.WoodcuttingModule" to "adds to the test parent's InvisibleLevelMod set (Woodcutting Guild boost)",
         )
 
     /**

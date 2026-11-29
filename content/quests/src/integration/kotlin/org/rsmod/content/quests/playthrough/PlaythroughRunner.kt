@@ -180,7 +180,10 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         if (PlaythroughMode.strictScopeBuilt) throw e
         resetQuestTalk()
         StrictInterceptors.restore()
-        val why = (e.message ?: e.toString()).lineSequence().first().take(300)
+        // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
+        val text = e.message ?: e.toString()
+        val errors = text.lineSequence().map { it.trim() }.filter { Regex("""^\d+\) """).containsMatchIn(it) }.toList()
+        val why = (if (errors.isEmpty()) text.lineSequence().first() else errors.joinToString("; ")).take(600)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
         println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
         play(strictLocScripts(all = false), StrictScripts.childModule(all = false))
@@ -239,6 +242,7 @@ class PlaythroughRunner(
                 useNpc = { edge -> strictUseNpc(edge) },
                 teleportAreas = playthrough.strictTeleports,
                 useTeleport = { edge -> strictTeleport(edge) },
+                lastMessages = { driveMessages.toList() },
             )
         } else {
             null
@@ -449,10 +453,17 @@ class PlaythroughRunner(
 
     /** Menus pick the first of [prefer] (in order) a label contains, else the first label. */
     private fun preferChooser(prefer: List<String>): (List<String>) -> Int = { shown ->
+        // A paged menu (jewellery past 5 destinations, charters): page on with "More..." until
+        // the wanted label shows (round 6's skills necklace picked page 1's Fishing Guild).
         prefer.asSequence()
             .map { want -> shown.indexOfFirst { it.contains(want, ignoreCase = true) } }
-            .firstOrNull { it >= 0 } ?: 0
+            .firstOrNull { it >= 0 }
+            ?: shown.indexOfFirst { prefer.isNotEmpty() && it.startsWith("More", ignoreCase = true) }.takeIf { it >= 0 }
+            ?: 0
     }
+
+    /** The game messages the last [drive] saw (the strict walker reads a transport's refusal). */
+    private var driveMessages: List<String> = emptyList()
 
     /**
      * A teleport edge for the strict walker, through the real input: a spell is the magic tab's
@@ -1552,6 +1563,7 @@ class PlaythroughRunner(
         var interrupted = false
         val pending = ArrayDeque(options)
         val seen = ArrayList<String>()
+        driveMessages = seen
         var sawDialogue = false
         var labels: List<String>? = null
         var idleTicks = 0

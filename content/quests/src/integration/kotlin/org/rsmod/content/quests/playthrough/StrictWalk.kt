@@ -99,7 +99,12 @@ internal class StrictWalker(
     private val teleportAreas: List<StrictTeleportArea> = emptyList(),
     /** Casts / rubs a [TeleportEdge] through its real button or op (what it needs granted, logged). */
     private val useTeleport: (TeleportEdge) -> Unit = {},
+    /** The game messages the last loc / npc / teleport use showed (a refusal's reason). */
+    private val lastMessages: () -> List<String> = { emptyList() },
 ) {
+    /** Uses of each edge that slipped (a random failure, e.g. Troll Stronghold's rocks). */
+    private val slips = HashMap<TransportEdge, Int>()
+
     /** Teleports used by the current [walkTo] (at most [MAX_TELEPORTS] per walk). */
     private var walkTeleports = 0
 
@@ -319,7 +324,20 @@ internal class StrictWalker(
         val arrived = after != before && after.level == edge.dest.level && after.chebyshevDistance(edge.dest) <= 2
         val moved = arrived || after.level != before.level || after.chebyshevDistance(before) > 2
         if (!moved) {
-            fail("[TRANSPORT_BROKEN] ${edge.desc}: the real op did nothing (player at $before before, $after after)")
+            val said = lastMessages()
+            // Refused with a reason the game gives (a level, an item, a quest): a requirement the
+            // planner can't see, not a broken transport. Planned around, logged.
+            if (said.any { m -> GATE_WORDS.any { m.contains(it, ignoreCase = true) } }) {
+                deadEdges += edge
+                log("WARN [TRANSPORT_GATED] ${edge.desc}: $said; planning around it")
+                return Outcome.Moved
+            }
+            if (said.any { it.contains("slip", ignoreCase = true) } && (slips[edge] ?: 0) < MAX_SLIPS) {
+                slips[edge] = (slips[edge] ?: 0) + 1
+                log("WARN transport ${edge.desc} slipped (${said.lastOrNull()}); trying again")
+                return Outcome.Moved
+            }
+            fail("[TRANSPORT_BROKEN] ${edge.desc}: the real op did nothing (player at $before before, $after after; messages: $said)")
         }
         if (after.level != edge.dest.level || after.chebyshevDistance(edge.dest) > EDGE_RADIUS) {
             log("WARN transport ${edge.desc} landed at $after, not near ${edge.dest}")
@@ -747,6 +765,9 @@ internal class StrictWalker(
         const val MAX_TRANSPORTS = 8
         const val MAX_GRAPH_HOPS = 16
         const val MAX_TELEPORTS = 2
+        const val MAX_SLIPS = 3
+        /** Words of a game refusal that names a requirement ("You need an Agility level of 15"). */
+        val GATE_WORDS = listOf("You need", "You'll need", "you must", "level of", "requires", "can't go that way", "not allowed")
         const val LONG_LEG = 48
         const val EDGE_RADIUS = 6
         val UP_LABELS = listOf("Climb-up", "Climb up", "Go-up", "Up")
