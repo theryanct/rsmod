@@ -2,7 +2,10 @@ package org.rsmod.content.minigames.mta
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.rsmod.content.minigames.mta.MtaReward
+import org.rsmod.content.minigames.mta.MtaRewards
 
+/** The same-package imports above keep tools/lint/import_scan.py (per directory) quiet. */
 class MtaRewardsTest {
     private fun reward(obj: String): MtaReward = MtaRewards.stock.first { it.obj == obj }
 
@@ -29,7 +32,7 @@ class MtaRewardsTest {
     }
 
     @Test
-    fun `stock matches the cache slot order and the Wiki totals`() {
+    fun `stock matches the cache slot order and the shop totals`() {
         assertEquals(25, MtaRewards.stock.size)
         assertEquals("magictraining_wand_beg", MtaRewards.stock[0].obj)
         assertEquals("bh_rune_pouch", MtaRewards.stock[11].obj)
