@@ -155,7 +155,8 @@ public interface QuestDialogueHooks {
  * - consecutive options form one menu (2-5 entries); a lone option just runs;
  * - consecutive conditions form one branch: the first that [QuestDialogueHooks.condition] accepts;
  * - action `end` stops, `above` / `other` / `previous` show the enclosing menu again (also for
- *   a bare `above`, as long as the menu has a real choice), `initial` goes back to the section's
+ *   a bare `above`, as long as the menu has a real choice; a bare `above` first runs the earlier
+ *   option with the same label if the section has one), `initial` goes back to the section's
  *   first menu; an
  *   "action" whose text reads like a condition ("If ...", "On ...") is treated as one (a Wiki
  *   markup slip);
@@ -182,7 +183,11 @@ public class QuestDialogueRunner(
         End,
     }
 
+    /** The section being run (for resolving a bare `above` to an earlier same-label option). */
+    private var root: List<Node> = emptyList()
+
     public suspend fun run(dialogue: Dialogue, nodes: List<Node>) {
+        root = nodes
         var flow = dialogue.runNodes(nodes, menuTitle = null)
         // `initial`: re-run from the section's first menu (its Select title, if any, and options),
         // skipping the opening lines. A section without a menu just ends.
@@ -257,7 +262,12 @@ public class QuestDialogueRunner(
         while (true) {
             val picked = if (options.size == 1) options[0] else choose(options.take(5), title)
             with(hooks) { onOption(picked.label) }
-            when (runNodes(picked.children, menuTitle = null)) {
+            // A bare `above` usually means "same as the earlier option with this label" (world:
+            // Rune Mysteries "Yes, certainly."): run that option's answer if the section has one.
+            val children =
+                if (picked.isBareAbove()) sameLabelEarlier(picked)?.children ?: picked.children
+                else picked.children
+            when (runNodes(children, menuTitle = null)) {
                 Flow.End -> return Flow.End
                 Flow.Initial -> return Flow.Initial
                 // Re-show the menu (also for an option whose only child is `above`: skilling's
@@ -267,6 +277,23 @@ public class QuestDialogueRunner(
                 Flow.Continue -> return Flow.Continue
             }
         }
+    }
+
+    private fun Node.Option.isBareAbove(): Boolean =
+        children.size == 1 &&
+            (children[0] as? Node.Action)?.tag?.equals("above", ignoreCase = true) == true
+
+    /** Depth-first, the first other option labelled like [option] that has a real answer. */
+    private fun sameLabelEarlier(option: Node.Option): Node.Option? {
+        fun find(nodes: List<Node>): Node.Option? {
+            for (node in nodes) {
+                val same = node is Node.Option && node !== option && node.label == option.label
+                if (same && !(node as Node.Option).isBareAbove()) return node
+                find(node.children)?.let { return it }
+            }
+            return null
+        }
+        return find(root)
     }
 
     private suspend fun Dialogue.choose(options: List<Node.Option>, title: String?): Node.Option {
