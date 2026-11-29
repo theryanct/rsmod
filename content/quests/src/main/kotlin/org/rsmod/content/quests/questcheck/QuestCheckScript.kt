@@ -7,6 +7,14 @@ import java.nio.file.Path
 import java.util.concurrent.Executors
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.script.onEvent
+import org.rsmod.content.quests.framework.QuestAudit
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocZoneKey
+import org.rsmod.game.map.LocZoneStorage
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -27,9 +35,25 @@ private val logger = InlineLogger()
  * Boot checks:
  * - 6 transports: every teleport destination the static pass extracted is on a loaded mapsquare
  *   (ERROR if not) and on a walkable tile (WARN if blocked: some land next to a loc on purpose).
- * - 1-3 (npc spawns, loc handlers, reachability) read world's QuestAudit manifest once it lands.
+ * - 1 npcs: every npc a quest binds (QuestAudit manifest) is spawned, or is a child of a spawned
+ *   multinpc. Bound Talk-to on a child X whose spawned base B has no ops and no forwardBase B->X:
+ *   ERROR (clicks arrive on B; Sedridor / Lathas class). Bound but never present: ERROR for
+ *   Talk-to / QuestTalk binds, WARN for others (may be a temporary quest spawn).
+ * - 2 locs: every loc a quest binds is placed in the world (itself or as a multiloc child): WARN if
+ *   not (it may be spawned by the quest).
+ * - 3 reachability: every placed quest loc and spawned quest npc has a walkable tile next to it:
+ *   WARN if not (ap-range ops like hopper controls can be fine).
+ * World data (npcs, locs) is snapshotted on the game thread; the checks run on a worker.
  */
-class QuestCheckScript @Inject constructor(private val collision: CollisionFlagMap) : PluginScript() {
+class QuestCheckScript
+@Inject
+constructor(
+    private val collision: CollisionFlagMap,
+    private val npcList: NpcList,
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val locZones: LocZoneStorage,
+) : PluginScript() {
     private var ran = false
 
     override fun ScriptContext.startup() {
@@ -37,8 +61,9 @@ class QuestCheckScript @Inject constructor(private val collision: CollisionFlagM
         onEvent<GameLifecycle.LateCycle> {
             if (ran) return@onEvent
             ran = true
+            val world = snapshot()
             worker.execute {
-                val summary = runCatching { run() }.getOrElse { e ->
+                val summary = runCatching { run(world) }.getOrElse { e ->
                     logger.error(e) { "questcheck failed" }
                     "questcheck: failed ($e)"
                 }
@@ -57,7 +82,27 @@ class QuestCheckScript @Inject constructor(private val collision: CollisionFlagM
         val location: String,
     )
 
-    private fun run(): String {
+    /** Spawned npc (type id, coords) and placed loc (packed entity, coords) pairs. */
+    private class World(val npcs: List<Pair<Int, CoordGrid>>, val locs: List<Pair<Int, CoordGrid>>)
+
+    private fun snapshot(): World {
+        val npcs = npcList.map { it.type.id to it.coords }
+        val locs = ArrayList<Pair<Int, CoordGrid>>()
+        for (map in listOf(locZones.mapLocs, locZones.spawnedLocs)) {
+            map.forEachZone { zone, zoneLocs ->
+                val iter = zoneLocs.byte2IntEntrySet().iterator()
+                while (iter.hasNext()) {
+                    val entry = iter.next()
+                    val key = LocZoneKey(entry.byteKey)
+                    val coords = CoordGrid(zone.x * 8 + key.x, zone.z * 8 + key.z, zone.level)
+                    locs += entry.intValue to coords
+                }
+            }
+        }
+        return World(npcs, locs)
+    }
+
+    private fun run(world: World): String {
         val findings = mutableListOf<Finding>()
         val static = Path.of(".data", "quest-check", "static.tsv")
         if (Files.exists(static)) {
@@ -70,6 +115,7 @@ class QuestCheckScript @Inject constructor(private val collision: CollisionFlagM
                 .filter { it.size >= 2 }
                 .associate { it[0].lowercase() to it[1] }
         checkTeleports(findings, owners)
+        checkBinds(world, findings, owners)
 
         val out = Path.of(".data", "logs", "quest-check.tsv")
         Files.createDirectories(out.parent)
@@ -110,6 +156,107 @@ class QuestCheckScript @Inject constructor(private val collision: CollisionFlagM
             if (flags and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) != 0) {
                 findings += Finding(quest, owner, "6-transport", "WARN", subject, "destination tile is blocked", location)
             }
+        }
+    }
+
+    private fun checkBinds(world: World, findings: MutableList<Finding>, owners: Map<String, String>) {
+        // Spawned npc types, and the multinpc children reachable from each spawned base.
+        val spawned = world.npcs.groupBy({ it.first }, { it.second })
+        val childOf = HashMap<Int, MutableSet<Int>>()
+        for (base in spawned.keys) {
+            val type = npcTypes[base] ?: continue
+            for (child in type.multiNpc) childOf.getOrPut(child.toInt() and 0xFFFF) { mutableSetOf() } += base
+            if (type.multiNpcDefault > 0) childOf.getOrPut(type.multiNpcDefault) { mutableSetOf() } += base
+        }
+        // Placed loc types (base and multiloc children) with their positions.
+        val placed = HashMap<Int, MutableList<Pair<Int, CoordGrid>>>()
+        for ((packed, coords) in world.locs) {
+            val entity = LocEntity(packed)
+            placed.getOrPut(entity.id) { mutableListOf() } += packed to coords
+            val type = locTypes[entity.id] ?: continue
+            for (child in type.multiLoc) {
+                placed.getOrPut(child.toInt() and 0xFFFF) { mutableListOf() } += packed to coords
+            }
+            if (type.multiLocDefault > 0) placed.getOrPut(type.multiLocDefault) { mutableListOf() } += packed to coords
+        }
+        val allBinds = QuestAudit.binds()
+        for (manifest in QuestAudit.manifest()) {
+            val quest = manifest.quest.name
+            val owner = owners[quest.lowercase()] ?: "unassigned"
+            fun add(check: String, level: String, subject: String, detail: String, site: String) {
+                findings += Finding(quest, owner, check, level, subject, detail, site)
+            }
+            for (bind in manifest.binds.distinctBy { Triple(it.kind, it.id, it.use) }) {
+                val subject = "${bind.kind.name.lowercase()} ${bind.name ?: bind.id} (${bind.use})"
+                when (bind.kind) {
+                    QuestAudit.Kind.Npc -> {
+                        val talk = bind.use.contains("Talk", ignoreCase = true) || bind.use.startsWith("QuestTalk")
+                        val here = spawned[bind.id]
+                        if (here != null) {
+                            checkReach(here, 1, 1, quest, owner, subject, bind.site, findings)
+                            continue
+                        }
+                        val bases = childOf[bind.id]
+                        if (bases != null) {
+                            val forwarded =
+                                allBinds.any { b ->
+                                    b.kind == QuestAudit.Kind.Npc &&
+                                        b.use.startsWith("QuestTalk.forwardBase") &&
+                                        b.id in bases
+                                }
+                            val opLess = bases.all { base -> npcTypes[base]?.op?.all { it.isNullOrBlank() } == true }
+                            if (talk && opLess && !forwarded) {
+                                add("1-npc", "ERROR", subject,
+                                    "only spawned as multinpc base ${bases.joinToString()} (no ops, no forwardBase): clicks never reach it",
+                                    bind.site)
+                            }
+                            continue
+                        }
+                        add("1-npc", if (talk) "ERROR" else "WARN", subject,
+                            "bound but never spawned (nor a multinpc child of a spawn)", bind.site)
+                    }
+                    QuestAudit.Kind.Loc -> {
+                        val instances = placed[bind.id]
+                        if (instances == null) {
+                            add("2-loc", "WARN", subject, "bound loc is not placed in the world (quest-spawned?)", bind.site)
+                            continue
+                        }
+                        val type = locTypes[bind.id]
+                        checkReach(instances.map { it.second }, type?.width ?: 1, type?.length ?: 1,
+                            quest, owner, subject, bind.site, findings)
+                    }
+                    QuestAudit.Kind.Obj -> Unit
+                }
+            }
+        }
+    }
+
+    /** WARN if none of [coords] (up to 8 checked) has a walkable tile around its footprint. */
+    private fun checkReach(
+        coords: List<CoordGrid>,
+        width: Int,
+        length: Int,
+        quest: String,
+        owner: String,
+        subject: String,
+        site: String,
+        findings: MutableList<Finding>,
+    ) {
+        val sample = coords.take(8)
+        val reachable =
+            sample.any { c ->
+                val size = maxOf(width, length)
+                (c.x - 1..c.x + size).any { x ->
+                    (c.z - 1..c.z + size).any { z ->
+                        val edge = x == c.x - 1 || x == c.x + size || z == c.z - 1 || z == c.z + size
+                        edge && collision.isZoneAllocated(x, z, c.level) &&
+                            collision[x, z, c.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
+                    }
+                }
+            }
+        if (!reachable) {
+            val at = sample.first().let { "${it.x},${it.z},${it.level}" }
+            findings += Finding(quest, owner, "3-reach", "WARN", subject, "no walkable tile next to it (at $at)", site)
         }
     }
 

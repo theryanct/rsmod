@@ -13,7 +13,8 @@ Checks:
                 section, WARN for a branch (only part of the section may run). (Restless Ghost.)
 
 Suppress a finding with a row in tools/quest-check/quest_check_suppress.tsv:
-  check<TAB>subject<TAB>note   (subject as printed in static.tsv).
+  check<TAB>subject<TAB>note   (subject as printed in static.tsv), or
+  speaker<TAB>Name<TAB>note    (a narrator voice allowed in npc-less dialogue).
 Owners come from tools/quest-check/quest_owners.tsv (quest name -> owner); default "unassigned".
 
 Usage: python3 tools/quest-check/quest_check.py [repo_root]
@@ -117,7 +118,10 @@ def dialogue_sections(pkg_dir):
 
 def main():
     owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv"), 2)}
-    suppress = {(r[0].strip(), r[1].strip()) for r in load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)}
+    suppress_rows = load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)
+    suppress = {(r[0].strip(), r[1].strip()) for r in suppress_rows}
+    # `speaker<TAB>Name` rows: npc-less narrator voices the runner shows as a mesbox (world).
+    narrators = {r[1].strip() for r in suppress_rows if r[0].strip() == "speaker"}
     findings, teleports = [], []
 
     for pkg in sorted(os.listdir(KT)):
@@ -179,7 +183,9 @@ def main():
                 sec = args[2].strip()
                 if not (sec.startswith('"') and sec.endswith('"')):
                     continue
-                sec = sec.strip('"')
+                if "$" in sec:  # string template: the section is chosen at runtime
+                    continue
+                sec = sec[1:-1].replace('\\"', '"')
                 # speakers: named, or positional (5th arg of runQuestSection, 6th of runQuestBranch).
                 named = next((a for a in args if re.match(r"speakers\s*=", a)), None)
                 pos = 4 if kind == "Section" else 5
@@ -196,7 +202,7 @@ def main():
                     # Built elsewhere (a variable or function): its keys can't be seen statically.
                     continue
                 provided = set(re.findall(r'"([^"]+)"\s+to\b', speakers_arg))
-                missing = sorted(needed - provided)
+                missing = sorted(needed - provided - narrators)
                 if missing:
                     level = "ERROR" if kind == "Section" else "WARN"
                     add("5-dialogue", level, f"section '{sec}'",
