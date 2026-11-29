@@ -26,6 +26,17 @@ public object FarmingClock {
  * `morytania_veg1`, `ardougne_veg2`, `falador_flower`; crop keys e.g. `onion`, `marigold`.
  */
 public object FarmingHooks {
+    private val refreshListeners = LinkedHashMap<String, (Player) -> Unit>()
+
+    /** Listeners run on every farming refresh (login and every few seconds), keyed by owner. */
+    public val onRefresh: Collection<(Player) -> Unit>
+        get() = refreshListeners.values
+
+    /** Adds (or, on a re-boot, replaces) [owner]'s refresh listener. */
+    public fun register(owner: String, listener: (Player) -> Unit) {
+        refreshListeners[owner] = listener
+    }
+
     private val planted = ConcurrentHashMap<String, (Player, String, String) -> Unit>()
     private val payVetoes = ConcurrentHashMap<Int, suspend ProtectedAccess.(Npc) -> Boolean>()
 

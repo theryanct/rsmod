@@ -78,15 +78,5 @@ internal object KeldaVarpBuilds : VarpBuilder() {
     }
 }
 
-/** Listeners run on every farming refresh (login and every few seconds), keyed by owner. */
-public object FarmingHooks {
-    private val listeners = LinkedHashMap<String, (Player) -> Unit>()
-
-    public val onRefresh: Collection<(Player) -> Unit>
-        get() = listeners.values
-
-    /** Adds (or, on a re-boot, replaces) [owner]'s listener. */
-    public fun register(owner: String, listener: (Player) -> Unit) {
-        listeners[owner] = listener
-    }
-}
+// FarmingHooks (refresh listeners: register/onRefresh) lives in FarmingHooks.kt with the quest-patch
+// hooks (merged in batch 93: Forgettable Tale + Garden of Tranquillity both added an object).
