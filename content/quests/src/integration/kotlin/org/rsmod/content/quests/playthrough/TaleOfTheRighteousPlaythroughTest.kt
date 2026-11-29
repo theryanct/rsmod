@@ -91,7 +91,7 @@ class TaleOfTheRighteousPlaythroughTest {
                 locOp("shayzienquest_blockage", "Mine", near = BLOCKAGE, side = Side.West)
                 locOp("shayzienquest_boulder", "Push", near = BOULDER, side = Side.North)
                 locOp("shayzienquest_cave_door", "Pass", near = MAGIC_GATE, side = Side.North)
-                npcKilled("shayzienquest_lizardman_boss", at = LIZARD)
+                npcKilled("shayzienquest_lizardman_boss", at = LIZARD, scripted = true)
                 expectState(10)
                 locOp("shayzienquest_cave_door", "Pass", near = MAGIC_GATE, side = Side.North)
                 locOp("shayzienquest_lab_altar", "Inspect", near = ALTAR, expectDialogue = true)

@@ -133,7 +133,7 @@ class RumDealPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(8)
-                npcKilled("deal_evil_spirit", at = CONTROL)
+                npcKilled("deal_evil_spirit", at = CONTROL, scripted = true)
                 expectState(9)
                 expectVarbit("deal_multi_hopper", 0)
             }

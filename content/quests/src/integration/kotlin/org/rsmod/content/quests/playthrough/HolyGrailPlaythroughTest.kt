@@ -69,7 +69,7 @@ class HolyGrailPlaythroughTest {
                 give("magic_whistle", 2)
                 setLevel("attack", 20)
                 wear("excalibur")
-                kill("black_knight_titan", at = CoordGrid(2778, 4722, 0))
+                kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
                 expectState(HolyGrail.TITAN)
                 // 6: the Fisher King, inside the castle.
                 talk(
