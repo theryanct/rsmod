@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import java.lang.AssertionError
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
