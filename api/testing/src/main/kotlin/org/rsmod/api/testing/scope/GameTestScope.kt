@@ -306,7 +306,8 @@ constructor(
     }
 
     /**
-     * Logs [player] out and back in through the production account pipelines: saves it to
+     * Logs [player] out and back in through the production account pipelines: publishes the
+     * logout event (`onPlayerLogout` handlers run, as on a real logout), saves it to
      * [characterDatabase] (a real SQLite db, with the bound `CharacterDataStage.Pipeline`s), drops
      * the in-memory player, loads a new [Player] from that db (repository + pipelines + appliers,
      * as a login does) and registers it in the same slot at its saved coords. When [player] is
@@ -318,6 +319,8 @@ constructor(
     public fun relog(player: Player = this.player): Player {
         val slot = player.slotId
         val uuid = player.uuid
+        // PlayerLogoutProcessor: the logout handlers run first, then the account save is queued.
+        eventBus.publish(SessionStateEvent.Logout(player))
         characterDatabase.save(player)
         unregisterPlayer(player)
         val loaded = characterDatabase.load()

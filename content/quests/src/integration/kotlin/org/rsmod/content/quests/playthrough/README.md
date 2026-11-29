@@ -107,6 +107,8 @@ login do:
 - The db is a temp file per playthrough (`TestCharacterDatabase` in `api/testing`). The production
   Flyway migrations run on it, and the account and character rows are created through
   `CharacterAccountRepository`.
+- The logout event is published first, so `onPlayerLogout` handlers run, as in
+  `PlayerLogoutProcessor`.
 - Save follows `AccountSavingService`: `CharacterAccountRepository.save` (coords, `Perm` varps, run
   energy), then every bound `CharacterDataStage.Pipeline.save`.
 - Load follows `AccountLoaderService` + `AccountLoadResponseHook.createPlayer`: the repository,
