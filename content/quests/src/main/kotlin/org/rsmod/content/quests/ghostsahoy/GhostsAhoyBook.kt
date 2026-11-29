@@ -202,7 +202,8 @@ constructor(
                         },
                         "If the model ship is fixed and correctly recoloured:" to { correct },
                     ),
-                rewrites = { if (it == "Is this your toy boat?" && !broken && !repaired) "" else it },
+                // The boat option only shows while carrying a toy boat.
+                visibility = mapOf("Is this your toy boat?" to { broken || repaired }),
             )
         runQuestSection(npc, dialogue, "Talking to the Old man", hooks, GaNpcs.speakers)
         if (correct && carries(GaObjs.toy_boat_repaired)) {
@@ -444,7 +445,8 @@ constructor(
         val COLOURS = listOf("white", "red", "blue", "yellow", "orange", "green", "purple")
 
         val OFFICE_CHEST = CoordGrid(3619, 3545, 1)
-        val ISLAND_CHEST = CoordGrid(3606, 3564, 1)
+        /** The map holds the rock island's chest on level 0 (it was keyed on level 1: no scrap). */
+        val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
         val LOBSTER_CHEST = CoordGrid(3618, 3542, 0)
         val ROCKS_SIDE = CoordGrid(3605, 3549, 1)
         val DECK_SIDE = CoordGrid(3605, 3545, 1)

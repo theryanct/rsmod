@@ -133,6 +133,8 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.osf_lamp, minLevel = 30) { 10_000.0 },
                 // Desert Treasure II (three): 100,000 XP in a combat skill or Prayer of level 60+.
                 Lamp(LampObjs.dt2_lamp, minLevel = 60, mask = COMBAT_PRAYER) { 100_000.0 },
+                // Antique lamp (A Tail of Two Cats), also Fairytale II's: 2,500 XP, skill 30+.
+                Lamp(LampObjs.twocats_lamp, minLevel = 30) { 2_500.0 },
             )
     }
 }
@@ -190,6 +192,7 @@ internal object LampObjs : ObjReferences() {
     val veos_lamp = find("veos_lamp")
     val osf_lamp = find("thosf_reward_lamp")
     val dt2_lamp = find("dt2_reward_lamp")
+    val twocats_lamp = find("twocats_rewardlamp")
 }
 
 internal object LampVarps : VarpReferences() {

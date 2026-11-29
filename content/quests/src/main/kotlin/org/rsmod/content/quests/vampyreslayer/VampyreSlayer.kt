@@ -125,7 +125,6 @@ constructor(
     private suspend fun ProtectedAccess.talkHarlow(npc: Npc) {
         val stake = VampyreObjs.stake
         var gaveStake = false
-        var gaveBeer = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -135,23 +134,21 @@ constructor(
                     ),
                 boxes =
                     mapOf(
-                        "You give a beer to Dr Harlow." to {
-                            invDel(inv, VampyreObjs.beer)
-                            gaveBeer = true
-                            false
-                        },
+                        // The beer leaves only with the stake (at the stake box), so closing the
+                        // chat before it keeps the beer and the next talk asks again.
                         "Dr Harlow hands you a stake." to {
+                            if (state == 1 && VampyreObjs.beer in inv) {
+                                invDel(inv, VampyreObjs.beer)
+                            }
                             gaveStake = true
                             false
                         },
                     ),
             )
-        // The beer leaves at its box: closing the chat before the stake box must still give the
-        // stake (it used to lose the beer and give nothing).
-        val startState = state
+        // Closing the chat at or after the stake box still gives the stake (the beer is gone).
         commitOnClose(
             commit = {
-                if (gaveStake || (gaveBeer && startState == 1)) {
+                if (gaveStake) {
                     invAddOrDrop(objRepo, stake)
                     if (state == 1) player.setQuestState(VAMPYRE_SLAYER, 2)
                 }

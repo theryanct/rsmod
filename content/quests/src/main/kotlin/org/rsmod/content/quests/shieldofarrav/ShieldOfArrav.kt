@@ -2,6 +2,7 @@ package org.rsmod.content.quests.shieldofarrav
 
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
@@ -14,8 +15,12 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -29,6 +34,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -72,6 +78,10 @@ constructor(
     private val dialogue by lazy { ShieldOfArravDialogue.dialogue }
 
     override fun ScriptContext.startup() {
+        // The quest var is only 0/1/2: the journal follows the gang varps (one Wiki snapshot per
+        // gang); spread evenly over 1..2 it always showed the last snapshot, which was empty.
+        JournalStages.register(SHIELD_OF_ARRAV) { journalStep(it) }
+        JournalStages.registerDone(SHIELD_OF_ARRAV) { journalDone(it) }
         onLocOpLabel(locTypes, ArravLocs.bookcase, "Search") { searchBookcase() }
         onHeldOpLabel(objTypes, ArravObjs.book, "Read") { readBook() }
 
@@ -329,6 +339,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCharlie(npc: Npc) {
         var paid = false
+        var halves = 0
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -349,6 +360,15 @@ constructor(
                             if (paid) invDel(inv, ArravObjs.coins, CHARLIE_FEE)
                             false
                         },
+                        // The haggle route: five now, five more for the location.
+                        "You give five coins to Charlie." to {
+                            val half = CHARLIE_FEE / 2
+                            if (carries(ArravObjs.coins, half)) {
+                                invDel(inv, ArravObjs.coins, half)
+                                if (++halves >= 2) paid = true
+                            }
+                            false
+                        },
                     ),
             )
         when {
@@ -356,7 +376,9 @@ constructor(
             blackArm >= KATRINE_TASK && !isBlackArm() -> {
                 runQuestSection(npc, dialogue, CHARLIE_AFTER_TASK, hooks)
                 if (paid) setFlag(CHARLIE_PAID)
-                if (flag(CHARLIE_PAID)) sellKeyCopy(npc)
+                // Solo: the key copy is the Black Arm route into the weapon store (a Phoenix
+                // partner would let you in), so it doesn't wait on paying for directions.
+                sellKeyCopy(npc)
             }
             phoenix >= RELDO_TOLD && !isBlackArm() -> {
                 runQuestSection(npc, dialogue, "Talking to Charlie the Tramp", hooks)
@@ -404,13 +426,14 @@ constructor(
                         "If the player has two Phoenix crossbows:" to { carries(bow, 2) },
                     ),
                 options =
-                    mapOf(
-                        "Okay, I'll do it." to {
+                    // Both accepts take the task ("Okay, no problem." used to leave it unset).
+                    listOf("Okay, no problem.", "Okay, I'll do it.").associateWith<String, suspend () -> Unit> {
+                        {
                             if (blackArm == CHARLIE_TOLD) {
                                 setGang(ArravVarps.blackarmgang, KATRINE_TASK)
                             }
-                        },
-                    ),
+                        }
+                    },
                 boxes =
                     mapOf(
                         "You give the crossbows to Katrine." to {
@@ -433,7 +456,7 @@ constructor(
                 }
             }
             blackArm == CHARLIE_TOLD ->
-                runQuestSection(npc, dialogue, "Talking to Katrine", hooks)
+                runQuestSection(npc, dialogue, KATRINE_SECTION, ContinuesHooks(hooks, dialogue, KATRINE_SECTION))
             // authored: pre-quest fallback, the Wiki transcript has no line for it
             else -> startDialogue(npc) { chatNpc(neutral, "What do you want?") }
         }
@@ -624,6 +647,7 @@ constructor(
             "Learning the location of the Black Arm gang from Charlie the Tramp"
         private const val CHARLIE_AFTER_TASK =
             "Talking to Charlie the Tramp after accepting Katrine's task"
+        private const val KATRINE_SECTION = "Talking to Katrine"
         private const val KATRINE_MEMBER = "Talking to Katrine after joining the Black Arm Gang"
         private const val KATRINE_TASK_SECTION = "Talking to Katrine again after accepting her task"
         private const val BLACKARM_DOOR_PHOENIX =
@@ -645,10 +669,107 @@ constructor(
                 scrollObj = { ArravObjs.certificate },
             )
 
+        /*
+         * Journal snapshots (journals/quest_shieldofarrav.journal, generated with --variants):
+         * 1-3 shared; 4 Charlie, 5 Baraek, 6 both; 7 Katrine, 8 Straven, 9 both; 11 Charlie's
+         * directions on Katrine's task; 13 two crossbows, 14 the intel report; then Black Arm /
+         * Phoenix pairs: 16/17 joined, 18/19 shield half, 20/21 museum, 22/23 both certificate
+         * halves, 24/25 full certificate; 26/27 complete.
+         */
+        internal fun journalStep(player: Player): Int? {
+            val p = player.vars[ArravVarps.phoenixgang]
+            val b = player.vars[ArravVarps.blackarmgang]
+            val flags = player.vars[ArravVarps.progress]
+            fun has(obj: ObjType, count: Int = 1): Boolean =
+                player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(obj) }?.count ?: 0 } >= count
+            fun member(blackArm: Boolean): Int {
+                val shield = if (blackArm) ArravObjs.shield_blackarm else ArravObjs.shield_phoenix
+                val bothHalves = has(ArravObjs.cert_left) && has(ArravObjs.cert_right)
+                val step =
+                    when {
+                        has(ArravObjs.certificate) -> 24
+                        bothHalves || flags and HALF_BOUGHT != 0 -> 22
+                        flags and CERTS_GIVEN != 0 -> 20
+                        has(shield) -> 18
+                        else -> 16
+                    }
+                return if (blackArm) step else step + 1
+            }
+            return when {
+                b >= BLACKARM_JOINED -> member(blackArm = true)
+                p >= PHOENIX_JOINED -> member(blackArm = false)
+                b == KATRINE_TASK ->
+                    when {
+                        has(ArravObjs.crossbow, 2) -> 13
+                        flags and CHARLIE_PAID != 0 -> 11
+                        p == STRAVEN_TASK -> 9
+                        else -> 7
+                    }
+                p == STRAVEN_TASK -> if (has(ArravObjs.intel_report)) 14 else 8
+                b == CHARLIE_TOLD -> if (p >= BARAEK_TOLD) 6 else 4
+                p == BARAEK_TOLD -> 5
+                p in STARTED..RELDO_TOLD -> p
+                else -> null
+            }
+        }
+
+        internal fun journalDone(player: Player): Int? =
+            when {
+                player.vars[ArravVarps.blackarmgang] >= COMPLETE_BLACKARM -> 26
+                player.vars[ArravVarps.phoenixgang] >= COMPLETE_PHOENIX -> 27
+                else -> null
+            }
+
         /** Called by Reldo (shared script) when the player accepts the quest. */
         fun start(player: Player) {
             player.setQuestState(SHIELD_OF_ARRAV, 1)
             VarPlayerIntMapSetter.set(player, ArravVarps.phoenixgang, STARTED)
+        }
+    }
+}
+
+/**
+ * Katrine's Wiki cross-references (`Continues after "How unusual..."`, `Continues below from
+ * "Thinking about it..."`, `Continues above after "Say we were ..."`) are actions the runner
+ * can't follow: unhooked, each one ended the chat mid-conversation (live, 2026-11-29). Each runs
+ * the rest of [section] from the quoted line, with these same hooks so the accept options inside
+ * still set the task.
+ */
+public class ContinuesHooks(
+    private val base: QuestDialogueHooks,
+    private val dialogue: QuestDialogue,
+    private val section: String,
+) : QuestDialogueHooks by base {
+    override suspend fun Dialogue.onAction(tag: String) {
+        val rest = continuation(dialogue.section(section), tag)
+        if (rest != null) {
+            QuestDialogueRunner(this@ContinuesHooks).run(this, rest)
+            return
+        }
+        with(base) { onAction(tag) }
+    }
+
+    companion object {
+        private val CONTINUES = Regex("""^Continues(?: above| below)? (after|from) "(.+?)"$""")
+
+        /**
+         * The nodes [tag] continues with, or null when [tag] isn't a `Continues ... "<line>"`
+         * pointer into [nodes]. The quoted line is shown again, except "after" a quoted question
+         * (Katrine's "say we were the Black Arm Gang, what would you want with us?", which the
+         * player has just heard): then the chat goes on with the menu after it.
+         */
+        public fun continuation(nodes: List<Node>, tag: String): List<Node>? {
+            val m = CONTINUES.find(tag.trim()) ?: return null
+            val quote = m.groupValues[2].trim().removeSuffix("...").trim()
+            val skip = m.groupValues[1] == "after" && quote.endsWith("?")
+            return from(nodes, quote, skip)
+        }
+
+        private fun from(nodes: List<Node>, quote: String, skip: Boolean): List<Node>? {
+            val index = nodes.indexOfFirst { it is Node.Line && it.text.contains(quote, ignoreCase = true) }
+            if (index >= 0) return nodes.subList(if (skip) index + 1 else index, nodes.size)
+            for (node in nodes) from(node.children, quote, skip)?.let { return it }
+            return null
         }
     }
 }

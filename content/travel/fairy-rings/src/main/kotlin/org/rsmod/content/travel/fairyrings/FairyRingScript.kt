@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.dbtable.DbTableReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -20,7 +21,6 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
-import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
@@ -37,19 +37,23 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Zanaris (op1 on world rings) goes to the Zanaris hub (code BKS); Last-destination repeats the
  *   last code (custom varp fairyring_last_dest, state index + 1).
  * - Requires a wielded dramen or lunar staff (the Lumbridge elite diary exemption comes with
- *   diaries). With the QuestGates toggle on, Fairytale II must be started: FT2 isn't built yet,
- *   so until it is, its cache varbits OR Fairytale I complete count.
+ *   diaries). With the QuestGates toggle on, the Fairy Godfather must have given permission in
+ *   Fairytale II (`fairyring_permission`, set by the quest; Wiki: "You may now use the fairy rings
+ *   throughout Gielinor without finishing the quest"), or Fairytale II is complete.
+ * - [FairyRingHooks] can redirect a dialled code (Fairytale II's hideout sequence).
  * - Codes with no destination in the cache, and DIQ (your house), say so instead of moving you.
  * - Not done yet: the travel log side panel (fairyrings_log) and favourites.
  */
 class FairyRingScript
 @Inject
-constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) : PluginScript() {
+constructor(private val dbRows: DbRowTypeList) : PluginScript() {
     private class Destination(val code: String, val coords: CoordGrid?)
 
     /** Dial state index (0..63) -> destination, from the `fairyring` dbtable. */
     private val destinations: Map<Int, Destination> by lazy {
-        val table = names.dbTables["fairyring"] ?: return@lazy emptyMap()
+        // The table's id from its ref: the test boot's NameMapping has no dbtables, so a name lookup
+        // left every code without a destination there.
+        val table = FairyRingDbTables.fairyring.id
         val out = HashMap<Int, Destination>()
         for ((_, row) in dbRows) {
             if (row.table != table) {
@@ -90,7 +94,7 @@ constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) :
     }
 
     private fun ProtectedAccess.canUse(): Boolean {
-        if (player.isFeatureOn(Feature.QuestGates) && !fairytaleStarted()) {
+        if (player.isFeatureOn(Feature.QuestGates) && !hasPermission()) {
             mes("You need to have started Fairytale II - Cure a Queen to use the fairy rings.")
             return false
         }
@@ -102,11 +106,9 @@ constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) :
         return true
     }
 
-    /** FT2 isn't implemented: its own varbits, or Fairytale I complete, as the stand-in gate. */
-    private fun ProtectedAccess.fairytaleStarted(): Boolean =
-        vars[FairyRingVarbits.ft2_quest] > 0 ||
-            vars[FairyRingVarbits.permission] > 0 ||
-            vars[FairyRingVarbits.ft1_quest] >= FT1_COMPLETE
+    /** The Godfather's permission (Fairytale II), or Fairytale II complete. */
+    private fun ProtectedAccess.hasPermission(): Boolean =
+        vars[FairyRingVarbits.permission] > 0 || vars[FairyRingVarbits.ft2_quest] >= FT2_COMPLETE
 
     private fun ProtectedAccess.configure() {
         if (!canUse()) {
@@ -138,9 +140,9 @@ constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) :
             return
         }
         val dest = destinations[state]
-        val coords = dest?.coords
-        if (dest == null || coords == null) {
-            val code = dest?.code ?: codeOf(state)
+        val code = dest?.code ?: codeOf(state)
+        val coords = with(FairyRingHooks) { dialled(code, dest?.coords) } ?: dest?.coords
+        if (coords == null) {
             mes(
                 if (code == HOUSE_CODE) "Fairy ring $code leads to your house, which isn't supported yet."
                 else "Fairy ring $code doesn't lead anywhere."
@@ -173,8 +175,8 @@ constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) :
         private const val ZANARIS_STATE = 57
         private const val HOUSE_CODE = "DIQ"
         private const val VANISH_TICKS = 3
-        /** fairy_farmers_quest when Fairytale I is complete (world's quest). */
-        private const val FT1_COMPLETE = 90
+        /** fairy2_queencure_quest when Fairytale II is complete. */
+        private const val FT2_COMPLETE = 100
     }
 }
 
@@ -184,6 +186,10 @@ internal object FairyRingLocs : LocReferences() {
     /** The Zanaris hub ring (no op1). */
     val home_hub = find("fairyring_homehub")
     val poh_ring = find("poh_fairy_ring")
+}
+
+internal object FairyRingDbTables : DbTableReferences() {
+    val fairyring = find("fairyring")
 }
 
 internal object FairyRingInterfaces : InterfaceReferences() {
@@ -206,7 +212,6 @@ internal object FairyRingVarbits : VarBitReferences() {
     val dial3 = find("fairyring_3")
     val ft2_quest = find("fairy2_queencure_quest")
     val permission = find("fairyring_permission")
-    val ft1_quest = find("fairy_farmers_quest")
 }
 
 /** Custom (ui range, 65328): the last code used, as dial state index + 1 (0 = none). */

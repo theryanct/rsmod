@@ -1,35 +1,5 @@
 # transcript_diff.py known ERRORs (owner, quest, file, kind, text). CI fails on any ERROR not
 # listed here and on any listed one that no longer occurs (remove it: the file only shrinks).
 # Regenerate after fixing: python -I tools/quest-check/transcript_diff.py --baseline <this> --write-baseline
-ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' necklace
-ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' ring
-ui	Family Crest	familycrest/FamilyCrest.kt	title	What would you like to make?
-ui	In Search of the Myreque	insearchofthemyreque/InSearchOfTheMyreque.kt	chatNpc	Okay, I's got an idea. Say I asks you a few questions and you answer them all correct and so on... Well that'd make me trust you's. How's dat?
-ui	Skippy and the Mogres	skippy/SkippyAndTheMogres.kt	chatPlayer	He's too drunk to make any sense. Maybe some cold water would help.
-ui	Tower of Life	toweroflife/TowerOfLife.kt	mesbox	The bars don't fit together. You take them back out.
-ui	Tower of Life	toweroflife/TowerOfLife.kt	mesbox	You fix the part of the cage!
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Fit the next pipe piece
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Horizontal bar
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the cage
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the machine
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the machine
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 2
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 3
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 4
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn a valve left
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn a valve right
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn the end piece
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 1
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 2
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 3
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 4
-ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Vertical bar
-ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Pieces fitted: ${..}/${..}, end piece turned ${..}
-ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Side ${..}, bar ${..} of ${..}
-ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Which size?
-ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Which valve?
-ui	Troll Romance	trollromance/TrollRomance.kt	chatPlayer	I know it's only a flower, but I haven't got enough space...
-ui	Wanted!	wanted/Wanted.kt	option	No, thanks.
-ui	Wanted!	wanted/Wanted.kt	option	Teleport me there.
 unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	chatNpc	Who are you? I've got salvage to sort, if you don't mind.
 unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	mesbox	The ghost is trying to say something, but you can't understand her.

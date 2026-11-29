@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.events.interact.WornObjEvents
+import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldLabel
@@ -49,6 +50,13 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             val family = JewelleryData.families[item.family] ?: continue
             if (!onOpHeldLabel(objTypes, type, "Rub") { rub(item, family) }) {
                 logger.error { "BOOTCHECK ERROR Teleport jewellery: ${item.sym} has no free Rub op." }
+            }
+            // Rev 243 inventory Rub > <destination> sub-menu: teleport straight there (Ryan
+            // 2026-11-29: inventory Rub did nothing; the sub-op packet had no handler).
+            HeldSubOps.register(type) { _, label ->
+                val dest = family.dests.firstOrNull { it.matches(label) }
+                if (dest != null && item.charges != 0) teleport(item, dest, worn = false)
+                dest != null && item.charges != 0
             }
             // The slayer ring's inventory "Teleport" opens the same menu (Wiki: Rub and Teleport).
             if (family.name == SLAYER) onOpHeldLabel(objTypes, type, "Teleport") { rub(item, family) }

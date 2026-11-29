@@ -69,7 +69,12 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        with(QuestTalk) { default(npcTypes, PipNpcs.roald) { talkRoald(it) } }
+        // A quest entry, not only the default: the default runs only when no quest wants Roald,
+        // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
+        with(QuestTalk) {
+            register(npcTypes, PipNpcs.roald, PRIEST_IN_PERIL, wants = { state < COMPLETE }) { talkRoald(it) }
+            default(npcTypes, PipNpcs.roald) { talkRoald(it) }
+        }
         for (door in PipLocs.temple_doors) {
             onLocOpLabel(locTypes, door, "Open") { templeDoor(it) }
         }

@@ -4,6 +4,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onApNpc1
+import org.rsmod.api.script.onApNpc2
+import org.rsmod.api.script.onApNpc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -52,6 +55,13 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
             1 -> onOpNpc1(npc) { action(it.npc) }
             2 -> onOpNpc2(npc) { action(it.npc) }
             3 -> onOpNpc3(npc) { action(it.npc) }
+        }
+        // He stands behind the hut counter (blockwalk, not blockrange): no tile reaches him by
+        // walking, so the op runs from range with line of sight, as OSRS does (Ryan, live).
+        when (op) {
+            1 -> onApNpc1(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
+            2 -> onApNpc2(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
+            3 -> onApNpc3(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
         }
     }
 
@@ -142,3 +152,6 @@ object SawmillNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<Sawmill>("sawmill_npcs.toml")
     }
 }
+
+/** Across the sawmill hut counter, checked with line of sight. */
+private const val OVER_COUNTER = 2

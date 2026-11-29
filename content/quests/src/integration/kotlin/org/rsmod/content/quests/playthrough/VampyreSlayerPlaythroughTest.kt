@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -45,14 +44,9 @@ class VampyreSlayerPlaythroughTest {
         )
 
     /*
-     * BUG (VampyreSlayer.kt:137 vs :153): talkHarlow deletes the beer inside the "You give a beer
-     * to Dr Harlow." box hook, but gives the stake and sets state 2 only after runQuestSection
-     * returns (no `finally`). Closing the chat at the beer box (or anywhere before the stake box)
-     * cancels the section: the beer is gone, no stake, state still 1, and the next talk asks for
-     * another beer. Fix: grant the stake/state in a `finally` (as KnightsSword / Doric do), or
-     * take the beer at the stake box.
+     * Closing at the beer box keeps the beer: it leaves only at the stake box, with the stake
+     * (VampyreSlayer.talkHarlow, commitOnClose; fixed on fix/world-wave4-finds).
      */
-    @Disabled("Vampyre Slayer: closing at Dr Harlow's beer box loses the beer, no stake")
     @Test
     fun GameTestState.`vampyre slayer close the beer hand-in then talk again`() =
         runPlaythrough(

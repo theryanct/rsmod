@@ -1,0 +1,4 @@
+# QuestJournalCoverageTest known failures (other owners). Only shrinks: remove a quest once it passes.
+# Format: Quest name # PENDING <owner>: what is empty
+Pandemonium # PENDING skilling: no not-started text and step 1 (After quest start) has no lines; the Wiki puts both in ===variants=== (regenerate with journals_from_wiki.py --variants)
+The Dig Site # PENDING skilling: journal has no not-started text and step 7 (Making a discovery) has no lines (Wiki ===variants===; regenerate with journals_from_wiki.py --variants)

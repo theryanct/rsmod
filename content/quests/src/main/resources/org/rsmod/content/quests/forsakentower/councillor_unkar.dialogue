@@ -1,0 +1,30 @@
+# Generated from the OSRS Wiki page "Transcript:Councillor Unkar" by tools/quests/transcript_to_dialogue.py
+0	section	After completing The Forsaken Tower quest
+1	line	Councillor Unkar	Thank you for helping to repair the Doors of Dinh. Kourend is a safer place because of you.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Councillor Unkar	I'm Councillor Unkar, one of the members of the Kourend Council. We are responsible for running the entire Kingdom of Great Kourend.
+2	line	Player	What brings you to Lovakengj then?
+2	line	Councillor Unkar	It's important for the council to maintain a good relationship with the rulers of the five houses. Although it is the council that rules, we can only do so with their support.
+2	line	Councillor Unkar	I'm here to help Lady Lovakengj out and to make sure she has everything she needs to rule effectively.
+2	action	other
+1	option	What are the Doors of Dinh?
+2	line	Player	What are the Doors of Dinh?
+2	line	Councillor Unkar	They are a great set of doors built by the legendary smith, Dinh, in the early days of Kourend. They were created to imprison a deadly beast known as the Wintertodt.
+2	line	Councillor Unkar	Unfortunately, the doors were recently damaged, putting Kourend at risk. The master smith Undor, managed to repair them though, something he couldn't have done without you.
+2	action	other
+1	option	I'll get going.
+2	line	Player	I'll get going.
+2	action	end
+0	section	After completing the A Kingdom Divided quest
+1	line	Kubec Unkar	Human.
+1	line	Player	How's the cell?
+1	line	Kubec Unkar	A step down from what I'm used to.
+1	line	Player	Well you'd better get used to it. This is where you'll spend the rest of your life, however long that ends up being.
+1	line	Kubec Unkar	Oh, I'm all too aware of that. Here, I will fade into obscurity as the world forgets my actions. I've accepted it. Besides, it's for the best that I not be remembered.
+1	line	Kubec Unkar	I only hope that the work I did for my home endures. Everything I did was to ensure that Lovakengj prospered.
+1	line	Player	I'm sure they'll be just fine. If anything, I imagine they're better off without you.
+1	line	Kubec Unkar	Don't be so sure. I've no doubt the new king has good intent, but our intentions mean little compared to our actions.
+1	line	Player	Something you're all too aware of, I'm sure.
+1	line	Kubec Unkar	Indeed. But I guess only time will tell. Farewell human.
+1	action	end

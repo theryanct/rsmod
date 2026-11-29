@@ -1,0 +1,34 @@
+# Generated from the OSRS Wiki page "Transcript:Arnold Lydspor" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Arnold Lydspor	Ah, you come back! What you want from Arnold, heh?
+1	option	Can you open my bank account, please?
+2	action	
+1	option	I'd like to check my Bank PIN settings.
+2	action	
+1	option	I'd like to collect items.
+2	action	(Collection Box interface opens.)
+1	option	Would you like to trade?
+2	line	Player	Would you like to trade?
+2	line	Arnold Lydspor	Ja, I have wide range of stock...
+2	action	
+1	option	Nothing, I just came to chat.
+2	line	Player	Nothing, I just came to chat.
+2	line	Arnold Lydspor	Ah, that is nice - always I like to chat, but Herr Caranos tell me to get back to work! Here, you been nice, so have a present:
+2	action	
+2	line	Player	A cabbage?
+2	line	Arnold Lydspor	Ja, cabbage is good for you!
+2	line	Player	Um... thanks!
+2	action	end
+0	section	Treasure Trails
+0	section	Hard
+1	action	
+1	line	Arnold Lydspor	Please solve this for me. I have other things to be thinking about.
+1	box	Arnold Lydspor has given you a puzzle box!
+1	action	end
+0	section	Talking again while holding the puzzle box
+1	cond	If the puzzle box is not solved:
+2	line	Arnold Lydspor	Sorry but you haven't solved the puzzle yet.
+2	action	end
+1	line	Arnold Lydspor	Thanks {player}!
+1	action	
+1	action	end

@@ -56,6 +56,13 @@ jobs:
             python3 -I tools/quest-check/transcript_diff.py --baseline tools/quest-check/transcript_baseline.tsv
           else echo "transcript diff not present yet"; fi
 
+      # Generic transport rows (loc_transports.tsv) must not shadow a quest's ap trigger (world).
+      - name: Transport ap shadow check
+        run: |
+          if [ -f tools/quest-check/transport_ap_shadow.py ]; then
+            python3 -I tools/quest-check/transport_ap_shadow.py
+          else echo "transport ap shadow check not present yet"; fi
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'

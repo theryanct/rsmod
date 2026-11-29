@@ -25,4 +25,8 @@ public object MusicUnlocks {
      */
     public fun unlockAndPlay(player: Player, track: String): Boolean =
         this.player?.unlockByName(player, track, play = true) ?: false
+
+    /** Unlocks the tracks the cache ties to [quest] ("during the X quest"); count unlocked. */
+    public fun unlockQuestTracks(player: Player, quest: String): Int =
+        this.player?.unlockQuestTracks(player, quest) ?: 0
 }

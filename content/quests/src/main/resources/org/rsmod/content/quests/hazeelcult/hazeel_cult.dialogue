@@ -451,7 +451,7 @@
 1	action	end
 0	section	Reclaiming a lost amulet
 1	line	Player	I lost that amulet you gave me.
-1	line	Clivet	Careless! Look aferMight be a transcription error this one!
+1	line	Clivet	Careless! Look afer this one!
 1	action	If the player has a full inventory:
 2	box	Clivet tries to give you an amulet, but you don't have enough room to take it.
 2	action	end

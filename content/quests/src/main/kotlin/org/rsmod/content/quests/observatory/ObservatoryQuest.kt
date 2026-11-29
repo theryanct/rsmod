@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -74,6 +75,9 @@ constructor(
             register(npcTypes, ObNpcs.assistant, OBSERVATORY_QUEST, wants = { state in STARTED until COMPLETE }) {
                 talkAssistant(it)
             }
+            // The professor is spawned as op-less multinpc bases; clicks arrive on their ids.
+            forwardBase(npcTypes, ObNpcs.professor_multi, ObNpcs.professor)
+            forwardBase(npcTypes, ObNpcs.professor_multi2, ObNpcs.professor)
         }
         onNpcOpLabel(npcTypes, ObNpcs.sleeping_guard, "Prod") { prodGuard(it) }
         onLocOpLabel(locTypes, ObLocs.kitchen_gate, "Open") { kitchenGate(it) }
@@ -111,8 +115,28 @@ constructor(
             GLASS -> deliver(npc, ObObjs.molten_glass, 1, "Returning with molten glass", "Returning without molten glass", MOULD)
             MOULD ->
                 if (carries(ObObjs.mould)) {
-                    runQuestSection(npc, dialogue, "Returning with the lens mould")
-                    setState(LENS)
+                    // He gives the molten glass back (to make the lens); with a full inventory he
+                    // keeps it and the stage stays. Saved with the glass if the chat is closed.
+                    var given = false
+                    val hooks =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    "If the player has inventory space:" to { !inv.isFull() },
+                                    "If the player does not have inventory space:" to { inv.isFull() },
+                                ),
+                            boxes =
+                                mapOf(
+                                    "The professor gives you back the molten glass." to {
+                                        invAddOrDrop(objRepo, ObObjs.molten_glass)
+                                        given = true
+                                        false
+                                    }
+                                ),
+                        )
+                    commitOnClose({ if (given) setState(LENS) }) {
+                        runQuestSection(npc, dialogue, "Returning with the lens mould", hooks)
+                    }
                 } else {
                     runQuestSection(npc, dialogue, "Returning without the lens mould")
                 }
@@ -357,6 +381,8 @@ constructor(
 
 internal object ObNpcs : NpcReferences() {
     val professor = find("observatory_professor")
+    val professor_multi = find("observatory_professor_multi")
+    val professor_multi2 = find("observatory_professor_multi2")
     val assistant = find("qip_obs_proffesors_assistant")
     val sleeping_guard = find("qip_obs_goblin_guard")
     val goblin_guard = find("goblin_guard")

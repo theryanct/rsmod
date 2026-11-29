@@ -13,8 +13,9 @@ import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUN
  * Npc coords are the world spawns (`npcs_members_infobox.toml`, the quest's `npcs.toml`), loc
  * coords the rev 243 map.
  *
- * Not driven: the cliff boulder, the pole vault and the plank crossings (the runner stands the
- * player next to each target, so the crossings only move them), the cave entrance and the fight
+ * The lake crossing is driven: the tall tree, then the pole vault and the plank on the flat stones
+ * used from each island's reach (ap item-on triggers; those locs stand in the water with no
+ * walkable tile beside them). Not driven: the cliff boulder, the cave entrance and the fight
  * itself (the Kendal's kill event is published). The White Pearl is eaten by the generic food
  * script (`food.tsv`: fruit -> seed), which the quest module's tests don't load, so the seed is
  * given.
@@ -84,6 +85,13 @@ class MountainDaughterPlaythroughTest {
         val MUD = coords("0_43_57_56_14")
         /** The tall tree by the lake (2772,3679). */
         val LAKE_TREE = coords("0_43_57_20_31")
+        /** MountainDaughter's island landings (2773,3685 / 2773,3691 / 2778,3691). */
+        val ISLAND_A_LANDING = coords("0_43_57_21_37")
+        val ISLAND_B_LANDING = coords("0_43_57_21_43")
+        val ISLAND_C_LANDING = coords("0_43_57_26_43")
+        /** The clump of rocks (2773,3688) and the west flat stone (2775,3691), both in the water. */
+        val POLE_ROCKS = coords("0_43_57_21_40")
+        val FLAT_STONE = coords("0_43_57_23_43")
         /** The centre island's shining pool (sulphur gas, 2782,3691). */
         val CENTRE_POOL = coords("0_43_57_30_43")
         /** On the centre island (MountainDaughter.ISLAND_C), where the corpse is buried. */
@@ -115,6 +123,16 @@ class MountainDaughterPlaythroughTest {
             useOnLoc("mdaughter_mud", "mdaughter_lake_tree", near = LAKE_TREE)
             expectNotCarrying("mdaughter_mud")
             expectVarbit("mdaughter_mud_var", 1)
+            // Cross the lake: the muddied tree to the first island, the pole vault over the clump
+            // of rocks and a plank on the flat stones, both used from the island (2-3 tiles off).
+            locOp("mdaughter_lake_tree", "Climb", near = LAKE_TREE, radius = 1)
+            expectNear(ISLAND_A_LANDING, radius = 0)
+            give("mdaughter_stick")
+            useOnLoc("mdaughter_stick", "mdaughter_polerocks", near = POLE_ROCKS, radius = 1, from = ISLAND_A_LANDING)
+            expectNear(ISLAND_B_LANDING, radius = 0)
+            give("woodplank")
+            useOnLoc("woodplank", "mdaughter_flatstone1", near = FLAT_STONE, radius = 1, from = ISLAND_B_LANDING)
+            expectNear(ISLAND_C_LANDING, radius = 0)
             // Listen to the shining pool on the centre island.
             locOp(
                 "mdaughter_sulphar_gas",

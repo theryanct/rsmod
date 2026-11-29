@@ -29,8 +29,10 @@ class InterruptionTest {
     @Test fun GameTestState.`crab quest`() = sweep(CrabQuestPlaythroughTest::class)
 
     @Test fun GameTestState.`eagles peak`() = sweep(EaglesPeakPlaythroughTest::class)
+    @Test fun GameTestState.`the enchanted key`() = sweep(EnchantedKeyPlaythroughTest::class)
     @Test fun GameTestState.`enakhras lament`() = sweep(EnakhrasLamentPlaythroughTest::class)
     @Test fun GameTestState.`enlightened journey`() = sweep(EnlightenedJourneyPlaythroughTest::class)
+    @Test fun GameTestState.`fairytale ii`() = sweep(FairytaleIIPlaythroughTest::class)
     @Test fun GameTestState.`getting ahead`() = sweep(GettingAheadPlaythroughTest::class)
 
     @Test fun GameTestState.`lost lover`() = sweep(LostLoverPlaythroughTest::class)
@@ -45,6 +47,7 @@ class InterruptionTest {
 
     @Test fun GameTestState.`spirit of adventure`() = sweep(SpiritOfAdventurePlaythroughTest::class)
 
+    @Test fun GameTestState.`swan song`() = sweep(SwanSongPlaythroughTest::class)
     @Test fun GameTestState.`tale of the righteous`() = sweep(TaleOfTheRighteousPlaythroughTest::class)
 
     @Test fun GameTestState.`tears of guthix`() = sweep(TearsOfGuthixPlaythroughTest::class)
@@ -57,6 +60,8 @@ class InterruptionTest {
     @Test fun GameTestState.`the dig site`() = sweep(DigSitePlaythroughTest::class)
 
     @Test fun GameTestState.`the garden of death`() = sweep(GardenOfDeathPlaythroughTest::class)
+
+    @Test fun GameTestState.`the forsaken tower`() = sweep(ForsakenTowerPlaythroughTest::class)
 
     @Test fun GameTestState.`the giant dwarf`() = sweep(GiantDwarfPlaythroughTest::class)
     @Test fun GameTestState.`the queen of thieves`() = sweep(QueenOfThievesPlaythroughTest::class)

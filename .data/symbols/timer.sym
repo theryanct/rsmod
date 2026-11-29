@@ -18,6 +18,7 @@
 65703	mortmyre_decay
 65704	mortmyre_ghast
 65705	cots_tail
+65706	tgv_warlord_watch
 65302	ntk_plunder_tick
 65301	gotr_tick
 65303	sorceress_garden_tick
@@ -43,3 +44,4 @@
 65305	music_region_tick
 65306	spellbook_swap_tick
 65307	thrall_tick
+65590	fairy2_starflower

@@ -1,12 +1,14 @@
 package org.rsmod.content.quests.losttribe
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -102,14 +104,19 @@ constructor(
                     talkMistag(it)
                 }
             }
+            // The world spawns the op-less multinpc bases; clicks arrive on the base ids.
+            forwardBase(npcTypes, LtNpcs.sigmund_base, LtNpcs.sigmund)
+            forwardBase(npcTypes, LtNpcs.sigmund_ham_base, LtNpcs.sigmunds[1])
+            forwardBase(npcTypes, LtNpcs.mistag_base, LtNpcs.mistags.first())
         }
         for (pickaxe in LtObjs.pickaxes) onOpLocU(LtLocs.rubble, pickaxe) { clearRubble() }
         onLocOpLabel(locTypes, LtLocs.cellar_hole, "Squeeze-through") { squeezeCellar(it.coords) }
         onLocOpLabel(locTypes, LtLocs.bookcase, "Search") { searchBookcase() }
         onNpcOpLabel(npcTypes, LtNpcs.sigmund, "Pickpocket") { pickpocketSigmund() }
+        onOpNpc3(LtNpcs.sigmund_base) { pickpocketSigmund() }
         onLocOpLabel(locTypes, LtLocs.chest, "Open") { openChest() }
         onLocOpLabel(locTypes, LtLocs.crate, "Search") { searchCrate() }
-        for (mistag in LtNpcs.mistags) {
+        for (mistag in LtNpcs.mistags + LtNpcs.mistag_base) {
             onOpNpcU(mistag, LtObjs.brooch) {
                 if (state < MET) runQuestSection(it.npc, dialogue, "Using Mistag's brooch on him before the peace treaty")
             }
@@ -258,9 +265,30 @@ constructor(
             runQuestSection(npc, dialogue, "Talking to them again")
             return
         }
-        val nodes = witnessNodes()
+        val nodes = witnessNodes(ASK_SECTIONS.getValue(name))
         startDialogue(npc) { QuestDialogueRunner(nameHooks()).run(this, nodes) }
         setFlags(flags() or WITNESSED)
+    }
+
+    /**
+     * The witness's own greeting and menu ([section], up to the Wiki's generic witness menu),
+     * with its cellar option answered by the witness's account.
+     */
+    private fun witnessNodes(section: String): List<QuestDialogue.Node> {
+        val account = witnessNodes()
+        val own = dialogue.section(section)
+        val firstSelect = own.indexOfFirst { it is QuestDialogue.Node.Select }
+        val secondSelect = own.withIndex().indexOfFirst { (i, n) -> i > firstSelect && n is QuestDialogue.Node.Select }
+        val menu = if (firstSelect >= 0 && secondSelect > firstSelect) own.subList(0, secondSelect) else own
+        var replaced = false
+        return menu.map { node ->
+            if (!replaced && node is QuestDialogue.Node.Option && node.label.contains("what happened in the")) {
+                replaced = true
+                QuestDialogue.Node.Option(node.label).also { it.children += account }
+            } else {
+                node
+            }
+        }
     }
 
     /** The witness's account: the "Do you know..." option whose lines are spoken by [NPC]. */
@@ -277,6 +305,10 @@ constructor(
 
     private suspend fun ProtectedAccess.clearRubble() {
         if (state != CONVINCED) return
+        if (stat(stats.mining) < MINING_LEVEL) {
+            mes("You need a Mining level of $MINING_LEVEL to clear this rubble.") // Authored (not Wiki).
+            return
+        }
         runQuestSection(null, dialogue, "Opening the tunnel")
         // Authored line (not Wiki): the brooch is found in the cleared rubble.
         mes("You clear the rubble, revealing a tunnel. Something glints among the stones: a brooch.")
@@ -334,6 +366,10 @@ constructor(
     /* Sigmund's key, the chest and the H.A.M. hideout */
 
     private suspend fun ProtectedAccess.pickpocketSigmund() {
+        if (stat(stats.thieving) < THIEVING_LEVEL) {
+            mes("You need a Thieving level of $THIEVING_LEVEL to pickpocket Sigmund.") // Authored (not Wiki).
+            return
+        }
         if (state != MET || (flags() and INFORMED) == 0 || carries(LtObjs.key)) {
             mes("You find nothing of interest.")
             return
@@ -366,6 +402,9 @@ constructor(
     }
 
     companion object {
+        /** Wiki: 17 Mining (boostable) to clear the cellar rubble; 13 Thieving to pickpocket Sigmund. */
+        private const val MINING_LEVEL = 17
+        private const val THIEVING_LEVEL = 13
         const val STARTED = 1
         const val CONVINCED = 3
         const val TUNNEL = 4
@@ -413,6 +452,9 @@ constructor(
 
 internal object LtNpcs : NpcReferences() {
     val sigmund = find("lost_tribe_sigmund_there")
+    val sigmund_base = find("lost_tribe_sigmund")
+    val sigmund_ham_base = find("lost_tribe_sigmund_ham")
+    val mistag_base = find("lost_tribe_mistag")
     val sigmunds = listOf(sigmund, find("lost_tribe_sigmund_ham_there"))
     val duke = find("duke_of_lumbridge")
     val urtag = find("dorgesh_urtaq")

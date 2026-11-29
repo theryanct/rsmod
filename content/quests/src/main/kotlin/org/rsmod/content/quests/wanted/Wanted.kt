@@ -19,6 +19,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -38,7 +39,6 @@ import org.rsmod.content.quests.framework.takeAll
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
-import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -54,8 +54,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Wanted! (OSRS Wiki). The quest var is the cache's `wanted_main` varbit (varp `quest_wanted` bits
  * 0-10, the one cs2 4024's quest list reads; dbrow `quest_wanted` end state 11). 1 QP, 5,000
  * Slayer xp. Requires Recruitment Drive, The Lost Tribe, Priest in Peril, Enter the Abyss and 32
- * quest points (dbrow column 26). Enter the Abyss isn't built, so it is read as Rune Mysteries
- * complete (the same rule as Temple of the Eye).
+ * quest points (dbrow column 26).
  *
  * Stages (ours): 0, 1 told Sir Tiffy yes, 2 heard Tiffy's plan, 3 saw Sir Amik (declined or became
  * his squire: `wanted_joke_option` 1), 4 Tiffy arranged the crisis, 5 deputised, 6 Tiffy explained
@@ -91,7 +90,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   death gives Solus's hat; "After defeating Solus" plays on the next Contact.
  * - Daquarius' Black Knight kill: any "Black Knight" killed within 40 tiles of him after he refused
  *   counts; his "Stop!" line is shown as a game message, the rest on the next Talk-to.
- * - The Mage of Zamorak: the Wilderness first meeting is skipped (Enter the Abyss is read as done);
+ * - The Mage of Zamorak: the Wilderness first meeting is Enter the Abyss (a requirement);
  *   either cache mage variant works anywhere; he wants Daquarius' hint first (Authored line). 20
  *   rune or 20 pure essence are taken up front once you have them.
  * - Commorb dossiers have no Wiki text (the Wiki shows images): an Authored box says so.
@@ -186,7 +185,7 @@ constructor(
         player.isQuestComplete(RECRUITMENT_DRIVE) &&
             player.isQuestComplete(LOST_TRIBE) &&
             player.isQuestComplete(PRIEST_IN_PERIL) &&
-            player.isQuestComplete(RUNE_MYSTERIES) &&
+            EnterTheAbyss.isComplete(player) &&
             player.questPoints >= REQUIRED_QP
 
     private fun ProtectedAccess.wantsTiffy(): Boolean =
@@ -528,6 +527,7 @@ constructor(
         }
         // Authored (not Wiki): the hunt's teleport-to-hint simplification.
         var go = false
+        // Authored (not Wiki): teleport offer.
         startDialogue { go = choice2("Teleport me there.", true, "No, thanks.", false) }
         if (go) {
             telejump(spot.tele)

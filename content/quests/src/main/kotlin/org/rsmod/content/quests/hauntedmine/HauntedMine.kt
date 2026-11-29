@@ -50,6 +50,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -436,7 +437,14 @@ constructor(
             // Authored (not Wiki): a menu beside the interface's own Start button.
             start = choice2("Look at the points settings.", 0, "Press Start.", 1) == 1
         }
-        if (start) startCart() else ifOpenMainModal(HmInterfaces.controls)
+        if (start) {
+            startCart()
+        } else {
+            ifOpenMainModal(HmInterfaces.controls)
+            // The interface has no static events on Start: without this the client's click
+            // is dropped server-side (If3ButtonHandler button-disabled), as in Animal Magnetism.
+            ifSetEvents(HmComponents.start, -1..-1, IfEvent.Op1)
+        }
     }
 
     private fun ProtectedAccess.solved(): Boolean = wrongPoints() == 0
@@ -514,7 +522,17 @@ constructor(
     private suspend fun ProtectedAccess.walkDownDarkStairs(stairs: BoundLocInfo) {
         val crystalSide = stairs.coords.x < STAIRS_SPLIT_X
         if (crystalSide && !carries(HmObjs.glowing_fungus)) {
-            runQuestSection(null, dialogue, "Going down to the sixth level without the fungus")
+            val lit = HmObjs.lit_lights.any { carries(it) || invTotal(worn, it) > 0 }
+            val hooks =
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "Without a lit light source:" to { !lit },
+                            "With a lit light source:" to { lit },
+                        )
+                )
+            val title = "Going down to the sixth level without the fungus"
+            runQuestSection(null, dialogue, title, hooks)
             return
         }
         telejump(if (crystalSide) CRYSTAL_STAIRS_BOTTOM else BOSS_STAIRS_BOTTOM)
@@ -752,6 +770,20 @@ internal object HmLocs : LocReferences() {
 
 internal object HmObjs : ObjReferences() {
     val glowing_fungus = find("glowing_fungus")
+    /** Lit light sources (Wiki Light source), held or worn: none work on level 6. */
+    val lit_lights =
+        listOf(
+            find("lit_candle"),
+            find("lit_black_candle"),
+            find("torch_lit"),
+            find("oil_lamp_lit"),
+            find("candle_lantern_lit"),
+            find("candle_lantern_black_lit"),
+            find("oil_lantern_lit"),
+            find("bullseye_lantern_lit"),
+            find("tog_sapphire_lantern_lit"),
+            find("cave_goblin_mining_helmet_lit"),
+        )
     /** The zealot's key. */
     val lift_key = find("hauntedmine_lift_key")
     /** The crystal-mine key. */

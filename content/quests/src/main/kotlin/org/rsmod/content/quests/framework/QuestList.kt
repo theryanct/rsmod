@@ -36,14 +36,17 @@ import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
 import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.ENLIGHTENED_JOURNEY
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS_LAMENT
+import org.rsmod.content.quests.enchantedkey.EnchantedKey.Companion.ENCHANTED_KEY
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
+import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.forgettabletale.ForgettableTale.Companion.FORGETTABLE_TALE
+import org.rsmod.content.quests.forsakentower.ForsakenTower.Companion.THE_FORSAKEN_TOWER
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_DEATH
 import org.rsmod.content.quests.gardenoftranquillity.GARDEN_OF_TRANQUILLITY
@@ -106,6 +109,7 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_THE_MOGRES
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
+import org.rsmod.content.quests.swansong.SwanSong.Companion.SWAN_SONG
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
@@ -175,14 +179,17 @@ public object BuiltQuests {
             ELEMENTAL_WORKSHOP_II,
             ENLIGHTENED_JOURNEY,
             ENAKHRAS_LAMENT,
+            ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
             FAIRYTALE_I,
+            FAIRYTALE_II,
             FAMILY_CREST,
             FIGHT_ARENA,
             THE_GOLEM,
             FISHING_CONTEST,
             FORGETTABLE_TALE,
+            THE_FORSAKEN_TOWER,
             FREMENNIK_TRIALS,
             GARDEN_OF_DEATH,
             GARDEN_OF_TRANQUILLITY,
@@ -248,6 +255,7 @@ public object BuiltQuests {
             TAI_BWO_WANNAI_TRIO,
             SLUG_MENACE,
             SPIRITS_OF_THE_ELID,
+            SWAN_SONG,
             TALE_OF_THE_RIGHTEOUS,
             TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,

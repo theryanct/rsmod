@@ -1,12 +1,14 @@
 package org.rsmod.content.quests.fishingcontest
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.fishingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -91,6 +93,17 @@ constructor(
         }
         onLocOpLabel(locTypes, FcLocs.pipe, "Search") { searchPipe() }
         onOpLocU(FcLocs.pipe, FcObjs.garlic) { stuffGarlic() }
+        // Of the three wall pipes only the west one (2636,3446) passes the walk reach; the other
+        // two are seen from the path but "I can't reach that!" (QuestLocReachSweepTest): use them
+        // from an adjacent tile with line of sight (ap), as in OSRS.
+        onApLocT(FcLocs.pipe, components.inv_items) {
+            if (!isWithinApRange(it.loc, 1)) return@onApLocT
+            if (it.objType?.id == FcObjs.garlic.id) {
+                stuffGarlic()
+            } else {
+                mes("Nothing interesting happens.")
+            }
+        }
         for ((spot, section) in FcLocs.rival_spots) {
             onLocOpLabel(locTypes, spot, "Fish") { runQuestSection(null, dialogue, section) }
         }

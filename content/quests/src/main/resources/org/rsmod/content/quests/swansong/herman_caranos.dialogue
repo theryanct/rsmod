@@ -1,0 +1,10 @@
+# Generated from the OSRS Wiki page "Transcript:Herman Caranos" by tools/quests/transcript_to_dialogue.py
+0	section	After Swan Song
+1	line	Player	Hiya Hermie!
+1	line	Herman Caranos	Ah, {player}! How's the fishing going?
+1	line	Player	Still working on it. How's the Colony?
+1	line	Herman Caranos	Flourishing, now that the colonists are coming back! Soon all the finest restaurants will be serving monkfish!
+1	line	Herman Caranos	It's a pity those skeletons you brought here haven't gone away again, though. They're in the dormitories, which is rather annoying! So please take a little time to kick 'em around a bit.
+1	line	Herman Caranos	Oh, and please don't call me Hermie.
+1	line	Player	Whatever you like, Hermie!
+1	action	end

@@ -1,0 +1,281 @@
+package org.rsmod.content.quests.playthrough
+
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoyBook
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoyManual
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Ghosts Ahoy, one step per OSRS Wiki Quick guide step: Velorina, Necrovarus, the old crone's milky
+ * nettle tea, the Book of Haricanto (toy boat, map scraps, Dragontooth Island), the translation
+ * manual (Ak-Haranu and Robin), the Robes of Necrovarus (bedsheet, petition, bone key, tomb), the
+ * crone's enchantment, Necrovarus commanded and Velorina's Ectophial.
+ *
+ * Random parts the runner can't drive are set up, each marked TODO: the shipwreck flag's colours
+ * (rolled into the server varp `ahoy_progress`, which `setVarbit` can't reach), the stepping-rock
+ * falls (1 in 5 per jump), Robin's Runedraw games, the ghost villagers' signature rolls, and the
+ * giant lobster (GhostsAhoyBook only counts the lobster it spawned; `npcKilled` spawns its own).
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class GhostsAhoyPlaythroughTest {
+    @Test
+    fun GameTestState.`ghosts ahoy playthrough`() =
+        runPlaythrough(
+            playthrough(GHOSTS_AHOY, *SCRIPTS) {
+                toRobes()
+                // Using the spell 1: the old crone takes the three materials, enchants the amulet.
+                talk("ahoy_crone")
+                expectState(GhostsAhoy.ENCHANTED)
+                materialsTaken()
+                ending()
+            }
+        )
+
+    /** Interruption: closing the crone's hand-in keeps the materials; talking again takes them. */
+    @Test
+    fun GameTestState.`ghosts ahoy close the crone hand-in then talk again`() =
+        runPlaythrough(
+            playthrough(GHOSTS_AHOY, *SCRIPTS) {
+                toRobes()
+                talkAndClose("ahoy_crone", closeAfter = 1)
+                expectState(GhostsAhoy.REMEMBERED)
+                expectCarrying("ahoy_book_of_haricanto")
+                expectCarrying("ahoy_translation_manual")
+                expectCarrying("ahoy_robes_of_necrovarus")
+                talk("ahoy_crone")
+                expectState(GhostsAhoy.ENCHANTED)
+                materialsTaken()
+            }
+        )
+
+    /**
+     * Requirement: Velorina starts the quest only after Priest in Peril and The Restless Ghost
+     * (Quick guide: "Full completion of The Restless Ghost is required to start the quest"); the
+     * 25 Agility and 20 Cooking are needed later, not to start.
+     */
+    @Test
+    fun GameTestState.`ghosts ahoy needs its requirements`() =
+        runPlaythrough(
+            playthrough(GHOSTS_AHOY, *SCRIPTS) {
+                give("amulet_of_ghostspeak")
+                wear("amulet_of_ghostspeak")
+                completeOtherQuest(PRIEST_IN_PERIL)
+                setLevel("agility", 25)
+                setLevel("cooking", 20)
+                // Without The Restless Ghost: a message, no quest.
+                npcOp("ahoy_velorina", "Talk-to", at = VELORINA, expectDialogue = false)
+                expectState(0)
+                completeOtherQuest(RESTLESS_GHOST)
+                talk("ahoy_velorina", options = VELORINA_START)
+                expectState(GhostsAhoy.STARTED)
+            }
+        )
+
+    /** Beginning the quest through the robes: all three of the crone's materials carried. */
+    private fun PlaythroughBuilder.toRobes() {
+        // Requirements: Priest in Peril, The Restless Ghost, 25 Agility, 20 Cooking.
+        completeOtherQuest(PRIEST_IN_PERIL)
+        completeOtherQuest(RESTLESS_GHOST)
+        setLevel("agility", 25)
+        setLevel("cooking", 20)
+        give("amulet_of_ghostspeak")
+        wear("amulet_of_ghostspeak")
+        // Beginning 2-4: Velorina, Necrovarus at the Ectofuntus, Velorina again.
+        talk("ahoy_velorina", at = VELORINA, options = VELORINA_START)
+        expectState(GhostsAhoy.STARTED)
+        talk("ahoy_necrovarus", at = NECROVARUS)
+        expectState(GhostsAhoy.REFUSED)
+        talk("ahoy_velorina", options = listOf("Do you know where this woman can be found?"))
+        expectState(GhostsAhoy.DISCIPLE)
+        // The old crone 1-4: nettle tea (brewing is Cooking's), her special cup, then milky tea.
+        give("bowl_nettletea_milky")
+        talk("ahoy_crone", at = CRONE)
+        expectCarrying("chinacup_empty")
+        useOnHeld("bowl_nettletea_milky", "chinacup_empty")
+        expectCarrying("chinacup_of_nettletea_milky")
+        talk(
+            "ahoy_crone",
+            options = listOf("You are doing so much for me - is there anything I can do for you?"),
+        )
+        expectState(GhostsAhoy.REMEMBERED)
+        expectCarrying("ahoy_toy_boat")
+        book()
+        manual()
+        robes()
+    }
+
+    /** The book of Haricanto: the toy boat, three map scraps and the dig on Dragontooth Island. */
+    private fun PlaythroughBuilder.book() {
+        // Repair the model ship: the needle on it (silk, thread and a knife carried).
+        give("silk")
+        give("needle")
+        give("thread")
+        give("knife")
+        useOnHeld("needle", "ahoy_toy_boat")
+        expectCarrying("ahoy_toy_boat_repaired")
+        expectNotCarrying("silk")
+        // Dye the flag: a dye on the boat asks which part.
+        give("reddye")
+        useOnHeld("reddye", "ahoy_toy_boat_repaired", options = listOf("Top half"))
+        expectNotCarrying("reddye")
+        // TODO: the shipwreck flag's colours are rolled into the server varp ahoy_progress (bits
+        // 0-5), which the runner can't set or read, so the old man's trade is set up: boat
+        // returned (ahoy_subquest_toyboat 2) and his chest key.
+        setVarbit("ahoy_subquest_toyboat", GhostsAhoy.BOAT_RETURNED)
+        give("ahoy_chest_key")
+        // The key on the captain's office chest: the first map scrap.
+        locOp("ahoy_chest_locked", "Open", near = OFFICE_CHEST, radius = 2)
+        expectCarrying("ahoy_map_scrap_1")
+        // The lower-deck chest: a giant lobster appears; killed, the chest holds a scrap.
+        locOp("ahoy_chest_closed", "Open", near = LOBSTER_CHEST, radius = 2)
+        // TODO: lobsterKilled only counts the lobster GhostsAhoyBook spawned (identity check), and
+        // npcKilled spawns its own: set the kill flag instead.
+        setVarbit("ahoy_killed_lobster", 1)
+        locOp("ahoy_chest_closed", "Open", near = LOBSTER_CHEST, radius = 2)
+        expectCarrying("ahoy_map_scrap_3")
+        // The gangplank out to the rocky island, then the chest at its end.
+        locOp("ahoy_gangplank_shipwreck_on", "Cross", near = GANGPLANK, radius = 4)
+        expectNear(ROCKS_SIDE)
+        // TODO: each Jump-To falls 1 in 5 (random, no move): stand by the island's chest instead.
+        standAt(ISLAND_CHEST_SIDE)
+        locOp("ahoy_chest_closed", "Open", near = ISLAND_CHEST, radius = 2)
+        expectCarrying("ahoy_map_scrap_2")
+        // Fit the pieces together.
+        useOnHeld("ahoy_map_scrap_1", "ahoy_map_scrap_2")
+        expectCarrying("ahoy_map_complete")
+        expectNotCarrying("ahoy_map_scrap_3")
+        // The ghost captain on the docks rows you to Dragontooth Island for 25 ecto-tokens.
+        give("ectotoken", 25)
+        talk(
+            "ahoy_ghost_captain_1",
+            at = CAPTAIN,
+            options = listOf("Okay, here's 25 ectotokens. Let's go."),
+        )
+        expectNotCarrying("ectotoken")
+        expectNear(ISLAND_LANDING, radius = 5)
+        // Dig at the treasure's spot (GhostsAhoyBook BOOK_X/BOOK_Z) with the map carried.
+        give("spade")
+        standAt(BOOK_SPOT)
+        heldOp("spade", "Dig", expectDialogue = true)
+        expectCarrying("ahoy_book_of_haricanto")
+    }
+
+    /** The translation manual: Ak-Haranu's oak longbow, signed by Robin. */
+    private fun PlaythroughBuilder.manual() {
+        talk(
+            "ahoy_akharanu",
+            at = AKHARANU,
+            options = listOf("Okay, wait here - I'll get you your bow."),
+        )
+        expectVarbit("ahoy_subquest_bow", 1)
+        // TODO: Robin's Runedraw is random (shuffled bag, his draws) and the debt lives in the
+        // server varp ahoy_progress: set up the signed bow (ahoy_subquest_bow 2) instead.
+        setVarbit("ahoy_subquest_bow", 2)
+        give("oak_longbow_signed")
+        talk("ahoy_akharanu")
+        expectCarrying("ahoy_translation_manual")
+        expectNotCarrying("oak_longbow_signed")
+        expectVarbit("ahoy_subquest_bow", 3)
+    }
+
+    /** The robes: bedsheet, slime, Gravingas's petition, the bone key and Necrovarus's coffin. */
+    private fun PlaythroughBuilder.robes() {
+        talk(
+            "ahoy_ghost_innkeeper",
+            at = INNKEEPER,
+            options = listOf("Do you have any jobs I can do?", "Yes, I'd be delighted."),
+        )
+        expectCarrying("ahoy_bedsheet")
+        give("bucket_ectoplasm")
+        useOnHeld("ahoy_bedsheet", "bucket_ectoplasm")
+        expectCarrying("ahoy_bedsheetgreen")
+        wear("ahoy_bedsheetgreen")
+        talk(
+            "ahoy_ghost_protestor",
+            at = GRAVINGAS,
+            options = listOf("After hearing Velorina's story I will be happy to help out."),
+        )
+        expectCarrying("ahoy_petition")
+        // One villager, wearing the slimy bedsheet (signs, asks a bribe or refuses at random).
+        // (talkVillager returns before any dialogue when the player has no uuid.)
+        npcOp("ahoy_ghost_villager", "Talk-to", at = VILLAGER, expectDialogue = false)
+        // TODO: the villagers' answers are random rolls: set the ten signatures.
+        setVarbit("ahoy_signaturecounter", 10)
+        talk("ahoy_necrovarus")
+        expectCarrying("ahoy_bone_key")
+        expectNotCarrying("ahoy_petition")
+        // The key on the temple's upstairs door, then his coffin.
+        useOnLoc("ahoy_bone_key", "ahoy_harbour_door", near = TOMB_DOOR, radius = 1)
+        expectVarbit("ahoy_templedoor_unlocked", 1)
+        locOp("ahoy_coffin", "Open", near = TOMB_DOOR, radius = 6)
+        locOp("ahoy_coffin_open", "Search", near = TOMB_DOOR, radius = 6)
+        expectCarrying("ahoy_robes_of_necrovarus")
+    }
+
+    /** Using the spell 2-4: Necrovarus commanded, then Velorina's Ectophial. */
+    private fun PlaythroughBuilder.ending() {
+        talk(
+            "ahoy_necrovarus",
+            options = listOf("Let any ghost who so wishes pass on into the next world."),
+        )
+        expectState(GhostsAhoy.COMMANDED)
+        talk("ahoy_velorina")
+        expectComplete()
+        expectCarrying("ectophial")
+    }
+
+    private fun PlaythroughBuilder.materialsTaken() {
+        expectNotCarrying("ahoy_book_of_haricanto")
+        expectNotCarrying("ahoy_translation_manual")
+        expectNotCarrying("ahoy_robes_of_necrovarus")
+    }
+
+    private companion object {
+        val SCRIPTS =
+            arrayOf<KClass<out PluginScript>>(
+                GhostsAhoy::class,
+                GhostsAhoyBook::class,
+                GhostsAhoyManual::class,
+                GhostsAhoyRobes::class,
+                SpadeDig::class,
+            )
+
+        val VELORINA_START = listOf("Why, what is the matter?", "No - could you tell me?", "Yes.")
+
+        val VELORINA = coords("0_57_54_30_54")
+        val NECROVARUS = coords("0_57_54_12_60")
+        val CRONE = coords("0_54_55_7_38")
+        val GRAVINGAS = coords("0_57_54_12_43")
+        val VILLAGER = coords("0_57_54_16_38")
+        val INNKEEPER = coords("0_57_54_32_42")
+        val AKHARANU = coords("0_57_54_42_41")
+        val CAPTAIN = coords("0_57_54_56_31")
+
+        /** GhostsAhoyBook's chest coords (the scraps are keyed on them). */
+        val OFFICE_CHEST = CoordGrid(3619, 3545, 1)
+        val LOBSTER_CHEST = CoordGrid(3618, 3542, 0)
+        /** The map holds the island chest on level 0. */
+        val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
+        val ISLAND_CHEST_SIDE = CoordGrid(3606, 3563, 0)
+        /** Between GhostsAhoyBook's DECK_SIDE (3605,3545) and ROCKS_SIDE (3605,3549). */
+        val GANGPLANK = CoordGrid(3605, 3547, 1)
+        val ROCKS_SIDE = CoordGrid(3605, 3549, 1)
+        val ISLAND_LANDING = CoordGrid(3791, 3558, 0)
+        val BOOK_SPOT = CoordGrid(3803, 3529, 0)
+        /** GhostsAhoyRobes.TOMB_DOOR, the temple's upstairs door. */
+        val TOMB_DOOR = CoordGrid(3656, 3514, 1)
+    }
+}

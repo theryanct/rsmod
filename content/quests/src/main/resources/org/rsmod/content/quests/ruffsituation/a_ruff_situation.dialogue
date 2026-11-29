@@ -47,8 +47,10 @@
 3	line	Talia	Yes, Gertrude! She was a great help with the cats.
 3	line	Chase	Not much for dogs.
 3	line	Talia	Right, but I'm sure she can point you in the right direction. You'll find her house near the western entrance to Varrock.
+3	cond	If the player hasn't completed Gertrude's Cat:
 4	line	Player	Sure, I can check in with her.
 4	action	continues
+3	cond	If the player has completed Gertrude's Cat:
 4	line	Player	Excellent idea. I've helped her out before. I can check in with her.
 4	action	continues
 3	line	Talia	Wonderful! Good luck!

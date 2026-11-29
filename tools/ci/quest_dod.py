@@ -61,11 +61,23 @@ def main():
 
     results = read_tsv(os.path.join(INTEG, "integ-results.tsv")) or []
     rank = {"pass": 0, "skip": 1, "fail": 2, "error": 3}
+    # Worst status per class, ignoring skipped (@Disabled) cases unless every case is skipped:
+    # one intentionally disabled edge case (or a class that only mentions the quest as a
+    # requirement) must not mark the quest's passing playthrough as not done (b96: RBM II's
+    # skipped close case flagged Rag and Bone Man I).
     worst = {}
+    skipped_only = set()
     for r in results:
         cls, st = r["class"], r["status"]
+        if st == "skip":
+            if cls not in worst:
+                skipped_only.add(cls)
+            continue
+        skipped_only.discard(cls)
         if cls not in worst or rank.get(st, 3) > rank.get(worst[cls], 3):
             worst[cls] = st
+    for cls in skipped_only:
+        worst.setdefault(cls, "skip")
 
     transcript = read_tsv(os.path.join(INTEG, "transcript.tsv"))
     static = read_tsv(os.path.join(ROOT, ".data", "quest-check", "static.tsv"))
@@ -151,6 +163,9 @@ def ratchet(rows, step):
         r = by_quest.get(q)
         if r is None:
             continue  # quest removed from QuestList; not a regression of its checks
+        # A focused/partial run that didn't run this quest's tests is not a regression.
+        if r[2] == "not-run":
+            continue
         if r[6] != "yes":
             regressed.append(f"{q}: playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")
     newly = sorted(r[0] for r in rows if r[6] == "yes" and r[0] not in locked)

@@ -6,6 +6,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.bankCapacity
+import org.rsmod.content.interfaces.bank.configs.BankConstants
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -236,6 +237,8 @@ internal class FtPeer(private val ft: FtContext) {
 
     private fun ProtectedAccess.depositInventory(): Boolean {
         if (inv.isEmpty()) return true
+        // A bank that was never opened has no capacity yet (the bank sets its default on open).
+        if (player.bankCapacity == 0) player.bankCapacity = BankConstants.default_capacity
         val before = bank.lastOccupiedSlot()
         val transaction =
             invMoveInv(
@@ -341,7 +344,9 @@ internal class FtPeer(private val ft: FtContext) {
     /* Ladders and trapdoors (the upper floor's map level is resolved from the loc) */
 
     private suspend fun ProtectedAccess.upstairs(x: Int) {
-        val level = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_open, 1..3)
+        // The map has the closed trapdoor; the open one only exists for a while after "Open".
+        val open = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_open, 1..3)
+        val level = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_closed, 1..3, fallback = open)
         delay(1)
         telejump(ft.tile(x, HATCH_Z + 1, level))
     }

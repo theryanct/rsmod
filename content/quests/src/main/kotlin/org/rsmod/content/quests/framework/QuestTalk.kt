@@ -93,6 +93,19 @@ public object QuestTalk {
         }
     }
 
+    private val apBound = HashSet<Int>()
+
+    /**
+     * Also runs [npc]'s shared Talk-to from up to [range] tiles with line of sight (an ap trigger),
+     * for an npc talked to over a rail/counter or through bars that no tile reaches by walking
+     * (NpcReachSweepTest). Safe to call from several quests.
+     */
+    public fun ScriptContext.overBarrier(npcTypes: NpcTypeList, npc: NpcType, range: Int = 2) {
+        bindOnce(npcTypes, npc)
+        if (!apBound.add(npc.id)) return
+        onNpcApLabel(npcTypes, npc, "Talk-to", range) { target -> dispatch(target, npc.id) }
+    }
+
     private fun ScriptContext.bindOnce(npcTypes: NpcTypeList, npc: NpcType) {
         if (npc.id in handlers) return
         handlers[npc.id] = ArrayList()

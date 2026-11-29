@@ -269,8 +269,10 @@
 0	section	If the player has a tinderbox in their inventory
 1	box	The water soaks your tinderbox!
 0	section	Going down to the sixth level without the fungus
+1	cond	Without a lit light source:
 2	line	Player	It's kind of dark down here. I should probably find a light source before going further.
 2	action	end
+1	cond	With a lit light source:
 2	line	Player	Hey - my light source isn't working! I'd better find a more suitable one before trying to go any further.
 2	action	end
 0	section	Attempting to open the locked larger doors without the key

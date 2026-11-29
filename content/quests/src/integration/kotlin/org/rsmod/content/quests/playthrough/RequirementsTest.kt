@@ -10,9 +10,13 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
+import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -74,6 +78,16 @@ class RequirementsTest {
         check(EaglesPeakPlaythroughTest::class, "eagles peak playthrough", start = listOf(skill("hunter", 27)))
 
     @Test
+    fun GameTestState.`the enchanted key`() =
+        check(
+            EnchantedKeyPlaythroughTest::class,
+            // Its first action is the key's Feel (the main run talks to Erin first, who has no
+            // conversation before Making History).
+            "the enchanted key dig off the spot",
+            start = listOf(quest(MAKING_HISTORY)),
+        )
+
+    @Test
     fun GameTestState.`enakhras lament`() =
         check(
             EnakhrasLamentPlaythroughTest::class,
@@ -129,6 +143,14 @@ class RequirementsTest {
         )
 
     @Test
+    fun GameTestState.`the forsaken tower`() =
+        check(
+            ForsakenTowerPlaythroughTest::class,
+            "the forsaken tower playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND)),
+        )
+
+    @Test
     fun GameTestState.`shades of mortton`() =
         check(
             ShadesOfMorttonPlaythroughTest::class,
@@ -160,6 +182,23 @@ class RequirementsTest {
             TaleOfTheRighteousPlaythroughTest::class,
             "tale of the righteous playthrough",
             start = listOf(quest(CLIENT_OF_KOUREND), skill("strength", 16), skill("mining", 10)),
+        )
+
+    @Test
+    fun GameTestState.`swan song`() =
+        check(
+            SwanSongPlaythroughTest::class,
+            "swan song playthrough",
+            start = listOf(quest(ONE_SMALL_FAVOUR), quest(gardenOfTranquillity()), qp(100)),
+            later =
+                listOf(
+                    skill("magic", 66),
+                    skill("cooking", 62),
+                    skill("fishing", 62),
+                    skill("smithing", 45),
+                    skill("firemaking", 42),
+                    skill("crafting", 40),
+                ),
         )
 
     @Test
@@ -274,6 +313,15 @@ class RequirementsTest {
         )
 
     @Test
+    fun GameTestState.`fairytale ii`() =
+        check(
+            FairytaleIIPlaythroughTest::class,
+            "fairytale ii playthrough",
+            start = listOf(quest(FAIRYTALE_I)),
+            later = listOf(skill("thieving", 40), skill("farming", 49), skill("herblore", 57)),
+        )
+
+    @Test
     fun GameTestState.`mountain daughter`() =
         check(MountainDaughterPlaythroughTest::class, "mountain daughter playthrough", later = listOf(skill("agility", 20)))
 
@@ -326,6 +374,9 @@ class RequirementsTest {
     private fun quest(quest: QuestDef) = Req.Quest(quest)
 
     private fun qp(points: Int) = Req.Qp(points)
+
+    /** `GARDEN_OF_TRANQUILLITY` is internal to the quests module; the registry has it by name. */
+    private fun gardenOfTranquillity(): QuestDef = BuiltQuests.all.single { it.name == "Garden of Tranquillity" }
 
     /**
      * Runs the variants for one quest: all at (started), each [start] requirement one below

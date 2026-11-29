@@ -185,6 +185,8 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val closeAt: CloseAt? = null,
+        /** Stand on exactly this tile instead (an item used from a distance through an ap trigger). */
+        val from: CoordGrid? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $loc${closeAt.suffix()}"
@@ -232,6 +234,12 @@ sealed class PlaythroughStep {
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $target"
+    }
+
+    /** Picks [subop] in the inventory right-click sub-menu of [op] on [obj] (rev 243 IF_SUBOP). */
+    class HeldSubOp(val obj: String, val op: String, val subop: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op > $subop on $obj (inventory sub-menu)"
     }
 
     /** Clicks the inventory op labelled [op] on [obj]; `"Wear|Wield"` tries each label. */
@@ -318,9 +326,17 @@ sealed class PlaythroughStep {
      * Dialogue tree walk (quest definition of done #4): at each of [states] (null: 0, every state
      * constant the quest's classes declare, and the end state) talks to [npc] (null: every npc the
      * quest binds via QuestTalk) and walks every option branch, failing on a crash, a loop or a
-     * dead end. Each path starts from the same inventory and quest state.
+     * dead end. Each path starts from the same inventory and quest state, and with [varps] (sym
+     * name -> value) set again: a quest whose progress is in its own varps (Shield of Arrav's
+     * gangs) is walked at each of those states, and a pick that advances them doesn't leak into
+     * the next path.
      */
-    class WalkTalk(val npc: String?, val states: List<Int>?, val maxPaths: Int) : PlaythroughStep() {
+    class WalkTalk(
+        val npc: String?,
+        val states: List<Int>?,
+        val maxPaths: Int,
+        val varps: Map<String, Int> = emptyMap(),
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
     }
@@ -332,6 +348,36 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * Kills the live [npc] the quest itself spawned within [radius] of [near] (a personal clone,
+     * not a fresh test spawn) with one big hit. With [credit] false nobody is credited, so it dies
+     * without an `NpcKilledEvent` (as an unkilled despawn would end it). [mes], when set, must be
+     * sent as a game message by the time it's gone.
+     */
+    class KillSpawned(
+        val npc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val credit: Boolean,
+        val mes: String?,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
+    }
+
+    /** Asserts whether a live [npc] stands within [radius] of [near]. */
+    class ExpectNpc(val npc: String, val near: CoordGrid, val radius: Int, val present: Boolean) :
+        PlaythroughStep() {
+        override val desc: String
+            get() = "expect $npc ${if (present) "near" else "not near"} $near"
+    }
+
+    /** Advances [ticks] game ticks with the player left alone. */
+    class Idle(val ticks: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "idle $ticks ticks"
+    }
+
+    /**
      * Spawns [npc] and publishes its `NpcKilledEvent` with the player as the hero (combat is not
      * under test), then drives any dialogue the quest opens for the kill.
      */
@@ -340,10 +386,13 @@ sealed class PlaythroughStep {
             get() = "$npc killed"
     }
 
-    /** Clicks button [component] (`interface:component` sym name) on the open modal interface. */
-    class IfButton(val component: String) : PlaythroughStep() {
+    /**
+     * Clicks button [component] (`interface:component` sym name) on the open modal interface;
+     * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
+     */
+    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1) : PlaythroughStep() {
         override val desc: String
-            get() = "click $component"
+            get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
     }
 
     /** Takes worn [obj] off into the inventory. */
@@ -584,9 +633,10 @@ class PlaythroughBuilder {
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
         closeAt: CloseAt? = null,
+        from: CoordGrid? = null,
     ) {
         steps +=
-            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt)
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from)
     }
 
     fun useOnEachLoc(
@@ -631,6 +681,14 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
     }
 
+    /**
+     * Right-click [op] > [subop] on [obj] in the inventory: sends the real rev 243 IF_SUBOP packet
+     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list, as HeldOpScript reads it).
+     */
+    fun heldSubOp(obj: String, op: String, subop: String) {
+        steps += PlaythroughStep.HeldSubOp(obj, op, subop)
+    }
+
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
     fun wear(obj: String) {
         heldOp(obj, "Wear|Wield|Equip")
@@ -671,8 +729,13 @@ class PlaythroughBuilder {
     }
 
     /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
-    fun walkTalk(npc: String? = null, states: List<Int>? = null, maxPaths: Int = 40) {
-        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths)
+    fun walkTalk(
+        npc: String? = null,
+        states: List<Int>? = null,
+        maxPaths: Int = 40,
+        varps: Map<String, Int> = emptyMap(),
+    ) {
+        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths, varps)
     }
 
     /** Skips a random roll by setting the quest state (comment which roll). */
@@ -708,13 +771,32 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Kill(npc, at, scripted)
     }
 
+    /** Kills the live [npc] the quest spawned near [near] (see [PlaythroughStep.KillSpawned]). */
+    fun killSpawned(
+        npc: String,
+        near: CoordGrid,
+        radius: Int = 8,
+        credit: Boolean = true,
+        mes: String? = null,
+    ) {
+        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes)
+    }
+
+    fun expectNpc(npc: String, near: CoordGrid, radius: Int = 8, present: Boolean = true) {
+        steps += PlaythroughStep.ExpectNpc(npc, near, radius, present)
+    }
+
+    fun idle(ticks: Int) {
+        steps += PlaythroughStep.Idle(ticks)
+    }
+
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
     fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
-    fun ifButton(component: String) {
-        steps += PlaythroughStep.IfButton(component)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1) {
+        steps += PlaythroughStep.IfButton(component, sub, op)
     }
 
     fun unequip(obj: String) {
