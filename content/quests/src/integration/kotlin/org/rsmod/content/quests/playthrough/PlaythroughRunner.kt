@@ -4,6 +4,7 @@ import java.lang.AssertionError
 import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
@@ -406,6 +407,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectCarrying,
             is PlaythroughStep.ExpectNotCarrying,
             is PlaythroughStep.ExpectVarbit,
+            is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -472,6 +474,20 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNear -> expectNear(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
+            is PlaythroughStep.ExpectHeard -> expectHeard(step)
+        }
+    }
+
+    /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
+    private val heard = ArrayList<String>()
+
+    private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
+        fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
+        val shown = norm(heard.joinToString(" "))
+        val found = norm(step.text) in shown
+        if (found != step.heard) {
+            val what = if (step.heard) "never showed" else "showed"
+            fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
         }
     }
 
@@ -1009,11 +1025,13 @@ class PlaythroughRunner(
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
         var firstPicks = 0
+        heard.clear()
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
             seen += texts
+            heard += scope.client.filterIsInstance<IfSetText>().map { it.text }
             val menu =
                 scope.client.filterIsInstance<RunClientScript>().lastOrNull {
                     it.id == CHATBOX_MULTI_SCRIPT
