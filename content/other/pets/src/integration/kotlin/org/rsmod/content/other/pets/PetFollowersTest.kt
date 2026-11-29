@@ -207,6 +207,44 @@ class PetFollowersTest {
             }
         }
 
+    /**
+     * Live-like pick-ups: right after walking (the cat trails, often diagonal) and while the player
+     * is still walking (the cat keeps moving onto the tile the player leaves).
+     */
+    @Test
+    fun GameTestState.`a trailing cat picks up after and during a walk`() =
+        runGameTest(Pets::class) {
+            for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
+            val catItem = cacheTypes.objs.getValue(PetFormObjs.byName.getValue("growncatobject_brown").id)
+            val results = mutableListOf<String>()
+            for ((label, whileWalking) in listOf("after a diagonal walk" to false, "while walking" to true)) {
+                val cat = dropAndExpectFollower(catItem, BROWN_CAT_NPC)
+                player.teleport(FOLLOW_START)
+                advance(ticks = 3)
+                player.moveGameClick(FOLLOW_START.translate(4, 4))
+                advance(ticks = if (whileWalking) 2 else 8)
+                println("PET PICKUP walk $label: cat ${cat.coords} player ${player.coords}")
+                player.clearInv()
+                client.clear()
+                player.opNpc1(cat)
+                var picked = false
+                for (tick in 0 until 10) {
+                    advance()
+                    if (player.inv.count { it?.id == catItem.id } == 1) {
+                        picked = true
+                        break
+                    }
+                }
+                if (!picked || cat.isSlotAssigned) {
+                    results +=
+                        "$label: not picked up (cat out ${cat.isSlotAssigned} at ${cat.coords}, player " +
+                            "${player.coords}; ${messages()})"
+                    resetFollower()
+                }
+            }
+            assertTrue(results.isEmpty()) { results.joinToString("\n") }
+        }
+
     private fun GameTestScope.messages(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }
 
