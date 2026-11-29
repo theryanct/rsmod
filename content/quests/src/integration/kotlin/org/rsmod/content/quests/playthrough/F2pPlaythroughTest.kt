@@ -181,9 +181,9 @@ class F2pPlaythroughTest {
                 )
                 expectState(3)
                 expectCarrying("research_package")
-                // Quick guide 3: Aubury's rune shop in Varrock (his Talk-to is Runecraft's).
-                useOnNpc(
-                    "research_package",
+                // Quick guide 3: Aubury's rune shop in Varrock. Regression (Ryan 2026-11-28): his
+                // Talk-to must run the quest step while the package is held, not Runecraft's teleport.
+                talk(
                     "aubury_2op",
                     at = coords("0_50_53_53_10"),
                     options =
