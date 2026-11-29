@@ -93,6 +93,8 @@ constructor(
         val spawn = if (king) GotqCoords.LUMBRIDGE_TROLLEY else GotqCoords.FALADOR_TROLLEY
         val npc = Npc(npcTypes[GotqNpcs.trolley], spawn)
         npcRepo.add(npc, TRANSIT_TICKS)
+        // A trolley doesn't wander (default npc mode) or walk back to where it was spawned.
+        npc.noneMode()
         trolleys[player] = Transit(npc, mapClock + TRANSIT_TICKS, king)
     }
 
@@ -148,7 +150,7 @@ constructor(
             }
             val from = coords
             telejump(coords.translate(-dx, -dz))
-            npc.teleport(collision, from)
+            npc.relocate(from)
         } else {
             var pos = npc.coords
             var moved = 0
@@ -161,10 +163,16 @@ constructor(
                 return
             }
             val from = npc.coords
-            npc.teleport(collision, pos)
+            npc.relocate(pos)
             if (tiles == 1) telejump(from)
         }
         arrive(transit)
+    }
+
+    /** Moves the trolley one or more squares; it is "spawned" wherever it was last pushed. */
+    private fun Npc.relocate(dest: CoordGrid) {
+        teleport(collision, dest)
+        spawnCoords = dest
     }
 
     private fun canStep(from: CoordGrid, dx: Int, dz: Int): Boolean =
@@ -181,6 +189,7 @@ constructor(
             }
         if (!out) return
         transit.npc.telejump(collision, GotqCoords.BACKYARD_TROLLEY)
+        transit.npc.spawnCoords = GotqCoords.BACKYARD_TROLLEY
         telejump(GotqCoords.BACKYARD_PLAYER)
     }
 
