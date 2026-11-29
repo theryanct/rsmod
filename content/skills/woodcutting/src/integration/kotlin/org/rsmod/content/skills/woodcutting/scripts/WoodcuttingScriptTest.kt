@@ -5,6 +5,8 @@ import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeLevelReq
@@ -65,6 +67,8 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`cut down regular tree`() =
         runGameTest(Woodcutting::class) {
+            // Noted gathering defaults ON; these tests check unnoted logs.
+            player.setFeature(Feature.NotedGathering, false)
             val type = findLocType(content.tree) { it.treeLevelReq == 1 }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
@@ -124,6 +128,8 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`cut down timed-despawn tree`() =
         runGameTest(Woodcutting::class) {
+            // Noted gathering defaults ON; these tests check unnoted logs.
+            player.setFeature(Feature.NotedGathering, false)
             val type = findLocType(content.tree) { it.hasParam(params.despawn_time) }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
@@ -164,6 +170,8 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`spam click tree to cut logs`() =
         runGameTest(Woodcutting::class) {
+            // Noted gathering defaults ON; these tests check unnoted logs.
+            player.setFeature(Feature.NotedGathering, false)
             val type = findLocType(content.tree) { it.hasParam(params.skill_productitem) }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
