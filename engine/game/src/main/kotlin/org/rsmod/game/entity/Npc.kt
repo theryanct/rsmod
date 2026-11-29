@@ -2,6 +2,7 @@ package org.rsmod.game.entity
 
 import org.rsmod.annotations.InternalApi
 import org.rsmod.game.WorldMutations
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcUid
@@ -111,11 +112,16 @@ public class Npc(
     public var huntLoc: LocInfo? = null
     public var huntNpc: NpcUid = NpcUid.NULL
     public var huntPlayer: PlayerUid = PlayerUid.NULL
-    public var huntRange: Int = type.huntRange
-        private set
+    // `null` = not set by content: fall back to the cache type, unless [NpcHuntRules] overrides it
+    // (the cache has no server-only hunt data, so the Wiki aggression import fills it at runtime).
+    private var huntRangeSet: Int? = null
+    private var huntModeSet: Int? = null
 
-    public var huntMode: Int? = type.huntMode
-        private set
+    public val huntRange: Int
+        get() = huntRangeSet ?: NpcHuntRules.huntRange(type.id, type.huntRange)
+
+    public val huntMode: Int?
+        get() = huntModeSet ?: NpcHuntRules.huntMode(type.id, type.huntMode)
 
     /**
      * The combat xp multiplier stored as an integer, with the decimal value scaled by `1000`. For
@@ -235,11 +241,11 @@ public class Npc(
 
     public fun setHunt(range: Int) {
         require(range >= 0) { "`range` must be positive. (range=$range)" }
-        huntRange = range
+        huntRangeSet = range
     }
 
     public fun setHuntMode(mode: HuntModeType) {
-        huntMode = mode.id
+        huntModeSet = mode.id
     }
 
     @InternalApi
@@ -249,8 +255,8 @@ public class Npc(
         huntLoc = null
         huntNpc = NpcUid.NULL
         huntPlayer = PlayerUid.NULL
-        huntRange = type.huntRange
-        huntMode = type.huntMode
+        huntRangeSet = null
+        huntModeSet = null
     }
 
     @InternalApi

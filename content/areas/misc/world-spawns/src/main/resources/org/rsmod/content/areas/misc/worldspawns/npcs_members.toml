@@ -22617,56 +22617,8 @@ npc = 'rat_indoors'
 coords = '0_39_147_9_53'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_153_51_56'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_153_55_51'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_153_56_55'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_153_57_52'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_153_59_52'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_39_154_46_41'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_154_57_7'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_154_57_7'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_154_57_5'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_155_52_31'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_157_55_19'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_157_57_24'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_157_60_19'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster'
@@ -25697,28 +25649,12 @@ npc = 'rat'
 coords = '0_40_150_56_33'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_40_150_57_57'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_40_150_57_62'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_150_58_30'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_40_150_59_54'
-
-[[spawn]]
 npc = 'goblin_unarmed_melee_5'
 coords = '0_40_150_5_55'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_40_150_61_52'
 
 [[spawn]]
 npc = 'goblin_unarmed_melee_8'
@@ -25809,20 +25745,8 @@ npc = 'sammy_servil'
 coords = '0_40_151_48_7'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_40_151_57_3'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_151_57_60'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_40_151_58_7'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_40_151_59_10'
 
 [[spawn]]
 npc = 'rat'
@@ -25831,10 +25755,6 @@ coords = '0_40_151_59_60'
 [[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_151_59_62'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_40_151_61_13'
 
 [[spawn]]
 npc = 'justin_servil'
@@ -25945,10 +25865,6 @@ npc = 'rat_indoors'
 coords = '0_40_153_23_11'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_153_23_40'
-
-[[spawn]]
 npc = 'goblin_armed_melee_3'
 coords = '0_40_153_24_34'
 
@@ -25981,10 +25897,6 @@ npc = 'rat_indoors'
 coords = '0_40_153_27_11'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_153_27_40'
-
-[[spawn]]
 npc = 'goblin_unarmed_melee_2'
 coords = '0_40_153_27_45'
 
@@ -26003,10 +25915,6 @@ coords = '0_40_153_29_42'
 [[spawn]]
 npc = 'goblin_unarmed_melee_4'
 coords = '0_40_153_30_29'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_153_30_39'
 
 [[spawn]]
 npc = 'goblin_unarmed_melee_5'
@@ -26045,10 +25953,6 @@ npc = 'goblin_armed_melee_1'
 coords = '0_40_153_35_29'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_153_36_40'
-
-[[spawn]]
 npc = 'bat'
 coords = '0_40_153_36_44'
 
@@ -26069,10 +25973,6 @@ npc = 'bat'
 coords = '0_40_153_39_45'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_153_40_41'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_153_41_18'
 
@@ -26081,16 +25981,8 @@ npc = 'clocktower_rat2'
 coords = '0_40_153_41_9'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_153_44_40'
-
-[[spawn]]
 npc = 'bat'
 coords = '0_40_153_46_33'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_153_46_39'
 
 [[spawn]]
 npc = 'bat'
@@ -26109,10 +26001,6 @@ npc = 'rat'
 coords = '0_40_153_50_14'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_153_51_40'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_153_52_20'
 
@@ -26127,10 +26015,6 @@ coords = '0_40_153_53_13'
 [[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_153_53_14'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_153_56_45'
 
 [[spawn]]
 npc = 'goblin_unarmed_melee_1'
@@ -26149,10 +26033,6 @@ npc = 'goblin_unarmed_melee_4'
 coords = '0_40_153_9_55'
 
 [[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_40_154_0_9'
-
-[[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_154_12_9'
 
@@ -26169,44 +26049,12 @@ npc = 'rat'
 coords = '0_40_154_24_40'
 
 [[spawn]]
-npc = 'jb_baby_dagganoth'
-coords = '0_40_154_39_10'
-
-[[spawn]]
-npc = 'jb_baby_dagganoth'
-coords = '0_40_154_40_6'
-
-[[spawn]]
-npc = 'jb_baby_dagganoth'
-coords = '0_40_154_41_10'
-
-[[spawn]]
-npc = 'jb_baby_dagganoth'
-coords = '0_40_154_41_3'
-
-[[spawn]]
-npc = 'jb_baby_dagganoth'
-coords = '0_40_154_43_6'
-
-[[spawn]]
 npc = 'rat'
 coords = '0_40_154_44_34'
 
 [[spawn]]
 npc = 'rat_indoors'
 coords = '0_40_154_46_41'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom'
-coords = '0_40_154_56_11'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_40_154_60_20'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom'
-coords = '0_40_154_60_15'
 
 [[spawn]]
 npc = 'rat'
@@ -26219,94 +26067,6 @@ coords = '0_40_154_6_35'
 [[spawn]]
 npc = 'rat'
 coords = '0_40_154_8_42'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_12_37'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_12_40'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_12_51'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_14_42'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_15_34'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_17_36'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_31_19'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_33_18'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_37_18'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_38_21'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_40_27'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_40_30'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_42_30'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_4_40'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_55_28'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_56_31'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_6_52'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_40_155_6_55'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_40_155_9_52'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_40_156_18_56'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom'
-coords = '0_40_156_22_58'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_40_156_30_59'
 
 [[spawn]]
 npc = 'royal_sea_snake_baby'
@@ -28013,80 +27773,12 @@ npc = 'kourend_mossgiant'
 coords = '0_41_149_58_37'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_150_11_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_14_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_20_53'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_26_56'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_150_26_62'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_2_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_150_49_57'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_49_61'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_51_54'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_150_53_52'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_150_58_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_150_62_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_150_6_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_40_151_62_13'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_12_16'
-
-[[spawn]]
 npc = 'giantrat_grey3'
 coords = '0_41_151_12_33'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_15_15'
-
-[[spawn]]
 npc = 'rat'
 coords = '0_41_151_17_34'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_18_15'
 
 [[spawn]]
 npc = 'giantrat'
@@ -28105,28 +27797,12 @@ npc = 'rat_indoors'
 coords = '0_41_151_21_47'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_22_11'
-
-[[spawn]]
 npc = 'giantrat_grey'
 coords = '0_41_151_23_37'
 
 [[spawn]]
 npc = 'giantrat_grey2'
 coords = '0_41_151_23_52'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_24_8'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_150_23_63'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_151_26_5'
 
 [[spawn]]
 npc = 'giantrat_grey3'
@@ -28141,22 +27817,6 @@ npc = 'rat'
 coords = '0_41_151_49_14'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_49_3'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_4_16'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_50_7'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_50_9'
-
-[[spawn]]
 npc = 'zombie_armed'
 coords = '0_41_151_51_16'
 
@@ -28169,108 +27829,12 @@ npc = 'zombie_armed3'
 coords = '0_41_151_52_23'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_151_53_13'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_56_15'
-
-[[spawn]]
 npc = 'rat'
 coords = '0_41_151_56_37'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_151_57_17'
-
-[[spawn]]
 npc = 'giantrat_grey2'
 coords = '0_41_151_7_31'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_151_8_17'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_41_152_10_18'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_12_12'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_12_25'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_41_152_12_34'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_14_18'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_15_20'
-
-[[spawn]]
-npc = 'giant_rockcrab_deeper'
-coords = '0_41_152_17_14'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_41_152_19_17'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_19_8'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_23_10'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_22_15'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_26_11'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_29_19'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_41_152_32_22'
-
-[[spawn]]
-npc = 'giant_rockcrab'
-coords = '0_41_152_33_9'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_41_152_36_13'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_41_15'
-
-[[spawn]]
-npc = 'giant_rockcrab'
-coords = '0_41_152_7_23'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom'
-coords = '0_41_154_14_24'
-
-[[spawn]]
-npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_41_154_5_26'
 
 [[spawn]]
 npc = 'peng_icelord_warrior04'
@@ -29293,52 +28857,8 @@ npc = 'dog_wild'
 coords = '0_42_149_6_6'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_42_150_13_52'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_42_150_18_56'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_42_150_18_62'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_42_150_3_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_42_150_6_49'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_42_151_0_17'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_8_17'
-
-[[spawn]]
 npc = 'hobgoblin_unarmed'
 coords = '0_42_151_11_24'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_42_151_14_11'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_16_8'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_150_15_63'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x1'
-coords = '0_42_151_18_5'
 
 [[spawn]]
 npc = 'ogre'
@@ -29377,10 +28897,6 @@ npc = 'kourend_hellhound'
 coords = '0_42_151_46_29'
 
 [[spawn]]
-npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_5_19'
-
-[[spawn]]
 npc = 'hellhound'
 coords = '0_42_151_52_24'
 
@@ -29403,10 +28919,6 @@ coords = '0_42_151_56_27'
 [[spawn]]
 npc = 'rimmington_hobgoblin_unarmed_2'
 coords = '0_42_151_6_23'
-
-[[spawn]]
-npc = 'dagannoth_water_creature_1x13'
-coords = '0_42_151_7_17'
 
 [[spawn]]
 npc = 'rimmington_hobgoblin_unarmed_3'
@@ -32929,10 +32441,6 @@ npc = 'multicoloured_bird'
 coords = '0_44_49_45_10'
 
 [[spawn]]
-npc = 'vmq4_crypt_defender_kualti_longsword'
-coords = '0_44_50_42_30'
-
-[[spawn]]
 npc = 'unicorn'
 coords = '0_44_52_22_42'
 
@@ -34673,14 +34181,6 @@ npc = 'death_troll_melee6'
 coords = '1_44_157_23_53'
 
 [[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_45_158_58_3'
-
-[[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_45_158_62_10'
-
-[[spawn]]
 npc = 'death_troll_melee6'
 coords = '1_44_157_9_38'
 
@@ -36325,10 +35825,6 @@ npc = 'troll_general'
 coords = '2_44_157_15_38'
 
 [[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_46_158_1_0'
-
-[[spawn]]
 npc = 'death_troll_melee7'
 coords = '2_44_157_20_26'
 
@@ -36349,10 +35845,6 @@ npc = 'death_troll_melee4'
 coords = '2_44_157_22_50'
 
 [[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_46_158_2_11'
-
-[[spawn]]
 npc = 'death_troll_melee7'
 coords = '2_44_157_35_4'
 
@@ -36365,16 +35857,8 @@ npc = 'death_troll_melee1'
 coords = '2_44_157_39_6'
 
 [[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_46_158_3_7'
-
-[[spawn]]
 npc = 'troll_general'
 coords = '2_44_157_6_25'
-
-[[spawn]]
-npc = 'godwars_armadyl_male_armor01_blue'
-coords = '0_46_158_7_3'
 
 [[spawn]]
 npc = 'skeleton_armed'
@@ -36443,10 +35927,6 @@ coords = '0_46_45_14_23'
 [[spawn]]
 npc = 'monkey'
 coords = '0_46_45_17_16'
-
-[[spawn]]
-npc = 'vmq4_crypt_defender_kualti_battleaxe'
-coords = '0_46_45_41_60'
 
 [[spawn]]
 npc = 'monkey'
@@ -40925,10 +40405,6 @@ npc = 'regicide_bunny2'
 coords = '0_50_93_11_25'
 
 [[spawn]]
-npc = 'regicide_darkelf4'
-coords = '0_50_93_12_42'
-
-[[spawn]]
 npc = 'regicide_rabbit'
 coords = '0_50_93_13_20'
 
@@ -40943,50 +40419,6 @@ coords = '0_50_93_13_25'
 [[spawn]]
 npc = 'regicide_rabbit'
 coords = '0_50_93_14_21'
-
-[[spawn]]
-npc = 'prif_darkelf2'
-coords = '0_50_93_17_44'
-
-[[spawn]]
-npc = 'prif_darkelf3'
-coords = '0_50_93_17_56'
-
-[[spawn]]
-npc = 'regicide_darkelf'
-coords = '0_50_93_19_50'
-
-[[spawn]]
-npc = 'regicide_darkelf2'
-coords = '0_50_93_21_51'
-
-[[spawn]]
-npc = 'regicide_darkelf3'
-coords = '0_50_93_22_61'
-
-[[spawn]]
-npc = 'prif_darkelf2'
-coords = '0_50_93_24_49'
-
-[[spawn]]
-npc = 'regicide_darkelf4'
-coords = '0_50_93_26_59'
-
-[[spawn]]
-npc = 'prif_darkelf3'
-coords = '0_50_93_28_55'
-
-[[spawn]]
-npc = 'regicide_darkelf'
-coords = '0_50_93_32_57'
-
-[[spawn]]
-npc = 'regicide_darkelf4'
-coords = '0_50_93_34_39'
-
-[[spawn]]
-npc = 'regicide_darkelf'
-coords = '0_50_93_34_54'
 
 [[spawn]]
 npc = 'regicide_bunny2'
