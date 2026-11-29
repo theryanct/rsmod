@@ -129,6 +129,8 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val side: Side? = null,
+        /** Stand on exactly this tile instead (a wall used from its own tile: Olaf's gate). */
+        val from: CoordGrid? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc"
@@ -458,8 +460,9 @@ class PlaythroughBuilder {
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
         side: Side? = null,
+        from: CoordGrid? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side)
+        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side, from = from)
     }
 
     fun useOnNpc(

@@ -10,19 +10,19 @@ before	<col=000080>Requirements:</col>
 req	The Fremennik Trials
 req	Level 40 Firemaking
 req	Level 50 Woodcutting
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Olaf Hradson</col> west of fairy ring DKS.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<col=000080>Chop the <col=800000>windswept tree</col> up the mountain to the east and just north of the fairy ring and obtain <col=800000>Windswept Logs</col>.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
 line	
 line	<col=000080>Take the logs back to Olaf.</col>
-step	4	-	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -30,7 +30,7 @@ line
 line	<str>Take the logs back to Olaf.</str>
 line	
 line	<col=000080>Travel to <col=800000>Rellekka</col> and talk to <col=800000>Ingrid Hradson</col> who is near the well (water drop on map) (Enchanted Lyre or <col=800000>Fremennik sea boots 1</col>).</col>
-step	5	-	Quick guide step 5
+step	5	20	Quick guide step 5
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -40,7 +40,7 @@ line
 line	<str>Travel to Rellekka and talk to Ingrid Hradson who is near the well (water drop on map) (Enchanted Lyre or Fremennik sea boots 1).</str>
 line	
 line	<col=000080>Talk to <col=800000>Volf Olafson</col> who is outside the helmet shop to the north.</col>
-step	6	-	Quick guide step 6
+step	6	30	Quick guide step 6
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -52,7 +52,7 @@ line
 line	<str>Talk to Volf Olafson who is outside the helmet shop to the north.</str>
 line	
 line	<col=000080>Return to, and talk to Olaf (Teleport to a Fairy Ring, or use the agility shortcut to the East)</col>
-step	7	-	Quick guide step 7
+step	7	40	Quick guide step 7
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -66,7 +66,7 @@ line
 line	<str>Return to, and talk to Olaf (Teleport to a Fairy Ring, or use the agility shortcut to the East)</str>
 line	
 line	<col=000080>Use the <col=800000>damp planks</col> on the fire pit (embers) next to Olaf.</col>
-step	8	-	Quick guide step 8
+step	8	50	Quick guide step 8
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -82,7 +82,7 @@ line
 line	<str>Use the damp planks on the fire pit (embers) next to Olaf.</str>
 line	
 line	<col=000080>Talk to Olaf again.</col>
-step	9	-	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -100,7 +100,7 @@ line
 line	<str>Talk to Olaf again.</str>
 line	
 line	<col=000080>Return to the tree and dig next to it.</col>
-step	10	-	Quick guide step 10
+step	10	60	Quick guide step 10
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -120,7 +120,7 @@ line
 line	<str>Return to the tree and dig next to it.</str>
 line	
 line	<col=000080>Go all the way east in the tunnel and then north.</col>
-step	11	-	Quick guide step 11
+step	11	60	Quick guide step 11
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -142,7 +142,7 @@ line
 line	<str>Go all the way east in the tunnel and then north.</str>
 line	
 line	<col=000080>(Optional): Kill a <col=800000>brine rat</col> here to complete a <col=800000>Fremennik Medium Diary</col> achievement (requires 47 <col=800000>Slayer</col>).</col>
-step	12	-	Quick guide step 12
+step	12	60	Quick guide step 12
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -166,7 +166,7 @@ line
 line	<str>(Optional): Kill a brine rat here to complete a Fremennik Medium Diary achievement (requires 47 Slayer).</str>
 line	
 line	<col=000080>Kill a <col=800000>skeleton fremennik</col> and pick up the key it drops.</col>
-step	13	-	Quick guide step 13
+step	13	60	Quick guide step 13
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -192,7 +192,7 @@ line
 line	<str>Kill a skeleton fremennik and pick up the key it drops.</str>
 line	
 line	<col=000080>Search the picture wall to the far west.</col>
-step	14	-	Quick guide step 14
+step	14	60	Quick guide step 14
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -220,7 +220,7 @@ line
 line	<str>Search the picture wall to the far west.</str>
 line	
 line	<col=000080>Search the wall again to walk through.</col>
-step	15	-	Quick guide step 15
+step	15	60	Quick guide step 15
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -250,7 +250,7 @@ line
 line	<str>Search the wall again to walk through.</str>
 line	
 line	<col=000080>Pick up two rotten barrels and six ropes in the next room if you do not have them.</col>
-step	16	-	Quick guide step 16
+step	16	60	Quick guide step 16
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -282,7 +282,7 @@ line
 line	<str>Pick up two rotten barrels and six ropes in the next room if you do not have them.</str>
 line	
 line	<col=000080>Go to the bridge to the north-east and use the barrels on the missing portions; a higher level Agility helps (If you fall, you will need to go through the cave again.) (Recommended: <col=800000>stamina potion</col>s.)</col>
-step	17	-	Quick guide step 17
+step	17	60	Quick guide step 17
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -316,7 +316,7 @@ line
 line	<str>Go to the bridge to the north-east and use the barrels on the missing portions; a higher level Agility helps (If you fall, you will need to go through the cave again.) (Recommended: stamina potions.)</str>
 line	
 line	<col=000080>Open the gate.</col>
-step	18	-	Quick guide step 18
+step	18	60	Quick guide step 18
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>
@@ -352,7 +352,7 @@ line
 line	<str>Open the gate.</str>
 line	
 line	<col=000080>Search the chest located in the old ship and kill <col=800000>Ulfric</col> (level 100, uses <col=800000>melee</col>).</col>
-step	19	-	Quick guide step 19
+step	19	60	Quick guide step 19
 line	<str>Talk to Olaf Hradson west of fairy ring DKS.</str>
 line	
 line	<str>Chop the windswept tree up the mountain to the east and just north of the fairy ring and obtain Windswept Logs.</str>

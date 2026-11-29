@@ -1,0 +1,183 @@
+# Generated from the OSRS Wiki page "Transcript:Olaf's Quest" by tools/quests/transcript_to_dialogue.py
+0	section	Talking to Olaf
+0	section	If The Fremennik Trials has not been completed
+1	line	Olaf Hradson	Get lost, outlander! I've no time for you!
+1	action	end
+0	section	If The Fremennik Trials has been completed
+1	line	Olaf Hradson	Who is that? Identify yourself!
+1	line	Player	It's me, {player}. What are you doing out here?
+1	line	Olaf Hradson	Nothing... Just carving these horribly broken pieces of driftwood.
+1	line	Olaf Hradson	In the middle of nowhere.
+1	line	Olaf Hradson	In damp clothing.
+1	line	Player	Okay...
+1	line	Player	Well, have a nice day.
+1	line	Olaf Hradson	Wait! Would you do me a favour?
+1	line	Player	What kind of a favour?
+1	line	Olaf Hradson	Look, you see that heap of driftwood over there? That is my ship, and all that is left of my one shot at making my ancestors proud of me.
+1	line	Olaf Hradson	My family have always been great explorers and seafarers, and I recently set off on my maiden voyage.
+1	line	Olaf Hradson	However, a big storm - yes, a huge storm in fact - blew my ship onto the rocks. Three times.
+1	line	Olaf Hradson	I've been sitting here ever since, trying to think of a way to make my family proud, and if you will help me...I think I have a way.
+1	select	Start Olaf's Quest?
+1	option	Yes.
+2	line	Player	Okay, I'll help you out.
+2	line	Olaf Hradson	Thank you! I don't have much apart from my carvings, some driftwood and the map that I was following when I had my little...
+2	line	Olaf Hradson	...accident.
+2	line	Olaf Hradson	If you help me out, then I'll gladly hand it over.
+2	line	Player	So, what is your plan?
+2	line	Olaf Hradson	Well, I have a little food left, although it's a little briny.
+2	line	Olaf Hradson	If you take a couple of carvings to my wife and son in the village over the hill and tell them that I sent you with them from a distant island, then I can wait out here for a week or so before returning.
+2	line	Player	Alright, hand me over the carvings and I'll be on my way.
+2	line	Olaf Hradson	Well, none of these are any good. I'll need some fresh wood from a decent tree.
+2	line	Olaf Hradson	When I was swimming for my life I saw an odd-looking windswept tree to the east of here, up that cliff.
+2	line	Olaf Hradson	Could you bring me some of that wood so I can work it?
+2	line	Player	Wow, you must have pretty good eyes to be able to see a single tree from the water during a heavy storm.
+2	line	Olaf Hradson	Yes...great eyes...they run in the family.
+2	action	end
+1	option	No.
+2	line	Player	Possibly later, when you don't smell so damp.
+2	line	Olaf Hradson	Bah! Well, if you aren't going to help, do me a favour and jump off that cliff!
+2	action	end
+0	section	Talking to Olaf again without the windswept logs
+1	line	Olaf Hradson	So... Got the logs for me yet?
+1	line	Player	Not yet. I just popped back to see how you were doing.
+1	line	Olaf Hradson	Still cold. Still damp. 'Bout average, really.
+1	action	end
+0	section	Talking to Olaf with the windswept logs
+1	line	Player	Olaf, I cut some logs from the tree. Here's the wood.
+1	line	Olaf Hradson	Wonderful! I'll carve them up now.
+1	box	Olaf carves furiously.
+1	line	Olaf Hradson	Done!
+1	line	Player	That's it?
+1	line	Olaf Hradson	Yep!
+1	line	Olaf Hradson	This is for my wife, Ingrid. I'm sure she will love it. Tell her it's tribal or something.
+1	line	Player	Sure...
+1	line	Olaf Hradson	And this one is for my son, Volf. Kids love planks in my experience. Tell him I said hello.
+1	line	Player	Alright. They live in Rellekka, right?
+1	line	Olaf Hradson	Yes. Hurry back! And don't forget the story: I'm not here, I'm someplace far away.
+1	action	end
+0	section	Delivering the presents
+0	section	Talking to Olaf again
+1	line	Olaf Hradson	So, how did my wife like her carving?
+1	cond	If Ingrid's present has not been delivered yet:
+2	line	Player	I don't know... I've still got it.
+2	line	Olaf Hradson	Well, hurry up and give it to her then!
+1	cond	If Ingrid's present has been delivered:
+2	line	Player	She was very happy with it!
+2	line	Olaf Hradson	Wonderful!
+2	line	Olaf Hradson	I wish i could see her again...
+2	line	Player	Well, if this plan works out you will be able too, right?
+2	line	Olaf Hradson	Yes, you're right.
+1	cond	If Volf's present has not been delivered yet:
+2	line	Olaf Hradson	Did my son like his present? I'll bet he was thrilled.
+2	line	Player	I'll bet he will be... but I've still got it.
+2	line	Olaf Hradson	Well, take your time over it, why don't you.
+2	action	end
+1	cond	If Volf's present has been delivered:
+2	line	Olaf Hradson	Did my son like his present? I'll bet he was thrilled.
+2	line	Player	Yes, he was thrilled with it!
+2	line	Olaf Hradson	I'll bet he's grown since I left, those many, many, many...hours ago.
+2	line	Player	That's doubtful, unless magic is involved.
+2	line	Olaf Hradson	You have a good point. I can't wait to get back.
+2	action	end
+0	section	Ingrid's present
+1	line	Player	Excuse me, but are you Ingrid? The same Ingrid that is married to Olaf Hradson?
+1	line	Ingrid Hradson	Yes I am. Why do you ask?
+1	line	Player	I am a friend of your husband. He sent me here with a gift for you.
+1	line	Player	An expensive, exotic gift from the far-flung and tropical shores of the Island of Obscurity.
+1	line	Ingrid Hradson	How wonderful! I assumed from the way the big oaf always referred to the rigging as 'big strings' that he couldn't navigate his way out of a soggy paper bag. So, can I see the gift he sent?
+1	line	Player	Certainly! Here it is. He sends his best wishes along with it.
+1	line	Ingrid Hradson	I see. It looks like a log with 'Olaf was here' carved in it.
+1	line	Player	It's tribal! Very tribal! I watched the natives carve it myself.
+1	action	
+1	line	Ingrid Hradson	Well, since you have come such a long way, you can have this. I baked it this morning, so it's still nice and fresh.
+1	line	Player	Oh, thank you! Enjoy your Obscurian Tribal Artefact(tm). It has a million-and-one uses!
+1	action	end
+0	section	Talking to Ingrid again
+1	line	Ingrid Hradson	Hello again! Have you any word from my husband?
+1	line	Player	Err, no, not yet. It takes a while for the messages to reach me, you know.
+1	line	Ingrid Hradson	Well, when you do, tell him we'll be more than happy to see him again.
+1	action	end
+0	section	Volf's present
+1	line	Player	Volf? Son of Olaf Hradson?
+1	line	Volf Olafson	Yes. Do I know you?
+1	line	Player	No, but I do know your father. He sent me with a present for you from, err...
+1	line	Player	From the Island of Obscurity.
+1	line	Volf Olafson	Oh! That was fast! He only set off recently, and I was wondering how he was doing. So, where is this gift?
+1	line	Player	Right here. Enjoy!
+1	line	Volf Olafson	What is it?
+1	line	Player	Very valuable. Have a nice time!
+1	action	
+1	line	Volf Olafson	Wait! Here, take this. I was going to have it for my lunch, but I suppose you can have it in payment.
+1	line	Player	Thanks! Enjoy your new...thing!
+1	action	end
+0	section	Talking to Volf again
+1	line	Volf Olafson	Hello again! Does my father send any word...or treasures like before?
+1	line	Player	Not today, but if he does, you will be the first to know.
+1	action	end
+0	section	Talking to Olaf after the presents have been delivered
+1	line	Player	Olaf, are you all right?
+1	line	Olaf Hradson	So...cold...need...fire.
+1	line	Player	I delivered your carvings as you asked. Your family would like to see you again.
+1	line	Player	Here, let me get you to the village before you freeze to death.
+1	line	Olaf Hradson	I won't...go...anywhere. I don't...care if I...freeze.
+1	line	Olaf Hradson	I'd rather...die...than suffer...the shame.
+1	line	Olaf Hradson	Just get the...fire burning. Use...these.
+1	action	
+1	line	Player	Well, at least give me the map like you promised!
+1	line	Olaf Hradson	Too...cold...to...hear...whining.
+1	action	end
+0	section	Talking to Olaf again if the fire has not lighten up
+1	line	Olaf Hradson	So...very...cold. Almost cold enough to tear up an old map with my fevered shivering. Cough, cough.
+1	action	end
+0	section	Lighting up the fire
+1	box	You managed to get the fire going!
+1	action	end
+0	section	Talking to Olaf afterwards
+1	line	Olaf Hradson	Ahhhhhhhh... Much better.
+1	line	Player	Well, I'm glad you're happy. Can I have that map now?
+1	line	Olaf Hradson	Well, okay...but could I have a little of that food first? I've had nothing but seaweed and biscuits for the past week.
+1	select	Select an Option
+1	option	Alright, here, have some food. Now give me the map.
+2	line	Olaf Hradson	Oh... That was a banquet compared to the stuff I've been living off.
+2	line	Olaf Hradson	Look, I have a bit of a confession. I think that the map may well be cursed.
+2	line	Player	What? All this running about for a cursed map! Couldn't you have made this little revelation before I fed you?
+2	line	Olaf Hradson	Look, I'm sorry, okay. Remember that I followed this map and ended up on the rocks.
+2	line	Olaf Hradson	It may be nothing, after all, but I think you should be very careful if you go looking for the treasure.
+2	line	Olaf Hradson	Well, regardless, you've more than earned this map. It was the last one my grandfather, Sven the Helmsman, ever made.
+2	action	below
+1	option	Not a chance.
+2	line	Player	Not a chance.
+2	line	Olaf Hradson	Okay, okay, I was only asking.
+2	line	Olaf Hradson	Well, regardless, you've more than earned this map. It was the last one my grandfather, Sven the Helmsman, ever made.
+2	line	Olaf Hradson	It is supposed to show the location of one of his stashes of treasure, but I have never been able to decipher the strange, runic inscriptions that point the way.
+2	line	Olaf Hradson	I wish you luck!
+2	line	Player	Well, thanks. What will you do now?
+2	line	Olaf Hradson	I'll sit here and practice carving.
+2	line	Olaf Hradson	If you pass this way again, I'll be glad if you drop my next load of work off with my family.
+2	line	Olaf Hradson	That or bring me some food before I starve. Whichever.
+2	box	Olaf hands you the map.
+2	action	end
+0	section	Talking to Olaf again after getting Sven's last map
+1	line	Olaf Hradson	Hey! I'm trying to carve and you're standing in my light! Move it!
+1	action	end
+0	section	Reclaiming back the map if lost
+1	line	Player	Olaf, I seem to have lost your map, can I have another?
+1	line	Olaf Hradson	You lost the treasured map of Sven the Helmsman? How dare you!
+1	action	
+1	line	Olaf Hradson	You'd best take better care of this one, or else!
+1	action	end
+0	section	Entering the Brine Rat Cavern
+0	section	When digging beside the Windswept tree
+1	box	You dig a hole...
+1	box	...and fall into a dark and slimy pit!
+0	section	Attempting to open the picture wall
+1	box	This 'wall' has some disks set into it showing a picture and some levers. I should try pulling the levers to see what happens.
+1	action	end
+0	section	Opening the picture wall
+1	box	Something in the wall goes 'clink'.
+0	section	Opening the chest inside the shipwreck
+1	box	You open the chest and the vengeful spirit of a fremennik captain appears!
+1	line	Ulfric	Slay... Outlander... Intruder!
+0	section	After Ulfric has been defeated
+1	box	You find a note in the chest...
+1	box	...and a huge heap of treasure!
