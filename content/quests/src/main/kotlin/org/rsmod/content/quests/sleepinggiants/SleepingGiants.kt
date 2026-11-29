@@ -311,14 +311,10 @@ constructor(
                         "If the player has 0 Obor kill count:" to { true },
                         "If the player has at least 1 Obor kill count:" to { false },
                     ),
-                boxes =
-                    mapOf(
-                        "You pass the sword over to Kovac..." to {
-                            removePreform()
-                            false
-                        }
-                    ),
             )
+        // The sword stays held until the section ends: taking it on "You pass the sword over to
+        // Kovac..." lost it to a dialogue closed before the end (tutorial 23, no preform: no way to
+        // finish or make another).
         runQuestSection(npc, dialogue, "Handing in the sword", hooks)
         if (state >= COMPLETE) return
         removePreform()
