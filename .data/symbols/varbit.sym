@@ -1119,6 +1119,10 @@
 1481	win05_deco_count_blue
 1482	win05_deco_count_pink
 1483	win05_deco_shape
+1485	magictraining_points_tele
+1486	magictraining_points_alchem
+1488	magictraining_points_encha
+1489	magictraining_points_grave
 1497	deadman_tournament_finalarea
 1498	magictraining_tele_points_old
 1499	magictraining_entra_noob
