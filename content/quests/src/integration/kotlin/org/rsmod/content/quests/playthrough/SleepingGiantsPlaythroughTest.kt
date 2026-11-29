@@ -93,7 +93,12 @@ class SleepingGiantsPlaythroughTest {
                 expectCarrying("iron_bar", 4)
                 expectCarrying("iron_battleaxe", 2)
                 // Deposit it all in the crucible.
-                locOp("giants_foundry_crucible_empty", "Fill", near = KOVAC_INSIDE, radius = FOUNDRY)
+                locOp(
+                    "giants_foundry_crucible_empty",
+                    "Fill",
+                    near = KOVAC_INSIDE,
+                    radius = FOUNDRY,
+                )
                 expectNotCarrying("bronze_bar")
                 expectNotCarrying("bronze_platebody")
                 expectNotCarrying("bronze_battleaxe")
@@ -116,7 +121,12 @@ class SleepingGiantsPlaythroughTest {
                 )
                 talk("giants_foundry_kovac_multi")
                 // Pour the metal, then a bucket from the pile, filled at the waterfall, cools it.
-                locOp("giants_foundry_crucible_full", "Pour", near = KOVAC_INSIDE, radius = FOUNDRY)
+                locOp(
+                    "giants_foundry_crucible_full",
+                    "Pour",
+                    near = KOVAC_INSIDE,
+                    radius = FOUNDRY,
+                )
                 locOp(
                     "my2arm_throne_room_buckets",
                     "Take-from",
