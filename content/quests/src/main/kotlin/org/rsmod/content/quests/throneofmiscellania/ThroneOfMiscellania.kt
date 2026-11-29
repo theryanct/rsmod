@@ -885,7 +885,7 @@ constructor(
     private suspend fun ProtectedAccess.talkFlowerGirl(npc: Npc) {
         var bunches = 0
         startDialogue(npc) {
-            // Authored (not Wiki): the Flower Girl has no transcript.
+            // Authored lines (not Wiki): the Flower Girl has no transcript.
             chatNpc(happy, "Flowers! Lovely flowers! Only $FLOWER_PRICE coins a bunch!")
             bunches =
                 choice3(

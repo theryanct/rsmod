@@ -171,6 +171,7 @@ constructor(
         for ((index, letters) in DIALS.withIndex()) {
             var pick = ""
             startDialogue {
+                // authored: dial menu title, the Wiki records none
                 pick = choice5(letters[0], letters[0], letters[1], letters[1], letters[2], letters[2],
                     letters[3], letters[3], letters[4], letters[4], title = "Dial ${index + 1}")
             }

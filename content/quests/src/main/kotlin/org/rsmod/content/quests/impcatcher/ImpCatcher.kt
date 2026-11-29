@@ -77,6 +77,7 @@ constructor(
                     runQuestSection(npc, dialogue, section, hooks)
                 }
             else ->
+                // authored: fallback line, the Wiki transcript has none
                 startDialogue(npc) { chatNpc(happy, "Thank you for finding my beads, friend!") }
         }
         if (finish && hasBeads()) {

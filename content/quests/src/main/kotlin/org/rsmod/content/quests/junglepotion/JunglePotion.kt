@@ -93,6 +93,7 @@ constructor(
         val index = wanted
         if (index < 0) {
             startDialogue(npc) {
+                // authored: fallback line, the Wiki transcript has none
                 chatNpc(happy, "Thank you again, Bwana. The gods have shown us the way home.")
             }
             return

@@ -114,7 +114,7 @@ constructor(
         onLocOpLabel(locTypes, NsLocs.grotto_exit_green, "Exit") { telejump(OUTSIDE_GROTTO) }
         onLocOpLabel(locTypes, NsLocs.grotto_tree, "Search") { searchTree() }
         onLocOpLabel(locTypes, NsLocs.grotto_tree, "Look-at") {
-            mesbox("A large tree thriving where trees normally die.")
+            mes("It looks like a tree on a large rock with roots trailing down to the ground.")
         }
         onLocOpLabel(locTypes, NsLocs.grotto, "Search") { searchGrotto() }
         onOpLocU(NsLocs.grotto, NsObjs.sickle) { refreshSickle() }
@@ -261,12 +261,15 @@ constructor(
         val entering = player.coords.z >= gate.coords.z
         if (entering) {
             val enter =
+                // authored: Wiki {{tact}} warning, which the converter does not emit to the .dialogue
                 choice2(
                     "Enter the swamp.",
                     true,
                     "Stay out",
                     false,
-                    title = "Warning! Mort Myre is a dangerous ghast-infested swamp.",
+                    title =
+                        "Warning! Mort Myre is a dangerous ghast-infested swamp. Do not enter if " +
+                            "you value your life.",
                 )
             if (!enter) return
         } else {
@@ -318,7 +321,7 @@ constructor(
 
     private suspend fun ProtectedAccess.searchTree() {
         if (state < MIRROR || carries(NsObjs.journal) || state >= JOURNAL) {
-            mesbox("You search the strange rock but find nothing of interest.")
+            mes("You find nothing interesting.")
             return
         }
         if (inv.isFull()) {
@@ -328,7 +331,8 @@ constructor(
         invAdd(inv, NsObjs.journal)
         mesbox(
             "You search the strange rock. You find a knot and inside of it you discover a small " +
-                "tome. The words on the front are faded, but you can make out that it is a journal."
+                "tome. The words on the front are a bit vague, but you make out the words " +
+                "'Tarlock' and 'journal'."
         )
     }
 
@@ -351,7 +355,7 @@ constructor(
         }
         invDel(inv, NsObjs.fungus)
         setFlag(FUNGUS_PLACED)
-        mesbox("The fungus seems to melt into the stone, which takes on a deeper brown colour.")
+        mes("The stone seems to absorb the fungus.")
     }
 
     private suspend fun ProtectedAccess.placeSpell() {
@@ -361,7 +365,7 @@ constructor(
         }
         invDel(inv, NsObjs.used_spell)
         setFlag(SPELL_PLACED)
-        mesbox("The used spell seems to melt into the stone, which takes on a soft grey glow.")
+        mes("The stone seems to absorb the used spell scroll.")
     }
 
     /* Filliman Tarlock */
@@ -510,6 +514,7 @@ constructor(
             state == KILLED_ALL -> finish()
             else ->
                 startDialogue(npc) {
+                    // authored: post-quest greeting, the Wiki transcript has none
                     chatNpc(happy, "Welcome, my friend. The grotto is yours to pray at whenever you wish.")
                 }
         }
@@ -543,6 +548,7 @@ constructor(
             return
         }
         invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
+        // authored: refreshing at the grotto, the Wiki transcript records no message for it
         mesbox("You dip the silver sickle into the grotto waters and it is blessed.")
     }
 

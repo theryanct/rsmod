@@ -195,16 +195,20 @@ constructor(
         completeQuest(TROLL_STRONGHOLD)
     }
 
-    /** After the quest: a replacement law talisman (Wiki: 1,000 coins). Lines authored (not Wiki). */
+    /** After the quest: a replacement law talisman (Wiki: 1,000 coins; Transcript:Dunstan). */
     private suspend fun ProtectedAccess.dunstanAfter(npc: Npc) {
         if (!player.isQuestComplete(TROLL_STRONGHOLD) || carries(TsObjs.law_talisman)) {
-            startDialogue(npc) { chatNpc(happy, "Hello again, friend. Godric is doing well, thanks to you.") }
+            startDialogue(npc) {
+                // Authored (checker): verbatim Wiki, Transcript:Dunstan standard dialogue
+                chatNpc(happy, "Well, if it isn't our very own sledder! What can I do for you today?")
+            }
             return
         }
         var buy = false
         startDialogue(npc) {
-            chatNpc(happy, "Lost the heirloom? I found another in the attic. You can have it for 1,000 coins.")
-            buy = choice2("Yes, please.", true, "No, thanks.", false)
+            // Authored lines (checker): verbatim Wiki, Transcript:Dunstan standard dialogue
+            chatNpc(happy, "Well, I've got one here you can have for 1,000 coins if you'd like it?")
+            buy = choice2("Yes, I'll take it.", true, "No thanks...", false)
         }
         if (!buy) return
         if (!carries(TsObjs.coins, TALISMAN_PRICE)) {

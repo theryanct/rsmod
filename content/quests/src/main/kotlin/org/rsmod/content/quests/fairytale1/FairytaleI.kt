@@ -243,6 +243,7 @@ constructor(
         object : org.rsmod.content.quests.framework.QuestDialogueHooks by quest {
             override suspend fun Dialogue.onOption(label: String) {
                 with(quest) { onOption(label) }
+                // Authored lines: the gardeners' farmer replies, the transcript does not record them
                 when (label) {
                     "Would you look after my crops for me?" ->
                         chatNpc(neutral, "Plant something in my patches first, then use Pay on me.")
@@ -424,6 +425,7 @@ constructor(
             return true
         }
         invAddOrDrop(objRepo, FtObjs.skull)
+        // authored: the transcript records no message for digging up the skull
         mesbox("You dig in the grave and find a skull.")
         return true
     }
