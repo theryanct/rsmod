@@ -2,7 +2,6 @@ package org.rsmod.content.skills.agility.pyramid
 
 import jakarta.inject.Inject
 import kotlin.math.abs
-import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
@@ -16,7 +15,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.stats.xpmod.XpModifiers
-import org.rsmod.content.skills.agility.AgilityBas
+import org.rsmod.content.skills.agility.agilityCross
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
@@ -228,17 +227,7 @@ constructor(
     /* Movement */
 
     private suspend fun ProtectedAccess.move(seq: SeqType, animName: String, ticks: Int, end: CoordGrid) {
-        anim(seq)
-        val from = player.coords
-        val crossingBas = AgilityBas.byAnim[animName]
-        val previousBas = player.bas
-        if (crossingBas != null) player.bas = crossingBas
-        try {
-            exactMove(from, end, 0, ticks * CLIENT_CYCLES_PER_TICK, direction(from, end))
-            delay(ticks)
-        } finally {
-            if (crossingBas != null) player.bas = previousBas
-        }
+        agilityCross(collision, seq, animName, ticks, end)
     }
 
     private fun ProtectedAccess.resolve(target: PyramidTarget): CoordGrid =
@@ -246,18 +235,7 @@ constructor(
 
     private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
 
-    private fun direction(from: CoordGrid, to: CoordGrid): Int {
-        val dx = to.x - from.x
-        val dz = to.z - from.z
-        return if (abs(dz) >= abs(dx)) {
-            if (dz > 0) Constants.em_face_north else Constants.em_face_south
-        } else {
-            if (dx > 0) Constants.em_face_east else Constants.em_face_west
-        }
-    }
-
     private companion object {
-        const val CLIENT_CYCLES_PER_TICK = 30
         const val NEAR_DISTANCE = 3
         const val FAIL_ROLL = 10_000
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC

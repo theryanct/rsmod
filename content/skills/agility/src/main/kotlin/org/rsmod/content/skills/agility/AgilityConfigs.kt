@@ -36,9 +36,10 @@ object AgilityCrossingSeqs : SeqReferences() {
 }
 
 /**
- * Temporary base anim sets for crossings: every ready/turn/walk/run anim is the crossing anim,
- * so the client keeps playing it while the player is force-moved, instead of falling back to the
- * normal walk/ready anims once the one-shot sequence ends (OSRS swaps the BAS the same way).
+ * Temporary base anim sets for crossings: every ready/turn/walk/run anim is the crossing anim.
+ * The player is then WALKED across one tile per tick ([agilityCross]), so the client plays the
+ * crossing anim as its walk anim (OSRS swaps the BAS the same way). Swapping the BAS under an
+ * exactmove does not work: the client keeps the movement anim it had when the exactmove began.
  * Ids are server-side only (bas.sym 1-5).
  */
 object AgilityBas : BasBuilder() {
