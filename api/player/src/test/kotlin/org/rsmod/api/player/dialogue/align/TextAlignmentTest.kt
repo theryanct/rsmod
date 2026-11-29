@@ -126,6 +126,18 @@ class TextAlignmentTest {
         assertEquals(2, pageList[1].lineCount)
     }
 
+    /** Regression: >8 lines used to overflow a fixed buffer and kill the dialogue. */
+    @Test
+    fun `long text pages instead of overflowing`() {
+        val fontList = fontTypeList()
+        val alignment = TextAlignment(fontList)
+        val text = (1..20).joinToString("<br>") { "Line number $it of a very long scroll." }
+        val pageList = alignment.generatePageList(text, TEXT_WIDTH, fontList.q8Full())
+        assertEquals(5, pageList.size)
+        assertEquals(20, pageList.sumOf { it.lineCount })
+        assertEquals(4, pageList.last().lineCount)
+    }
+
     private fun fontTypeList(): FontMetricsTypeList =
         TestFontMetricsTypeListFactory().createDefault()
 

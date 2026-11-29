@@ -139,7 +139,10 @@ constructor(
                         targetWidth = destination.size,
                         targetLength = destination.size,
                     )
-                    .toCoordGrid()
+                    // naiveDestination's RouteCoordinates carries no level (always 0): keep the
+                    // npc's own level, or a chase above plane 0 asks for a step to level 0 and
+                    // StepValidator throws (combat upstairs: Rum Deal, Eagles' Peak, Zogre).
+                    .toCoordGrid(level = source.coords.level)
             is RouteRequestLoc -> destination
         }
 
@@ -151,6 +154,6 @@ constructor(
     }
 
     private companion object {
-        private fun RouteCoordinates.toCoordGrid() = CoordGrid(x, z, level)
+        private fun RouteCoordinates.toCoordGrid(level: Int) = CoordGrid(x, z, level)
     }
 }
