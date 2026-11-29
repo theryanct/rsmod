@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.childrenofthesun
 
 import jakarta.inject.Inject
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -9,6 +10,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -22,6 +24,8 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.varbit.VarBitType
@@ -45,6 +49,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * Simplified: the cutscenes are their dialogue; the tail checks distance only (the guard spots you
  * within 4 tiles whenever he stops to look round, and loses you past 16); which four guards are the
  * bandits comes from their cache models (no weapon/helmet, the odd idle stances).
+ *
+ * The hideout door (`vmq1_bandit_door`, 3259,3400) at state 8 plays the overheard meeting and sets
+ * 10 whether or not a tail is running (Ryan: his tail was lost, a logout or restart drops it, and
+ * the door just opened like any other). Outside state 8 it is left to the generic door fallback.
  */
 class ChildrenOfTheSun
 @Inject
@@ -87,6 +95,7 @@ constructor(
         for ((index, guard) in CotsNpcs.guards.withIndex()) onOpNpc1(guard) { markGuard(index) }
         onPlayerSoftTimer(CotsTimers.tail) { tailTick(player) }
         onPlayerLogout { endTail(player) }
+        OpInterceptors.register(HideoutDoorClaim())
     }
 
     private val ProtectedAccess.state: Int
@@ -123,7 +132,16 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Noah or Alina after starting to tail the guard", hooks, speakers)
                 if (tail) beginTail()
             }
-            TAILING -> mes("You should keep after that guard.") // Authored (not Wiki).
+            TAILING ->
+                if (player.uid.packed in tails) {
+                    mes("You should keep after that guard.") // Authored (not Wiki).
+                } else {
+                    // The tail was lost (logout, restart): send the guard off again.
+                    var tail = false
+                    val hooks = SimpleQuestHooks(actions = mapOf("(Player begins tailing the guard.)" to { tail = true }))
+                    runQuestSection(npc, dialogue, "Talking to Noah or Alina after starting to tail the guard", hooks, speakers)
+                    if (tail) beginTail()
+                }
             else -> {
                 val hooks = SimpleQuestHooks(conditions = mapOf("If the player is on a member's world:" to { true }))
                 runQuestSection(npc, dialogue, "After starting the quest", hooks, speakers)
@@ -232,20 +250,41 @@ constructor(
     private fun finishTail(player: Player) {
         endTail(player)
         player.setQuestState(CHILDREN_OF_THE_SUN, OVERHEARD)
-        protectedAccess.launch(player) {
-            runQuestSection(
-                null,
-                dialogue,
-                "Successfully following the \"guard\"",
-                speakers =
-                    mapOf(
-                        "Bandit (bearded)" to CotsNpcs.guards[0],
-                        "Bandit (red hood)" to CotsNpcs.guards[2],
-                        "Bandit (tanned)" to CotsNpcs.guards[3],
-                        "Bandit (woman)" to CotsNpcs.guards[7],
-                        "Guard" to CotsNpcs.guards[1],
-                    ),
-            )
+        protectedAccess.launch(player) { overhearMeeting() }
+    }
+
+    /** The bandits' meeting, overheard from the hideout's doorstep (the cutscene's dialogue). */
+    private suspend fun ProtectedAccess.overhearMeeting() {
+        runQuestSection(
+            null,
+            dialogue,
+            "Successfully following the \"guard\"",
+            speakers =
+                mapOf(
+                    "Bandit (bearded)" to CotsNpcs.guards[0],
+                    "Bandit (red hood)" to CotsNpcs.guards[2],
+                    "Bandit (tanned)" to CotsNpcs.guards[3],
+                    "Bandit (woman)" to CotsNpcs.guards[7],
+                    "Guard" to CotsNpcs.guards[1],
+                ),
+        )
+    }
+
+    /**
+     * Open on the hideout door at state 8: the meeting is overheard and the quest moves on, with or
+     * without a running tail (a lost tail, a stale `cots_tail` timer and the tail guard are cleared
+     * first). Any other state is not claimed, so the door opens as before.
+     */
+    private inner class HideoutDoorClaim : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
+            loc.id == CotsLocs.hideout_door.id && player.questState(CHILDREN_OF_THE_SUN) == TAILING
+
+        override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
+            if (state != TAILING) return
+            endTail(player)
+            player.clearSoftTimer(CotsTimers.tail)
+            setState(OVERHEARD)
+            overhearMeeting()
         }
     }
 
@@ -407,6 +446,11 @@ internal object CotsNpcs : NpcReferences() {
             find("vmq1_guard_9"),
             find("vmq1_guard_10"),
         )
+}
+
+internal object CotsLocs : LocReferences() {
+    /** The bandits' hideout door south of Aubury's (3259,3400). */
+    val hideout_door = find("vmq1_bandit_door")
 }
 
 internal object CotsObjs : ObjReferences() {
