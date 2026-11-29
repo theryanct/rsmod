@@ -95,7 +95,7 @@ constructor(
         onNpcOpLabel(npcTypes, MistNpcs.abigale_lum, "Talk-to") { talkLumbridge(it) }
         onNpcOpLabel(npcTypes, MistNpcs.hewey_lum, "Talk-to") { talkLumbridge(it) }
         onLocOpLabel(locTypes, MistLocs.boat_lumbridge, "Board") { boardToIsland() }
-        onLocOpLabel(locTypes, MistLocs.boat_island, "Board") { telejump(LUMBRIDGE_LANDING) }
+        onLocOpLabel(locTypes, MistLocs.boat_island, "Board") { telejumpNear(LUMBRIDGE_LANDING) }
 
         onLocOpLabel(locTypes, MistLocs.bucket, "Take") { takeBucket() }
         onLocOpLabel(locTypes, MistLocs.barrel_water, "Search") {
@@ -210,7 +210,7 @@ constructor(
         }
         mes("You row out to the island.")
         delay(BOAT_TICKS)
-        telejump(ISLAND_LANDING)
+        telejumpNear(ISLAND_LANDING)
         if (state == STARTED) setState(ON_ISLAND)
     }
 

@@ -300,7 +300,7 @@ constructor(
             washedAshore()
             return
         }
-        telejump(DUNGEON)
+        telejumpNear(DUNGEON)
         if (state in BOOK_READ until DUNGEON_IN) setState(DUNGEON_IN)
     }
 

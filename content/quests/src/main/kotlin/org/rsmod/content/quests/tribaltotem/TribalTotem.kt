@@ -154,7 +154,7 @@ constructor(
             setState(MANSION)
             telejump(MANSION_CRATE)
         } else {
-            telejump(DEPOT_CRATE)
+            telejumpNear(DEPOT_CRATE)
         }
     }
 
@@ -202,7 +202,7 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Climbing the stairs after investigatiing")
-        telejump(STAIRS_TOP)
+        telejumpNear(STAIRS_TOP)
     }
 
     private suspend fun ProtectedAccess.searchChest() {

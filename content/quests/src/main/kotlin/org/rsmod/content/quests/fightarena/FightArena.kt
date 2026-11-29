@@ -229,7 +229,7 @@ constructor(
         val inside = player.coords.x < door.coords.x
         if (inside) {
             if (state == OGRE_DOWN) {
-                telejump(CELL)
+                telejumpNear(CELL)
                 return
             }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
