@@ -98,14 +98,6 @@ class F2pPart2PlaythroughTest {
     fun GameTestState.`dragon slayer beginning`() =
         runPlaythrough(playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) { dragonSlayerBeginning() })
 
-    /*
-     * BUG (Dragon Slayer I): using silk / lobster pot / unfired bowl / wizard's mind bomb on the
-     * Dwarven Mine magic door (3050,9839) does nothing ("Nothing interesting happens.", no OpU
-     * trigger resolves for the map loc), so Thalzar's piece can't be had. Then Elvarg's death is
-     * checked against `elvarg_alive` while the world spawns the multinpc base `elvarg`, so killing
-     * her leaves the state at 8 (see `dragon slayer from crandor`). Re-enable after both fixes.
-     */
-    @Disabled("Dragon Slayer I: magic door ignores the four items; Elvarg's kill not credited")
     @Test
     fun GameTestState.`dragon slayer playthrough`() =
         runPlaythrough(
@@ -140,12 +132,6 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Dragon Slayer I): DragonSlayer.npcKilled credits Elvarg only for `elvarg_alive`, but the
-     * world spawns (and the player kills) the multinpc base `elvarg`, whose type id is what the
-     * NpcKilledEvent carries. The state stays at 8 and no head drops. Re-enable after the fix.
-     */
-    @Disabled("Dragon Slayer I: Elvarg's kill checks elvarg_alive, the spawn is the base elvarg")
     @Test
     fun GameTestState.`dragon slayer from crandor`() =
         runPlaythrough(
@@ -238,16 +224,10 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Below Ice Mountain): only knife-on-bread is bound (BelowIceMountain.kt onOpHeldU). The
-     * Quick guide's knife on cooked meat (bread held) and the item page's bread on cooked meat
-     * (knife held) do nothing, so a player following the guide can't make the sandwich.
-     */
     /**
      * Below Ice Mountain's sandwich the way the Quick guide makes it (knife on cooked meat with
      * bread held) and the way the item page does (bread on cooked meat with a knife held).
      */
-    @Disabled("Below Ice Mountain: knife on cooked meat / bread on cooked meat make no sandwich")
     @Test
     fun GameTestState.`below ice mountain steak sandwich combinations`() =
         runPlaythrough(
@@ -270,14 +250,6 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Romeo & Juliet, transcript): romeo_and_juliet.dialogue opens "Talking to Romeo" with
-     * Romeo's six random greetings written as options ("Dialogue 1".."Dialogue 6") at the menu's
-     * level, so the first Talk-to shows a "Dialogue 1".."Dialogue 5" menu instead of his greeting
-     * and the "Yes, I have seen her actually! / No sorry... / Perhaps I could help..." menu. The
-     * rest of the quest runs in `romeo and juliet from juliet`.
-     */
-    @Disabled("Romeo & Juliet: first Talk-to shows a 'Dialogue 1..5' menu, not Romeo's menu")
     @Test
     fun GameTestState.`romeo and juliet playthrough`() =
         runPlaythrough(
@@ -306,14 +278,6 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Demon Slayer, transcript): Sir Prysin's "He's back and unfortunately I've got to deal
-     * with him." ends in `action above`, which re-shows the same menu (crystal ball / He's back)
-     * instead of going on to "So give me the keys! / And why is this a problem?" as in OSRS, so
-     * the Quick guide's next pick never appears. Aris's start passes up to this point; the keys
-     * and Silverlight run in `demon slayer from the keys`.
-     */
-    @Disabled("Demon Slayer: Sir Prysin's 'He's back...' re-shows its own menu")
     @Test
     fun GameTestState.`demon slayer playthrough`() =
         runPlaythrough(
