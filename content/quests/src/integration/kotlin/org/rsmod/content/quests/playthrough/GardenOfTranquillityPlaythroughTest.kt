@@ -360,10 +360,10 @@ class GardenOfTranquillityPlaythroughTest {
 
         val WEEDY_PATCHES =
             listOf(
-                "garden_delphinium_patch" to org.rsmod.map.CoordGrid(3226, 3476, 0),
+                "garden_delphinium_patch" to org.rsmod.map.CoordGrid(3227, 3476, 0),
                 "garden_rosebush_patch_white" to org.rsmod.map.CoordGrid(3232, 3472, 0),
                 "garden_rosebush_patch_red" to org.rsmod.map.CoordGrid(3229, 3472, 0),
-                "garden_rosebush_patch_pink" to org.rsmod.map.CoordGrid(3226, 3472, 0),
+                "garden_rosebush_patch_pink" to org.rsmod.map.CoordGrid(3227, 3472, 0),
                 "garden_white_tree_patch" to WHITE_TREE_PATCH,
                 "garden_snowdrop_patch" to org.rsmod.map.CoordGrid(3232, 3481, 0),
                 "garden_vine_patch" to org.rsmod.map.CoordGrid(3227, 3484, 0),
@@ -371,10 +371,10 @@ class GardenOfTranquillityPlaythroughTest {
 
         val PLANTINGS =
             listOf(
-                Triple("garden_delphinium_seed", "garden_delphinium_patch", org.rsmod.map.CoordGrid(3226, 3476, 0)),
+                Triple("garden_delphinium_seed", "garden_delphinium_patch", org.rsmod.map.CoordGrid(3227, 3476, 0)),
                 Triple("garden_rosebush_seed_white", "garden_rosebush_patch_white", org.rsmod.map.CoordGrid(3232, 3472, 0)),
                 Triple("garden_rosebush_seed_red", "garden_rosebush_patch_red", org.rsmod.map.CoordGrid(3229, 3472, 0)),
-                Triple("garden_rosebush_seed_pink", "garden_rosebush_patch_pink", org.rsmod.map.CoordGrid(3226, 3472, 0)),
+                Triple("garden_rosebush_seed_pink", "garden_rosebush_patch_pink", org.rsmod.map.CoordGrid(3227, 3472, 0)),
                 Triple("garden_orchid_pink_seed", "garden_orchid_pink_patch", ORCHID_PINK),
                 Triple("garden_orchid_yellow_seed", "garden_orchid_yellow_patch", ORCHID_YELLOW),
                 Triple("garden_snowdrop_seed", "garden_snowdrop_patch", org.rsmod.map.CoordGrid(3232, 3481, 0)),
