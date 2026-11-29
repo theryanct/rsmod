@@ -252,7 +252,7 @@ constructor(
          * - Al Kharid tropical tree (3318,3166,1): behind the roof's south-edge wall
          *   (desertroofwall_noblockrange), used from the roof tile 3318,3165 (Ryan: "out of reach").
          * - Varrock wall (3191,3415,1): across the ruin's blocked floor from the ledge 3194-3197,3416.
-         * - Pollnivneach market stall, gap, tree, treetop and drying line: across the roof gaps
+         * - Pollnivneach market stall, banner, gap, tree, treetop and drying line: across the roof gaps
          *   (AgilityLocReachSweepTest / AgilityCourseRunnerTest, CI 46289454482).
          */
         val AP_REACH =
@@ -260,6 +260,7 @@ constructor(
                 "rooftops_kharid_bamboo_tree_top" to 2,
                 "rooftops_varrock_wallswing" to 3,
                 "rooftops_pollnivneach_marketstall" to 3,
+                "rooftops_pollnivneach_hangingbanner" to 2,
                 "rooftops_pollnivneach_gap" to 3,
                 "rooftops_pollnivneach_tree" to 2,
                 "rooftops_pollnivneach_treetop" to 2,

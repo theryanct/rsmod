@@ -366,12 +366,31 @@ private class CourseRun(
                     (-r..r + maxOf(width, length)).map { dz -> loc.coords.translate(dx, dz) }
                 }
             }.distinct().sortedBy { tile -> target?.chebyshevDistance(tile) ?: tile.chebyshevDistance(loc.coords) }
+        // Wall decorations (a rough wall, shapes 4-8) are used from their own tile (ReachStrategy
+        // reachWallDeco), walls from the tile in front of their edge; a ring tile beside them
+        // answered "I can't reach that!".
+        val front =
+            if (loc.shapeId in 4..8) {
+                loc.coords
+            } else if (loc.shapeId in 0..3) {
+                when (loc.angleId) {
+                    0 -> loc.coords.translate(-1, 0)
+                    1 -> loc.coords.translate(0, 1)
+                    2 -> loc.coords.translate(1, 0)
+                    else -> loc.coords.translate(0, -1)
+                }
+            } else {
+                null
+            }
         val walkable =
-            (listOfNotNull(target) + tiles).filterNot(::inside).filter { AgilityCourseData.blockedFlags(map, it) == null }
+            (listOfNotNull(target, front) + tiles)
+                .filter { it == front || !inside(it) }
+                .filter { AgilityCourseData.blockedFlags(map, it) == null }
         // A tile the engine's reach check accepts (a rough wall is used from one side only: the
         // corner / far side of the wall answered "I can't reach that!"), else the nearest walkable.
         val tile =
-            walkable.firstOrNull { reaches(it, loc, type) }
+            front?.takeIf { it in walkable || loc.shapeId in 4..8 }
+                ?: walkable.firstOrNull { reaches(it, loc, type) }
                 ?: walkable.firstOrNull()
                 ?: error("AGILITY $key ${row.step}: no walkable tile near ${loc.coords}.")
         with(scope) { player.teleport(tile) }
@@ -506,6 +525,24 @@ private object AgilityMapLocs {
         return found.minByOrNull { it.coords.chebyshevDistance(near) }
     }
 
+    /** Every map tile holding [id] (diagnostics). */
+    fun allOf(registry: LocRegistry, id: Int): List<CoordGrid> {
+        val storage = registry.zoneStorage()
+        val out = ArrayList<CoordGrid>()
+        for (map in listOf(storage.mapLocs, storage.spawnedLocs)) {
+            map.forEachZone { zone, zoneLocs ->
+                val iter = zoneLocs.byte2IntEntrySet().iterator()
+                while (iter.hasNext()) {
+                    val entry = iter.next()
+                    if (LocEntity(entry.intValue).id != id) continue
+                    val locKey = LocZoneKey(entry.byteKey)
+                    out += CoordGrid(zone.x * 8 + locKey.x, zone.z * 8 + locKey.z, zone.level)
+                }
+            }
+        }
+        return out
+    }
+
     fun byName(registry: LocRegistry, name: String, near: CoordGrid): LocInfo? {
         val wanted = ids(registry, name)
         return index(registry)
@@ -619,7 +656,10 @@ private class PyramidRun(
         val id = checkNotNull(locId(name)) { "No loc sym $name" }
         val real =
             AgilityMapLocs.byId(mapLocs, id, at)
-                ?: error("PYRAMID: no $name ($id) within 2 of $at in the map.\n$log")
+                ?: error(
+                    "PYRAMID: no $name ($id) within 2 of $at in the map " +
+                        "(all: ${AgilityMapLocs.allOf(mapLocs, id).take(12)}).\n$log"
+                )
         val type = checkNotNull(locType(real.id))
         val bound =
             if (placed.add(real.coords)) scope.placeMapLoc(real.coords, type, real.shape, real.angle)
