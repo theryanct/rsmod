@@ -35,6 +35,8 @@ QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*=\s*QuestDef\(", re.M)
 CONST = re.compile(r"(?:const\s+)?val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*Int)?\s*=\s*(-?\d+)\b")
 SET_STATE = re.compile(r"setQuestState\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*,\s*([^)\n]+)\)")
 RUN_CALL = re.compile(r"runQuest(Section|Branch)\(\s*null\s*,")
+# Runner keywords, plus Wiki tags that mean "carry on" (the runner treats unknown tags as a no-op).
+KNOWN_ACTIONS = {"end", "above", "other", "previous", "initial", "continue", "continues", "below", ""}
 COORD = re.compile(r"CoordGrid\(\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?(?:,\s*(-?\d+)\s*,\s*(-?\d+)\s*)?\)")
 
 
@@ -122,7 +124,7 @@ def main():
     suppress = {(r[0].strip(), r[1].strip()) for r in suppress_rows}
     # `speaker<TAB>Name` rows: npc-less narrator voices the runner shows as a mesbox (world).
     narrators = {r[1].strip() for r in suppress_rows if r[0].strip() == "speaker"}
-    findings, teleports = [], []
+    findings, teleports, spawned = [], [], set()
 
     for pkg in sorted(os.listdir(KT)):
         pdir = os.path.join(KT, pkg)
@@ -157,6 +159,49 @@ def main():
                 return
             line = text.count("\n", 0, pos) + 1
             findings.append((primary, owner, check, level, subject, detail, f"{pkg}/{fname}:{line}"))
+
+        # Npc refs the quest code spawns or transmogs into itself: any `Refs.field` on a line that
+        # builds an `Npc(npcTypes[...])` or calls `.transmog(npcTypes[...])` (list fields like
+        # `locals[index]` and if/else picks included). The boot check treats a bound-but-unspawned
+        # npc in this list as quest-spawned (INFO), not missing.
+        fields = {}
+        for text in files.values():
+            for m in re.finditer(r'val\s+([a-z_][a-z0-9_]*)\s*=\s*find\("([^"]+)"\)', text):
+                fields.setdefault(m.group(1), set()).add(m.group(2))
+            for m in re.finditer(r'val\s+([a-z_][a-z0-9_]*)\s*=\s*listOf\((.*?)\)\s*\n(?=\s*(?:val|\}|/\*|//))', text, re.S):
+                for name in re.findall(r'find\("([^"]+)"\)', m.group(2)):
+                    fields.setdefault(m.group(1), set()).add(name)
+        for text in files.values():
+            for line in text.splitlines():
+                if "npcTypes[" not in line or not ("Npc(" in line or ".transmog(" in line):
+                    continue
+                for ref in re.findall(r'\b[A-Z][A-Za-z0-9_]*\.([a-z_][a-z0-9_]*)', line):
+                    spawned.update(fields.get(ref, ()))
+        for row in suppress_rows:
+            if row[0].strip() == "spawned":  # `spawned<TAB>npc_name` allowance
+                spawned.add(row[1].strip())
+
+        # Check 5b: dialogue action tags the runner doesn't know and no hook mentions.
+        all_code = "\n".join(files.values())
+        dpath = os.path.join(RES, pkg)
+        if os.path.isdir(dpath):
+            for dname in os.listdir(dpath):
+                if not dname.endswith(".dialogue"):
+                    continue
+                for lineno, line in enumerate(read(os.path.join(dpath, dname)).splitlines(), 1):
+                    parts = line.split("\t")
+                    if len(parts) < 3 or parts[1] != "action":
+                        continue
+                    tag = parts[2].strip()
+                    if tag.lower() in KNOWN_ACTIONS or tag.startswith("(") or re.match(r"(If|On|When) ", tag, re.I):
+                        continue
+                    if f'"{tag}"' in all_code:
+                        continue
+                    if ("5-action", tag) in suppress:
+                        continue
+                    findings.append((primary, owner, "5-action", "INFO", f"action '{tag}'",
+                                     "unknown to the runner and no hook mentions it (treated as a no-op)",
+                                     f"{pkg}/{dname}:{lineno}"))
 
         for fname, text in files.items():
             # Check 4: direct writes of the complete value.
@@ -238,9 +283,11 @@ def main():
         f.write("quest\tx\tz\tlevel\tlocation\n")
         for row in teleports:
             f.write("\t".join(map(str, row)) + "\n")
+    with open(os.path.join(OUT, "spawned_npcs.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(sorted(spawned)) + "\n")
     errors = sum(1 for r in findings if r[3] == "ERROR")
     warns = sum(1 for r in findings if r[3] == "WARN")
-    print(f"questcheck-static: {errors} errors, {warns} warns ({len(teleports)} coords for the boot check)")
+    print(f"questcheck-static: {errors} errors, {warns} warns ({len(teleports)} coords, {len(spawned)} quest-spawned npcs for the boot check)")
 
 
 if __name__ == "__main__":

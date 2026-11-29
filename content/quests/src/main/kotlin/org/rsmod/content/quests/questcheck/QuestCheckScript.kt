@@ -181,6 +181,13 @@ constructor(
             if (type.multiLocDefault > 0) placed.getOrPut(type.multiLocDefault) { mutableListOf() } += packed to coords
         }
         val allBinds = QuestAudit.binds()
+        // Npcs the quest code spawns itself (static pass): bound-but-absent is expected for them.
+        val questSpawned =
+            Path.of(".data", "quest-check", "spawned_npcs.txt").let { f ->
+                if (Files.exists(f)) Files.readAllLines(f).map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+                else emptySet()
+            }
+        val reported = HashSet<Pair<String, Int>>()
         for (manifest in QuestAudit.manifest()) {
             val quest = manifest.quest.name
             val owner = owners[quest.lowercase()] ?: "unassigned"
@@ -217,8 +224,18 @@ constructor(
                             }
                             continue
                         }
-                        add("1-npc", if (talk) "ERROR" else "WARN", subject,
-                            "bound but never spawned (nor a multinpc child of a spawn)", bind.site)
+                        // One row per quest npc (its Talk-to and QuestTalk binds are the same npc).
+                        if (!reported.add(quest to bind.id)) continue
+                        val level =
+                            when {
+                                bind.name in questSpawned -> "INFO"
+                                talk -> "ERROR"
+                                else -> "WARN"
+                            }
+                        val why =
+                            if (level == "INFO") "not a world spawn; the quest spawns it"
+                            else "bound but never spawned (nor a multinpc child of a spawn)"
+                        add("1-npc", level, subject, why, bind.site)
                     }
                     QuestAudit.Kind.Loc -> {
                         val instances = placed[bind.id]
