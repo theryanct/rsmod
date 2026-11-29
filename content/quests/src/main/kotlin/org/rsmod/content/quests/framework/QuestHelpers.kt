@@ -14,6 +14,11 @@ import org.rsmod.api.script.onApLoc2
 import org.rsmod.api.script.onApLoc3
 import org.rsmod.api.script.onApLoc4
 import org.rsmod.api.script.onApLoc5
+import org.rsmod.api.script.onApNpc1
+import org.rsmod.api.script.onApNpc2
+import org.rsmod.api.script.onApNpc3
+import org.rsmod.api.script.onApNpc4
+import org.rsmod.api.script.onApNpc5
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -94,6 +99,30 @@ public fun ScriptContext.onLocApLabel(
         3 -> onApLoc3(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         4 -> onApLoc4(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         5 -> onApLoc5(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
+        else -> return false
+    }
+    return true
+}
+
+/**
+ * The ap twin of [onNpcOpLabel]: runs [action] from up to [range] tiles with line of sight, for an
+ * npc the player can see but never walk to (jailed behind bars, behind a rail or counter: Tracker
+ * gnome 2, Wormbrain; NpcReachSweepTest SEE-NOT-REACH rows). Bind it next to the op bind.
+ */
+public fun ScriptContext.onNpcApLabel(
+    npcTypes: NpcTypeList,
+    npc: NpcType,
+    label: String,
+    range: Int = 2,
+    action: suspend ProtectedAccess.(Npc) -> Unit,
+): Boolean {
+    val slot = npcTypes[npc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+    when (slot) {
+        1 -> onApNpc1(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
+        2 -> onApNpc2(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
+        3 -> onApNpc3(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
+        4 -> onApNpc4(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
+        5 -> onApNpc5(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
         else -> return false
     }
     return true

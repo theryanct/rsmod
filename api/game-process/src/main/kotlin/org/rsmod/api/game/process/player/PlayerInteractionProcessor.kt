@@ -37,6 +37,7 @@ import org.rsmod.game.interact.InteractionObj
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.interact.InteractionPlayerOp
 import org.rsmod.game.interact.InteractionPlayerT
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.movement.RouteRequestPathingEntity
 import org.rsmod.interact.InteractionStep
 import org.rsmod.interact.InteractionTarget
@@ -45,6 +46,10 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.flag.CollisionFlag
 
 private val reachLogger = InlineLogger("CantReach")
+
+/** Targets already logged as REACH_REFUSED this run (deduped like NoopDetector). */
+private val reachRefused: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+private const val MAX_REACH_KEYS = 10_000
 
 public class PlayerInteractionProcessor
 @Inject
@@ -63,6 +68,7 @@ constructor(
     private val playerTInteractions: PlayerTInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
     private val movement: PlayerMovementProcessor,
+    private val locTypes: LocTypeList,
 ) {
     public fun process(player: Player) {
         // Store the current interaction at this stage to ensure that if an interaction triggers a
@@ -146,9 +152,34 @@ constructor(
                         else -> interaction::class.simpleName
                     }
                 reachLogger.info { "CANT-REACH $target from $coords" }
+                logReachRefused(interaction)
                 mes(Constants.dm_reach, ChatType.Engine)
             }
         }
+
+    /**
+     * `REACH_REFUSED` (gameplay-problems.log, WARN): the walk ended without reaching the target and
+     * "I can't reach that!" was sent. A target seen across bars/a counter usually needs an ap
+     * trigger (NpcReachSweepTest / QuestLocReachSweepTest). Once per target per server run.
+     */
+    private fun Player.logReachRefused(interaction: Interaction) {
+        val target =
+            when (interaction) {
+                is InteractionLoc -> {
+                    val loc = interaction.target
+                    val type = locTypes.types[loc.id]
+                    val name = type?.internalName ?: type?.name ?: "?"
+                    "loc $name(${loc.id}) at=${loc.coords}"
+                }
+                is InteractionNpc -> {
+                    val npc = interaction.target
+                    "npc ${npc.type.internalName ?: npc.name}(${npc.id}) '${npc.name}' at=${npc.coords}"
+                }
+                else -> return
+            }
+        if (reachRefused.size >= MAX_REACH_KEYS || !reachRefused.add(target)) return
+        reachLogger.warn { "REACH_REFUSED player=$username $target from=$coords" }
+    }
 
     private fun Player.processInteractionStep(
         interaction: Interaction,
