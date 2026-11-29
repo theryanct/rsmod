@@ -3,12 +3,15 @@ package org.rsmod.content.areas.city.lumbridge.npcs
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.areas.city.lumbridge.configs.lumbridge_invs
 import org.rsmod.content.areas.city.lumbridge.configs.lumbridge_npcs
 import org.rsmod.game.entity.Npc
@@ -196,18 +199,41 @@ constructor(private val shops: Shops, private val objTypes: ObjTypeList) : Plugi
     }
 
     private suspend fun Dialogue.wilfredMenu() {
+        // Wiki: "What is that cape you're wearing?" below 99 Woodcutting, "About that cape you're
+        // wearing..." at 99 (skillcapes module: the transcript talk and the 99,000 coin sale).
+        val cape = skillcapeOption(player, stats.woodcutting)
         val choice =
-            choice4(
-                "Could you give me some advice on chopping trees?",
-                1,
-                "Could you give me some advice on lighting fires?",
-                2,
-                "Do you have any tools I could have?",
-                3,
-                "I'd better be off.",
-                4,
-            )
+            if (cape == null) {
+                choice4(
+                    "Could you give me some advice on chopping trees?",
+                    1,
+                    "Could you give me some advice on lighting fires?",
+                    2,
+                    "Do you have any tools I could have?",
+                    3,
+                    "I'd better be off.",
+                    4,
+                )
+            } else {
+                choice5(
+                    "Could you give me some advice on chopping trees?",
+                    1,
+                    "Could you give me some advice on lighting fires?",
+                    2,
+                    "Do you have any tools I could have?",
+                    3,
+                    cape,
+                    5,
+                    "I'd better be off.",
+                    4,
+                )
+            }
         when (choice) {
+            5 -> {
+                // The master's talk says the player's line itself.
+                skillcapeTalk(stats.woodcutting)
+                wilfredMenu()
+            }
             1 -> {
                 chatPlayer(quiz, "Could you give me some advice on chopping trees?")
                 chatNpc(
