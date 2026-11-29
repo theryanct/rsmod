@@ -13,6 +13,8 @@ import org.rsmod.api.type.refs.npc.NpcReferences
  */
 internal object StationaryNpcs : NpcReferences() {
     val iffie = find("varrock_granny_1")
+    /* Ryan (2026-11-29): stands at his hut's counter window, Lumber Yard (the Wiki map has r=4). */
+    val poh_sawmill_opp = find("poh_sawmill_opp")
 
     /* From StationaryNpcSweepTest (2026-11-29): spawned npcs whose ready anim is a sitting pose. */
     val n_100_dwarf_mountain = find("100_dwarf_mountain")
@@ -61,6 +63,7 @@ internal object StationaryNpcs : NpcReferences() {
 internal object StationaryNpcEditor : NpcEditor() {
     init {
         edit(StationaryNpcs.iffie) { wanderRange = 0 }
+        edit(StationaryNpcs.poh_sawmill_opp) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_dwarf_mountain) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_selim) { wanderRange = 0 }
         edit(StationaryNpcs.aluft_gnome_customer_one) { wanderRange = 0 }
