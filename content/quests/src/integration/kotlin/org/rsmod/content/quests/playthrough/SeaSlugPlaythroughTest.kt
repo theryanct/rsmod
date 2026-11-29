@@ -112,10 +112,12 @@ class SeaSlugPlaythroughTest {
         val CAROLINE = coords("0_42_51_28_38")
         /** The world spawns the holgartland multinpc (the quest binds its children). */
         val HOLGART = coords("0_42_51_35_40")
-        val BAILEY = coords("1_43_51_12_11")
+        // Platform levels as the world spawns them (the map's bridge tiles shift down a level:
+        // lower deck 0, upper 1); the runner now spawns the real spawn, so these must match.
+        val BAILEY = coords("0_43_51_12_11")
         /** The world spawns the kennith multinpc (the quest binds kennith_platform). */
-        val KENNITH = coords("2_43_51_13_22")
-        val HOLGART_PLATFORM = coords("1_43_51_29_20")
+        val KENNITH = coords("1_43_51_13_22")
+        val HOLGART_PLATFORM = coords("0_43_51_29_20")
         val KENT = coords("0_43_51_45_55")
         val HOLGART_ISLAND = coords("0_43_51_47_53")
         /** Damp sticks item spawn (Wiki, lower deck level 0); the ladder is right next to them. */

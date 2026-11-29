@@ -49,7 +49,7 @@ class AscentOfArceuusPlaythroughTest {
                 talk("arceuus_towerguardian", at = TOWER_GUARD, options = listOf("Yes."))
                 expectState(4)
                 expectNear(AscentOfArceuus.TOWER_INSIDE)
-                repeat(5) { kill("arcquest_ghost1", at = SOUL) }
+                repeat(5) { kill("arcquest_ghost1", at = SOUL, scripted = true) }
                 expectState(5)
                 locOp("arcquest_stairs_lower_right", "Climb", near = LOWER_STAIRS, radius = 1)
                 expectNear(CoordGrid(1580, 3818, 1))
@@ -81,7 +81,7 @@ class AscentOfArceuusPlaythroughTest {
                 }
                 locOp("arcquest_hunting_end", "Inspect", near = ArcTracking.TRAIL_END, radius = 0)
                 expectState(10)
-                kill("arcquest_soul", at = ArcTracking.SOUL_TILE)
+                kill("arcquest_soul", at = ArcTracking.SOUL_TILE, scripted = true)
                 expectState(11)
 
                 // Back to the Tasakaal: the device by the Dark Altar.

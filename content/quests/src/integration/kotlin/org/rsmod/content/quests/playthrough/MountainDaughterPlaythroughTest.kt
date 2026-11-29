@@ -246,7 +246,7 @@ class MountainDaughterPlaythroughTest {
             expectVarbit("mdaughter_bear_discovery", 1)
             expectVarbit("mdaughter_bear_multi_state", 1)
             // Kill the Kendal (the fighter the conversation spawned).
-            npcKilled("mdaughter_bearman_fighter", at = KENDAL)
+            npcKilled("mdaughter_bearman_fighter", at = KENDAL, scripted = true)
             expectState(MountainDaughter.KENDAL_DEAD)
             expectCarrying("mdaughter_bear_helmet")
             // Take the corpse of woman.
