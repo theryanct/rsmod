@@ -15,9 +15,15 @@ import org.rsmod.game.entity.Player
 
 /**
  * Every built quest with a Wiki journal shows journal text in every state it can be in (Shield of
- * Arrav's journal was empty for its whole run, live 2026-11-29). Two checks per quest:
+ * Arrav's journal was empty for its whole run, live 2026-11-29). Three checks per quest:
  * - static: no snapshot of the journal file is without a line, and the not-started page has text
  *   ([QuestJournalText.emptyParts]), whatever state reaches it;
+ * - pinned: every `step` of the file is pinned to the quest state it belongs to, unless the quest
+ *   picks its snapshots itself (`JournalStages.register` in its source); unpinned steps are spread
+ *   evenly over the states, which shows the wrong step (Observatory Quest: the lens step through
+ *   the whole dungeon stage, live 2026-11-29). Pins must also be in 1 until complete and never go
+ *   down ([QuestJournalText.badPins]). Listed as JOURNAL-UNPINNED <owner> lines (owners from
+ *   tools/quest-check/quest_owners.tsv, unlisted = world);
  * - rendered: the quest's states are enumerated from its source (every value its code gives the
  *   quest var: `setQuestState` / single-argument `set...` calls, its state constants, 0 and
  *   complete; and every value it gives its other varps / varbits: `set...(Refs.name, VALUE)`,
@@ -47,10 +53,18 @@ class QuestJournalCoverageTest {
                 .filter { q -> filter == null || filter.any { q.name.contains(it, true) } }
         val report = ArrayList<String>()
         val failing = HashSet<String>()
+        val owners = owners()
+        val unpinnedReport = ArrayList<String>()
         for (quest in quests) {
             val problems = ArrayList<String>()
             QuestJournalText.emptyParts(quest.listRow).mapTo(problems) { "file: $it" }
             val scan = QuestStateScan.of(quest, repoRoot())
+            val unpinned = QuestJournalText.unpinnedSteps(quest.listRow)
+            if (unpinned.isNotEmpty() && !scan.journalHook) {
+                problems += "file: ${unpinned.size} steps unpinned (pin each to its quest state)"
+                unpinnedReport += "JOURNAL-UNPINNED ${owners[quest.name] ?: "world"}\t${quest.name}\t${unpinned.size}"
+            }
+            QuestJournalText.badPins(quest.listRow, quest.complete).mapTo(problems) { "file: $it" }
             val scripts = questScripts(quest)
             var rendered = 0
             val result = runCatching {
@@ -90,6 +104,7 @@ class QuestJournalCoverageTest {
         }
         val text = report.joinToString("\n")
         println("JOURNAL-COVERAGE ${quests.size} quests, ${failing.size} failed\n$text")
+        println("JOURNAL-UNPINNED ${unpinnedReport.size} journals\n" + unpinnedReport.sorted().joinToString("\n"))
         runCatching {
             File("build").mkdirs()
             File("build/journal-coverage.txt").writeText(text)
@@ -165,7 +180,7 @@ class QuestJournalCoverageTest {
     }
 
     /** States a quest's source can put it in (see the class doc). */
-    class QuestStateScan(val main: List<Int>, val branches: List<BranchVar>) {
+    class QuestStateScan(val main: List<Int>, val branches: List<BranchVar>, val journalHook: Boolean = false) {
         companion object {
             private val CONST = Regex("""const val ([A-Z][A-Z0-9_]*)\s*(?::\s*Int\s*)?=\s*(-?\d+)\b(?!\.)""")
             private val REFS_HEAD = Regex("""object (\w+)\s*:\s*(VarpReferences|VarBitReferences)\(\)""")
@@ -209,7 +224,7 @@ class QuestJournalCoverageTest {
                     branchValues.getOrPut(sym to varbit) { sortedSetOf(0) } += v
                 }
                 val branches = branchValues.map { (key, values) -> BranchVar(key.first, key.second, values.toList()) }
-                return QuestStateScan(main.toList(), branches)
+                return QuestStateScan(main.toList(), branches, "JournalStages.register(" in text)
             }
         }
     }
@@ -219,6 +234,16 @@ class QuestJournalCoverageTest {
         /** Full main x branch product up to this many renders, else one branch var at a time. */
         const val MAX_PRODUCT = 4000L
         const val MAX_LISTED = 8
+
+        /** Quest name -> owner (tools/quest-check/quest_owners.tsv). */
+        fun owners(): Map<String, String> =
+            File(repoRoot(), "tools/quest-check/quest_owners.tsv")
+                .takeIf { it.isFile }
+                ?.readLines()
+                ?.filter { it.isNotBlank() && !it.startsWith("#") }
+                ?.map { it.split('\t') }
+                ?.filter { it.size >= 2 }
+                ?.associate { it[0] to it.last().trim() } ?: emptyMap()
 
         fun repoRoot(): File =
             generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }

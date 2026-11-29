@@ -8,6 +8,7 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.map.CoordGrid
 
 /**
@@ -25,7 +26,14 @@ class BiohazardPlaythroughTest {
     @Test
     fun GameTestState.`biohazard playthrough`() =
         runPlaythrough(
-            playthrough(BIOHAZARD, Biohazard::class, NpcHitScript::class, NpcDeathScript::class) {
+            // GenericObstacles: the HQ backyard fence's Squeeze-through (as on the live server).
+            playthrough(
+                BIOHAZARD,
+                Biohazard::class,
+                NpcHitScript::class,
+                NpcDeathScript::class,
+                GenericObstacles::class,
+            ) {
                 val elena = coords("0_40_52_10_5") // 2570,3333
                 val omart = coords("0_40_51_0_2") // 2560,3266
                 // Requirement: Plague City (Elena is home); see the KDoc for the start.
@@ -60,7 +68,14 @@ class BiohazardPlaythroughTest {
                 wear("gasmask")
                 talk("omart", at = omart, options = listOf("Okay, lets do it."))
                 expectState(Biohazard.OVER_WALL)
-                // 7: a rotten apple in the mourners' stew.
+                // 7: squeeze through the fence into the HQ backyard, a rotten apple in the
+                // mourners' stew, then back through the fence.
+                locOp(
+                    "mournerstewfence",
+                    "Squeeze-through",
+                    near = CoordGrid(2541, 3331, 0),
+                    radius = 0,
+                )
                 give("rottenapples")
                 useOnLoc(
                     "rottenapples",
@@ -70,6 +85,12 @@ class BiohazardPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(Biohazard.STEW)
+                locOp(
+                    "mournerstewfence",
+                    "Squeeze-through",
+                    near = CoordGrid(2541, 3331, 0),
+                    radius = 0,
+                )
                 // 8: a medical gown from Nurse Sarah's cupboard; worn, the mourner lets you in.
                 locOp(
                     "bionursescupboardshut",

@@ -134,9 +134,11 @@ class BigChompyBirdHuntingPlaythroughTest {
         /** The swamp toad spawn nearest the bubbles (quests npcs.toml: 2593,2962). */
         val TOAD = coords("0_40_46_33_18")
         /**
-         * The southern end of the swamp pond south-west of Rantz (Wiki; toads 2594-2604,2962-2971).
+         * The southern end of the swamp pond south-west of Rantz (Wiki; toads 2594-2604,2962-2971):
+         * the shore tile south of the bubbles at 2598,2963. The old 2598,2964 picked 2598,2965, out
+         * in the pond with water on every side ("not reachable by the player", Wiki Swamp bubbles).
          */
-        val BUBBLES = CoordGrid(2598, 2964, 0)
+        val BUBBLES = CoordGrid(2598, 2962, 0)
         /** BigChompy.BAIT_CENTRE: the clearing south of Rantz. */
         val BAIT_CENTRE = CoordGrid(2632, 2968, 0)
         val CHOMPY = CoordGrid(2633, 2968, 0)

@@ -102,6 +102,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(OlafsQuest::class.java, "olafs_quest") }
 
     /** The Ulfric each player raised, so opening the chest again doesn't raise a second one. */
+    // transient: Ulfric (temp npc); the kill is the killed_ulfric varbit, and opening the chest
+    // again raises him for the (new) uid.
     private val ulfrics = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

@@ -40,14 +40,21 @@ def decode_seq(d):
         elif op == 13: keyframe = b.i32()
         elif op == 14: n = b.u16(); b.p += 8 * n
         elif op == 15: b.p += 4
+        elif op == 16: b.u8()  # rev 243, client-only
         elif op == 17: n = b.u8(); b.p += n
         elif op == 18: b.string()
         else: break  # unknown opcode: keep what we have
     return groups, files, keyframe
 
 
-def decode_npc(d):
-    """Mirrors api/cache NpcTypeDecoder; opcodes are NOT written in ascending order."""
+def decode_npc(d, info=None):
+    """Mirrors api/cache NpcTypeDecoder; opcodes are NOT written in ascending order.
+
+    `info`, when given (a dict), receives "multi" (multinpc child ids, opcodes 106/118, default
+    included) and "desc" (opcode 3 examine text, "" when absent).
+    """
+    multi = info.setdefault("multi", []) if info is not None else None
+    if info is not None: info.setdefault("desc", "")
     b = Buf(d); name, ready, walk, size = "", -1, -1, 1
     ops = [""] * 5
 
@@ -63,8 +70,11 @@ def decode_npc(d):
         op = b.u8()
         if op == 0: break
         if op == 1 or op == 60: n = b.u8(); b.p += 2 * n
+        elif op == 61 or op == 62: n = b.u8(); b.p += 4 * n  # rev 237+ int models
         elif op == 2: name = b.string()
-        elif op == 3: b.string()
+        elif op == 3:
+            desc = b.string()
+            if info is not None: info["desc"] = desc
         elif op == 12: size = b.u8()
         elif op == 13: ready = b.u16()
         elif op == 14: walk = b.u16()
@@ -74,7 +84,10 @@ def decode_npc(d):
         elif op in (40, 41): n = b.u8(); b.p += 4 * n
         elif op in (74, 75, 76, 77, 78, 79, 95, 97, 98, 103, 114, 116, 124): b.u16()
         elif op in (115, 117): b.p += 8
-        elif op in (93, 99, 107, 109, 111, 122, 123): pass
+        elif op in (93, 99, 107, 109, 111, 122, 123, 129, 130, 145, 147): pass
+        elif op in (126, 146): b.u16()
+        elif op in (251, 252, 253):  # entity sub-op / conditional op / conditional sub-op
+            b.p += {251: 2, 252: 13, 253: 15}[op]; b.string()
         elif op in (100, 101): b.u8()
         elif op == 102:
             flags = b.u8(); i = 0
@@ -83,8 +96,9 @@ def decode_npc(d):
                 i += 1
         elif op in (106, 118):
             b.u16(); b.u16()
-            if op == 118: b.u16()
-            n = b.u8(); b.p += 2 * (n + 1)
+            kids = [b.u16()] if op == 118 else []
+            n = b.u8(); kids += [b.u16() for _ in range(n + 1)]
+            if multi is not None: multi.extend(k for k in kids if k != 0xFFFF)
         elif op == 249:
             for _ in range(b.u8()):
                 is_str = b.u8(); b.p += 3

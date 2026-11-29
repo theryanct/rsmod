@@ -52,6 +52,10 @@ class StrictQuestReportTest {
                 .filterIndexed { i, _ -> i % shards == shard }
         val suffix = if (shards > 1) "-shard$shard" else ""
         val hooked = StrictProblems.install()
+        // The one-pass probe of every live script (also covers the custom-scope wrappers).
+        PlaythroughMode.strict = true
+        runCatching { StrictScripts.probe(this) }
+        PlaythroughMode.reset()
         val rows = ArrayList<Row>()
         val started = System.nanoTime()
         try {
@@ -155,6 +159,10 @@ class StrictQuestReportTest {
             val reason = r.reason.take(REASON_CHARS).replace("|", "\\|")
             md.append("| ${r.quest} | ${r.result} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
         }
+        md.append("\n## Strict test-world probe (every live script, one pass)\n\n")
+        md.append("- all-modules child module: ${StrictScripts.moduleError ?: "ok"}\n")
+        md.append("- scripts left out: ${StrictScripts.probeFailures.size} (static exclusions: ${StrictScripts.EXCLUDED.size} scripts, ${StrictScripts.EXCLUDED_MODULES.size} modules)\n")
+        for ((name, why) in StrictScripts.probeFailures) md.append("  - `$name`: ${why.replace("|", "\\|")}\n")
         md.append("\n## Test-world script sets\n\n")
         rows.groupingBy { if (it.scope.startsWith("FALLBACK")) "FALLBACK" else it.scope }.eachCount()
             .forEach { (k, n) -> md.append("- $k: $n quest(s)\n") }

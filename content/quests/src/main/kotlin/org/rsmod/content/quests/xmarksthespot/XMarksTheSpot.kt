@@ -57,6 +57,7 @@ constructor(
     }
 
     /** Last orb distance per player, for "warmer" / "colder". */
+    // transient: warmer/colder hint memory only.
     private val lastOrbDistance = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {

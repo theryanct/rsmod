@@ -117,6 +117,8 @@ constructor(
         )
     }
 
+    // transient: the current fight's opponent (temp npc); progress is the Perm quest state, and the
+    // fight's trigger spawns one for the (new) uid.
     private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

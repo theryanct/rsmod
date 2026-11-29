@@ -1,0 +1,88 @@
+# Per-player in-memory quest/minigame state owned by other workers (tools/quest-check/transient_state.py).
+# Only shrinks: replace a row with a `// transient: <why safe>` or `// persisted via <var>` note on the
+# declaration (or fix it) and remove the row. Columns: path (from content/), name, owner, status.
+quests/src/main/kotlin/org/rsmod/content/quests/ascentofarceuus/ArcTracking.kt	souls	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/ascentofarceuus/AscentOfArceuus.kt	tormented	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/ascentofarceuus/AscentOfArceuus.kt	freed	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/barbariantraining/BarbarianPyres.kt	ferocious	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/betweenarock/RockMine.kt	fights	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/birdsandwasps/BirdsAndWasps.kt	agitated	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/childrenofthesun/ChildrenOfTheSun.kt	tails	world	PENDING: fixed on fix/world-cots-hideout (door claim + Noah restarts the tail); note it there
+quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWar.kt	greetings	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/coldwar/PenguinAgility.kt	laps	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt	band	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt	shyCrab	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt	sat	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/eaglespeak/EaglesPeak.kt	kebbits	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/enchantedkey/EnchantedKey.kt	lastDistance	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/entertheabyss/EnterTheAbyss.kt	heardIncantation	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/fairytale2/FairytaleII.kt	sequence	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/fairytale2/FairytaleII.kt	flowers	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/gardenoftranquillity/GotqStatues.kt	trolleys	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/gettingahead/GettingAhead.kt	beasts	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/giantdwarf/GiantDwarfConsortium.kt	errands	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/hauntedmine/HauntedMine.kt	bosses	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/insearchofthemyreque/InSearchOfTheMyreque.kt	hounds	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/makinghistory/MakingHistory.kt	lastBand	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/mountaindaughter/MountainDaughter.kt	fighters	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/onesmallfavour/OneSmallFavour.kt	askedShanks	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/onesmallfavour/OsfWorld.kt	slagiliths	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/onesmallfavour/OsfWorld.kt	kills	skilling	PENDING owner review: likely progress-gating (gang kill count lost mid-fight)
+quests/src/main/kotlin/org/rsmod/content/quests/pandemonium/Pandemonium.kt	pendingSteveOption	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/recruitmentdrive/RecruitmentDrive.kt	leyes	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/recruitmentdrive/RecruitmentDrive.kt	bladeFinish	ui	PENDING owner review: likely progress-gating (mid-room run state keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/recruitmentdrive/RecruitmentDrive.kt	tableMissing	ui	PENDING owner review: likely progress-gating (mid-room run state keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/recruitmentdrive/RecruitmentDrive.kt	renSecondClue	ui	PENDING owner review: likely progress-gating (mid-room run state keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/recruitmentdrive/RecruitmentDrive.kt	talks	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/rumdeal/RumDeal.kt	spirits	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shadesofmortton/MorttonTemple.kt	sanctity	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shadesofmortton/MorttonTemple.kt	lastSanctityDecay	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shadesofmortton/MorttonTemple.kt	atTemple	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt	tableWood	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt	fighters	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloVillage.kt	crystalAlways	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/sleepinggiants/SleepingGiants.kt	hudOpen	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/slugmenace/SlugMenace.kt	princes	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/slugmenace/SlugMenace.kt	slugReported	ui	PENDING owner review: likely progress-gating (Savant call keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanColony.kt	fishingTrolls	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanSong.kt	ambushes	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanSong.kt	queens	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/taleoftherighteous/TotrCave.kt	lizards	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/taleoftherighteous/TotrPrison.kt	puzzles	skilling	PENDING owner review: likely progress-gating (the prison run (device + cleansed crystals) is lost mid-puzzle)
+quests/src/main/kotlin/org/rsmod/content/quests/tearsofguthix/TearsMinigame.kt	runs	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/tearsofguthix/TearsMinigame.kt	ejects	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	disarmed	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	trapOpen	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	arrowChest	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	warriors	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	boasts	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/TempleOfIkov.kt	metWinelda	skilling	PENDING owner review: likely progress-gating (gates the Winelda chat path)
+quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/TempleOfIkov.kt	mayTakeStaff	skilling	PENDING owner review: likely progress-gating (gates the staff until logout: a relog means killing a guardian again)
+quests/src/main/kotlin/org/rsmod/content/quests/touristtrap/TouristTrap.kt	distracted	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	knights	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	soluses	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	essenceDue	ui	PENDING owner review: likely progress-gating (mission step keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	justDefeated	ui	PENDING owner review: likely progress-gating (mission step keyed by the Player object)
+quests/src/main/kotlin/org/rsmod/content/quests/whatliesbelow/WhatLiesBelow.kt	kings	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/zogre/ZogreFleshEaters.kt	bashes	skilling	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/zogre/ZogreFleshEaters.kt	zombies	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaAlchemy.kt	inside	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaAlchemy.kt	pending	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaAlchemy.kt	hud	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaArenaScript.kt	open	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaEnchanting.kt	inside	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaEnchanting.kt	pending	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaEnchanting.kt	hud	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	inside	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	pending	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	piles	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	drops	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	nextDrop	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	dead	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaGraveyard.kt	hud	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	npc	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	sessions	skilling	PENDING owner review
+minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	hud	skilling	PENDING owner review
+minigames/guardians-of-the-rift/src/main/kotlin/org/rsmod/content/minigames/gotr/GotrScript.kt	games	world	transient: the running game; logout ends it (logoutGame), login cleans up (loginCleanup). Row, not a note: an untouched file keeps prepush import_scan quiet
+minigames/guardians-of-the-rift/src/main/kotlin/org/rsmod/content/minigames/gotr/GotrScript.kt	mining	world	transient: the remains being mined (a repeat action)
+minigames/rogues-den/src/main/kotlin/org/rsmod/content/minigames/roguesden/RoguesDenScript.kt	runs	world	transient: the maze run; logout drops it (logoutRun), login clears the maze (loginCheck)

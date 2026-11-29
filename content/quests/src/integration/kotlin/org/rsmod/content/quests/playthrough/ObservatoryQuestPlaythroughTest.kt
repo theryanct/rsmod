@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.observatory.ObservatoryQuest
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
 import org.rsmod.map.CoordGrid
@@ -101,6 +102,51 @@ class ObservatoryQuestPlaythroughTest {
             }
         )
 
+    /**
+     * Ryan's path from his live save's state 4 (MOULD, observatory_chestchoice 2 = the keep chest at
+     * 2312,9400), with the journal's current line checked at every sub-step (it showed the lens
+     * step through the whole stage, live 2026-11-29): the stairs, the key chest, the guard, the
+     * stove, back to the professor, the lens, the hand-in and the telescope.
+     */
+    @Test
+    fun GameTestState.`observatory quest from state 4 with the journal at every step`() =
+        runPlaythrough(
+            playthrough(OBSERVATORY_QUEST, ObservatoryQuest::class) {
+                talk("observatory_professor_multi", at = PROFESSOR, options = START)
+                forceState(ObservatoryQuest.MOULD)
+                expectJournal("Go up the east hill and down the stairs.")
+                locOp("qip_obs_vstairs2", "Climb-down", near = STAIRS_DOWN, radius = 3)
+                expectNear(DUNGEON_NORTH)
+                expectJournal("search all the chests")
+                setVarbit("observatory_chestchoice", 2)
+                // A chest that isn't his: empty.
+                locOp("qip_obs_keep_chest_closed", "Open", near = KEY_CHEST, radius = 1)
+                expectNotCarrying("keep_key")
+                locOp("qip_obs_keep_chest_closed", "Open", near = KEY_CHEST_2, radius = 1, expectDialogue = true)
+                expectCarrying("keep_key")
+                expectJournal("prod the sleeping guard")
+                npcOp("qip_obs_goblin_guard", "Prod", at = SLEEPING_GUARD)
+                expectVarbit("observatory_gatelock", 1)
+                expectJournal("Open the gate and inspect the goblin stove.")
+                locOp("keepgate_closed", "Open", near = KITCHEN_GATE, radius = 4)
+                locOp("qip_obs_dungeon_stove", "Inspect", near = STOVE, radius = 3, expectDialogue = true)
+                expectCarrying("lens_mould")
+                expectJournal("Go back and speak to the professor with the lens mould")
+                locOp("qip_obs_stairs1_dungeon", "Climb up", near = DUNGEON_NORTH_STAIRS, radius = 3)
+                talk("observatory_professor_multi", at = PROFESSOR, options = QUEST_TALK)
+                expectState(ObservatoryQuest.LENS)
+                expectCarrying("molten_glass")
+                expectJournal("Use the molten glass on the lens mould.")
+                setLevel("crafting", 10)
+                useOnHeld("molten_glass", "lens_mould", expectDialogue = true)
+                expectCarrying("lens")
+                expectJournal("give him the lens mould and the observatory lens")
+                talk("observatory_professor_multi", options = QUEST_TALK)
+                expectState(ObservatoryQuest.TELESCOPE)
+                telescopeTrip()
+            }
+        )
+
     /** Making the lens at state 4 (own molten glass, mould not handed in) moves the quest on to 5. */
     @Test
     fun GameTestState.`observatory quest lens made before the mould hand-in`() =
@@ -191,10 +237,13 @@ class ObservatoryQuestPlaythroughTest {
     private fun PlaythroughBuilder.telescopeTrip() {
         // The star sign is rolled at the hand-in (see the class doc).
         setVarbit("observatory_starsign", 1)
+        expectJournal("Head back into the goblin dungeon.")
         locOp("qip_obs_vstairs2", "Climb-down", near = STAIRS_DOWN, radius = 3)
         expectNear(DUNGEON_NORTH)
+        expectJournal("Run past the kitchen and climb up the stairs")
         locOp("qip_obs_stairs1_dungeon", "Climb up", near = DUNGEON_SOUTH_STAIRS, radius = 3)
         expectNear(GROUNDS_SOUTH)
+        expectJournal("talk to the professor upstairs and view the telescope")
         locOp("qip_obs_stairs1", "Climb-up", near = DOME_STAIRS, radius = 2)
         expectNear(DOME_TOP)
         // Before viewing: he asks you to look through the telescope.
@@ -204,12 +253,24 @@ class ObservatoryQuestPlaythroughTest {
         locOp("qip_obs_tele_gear_upper", "View", near = TELESCOPE, radius = 3)
         expectVarbit("observatory_scopelooked", 1)
         expectState(ObservatoryQuest.TELESCOPE)
+        expectJournal("identify the constellation you saw")
         talk("observatory_professor_multi2", at = PROFESSOR_SCOPE, options = QUEST_TALK + "Aquarius")
         expectComplete()
         expectCarrying("waterrune", 25)
         // And back down the telescope room's stairs.
         locOp("qip_obs_stairs2_down", "Climb-down", near = DOME_DOWN_STAIRS, radius = 2)
         expectNear(DOME_FLOOR)
+    }
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, OBSERVATORY_QUEST.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
     }
 
     private companion object {
@@ -235,6 +296,10 @@ class ObservatoryQuestPlaythroughTest {
         val TELESCOPE = CoordGrid(2440, 3159, 1)
         /** The first keep chest (observatory_chestchoice 1). */
         val KEY_CHEST = CoordGrid(2310, 9374, 0)
+        /** The second keep chest (observatory_chestchoice 2, Ryan's). */
+        val KEY_CHEST_2 = CoordGrid(2312, 9400, 0)
+        /** The dungeon's north stairs up (2355,9395) to the grounds. */
+        val DUNGEON_NORTH_STAIRS = CoordGrid(2355, 9395, 0)
         /** The kitchen gate, by the sleeping guard (2326-2327,9393). */
         val KITCHEN_GATE = CoordGrid(2327, 9392, 0)
         /** The goblin stove, south of the gate. */

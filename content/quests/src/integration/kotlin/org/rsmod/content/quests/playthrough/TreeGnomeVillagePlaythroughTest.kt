@@ -110,6 +110,14 @@ class TreeGnomeVillagePlaythroughTest {
                 // 7: the Khazard warlord, west of the battlefield: talk, then kill him.
                 talk("khazard_warlord", at = warlord)
                 expectVarbit("khazard_warlord_fighting", 1)
+                // A server restart mid-fight (he's gone) must not strand the quest: the fight flag
+                // is cleared and talking to him again sends a new warlord.
+                relogHere()
+                expectState(7)
+                expectVarbit("khazard_warlord_fighting", 0)
+                expectNpc("khazard_warlord_combat", near = warlord, radius = 16, present = false)
+                talk("khazard_warlord", at = warlord)
+                expectVarbit("khazard_warlord_fighting", 1)
                 // A long fight (eating, retreating) outlasts his 500-tick temp spawn: he must not
                 // despawn while the challenger stays close (Ryan, live: gone at 10% hp).
                 idle(600)
