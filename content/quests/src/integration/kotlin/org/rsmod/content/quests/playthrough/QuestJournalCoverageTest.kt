@@ -133,9 +133,10 @@ class QuestJournalCoverageTest {
             }
         var count = 0
         for ((main, set) in combos) {
-            player.setQuestState(quest, main)
+            // Branch vars first: one may share the quest varbit's base varp.
             for (b in branches) b.set(player, 0)
             for ((b, value) in set) b.set(player, value)
+            player.setQuestState(quest, main)
             count++
             val lines = QuestJournalText.render(player, quest.listRow)
             if (lines.none { QuestJournalText.visible(it) }) {
