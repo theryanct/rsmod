@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
@@ -144,6 +145,14 @@ class RequirementsTest {
     @Test
     fun GameTestState.`spirit of adventure`() =
         check(SpiritOfAdventurePlaythroughTest::class, "spirit of adventure playthrough")
+
+    @Test
+    fun GameTestState.`tale of the righteous`() =
+        check(
+            TaleOfTheRighteousPlaythroughTest::class,
+            "tale of the righteous playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("strength", 16), skill("mining", 10)),
+        )
 
     @Test
     fun GameTestState.`tears of guthix`() =
