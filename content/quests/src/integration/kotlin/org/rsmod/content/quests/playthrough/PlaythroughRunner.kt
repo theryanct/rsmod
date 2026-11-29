@@ -58,6 +58,9 @@ private val INV_U_BRIDGES =
         LocUOpScript::class,
         PlayerUOpScript::class,
         HeldUOpScript::class,
+        // Ground-item Take (pickUp steps; Nature Spirit's bowl and mirror said "Nothing
+        // interesting happens" without it).
+        org.rsmod.api.obj.plugin.ObjTakePlugin::class,
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
     )
@@ -930,8 +933,10 @@ class PlaythroughRunner(
             val dz = tile.z - target.z
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
-        val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
-        val dest =
+        // Wall decorations (shapes 4-8: candles, signs) are used from their own tile.
+        val own = if (shape in 4..8 && isWalkable(target)) listOf(target) else emptyList()
+        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).toList()
+        val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
                     flags = deps.collision,
@@ -947,7 +952,15 @@ class PlaythroughRunner(
                     locShape = shape,
                     blockAccessFlags = blockAccess,
                 )
-            } ?: walkable.firstOrNull() ?: target
+            }
+        if (reachDest == null) {
+            log(
+                "step $stepIndex WARN",
+                "no tile around $target (${width}x$length shape=$shape angle=$angle) passes the reach " +
+                    "check (${walkable.size} walkable); standing at ${walkable.firstOrNull() ?: target}",
+            )
+        }
+        val dest = reachDest ?: walkable.firstOrNull() ?: target
         with(scope) { player.teleport(dest) }
         scope.advance()
     }
