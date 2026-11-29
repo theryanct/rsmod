@@ -107,7 +107,7 @@ class DoricsQuestPlaythroughTest {
             playthrough(DORICS_QUEST, DoricsQuest::class) {
                 talk("doric", at = DORIC, options = listOf("I wanted to use your anvils.", "Yes."))
                 giveMaterials()
-                talk("doric", interrupt = Interrupt.AtBox)
+                talk("doric", closeAt = CloseAt.Box)
                 talk("doric")
                 expectComplete()
                 materialsTaken()

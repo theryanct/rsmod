@@ -56,7 +56,7 @@ class BarcrawlPlaythroughTest {
         runPlaythrough(
             playthrough(BARCRAWL, Barcrawl::class) {
                 startAndDrink()
-                talk("barbguard1", interrupt = Interrupt.AtBox)
+                talk("barbguard1", closeAt = CloseAt.Box)
                 talk("barbguard1")
                 expectCarrying("barcrawl_card")
                 talk("barbguard1", options = listOf("No thank you, I'd rather keep my vials."))

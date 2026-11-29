@@ -43,7 +43,7 @@ class WaterfallQuestPlaythroughTest {
             playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
                 toBookRead()
                 locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE, radius = 16)
-                talk("golrie_waterfall_quest", at = GOLRIE, interrupt = Interrupt.AfterPages(1))
+                talkAndClose("golrie_waterfall_quest", closeAfter = 1, at = GOLRIE)
                 expectCarrying("golrie_key_waterfall_quest")
                 talk("golrie_waterfall_quest")
                 expectCarrying("glarials_pebble_waterfall_quest")

@@ -27,11 +27,14 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.content.skills.thieving.ThievingData.Loot
 import org.rsmod.content.skills.thieving.ThievingData.Pickpocket
 import org.rsmod.content.skills.thieving.ThievingData.Stall
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -184,7 +187,7 @@ constructor(
         mes("You attempt to pick the $name's pocket.")
         anim(ThievingSeqs.pickpocket)
         delay(2)
-        if (statRandom(stats.thieving, pickpocket.low, pickpocket.high, 0)) {
+        if (pickpocketSucceeds(pickpocket.low, pickpocket.high)) {
             mes("You pick the $name's pocket.")
             giveLoot(pickpocket.loot, pouch)
             statAdvance(stats.thieving, pickpocket.xp * xpMods.get(player, stats.thieving))
@@ -200,6 +203,22 @@ constructor(
         mes("You have been stunned!")
         delay(pickpocket.stunTicks)
     }
+
+    /**
+     * OSRS Wiki "Thieving" (Pickpocketing): the low/high success chart, then multiplied by each
+     * boost: gloves of silence +5%, Thieving cape (or Max cape) +10%, Ardougne diary +10% (medium in
+     * Ardougne, hard everywhere; diaries are not built yet, so [ardougneDiaryBoost] is off).
+     */
+    private fun ProtectedAccess.pickpocketSucceeds(low: Int, high: Int): Boolean {
+        var rate = SkillingSuccessRate.successRate(low, high, player.thievingLvl.coerceIn(1, 99), 99)
+        if (player.worn.any { it.isType(PickpocketBoostObjs.gloves_of_silence) }) rate *= 1.05
+        if (PickpocketBoostObjs.capes.any { cape -> player.worn.any { it.isType(cape) } }) rate *= 1.10
+        if (ardougneDiaryBoost()) rate *= 1.10
+        return rate.coerceAtMost(1.0) > random.randomDouble()
+    }
+
+    /** Hook for the Ardougne diary (medium in Ardougne / hard anywhere) once diaries exist. */
+    private fun ardougneDiaryBoost(): Boolean = false
 
     private suspend fun ProtectedAccess.steal(
         loc: BoundLocInfo,
@@ -328,4 +347,15 @@ constructor(
         const val REPEAT_REACH = 2
         const val STALL_RETRIES = 10
     }
+}
+
+internal object PickpocketBoostObjs : ObjReferences() {
+    val gloves_of_silence = find("hunting_silent_gloves")
+    val capes =
+        listOf(
+            find("skillcape_thieving"),
+            find("skillcape_thieving_trimmed"),
+            find("skillcape_max"),
+            find("skillcape_max_worn"),
+        )
 }

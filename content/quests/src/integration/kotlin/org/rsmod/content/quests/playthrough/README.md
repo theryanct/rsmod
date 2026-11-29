@@ -12,21 +12,6 @@ Files:
   access to the real map locs).
 - `F2pPlaythroughTest.kt`: Cook's Assistant, Sheep Shearer, The Restless Ghost, Rune Mysteries and
   Imp Catcher.
-- One class per quest (`<Quest>PlaythroughTest.kt`), each `@Test` a route (the Quick guide's, plus
-  alternates and one interruption case):
-
-| Quest | Class | Routes |
-| --- | --- | --- |
-| Gertrude's Cat | `GertrudesCatPlaythroughTest` | Quick guide; refuse the boys then pay; close Fluffs' milk dialogue (disabled: bug) |
-| Children of the Sun | `ChildrenOfTheSunPlaythroughTest` | Quick guide (tail set, see below); a wrong guard marked; close Tobyn's report |
-| Daddy's Home | `DaddysHomePlaythroughTest` | Quick guide; close Marlo's reward box; Yarlo's tools menu, opening Marlo's crate (both disabled: bugs) |
-| Dwarf Cannon | `DwarfCannonPlaythroughTest` | Quick guide (toolkit interface clicked); close the remains hand-in |
-| Alfred Grimhand's Barcrawl | `BarcrawlPlaythroughTest` | Quick guide; a bartender without the coins; close the card hand-in |
-| Doric's Quest | `DoricsQuestPlaythroughTest` | Quick guide; materials already held; start menu, empty-handed re-talk, close the hand-in (all three disabled: bugs) |
-| The Knight's Sword | `KnightsSwordPlaythroughTest` | Quick guide; close Thurgo's sword box, close the squire's hand-in (both disabled: bugs) |
-| Mudfoot's Big Adventure | `MudfootPlaythroughTest` | Quick guide (kills by event); close Harlan's bounty |
-| Ernest the Chicken | `ErnestTheChickenPlaythroughTest` | Quick guide; close the hand-in; one part at a time (disabled: bug) |
-| Waterfall Quest | `WaterfallQuestPlaythroughTest` | Quick guide (pillars, statue, chalice); close Golrie |
 
 ## Running
 
@@ -42,16 +27,6 @@ compile workflow (`compileKotlin`) does not compile `src/integration`; the fast 
 prints a line like `PLAYTHROUGH Cook's Assistant step 3 Talk-to cook: state 0 -> 1`, and each menu
 choice prints `... menu: picked "Yes." from [Yes., No.]`. The lines are in the test report's
 standard output.
-
-## What every quest test checks
-
-- The natural route: Talk-to first, with the menu options a player picks, as the Quick guide does
-  it. Item-on-npc shortcuts and declined-then-accepted menus are extra tests.
-- Inventory effects at each step: `expectCarrying` for items given or kept, `expectNotCarrying` for
-  items a hand-in takes or a step uses up.
-- One interruption per quest: the dialogue is closed at a hand-in (`interrupt = Interrupt.AtBox` or
-  `Interrupt.AfterPages(n)`), then the player talks again. The item must not be lost and the quest
-  must not stall.
 
 ## Adding a quest
 
@@ -96,22 +71,14 @@ through.
 | `heldOp(obj, op, options, expectDialogue = false)` | An inventory op; `"A\|B"` tries each label. |
 | `wear(obj)` | `heldOp(obj, "Wear\|Wield\|Equip")`. |
 | `kill(npc, at)` | Spawns the npc and kills it with one hit (see the limits below). |
-| `npcKilled(npc, at)` | Spawns the npc and publishes its `NpcKilledEvent` (combat isn't tested), then drives the dialogue the quest opens. |
-| `locOpUntil(loc, op, near, obj, count, radius, attempts = 30)` | Repeats a loc op until the inventory holds exactly `count` of `obj` (random searches, railing repairs). |
-| `useOnEachLoc(obj, loc, near, radius, expected)` | Uses the item on every such loc in range, closest first (Waterfall's pillars). |
-| `ifButton(component)` | Clicks a button (`interface:component`) on the open modal through the real `If3ButtonHandler`; the modal is not closed first. |
-| `unequip(obj)` | Takes a worn item off. |
-| `setQuestState(quest, n)` / `setQuestComplete(quest)` | Setup: a prerequisite quest, or a stage the runner can't drive. |
-| `setLevel(stat, level)` | Setup: a stat prerequisite (base and current level). |
+| `talkAndClose(npc, closeAfter, options, at)` | Talk-to, answer `closeAfter` pages, then close the dialogue as the client's close button does (`CloseModal` -> `ifClose`). The player must settle and no dialogue may reopen: the interruption case. |
+| `setLevel(stat, level)` | Sets a stat's base and current level, for a quest's level requirement. |
+| `forceState(state)` | Sets the quest state, only past a random roll the runner can't drive (comment which). |
+| `setVarbit(varbit, value)` | Sets a varbit a skill tracks for the quest (e.g. catches), like `give` for items. |
 | `expectState(n)` / `expectComplete()` | Asserts the quest varp/varbit. |
 | `expectCarrying(obj, count = 1)` | Asserts the inventory holds at least `count`. |
-| `expectNotCarrying(obj)` | Asserts the inventory holds none. |
-
-`talk`, `npcOp`, `useOnNpc` and `useOnLoc` take `interrupt`: once every listed option is picked,
-`Interrupt.AfterPages(n)` closes the dialogue after `n` more pages (0: the next page) and
-`Interrupt.AtBox` closes it at the first message/object box. The close is `ifClose`, which cancels
-the script's dialogue as a client close or walking off does. The step fails if the dialogue ends
-before it could be closed. `npcOp` and `locOp` labels take `"A|B"` alternatives.
+| `expectVarbit(varbit, value)` | Asserts a varbit (a quest's sub-state, e.g. a tutorial stage). |
+| `expectNotCarrying(obj)` | Asserts the inventory holds none (a hand-in took it). |
 
 Targets:
 - **npc**: spawned once at `at` (or next to the staging tile if `at` is null) and reused by later
@@ -158,8 +125,6 @@ A step fails with a `PlaythroughFailure` that names the quest, the step number a
 - `QuestTalk` keeps its conversations in global maps that the booted server already filled. The
   runner clears them, by reflection, before each playthrough, so playthrough tests must run
   same-thread.
-- Cutscenes, interfaces other than chatbox dialogues (except `ifButton` clicks), count/name/string
-  input dialogues and timers that need many ticks aren't driven yet. A step that waits on one of
-  these fails with `never settled`.
-- Movement minigames aren't driven: Children of the Sun's tail (a soft timer on the distance to a
-  walking guard) is asserted to start, then its end state is set with `setQuestState`.
+- Cutscenes, interfaces other than chatbox dialogues, count/name/string input dialogues and
+  timers that need many ticks aren't driven yet. A step that waits on one of these fails with
+  `never settled`.

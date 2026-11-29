@@ -67,7 +67,7 @@ class DaddysHomePlaythroughTest {
                 talk(
                     "con_contractor_varrock",
                     options = listOf("Yeah, what have you got for me?"),
-                    interrupt = Interrupt.AtBox,
+                    closeAt = CloseAt.Box,
                 )
                 talk("con_contractor_varrock", options = listOf("Yeah, what have you got for me?"))
                 expectComplete()

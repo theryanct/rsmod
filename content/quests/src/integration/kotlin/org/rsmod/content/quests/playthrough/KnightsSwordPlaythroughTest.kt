@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.knightssword.KnightsSword
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
@@ -50,7 +49,7 @@ class KnightsSwordPlaythroughTest {
                 talk(
                     "thurgo",
                     options = listOf("Can you make that replacement sword now?"),
-                    interrupt = Interrupt.AtBox,
+                    closeAt = CloseAt.Box,
                 )
                 swordMade()
                 talk("squire")
@@ -72,7 +71,7 @@ class KnightsSwordPlaythroughTest {
                 toMaterials()
                 talk("thurgo", options = listOf("Can you make that replacement sword now?"))
                 swordMade()
-                talk("squire", interrupt = Interrupt.AtBox)
+                talk("squire", closeAt = CloseAt.Box)
                 talk("squire")
                 expectComplete()
             }
@@ -81,7 +80,7 @@ class KnightsSwordPlaythroughTest {
     /** Quick guide 1-6: the squire, Reldo, Thurgo's pie, the portrait, then the materials. */
     private fun PlaythroughBuilder.toMaterials() {
         // The quest's skill requirement (Mining 10, for the blurite).
-        setLevel(stats.mining, 10)
+        setLevel("mining", 10)
         // Quick guide 1: the squire in Falador Castle's courtyard.
         talk(
             "squire",

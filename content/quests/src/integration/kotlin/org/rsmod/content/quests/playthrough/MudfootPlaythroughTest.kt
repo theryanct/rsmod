@@ -39,7 +39,7 @@ class MudfootPlaythroughTest {
         runPlaythrough(
             playthrough(MUDFOOT, MudfootsBigAdventure::class) {
                 toAllBeaten()
-                talk("captain_harlan", options = listOf(DEALT_WITH), interrupt = Interrupt.AtBox)
+                talk("captain_harlan", options = listOf(DEALT_WITH), closeAt = CloseAt.Box)
                 expectNotCarrying("mba_lamp")
                 talk("captain_harlan", options = listOf(DEALT_WITH))
                 expectComplete()

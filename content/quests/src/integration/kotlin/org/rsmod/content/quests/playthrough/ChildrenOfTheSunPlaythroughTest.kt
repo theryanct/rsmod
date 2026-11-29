@@ -67,7 +67,7 @@ class ChildrenOfTheSunPlaythroughTest {
                 startAndOverhear()
                 talk("vmq1_guard_sergeant", at = SERGEANT)
                 for (guard in BANDITS) mark(guard)
-                talk("vmq1_guard_sergeant", interrupt = Interrupt.AfterPages(1))
+                talkAndClose("vmq1_guard_sergeant", closeAfter = 1)
                 talk("vmq1_guard_sergeant")
                 expectState(ChildrenOfTheSun.ROOF)
             }
@@ -77,7 +77,7 @@ class ChildrenOfTheSunPlaythroughTest {
     private fun PlaythroughBuilder.startAndOverhear() {
         talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))
         expectState(ChildrenOfTheSun.TAILING)
-        setQuestState(CHILDREN_OF_THE_SUN, ChildrenOfTheSun.OVERHEARD)
+        forceState(ChildrenOfTheSun.OVERHEARD)
     }
 
     /** "Mark" on square guard [number] (1-10). */

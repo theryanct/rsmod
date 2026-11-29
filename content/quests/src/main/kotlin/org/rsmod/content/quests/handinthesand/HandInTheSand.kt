@@ -137,6 +137,9 @@ constructor(
 
     private suspend fun ProtectedAccess.talkBert(npc: Npc) {
         when {
+            stage == 0 && !meetsRequirements() ->
+                // Authored (not Wiki): the Wiki lists Thieving 17 and Crafting 49 to start.
+                mes("You need level $THIEVING_REQ Thieving and level $CRAFTING_REQ Crafting to help Bert.")
             stage == 0 -> {
                 var given = false
                 val hooks = SimpleQuestHooks(options = mapOf("Yes." to { given = true }))
@@ -194,9 +197,17 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Bert afterwards (2)", hooks)
                 if (lost && !full) invAdd(inv, HandObjs.bert_rota)
             }
+            stage == SCROLL && !carries(HandObjs.scroll) -> {
+                // Wiki destroy note: "Speak to Bert in Yanille to find another magical scroll."
+                invAddOrDrop(objRepo, HandObjs.scroll)
+                mes("Bert hands you another magical scroll.") // Authored (not Wiki).
+            }
             else -> runQuestSection(npc, dialogue, "Talking afterwards")
         }
     }
+
+    private fun ProtectedAccess.meetsRequirements(): Boolean =
+        statBase(stats.thieving) >= THIEVING_REQ && statBase(stats.crafting) >= CRAFTING_REQ
 
     /* The Guard Captain */
 
@@ -306,6 +317,11 @@ constructor(
                     setFlag(HandVarBits.tele, 1)
                     telejump(BETTY_SHOP)
                 }
+            }
+            stage < RECORDED && !carries(HandObjs.orb) -> {
+                // Wiki destroy note: "Speak to Zavistic Rarve to replace your magical orb."
+                invAddOrDrop(objRepo, HandObjs.orb)
+                mes("Zavistic hands you a new magical scrying orb.") // Authored (not Wiki).
             }
             stage < RECORDED -> zavistic(npc, "Talking to Zavistic Rarve again", SimpleQuestHooks())
             stage == RECORDED -> {
@@ -647,6 +663,8 @@ constructor(
         private const val DISTRACT_CHANCE = 2
         private const val PICKPOCKET_CHANCE = 2
         private const val THIEVING_XP = 1000.0
+        private const val THIEVING_REQ = 17
+        private const val CRAFTING_REQ = 49
         private const val CRAFTING_XP = 9000.0
 
         private const val NO_SPACE = "If the player doesn't have inventory space:"

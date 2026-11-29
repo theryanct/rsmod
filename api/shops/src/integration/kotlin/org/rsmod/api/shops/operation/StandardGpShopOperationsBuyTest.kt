@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.currencies
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.shops.config.ShopComponents
@@ -122,6 +123,27 @@ class StandardGpShopOperationsBuyTest {
             assertEquals(0, shop.inv.count(objs.newcomer_map))
             assertEquals(5, player.count(objs.newcomer_map))
             assertNoMessageSent()
+        }
+
+    @Test
+    fun GameTestState.`buy skillcape refused below 99 and allowed at 99`() =
+        runGameTest(ShopScript::class) {
+            val shop = openGeneralShop()
+            player.inv[0] = InvObj(objs.coins, 200_000)
+            shop.inv[0] = InvObj(objs.cooking_skillcape, 1)
+            shop.inv[1] = InvObj(objs.cooking_skillcape_t, 1)
+
+            player.setBaseLevel(stats.cooking, 98)
+            buyStock(shop, objs.cooking_skillcape, OP_BUY1)
+            assertEquals(0, player.count(objs.cooking_skillcape))
+            assertMessageSent("You need a Cooking level of 99 to buy that.")
+
+            player.setBaseLevel(stats.cooking, 99)
+            buyStock(shop, objs.cooking_skillcape_t, OP_BUY1)
+            assertEquals(0, player.count(objs.cooking_skillcape_t))
+
+            buyStock(shop, objs.cooking_skillcape, OP_BUY1)
+            assertEquals(1, player.count(objs.cooking_skillcape))
         }
 
     private fun GameTestScope.buyStock(shop: Shop, obj: ObjType, op: IfButtonOp) {

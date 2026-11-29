@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.LocUDefaultEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.OpEvent
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
@@ -64,6 +65,7 @@ private constructor(
             eventBus.publish(this, script)
             return
         }
+        GameplayLog.input(player) { "locU loc=${locType.id} '${locType.name}' use=${objType.id} '${objType.name}' at=${target.coords}" }
         mes(constants.dm_default, ChatType.Engine)
         logger.debug {
             "opLocU for `${objType.name}` on `${locType.name}` is not implemented: " +
@@ -90,6 +92,16 @@ private constructor(
         val typeEvent = LocUEvents.Op(base, target, locType, objType, invSlot)
         if (eventBus.contains(typeEvent::class.java, typeEvent.id)) {
             return typeEvent
+        }
+
+        // Callers pass the visible multiloc variant as [locType]; scripts often bind the base loc
+        // (the one placed on the map). Fall back to it, like loc ops do (Ryan: talisman on the air
+        // altar ruins did nothing, 2026-11-28).
+        if (base.id != locType.id) {
+            val baseEvent = LocUEvents.Op(base, target, locTypes[base], objType, invSlot)
+            if (eventBus.contains(baseEvent::class.java, baseEvent.id)) {
+                return baseEvent
+            }
         }
 
         val typeContentEvent = LocUContentEvents.OpType(base, target, locType, objType, invSlot)
@@ -164,6 +176,16 @@ private constructor(
         val typeEvent = LocUEvents.Ap(base, target, locType, objType, invSlot)
         if (eventBus.contains(typeEvent::class.java, typeEvent.id)) {
             return typeEvent
+        }
+
+        // Callers pass the visible multiloc variant as [locType]; scripts often bind the base loc
+        // (the one placed on the map). Fall back to it, like loc ops do (Ryan: talisman on the air
+        // altar ruins did nothing, 2026-11-28).
+        if (base.id != locType.id) {
+            val baseEvent = LocUEvents.Ap(base, target, locTypes[base], objType, invSlot)
+            if (eventBus.contains(baseEvent::class.java, baseEvent.id)) {
+                return baseEvent
+            }
         }
 
         val locContentEvent = LocUContentEvents.ApType(base, target, locType, objType, invSlot)

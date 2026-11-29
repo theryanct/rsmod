@@ -159,7 +159,12 @@ constructor(
             state == ESCAPED -> rewardSection(npc, "Talking to Irena while holding Ana in a barrel")
             state == KEY_GIVEN -> rewardSection(npc, "Talking to Irena after rescuing Ana")
             state == FIRST_SKILL -> rewardSection(npc, "Talking to Irena after choosing the first skill")
-            else -> ttSection(dialogue, npc, "Talking to Irena after choosing both skills")
+            else -> {
+                ttSection(dialogue, npc, "Talking to Irena after choosing both skills")
+                // A dialogue closed after the second skill pick left the state at 30 without the
+                // finish (quest points, scroll, Irena and Ana's varbits); finish() is idempotent.
+                if (player.vars[TtVarBits.irena_state] == 0) finish()
+            }
         }
     }
 
@@ -483,6 +488,11 @@ constructor(
         ttSection(dialogue, npc, "Talking to Al Shabim while holding the technical plans", hooks)
     }
 
+    /**
+     * The whole trade happens on the first box: a dialogue closed between "You show Al Shabim the
+     * prototype dart." and the pineapple box used to keep the dart (and then the plans) taken with no
+     * state change, so the player could never make another dart or get the pineapple.
+     */
     private suspend fun ProtectedAccess.handInDart(npc: Npc) {
         val hooks =
             TtHooks(
@@ -490,23 +500,16 @@ constructor(
                 boxes =
                     mapOf(
                         "You show Al Shabim the prototype dart." to {
-                            invDel(inv, TtObjs.dart, invTotal(inv, TtObjs.dart))
+                            if (state in PLANS..ANVIL_OK && carries(TtObjs.dart)) {
+                                invDel(inv, TtObjs.dart, invTotal(inv, TtObjs.dart))
+                                invDel(inv, TtObjs.plans, invTotal(inv, TtObjs.plans), strict = false)
+                                invDel(inv, TtObjs.bedabin_key, invTotal(inv, TtObjs.bedabin_key), strict = false)
+                                invAddOrDrop(objRepo, TtObjs.bronze_dart, REWARD_DARTS)
+                                invAddOrDrop(objRepo, TtObjs.tenti)
+                                setState(PINEAPPLE)
+                            }
                             false
-                        },
-                        "You hand over the technical plans for the weapon." to {
-                            invDel(inv, TtObjs.plans, invTotal(inv, TtObjs.plans), strict = false)
-                            false
-                        },
-                        "You receive six bronze throwing darts from Al Shabim." to {
-                            invAddOrDrop(objRepo, TtObjs.bronze_dart, REWARD_DARTS)
-                            false
-                        },
-                        "You receive a tasty looking pineapple from Al Shabim." to {
-                            invDel(inv, TtObjs.bedabin_key, invTotal(inv, TtObjs.bedabin_key), strict = false)
-                            invAddOrDrop(objRepo, TtObjs.tenti)
-                            setState(PINEAPPLE)
-                            false
-                        },
+                        }
                     ),
             )
         ttSection(dialogue, npc, "Talking to Al Shabim while holding the prototype dart", hooks)

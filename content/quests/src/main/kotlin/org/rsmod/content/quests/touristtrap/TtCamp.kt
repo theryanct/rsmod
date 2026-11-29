@@ -348,14 +348,16 @@ constructor(
         val shirt = !hasClothes(TtObjs.desert_shirt)
         val boots = !hasClothes(TtObjs.desert_boots)
         fun missing(r: Boolean, s: Boolean, b: Boolean) = robe == r && shirt == s && boots == b
-        val failed = random.of(if (carries(TtObjs.lockpick)) PICK_FAIL_ODDS_LOCKPICK else PICK_FAIL_ODDS) == 0
+        // Rolled each attempt: "Yeah, I'll give it another go." loops back to this condition, and a
+        // roll made once per conversation failed every retry.
+        val failed = { random.of(if (carries(TtObjs.lockpick)) PICK_FAIL_ODDS_LOCKPICK else PICK_FAIL_ODDS) == 0 }
         return TtHooks(
             this,
             conditions =
                 mapOf(
                     "If the player doesn't have a lockpick on them:" to { !carries(TtObjs.lockpick) },
                     "If the player has a lockpick on them:" to { carries(TtObjs.lockpick) },
-                    "If the player fails:" to { failed },
+                    "If the player fails:" to failed,
                     "If the player is missing the desert robe, desert shirt, and desert boots:" to { missing(true, true, true) },
                     "If the player is missing the desert robe and desert shirt:" to { missing(true, true, false) },
                     "If the player is missing the desert robe and desert boots:" to { missing(true, false, true) },

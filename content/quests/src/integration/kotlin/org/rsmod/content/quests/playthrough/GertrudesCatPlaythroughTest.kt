@@ -104,7 +104,7 @@ class GertrudesCatPlaythroughTest {
                     "bucket_milk",
                     "gertrudescat",
                     at = FLUFFS,
-                    interrupt = Interrupt.AfterPages(0),
+                    closeAt = CloseAt.AfterPages(0),
                 )
                 expectNotCarrying("bucket_milk")
                 expectCarrying("bucket_empty")

@@ -3,7 +3,6 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
@@ -48,7 +47,7 @@ class DwarfCannonPlaythroughTest {
         runPlaythrough(
             playthrough(DWARF_CANNON, DwarfCannon::class) {
                 toRemainsTaken()
-                talk("lawgof2", interrupt = Interrupt.AtBox)
+                talk("lawgof2", closeAt = CloseAt.Box)
                 talk("lawgof2")
                 expectState(DwarfCannon.REMAINS_GIVEN)
                 expectNotCarrying("mcannonremains")
@@ -58,7 +57,7 @@ class DwarfCannonPlaythroughTest {
     /** Quick guide 1-3: Lawgof's railings, then Gilob's remains from the watchtower. */
     private fun PlaythroughBuilder.toRemainsTaken() {
         // A failed repair hurts for 0-2; the repairs below retry until each one holds.
-        setLevel(stats.hitpoints, 99)
+        setLevel("hitpoints", 99)
         talk("lawgof2", at = LAWGOF, options = listOf("Yes."))
         expectState(DwarfCannon.STARTED)
         expectCarrying("mcannonrailing1_obj", RAILINGS)

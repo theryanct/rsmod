@@ -15,6 +15,9 @@ import org.rsmod.game.type.npc.NpcType
  */
 public class QuestDialogue private constructor(private val sections: Map<String, List<Node>>) {
     public sealed class Node(public val children: MutableList<Node> = mutableListOf()) {
+        /** The dialogue this node was parsed from (for cross-section `above` lookups). */
+        internal var owner: QuestDialogue? = null
+
         public class Line(public val speaker: String, public val text: String) : Node()
 
         public class Select(public val title: String) : Node()
@@ -27,6 +30,8 @@ public class QuestDialogue private constructor(private val sections: Map<String,
 
         public class Action(public val tag: String) : Node()
     }
+
+    internal fun allSections(): Collection<List<Node>> = sections.values
 
     public fun section(title: String): List<Node> =
         sections[title] ?: error("Quest dialogue has no section \"$title\".")
@@ -95,7 +100,15 @@ public class QuestDialogue private constructor(private val sections: Map<String,
                 stack.addLast(depth to node)
             }
             for (nodes in sections.values) foldStrays(nodes)
-            return QuestDialogue(sections)
+            val dialogue = QuestDialogue(sections)
+            fun own(nodes: List<Node>) {
+                for (node in nodes) {
+                    node.owner = dialogue
+                    own(node.children)
+                }
+            }
+            for (nodes in sections.values) own(nodes)
+            return dialogue
         }
 
         /**
@@ -264,9 +277,13 @@ public class QuestDialogueRunner(
             with(hooks) { onOption(picked.label) }
             // A bare `above` usually means "same as the earlier option with this label" (world:
             // Rune Mysteries "Yes, certainly."): run that option's answer if the section has one.
-            val children =
-                if (picked.isBareAbove()) sameLabelEarlier(picked)?.children ?: picked.children
-                else picked.children
+            val target = if (picked.isBareAbove()) sameLabelEarlier(picked) else null
+            if (picked.isBareAbove() && target == null && options.all { it.isBareAbove() }) {
+                // Nothing to resolve and no real option to pick instead: re-showing the menu
+                // would trap the player (playthrough runner: Sir Tiffy, Betty, Talia).
+                return Flow.Continue
+            }
+            val children = target?.children ?: picked.children
             when (runNodes(children, menuTitle = null)) {
                 Flow.End -> return Flow.End
                 Flow.Initial -> return Flow.Initial
@@ -283,7 +300,11 @@ public class QuestDialogueRunner(
         children.size == 1 &&
             (children[0] as? Node.Action)?.tag?.equals("above", ignoreCase = true) == true
 
-    /** Depth-first, the first other option labelled like [option] that has a real answer. */
+    /**
+     * Depth-first, the first other option labelled like [option] that has a real answer: in the
+     * running section first, then in every section of the same dialogue file (Wiki "above" often
+     * points at the first conversation, e.g. "Talking to Sir Tiffy ... again").
+     */
     private fun sameLabelEarlier(option: Node.Option): Node.Option? {
         fun find(nodes: List<Node>): Node.Option? {
             for (node in nodes) {
@@ -293,7 +314,10 @@ public class QuestDialogueRunner(
             }
             return null
         }
-        return find(root)
+        find(root)?.let { return it }
+        val all = option.owner?.allSections() ?: return null
+        for (nodes in all) find(nodes)?.let { return it }
+        return null
     }
 
     private suspend fun Dialogue.choose(options: List<Node.Option>, title: String?): Node.Option {
