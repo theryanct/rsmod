@@ -936,4 +936,17 @@ interface PlaythroughProbe {
      * when one of them moved [quest]'s state off the state [restore] set.
      */
     fun anyPathMoves(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): Boolean
+
+    /**
+     * [anyPathMoves] with [npc]'s Talk-to forced into [quest]'s QuestTalk conversation (whatever
+     * its wants say): the transcript sections it opened on those paths, and whether one moved
+     * [quest]'s state.
+     */
+    fun walkForced(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): ForcedWalk
 }
+
+/** What [PlaythroughProbe.walkForced] saw: (dialogue, section title) pairs, in order. */
+class ForcedWalk(
+    val sections: List<Pair<org.rsmod.content.quests.framework.QuestDialogue, String>>,
+    val moved: Boolean,
+)

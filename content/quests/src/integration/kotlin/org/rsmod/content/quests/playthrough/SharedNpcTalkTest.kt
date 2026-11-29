@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestAudit
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 
 /**
@@ -137,6 +138,183 @@ class SharedNpcTalkTest {
         }
     }
 
+    /**
+     * Ryan's rule for when a shared npc lists quest Q ("Speak about Q", or straight into Q when it
+     * is the only one): (a) Q is in progress and this npc has something for Q's current stage, or
+     * (b) this npc starts Q and Q isn't started; a completed Q only with real post-quest dialogue.
+     *
+     * For every npc with 2+ quest entries (QuestTalk.register or a quest-tagged default), each
+     * quest Q on it and each of Q's declared states (0, in-progress, complete), with every other
+     * quest complete and stats 99:
+     * - offered: a normal Talk-to lists Q in the menu or goes straight into Q;
+     * - expected: Q's conversation forced (QuestTalk.forced, a few option paths) opens a section
+     *   of Q's transcript (a `.dialogue` loaded in Q's package) that isn't small talk; at 0 it must
+     *   also start Q (a "Start the ... quest?" menu / "... is started." action in it, or a path
+     *   that moves Q's state); at complete the section must be Q's post-quest one
+     *   ("Post-quest", "... after the quest", "After completing <Q>").
+     * offered != expected fails, except at complete, where only offered-without-post-quest fails
+     * (post-quest dialogue that isn't offered is noted). A Talk-to that runs nothing (no entry
+     * wanted, no default) fails too. A quest whose conversation opens no transcript section at
+     * any state is SKIP (hand-written: audited by reading). A 4-entry menu that drops Q is noted.
+     *
+     * Baseline `shared-npc-menu-baseline.txt` (npc<TAB>quest  # PENDING <owner>), shrink-only as
+     * above. Report: .data/integ/shared-npc-menu.tsv (SHARED-NPC-MENU lines).
+     */
+    @Test
+    fun GameTestState.`a shared npc offers a quest only for a stage it has dialogue for`() {
+        realMapLocs()
+        val binds = QuestAudit.binds().filter { it.kind == QuestAudit.Kind.Npc && it.name != null }.distinct()
+        check(binds.any { it.use == "QuestTalk.default" }) { "QuestAudit has no QuestTalk binds: server not booted?" }
+        val byName = BuiltQuests.all.associateBy { it.name }
+        val entries = sortedMapOf<String, LinkedHashSet<QuestDef>>()
+        val defaultPkg = HashMap<String, String>()
+        for (bind in binds) {
+            val name = checkNotNull(bind.name)
+            val quest = bind.quest?.let(byName::get)
+            if (bind.use == "QuestTalk.default") defaultPkg[name] = bind.site.substringBeforeLast('.')
+            if ((bind.use == "QuestTalk.register" || bind.use == "QuestTalk.default") && quest != null) {
+                entries.getOrPut(name) { LinkedHashSet() } += quest
+            }
+        }
+        val filter =
+            (System.getProperty("shared.npcs") ?: System.getenv("SHARED_NPCS"))
+                ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val targets =
+            entries.filter { (name, quests) ->
+                quests.size >= 2 && (filter == null || filter.any { name.contains(it, true) })
+            }
+        val report = ArrayList<String>()
+        for ((npc, quests) in targets) {
+            val started = System.currentTimeMillis()
+            val scripts =
+                (quests.map { it.definedIn } + listOfNotNull(defaultPkg[npc])).distinct().flatMap(::packageScripts).distinct()
+            val lines = ArrayList<String>()
+            val result =
+                runCatching {
+                    runPlaythrough(
+                        Playthrough(
+                            quests.first(),
+                            scripts,
+                            listOf(PlaythroughStep.Probe("menu rules $npc") { lines += sweepNpc(npc, quests.toList()) }),
+                        )
+                    )
+                }
+            val error = result.exceptionOrNull()
+            report +=
+                if (error != null) {
+                    quests.map { "$npc\t${it.name}\tFAIL\tERROR ${error.message?.lines()?.first() ?: error}" }
+                } else {
+                    lines
+                }
+            println("SHARED-NPC-MENU time $npc ${System.currentTimeMillis() - started} ms")
+        }
+        val text = report.joinToString("\n")
+        val failing = report.filter { it.split('\t').getOrNull(2) == "FAIL" }.map { it.split('\t').take(2).joinToString("\t") }.toSet()
+        println("SHARED-NPC-MENU ${targets.size} npcs, ${report.size} npc/quest rows, ${failing.size} failed\n$text")
+        runCatching {
+            val out = File(repoRoot(), ".data/integ")
+            out.mkdirs()
+            File(out, "shared-npc-menu.tsv").writeText("npc\tquest\tresult\tdetail\n$text\n")
+        }
+        val baseline =
+            File(repoRoot(), MENU_BASELINE).takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }
+                ?.map { it.split(Regex("\\t+")).take(2).joinToString("\t") }?.toSet() ?: emptySet()
+        val ran = report.map { it.split('\t').take(2).joinToString("\t") }.toSet()
+        val newFailures = failing - baseline
+        val fixed = (baseline intersect ran) - failing
+        println("SHARED-NPC-MENU baseline: ${baseline.size} known, new=$newFailures, fixed=$fixed")
+        check(newFailures.isEmpty() && fixed.isEmpty()) {
+            "Shared npc menu: new failures $newFailures; fixed (remove from $MENU_BASELINE) $fixed\n$text"
+        }
+    }
+
+    /** One report row per quest on [npc]: OK, SKIP or FAIL with each wrong state. */
+    private fun PlaythroughProbe.sweepNpc(npc: String, quests: List<QuestDef>): List<String> {
+        for (quest in BuiltQuests.all) if (quest !in quests) runCatching { setState(quest, quest.complete) }
+        maxStats()
+        val rows = ArrayList<String>()
+        for (quest in quests) {
+            val restOn = quests.filter { it != quest }
+            val states = declaredQuestStates(quest, packageScripts(quest.definedIn))
+            val problems = ArrayList<String>()
+            val notes = ArrayList<String>()
+            var anySection = false
+            for (state in states) {
+                val restore = { setState(quest, state); restOn.forEach { setState(it, it.complete) } }
+                reset()
+                restore()
+                val dispatch = talkOnce(npc)
+                if (dispatch == null) {
+                    notes += "$state: no Talk-to"
+                    continue
+                }
+                val offered =
+                    quest.name in dispatch.offered || (dispatch.offered.isEmpty() && dispatch.ran == quest.name)
+                if (dispatch.offered.isEmpty() && dispatch.ran == null) problems += "$state: Talk-to runs nothing"
+                val truncated = dispatch.offered.size >= MENU_MAX && quest.name !in dispatch.offered
+                val walk = walkForced(npc, quest, if (state == 0) START_PATHS else STAGE_PATHS, restore)
+                val own =
+                    walk.sections.filter { (d, _) ->
+                        d.origin == quest.definedIn || d.origin.startsWith(quest.definedIn + ".")
+                    }
+                if (own.isNotEmpty()) anySection = true
+                val stage = own.filter { (_, title) -> !isSmallTalk(title) && !isPostQuest(quest, title) }
+                val expected =
+                    when {
+                        state == 0 ->
+                            stage.isNotEmpty() &&
+                                (walk.moved || stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) })
+                        state >= quest.complete -> own.any { (_, title) -> isPostQuest(quest, title) }
+                        else -> stage.isNotEmpty()
+                    }
+                val seen = own.map { it.second }.distinct().take(3).joinToString(" | ").ifEmpty { "no section" }
+                when {
+                    offered == expected -> {}
+                    state >= quest.complete && !offered -> notes += "$state: post-quest not offered"
+                    truncated && expected -> notes += "$state: menu full, dropped"
+                    offered -> problems += "$state: offered, nothing for it ($seen)"
+                    else -> problems += "$state: hidden, has '$seen'"
+                }
+            }
+            val tag = "$npc\t${quest.name}"
+            rows +=
+                when {
+                    !anySection && problems.none { it.endsWith("runs nothing") } ->
+                        "$tag\tSKIP\tno transcript section at any state (hand-written; audit by reading)"
+                    problems.isNotEmpty() -> "$tag\tFAIL\t${problems.joinToString("; ")}"
+                    else -> "$tag\tOK\t${states.size} states" + notes.joinToString("") { "; $it" }
+                }
+        }
+        return rows
+    }
+
+    private fun isSmallTalk(title: String): Boolean = SMALL_TALK.containsMatchIn(title.lowercase())
+
+    /** Q's own post-quest section: generic ("Post-quest", "after the quest") or naming Q itself. */
+    private fun isPostQuest(quest: QuestDef, title: String): Boolean {
+        val t = title.lowercase()
+        if (POST_GENERIC.containsMatchIn(t)) return true
+        val rest = POST_NAMED.find(t)?.groupValues?.get(2) ?: return false
+        val name = quest.name.lowercase().removePrefix("the ")
+        return rest.startsWith("the quest") || rest.startsWith("quest") || name in rest
+    }
+
+    /** A "Start the <Q> quest?" menu or a "<Q> is started." action anywhere under [nodes]. */
+    private fun startsQuest(quest: QuestDef, nodes: List<QuestDialogue.Node>): Boolean {
+        val name = quest.name.lowercase()
+        for (node in nodes) {
+            val hit =
+                when (node) {
+                    is QuestDialogue.Node.Select -> node.title.lowercase().let { it.startsWith("start ") && "quest" in it }
+                    is QuestDialogue.Node.Action -> node.tag.lowercase().let { "started" in it && (name in it || "quest" in it) }
+                    else -> false
+                }
+            if (hit || startsQuest(quest, node.children)) return true
+        }
+        return false
+    }
+
     /** The report line for [target]: its first failure, else OK. */
     private fun PlaythroughProbe.checkNpc(
         target: Shared,
@@ -243,6 +421,20 @@ class SharedNpcTalkTest {
 
     private companion object {
         const val BASELINE = "content/quests/src/integration/resources/shared-npc-talk-baseline.txt"
+        const val MENU_BASELINE = "content/quests/src/integration/resources/shared-npc-menu-baseline.txt"
+
+        /** QuestTalk's menu holds this many quests. */
+        const val MENU_MAX = 4
+
+        /** Forced option paths walked at state 0 (to see the start) and at a later stage. */
+        const val START_PATHS = 20
+        const val STAGE_PATHS = 4
+
+        val SMALL_TALK =
+            Regex("standard dialogue|^standard|small ?talk|general dialogue|^general|trad(e|es|ing|er)\\b|shop|generic")
+        val POST_GENERIC =
+            Regex("post[- ]?quest|after (the )?quest\\b|quest complet|\\(completed\\)|after quest completion")
+        val POST_NAMED = Regex("after (finishing|completing|having completed|the completion of|completion of) (.+)")
 
         /** Option paths walked per default per state to find one that moves the quest. */
         const val MAX_PATHS = 25

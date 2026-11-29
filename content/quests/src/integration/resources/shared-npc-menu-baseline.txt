@@ -1,0 +1,2 @@
+# SharedNpcTalkTest menu-rule known failures: npc<TAB>quest  # PENDING <owner> (tools/quest-check/quest_owners.tsv).
+# Only shrinks: remove a row once it passes (fix the quest's QuestTalk wants to Ryan's rule).

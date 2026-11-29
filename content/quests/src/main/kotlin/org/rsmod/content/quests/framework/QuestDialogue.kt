@@ -13,7 +13,12 @@ import org.rsmod.game.type.npc.NpcType
  * Each section ("Starting off", "Talking to the Cook again", ...) is a list of nodes; option and
  * condition nodes own the deeper nodes that follow them.
  */
-public class QuestDialogue private constructor(private val sections: Map<String, List<Node>>) {
+public class QuestDialogue
+private constructor(
+    private val sections: Map<String, List<Node>>,
+    /** The package of the class it was [load]ed next to ("" when parsed directly). */
+    public val origin: String = "",
+) {
     public sealed class Node(public val children: MutableList<Node> = mutableListOf()) {
         /** The dialogue this node was parsed from (for cross-section `above` lookups). */
         internal var owner: QuestDialogue? = null
@@ -33,8 +38,13 @@ public class QuestDialogue private constructor(private val sections: Map<String,
 
     internal fun allSections(): Collection<List<Node>> = sections.values
 
-    public fun section(title: String): List<Node> =
-        sections[title] ?: error("Quest dialogue has no section \"$title\".")
+    public fun section(title: String): List<Node> {
+        recorder?.invoke(this, title)
+        return sections[title] ?: error("Quest dialogue has no section \"$title\".")
+    }
+
+    /** [title]'s nodes without recording a lookup (null when there is no such section). */
+    public fun peek(title: String): List<Node>? = sections[title]
 
     /**
      * The nodes under [section]'s first option labelled [option] (searched depth-first), for when
@@ -53,6 +63,12 @@ public class QuestDialogue private constructor(private val sections: Map<String,
     }
 
     public companion object {
+        /**
+         * Test-only (SharedNpcTalkTest): called with (dialogue, title) each time a [section] is
+         * looked up to be played. Recording only; null outside that test.
+         */
+        @Volatile public var recorder: ((QuestDialogue, String) -> Unit)? = null
+
         /** Loads `<name>.dialogue` from [anchor]'s resource package. */
         public fun load(anchor: Class<*>, name: String): QuestDialogue {
             val input =
@@ -60,10 +76,10 @@ public class QuestDialogue private constructor(private val sections: Map<String,
                     "$name.dialogue not found next to ${anchor.name}"
                 }
             val lines = input.bufferedReader().use { it.readLines() }
-            return parse(lines)
+            return parse(lines, anchor.packageName)
         }
 
-        internal fun parse(lines: List<String>): QuestDialogue {
+        internal fun parse(lines: List<String>, origin: String = ""): QuestDialogue {
             val sections = LinkedHashMap<String, MutableList<Node>>()
             var current: MutableList<Node>? = null
             // Stack of (depth, node) for attaching children to the nearest shallower node.
@@ -101,7 +117,7 @@ public class QuestDialogue private constructor(private val sections: Map<String,
             }
             for (nodes in sections.values) hoistSelectOptions(nodes)
             for (nodes in sections.values) foldStrays(nodes)
-            val dialogue = QuestDialogue(sections)
+            val dialogue = QuestDialogue(sections, origin)
             fun own(nodes: List<Node>) {
                 for (node in nodes) {
                     node.owner = dialogue
