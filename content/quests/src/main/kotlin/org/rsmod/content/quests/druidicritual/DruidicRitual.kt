@@ -2,13 +2,17 @@ package org.rsmod.content.quests.druidicritual
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -74,8 +78,45 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
                 statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
                 completeQuest(DRUIDIC_RITUAL)
             }
-            else ->
-                startDialogue(npc) { chatNpc(happy, "May Guthix guide your herblore, friend.") }
+            else -> startDialogue(npc) { kaqemeexAfter() }
+        }
+    }
+
+    /** Transcript:Kaqemeex "After Druidic Ritual"; the skillcape option is content/other/skillcapes. */
+    private suspend fun Dialogue.kaqemeexAfter() {
+        chatPlayer(neutral, "Hello there.")
+        chatNpc(happy, "Hello again. How is the Herblore going?")
+        val cape = skillcapeOption(player, stats.herblore) ?: return
+        val picked =
+            if (player.statBase(stats.herblore) >= stats.herblore.maxLevel) {
+                choice3("Very well, thank you.", 1, "Can you explain the fundamentals again?", 2, cape, 4)
+            } else {
+                choice4(
+                    "Very well, thank you.",
+                    1,
+                    "Can you explain the fundamentals again?",
+                    2,
+                    "I need more practice at it...",
+                    3,
+                    cape,
+                    4,
+                )
+            }
+        when (picked) {
+            1 -> {
+                chatPlayer(happy, "Very well, thank you.")
+                chatNpc(happy, "That is good to hear.")
+            }
+            2 -> {
+                chatPlayer(quiz, "Can you explain the fundamentals again?")
+                for (line in FUNDAMENTALS) chatNpc(neutral, line)
+                chatPlayer(happy, "Thanks for your help.")
+            }
+            3 -> {
+                chatPlayer(sad, "I need more practice at it...")
+                chatNpc(neutral, "Persistence is key to success.")
+            }
+            else -> skillcapeTalk(stats.herblore)
         }
     }
 
@@ -118,6 +159,21 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
         private const val MEATS_GIVEN = 3
         private const val RECOMMENDED_COMBAT = 10
         private const val HERBLORE_XP = 250.0
+        private val FUNDAMENTALS =
+            listOf(
+                "Indeed I will...",
+                "Herblore is the skill of working with herbs and other ingredients, to make useful potions and poison.",
+                "First you will need a vial, which can be found or made with the crafting skill.",
+                "Then you must gather the herbs needed to make the potion you want.",
+                "You must fill your vial with water and add the ingredients you need. There are normally 2 ingredients to each type of potion.",
+                "Bear in mind, you must first clean each herb before you can use it.",
+                "You may also have to grind some ingredients before you can use them. You will need a pestle and mortar in order to do this.",
+                "Herbs can be found on the ground, and are also dropped by some monsters when you kill them.",
+                "Let's try an example Attack potion: The first ingredient is Guam leaf; the next is Eye of Newt.",
+                "Mix these in your water-filled vial, and you will produce an Attack potion. Drink this potion to increase your Attack level.",
+                "Different potions also require different Herblore levels before you can make them.",
+                "Good luck with your Herblore practices, and a good day to you.",
+            )
         private const val COMBAT_WARNING =
             "Before starting this quest, be aware that your combat level is lower than the " +
                 "recommended level of 10."

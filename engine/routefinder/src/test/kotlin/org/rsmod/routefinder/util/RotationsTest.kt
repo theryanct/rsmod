@@ -58,4 +58,12 @@ class RotationsTest {
         assertEquals(EAST, rotate(angle = 2, WEST))
         assertEquals(SOUTH, rotate(angle = 3, WEST))
     }
+
+    /** Varrock's fai_varrock_stairs_top (forceapproach 30, angle 3): only the west side stays open. */
+    @Test
+    fun `rotate ignores bits above the four directions`() {
+        assertEquals(NORTH or EAST or SOUTH, rotate(angle = 3, 30))
+        assertEquals(EAST or SOUTH or WEST, rotate(angle = 0, 30))
+        assertEquals(rotate(angle = 1, 14), rotate(angle = 1, 30))
+    }
 }

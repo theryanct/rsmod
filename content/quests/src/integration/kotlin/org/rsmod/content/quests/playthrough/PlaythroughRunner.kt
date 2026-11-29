@@ -28,6 +28,7 @@ import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /** A playthrough step failed; the message names the quest, the step and what happened. */
 class PlaythroughFailure(message: String) : AssertionError(message)
@@ -244,7 +245,7 @@ class PlaythroughRunner(
         }
         val op = interactionOp(slot)
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
-        approach(loc.coords, loc.width, loc.length)
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         beginAction()
         with(scope) {
             when (slot) {
@@ -285,7 +286,7 @@ class PlaythroughRunner(
                 components.inv_items,
                 slot,
             )
-        approach(loc.coords, loc.width, loc.length)
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
         drive(step.options, step.expectDialogue) {
@@ -592,7 +593,14 @@ class PlaythroughRunner(
     }
 
     /** Teleports next to the target (a free tile around its footprint) and lets it settle. */
-    private fun approach(target: CoordGrid, width: Int, length: Int) {
+    private fun approach(
+        target: CoordGrid,
+        width: Int,
+        length: Int,
+        angle: Int = 0,
+        shape: Int = -1,
+        blockAccess: Int = 0,
+    ) {
         val ring =
             (1..2).asSequence().flatMap { gap ->
                 sequence {
@@ -606,7 +614,26 @@ class PlaythroughRunner(
                     }
                 }
             }
-        val dest = ring.firstOrNull(::isWalkable) ?: target
+        // A walkable tile across a wall can't use the target ("I can't reach that!": Jorral,
+        // Gertrude, the trip hammer): prefer a tile the engine's own reach check accepts.
+        val walkable = ring.filter(::isWalkable).toList()
+        val dest =
+            walkable.firstOrNull { tile ->
+                ReachStrategy.reached(
+                    flags = deps.collision,
+                    level = target.level,
+                    srcX = tile.x,
+                    srcZ = tile.z,
+                    destX = target.x,
+                    destZ = target.z,
+                    destWidth = width,
+                    destLength = length,
+                    srcSize = 1,
+                    locAngle = angle,
+                    locShape = shape,
+                    blockAccessFlags = blockAccess,
+                )
+            } ?: walkable.firstOrNull() ?: target
         with(scope) { player.teleport(dest) }
         scope.advance()
     }

@@ -107,6 +107,10 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) {
     }
 
     private fun equip(player: Player, type: UnpackedObjType): HeldEquipResult {
+        if (type.isGoblinMail()) {
+            return HeldEquipResult.Fail.Unwearable(GOBLIN_MAIL_MESSAGE)
+        }
+
         val statRequirements =
             type.statRequirements().filter { player.statBase(it.stat) < it.level }
         if (statRequirements.isNotEmpty()) {
@@ -170,10 +174,22 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) {
 
     private data class StatRequirement(val stat: StatType, val level: Int)
 
+    /**
+     * Goblin mail in every colour (goblin_armour, _orange, _darkblue, _red, _black, _yellow,
+     * _green, _purple, _pink, _white) has "Wear" but is too small for humans (OSRS Wiki "Goblin
+     * mail"). Matched by name so new colours are covered without hashed refs.
+     */
+    private fun UnpackedObjType.isGoblinMail(): Boolean {
+        val name = internalName ?: return false
+        return name == "goblin_armour" || name.startsWith("goblin_armour_")
+    }
+
     private fun UnpackedObjType.isTwoHanded(): Boolean =
         wearpos2 == Wearpos.LeftHand.slot || wearpos3 == Wearpos.LeftHand.slot
 
     private companion object {
+        // Authored: the Wiki gives no exact message for wearing goblin mail; this is the in-game line.
+        private const val GOBLIN_MAIL_MESSAGE = "That armour is too small for a human."
         private const val DEFAULT_STAT_MESSAGE1 = "You need to have {skill1} level of {level1}."
 
         private const val DEFAULT_STAT_MESSAGE2 =

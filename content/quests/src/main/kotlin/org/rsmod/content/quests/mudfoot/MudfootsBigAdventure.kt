@@ -1,9 +1,11 @@
 package org.rsmod.content.quests.mudfoot
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -16,6 +18,8 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -77,9 +81,7 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, MbaNpcs.harlan, MUDFOOT, wants = { state < COMPLETE }) { talkHarlan(it) }
-            default(npcTypes, MbaNpcs.harlan) {
-                startDialogue(it) { chatNpc(happy, "Hello again, adventurer. Stay safe out there.") } // Authored.
-            }
+            default(npcTypes, MbaNpcs.harlan) { startDialogue(it) { harlanAfter() } }
         }
         onNpcOpLabel(npcTypes, MbaNpcs.harlan, "Claim-weapons") { claimWeapons() }
         // Mudfoot's and the outlaws' multinpcs have no ops of their own.
@@ -93,6 +95,41 @@ constructor(
         onOpNpc1(MbaNpcs.outlaw_graveyard) { fight(WARRIOR, it.npc) }
         onEvent<NpcKilledEvent> { outlawKilled(this) }
         onPlayerLogout { removeFollower(player) }
+    }
+
+    /**
+     * Captain Harlan after the quest (Transcript:Captain Harlan, standard dialogue, subsequent
+     * times): the guards question, his cape (content/other/skillcapes) and goodbye. The combat
+     * advice tree is not ported; weapons are on his Claim-weapons op.
+     */
+    private suspend fun Dialogue.harlanAfter() {
+        chatNpc(happy, "Hello again, adventurer, Is there anything I can do for you?")
+        val cape = skillcapeOption(player, stats.defence) ?: "About that cape you're wearing..."
+        val picked =
+            choice3("If you lead the Lumbridge Guard, where are the other guards?", 1, cape, 2, "I'd better be off.", 3)
+        when (picked) {
+            1 -> {
+                chatPlayer(quiz, "If you lead the Lumbridge Guard, where are the other guards?")
+                chatNpc(
+                    neutral,
+                    "Ah, well, with Lumbridge being a fairly peaceful town, the King requested the " +
+                        "Duke send all able bodies up to help in Varrock instead. They have much " +
+                        "greater need for guards up there.",
+                )
+                chatPlayer(quiz, "So it's just you? Does that not cause any problems at all?")
+                chatNpc(
+                    neutral,
+                    "Well, like I say, this is a mostly peaceful town, so we don't have too many " +
+                        "issues... though I suppose it is true that one or two problems do crop up " +
+                        "from time to time...",
+                )
+            }
+            2 -> skillcapeTalk(stats.defence)
+            else -> {
+                chatPlayer(neutral, "I'd better be off.")
+                chatNpc(happy, "Until next time, adventurer.")
+            }
+        }
     }
 
     private val ProtectedAccess.state: Int

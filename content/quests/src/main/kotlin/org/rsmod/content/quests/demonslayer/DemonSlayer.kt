@@ -130,9 +130,13 @@ constructor(
                     ),
                 options =
                     mapOf(
+                        // Paying Aris starts the quest (and rolls the words the vision recites):
+                        // the start no longer waits for the last menu, which players often leave.
+                        "Yes." to { start(announce = false) },
                         "What is the magical incantation?" to { tell = true },
                         "Okay, thanks. I'll do my best to stop the demon." to { start() },
                     ),
+                rewrites = { text -> withWords(text) },
             )
         val section =
             when {
@@ -145,15 +149,27 @@ constructor(
         if (tell && state in STARTED..SWORD) tellIncantation()
     }
 
-    private fun ProtectedAccess.start() {
-        if (state != 0) return
+    /** The transcript's "[word 1]".."[word 5]" placeholders as this player's incantation. */
+    private fun ProtectedAccess.withWords(text: String): String {
+        if (!text.contains("[word ") || state == 0) return text
+        val words = incantation()
+        return WORD_PLACEHOLDER.replace(text) { m ->
+            words.getOrNull(m.groupValues[1].toInt() - 1) ?: m.value
+        }
+    }
+
+    private fun ProtectedAccess.start(announce: Boolean = true) {
+        if (state != 0) {
+            if (announce && state in STARTED..SWORD) tellIncantation()
+            return
+        }
         if (carries(DsObjs.coins)) invDel(inv, DsObjs.coins)
         val order = WORDS.indices.shuffled()
         for ((slot, varbit) in DsVarBits.incantation.withIndex()) {
             VarPlayerIntMapSetter.set(player, varbit, order[slot])
         }
         player.setQuestState(DEMON_SLAYER, STARTED)
-        tellIncantation()
+        if (announce) tellIncantation()
     }
 
     /* Sir Prysin and the keys */
@@ -284,7 +300,10 @@ constructor(
         val hooks =
             SimpleQuestHooks(
                 options = mapOf("I'll get the bones for you." to { asked = true }),
-                rewrites = { it.replace("[X]", handed.toString()) },
+                rewrites = {
+                    val left = (BONES_NEEDED - player.vars[DsVarps.traiborn_bones]).coerceAtLeast(0)
+                    it.replace("[X]", handed.toString()).replace("[25-X]", left.toString())
+                },
             )
         val carried = invTotal(inv, DsObjs.bones)
         val section =
@@ -423,6 +442,7 @@ constructor(
         private const val WEAKENED_TICKS = 100
 
         val WORDS = listOf("Carlem", "Aber", "Camerinthum", "Purchai", "Gabindo")
+        private val WORD_PLACEHOLDER = Regex("""\[word ([1-5])]""")
 
         private val ALTAR = CoordGrid(3227, 3369, 0)
         private val CAMERA = CoordGrid(3227, 3361, 0)
