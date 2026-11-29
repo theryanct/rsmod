@@ -9,6 +9,11 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
+import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onApLoc2
+import org.rsmod.api.script.onApLoc3
+import org.rsmod.api.script.onApLoc4
+import org.rsmod.api.script.onApLoc5
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -65,6 +70,30 @@ public fun ScriptContext.onLocOpLabel(
         3 -> onOpLoc3(loc) { action(it.loc) }
         4 -> onOpLoc4(loc) { action(it.loc) }
         5 -> onOpLoc5(loc) { action(it.loc) }
+        else -> return false
+    }
+    return true
+}
+
+/**
+ * The ap twin of [onLocOpLabel]: runs [action] from up to [range] tiles with line of sight, for a
+ * loc the player can see but whose walk reach always fails ("I can't reach that!": wall fungi,
+ * crates stacked against a wall; reach sweep SEE-NOT-REACH rows). Bind it next to the op bind.
+ */
+public fun ScriptContext.onLocApLabel(
+    locTypes: LocTypeList,
+    loc: LocType,
+    label: String,
+    range: Int = 1,
+    action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
+): Boolean {
+    val slot = locTypes[loc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+    when (slot) {
+        1 -> onApLoc1(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
+        2 -> onApLoc2(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
+        3 -> onApLoc3(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
+        4 -> onApLoc4(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
+        5 -> onApLoc5(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         else -> return false
     }
     return true
