@@ -215,11 +215,12 @@ constructor(
 
     private suspend fun ProtectedAccess.inspectGenerator() {
         val nodes = section("Inspecting the steam generator")
-        if (sub(TftVarBits.electricity) < TftSub.GEN_INSPECTED) {
-            player.setSub(TftVarBits.electricity, TftSub.GEN_INSPECTED)
-        }
         if (!carries(TftObjs.crank)) {
             startDialogue { play(SimpleQuestHooks(), nodes.subList(0, 1)) }
+            // Seen (not closed part-way): the generator now offers Start.
+            if (sub(TftVarBits.electricity) < TftSub.GEN_INSPECTED) {
+                player.setSub(TftVarBits.electricity, TftSub.GEN_INSPECTED)
+            }
             return
         }
         startDialogue { play(generatorHooks(), nodes) }
@@ -227,9 +228,6 @@ constructor(
 
     private suspend fun ProtectedAccess.startGenerator() {
         if (sub(TftVarBits.electricity) >= TftSub.GEN_STARTED) return
-        if (sub(TftVarBits.electricity) < TftSub.GEN_INSPECTED) {
-            player.setSub(TftVarBits.electricity, TftSub.GEN_INSPECTED)
-        }
         val nodes = section("Inspecting the steam generator")
         if (!carries(TftObjs.crank)) {
             startDialogue { play(SimpleQuestHooks(), nodes.subList(0, 1)) }
@@ -545,20 +543,18 @@ constructor(
             return
         }
         val nodes = section("Inspecting the refinery")
+        var warned = state >= TftSub.REFINERY_DIRTY
         val hooks =
             TftHooks(
                 boxes =
                     mapOf(
                         boxText("Inspecting the refinery", 1) to {
-                            if (sub(TftVarBits.refinery) < TftSub.REFINERY_DIRTY) {
-                                player.setSub(TftVarBits.refinery, TftSub.REFINERY_DIRTY)
-                            }
+                            warned = true
                             false
                         },
                         boxText("Inspecting the refinery", 2) to { pour(this, fluid) },
                     )
             )
-        if (state < TftSub.REFINERY_INSPECTED) player.setSub(TftVarBits.refinery, TftSub.REFINERY_INSPECTED)
         val start =
             when {
                 state == TftSub.REFINERY_DIRTY -> {
@@ -570,6 +566,10 @@ constructor(
                 else -> nodes
             }
         startDialogue { play(hooks, start) }
+        // Only a dialogue that ran to its end moves the refinery on (a close part-way repeats it).
+        val now = sub(TftVarBits.refinery)
+        val next = if (warned) TftSub.REFINERY_DIRTY else TftSub.REFINERY_INSPECTED
+        if (now < next) player.setSub(TftVarBits.refinery, next)
     }
 
     /** Pours [fluid] (or the first carried one); `true` when the Wiki box was replaced. */
