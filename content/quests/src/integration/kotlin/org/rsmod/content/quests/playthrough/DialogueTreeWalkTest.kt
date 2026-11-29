@@ -1,15 +1,12 @@
 package org.rsmod.content.quests.playthrough
 
 import java.io.File
-import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
-import org.rsmod.content.quests.framework.QuestDef
-import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Quest definition of done #4 for every built quest: at each quest state, every option branch of
