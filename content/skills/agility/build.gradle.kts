@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.content.other.skillcapes)
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)

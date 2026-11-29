@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -129,7 +130,7 @@ class AgilityCourseRunnerTest {
         val types = cacheLocs(this)
         val ids = locIdsByName(this)
         val top = checkNotNull(cacheTypes.objs.values.firstOrNull { it.internalName == "agility_pyramid_gold_pyramid" })
-        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
             PyramidRun(this, map, mapLocs, types) { ids[it] }.climb(top.id)
         }
     }
@@ -141,7 +142,7 @@ class AgilityCourseRunnerTest {
         val map = collision
         val types = cacheLocs(this)
         val ids = locIdsByName(this)
-        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
             PyramidRun(this, map, mapLocs, types) { ids[it] }.stoneBlockFall()
         }
     }
@@ -153,7 +154,7 @@ class AgilityCourseRunnerTest {
         val map = collision
         val types = cacheLocs(this)
         val ids = locIdsByName(this)
-        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
             PyramidRun(this, map, mapLocs, types) { ids[it] }.blockPush()
         }
     }
@@ -629,6 +630,7 @@ private class PyramidRun(
                 var expectedXp = 0.0
                 var obstaclesDone = 0
                 var tilts = 0
+                var topTaken = false
                 var lastGroup: List<String>? = null
                 for (row in rows) {
                     when (row[0]) {
@@ -644,6 +646,13 @@ private class PyramidRun(
                             val group = listOf(row[4], row[6], row[7])
                             if (group == lastGroup) continue
                             lastGroup = group
+                            // The climbing rocks are beside the top steps' landing, before the last
+                            // stone block and jump round to the doorway (Wiki "Pyramid top").
+                            if (tile(row[2]) == TOP_JUMP) {
+                                op("agility_pyramid_wall_rocks", TOP_ROCKS)
+                                waitFor("climbing rocks") { isIdle() && player.inv.objs.any { it?.id == topObj } }
+                                topTaken = true
+                            }
                             tilts += cross(row)
                             expectedXp += row[3].toDouble()
                             obstaclesDone++
@@ -652,10 +661,9 @@ private class PyramidRun(
                 }
                 expectedXp += tilts * STONE_BLOCK_XP
                 check(tilts == STONE_BLOCKS) { "PYRAMID: crossed $tilts stone blocks, expected $STONE_BLOCKS.\n$log" }
-                // Top: the climbing rocks give the pyramid top and the lap bonus (capped 1,000 at 99).
-                events.clear()
-                op("agility_pyramid_wall_rocks", TOP_ROCKS)
-                waitFor("climbing rocks") { isIdle() && player.inv.objs.any { it?.id == topObj } }
+                // The climbing rocks gave the pyramid top and the lap bonus (capped 1,000 at 99).
+                check(topTaken) { "PYRAMID: never reached the climbing rocks.
+$log" }
                 expectedXp += LAP_BONUS_AT_99
                 val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
                 say("TOP: $obstaclesDone obstacles + $tilts stone blocks + bonus: $gained xp (expected $expectedXp)")
@@ -877,6 +885,7 @@ private class PyramidRun(
         const val STONE_BLOCK_XP = 12.0
         const val LAP_BONUS_AT_99 = 1000.0
         val TOP_ROCKS = CoordGrid(3043, 4697, 3)
+        val TOP_JUMP = CoordGrid(3046, 4697, 3)
         val TOP_DOOR = CoordGrid(3045, 4696, 3)
         val BOTTOM = CoordGrid(3364, 2829, 0)
         val EAST_BLOCK_WALKWAY = CoordGrid(3374, 2847, 1)
