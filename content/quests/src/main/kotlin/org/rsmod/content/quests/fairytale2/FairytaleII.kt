@@ -7,7 +7,6 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.farmingLvl
-import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -485,7 +484,8 @@ constructor(
             mes("You can't find anything worth taking from the Godfather.")
             return
         }
-        if (player.thievingLvl < THIEVING_LEVEL) {
+        // Wiki: Thieving 40, not boostable.
+        if (statBase(stats.thieving) < THIEVING_LEVEL) {
             // authored: the standard Thieving level message
             mes("You need a Thieving level of $THIEVING_LEVEL to pick the Godfather's pocket.")
             return

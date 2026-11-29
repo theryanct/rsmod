@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -14,6 +15,8 @@ import org.rsmod.content.quests.fairytale2.FairytaleII
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.travel.fairyrings.FairyRingScript
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.type.timer.TimerType
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 
@@ -79,6 +82,9 @@ class FairytaleIIPlaythroughTest {
 
                 // AIR, DLR, DJQ, AJS with the certificate: the Fairy Resistance Hideout.
                 toHideout("fairyring_homehub", ZANARIS_RING)
+                // Logged out in the hideout: back in it.
+                relog()
+                expectNear(HIDEOUT_RING)
                 talk("fairy_nuff", at = NUFF)
                 expectState(FairytaleII.MET_NUFF)
                 expectVarbit("fairy_godfather_check", 2)
@@ -93,6 +99,10 @@ class FairytaleIIPlaythroughTest {
 
                 // The secateurs to Fairy Nuff.
                 toHideout("fairyring_homehub", ZANARIS_RING)
+                // Interruption: closed before the hand-over box, Nuff still wants them.
+                talkAndClose("fairy_nuff", closeAfter = 2, at = NUFF)
+                expectState(FairytaleII.SECATEURS)
+                expectCarrying("fairy_queen_secateurs2")
                 talk("fairy_nuff", at = NUFF)
                 expectState(FairytaleII.SECATEURS_GIVEN)
                 expectNotCarrying("fairy_queen_secateurs2")
@@ -129,7 +139,18 @@ class FairytaleIIPlaythroughTest {
                 expectCarrying("3dosemagicess")
                 talk("fairy_nuff", at = NUFF)
 
-                // A dose on the Queen: she wakes; the lamp.
+                // A dose on the Queen: she wakes; the lamp. Closed mid-scene first: the dose and the
+                // stage commit together at the lamp, so nothing is used up.
+                useOnLoc(
+                    "3dosemagicess",
+                    "fairy2_stretcher_queen2",
+                    near = STRETCHER,
+                    expectDialogue = true,
+                    closeAt = CloseAt.AfterPages(3),
+                )
+                expectState(FairytaleII.INGREDIENTS)
+                expectCarrying("3dosemagicess")
+                expectNotCarrying("twocats_rewardlamp")
                 useOnLoc("3dosemagicess", "fairy2_stretcher_queen2", near = STRETCHER, expectDialogue = true)
                 expectComplete()
                 expectCarrying("2dosemagicess")
@@ -176,6 +197,23 @@ class FairytaleIIPlaythroughTest {
         }
     }
 
+    /** The cosmic plane's star flower grows from the timer CKP starts (the runner spawns its own). */
+    @Test
+    fun GameTestState.`a star flower grows on the cosmic plane`() {
+        resetQuestTalk()
+        runInjectedGameTest(GrowDeps::class, null, FairytaleII::class) { deps ->
+            player.teleport(CKP_RING)
+            // timer.sym 65590: the soft timer the CKP dial starts (2-5 minutes; 1 tick here).
+            player.softTimer(TimerType(STARFLOWER_TIMER, "fairy2_starflower"), 1)
+            advance(ticks = 3)
+            val type = PlaythroughNames.npc("fairy2_starflower_fullgrown")
+            val grown = deps.npcs.any { it.type.id == type && it.coords == FairytaleII.STARFLOWER_SPOT }
+            assertTrue(grown, "no star flower at ${FairytaleII.STARFLOWER_SPOT}")
+        }
+    }
+
+    class GrowDeps @Inject constructor(val npcs: NpcList)
+
     class MigrationDeps @Inject constructor(private val varbits: VarBitTypeList) {
         fun varbit(name: String) = varbits.types.getValue(PlaythroughNames.varbit(name))
     }
@@ -207,6 +245,7 @@ class FairytaleIIPlaythroughTest {
 
     private companion object {
         const val QUEST = "Ask about the quest."
+        const val STARFLOWER_TIMER = 65590
         const val DIAL1 = "ADCB"
         const val DIAL2 = "ILKJ"
         const val DIAL3 = "PSRQ"
