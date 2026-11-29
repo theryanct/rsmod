@@ -1,0 +1,52 @@
+# Generated from the OSRS Wiki page "Transcript:Gnosi" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello. What do you do here?
+1	line	Gnosi	My name is Gnosi. I am here to assist the Varrock Museum in their research.
+1	line	Player	I didn't know the Varrock Museum was familiar with this continent. What research are you conducting?
+1	line	Gnosi	We're studying the history of the region, origins of the lizardmen and how it all connects to Xeric.
+1	line	Gnosi	We've wanted to study this place for a while, but haven't been able to explore due to lizardmen blocking the way.
+1	line	Gnosi	But now that the Shayzien Army have cleared the path and discovered the Chambers of Xeric in the process, there is much to explore!
+1	select	Select an option
+1	option	Who is Xeric?
+2	line	Player	Who is Xeric?
+2	line	Gnosi	Xeric was an incredibly powerful dark mage. He ruled Great Kourend for ten decades.
+2	line	Gnosi	If you'd like to find out more you should visit the Historical Archive at the Grand Library.
+2	action	other
+1	option	What are the Chambers of Xeric?
+2	line	Player	What are the Chambers of Xeric?
+2	line	Gnosi	At the summit of this mountain we've found an ancient temple and a vast network of caves that we believe were formed by Xeric and his followers.
+2	line	Gnosi	The discovery of the Chambers tells us Xeric invested significant time and resources here, yet it was never documented.
+2	line	Gnosi	While much of Kourend's history under Xeric remains unknown, it is very surprising to discover such a huge area that was previously undiscovered to us.
+2	select	Select an option
+2	option	Can I explore the Chambers?
+3	line	Player	Can I explore the Chambers?
+3	line	Gnosi	Of course, though be careful. The dangers of the Chambers of Xeric are as yet unknown. You should take a strong group of companions with you.
+3	action	other
+2	option	What do you think Xeric used this area for?
+3	line	Player	What do you think Xeric used this area for?
+3	line	Gnosi	When he ruled Kourend, we know Xeric performed experiments on the living, using power drawn from the Dark Altar. After he was overthrown, he would have needed a new source of power.
+3	cond	If the player has not completed Tale of the Righteous:
+4	line	Gnosi	We believe he came here to seek it. Xeric would also have required a source of many creatures for these experiments, and the Chambers certainly contain many of those!
+4	line	Gnosi	He must have also had some form of teleportation in order to reach the temple unnoticed.
+4	line	Gnosi	With time and careful study we will uncover these secrets and be able to answer these questions.
+3	cond	If the player has completed Tale of the Righteous:
+4	line	Gnosi	We believe this altar is that source. It seems to act as an amplifier for the Dark Altar.
+4	line	Gnosi	As for what he used the Chambers for, that we still don't know. There's a lot of creatures in the Chambers. Maybe he used them in his experiments.
+3	action	other
+2	option	Who is Xeric?
+3	action	above
+2	option	Goodbye
+3	action	below
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	other
+0	section	After completion of Tale of the Righteous
+1	line	Player	Hello. How's it going?
+1	line	Gnosi	The discovery of this cave could change everything. We might finally be able to discover the link between the lizardmen, the Chambers of Xeric and Xeric himself.
+1	select	Select an option
+1	option	Who is Xeric?
+2	action	above
+1	option	What are the Chambers of Xeric?
+2	action	above
+1	option	Goodbye.
+2	action	above

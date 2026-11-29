@@ -1,0 +1,25 @@
+# Generated from the OSRS Wiki page "Transcript:Archeio" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Archeio	Hello. Would you like to visit the Library Historical Archive? We've recently opened the archive to visitors.
+1	option	Yes please!
+2	line	Player	Yes please!
+2	action	end
+1	option	No thanks
+2	line	Player	No thanks.
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Archeio	I am Archeio, guardian of the Library Historical Archive. I grant both visitors and staff access to the archive.
+2	line	Archeio	Would you like me to teleport you there now?
+2	option	Yes please!
+3	action	above
+2	option	No thanks
+3	action	above
+1	option	Tell me more about this archive.
+2	line	Player	Tell me more about this archive.
+2	line	Archeio	The Library Historical Archive stores our most ancient and precious texts. You can find out much more about Great Kourend and our key historical events there.
+2	line	Archeio	Would you like me to teleport you there now?
+2	option	Yes please!
+3	action	above
+2	option	No thanks
+3	action	above

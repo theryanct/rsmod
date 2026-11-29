@@ -147,6 +147,14 @@ class RequirementsTest {
         check(SpiritOfAdventurePlaythroughTest::class, "spirit of adventure playthrough")
 
     @Test
+    fun GameTestState.`tale of the righteous`() =
+        check(
+            TaleOfTheRighteousPlaythroughTest::class,
+            "tale of the righteous playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("strength", 16), skill("mining", 10)),
+        )
+
+    @Test
     fun GameTestState.`tears of guthix`() =
         check(
             TearsOfGuthixPlaythroughTest::class,
