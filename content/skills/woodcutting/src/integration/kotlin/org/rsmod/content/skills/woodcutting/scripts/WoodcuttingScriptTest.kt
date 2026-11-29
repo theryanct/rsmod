@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.woodcutting.scripts
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.objs
@@ -69,7 +68,6 @@ class WoodcuttingScriptTest {
         }
 
     @Test
-    @Disabled("TODO skilling: forced deplete roll (random 256) leaves the tree standing; logs path is covered by the timed-despawn and spam-click tests")
     fun GameTestState.`cut down regular tree`() =
         runGameTest(Woodcutting::class) {
             // Noted gathering defaults ON; these tests check unnoted logs.
@@ -97,6 +95,7 @@ class WoodcuttingScriptTest {
 
             random.next = 0 // Set random roll to guarantee log success rate.
             random.then = 0 // Set random roll to avoid tree turning into stump.
+            random.then = 1 // Bird nest roll misses (a test player can't own a dropped nest).
             advance(ticks = 1)
             assertMessageNotSent("You swing your axe at the tree.")
             assertMessageSent("You get some logs.")
@@ -122,6 +121,7 @@ class WoodcuttingScriptTest {
 
             random.next = 0 // Set random roll to guarantee log success rate.
             random.then = 256 // Set random roll to guarantee tree turning into stump.
+            random.then = 1 // Bird nest roll misses.
             advance(ticks = 1)
             assertMessageNotSent("You swing your axe at the tree.")
             assertMessageSent("You get some logs.")
@@ -149,6 +149,7 @@ class WoodcuttingScriptTest {
             advance(ticks = 3)
 
             random.next = 0 // Set random roll to guarantee log success rate.
+            random.then = 1 // Bird nest roll misses.
             advance(ticks = 1)
             assertContains(player.inv, logs)
             val controller = conRepo.findExact(tree.coords)
@@ -161,6 +162,7 @@ class WoodcuttingScriptTest {
             assertEquals(controller, conRepo.findExact(tree.coords))
 
             random.next = 0 // Set random roll to guarantee log success rate.
+            random.then = 1 // Bird nest roll misses.
             player.actionDelay = mapClock.cycle // Set player action delay to force log cut.
             advance(ticks = 1)
             assertExists(tree.coords, type.treeStump)
