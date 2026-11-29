@@ -123,6 +123,7 @@ class SeaSlugPlaythroughTest {
         /** Badly repaired wall (Wiki map, plane 1). */
         val WALL = CoordGrid(2768, 3289, 1)
         /** Crane (Sea Slug) (Wiki map, plane 1). */
-        val CRANE = CoordGrid(2772, 3290, 1)
+        /** The crane, upstairs with the wall (real map L2). */
+        val CRANE = CoordGrid(2770, 3287, 2)
     }
 }

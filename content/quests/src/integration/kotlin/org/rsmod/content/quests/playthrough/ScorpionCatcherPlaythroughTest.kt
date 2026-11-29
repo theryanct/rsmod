@@ -75,7 +75,11 @@ class ScorpionCatcherPlaythroughTest {
         // The kill exercises the jail key drop; the ground take isn't loaded and Velrak's cell
         // door isn't walked (the runner puts the player next to him).
         kill("jailer", at = JAILER)
-        talk("velrak_the_explorer", at = VELRAK)
+        talk(
+            "velrak_the_explorer",
+            at = VELRAK,
+            options = listOf("So... do you know anywhere good to explore?", "Yes please!"),
+        )
         expectCarrying("dusty_key")
         // Catching opens no dialogue (just "You catch a scorpion!").
         useOnNpc("scorpioncageempty", "questscorpiona", at = SCORPION_A, expectDialogue = false)
