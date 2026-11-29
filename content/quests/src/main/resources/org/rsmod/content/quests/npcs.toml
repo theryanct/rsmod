@@ -803,6 +803,20 @@ coords = '0_47_50_38_36'
 npc = 'shipmonk2'
 coords = '0_44_52_18_8'
 
+# Lost City: the third Port Sarim monk and the other two Entrana monks (Wiki: one of each look,
+# 1165-1167 / 1168-1170, on each dock; tiles approximate, inside the Wiki map square).
+[[spawn]]
+npc = 'shipmonk1_c'
+coords = '0_47_50_40_36'
+
+[[spawn]]
+npc = 'shipmonk2_b'
+coords = '0_44_52_19_7'
+
+[[spawn]]
+npc = 'shipmonk2_c'
+coords = '0_44_52_17_7'
+
 # Animal Magnetism: Ava and the witch in Draynor Manor, Malcolm's ghost at the undead chicken farm, the old crone, the undead trees.
 [[spawn]]
 npc = 'anma_assistant_multi'
@@ -1002,6 +1016,20 @@ coords = '0_39_51_60_3'
 [[spawn]]
 npc = 'mourner_armed_guard'
 coords = '0_39_52_55_2'
+
+# Biohazard: the West Ardougne street mourners (Wiki Mourner (Biohazard) "West Ardougne 3", id 9003),
+# as their multinpc base `mourner_armed` (sote picks `mourner_armed_vis`).
+[[spawn]]
+npc = 'mourner_armed'
+coords = '0_39_51_22_45'
+
+[[spawn]]
+npc = 'mourner_armed'
+coords = '0_39_51_30_39'
+
+[[spawn]]
+npc = 'mourner_armed'
+coords = '0_39_51_47_45'
 
 [[spawn]]
 npc = 'mournerstew1'

@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -57,6 +58,13 @@ constructor(
     private val lastOrbDistance = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this (Wiki: 200 coins, an antique
+        // lamp and a beginner clue scroll).
+        QuestRewards.register(X_MARKS_THE_SPOT) {
+            invAddOrDrop(objRepo, XMarksObjs.coins, REWARD_COINS)
+            invAddOrDrop(objRepo, XMarksObjs.lamp)
+            invAddOrDrop(objRepo, XMarksObjs.beginner_clue)
+        }
         // Veos's Talk-to is shared with Client of Kourend (QuestTalk). His spawned bases have no ops
         // and op events carry the base id, so their Talk-to is forwarded to `veos_visible`.
         with(QuestTalk) {
@@ -132,9 +140,7 @@ constructor(
             state == 0 -> runQuestSection(npc, dialogue, START_SECTION, hooks)
             state == 5 && carries(XMarksObjs.casket) -> {
                 runQuestSection(npc, dialogue, "Finishing up", hooks)
-                invAddOrDrop(objRepo, XMarksObjs.coins, REWARD_COINS)
-                invAddOrDrop(objRepo, XMarksObjs.lamp)
-                completeQuest(X_MARKS_THE_SPOT)
+                completeQuest(X_MARKS_THE_SPOT) // Coins, lamp and clue come from the reward hook.
                 player.showVeos()
             }
             clue != null && !carries(clue) -> {
@@ -248,7 +254,7 @@ constructor(
                 varbit = { XMarksVarBits.cluequest },
                 complete = 8,
                 questPoints = 1,
-                rewards = listOf("200 coins", "Antique lamp (300 XP)"),
+                rewards = listOf("200 coins", "Antique lamp (300 XP)", "Beginner clue scroll"),
                 scrollObj = { XMarksObjs.casket },
             )
     }
@@ -270,6 +276,7 @@ internal object XMarksObjs : ObjReferences() {
     val clue4 = find("cluequest_clue4")
     val casket = find("cluequest_casket")
     val lamp = find("cluequest_lamp")
+    val beginner_clue = find("trail_clue_beginner")
     val coins = find("coins")
 
     val scrolls = listOf(clue1, clue2, clue4)

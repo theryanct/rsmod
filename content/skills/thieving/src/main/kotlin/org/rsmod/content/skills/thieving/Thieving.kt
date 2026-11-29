@@ -151,17 +151,23 @@ constructor(
             }
         if (eventBus.contains(bound, type.id)) return false
         when (op) {
-            1 -> if (!isNpcOpBound(type, 1)) onOpNpc1(type) { pickpocket(it.npc, pickpocket, op) }
-            2 -> if (!isNpcOpBound(type, 2)) onOpNpc2(type) { pickpocket(it.npc, pickpocket, op) }
-            3 -> if (!isNpcOpBound(type, 3)) onOpNpc3(type) { pickpocket(it.npc, pickpocket, op) }
-            4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { pickpocket(it.npc, pickpocket, op) }
-            5 -> if (!isNpcOpBound(type, 5)) onOpNpc5(type) { pickpocket(it.npc, pickpocket, op) }
+            1 -> if (!isNpcOpBound(type, 1)) onOpNpc1(type) { pickpocket(it.npc, pickpocket, op, type.name) }
+            2 -> if (!isNpcOpBound(type, 2)) onOpNpc2(type) { pickpocket(it.npc, pickpocket, op, type.name) }
+            3 -> if (!isNpcOpBound(type, 3)) onOpNpc3(type) { pickpocket(it.npc, pickpocket, op, type.name) }
+            4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { pickpocket(it.npc, pickpocket, op, type.name) }
+            5 -> if (!isNpcOpBound(type, 5)) onOpNpc5(type) { pickpocket(it.npc, pickpocket, op, type.name) }
         }
         return true
     }
 
-    private suspend fun ProtectedAccess.pickpocket(npc: Npc, pickpocket: Pickpocket, op: Int) {
-        val name = npc.name.lowercase()
+    /** [typeName] is the bound (visible) type's name: a multinpc base spawn has none of its own. */
+    private suspend fun ProtectedAccess.pickpocket(
+        npc: Npc,
+        pickpocket: Pickpocket,
+        op: Int,
+        typeName: String,
+    ) {
+        val name = typeName.ifBlank { npc.name }.lowercase()
         if (player.thievingLvl < pickpocket.level) {
             mes("You need a Thieving level of ${pickpocket.level} to pick the $name's pocket.")
             return

@@ -253,11 +253,11 @@ constructor(
 
 internal object BkfNpcs : NpcReferences() {
     val amik = find("sir_amik_varze")
-    val guard = find("fortressguard")
+    /** `fortressguard` (4772) is the historical look and never spawns; the live ones are _01-_04. */
+    val guard = find("fortressguard_01")
     val guards =
         listOf(
             guard,
-            find("fortressguard_01"),
             find("fortressguard_02"),
             find("fortressguard_03"),
             find("fortressguard_04"),
