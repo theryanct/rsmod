@@ -236,6 +236,17 @@ sealed class PlaythroughStep {
             get() = "force state $state"
     }
 
+    /**
+     * Dialogue tree walk (quest definition of done #4): at each of [states] (null: 0, every state
+     * constant the quest's classes declare, and the end state) talks to [npc] (null: every npc the
+     * quest binds via QuestTalk) and walks every option branch, failing on a crash, a loop or a
+     * dead end. Each path starts from the same inventory and quest state.
+     */
+    class WalkTalk(val npc: String?, val states: List<Int>?, val maxPaths: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
         override val desc: String
@@ -446,6 +457,11 @@ class PlaythroughBuilder {
     /** Meets a level requirement: sets [stat] (a stat sym name, e.g. "smithing") to [level]. */
     fun setLevel(stat: String, level: Int) {
         steps += PlaythroughStep.SetLevel(stat, level)
+    }
+
+    /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
+    fun walkTalk(npc: String? = null, states: List<Int>? = null, maxPaths: Int = 40) {
+        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths)
     }
 
     /** Skips a random roll by setting the quest state (comment which roll). */
