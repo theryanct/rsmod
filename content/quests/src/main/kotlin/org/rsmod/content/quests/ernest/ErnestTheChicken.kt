@@ -55,6 +55,9 @@ constructor(
         QuestDialogue.load(ErnestTheChicken::class.java, "ernest_the_chicken")
     }
 
+    /** "Finishing up": Ernest (human again) thanks the player. */
+    private val speakers by lazy { mapOf("Ernest" to ErnestNpcs.ernest) }
+
     /* `ernest_progress` varp: bits 0-2 parts handed in (gauge, tube, oil can), bit 3 fountain
      * poisoned. */
     private fun ProtectedAccess.progress(): Int = player.vars[ErnestVarps.progress]
@@ -71,9 +74,7 @@ constructor(
         onNpcOpLabel(npcTypes, ErnestNpcs.oddenstein, "Talk-to") { talkProfessor(it) }
         onOpHeldU(ErnestObjs.poison, ErnestObjs.fish_food) { poisonFood() }
         onOpLocU(ErnestLocs.fountain, ErnestObjs.poisoned_fish_food) { poisonFountain() }
-        onOpLocU(ErnestLocs.fountain, ErnestObjs.fish_food) {
-            runQuestSection(null, dialogue, "Using regular fish food on the fountain")
-        }
+        onOpLocU(ErnestLocs.fountain, ErnestObjs.fish_food) { feedPiranhas() }
         onLocOpLabel(locTypes, ErnestLocs.fountain, "Search") { searchFountain() }
         onLocOpLabel(locTypes, ErnestLocs.compost_heap, "Search") { searchCompost() }
         onLocOpLabel(locTypes, ErnestLocs.closet_door, "Open") { closetDoor(it) }
@@ -145,11 +146,20 @@ constructor(
                     chatNpc(neutral, "Be careful in here, there's lots of dangerous equipment.")
                 }
             STARTED -> {
-                runQuestSection(npc, dialogue, "The Mad Scientist")
-                player.setQuestState(ERNEST, MET_PROFESSOR)
+                var asked = false
+                val hooks =
+                    SimpleQuestHooks(
+                        options = mapOf("I'm looking for a guy called Ernest." to { asked = true })
+                    )
+                runQuestSection(npc, dialogue, "The Mad Scientist", hooks)
+                if (asked) player.setQuestState(ERNEST, MET_PROFESSOR)
             }
             MET_PROFESSOR -> handInParts(npc)
-            else -> runQuestSection(npc, dialogue, "Post-quest")
+            // The transcript has no post-quest lines for him: his pre-quest warning.
+            else ->
+                startDialogue(npc) {
+                    chatNpc(neutral, "Be careful in here, there's lots of dangerous equipment.")
+                }
         }
     }
 
@@ -163,13 +173,12 @@ constructor(
         }
         setProgress((progress() and ALL_PARTS.inv()) or given)
         if (given == ALL_PARTS) {
-            runQuestSection(npc, dialogue, "Finishing up")
+            runQuestSection(npc, dialogue, "Finishing up", speakers = speakers)
             invAddOrDrop(objRepo, ErnestObjs.coins, 300)
             completeQuest(ERNEST)
             return
         }
-        val section = if (given == 0) "Before returning any parts" else "Returning the parts"
-        runQuestSection(npc, dialogue, section)
+        runQuestSection(npc, dialogue, PARTS_SECTIONS.getValue(given))
     }
 
     private fun ProtectedAccess.poisonFood() {
@@ -182,16 +191,32 @@ constructor(
     private suspend fun ProtectedAccess.poisonFountain() {
         invDel(inv, ErnestObjs.poisoned_fish_food)
         setProgress(progress() or FOUNTAIN_BIT)
-        runQuestSection(null, dialogue, "Using poisoned food on the fountain")
+        mes("You pour the poisoned fish food into the fountain.")
+        delay(1)
+        mes("The piranhas start eating the food...")
+        delay(2)
+        mes("... then die and float to the surface.")
+    }
+
+    /** Wiki: the plain food is used up and the piranhas live on. */
+    private suspend fun ProtectedAccess.feedPiranhas() {
+        invDel(inv, ErnestObjs.fish_food)
+        mes("You pour the fish food into the fountain.")
+        delay(1)
+        mes("The piranhas start eating the food...")
+        delay(2)
+        mes("Now they seem hungrier than ever!")
     }
 
     private suspend fun ProtectedAccess.searchFountain() {
         when {
-            carries(ErnestObjs.pressure_gauge) || state > MET_PROFESSOR ->
+            carries(ErnestObjs.pressure_gauge) || state > MET_PROFESSOR ||
+                progress() and GAUGE_BIT != 0 ->
                 runQuestSection(null, dialogue, FOUNTAIN_EMPTY)
             fountainPoisoned -> {
                 runQuestSection(null, dialogue, FOUNTAIN_POISONED)
                 invAddOrDrop(objRepo, ErnestObjs.pressure_gauge)
+                mes("You get the pressure gauge from the fountain.")
             }
             else -> runQuestSection(null, dialogue, FOUNTAIN_PIRANHAS)
         }
@@ -203,11 +228,13 @@ constructor(
             return
         }
         if (!carries(ErnestObjs.spade)) {
-            mes("You need a spade to dig through the compost heap.")
+            mes("I'm not looking through that with my hands!")
             return
         }
-        runQuestSection(null, dialogue, "The key")
+        mes("You dig through the compost...")
+        delay(1)
         invAddOrDrop(objRepo, ErnestObjs.closet_key)
+        mes("... and find a small key.")
     }
 
     /** The closet door is locked without the key; with it, step through. */
@@ -250,6 +277,20 @@ constructor(
         private const val FOUNTAIN_PIRANHAS =
             "Trying to search the fountain without poisoning the piranhas"
 
+        private const val GAUGE_BIT = 1
+
+        /** Hand-in bits (gauge 1, tube 2, oil can 4) -> the transcript's section for them. */
+        private val PARTS_SECTIONS =
+            mapOf(
+                0 to "Before returning any parts",
+                2 to "The rubber tube",
+                1 to "The pressure gauge (2)",
+                4 to "The oil can",
+                3 to "The rubber tube and pressure gauge",
+                6 to "The rubber tube and oil can",
+                5 to "The pressure gauge and oil can",
+            )
+
         private val PARTS =
             listOf(
                 1 to { ErnestObjs.pressure_gauge },
@@ -274,6 +315,7 @@ constructor(
 internal object ErnestNpcs : NpcReferences() {
     val veronica = find("veronica")
     val oddenstein = find("professor_oddenstein")
+    val ernest = find("ernest")
 }
 
 internal object ErnestLocs : LocReferences() {
