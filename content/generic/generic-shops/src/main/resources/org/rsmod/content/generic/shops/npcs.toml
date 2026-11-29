@@ -871,7 +871,7 @@ npc = 'generalshopkeeper5'
 coords = '0_48_54_8_54'
 
 [[spawn]]
-npc = 'rcu_zammy_mage1a'
+npc = 'rcu_zammy_mage1'
 coords = '0_48_55_35_35'
 
 [[spawn]]

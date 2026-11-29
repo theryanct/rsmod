@@ -33,6 +33,7 @@ import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
 import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.ENLIGHTENED_JOURNEY
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS_LAMENT
+import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -163,6 +164,7 @@ public object BuiltQuests {
             ELEMENTAL_WORKSHOP_II,
             ENLIGHTENED_JOURNEY,
             ENAKHRAS_LAMENT,
+            ENTER_THE_ABYSS,
             ERNEST,
             FAIRYTALE_I,
             FAMILY_CREST,
