@@ -123,6 +123,11 @@ constructor(
             val inside = inLobby(player.coords)
             val inAlchemy = !inside && MtaAlchemy.inRoom(player.coords) // Authored
             val inEnchant = !inside && MtaEnchanting.inRoom(player.coords) // Authored (branch 3)
+            val inGrave = !inside && MtaGraveyard.inRoom(player.coords) // Authored (branch 4)
+            if (!inGrave && MtaGraveyard.isHudOpen(player)) { // Authored (branch 4)
+                player.ifCloseOverlay(MtaGraveyardInterfaces.hud, eventBus) // Authored (branch 4)
+                MtaGraveyard.hudClosed(player) // Authored (branch 4)
+            } // Authored (branch 4)
             if (!inEnchant && MtaEnchanting.isHudOpen(player)) { // Authored (branch 3)
                 player.ifCloseOverlay(MtaEnchantInterfaces.hud, eventBus) // Authored (branch 3)
                 MtaEnchanting.hudClosed(player) // Authored (branch 3)
@@ -146,6 +151,10 @@ constructor(
                 player.ifOpenOverlay(MtaEnchantInterfaces.hud, components.toplevel_target_overlay_hud, eventBus) // Authored (branch 3)
                 MtaEnchanting.hudOpened(player) // Authored (branch 3)
             } // Authored (branch 3)
+            if (inGrave && !MtaGraveyard.isHudOpen(player)) { // Authored (branch 4)
+                player.ifOpenOverlay(MtaGraveyardInterfaces.hud, components.toplevel_target_overlay_hud, eventBus) // Authored (branch 4)
+                MtaGraveyard.hudOpened(player) // Authored (branch 4)
+            } // Authored (branch 4)
         }
     }
 
@@ -170,6 +179,12 @@ constructor(
             mes("You can't take coins into the Alchemists' Playground.") // Authored
             return // Authored
         } // Authored
+        // Authored (branch 4): the 2024 change keeps convertible bones out of the Creature
+        // Graveyard (only the room's own bones may become fruit there); the text is ours.
+        if (portal.room == MtaRoom.Graveyard && MtaGraveyardObjs.plain_bones in inv) { // Authored
+            mes("You can't take bones into the Creature Graveyard.") // Authored
+            return // Authored
+        } // Authored
         telejump(portal.arrival)
     }
 
@@ -192,6 +207,11 @@ constructor(
             // cycle check retries if this can't run now). ProtectedAccess.random: GameRandom.
             MtaEnchanting.settle(player, bank, random, takeItems = true) // Authored (branch 3)
         } // Authored (branch 3)
+        if (room == MtaRoom.Graveyard) { // Authored (branch 4)
+            // Takes the room's bones and fruit and pays the owed runes (the room's cycle check
+            // retries if this can't run now). ProtectedAccess.random: GameRandom.
+            MtaGraveyard.settle(player, bank, random, takeItems = true) // Authored (branch 4)
+        } // Authored (branch 4)
     }
 
     // Authored (branch 2).
