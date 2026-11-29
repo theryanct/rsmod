@@ -78,6 +78,13 @@ jobs:
             python3 -I tools/quest-check/transient_state.py
           else echo "transient state check not present yet"; fi
 
+      # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
+      # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.
+      - name: Npc anim skeleton check
+        run: |
+          ls -d .data/cache/vanilla
+          python3 -I tools/quest-check/npc_anim_skeletons.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
