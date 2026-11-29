@@ -934,7 +934,7 @@ class PlaythroughRunner(
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
         val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
-        val dest =
+        val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
                     flags = deps.collision,
@@ -950,7 +950,15 @@ class PlaythroughRunner(
                     locShape = shape,
                     blockAccessFlags = blockAccess,
                 )
-            } ?: walkable.firstOrNull() ?: target
+            }
+        if (reachDest == null) {
+            log(
+                "step $stepIndex WARN",
+                "no tile around $target (${width}x$length shape=$shape angle=$angle) passes the reach " +
+                    "check (${walkable.size} walkable); standing at ${walkable.firstOrNull() ?: target}",
+            )
+        }
+        val dest = reachDest ?: walkable.firstOrNull() ?: target
         with(scope) { player.teleport(dest) }
         scope.advance()
     }
