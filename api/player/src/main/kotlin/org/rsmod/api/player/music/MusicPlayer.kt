@@ -111,6 +111,20 @@ internal constructor(
         VarPlayerIntMapSetter.set(player, varp, unlockValue)
     }
 
+    /**
+     * Unlocks the track named [track] (its Wiki display name, e.g. "Harmony"): the unlock varp bit
+     * and the "You have unlocked a new music track" message. Already-unlocked tracks are a no-op.
+     *
+     * @return `false` if no unlockable track has that name.
+     */
+    public fun unlockByName(player: Player, track: String, play: Boolean = false): Boolean {
+        val music = repo.forName(track) ?: return false
+        if (!music.canUnlock) return false
+        unlock(player, music)
+        if (play) play(player, music)
+        return true
+    }
+
     public fun hasUnlocked(player: Player, musicRow: DbRowType): Boolean {
         val music = getOrThrow(musicRow)
         return hasUnlocked(player, music)

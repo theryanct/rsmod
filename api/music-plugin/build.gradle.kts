@@ -7,13 +7,16 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.bundles.logging)
     implementation(libs.guice)
     implementation(projects.api.config)
+    implementation(projects.api.music)
     implementation(projects.api.player)
     implementation(projects.api.script)
     implementation(projects.api.type.typeReferences)
     implementation(projects.api.utils.utilsVars)
     implementation(projects.engine.events)
     implementation(projects.engine.game)
+    implementation(projects.engine.map)
     implementation(projects.engine.plugin)
 }
