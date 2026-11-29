@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.carries
@@ -152,6 +153,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MONKEY_MADNESS_I) {
+            invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)
+            invAddOrDrop(objRepo, MmObjs.diamond, REWARD_DIAMONDS)
+        }
         with(QuestTalk) {
             for (king in MmNpcs.kings) {
                 register(npcTypes, king, MONKEY_MADNESS_I, wants = { canTalkNarnode() }) { talkNarnode(it) }
@@ -399,27 +405,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.finishQuest(npc: Npc) {
-        var paid = false
-        val hooks =
-            mmHooks(
-                boxes =
-                    mapOf(
-                        "King Narnode hands you a huge stack of gold coins and several diamonds!" to {
-                            if (!paid) {
-                                invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)
-                                invAddOrDrop(objRepo, MmObjs.diamond, REWARD_DIAMONDS)
-                                paid = true
-                            }
-                            false
-                        }
-                    )
-            )
-        talk(npc, "Returning to King Narnode (2)", hooks)
-        if (!paid) {
-            invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)
-            invAddOrDrop(objRepo, MmObjs.diamond, REWARD_DIAMONDS)
-        }
-        completeQuest(MONKEY_MADNESS_I)
+        talk(npc, "Returning to King Narnode (2)", mmHooks())
+        completeQuest(MONKEY_MADNESS_I) // 10,000 coins and 3 diamonds come from the reward hook.
     }
 
     /* The shipyard */

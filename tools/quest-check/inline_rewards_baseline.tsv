@@ -43,3 +43,5 @@ Wanted!	ui	wanted/Wanted.kt:366 statAdvance
 Watchtower	ui	watchtower/Watchtower.kt:1254 statAdvance
 What Lies Below	ui	whatliesbelow/WhatLiesBelow.kt:395 statAdvance
 Zogre Flesh Eaters	skilling	zogre/ZogreFleshEaters.kt:371 statAdvance
+In Search of the Myreque	ui	insearchofthemyreque/InSearchOfTheMyreque.kt:395 statAdvance (found by the for/if-body extension)
+The Slug Menace	ui	slugmenace/SlugMenace.kt:320 statAdvance (found by the for/if-body extension)

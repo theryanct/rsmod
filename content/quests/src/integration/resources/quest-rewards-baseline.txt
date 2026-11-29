@@ -1,2 +1,55 @@
-# QuestRewardsCompletionTest known failures (other owners). Only shrinks: remove a quest once it passes.
-# Format: Quest name # PENDING <owner>: why (see .data/integ/quest-rewards.tsv in integ-report)
+# QuestRewardsCompletionTest known failures. Only shrinks: remove a quest once it passes.
+# Format: Quest name # PENDING <owner>: why   (other owners: move the grant into QuestRewards.register)
+#         Quest name # KEEP world: why        (reward granted mid-quest as in OSRS, or a line that is not an item)
+# Seeded 2026-11-29 from integ-report-d7508ee3d (quest-rewards.tsv).
+A Ruff Situation # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Crafting XP
+Between a Rock... # PENDING skilling: no QuestRewards grant; Wiki lists 5,000 Defence XP, 5,000 Mining XP, 5,000 Smithing XP
+The Birds and the Wasps # PENDING skilling: no QuestRewards grant; Wiki lists 1,000 Hunter XP, 250 Fletching XP
+Cold War # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Crafting XP, 5,000 Agility XP, 1,500 Construction XP, Clockwork suits
+Creature of Fenkenstrain # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Thieving XP, Ring of Charos
+Crab Quest # PENDING skilling: no QuestRewards grant; Wiki lists 3,000 Fishing XP
+Demon Slayer # KEEP world: Silverlight is given mid-quest (Sir Prysin), not at completion
+The Dig Site # PENDING skilling: no QuestRewards grant; Wiki lists 15,300 Mining XP, 2,000 Herblore XP, 2 Gold bars
+Eadgar's Ruse # KEEP world: "Trollheim Teleport" is a spell unlock, not an item (parses as the tablet)
+Eagles' Peak # PENDING skilling: no QuestRewards grant; Wiki lists 2,500 Hunter XP
+Elemental Workshop I # KEEP world: "Elemental shields" is the ability to make them, not an item
+Elemental Workshop II # PENDING ui: no QuestRewards grant; Wiki lists 7,500 Crafting XP, 7,500 Smithing XP, Mind helmets
+Enlightened Journey # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Crafting XP, 3,000 Farming XP, 1,500 Woodcutting XP, 4,000 Firemaking XP
+Enakhra's Lament # PENDING skilling: no QuestRewards grant; Wiki lists 7,000 Crafting XP, 7,000 Mining XP, 7,000 Firemaking XP, 7,000 Magic XP, Camulet
+Fairytale I - Growing Pains # KEEP world: the magic secateurs are given mid-quest (Malignius fight), not at completion
+Fairytale II - Cure a Queen # PENDING skilling: no QuestRewards grant; Wiki lists 3,500 Herblore XP, 2,500 Thieving XP
+Family Crest # PENDING ui: no QuestRewards grant; Wiki lists Steel gauntlets, 2,000 Mining XP, 2,000 Smithing XP, 2,000 Crafting XP
+The Golem # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Thieving XP, 1,000 Crafting XP
+Forgettable Tale... # PENDING skilling: no QuestRewards grant; Wiki lists 5,000 Cooking XP, 5,000 Farming XP, 2 Dwarven stout(m)
+The Garden of Death # PENDING skilling: no QuestRewards grant; Wiki lists 10,000 Farming XP
+Getting Ahead # PENDING skilling: no QuestRewards grant; Wiki lists 3,000 Coins, 4,000 Crafting XP, 3,200 Construction XP
+The Giant Dwarf # PENDING skilling: no QuestRewards grant; Wiki lists 2,500 Mining XP, 2,500 Smithing XP, 2,500 Crafting XP, 1,500 Magic XP, 1,500 Thieving XP, 1,500 Firemaking XP
+The Hand in the Sand # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Thieving XP, 9,000 Crafting XP
+Haunted Mine # PENDING ui: no QuestRewards grant; Wiki lists 22,000 Strength XP
+In Search of the Myreque # PENDING ui: no QuestRewards grant; Wiki lists 600 Attack XP, 600 Defence XP, 600 Strength XP, 600 Hitpoints XP, 600 Crafting XP
+Merlin's Crystal # KEEP world: Excalibur is taken mid-quest, not at completion
+Making History # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Crafting XP, 1,000 Prayer XP, 750 Coins, Enchanted key
+Mountain Daughter # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Prayer XP, 1,000 Attack XP
+My Arm's Big Adventure # KEEP world: Burntmeat gives the 29 burnt meat mid-quest (Burntmeat (2)), before the ending
+A Porcine of Interest # KEEP world: Sarah pays the 5,000 coins bounty mid-quest, before Spria's ending
+The Queen of Thieves # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Thieving XP, 2,000 coins
+Recruitment Drive # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Prayer XP, 1,000 Herblore XP, 1,000 Agility XP, 3,000 coins, Initiate sallet
+Rum Deal # PENDING skilling: no QuestRewards grant; Wiki lists 7,000 Fishing XP, 7,000 Prayer XP, 7,000 Farming XP
+Shades of Mort'ton # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Herblore XP, 2,000 Crafting XP
+Shilo Village # PENDING skilling: no QuestRewards grant; Wiki lists 3,875 Crafting XP
+Sleeping Giants # PENDING skilling: no QuestRewards grant; Wiki lists 6,000 Smithing XP
+Tai Bwo Wannai Trio # PENDING ui: no QuestRewards grant; Wiki lists 2,000 Coins
+The Slug Menace # PENDING ui: no QuestRewards grant; Wiki lists 3,500 Crafting XP, 3,500 Runecraft XP, 3,500 Thieving XP
+Spirits of the Elid # PENDING ui: no QuestRewards grant; Wiki lists 8,000 Prayer XP, 1,000 Thieving XP, 1,000 Magic XP
+Swan Song # PENDING skilling: no QuestRewards grant; Wiki lists 15,000 Magic XP, 10,000 Prayer XP, 50,000 Fishing XP, 25,000 coins
+Tears of Guthix # PENDING skilling: no QuestRewards grant; Wiki lists 1,000 Crafting XP
+Temple of Ikov # PENDING skilling: no QuestRewards grant; Wiki lists 10,500 Ranged XP, 8,000 Fletching XP
+The Tourist Trap # PENDING skilling: no QuestRewards grant; Wiki lists Wrought iron key
+Tower of Life # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Construction XP, 500 Crafting XP, 500 Thieving XP
+Troll Romance # PENDING ui: no QuestRewards grant; Wiki lists 8,000 Agility XP, 4,000 Strength XP, 4 uncut emeralds
+Underground Pass # KEEP world: Iban's staff and Klank's gauntlets are obtained mid-quest
+Wanted! # PENDING ui: no QuestRewards grant; Wiki lists 5,000 Slayer XP
+Watchtower # PENDING ui: no QuestRewards grant; Wiki lists 15,250 Magic XP, 5,000 Coins
+What Lies Below # PENDING ui: no QuestRewards grant; Wiki lists 8,000 Runecraft XP, 2,000 Defence XP, Beacon ring
+The Writing's on the Wall # PENDING ui: no QuestRewards grant; Wiki lists 2,500 Agility XP, 2,500 Thieving XP
+Zogre Flesh Eaters # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Fletching XP, 2,000 Ranged XP, 2,000 Herblore XP, Comp ogre bows

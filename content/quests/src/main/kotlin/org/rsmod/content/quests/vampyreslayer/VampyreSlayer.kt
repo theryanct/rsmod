@@ -220,6 +220,7 @@ constructor(
         val scrolled = protectedAccess.launch(player) { completeQuest(VAMPYRE_SLAYER) }
         if (!scrolled) {
             player.grantQuest(VAMPYRE_SLAYER)
+            // inline-rewards: allow (busy: no protected access to run the reward hook)
             player.statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
             player.mes("Congratulations, you've completed a quest: Vampyre Slayer")
         }

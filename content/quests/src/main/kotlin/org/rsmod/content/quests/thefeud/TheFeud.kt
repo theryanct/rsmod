@@ -120,6 +120,7 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(THE_FEUD) {
             statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
+            invAddOrDrop(objRepo, FeudObjs.coins, REWARD_COINS)
             if (!has(FeudObjs.oak_blackjack)) invAddOrDrop(objRepo, FeudObjs.oak_blackjack)
         }
         with(QuestTalk) {
@@ -277,10 +278,8 @@ constructor(
                         boxes =
                             mapOf(
                                 "Ali Morrisane gives you 500 coins." to {
-                                    if (!flag(PAID)) {
-                                        invAddOrDrop(objRepo, FeudObjs.coins, REWARD_COINS)
-                                        setFlag(PAID)
-                                    }
+                                    // The 500 coins come from the reward hook (completeQuest).
+                                    if (!flag(PAID)) setFlag(PAID)
                                     false
                                 }
                             )

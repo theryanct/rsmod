@@ -12,7 +12,10 @@ before and WINDOW_AFTER lines after the call. The quest is an offender when that
   - calls a grant directly (GRANTS below), or
   - calls a function of the same package whose name looks like a reward helper (REWARD_FN) and
     whose body grants (one level deep), unless that helper is what `QuestRewards.register` runs.
-Grants inside `QuestRewards.register(..) { .. }` blocks never count.
+Grants inside `QuestRewards.register(..) { .. }` blocks never count, nor a line marked
+`// inline-rewards: allow <why>` (or the line after it: a fallback that has no protected access to run the hook).
+A grant nested in a `for` / `repeat` / `if` / `else` body of that block counts; one in a lambda
+(a dialogue hook) does not.
 
 Baseline (shrink-only): tools/quest-check/inline_rewards_baseline.tsv, `quest<TAB>owner<TAB>note`.
 A quest not in the baseline that offends fails the check; a baseline row whose quest no longer
@@ -169,12 +172,19 @@ def main():
                 lo = max(fstart, blo, idx - WINDOW_BEFORE)
                 hi = min(fend, bhi, idx + WINDOW_AFTER + 1)
                 found = None
+                header = ""  # the last statement at the call's depth
                 for j in range(lo, hi):
-                    c = strip_comments(lines[j])
-                    # Statements of that block only: a grant nested deeper (a dialogue hook lambda,
-                    # an `if` body) is mid-quest, not the ending. Continuation lines are skipped too.
-                    if c.strip() and indent(lines[j]) > depth:
+                    if "inline-rewards: allow" in lines[j] or (j > 0 and "inline-rewards: allow" in lines[j - 1]):
                         continue
+                    c = strip_comments(lines[j])
+                    # Statements of that block, plus the bodies of `for` / `repeat` / `if` / `else`
+                    # statements in it (Throne of Miscellania's xp loop, Monkey Madness's
+                    # `if (!paid)`). Lambdas (dialogue hooks) and other nesting are mid-quest.
+                    if c.strip() and indent(lines[j]) <= depth:
+                        header = c.strip()
+                    if c.strip() and indent(lines[j]) > depth:
+                        if not re.match(r"(for\s*\(|repeat\s*\(|if\s*\(|\}?\s*else\b)", header) or not header.endswith("{"):
+                            continue
                     g = GRANTS.search(c)
                     if g:
                         found = (j, g.group(1))
