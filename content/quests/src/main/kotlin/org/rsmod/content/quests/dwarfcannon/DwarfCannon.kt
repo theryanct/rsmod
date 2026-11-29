@@ -10,6 +10,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalButtonT
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
@@ -74,6 +75,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, DcNpcs.lawgof, "Talk-to") { talkLawgof(it) }
+        // Using the remains on him hands them in too (Ryan, live: "NOTHING npcU ... use=0").
+        onOpNpcU(DcNpcs.lawgof, DcObjs.remains) { talkLawgof(it.npc) }
         onNpcOpLabel(npcTypes, DcNpcs.nulodion, "Talk-to") { talkNulodion(it) }
         for ((index, railing) in DcLocs.railings.withIndex()) {
             onLocOpLabel(locTypes, railing, "Inspect") { fixRailing(index) }
