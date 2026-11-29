@@ -89,12 +89,17 @@ class ChildrenOfTheSunPlaythroughTest {
             }
         )
 
-    /** The door also ends a live tail: Noah starts it, the door overhears (no stale tail left). */
+    /**
+     * Ryan's real path: Noah starts the tail, a logout drops it (state stays 8, the cots_tail
+     * timer may still be set), then the door overhears and nothing flips the state back.
+     */
     @Test
-    fun GameTestState.`children of the sun hideout door during a tail`() =
+    fun GameTestState.`children of the sun hideout door after the tail was lost`() =
         runPlaythrough(
             playthrough(CHILDREN_OF_THE_SUN, ChildrenOfTheSun::class) {
                 talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))
+                expectState(ChildrenOfTheSun.TAILING)
+                relog()
                 expectState(ChildrenOfTheSun.TAILING)
                 locOp("vmq1_bandit_door", "Open", near = HIDEOUT_DOOR, expectDialogue = true)
                 expectState(ChildrenOfTheSun.OVERHEARD)
