@@ -15,8 +15,5 @@ dependencies {
     integrationImplementation(projects.engine.events)
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)
-    // AgilityLocReachSweepTest: loc names -> ids (NameMapping via SymbolModule), as QuestLocReachSweepTest.
-    integrationImplementation(projects.server.shared)
     integrationImplementation(projects.engine.routefinder)
-    integrationImplementation(libs.guice)
 }

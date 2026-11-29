@@ -115,10 +115,9 @@ class AgilityCourseRunnerTest {
         val mapLocs = realMapLocs()
         val map = collision
         val types = cacheLocs(this)
-        val names = com.google.inject.Guice.createInjector(org.rsmod.server.shared.module.SymbolModule)
-            .getInstance(org.rsmod.api.type.symbols.name.NameMapping::class.java)
+        val ids = locIdsByName(this)
         runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
-            PyramidRun(this, map, mapLocs, types) { names.locs[it] }.climb()
+            PyramidRun(this, map, mapLocs, types) { ids[it] }.climb()
         }
     }
 
@@ -128,6 +127,9 @@ class AgilityCourseRunnerTest {
         val types = cacheLocs(this)
         runGameTest(Agility::class, GenericObstacles::class) { CourseRun(this, map, mapLocs, key, types).lap() }
     }
+
+    private fun locIdsByName(state: GameTestState): Map<String, Int> =
+        state.cacheTypes.locs.values.filter { it.internalName != null }.associate { it.internalName!! to it.id }
 
     private fun cacheLocs(state: GameTestState): (Int) -> UnpackedLocType? = { id ->
         state.cacheTypes.locs.getOrDefault(id, null)
@@ -525,22 +527,18 @@ private class PyramidRun(
                                 (a.matches(player.coords) || b.matches(player.coords))
                         }
                         val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
-                        check(anim == row[4]) { "PYRAMID ${row[1]} ${row[2]}: anim $anim, expected ${row[4]}.
-$log" }
+                        check(anim == row[4]) { "PYRAMID ${row[1]} ${row[2]}: anim $anim, expected ${row[4]}.\n$log" }
                         scope.advance()
-                        check(player.bas == null) { "PYRAMID ${row[2]}: bas ${player.bas?.internalName}.
-$log" }
+                        check(player.bas == null) { "PYRAMID ${row[2]}: bas ${player.bas?.internalName}.\n$log" }
                         val flags = AgilityCourseData.blockedFlags(map, player.coords)
-                        check(flags == null) { "PYRAMID ${row[2]}: landed on ${player.coords} ($flags).
-$log" }
+                        check(flags == null) { "PYRAMID ${row[2]}: landed on ${player.coords} ($flags).\n$log" }
                         obstaclesDone++
                     }
                 }
             }
             val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
             say("PASS pyramid: $obstaclesDone obstacles, ${gained} xp, at ${player.coords}")
-            check(obstaclesDone > 10) { "PYRAMID: only $obstaclesDone obstacles crossed.
-$log" }
+            check(obstaclesDone > 10) { "PYRAMID: only $obstaclesDone obstacles crossed.\n$log" }
             print(log)
         } catch (t: Throwable) {
             print(log)
@@ -557,15 +555,13 @@ $log" }
             scope.advance()
             messages += scope.client.filterIsInstance<MessageGame>().map { it.message }
             val bad = messages.firstOrNull { m -> PYRAMID_REFUSALS.any { m.startsWith(it) } }
-            check(bad == null) { "PYRAMID $label: '$bad' ($from -> ${player.coords}).
-$log" }
+            check(bad == null) { "PYRAMID $label: '$bad' ($from -> ${player.coords}).\n$log" }
             if (done()) {
                 say("$label: $from -> ${player.coords} in $tick ticks events=$events")
                 return
             }
         }
-        error("PYRAMID $label: not done after 60 ticks ($from -> ${player.coords}, events=$events, $messages).
-$log")
+        error("PYRAMID $label: not done after 60 ticks ($from -> ${player.coords}, events=$events, $messages).\n$log")
     }
 
     private fun op(name: String, at: CoordGrid) {
@@ -573,8 +569,7 @@ $log")
         val zone = org.rsmod.map.zone.ZoneKey.from(at)
         val real =
             mapLocs.findAll(zone).firstOrNull { it.id == id && it.coords == at }
-                ?: error("PYRAMID: no $name at $at in the map.
-$log")
+                ?: error("PYRAMID: no $name at $at in the map.\n$log")
         val type = checkNotNull(locType(real.id))
         val bound =
             if (placed.add(real.coords)) scope.placeMapLoc(real.coords, type, real.shape, real.angle)
@@ -597,8 +592,7 @@ $log")
     private fun isIdle(): Boolean = player.interaction == null && !player.isDelayed
 
     private fun say(line: String) {
-        log.append("PYRAMID $line
-")
+        log.append("PYRAMID $line\n")
     }
 
     private companion object {

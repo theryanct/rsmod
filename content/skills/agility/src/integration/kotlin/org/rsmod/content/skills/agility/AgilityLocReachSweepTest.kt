@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.agility
 
-import com.google.inject.Guice
 import java.io.File
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -8,7 +7,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.events.EventBus
 import org.rsmod.events.SuspendEvent
 import org.rsmod.game.loc.LocEntity
@@ -20,7 +18,6 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.routefinder.reach.ReachStrategy
 import org.rsmod.routefinder.util.Rotations
-import org.rsmod.server.shared.module.SymbolModule
 
 /**
  * Ryan's find (Al Kharid rooftop): "Swing-across" on the tropical tree said "I can't reach that!"
@@ -35,16 +32,16 @@ import org.rsmod.server.shared.module.SymbolModule
 class AgilityLocReachSweepTest {
     @Test
     fun GameTestState.`agility locs are reachable where they can be seen`() = runAdvancedGameTest { advanced ->
-        val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val flags = advanced.readOnly.collision
         val los = LineValidator(flags)
         val locTypes = cacheTypes.locs
         val bus = eventBus
+        val locIds = locTypes.values.filter { it.internalName != null }.associate { it.internalName!! to it.id }
 
         val wanted = HashMap<Int, String>()
         var unknown = 0
         for (name in AgilityCourseData.allLocNames() + sepulchreLocNames()) {
-            val id = names.locs[name]
+            val id = locIds[name]
             if (id == null) {
                 unknown++
                 continue
