@@ -167,6 +167,33 @@ public object QuestJournalText {
         return out
     }
 
+    /**
+     * The journal's pinning against its quest: 1-based `step` numbers with no stage (they fall back
+     * to an even spread over the states, which rarely matches the quest: Observatory Quest showed
+     * the lens step through the whole dungeon stage, live 2026-11-29).
+     */
+    public fun unpinnedSteps(row: String): List<Int> {
+        val book = JournalBook.forRow(row) ?: return emptyList()
+        return book.steps.withIndex().filter { it.value.pinned == null }.map { it.index + 1 }
+    }
+
+    /**
+     * Pins that can't be right: below 1 or at/after [complete] (an in-progress page never reaches
+     * them), or lower than an earlier step's (the earlier step could then never show).
+     */
+    public fun badPins(row: String, complete: Int): List<String> {
+        val book = JournalBook.forRow(row) ?: return emptyList()
+        val out = ArrayList<String>()
+        var last = 0
+        for ((index, step) in book.steps.withIndex()) {
+            val pin = step.pinned ?: continue
+            if (pin < 1 || pin >= complete) out += "step ${index + 1} pinned to $pin (states 1..${complete - 1})"
+            if (pin < last) out += "step ${index + 1} pinned to $pin, below an earlier step's $last"
+            last = maxOf(last, pin)
+        }
+        return out
+    }
+
     /** Text with something to read once the colour/strike tags are gone. */
     public fun visible(line: String): Boolean = line.replace(Regex("<[^>]+>"), "").isNotBlank()
 
