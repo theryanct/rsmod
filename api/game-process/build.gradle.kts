@@ -29,6 +29,7 @@ dependencies {
     implementation(projects.api.utils.utilsLogging)
     implementation(projects.api.utils.utilsMap)
     implementation(projects.api.utils.utilsZone)
+    implementation(projects.engine.coroutine)
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.interact)
