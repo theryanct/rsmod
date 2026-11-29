@@ -32,7 +32,6 @@ import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
@@ -102,9 +101,8 @@ constructor(
         onNpcOpLabel(npcTypes, BimNpcs.atlas, "Talk-to") { talkAtlas(it) }
         for (burntof in BimNpcs.burntofs) {
             onNpcOpLabel(npcTypes, burntof, "Talk-to") { talkBurntof(it) }
-            // Outside the temple Burntof stands boxed in (no walkable neighbour): talk from up to
-            // 2 tiles with line of sight (NpcReachSweepTest).
-            onNpcApLabel(npcTypes, burntof, "Talk-to") { talkBurntof(it) }
+            // Outside the temple Burntof stands boxed in (no walkable neighbour): every op runs
+            // from 2 tiles with line of sight (npc_barriers.tsv, NpcReachSweepTest).
             for (drink in BimObjs.drinks) {
                 onOpNpcU(burntof, drink) { talkBurntof(it.npc) }
             }

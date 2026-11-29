@@ -957,6 +957,7 @@ stock	jewl_diamond_bracelet	0	5000
 shop	poh_sawmill_shop	5	0	1300	500	0	Construction supplies
 npc	auburn_sawmill_operator	4
 npc	prif_sawmill_operator	4
+npc	poh_sawmill_opp	4
 stock	poh_saw	1000	10
 stock	cloth	1000	100
 stock	nails_bronze	1000	100

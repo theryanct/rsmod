@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -57,6 +58,7 @@ constructor(
     private val npcHitModifier: NpcHitModifier,
     private val random: GameRandom,
     private val clock: MapClock,
+    private val registry: FollowerRegistry,
 ) : PluginScript() {
     private class Thrall(val npc: Npc, val maxHit: Int, val attack: SeqType)
 
@@ -93,6 +95,8 @@ constructor(
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
         thralls[player.uid.packed] = Thrall(npc, spell.maxHit, spell.attack)
+        // Call follower brings it along; no respawn: a thrall whose time ran out is gone.
+        registry.register(player, npc)
         readyAt[player.uid.packed] = clock.cycle + COOLDOWN
         player.softTimer(ThrallTimers.tick, ATTACK_SPEED)
         mes("You resurrect a ${spell.label}.") // Authored (not Wiki).
@@ -101,7 +105,7 @@ constructor(
     private fun attack(player: Player) {
         val thrall = thralls[player.uid.packed]
         if (thrall == null || !thrall.npc.isSlotAssigned) {
-            thralls.remove(player.uid.packed)
+            thralls.remove(player.uid.packed)?.let { registry.unregister(player, it.npc) }
             player.clearSoftTimer(ThrallTimers.tick)
             return
         }
@@ -117,6 +121,7 @@ constructor(
 
     private fun dismiss(player: Player) {
         val thrall = thralls.remove(player.uid.packed) ?: return
+        registry.unregister(player, thrall.npc)
         player.clearSoftTimer(ThrallTimers.tick)
         if (thrall.npc.isSlotAssigned) npcRepo.del(thrall.npc, Int.MAX_VALUE)
     }

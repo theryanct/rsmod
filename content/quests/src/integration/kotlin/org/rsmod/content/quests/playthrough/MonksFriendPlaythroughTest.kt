@@ -6,8 +6,12 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.monksfriend.MonksFriend
 import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
+import org.rsmod.map.CoordGrid
 
-/** Monk's Friend, one step per Quick guide step (the blanket's ground spawn is given). */
+/**
+ * Monk's Friend, one step per Quick guide step: down the stone circle's ladder (placed by the
+ * quest script; the cache map has none there) to the blanket's ground spawn and back up.
+ */
 @Execution(ExecutionMode.SAME_THREAD)
 class MonksFriendPlaythroughTest {
     @Test
@@ -23,8 +27,13 @@ class MonksFriendPlaythroughTest {
                     options = listOf("Why can't you sleep, what's wrong?", "Yes."),
                 )
                 expectState(10)
-                // 2: the child's blanket from the thieves' hideout.
-                give("childs_blanket")
+                // 2: the child's blanket from the thieves' hideout, down the stone circle's ladder.
+                locOp("ladder_cellar", "Climb-down", near = MonksFriend.HIDEOUT_LADDER, radius = 0)
+                expectNear(HIDEOUT_FOOT)
+                pickUp("childs_blanket", near = coords("0_40_150_10_4"), radius = 0)
+                expectCarrying("childs_blanket")
+                locOp("ladder_from_cellar", "Climb-up", near = HIDEOUT_FOOT, radius = 0)
+                expectNear(MonksFriend.HIDEOUT_LADDER)
                 talk("brother_omad", at = omad)
                 expectState(20)
                 expectNotCarrying("childs_blanket")
@@ -49,4 +58,9 @@ class MonksFriendPlaythroughTest {
                 expectCarrying("lawrune", 8)
             }
         )
+
+    private companion object {
+        /** The hideout's real ladder_from_cellar, under the stone circle. */
+        val HIDEOUT_FOOT = CoordGrid(2561, 9622, 0)
+    }
 }

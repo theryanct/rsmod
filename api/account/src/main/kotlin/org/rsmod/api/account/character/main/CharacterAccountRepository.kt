@@ -15,7 +15,7 @@ import org.rsmod.api.parsers.jackson.readReifiedValue
 import org.rsmod.api.parsers.json.Json
 import org.rsmod.api.realm.Realm
 import org.rsmod.game.entity.Player
-import org.rsmod.game.type.varp.VarpLifetime
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.game.type.varp.VarpTypeList
 
 public class CharacterAccountRepository
@@ -171,7 +171,11 @@ constructor(
                     val bannedUntil = resultSet.getLocalDateTime("banned_until")
                     val runEnergy = resultSet.getInt("run_energy")
                     val xpRateInHundreds = resultSet.getInt("xp_rate_in_hundreds")
-                    val varps = objectMapper.readReifiedValue<Map<Int, Int>>(varpsText)
+                    // A save from before a VarpSaveRules rule may still hold that varp: drop it.
+                    val varps =
+                        objectMapper.readReifiedValue<Map<Int, Int>>(varpsText).filterKeys { id ->
+                            varpTypes[id]?.let(VarpSaveRules::isSaved) != false
+                        }
                     val characterData =
                         CharacterAccountData(
                             realm = realmId,
@@ -229,7 +233,7 @@ constructor(
 
         updateCharacter.use {
             val persistentVarps =
-                player.vars.backing.filterKeys { id -> varpTypes[id]?.scope == VarpLifetime.Perm }
+                player.vars.backing.filterKeys { id -> varpTypes[id]?.let(VarpSaveRules::isSaved) == true }
             val varpsJson = objectMapper.writeValueAsString(persistentVarps)
             it.setInt(1, player.x)
             it.setInt(2, player.z)

@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -109,6 +110,22 @@ constructor(
             runQuestSection(null, dialogue, "Trying to put the sand in the truth serum yourself")
         }
         onOpHeld1(HandObjs.orb) { activateOrb() }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(HandNpcs.betty, HandObjs.sand, HandObjs.vial)
+            for (npc in HandNpcs.berts) useOnTalk(npc, HandObjs.bert_rota, HandObjs.sandy_rota)
+            useOnTalk(HandNpcs.captain, HandObjs.beer, HandObjs.sandy_hand)
+            useOnTalk(HandNpcs.sandy, HandObjs.orb)
+            useOnTalk(
+                HandNpcs.zavistic,
+                HandObjs.bucket_sand,
+                HandObjs.earth_rune,
+                HandObjs.beer_hand,
+                HandObjs.orb_recording,
+                HandObjs.scroll,
+                HandObjs.wizard_head,
+            )
+        }
     }
 
     private val ProtectedAccess.stage: Int

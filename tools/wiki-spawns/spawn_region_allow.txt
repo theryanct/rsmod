@@ -1,0 +1,28 @@
+# spawn_region_check.py allowlist: `npc coords` lines that are real despite a region mismatch.
+# Wizards' Tower basement sits beside the Asgarnian Ice Dungeon square.
+wizard 0_48_149_37_22
+chicken 0_48_149_37_33
+# Zanaris zygomites (Shady grove is part of Zanaris on the Wiki's map 28).
+slayer_mutated_zygomite_adult 0_37_68_44_18
+slayer_mutated_zygomite_adult 0_37_68_48_24
+slayer_mutated_zygomite_adult 0_37_68_51_22
+slayer_mutated_zygomite_adult 0_37_68_52_25
+slayer_mutated_zygomite_adult 0_37_68_53_18
+# Yanille Agility Dungeon poison spider room borders the Skavid Caves square.
+poisonspider 0_39_147_34_39
+wbr_poisonspider 0_39_147_39_50
+poisonspider 0_39_147_41_52
+wbr_poisonspider 0_39_147_42_55
+poisonspider 0_39_147_43_49
+wbr_poisonspider 0_39_147_43_55
+poisonspider 0_39_147_45_55
+wbr_poisonspider 0_39_147_46_49
+poisonspider 0_39_147_48_47
+wbr_poisonspider 0_39_147_54_46
+poisonspider 0_39_147_58_41
+wbr_poisonspider 0_39_147_60_28
+# Troll Stronghold prison guards (Twig, Berry) at the real prison, next to the Keldagrim tunnel.
+troll_prison_guard1_awake 0_44_157_16_31
+troll_prison_guard2_awake 0_44_157_16_35
+# Taverley Dungeon magic axe room borders the Dwarven Mine square on the Wiki maps.
+magicaxe 0_46_153_11_3

@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.repo.loc.LocRepository
@@ -63,7 +65,9 @@ constructor(
         val next = CactusObjs.skins[CactusObjs.skins.indexOf(skin) + 1]
         invReplace(inv, skin, 1, next)
         statAdvance(stats.woodcutting, XP * xpMods.get(player, stats.woodcutting))
-        locRepo.change(cactus, dry, REGROW_TICKS)
+        if (!player.isFeatureOn(Feature.ResourcesNeverDeplete)) {
+            locRepo.change(cactus, dry, REGROW_TICKS)
+        }
         mes("You top up your skin with water from the cactus.")
     }
 

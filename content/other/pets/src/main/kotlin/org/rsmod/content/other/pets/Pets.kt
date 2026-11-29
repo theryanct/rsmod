@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
+import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -87,6 +88,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val eventBus: EventBus,
+    private val registry: FollowerRegistry,
 ) : PluginScript() {
     /** Active follower per player uid. */
     private val followers = HashMap<Int, Npc>()
@@ -282,12 +284,26 @@ constructor(
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
         followers[player.uid.packed] = npc
+        registry.register(player, npc) { respawnFollower(it, form) }
     }
 
     private fun removeFollower(player: Player) {
         kittenFires.remove(player.uid.packed)
         val npc = followers.remove(player.uid.packed) ?: return
-        npcRepo.del(npc, Int.MAX_VALUE)
+        registry.unregister(player, npc)
+        if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+    }
+
+    /**
+     * Call follower on a pet that left the world: the same form comes back next to [player]
+     * (kitten care keeps going). Null when the player has since put it away or changed it.
+     */
+    private fun respawnFollower(player: Player, form: PetForms.Form): Npc? {
+        val old = followers[player.uid.packed] ?: return null
+        if (old.isSlotAssigned || old.id != PetFormNpcs.byName.getValue(form.npc).id) return null
+        followers.remove(player.uid.packed)
+        spawnFollower(player, form, player.coords)
+        return followers[player.uid.packed]
     }
 
     /** The saved form ([PetVarps.activeForm]), else a save from before forms ([PetVarps.active]). */

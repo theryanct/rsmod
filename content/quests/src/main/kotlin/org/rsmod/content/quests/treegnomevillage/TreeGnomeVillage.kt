@@ -11,7 +11,6 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
@@ -119,9 +118,8 @@ constructor(
         for ((index, tracker) in TgvNpcs.trackers.withIndex()) {
             onNpcOpLabel(npcTypes, tracker, "Talk-to") { talkTracker(it, index) }
             // Tracker gnome 2 is jailed: OSRS talks to him through the cell bars (blockwalk, not
-            // blockrange), so no tile reaches him by walking. An ap trigger (range + line of
-            // sight) does it; "I can't reach that!" otherwise (Ryan, live b95).
-            onApNpc1(tracker) { if (isWithinApRange(it.npc, THROUGH_BARS_RANGE)) talkTracker(it.npc, index) }
+            // blockrange), so no tile reaches him by walking; npc_barriers.tsv runs his ops from
+            // 2 tiles with line of sight ("I can't reach that!" otherwise, Ryan, live b95).
         }
         onNpcOpLabel(npcTypes, TgvNpcs.warlord_chat, "Talk-to") { talkWarlord(it) }
         onEvent<NpcKilledEvent> { warlordKilled(this) }
@@ -511,8 +509,6 @@ constructor(
         const val COMPLETE = 9
 
         private const val LOGS_NEEDED = 6
-        /** Talking through the jail bars: across the bar tile, checked with line of sight. */
-        private const val THROUGH_BARS_RANGE = 2
         private const val REWARD_XP = 11450.0
         private const val CHEST_TICKS = 200
         private const val ORBS_DROP_TICKS = 200

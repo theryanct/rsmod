@@ -65,7 +65,7 @@ import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.game.type.varp.VarpLifetime
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -1094,7 +1094,7 @@ class PlaythroughRunner(
         val perm = HashMap<Int, Int>()
         val temp = HashMap<Int, Int>()
         for ((id, value) in player.vars) {
-            val saved = deps.varpTypes[id]?.scope == VarpLifetime.Perm
+            val saved = deps.varpTypes[id]?.let(VarpSaveRules::isSaved) == true
             if (saved) perm[id] = value else temp[id] = value
         }
         val permInvs = HashMap<String, List<String>>()
@@ -1936,6 +1936,31 @@ class PlaythroughRunner(
                 quest: org.rsmod.content.quests.framework.QuestDef,
                 maxPaths: Int,
                 restore: () -> Unit,
+            ): Boolean = walkPaths(npc, quest, maxPaths, restore)
+
+            override fun walkForced(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): ForcedWalk {
+                val sections = LinkedHashSet<Pair<org.rsmod.content.quests.framework.QuestDialogue, String>>()
+                org.rsmod.content.quests.framework.QuestTalk.forced = quest.name
+                org.rsmod.content.quests.framework.QuestDialogue.recorder = { d, title -> sections += d to title }
+                try {
+                    val moved = walkPaths(npc, quest, maxPaths, restore)
+                    return ForcedWalk(sections.toList(), moved)
+                } finally {
+                    org.rsmod.content.quests.framework.QuestTalk.forced = null
+                    org.rsmod.content.quests.framework.QuestDialogue.recorder = null
+                }
+            }
+
+            private fun walkPaths(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
             ): Boolean {
                 val queue = ArrayDeque<List<Int>>()
                 queue += emptyList<Int>()
@@ -2387,9 +2412,20 @@ class PlaythroughRunner(
         if (nearest != null) {
             fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
         }
+        // Not in the cache map anywhere near: in the live game nothing is there unless a script
+        // spawns it, which the test world would already hold (Monk's Friend's stone circle ladder
+        // and Rag and Bone Man's removed pot-boiler both "worked" here as stand-ins while Ryan saw
+        // nothing). Known offenders are in [STAND_IN_BASELINE], which only shrinks.
+        if ("${quest.name}\t$name" !in standInBaseline) {
+            fail(
+                "loc '$name' is not in the real map within $WIDE_RADIUS of $near and no script placed " +
+                    "it: the client shows nothing there. Spawn it in the quest script, use the real " +
+                    "loc, or placeLoc() it if the quest itself adds it"
+            )
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there (baseline)",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -2781,6 +2817,17 @@ class PlaythroughRunner(
             java.io.File(root ?: java.io.File("."), AUTO_RELOG_BASELINE)
                 .takeIf { it.isFile }?.readLines()
                 ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?: emptySet()
+        }
+        /** `quest name<TAB>loc` pairs a playthrough may still stand in (see [locFor]); only shrinks. */
+        const val STAND_IN_BASELINE = "content/quests/src/integration/resources/loc-standin-baseline.txt"
+        val standInBaseline: Set<String> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            java.io.File(root ?: java.io.File("."), STAND_IN_BASELINE)
+                .takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trimEnd() }?.filter { it.isNotBlank() }?.toSet()
                 ?: emptySet()
         }
         /** A walked conversation longer than this is a loop. */
