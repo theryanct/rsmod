@@ -51,3 +51,10 @@ jobs:
         run: |
           echo "### Integration Test Summary" >> $GITHUB_STEP_SUMMARY
           cat integration-test-summary.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload test results (throwaway ci branch)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quest-test-results
+          path: '**/test-results/integration/TEST-*.xml'
