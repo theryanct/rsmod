@@ -29,22 +29,23 @@ import org.rsmod.server.shared.module.SymbolModule
  * him through the bars; fixed with an ap trigger + isWithinApRange). The npc twin of
  * QuestLocReachSweepTest.
  *
- * Every world npc spawn (`[[spawn]]` npc/coords in the `.toml` files under `content/<module>/src/main/resources`,
- * the files MapNpcSpawnBuilder packs) whose type, or a multinpc variant of it, has an op bound by
+ * Every world npc spawn (`[[spawn]]` npc/coords in the `.toml` files under
+ * `content/<module>/src/main/resources`, the files MapNpcSpawnBuilder packs) whose type, or a multinpc variant of it, has an op bound by
  * a quest script (EventBus owner under `org.rsmod.content.quests`) is checked for walk reach:
  * player steps (StepValidator, size 1, wall/edge flags included) flood out from the npc's own
  * footprint, bounded at [RADIUS]. A region that never passes the bound and stays under
  * [ENCLOSED_MAX] tiles is ENCLOSED (a cell, a pen, a closed room): the adjacent tiles inside it
  * pass an "adjacent reach tile exists" check, but the player can't get there.
  *
- * - `SEE-NOT-REACH`: enclosed, and some walkable tile outside the region within [SIGHT_RANGE] tiles has line of sight to the npc. Bind an ap trigger for the op
- *   (onApNpcN / onNpcApLabel + isWithinApRange) or allowlist it in [ALLOWLIST]
+ * - `SEE-NOT-REACH`: enclosed, and some walkable tile outside the region within [SIGHT_RANGE]
+ *   tiles has line of sight to the npc. Bind an ap trigger for the op (onApNpcN / onNpcApLabel /
+ *   QuestTalk.overBarrier, all with isWithinApRange) or allowlist it in [ALLOWLIST]
  *   (`npc<TAB>x,z,level<TAB>reason`, or `npc<TAB>*<TAB>reason`). Fails when neither.
- * - `BEHIND-DOOR`: seen, but the region opens once doors/gates are passable (a wall loc with an
- *   Open op whose name isn't `*locked*`): walk in through the door. Report only (a door the
- *   quest keeps locked, like Elena's cell gate, lands here too).
- * - `CLIMB`: seen, and the region holds or touches a Climb loc (ladder, stairs): entered by
- *   climbing. Report only.
+ * - `BEHIND-DOOR`: seen, but with doors/gates passable (a wall loc with an Open op whose name
+ *   isn't `*locked*`) the region opens or takes in the tile it is seen from: walk in through the
+ *   door. Report only (a door the quest unlocks, like Elena's cell gate, lands here too).
+ * - `TRANSPORT`: seen, and the region holds or touches a transport loc (Climb/Enter/Exit/Cross/
+ *   Board/Jump/Squeeze/Go- op: ladders, stairs, cave exits): entered that way. Report only.
  * - `ENCLOSED`: enclosed with no sight from outside. Report only.
  * - Ap-bound see-not-reach npcs print as `SEE-NOT-REACH (ap ok)` (Tracker gnome 2 is the control).
  */
@@ -62,7 +63,7 @@ class NpcReachSweepTest {
         val bus = eventBus
         val locTypes = cacheTypes.locs
         val doors = HashSet<Long>()
-        val climbs = HashSet<Long>()
+        val transports = HashSet<Long>()
         forEachLoc(advanced.readOnly.locRegistry.zoneStorage()) { entity, x, z, level ->
             val type = locTypes.getOrDefault(entity.id, null) ?: return@forEachLoc
             val ops = type.op.filterNotNull()
@@ -70,10 +71,10 @@ class NpcReachSweepTest {
             if (entity.shape in 0..3 && ops.any { it.equals("Open", true) } && "locked" !in name) {
                 doors += pack(x, z, level)
             }
-            if (ops.any { it.contains("climb", true) }) {
+            if (ops.any { op -> TRANSPORT_OPS.any { op.startsWith(it, ignoreCase = true) } }) {
                 val width = Rotations.rotate(entity.angle, type.width, type.length)
                 val length = Rotations.rotate(entity.angle, type.length, type.width)
-                for (dx in 0 until width) for (dz in 0 until length) climbs += pack(x + dx, z + dz, level)
+                for (dx in 0 until width) for (dz in 0 until length) transports += pack(x + dx, z + dz, level)
             }
         }
 
@@ -92,7 +93,7 @@ class NpcReachSweepTest {
         val seeNotReach = ArrayList<String>()
         val apOk = ArrayList<String>()
         val behindDoor = ArrayList<String>()
-        val climbIn = ArrayList<String>()
+        val transportIn = ArrayList<String>()
         val enclosed = ArrayList<String>()
         val seen = HashSet<String>()
         var questBound = 0
@@ -110,23 +111,23 @@ class NpcReachSweepTest {
             val size = type.size.coerceAtLeast(1)
             val region = flood(flags, steps, footprint(x, z, level, size), x, z, size, level, null)
             if (region == null) continue // open: walkable to
-            val sees = sightFromOutside(flags, los, region, x, z, level, size)
+            val seenFrom = sightFromOutside(flags, los, region, x, z, level, size)
             val name = type.internalName ?: "npc_${type.id}"
             val coords = "$x,$z,$level"
             val row =
                 "${owners.joinToString(",")}\t$name\t$coords\tregion=${region.size} " +
                     "size=$size file=${spawn.file}"
-            if (!sees) {
+            if (seenFrom.isEmpty()) {
                 enclosed += row
                 continue
             }
             val doored = flood(flags, steps, footprint(x, z, level, size), x, z, size, level, doors)
-            if (doored == null) {
+            if (doored == null || seenFrom.any { it in doored }) {
                 behindDoor += row
                 continue
             }
-            if (doored.any { touches(it, climbs) }) {
-                climbIn += row
+            if (doored.any { touches(it, transports) }) {
+                transportIn += row
                 continue
             }
             val ap = ids.any { apBound(bus, it, npcTypes[it]) }
@@ -145,17 +146,17 @@ class NpcReachSweepTest {
         seeNotReach.sort()
         apOk.sort()
         behindDoor.sort()
-        climbIn.sort()
+        transportIn.sort()
         enclosed.sort()
         println(
             "NPC REACH: ${spawns.size} world npc spawns, $questBound quest-bound, $checked checked, " +
                 "${seeNotReach.size} SEE-NOT-REACH, ${apOk.size} ap ok, ${allowHits.size} allowlisted, " +
-                "${behindDoor.size} BEHIND-DOOR, ${climbIn.size} CLIMB, ${enclosed.size} ENCLOSED"
+                "${behindDoor.size} BEHIND-DOOR, ${transportIn.size} TRANSPORT, ${enclosed.size} ENCLOSED"
         )
         for (row in seeNotReach) println("SEE-NOT-REACH\t$row")
         for (row in apOk) println("SEE-NOT-REACH (ap ok)\t$row")
         for (row in behindDoor) println("BEHIND-DOOR\t$row")
-        for (row in climbIn) println("CLIMB\t$row")
+        for (row in transportIn) println("TRANSPORT\t$row")
         for (row in enclosed) println("ENCLOSED\t$row")
         for (stale in allowed - allowHits) println("STALE ALLOWLIST (fixed or moved?)\t$stale")
         check(checked > 0) { "No quest-bound npc spawns found." }
@@ -262,9 +263,9 @@ class NpcReachSweepTest {
     }
 
     /**
-     * Whether a walkable tile outside [region], within [SIGHT_RANGE] of the footprint, has line of
-     * sight to the npc: the ap range check's sight test. The outside tile need not be in open space
-     * (Tracker gnome 2's corridor is inside the jail building, behind its closed door).
+     * The walkable tiles outside [region], within [SIGHT_RANGE] of the footprint, with line of sight
+     * to the npc: the ap range check's sight test. They need not be in open space (Tracker gnome 2's
+     * corridor is inside the jail building, behind its closed door).
      */
     private fun sightFromOutside(
         flags: CollisionFlagMap,
@@ -274,7 +275,8 @@ class NpcReachSweepTest {
         z: Int,
         level: Int,
         size: Int,
-    ): Boolean {
+    ): List<Long> {
+        val out = ArrayList<Long>()
         for (tx in x - SIGHT_RANGE until x + size + SIGHT_RANGE) {
             for (tz in z - SIGHT_RANGE until z + size + SIGHT_RANGE) {
                 if (tx in x until x + size && tz in z until z + size) continue
@@ -292,10 +294,10 @@ class NpcReachSweepTest {
                         destLength = size,
                         extraFlag = CollisionFlag.BLOCK_PLAYERS,
                     )
-                if (sees) return true
+                if (sees) out += tile
             }
         }
-        return false
+        return out
     }
 
     /** A tile a player can stand on (the flags the step check blocks on, besides walls). */
@@ -364,6 +366,8 @@ class NpcReachSweepTest {
         const val RADIUS = 24
         const val ENCLOSED_MAX = 80
         const val SIGHT_RANGE = 2
+        val TRANSPORT_OPS =
+            listOf("climb", "enter", "exit", "cross", "board", "jump", "squeeze", "go-", "leave", "pass")
         const val TILE_BLOCKED =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.GROUND_DECOR or CollisionFlag.BLOCK_PLAYERS
 
