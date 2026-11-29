@@ -85,6 +85,22 @@ class EnakhrasLamentPlaythroughTest {
             }
         )
 
+    /**
+     * From the second Boneguard's help accepted (stage 60): the wall and Akthanakos freed. Runs the
+     * end of the quest while the routes above stop at his menu.
+     */
+    @Test
+    fun GameTestState.`enakhras lament from the wall`() =
+        runPlaythrough(
+            playthrough(ENAKHRAS_LAMENT, *SCRIPTS) {
+                forceState(EnakhrasLament.HELPING)
+                setVarbit("enakh_player_seen_larger_boneguard", 1)
+                setVarbit("enakh_player_helps_akthanakos", 1)
+                give("chisel")
+                buildWall()
+            }
+        )
+
     private companion object {
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(EnakhrasLament::class, ElTemple::class)
 
@@ -372,6 +388,11 @@ class EnakhrasLamentPlaythroughTest {
             expectState(EnakhrasLament.HELPING)
             expectVarbit("enakh_player_helps_akthanakos", 1)
             setVarbit("prayer_protectfrommelee", 0)
+            buildWall()
+        }
+
+        /** The wall for Akthanakos (stages 60-70). */
+        fun PlaythroughBuilder.buildWall() {
             // Three sandstones from the rubble: each on the southern wall, then the chisel.
             for (load in 1..ElTemple.WALL_LOADS) {
                 locOp("enakh_rubblepile_3bricks", "Take-rock", near = AKTHANAKOS, radius = 16)
@@ -396,7 +417,7 @@ class EnakhrasLamentPlaythroughTest {
             }
             expectState(EnakhrasLament.WALL_BUILT)
             // Talk to the Boneguard again: Akthanakos is freed, the Camulet, the cutscene.
-            talk("enakh_akthanakos_boneguard_multinpc")
+            talk("enakh_akthanakos_boneguard_multinpc", at = AKTHANAKOS)
             expectComplete()
             expectCarrying("camulet")
         }
