@@ -35842,11 +35842,11 @@ coords = '0_45_82_11_37'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_44'
+coords = '2_45_82_11_44'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_49'
+coords = '2_45_82_11_49'
 
 [[spawn]]
 npc = 'godwars_ancient_hellhound'
@@ -35854,11 +35854,11 @@ coords = '0_45_82_12_54'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_14_50'
+coords = '2_45_82_14_50'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_39'
+coords = '2_45_82_19_39'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35866,7 +35866,7 @@ coords = '0_45_82_19_47'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_56'
+coords = '2_45_82_19_56'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35878,7 +35878,7 @@ coords = '0_45_82_22_52'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_27_53'
+coords = '2_45_82_27_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35890,7 +35890,7 @@ coords = '0_45_82_29_49'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_3_38'
+coords = '2_45_82_3_38'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35906,11 +35906,11 @@ coords = '0_45_82_6_36'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_43'
+coords = '2_45_82_6_43'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_53'
+coords = '2_45_82_6_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
