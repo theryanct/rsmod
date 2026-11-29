@@ -1,0 +1,5 @@
+# Quest locs the reach sweep (QuestLocReachSweepTest) may see but not reach: they are used across
+# a rail/counter through an ap trigger (onApLoc1 / onApLocT + isWithinApRange), or are verified OSRS-unreachable.
+# map loc name<TAB>x,z,level (or * for every instance)<TAB>reason
+elemental_piping_blue_broken_multi	1953,5168,3	EW2 broken piping behind elem2_rail_open (blockrange=no): repaired via an ap trigger
+elem2_wind_pin_low_multi	1959,5157,2	EW2 low fan pin: no neighbour passes the wall-deco reach check; repaired via an ap trigger
