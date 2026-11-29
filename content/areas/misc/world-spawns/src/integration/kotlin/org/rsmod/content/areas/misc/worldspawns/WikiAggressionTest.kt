@@ -79,7 +79,9 @@ class WikiAggressionTest {
 
     private fun GameTestScope.huntSetup(type: UnpackedNpcType, playerLevel: Int): Npc {
         attacks.clear()
-        val npcCoords = CoordGrid(0, 50, 50, 10, 10)
+        // The test loads the real map: stand on a real wolf spawn tile south of West Ardougne
+        // (2465,3272, open ground a size-2 npc fits on), not inside Lumbridge castle's walls.
+        val npcCoords = CoordGrid(0, 38, 51, 33, 8)
         val playerCoords = npcCoords.translate(3, 0)
         allocZoneCollision(npcCoords)
         allocZoneCollision(playerCoords)
