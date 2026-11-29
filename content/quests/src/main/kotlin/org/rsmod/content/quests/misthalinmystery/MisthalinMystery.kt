@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.isFarSideOf
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -367,7 +368,7 @@ constructor(
 
     private suspend fun ProtectedAccess.climbWall(wall: BoundLocInfo) {
         passThroughWall(wall)
-        if (state == WALL_BLOWN && player.coords.x > wall.coords.x) {
+        if (state == WALL_BLOWN && isFarSideOf(wall, player.coords)) {
             if (murderScene(MistNpcs.lacey, LACEY_SPOT, "Run in with Lacey")) setState(LACEY_DEAD)
         }
     }
