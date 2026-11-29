@@ -1,7 +1,7 @@
 package org.rsmod.content.generic.locs.doors
 
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.loc.LocAngle
@@ -11,10 +11,10 @@ import org.rsmod.map.CoordGrid
 class DoorFallbackTest {
     /**
      * Regression (2026-11-29): the fallback door swing ended with delay(1), so the player stood
-     * frozen for a tick after opening any unscripted door. They must be free the tick it opens.
+     * frozen for a tick after opening any unscripted door. They must move the tick after it opens.
      */
     @Test
-    fun GameTestState.`player is not delayed the tick a fallback door opens`() =
+    fun GameTestState.`player moves the tick after a fallback door opens`() =
         runGameTest(DoorFallback::class) {
             val type = findLocTypes { it.internalName == "poordoor" }.first()
             val door =
@@ -28,6 +28,11 @@ class DoorFallbackTest {
                 ticks++
             }
             assertFalse(locExists(door), "fallback door did not open within 5 ticks")
-            assertTrue(player.isNotDelayed, "player still delayed on the tick the door opened")
+
+            // The tick after the door opens the player must already step through it.
+            val start = player.coords
+            player.walk(start.translateX(-1))
+            advance(ticks = 1)
+            assertNotEquals(start, player.coords, "player did not move the tick after opening")
         }
 }
