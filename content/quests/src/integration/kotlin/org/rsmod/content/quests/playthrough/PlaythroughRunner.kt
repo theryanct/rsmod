@@ -173,6 +173,9 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         play(emptyList(), null)
         return
     }
+    // One probe pass first: scripts that can't be injected / started in a test world are listed
+    // and left out (StrictScripts.probeFailures).
+    StrictScripts.probe(this)
     // Strict: every script the live server loads. If that set can't build a test world (a
     // duplicate registration, a binding the test injector lacks), say why and use the hand-picked
     // set, so the quest is still reported.
@@ -185,9 +188,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         resetQuestTalk()
         StrictInterceptors.restore()
         // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
-        val text = e.message ?: e.toString()
-        val errors = text.lineSequence().map { it.trim() }.filter { Regex("""^\d+\) """).containsMatchIn(it) }.toList()
-        val why = (if (errors.isEmpty()) text.lineSequence().first() else errors.joinToString("; ")).take(600)
+        val why = StrictScripts.errorText(e)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
         println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
         play(strictLocScripts(all = false), StrictScripts.childModule(all = false))
