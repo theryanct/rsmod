@@ -1,11 +1,27 @@
 package org.rsmod.content.minigames.mta
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.setMinigamePointMultiplier
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.spells.runes.combo.ComboRuneRepository
+import org.rsmod.api.spells.runes.combo.ComboRuneScript
+import org.rsmod.api.spells.runes.compact.CompactRuneRepository
+import org.rsmod.api.spells.runes.compact.CompactRuneScript
+import org.rsmod.api.spells.runes.fake.FakeRuneRepository
+import org.rsmod.api.spells.runes.fake.FakeRuneScript
+import org.rsmod.api.spells.runes.staves.StaffSubstituteRepository
+import org.rsmod.api.spells.runes.staves.StaffSubstituteScript
+import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
+import org.rsmod.api.spells.runes.subs.RuneSubstituteScript
+import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
+import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.minigames.mta.MtaGraveyardScript
@@ -24,7 +40,18 @@ import org.rsmod.map.CoordGrid
 class MtaGraveyardTest {
     @Test
     fun GameTestState.`bone pile to bananas to chute credits points through minigamePoints`() =
-        runGameTest(MtaGraveyardScript::class, MagicUtilityScript::class) {
+        runInjectedGameTest(
+            NoDependencies::class,
+            SpellTestModule,
+            MtaGraveyardScript::class,
+            MagicUtilityScript::class,
+            ComboRuneScript::class,
+            CompactRuneScript::class,
+            FakeRuneScript::class,
+            StaffSubstituteScript::class,
+            RuneSubstituteScript::class,
+            UnlimitedRuneScript::class,
+        ) {
             val pile = placeMapLoc(PILE, loc("magictraining_bones_pile1"))
             val chute = placeMapLoc(CHUTE, loc("magictraining_grave_foodshute"))
             enterRoom()
@@ -127,6 +154,21 @@ class MtaGraveyardTest {
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
     private fun GameTestScope.loc(name: String) = findLocTypes { it.internalName == name }.first()
+
+    class NoDependencies @Inject constructor()
+
+    /** The live server's spell and rune bindings (the test injector has neither by default). */
+    private object SpellTestModule : AbstractModule() {
+        override fun configure() {
+            install(MagicSpellModule())
+            bind(ComboRuneRepository::class.java).`in`(Scopes.SINGLETON)
+            bind(CompactRuneRepository::class.java).`in`(Scopes.SINGLETON)
+            bind(FakeRuneRepository::class.java).`in`(Scopes.SINGLETON)
+            bind(RuneSubstituteRepository::class.java).`in`(Scopes.SINGLETON)
+            bind(StaffSubstituteRepository::class.java).`in`(Scopes.SINGLETON)
+            bind(UnlimitedRuneRepository::class.java).`in`(Scopes.SINGLETON)
+        }
+    }
 
     private companion object {
         /** In the Creature Graveyard (level 1). */

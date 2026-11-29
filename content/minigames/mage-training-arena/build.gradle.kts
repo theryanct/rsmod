@@ -11,4 +11,7 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.content.skills.magic.utility)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(projects.api.spellsRunes)
+    integrationImplementation(libs.guice)
 }

@@ -142,7 +142,7 @@ constructor(
             drops -= player
             // Stepping off the tile dodges it (the Wiki).
             if (player.coords == drop.coords && player.hitpoints > 0) {
-                player.queueHit(delay = 0, type = HitType.Typeless, damage = BONE_DAMAGE)
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = BONE_DAMAGE)
             }
             return
         }
