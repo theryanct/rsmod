@@ -66,6 +66,23 @@ class AgilityShortcutRunnerTest {
         /** `<first loc name>` -> why the shortcut sweep skips it (verified). */
         val SHORTCUT_ALLOWLIST: Map<String, String> = linkedMapOf()
 
+        /**
+         * Shortcuts the sweep only crosses one way ("a->b" or "b->a" is the direction tested), with
+         * why the other side has nothing the player can click in this map (CI 46295290281):
+         */
+        val ONE_WAY: Map<String, Pair<String, String>> =
+            linkedMapOf(
+                "wyrmscraig_cliff_shortcut_bottom" to
+                    ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
+                        "climbable variant top_vis depends on a varbit the sweep does not set"),
+                "watchshortcut" to
+                    ("a->b" to "wall decor (shape 4) used from its own tile 2561,3108 only; from 2561,3109 the " +
+                        "wall blocks reach and sight"),
+                "tavelryshortcut" to
+                    ("b->a" to "decor on the east face of the 2-tile Taverley wall (2946,3439): used from that " +
+                        "tile only, the west side 2943 can't reach or see it"),
+            )
+
         /** The arena snaps a landing onto the nearest walkable tile (BrimhavenTuning.LAND_RADIUS). */
         const val BRIM_LAND_SLACK = 2
     }
@@ -108,8 +125,11 @@ private class ObstacleSweep(
                 }
                 val a = aTile.resolve(near.coords)
                 val b = bTile.resolve(near.coords)
-                if (!go(label, a, b, ids, row[4])) continue
-                if (!go("$label back", b, a, ids, row[4])) continue
+                val first = locs.first()
+                val oneWay = AgilityShortcutRunnerTest.ONE_WAY[first]
+                if (oneWay != null) say("$label: one way only (${oneWay.second})")
+                if (oneWay?.first != "b->a" && !go(label, a, b, ids, row[4])) continue
+                if (oneWay?.first != "a->b" && !go("$label back", b, a, ids, row[4])) continue
                 crossed++
             }
             say("SHORTCUTS: $crossed crossed both ways, ${failures.size} failed")

@@ -269,11 +269,8 @@ constructor(
                 "rooftops_pollnivneach_tree" to 2,
                 "rooftops_pollnivneach_treetop" to 2,
                 "rooftops_pollnivneach_line" to 2,
-                // Shortcuts used across their wall / gap from the far side (shortcut sweep,
-                // CI 46294085365): Yanille watchtower wall decor (used from its own tile only),
-                // the Taverley wall (2 tiles thick, decor on its east face), Goblin Village gap.
-                "watchshortcut" to 1,
-                "tavelryshortcut" to 3,
+                // Goblin Village tight gap: used from the south-east bank across the rocks
+                // (shortcut sweep, CI 46294085365).
                 "burthorpe_diary_shortcut" to 3,
             )
         /**
