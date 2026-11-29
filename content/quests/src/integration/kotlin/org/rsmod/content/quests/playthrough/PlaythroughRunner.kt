@@ -138,7 +138,11 @@ class PlaythroughRunner(
             execute(step)
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
-            if (after != before && step !is PlaythroughStep.Relog) autoRelog(after)
+            // Not after a forced state: it skips the quest's own derived vars (Cold War's login
+            // sync re-derives peng_var bits a real state change would already have set).
+            if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
+                autoRelog(after)
+            }
         }
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)})")
     }
