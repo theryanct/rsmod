@@ -116,8 +116,15 @@ constructor(
     /* Lobby HUD */
 
     private fun updateHuds() {
+        // Authored (branch 2): both HUDs use the same overlay slot, so one pass closes the wrong
+        // one before opening the right one (the lobby points, or the Alchemists' values table).
         for (player in playerList) {
             val inside = inLobby(player.coords)
+            val inAlchemy = !inside && MtaAlchemy.inRoom(player.coords) // Authored
+            if (!inAlchemy && MtaAlchemy.isHudOpen(player)) { // Authored
+                player.ifCloseOverlay(MtaAlchemyInterfaces.table, eventBus) // Authored
+                MtaAlchemy.hudClosed(player) // Authored
+            } // Authored
             if (inside && !MtaHud.isOpen(player)) {
                 player.ifOpenOverlay(MtaInterfaces.hud, components.toplevel_target_overlay_hud, eventBus)
                 MtaHud.opened(player)
@@ -125,6 +132,10 @@ constructor(
                 player.ifCloseOverlay(MtaInterfaces.hud, eventBus)
                 MtaHud.forget(player)
             }
+            if (inAlchemy && !MtaAlchemy.isHudOpen(player)) { // Authored
+                player.ifOpenOverlay(MtaAlchemyInterfaces.table, components.toplevel_target_overlay_hud, eventBus) // Authored
+                MtaAlchemy.hudOpened(player) // Authored
+            } // Authored
         }
     }
 
@@ -143,6 +154,12 @@ constructor(
             mes("You need a Magic level of ${portal.level} to enter the ${portal.name}.")
             return
         }
+        // Authored (branch 2): the Wiki says coins and coin pouches can't be brought in; the
+        // refusal text isn't documented, so this line is ours.
+        if (portal.room == MtaRoom.Alchemist && carriesCoins()) { // Authored
+            mes("You can't take coins into the Alchemists' Playground.") // Authored
+            return // Authored
+        } // Authored
         telejump(portal.arrival)
     }
 
@@ -155,7 +172,16 @@ constructor(
                 else -> MtaRoom.Alchemist
             }
         telejump(portals.first { it.room == room }.lobby)
+        if (room == MtaRoom.Alchemist) { // Authored (branch 2)
+            // Deposits the coins and takes the arena items (the room's cycle check retries if this
+            // can't run now). ProtectedAccess.random/bank: the game's GameRandom and your bank.
+            MtaAlchemy.settle(player, bank, random.of(100), takeItems = true) // Authored
+        } // Authored
     }
+
+    // Authored (branch 2).
+    private fun ProtectedAccess.carriesCoins(): Boolean =
+        invTotal(inv, MtaObjs.coins) > 0 || MtaAlchemyObjs.coin_pouches.any { it in inv }
 
     /* Entrance Guardian (Transcript:Entrance Guardian) */
 
