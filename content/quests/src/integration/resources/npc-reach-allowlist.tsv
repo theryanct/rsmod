@@ -1,0 +1,3 @@
+# Quest npcs the npc reach sweep (NpcReachSweepTest) may see but not walk to: talked to across a
+# rail/counter/bars through an ap trigger elsewhere, reached by another route, or another owner's to triage.
+# npc name<TAB>x,z,level (or * for every spawn)<TAB>reason
