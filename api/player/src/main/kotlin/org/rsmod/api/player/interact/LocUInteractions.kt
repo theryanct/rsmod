@@ -92,6 +92,16 @@ private constructor(
             return typeEvent
         }
 
+        // Callers pass the visible multiloc variant as [locType]; scripts often bind the base loc
+        // (the one placed on the map). Fall back to it, like loc ops do (Ryan: talisman on the air
+        // altar ruins did nothing, 2026-11-28).
+        if (base.id != locType.id) {
+            val baseEvent = LocUEvents.Op(base, target, locTypes[base], objType, invSlot)
+            if (eventBus.contains(baseEvent::class.java, baseEvent.id)) {
+                return baseEvent
+            }
+        }
+
         val typeContentEvent = LocUContentEvents.OpType(base, target, locType, objType, invSlot)
         if (eventBus.contains(typeContentEvent::class.java, typeContentEvent.id)) {
             return typeContentEvent
@@ -164,6 +174,16 @@ private constructor(
         val typeEvent = LocUEvents.Ap(base, target, locType, objType, invSlot)
         if (eventBus.contains(typeEvent::class.java, typeEvent.id)) {
             return typeEvent
+        }
+
+        // Callers pass the visible multiloc variant as [locType]; scripts often bind the base loc
+        // (the one placed on the map). Fall back to it, like loc ops do (Ryan: talisman on the air
+        // altar ruins did nothing, 2026-11-28).
+        if (base.id != locType.id) {
+            val baseEvent = LocUEvents.Ap(base, target, locTypes[base], objType, invSlot)
+            if (eventBus.contains(baseEvent::class.java, baseEvent.id)) {
+                return baseEvent
+            }
         }
 
         val locContentEvent = LocUContentEvents.ApType(base, target, locType, objType, invSlot)

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.runemysteries
 
 import jakarta.inject.Inject
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
@@ -17,6 +18,8 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
@@ -51,6 +54,24 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         val aubury = RuneMysteriesNpcs.aubury
         onOpNpcU(aubury, RuneMysteriesObjs.research_package) { auburyStep(it.npc) }
         onOpNpcU(aubury, RuneMysteriesObjs.research_notes) { auburyStep(it.npc) }
+        // Aubury's Talk-to belongs to Runecraft (shop + essence-mine teleport). While the package /
+        // notes step is open, his Talk-to runs the quest's conversation instead.
+        OpInterceptors.register(AuburyTalkClaim())
+    }
+
+    private inner class AuburyTalkClaim : OpInterceptors.NpcOp {
+        private val ids by lazy { RuneMysteriesNpcs.auburys.map { it.id }.toSet() }
+
+        override val auditName: String = "Rune Mysteries: Aubury"
+
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 &&
+                (npc.id in ids || npc.visType.id in ids) &&
+                player.questState(RUNE_MYSTERIES) in HAS_PACKAGE..HAS_NOTES
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            auburyStep(npc)
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -90,6 +111,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         val talisman = RuneMysteriesObjs.air_talisman
         val pkg = RuneMysteriesObjs.research_package
         val notes = RuneMysteriesObjs.research_notes
+        val recovering = state == HAS_PACKAGE && !carries(pkg) && !carries(notes)
         var complete = false
         val hooks =
             SimpleQuestHooks(
@@ -149,22 +171,24 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     private suspend fun ProtectedAccess.auburyStep(npc: Npc) {
         val pkg = RuneMysteriesObjs.research_package
         val notes = RuneMysteriesObjs.research_notes
+        val recovering = state == HAS_PACKAGE && !carries(pkg) && !carries(notes)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has the package:" to { carries(pkg) },
-                        "If the player does not have the package:" to { !carries(pkg) },
+                        // Recovery: a hand-in interrupted after the package went (old code deleted it
+                        // first) left the quest at HAS_PACKAGE with no package: finish it.
+                        "If the player has the package:" to { carries(pkg) || recovering },
+                        "If the player does not have the package:" to { !carries(pkg) && !recovering },
                         "If the player lost the notes:" to { !carries(notes) },
                         "If the player has the notes:" to { carries(notes) },
                     ),
                 boxes =
                     mapOf(
-                        "You hand the package to Aubury." to {
-                            if (carries(pkg)) invDel(inv, pkg)
-                            false
-                        },
+                        // The package is only taken together with the notes being given, so an
+                        // interrupted conversation can't lose it.
                         "Aubury hands you some research notes." to {
+                            if (carries(pkg)) invDel(inv, pkg)
                             give(notes)
                             player.setQuestState(RUNE_MYSTERIES, HAS_NOTES)
                             false
@@ -203,6 +227,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 internal object RuneMysteriesNpcs : NpcReferences() {
     val duke = find("duke_of_lumbridge")
     val aubury = find("aubury_2op")
+    val auburys = listOf(find("aubury"), find("aubury_2op"), find("aubury_3op"))
 
     /** The spawned head_wizard is a multinpc; its variants carry Talk-to. */
     val sedridors = listOf(find("head_wizard_1op"), find("head_wizard_2op"))
