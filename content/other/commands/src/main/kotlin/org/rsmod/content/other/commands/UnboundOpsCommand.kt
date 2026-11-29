@@ -334,7 +334,7 @@ constructor(
                 for (comp in componentsByInterface[interfaceId].orEmpty()) {
                     val handled =
                         if (overlay) eventBus.keyed[IfOverlayButton::class.java, comp.packed] != null
-                        else eventBus.contains(IfModalButton::class.java, comp.packed)
+                        else eventBus.isClaimed(IfModalButton::class.java, comp.packed)
                     if (handled) continue
                     for ((i, label) in comp.op.withIndex()) {
                         if (label.isBlank()) continue
@@ -363,7 +363,7 @@ constructor(
     }
 
     private fun has(type: Class<out SuspendEvent<*>>, key: Int): Boolean =
-        @Suppress("UNCHECKED_CAST") eventBus.contains(type as Class<SuspendEvent<*>>, key)
+        @Suppress("UNCHECKED_CAST") eventBus.isClaimed(type as Class<SuspendEvent<*>>, key)
 
     private fun locHandled(type: UnpackedLocType, op: Int): Boolean {
         val i = op - 1

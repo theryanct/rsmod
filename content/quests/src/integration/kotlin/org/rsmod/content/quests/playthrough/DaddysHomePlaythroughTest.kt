@@ -74,14 +74,10 @@ class DaddysHomePlaythroughTest {
             }
         )
 
-    /*
-     * BUG (transcript runner, `action other`): in Yarlo's "Talking to Old Man Yarlo again" menu,
-     * "I need some tools." -> "Yes please." ends in `action other`, which QuestDialogueRunner
-     * resolves to the innermost menu (QuestDialogue.kt:276, Flow.Repeat re-shows [Yes please.,
-     * No thanks.]), and "No thanks." does the same. The player never gets back to Yarlo's own menu
-     * and can only close the chat; each "Yes please." also hands out the same tool again
-     * (DaddysHome.yarloHelp computes `missing` once, DaddysHome.kt:186). OSRS: back to Yarlo's
-     * options. Fix: `other` under a nested menu should return to the enclosing (outer) menu.
+    /**
+     * Regression (b85): Yarlo's nested "Would you like a hammer?" Yes/No (both `other`) must
+     * return to Yarlo's own menu (it re-showed the Yes/No forever, then a workaround ended the
+     * chat). QuestDialogue.isYesNoLoop covers the whole class.
      */
     @Test
     fun GameTestState.`daddys home ask yarlo for tools`() =

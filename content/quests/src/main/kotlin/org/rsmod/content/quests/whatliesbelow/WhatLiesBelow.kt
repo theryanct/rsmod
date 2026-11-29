@@ -166,7 +166,7 @@ constructor(
 
         // The wand at the Chaos Altar: a (loc, obj) key of its own (Runecraft binds other objs).
         val altarKey = EventBus.composeLongKey(WlbLocs.chaos_altar.id, WlbObjs.wand.id)
-        if (!eventBus.contains(LocUEvents.Op::class.java, altarKey)) {
+        if (!eventBus.isClaimed(LocUEvents.Op::class.java, altarKey)) {
             onOpLocU(WlbLocs.chaos_altar, WlbObjs.wand) { infuseWand() }
         }
 

@@ -33,6 +33,7 @@ import org.rsmod.game.type.TypeListMap
 import org.rsmod.plugin.module.PluginModule
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.plugin.scripts.startupWithTier
 import org.rsmod.server.install.GameNetworkRsaGenerator
 import org.rsmod.server.install.GameServerCachePacker
 import org.rsmod.server.install.GameServerInstall
@@ -266,6 +267,32 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
                 "${loadDuration + startupDuration}. " +
                 "(loading took $loadDuration, startup took $startupDuration)"
         }
+        reportHandlerTiers(scriptContext.eventBus)
+    }
+
+    /**
+     * Writes every key bound by more than one script and how the tiers resolved it to
+     * `.data/logs/handler-tiers.tsv` (text only). `changed_by_tier=yes` rows are where the old
+     * boot-order rule (first registrant wins) would have picked the other handler.
+     */
+    private fun reportHandlerTiers(eventBus: org.rsmod.events.EventBus) {
+        val rows = eventBus.resolutions
+        val changed = rows.count { it.changedByTier }
+        logger.info { "Handler tiers: ${rows.size} shared key(s), $changed resolved differently from boot order." }
+        try {
+            val out = Path.of(".data", "logs", "handler-tiers.tsv")
+            java.nio.file.Files.createDirectories(out.parent)
+            val text = buildString {
+                append("event\tkey\twinner_tier\twinner\tshadowed_tier\tshadowed\tchanged_by_tier\n")
+                for (r in rows) {
+                    val cols = listOf(r.eventType.substringAfterLast('.'), r.key, r.winnerTier, r.winnerOwner, r.shadowedTier, r.shadowedOwner, if (r.changedByTier) "yes" else "no")
+                    append(cols.joinToString("\t")).append("\n")
+                }
+            }
+            java.nio.file.Files.writeString(out, text)
+        } catch (e: java.io.IOException) {
+            logger.warn(e) { "Could not write handler-tiers.tsv" }
+        }
     }
 
     private fun startupGame(injector: Injector) {
@@ -285,7 +312,7 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
     }
 
     private fun startupPluginScript(script: PluginScript, context: ScriptContext) {
-        with(script) { context.startup() }
+        script.startupWithTier(context)
     }
 
     /**

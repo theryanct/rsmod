@@ -127,7 +127,7 @@ constructor(
         locU(EjLocs.metal_frame, EjObjs.willow_branch) { weaveBasket() }
         for (pit in EjLocs.sandpits) locU(pit, EjObjs.empty_sack) { fillSandbags() }
         val branchKey = EventBus.composeLongKey(EjNpcs.auguste.id, EjObjs.willow_branch.id)
-        if (!eventBus.contains(NpcUEvents.Op::class.java, branchKey)) {
+        if (!eventBus.isClaimed(NpcUEvents.Op::class.java, branchKey)) {
             onOpNpcU(EjNpcs.auguste, EjObjs.willow_branch) {
                 runQuestSection(it.npc, dialogue, "Using a willow branch on Auguste", speakers = speakers)
             }
@@ -152,15 +152,15 @@ constructor(
 
     /** loc + obj, unless another script already handles the pair (duplicate binds crash boot). */
     private fun ScriptContext.locU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action(it.loc) }
     }
 
     /** obj + obj, unless either order is already bound. */
     private fun ScriptContext.heldU(a: ObjType, b: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(a.id, b.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(b.id, a.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(a.id, b.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(b.id, a.id))) return
         onOpHeldU(a, b) { action() }
     }
 

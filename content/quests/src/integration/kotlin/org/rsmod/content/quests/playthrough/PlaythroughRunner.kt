@@ -9,6 +9,7 @@ import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.inv.HeldUOpScript
 import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.inv.NpcUOpScript
@@ -18,6 +19,7 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -33,6 +35,7 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -49,7 +52,18 @@ class PlaythroughFailure(message: String) : AssertionError(message)
  * bus, packet handlers and interaction processor).
  */
 private val INV_U_BRIDGES =
-    listOf(NpcUOpScript::class, LocUOpScript::class, PlayerUOpScript::class, HeldUOpScript::class)
+    listOf(
+        NpcUOpScript::class,
+        LocUOpScript::class,
+        PlayerUOpScript::class,
+        HeldUOpScript::class,
+        // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
+        HeldOpScript::class,
+    )
+
+/** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
+private val HELD_BUTTON_OPS =
+    listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     resetQuestTalk()
@@ -100,6 +114,8 @@ class PlaythroughRunner(
             if (player.observerUUID == null) player.observerUUID = TEST_OBSERVER
             player.teleport(STAGING)
         }
+        // A logged-in player always has one (account load); npc death drops are owned by it.
+        if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         scope.advance()
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
@@ -137,6 +153,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
+            is PlaythroughStep.ExpectNear -> expectNear(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
         }
@@ -223,6 +240,15 @@ class PlaythroughRunner(
     private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
         val held = player.inv.count(objType(step.obj))
         if (held > 0) fail("expected not to carry ${step.obj}, carrying $held; ${invSummary()}")
+    }
+
+    private fun expectNear(step: PlaythroughStep.ExpectNear) {
+        val at = player.coords
+        val near =
+            at.level == step.coords.level &&
+                at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
+                at.z in step.coords.z - step.radius..step.coords.z + step.radius
+        if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
     }
 
     /* Actions */
@@ -412,7 +438,13 @@ class PlaythroughRunner(
             fail("${step.obj} has no ${labels.joinToString("/")} op (iops=${type.iop.toList()})")
         }
         beginAction()
-        launch {
+        if (step.click) {
+            // The client's inventory click: HeldOpScript maps If op2..op7 (skipping op5, Use) to
+            // HeldOp1..5, closes interfaces and refuses while busy, then runs the HeldOp script.
+            val buttonOp = HELD_BUTTON_OPS[op - 1]
+            val event = IfOverlayButton(player, components.inv_items, slot, type, buttonOp)
+            if (!scope.eventBus.publish(event)) fail("no inv_items button handler (HeldOpScript)")
+        } else launch {
             when (op) {
                 1 -> opHeld1(slot)
                 2 -> opHeld2(slot)
@@ -959,6 +991,7 @@ class PlaythroughRunner(
 
         val BOX_DIALOGUES = setOf("messagebox", "objectbox", "objectbox_double")
         const val CHATBOX_MULTI_SCRIPT = 58
+        const val OBSERVER_UUID = 1L
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5

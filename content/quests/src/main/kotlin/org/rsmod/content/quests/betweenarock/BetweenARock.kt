@@ -654,7 +654,7 @@ constructor(
             if (type.name.equals("Barbarian anvil", ignoreCase = true)) continue
             if (type.op.none { it.equals("Smith", ignoreCase = true) }) continue
             val key = EventBus.composeLongKey(type.id, RockObjs.gold_bar.id)
-            if (eventBus.contains(LocUEvents.Op::class.java, key)) continue
+            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
             onOpLocU(type, RockObjs.gold_bar) { smithHelmet() }
         }
     }

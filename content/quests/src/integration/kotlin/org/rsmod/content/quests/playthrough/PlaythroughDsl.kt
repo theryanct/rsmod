@@ -194,9 +194,14 @@ sealed class PlaythroughStep {
         val expectDialogue: Boolean,
         /** false: don't wait for the player to settle (the op suspends on an interface). */
         val settle: Boolean = true,
+        /**
+         * true: click the op like the client does (an inv_items If3Button through the real
+         * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
+         */
+        val click: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory)"
+            get() = "$op $obj (inventory${if (click) " click" else ""})"
     }
 
     /**
@@ -298,6 +303,11 @@ sealed class PlaythroughStep {
     class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
         override val desc: String
             get() = "expect not carrying $obj"
+    }
+
+    class ExpectNear(val coords: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect within $radius of $coords"
     }
 }
 
@@ -416,8 +426,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         expectDialogue: Boolean = false,
         settle: Boolean = true,
+        click: Boolean = false,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
@@ -498,6 +509,11 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */
+    fun expectNear(coords: CoordGrid, radius: Int = 3) {
+        steps += PlaythroughStep.ExpectNear(coords, radius)
     }
 
     private companion object {

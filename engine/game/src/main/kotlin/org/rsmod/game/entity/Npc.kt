@@ -1,6 +1,7 @@
 package org.rsmod.game.entity
 
 import org.rsmod.annotations.InternalApi
+import org.rsmod.game.WorldMutations
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcUid
@@ -285,6 +286,7 @@ public class Npc(
     }
 
     override fun anim(seq: SeqType, delay: Int, priority: Int) {
+        WorldMutations.bump()
         val setSequence = PathingEntityCommon.anim(this, seq, delay, priority)
         if (!setSequence) {
             return
@@ -307,6 +309,7 @@ public class Npc(
     }
 
     public fun say(text: String) {
+        WorldMutations.bump()
         infoProtocol.setSay(text)
     }
 

@@ -368,7 +368,9 @@ constructor(
     }
 
     private fun mournerKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != BioNpcs.sick_mourner.id) return
+        // Kills arrive on the spawned multinpc base (mournerstew3), not its _vis child.
+        val ids = setOf(event.npc.type.id, event.npc.visType.id)
+        if (BioNpcs.sick_mourner.id !in ids && BioNpcs.sick_mourner_base.id !in ids) return
         val player = event.hero
         if (player.questState(BIOHAZARD) != GOWN) return
         player.invAddOrDrop(objRepo, BioObjs.key)
@@ -608,6 +610,7 @@ internal object BioNpcs : NpcReferences() {
     val outside_mourners = listOf(find("mourner_armed_guard_vis"), find("mourner_armed_vis"))
     val inside_mourner = find("mournerstew1_vis")
     val sick_mourner = find("mournerstew3_vis")
+    val sick_mourner_base = find("mournerstew3")
     val chemist = find("chemist")
     val julie = find("guidors_wife")
     val guidor = find("guidor")

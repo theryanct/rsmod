@@ -48,7 +48,7 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                     4 -> HeldObjEvents.Op4::class.java
                     else -> continue
                 }
-            if (eventBus.contains(event, type.id)) continue
+            if (eventBus.isClaimed(event, type.id)) continue
             when (op) {
                 1 -> onOpHeld1(type) { open(lamp) }
                 2 -> onOpHeld2(type) { open(lamp) }

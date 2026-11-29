@@ -116,7 +116,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
                 4 -> LocEvents.Op4::class.java
                 else -> LocEvents.Op5::class.java
             }
-        if (eventBus.contains(event, type.id)) return false
+        if (eventBus.isClaimed(event, type.id)) return false
         if (kind == Kind.SteppingStone) {
             // Stones sit in water with no adjacent walkable tile, so act from the bank (ap-op with
             // reach) instead of requiring an adjacent tile like a normal op.
@@ -128,7 +128,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
                     4 -> LocEvents.Ap4::class.java
                     else -> LocEvents.Ap5::class.java
                 }
-            if (eventBus.contains(apEvent, type.id)) return false
+            if (eventBus.isClaimed(apEvent, type.id)) return false
             when (op) {
                 1 -> onApLoc1(type) { if (isWithinApRange(it.loc, STONE_REACH)) cross(it.loc, kind) }
                 2 -> onApLoc2(type) { if (isWithinApRange(it.loc, STONE_REACH)) cross(it.loc, kind) }

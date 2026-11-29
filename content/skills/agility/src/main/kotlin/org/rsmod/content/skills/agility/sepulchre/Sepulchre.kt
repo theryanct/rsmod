@@ -7,6 +7,7 @@ import kotlin.math.abs
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.ClueDrops
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -683,7 +684,7 @@ constructor(
     }
 
     private fun ProtectedAccess.coffinLoot(def: FloorDef) {
-        give(SepObjs.mark, random.of(def.marks.first, def.marks.last))
+        give(SepObjs.mark, player.minigamePoints(random.of(def.marks.first, def.marks.last)))
         val tier = random.of(100)
         roll(
             when {
@@ -699,7 +700,8 @@ constructor(
     }
 
     private fun ProtectedAccess.grandLoot() {
-        give(SepObjs.mark, random.of(SepulchreTuning.GRAND_MARKS.first, SepulchreTuning.GRAND_MARKS.last))
+        val marks = random.of(SepulchreTuning.GRAND_MARKS.first, SepulchreTuning.GRAND_MARKS.last)
+        give(SepObjs.mark, player.minigamePoints(marks))
         roll(SepObjs.high)
         if (random.of(SepulchreTuning.GRAND_RING_CHANCE) == 0) give(SepObjs.ring_of_endurance, 1)
         if (random.of(SepulchreTuning.GRAND_CLUE_CHANCE) == 0) clue("elite")

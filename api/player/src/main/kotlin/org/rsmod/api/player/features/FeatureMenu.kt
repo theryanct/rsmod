@@ -102,11 +102,13 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
                 listOf(
                     "Skill xp rates...",
                     "Slayer point multiplier: ${player.slayerPointMultiplier}x...",
+                    "Minigame point multiplier: ${player.minigamePointMultiplier}x...",
                     "Back",
                 )
             when (menu(title = "Rates", hotkeys = false, choices = lines)) {
                 0 -> skillRateMenu()
                 1 -> slayerPointsMenu()
+                2 -> minigamePointsMenu()
                 else -> return
             }
         }
@@ -125,7 +127,7 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
             return
         }
         player.resetAllFeatures()
-        player.mes("All features, xp rates and the Slayer point multiplier are back to their defaults.")
+        player.mes("All features, xp rates and point multipliers are back to their defaults.")
     }
 
     private suspend fun ProtectedAccess.skillRateMenu() {
@@ -181,6 +183,34 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
             index == presets.size + 1 -> setSlayerPoints(player, null)
             else -> return
         }
+    }
+
+    /** Minigame point multiplier (global): presets, a custom whole number, or reset to 1x. */
+    private suspend fun ProtectedAccess.minigamePointsMenu() {
+        val presets = SLAYER_POINT_PRESETS.map { "${it}x" }
+        val choices = presets + listOf("Custom (whole number)...", "Reset to default (1x)", "Back")
+        val title = "Minigame point multiplier: ${player.minigamePointMultiplier}x"
+        val index = menu(title = title, hotkeys = false, choices = choices)
+        when {
+            index < presets.size -> setMinigamePoints(player, SLAYER_POINT_PRESETS[index])
+            index == presets.size -> {
+                val value = countDialog("Minigame point multiplier (whole number, 0 = default):")
+                setMinigamePoints(player, value.takeIf { it > 0 })
+            }
+            index == presets.size + 1 -> setMinigamePoints(player, null)
+            else -> return
+        }
+    }
+
+    private fun setMinigamePoints(player: Player, multiplier: Int?) {
+        if (multiplier != null && multiplier > MAX_MINIGAME_POINT_MULTIPLIER) {
+            player.mes(
+                "The minigame point multiplier must be from 1 to $MAX_MINIGAME_POINT_MULTIPLIER."
+            )
+            return
+        }
+        player.setMinigamePointMultiplier(multiplier)
+        player.mes("Minigame point multiplier is now ${player.minigamePointMultiplier}x.")
     }
 
     private fun setSlayerPoints(player: Player, multiplier: Int?) {
