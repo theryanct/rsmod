@@ -143,7 +143,8 @@ public class StepFactory @Inject constructor(flags: CollisionFlagMap) {
                 targetWidth = destination.size,
                 targetLength = destination.size,
             )
-        return CoordGrid(dest.packed)
+        // naiveDestination carries no level (0): keep the source's level (chases above plane 0).
+        return CoordGrid(dest.x, dest.z, source.level)
     }
 
     private fun RouteRequestLoc.instantDestination(source: PathingEntityAvatar): CoordGrid {
@@ -159,7 +160,8 @@ public class StepFactory @Inject constructor(flags: CollisionFlagMap) {
                 targetLength = length,
                 targetAngle = angle,
             )
-        return CoordGrid(dest.packed)
+        // naiveDestination carries no level (0): keep the source's level (chases above plane 0).
+        return CoordGrid(dest.x, dest.z, source.level)
     }
 
     private fun Npc.validatedCollisionFlag(collision: CollisionStrategy): Int =
