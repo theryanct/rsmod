@@ -11,6 +11,10 @@ import org.rsmod.api.inv.HeldUOpScript
 import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.inv.NpcUOpScript
 import org.rsmod.api.inv.PlayerUOpScript
+import org.rsmod.api.player.events.interact.LocUDefaultEvents
+import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.NpcUDefaultEvents
+import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
@@ -19,6 +23,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -274,11 +279,36 @@ class PlaythroughRunner(
         }
     }
 
+    /**
+     * Whether an OpU script for [obj] is bound to [npc] (its shown type or multinpc variant) by
+     * type or as a type default. Not the inv_items T op: the inv-plugin bridge binds that for
+     * every target, so it would always read true.
+     */
+    private fun npcUBound(npc: Npc, obj: UnpackedObjType): Boolean {
+        val bus = scope.eventBus
+        val multi = deps.npcUInteractions.multiNpc(npc.visType, player.vars)
+        val types = listOfNotNull(npc.visType, multi)
+        return types.any {
+            bus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(it.id, obj.id)) ||
+                bus.contains(NpcUDefaultEvents.OpType::class.java, it.id.toLong())
+        }
+    }
+
+    /** As [npcUBound], for a loc and its multiloc variant. */
+    private fun locUBound(loc: BoundLocInfo, type: UnpackedLocType, obj: UnpackedObjType): Boolean {
+        val bus = scope.eventBus
+        val multi =
+            deps.locUInteractions.multiLoc(loc, type, player.vars)?.let { scope.locTypes[it] }
+        return listOfNotNull(type, multi).any {
+            bus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(it.id, obj.id)) ||
+                bus.contains(LocUDefaultEvents.OpType::class.java, it.id.toLong())
+        }
+    }
+
     private fun useOnNpc(step: PlaythroughStep.UseOnNpc) {
         val npc = npcFor(step.npc, step.at)
         val (type, slot) = heldSlot(step.obj)
-        val hasTrigger =
-            deps.npcTInteractions.hasOpTrigger(player, npc, components.inv_items, slot, type)
+        val hasTrigger = npcUBound(npc, type)
         beginAction()
         deps.npcTInteractions.interact(player, npc, components.inv_items, slot, type)
         drive(step.options, step.expectDialogue) {
@@ -290,15 +320,7 @@ class PlaythroughRunner(
         val loc = locFor(step.loc, step.near, step.radius)
         val (objType, slot) = heldSlot(step.obj)
         val type = scope.locTypes[loc]
-        val hasTrigger =
-            deps.locTInteractions.hasOpTrigger(
-                player,
-                loc,
-                type,
-                objType,
-                components.inv_items,
-                slot,
-            )
+        val hasTrigger = locUBound(loc, type, objType)
         approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
