@@ -26,6 +26,7 @@ dependencies {
     integrationImplementation(projects.content.generic.genericLocs)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.objPlugin)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)
