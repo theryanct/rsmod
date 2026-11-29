@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Level 22 Cooking
 req	Level 17 Farming
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Commander Veldaban</col> in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</col>
-step	2	-	Quick guide step 2
+step	2	5	Quick guide step 2
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<col=000080>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
 line	
 line	<col=000080>Speak to the drunken dwarf in the middle of East Keldagrim (north-east of the kebab shop, there's a bar south).</col>
-step	4	-	Quick guide step 4
+step	4	15	Quick guide step 4
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -29,7 +29,7 @@ line
 line	<str>Speak to the drunken dwarf in the middle of East Keldagrim (north-east of the kebab shop, there's a bar south).</str>
 line	
 line	<col=000080>Talk to him again and give him a beer.</col>
-step	5	-	Quick guide step 5
+step	5	20	Quick guide step 5
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -39,7 +39,7 @@ line
 line	<str>Talk to him again and give him a beer.</str>
 line	
 line	<col=000080>Speak to the rowdy dwarf outside the East Keldagrim pub, he will request a random item. Get it and bring it to him. (If you buy it at the Grand Exchange, use the free minecart transport north-west in the GE.)</col>
-step	6	-	Quick guide step 6
+step	6	21	Quick guide step 6
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -51,7 +51,7 @@ line
 line	<str>Speak to the rowdy dwarf outside the East Keldagrim pub, he will request a random item. Get it and bring it to him. (If you buy it at the Grand Exchange, use the free minecart transport north-west in the GE.)</str>
 line	
 line	<col=000080>Travel to the tunnel under White Wolf Mountain (Optional: Buy White Wolf Mountain ticket (100 coins) from Keldagrim Cart Conductor to travel to the White Wolf Mountain tunnel. Use the south minecart track.)</col>
-step	7	-	Quick guide step 7
+step	7	22	Quick guide step 7
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -65,7 +65,7 @@ line
 line	<str>Travel to the tunnel under White Wolf Mountain (Optional: Buy White Wolf Mountain ticket (100 coins) from Keldagrim Cart Conductor to travel to the White Wolf Mountain tunnel. Use the south minecart track.)</str>
 line	
 line	<col=000080>Talk to <col=800000>Khorvak</col> in the pub under White Wolf Mountain .</col>
-step	8	-	Quick guide step 8
+step	8	23	Quick guide step 8
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -81,7 +81,7 @@ line
 line	<str>Talk to Khorvak in the pub under White Wolf Mountain .</str>
 line	
 line	<col=000080>Give a dwarven stout to Khorvak. (If you didn't bring a dwarven stout, pick up the dwarven stout spawn from table in pub.)</col>
-step	9	-	Quick guide step 9
+step	9	24	Quick guide step 9
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -99,7 +99,7 @@ line
 line	<str>Give a dwarven stout to Khorvak. (If you didn't bring a dwarven stout, pick up the dwarven stout spawn from table in pub.)</str>
 line	
 line	<col=000080>(Optional) Buy a Keldagrim ticket from the Cart Conductor under White Wolf Mountain for 100 coins (50 if <col=800000>Ring of Charos(a)</col> is used) to get back to Keldagrim, or teleport to Blast Furnace minigame.</col>
-step	10	-	Quick guide step 10
+step	10	25	Quick guide step 10
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -119,7 +119,7 @@ line
 line	<str>(Optional) Buy a Keldagrim ticket from the Cart Conductor under White Wolf Mountain for 100 coins (50 if Ring of Charos(a) is used) to get back to Keldagrim, or teleport to Blast Furnace minigame.</str>
 line	
 line	<col=000080>Talk to <col=800000>Gauss</col> in the bar south of the bank (western side of Keldagrim). Give him cheers with another beer.</col>
-step	11	-	Quick guide step 11
+step	11	28	Quick guide step 11
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Talk to Gauss in the bar south of the bank (western side of Keldagrim). Give him cheers with another beer.</str>
 line	
 line	<col=000080>Go to the "Kelda Hops Patch" just south-east of the bank. Speak with Rind The Gardener, or you will receive a message that you should ask for permission before using the patch.</col>
-step	12	-	Quick guide step 12
+step	12	30	Quick guide step 12
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Go to the "Kelda Hops Patch" just south-east of the bank. Speak with Rind The Gardener, or you will receive a message that you should ask for permission before using the patch.</str>
 line	
 line	<col=000080>Plant the kelda seeds (there is a rake south of the patch).</col>
-step	13	-	Quick guide step 13
+step	13	32	Quick guide step 13
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -191,7 +191,7 @@ line
 line	<str>Plant the kelda seeds (there is a rake south of the patch).</str>
 line	
 line	<col=000080>They will grow in 15–20 minutes and cannot die. You will get a chat notification when ready (you can be logged out while waiting).</col>
-step	14	-	Quick guide step 14
+step	14	35	Quick guide step 14
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -219,7 +219,7 @@ line
 line	<str>They will grow in 15–20 minutes and cannot die. You will get a chat notification when ready (you can be logged out while waiting).</str>
 line	
 line	<col=000080>Harvest the kelda hops.</col>
-step	15	-	Quick guide step 15
+step	15	40	Quick guide step 15
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -249,7 +249,7 @@ line
 line	<str>Harvest the kelda hops.</str>
 line	
 line	<col=000080>Go upstairs in the East Keldagrim pub.</col>
-step	16	-	Quick guide step 16
+step	16	40	Quick guide step 16
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -281,7 +281,7 @@ line
 line	<str>Go upstairs in the East Keldagrim pub.</str>
 line	
 line	<col=000080>If you did not bring ale yeast, buy ale yeast from <col=800000>Blandebir</col> for 25 coins (empty pot spawn can be found near the vat).</col>
-step	17	-	Quick guide step 17
+step	17	40	Quick guide step 17
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -315,7 +315,7 @@ line
 line	<str>If you did not bring ale yeast, buy ale yeast from Blandebir for 25 coins (empty pot spawn can be found near the vat).</str>
 line	
 line	<col=000080>Add to the vat in this order:</col>
-step	18	-	Quick guide step 18
+step	18	45	Quick guide step 18
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -351,7 +351,7 @@ line
 line	<str>Add to the vat in this order:</str>
 line	
 line	<col=000080>Wait 15–20 minutes for the notification again.</col>
-step	19	-	Quick guide step 19
+step	19	47	Quick guide step 19
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -389,7 +389,7 @@ line
 line	<str>Wait 15–20 minutes for the notification again.</str>
 line	
 line	<col=000080>Turn the valve and use an empty beer glass on the barrel.</col>
-step	20	-	Quick guide step 20
+step	20	50	Quick guide step 20
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -429,7 +429,7 @@ line
 line	<str>Turn the valve and use an empty beer glass on the barrel.</str>
 line	
 line	<col=000080>Return to the drunken dwarf's house, north-east of the Kebab shop, and talk about the Red Axe.</col>
-step	21	-	Quick guide step 21
+step	21	60	Quick guide step 21
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -471,7 +471,7 @@ line
 line	<str>Return to the drunken dwarf's house, north-east of the Kebab shop, and talk about the Red Axe.</str>
 line	
 line	<col=000080>Talk to the southernmost cart conductor in south-eastern Keldagrim.</col>
-step	22	-	Quick guide step 22
+step	22	70	Quick guide step 22
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -515,7 +515,7 @@ line
 line	<str>Talk to the southernmost cart conductor in south-eastern Keldagrim.</str>
 line	
 line	<col=000080>Talk to the director of the mining company you joined in <col=800000>The Giant Dwarf</col>, which is located upstairs in either the west or the east marketplace (Palace). If you don't remember which company you joined just go from director to director. The only one with time to speak with you is yours.</col>
-step	23	-	Quick guide step 23
+step	23	80	Quick guide step 23
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -561,7 +561,7 @@ line
 line	<str>Talk to the director of the mining company you joined in The Giant Dwarf, which is located upstairs in either the west or the east marketplace (Palace). If you don't remember which company you joined just go from director to director. The only one with time to speak with you is yours.</str>
 line	
 line	<col=000080>Return to the minecarts and ride the southernmost cart (no ticket necessary, but need both hands free).</col>
-step	24	-	Quick guide step 24
+step	24	81	Quick guide step 24
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -609,7 +609,7 @@ line
 line	<str>Return to the minecarts and ride the southernmost cart (no ticket necessary, but need both hands free).</str>
 line	
 line	<col=000080>Search the <col=800000>box</col>.</col>
-step	25	-	Quick guide step 25
+step	25	82	Quick guide step 25
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -659,7 +659,7 @@ line
 line	<str>Search the box.</str>
 line	
 line	<col=000080>Use the <col=800000>dwarven machinery</col>.</col>
-step	26	-	Quick guide step 26
+step	26	82	Quick guide step 26
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -711,7 +711,7 @@ line
 line	<str>Use the dwarven machinery.</str>
 line	
 line	<col=000080>Set up the path shown in the "Part 1" image and click OK.</col>
-step	27	-	Quick guide step 27
+step	27	84	Quick guide step 27
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -765,7 +765,7 @@ line
 line	<str>Set up the path shown in the "Part 1" image and click OK.</str>
 line	
 line	<col=000080>Ride the cart, collect more stones from the box.</col>
-step	28	-	Quick guide step 28
+step	28	84	Quick guide step 28
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -821,7 +821,7 @@ line
 line	<str>Ride the cart, collect more stones from the box.</str>
 line	
 line	<col=000080>Return on the cart to the start point, then input the next path.</col>
-step	29	-	Quick guide step 29
+step	29	86	Quick guide step 29
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -879,7 +879,7 @@ line
 line	<str>Return on the cart to the start point, then input the next path.</str>
 line	
 line	<col=000080>Collect the stones and return again.</col>
-step	30	-	Quick guide step 30
+step	30	86	Quick guide step 30
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -939,7 +939,7 @@ line
 line	<str>Collect the stones and return again.</str>
 line	
 line	<col=000080>Input the third path to move on to the next room.</col>
-step	31	-	Quick guide step 31
+step	31	90	Quick guide step 31
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1001,7 +1001,7 @@ line
 line	<str>Input the third path to move on to the next room.</str>
 line	
 line	<col=000080>Listen to the conversation, crawl to the other side, and leave.</col>
-step	32	-	Quick guide step 32
+step	32	100	Quick guide step 32
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1065,7 +1065,7 @@ line
 line	<str>Listen to the conversation, crawl to the other side, and leave.</str>
 line	
 line	<col=000080>Complete the puzzle in the same manner as the first one.</col>
-step	33	-	Quick guide step 33
+step	33	110	Quick guide step 33
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1131,7 +1131,7 @@ line
 line	<str>Complete the puzzle in the same manner as the first one.</str>
 line	
 line	<col=000080>Search the crates and bookshelves until you've read 3 documents relating to the Red Axe, then continue into the next room.</col>
-step	34	-	Quick guide step 34
+step	34	120	Quick guide step 34
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1199,7 +1199,7 @@ line
 line	<str>Search the crates and bookshelves until you've read 3 documents relating to the Red Axe, then continue into the next room.</str>
 line	
 line	<col=000080>Complete the puzzle in the same manner as the previous ones.</col>
-step	35	-	Quick guide step 35
+step	35	125	Quick guide step 35
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1269,7 +1269,7 @@ line
 line	<str>Complete the puzzle in the same manner as the previous ones.</str>
 line	
 line	<col=000080>Watch the cutscene.</col>
-step	36	-	Quick guide step 36
+step	36	130	Quick guide step 36
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1341,7 +1341,7 @@ line
 line	<str>Watch the cutscene.</str>
 line	
 line	<col=000080>Buy a <col=800000>kebab</col> from the <col=800000>kebab shop</col> and a <col=800000>beer</col> in the pub (both in East Keldagrim) if you don't already have them.</col>
-step	37	-	Quick guide step 37
+step	37	130	Quick guide step 37
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>
@@ -1415,7 +1415,7 @@ line
 line	<str>Buy a kebab from the kebab shop and a beer in the pub (both in East Keldagrim) if you don't already have them.</str>
 line	
 line	<col=000080>Talk to <col=800000>Commander Veldaban</col> (west of the bank).</col>
-step	38	-	Quick guide step 38
+step	38	135	Quick guide step 38
 line	<str>Talk to Commander Veldaban in Keldagrim, just west of the bank. This will begin a cutscene (note: If you click the east side of the bridge directly as the cutscene begins your avatar will migrate east during the cutscene).</str>
 line	
 line	<str>Buy 3 beers from the pub south of the drunken dwarf's house if you don't have them already.</str>

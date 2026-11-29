@@ -48,11 +48,11 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
             val op = objTypes[type].iop.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
             if (op == 0 || eventBus.isClaimed(opEvent(op), type.id)) continue
             when (op) {
-                1 -> onOpHeld1(type) { eat(food, it.slot, it.type) }
-                2 -> onOpHeld2(type) { eat(food, it.slot, it.type) }
-                3 -> onOpHeld3(type) { eat(food, it.slot, it.type) }
-                4 -> onOpHeld4(type) { eat(food, it.slot, it.type) }
-                5 -> onOpHeld5(type) { eat(food, it.slot, it.type) }
+                1 -> onOpHeld1(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
+                2 -> onOpHeld2(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
+                3 -> onOpHeld3(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
+                4 -> onOpHeld4(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
+                5 -> onOpHeld5(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
             }
             bound++
         }
@@ -68,11 +68,11 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
             else -> HeldObjEvents.Op5::class.java
         }
 
-    private fun ProtectedAccess.eat(food: Food, slot: Int, type: UnpackedObjType) {
+    private fun ProtectedAccess.eat(food: Food, slot: Int, type: UnpackedObjType): Boolean {
         val uid = player.uid.packed
         val delays = if (food.combo) nextCombo else nextFood
         if (mapClock < (delays[uid] ?: 0)) {
-            return
+            return false
         }
         delays[uid] = mapClock + EAT_DELAY
         val attackDelay = if (food.combo) COMBO_ATTACK_DELAY else EAT_ATTACK_DELAY
@@ -98,6 +98,7 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
         if (player.hitpoints > max(before, 0) && !food.drink) {
             mes("It heals some health.")
         }
+        return true
     }
 
     private companion object {
@@ -117,4 +118,20 @@ internal object FoodObjs : ObjReferences() {
 
 internal object FoodSeqs : SeqReferences() {
     val eat = find("human_eat")
+}
+
+/**
+ * Listeners run after a food or drink is consumed (e.g. a quest step that triggers on eating a
+ * kebab in a certain pub), keyed by owner so a re-boot replaces rather than duplicates them.
+ */
+public object EatingHooks {
+    private val listeners = LinkedHashMap<String, suspend ProtectedAccess.(ObjType) -> Unit>()
+
+    public fun register(owner: String, listener: suspend ProtectedAccess.(ObjType) -> Unit) {
+        listeners[owner] = listener
+    }
+
+    internal suspend fun run(access: ProtectedAccess, obj: ObjType) {
+        for (listener in listeners.values.toList()) listener(access, obj)
+    }
 }

@@ -41,6 +41,7 @@ import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.forgettabletale.ForgettableTale.Companion.FORGETTABLE_TALE
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_DEATH
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
@@ -174,6 +175,7 @@ public object BuiltQuests {
             FIGHT_ARENA,
             THE_GOLEM,
             FISHING_CONTEST,
+            FORGETTABLE_TALE,
             FREMENNIK_TRIALS,
             GARDEN_OF_DEATH,
             GERTRUDES_CAT,

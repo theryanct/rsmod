@@ -10,6 +10,7 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.player.righthand
@@ -156,6 +157,7 @@ constructor(
                 }
             }
         }
+        bindKeldaPatch()
         onPlayerLogin { refresh(player) }
         onPlayerSoftTimer(FarmingTimers.refresh) { refresh(player) }
         logger.info {
@@ -352,6 +354,8 @@ constructor(
     private fun refresh(player: Player) {
         player.softTimer(FarmingTimers.refresh, REFRESH_TICKS)
         Seedlings.grow(player, nowMinutes())
+        keldaGrow(player)
+        FarmingHooks.onRefresh.forEach { it(player) }
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
@@ -370,6 +374,136 @@ constructor(
             val bin = area.bin ?: continue
             val binVarbit = FarmingVarBits.byName.getValue(bin.transmit)
             VarPlayerIntMapSetter.set(player, binVarbit, player.binValue(bin))
+        }
+    }
+
+    /* The Kelda Hops Patch (Forgettable Tale...; see [KeldaHopsHooks]) */
+
+    private fun ScriptContext.bindKeldaPatch() {
+        for (child in KeldaLocs.weeds) onOpLoc1(child) { keldaRake(it.loc) }
+        onOpLocU(KeldaLocs.patch, KeldaObjs.seed) { keldaPlant() }
+        onOpLocU(KeldaLocs.patch, FarmingObjs.compost) { keldaCompost() }
+        onOpLocU(KeldaLocs.patch, FarmingObjs.supercompost) { keldaCompost() }
+        for (child in KeldaLocs.growing) onOpLoc2(child) { keldaInspect() }
+        onOpLoc1(KeldaLocs.grown) { keldaHarvest() }
+        onOpLoc2(KeldaLocs.grown) { keldaInspect() }
+    }
+
+    private fun Player.kelda(): Int = vars[KeldaVarBits.patch]
+
+    private fun Player.setKelda(value: Int) {
+        VarPlayerIntMapSetter.set(this, KeldaVarBits.patch, value)
+    }
+
+    private fun ProtectedAccess.keldaRake(loc: BoundLocInfo) {
+        if (player.kelda() >= KeldaData.WEEDED) {
+            mes("This patch doesn't need weeding right now.")
+            return
+        }
+        if (!player.hasTool(FarmingObjs.rake)) {
+            mes("You need a rake to weed a farming patch.")
+            return
+        }
+        if (skillAnimDelay <= mapClock) {
+            skillAnimDelay = mapClock + 4
+            anim(FarmingSeqs.rake)
+        }
+        if (actionDelay < mapClock) {
+            actionDelay = mapClock + RAKE_TICKS
+        } else if (actionDelay == mapClock) {
+            val next = player.kelda() + 1
+            player.setKelda(next)
+            invAddOrDropWeeds()
+            statAdvance(stats.farming, FarmingData.RAKE_XP * xpMods.get(player, stats.farming))
+            if (next >= KeldaData.WEEDED) {
+                resetAnim()
+                mes("You've cleared the hops patch of weeds.")
+                return
+            }
+            actionDelay = mapClock + RAKE_TICKS
+        }
+        reop(loc, 1)
+    }
+
+    private suspend fun ProtectedAccess.keldaPlant() {
+        val value = player.kelda()
+        if (value < KeldaData.WEEDED) {
+            mes("This hops patch needs weeding first.")
+            return
+        }
+        if (value > KeldaData.WEEDED) {
+            mes("You can only plant kelda seeds in an empty hops patch.")
+            return
+        }
+        if (!KeldaHopsHooks.mayPlant(player)) {
+            KeldaHopsHooks.refused.invoke(this)
+            return
+        }
+        if (player.farmingLvl < KeldaData.LEVEL) {
+            mes("You must be a Level ${KeldaData.LEVEL} Farmer to plant those.")
+            return
+        }
+        if (!player.hasTool(FarmingObjs.dibber)) {
+            mes("You need a seed dibber to plant that.")
+            return
+        }
+        if (invTotal(inv, KeldaObjs.seed) < KeldaData.SEEDS) {
+            mes("You need ${KeldaData.SEEDS} seeds to plant a hops patch.")
+            return
+        }
+        invDel(inv, KeldaObjs.seed, KeldaData.SEEDS)
+        anim(FarmingSeqs.dibbing)
+        VarPlayerIntMapSetter.set(player, KeldaVarps.planted, nowMinutes())
+        player.setKelda(KeldaData.SEEDED)
+        statAdvance(stats.farming, KeldaData.PLANT_XP * xpMods.get(player, stats.farming))
+        mes("You plant ${KeldaData.SEEDS} kelda seeds in the hops patch.")
+        KeldaHopsHooks.onPlanted(player)
+    }
+
+    private suspend fun ProtectedAccess.keldaCompost() {
+        // Wiki (Transcript:Forgettable Tale..., "Attempting to compost the Kelda hops patch").
+        mesbox("The soil in this patch is very rich - it's doesn't need compost.")
+    }
+
+    private suspend fun ProtectedAccess.keldaInspect() {
+        keldaGrow(player)
+        if (player.kelda() >= KeldaData.GROWN) {
+            // Wiki (Transcript:Forgettable Tale..., "Inspecting the fully grown Kelda hops").
+            mesbox("This is a hops patch. The soil has not been treated. The patch (Crop) is fully grown.")
+            return
+        }
+        mesbox("This is a hops patch. The soil has not been treated. The patch has something growing in it.") // authored
+    }
+
+    private fun ProtectedAccess.keldaHarvest() {
+        keldaGrow(player)
+        if (player.kelda() < KeldaData.GROWN) {
+            mes("The Kelda hops aren't ready to harvest yet.")
+            return
+        }
+        if (invFullForGathering(objTypes, listOf(KeldaObjs.hops))) {
+            mes("You don't have enough room in your inventory.")
+            return
+        }
+        anim(FarmingSeqs.pick)
+        invAdd(inv, KeldaObjs.hops)
+        statAdvance(stats.farming, KeldaData.HARVEST_XP * xpMods.get(player, stats.farming))
+        player.setKelda(KeldaData.WEEDED)
+        mes("You harvest the Kelda hops.")
+        KeldaHopsHooks.onHarvested(player)
+    }
+
+    /** Seeds -> grown in 4 stages of 5 minutes from the planting minute (also while logged out). */
+    private fun keldaGrow(player: Player) {
+        val value = player.kelda()
+        if (value < KeldaData.SEEDED || value >= KeldaData.GROWN) return
+        val minutes = max(0, nowMinutes() - player.vars[KeldaVarps.planted])
+        val stage = (KeldaData.SEEDED + minutes / KeldaData.STAGE_MINUTES).coerceAtMost(KeldaData.GROWN)
+        if (stage <= value) return
+        player.setKelda(stage)
+        if (stage == KeldaData.GROWN) {
+            player.mes(KeldaData.GROWN_MESSAGE)
+            KeldaHopsHooks.onGrown(player)
         }
     }
 
