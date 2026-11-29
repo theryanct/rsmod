@@ -84,7 +84,8 @@ class DwarfCannonPlaythroughTest {
 
     /** Quick guide 5-7: Lollk in the Goblin Cave, the toolkit, the cannon's three parts. */
     private fun PlaythroughBuilder.toCannonFixed() {
-        locOp("mcannoncrateboy", "Search", near = CAVE, radius = CAVE_RADIUS)
+        // Lollk's crate (real map 2571,9850), 50 tiles from the cave entrance spot.
+        locOp("mcannoncrateboy", "Search", near = CoordGrid(2571, 9850, 0), radius = 3)
         expectState(DwarfCannon.LOLLK_FOUND)
         talk("lawgof2", options = listOf("Okay, I'll see what I can do."))
         expectState(DwarfCannon.TOOLKIT)

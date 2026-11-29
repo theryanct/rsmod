@@ -65,7 +65,8 @@ class WaterfallQuestPlaythroughTest {
         expectState(WaterfallQuest.GERALD)
         // Quick guide 4: Hadley's house, the book on Baxtorian.
         talk("hadley_waterfall_quest", at = HADLEY, options = listOf("Thanks, goodbye."))
-        locOp("bookcase_waterfall_quest", "Search", near = HADLEY, radius = 12)
+        // Hadley's bookcase is upstairs (real map 2520,3426 L1).
+        locOp("bookcase_waterfall_quest", "Search", near = CoordGrid(2520, 3426, 1), radius = 3)
         expectCarrying("baxtorian_book_waterfall_quest")
         heldOp("baxtorian_book_waterfall_quest", "Read")
         expectState(WaterfallQuest.BOOK_READ)
