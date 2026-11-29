@@ -230,6 +230,8 @@ constructor(
             while (true) {
                 when (val label = pick(listOf(WINTERTODT, DOORS, YOURSELF, questLabel, GOODBYE))) {
                     questLabel -> {
+                        // The picked option's own hook (its branch runs without the menu node).
+                        with(hooks) { onOption(questLabel) }
                         play(hooks, questNodes)
                         return@startDialogue
                     }
