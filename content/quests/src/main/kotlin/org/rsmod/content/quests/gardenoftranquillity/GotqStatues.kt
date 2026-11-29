@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -52,6 +53,8 @@ constructor(
     private val steps by lazy { StepValidator(collision) }
 
     override fun ScriptContext.startup() {
+        // After a push the npc's mode returns to its default (wander): hold it in place instead.
+        NpcWanderRules.holdInPlace(GotqNpcs.trolley.id)
         onOpLocU(GotqLocs.lumbridge_statue, GotqObjs.trolley) { loadStatue(king = true) }
         onOpLocU(GotqLocs.falador_statue, GotqObjs.trolley) { loadStatue(king = false) }
         onOpLocU(GotqLocs.queen_statue, GotqObjs.trolley) {
