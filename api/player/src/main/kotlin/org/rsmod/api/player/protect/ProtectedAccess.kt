@@ -2213,9 +2213,7 @@ public class ProtectedAccess(
     public fun mesboxNp(text: String) {
         val alignment = context.alignment
         val pages = alignment.generateMesPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val (pgText, lineCount) = pages.first()
         val lineHeight = alignment.mesLineHeight(lineCount)
         player.ifMesbox(pgText, pauseText = "", lineHeight, context.eventBus)
@@ -2277,9 +2275,7 @@ public class ProtectedAccess(
     public fun objboxNp(obj: ObjType, zoom: Int, text: String) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val page = pages.first()
         player.ifObjbox(page.text, obj.id, zoom, pauseText = "", context.eventBus)
     }
@@ -2340,9 +2336,7 @@ public class ProtectedAccess(
     public fun objboxNp(obj: InvObj, zoom: Int, text: String) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val page = pages.first()
         player.ifObjbox(page.text, obj.id, zoom, pauseText = "", context.eventBus)
     }
@@ -2419,9 +2413,7 @@ public class ProtectedAccess(
     public fun doubleobjboxNp(obj1: ObjType, zoom1: Int, obj2: ObjType, zoom2: Int, text: String) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val page = pages.first()
         player.ifDoubleobjbox(page.text, obj1.id, zoom1, obj2.id, zoom2, "", context.eventBus)
     }
@@ -2498,9 +2490,7 @@ public class ProtectedAccess(
     public fun doubleobjboxNp(obj1: InvObj, zoom1: Int, obj2: InvObj, zoom2: Int, text: String) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val page = pages.first()
         player.ifDoubleobjbox(page.text, obj1.id, zoom1, obj2.id, zoom2, "", context.eventBus)
     }
@@ -2850,9 +2840,7 @@ public class ProtectedAccess(
     ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
-        if (pages.size > 1) {
-            throw IllegalStateException("Text too long: $text")
-        }
+        // A non-pausing box has one page: show the first instead of throwing (no silent kill).
         val (pgText, lineCount) = pages.first()
         val lineHeight = alignment.chatLineHeight(lineCount)
         val chatanim = mesanim.splitGetAnim(lineCount)
