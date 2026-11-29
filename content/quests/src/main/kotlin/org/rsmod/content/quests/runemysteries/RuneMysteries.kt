@@ -152,6 +152,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         when (state) {
             0 ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(neutral, "Welcome, adventurer, to the Wizards' Tower.")
                 }
             HAS_TALISMAN -> runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
@@ -159,6 +160,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
             HAS_NOTES -> runQuestSection(npc, dialogue, "Talking to Sedridor", hooks)
             else ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "Thanks to you, we have rediscovered the art of Runecrafting!")
                 }
         }
@@ -198,6 +200,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         when (state) {
             HAS_PACKAGE -> runQuestSection(npc, dialogue, "Talking to Aubury", hooks)
             HAS_NOTES -> runQuestSection(npc, dialogue, "Talking to Aubury again", hooks)
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(neutral, "I don't need that, thank you.") }
         }
     }

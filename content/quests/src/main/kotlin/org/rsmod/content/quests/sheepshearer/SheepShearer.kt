@@ -48,6 +48,7 @@ constructor(
     private suspend fun ProtectedAccess.talk(npc: Npc) {
         val state = player.questState(SHEEP_SHEARER)
         if (state >= SHEEP_SHEARER.complete) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(happy, "Thanks again for shearing those sheep!") }
             return
         }

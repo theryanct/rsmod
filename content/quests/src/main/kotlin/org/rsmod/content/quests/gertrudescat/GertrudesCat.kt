@@ -55,6 +55,7 @@ constructor(
         with(QuestTalk) {
             default(npcTypes, GcNpcs.gertrude) { talkGertrude(it) }
             default(npcTypes, GcNpcs.gertrude_post) {
+                // authored: fallback line, the Wiki transcript has none
                 startDialogue(it) { chatNpc(happy, "Fluffs and her kitten are doing wonderfully!") }
             }
         }
@@ -109,6 +110,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSons(npc: Npc) {
         if (state == 0 || state == COMPLETE) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "What do you want? We're busy playing.") }
             return
         }

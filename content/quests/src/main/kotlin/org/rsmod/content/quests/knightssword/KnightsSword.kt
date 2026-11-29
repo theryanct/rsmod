@@ -144,6 +144,7 @@ constructor(
                 else -> null
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(happy, "Thank you so much for the sword!") }
             return
         }

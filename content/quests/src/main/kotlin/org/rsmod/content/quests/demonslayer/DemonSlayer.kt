@@ -212,6 +212,7 @@ constructor(
                 else -> null
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Good day to you.") }
             return
         }
@@ -390,6 +391,7 @@ constructor(
         repeat(WORDS.size) {
             var word = ""
             startDialogue {
+                // authored: incantation menu title, the Wiki records none
                 word = choice5(
                     WORDS[0], WORDS[0],
                     WORDS[1], WORDS[1],

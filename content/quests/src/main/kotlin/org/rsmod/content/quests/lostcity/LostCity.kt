@@ -150,6 +150,7 @@ constructor(
     private suspend fun ProtectedAccess.talkShipMonk(npc: Npc, dest: CoordGrid) {
         val toEntrana = dest == TO_ENTRANA
         var sail = false
+        // Authored lines (checker): verbatim Wiki, Transcript:Monk of Entrana standard dialogue
         startDialogue(npc) {
             if (toEntrana) {
                 chatNpc(
@@ -160,7 +161,12 @@ constructor(
             } else {
                 chatNpc(neutral, "Do you wish to leave holy Entrana?")
             }
-            sail = choice2("Yes, okay, I'm ready to go.", true, "No, not right now.", false)
+            sail =
+                if (toEntrana) {
+                    choice2("Yes, okay, I'm ready to go.", true, "No, not right now.", false)
+                } else {
+                    choice2("Yes, I'm ready to go.", true, "Not just yet.", false)
+                }
         }
         if (sail) boat(dest)
     }
