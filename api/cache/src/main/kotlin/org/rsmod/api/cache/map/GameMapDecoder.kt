@@ -132,6 +132,12 @@ constructor(
     }
 
     public companion object {
+        /**
+         * Level-0 tiles (packed x shl 14 or z) whose locs stay on level 0 although the tile's own
+         * LINK_BELOW flag would shift them to -1: 3354,2831 Agility Pyramid ground steps.
+         */
+        private val KEEP_ON_LEVEL_0: Set<Int> = setOf((3354 shl 14) or 2831)
+
         public fun putMaps(
             collision: CollisionFlagMap,
             square: MapSquareKey,
@@ -203,7 +209,14 @@ constructor(
                             loc.level
                         }
                     if (visualLevel < 0) {
-                        continue
+                        // Per-tile exception (a global rule put duplicates on level 0, e.g. Cold
+                        // War's boat): the Agility Pyramid ground steps sit on a level-0 tile that
+                        // carries its own LINK_BELOW flag, and the client still shows them.
+                        val absX = (square.x shl 6) + loc.localX
+                        val absZ = (square.z shl 6) + loc.localZ
+                        if (!KEEP_ON_LEVEL_0.contains((absX shl 14) or absZ)) {
+                            continue
+                        }
                     }
                     val coords =
                         square

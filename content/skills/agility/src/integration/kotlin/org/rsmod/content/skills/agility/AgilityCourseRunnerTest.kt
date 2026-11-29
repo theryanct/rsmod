@@ -118,7 +118,6 @@ class AgilityCourseRunnerTest {
      * tile carries its own LINK_BELOW, so GameMapDecoder.putLocs drops them at boot; the first
      * decoder fix duplicated level-0 locs and was withdrawn.
      */
-    @Disabled("Agility Pyramid ground steps dropped at boot (LINK_BELOW): devops per-loc fix pending")
     @Test
     fun GameTestState.`pyramid ground steps lead onto level 1`() {
         val mapLocs = realMapLocs()
