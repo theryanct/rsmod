@@ -284,6 +284,7 @@ public class QuestDialogueRunner(
                 else -> Flow.Continue
             }
         }
+        val answered = HashSet<Node.Option>()
         while (true) {
             val picked = if (options.size == 1) options[0] else choose(options.take(5), title)
             with(hooks) { onOption(picked.label) }
@@ -302,7 +303,14 @@ public class QuestDialogueRunner(
                 // Re-show the menu (also for an option whose only child is `above`: skilling's
                 // review found those ended the chat). With a single option there's no choice to
                 // wait on, so that would spin: carry on instead.
-                Flow.Repeat -> if (options.size > 1) continue else return Flow.Continue
+                // Once every option has looped back (`other`) the menu has no way out (Dragon
+                // Slayer's map-piece submenu): hand the repeat to the enclosing menu instead.
+                Flow.Repeat -> {
+                    if (options.size <= 1) return Flow.Continue
+                    answered += picked
+                    if (answered.size >= options.size) return Flow.Repeat
+                    continue
+                }
                 Flow.Continue -> return Flow.Continue
             }
         }

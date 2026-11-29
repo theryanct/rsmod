@@ -226,8 +226,11 @@ constructor(
             }
             state == TO_OZIACH -> runQuestSection(npc, dialogue, GUILDMASTER_BEFORE_OZIACH, hooks)
             state == TASK -> {
-                runQuestSection(npc, dialogue, GUILDMASTER_AFTER_OZIACH, hooks)
+                // Advance as the chat starts: its map-piece submenu has no exit option (each
+                // answer is `action other`), so players close it and code after it never ran
+                // (skilling's F2P runner: state stuck at TASK, maze/Oracle chests empty).
                 setState(EXPLAINED)
+                runQuestSection(npc, dialogue, GUILDMASTER_AFTER_OZIACH, hooks)
             }
             state in EXPLAINED until ELVARG_DEAD ->
                 runQuestSection(npc, dialogue, "Talking to the Guildmaster again", hooks)
