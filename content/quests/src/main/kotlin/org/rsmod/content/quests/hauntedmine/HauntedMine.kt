@@ -14,8 +14,10 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.isHeldOpBound
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -36,7 +38,6 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
-import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -135,7 +136,9 @@ constructor(
         }
 
         for (fungus in HmLocs.fungi) onLocOpLabel(locTypes, fungus, "Pick") { pickFungus() }
-        onHeldOpLabel(objTypes, HmObjs.glowing_fungus, "Drop") { dropFungus() }
+        // The fungus has no cache iops and server objs don't get the client's default "Drop", so the
+        // label bind found nothing (skilling review): bind op5 (Drop) directly, like Pets.
+        if (!isHeldOpBound(HmObjs.glowing_fungus, 5)) onOpHeld5(HmObjs.glowing_fungus) { dropFungus() }
         onOpLocU(HmLocs.puzzle_cart, HmObjs.glowing_fungus) { placeFungus(it.loc) }
         onLocOpLabel(locTypes, HmLocs.puzzle_cart, "Search") { searchCart(it) }
         onLocOpLabel(locTypes, HmLocs.points_info, "Check") { checkPoints() }
