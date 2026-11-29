@@ -2,6 +2,7 @@ package org.rsmod.content.skills.cooking.configs
 
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.type.obj.ObjType
@@ -45,6 +46,11 @@ internal object CookingLocs : LocReferences() {
     /** Hosidius kitchen ranges (+5% burn bonus; the diary +10% is not implemented). */
     val hosidius_range = find("hos_cooking_range")
     val hosidius_range_02 = find("hos_cooking_range_02")
+}
+
+/** Make-X repeats (heat, combinations, multi-ingredient): weak, so any walk or click stops them. */
+internal object CookingQueues : QueueReferences() {
+    val repeat = find("cooking_repeat")
 }
 
 internal object CookingTimers : TimerReferences() {

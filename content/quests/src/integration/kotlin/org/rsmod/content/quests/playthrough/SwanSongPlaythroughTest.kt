@@ -168,6 +168,7 @@ class SwanSongPlaythroughTest {
                 setLevel("cooking", 62)
                 give("swan_raw_monkfish")
                 locOp("swan_stove", "Cook", near = STOVE, radius = 1)
+                idle(6) // The cook lands 4 ticks after the anim (weak queue, Cooking.kt).
                 expectNotCarrying("swan_raw_monkfish")
             }
         )
