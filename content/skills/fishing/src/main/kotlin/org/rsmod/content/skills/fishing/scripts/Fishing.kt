@@ -96,7 +96,7 @@ constructor(
                 4 -> NpcEvents.Op4::class.java
                 else -> return
             }
-        if (eventBus.contains(event, type.id)) {
+        if (eventBus.isClaimed(event, type.id)) {
             return
         }
         when (op) {

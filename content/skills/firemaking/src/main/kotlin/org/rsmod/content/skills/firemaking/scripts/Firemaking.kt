@@ -66,7 +66,7 @@ constructor(
         for (type in fireTypes) {
             for (log in burnableLogs) {
                 val key = EventBus.composeLongKey(type.id, log.obj.id)
-                if (eventBus.contains(LocUEvents.Op::class.java, key)) continue
+                if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
                 onOpLocU(type, log.obj) { feed(it.loc, it.type, log) }
             }
         }

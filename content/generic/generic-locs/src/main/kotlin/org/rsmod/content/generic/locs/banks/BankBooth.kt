@@ -60,7 +60,7 @@ class BankBooth @Inject constructor(private val locTypes: LocTypeList) : PluginS
                 5 -> LocEvents.Op5::class.java
                 else -> return false
             }
-        if (eventBus.contains(bound, type.id)) {
+        if (eventBus.isClaimed(bound, type.id)) {
             return false
         }
         when (op) {

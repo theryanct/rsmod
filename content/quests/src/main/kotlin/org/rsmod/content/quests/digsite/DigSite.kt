@@ -120,7 +120,7 @@ constructor(
     }
 
     private fun ScriptContext.bindNpcU(npc: NpcType, obj: ObjType, action: suspend ProtectedAccess.(Npc) -> Unit) {
-        if (eventBus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
+        if (eventBus.isClaimed(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
         onOpNpcU(npc, obj) { action(it.npc) }
     }
 

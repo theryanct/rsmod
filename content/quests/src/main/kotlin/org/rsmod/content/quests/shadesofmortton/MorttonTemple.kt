@@ -112,7 +112,7 @@ constructor(
     }
 
     private fun ScriptContext.locU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.() -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action() }
     }
 

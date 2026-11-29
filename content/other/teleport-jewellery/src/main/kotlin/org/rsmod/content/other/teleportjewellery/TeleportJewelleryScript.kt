@@ -69,7 +69,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             val op = index + 2
             // Label-scan binder: never take an op another script already owns (a second handler
             // for one op id crash-loops the boot).
-            if (eventBus.contains(WORN_EVENTS.getValue(op), item.obj.id)) continue
+            if (eventBus.isClaimed(WORN_EVENTS.getValue(op), item.obj.id)) continue
             bound++
             val action: suspend ProtectedAccess.() -> Unit =
                 if (dest != null) {

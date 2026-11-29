@@ -95,7 +95,7 @@ private constructor(
             }
             val talk = ops.indexOf("talk-to") + 1
             if (talk > 0) bindNpcOp(type, talk) { talkToBanker(it) }
-            if (!eventBus.contains(NpcUDefaultEvents.OpType::class.java, type.id)) {
+            if (!eventBus.isClaimed(NpcUDefaultEvents.OpType::class.java, type.id)) {
                 onApNpcU(type) { apBanknote(it.npc, it.invSlot, it.objType) }
                 onOpNpcU(type) { banknote(it.npc, it.invSlot, it.objType) }
             }
@@ -112,23 +112,23 @@ private constructor(
             if (isWithinApRange(npc, distance = 2)) action(npc)
         }
         when (op) {
-            1 -> if (!eventBus.contains(NpcEvents.Op1::class.java, type.id)) {
+            1 -> if (!eventBus.isClaimed(NpcEvents.Op1::class.java, type.id)) {
                 onApNpc1(type) { ap(it.npc) }
                 onOpNpc1(type) { action(it.npc) }
             }
-            2 -> if (!eventBus.contains(NpcEvents.Op2::class.java, type.id)) {
+            2 -> if (!eventBus.isClaimed(NpcEvents.Op2::class.java, type.id)) {
                 onApNpc2(type) { ap(it.npc) }
                 onOpNpc2(type) { action(it.npc) }
             }
-            3 -> if (!eventBus.contains(NpcEvents.Op3::class.java, type.id)) {
+            3 -> if (!eventBus.isClaimed(NpcEvents.Op3::class.java, type.id)) {
                 onApNpc3(type) { ap(it.npc) }
                 onOpNpc3(type) { action(it.npc) }
             }
-            4 -> if (!eventBus.contains(NpcEvents.Op4::class.java, type.id)) {
+            4 -> if (!eventBus.isClaimed(NpcEvents.Op4::class.java, type.id)) {
                 onApNpc4(type) { ap(it.npc) }
                 onOpNpc4(type) { action(it.npc) }
             }
-            5 -> if (!eventBus.contains(NpcEvents.Op5::class.java, type.id)) {
+            5 -> if (!eventBus.isClaimed(NpcEvents.Op5::class.java, type.id)) {
                 onApNpc5(type) { ap(it.npc) }
                 onOpNpc5(type) { action(it.npc) }
             }

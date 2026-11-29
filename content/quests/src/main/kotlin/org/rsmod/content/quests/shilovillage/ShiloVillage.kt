@@ -123,8 +123,8 @@ constructor(
     /** Binds [first] used on [second] unless either order is already taken (duplicates crash boot). */
     private fun ScriptContext.bindHeldU(first: ObjType, second: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(first.id, second.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(second.id, first.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(first.id, second.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(second.id, first.id))) return
         onOpHeldU(first, second) { action() }
     }
 
