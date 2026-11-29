@@ -8,6 +8,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.ArceuusShelves
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -70,12 +71,8 @@ constructor(
         onHeldOpLabel(objTypes, BysObjs.book, "Read") { readBook() }
         QuestDigSpots.register { digCrypt() }
 
-        var shelves = 0
-        for (type in locTypes.values) {
-            if (!type.internalName.orEmpty().startsWith(LIBRARY_BOOKCASE)) continue
-            if (onLocOpLabel(locTypes, type, "Search") { searchBookcase() }) shelves++
-        }
-        check(shelves > 0) { "Bear Your Soul: no Arceuus Library bookcases found" }
+        // The bookcases' Search is shared (ArceuusLibraryShelves): this is the fallback roll.
+        ArceuusShelves.register(ArceuusShelves.FALLBACK) { searchBookcase() }
 
         for (door in BysLocs.church_doors) onLocOpLabel(locTypes, door, "Open") { passThroughWall(it) }
         for (cave in BysLocs.taverley_caves) onLocOpLabel(locTypes, cave, "Crawl") { enterLair() }
@@ -91,20 +88,16 @@ constructor(
 
     /* The library and the book */
 
-    private suspend fun ProtectedAccess.searchBookcase() {
-        arriveDelay()
-        spam("You search the bookcase...") // Authored (not Wiki).
-        delay(2)
-        if (carries(BysObjs.book) || random.of(BOOK_CHANCE) != 0) {
-            mes("You don't find anything useful.") // Authored (not Wiki).
-            return
-        }
+    /** After ArceuusLibraryShelves' search delay; `false` (nothing found) lets it say so. */
+    private fun ProtectedAccess.searchBookcase(): Boolean {
+        if (carries(BysObjs.book) || random.of(BOOK_CHANCE) != 0) return false
         if (inv.isFull()) {
             mes("You find a book called 'The Journey of Souls', but you have no room for it.") // Authored.
-            return
+            return true
         }
         invAdd(inv, BysObjs.book)
         mes("You find a book called 'The Journey of Souls'.") // Authored (not Wiki).
+        return true
     }
 
     private suspend fun ProtectedAccess.readBook() {
@@ -207,7 +200,6 @@ constructor(
         const val COMPLETE = 3
 
         private const val BOOK_CHANCE = 12
-        private const val LIBRARY_BOOKCASE = "archeuus_library_bookcase"
 
         /** The blood-stained centre of the Arceuus church, below its raised floor. */
         private val CRYPT_X = 1690..1709

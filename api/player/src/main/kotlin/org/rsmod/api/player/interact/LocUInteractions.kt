@@ -13,6 +13,7 @@ import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
@@ -149,7 +150,7 @@ private constructor(
         objType: UnpackedObjType,
         invSlot: Int,
     ) {
-        val script = apTrigger(target, base, locType, objType, invSlot)
+        val script = apTrigger(player, target, base, locType, objType, invSlot)
         if (script != null) {
             eventBus.publish(this, script)
             return
@@ -157,7 +158,9 @@ private constructor(
         apRange(-1)
     }
 
-    private fun ProtectedAccess.apTrigger(
+    /** The item-on ap event bound for this use, or null (also used by the T-ap dispatch). */
+    public fun apTrigger(
+        player: Player,
         target: BoundLocInfo,
         base: BoundLocInfo,
         locType: UnpackedLocType,
@@ -167,7 +170,7 @@ private constructor(
         val multiLoc = multiLoc(target, locType, player.vars)
         if (multiLoc != null) {
             val multiLocType = locTypes[multiLoc]
-            val multiLocTrigger = apTrigger(multiLoc, base, multiLocType, objType, invSlot)
+            val multiLocTrigger = apTrigger(player, multiLoc, base, multiLocType, objType, invSlot)
             if (multiLocTrigger != null) {
                 return multiLocTrigger
             }

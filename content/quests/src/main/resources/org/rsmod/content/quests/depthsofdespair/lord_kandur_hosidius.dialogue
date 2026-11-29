@@ -1,0 +1,45 @@
+# Generated from the OSRS Wiki page "Transcript:Lord Kandur Hosidius" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there.
+1	option	Tell me about yourself.
+2	line	Player	Tell me about yourself.
+2	line	Lord Kandur Hosidius	I am Kandur Hosidius and I am the lord of Hosidius, the city of farmers and chefs. I live here with my wife, Elena, and my two sons, Artur and Pandur.
+2	line	Lord Kandur Hosidius	My family and I have a peaceful existence here. That's mainly because I care not for the politics of the other houses. I instead devote my time to more meaningful pursuits.
+2	line	Player	Such as?
+2	line	Lord Kandur Hosidius	Ensuring that Kourend is well fed. We may live in gentle times now but who knows how long it will be that way. Sooner or later another war or long winter will hit us. History has proven that.
+2	line	Lord Kandur Hosidius	Anything else I can help you with?
+2	action	other
+1	option	Tell me about Hosidius.
+2	line	Player	Tell me about Hosidius.
+2	line	Lord Kandur Hosidius	Hosidius is home to the farmers and chefs of Kourend. We are the main food supplier to the kingdom and we ensure that her people are fed.
+2	line	Lord Kandur Hosidius	We also own more land than the other Kourend houses. We need the extra space for all of our crops.
+2	line	Player	Do the other houses not get annoyed at how much land you have?
+2	line	Lord Kandur Hosidius	Sometimes. They know it is necessary though. There was once a time when the land was shared equally. But then the great famine came, and Kourend did not have the food to last through it.
+2	line	Lord Kandur Hosidius	After that, more space was given to Hosidius. We've had the most land ever since.
+2	line	Lord Kandur Hosidius	Anything else I can help you with?
+2	action	other
+1	option	Tell me about your plans.
+2	line	Player	Tell me about your plans.
+2	line	Lord Kandur Hosidius	Plans? My only plan is to keep providing food to this kingdom.
+2	line	Player	But what of the Royal Accord of Twill? You must have kept it for a reason.
+2	line	Lord Kandur Hosidius	I did. The Accord has the potential to be a powerful weapon, for words cut deeper than a blade ever can. However, I have no need to use this weapon, not unless the other houses give me reason to.
+2	line	Lord Kandur Hosidius	Anything else I can help you with?
+2	action	other
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Lord Kandur Hosidius	Until next time.
+2	action	end
+0	section	If the player lost the memoir page before using it on the memoir
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there.
+1	line	Lord Kandur Hosidius	I assume you're after that reward I promised you. Here you go.
+1	select	Select an option
+1	option	Tell me about yourself.
+2	action	above
+1	option	Tell me about Hosidius.
+2	action	above
+1	option	Tell me about your plans.
+2	action	above
+1	option	Goodbye.
+2	action	above

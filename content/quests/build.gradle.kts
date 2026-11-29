@@ -31,6 +31,8 @@ dependencies {
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
+    // The Depths of Despair: the Crabclaw Caves obstacles are agility.tsv shortcut rows.
+    integrationImplementation(projects.content.skills.agility)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)

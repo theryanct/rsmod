@@ -1,6 +1,7 @@
 package org.rsmod.api.player.interact
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.events.interact.ApEvent
 import org.rsmod.api.player.events.interact.LocTContentEvents
 import org.rsmod.api.player.events.interact.LocTDefaultEvents
@@ -16,6 +17,7 @@ import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.game.vars.VarPlayerIntMap
@@ -28,6 +30,8 @@ constructor(
     private val varpTypes: VarpTypeList,
     private val varBitTypes: VarBitTypeList,
     private val eventBus: EventBus,
+    private val locUInteractions: LocUInteractions,
+    private val objTypes: ObjTypeList,
 ) {
     public fun interact(
         player: Player,
@@ -139,6 +143,16 @@ constructor(
         val defaultEvent = LocTDefaultEvents.Ap(base, loc, type, objType, comsub, component)
         if (eventBus.contains(defaultEvent::class.java, defaultEvent.id)) {
             return defaultEvent
+        }
+
+        // Item-on-loc: the client sends an inv_items "T" op, and the inv bridge only forwards the
+        // OP to LocU scripts, so onApLocU binds never fired. Use the LocU ap event when one is
+        // bound (the U-ap script runs at ap range); otherwise no ap trigger, so the op path runs.
+        if (loc == base && objType != null && component.isType(components.inv_items)) {
+            val held = player.inv[comsub]
+            if (held != null && held.id == objType.id) {
+                return locUInteractions.apTrigger(player, loc, base, type, objTypes[objType], comsub)
+            }
         }
 
         return null

@@ -4,10 +4,12 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -69,7 +71,17 @@ constructor(
         }
         for ((name, rows) in byLoc) {
             register(name, registered) { shortcut(rows) }
+            // Stepping stones sit in water: no walkable tile touches them, so the op route never
+            // arrives. Like OSRS's ap range, they also answer from up to STONE_REACH tiles away.
+            if (rows.any { it.anim == STEPPING_STONE_ANIM }) registerAp(name) { shortcut(rows) }
         }
+    }
+
+    private fun ScriptContext.registerAp(name: String, action: suspend ProtectedAccess.() -> Unit) {
+        val loc = AgilityLocs.byName.getValue(name)
+        val op = locTypes[loc].op.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) }
+        if (op != 0 || eventBus.isClaimed(LocEvents.Ap1::class.java, loc.id)) return
+        onApLoc1(loc) { if (isWithinApRange(it.loc, STONE_REACH)) this.action() }
     }
 
     private fun ScriptContext.register(
@@ -201,5 +213,9 @@ constructor(
          * in another map square has no row and must not move the player across the map).
          */
         const val MAX_REACH = 12
+
+        const val STEPPING_STONE_ANIM = "human_steppingstonejump"
+        /** Tiles from a stepping stone the jump starts from (shortcut sides sit 2 tiles off). */
+        const val STONE_REACH = 2
     }
 }

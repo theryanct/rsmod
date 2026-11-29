@@ -2937,3 +2937,41 @@ coords = '0_42_158_24_20'
 [[spawn]]
 npc = 'olaf2_cave_boulder'
 coords = '0_42_158_2_12'
+
+# The Depths of Despair: the Hosidius family house (OSRS Wiki map pins); Lord Kandur and Elena
+# are op-less multinpc bases (on `akd`; their _vis children carry Talk-to), Artur at home is
+# shown by hosidiusquest_artur_vis.
+[[spawn]]
+npc = 'hosidiusquest_lord'
+coords = '0_27_55_54_52'
+
+[[spawn]]
+npc = 'hosidiusquest_chef'
+coords = '0_27_55_48_47'
+
+[[spawn]]
+npc = 'hosidiusquest_butler'
+coords = '1_27_55_52_47'
+
+[[spawn]]
+npc = 'hosidiusquest_lady'
+coords = '2_27_55_52_47'
+
+[[spawn]]
+npc = 'hosidiusquest_son_home'
+coords = '0_27_55_49_57'
+
+# The Depths of Despair: Galana, Arceuus Library (north-east wing, ground floor).
+[[spawn]]
+npc = 'hosidiusquest_librarian'
+coords = '0_25_59_49_48'
+
+# The Depths of Despair: Artur below the tunnel entrance and the Sand Snake by the chest
+# (Crabclaw Caves, the static map template of the Wiki's instance).
+[[spawn]]
+npc = 'hosidiusquest_son_caves'
+coords = '0_26_152_18_24'
+
+[[spawn]]
+npc = 'hosidiusquest_snake'
+coords = '0_26_152_30_28'

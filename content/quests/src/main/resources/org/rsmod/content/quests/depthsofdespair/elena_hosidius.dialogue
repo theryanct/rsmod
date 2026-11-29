@@ -1,0 +1,22 @@
+# Generated from the OSRS Wiki page "Transcript:Elena Hosidius" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before completing The Depths of Despair
+1	line	Elena Hosidius	Good day to you.
+1	action	end
+0	section	After completing The Depths of Despair
+1	line	Elena Hosidius	Thank you for finding our son, you've done this kingdom a great service.
+1	line	Player	It's no...
+1	line	Elena Hosidius	I do wonder if his father could have done more though. My brother would have had the entire army out searching.
+1	line	Player	Your brother...
+1	line	Elena Hosidius	My brother is Lord Shiro Shayzien. He commands the Shayzien Army. A luxury my husband doesn't have.
+1	line	Player	So you...
+1	line	Elena Hosidius	Maybe it doesn't always have to be that way. Things may well soon be different. Now be on your way, I have things to do.
+1	action	end
+0	section	After completing A Kingdom Divided
+1	line	Player	Hello there.
+1	line	Elena Hosidius	Isn't this wonderful! My son on the throne. I always knew he'd do great things.
+1	line	Player	Shame about his father though, right?
+1	line	Elena Hosidius	Oh yes, terrible business. It breaks Artur's heart not to have him around.
+1	line	Elena Hosidius	Still, always best to focus on the positives I say.
+1	line	Player	I guess.
+1	action	end
