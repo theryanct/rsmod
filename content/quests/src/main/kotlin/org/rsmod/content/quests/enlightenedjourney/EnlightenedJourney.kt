@@ -527,7 +527,7 @@ constructor(
             }
         if (!landed) {
             // The flight was cut short (its chat closed): the logs come back for another go.
-            player.invAddOrDrop(objRepo, EjObjs.logs, QUEST_LOGS)
+            invAdd(inv, EjObjs.logs, QUEST_LOGS) // Their slots were just freed.
             return
         }
         setBit(EjVarBits.piccard, 1)

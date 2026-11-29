@@ -470,8 +470,8 @@ constructor(
             return
         }
         invReplace(inv, GaObjs.soft_clay, 1, GaObjs.clay_head)
+        advance(CLAY_MADE) // Saved with the head (a closed chat lost the state: "You already have a head.")
         section(null, "Making the clay head")
-        advance(CLAY_MADE)
     }
 
     private suspend fun ProtectedAccess.makeFurHead(fur: ObjType) {
@@ -493,8 +493,8 @@ constructor(
         invDel(inv, fur)
         invDel(inv, GaObjs.thread)
         invReplace(inv, GaObjs.clay_head, 1, GaObjs.fur_head)
+        advance(FUR_MADE) // Saved with the head, before its chat.
         section(null, "Making the fur head")
-        advance(FUR_MADE)
     }
 
     private suspend fun ProtectedAccess.makeBloodyHead() {
@@ -508,8 +508,8 @@ constructor(
         }
         invDel(inv, GaObjs.red_dye)
         invReplace(inv, GaObjs.fur_head, 1, GaObjs.bloody_head)
+        advance(BLOODY_MADE) // Saved with the head, before its chat.
         section(null, "Making the bloody head")
-        advance(BLOODY_MADE)
     }
 
     private suspend fun ProtectedAccess.mountHead() {
