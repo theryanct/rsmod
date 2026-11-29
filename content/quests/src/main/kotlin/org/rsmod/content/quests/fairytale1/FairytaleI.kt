@@ -22,6 +22,8 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
@@ -190,6 +192,18 @@ constructor(
 
     private suspend fun ProtectedAccess.talkMartinAfter(npc: Npc) {
         startDialogue(npc) {
+            // Wiki standard menu: his skillcape (content/other/skillcapes) or the quest.
+            val cape =
+                choice2(
+                    skillcapeOption(player, stats.farming) ?: "Ask about the Skillcape of Farming.",
+                    true,
+                    "Ask about the quest.",
+                    false,
+                )
+            if (cape) {
+                skillcapeTalk(stats.farming)
+                return@startDialogue
+            }
             // Authored line (not Wiki): Martin after the quest's Draynor part.
             chatNpc(
                 neutral,

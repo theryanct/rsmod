@@ -29,6 +29,8 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.skills.slayer.SlayerData.Master
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
@@ -125,17 +127,35 @@ constructor(
         var choice = 0
         startDialogue(npc) {
             chatNpc(happy, "'Ello, and what are you after, then?")
+            // Duradel also sells the Slayer cape (Wiki option; content/other/skillcapes).
+            val cape = if (master.npc == DURADEL) skillcapeOption(player, stats.slayer) else null
             choice =
-                choice4(
-                    "I need another assignment.",
-                    1,
-                    "Do you have a spare enchanted gem?",
-                    2,
-                    "I'd like to unblock a task.",
-                    4,
-                    "Nothing, thanks.",
-                    3,
-                )
+                if (cape == null) {
+                    choice4(
+                        "I need another assignment.",
+                        1,
+                        "Do you have a spare enchanted gem?",
+                        2,
+                        "I'd like to unblock a task.",
+                        4,
+                        "Nothing, thanks.",
+                        3,
+                    )
+                } else {
+                    choice5(
+                        "I need another assignment.",
+                        1,
+                        "Do you have a spare enchanted gem?",
+                        2,
+                        "I'd like to unblock a task.",
+                        4,
+                        cape,
+                        5,
+                        "Nothing, thanks.",
+                        3,
+                    )
+                }
+            if (choice == 5) skillcapeTalk(stats.slayer)
         }
         when (choice) {
             1 -> assignment(npc, master, greet = false)
@@ -389,6 +409,7 @@ constructor(
     }
 
     internal companion object {
+        const val DURADEL = "slayer_master_5_duradel"
         const val TASK_ROLL = 1_000_000
         // slayer_unlock bits (slayer_unlocks.tsv).
         const val WATCH_THE_BIRDIE_BIT = 17

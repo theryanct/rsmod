@@ -25,6 +25,8 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.skills.agility.AgilityBas
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -134,13 +136,21 @@ constructor(
     /* Entry and exit */
 
     private suspend fun ProtectedAccess.izzy(npc: Npc) {
-        var wantsPay = false
-        // Authored (not Wiki transcript): short lines in Izzy's voice.
+        var picked = 0
+        // Authored (not Wiki transcript): short lines in Izzy's voice. His Wiki skillcape option
+        // runs from content/other/skillcapes.
+        val cape = skillcapeOption(player, stats.agility)
         startDialogue(npc) {
             chatNpc(happy, "Ahoy! It's ${BrimhavenTuning.ENTRY_FEE} coins to enter the Agility Arena. Tag the pillar under the arrow for a ticket, and mind the traps!")
-            wantsPay = choice2("Pay ${BrimhavenTuning.ENTRY_FEE} coins.", true, "No thanks.", false)
+            picked =
+                if (cape == null) {
+                    choice2("Pay ${BrimhavenTuning.ENTRY_FEE} coins.", 1, "No thanks.", 3)
+                } else {
+                    choice3("Pay ${BrimhavenTuning.ENTRY_FEE} coins.", 1, cape, 2, "No thanks.", 3)
+                }
+            if (picked == 2) skillcapeTalk(stats.agility)
         }
-        if (wantsPay) pay()
+        if (picked == 1) pay()
     }
 
     private fun ProtectedAccess.pay() {
