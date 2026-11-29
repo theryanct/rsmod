@@ -3,20 +3,24 @@ package org.rsmod.api.inv
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.interact.HeldInteractions
+import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.ui.IfOverlayDrag
+import org.rsmod.api.player.ui.IfOverlaySubOp
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayDrag
+import org.rsmod.api.script.onIfOverlaySubOp
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.HeldOp
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -30,6 +34,7 @@ private constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onIfOverlayButton(components.inv_items) { opHeldButton() }
+        onIfOverlaySubOp(components.inv_items) { opHeldSubOp() }
         onIfOverlayDrag(components.inv_items) { dragHeldButton() }
     }
 
@@ -62,6 +67,46 @@ private constructor(
             interactions.interact(this, inv, invSlot, op)
         }
     }
+
+    /**
+     * Rev 243 inventory sub-menu (Rub > Burthorpe): the label is the obj's isubopN entry for the
+     * parent op. rsprot passes the client's byte raw; read as 1-based (the OSRS op convention) and
+     * logged raw, never guessed two ways (an off-by-one would teleport to the wrong place).
+     * Unregistered objs, or an index outside the list, run the parent op (the Rub menu).
+     */
+    private fun IfOverlaySubOp.opHeldSubOp() {
+        val heldOp = op.toHeldOp() ?: return
+        val invObj = player.inv[comsub] ?: return
+        val type = objTypes[invObj]
+        val subs = type.subOps(heldOp.slot)
+        val label = subs?.getOrNull(subop - 1)
+        GameplayLog.held(player) {
+            "subop slot=$comsub op=${heldOp.slot} subop=$subop obj=${type.internalName} " +
+                "label=$label subs=${subs?.toList()} busy=${player.isAccessProtected}"
+        }
+        // ifClose is a Player extension; this handler's receiver is the event.
+        player.ifClose(eventBus)
+        if (player.isAccessProtected) {
+            resendSlot(player.inv, 0)
+            return
+        }
+        val handler = HeldSubOps.handler(type.id)
+        protectedAccess.launch(player) {
+            clearPendingAction()
+            val handled = label != null && handler != null && handler.invoke(this, comsub, label)
+            if (!handled) interactions.interact(this, inv, comsub, heldOp)
+        }
+    }
+
+    private fun UnpackedObjType.subOps(slot: Int): Array<String>? =
+        when (slot) {
+            1 -> isubop1
+            2 -> isubop2
+            3 -> isubop3
+            4 -> isubop4
+            5 -> isubop5
+            else -> null
+        }
 
     private fun IfOverlayDrag.dragHeldButton() {
         val fromSlot = selectedSlot ?: return
