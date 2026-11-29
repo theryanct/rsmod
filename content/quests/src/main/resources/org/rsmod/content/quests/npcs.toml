@@ -3005,3 +3005,26 @@ coords = '0_18_155_17_16'
 [[spawn]]
 npc = 'shayzienquest_gnosi'
 coords = '0_18_155_22_16'
+
+# The Queen of Thieves (OSRS Wiki map pins): Tomas Lawry outside the Port Piscarilius bank,
+# Robert O'Reilly at home, Conrad King on the foodhall's southern dock, and in the Warrens Devan
+# Rutter by the tent and the Queen of Thieves inside it (multinpc bases; the quest shows them).
+[[spawn]]
+npc = 'piscquest_official'
+coords = '0_28_59_4_5'
+
+[[spawn]]
+npc = 'piscquest_citizen'
+coords = '0_28_58_2_45'
+
+[[spawn]]
+npc = 'piscquest_target'
+coords = '0_28_58_54_24'
+
+[[spawn]]
+npc = 'piscquest_thug'
+coords = '0_27_158_38_36'
+
+[[spawn]]
+npc = 'piscquest_queen'
+coords = '0_27_158_36_44'

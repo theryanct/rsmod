@@ -205,6 +205,14 @@ class RequirementsTest {
         )
 
     @Test
+    fun GameTestState.`the queen of thieves`() =
+        check(
+            QueenOfThievesPlaythroughTest::class,
+            "queen of thieves playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("thieving", 20)),
+        )
+
+    @Test
     fun GameTestState.`the tourist trap`() =
         check(
             TouristTrapPlaythroughTest::class,

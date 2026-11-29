@@ -1,0 +1,274 @@
+# Generated from the OSRS Wiki page "Transcript:The Queen of Thieves" by tools/quests/transcript_to_dialogue.py
+0	section	A Bit of Tomas and Lawry
+0	section	Talking to Tomas
+1	line	Player	Hello.
+1	line	Tomas Lawry	Greetings. What can I do for you?
+1	option	What are you doing here?
+2	line	Player	What are you doing here?
+2	line	Tomas Lawry	I'm conducting important business here for the Kourend Council.
+2	option	Anything I can help with?
+3	line	Player	Anything I can help with?
+3	cond	If the player does not have the requirements to start the quest:
+4	line	Tomas Lawry	Hmm, I suppose I could use some assistance. However, you're not really the person I need for this task.
+4	action	end
+3	cond	If the player has the requirements to start the quest:
+4	line	Tomas Lawry	Hmm, I suppose I could use some assistance. I'm here to investigate some unusual happenings in Port Piscarilius.
+4	line	Player	What are you investigating?
+4	action	below
+2	option	What's the Kourend Council?
+3	line	Player	What's the Kourend Council?
+3	line	Tomas Lawry	Although it's called a kingdom, Great Kourend hasn't actually had a king for many years. These days Kourend is a republic and it is ruled by the Kourend Council.
+3	line	Tomas Lawry	The Council consists of four councillors who are elected by the people every four years. The current councillors are Councillor Hughes, Councillor Unkar, Councillor Orson and Councillor Andrews.
+3	line	Tomas Lawry	Can I help you with anything else?
+3	action	other
+2	option	Well good luck with that.
+3	line	Player	Well good luck with that.
+3	action	end
+1	option	I'm looking for a quest.
+2	line	Player	I'm looking for a quest.
+2	cond	If the player does not have the requirements to start the quest:
+3	line	Tomas Lawry	Well there is something I could use some help with. However, you're not really the person I need for this task.
+3	action	end
+2	cond	If the player has the requirements to start the quest:
+3	line	Tomas Lawry	Well there is something I could use some help with. I'm here to investigate some unusual happenings in Port Piscarilius.
+3	line	Player	What are you investigating?
+3	line	Tomas Lawry	Port Piscarilius is home to various gangs. They're a nuisance, but up until now we haven't had much trouble in dealing with them.
+3	line	Player	So what's the problem?
+3	line	Tomas Lawry	A new gang calling themselves the Saviours of Kourend has recently formed. That's not surprising as gangs come and go all of the time, but this one is different.
+3	line	Player	How so?
+3	line	Tomas Lawry	The Saviours of Kourend have been absorbing many of the other gangs. Within a few weeks, they've already become the largest gang in Kourend and more join them each day.
+3	line	Tomas Lawry	The talk amongst the people is that it's all down to their leader, a mysterious figure known only as the Queen of Thieves.
+3	line	Player	Nice name. Why doesn't the ruler of Port Piscarilius do something about this?
+3	line	Tomas Lawry	Shauna Piscarilius is the ruler of Port Piscarilius, but she spends most of her time galavanting around in that boat of hers rather than looking after her home.
+3	line	Player	Fair enough. So what do you need me for?
+3	line	Tomas Lawry	Well my original plan was to infiltrate the gang to get close to the queen and capture her. However, I've been unable to make any progress. Apparently, I don't look the part.
+3	line	Player	Yeah not sure what that's all about. You clearly fit right in here.
+3	line	Tomas Lawry	Quite right. They're quite insistent though, so someone else will need to give it a go. You look like you might be just the type they're after.
+3	line	Player	What are you trying to say?
+3	line	Tomas Lawry	That you look poor.
+3	line	Player	Oh...
+3	line	Tomas Lawry	Anyway, if you're up for the task you'll need to infiltrate the Saviours of Kourend, find the Queen of Thieves, apprehend her and then bring her to me.
+3	line	Tomas Lawry	So, do you think you can do it?
+3	select	Start The Queen of Thieves quest?
+3	option	Yes.
+4	line	Player	Absolutely.
+4	line	Tomas Lawry	Excellent. The Saviours of Kourend must have their headquarters somewhere nearby. You should ask around town and see if anyone knows where they are. Good luck.
+4	action	end
+3	option	Nah.
+4	line	Player	Nah.
+4	line	Tomas Lawry	Fair enough. I'll be here if you change your mind.
+4	action	end
+1	option	Nothing thanks.
+2	line	Player	Nothing thanks.
+2	line	Tomas Lawry	Very well. Until next time.
+2	action	end
+0	section	Talking to Tomas again
+1	line	Player	Hello.
+1	line	Tomas Lawry	Greetings. What can I do for you?
+1	select	Select an option
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Tomas Lawry	Very well. How goes things?
+2	line	Player	What am I meant to be doing again?
+2	line	Tomas Lawry	You need to infiltrate the Saviours of Kourend, find the Queen of Thieves, apprehend her and then bring her to me.
+2	line	Tomas Lawry	The Saviours of Kourend headquarters will be somewhere nearby. You might be able to learn more by asking around town.
+2	action	end
+1	option	Nothing thanks.
+2	action	above
+0	section	Questioning the Locals
+0	section	Talking to the poor looking man/woman
+1	line	Player	Hey there. I'm looking for the Saviours of Kourend. Do you know where I can find them?
+1	line	Poor looking man/woman	Keep your voice down! You've no idea who might be listening!
+1	line	Player	Oh sorry. Do you know where I can find them though?
+1	line	Poor looking man/woman	No I don't! I keep my distance from that lot!
+1	line	Poor looking man/woman	However, word on the streets is that Robert O'Reilly has been working with them. Perhaps he could help you. He lives in the middle of town.
+1	line	Player	Great. Thanks for the help.
+1	action	end
+0	section	Talking to the poor looking man/woman again
+1	line	Player	Where can I find Robert O'Reilly?
+1	line	Poor looking man/woman	He'll probably be at his home. You'll find it in the middle of town.
+1	line	Player	Thanks for the help.
+1	action	end
+0	section	I'll Stew Over It
+0	section	Talking to Robert
+1	line	Player	Hello. I'm looking for the Saviours of Kourend and I was hoping you could help me.
+1	line	Robert O'Reilly	Yeah I can help you, but not for free.
+1	line	Player	What's your price?
+1	line	Robert O'Reilly	It's been too long since I've eaten some proper food. All we get around here is fish. Bring me a nice stew and I'll help you out.
+1	cond	If the player doesn't already have stew in their inventory:
+2	line	Player	Where am I going to get some stew?
+2	line	Robert O'Reilly	Buy some? Cook some? Doesn't matter to me.
+2	line	Player	Very well. I'll return when I have some stew.
+2	action	end
+1	cond	If the player already has stew in their inventory:
+2	line	Player	It just so happens I have some stew right here.
+2	line	Robert O'Reilly	Well that's suspiciously convenient.
+2	line	Player	I know right, what are the chances?
+2	line	Robert O'Reilly	Well hand it over then.
+2	option	Okay.
+3	line	Player	Okay.
+3	box	You give Robert O'Reilly some stew.
+3	line	Robert O'Reilly	Thanks. The Saviours of Kourend make their home in a place called the Warrens. You'll find it in the sewers beneath us.
+3	line	Player	Thank you for your help. I'll be on my way.
+3	action	end
+2	option	No.
+3	line	Player	No.
+3	line	Robert O'Reilly	No information for you then. Come back if you change your mind.
+3	action	end
+0	section	Talking to Robert again before giving him stew
+1	line	Robert O'Reilly	Do you have my stew yet?
+1	cond	If the player doesn't have stew in their inventory:
+2	line	Player	Not yet.
+2	line	Robert O'Reilly	No stew, no information. Come back when you have some.
+2	action	end
+1	cond	If the player has stew in their inventory:
+2	line	Player	I do indeed.
+2	line	Robert O'Reilly	Well hand it over then.
+2	option	Okay.
+3	action	above
+2	option	No.
+3	action	above
+0	section	Talking to Robert again after giving him stew
+1	line	Robert O'Reilly	How goes things?
+1	line	Player	I haven't found the Saviours of Kourend yet.
+1	line	Robert O'Reilly	Well you should look in the sewers beneath us. There you'll find the Warrens, where the Saviours make their home.
+1	action	end
+0	section	Stewing in the Sewers
+0	section	Talking to Devan
+1	line	Player	Hello. I'm looking for the Saviours of Kourend. Do you know where I could find them?
+1	line	Devan Rutter	Right here is where you'll find them. What business do you have with the Saviours?
+1	line	Player	I was hoping I could join the gang.
+1	line	Devan Rutter	Join the gang? Do you think this is a game?
+1	line	Devan Rutter	We don't just let anyone join our gang. If you want in, you'll need to prove your worth.
+1	line	Player	And how can I do that?
+1	line	Devan Rutter	Since our formation, many of the other gangs in Kourend have joined our cause. However, some still choose to resist.
+1	line	Devan Rutter	Our largest rivals are the Vipers and our leader...
+1	line	Player	The Queen of Thieves?
+1	line	Devan Rutter	Let me finish!
+1	line	Devan Rutter	Our leader has had enough of the Vipers and wants to make an example of them.
+1	line	Devan Rutter	We need to send a message to the Vipers to let them know that their days are done.
+1	line	Devan Rutter	We'd like you to kill Conrad King, one of their senior members. The man has been a thorn in our side for far too long. Besides, his murderous ways make us look like paragons of virtue in comparison.
+1	line	Player	You want me to kill someone?
+1	line	Devan Rutter	Yes.
+1	line	Player	As in, kill them, kill them?
+1	line	Devan Rutter	Yes.
+1	line	Player	So like, kill them dead?
+1	line	Devan Rutter	Yes!
+1	line	Devan Rutter	Is this going to be a problem?
+1	select	Select an option
+1	option	Nope, sounds good to me.
+2	line	Player	Nope, sounds good to me.
+2	line	Devan Rutter	Good. You'll find Conrad King south of the Piscarilius Foodhall. News travels fast around here so we'll know when the deed is done.
+2	line	Player	Great. I'll be back soon.
+2	action	end
+1	option	I don't think I can do it.
+2	line	Player	I don't think I can do it.
+2	line	Devan Rutter	Well then we have nothing to discuss. If you change your mind, you'll find Conrad King south of the Piscarilius Foodhall. News travels fast around here so we'll know when the deed is done.
+2	action	end
+0	section	Talking to Devan again
+1	line	Devan Rutter	Conrad King is still alive so I don't know what you're doing here. Go get the job done. He can be found south of the Piscarilius Foodhall.
+1	action	end
+0	section	Revelation of a Redhead
+0	section	Killing Conrad King
+1	select	How would you like to kill him?
+1	option	Brutally
+2	box	You brutally murder Conrad King. You monster.
+2	line	Conrad King	I'm coming Elizabeth!
+2	action	end
+1	option	Softly
+2	box	You realise that you can't really kill someone softly. You brutally murder him instead.
+2	line	Conrad King	I'm coming Elizabeth!
+2	action	end
+0	section	Returning to Devan
+1	line	Devan Rutter	Word on the streets is that Conrad King has met his maker. The queen is impressed. You should head on in and speak to her.
+1	action	end
+0	section	Talking to Devan again
+1	line	Player	So can I go in now?
+1	line	Devan Rutter	Yes! Now get out of my sight!
+1	action	end
+0	section	Talking to The Queen of Thieves
+1	line	The Queen of Thieves	So you're the one who killed Conrad King. Not bad, but you don't look like much to me.
+1	line	Player	You'd be surprised.
+1	line	The Queen of Thieves	No I wouldn't. I've seen hundreds of fools like you and you're all the same. I doubt you'll be sticking around here very long.
+1	line	Player	And neither will you. On behalf of the Kourend Council, I'm bringing you in.
+1	line	The Queen of Thieves	Wow.
+1	line	The Queen of Thieves	You truly are a complete and utter idiot.
+1	line	The Queen of Thieves	Allow me to enlighten you. While you may have been told that the Saviours of Kourend are evil, the truth is quite the opposite. Before we came along, Kourend was filled with violent gangs who cared little for their victims.
+1	line	Player	Let me guess, you're different.
+1	line	The Queen of Thieves	Shut up and let me speak!
+1	line	The Queen of Thieves	Yes the Saviours of Kourend are thieves, the Saviours of Kourend are murderers. However, we do not randomly pick our targets. Everything we do has a purpose.
+1	line	Player	Which is?
+1	line	The Queen of Thieves	The name isn't a joke. We're here to save Kourend. To save it from the corruption that has tainted this once great kingdom.
+1	line	The Queen of Thieves	We do that by taking from those who would lord themselves over the people. We remove their power and give it back to those who keep this kingdom alive.
+1	line	Player	Yet you call yourself a queen. Bit ironic don't you think?
+1	line	The Queen of Thieves	The irony isn't lost on me. In truth I didn't want to lead at all, but it fell to me because I'm the best at it. Being born a Piscarilius means that you have to be.
+1	line	Player	Hang on... you're part of the Piscarilius family?
+1	line	The Queen of Thieves	I am the Piscarilius family. Of course Lady Shauna Piscarilius couldn't well take charge of a gang, so I took on a different name, one that the rich and degenerate are already starting to fear.
+1	line	Player	Okay, you've got my attention. But how do I know you're telling the truth?
+1	line	Lady Shauna Piscarilius	You are clearly fairly new to Kourend, so you might not be fully aware of our current leadership situation. After the last King died, rulership should have passed on to his daughter. However, she was declared mad.
+1	line	Lady Shauna Piscarilius	It was the King's closest advisors that made this declaration. They took over and became the Kourend Council. They've ruled the kingdom ever since.
+1	line	Lady Shauna Piscarilius	Now, the councillors are supposedly voted for by the people. However, the seats have been held by the same four people since the start. Pretty suspicious don't you think?
+1	line	Player	That does sound odd.
+1	line	Lady Shauna Piscarilius	Exactly. The Council is clearly corrupt, and we intend to bring that to light. Councillor Hughes is our first target. We have reason to believe that she may be in league with the Disciples of Yama.
+1	line	Player	Disciples of Yama?
+1	line	Lady Shauna Piscarilius	A cult of Zamorakians who supposedly serve a demon called Yama.
+1	line	Lady Shauna Piscarilius	They've been a problem for a while, but they haven't been deemed dangerous enough to be properly dealt with. Councillor Hughes' influence, no doubt.
+1	line	Lady Shauna Piscarilius	Anyway, go to her home and find proof of her corruption. If you find it, you will know I'm telling the truth. If you don't... well don't pretend you care about breaking and entering anyway.
+1	line	Player	Fine, I'll give you benefit of the doubt. But if you're wrong, I'm coming straight back here to apprehend you.
+1	line	Lady Shauna Piscarilius	I'll pretend I didn't hear that. Councillor Hughes' home is on the northern side of Kingstown. Even a fool like you should be able to find it. Don't worry, she's never in.
+1	line	Lady Shauna Piscarilius	Once you have the evidence, give it to that Lawry fellow. Provided he's not as useless as you, he'll make sure that she's dealt with.
+1	line	Lady Shauna Piscarilius	Now get lost.
+1	action	end
+0	section	Interrupting The Queen of Thieves after she reveals who she is
+1	line	Lady Shauna Piscarilius	Oh it's you. Are you going to actually let me finish what I'm saying this time or are you just going to walk off again.
+1	line	Player	I'll let you finish this time.
+1	line	Lady Shauna Piscarilius	Good. In future you should try not to be so rude.
+1	line	Lady Shauna Piscarilius	Anyway, you are clearly fairly new to Kourend, so you might not be fully aware of our current leadership situation. After the last King died, rulership should have passed on to his daughter. However, she was declared
+1	line	Lady Shauna Piscarilius	mad.
+1	line	Lady Shauna Piscarilius	It was the King's closest advisors that made this declaration. They took over and became the Kourend Council. They've ruled the kingdom ever since.
+1	line	Lady Shauna Piscarilius	Now, the councillors are supposedly voted for by the people. However, the seats have been held by the same four people since the start. Pretty suspicious don't you think?
+1	action	above
+0	section	Talking to The Queen of Thieves again
+1	line	Lady Shauna Piscarilius	Whatever you want I don't care. Come back to me when you've completed your task.
+1	action	end
+0	section	Bringing down the Law-ry
+0	section	Returning to Tomas
+1	line	Player	Hello.
+1	line	Tomas Lawry	Greetings. What can I do for you?
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Tomas Lawry	Very well. How goes things?
+2	line	Player	I haven't had any luck finding the Queen of Thieves. However, I've come across this letter which you might find interesting.
+2	box	Tomas takes the letter.
+2	line	Tomas Lawry	Blimey! Forget the Queen of Thieves. If this letter is to be believed, Councillor Hughes is working with those vile Disciples of Yama. I must report this to the Council immediately.
+2	option	Great! So can I have a reward?
+3	line	Player	Great! So can I have a reward?
+3	line	Tomas Lawry	You've done a great service to the people of Kourend. As I'm sure you know, there is no greater reward than the satisfaction of a job well done.
+3	line	Player	Oh...
+3	line	Tomas Lawry	Now be on your way. I have a lot of work to do.
+3	action	end
+2	option	What do you know of the Disciples of Yama?
+3	line	Player	What do you know of the Disciples of Yama?
+3	line	Tomas Lawry	They're a group of deranged cultists that worship some sort of demon. They're not a big threat compared to the lizardmen, but they're still an enemy to Kourend.
+3	line	Player	And Councillor Hughes is helping them? That's not good.
+3	line	Tomas Lawry	Indeed. I must report this to the Council immediately.
+3	line	Player	So can I have a reward?
+3	action	above
+1	option	Nothing thanks.
+2	line	Player	Nothing thanks.
+2	line	Tomas Lawry	Very well. Until next time.
+2	action	end
+0	section	Talking to Tomas again
+1	line	Player	Hello.
+1	line	Tomas Lawry	Hello. Thanks again for your help.
+1	action	end
+0	section	Returning to Lady Piscarilius
+1	line	Lady Shauna Piscarilius	I hear Councillor Hughes has been arrested. Perhaps you're not totally useless after all.
+1	line	Player	You know, you're really not a nice person.
+1	line	Lady Shauna Piscarilius	Oh give me a break. You think I care what you think?
+1	line	Lady Shauna Piscarilius	Anyway, I guess this is the part where you expect a reward?
+1	line	Player	Well I wouldn't complain.
+1	line	Lady Shauna Piscarilius	Fine. As much as I hate to admit it, you've done alright. The arrest of Councillor Hughes can only mean good things for Kourend and her people.
+1	line	Lady Shauna Piscarilius	This is only the beginning though. There's much work to still be done. I may well call on your help again. Or maybe I won't, who knows. Now take these and go.
+1	line	Lady Shauna Piscarilius	Why are you still here?
+1	action	(Non-quest dialogue.)
