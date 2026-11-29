@@ -41,6 +41,7 @@ constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val if3Button: If3ButtonHandler,
     val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
+    val interfaceTypes: org.rsmod.game.type.interf.InterfaceTypeList,
     val npcInteractions: NpcInteractions,
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,

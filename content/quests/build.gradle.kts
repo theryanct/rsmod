@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.content.skills.runecraft)
     implementation(projects.content.skills.sailing)
     implementation(projects.content.skills.thieving)
+    implementation(projects.content.travel.fairyRings)
     implementation(projects.content.travel.ships)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)
@@ -34,6 +35,8 @@ dependencies {
     integrationImplementation(projects.content.skills.prayer)
     // The Depths of Despair: the Crabclaw Caves obstacles are agility.tsv shortcut rows.
     integrationImplementation(projects.content.skills.agility)
+    // Fairytale II: the magic essence is made through the real herblore scripts.
+    integrationImplementation(projects.content.skills.herblore)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)
