@@ -245,9 +245,14 @@ constructor(
     private fun footprintCentre(loc: BoundLocInfo): CoordGrid = loc.coords.translate(sizeX(loc) / 2, sizeZ(loc) / 2)
 
     private suspend fun ProtectedAccess.hop(seq: SeqType?, ticks: Int, dest: CoordGrid) {
-        if (seq != null) anim(seq)
-        delay(ticks)
-        telejump(dest)
+        try {
+            if (seq != null) anim(seq)
+            delay(ticks)
+        } finally {
+            // Clear the hop seq at the landing (also when interrupted), like every agility move.
+            resetAnim()
+            telejump(dest)
+        }
     }
 
     private fun far(from: CoordGrid, a: CoordGrid, b: CoordGrid): CoordGrid {

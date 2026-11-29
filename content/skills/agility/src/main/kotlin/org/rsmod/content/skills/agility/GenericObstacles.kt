@@ -179,9 +179,13 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
     }
 
     private suspend fun ProtectedAccess.moveWith(anim: SeqType, from: CoordGrid, dest: CoordGrid) {
-        anim(anim)
-        exactMove(from, dest, 0, MOVE_TICKS * CLIENT_CYCLES_PER_TICK, direction(from, dest))
-        delay(MOVE_TICKS)
+        try {
+            anim(anim)
+            exactMove(from, dest, 0, MOVE_TICKS * CLIENT_CYCLES_PER_TICK, direction(from, dest))
+            delay(MOVE_TICKS)
+        } finally {
+            agilityLand(dest)
+        }
     }
 
     /**
