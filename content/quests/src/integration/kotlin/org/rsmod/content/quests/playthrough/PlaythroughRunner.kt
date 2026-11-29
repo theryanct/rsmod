@@ -51,13 +51,18 @@ class PlaythroughFailure(message: String) : AssertionError(message)
 private val INV_U_BRIDGES =
     listOf(NpcUOpScript::class, LocUOpScript::class, PlayerUOpScript::class, HeldUOpScript::class)
 
-fun GameTestState.runPlaythrough(playthrough: Playthrough) {
+/**
+ * The one playthrough harness (every test class uses it, so all get the same bridge scripts):
+ * [setup] runs on the fresh scope before the first step (quest requirements, stats, random picks).
+ */
+fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.() -> Unit = {}) {
     resetQuestTalk()
     val mapLocs = realMapLocs()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        setup()
         PlaythroughRunner(this, deps, mapLocs, playthrough).run()
     }
 }

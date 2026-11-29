@@ -633,13 +633,9 @@ class UiPlaythroughTest {
         playthrough: Playthrough,
         setup: GameTestScope.() -> Unit,
     ) {
-        resetQuestTalk()
-        val mapLocs = realMapLocs()
-        val scripts = playthrough.scripts.toTypedArray()
-        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
-            setup()
-            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
-        }
+        // Shared harness: a private copy here lacked the inv_items -> OpU bridges, so every
+        // use-item-on-npc/loc step said "Nothing interesting happens" (WotW knife, ToL beer).
+        runPlaythrough(playthrough, setup)
     }
 
     private companion object {
