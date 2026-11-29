@@ -9,13 +9,14 @@ import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.interact.NpcTInteractions
-import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.interact.ObjInteractions
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.interact.PlayerInteractions
 import org.rsmod.api.player.interact.PlayerTInteractions
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.GameplayLog
+import org.rsmod.api.player.output.InputLog
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -37,8 +38,8 @@ import org.rsmod.game.interact.InteractionObj
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.interact.InteractionPlayerOp
 import org.rsmod.game.interact.InteractionPlayerT
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.movement.RouteRequestPathingEntity
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.interact.InteractionStep
 import org.rsmod.interact.InteractionTarget
 import org.rsmod.interact.Interactions
@@ -154,6 +155,7 @@ constructor(
                 reachLogger.info { "CANT-REACH $target from $coords" }
                 logReachRefused(interaction)
                 mes(Constants.dm_reach, ChatType.Engine)
+                InputLog.resolve(this, InputLog.Outcome.REACH_REFUSED) { "$target from $coords" }
             }
         }
 
@@ -190,6 +192,7 @@ constructor(
                 InteractionStep.TriggerScriptOp -> {
                     triggerOp(interaction)
                     interacted = true
+                    InputLog.resolve(this@processInteractionStep)
                 }
                 InteractionStep.TriggerScriptAp -> {
                     val cachedWaypoints = routeDestination.toList()
@@ -206,6 +209,7 @@ constructor(
                         routeDestination.addAll(cachedWaypoints)
                         interacted = false
                     }
+                    if (interacted) InputLog.resolve(this@processInteractionStep)
                 }
                 InteractionStep.TriggerEngineAp -> {
                     apRange = -1
@@ -214,6 +218,7 @@ constructor(
                     GameplayLog.input(this@processInteractionStep) { interaction.describe() }
                     mes(Constants.dm_default, ChatType.Engine)
                     interacted = true
+                    InputLog.resolve(this@processInteractionStep, InputLog.Outcome.NOTHING)
                 }
                 InteractionStep.Continue -> {
                     /* no-op */

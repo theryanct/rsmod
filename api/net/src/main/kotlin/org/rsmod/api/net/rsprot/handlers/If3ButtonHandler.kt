@@ -6,6 +6,7 @@ import net.rsprot.protocol.game.incoming.buttons.If3Button
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.net.rsprot.player.InterfaceEvents
 import org.rsmod.api.player.output.GameplayLog
+import org.rsmod.api.player.output.InputLog
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.ui.IfOverlayButton
@@ -78,9 +79,15 @@ constructor(
             val event =
                 IfOverlayButton(player, componentType, comsub, objTypes[message.obj], buttonOp)
             logger.debug { "[Overlay] If3Button: $message (event=$event)" }
-            if (!eventBus.publish(event) && !componentType.isClientHandled()) {
-                GameplayLog.unhandled(player) {
-                    "overlay-button=${componentType.internalName} sub=$comsub op=${buttonOp.slot}"
+            if (!eventBus.publish(event)) {
+                if (componentType.isClientHandled()) {
+                    // The client acts on these itself (tab stones, settings search).
+                    InputLog.tag(player, InputLog.Outcome.NOOP) { "client-handled" }
+                } else {
+                    GameplayLog.unhandled(player) {
+                        "overlay-button=${componentType.internalName} sub=$comsub " +
+                            "op=${buttonOp.slot}"
+                    }
                 }
             }
             return
