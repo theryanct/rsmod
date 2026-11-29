@@ -345,7 +345,9 @@ class F2pPart2PlaythroughTest {
         val WORMBRAIN = coords("0_47_49_6_53")
         val KLARENSE = coords("0_47_50_38_4")
         val NED = coords("0_48_50_27_59")
-        val NED_ON_SHIP = coords("1_47_50_37_7")
+        /* Captain Ned's spawn is 1_47_50_37_7 (the helm); the runner can't route to it on the
+         * deck, so he stands on the deck tile the gangplank lands on. */
+        val NED_ON_SHIP = CoordGrid(3047, 3207, 1)
         val ELVARG = coords("0_44_150_36_37")
 
         /* Loc tiles (cache map). */
@@ -462,7 +464,7 @@ class F2pPart2PlaythroughTest {
                 options =
                     listOf(
                         "Yes I know, but this is important.",
-                        "There's a demon who wants to invade this city.",
+                        // "There's a demon who wants to invade this city." is a lone option.
                         "Yes, very.",
                         "It's not them who are going to fight the demon, it's me.",
                         "Sir Prysin said you would give me the key.",
