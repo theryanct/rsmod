@@ -46,6 +46,8 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure
 import org.rsmod.content.travel.charter.Charter
+import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
+import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.events.EventBus
@@ -108,6 +110,9 @@ internal val STRICT_LOC_SCRIPTS =
         DoorFallback::class,
         LadderFallback::class,
         TransportFallback::class,
+        // Teleports the strict planner uses for long legs: spells and jewellery.
+        MagicUtilityScript::class,
+        TeleportJewelleryScript::class,
         // Npc travel the strict planner uses (TransportGraph): Port Sarim <-> Karamja boats,
         // Entrana monks, charter ships.
         PiratesTreasure::class,
@@ -201,6 +206,7 @@ class PlaythroughRunner(
                 useLoc = { loc, slot, prefer -> strictUseLoc(loc, slot, prefer) },
                 useNpc = { edge -> strictUseNpc(edge) },
                 teleportAreas = playthrough.strictTeleports,
+                useTeleport = { edge -> strictTeleport(edge) },
             )
         } else {
             null
@@ -414,6 +420,73 @@ class PlaythroughRunner(
         prefer.asSequence()
             .map { want -> shown.indexOfFirst { it.contains(want, ignoreCase = true) } }
             .firstOrNull { it >= 0 } ?: 0
+    }
+
+    /**
+     * A teleport edge for the strict walker, through the real input: a spell is the magic tab's
+     * button (If3Button through the handler; runes and Magic level granted if missing, the level
+     * restored after), jewellery the inventory Rub click and its destination menu (the item granted
+     * if not carried, removed after). Every grant is logged as a WARN.
+     */
+    private fun strictTeleport(edge: TeleportEdge) {
+        val saw = driveSawDialogue
+        closeIdleModal()
+        val before = items()
+        val obj = edge.obj
+        if (obj != null) {
+            val type = objType(obj)
+            if (player.inv.count(type) == 0) {
+                log("step $stepIndex WARN", "granted $obj for ${edge.desc}")
+                launch { invAdd(inv, type, 1) }
+            }
+            val (held, slot) = heldSlot(obj)
+            val index = held.iop.indexOfFirst { it.equals("Rub", ignoreCase = true) }
+            if (index !in 0..4) fail("[TRANSPORT_BROKEN] $obj has no Rub op (iops=${held.iop.toList()})")
+            scope.client.clearOutgoing()
+            val event = IfOverlayButton(player, components.inv_items, slot, held, HELD_BUTTON_OPS[index])
+            if (!scope.eventBus.publish(event)) fail("[TRANSPORT_BROKEN] no inv_items button handler for Rub on $obj")
+            drive(emptyList(), expectDialogue = false, chooser = preferChooser(listOfNotNull(edge.label))) { "strict walk: ${edge.desc}" }
+        } else {
+            val magic = deps.statTypes.types[PlaythroughNames.stat("magic")] ?: fail("no magic stat type")
+            val base = player.statBase(magic)
+            val current = player.stat(magic)
+            if (base < edge.magic) {
+                log("step $stepIndex WARN", "granted Magic ${edge.magic} (was $base) for ${edge.desc}")
+                with(scope) {
+                    player.setBaseLevel(magic, edge.magic)
+                    player.setCurrentLevel(magic, edge.magic)
+                }
+            }
+            for ((rune, count) in edge.runes) {
+                val type = objType(rune)
+                val have = player.inv.count(type)
+                if (have < count) {
+                    log("step $stepIndex WARN", "granted ${count - have} x $rune for ${edge.desc}")
+                    launch { invAdd(inv, type, count - have) }
+                }
+            }
+            if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+                with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            }
+            val packed = PlaythroughNames.component(edge.component!!)
+            scope.client.clearOutgoing()
+            scope.client.queue(deps.if3Button, If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), -1, obj = -1, op = 1))
+            drive(emptyList(), expectDialogue = false) { "strict walk: ${edge.desc}" }
+            if (base < edge.magic) {
+                with(scope) {
+                    player.setBaseLevel(magic, base)
+                    player.setCurrentLevel(magic, current)
+                }
+            }
+        }
+        // Take back what was granted and is left over (the used jewellery, spare runes).
+        val after = items()
+        for ((id, count) in after) {
+            val extra = count - (before[id] ?: 0)
+            val type = scope.objTypes.types[id] ?: continue
+            if (extra > 0 && player.inv.count(type) >= extra) launch { invDel(inv, type, extra) }
+        }
+        driveSawDialogue = saw
     }
 
     /**

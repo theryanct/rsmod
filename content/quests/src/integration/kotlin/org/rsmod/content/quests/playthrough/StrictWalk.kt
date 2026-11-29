@@ -97,7 +97,12 @@ internal class StrictWalker(
     private val useNpc: (TransportEdge.Npc) -> Unit,
     /** The declared quest-only areas ([StrictTeleportArea]) a stuck walk may teleport into / out of. */
     private val teleportAreas: List<StrictTeleportArea> = emptyList(),
+    /** Casts / rubs a [TeleportEdge] through its real button or op (what it needs granted, logged). */
+    private val useTeleport: (TeleportEdge) -> Unit = {},
 ) {
+    /** Teleports used by the current [walkTo] (at most [MAX_TELEPORTS] per walk). */
+    private var walkTeleports = 0
+
     private val graph: TransportGraph by lazy { TransportGraph(real) }
 
     /** Edges whose loc or op isn't in the test world (stale data): planned around. */
@@ -175,6 +180,7 @@ internal class StrictWalker(
         val start = player.coords
         val startTicks = ticks
         val tried = HashSet<Long>()
+        walkTeleports = 0
         var replans = 0
         var hops = 0
         var transportTries = 0
@@ -301,6 +307,10 @@ internal class StrictWalker(
                 useLoc(bound, slot, prefer)
             }
             is TransportEdge.Npc -> useNpc(edge)
+            is TeleportEdge -> {
+                walkTeleports++
+                useTeleport(edge)
+            }
         }
         settle()
         val after = player.coords
@@ -547,6 +557,10 @@ internal class StrictWalker(
                 relax(TransportGraph.key(x + dx, z + dz, level), cost + step, null)
             }
             edges[key]?.forEach { edge -> if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge) }
+            // Long legs: a teleport a real player would use, from where the walk starts.
+            if (transports && key == startKey && longLeg(from, goal.target) && walkTeleports < MAX_TELEPORTS) {
+                for (edge in graph.teleports) if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge)
+            }
         }
         val end = found ?: near ?: return null
         val keys = ArrayList<Int>()
@@ -561,6 +575,11 @@ internal class StrictWalker(
         for (i in 1 until keys.size) via[keys[i]]?.let { used[i - 1] = it }
         return Plan(tiles, approx = found == null, edges = used)
     }
+
+    /** Far enough (or on another level / underground) that a teleport may beat walking. */
+    private fun longLeg(from: CoordGrid, to: CoordGrid): Boolean =
+        from.level != to.level || (from.z >= UNDERGROUND_Z) != (to.z >= UNDERGROUND_Z) ||
+            max(abs(from.x - to.x), abs(from.z - to.z)) > LONG_LEG
 
     /** The underground (z >= 6400) folded onto the surface above it, for the heuristic. */
     private fun fold(z: Int): Int = if (z >= UNDERGROUND_Z) z - UNDERGROUND_Z else z
@@ -724,6 +743,8 @@ internal class StrictWalker(
         const val MAX_REPLANS = 6
         const val MAX_TRANSPORTS = 8
         const val MAX_GRAPH_HOPS = 16
+        const val MAX_TELEPORTS = 2
+        const val LONG_LEG = 48
         const val EDGE_RADIUS = 6
         val UP_LABELS = listOf("Climb-up", "Climb up", "Go-up", "Up")
         val DOWN_LABELS = listOf("Climb-down", "Climb down", "Go-down", "Down")

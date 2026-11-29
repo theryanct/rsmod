@@ -181,6 +181,14 @@ files suffixed `-shard<i>`).
   pick; a fare is topped up with coins, logged), so the gameplay hooks see it. An op that doesn't
   move the player fails `[TRANSPORT_BROKEN]` (a game bug); a row whose loc isn't in our map is a
   WARN `[TRANSPORT_MISSING]` and planned around. The old nearest-ladder guess is the fallback.
+- **Teleports for long legs**: a walk over 48 tiles (or to another level / underground) may start
+  with a teleport a real player would use, if A* finds it cheaper in ticks: the standard spellbook
+  city teleports (Varrock, Lumbridge, Falador, Camelot, Ardougne, Watchtower, Trollheim; cast with
+  the magic tab's If3Button, runes + Magic level granted and the level restored) and jewellery
+  (games necklace, ring of dueling, glory, skills necklace, combat bracelet; inventory Rub click +
+  destination pick; the item granted and taken back). Grants are WARN lines. A teleport that
+  doesn't move the player fails `[TRANSPORT_BROKEN]`. At most 2 per walk. Not yet: house teleport,
+  spirit trees, fairy rings, gliders, canoes.
 - **Quest-only areas**: `strictTeleportArea(x, z, reason)` in a playthrough declares an instance /
   cutscene map the quest teleports into or out of. A walk from or into it that finds no route
   teleports (logged, listed in the report's "Declared quest-only-area teleports").

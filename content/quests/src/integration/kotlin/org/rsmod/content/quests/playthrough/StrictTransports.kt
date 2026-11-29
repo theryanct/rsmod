@@ -48,6 +48,28 @@ internal sealed class TransportEdge {
 }
 
 /**
+ * A teleport usable from anywhere (a long leg): a standard-spellbook spell cast through the magic
+ * tab button ([component], [runes] + [magic] granted if missing) or a jewellery Rub with its
+ * destination menu pick ([obj] granted if missing, [label] picked). [origin] is unused.
+ */
+internal class TeleportEdge(
+    override val dest: CoordGrid,
+    val component: String?,
+    val runes: Map<String, Int>,
+    val magic: Int,
+    val obj: String?,
+    val label: String?,
+    override val cost: Int,
+    val name: String,
+) : TransportEdge() {
+    override val origin: CoordGrid
+        get() = dest
+
+    override val desc: String
+        get() = "$name -> $dest"
+}
+
+/**
  * The server's real transport data for the strict planner:
  * - every row of generic-locs' `loc_transports.tsv` (what TransportFallback moves you by; doors
  *   are left to the walker's door handling);
@@ -58,6 +80,38 @@ internal sealed class TransportEdge {
  */
 internal class TransportGraph(private val real: CollisionFlagMap) {
     val edges: List<TransportEdge> by lazy { locEdges() + npcEdges() }
+
+    /** Teleports usable from anywhere: standard spellbook spells and teleport jewellery. */
+    val teleports: List<TeleportEdge> by lazy { spellEdges() + jewelleryEdges() }
+
+    private fun spellEdges(): List<TeleportEdge> =
+        SPELLS.map { (name, dest, runes, magic) ->
+            TeleportEdge(dest, "magic_spellbook:${name}_teleport", runes, magic, null, null, TELEPORT_COST, "${name.replaceFirstChar { it.uppercase() }} Teleport")
+        }
+
+    /**
+     * teleport-jewellery's `jewellery.tsv`: the highest-charge item of each family the walker uses,
+     * every destination with no quest/unlock note.
+     */
+    private fun jewelleryEdges(): List<TeleportEdge> {
+        val rows = resourceRows(JEWELLERY)
+        val out = ArrayList<TeleportEdge>()
+        for (family in JEWELLERY_FAMILIES) {
+            val item =
+                rows.filter { it.size >= 4 && it[0] == "ITEM" && it[1] == family }
+                    .maxByOrNull { it[3].toIntOrNull() ?: 0 }
+                    ?.takeIf { (it[3].toIntOrNull() ?: 0) > 0 } ?: continue
+            for (d in rows.filter { it.size >= 7 && it[0] == "DEST" && it[1] == family }) {
+                val notes = d.getOrNull(8).orEmpty().lowercase()
+                if ("require" in notes || "unlocked" in notes || "unverified" in notes) continue
+                val x = d[4].toIntOrNull() ?: continue
+                val z = d[5].toIntOrNull() ?: continue
+                val level = d[6].toIntOrNull() ?: 0
+                out += TeleportEdge(CoordGrid(x, z, level), null, emptyMap(), 0, item[2], d[3], TELEPORT_COST, "${item[5]} Rub > ${d[3]}")
+            }
+        }
+        return out
+    }
 
     /** Edges by origin tile key ([key]). */
     val byOrigin: Map<Int, List<TransportEdge>> by lazy { edges.groupBy { key(it.origin) } }
@@ -157,6 +211,24 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         fun key(c: CoordGrid): Int = key(c.x, c.z, c.level)
 
         fun key(x: Int, z: Int, level: Int): Int = (level shl 28) or (x shl 14) or z
+
+        const val JEWELLERY = "org/rsmod/content/other/teleportjewellery/jewellery.tsv"
+        const val TELEPORT_COST = 12
+        val JEWELLERY_FAMILIES = listOf("games_necklace", "ring_of_dueling", "amulet_of_glory", "skills_necklace", "combat_bracelet")
+
+        private data class Spell(val name: String, val dest: CoordGrid, val runes: Map<String, Int>, val magic: Int)
+
+        /** Wiki runes and levels; landing tiles as MagicUtilityScript binds them. */
+        private val SPELLS =
+            listOf(
+                Spell("varrock", CoordGrid(3213, 3424, 0), mapOf("lawrune" to 1, "airrune" to 3, "firerune" to 1), 25),
+                Spell("lumbridge", CoordGrid(3222, 3218, 0), mapOf("lawrune" to 1, "airrune" to 3, "earthrune" to 1), 31),
+                Spell("falador", CoordGrid(2964, 3378, 0), mapOf("lawrune" to 1, "airrune" to 3, "waterrune" to 1), 37),
+                Spell("camelot", CoordGrid(2757, 3479, 0), mapOf("lawrune" to 1, "airrune" to 5), 45),
+                Spell("ardougne", CoordGrid(2662, 3305, 0), mapOf("lawrune" to 2, "waterrune" to 2), 51),
+                Spell("watchtower", CoordGrid(2546, 3114, 2), mapOf("lawrune" to 2, "earthrune" to 2), 58),
+                Spell("trollheim", CoordGrid(2890, 3678, 0), mapOf("lawrune" to 2, "firerune" to 2), 61),
+            )
 
         const val LOC_TRANSPORTS = "org/rsmod/content/generic/locs/transports/loc_transports.tsv"
         const val CHARTER = "org/rsmod/content/travel/charter/charter.tsv"
