@@ -48,13 +48,14 @@ class CrabQuestPlaythroughTest {
                 for (shell in 1..7) expectVarbit("crab_seashell_$shell", 1)
                 expectNotCarrying("crab_shell_1")
                 expectNotCarrying("crab_shell_bad1")
-                // The big fishing net, then the flotsam three times.
+                // The big fishing net, then the flotsam three times. Not random: each cast gives the
+                // next piece (bowstring, barrel, plank) as game messages, not a dialogue.
                 give("big_net")
-                npcOp("crab_flotsam_multi", "Net", at = FLOTSAM)
+                npcOp("crab_flotsam_multi", "Net", at = FLOTSAM, expectDialogue = false)
                 expectCarrying("crab_bowstring")
-                npcOp("crab_flotsam_multi", "Net")
+                npcOp("crab_flotsam_multi", "Net", expectDialogue = false)
                 expectCarrying("crab_barrel")
-                npcOp("crab_flotsam_multi", "Net")
+                npcOp("crab_flotsam_multi", "Net", expectDialogue = false)
                 expectCarrying("crab_plank")
                 expectVarbit("crab_floatsam_hidden", 3)
                 // Plank on bowstring: the instrument.
