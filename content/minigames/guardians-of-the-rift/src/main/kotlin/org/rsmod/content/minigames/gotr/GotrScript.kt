@@ -45,6 +45,7 @@ import org.rsmod.content.skills.runecraft.RunecraftData
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
@@ -58,6 +59,7 @@ import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Guardians of the Rift, phase 1: the solo loop (OSRS Wiki: Guardians of the Rift). Each player
@@ -102,6 +104,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
 
     /** A portal guardian: its loc, the altar it leads to, and its HUD key (enums 4270 / 4271). */
@@ -209,7 +212,7 @@ constructor(
         onPlayerQueue(GotrQueues.mine) { games[player]?.let { mineTick() } }
         onPlayerQueue(GotrQueues.workbench) { workbench() }
         onPlayerSoftTimer(GotrTimers.tick) { player.gameTick() }
-        onPlayerLogout { player.endGame(silent = true) }
+        onPlayerLogout { player.logoutGame() }
         onPlayerLogin { player.loginCleanup() }
         OpInterceptors.register(AltarClaim())
     }
@@ -269,10 +272,24 @@ constructor(
         }
     }
 
-    /** After a logout mid-game: back to the lobby with the game items gone. */
+    /**
+     * Logout mid-game: the game is dropped with its items (Wiki: fragments, essence and portal
+     * talismans go when you leave the area) and the player is saved in the lobby, south of the
+     * barrier. A logout at a runic altar stays there (its own exit portal leads out).
+     */
+    private fun Player.logoutGame() {
+        endGame(silent = true)
+        if (coords.inArena()) coords = LOBBY
+    }
+
+    /**
+     * Login (no game survives one): game items held from a save taken mid-game (then a crash) go,
+     * wherever it was taken (arena or a runic altar); inside the arena, back to the lobby.
+     */
     private fun Player.loginCleanup() {
+        clearGameItems()
         if (coords.inArena()) {
-            clearGameItems()
+            PathingEntityCommon.teleport(this, collision, LOBBY)
             mes("The rift has closed while you were away.")
         }
     }
@@ -938,6 +955,8 @@ constructor(
         val TEMPLE_X = 3580..3650
         val TEMPLE_Z = 9465..9530
         const val BARRIER_Z = 9483
+        /** The lobby south of the barrier, where the Wizards' Tower portal lands (Temple of the Eye). */
+        val LOBBY = CoordGrid(3615, 9480, 0)
         val TOWER_BASEMENT = CoordGrid(3104, 9571, 0)
         /** Back from a runic altar: just south of the Great Guardian. */
         val TEMPLE_RETURN = CoordGrid(3614, 9497, 0)

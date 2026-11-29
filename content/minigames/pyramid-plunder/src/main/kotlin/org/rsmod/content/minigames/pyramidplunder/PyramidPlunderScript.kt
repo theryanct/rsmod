@@ -22,6 +22,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -38,6 +39,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
@@ -49,6 +51,7 @@ import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Pyramid Plunder (Jalsavrah, Sophanem), solo. Data: OSRS Wiki pages + the cache (see
@@ -76,6 +79,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private class Room(
         val entry: CoordGrid,
@@ -139,7 +143,8 @@ constructor(
         bind(PpLocs.antechamber_exit, 1) { telejump(OUTSIDE) }
         onPlayerSoftTimer(PpTimers.tick) { player.runTick() }
         onPlayerQueue(PpQueues.eject) { telejump(OUTSIDE) }
-        onPlayerLogout { player.endRun() }
+        onPlayerLogout { player.logoutRun() }
+        onPlayerLogin { player.loginCheck() }
     }
 
     private fun ScriptContext.bind(type: LocType, op: Int, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -274,6 +279,30 @@ constructor(
         VarPlayerIntMapSetter.set(this, PpVarbits.timer, 0)
         VarPlayerIntMapSetter.set(this, PpVarbits.room_number, 0)
     }
+
+    /**
+     * Logout: the run is dropped (in memory) and the player is saved outside the north door, where
+     * leaving always puts you (Wiki); artefacts and a found sceptre are ordinary items and stay.
+     */
+    private fun Player.logoutRun() {
+        endRun()
+        if (coords.inTombRooms()) coords = OUTSIDE
+    }
+
+    /**
+     * Login inside a tomb room (a save taken mid-run, then a crash): there is no run any more, so
+     * reset the room varbits and go out the north door. The lobby and antechambers are fine.
+     */
+    private fun Player.loginCheck() {
+        if (!coords.inTombRooms()) return
+        for (varbit in PpVarbits.urns + PpVarbits.doors) VarPlayerIntMapSetter.set(this, varbit, 0)
+        VarPlayerIntMapSetter.set(this, PpVarbits.timer, 0)
+        VarPlayerIntMapSetter.set(this, PpVarbits.room_number, 0)
+        PathingEntityCommon.teleport(this, collision, OUTSIDE)
+    }
+
+    /** The 8 tomb rooms (level 0; the lobby and abandoned antechambers are on levels 2-3). */
+    private fun CoordGrid.inTombRooms(): Boolean = level == 0 && x in ROOMS_X && z in ROOMS_Z
 
     private fun despawn(run: Run) {
         for (npc in run.spawned) {
@@ -497,6 +526,8 @@ constructor(
         const val GROUND_TICKS = 200
 
         val LOBBY = CoordGrid(1934, 4420, 3)
+        val ROOMS_X = 1915..1990
+        val ROOMS_Z = 4410..4485
         /** Outside the north door (Wiki: leaving always puts you there). */
         val OUTSIDE = CoordGrid(3289, 2801, 0)
         /** Wrong pyramid doors: the abandoned antechambers (N, E, S, W order is a guess). */
