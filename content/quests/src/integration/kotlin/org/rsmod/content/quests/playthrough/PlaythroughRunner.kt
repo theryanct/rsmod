@@ -1161,6 +1161,8 @@ class PlaythroughRunner(
         val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
+            // Strict test worlds load every live script, whose login handlers recompute these.
+            if (strict && varpName(varp) in LOGIN_RECOMPUTED_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
@@ -2946,5 +2948,16 @@ class PlaythroughRunner(
         const val STRICT_START_RADIUS = 8
         const val STRICT_ZONE_RADIUS = 8
         const val MAX_STAT_LEVEL = 99
+
+        /**
+         * Perm varps the server's own login scripts rewrite on every login (strict test worlds load
+         * them all), so a relog legitimately changes them; quest varps and varbits still fail:
+         * - date_vars: today's date, set at login;
+         * - map_clock: the login-time game clock;
+         * - playtime: the play-time counter, which keeps ticking;
+         * - qp / qp_total: quest points recomputed from the quests' completion states;
+         * - sa_energy: special attack energy, restored / resynced at login.
+         */
+        val LOGIN_RECOMPUTED_VARPS = setOf("date_vars", "map_clock", "playtime", "qp", "qp_total", "sa_energy")
     }
 }
