@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -43,6 +44,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
@@ -77,8 +79,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Prayer and 1,000 Attack XP. The rockslide by the guard can be climbed both ways once Hamal has
  *   sanctioned you (the Wiki's camp access reward).
  *
- * Simplified: The Fremennik Trials isn't built, so every Fremennik-name branch takes the outerlander
- * one; the Kendal fight is plain NPC melee (his cache stats, Wiki: melee only); the White Pearl's
+ * The Fremennik Trials: Ragnar's "my kind" answer and Hamal's after-quest greeting follow its
+ * completion (and its start requirements). Simplified: the other Fremennik-name branches (Hamal's
+ * start, Brundt) still take the outerlander one; the Kendal fight is plain NPC melee (his cache stats, Wiki: melee only); the White Pearl's
  * eat message is the food module's (food.tsv leaves the seed).
  */
 class MountainDaughter
@@ -390,11 +393,21 @@ constructor(
     private suspend fun ProtectedAccess.hamalAfterQuest(npc: Npc) {
         val lost = !owns(MdObjs.bearhead)
         var helmet = false
+        val fremennik = player.isQuestComplete(FREMENNIK_TRIALS)
+        val canStartTrials = meetsTrialsRequirements()
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If The Fremennik Trials hasn't been completed the requirements are met:" to { true },
+                        // The Wiki's three conds are garbled: by Hamal's lines they read "completed",
+                        // "not completed, requirements met" and "not completed, requirements not met".
+                        "If The Fremennik Trials has been completed:" to { fremennik },
+                        "If The Fremennik Trials has been completed and the requirements are met:" to {
+                            !fremennik && canStartTrials
+                        },
+                        "If The Fremennik Trials hasn't been completed the requirements are met:" to {
+                            !fremennik && !canStartTrials
+                        },
                         "If the player has lost the bearhead:" to { lost },
                         "If the player still has the bearhead:" to { !lost },
                     ),
@@ -403,6 +416,11 @@ constructor(
         runQuestSection(npc, dialogue, "Talking to Hamal after quest completion", hooks)
         if (helmet && lost) invAddOrDrop(objRepo, MdObjs.bearhead)
     }
+
+    /** The Fremennik Trials' start requirements (Brundt's check in FremennikTrials.startQuest). */
+    private fun ProtectedAccess.meetsTrialsRequirements(): Boolean =
+        stat(stats.crafting) >= FT_CRAFTING && stat(stats.woodcutting) >= FT_WOODCUTTING &&
+            stat(stats.fletching) >= FT_FLETCHING
 
     /* Jokul, Ragnar, the guards and the camp dwellers */
 
@@ -424,7 +442,18 @@ constructor(
     private suspend fun ProtectedAccess.talkRagnar(npc: Npc) {
         when (state) {
             0 -> refuseOuterlander(npc)
-            STARTED -> runQuestSection(npc, dialogue, "Ragnar")
+            STARTED -> {
+                val fremennik = player.isQuestComplete(FREMENNIK_TRIALS)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "Before The Fremennik Trials:" to { !fremennik },
+                                "After The Fremennik Trials:" to { fremennik },
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Ragnar", hooks)
+            }
             TASKS, TASKS_DONE, CONVINCE -> runQuestSection(npc, dialogue, "Speaking with Ragnar again")
             KENDAL_DEAD -> {
                 val corpse = carries(MdObjs.corpse)
@@ -572,7 +601,6 @@ constructor(
             r < HALF_ROCK || (r == HALF_ROCK && !carries(MdObjs.half_rock)) ->
                 runQuestSection(npc, dialogue, "Talking to Brundt before receiving the rock")
             r == HALF_ROCK -> {
-                var gave = false
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -584,17 +612,16 @@ constructor(
                         actions =
                             mapOf(
                                 "Player gives half a rock to Brundt" to {
+                                    // Saved at the hand-in: a chat closed after it keeps the
+                                    // guarantee (it used to be given after the whole section).
                                     invDel(inv, MdObjs.half_rock)
-                                    gave = true
+                                    raiseRelations(GUARANTEE)
+                                    setBit(MdVarBits.brundt_done, 1)
+                                    invAddOrDrop(objRepo, MdObjs.guarantee)
                                 }
                             ),
                     )
                 runQuestSection(npc, dialogue, "Talking to Brundt the Chieftain after obtaining half a rock", hooks)
-                if (gave) {
-                    raiseRelations(GUARANTEE)
-                    setBit(MdVarBits.brundt_done, 1)
-                    invAddOrDrop(objRepo, MdObjs.guarantee)
-                }
             }
             r == GUARANTEE -> {
                 val lost = !owns(MdObjs.guarantee)
@@ -1100,6 +1127,10 @@ constructor(
         const val KENDAL_DEAD = 50
         const val BURIAL = 60
         const val COMPLETE = 70
+
+        private const val FT_CRAFTING = 40
+        private const val FT_WOODCUTTING = 40
+        private const val FT_FLETCHING = 25
 
         private const val SVIDI_NAMED = 1
         private const val SVIDI_WANTS_GUARANTEE = 2

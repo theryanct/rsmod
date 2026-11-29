@@ -65,7 +65,7 @@ through.
 | `give(obj, count = 1)` | Adds the items to the inventory (gathering and skilling aren't tested). |
 | `talk(npc, options, at)` | `npcOp(npc, "Talk-to", ...)`; a dialogue must open. |
 | `npcOp(npc, op, options, at, expectDialogue = true)` | Clicks the op with that label. |
-| `locOp(loc, op, near, options, radius = 8, expectDialogue = false)` | Clicks a loc op. |
+| `locOp(loc, op, near, options, radius = 8, expectDialogue = false, closeAt = null)` | Clicks a loc op; with `closeAt` (`CloseAt.Box` / `AfterPages(n)`) the dialogue is closed part-way, as for `talk` / `useOnNpc` / `useOnLoc`. |
 | `useOnNpc(obj, npc, options, at, expectDialogue = true)` | Uses an inventory item on an npc. |
 | `useOnLoc(obj, loc, near, options, radius = 8, expectDialogue = false)` | Uses an item on a loc. |
 | `useOnHeld(obj, target, options, expectDialogue = false)` | Uses an item on another item. |

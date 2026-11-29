@@ -17,6 +17,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -31,6 +32,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -38,6 +40,7 @@ import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Rogues' Den maze (Burthorpe), solo. Data: ~/code/rsmod-roguesden-data.md (OSRS Wiki, live
@@ -65,6 +68,7 @@ constructor(
     private val random: GameRandom,
     private val xpMods: XpModifiers,
     private val npcList: NpcList,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private enum class HazardKind { Pendulum, Blade, Spinning, FloorTrap }
 
@@ -105,7 +109,8 @@ constructor(
         }
         onPlayerSoftTimer(RdTimers.tick) { player.mazeTick() }
         onPlayerQueueWithArgs<HazardHit>(RdQueues.hazard) { hazardHit(it.args) }
-        onPlayerLogout { player.endRun() }
+        onPlayerLogout { player.logoutRun() }
+        onPlayerLogin { player.loginCheck() }
     }
 
     private fun ScriptContext.bind(type: LocType, op: Int, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -151,6 +156,11 @@ constructor(
     private fun Player.endRun() {
         runs.remove(this) ?: return
         clearSoftTimer(RdTimers.tick)
+        clearMazeState()
+    }
+
+    /** Leaving the maze (Wiki): the maze items go and Prayer, Thieving and Agility are restored. */
+    private fun Player.clearMazeState() {
         val mazeObjs = listOf(RdObjs.mystic_jewel, RdObjs.flash_powder) + RdObjs.tiles
         for (slot in inv.indices) {
             if (mazeObjs.any { it.id == inv[slot]?.id }) inv[slot] = null
@@ -159,6 +169,29 @@ constructor(
         statRestore(stats.thieving)
         statRestore(stats.prayer)
     }
+
+    /**
+     * Logout mid-run: the run is dropped (no xp; the Wiki doesn't say what a logout pays) and the
+     * player is saved in the lobby, where every way out of the maze lands.
+     */
+    private fun Player.logoutRun() {
+        val inRun = runs.containsKey(this)
+        endRun()
+        if (inRun || coords.inMaze()) coords = LOBBY
+    }
+
+    /**
+     * Login inside the maze (a save taken mid-run, then a crash): no run is left, so clear the maze
+     * items and drains as leaving does and go to the lobby. A login in the lobby stays put.
+     */
+    private fun Player.loginCheck() {
+        if (!coords.inMaze()) return
+        clearMazeState()
+        PathingEntityCommon.teleport(this, collision, LOBBY)
+    }
+
+    /** The maze proper: north of the one-way doorway (3056,4991); the lobby is south of it. */
+    private fun CoordGrid.inMaze(): Boolean = level == MAZE_LEVEL && x in MAZE_X && z in MAZE_INNER_Z
 
     /** Drains [amount] of [stat]; false (and the caller ejects) if that would go below 0. */
     private fun ProtectedAccess.drain(stat: StatType, amount: Int): Boolean {
@@ -386,6 +419,7 @@ constructor(
         const val MAZE_LEVEL = 1
         val MAZE_X = 2940..3070
         val MAZE_Z = 4980..5115
+        val MAZE_INNER_Z = 4992..5115
         val DIRS = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)
 
         val PUB = CoordGrid(2906, 3537, 0)

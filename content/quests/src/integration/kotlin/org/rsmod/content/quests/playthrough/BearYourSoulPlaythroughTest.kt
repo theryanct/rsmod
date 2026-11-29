@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -20,12 +19,7 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BearYourSoulPlaythroughTest {
-    /*
-     * BUG (world spawns, npcs_members_infobox.toml): Aretha spawns at 1814,3854, the Wiki
-     * infobox map's centre, which is inside the Soul Altar loc (1813,3853): "I can't reach that!".
-     * Re-enable once she stands beside the altar; the run below puts her there.
-     */
-    @Disabled("bug: Aretha's world spawn (1814,3854) is inside the Soul Altar; unreachable")
+    /* Aretha at her world spawn (npcs_members_infobox.toml), beside the Soul Altar. */
     @Test
     fun GameTestState.`bear your soul playthrough`() =
         runPlaythrough(
@@ -109,7 +103,7 @@ class BearYourSoulPlaythroughTest {
         const val BOOKCASE = "archeuus_library_bookcase_g1_middle_01"
 
         /** Aretha's world spawn (inside the altar) and a tile north of the altar. */
-        val ARETHA = coords("0_28_60_22_14")
+        val ARETHA = coords("0_28_60_20_12")
         val ARETHA_BESIDE = coords("0_28_60_22_17")
         val LIBRARY = coords("0_25_59_32_31")
         /** The church's blood-stained centre (BearYourSoul CRYPT_X / CRYPT_Z). */

@@ -25,7 +25,18 @@ class Playthrough(
     val quest: QuestDef,
     val scripts: List<KClass<out PluginScript>>,
     val steps: List<PlaythroughStep>,
+    val loginRelocations: List<LoginRelocation> = emptyList(),
 )
+
+/**
+ * A login relocation the quest does on purpose (declared with
+ * [PlaythroughBuilder.expectLoginRelocation]): a player saved inside the box ([x], [z], and
+ * [level] if set) logs back in at exactly [to]. The relog check accepts that one coords change and
+ * still checks everything else (varps, invs, stats).
+ */
+class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to: CoordGrid, val reason: String) {
+    fun covers(coords: CoordGrid): Boolean = (level == null || coords.level == level) && coords.x in x && coords.z in z
+}
 
 fun playthrough(
     quest: QuestDef,
@@ -34,7 +45,7 @@ fun playthrough(
 ): Playthrough {
     require(scripts.isNotEmpty()) { "${quest.name}: pass the quest's PluginScript class(es)." }
     val builder = PlaythroughBuilder().apply(block)
-    return Playthrough(quest, scripts.toList(), builder.steps.toList())
+    return Playthrough(quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList())
 }
 
 /** Parses the `level_mx_mz_lx_lz` coords format used by the `npcs.toml` spawn files. */
@@ -47,7 +58,7 @@ fun coords(text: String): CoordGrid {
 /**
  * Closes a step's dialogue part-way (as a client close or walking off does: the script's dialogue
  * is cancelled), once every option the step lists has been picked. For "close at a hand-in, then
- * talk again" checks on npc / use-item steps; a plain Talk-to closed after N pages can use
+ * talk again" checks on npc / loc / use-item steps; a plain Talk-to closed after N pages can use
  * [PlaythroughBuilder.talkAndClose] instead.
  */
 sealed class CloseAt {
@@ -131,9 +142,10 @@ sealed class PlaythroughStep {
         val side: Side? = null,
         /** Stand on exactly this tile instead (a wall used from its own tile: Olaf's gate). */
         val from: CoordGrid? = null,
+        val closeAt: CloseAt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $loc"
+            get() = "$op $loc${closeAt.suffix()}"
     }
 
     /** Uses inventory [obj] on [npc]. */
@@ -341,6 +353,25 @@ sealed class PlaythroughStep {
             get() = "relog"
     }
 
+    /**
+     * [op] on an npc the quest itself spawned (e.g. a trolley), the closest of type [npc]; the
+     * player first stands at its tile + ([dx], [dz]) (which side matters for a push).
+     */
+    class NpcOpFrom(
+        val npc: String,
+        val op: String,
+        val dx: Int,
+        val dz: Int,
+        val options: List<String>,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $npc from ($dx, $dz)"
+    }
+
+    /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
+    class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
+
     /** Turns the player's QuestGates feature toggle on or off (it gates quest-point checks). */
     class QuestGates(val on: Boolean) : PlaythroughStep() {
         override val desc: String
@@ -402,6 +433,12 @@ sealed class PlaythroughStep {
         override val desc: String
             get() = "expect within $radius of $coords"
     }
+
+    /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
+    class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
+    }
 }
 
 @DslMarker annotation class PlaythroughDslMarker
@@ -414,6 +451,20 @@ sealed class PlaythroughStep {
 @PlaythroughDslMarker
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
+    internal val loginRelocations = mutableListOf<LoginRelocation>()
+
+    /**
+     * Declares (for the whole playthrough, not a step) that logging in inside the box [x] x [z]
+     * (on [level], or any level if null) moves the player to [to] by design, e.g. Forgettable
+     * Tale's mines (Wiki: "you will be transported out in the city"). Every relog, explicit or
+     * automatic, then accepts exactly that coords change (logged with [reason]); any other coords
+     * change, and every other lost-on-relog check, still fails. After an automatic relog the
+     * runner puts the player back where they were so the scripted route goes on; an explicit
+     * [relog] leaves them at [to].
+     */
+    fun expectLoginRelocation(x: IntRange, z: IntRange, to: CoordGrid, reason: String, level: Int? = null) {
+        loginRelocations += LoginRelocation(x, z, level, to, reason)
+    }
 
     fun placeLoc(loc: String, at: CoordGrid) {
         steps += PlaythroughStep.PlaceLoc(loc, at)
@@ -467,8 +518,20 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         side: Side? = null,
         from: CoordGrid? = null,
+        closeAt: CloseAt? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side, from = from)
+        steps +=
+            PlaythroughStep.LocOp(
+                loc,
+                op,
+                near,
+                radius,
+                options,
+                expectDialogue,
+                side = side,
+                from = from,
+                closeAt = closeAt,
+            )
     }
 
     fun useOnNpc(
@@ -634,6 +697,23 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Relog
     }
 
+    /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
+    fun npcOpFrom(
+        npc: String,
+        op: String,
+        dx: Int,
+        dz: Int,
+        options: List<String> = emptyList(),
+        expectDialogue: Boolean = false,
+    ) {
+        steps += PlaythroughStep.NpcOpFrom(npc, op, dx, dz, options, expectDialogue)
+    }
+
+    /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */
+    fun server(desc: String, action: (org.rsmod.game.entity.Player) -> Unit) {
+        steps += PlaythroughStep.Server(desc, action)
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -658,6 +738,19 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /**
+     * Asserts the previous dialogue step showed [text] in a chat or box page (its pages joined,
+     * `<br>` read as a space, so a line split over pages still matches): a dialogue branch.
+     */
+    fun expectHeard(text: String) {
+        steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /** Asserts the previous dialogue step never showed [text] (the other branch). */
+    fun expectNotHeard(text: String) {
+        steps += PlaythroughStep.ExpectHeard(text, heard = false)
     }
 
     /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */

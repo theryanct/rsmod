@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -160,7 +159,7 @@ class EaglesPeakPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectVarbit("eaglepeak_puzzle2_tracking", 3)
-                // The opening and the kebbit are `eagles peak kebbit` (disabled, see there): seed
+                // The opening and the kebbit are `eagles peak kebbit`: seed
                 // the outcome, the trail's "feather dropped" stage and the silver feather.
                 setVarbit("eaglepeak_puzzle2_tracking", 5)
                 give("eaglepeak_crystal_feather2")
@@ -284,17 +283,8 @@ class EaglesPeakPlaythroughTest {
      * The silver feather's last steps: the opening (the quest spawns the kebbit, which chases the
      * player), taunting the kebbit, the dropped feather. Seeded at stage 20 with the trail followed
      * to the second rock (`puzzle2_tracking` 3).
-     *
-     * Disabled: CI run 46236615533 crashed in the engine while the quest-spawned kebbit chased the
-     * player (`IllegalStateException: Invalid step tile offset: 0, 0` from
-     * `StepValidator.canTravel` <- `NpcMovementProcessor.move` <- `NpcInteractionProcessor`).
-     * The coords are the real map's (plane 2: the opening at 1971,4886, `EaglesPeak.KEBBIT_SPOT`
-     * 1970,4885), so it is the npc movement step, not a wrong level in the test.
+     * The chase is on plane 2 (the opening at 1971,4886, `EaglesPeak.KEBBIT_SPOT` 1970,4885).
      */
-    @Disabled(
-        "engine: an npc chasing a player above plane 0 routes to plane 0 (NpcMovementProcessor " +
-            "naiveDestination drops the level), then StepValidator throws offset 0,0"
-    )
     @Test
     fun GameTestState.`eagles peak kebbit`() =
         runPlaythrough(

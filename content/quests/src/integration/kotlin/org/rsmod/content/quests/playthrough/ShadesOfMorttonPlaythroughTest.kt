@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -16,10 +15,10 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Shades of Mort'ton, one step per OSRS Wiki Quick guide step, in segments that start from a seeded
  * state:
- * - the start (shelf, smashed table, diary): disabled, see below;
+ * - the start (shelf, smashed table, diary);
  * - Serum 207 to Ulsquire's temple talk (seeded at "diary read");
  * - the first temple repair and Ulsquire's olive oil (seeded at "temple explained");
- * - repairing the temple to 100%, lighting the altar and sacred oil: disabled, see below;
+ * - repairing the temple to 100%, lighting the altar and sacred oil (wall decay steered);
  * - the pyre to the end (seeded at "sacred oil made").
  *
  * Razmire and Ulsquire spawn afflicted (`*_afflicted`); a Serum 207 dose turns them into the cured
@@ -126,37 +125,60 @@ class ShadesOfMorttonPlaythroughTest {
             }
         )
 
-    @Disabled(
-        "harness: the 15 shared wall pieces decay (a random one every 30 ticks) while the sweep " +
-            "runs, so a fixed list of repairs can't be sure to reach the 100% the altar needs"
-    )
+    /*
+     * The walls decay while the player is at the temple: every 30 ticks a random standing piece
+     * (`standing[rng.of(standing.size)]`, MorttonTemple.decayWalls) loses 2 of its 10 stages. The
+     * test random is queued with zeros, so each decay hits the lowest-index standing piece, and the
+     * repairs run from the last piece to the first: in the first pass the piece hit is the one being
+     * (or just) repaired; in the second pass every piece stands, so piece 0 takes every decay (it is
+     * topped up so it never falls to 0) and is repaired last (a Repair carries on to full), the step
+     * that reaches 100%. Deterministic, and the same in the interruption sweep (no dialogue).
+     */
     @Test
     fun GameTestState.`shades of mortton temple and sacred oil`() =
         runPlaythrough(
             playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
                 forceState(ShadesOfMortton.REPAIRED)
+                // The broken altar into the test world first (the map holds it, but the runner
+                // only copies a loc in when a step targets it by its own name), so the temple's
+                // altar changes (broken -> unlit -> lit) land on it.
+                placeLoc("templefire_altar_nofire_broken", at = ALTAR)
                 setLevel("crafting", 20)
                 setLevel("firemaking", 5)
                 give("hammer")
                 give("tinderbox")
                 give("oliveoil3")
-                // 45 repairs at 0.5% each: six sets of materials.
-                give("timberbeam", 6)
-                give("limestonebrick", 6)
-                give("swamppaste", 30)
-                for (wall in WALLS) {
-                    locOp("templewall_base", "Repair|Reinforce", near = wall, radius = 0)
+                // About 70 repairs at 0.5% each (45 to build, the rest after decay): nine sets.
+                give("timberbeam", 9)
+                give("limestonebrick", 9)
+                give("swamppaste", 45)
+                // Each piece by any of its stage locs (the script swaps base -> _1 .. _10).
+                fun stages(base: String) = (listOf("${base}_base") + (1..10).map { "${base}_$it" }).joinToString("|")
+                val pieces = WALLS.map { stages("templewall") to it } +
+                    CORNERS.map { stages("templewallcorner") to it }
+                val (firstType, firstAt) = pieces.first()
+                // A Repair carries on to full (10 stages, 4 a step). First pass, last piece to
+                // first.
+                for ((type, at) in pieces.reversed()) {
+                    locOp(type, "Repair|Reinforce", near = at, radius = 0)
                 }
-                for (corner in CORNERS) {
-                    locOp("templewallcorner_base", "Repair|Reinforce", near = corner, radius = 0)
+                // Second pass: piece 0 takes every decay now (all stand), so it is topped up
+                // after every two pieces and never falls to 0; it is repaired last.
+                for ((n, piece) in pieces.drop(1).reversed().withIndex()) {
+                    locOp(piece.first, "Repair|Reinforce", near = piece.second, radius = 0)
+                    if (n % 2 == 1) locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
                 }
+                locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
                 expectState(ShadesOfMortton.REPAIRED)
                 useOnLoc("tinderbox", "templefire_altar_nofire", near = ALTAR, radius = 0)
                 useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
                 expectState(ShadesOfMortton.SACRED)
                 expectCarrying("sacred_oil3")
             }
-        )
+        ) {
+            // Every wall decay picks index 0 of the standing pieces (see above).
+            repeat(DECAY_ROLLS) { random.then = 0 }
+        }
 
     @Test
     fun GameTestState.`shades of mortton burning a shade`() =
@@ -220,6 +242,8 @@ class ShadesOfMorttonPlaythroughTest {
             ).map(::coords)
         val CORNERS =
             listOf("0_54_51_48_50", "0_54_51_48_54", "0_54_51_52_50", "0_54_51_52_54").map(::coords)
+        /** Queued test-random zeros (the temple segment rolls nothing else; capacity 128). */
+        const val DECAY_ROLLS = 100
         /** Wiki "Funeral Pyre": the group around (3465,3282). */
         val PYRE = coords("0_54_51_9_18")
     }

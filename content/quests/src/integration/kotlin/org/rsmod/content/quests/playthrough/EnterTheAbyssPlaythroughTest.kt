@@ -177,7 +177,7 @@ class EnterTheAbyssPlaythroughTest {
     private fun GameTestState.runWith(playthrough: Playthrough, setup: (GameTestScope) -> Unit) {
         resetQuestTalk()
         val mapLocs = realMapLocs()
-        val scripts = playthrough.scripts.toTypedArray()
+        val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
             setup(this)
             PlaythroughRunner(this, deps, mapLocs, playthrough).run()

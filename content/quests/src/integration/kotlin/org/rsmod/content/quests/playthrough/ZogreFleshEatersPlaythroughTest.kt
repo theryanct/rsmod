@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -23,10 +22,6 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ZogreFleshEatersPlaythroughTest {
-    @Disabled(
-        "engine: an npc chasing a player above plane 0 routes to plane 0 (NpcMovementProcessor " +
-            "naiveDestination drops the level), then StepValidator throws offset 0,0"
-    )
     @Test
     fun GameTestState.`zogre flesh eaters the zombie`() =
         runPlaythrough(
@@ -51,7 +46,7 @@ class ZogreFleshEatersPlaythroughTest {
                 talk("zogre_ogre_guard", at = GUARD)
                 expectState(2)
                 expectVarbit("thzfe_blocking_barricade", 1)
-                // The cave: the skeleton search and the zombie fight are their own (disabled)
+                // The cave: the skeleton search and the zombie fight are their own
                 // segment below; seeded past them here.
                 setVarbit("thzfe_brentle_skele", 1)
                 // Open the ruined backpack: tankard, rotten food and a knife.

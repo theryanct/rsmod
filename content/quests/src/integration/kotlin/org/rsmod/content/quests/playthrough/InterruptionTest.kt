@@ -2,7 +2,6 @@ package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -24,38 +23,19 @@ import org.rsmod.api.testing.GameTestState
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class InterruptionTest {
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`bear your soul`() = sweep(BearYourSoulPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`between a rock`() = sweep(BetweenARockPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`crab quest`() = sweep(CrabQuestPlaythroughTest::class)
 
     @Test fun GameTestState.`eagles peak`() = sweep(EaglesPeakPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`enakhras lament`() = sweep(EnakhrasLamentPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`enlightened journey`() = sweep(EnlightenedJourneyPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`getting ahead`() = sweep(GettingAheadPlaythroughTest::class)
 
     @Test fun GameTestState.`lost lover`() = sweep(LostLoverPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`one small favour`() = sweep(OneSmallFavourPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX_2)
     @Test fun GameTestState.pandemonium() = sweep(PandemoniumPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`rum deal`() = sweep(RumDealPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`shades of mortton`() = sweep(ShadesOfMorttonPlaythroughTest::class)
 
     @Test fun GameTestState.`shilo village`() = sweep(ShiloVillagePlaythroughTest::class)
@@ -65,29 +45,19 @@ class InterruptionTest {
     @Test fun GameTestState.`spirit of adventure`() = sweep(SpiritOfAdventurePlaythroughTest::class)
 
     @Test fun GameTestState.`tears of guthix`() = sweep(TearsOfGuthixPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`temple of ikov`() = sweep(TempleOfIkovPlaythroughTest::class)
 
     @Test fun GameTestState.`the birds and the wasps`() = sweep(BirdsAndWaspsPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX_2)
     @Test fun GameTestState.`the dig site`() = sweep(DigSitePlaythroughTest::class)
 
     @Test fun GameTestState.`the garden of death`() = sweep(GardenOfDeathPlaythroughTest::class)
 
     @Test fun GameTestState.`the giant dwarf`() = sweep(GiantDwarfPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`the tourist trap`() = sweep(TouristTrapPlaythroughTest::class)
-
-    @Disabled(NEEDS_FIX)
     @Test
     fun GameTestState.`zogre flesh eaters`() =
         // The good portrait is drawn again from papyrus + charcoal on Sithik (a re-shown one is kept).
         sweep(ZogreFleshEatersPlaythroughTest::class, mayLose = setOf("zogre_sithik_portrait_good"))
-
-    @Disabled(NEEDS_FIX)
     @Test fun GameTestState.`cold war`() = sweep(ColdWarPlaythroughTest::class)
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
@@ -146,12 +116,6 @@ class InterruptionTest {
 
     private companion object {
         const val LOG_LINES = 60
-
-        /** Green with the hand-in commit fixes (verified on CI with them merged). */
-        const val NEEDS_FIX = "needs fix/skilling-quest-dod-finds (progress saved at the hand-in)"
-
-        /** Pandemonium's cup/raft and Dig Site's opal commits. */
-        const val NEEDS_FIX_2 = "needs fix/skilling-quest-dod-finds-2 (Jim's cup, the opal student)"
     }
 
     private fun lostItems(plain: Map<Int, Int>?, after: Map<Int, Int>?): Map<Int, Int> {

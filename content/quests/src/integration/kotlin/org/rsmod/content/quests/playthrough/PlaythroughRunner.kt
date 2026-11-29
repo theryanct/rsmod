@@ -4,6 +4,7 @@ import java.lang.AssertionError
 import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
@@ -55,10 +56,12 @@ import org.rsmod.routefinder.reach.ReachStrategy
 class PlaythroughFailure(message: String) : AssertionError(message)
 
 /**
- * Plays [playthrough] in a fresh test scope that loads only its scripts (through the real event
- * bus, packet handlers and interaction processor).
+ * The client-input bridges every playthrough scope needs next to the quest's own scripts. A
+ * wrapper that builds its own scope (a setup hook) must add these too: without them every use-on
+ * step says "Nothing interesting happens" while the OpU diagnosis still reads bound=true (WotW's
+ * knife on Lan in UiPlaythroughTest).
  */
-private val INV_U_BRIDGES =
+internal val INV_U_BRIDGES =
     listOf(
         NpcUOpScript::class,
         LocUOpScript::class,
@@ -75,7 +78,12 @@ private val INV_U_BRIDGES =
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
-fun GameTestState.runPlaythrough(playthrough: Playthrough) {
+/**
+ * Plays [playthrough]. [setup] runs on the test scope before the first step, e.g. to queue
+ * `random` values that steer a quest's rolls (the scope's VariableGameRandom hands them out in
+ * order, then falls back to its seeded default).
+ */
+fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.() -> Unit = {}) {
     PlaythroughMode.capture?.let {
         it += playthrough
         return
@@ -87,6 +95,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
+        setup()
         try {
             PlaythroughRunner(this, deps, mapLocs, playthrough).run()
         } finally {
@@ -191,7 +200,7 @@ class PlaythroughRunner(
         }
         log("step $stepIndex auto-relog", "state $state")
         try {
-            relog()
+            relog(auto = true)
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
         }
@@ -400,6 +409,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectCarrying,
             is PlaythroughStep.ExpectNotCarrying,
             is PlaythroughStep.ExpectVarbit,
+            is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -455,6 +465,12 @@ class PlaythroughRunner(
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
+            is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
+            is PlaythroughStep.Server -> {
+                closeIdleModal()
+                step.action(player)
+                scope.advance()
+            }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
             is PlaythroughStep.SetQuestPoints -> setQuestPoints(step.points)
             is PlaythroughStep.SetOtherQuestState -> player.setQuestState(step.other, step.state)
@@ -467,6 +483,20 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNear -> expectNear(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
+            is PlaythroughStep.ExpectHeard -> expectHeard(step)
+        }
+    }
+
+    /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
+    private val heard = ArrayList<String>()
+
+    private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
+        fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
+        val shown = norm(heard.joinToString(" "))
+        val found = norm(step.text) in shown
+        if (found != step.heard) {
+            val what = if (step.heard) "never showed" else "showed"
+            fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
         }
     }
 
@@ -593,7 +623,12 @@ class PlaythroughRunner(
 
     /* Relog */
 
-    private fun relog() {
+    /**
+     * Saves and reloads the player and fails on anything lost. A coords change is accepted only
+     * when it is a declared [LoginRelocation]; after an [auto] relog the player is then put back
+     * at the saved coords so the playthrough's route continues.
+     */
+    private fun relog(auto: Boolean = false) {
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
             fail("can't relog: the player is busy (interaction or modal open)")
@@ -617,7 +652,11 @@ class PlaythroughRunner(
             val now = after.stats[stat]
             if (now != value) lost += "stat $stat $value -> $now"
         }
-        if (after.coords != before.coords) lost += "coords ${before.coords} -> ${after.coords}"
+        val relocation =
+            playthrough.loginRelocations.firstOrNull { it.covers(before.coords) && after.coords == it.to }
+        if (after.coords != before.coords && relocation == null) {
+            lost += "coords ${before.coords} -> ${after.coords}"
+        }
         // String varps are not persisted at all yet (no table; V12 reserved for devops): any
         // quest that starts using one fails here until persistence is built.
         for ((varp, value) in before.strVars) {
@@ -625,6 +664,15 @@ class PlaythroughRunner(
             if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
         }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+        if (relocation != null && after.coords != before.coords) {
+            log("step $stepIndex relog", "relocation accepted (${relocation.reason}): ${before.coords} -> ${after.coords}")
+            if (auto) {
+                scope.allocZoneCollision(before.coords)
+                with(scope) { player.teleport(before.coords) }
+                scope.advance()
+                if (player.coords != before.coords) fail("couldn't return to ${before.coords} after the relocation")
+            }
+        }
 
         val dropped = before.tempVarps.filterValues { it != 0 }.keys.map(::varpName)
         val tempInvs = before.tempInvs.filterValues { it.isNotEmpty() }.keys
@@ -702,6 +750,28 @@ class PlaythroughRunner(
         drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
     }
 
+    private fun npcOpFrom(step: PlaythroughStep.NpcOpFrom) {
+        val id = PlaythroughNames.npc(step.npc)
+        val npc =
+            deps.npcList
+                .filter { it.type.id == id }
+                .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
+                ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
+        // The test world has no map collision: allocate the zones the npc may move through.
+        for (dx in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
+            for (dz in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
+                scope.allocZoneCollision(npc.coords.translate(dx, dz))
+            }
+        }
+        val stand = npc.coords.translate(step.dx, step.dz)
+        closeIdleModal()
+        with(scope) { player.teleport(stand) }
+        scope.advance()
+        if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
+        val diagnosis = clickNpc(npc, step.op)
+        drive(step.options, step.expectDialogue) { diagnosis }
+    }
+
     private fun interrupt(step: PlaythroughStep.Interrupt) {
         val npc = npcFor(step.npc, step.at)
         val diagnosis = clickNpc(npc, step.op)
@@ -767,7 +837,7 @@ class PlaythroughRunner(
                 else -> player.opLoc5(loc)
             }
         }
-        drive(step.options, step.expectDialogue) {
+        drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
         }
     }
@@ -1011,11 +1081,13 @@ class PlaythroughRunner(
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
         var firstPicks = 0
+        heard.clear()
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
             seen += texts
+            heard += scope.client.filterIsInstance<IfSetText>().map { it.text }
             val menu =
                 scope.client.filterIsInstance<RunClientScript>().lastOrNull {
                     it.id == CHATBOX_MULTI_SCRIPT
@@ -1471,9 +1543,15 @@ class PlaythroughRunner(
      * [name] matches too, as that is what the map holds.
      */
     private fun locFor(name: String, near: CoordGrid, radius: Int): BoundLocInfo {
-        val id = PlaythroughNames.loc(name)
+        // "a|b|c": any of these (a loc a script changes stage by stage, e.g. Mort'ton's temple
+        // walls templewall_base -> templewall_1..10); the first is the real map's / stand-in.
+        val names = name.split('|')
+        val id = PlaythroughNames.loc(names.first())
         val zones = zonesAround(near, radius)
-        val local = closest(near, radius, id, zones.flatMap { scope.findLocs(it) })
+        val local =
+            names.firstNotNullOfOrNull { alt ->
+                closest(near, radius, PlaythroughNames.loc(alt), zones.flatMap { scope.findLocs(it) })
+            }
         if (local != null) return BoundLocInfo(local, scope.locTypes[local])
 
         val registry = mapLocs
@@ -1772,6 +1850,8 @@ class PlaythroughRunner(
         const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
+        /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
+        const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
         const val MAX_INTERRUPT_PAGES = 200
         const val MAX_FIRST_PICKS = 3
