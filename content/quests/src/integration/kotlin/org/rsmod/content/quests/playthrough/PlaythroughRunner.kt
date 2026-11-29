@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
+import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
@@ -735,9 +736,24 @@ class PlaythroughRunner(
             val type = locType(real.id)
             return scope.placeMapLoc(real.coords, type, real.shape, real.angle)
         }
+        // Name the nearest real one (any level, 96 tiles) so a wrong `near` is a one-line fix
+        // (Waterfall's chest was 26 tiles west of the ladder the test searched around).
+        val nearest =
+            registry?.let { reg ->
+                (0..3)
+                    .asSequence()
+                    .map { CoordGrid(near.x, near.z, it) }
+                    .mapNotNull { centre ->
+                        closest(centre, WIDE_RADIUS, id, zonesAround(centre, WIDE_RADIUS).flatMap {
+                            reg.findAll(ZoneKey.from(it))
+                        })
+                    }
+                    .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+            }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $radius of $near; placing it there",
+            "loc '$name' not in the real map within $radius of $near; placing it there " +
+                "(nearest real: ${nearest?.coords ?: "none within $WIDE_RADIUS"})",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -962,6 +978,7 @@ class PlaythroughRunner(
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
+        const val WIDE_RADIUS = 96
         const val LINES_SHOWN = 6
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50

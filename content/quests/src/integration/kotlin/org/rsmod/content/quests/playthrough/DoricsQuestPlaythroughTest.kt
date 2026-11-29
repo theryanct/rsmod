@@ -89,21 +89,20 @@ class DoricsQuestPlaythroughTest {
             }
         )
 
-    /*
-     * BUG (interruption): the "You hand the clay, copper, and iron to Doric." box hook deletes the
-     * materials (DoricsQuest.kt:83) while the box is showing, but the xp, coins and completion
-     * only run after the conversation (DoricsQuest.kt:107). Closing the box cancels the script:
-     * the materials are gone, the state stays 10 and Doric asks for them again (stall: they must
-     * be mined again). Fix: complete in the hook, or take the materials after the dialogue.
+    /**
+     * Regression (interruption): closing the hand-in box must still complete the quest (the
+     * materials leave at the box; the reward runs in `finally`).
      */
     @Test
-    fun GameTestState.`dorics quest close the hand-in then talk again`() =
+    fun GameTestState.`dorics quest close the hand-in still completes`() =
         runPlaythrough(
             playthrough(DORICS_QUEST, DoricsQuest::class) {
                 talk("doric", at = DORIC, options = START_EMPTY_HANDED)
                 giveMaterials()
+                // The hand-in box completes the quest (reward in `finally`), so closing there
+                // still finishes it; a second Talk-to would go to Doric's post-quest chat
+                // (Companions module, not loaded here).
                 talk("doric", closeAt = CloseAt.Box)
-                talk("doric")
                 expectComplete()
                 materialsTaken()
                 expectCarrying("coins", 180)

@@ -76,8 +76,8 @@ class WaterfallQuestPlaythroughTest {
         // Quick guide 7: the pebble on Glarial's tombstone; her amulet and urn inside.
         useOnLoc("glarials_pebble_waterfall_quest", "glarials_tombstone_waterfall_quest", TOMBSTONE)
         expectState(WaterfallQuest.TOMB)
-        locOp("glarials_chest_closed_waterfall_quest", "Open", near = TOMB, radius = 24)
-        locOp("glarials_chest_open_waterfall_quest", "Search", near = TOMB, radius = 24)
+        locOp("glarials_chest_closed_waterfall_quest", "Open", near = CHEST, radius = 3)
+        locOp("glarials_chest_open_waterfall_quest", "Search", near = CHEST, radius = 3)
         expectCarrying("glarials_amulet_waterfall_quest")
         locOp("glarials_tomb_waterfall_quest", "Search", near = TOMB, radius = 24)
         expectCarrying("glarials_urn_full_waterfall_quest")
@@ -135,6 +135,8 @@ class WaterfallQuestPlaythroughTest {
         val TOMBSTONE = CoordGrid(2558, 3445, 0)
         /** The foot of the tomb's ladder. */
         val TOMB = CoordGrid(2556, 9843, 0)
+        /** Glarial's west chest (Wiki map of Glarial's Tomb): 26 tiles west of the ladder. */
+        val CHEST = CoordGrid(2530, 9844, 0)
         val DUNGEON = CoordGrid(2575, 9860, 0)
         /** The Statue of Glarial, in the chalice room (OSRS Wiki map). */
         val STATUE = CoordGrid(2565, 9916, 0)
