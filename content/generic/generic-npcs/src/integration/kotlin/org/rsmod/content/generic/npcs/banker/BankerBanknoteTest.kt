@@ -15,12 +15,14 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.util.UncheckedType
 import org.rsmod.map.CoordGrid
 
 /**
  * Banknotes on a banker go through its Ap trigger (b94 made onApNpcU fire): used from 2 tiles
  * away, as across a bank booth, the banker answers at once without the player walking up.
  */
+@OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
 class BankerBanknoteTest {
     class Deps
