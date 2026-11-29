@@ -2778,3 +2778,9 @@ coords = '0_43_142_53_59'
 [[spawn]]
 npc = 'mm_bunkwicket'
 coords = '0_43_142_51_60'
+
+# Creature of Fenkenstrain: the stationary Gardener Ghost (child at fenk_gardener_directions 0;
+# the world's fenk_gardener_multi only shows the following variant at 1).
+[[spawn]]
+npc = 'fenk_gardener_multi_2'
+coords = '0_55_55_29_43'
