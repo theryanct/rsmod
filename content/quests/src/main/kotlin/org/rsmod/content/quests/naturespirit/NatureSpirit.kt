@@ -100,6 +100,13 @@ constructor(
     private val apparitions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Filliman gives the druid pouch and blesses the silver sickle mid-quest
+        // (Mort Myre blooming needs both afterwards).
+        QuestRewards.keepItems(
+            NATURE_SPIRIT,
+            QuestRewards.KeptItem(NsObjs.pouch_empty),
+            QuestRewards.KeptItem(NsObjs.sickle_blessed),
+        )
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(NATURE_SPIRIT) {
             statAdvance(stats.crafting, 3000.0 * xpMods.get(player, stats.crafting))

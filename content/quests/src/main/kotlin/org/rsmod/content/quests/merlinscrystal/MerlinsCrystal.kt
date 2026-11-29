@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -85,6 +86,8 @@ constructor(
     private val mordreds = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Excalibur is taken from the Lady of the Lake mid-quest.
+        QuestRewards.keepItems(MERLINS_CRYSTAL, QuestRewards.KeptItem(McObjs.excalibur))
         with(QuestTalk) {
             register(npcTypes, McNpcs.arthur, MERLINS_CRYSTAL, wants = { state < COMPLETE }) {
                 talkArthur(it)

@@ -73,6 +73,13 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ElementalWorkshopI::class.java, "elemental_workshop_1") }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: the player makes the elemental shield; the slashed book makes more
+        // and is needed in II.
+        QuestRewards.keepItems(
+            ELEMENTAL_WORKSHOP_I,
+            QuestRewards.KeptItem(EwObjs.shield),
+            QuestRewards.KeptItem(EwObjs.slashed_book),
+        )
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(ELEMENTAL_WORKSHOP_I) {
             statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))

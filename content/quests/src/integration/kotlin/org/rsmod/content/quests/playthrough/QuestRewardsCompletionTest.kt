@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.inv.InvObj
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
@@ -25,6 +26,11 @@ import org.rsmod.content.quests.framework.grantQuest
  * same parser the command falls back to: "N <Skill> XP", "N Coins", items by cache name) must
  * have been granted: the item count held (by name) went up by at least N, the skill's xp by at
  * least N. A quest whose Wiki rewards list items or xp but that registers no grant fails.
+ *
+ * Kept items ([QuestRewards.keepItems]: got mid-quest, granted by `::questcomplete` only) are
+ * checked twice: on the fresh player each must be granted; then, on a second fresh player who
+ * already owns each one (put in the bank, inventory or worn in turn), [QuestRewards.grantKept]
+ * must not add another (`always` items, a coin bounty, are granted in full either way).
  *
  * Baseline (`quest-rewards-baseline.txt`, `Quest name # PENDING <owner>: why`): known failures of
  * other owners may keep failing; a new failure fails, and a baseline quest that now passes must be
@@ -54,6 +60,13 @@ class QuestRewardsCompletionTest {
                 val scripts = questScripts(quest).toTypedArray()
                 runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
                     verdict = completeAndCheck(this, deps, quest)
+                }
+                if (verdict?.first == "OK" && QuestRewards.keptItems(quest).isNotEmpty()) {
+                    resetQuestTalk()
+                    runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+                        val dup = keptNotDuplicated(this, deps, quest)
+                        if (dup != null) verdict = "FAIL" to dup
+                    }
                 }
             }
             val (status, detail) =
@@ -91,7 +104,8 @@ class QuestRewardsCompletionTest {
         val player = scope.player
         val expected = quest.rewards.mapNotNull { line -> QuestRewardLines.parse(line, scope.objTypes)?.let { line to it } }
         val hooked = QuestRewards.has(quest)
-        if (!hooked) {
+        val kept = QuestRewards.keptItems(quest)
+        if (!hooked && kept.isEmpty()) {
             if (expected.isEmpty()) return "OK" to "no QuestRewards; no item/xp lines"
             return "FAIL" to "no QuestRewards grant; Wiki lists ${expected.joinToString { it.first }}"
         }
@@ -102,12 +116,23 @@ class QuestRewardsCompletionTest {
                 val type = scope.objTypes.getOrNull(obj) ?: continue
                 counts.merge(type.lowercaseName, obj.count, Int::plus)
             }
+            // invAddOrDrop drops what doesn't fit (29 burnt meat): count the player's tile too.
+            for (obj in deps.objRepo.findAll(player.coords)) {
+                val type = scope.objTypes.types[obj.type] ?: continue
+                counts.merge(type.lowercaseName, obj.count, Int::plus)
+            }
             return counts
         }
         val itemsBefore = held()
         val xpBefore = expected.mapNotNull { (it.second as? Reward.Xp)?.stat }.associateWith { player.statMap.getXP(it) }
         player.grantQuest(quest)
-        val ran = deps.protectedAccess.launch(player) { with(QuestRewards) { grant(quest) } }
+        val ran =
+            deps.protectedAccess.launch(player) {
+                with(QuestRewards) {
+                    if (hooked) grant(quest)
+                    grantKept(quest, deps.objRepo)
+                }
+            }
         if (!ran) return "FAIL" to "player busy: protected access unavailable"
         scope.advance()
         val itemsAfter = held()
@@ -124,9 +149,43 @@ class QuestRewardsCompletionTest {
                 }
             }
         }
+        for (item in kept) {
+            val name = scope.objTypes[item.obj].lowercaseName
+            val gained = (itemsAfter[name] ?: 0) - (itemsBefore[name] ?: 0)
+            if (gained < item.count) missing += "kept $name x${item.count} (gained $gained)"
+        }
         val granted = itemsAfter.filter { (k, v) -> v > (itemsBefore[k] ?: 0) }.keys
         if (missing.isNotEmpty()) return "FAIL" to "not granted: ${missing.joinToString("; ")}"
-        return "OK" to "${expected.size} lines granted; inv +${granted.joinToString(",")}"
+        return "OK" to "${expected.size} lines + ${kept.size} kept granted; inv +${granted.joinToString(",")}"
+    }
+
+    /**
+     * A player who already owns each kept item (bank, inventory, worn in turn) gets no second one
+     * from [QuestRewards.grantKept]; `always` items are granted in full. Null when that holds.
+     */
+    private fun keptNotDuplicated(scope: GameTestScope, deps: PlaythroughDeps, quest: QuestDef): String? {
+        val kept = QuestRewards.keptItems(quest)
+        val problems = ArrayList<String>()
+        val ran =
+            deps.protectedAccess.launch(scope.player) {
+                with(QuestRewards) {
+                    for ((index, item) in kept.withIndex()) {
+                        val where = listOf(bank, inv, worn)[index % 3]
+                        where[index] = InvObj(item.obj, item.count)
+                    }
+                    val before = kept.map { owned(it.obj) }
+                    grantKept(quest, deps.objRepo)
+                    for ((index, item) in kept.withIndex()) {
+                        val gained = owned(item.obj) - before[index]
+                        val want = if (item.always) item.count else 0
+                        val name = scope.objTypes[item.obj].lowercaseName
+                        val where = listOf("bank", "inventory", "worn")[index % 3]
+                        if (gained != want) problems += "kept $name already in $where: gained $gained, want $want"
+                    }
+                }
+            }
+        if (!ran) return "player busy: protected access unavailable (kept check)"
+        return problems.takeIf { it.isNotEmpty() }?.joinToString("; ")
     }
 
     private fun owners(): Map<String, String> =

@@ -87,6 +87,8 @@ constructor(
     private val titans = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: a magic whistle reaches the Fisher Realm after the quest.
+        QuestRewards.keepItems(HOLY_GRAIL, QuestRewards.KeptItem(HgObjs.whistle))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(HOLY_GRAIL) {
             statAdvance(stats.prayer, 11000.0 * xpMods.get(player, stats.prayer))

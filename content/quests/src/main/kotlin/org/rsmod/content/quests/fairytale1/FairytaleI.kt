@@ -98,6 +98,8 @@ constructor(
     private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: the magic secateurs are got mid-quest.
+        QuestRewards.keepItems(FAIRYTALE_I, QuestRewards.KeptItem(FtObjs.magic_secateurs))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(FAIRYTALE_I) {
             statAdvance(stats.farming, 3500.0 * xpMods.get(player, stats.farming))

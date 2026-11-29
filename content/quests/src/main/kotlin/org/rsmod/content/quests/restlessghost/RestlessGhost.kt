@@ -60,6 +60,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Father Urhney gives the ghostspeak amulet mid-quest.
+        QuestRewards.keepItems(RESTLESS_GHOST, QuestRewards.KeptItem(RestlessGhostObjs.amulet))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(RESTLESS_GHOST) {
             statAdvance(stats.prayer, 1125.0 * xpMods.get(player, stats.prayer))

@@ -82,6 +82,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Alrena makes the gas mask mid-quest; Biohazard needs it.
+        QuestRewards.keepItems(PLAGUE_CITY, QuestRewards.KeptItem(PcObjs.gas_mask))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(PLAGUE_CITY) {
             invAddOrDrop(objRepo, PcObjs.scroll)

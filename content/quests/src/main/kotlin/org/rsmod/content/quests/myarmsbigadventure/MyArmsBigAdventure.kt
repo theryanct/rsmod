@@ -122,6 +122,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Burntmeat hands over the burnt meat mid-quest.
+        QuestRewards.keepItems(
+            MY_ARMS_BIG_ADVENTURE,
+            QuestRewards.KeptItem(MabaObjs.burnt_meat, BURNT_MEAT),
+        )
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(MY_ARMS_BIG_ADVENTURE) {
             xp(stats.herblore, HERBLORE_XP)

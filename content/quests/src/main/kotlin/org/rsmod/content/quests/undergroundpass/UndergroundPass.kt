@@ -110,6 +110,12 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Iban's staff and Klank's gauntlets are got mid-quest.
+        QuestRewards.keepItems(
+            UNDERGROUND_PASS,
+            QuestRewards.KeptItem(UpObjs.iban_staff),
+            QuestRewards.KeptItem(UpObjs.gauntlets),
+        )
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(UNDERGROUND_PASS) {
             statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))

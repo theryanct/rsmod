@@ -20,7 +20,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - `::questcomplete <quest|all> [norewards]` sets each matched [BuiltQuests] quest to its end
  *   state, adds its quest points and (unless `norewards`) grants the rewards its [QuestDef.rewards]
  *   lines describe: "N <Skill> XP", "N Coins" and items named by their cache name ("2 Gold bars",
- *   "Gnome amulet"). Lines that aren't one of those (unlocks, kitten colours, ...) are listed. A
+ *   "Gnome amulet"). Lines that aren't one of those (unlocks, kitten colours, ...) are listed. Items
+ *   the quest hands out mid-quest and lists with [QuestRewards.keepItems] are granted too, unless
+ *   the player already owns them (inventory, worn or bank). A
  *   single quest then shows the real quest complete scroll and chat line; `all` only a summary.
  * - `::questreset <quest>` sets it back to unstarted (taking its quest points back if it was
  *   complete). Quest-specific server progress varps are left as they are.
@@ -84,6 +86,7 @@ constructor(
                 val shown =
                     protectedAccess.launch(player) {
                         if (hooked) with(QuestRewards) { grant(quest) }
+                        if (rewards) with(QuestRewards) { grantKept(quest, objRepo) }
                         showQuestComplete(quest)
                     }
                 if (!shown) {
@@ -92,8 +95,15 @@ constructor(
                 }
                 return
             }
-            if (hooked) {
-                val granted = protectedAccess.launch(player) { with(QuestRewards) { grant(quest) } }
+            val kept = rewards && QuestRewards.keptItems(quest).isNotEmpty()
+            if (hooked || kept) {
+                val granted =
+                    protectedAccess.launch(player) {
+                        with(QuestRewards) {
+                            if (hooked) grant(quest)
+                            if (kept) grantKept(quest, objRepo)
+                        }
+                    }
                 if (!granted) player.mes("${quest.name}: you're busy, so its rewards weren't granted.")
             }
         }

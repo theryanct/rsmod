@@ -95,6 +95,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Duke Horacio gives the anti-dragon shield mid-quest.
+        QuestRewards.keepItems(DRAGON_SLAYER, QuestRewards.KeptItem(Ds1Objs.shield))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(DRAGON_SLAYER) {
             statAdvance(stats.strength, REWARD_XP * xpMods.get(player, stats.strength))

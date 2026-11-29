@@ -153,6 +153,12 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: the m'speak amulet and Karamjan greegree are made mid-quest.
+        QuestRewards.keepItems(
+            MONKEY_MADNESS_I,
+            QuestRewards.KeptItem(MmObjs.amulet),
+            QuestRewards.KeptItem(MmObjs.karamjan_greegree),
+        )
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(MONKEY_MADNESS_I) {
             invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)

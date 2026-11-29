@@ -78,6 +78,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Sarah pays the bounty before Spria's ending.
+        QuestRewards.keepItems(PORCINE, QuestRewards.KeptItem(PoiObjs.coins, BOUNTY, always = true))
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(PORCINE) {
             statAdvance(stats.slayer, SLAYER_XP * xpMods.get(player, stats.slayer))
