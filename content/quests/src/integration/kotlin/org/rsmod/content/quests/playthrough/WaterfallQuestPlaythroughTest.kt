@@ -115,8 +115,9 @@ class WaterfallQuestPlaythroughTest {
         useOnLoc(
             "glarials_urn_full_waterfall_quest",
             "baxtorian_chalice_waterfall_quest",
-            near = STATUE,
-            radius = 12,
+            // Upstairs, after the statue (real map 2565,9911 L1).
+            near = CoordGrid(2565, 9911, 1),
+            radius = 3,
         )
         expectComplete()
         expectNotCarrying("glarials_urn_full_waterfall_quest")
