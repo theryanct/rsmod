@@ -281,6 +281,7 @@ constructor(
                     AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_bronze_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_bronze,
                     AnvilSlots.other_3 to AnvilObjs.bronze_javelin_head,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_bronze,
                 )
             },
         ),
@@ -318,6 +319,7 @@ constructor(
                     AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_iron_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_iron,
                     AnvilSlots.other_3 to AnvilObjs.iron_javelin_head,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_iron,
                 )
             },
         ),
@@ -355,6 +357,8 @@ constructor(
                     AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_steel_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_steel,
                     AnvilSlots.other_3 to AnvilObjs.steel_javelin_head,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_steel,
+                    AnvilSlots.other_5 to AnvilObjs.chain,
                 )
             },
         ),
@@ -391,6 +395,7 @@ constructor(
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_mithril,
                     AnvilSlots.other_3 to AnvilObjs.mithril_javelin_head,
                     AnvilSlots.other_1 to AnvilObjs.xbows_grapple_tip_mithril,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_mithril,
                 )
             },
         ),
@@ -426,6 +431,7 @@ constructor(
                     AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_adamantite_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_adamantite,
                     AnvilSlots.other_1 to AnvilObjs.adamant_javelin_head,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_adamant,
                 )
             },
         ),
@@ -461,6 +467,7 @@ constructor(
                     AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_runite_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_runite,
                     AnvilSlots.other_1 to AnvilObjs.rune_javelin_head,
+                    AnvilSlots.other_4 to AnvilObjs.keel_part_rune,
                 )
             },
         ),

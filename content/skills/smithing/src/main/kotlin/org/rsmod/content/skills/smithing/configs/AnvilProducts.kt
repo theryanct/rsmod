@@ -38,6 +38,8 @@ internal object AnvilSlots : ComponentReferences() {
     val limbs = find("smithing:limbs")
     val other_3 = find("smithing:other_3")
     val other_2 = find("smithing:other_2")
+    val other_4 = find("smithing:other_4")
+    val other_5 = find("smithing:other_5")
 }
 
 internal object AnvilObjs : ObjReferences() {
@@ -48,6 +50,15 @@ internal object AnvilObjs : ObjReferences() {
     val adamantite_bar = find("adamantite_bar")
     val runite_bar = find("runite_bar")
     val lovakite_bar = find("lovakite_bar")
+
+    /** Sailing (smithing_setup other_4 / steel other_5; client shows keel parts once Sailing is unlocked). */
+    val keel_part_bronze = find("sailing_boat_keel_part_bronze")
+    val keel_part_iron = find("sailing_boat_keel_part_iron")
+    val keel_part_steel = find("sailing_boat_keel_part_steel")
+    val keel_part_mithril = find("sailing_boat_keel_part_mithril")
+    val keel_part_adamant = find("sailing_boat_keel_part_adamant")
+    val keel_part_rune = find("sailing_boat_keel_part_rune")
+    val chain = find("chain")
 
     val bronze_dagger = find("bronze_dagger")
     val bronze_sword = find("bronze_sword")
