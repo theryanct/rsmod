@@ -60,7 +60,11 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             register(npcTypes, BarbarianNpcs.otto, BARBARIAN_TRAINING, wants = { true }) { talk(it) }
         }
         onLocOpLabel(locTypes, BarbarianLocs.bed, "Search") { searchBed() }
-        JournalStages.register(BARBARIAN_TRAINING) { journalStep(it) }
+        // Once per JVM: the hook is static and JournalStages rejects a second one (test boots).
+        if (!journalHooked) {
+            JournalStages.register(BARBARIAN_TRAINING) { journalStep(it) }
+            journalHooked = true
+        }
     }
 
     private class Option(val text: String, val action: suspend Dialogue.() -> Unit)
@@ -1077,6 +1081,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         private const val ZAMORAK_FEE = 300_000
         private const val GOODBYE = "I'd better get going."
         private const val MORE = "More..." // Authored (not Wiki)
+        private var journalHooked = false
 
         val BARBARIAN_TRAINING =
             QuestDef(

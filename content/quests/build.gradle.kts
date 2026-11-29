@@ -23,6 +23,9 @@ dependencies {
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
     integrationImplementation(projects.content.generic.genericLocs)
+    // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
+    integrationImplementation(projects.content.skills.firemaking)
+    integrationImplementation(projects.content.skills.prayer)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.net)
