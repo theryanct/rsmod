@@ -100,6 +100,8 @@ class PlaythroughRunner(
             if (player.observerUUID == null) player.observerUUID = TEST_OBSERVER
             player.teleport(STAGING)
         }
+        // A logged-in player always has one (account load); npc death drops are owned by it.
+        if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         scope.advance()
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
@@ -959,6 +961,7 @@ class PlaythroughRunner(
 
         val BOX_DIALOGUES = setOf("messagebox", "objectbox", "objectbox_double")
         const val CHATBOX_MULTI_SCRIPT = 58
+        const val OBSERVER_UUID = 1L
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
