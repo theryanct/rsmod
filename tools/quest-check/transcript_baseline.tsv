@@ -1,0 +1,447 @@
+# transcript_diff.py known ERRORs (owner, quest, file, kind, text). CI fails on any ERROR not
+# listed here and on any listed one that no longer occurs (remove it: the file only shrinks).
+# Regenerate after fixing: python -I tools/quest-check/transcript_diff.py --baseline <this> --write-baseline
+skilling	Cold War	coldwar/ColdWar.kt	chatNpc	Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.
+skilling	Cold War	coldwar/ColdWar.kt	mesbox	Codename: Pop<br>Day 420: A strange penguin has arrived at the enclosure. He looks like he's been in some sort of horrible accident. But he has revealed to me that he can fly! Further investigation is suggested.
+skilling	Cold War	coldwar/ColdWar.kt	mesbox	Codenames: Paxton and Philbert<br>Day 350: Our nemesis, the farmer, has again foiled our plans. These blasted humans keep attempting to steal our disguise. Perhaps they wish to infiltrate the sheep as well? We must look into this further.
+skilling	Cold War	coldwar/ColdWar.kt	mesbox	You do not have enough nails.
+skilling	Cold War	coldwar/ColdWar.kt	mesbox	You do not have enough oak planks.
+skilling	Cold War	coldwar/ColdWar.kt	mesbox	You need a hammer.
+skilling	Cold War	coldwar/PenguinAgility.kt	chatNpc	Back to tone up your body, soldier? The course is all yours.
+skilling	Cold War	coldwar/PenguinAgility.kt	chatNpc	Get going on the course, soldier! Down the steps by the water.
+skilling	Getting Ahead	gettingahead/GettingAhead.kt	option	Take a red dye.
+skilling	Getting Ahead	gettingahead/GettingAhead.kt	option	Take a yellow dye.
+skilling	Mountain Daughter	mountaindaughter/MountainDaughter.kt	chatNpcSpecific	Stay on your side of the rocks, outerlander.
+skilling	One Small Favour	onesmallfavour/OsfItems.kt	title	Steel key ring
+skilling	One Small Favour	onesmallfavour/OsfItems.kt	title	Steel key ring
+skilling	One Small Favour	onesmallfavour/OsfItems.kt	title	Steel key ring
+skilling	One Small Favour	onesmallfavour/OsfItems.kt	title	Steel key ring
+skilling	Pandemonium	pandemonium/Pandemonium.kt	chatNpc	Alright, mate! Still sailing that raft? Come back once you've got a bit more know-how and I'll sort you right out.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	chatNpc	Hi there. If you're after work, the notice board here has port tasks, and the ledger table is where cargo comes and goes.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	chatNpc	Right you are, mate. Your boat's moored here at the Pandemonium now.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	chatNpc	Yo ho ho and a Jolly Roger to you, me hearty! Welcome to the Pandemonium, finest establishment in all the seas!
+skilling	Pandemonium	pandemonium/Pandemonium.kt	chatNpc	You haven't got a boat to recover, you silly plonker!
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Deploy the salvaging hook.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Head east.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Head north.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Head south.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Head west.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	option	Talk to Will and Anne.
+skilling	Pandemonium	pandemonium/Pandemonium.kt	title	Steer the ship
+skilling	Rum Deal	rumdeal/BraindeathIsland.kt	mesbox	One 500 hit combo later...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	All of them collapsed on me in a horrific, jangling pile.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	As a doctor I can tell you that sometimes a bad back can manifest as a headache.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	But then I humiliated myself by trying to dance with the knights.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	CoughonceyouturnaroundagainCough!
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Every edition... the pictures bring it all back...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	I didn't know that someone had swapped the balloons with cannonballs!
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	I may have a quest, but you don't look like you'd be able to handle the kind of monsters I have problems with.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	I tried to salvage the night by having all the balloons come down...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	I'm on a break.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	No idea whatsoever.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Nope. It's Braindeath island or nothing. Interested?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Not according to the Official History of Gielinor!
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Regardless, I can tell you that if you hand me your most expensive items, then the pain will disappear.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	That was the worst fifth birthday party in the history of the world.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	The casualties were horrific...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Want a lift to Braindeath Island?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Want a lift to Port Phasmatys?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Well, I arranged with all my friends to have a party at his place.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Well, it's possibly the weight of all of your expensive items giving you a sore back.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Yes I am, he's my cousin.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpc	Yes, you owe me some money.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatNpcSpecific	Are you ok? You, errr...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Are you any relation to Party Pete?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Do I know you?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Got any quests?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	I'm getting an awful headache talking to you. Any idea why?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	I'm sure it wasn't that bad.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Not now.
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Okay!
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Ooooh... my head...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Ouch...
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	So what happened?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Well, possibly, but could I go to Mos Le'Harmless instead?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Well, you don't sound too happy about it. What happened?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	What was that last bit?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Why do I get a headache every time I see you?
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	Wow... I'm lucky I wasn't seriously hurt!
+skilling	Rum Deal	rumdeal/RumDeal.kt	chatPlayer	You're a doctor?
+skilling	Rum Deal	rumdeal/RumDeal.kt	option	Are you any relation to Party Pete?
+skilling	Rum Deal	rumdeal/RumDeal.kt	option	Not now
+skilling	Rum Deal	rumdeal/RumDeal.kt	option	Okay!
+skilling	Rum Deal	rumdeal/RumDeal.kt	option	Why do I get a headache every time I see you?
+skilling	Shades of Mort'ton	shadesofmortton/MorttonTemple.kt	mesbox	~ Resources needed ~<br>${..}<br>${..}<br>${..}
+skilling	Shades of Mort'ton	shadesofmortton/ShadesOfMortton.kt	chatNpc	<col=0000ff>~ This person doesn't make any sense at all. ~</col>
+skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	chatNpc	Use bars and weapons. Crucible can take both.
+skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	option	Back to the first moulds
+skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	option	More moulds...
+skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	option	Attempt translation.
+skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	option	Close.
+skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	title	Where would you like to go?
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatNpc	Sorry, but you can't use the tent without permission. But thanks for all your help with the Bedabin people.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatNpc	The whole place is falling apart, to be honest. I'd jump at the chance to shut it all down for good.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatPlayer	How is the camp holding up?
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	mesbox	You need a hammer to work the metal with.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Agility.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Fletching.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Smithing.
+skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Thieving
+skilling	The Tourist Trap	touristtrap/TtCamp.kt	chatNpc	What are you looking at?
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	chatNpc	Ah yes, splendid! It'll be quite safe with us. Here, take this for your trouble.
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>gonna get bashed and shoved down da under-earth wiv da zogries,<br>yous gonna get da sickies by da zogries and end up a </col><col=800000>dead-un! ~</col>
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>gonna get bashed and shoved down da under-earth wiv da zogries,<br>yous gonna get da sickies by da zogries and end up a </col><col=800000>dead-un! ~</col>
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	The lid to the coffin feels very solid, it won't budge. However, you can see a very crude lock mechanism, maybe a key will open it?
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	You find something...
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	You see a sign nearby which catches your attention.
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	option	No, I've had second thoughts.
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	option	Yes, I'll continue picking the lock.
+skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	title	Are you sure you want to pick the lock?
+ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' necklace
+ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' ring
+ui	Family Crest	familycrest/FamilyCrest.kt	title	What would you like to make?
+ui	In Search of the Myreque	insearchofthemyreque/InSearchOfTheMyreque.kt	chatNpc	Okay, I's got an idea. Say I asks you a few questions and you answer them all correct and so on... Well that'd make me trust you's. How's dat?
+ui	Skippy and the Mogres	skippy/SkippyAndTheMogres.kt	chatPlayer	He's too drunk to make any sense. Maybe some cold water would help.
+ui	Tower of Life	toweroflife/TowerOfLife.kt	mesbox	The bars don't fit together. You take them back out.
+ui	Tower of Life	toweroflife/TowerOfLife.kt	mesbox	You fix the part of the cage!
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Fit the next pipe piece
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Horizontal bar
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the cage
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the machine
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Leave the machine
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 2
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 3
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Size 4
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn a valve left
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn a valve right
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Turn the end piece
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 1
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 2
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 3
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Valve 4
+ui	Tower of Life	toweroflife/TowerOfLife.kt	option	Vertical bar
+ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Pieces fitted: ${..}/${..}, end piece turned ${..}
+ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Side ${..}, bar ${..} of ${..}
+ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Which size?
+ui	Tower of Life	toweroflife/TowerOfLife.kt	title	Which valve?
+ui	Troll Romance	trollromance/TrollRomance.kt	chatPlayer	I know it's only a flower, but I haven't got enough space...
+ui	Wanted!	wanted/Wanted.kt	option	No, thanks.
+ui	Wanted!	wanted/Wanted.kt	option	Teleport me there.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Alas, I do not sense that you have been successful in your fishing yet. The look in your eyes is not that of the osprey.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	As you might suspect, our ways require greater understanding than is gained by simply looking at a weapon. It is also the case that the process involves a differently
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Bring me a lesser attack potion combined with fish roe. There is more importance in this than you will ever know.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Certainly not. Mixing these items with two dose potions is what should be done. This results in a nutritious slop, perfect for healing as well as imparting the effect of the potion.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Certainly. Take the rod from under my bed and fish in the lake. When you have caught a few fish, I am sure you will be ready to talk more with me.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Do you have my potion?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Good day to you, hearty warrior! May the spirits guide you.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Good day! You seem a hearty warrior. Maybe even some barbarian blood in that body of yours?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Have I become so predictable? But yes, I do indeed require a potion. It is of the highest importance that you bring me a lesser attack potion combined with fish roe.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I mean that when you eventually die and find peace, at least the spirits you encounter will be your friends. Alas for you adventurous sort, the natural ways of passing are close to impossible.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I see you have constructed your hasta, and are approaching readiness.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I see you need encouragement in learning the ways of fishing without a harpoon.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I sense you have more understanding of harpoons through your studies.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I will not reveal all of my private matters to you. Some secrets are best kept rather than revealed.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	I will take that off your hands now. I will say no more than that I am eternally grateful.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	If you use our special barbarian anvil here, you will find it ideal. Other anvils are not sturdy enough or shaped appropriately for the forging work involved. Make any of our spears and return.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	In any case, given you seem the type, I think you are ready to learn our more secret tribal feats for yourself.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	In that case, farewell.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Indeed they did. There are no secrets from those who live eternally.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Indeed. You may use our special anvil for this spear type too. The ways of black and dragon spears are beyond our knowledge, however; these spears may not be created.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Legendary birds, which the ignorant call eagles. They prey upon fish. Do as they do to gain inspiration.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Many warriors complain that spears are difficult to find, we barbarians thus forge our own.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Me? I am Otto, known as the Godblessed. I follow the ways of our barbarian ancestors, communing with the spirits of the dead and teaching their ways to worthy disciples.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Neither is it the most deadly. Go now and return when you have drawn a fish from the sea, with sheer strength and knowledge of our scaled prey.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Note well that you will require wood for the spear shafts; the quality of wood must be similar to that of the metal involved.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Nothing is sane when one is born knowing only certain death. The spirits approve of you however, so death is on your side.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Oh, my mind slipped for a moment, this method does indeed work with shark - though in this case the action must be more of a frenzied thrashing of the arm than a wriggle.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Patience young one. These are fish which are fat with eggs rather than fat of flesh. It is these eggs that are the thing to make use of.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Perhaps you could be one of them. You look a likely sort to learn of these ways. As I say, you might even have a bit of barbarian blood hidden away in you.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Roe can only be used for some of the more easily combined mixes, while caviar may be used for any of the mixes of which I am aware.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Take some wood and metal and make a spear upon the nearby anvil, then you may return to me. As an example, you may use bronze bars with normal logs or iron bars with oak logs. If you perform this task I will
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	The manufacture of spears is now yours as a speciality. Use your skill well. In addition I am ready to reveal one-handed spear crafts.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	The next step is to manufacture a one-handed version of a spear, suitable for combat. Such a spear is known to us as a hasta.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	The secret is linked to the fish in the lake nearby. If you use your knife upon them, several new fishy items will be produced. Fish parts can be used as bait, but the roe and caviar is more useful for us.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	These secrets must, however, wait until you have mastered the basics.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	To begin with, I can supply knowledge in the ways of firemaking, our special rod fishing tricks, a selection of spear skills and our agricultural techniques.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	To learn more of such as tool, you must first focus your studies on those fish that the tool is used to catch.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	To live life to it's fullest of course - that you may be a peaceful spirit when your time ends.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Use your arm as bait. Wriggle your fingers as if they are a tasty snack and hungry tuna and swordfish will throng to be caught by you.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	We do not use these fish quite as you might expect. When you return we can speak more of this matter.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Well then, we will talk when you learn to be less impetuous.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	While you civilised folk use small, weak fishing rods, we barbarians are skilled with heavier tackle. We fish in the lake nearby.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Who can tell? My forefathers weren't averse to travelling, so it is possible. They tended to cause too much trouble in your so-called civilised lands, however, so most returned to their ancestral homes.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	You are able to decant a four dose potion into an empty vial, thus giving two potions of two doses. This will aid you in the process.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	You do not exude the presence of one who has poured his soul into manufacturing spears.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	You must catch fish which are usually harpooned, without a harpoon. You will be using your skill and strength.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	You will know when you are ready, since inspiration will fill your mind.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Your mind is as clear as the waters you have fished. This is good.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Your perception is creditable. I can eventually teach of more advanced firemaking techniques, and the rod fishing skills are but a preliminary to our special potions and brews.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	Your scepticism will be your loss.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	balanced spear. Before you may use such a weapon in anger, you must make an example. Only then will you fully understand the poise and techniques involved.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatNpc (no .dialogue)	be freed from the spirits complaining of your lack of dedication.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	... and I thought fishing was a safe way to pass the time.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Can I just use some metal on an anvil, or is there something else involved?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Can't I just pick one up and use it in one hand?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Do I cook them?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	How do you expect me to do that?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I feel I am missing some vital information about your need for this potion, though I often have this suspicion.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I guess you just want me to go away and make one of these potions?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I have no more questions at this time.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I really don't think I'm related to any barbarian.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I seek more knowledge.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I'd better get going.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I'll be back.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I've fished with a barbarian rod!
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I've fished with my hands!
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	I've made a barbarian potion!
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	If I may ask, readiness for what?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	It's not the most safe-sounding task I have ever been given.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Oh, that sounds interesting. What sort of skills would these be?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Osprey?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Please teach me of your cunning with harpoons.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	So I can obtain new foods from these fishing spots?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	So I must manufacture one? I see. This makes sense.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	So can you teach me of your methods?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	So what do I do with these fish? They are all bloated and so nasty looking that even a starving vulture wouldn't eat one.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Sorry, I'm too busy to talk about genealogy today.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Tell me more about the use of spears.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	That sounds rather insanely dangerous. I'm glad you didn't mention shark too.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	The spirits told you?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	There are more advanced stages though, going by your description?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	This sounds interesting indeed.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Well it was interesting, can I move on to more sane hobbies now?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What can I learn about the use of a fishing rod?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What do you mean?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What if I only have four dose potions?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What is that supposed to mean?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What of the one handed spears of which you spoke?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What was it you needed again?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	What was that secret knowledge of herblore we talked of?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	Who are you and why do you live all the way out here?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	chatPlayer (no .dialogue)	You think so?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	I have no more questions at this time.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	I really don't think I'm related to any barbarian.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	I seek more knowledge.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	Sorry, I'm too busy to talk about genealogy today.
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	Who are you and why do you live all the way out here?
+unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	You think so?
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	Ah, yes... For many hundreds of years, they were the world's most skilled smiths. They used secret smithing knowledge passed down from generation to generation.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	Hello stranger.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	Hello stranger. Welcome to the library.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	However, I have heard tales of their love for redberry pie. Perhaps one of those could convince one to reveal their true heritage.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	I believe a few of them survived, but with the bulk of their population destroyed, their numbers dwindled even further. If any are left now, they'll no doubt keep to themselves.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	The Imcando dwarves, you say? Let's see...
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	Unfortunately, about a century ago, the once thriving group was wiped out during the barbarian invasions of that time.
+unassigned	reldo	reldo/Reldo.kt	chatNpc (no .dialogue)	Well, not totally random. Apparently some of the surviving Imcando made a home for themselves near the cliffs on the Asgarnian southern peninsula. That would be a good place to start.
+unassigned	reldo	reldo/Reldo.kt	chatPlayer (no .dialogue)	So I just go around offering random dwarves redberry pie?
+unassigned	reldo	reldo/Reldo.kt	chatPlayer (no .dialogue)	What do you know about the Imcando dwarves?
+unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	chatNpc	Who are you? I've got salvage to sort, if you don't mind.
+unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	mesbox	The ghost is trying to say something, but you can't understand her.
+world	Alfred Grimhand's Barcrawl	barcrawl/Barcrawl.kt	mesbox	The official Alfred Grimhand Barcrawl. Signed: ${..}. Still to visit: ${..}.
+world	Animal Magnetism	animalmagnetism/AnimalMagnetism.kt	chatNpc	Shoo, I'm busy.
+world	Animal Magnetism	animalmagnetism/AnimalMagnetism.kt	chatNpc	Talk to my wife, not me.
+world	Animal Magnetism	animalmagnetism/AnimalMagnetism.kt	chatNpc	Woooo wooo woooo...
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	Can't talk now, I'm working out.
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	Come back when you've made more of a name for yourself. You'll need at least ${..} quest points.
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	Spare a coin for a hungry man?
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	What are you still doing out here? Deal with that thing!
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	What do you want, little one?
+world	Below Ice Mountain	belowicemountain/BelowIceMountain.kt	chatNpc	What do you want? I'm busy.
+world	Black Knights' Fortress	blackknights/BlackKnightsFortress.kt	chatNpc	I am the leader of the White Knights of Falador. I'm afraid I only trust adventurers with at least ${..} quest points.
+world	Black Knights' Fortress	blackknights/BlackKnightsFortress.kt	chatNpc	Thank you again for dealing with the Black Knights.
+world	Client of Kourend	clientofkourend/VeosBoat.kt	option	Land's End
+world	Client of Kourend	clientofkourend/VeosBoat.kt	option	Nowhere, thanks.
+world	Clock Tower	clocktower/ClockTower.kt	chatNpc	Thank you again for fixing the clock!
+world	Cook's Assistant	cooksassistant/CooksAssistant.kt	chatNpc	Thanks for your help, the Duke enjoyed his cake!
+world	Demon Slayer	demonslayer/DemonSlayer.kt	chatNpc	Good day to you.
+world	Demon Slayer	demonslayer/DemonSlayer.kt	title	Select the next word
+world	Doric's Quest	doricsquest/DoricsQuest.kt	chatNpc	Hello traveller, feel free to use my anvils any time.
+world	Dragon Slayer I	dragonslayer/DragonSlayer.kt	chatNpc	Greetings, champion.
+world	Dragon Slayer I	dragonslayer/DragonSlayer.kt	chatNpc	Only champions with ${..} quest points come here.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatNpc	Hello again. How is the Herblore going?
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatNpc	Persistence is key to success.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatNpc	That is good to hear.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatPlayer	Can you explain the fundamentals again?
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatPlayer	I need more practice at it...
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatPlayer	Thanks for your help.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	chatPlayer	Very well, thank you.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	option	Can you explain the fundamentals again?
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	option	Can you explain the fundamentals again?
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	option	I need more practice at it...
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	option	Very well, thank you.
+world	Druidic Ritual	druidicritual/DruidicRitual.kt	option	Very well, thank you.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	Can I help you? I'm rather busy.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	Hello again, adventurer. Here to buy a cannon?
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	Hello trooper! Thanks to you, the goblins don't stand a chance.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	Here's a replacement. Try not to lose this one!
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	Please, find Lollk. The goblins must have taken him to their cave.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	The full set is 750,000 coins: base, stand, barrels, furnace, mould and manual.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	There you go. Look after it!
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	You don't have enough coins.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	You'll need ${..} free spaces for a replacement.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatNpc	You'll need ${..} free spaces for the set.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	chatPlayer	No, thanks.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	option	I'd like the full cannon set.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	option	I'd like the full cannon set.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	option	I've lost my cannon.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	option	No, thanks.
+world	Dwarf Cannon	dwarfcannon/DwarfCannon.kt	option	No, thanks.
+world	Fairytale I - Growing Pains	fairytale1/FairytaleI.kt	chatNpc	I can sell you a few things; use Trade on me.
+world	Fairytale I - Growing Pains	fairytale1/FairytaleI.kt	chatNpc	Plant something in my patches first, then use Pay on me.
+world	Fairytale I - Growing Pains	fairytale1/FairytaleI.kt	chatNpc	Rake the weeds, add some compost and water your seedlings. Healthy plants are far less likely to catch a disease.
+world	Fairytale I - Growing Pains	fairytale1/FairytaleI.kt	mesbox	You dig in the grave and find a skull.
+world	Fishing Contest	fishingcontest/FishingContest.kt	chatNpc	Go on through, friend.
+world	Fishing Contest	fishingcontest/FishingContest.kt	chatNpc	Well done! That's the biggest fish anyone's caught. You win!
+world	Fishing Contest	fishingcontest/FishingContest.kt	chatNpc	You need 5 coins to enter, mate.
+world	Fishing Contest	fishingcontest/FishingContest.kt	mesbox	You need a fishing pass to enter the competition.
+world	Gertrude's Cat	gertrudescat/GertrudesCat.kt	chatNpc	Fluffs and her kitten are doing wonderfully!
+world	Gertrude's Cat	gertrudescat/GertrudesCat.kt	chatNpc	What do you want? We're busy playing.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoy.kt	chatNpc	Hello, dearie. My memory isn't what it was...
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoy.kt	chatNpc	Hello, dearie. My memory isn't what it was...
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyBook.kt	chatNpc	All aboard, then!
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyBook.kt	chatNpc	Would you like to visit ${..}? It's 25 ecto-tokens a trip.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	chatNpc	Ak-Haranu trader from far east. You want trade?
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	chatNpc	Lost it already? Fine, give it here.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	chatNpc	You have bow signed by Master Bowman? Bring it, please.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	Robin draws a ${..} rune. He has ${..} points.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	Robin draws the Death rune! You win.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	Robin has ${..} points to your ${..}. You lose.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	Robin has ${..} points to your ${..}. You lose.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	Robin holds with ${..} points.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	You draw a ${..} rune, worth ${..}. You have ${..} points.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	You draw the Death rune! You lose.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	mesbox	You have ${..} points to Robin's ${..}. You win!
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	option	Draw a rune (you have ${..} points).
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyManual.kt	option	Hold with ${..} points.
+world	Ghosts Ahoy	ghostsahoy/GhostsAhoyRobes.kt	chatNpc	Leave us in peace, mortal.
+world	Goblin Diplomacy	goblindiplomacy/GoblinDiplomacy.kt	chatNpc	Brown armour best armour! Thank you human.
+world	Icthlarin's Little Helper	icthlarinslittlehelper/IcthlarinsLittleHelper.kt	mesbox	You hand a bucket of sap to the embalmer.
+world	Icthlarin's Little Helper	icthlarinslittlehelper/IcthlarinsLittleHelper.kt	mesbox	You hand a sheet of linen to the embalmer.
+world	Icthlarin's Little Helper	icthlarinslittlehelper/IcthlarinsLittleHelper.kt	mesbox	You hand some salt to the embalmer.
+world	Imp Catcher	impcatcher/ImpCatcher.kt	chatNpc	Thank you for finding my beads, friend!
+world	Jungle Potion	junglepotion/JunglePotion.kt	chatNpc	Thank you again, Bwana. The gods have shown us the way home.
+world	Lost City	lostcity/LostCity.kt	chatNpc	Do you seek passage to holy Entrana? If so, you must leave your weaponry and armour behind. This is Saradomin's will.
+world	Lost City	lostcity/LostCity.kt	chatNpc	Do you wish to leave holy Entrana?
+world	Lost City	lostcity/LostCity.kt	option	No, not right now.
+world	Lost City	lostcity/LostCity.kt	option	Yes, okay, I'm ready to go.
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	A
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	B
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	C
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	D
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Diamond
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	E
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Emerald
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	F
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	G
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	More...
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	More...
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Onyx
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Ruby
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Sapphire
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Stop
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Stop playing
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	option	Zenyte
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	title	Flip a switch
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	title	Flip a switch
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	title	Play
+world	Misthalin Mystery	misthalinmystery/MisthalinMystery.kt	title	Play
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	chatNpc	Ah, well, with Lumbridge being a fairly peaceful town, the King requested the Duke send all able bodies up to help in Varrock instead. They have much greater need for guards up there.
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	chatNpc	Until next time, adventurer.
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	chatNpc	Well, like I say, this is a mostly peaceful town, so we don't have too many issues... though I suppose it is true that one or two problems do crop up from time to time...
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	chatPlayer	So it's just you? Does that not cause any problems at all?
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	option	Magic
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	option	Melee
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	option	Ranged
+world	Mudfoot's Big Adventure	mudfoot/MudfootsBigAdventure.kt	title	Which equipment?
+world	Murder Mystery	murdermystery/MurderMystery.kt	chatNpc	Heard the latest about the Sinclairs?
+world	My Arm's Big Adventure	myarmsbigadventure/MyArmsBigAdventure.kt	chatPlayer	This is My Arm's problem now.
+world	My Arm's Big Adventure	myarmsbigadventure/MyArmsBigAdventure.kt	mesbox	You read the section on preparing mountain soil: mix three buckets of camel dung and seven buckets of supercompost into the soil.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	chatNpc	Welcome, my friend. The grotto is yours to pray at whenever you wish.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	A large tree thriving where trees normally die.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	The fungus seems to melt into the stone, which takes on a deeper brown colour.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	The used spell seems to melt into the stone, which takes on a soft grey glow.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	You dip the silver sickle into the grotto waters and it is blessed.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	You search the strange rock but find nothing of interest.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	mesbox	You search the strange rock. You find a knot and inside of it you discover a small tome. The words on the front are faded, but you can make out that it is a journal.
+world	Nature Spirit	naturespirit/NatureSpirit.kt	title	Warning! Mort Myre is a dangerous ghast-infested swamp.
+world	Pirate's Treasure	piratestreasure/PiratesTreasure.kt	chatNpc	Arr, Matey! Found Hector's treasure yet?
+world	Pirate's Treasure	piratestreasure/PiratesTreasure.kt	chatNpc	Do you want to go on a trip to Karamja?
+world	Pirate's Treasure	piratestreasure/PiratesTreasure.kt	chatNpc	The trip will cost you ${..} coins.
+world	Pirate's Treasure	piratestreasure/PiratesTreasure.kt	mesbox	Visit the city of the White Knights. In the park, Saradomin points to the X which marks the spot.
+world	Plague City	plaguecity/PlagueCity.kt	chatNpc	Clear off, stranger.
+world	Plague City	plaguecity/PlagueCity.kt	chatNpc	Oh, I do hope Elena is alright...
+world	Plague City	plaguecity/PlagueCity.kt	chatNpc	Thank you for rescuing me!
+world	Plague City	plaguecity/PlagueCity.kt	chatNpc	Who let you in here?
+world	Priest in Peril	priestinperil/PriestInPeril.kt	chatNpc	I must hold this barrier.
+world	Priest in Peril	priestinperil/PriestInPeril.kt	chatNpc	Please... help...
+world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	There you go, dearie.
+world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	What can I help you with, dearie?
+world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	You don't have what I need for that, dearie.
+world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make blue dye for me? (2 woad leaves, 5 coins)
+world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make red dye for me? (3 redberries, 5 coins)
+world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make yellow dye for me? (2 onions, 5 coins)
+world	Prince Ali Rescue	aggie/Aggie.kt	option	Never mind.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	Al Kharid is in your debt, friend.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	Hello there. Lovely day, isn't it?
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	Here's the key my father had made. Take good care of it.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	I see you have the wool. I'll make you some rope from that.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	Rope is ${..} coins, or bring me ${..} balls of wool.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	That'll be ${..} coins. Here you go.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	chatNpc	You have the eternal gratitude of the Emir for rescuing his son. I am authorised to offer you this reward.
+world	Prince Ali Rescue	princeali/PrinceAliRescue.kt	mesbox	Chancellor Hassan hands you ${..} coins.
+world	Prince Ali Rescue	princeali/TollGate.kt	chatNpcSpecific	Ok suit yourself.
+world	Prince Ali Rescue	princeali/TollGate.kt	chatNpcSpecific	You may pass for free, friend of Al Kharid.
+world	Prince Ali Rescue	princeali/TollGate.kt	chatNpcSpecific	You must pay a toll of ${..} gold coins.
+world	Prince Ali Rescue	princeali/TollGate.kt	chatPlayer	Can I come through this gate?
+world	Prince Ali Rescue	princeali/TollGate.kt	chatPlayer	No thank you, I'll walk around.
+world	Prince Ali Rescue	princeali/TollGate.kt	option	No thank you, I'll walk around.
+world	Prince Ali Rescue	princeali/TollGate.kt	option	Okay, I'll pay.
+world	Romeo & Juliet	romeojuliet/RomeoAndJuliet.kt	chatNpc	Romeo... where are you?
+world	Romeo & Juliet	romeojuliet/RomeoAndJuliet.kt	chatNpc	Saradomin be with you, my child.
+world	Rune Mysteries	runemysteries/RuneMysteries.kt	chatNpc	I don't need that, thank you.
+world	Rune Mysteries	runemysteries/RuneMysteries.kt	chatNpc	Thanks to you, we have rediscovered the art of Runecrafting!
+world	Rune Mysteries	runemysteries/RuneMysteries.kt	chatNpc	Welcome, adventurer, to the Wizards' Tower.
+world	Sea Slug	seaslug/SeaSlug.kt	chatNpc	Hello m'hearty. I've a boat to mend.
+world	Sea Slug	seaslug/SeaSlug.kt	chatNpc	Thank you again for bringing my family home safely.
+world	Sheep Shearer	sheepshearer/SheepShearer.kt	chatNpc	Thanks again for shearing those sheep!
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Can I interest you in some furs?
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Come back when you've got the coins.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Get lost before I lose my temper.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Greetings, adventurer.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	I hear you've got your hands on a certificate for the Shield of Arrav. Ours is no use without yours, and yours is no use without ours.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	I'll sell you our half for ${..} coins. Take it or leave it.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	No coins, no key.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Oh, and you'll be needing a way into their weapon store, won't you? I lifted a copy of the key off one of them a while back. Yours for ${..} coins.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Pleasure doing business. You never got it from me.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	Welcome to the Varrock Museum.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	chatNpc	What do you want?
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	mesbox	The Shield of Arrav, by A R Wright. The book tells of the great shield of the hero Arrav, once kept in the Varrock museum, and how it was stolen and split between the two rival gangs of Varrock: the Phoenix Gang and the Black Arm Gang.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	option	Deal.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	option	I'll take it.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	option	No thanks.
+world	Shield of Arrav	shieldofarrav/ShieldOfArrav.kt	option	Not today.
+world	The Corsair Curse	corsaircurse/CorsairCurse.kt	chatNpc	Leave me be... I'm cursed.
+world	The Feud	thefeud/TheFeud.kt	chatPlayer	You know what? This is childish. I'm not doing it.
+world	The Fremennik Trials	fremenniktrials/FremennikTrials.kt	chatNpc	I am not, outerlander. Seek out the council members if it is votes you are after.
+world	The Fremennik Trials	fremenniktrials/FremennikTrials.kt	chatNpc	I have no business with outerlanders. Speak to our chieftain, Brundt, if you seek something of the Fremennik.
+world	The Fremennik Trials	fremenniktrials/FremennikTrials.kt	chatNpc	Welcome back, ${..}! It is always good to see a fellow Fremennik in the longhall.
+world	The Fremennik Trials	fremenniktrials/FtPeer.kt	mesbox	You shake the strangely shaped vase. From the sound of it there is something metallic inside, but the neck of the vase is too narrow for it to come out.
+world	The Fremennik Trials	fremenniktrials/FtPeer.kt	mesbox	You shake the strangely shaped vase. The water inside it sloshes around a little. Some spills out of the neck of the vase.
+world	The Knight's Sword	knightssword/KnightsSword.kt	chatNpc	Thank you so much for the sword!
+world	The Restless Ghost	restlessghost/RestlessGhost.kt	chatNpc	Thank you for laying that poor spirit to rest.
+world	Throne of Miscellania	throneofmiscellania/ThroneOfMiscellania.kt	option	No, thank you.
+world	Throne of Miscellania	throneofmiscellania/ThroneOfMiscellania.kt	option	One bunch, please.
+world	Throne of Miscellania	throneofmiscellania/ThroneOfMiscellania.kt	option	Ten bunches, please.
+world	Tree Gnome Village	treegnomevillage/TreeGnomeVillage.kt	chatNpc	Hello there, welcome to the gnome maze.
+world	Tree Gnome Village	treegnomevillage/TreeGnomeVillage.kt	chatNpc	Hello traveller.
+world	Tree Gnome Village	treegnomevillage/TreeGnomeVillage.kt	chatNpc	This is no place for sightseers, traveller.
+world	Tree Gnome Village	treegnomevillage/TreeGnomeVillage.kt	chatNpc	Welcome back, friend of the gnomes.
+world	Tribal Totem	tribaltotem/TribalTotem.kt	title	Dial ${..}
+world	Troll Stronghold	trollstronghold/TrollStronghold.kt	chatNpc	Hello again, friend. Godric is doing well, thanks to you.
+world	Troll Stronghold	trollstronghold/TrollStronghold.kt	chatNpc	Lost the heirloom? I found another in the attic. You can have it for 1,000 coins.
+world	Troll Stronghold	trollstronghold/TrollStronghold.kt	option	Yes, please.
+world	Vampyre Slayer	vampyreslayer/VampyreSlayer.kt	chatNpc	Thank you for slaying Count Draynor, brave adventurer!
+world	Waterfall Quest	waterfall/WaterfallQuest.kt	chatNpc	Thanks again for finding my key, traveller.
+world	Witch's House	witchshouse/WitchsHouse.kt	chatNpc	Thanks again for getting my ball back!
+world	Witch's Potion	witchspotion/WitchsPotion.kt	chatNpc	How's your magic coming along?
+world	X Marks the Spot	xmarksthespot/XMarksTheSpot.kt	chatNpc	There's always more treasure to be found, friend.

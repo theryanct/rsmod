@@ -947,6 +947,8 @@ def main():
     ap.add_argument("--quest", help="only this package (e.g. cooksassistant) or quest name")
     ap.add_argument("--out", help="write the TSV here instead of stdout")
     ap.add_argument("--report", help="write a Markdown report here")
+    ap.add_argument("--baseline", help="known ERRORs (TSV): only new ones fail; fixed ones must be removed")
+    ap.add_argument("--write-baseline", action="store_true", help="rewrite --baseline from the current ERRORs")
     args = ap.parse_args()
     root = os.path.abspath(args.root)
     t0 = time.time()
@@ -983,7 +985,48 @@ def main():
     if args.report:
         write_report(args.report, findings, stats, ignored, elapsed, args)
     print(f"transcript-diff: {errors} errors, {warns} warns ({elapsed:.1f}s)")
+    if args.baseline:
+        return check_baseline(args.baseline, findings, args.write_baseline)
     return 1 if errors else 0
+
+
+BASELINE_HEADER = (
+    "# transcript_diff.py known ERRORs (owner, quest, file, kind, text). CI fails on any ERROR not\n"
+    "# listed here and on any listed one that no longer occurs (remove it: the file only shrinks).\n"
+    "# Regenerate after fixing: python -I tools/quest-check/transcript_diff.py --baseline <this> --write-baseline\n"
+)
+
+
+def baseline_key(f):
+    """Stable across line moves: no line numbers, the code text itself."""
+    loc = f[3].split(":")[0]
+    return "\t".join(tsv_cell(x) for x in (f[1], f[2], loc, f[4], f[6]))
+
+
+def check_baseline(path, findings, write):
+    current = Counter(baseline_key(f) for f in findings if f[0] == "ERROR")
+    if write:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(BASELINE_HEADER)
+            for key in sorted(current.elements()):
+                fh.write(key + "\n")
+        print(f"baseline: wrote {sum(current.values())} entries to {path}")
+        return 0
+    known = Counter()
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.rstrip("\n")
+                if line and not line.startswith("#"):
+                    known[line] += 1
+    new = current - known
+    fixed = known - current
+    for key in sorted(new.elements()):
+        print("NEW ERROR\t" + key)
+    for key in sorted(fixed.elements()):
+        print("FIXED (remove from baseline)\t" + key)
+    print(f"baseline: {sum(known.values())} known, {sum(new.values())} new, {sum(fixed.values())} fixed")
+    return 1 if new or fixed else 0
 
 
 if __name__ == "__main__":

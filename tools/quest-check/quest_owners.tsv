@@ -1,40 +1,90 @@
 # Quest owner per quest name (from ~/code/rsmod-quests-claims.md and rsmod-short-quests.md, 2026-11-28).
 # Used by tools/quest-check/quest_check.py and the boot QuestCheck. Add a row when you claim a quest.
+# 2026-11-29: unlisted built quests default to world (manager); Barbarian Training is skilling's claim.
 (minigame) Mage Training Arena	skilling
 A Porcine of Interest	world
 A Ruff Situation	ui
 A Soul's Bane	world
+Alfred Grimhand's Barcrawl	world
+Animal Magnetism	world
+Barbarian Training	skilling
 Bear Your Soul	skilling
+Below Ice Mountain	world
 Between a Rock...	skilling
+Big Chompy Bird Hunting	world
+Biohazard	world
+Black Knights' Fortress	world
 Children of the Sun	world
 Client of Kourend	world
+Clock Tower	world
+Cold War	skilling
+Cook's Assistant	world
 Crab Quest	skilling
 Creature of Fenkenstrain	ui
 Daddy's Home	world
+Death Plateau	world
+Demon Slayer	world
+Doric's Quest	world
+Dragon Slayer I	world
+Druidic Ritual	world
+Dwarf Cannon	world
 Eadgar's Ruse	world
 Eagles' Peak	skilling
+Elemental Workshop I	world
+Elemental Workshop II	ui
 Enakhra's Lament	skilling
 Enlightened Journey	skilling
+Ernest the Chicken	world
+Fairytale I - Growing Pains	world
 Family Crest	ui
+Fight Arena	world
+Fishing Contest	world
+Gertrude's Cat	world
 Getting Ahead	skilling
+Ghosts Ahoy	world
+Goblin Diplomacy	world
 Haunted Mine	ui
+Hazeel Cult	world
 Heroes' Quest	world
+Holy Grail	world
 Horror from the Deep	world
 Icthlarin's Little Helper	world
+Imp Catcher	world
 In Search of the Myreque	ui
+Jungle Potion	world
 Learning the Ropes	world
+Lost City	world
 Lost Lover	skilling
 Mage Arena I	ui
 Making History	ui
+Merlin's Crystal	world
+Misthalin Mystery	world
+Monk's Friend	world
 Monkey Madness I	world
+Mountain Daughter	skilling
 Mudfoot's Big Adventure	world
+Murder Mystery	world
 My Arm's Big Adventure	world
+Nature Spirit	world
+Observatory Quest	world
 One Small Favour	skilling
 Pandemonium	skilling
+Pirate's Treasure	world
+Plague City	world
+Priest in Peril	world
+Prince Ali Rescue	world
+Rag and Bone Man I	world
 Rag and Bone Man II	world
 Recruitment Drive	ui
+Romeo & Juliet	world
 Rum Deal	skilling
+Rune Mysteries	world
+Scorpion Catcher	world
+Sea Slug	world
 Shades of Mort'ton	skilling
+Sheep Herder	world
+Sheep Shearer	world
+Shield of Arrav	world
 Shilo Village	skilling
 Skippy and the Mogres	ui
 Sleeping Giants	skilling
@@ -43,45 +93,37 @@ Spirits of the Elid	ui
 Tai Bwo Wannai Trio	ui
 Tears of Guthix	skilling
 Temple of Ikov	skilling
+Temple of the Eye	world
 The Birds and the Wasps	skilling
+The Corsair Curse	world
 The Dig Site	skilling
 The Feud	world
+The Fremennik Trials	world
 The Garden of Death	skilling
 The Giant Dwarf	skilling
+The Golem	ui
+The Grand Tree	world
 The Hand in the Sand	ui
 The Ides of Milk	world
+The Knight's Sword	world
+The Lost Tribe	world
+The Restless Ghost	world
 The Slug Menace	ui
 The Tourist Trap	skilling
 The Writing's on the Wall	ui
 Throne of Miscellania	world
+Tower of Life	ui
+Tree Gnome Village	world
+Tribal Totem	world
 Troll Romance	ui
 Troll Stronghold	world
 Underground Pass	world
+Vampyre Slayer	world
 Wanted!	ui
 Watchtower	ui
-What Lies Below	ui
-Zogre Flesh Eaters	skilling
-Cold War	skilling
-Elemental Workshop II	ui
-The Golem	ui
-Dwarf Cannon	world
-Fight Arena	world
-Holy Grail	world
-Jungle Potion	world
-Lost City	world
-Priest in Peril	world
-The Grand Tree	world
-Tribal Totem	world
-Dragon Slayer I	world
-Hazeel Cult	world
-Misthalin Mystery	world
-Murder Mystery	world
-Plague City	world
 Waterfall Quest	world
-Mountain Daughter	skilling
-Biohazard	world
-Fairytale I - Growing Pains	world
-Nature Spirit	world
-Black Knights' Fortress	world
-Demon Slayer	world
-Tower of Life	ui
+What Lies Below	ui
+Witch's House	world
+Witch's Potion	world
+X Marks the Spot	world
+Zogre Flesh Eaters	skilling
