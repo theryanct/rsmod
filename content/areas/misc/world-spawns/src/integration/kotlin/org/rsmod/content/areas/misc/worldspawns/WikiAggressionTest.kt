@@ -5,11 +5,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.huntmodes
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.hit.plugin.hit_queues
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.stat.hitpoints
-import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
@@ -17,7 +18,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcWanderRules
-import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -30,7 +30,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * most twice its own. Real cache types + aggressive_npcs.tsv ([WikiAggression.apply]), the real
  * NvP combat script, the real map: each npc starts 3+ tiles from the player on open ground south
  * of Ardougne, walks up (melee) or casts from range (magic) and the hit reaches the player's hit
- * queue (recorded, then processed as normal).
+ * queue and lands (the real PlayerHitScript applies it).
  *
  * Each test uses its own spot: the collision map is shared by every test in the JVM and npcs from
  * an earlier test stay on it (their block-walk flags), which is what stopped the level-64 wolf
@@ -40,7 +40,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class WikiAggressionTest {
     @Test
     fun GameTestState.`level 64 wolf walks up to a level 40 player and hits`() =
-        runGameTest(NVP_COMBAT, HitRecorder::class) {
+        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
             val wolf = aggressiveType("wolf")
             assertTrue(wolf.vislevel * 2 >= 40, "wolf level ${wolf.vislevel}")
             val npc = huntSetup(wolf, CoordGrid(2465, 3272), gap = 3, playerLevel = 40)
@@ -51,7 +51,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 92 greater demon walks up to a level 45 player and hits`() =
-        runGameTest(NVP_COMBAT, HitRecorder::class) {
+        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
             val demon = aggressiveType("greater_demon")
             assertTrue(demon.vislevel in 80..120, "greater demon level ${demon.vislevel}")
             val npc = huntSetup(demon, CoordGrid(2445, 3272), gap = 3, playerLevel = 45)
@@ -60,7 +60,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 25 wolf hits a player at exactly twice its level`() =
-        runGameTest(NVP_COMBAT, HitRecorder::class) {
+        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
             val npc =
@@ -70,7 +70,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 25 wolf ignores a player over twice its level`() =
-        runGameTest(NVP_COMBAT, HitRecorder::class) {
+        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
             // One over 2x: left alone (no tolerance timer; the 2x rule alone).
@@ -84,7 +84,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`aggressive dark wizard casts at a level 30 player from range`() =
-        runGameTest(NVP_COMBAT, HitRecorder::class) {
+        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
             val wizard = aggressiveType("bearded_dark_wizard")
             assertTrue(wizard.vislevel * 2 >= 30, "dark wizard level ${wizard.vislevel}")
             assertTrue(wizard.attackRange > 1, "dark wizard attack range ${wizard.attackRange}")
@@ -142,8 +142,14 @@ class WikiAggressionTest {
                 "size=${npc.type.size}, player at ${player.coords}"
         }
         val hit = hits.first()
-        assertTrue(hit.isFromNpc, "hit not from an npc: $hit")
-        assertEquals(hpBefore - hit.damage, player.hitpoints, "hit ${hit.damage} not applied")
+        assertEquals(npc, hit.npc, "hit from another npc: $hit")
+        assertEquals(player, hit.target, "hit on another player: $hit")
+        // The hit sits on the player's hit queue until it lands (PlayerHitScript), then hp drops.
+        advanceUntil({ hit_queues.standard !in player.queueList }, timeoutTicks = 10) {
+            "the ${npc.type.internalName} hit never landed (still queued)"
+        }
+        val damage = minOf(hpBefore, hit.damage)
+        assertEquals(hpBefore - damage, player.hitpoints, "hit $damage not applied")
         restoreWander()
     }
 
@@ -156,14 +162,11 @@ class WikiAggressionTest {
         override fun isActive(): Boolean = true
     }
 
-    /** Stands in for PlayerHitScript: records each queued hit as it lands, then applies it. */
+    /** Records every npc attack roll (NvPCombat's NpcAttackHitEvent); the real PlayerHitScript
+     * lands the queued hit. */
     class HitRecorder : PluginScript() {
-        @OptIn(InternalApi::class)
         override fun ScriptContext.startup() {
-            onPlayerQueueWithArgs<Hit>(hit_queues.standard) {
-                hits += it.args
-                processQueuedHit(it.args)
-            }
+            onEvent<NpcAttackHitEvent> { hits += this }
         }
     }
 
@@ -177,7 +180,7 @@ class WikiAggressionTest {
             Class.forName("org.rsmod.api.combat.scripts.NvPCombatScript").kotlin
                 as kotlin.reflect.KClass<out PluginScript>
 
-        val hits = mutableListOf<Hit>()
+        val hits = mutableListOf<NpcAttackHitEvent>()
         val wanderBefore = HashMap<Int, Int>()
     }
 }
