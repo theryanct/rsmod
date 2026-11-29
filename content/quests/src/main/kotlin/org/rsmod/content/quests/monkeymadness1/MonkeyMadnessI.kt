@@ -35,6 +35,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -476,11 +477,16 @@ constructor(
                         BLINDFOLD_BOX to { go = true; false },
                     ),
             )
-        talk(npc, "Speaking to Daero", hooks)
-        if (!handed) return
-        setStage(HANGAR)
-        setGnomeVar(MmVarBits.daero, DAERO_TRAVEL)
-        if (go) toHangar()
+        // The orders leave the inventory in a box: closing after it must still advance the stage.
+        commitOnClose({
+            if (handed) {
+                setStage(HANGAR)
+                setGnomeVar(MmVarBits.daero, DAERO_TRAVEL)
+            }
+        }) {
+            talk(npc, "Speaking to Daero", hooks)
+        }
+        if (handed && go) toHangar()
     }
 
     private suspend fun ProtectedAccess.toHangar() {
@@ -793,6 +799,11 @@ constructor(
         invDel(inv, obj)
         setFlag(bit)
         val done = flag(MOULD_GIVEN) && flag(DENTURES_GIVEN) && flag(GOLD_GIVEN)
+        // The part is already taken: closing part-way must still hand back the enchanted bar.
+        commitOnClose({ amuletDone() }) { amuletDialogue(npc, obj, section, done) }
+    }
+
+    private suspend fun ProtectedAccess.amuletDialogue(npc: Npc, obj: ObjType, section: String, done: Boolean) {
         if (obj == MmObjs.gold_bar) {
             val hooks =
                 mmHooks(
@@ -807,7 +818,6 @@ constructor(
                 runNodes(npc, condNodes("Using the gold bar on Zooknock", "If all items required for the monkeyspeak amulet have been given to Zooknock:"), hooks)
             }
         }
-        if (flag(MOULD_GIVEN) && flag(DENTURES_GIVEN) && flag(GOLD_GIVEN)) amuletDone()
     }
 
     private fun ProtectedAccess.amuletDone() {

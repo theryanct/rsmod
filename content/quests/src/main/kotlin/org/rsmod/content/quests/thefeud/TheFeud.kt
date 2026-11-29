@@ -759,7 +759,17 @@ constructor(
     private fun ProtectedAccess.disguised(): Boolean =
         wears(FeudObjs.disguise) || wears(FeudObjs.karidian_disguise)
 
-    private fun ProtectedAccess.gloved(): Boolean = player.worn[Wearpos.Hands.slot] != null
+    /**
+     * Wiki (Cactus (The Feud)): gloves and gauntlets (and the regen bracelet) work; Barrows gloves,
+     * ice gloves, vambraces and Slayer gloves do not.
+     */
+    private fun ProtectedAccess.gloved(): Boolean {
+        val hands = player.worn[Wearpos.Hands.slot] ?: return false
+        val name = objTypes[hands].name.lowercase()
+        if (name == "regen bracelet") return true
+        if ("glove" !in name && "gauntlet" !in name) return false
+        return CACTUS_REJECTED_GLOVES.none { it in name }
+    }
 
     private suspend fun ProtectedAccess.hideBehindCactus() {
         val onJob = state in BURGLARY..INSIDE
@@ -1254,6 +1264,8 @@ constructor(
          * Lure, Knock-Out). Set at completion; the in-quest 1 (villager Lure) is not used.
          */
         private const val NPC_MULTI_POSTQUEST = 2
+
+        private val CACTUS_REJECTED_GLOVES = listOf("barrows gloves", "ice gloves", "slayer gloves")
 
         /* feud_progress bits */
         private const val THUG_ASKED = 1
