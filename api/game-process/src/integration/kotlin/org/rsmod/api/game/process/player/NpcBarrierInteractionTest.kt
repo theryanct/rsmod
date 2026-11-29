@@ -114,9 +114,9 @@ class NpcBarrierInteractionTest {
     private companion object {
         val LABELS = listOf("Talk-to", "Trade", "Buy-plank")
 
-        /** Well past the cache's npc ids: the rule is a process-wide map. */
+        /** Factory id 0 like the other test npcs; each test removes its rule again. */
         val clerk =
-            npcTypeFactory.create(id = 65_000) {
+            npcTypeFactory.create {
                 name = "Clerk"
                 op[0] = LABELS[0]
                 op[1] = LABELS[1]
