@@ -414,6 +414,7 @@
 2	line	Player	Some silverware has gone missing from the castle, and the Duke thinks you stole it!
 2	line	Mistag	Oh no! We would never do such a thing!
 2	line	Mistag	I assure you we took nothing from the cellar. You must convince the Duke we are innocent!
+2	action	end
 1	option	Where is the silverware you stole from the castle cellar?
 2	line	Player	Where's the silverware you stole from the castle cellar?
 2	line	Mistag	What? We didn't take anything!
@@ -421,6 +422,7 @@
 2	line	Mistag	Why would we want to steal silver? As you see we have much silver already in our mines!
 2	line	Player	Well, the Duke says he will attack you unless the silverware is returned.
 2	line	Mistag	The last thing we want is war! If we had anything of yours, we would return it at once. But we don't!
+2	action	end
 1	option	Can you show me the way out of the mines?
 2	action	above
 0	section	Pickpocketing Sigmund's key

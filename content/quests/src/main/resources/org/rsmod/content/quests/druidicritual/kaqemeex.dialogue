@@ -26,6 +26,7 @@
 2	option	Well, I'll be on my way now.
 3	line	Player	Well, I'll be on my way now.
 3	line	Kaqemeex	Goodbye adventurer. I feel we shall meet again.
+3	action	end
 1	option	I'm in search of a quest.
 2	line	Player	I'm in search of a quest.
 2	line	Kaqemeex	Hmm. I think I may have a worthwhile quest for you actually. I don't know if you are familiar with the stone circle south of Varrock or not, but...

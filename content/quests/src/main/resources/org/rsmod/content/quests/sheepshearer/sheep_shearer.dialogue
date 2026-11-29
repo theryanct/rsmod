@@ -7,6 +7,7 @@
 2	cond	On quest speedrunning worlds:
 3	line	Fred the Farmer	You're after a quest, you say? Well I don't have any here.
 3	box	This quest is not available on Speedrunning Worlds.
+3	action	end
 2	line	Fred the Farmer	You're after a quest, you say? Actually, I could do with a bit of help.
 2	line	Fred the Farmer	My sheep are getting mighty woolly. I'd be much obliged if you could shear them. And while you're at it, spin the wool for me too.
 2	line	Fred the Farmer	Yes, that's it. Bring me 20 balls of wool. And I'm sure I could sort out some sort of payment. Of course, there's the small matter of The Thing.
