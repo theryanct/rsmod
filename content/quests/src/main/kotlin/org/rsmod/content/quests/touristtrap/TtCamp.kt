@@ -172,7 +172,7 @@ constructor(
                 ttSection(dialogue, it, "Talking to the guard outside the prison mine")
             }
             for (guard in TtNpcs.guards) {
-                // The Wiki's standard guard line.
+                // wiki: Guard (Desert Mining Camp), the standard guard line.
                 default(npcTypes, guard) { startDialogue(it) { chatNpc(neutral, "What are you looking at?") } }
             }
             for (slave in TtNpcs.slaves) default(npcTypes, slave) { slaveOverhead(it) }

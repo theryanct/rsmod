@@ -547,7 +547,7 @@ constructor(
         var dye: ObjType? = null
         startDialogue {
             dye =
-                choice2(
+                choice2( // Authored (not Wiki): the shelves' option text isn't transcribed.
                     "Take a red dye.",
                     GaObjs.red_dye,
                     "Take a yellow dye.",

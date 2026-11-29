@@ -379,9 +379,9 @@ constructor(
                 0, 1 -> {
                     chatPlayer(neutral, if (pick == 0) "Yes, I have them with me." else "What do I need to get?")
                     when {
-                        !carries(CwObjs.oak_plank, PLANKS) -> mesbox("You do not have enough oak planks.")
-                        !carries(CwObjs.nails, PLANKS) -> mesbox("You do not have enough nails.")
-                        !carries(CwObjs.hammer) -> mesbox("You need a hammer.")
+                        !carries(CwObjs.oak_plank, PLANKS) -> mesbox("You do not have enough oak planks.") // wiki: Cold War (plain text; the converter drops it)
+                        !carries(CwObjs.nails, PLANKS) -> mesbox("You do not have enough nails.") // wiki: Cold War (plain text; the converter drops it)
+                        !carries(CwObjs.hammer) -> mesbox("You need a hammer.") // wiki: Cold War (plain text; the converter drops it)
                         !carries(CwObjs.spade) -> mesbox("You need a spade.") // Authored (not Wiki).
                         else -> {
                             chatNpc(neutral, "You have all the materials. Off to the iceberg!")
@@ -917,7 +917,7 @@ constructor(
         give(CwObjs.report_fake)
         // Saved with the trade, before his last line (a closed chat kept the items, not the state).
         setState(HAVE_ID)
-        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
+        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") } // wiki: Cold War (plain text; the converter drops it)
     }
 
     private suspend fun ProtectedAccess.avalanche() {
@@ -1242,11 +1242,11 @@ constructor(
                 BASE_AREA,
             )
 
-        private const val REPORT_ZOO =
+        private const val REPORT_ZOO = // wiki: Mission report (Ardougne)
             "Codename: Pop<br>Day 420: A strange penguin has arrived at the enclosure. He looks like he's been in " +
                 "some sort of horrible accident. But he has revealed to me that he can fly! Further investigation " +
                 "is suggested."
-        private const val REPORT_LUMBRIDGE =
+        private const val REPORT_LUMBRIDGE = // wiki: Mission report (Lumbridge)
             "Codenames: Paxton and Philbert<br>Day 350: Our nemesis, the farmer, has again foiled our plans. These " +
                 "blasted humans keep attempting to steal our disguise. Perhaps they wish to infiltrate the sheep as " +
                 "well? We must look into this further."

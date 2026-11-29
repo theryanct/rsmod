@@ -259,7 +259,7 @@ constructor(
             }
             tutorial < T_LOOTED ->
                 startDialogue(npc) {
-                    // Authored (not Wiki): a reminder of the briefing.
+                    // Authored lines (not Wiki): a reminder of the briefing.
                     chatNpc(neutral, "Metals in that box-crate by entry...")
                     chatNpc(neutral, "Use bars and weapons. Crucible can take both.")
                 }
@@ -499,8 +499,10 @@ constructor(
 
     private suspend fun org.rsmod.api.player.dialogue.Dialogue.pickMould(moulds: List<Mould>, title: String): Int {
         val labels = moulds.map { it.label() }
+        // Authored (not Wiki): paging for the mould jig's menu.
         val first = choice5(labels[0], 0, labels[1], 1, labels[2], 2, labels[3], 3, "More moulds...", 4, title = title)
         if (first < 4) return first
+        // Authored (not Wiki): paging for the mould jig's menu.
         return choice3(labels[4], 4, labels[5], 5, "Back to the first moulds", -1, title = title).let {
             if (it >= 0) it else pickMould(moulds, title)
         }

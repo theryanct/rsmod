@@ -628,8 +628,8 @@ constructor(
     private suspend fun ProtectedAccess.climbRockslide() {
         val outside = player.coords.z <= ROCKSLIDE_OUTSIDE.z
         if (outside && state < STARTED) {
-            // Authored (not Wiki): the reward is passing the rockslide; before Hamal's leave the guard won't allow it.
             startDialogue {
+                // Authored (not Wiki): the reward is passing the rockslide; before Hamal's leave the guard won't allow it.
                 chatNpcSpecific("Guard", MdNpcs.rockslide_guard, neutral, "Stay on your side of the rocks, outerlander.")
             }
             return
