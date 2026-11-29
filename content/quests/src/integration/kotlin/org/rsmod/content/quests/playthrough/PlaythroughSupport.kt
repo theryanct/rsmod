@@ -1,0 +1,82 @@
+package org.rsmod.content.quests.playthrough
+
+import com.google.inject.Guice
+import jakarta.inject.Inject
+import java.lang.reflect.Modifier
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
+import org.rsmod.api.player.interact.HeldUInteractions
+import org.rsmod.api.player.interact.LocInteractions
+import org.rsmod.api.player.interact.LocTInteractions
+import org.rsmod.api.player.interact.NpcInteractions
+import org.rsmod.api.player.interact.NpcTInteractions
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.type.symbols.name.NameMapping
+import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.game.entity.NpcList
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.server.shared.module.SymbolModule
+
+/**
+ * What the runner needs from the test scope's injector (so it shares the scope's event bus,
+ * registries and type lists). Everything here is a real engine/api class: dialogue resumes go
+ * through the real [ResumePauseButtonHandler], use-item ops through the real [NpcTInteractions] /
+ * [LocTInteractions] / [HeldUInteractions].
+ */
+class PlaythroughDeps
+@Inject
+constructor(
+    val resumePauseButton: ResumePauseButtonHandler,
+    val npcInteractions: NpcInteractions,
+    val npcTInteractions: NpcTInteractions,
+    val locInteractions: LocInteractions,
+    val locTInteractions: LocTInteractions,
+    val heldUInteractions: HeldUInteractions,
+    val protectedAccess: ProtectedAccessLauncher,
+    val npcList: NpcList,
+    val collision: CollisionFlagMap,
+)
+
+/** Sym name -> id, read from the same `.sym` files the server resolves `find()` with. */
+object PlaythroughNames {
+    private val mapping: NameMapping by lazy {
+        Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
+    }
+
+    fun npc(name: String): Int = mapping.npcs[name] ?: error("No npc sym named '$name'.")
+
+    fun loc(name: String): Int = mapping.locs[name] ?: error("No loc sym named '$name'.")
+
+    fun obj(name: String): Int = mapping.objs[name] ?: error("No obj sym named '$name'.")
+}
+
+/**
+ * The game-test state boots the real server, whose `loadScripts` already ran every quest's
+ * `startup()`. [QuestTalk] keeps its per-npc conversations in global maps, so a test scope's own
+ * `startup()` would find the npc "already bound" (and skip binding it on the scope's event bus) or
+ * throw on a second default conversation. Clearing those maps before each playthrough lets the
+ * quest bind its Talk-to on the test scope exactly as it does on a real server boot. (Test-only,
+ * via reflection: no change to the quest framework.)
+ */
+internal fun resetQuestTalk() {
+    for (field in QuestTalk::class.java.declaredFields) {
+        if (!Modifier.isStatic(field.modifiers) || field.name == "INSTANCE") continue
+        field.isAccessible = true
+        when (val value = field.get(null)) {
+            is MutableMap<*, *> -> value.clear()
+            is MutableCollection<*> -> value.clear()
+            else -> Unit
+        }
+    }
+}
+
+/**
+ * The booted server's loc registry, which holds the real map locs (a test scope starts with an
+ * empty one). Read-only: the runner copies the locs it needs into the test scope.
+ */
+internal fun GameTestState.realMapLocs(): LocRegistry? {
+    var registry: LocRegistry? = null
+    runAdvancedGameTest { advanced -> registry = advanced.readOnly.locRegistry }
+    return registry
+}
