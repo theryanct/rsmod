@@ -22,7 +22,7 @@ class BarbarianGuttingRepeatCancelTest {
     @Test
     fun GameTestState.`walking away stops gutting`() =
         runInjectedGameTest(Deps::class, null, BarbarianGutting::class) { deps ->
-            player.teleport(CoordGrid(0, 100, 100, 32, 32))
+            player.teleport(CoordGrid(0, 50, 50, 34, 31))
             val knife = objTypes[objs.knife]
             val trout = firstObjType { it.internalName == "brut_spawning_trout" }
             player.clearInv()

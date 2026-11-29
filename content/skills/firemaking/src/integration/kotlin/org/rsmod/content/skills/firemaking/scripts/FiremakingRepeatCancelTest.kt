@@ -48,6 +48,6 @@ class FiremakingRepeatCancelTest {
     private companion object {
         const val LOGS = 5
         /** An empty map square, so no real collision is in the way. */
-        val SQUARE = CoordGrid(0, 100, 100, 32, 32)
+        val SQUARE = CoordGrid(0, 50, 50, 34, 31)
     }
 }
