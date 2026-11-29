@@ -92,6 +92,8 @@ constructor(
             state >= COMPLETE ->
                 // Authored (not Wiki): his quest is done; Rag and Bone Man II carries on from here.
                 startDialogue(npc) { chatNpc(happy, "Thanks again for the bones! The displays are coming along.") }
+            // Every bone is in (the varp keeps them): closing "Finishing up" lands here again.
+            BONES.all { isHanded(it) } -> handIn(npc)
             BONES.any { !isHanded(it) && carries(it.polished) } -> handIn(npc)
             BONES.any { !isHanded(it) && (carries(it.raw) || carries(it.potted)) } ->
                 runQuestSection(npc, dialogue, "Trying to hand in unclean bones")

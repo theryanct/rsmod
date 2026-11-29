@@ -71,7 +71,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the strange wall. The mother's colour cycle (each colour weak to one spell element, melee or
  * ranged) isn't modelled: she spawns as `horror_dagganoth_air` and any damage hurts her. The god
  * book choice is an authored menu (the Wiki transcript has no casket dialogue). The Agility 35
- * pipe to Gunnjorn is the agility course's business, not checked here.
+ * pipe to Gunnjorn is an agility.tsv shortcut row (skills/agility).
  */
 class HorrorFromTheDeep
 @Inject
@@ -611,8 +611,11 @@ constructor(
         private val CAVE = CoordGrid(2515, 10008, 0)
         private val CAVE_TOP = CoordGrid(2515, 10005, 0)
         private val OUTSIDE_WALL = CoordGrid(2516, 10002, 0)
-        /** Next to the cave ladder's foot (the monsters spawn beside the player). */
-        private val JOSSIK_SPOT = CoordGrid(2516, 10008, 0)
+        /**
+         * Next to the cave ladder's foot (the monsters spawn beside the player); 2516,10008 is a
+         * stalagmite (horror_stalagmite_twin_grey), so the free tile just north of it.
+         */
+        private val JOSSIK_SPOT = CoordGrid(2516, 10009, 0)
 
         private val RUNES: List<Pair<() -> ObjType, () -> VarBitType>> =
             listOf(

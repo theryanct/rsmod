@@ -19,7 +19,7 @@ public object NoopDetector {
     public val enabled: Boolean = System.getProperty("rsmod.noop.detect")?.toBooleanStrictOrNull() ?: true
 
     private const val MAX_KEYS = 10_000
-    private val reported = HashSet<String>()
+    private val reported: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Op keys reported so far (tests). */
     public val reportedKeys: Set<String>

@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -45,7 +44,6 @@ class PiratesTreasurePlaythroughTest {
      * stays 1, and a re-talk only says "Have ye brought some rum?" (no way to finish). Fix: grant
      * the key / state in a `finally` (as DoricsQuest does) or in the box hook itself.
      */
-    @Disabled("PiratesTreasure.kt:188: rum taken in the box hook, key/state granted after the chat")
     @Test
     fun GameTestState.`pirates treasure close the rum hand-in then talk again`() =
         runPlaythrough(

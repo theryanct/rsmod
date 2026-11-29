@@ -1,0 +1,5 @@
+# Flaky test quarantine (Ryan 2026-11-29). A test that passes and fails on the same sha goes here with
+# an owner and a reason; the owner fixes it by the NEXT batch. Never silently retried. Columns:
+# test (Class > method)	owner	found (batch/run)	reason	status
+HunterNotedGatheringTest > butterfly jar is noted with noted gathering on	devops	b95 46268687397	methods ran concurrently, shared globals (SCRIPT_ERROR from a cross-thread race; game is single-threaded)	fixed b96 (integration methods same_thread)
+PlayerTeleportTest > teleport flags player with walk movespeed	devops	b95 46268687397 rerun	same root cause	fixed b96 (integration methods same_thread)

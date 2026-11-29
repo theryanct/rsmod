@@ -1,0 +1,148 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.bigchompy.BigChompy
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.map.CoordGrid
+
+/**
+ * Big Chompy Bird Hunting, one step per OSRS Wiki Quick guide step: Rantz's 'stabbers', the bellows
+ * and a bloated toad, the bait, his ogre bow, a chompy and the seasoned roast. Rantz is spawned as
+ * the world's `rantz` multinpc base (the quest binds its two children).
+ *
+ * Not driven: fletching the ogre arrows (given, with Bugs' and Fycie's tools/feathers skipped);
+ * Rantz's chest (a 1 in 3 lift: the bellows are given); the first bait's 1 in 4 failed lure (forced
+ * to "Rantz missed" if it failed); the chompy fight (its kill event is published, combat is not
+ * under test); the ingredient picks (all six ingredients are carried, the spit takes the three the
+ * player was assigned).
+ *
+ * Requirements: the quest code only gates the spit-roast on 30 Cooking (Fletching 5 and Ranged 30
+ * are skilling/equip gates outside the quest), so that is the requirement test.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BigChompyBirdHuntingPlaythroughTest {
+    @Test
+    fun GameTestState.`big chompy bird hunting playthrough`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                toCook()
+                setLevel("cooking", 30)
+                cookAndHandIn()
+            }
+        )
+
+    /**
+     * Interruption: closing at "Rantz takes six ogre arrows off you." and talking again must end
+     * with the arrows handed in exactly once (not lost, not kept with the stage advanced).
+     */
+    @Test
+    fun GameTestState.`big chompy close at the arrow hand-in then talk again`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                talk("rantz", at = RANTZ, options = listOf("Yes."))
+                expectState(BigChompy.STARTED)
+                give("ogre_arrow", 6)
+                talk("rantz", closeAt = CloseAt.Box)
+                talk("rantz", options = listOf("Ok, thanks."))
+                expectState(BigChompy.ARROWS)
+                expectNotCarrying("ogre_arrow")
+            }
+        )
+
+    /** Requirement: the spit-roast refuses at 29 Cooking and cooks the seasoned chompy at 30. */
+    @Test
+    fun GameTestState.`big chompy spit roast needs cooking 30`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                toCook()
+                setLevel("cooking", 29)
+                useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
+                expectCarrying("raw_chompy")
+                expectNotCarrying("cooked_s_chompy")
+                expectState(BigChompy.COOK)
+                setLevel("cooking", 30)
+                cookAndHandIn()
+            }
+        )
+
+    /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
+    private fun PlaythroughBuilder.toCook() {
+        // Quick guide 1: Rantz, south of Gu'Tanoth.
+        talk("rantz", at = RANTZ, options = listOf("Yes."))
+        expectState(BigChompy.STARTED)
+        // Quick guide 2-3: six ogre arrows (fletched with Bugs' tools and Fycie's feathers).
+        give("ogre_arrow", 6)
+        talk("rantz", options = listOf("Ok, thanks."))
+        expectState(BigChompy.ARROWS)
+        expectNotCarrying("ogre_arrow")
+        // Quick guide 4: the bellows from Rantz's chest (2637,9398; random lift, see class doc).
+        give("empty_ogre_bellows")
+        // Quick guide 5: fill them at the swamp bubbles, then inflate a swamp toad.
+        useOnLoc("empty_ogre_bellows", "swampbubbles", near = BUBBLES, radius = 12)
+        expectCarrying("filled_ogre_bellow3")
+        npcOp("toad", "Inflate", at = TOAD)
+        expectCarrying("bloated_toad")
+        expectCarrying("filled_ogre_bellow2")
+        // Quick guide 6: show Rantz the toad; he points out the clearing.
+        talk("rantz")
+        expectState(BigChompy.SPOT)
+        // Quick guide 7: drop the toad in the clearing; Rantz shoots and misses.
+        standAt(BAIT_CENTRE)
+        heldOp("bloated_toad", "Drop")
+        expectNotCarrying("bloated_toad")
+        // The lure fails 1 time in 4 (BigChompy.placeBait): past that roll.
+        forceState(BigChompy.MISSED)
+        // Quick guide 8: offer to shoot; Rantz lends his ogre bow.
+        talk(
+            "rantz",
+            options =
+                listOf(
+                    "Come on, let me have a go...",
+                    "I'm actually quite strong... please let me try.",
+                ),
+        )
+        expectState(BigChompy.BOW)
+        expectCarrying("ogre_bow")
+        // Quick guide 9: kill a chompy (ogre bow) and pluck it.
+        npcKilled("chompybird", at = CHOMPY)
+        npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
+        expectCarrying("raw_chompy")
+        // Quick guide 10: Rantz wants it cooked with the family's ingredients.
+        talk("rantz")
+        expectState(BigChompy.COOK)
+        for (ingredient in INGREDIENTS) give(ingredient)
+    }
+
+    /** Quick guide 11-12: the spit north of Rantz, then the seasoned chompy to Rantz. */
+    private fun PlaythroughBuilder.cookAndHandIn() {
+        useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
+        expectNotCarrying("raw_chompy")
+        expectCarrying("cooked_s_chompy")
+        talk("rantz")
+        expectComplete()
+        expectNotCarrying("cooked_s_chompy")
+    }
+
+    private companion object {
+        /** npcs_members_infobox.toml (Wiki 2630,2981). */
+        val RANTZ = coords("0_41_46_6_37")
+        /** The swamp toad spawn nearest the bubbles (quests npcs.toml: 2593,2962). */
+        val TOAD = coords("0_40_46_33_18")
+        /**
+         * The southern end of the swamp pond south-west of Rantz (Wiki; toads 2594-2604,2962-2971).
+         */
+        val BUBBLES = CoordGrid(2598, 2964, 0)
+        /** BigChompy.BAIT_CENTRE: the clearing south of Rantz. */
+        val BAIT_CENTRE = CoordGrid(2632, 2968, 0)
+        val CHOMPY = CoordGrid(2633, 2968, 0)
+        /** The ogre spit-roast north of Rantz (Wiki ObjectLocLine 2630,2990). */
+        val SPIT = CoordGrid(2630, 2990, 0)
+        val INGREDIENTS =
+            listOf("potato", "onion", "tomato", "doogleleaves", "equa_leaves", "cabbage")
+    }
+}

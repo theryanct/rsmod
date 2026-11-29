@@ -815,14 +815,12 @@ coords = '0_44_52_19_7'
 npc = 'shipmonk2_c'
 coords = '0_44_52_17_7'
 
-# Animal Magnetism: Ava and the witch in Draynor Manor, Malcolm's ghost at the undead chicken farm, the old crone, the undead trees.
-[[spawn]]
-npc = 'anma_assistant_multi'
-coords = '0_48_52_22_29'
-
+# Animal Magnetism: the witch in Draynor Manor, Malcolm's ghost at the undead chicken farm, the old crone, the undead trees.
+# (Ava, anma_assistant, is spawned on the same tile by generic-shops' npcs.toml with her shop.)
 [[spawn]]
 npc = 'anma_witch_multi'
-coords = '0_48_52_24_38'
+# Wiki map 3101,3370 (inside the manor's north-west room; 3096,3366 was outside the wall).
+coords = '0_48_52_29_42'
 
 [[spawn]]
 npc = 'anma_ghost_farmer_multi'
@@ -2041,10 +2039,10 @@ coords = '0_48_155_15_17'
 npc = 'caveguide1'
 coords = '0_38_51_4_51'
 
-# Underground Pass: Koftik by the camp fire before the bridge (authored spot, Wiki: next to the fire).
+# Underground Pass: Koftik by the camp fire before the bridge (authored spot, Wiki: next to the fire; on the corridor row, the tile south has a wall on its north edge).
 [[spawn]]
 npc = 'caveguide2'
-coords = '0_38_151_17_51'
+coords = '0_38_151_17_52'
 
 # Underground Pass: Koftik before the grid, the stone bridge maze's end and inside Iban's lair (authored spots).
 [[spawn]]

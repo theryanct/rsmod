@@ -163,6 +163,10 @@ constructor(
         setProgress(progress() or bit)
     }
 
+    private fun ProtectedAccess.clearFlag(bit: Int) {
+        setProgress(progress() and bit.inv())
+    }
+
     private fun ProtectedAccess.give(obj: ObjType) {
         invAddOrDrop(objRepo, obj)
     }
@@ -507,18 +511,27 @@ constructor(
             return
         }
         mes("You unlock the door.")
+        // Each pass through the storeroom door starts a new goutweed trip.
+        clearFlag(GOUTWEED_TAKEN)
         passThroughWall(door)
     }
 
     private suspend fun ProtectedAccess.searchCrate() {
+        // Wiki (Eadgar's Ruse quick guide): "You can only get one Goutweed per trip."
+        if (hasFlag(GOUTWEED_TAKEN)) {
+            mes("You've already taken some goutweed this trip.") // Authored (not Wiki).
+            return
+        }
         if (random.of(1, SPOT_ODDS) == 1) {
             mes("A guard spots you and throws a rock!") // Authored (not Wiki): the guard's "!" overhead.
             player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(0, 6))
+            clearFlag(GOUTWEED_TAKEN)
             telejump(STOREROOM_ENTRANCE)
             return
         }
         mesbox("You've found some goutweed!")
         give(ErObjs.goutweed)
+        setFlag(GOUTWEED_TAKEN)
     }
 
     companion object {
@@ -544,6 +557,7 @@ constructor(
         private const val ROBE = 1 shl 9
         private const val ASKED_PETE = 1 shl 10
         private const val PARROT_FLEW = 1 shl 11
+        private const val GOUTWEED_TAKEN = 1 shl 12 // this storeroom trip's goutweed is taken
 
         private const val CHICKENS = 5
         private const val GRAIN = 10
@@ -557,8 +571,11 @@ constructor(
 
         private val CAVE_INSIDE = CoordGrid(2893, 10074, 0)
         private val CAVE_OUTSIDE = CoordGrid(2893, 3671, 0)
-        /** The corridor outside the goutweed room's door (where caught players are sent). */
-        private val STOREROOM_ENTRANCE = CoordGrid(2862, 10092, 0)
+        /**
+         * Outside the locked storeroom door (eadgar_storeroomdoor 2869,10085, south edge): Wiki
+         * guard page, caught players are "thrown out of the storeroom".
+         */
+        private val STOREROOM_ENTRANCE = CoordGrid(2869, 10084, 0)
 
         val EADGARS_RUSE =
             QuestDef(
