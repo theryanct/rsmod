@@ -2985,7 +2985,12 @@ public class ProtectedAccess(
         val modal = player.ui.getModalOrNull(components.mainmodal)
         val input = coroutine.pause(ResumePauseButtonInput::class)
         chatDefaultRestoreInput(player)
-        return resumeWithMainModalProtectedAccess(input.subcomponent.absoluteValue, modal)
+        val picked = resumeWithMainModalProtectedAccess(input.subcomponent.absoluteValue, modal)
+        // Close the menu on pick. Left open, it closes client-side a cycle later, so a caller's
+        // following delay() sees the main modal change and drops protected access: the teleport
+        // (spirit tree, minigame, jewellery, minecart...) silently never happens.
+        ifClose()
+        return picked
     }
 
     /**
