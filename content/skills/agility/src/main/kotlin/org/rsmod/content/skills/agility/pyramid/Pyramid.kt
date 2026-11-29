@@ -22,7 +22,6 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.seq.SeqType
-import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -46,7 +45,6 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
-    private val seqTypes: SeqTypeList,
 ) : PluginScript() {
     private val obstacles by lazy {
         PyramidData.obstacles.associateBy { PyramidLocs.byName.getValue(it.loc).id to it.tile }
@@ -229,7 +227,7 @@ constructor(
     /* Movement */
 
     private suspend fun ProtectedAccess.move(seq: SeqType, animName: String, ticks: Int, end: CoordGrid) {
-        agilityCross(collision, seqTypes, seq, animName, ticks, end)
+        agilityCross(collision, seq, animName, ticks, end)
     }
 
     private fun ProtectedAccess.resolve(target: PyramidTarget): CoordGrid =

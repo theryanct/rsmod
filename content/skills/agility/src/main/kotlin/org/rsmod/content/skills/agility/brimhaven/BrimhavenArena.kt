@@ -36,7 +36,6 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -66,7 +65,6 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
-    private val seqTypes: SeqTypeList,
     private val gameRandom: GameRandom,
 ) : PluginScript() {
     private class Arena {
@@ -389,7 +387,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.move(animName: String, ticks: Int, end: CoordGrid) {
-        agilityCross(collision, seqTypes, BrimhavenSeqs.byName.getValue(animName), animName, ticks, end)
+        agilityCross(collision, BrimhavenSeqs.byName.getValue(animName), animName, ticks, end)
     }
 
     private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)

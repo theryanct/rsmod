@@ -19,7 +19,6 @@ import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
-import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -44,7 +43,6 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
-    private val seqTypes: SeqTypeList,
 ) : PluginScript() {
     /** Player -> (course key, last obstacle step completed in order). */
     private val progress = WeakHashMap<Player, Pair<String, Int>>()
@@ -148,7 +146,7 @@ constructor(
             telejump(end)
             return
         }
-        agilityCross(collision, seqTypes, seq, anim, ticks, end)
+        agilityCross(collision, seq, anim, ticks, end)
     }
 
     private fun ProtectedAccess.isNear(target: Target): Boolean {

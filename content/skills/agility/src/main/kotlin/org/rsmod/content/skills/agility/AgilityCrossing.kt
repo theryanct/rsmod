@@ -6,7 +6,6 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.type.bas.UnpackedBasType
 import org.rsmod.game.type.seq.SeqType
-import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -20,12 +19,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   anim whenever the player walked up to the obstacle (Ryan: walk anim across every obstacle after
  *   the first one).
  * - Other moves (jumps, swings, hurdles) stay one exactmove under the one-shot seq, after an arrive
- *   delay so the approach walk has finished, and the slide ends when the seq does so it never
- *   finishes in a stale pose.
+ *   delay so the approach walk has finished (otherwise the client slides in the walk anim).
  */
 internal suspend fun ProtectedAccess.agilityCross(
     collision: CollisionFlagMap,
-    seqTypes: SeqTypeList,
     seq: SeqType,
     animName: String,
     ticks: Int,
@@ -39,9 +36,7 @@ internal suspend fun ProtectedAccess.agilityCross(
     arriveDelay()
     anim(seq)
     val from = player.coords
-    val seqTicks = seqTypes[seq].tickDuration
-    val moveTicks = if (seqTicks in 1 until ticks) seqTicks else ticks
-    exactMove(from, end, 0, moveTicks * CLIENT_CYCLES_PER_TICK, crossDirection(from, end))
+    exactMove(from, end, 0, ticks * CLIENT_CYCLES_PER_TICK, crossDirection(from, end))
     delay(ticks)
 }
 
