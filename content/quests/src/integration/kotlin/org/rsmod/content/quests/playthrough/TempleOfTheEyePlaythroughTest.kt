@@ -81,7 +81,7 @@ class TempleOfTheEyePlaythroughTest {
     /**
      * Interruption at the tea hand-in: closing at "The Mage of Zamorak takes the strong cup of
      * tea..." keeps the hand-in (the tea is gone, the stage is 40, commitOnClose) without the
-     * teleport; talking to the Mage again offers the one-time Abyss teleport.
+     * teleport; the Mage offers the one-time Abyss teleport again.
      */
     @Test
     fun GameTestState.`temple of the eye close at the tea hand-in`() =
@@ -92,7 +92,8 @@ class TempleOfTheEyePlaythroughTest {
                 useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW), closeAt = CloseAt.Box)
                 expectState(TempleOfTheEye.ABYSS)
                 expectNotCarrying("tote_cup_of_tea_strong")
-                talk(MAGE, options = listOf(HELP_NOW, "Yes."))
+                // His Talk-to is Enter the Abyss's (not loaded here); the amulet use runs the same chat.
+                useOnNpc("tote_amulet", MAGE, options = listOf(HELP_NOW, "Yes."))
                 expectState(TempleOfTheEye.ABYSS)
                 expectNear(ABYSS_ARRIVAL, 3)
             }
