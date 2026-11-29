@@ -3,11 +3,9 @@ package org.rsmod.content.quests.romeojuliet
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onOpNpcU
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -20,15 +18,11 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
-import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.loc.LocType
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -45,16 +39,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The crypt scene is the first user of the cutscene framework: an instance of the R&J crypt
  * (map square 36_72), Romeo walks to Juliet's tomb, Phillipa steps in. If the scene is aborted
  * (e.g. a click during the dialogue) the quest stays at 60 and talking to Romeo replays it.
- * Also here: picking the wild cadava bushes south-east of Varrock (2 -> 1 -> 0 berries).
+ * The wild cadava bushes south-east of Varrock are generic-locs' WildBerryBushes.
  * Not done: drinking the potion at the Apothecary's, the post-quest antique lamp.
  */
 class RomeoAndJuliet
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
-    private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
-    private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
     private val cutscenes: CutsceneRunner,
 ) : PluginScript() {
@@ -83,10 +75,6 @@ constructor(
         with(QuestTalk) { default(npcTypes, RjNpcs.apothecary) { talkApothecary(it) } }
         onHeldOpLabel(objTypes, RjObjs.potion, "Drink") {
             runQuestSection(null, dialogue, "Attempting to drink the potion elsewhere")
-        }
-        for ((index, bush) in RjLocs.bushes.withIndex()) {
-            val next = RjLocs.bushes.getOrNull(index + 1)
-            onLocOpLabel(locTypes, bush, "Pick-from") { pickBerries(it, next) }
         }
     }
 
@@ -331,20 +319,6 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.pickBerries(bush: BoundLocInfo, next: LocType?) {
-        if (next == null) {
-            mes("There are no berries on this bush at the moment.")
-            return
-        }
-        if (inv.isFull()) {
-            mes("You don't have enough inventory space.")
-            return
-        }
-        invAdd(inv, RjObjs.berries)
-        locRepo.change(bush, next, BUSH_RESPAWN_TICKS)
-        mes("You pick some cadava berries.")
-    }
-
     companion object {
         const val STARTED = 10
         const val MESSAGE = 20
@@ -354,7 +328,6 @@ constructor(
         const val COMPLETE = 100
 
         private const val JULIET_HIDDEN = 1
-        private const val BUSH_RESPAWN_TICKS = 100
 
         private const val ROMEO_AFTER_LAWRENCE = "Talking to Romeo after Father Lawrence"
         private const val JULIET_AFTER_LAWRENCE = "Talking to Juliet after Father Lawrence"
@@ -404,16 +377,6 @@ internal object RjNpcs : NpcReferences() {
     val draul = find("draul_leptoc")
     val lawrence = find("father_lawrence")
     val apothecary = find("apothecary")
-}
-
-internal object RjLocs : LocReferences() {
-    /** Wild bush stages, full to empty. */
-    val bushes =
-        listOf(
-            find("fai_varrock_cadavabush_2"),
-            find("fai_varrock_cadavabush_1"),
-            find("fai_varrock_cadavabush_0"),
-        )
 }
 
 internal object RjObjs : ObjReferences() {
