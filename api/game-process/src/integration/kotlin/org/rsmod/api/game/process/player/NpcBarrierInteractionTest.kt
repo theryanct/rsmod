@@ -1,5 +1,6 @@
 package org.rsmod.api.game.process.player
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.constants
 import org.rsmod.api.script.onOpNpc1
@@ -36,9 +37,9 @@ class NpcBarrierInteractionTest {
                 for ((index, label) in LABELS.withIndex()) {
                     player.teleport(STAND)
                     clickOp(npc, index + 1)
-                    advance(ticks = 3)
-                    assertMessageSent("clerk: $label")
-                    assertMessageNotSent(constants.dm_reach)
+                    val seen = advanceCollecting(ticks = 3)
+                    assertTrue("clerk: $label" in seen)
+                    assertFalse(constants.dm_reach in seen)
                     assertEquals(STAND, player.coords)
                 }
             } finally {
@@ -55,9 +56,9 @@ class NpcBarrierInteractionTest {
             val npc = spawnNpc(CLERK, clerk)
             player.teleport(STAND)
             player.opNpc2(npc)
-            advance(ticks = 5)
-            assertMessageNotSent("clerk: Trade")
-            assertMessageSent(constants.dm_reach)
+            val seen = advanceCollecting(ticks = 5)
+            assertFalse("clerk: Trade" in seen)
+            assertTrue(constants.dm_reach in seen)
         }
     }
 
@@ -74,13 +75,23 @@ class NpcBarrierInteractionTest {
             try {
                 player.teleport(STAND)
                 player.opNpc2(npc)
-                advance(ticks = 5)
-                assertMessageNotSent("clerk: Trade")
-                assertMessageSent(constants.dm_reach)
+                val seen = advanceCollecting(ticks = 5)
+                assertFalse("clerk: Trade" in seen)
+                assertTrue(constants.dm_reach in seen)
             } finally {
                 NpcBarrierRules.remove(clerk.id)
             }
         }
+    }
+
+    /** The game messages of the next [ticks] ticks (the capture client keeps one tick's). */
+    private fun GameTestScope.advanceCollecting(ticks: Int): List<String> {
+        val seen = ArrayList<String>()
+        repeat(ticks) {
+            advance()
+            seen += client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return seen
     }
 
     private fun GameTestScope.buildCounter(flags: CollisionFlagMap) {
