@@ -313,7 +313,8 @@ constructor(
                             mapOf(
                                 "If the input is 11:" to { answer == RIDDLE_ANSWER },
                                 "If the input is any other number:" to { answer != RIDDLE_ANSWER },
-                            )
+                            ),
+                        rewrites = { it.replace("[number]", answer.toString()) },
                     )
                 runQuestSection(npc, dialogue, "Talking to Traiborn after seeing all three riddles", hooks)
                 if (answer == RIDDLE_ANSWER) setState(RIDDLE)

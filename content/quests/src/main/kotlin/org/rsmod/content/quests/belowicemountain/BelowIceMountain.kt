@@ -281,9 +281,37 @@ constructor(
             else -> runQuestSection(npc, dialogue, BURNTOF_AGAIN, hooks)
         }
         if (gave) {
-            runQuestSection(npc, dialogue, "Rock, paper, scissors", hooks, speakers)
+            runQuestSection(npc, dialogue, "Rock, paper, scissors", rpsHooks(), speakers)
             setRecruit(burntof, RECRUITED)
         }
+    }
+
+    /**
+     * Burntof's best of three: the transcript's "[chosen sign]", "[losing sign]" (what the
+     * player's sign beats; Burntof claims it) and "[sign that gets beaten by Burntof's]".
+     */
+    private fun rpsHooks(): SimpleQuestHooks {
+        var chosen = "rock"
+        fun beats(sign: String) =
+            when (sign) {
+                "rock" -> "scissors"
+                "scissors" -> "paper"
+                else -> "rock"
+            }
+        return SimpleQuestHooks(
+            options =
+                mapOf(
+                    "Rock." to { chosen = "rock" },
+                    "Paper." to { chosen = "paper" },
+                    "Scissors." to { chosen = "scissors" },
+                ),
+            rewrites = {
+                it.replace("[chosen sign]", chosen)
+                    .replace("[losing sign]", beats(chosen))
+                    .replace("[sign that gets beaten by Burntof's]", beats(beats(chosen)))
+                    .replace("[winning sign]", beats(chosen))
+            },
+        )
     }
 
     /* Marley and the Blue Moon Inn cook */

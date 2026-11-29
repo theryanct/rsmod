@@ -342,12 +342,21 @@ constructor(
         }
     }
 
+    /** Drezel's "I need [1-50] more." as the essence still to bring. */
+    private fun ProtectedAccess.essenceLeft(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            rewrites = {
+                val left = (ESSENCE_NEEDED - player.vars[PipVarps.essence]).coerceAtLeast(0)
+                it.replace("[1-50]", left.toString())
+            }
+        )
+
     private suspend fun ProtectedAccess.deliverEssence(npc: Npc) {
         val have = PipObjs.essences.sumOf { invTotal(inv, it) }
         if (have == 0) {
             val noted = PipObjs.noted_essences.any { carries(it) }
             val section = if (noted) "Bringing Drezel noted essence" else DREZEL_ESSENCE_WAIT
-            runQuestSection(npc, dialogue, section)
+            runQuestSection(npc, dialogue, section, essenceLeft())
             return
         }
         val delivered = player.vars[PipVarps.essence]
@@ -360,8 +369,7 @@ constructor(
         }
         VarPlayerIntMapSetter.set(player, PipVarps.essence, total)
         if (total < ESSENCE_NEEDED) {
-            runQuestSection(npc, dialogue, "Bringing Drezel essence")
-            mes("Drezel still needs ${ESSENCE_NEEDED - total} essence.")
+            runQuestSection(npc, dialogue, "Bringing Drezel essence", essenceLeft())
             return
         }
         runQuestSection(npc, dialogue, "Giving Drezel the last of the essence")
