@@ -185,3 +185,8 @@ shortcut	sophanem_agility_stone_river	79	5	human_steppingstonejump	4	3264,2817,0
 shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder	4	2545,3031,0	2548,3031,0	varp:itwatchtower>=13:Watchtower
 # Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
 shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2488,2898,0	2486,2898,0	varp:dragonquest>=10:Dragon Slayer I
+# Crabclaw Caves (The Depths of Despair; Wiki 18, 0 xp): the stepping stones (1704 and 1706,9800, over water
+# 1703-1707) and the two rock climbs (1688,9801 to the tunnel entrance; 1687,9755 into the chest cave).
+shortcut	hosidiusquest_stone	18	0	human_steppingstonejump	3	1708,9800,0	1702,9800,0
+shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
+shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0

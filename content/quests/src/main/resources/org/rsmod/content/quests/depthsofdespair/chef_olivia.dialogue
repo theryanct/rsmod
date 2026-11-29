@@ -1,0 +1,13 @@
+# Generated from the OSRS Wiki page "Transcript:Chef Olivia" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before starting The Depths of Despair
+1	line	Chef Olivia	Sorry, I can't stop to talk.
+1	action	end
+0	section	After completing The Depths of Despair
+1	line	Chef Olivia	Thank you for bringing Artur home safe.
+1	action	end
+0	section	After completing A Kingdom Divided
+1	line	Player	Hello.
+1	line	Chef Olivia	Hello there. It's sad not having Artur around anymore, not to mention the awful business with his father. I hope he's coping okay with that.
+1	line	Player	I'm sure he'll be fine.
+1	action	end

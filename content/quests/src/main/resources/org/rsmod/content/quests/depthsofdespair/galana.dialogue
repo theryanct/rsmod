@@ -1,0 +1,9 @@
+# Generated from the OSRS Wiki page "Transcript:Galana" by tools/quests/transcript_to_dialogue.py
+0	section	Before The Depths of Despair
+1	line	Galana	No time to talk I'm afraid.
+1	action	end
+0	section	After The Depths of Despair
+1	line	Player	Could you remind me where I can find that book on the Accord?
+1	line	Galana	Try the [top/middle/bottom] floor, [north/south] [eastern/western] bay.
+1	line	Player	Thank you.
+1	action	end

@@ -1,0 +1,7 @@
+# Generated from the OSRS Wiki page "Transcript:Lunch by the Lancalliums" by tools/quests/transcript_to_dialogue.py
+0	section	Inspecting
+1	line	Player	This looks like one of the pages to Kharedst's Memoirs. Maybe I should try adding it to the book.
+1	action	end
+0	section	Using it on Kharedst's memoirs
+1	box	You add an entry to Kharedst's Memoirs.
+1	action	end
