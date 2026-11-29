@@ -146,6 +146,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         val left = BARS.filter { signed() and it.bit == 0 }.joinToString(", ") { it.name }
         val signedText = done.ifEmpty { "none yet" }
         val leftText = left.ifEmpty { "none - back to the Barbarian Outpost!" }
+        // authored: Barcrawl card summary, the card interface is not in the transcript
         mesbox("The official Alfred Grimhand Barcrawl. Signed: $signedText. Still to visit: $leftText.")
     }
 

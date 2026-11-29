@@ -74,6 +74,7 @@ internal object VeosTravel {
         val first = if (inKourend) "Port Sarim" else "Port Piscarilius"
         var picked: String? = null
         startDialogue {
+            // authored: Veos boat destinations, not in the quest transcript
             picked = choice3(first, first, "Land's End", "Land's End", "Nowhere, thanks.", null)
         }
         destination(picked)?.let { sail(it) }

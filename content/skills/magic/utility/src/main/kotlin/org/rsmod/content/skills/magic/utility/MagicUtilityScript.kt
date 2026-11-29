@@ -26,6 +26,7 @@ import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
+import org.rsmod.content.skills.magic.utility.BonesHooks.castDone
 import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
@@ -48,7 +49,7 @@ private val logger = InlineLogger()
  * - City teleports (wiki landing tiles).
  * - Low / high alchemy: 40% / 60% of the item's value in coins.
  * - Superheat item: ore -> bar (wiki smithing levels and xp; iron becomes steel with 2 coal).
- * - Bones to bananas, Lvl-1 (sapphire) .. Lvl-7 (zenyte) enchant.
+ * - Bones to bananas / peaches (peaches once unlocked at the Mage Training Arena), Lvl-1 (sapphire) .. Lvl-7 (zenyte) enchant.
  * - Telekinetic Grab on a ground item (spell-on-obj via [OpObjTEvent]): within 10 tiles and in
  *   line of sight, projectile to the item, then it is taken into the inventory if still there.
  */
@@ -81,7 +82,8 @@ constructor(
         onItem(MagicUtilityComponents.enchant_5) { slot -> enchantHigh(slot, level = 5) }
         onItem(MagicUtilityComponents.enchant_6) { slot -> enchantHigh(slot, level = 6) }
         onItem(MagicUtilityComponents.enchant_7) { slot -> enchantHigh(slot, level = 7) }
-        onIfOverlayButton(MagicUtilityComponents.bones_bananas) { launch(player) { bonesToBananas() } }
+        onIfOverlayButton(MagicUtilityComponents.bones_bananas) { launch(player) { bonesToFruit(peaches = false) } }
+        onIfOverlayButton(MagicUtilityComponents.bones_peaches) { launch(player) { bonesToFruit(peaches = true) } } // Authored
         onEvent<OpObjTEvent> {
             if (component.isType(MagicUtilityComponents.telegrab)) {
                 val target = obj
@@ -323,19 +325,39 @@ constructor(
         delay(3)
     }
 
-    private suspend fun ProtectedAccess.bonesToBananas() {
-        val bones = invTotal(inv, MagicUtilityObjs.bones)
-        if (bones <= 0) {
+    // Authored: one body for both spells, plus BonesHooks (minigame bones worth 1-4 fruit each).
+    private suspend fun ProtectedAccess.bonesToFruit(peaches: Boolean) {
+        if (peaches && vars[MagicUtilityVarbits.bones_to_peaches] == 0) {
+            // Authored (not Wiki): the spell is bought from the Mage Training Arena's Rewards Guardian.
+            mes("You need to unlock this spell at the Mage Training Arena.")
+            return
+        }
+        // Each kind of bones held and the fruit one of them becomes.
+        val held = LinkedHashMap<ObjType, Int>()
+        var fruit = 0
+        for (obj in inv.objs) {
+            if (obj == null) continue
+            val type = objTypes[obj]
+            val each = if (type.id == MagicUtilityObjs.bones.id) 1 else BonesHooks.fruitFor(type) ?: continue
+            held[type] = (held[type] ?: 0) + obj.count
+            fruit += each * obj.count
+        }
+        if (held.isEmpty()) {
             mes("You aren't holding any bones!")
             return
         }
-        val spell = cast(MagicUtilitySpells.bones_bananas) ?: return
+        val spell = cast(if (peaches) MagicUtilitySpells.bones_peaches else MagicUtilitySpells.bones_bananas) ?: return
         anim(MagicUtilitySeqs.bones_bananas)
         spotanim(MagicUtilitySpots.bones_bananas, height = 92)
-        // Each bones slot becomes a banana slot, so the inventory always has room.
-        invDel(inv, MagicUtilityObjs.bones, bones)
-        invAdd(inv, MagicUtilityObjs.banana, bones)
+        for ((type, count) in held) {
+            invDel(inv, type, count)
+        }
+        // Fruit doesn't stack: what doesn't fit in the freed (and empty) slots is lost (the Wiki's
+        // Creature Graveyard strategies, e.g. 13 bones always make a full inventory).
+        val made = fruit.coerceAtMost(inv.freeSpace())
+        invAdd(inv, if (peaches) MagicUtilityObjs.peach else MagicUtilityObjs.banana, made)
         magicXp(spell)
+        castDone(made, peaches)
         delay(2)
     }
 

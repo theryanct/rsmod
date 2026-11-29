@@ -1,0 +1,126 @@
+# Generated from the OSRS Wiki page "Transcript:Aggie" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Aggie	What can I help you with?
+1	select	Select an Option
+1	option	What could you make for me?
+2	line	Player	What could you make for me?
+2	line	Aggie	I mostly just make what I find pretty. I sometimes make dye for the women's clothes to brighten the place up. I can make red, yellow and blue dyes. If you'd like some, just bring me the appropriate ingredients.
+2	select	Select an Option
+2	option	What do you need to make red dye?
+3	line	Player	What do you need to make red dye?
+3	line	Aggie	3 lots of redberries and 5 coins to you.
+3	select	Select an Option
+3	option	Okay, make me some red dye please.
+4	line	Player	Okay, make me some red dye please.
+4	cond	If the player doesn't have redberries:
+5	box	You don't have enough berries to make the red dye.
+5	action	end
+4	action	The player receives red dye.
+4	action	end
+3	option	I don't think I have all the ingredients yet.
+4	line	Player	I don't think I have all the ingredients yet.
+4	line	Aggie	You know what you need to get, now come back when you have them. Goodbye for now.
+4	action	end
+3	option	I can do without dye at that price.
+4	line	Player	I can do without dye at that price.
+4	line	Aggie	That's your choice, but I would think you have killed for less. I can see it in your eyes.
+4	action	end
+3	option	Where do I get redberries?
+4	line	Player	Where do I get redberries?
+4	line	Aggie	I pick mine from the woods south of Varrock. The food shop in Port Sarim sometimes has some as well.
+4	select	Select an Option
+4	option	What other colours can you make?
+5	line	Player	What other colours can you make?
+5	line	Aggie	Red, yellow and blue. Which one would you like?
+5	action	previous
+4	option	Thanks
+5	line	Player	Thanks.
+5	line	Aggie	You're welcome!
+5	action	end
+3	option	What other colours can you make?
+4	action	above
+2	option	What do you need to make yellow dye?
+3	line	Player	What do you need to make yellow dye?
+3	line	Aggie	Yellow is a strange colour to get, comes from onion skins. I need 2 onions and 5 coins to make yellow dye.
+3	select	Select an Option
+3	option	Okay, make me some yellow dye please.
+4	line	Player	Okay, make me some yellow dye please.
+4	cond	If the player doesn't have enough onions:
+5	box	You don't have enough onions to make the yellow dye.
+5	action	end
+4	action	The player receives yellow dye.
+4	action	end
+3	option	I don't think I have all the ingredients yet.
+4	action	above
+3	option	I can do without dye at that price.
+4	action	above
+3	option	Where do I get onions?
+4	line	Player	Where do I get onions?
+4	line	Aggie	There are some onions growing on a farm to the East of here, next to the sheep field.
+4	select	Select an Option
+4	option	What other colours can you make?
+5	action	above
+4	option	Thanks
+5	action	above
+3	option	What other colours can you make?
+4	action	above
+2	option	What do you need to make blue dye?
+3	line	Player	What do you need to make blue dye?
+3	line	Aggie	2 woad leaves and 5 coins to you.
+3	select	Select an Option
+3	option	Okay, make me some blue dye please.
+4	line	Player	Okay, make me some blue dye please.
+4	cond	If the player doesn't have woad leaves:
+5	box	You don't have enough woad leaves to make the blue dye.
+4	action	The player receives blue dye.
+4	action	end
+3	option	I don't think I have all the ingredients yet.
+4	action	above
+3	option	I can do without dye at that price.
+4	action	above
+3	option	Where do I get woad leaves?
+4	line	Aggie	Woad leaves are fairly hard to find. My other customers tell me the chief gardener in Falador grows them.
+4	select	Select an Option
+4	option	What other colours can you make?
+5	action	above
+4	option	Thanks
+5	action	above
+3	option	What other colours can you make?
+4	action	above
+2	option	No thanks, I am happy the colour I am.
+3	line	Player	No thanks, I am happy the colour I am.
+3	line	Aggie	You are easily pleased with yourself then. When you need dyes, come to me.
+3	action	end
+1	option	Cool, do you turn people into frogs?
+2	line	Player	Cool, do you turn people into frogs?
+2	line	Aggie	Oh, not for years, but if you meet a talking chicken, you have probably met the professor in the manor north of here. A few years ago it was flying fish. That machine is a menace.
+2	action	end
+1	option	You mad old witch, you can't help me.
+2	line	Player	You mad old witch, you can't help me.
+2	cond	If the player is carrying 21-100 coins:
+3	line	Aggie	Oh, you like to call a witch names do you?
+3	box	Aggie waves her hands about, and you seem to be five coins poorer.
+3	line	Aggie	That's a fine for insulting a witch. You should learn some respect.
+3	action	end
+2	cond	If the player is carrying 101 or more coins:
+3	line	Aggie	Oh, you like to call a witch names do you?
+3	box	Aggie waves her hands about, and you seem to be 20 coins poorer.
+3	line	Aggie	That's a fine for insulting a witch. You should learn some respect.
+3	action	end
+2	cond	If the player is carrying a pot of flour:
+3	line	Aggie	Oh, you like to call a witch names do you?
+3	box	Aggie waves her hands about, and you seem to have a pot of flour less.
+3	line	Aggie	Thank you for your kind present of some flour. I am sure you never meant to insult me.
+3	action	end
+2	line	Aggie	You should be careful about insulting a witch. You never know what shape you could wake up in.
+2	action	end
+1	option	Can you make dyes for me please?
+2	line	Player	Can you make dyes for me please?
+2	line	Aggie	What sort of dye would you like? Red, yellow or blue?
+2	select	Select an Option
+2	option	What do you need to make red dye?
+3	action	above
+2	option	What do you need to make yellow dye?
+3	action	above
+2	option	What do you need to make blue dye?
+3	action	above

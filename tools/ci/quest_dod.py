@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Quest Definition of Done table for the nightly report (text only; no cache data).
+
+Per quest in QuestList.kt:
+  playthrough  an integration test mentions the quest constant, and all its tests pass
+  relog        one of those tests uses a relog() step
+  transcript   no ERROR rows from tools/quest-check/transcript_diff.py for the quest package
+  questcheck   no ERROR rows from tools/quest-check/quest_check.py (static half) for the package
+  done         all four
+
+Inputs (run after integ_summary.py): .data/integ/integ-results.tsv, .data/integ/transcript.tsv
+(transcript_diff --out), .data/quest-check/static.tsv (quest_check.py).
+Writes .data/integ/quest-dod.tsv and appends a summary to summary.txt and $GITHUB_STEP_SUMMARY.
+REPORT-ONLY: always exits 0 (Ryan 2026-11-29: build-failing once the backfill is done).
+"""
+import csv
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+INTEG = os.path.join(ROOT, ".data", "integ")
+QUEST_LIST = os.path.join(
+    ROOT, "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/QuestList.kt"
+)
+IMPORT = re.compile(r"^import org\.rsmod\.content\.quests\.([a-z0-9_]+)\.[A-Za-z0-9_]+\.Companion\.([A-Z0-9_]+)\s*$", re.M)
+
+
+def read_tsv(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = [l for l in f if not l.startswith("#")]
+    return list(csv.DictReader(lines, delimiter="\t"))
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def errors_by_package(rows):
+    counts = {}
+    for r in rows or []:
+        if (r.get("level") or "").upper() != "ERROR":
+            continue
+        pkg = (r.get("location") or "").split("/", 1)[0].strip()
+        if pkg:
+            counts[pkg] = counts.get(pkg, 0) + 1
+    return counts
+
+
+def main():
+    text = open(QUEST_LIST, encoding="utf-8").read()
+    quests = sorted(set(IMPORT.findall(text)), key=lambda t: t[1])
+
+    sources = {}
+    for path in glob.glob(os.path.join(ROOT, "content", "**", "src", "integration", "**", "*.kt"), recursive=True):
+        sources[os.path.basename(path)[:-3]] = open(path, encoding="utf-8", errors="replace").read()
+
+    results = read_tsv(os.path.join(INTEG, "integ-results.tsv")) or []
+    rank = {"pass": 0, "skip": 1, "fail": 2, "error": 3}
+    worst = {}
+    for r in results:
+        cls, st = r["class"], r["status"]
+        if cls not in worst or rank.get(st, 3) > rank.get(worst[cls], 3):
+            worst[cls] = st
+
+    transcript = read_tsv(os.path.join(INTEG, "transcript.tsv"))
+    static = read_tsv(os.path.join(ROOT, ".data", "quest-check", "static.tsv"))
+    t_err = errors_by_package(transcript)
+    q_err = errors_by_package(static)
+
+    # Auto-relog (world): every playthrough relogs after each state change unless the quest is
+    # listed in the shrink-only baseline.
+    auto_path = os.path.join(ROOT, "content/quests/src/integration/resources/auto-relog-baseline.txt")
+    auto_relog = None
+    if os.path.exists(auto_path):
+        with open(auto_path, encoding="utf-8") as f:
+            auto_relog = {norm(l) for l in f if l.strip() and not l.startswith("#")}
+
+    def excluded(const, pkg):
+        return norm(const) in auto_relog or norm(pkg) in auto_relog
+
+    rows = []
+    for pkg, const in quests:
+        word = re.compile(r"\b" + re.escape(const) + r"\b")
+        classes = [c for c, src in sources.items() if word.search(src)]
+        statuses = [worst[c] for c in classes if c in worst]
+        if not classes:
+            play = "missing"
+        elif not statuses:
+            play = "not-run"
+        else:
+            play = max(statuses, key=lambda s: rank.get(s, 3))
+        if any("relog()" in sources[c] for c in classes):
+            relog = "yes"
+        elif auto_relog is not None and classes and not excluded(const, pkg):
+            # PlaythroughRunner auto-relogs after every state change (world, 2026-11-29).
+            relog = "yes"
+        else:
+            relog = "no"
+        tr = "n/a" if transcript is None else str(t_err.get(pkg, 0))
+        qc = "n/a" if static is None else str(q_err.get(pkg, 0))
+        done = play == "pass" and relog == "yes" and tr == "0" and qc == "0"
+        rows.append((const, pkg, play, relog, tr, qc, "yes" if done else "no"))
+
+    os.makedirs(INTEG, exist_ok=True)
+    with open(os.path.join(INTEG, "quest-dod.tsv"), "w", encoding="utf-8") as f:
+        f.write("quest\tpackage\tplaythrough\trelog\ttranscript_errors\tquestcheck_errors\tdone\n")
+        for r in rows:
+            f.write("\t".join(r) + "\n")
+
+    n = len(rows)
+    def count(pred):
+        return sum(1 for r in rows if pred(r))
+    summary = (
+        f"QUEST DoD (report-only): {count(lambda r: r[6] == 'yes')}/{n} done | "
+        f"playthrough pass {count(lambda r: r[2] == 'pass')}/{n} | relog {count(lambda r: r[3] == 'yes')}/{n} | "
+        f"transcript clean {count(lambda r: r[4] == '0')}/{n} | questcheck clean {count(lambda r: r[5] == '0')}/{n}\n"
+    )
+    sys.stdout.write(summary)
+    with open(os.path.join(INTEG, "summary.txt"), "a", encoding="utf-8") as f:
+        f.write("\n" + summary)
+    step = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step:
+        with open(step, "a", encoding="utf-8") as f:
+            f.write("\n### Quest Definition of Done (report-only)\n\n" + summary + "\n")
+            f.write("| quest | playthrough | relog | transcript ERR | questcheck ERR | done |\n|---|---|---|---|---|---|\n")
+            for r in rows:
+                f.write(f"| {r[0]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |\n")
+
+
+if __name__ == "__main__":
+    main()

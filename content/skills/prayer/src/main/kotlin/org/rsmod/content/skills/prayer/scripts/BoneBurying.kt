@@ -3,12 +3,14 @@ package org.rsmod.content.skills.prayer.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isHeldOpBound
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.skills.prayer.configs.BoneXp
 import org.rsmod.content.skills.prayer.configs.prayer_seqs
 import org.rsmod.game.MapClock
@@ -20,6 +22,9 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 // Bury (bones) and Scatter (demonic ashes). Out of scope: Ectofuntus, bonecrusher, ash sanctifier.
+// Barbarian pyre bonus (Wiki "Chewed bones"): after Barbarian Training's Firemaking lessons
+// (`brut_craft_ship` 3), each pyre ship burnt with chewed bones stores bonus bones
+// (`brut_prayer_total`); each bone buried while any are stored gives 3x xp and uses one.
 class BoneBurying
 @Inject
 constructor(private val objTypes: ObjTypeList, private val mapClock: MapClock) :
@@ -76,8 +81,21 @@ constructor(private val objTypes: ObjTypeList, private val mapClock: MapClock) :
         anim(prayer_seqs.human_pickupfloor)
         soundSynth(bury_sound)
         // Base Wiki xp; the server-wide prayer xp multiplier is applied in `statAdvance`.
-        statAdvance(stats.prayer, xp)
+        val bonus = barbarianBonus()
+        statAdvance(stats.prayer, if (bonus) xp * BARBARIAN_MULTIPLIER else xp)
         mes("You bury the bones.")
+        if (bonus) {
+            mes("You gain extra prayer experience as the ancestral barbarian spirits watch over you.")
+        }
+    }
+
+    /** Uses one stored barbarian bonus bone, if the player has one. */
+    private fun ProtectedAccess.barbarianBonus(): Boolean {
+        if (player.vars[BarbarianPrayerVarBits.craft_ship] < FIREMAKING_REPORTED) return false
+        val stored = player.vars[BarbarianPrayerVarBits.prayer_total]
+        if (stored <= 0) return false
+        VarPlayerIntMapSetter.set(player, BarbarianPrayerVarBits.prayer_total, stored - 1)
+        return true
     }
 
     private fun ProtectedAccess.scatter(
@@ -106,5 +124,15 @@ constructor(private val objTypes: ObjTypeList, private val mapClock: MapClock) :
         /** Synth 2738 (bury bones) has no symbol name in the rev 233 symbol dump. */
         val bury_sound = SynthType(internalId = 2738, internalName = "bury_bones")
 
+        /** Wiki "Chewed bones": "a 3x experience bonus to the next few bones buried". */
+        const val BARBARIAN_MULTIPLIER = 3.0
+        const val FIREMAKING_REPORTED = 3
+
     }
+}
+
+/** Barbarian Training (cache varbits; content/quests barbariantraining). */
+internal object BarbarianPrayerVarBits : VarBitReferences() {
+    val craft_ship = find("brut_craft_ship")
+    val prayer_total = find("brut_prayer_total")
 }

@@ -256,7 +256,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkMalcolm(npc: Npc) {
         if (invTotal(worn, AmObjs.ghostspeak) == 0 && invTotal(worn, AmObjs.ghostspeak_e) == 0) {
-            startDialogue(npc) { chatNpc(sad, "Woooo wooo woooo...") }
+            startDialogue(npc) { chatNpc(sad, "Woo woo!") }
             return
         }
         when (state) {
@@ -297,7 +297,7 @@ constructor(
                 }
             }
             0,
-            STARTED -> startDialogue(npc) { chatNpc(neutral, "Talk to my wife, not me.") }
+            STARTED -> startDialogue(npc) { chatNpc(neutral, "Talk to my wife and I'll think about it.") }
             else -> sellChickens(npc)
         }
     }
@@ -355,6 +355,7 @@ constructor(
     private suspend fun ProtectedAccess.talkWitch(npc: Npc) {
         val bars = invTotal(inv, AmObjs.iron_bar)
         when {
+            // authored: fallback line, the Wiki transcript has none
             state < BOTH_CHICKENS -> startDialogue(npc) { chatNpc(neutral, "Shoo, I'm busy.") }
             state == BOTH_CHICKENS && bars == 0 ->
                 runQuestSection(npc, dialogue, "Talking to the Witch again without iron bars")

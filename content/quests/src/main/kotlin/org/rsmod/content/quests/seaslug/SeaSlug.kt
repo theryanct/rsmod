@@ -126,6 +126,7 @@ constructor(
             }
             COMPLETE ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "Thank you again for bringing my family home safely.")
                 }
             else -> runQuestSection(npc, dialogue, "Talking to Caroline again")
@@ -134,7 +135,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkHolgartLand(npc: Npc) {
         if (state == 0) {
-            startDialogue(npc) { chatNpc(neutral, "Hello m'hearty. I've a boat to mend.") }
+            startDialogue(npc) { chatNpc(neutral, "Hello m'hearty.") }
             return
         }
         if (state < BOAT_FIXED) {

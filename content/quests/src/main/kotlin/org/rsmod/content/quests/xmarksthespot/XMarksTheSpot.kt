@@ -153,6 +153,7 @@ constructor(
             state in 1..4 -> runQuestSection(npc, dialogue, HELP_SECTIONS[state - 1], hooks)
             else ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "There's always more treasure to be found, friend.")
                 }
         }

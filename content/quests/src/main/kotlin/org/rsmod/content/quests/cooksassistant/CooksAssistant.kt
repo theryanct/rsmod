@@ -51,6 +51,7 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
                 1 ->
                     QuestDialogueRunner(hooks)
                         .run(this, dialogue.section("Talking to the Cook again"))
+                // authored: fallback line, the Wiki transcript has none
                 else -> chatNpc(happy, "Thanks for your help, the Duke enjoyed his cake!")
             }
         }

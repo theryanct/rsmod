@@ -1,0 +1,142 @@
+# Generated from the OSRS Wiki page "Transcript:Otto Godblessed" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	cond	If the player has not completed Barbarian Training:
+2	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+2	action	continue
+1	cond	If the player has completed Barbarian Training:
+2	line	Otto Godblessed	Welcome back, friend of the spirits. I am humbled in your presence. You are no longer the apprentice, but the master. Seek to inspire all with your daring deeds and legendary feats.
+2	action	continue
+1	select	Select an Option
+1	option	Let's talk about my training.
+2	action	The player talks to Otto about their progress.
+1	option	Do you have anything for me?
+2	line	Player	Do you have anything for me?
+2	line	Otto Godblessed	I see you have free space and no way to record any information you may recover from the caverns. Please take this book as a record of your researches.
+2	action	
+2	line	Player	What kind of information are you thinking of?
+2	line	Otto Godblessed	Those who have previously entered the cavern have not all returned. Some of them seemed intent upon research and discovery as much as loot and daring deeds.
+2	line	Otto Godblessed	It would be a shame if you were to recover any of their notes and be unable to record them handily. I hope the new book will give you space for such discoveries.
+2	action	initial
+1	option	Can you help me with hastae?
+2	line	Player	Can you help me with hastae?
+2	line	Otto Godblessed	Perhaps. What do you need?
+2	select	Select an Option
+2	option	Can you forge anything from this broken-looking hasta?
+3	line	Player	Can you forge anything from this broken-looking hasta?
+3	cond	If the player has not completed the Smithing portion of Barbarian Training:
+4	line	Otto Godblessed	Yes, I can work with this, but remember, you cannot comprehend how to wield a hasta until you have learned to create one by following my teachings.
+4	box	~ WARNING ~ You do not have the requirements to wield a hasta!
+4	select	Do you wish to make a dragon hasta?
+5	option	Yes
+6	action	The player watches Otto smith on an anvil.
+6	box	Otto has created a dragon hasta.
+6	action	end
+5	option	No
+6	line	Player	Actually, forget it.
+6	line	Otto Godblessed	As you wish.
+6	action	end
+3	cond	If the player has completed the Smithing portion of Barbarian Training:
+4	line	Otto Godblessed	Yes, I can work with this.
+4	select	Do you wish to make a dragon hasta?
+4	option	Yes.
+5	action	The player watches Otto smith on an anvil.
+5	box	Otto has created a dragon hasta.
+5	action	end
+4	option	No.
+5	line	Player	Actually, forget I asked.
+5	line	Otto Godblessed	As you wish.
+5	action	end
+2	option	Can you convert Zamorakian spears into hastae?
+3	line	Player	Can you convert Zamorakian spears into hastae?
+3	line	Otto Godblessed	Yes, I can convert a Zamorakian spear into a hasta. The spirits require me to request 300,000 coins from you for this service.
+3	cond	If the player does not have at least 300,000 coins:
+4	line	Player	I can't afford that. Maybe another time.
+4	action	end
+3	cond	If the player has at least 300,000 coins:
+4	select	Do you wish to convert your spear?
+4	option	Yes
+5	action	The player watches Otto smith on an anvil.
+5	box	Otto has converted your spear into a hasta.
+5	action	end
+4	option	No
+5	line	Player	Actually, forget it.
+5	line	Otto Godblessed	As you wish.
+5	action	end
+2	option	Can you convert Zamorakian hastae into spears?
+3	line	Player	Can you convert Zamorakian hastae into spears?
+3	line	Otto Godblessed	Yes, I can convert a Zamorakian hasta into a spear. I do not charge for this service.
+3	select	Do you wish to convert your hasta?
+3	option	Yes.
+4	action	The player watches Otto smith on an anvil.
+4	box	Otto has converted your hasta into a spear.
+4	action	end
+3	option	No.
+4	line	Player	Actually, forget I asked.
+4	line	Otto Godblessed	As you wish.
+4	action	end
+2	option	Actually, forget it.
+3	line	Player	Actually, forget it.
+3	line	Otto Godblessed	As you wish.
+3	action	end
+1	option	I'd like to smash my pots when planting trees again.
+2	line	Player	I'd like to smash my pots when planting trees again.
+2	line	Otto Godblessed	Consider it done.
+2	action	initial
+1	option	I'd like to be calmer and not smash my pots.
+2	line	Player	I'd like to be calmer and not smash my pots.
+2	line	Otto Godblessed	Consider it done.
+2	action	initial
+1	option	Could you tell me more of these spirits you continually refer to?
+2	line	Player	Could you tell me more of these spirits you continually refer to?
+2	line	Otto Godblessed	Certainly, though it is quite simple - they are the barbarians of the past who have died in the passing of the years. There are three categories which learned sages claim may describe all spirits encountered.
+2	line	Otto Godblessed	The majority are at peace, having died with their ambitions sated, even if this ambition was as simple as a glorious death. They can contact those in our world in order to spur us on to glory.
+2	line	Otto Godblessed	Of course, they cannot or will not contact all inhabitants of these lands, for not all are worthy.
+2	line	Player	So those are the spirits who give us guidance. What of the other sorts?
+2	line	Otto Godblessed	A second category of spirit is made up of those who are not yet at peace. However, all that is needed is for their mortal remains to be laid to rest and they will join the peaceful majority.
+2	line	Player	I can see the pyres serve this purpose. The final category is also restless?
+2	line	Otto Godblessed	Alas, there is a small minority who will never be at rest. These have been slain in moments of insanity by their brothers or by adventurers.
+2	line	Otto Godblessed	They are not at rest and will attack those they blame for their tortured state. They are not known, however, for being able to determine this blame with any great accuracy, so should be considered dangerous to all.
+2	line	Player	Thank you Otto. It makes a bit more sense now.
+2	action	initial
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Treasure Trails
+0	section	Medium
+0	section	Getting the challenge
+1	line	Otto Godblessed	I have further training for you.
+1	box	Otto has given you a challenge scroll!
+1	action	end
+0	section	Solving the challenge
+1	line	Otto Godblessed	Please enter the answer to the question.
+1	cond	If the answer was incorrect:
+2	line	Otto Godblessed	Wrong! Focus your thoughts.
+2	action	end
+1	cond	If the answer was correct:
+2	line	Otto Godblessed	Correct, you've completed this part of your training.
+2	cond	If the player gets another clue:
+3	box	Otto has given you another clue scroll!
+3	action	end
+2	cond	If the player gets a casket:
+3	box	You've obtained a casket!
+3	action	end
+0	section	Hard
+0	section	Getting the challenge
+1	line	Otto Godblessed	Ah! Here you go!
+1	line	Player	What?
+1	line	Otto Godblessed	I need you to answer this for me.
+1	box	Otto Godblessed has given you a challenge scroll!
+1	action	end
+0	section	Solving the challenge
+1	line	Otto Godblessed	Please tell me your answer.
+1	cond	If the answer was incorrect:
+2	line	Otto Godblessed	Nope, Go check again!
+2	action	end
+1	cond	If the answer was correct:
+2	line	Otto Godblessed	Spot on!
+2	cond	If the player gets another clue:
+3	box	Otto Godblessed has given you another clue scroll!
+3	action	end
+2	cond	If the player gets a casket:
+3	box	You've obtained a casket!
+3	action	end

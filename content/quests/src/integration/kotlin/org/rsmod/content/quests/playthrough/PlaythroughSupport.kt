@@ -24,6 +24,7 @@ import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.server.shared.module.SymbolModule
 
@@ -51,6 +52,7 @@ constructor(
     val npcList: NpcList,
     val collision: CollisionFlagMap,
     val varBitTypes: VarBitTypeList,
+    val varpTypes: VarpTypeList,
     val statTypes: StatTypeList,
     val objRegistry: ObjRegistry,
     val objRepo: ObjRepository,

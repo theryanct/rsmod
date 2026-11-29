@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.tools.hasTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldLabel
@@ -14,6 +15,8 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.firemaking.configs.FiremakingBarbarianVarBits
+import org.rsmod.content.skills.firemaking.configs.FiremakingBows
 import org.rsmod.content.skills.firemaking.configs.firemaking_locs
 import org.rsmod.content.skills.firemaking.configs.firemaking_objs
 import org.rsmod.content.skills.firemaking.configs.firemaking_seqs
@@ -28,6 +31,7 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -35,6 +39,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 // Out of scope for now: lighting logs already on the ground ("Light" op), coloured
 // logs/firelighters, Wintertodt, pyromancer outfit.
+//
+// Barbarian firemaking (Wiki "Barbarian Training"): once Otto has taught it (`brut_fire` >= 1), any
+// standard bow lights logs for the tinderbox xp at the barbarian levels ([BurnableLog.bowLevel]);
+// the first oak logs lit that way during the lesson complete it (1 -> 2). Pyre ships: content/quests
+// barbariantraining.
 //
 // Feeding (Ryan QoL, not OSRS): use logs on any lit fire to keep burning them there instead of
 // walking a line. One log every [FEED_TICKS] ticks for the normal lighting xp, until that log runs
@@ -60,6 +69,10 @@ constructor(
             onOpHeldU(firemaking_objs.tinderbox, log.obj) { light(log) }
             // "Light" on the logs (tool-belt material op): tinderbox carried or on the belt.
             onOpHeldLabel(objTypes, log.obj, "Light") { lightWithTinderbox(log) }
+            // Barbarian firemaking: bow -> logs and logs -> bow.
+            for ((bow, seq) in FiremakingBows.bows) {
+                onOpHeldU(bow, log.obj) { lightWithBow(log, seq) }
+            }
         }
         // Feeding: every loc named "Fire" (player fires and world campfires alike).
         val fireTypes = locTypes.values.filter { it.name.equals("fire", ignoreCase = true) }
@@ -119,28 +132,49 @@ constructor(
         light(log)
     }
 
-    private suspend fun ProtectedAccess.light(log: BurnableLog) {
-        if (player.firemakingLvl < log.level) {
-            mes("You need a Firemaking level of ${log.level} to burn these logs.")
+    private suspend fun ProtectedAccess.lightWithBow(log: BurnableLog, seq: SeqType) {
+        if (player.vars[FiremakingBarbarianVarBits.fire] < LESSON_TAUGHT) {
+            mes("Nothing interesting happens.") // Authored (not Wiki): untrained bow lighting.
             return
+        }
+        if (player.firemakingLvl < log.bowLevel) {
+            // Authored (not Wiki).
+            mes("You need a Firemaking level of ${log.bowLevel} to light these logs with a bow.")
+            return
+        }
+        if (!light(log, seq)) return
+        if (log.obj == firemaking_objs.oak_logs && player.vars[FiremakingBarbarianVarBits.fire] == LESSON_TAUGHT) {
+            VarPlayerIntMapSetter.set(player, FiremakingBarbarianVarBits.fire, LESSON_DONE)
+            mes("You feel you have learned more of barbarian ways. Otto might wish to talk to you more.")
+        }
+    }
+
+    /** Lights [log] on the player's tile; `true` once the fire is lit. */
+    private suspend fun ProtectedAccess.light(
+        log: BurnableLog,
+        seq: SeqType = firemaking_seqs.human_createfire,
+    ): Boolean {
+        if (seq == firemaking_seqs.human_createfire && player.firemakingLvl < log.level) {
+            mes("You need a Firemaking level of ${log.level} to burn these logs.")
+            return false
         }
         if (!canLightAt(coords)) {
             mes("You can't light a fire here.")
-            return
+            return false
         }
 
         // Like OSRS, the logs are placed on the floor first and lit there. Walking away leaves
         // them on the ground for the player to pick back up.
         val removed = invDel(inv, log.obj, count = 1)
         if (removed.failure) {
-            return
+            return false
         }
         val tile = coords
         val groundLogs = objRepo.add(log.obj, tile, duration = GROUND_LOG_DURATION, player)
         mes("You attempt to light the logs.")
 
         while (true) {
-            anim(firemaking_seqs.human_createfire)
+            anim(seq)
             delay(LIGHT_ATTEMPT_TICKS)
             if (statRandom(stats.firemaking, LIGHT_LOW, LIGHT_HIGH, invisibleLvls)) {
                 break
@@ -150,7 +184,7 @@ constructor(
         // Logs may have been picked up by someone else (or despawned) while we were lighting.
         if (!objRepo.del(groundLogs, duration = Int.MAX_VALUE)) {
             resetAnim()
-            return
+            return false
         }
 
         val burnTicks = random.of(FIRE_MIN_TICKS, FIRE_MAX_TICKS)
@@ -166,6 +200,7 @@ constructor(
         mes("The fire catches and the logs begin to burn.")
         resetAnim()
         stepAwayFromFire(tile)
+        return true
     }
 
     /** OSRS order: west, then east, south, north. */
@@ -211,7 +246,8 @@ constructor(
         return false
     }
 
-    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double)
+    /** [bowLevel]: the Wiki "Barbarian Training" bow-lighting level (same xp as a tinderbox). */
+    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int)
 
     private class LitFire(val fullTicks: Int, var expiresAt: Int, val ashes: Obj)
 
@@ -233,19 +269,22 @@ constructor(
         const val ASHES_DURATION = 200
         const val BANK_RADIUS = 6
 
+        const val LESSON_TAUGHT = 1
+        const val LESSON_DONE = 2
+
         val burnableLogs =
             listOf(
-                BurnableLog(firemaking_objs.logs, 1, 40.0),
-                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0),
-                BurnableLog(firemaking_objs.oak_logs, 15, 60.0),
-                BurnableLog(firemaking_objs.willow_logs, 30, 90.0),
-                BurnableLog(firemaking_objs.teak_logs, 35, 105.0),
-                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0),
-                BurnableLog(firemaking_objs.maple_logs, 45, 135.0),
-                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5),
-                BurnableLog(firemaking_objs.yew_logs, 60, 202.5),
-                BurnableLog(firemaking_objs.magic_logs, 75, 303.8),
-                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0),
+                BurnableLog(firemaking_objs.logs, 1, 40.0, 21),
+                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0, 21),
+                BurnableLog(firemaking_objs.oak_logs, 15, 60.0, 35),
+                BurnableLog(firemaking_objs.willow_logs, 30, 90.0, 50),
+                BurnableLog(firemaking_objs.teak_logs, 35, 105.0, 55),
+                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0, 62),
+                BurnableLog(firemaking_objs.maple_logs, 45, 135.0, 65),
+                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5, 70),
+                BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80),
+                BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95),
+                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99),
             )
     }
 }

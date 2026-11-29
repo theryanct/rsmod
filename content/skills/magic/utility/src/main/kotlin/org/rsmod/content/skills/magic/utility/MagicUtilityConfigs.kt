@@ -6,6 +6,7 @@ import org.rsmod.game.type.obj.ObjType
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.synth.SynthReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 
 internal object MagicUtilityComponents : ComponentReferences() {
     val varrock_teleport = find("magic_spellbook:varrock_teleport")
@@ -18,6 +19,7 @@ internal object MagicUtilityComponents : ComponentReferences() {
     val high_alchemy = find("magic_spellbook:high_alchemy")
     val superheat = find("magic_spellbook:superheat")
     val bones_bananas = find("magic_spellbook:bones_bananas")
+    val bones_peaches = find("magic_spellbook:bones_peaches") // Authored
     val enchant_1 = find("magic_spellbook:enchant_1")
     val enchant_2 = find("magic_spellbook:enchant_2")
     val enchant_3 = find("magic_spellbook:enchant_3")
@@ -40,6 +42,7 @@ internal object MagicUtilitySpells : ObjReferences() {
     val high_alchemy = find("55_high_alchemy")
     val superheat = find("43_superheat_item")
     val bones_bananas = find("15_bones_bananas")
+    val bones_peaches = find("60_bones_peaches") // Authored
     val enchant_1 = find("07_enchant_amulet_lvl1")
     val enchant_2 = find("27_enchant_amulet_lvl2")
     val enchant_3 = find("49_enchant_amulet_lvl3")
@@ -54,6 +57,7 @@ internal object MagicUtilityObjs : ObjReferences() {
     val coins = find("coins")
     val bones = find("bones")
     val banana = find("banana")
+    val peach = find("peach") // Authored
     val coal = find("coal")
 
     val copper_ore = find("copper_ore")
@@ -175,4 +179,9 @@ internal object MagicUtilitySynths : SynthReferences() {
     val high_alchemy = find("high_alchemy")
     val superheat = find("superheat_all")
     val telegrab = find("telegrab_all")
+}
+
+// Authored: the Bones to Peaches unlock (bought from the Mage Training Arena's Rewards Guardian).
+internal object MagicUtilityVarbits : VarBitReferences() {
+    val bones_to_peaches = find("magictraining_bonespeaches")
 }

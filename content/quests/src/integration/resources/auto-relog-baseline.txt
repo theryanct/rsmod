@@ -1,0 +1,3 @@
+# Quests whose playthrough fails the automatic relog after a state change (PlaythroughRunner.autoRelog).
+# Only shrinks: fix the quest (move progress to Perm varps/invs) and remove its line.
+Cold War

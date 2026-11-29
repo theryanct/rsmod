@@ -1225,10 +1225,7 @@ coords = '0_23_151_29_18'
 npc = 'pmoon_little_frog'
 coords = '0_23_151_44_35'
 
-# Yama
-[[spawn]]
-npc = 'yama_throne'
-coords = '0_23_157_31_43'
+# removed: yama_throne 0_23_157_31_43: Yama is an instanced boss (Yama's Domain, {{Instance}} on the Wiki); not a world spawn
 
 # Antonia
 [[spawn]]
@@ -9301,7 +9298,7 @@ coords = '0_50_52_35_55'
 
 # Mage of Zamorak
 [[spawn]]
-npc = 'rcu_zammy_mage1'
+npc = 'rcu_zammy_mage1_edge'
 coords = '0_50_52_59_58'
 
 
@@ -12735,7 +12732,7 @@ coords = '1_58_160_59_55'
 # Silif
 [[spawn]]
 npc = 'wgs_silif_falador_multi'
-coords = '1_64_74_39_54'
+coords = '0_46_52_46_8'
 
 # Xopanatl, Teoki of Ralos
 [[spawn]]

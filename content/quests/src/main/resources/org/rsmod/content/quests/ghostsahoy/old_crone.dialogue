@@ -1,0 +1,30 @@
+# Generated from the OSRS Wiki page "Transcript:Old crone" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before any quests
+1	line	Player	Hello, old woman.
+1	line	Old crone	I'm over 100 years old, you know.
+1	action	end
+0	section	After Animal Magnetism and Ghosts Ahoy
+1	option	I'm here about Necrovarus.
+2	line	Player	I'm here about Necrovarus.
+2	line	Player	Good news - the enchantment worked!
+2	line	Old crone	So Necrovarus has let the ghosts go free.... You have achieved many wonderful things, my young friend.
+2	action	end
+1	option	I'm here about the farmers east of here.
+2	line	Player	I'm here about the farmers east of here.
+2	line	Player	Hello there, just dropping in to thank you again. It all went perfectly. Alice and her husband can communicate again.
+2	line	Old crone	I can't help but shed a tear about my own family. My sisters are so vile, I refuse to talk to them these days.
+2	line	Player	Sorry to hear that.
+2	line	Old crone	Never mind; we've reunited a happy family of farmers; that's enough for me.
+2	action	end
+0	section	Treasure Trails
+0	section	Elite
+1	line	Old crone	Answer this, please.
+1	action	
+1	box	You've been given a challenge scroll!
+1	action	end
+0	section	When given the correct answer
+1	line	Old crone	Well done.
+1	action	
+1	box	You've been given a new clue!
+1	action	end
