@@ -10,12 +10,11 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 // Every cache ref Enakhra's Lament uses (re-check after cache updates).
 
 internal object ElNpcs : NpcReferences() {
-    /** Every Lazim multinpc shows this child (on `enakh_where_is_lazim` 0..3). */
+    /** Every Lazim multinpc shows this child (on `enakh_where_is_lazim` 0..2; the altar one is unused). */
     val lazim = find("enakh_lazim")
     val lazim_surface = find("enakh_lazim_statue_east_multinpc")
     val lazim_statue = find("enakh_lazim_fallen_statue_east_multinpc")
     val lazim_pedestal = find("enakh_lazim_pedestal_multinpc")
-    val lazim_altar = find("enakh_lazim_altar_multinpc")
     val pentyn = find("enakh_pentyn")
     /** The first Boneguard (top floor); its multinpc shows the bone pile from `enakh_quest` 50. */
     val boneguard_multi = find("enakh_boneguard_multinpc")
