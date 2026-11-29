@@ -13,8 +13,10 @@ import org.rsmod.game.entity.Player
  * when it spawns it and [unregister]s it when it removes it.
  *
  * A player can have more than one (e.g. a pet and a thrall); [followers] lists them oldest first.
- * An entry whose npc has left the world (lifetime ran out, plane/instance change) is kept when its
- * owner gave a respawn, which [respawn] uses to bring it back, and dropped otherwise.
+ * An entry whose npc has left the world (despawned, lifetime ran out, plane/instance change) is
+ * kept only when its owner gave a respawn, which [respawn] uses to bring it back; every accessor
+ * drops the others ([Entry.isStale]). Owners unregister on put-away / logout; [clear] also runs
+ * at logout (EquipmentTabScript) so nothing outlives the session.
  */
 @Singleton
 public class FollowerRegistry @Inject constructor() {
@@ -24,6 +26,10 @@ public class FollowerRegistry @Inject constructor() {
 
         public val canRespawn: Boolean
             get() = respawn != null
+
+        /** Gone from the world (despawned, lifetime ran out) with no way back: dropped. */
+        internal val isStale: Boolean
+            get() = !inWorld && respawn == null
     }
 
     private val entries = WeakHashMap<Player, MutableList<Entry>>()
@@ -35,8 +41,14 @@ public class FollowerRegistry @Inject constructor() {
     @Synchronized
     public fun register(player: Player, npc: Npc, respawn: ((Player) -> Npc?)? = null) {
         val list = entries.getOrPut(player) { mutableListOf() }
-        list.removeAll { it.npc === npc }
+        list.removeAll { it.npc === npc || it.isStale }
         list += Entry(npc, respawn)
+    }
+
+    /** Drops every follower of [player] (logout: each owner puts its npc away too). */
+    @Synchronized
+    public fun clear(player: Player) {
+        entries.remove(player)
     }
 
     /** Removes [npc] only (another follower of [player] stays registered). */
@@ -51,12 +63,12 @@ public class FollowerRegistry @Inject constructor() {
     @Synchronized
     public fun followers(player: Player): List<Entry> {
         val list = entries[player] ?: return emptyList()
-        list.removeAll { !it.inWorld && it.respawn == null }
+        list.removeAll { it.isStale }
         if (list.isEmpty()) entries.remove(player)
         return list.toList()
     }
 
-    /** The most recently registered follower still out, if any. */
+    /** The most recently registered follower still in the world, if any. */
     public fun current(player: Player): Npc? = followers(player).lastOrNull { it.inWorld }?.npc
 
     /**
@@ -64,7 +76,15 @@ public class FollowerRegistry @Inject constructor() {
      * is dropped either way; returns the new npc or null.
      */
     public fun respawn(player: Player, entry: Entry): Npc? {
+        // Back in the world meanwhile (or never left): nothing to respawn.
+        if (entry.inWorld) return entry.npc
         unregister(player, entry.npc)
-        return entry.respawn?.invoke(player)
+        val npc = entry.respawn?.invoke(player) ?: return null
+        // A respawn that didn't land in the world is no follower.
+        if (!npc.isSlotAssigned) {
+            unregister(player, npc)
+            return null
+        }
+        return npc
     }
 }

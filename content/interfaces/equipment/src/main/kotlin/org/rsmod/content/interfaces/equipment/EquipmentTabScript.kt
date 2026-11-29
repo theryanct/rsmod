@@ -5,6 +5,7 @@ import org.rsmod.api.game.process.npc.mode.NpcPlayerFollowModeProcessor
 import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.interfaces.equipment.configs.equip_components
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -29,6 +30,7 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onIfOverlayButton(equip_components.call_follower) { player.callFollower() }
+        onPlayerLogout { followers.clear(player) }
     }
 
     private fun Player.callFollower() {
