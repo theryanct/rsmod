@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -30,6 +31,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -86,6 +88,8 @@ constructor(
     private val ProtectedAccess.state: Int
         get() = player.questState(BLACK_KNIGHTS_FORTRESS)
 
+    private val knights = HashMap<Int, Npc>()
+
     private fun ProtectedAccess.disguised(): Boolean =
         invTotal(worn, BkfObjs.helm) > 0 && invTotal(worn, BkfObjs.chainbody) > 0
 
@@ -95,10 +99,15 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has no inventory space:" to { false },
-                        "If the player lost their dossier:" to { false },
+                        "If the player has no inventory space:" to { inv.isFull() && !hasDossier() },
+                        "If the player lost their dossier:" to { !hasDossier() },
                     ),
-                options = mapOf("Yes." to { if (state == 0) start() }),
+                options =
+                    mapOf(
+                        "Yes." to { if (state == 0) start() },
+                        // The "cower" route's acceptance (its transcript menu only loops back).
+                        "Oh. I suppose I'll give it a go then." to { if (state == 0) start() },
+                    ),
                 boxes =
                     mapOf(
                         "Sir Amik hands you 2500 coins." to {
@@ -107,6 +116,8 @@ constructor(
                         },
                     ),
             )
+        // Sir Amik hands over (or replaces) the dossier while the mission is on.
+        if (state in 1..2 && !hasDossier() && !inv.isFull()) invAdd(inv, BkfObjs.dossier)
         when (state) {
             0 -> {
                 if (player.isFeatureOn(Feature.QuestGates) && player.questPoints < REQUIRED_QP) {
@@ -139,6 +150,24 @@ constructor(
 
     private fun ProtectedAccess.start() {
         player.setQuestState(BLACK_KNIGHTS_FORTRESS, 1)
+        if (!hasDossier() && !inv.isFull()) invAdd(inv, BkfObjs.dossier)
+    }
+
+    private fun ProtectedAccess.hasDossier(): Boolean =
+        carries(BkfObjs.dossier) || carries(BkfObjs.dossier_wieldable)
+
+    /** Which side of each door is "in" (where the player landed going through it). */
+    private val insideSide = HashMap<Int, MutableMap<Int, CoordGrid>>()
+
+    private fun ProtectedAccess.isLeaving(door: BoundLocInfo): Boolean {
+        val inside = insideSide[player.uid.packed]?.get(door.id) ?: return false
+        return player.coords.chebyshevDistance(inside) <= 1 && player.coords.level == inside.level
+    }
+
+    private suspend fun ProtectedAccess.goThrough(door: BoundLocInfo, entering: Boolean) {
+        passThroughWall(door)
+        val sides = insideSide.getOrPut(player.uid.packed) { HashMap() }
+        if (entering) sides[door.id] = player.coords else sides.remove(door.id)
     }
 
     private suspend fun ProtectedAccess.talkGuard(npc: Npc) {
@@ -152,8 +181,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.guardDoor(door: BoundLocInfo) {
+        // Leaving never needs the disguise (a player inside without it was trapped).
+        if (isLeaving(door)) {
+            goThrough(door, entering = false)
+            return
+        }
         if (disguised()) {
-            passThroughWall(door)
+            goThrough(door, entering = true)
             return
         }
         runQuestSection(
@@ -165,6 +199,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.meetingDoor(door: BoundLocInfo) {
+        if (isLeaving(door)) {
+            goThrough(door, entering = false)
+            return
+        }
         var goIn = false
         val hooks =
             SimpleQuestHooks(
@@ -178,10 +216,16 @@ constructor(
             speakers,
         )
         if (!goIn) return
-        passThroughWall(door)
+        goThrough(door, entering = true)
+        // One knight per intruder, spawned before he shouts "Die, intruder!".
+        val existing = knights[player.uid.packed]?.takeIf { it.isSlotAssigned }
+        val knight =
+            existing
+                ?: Npc(npcTypes[BkfNpcs.black_knight], player.coords.translate(1, 0)).also {
+                    npcRepo.add(it, KNIGHT_TICKS)
+                    knights[player.uid.packed] = it
+                }
         runQuestSection(null, dialogue, "Entering the room", speakers = speakers)
-        val knight = Npc(npcTypes[BkfNpcs.black_knight], player.coords.translate(1, 0))
-        npcRepo.add(knight, KNIGHT_TICKS)
         knight.opPlayer2(player, aiInteractions)
     }
 
@@ -284,6 +328,8 @@ internal object BkfLocs : LocReferences() {
 internal object BkfObjs : ObjReferences() {
     val helm = find("bronze_med_helm")
     val chainbody = find("iron_chainbody")
+    val dossier = find("bk_dossier")
+    val dossier_wieldable = find("bk_dossier_wieldable")
     val cabbage = find("cabbage")
     val magic_cabbage = find("magic_cabbage")
     val coins = find("coins")

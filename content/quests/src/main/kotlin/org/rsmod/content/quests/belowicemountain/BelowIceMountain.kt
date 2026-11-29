@@ -108,6 +108,9 @@ constructor(
         onOpNpcU(BimNpcs.marley, BimObjs.sandwich) { talkMarley(it.npc) }
         onNpcOpLabel(npcTypes, BimNpcs.cook, "Talk-to") { talkCook(it) }
         onOpHeldU(BimObjs.knife, BimObjs.bread) { makeSandwich() }
+        // Any order works in OSRS (skilling's runner: knife on the meat did nothing).
+        onOpHeldU(BimObjs.knife, BimObjs.cooked_meat) { makeSandwich() }
+        onOpHeldU(BimObjs.bread, BimObjs.cooked_meat) { makeSandwich() }
         onLocOpLabel(locTypes, BimLocs.door, "Enter") { enterRuins() }
         onLocOpLabel(locTypes, BimLocs.exit, "Exit") { telejump(OUTSIDE) }
         onLocOpLabel(locTypes, BimLocs.bag, "Investigate") { investigateBag() }

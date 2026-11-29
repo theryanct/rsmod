@@ -98,6 +98,7 @@ class PlaythroughRunner(
     private fun execute(step: PlaythroughStep) {
         when (step) {
             is PlaythroughStep.Give -> give(step)
+            is PlaythroughStep.PickUp -> pickUp(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
@@ -509,6 +510,28 @@ class PlaythroughRunner(
     private fun isIdle(): Boolean = player.interaction == null && !player.isModalButtonProtected
 
     /** Like a client click: dismiss an idle modal (e.g. the quest scroll) before the next op. */
+    private fun pickUp(step: PlaythroughStep.PickUp) {
+        val type = objType(step.obj)
+        val found =
+            zonesAround(step.near, step.radius)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { it.type == type.id }
+                .minByOrNull { it.coords.chebyshevDistance(step.near) }
+        val obj =
+            found
+                ?: run {
+                    log("step $stepIndex WARN", "no ${step.obj} within ${step.radius} of ${step.near}; placing one")
+                    deps.objRepo.add(type, step.near, PICKUP_DURATION)
+                }
+        approach(obj.coords, 1, 1)
+        val before = player.inv.count(type)
+        beginAction()
+        with(scope) { player.opObj3(obj) }
+        drive(emptyList(), expectDialogue = false) {
+            "take ${step.obj} at ${obj.coords} (held before: $before, after: ${player.inv.count(type)})"
+        }
+    }
+
     private fun beginAction() {
         lastActionState = state()
         closeIdleModal()
@@ -623,7 +646,14 @@ class PlaythroughRunner(
             }
         // A walkable tile across a wall can't use the target ("I can't reach that!": Jorral,
         // Gertrude, the trip hammer): prefer a tile the engine's own reach check accepts.
-        val walkable = ring.filter(::isWalkable).toList()
+        // Never a corner: npcs and most locs can't be used diagonally (Gertrude's CANT-REACH from
+        // (14,16) to (15,17)), and a corner can still pass a rectangle reach check.
+        fun corner(tile: CoordGrid): Boolean {
+            val dx = tile.x - target.x
+            val dz = tile.z - target.z
+            return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
+        }
+        val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
         val dest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
@@ -745,5 +775,6 @@ class PlaythroughRunner(
         const val KILL_TICKS = 50
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
+        const val PICKUP_DURATION = 500
     }
 }

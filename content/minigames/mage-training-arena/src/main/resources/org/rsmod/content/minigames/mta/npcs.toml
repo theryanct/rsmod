@@ -1,0 +1,15 @@
+# Mage Training Arena guardians (OSRS Wiki map pins: Entrance Guardian 3363,3305,0 in the lobby;
+# Rewards Guardian 3363,3318,1 in the upstairs reward area).
+[[spawn]]
+npc = 'magictraining_guard_entrance'
+coords = '0_52_51_35_41'
+
+[[spawn]]
+npc = 'magictraining_guard_rewards'
+coords = '1_52_51_35_54'
+
+# Authored: the Alchemy Guardian, static (2024) in the middle of the Alchemists' Playground hall
+# (3364,9636,2), between the two rows of cupboards.
+[[spawn]]
+npc = 'magictraining_guard_alchem'
+coords = '2_52_150_36_36'

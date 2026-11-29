@@ -382,18 +382,21 @@ internal object DhObjs : ObjReferences() {
             find("nails_adamant"),
             find("nails_rune"),
         )
-    private val oak_plank = find("plank_oak")
-    private val steel_bar = find("steel_bar")
     private val house_tab = find("poh_tablet_teleporttohouse")
     private val falador_tab = find("poh_tablet_faladorteleport")
     private val mithril_nails = find("nails_mithril")
+    private val cert_plank = find("cert_woodplank")
+    private val cert_oak_plank = find("cert_plank_oak")
+    private val cert_steel_bar = find("cert_steel_bar")
+    private val cert_cloth = find("cert_cloth")
     val crateContents: List<Pair<ObjType, Int>> by lazy {
+        // Noted, as in OSRS (25 unnoted planks overflowed the pack and were dropped).
         listOf(
-            plank to 25,
+            cert_plank to 25,
             mithril_nails to 50,
-            steel_bar to 5,
-            oak_plank to 10,
-            cloth to 8,
+            cert_steel_bar to 5,
+            cert_oak_plank to 10,
+            cert_cloth to 8,
             house_tab to 5,
             falador_tab to 1,
         )

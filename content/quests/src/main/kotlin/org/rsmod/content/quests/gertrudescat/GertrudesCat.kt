@@ -154,8 +154,9 @@ constructor(
         }
         invDel(inv, GcObjs.bucket_milk)
         invAdd(inv, GcObjs.bucket)
-        runQuestSection(npc, dialogue, "Giving Fluffs milk")
+        // Advance with the item gone, before the chat (closing it lost the item and the step).
         setState(MILKED)
+        runQuestSection(npc, dialogue, "Giving Fluffs milk")
     }
 
     private suspend fun ProtectedAccess.feedSardine(npc: Npc) {
@@ -164,15 +165,17 @@ constructor(
             return
         }
         invDel(inv, GcObjs.seasoned_sardine)
-        runQuestSection(npc, dialogue, "Giving the seasoned sardines to Fluffs")
+        // Advance with the item gone, before the chat (closing it lost the item and the step).
         setState(FED)
+        runQuestSection(npc, dialogue, "Giving the seasoned sardines to Fluffs")
     }
 
     private suspend fun ProtectedAccess.returnKitten(npc: Npc) {
         if (state != FED) return
         invDel(inv, GcObjs.kitten)
-        runQuestSection(npc, dialogue, "Returning the kitten to Fluffs")
+        // Advance with the item gone, before the chat (closing it lost the item and the step).
         setState(RETURNED)
+        runQuestSection(npc, dialogue, "Returning the kitten to Fluffs")
     }
 
     private suspend fun ProtectedAccess.seasonSardine() {
