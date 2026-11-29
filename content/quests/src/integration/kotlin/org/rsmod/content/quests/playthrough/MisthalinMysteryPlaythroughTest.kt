@@ -83,6 +83,7 @@ class MisthalinMysteryPlaythroughTest {
             near = CANDLES,
             radius = 10,
             options = listOf("Say nothing"),
+            side = Side.West,
         )
         expectState(MisthalinMystery.LACEY_DEAD)
         locOp("mistmyst_clue_outside_vis", "Take", near = LACEY, radius = 12)

@@ -119,6 +119,7 @@ sealed class PlaythroughStep {
         val radius: Int,
         val options: List<String>,
         val expectDialogue: Boolean,
+        val side: Side? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc"
@@ -414,8 +415,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
+        side: Side? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue)
+        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side)
     }
 
     fun useOnNpc(
@@ -593,4 +595,12 @@ class PlaythroughBuilder {
         const val DEFAULT_LOC_RADIUS = 8
         const val DEFAULT_ATTEMPTS = 30
     }
+}
+
+/** Which side of a loc the runner stands on before using it (a wall crossed one way only). */
+enum class Side {
+    West,
+    East,
+    North,
+    South,
 }
