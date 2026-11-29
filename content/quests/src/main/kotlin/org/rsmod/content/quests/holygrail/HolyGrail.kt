@@ -83,6 +83,8 @@ constructor(
     }
 
     /** Each player's Black Knight Titan, by player uid. */
+    // transient: the Black Knight Titan (temp npc); the kill is a Perm quest flag, and the step
+    // spawns one for the (new) uid.
     private val titans = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

@@ -60,6 +60,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(TribalTotem::class.java, "tribal_totem") }
 
     /** Players who have spotted the stairs' trap this login, by uid. */
+    // transient: the stairs' trap disarmed; lost on a relog, investigating the stairs again disarms
+    // it.
     private val disarmed = HashSet<Int>()
 
     override fun ScriptContext.startup() {

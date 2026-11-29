@@ -90,6 +90,8 @@ constructor(
     }
 
     /** Mirror pushes per player during the showdown. */
+    // transient: mirror pushes in the showdown; lost on a relog, the state stays SHOWDOWN and the
+    // pushes start over.
     private val mirrorHits = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {

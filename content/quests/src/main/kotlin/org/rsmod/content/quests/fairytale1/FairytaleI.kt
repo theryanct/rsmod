@@ -94,6 +94,8 @@ constructor(
     }
 
     /** Each player's Tanglefoot, by player uid. */
+    // transient: the Tanglefoot (temp npc); progress is the Perm quest state, and entering the
+    // grove at SECATEURS spawns one for the (new) uid.
     private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

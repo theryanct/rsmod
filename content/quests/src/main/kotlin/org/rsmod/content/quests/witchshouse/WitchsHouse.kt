@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -174,7 +175,12 @@ constructor(
     private suspend fun ProtectedAccess.shockGate(gate: BoundLocInfo) {
         // Back out the way you came needs no gloves (a player inside without them was trapped).
         val landed = gateSide[player.uid.packed]
-        if (landed != null && player.coords.chebyshevDistance(landed) <= 1) {
+        // After a relog (new uid) or a restart the landing is forgotten: the cupboard's side of
+        // the gate is the inside, so a player there still walks out without gloves.
+        val inside =
+            if (landed != null) player.coords.chebyshevDistance(landed) <= 1
+            else sameSideOfWall(gate, player.coords, MAGNET_CUPBOARD)
+        if (inside) {
             passThroughWall(gate)
             gateSide.remove(player.uid.packed)
             return
@@ -188,6 +194,7 @@ constructor(
     }
 
     /** Where each player landed through the shock gate (the side they may leave from freely). */
+    // transient: a forgotten landing falls back to the gate side of MAGNET_CUPBOARD (the inside).
     private val gateSide = HashMap<Int, CoordGrid>()
 
     private suspend fun ProtectedAccess.searchCupboard() {
@@ -317,6 +324,8 @@ constructor(
         private const val FORM_TICKS = 300
 
         private val HOUSE_X = 2901..2907
+        /** The basement's magnet cupboard (Wiki map), on the inside of the shock gate (2902,9874). */
+        private val MAGNET_CUPBOARD = CoordGrid(2898, 9873, 0)
         private val HOUSE_Z = 3466..3476
         private val BASEMENT = CoordGrid(2906, 9876, 0)
         private val HOUSE = CoordGrid(2906, 3476, 0)

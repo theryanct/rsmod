@@ -15,6 +15,7 @@ import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -76,6 +77,8 @@ constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     /** Each player's challenged warlord (player uid -> its personal combat warlord). */
+    // transient: the challenged warlord (a temp npc); the progress is the Perm quest state, the
+    // fight flag is reset on login and logout, and talking to him again sends a new one.
     private val warlords = HashMap<Int, Npc>()
 
     private val dialogue by lazy {
@@ -128,6 +131,9 @@ constructor(
         onPlayerSoftTimer(TgvTimers.warlord_watch) { watchWarlord(player) }
         // The varbit hides the Talk-to warlord: never let it outlive the fight (it is saved).
         onPlayerLogin { endWarlordFight(player, despawn = true) }
+        // A relog gets a new uid: despawn his warlord while this one still finds it, so the
+        // challenge can simply be made again (no orphaned warlord the new login can't claim).
+        onPlayerLogout { endWarlordFight(player, despawn = true) }
 
         onLocOpLabel(locTypes, TgvLocs.ballista, "Fire") { fireBallista() }
         onLocOpLabel(locTypes, TgvLocs.crumbled_wall, "Climb-over") { climbWall(it) }

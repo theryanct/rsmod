@@ -32,6 +32,8 @@ internal class FtThorvald(private val ft: FtContext) {
     private val speakers by lazy { mapOf("Thorvald the Warrior" to FtNpcs.thorvald) }
 
     /** Each fighter's current Koschei (uid.packed is an Int). */
+    // transient: Koschei's current form (temp npc); the form is saved in the thorvald varp, and the
+    // fight restarts from it for the (new) uid.
     private val opponents = HashMap<Int, Npc>()
 
     fun ScriptContext.bind() {

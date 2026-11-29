@@ -82,6 +82,8 @@ constructor(
     }
 
     /** Each player's Sir Mordred, by player uid. */
+    // transient: Sir Mordred (temp npc); his defeat is a Perm quest flag, and hiding in the crate
+    // again spawns him for the (new) uid.
     private val mordreds = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
