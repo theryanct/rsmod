@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.front
 import org.rsmod.api.player.hat
@@ -302,7 +304,13 @@ constructor(
             mes("You do not have a pickaxe which you have the Mining level to use.")
             return
         }
-        if (inv.isFull()) {
+        val product =
+            if (player.miningLvl >= RunecraftData.PURE_ESSENCE_MINING) {
+                RunecraftObjs.pure_essence
+            } else {
+                RunecraftObjs.rune_essence
+            }
+        if (invFullForGathering(objTypes, listOf(product))) {
             mes("Your inventory is too full to hold any more essence.")
             return
         }
@@ -316,14 +324,8 @@ constructor(
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
             // OSRS: essence never depletes; one essence per pickaxe interval until full.
-            val essence =
-                if (player.miningLvl >= RunecraftData.PURE_ESSENCE_MINING) {
-                    RunecraftObjs.pure_essence
-                } else {
-                    RunecraftObjs.rune_essence
-                }
-            // Never noted: runecrafting consumes essence unnoted.
-            invAdd(inv, essence)
+            // Noted when the player turned "Noted gathering" on (Ryan, 2026-11-28).
+            invAddGathered(product)
             statAdvance(
                 stats.mining,
                 RunecraftData.ESSENCE_XP * xpMods.get(player, stats.mining),

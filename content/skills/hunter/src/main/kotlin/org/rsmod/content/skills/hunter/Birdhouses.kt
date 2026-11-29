@@ -2,6 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.hunterLvl
@@ -225,7 +226,7 @@ constructor(
                         roll <= 85 -> BirdhouseObjs.nest_ring
                         else -> BirdhouseObjs.nest_egg
                     }
-                invAdd(inv, nest)
+                invAddGathered(nest)
             }
         }
         mes("You dismantle and discard the trap, retrieving the clockwork and the bird house's loot.")
