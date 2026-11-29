@@ -32,7 +32,10 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -61,6 +64,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         bind(AbyssLocs.rock, "Mine") { mineRock(it) }
@@ -196,7 +200,24 @@ constructor(
 
     private fun ProtectedAccess.passInner(loc: BoundLocInfo) {
         val spot = AbyssData.spotAt(loc.coords) ?: return
-        telejumpNear(spot.inner)
+        telejumpNear(innerLanding(spot.inner))
+    }
+
+    /**
+     * The first walkable tile from [inner] towards the Abyss centre: the ring's inner edge can be
+     * a few tiles deep, and a plain nearest-tile search could land back on the outer side.
+     */
+    private fun innerLanding(inner: CoordGrid): CoordGrid {
+        val dx = AbyssData.CENTRE.x - inner.x
+        val dz = AbyssData.CENTRE.z - inner.z
+        val steps = maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz))
+        for (step in 0..minOf(steps, INNER_SEARCH)) {
+            val tile = inner.translate(dx * step / steps, dz * step / steps)
+            if (collision.isZoneValid(tile) && collision[tile.x, tile.z, tile.level] and BLOCKED == 0) {
+                return tile
+            }
+        }
+        return inner
     }
 
     /* Inner ring rifts */
@@ -228,6 +249,8 @@ constructor(
 
     private companion object {
         const val PASS_XP = 25.0
+        const val INNER_SEARCH = 8
+        const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
         const val ARRIVAL_RADIUS = 6
         const val LOST_CITY_END = 6
         const val TROLL_STRONGHOLD_END = 50
@@ -259,6 +282,7 @@ internal object AbyssData {
     class Spot(val origin: CoordGrid, val outer: CoordGrid, val inner: CoordGrid)
 
     const val LAYOUTS = 12
+    val CENTRE = CoordGrid(3039, 4832, 0)
     const val MINIQUEST_END = 4
 
     /**

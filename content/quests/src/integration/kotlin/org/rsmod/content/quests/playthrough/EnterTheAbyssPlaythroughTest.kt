@@ -139,7 +139,8 @@ class EnterTheAbyssPlaythroughTest {
                 setLevel("mining", 99)
                 give("bronze_pickaxe")
                 locOp("rcu_abyssal_barrier_teeth1", "Mine", near = SPOT_2, radius = 2)
-                expectNear(SPOT_2_INNER, 2)
+                // Anywhere on the inner side, along the line from the rock to the centre.
+                expectNear(SPOT_2_INNER_SIDE, 4)
             },
             { scope ->
                 runeMysteries(scope)
@@ -203,7 +204,7 @@ class EnterTheAbyssPlaythroughTest {
 
         val ABYSS_CENTRE = CoordGrid(3039, 4832, 0)
         val SPOT_2 = CoordGrid(3026, 4813, 0)
-        val SPOT_2_INNER = CoordGrid(3027, 4816, 0)
+        val SPOT_2_INNER_SIDE = CoordGrid(3030, 4820, 0)
         val SPOT_7 = CoordGrid(3038, 4853, 0)
         val SPOT_7_INNER = CoordGrid(3039, 4851, 0)
         val AIR_RIFT = CoordGrid(3047, 4825, 0)
