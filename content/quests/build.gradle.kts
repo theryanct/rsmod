@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.skills.crafting)
+    implementation(projects.content.skills.farming)
     implementation(projects.content.skills.magic.utility)
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.sailing)

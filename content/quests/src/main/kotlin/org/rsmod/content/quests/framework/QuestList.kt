@@ -41,6 +41,7 @@ import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_DEATH
+import org.rsmod.content.quests.gardenoftranquillity.GARDEN_OF_TRANQUILLITY
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.gettingahead.GettingAhead.Companion.GETTING_AHEAD
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
@@ -171,6 +172,7 @@ public object BuiltQuests {
             FISHING_CONTEST,
             FREMENNIK_TRIALS,
             GARDEN_OF_DEATH,
+            GARDEN_OF_TRANQUILLITY,
             GERTRUDES_CAT,
             GETTING_AHEAD,
             GHOSTS_AHOY,

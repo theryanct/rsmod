@@ -154,6 +154,7 @@ constructor(
         }
         onPlayerLogin { refresh(player) }
         onPlayerSoftTimer(FarmingTimers.refresh) { refresh(player) }
+        installHooks()
         logger.info {
             "Farming: ${FarmingData.patches.size} patches, ${FarmingData.bins.size} bins, " +
                 "${children.size} stage locs " +
@@ -162,6 +163,18 @@ constructor(
     }
 
     /* Registration */
+
+    /** Quest hooks ([FarmingHooks]): read a patch by key, refresh on demand. */
+    private fun installHooks() {
+        val byKey = FarmingData.patches.associateBy { it.key }
+        FarmingHooks.cropReader = { player, key -> byKey[key]?.let { player.state(it).crop?.key } }
+        FarmingHooks.grownReader = { player, key ->
+            val patch = byKey[key]
+            val crop = patch?.let { player.state(it).crop }
+            patch != null && crop != null && player.isGrown(patch, crop)
+        }
+        FarmingHooks.refresher = { refresh(it) }
+    }
 
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
         onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
@@ -299,7 +312,7 @@ constructor(
         refresh(this)
     }
 
-    private fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt()
+    private fun nowMinutes(): Int = FarmingClock.nowMinutes()
 
     /** Growth cycles completed (capped at the crop's cycles = fully grown). */
     private fun Player.stage(patch: Patch, crop: Crop): Int =
@@ -348,6 +361,7 @@ constructor(
     private fun refresh(player: Player) {
         player.softTimer(FarmingTimers.refresh, REFRESH_TICKS)
         Seedlings.grow(player, nowMinutes())
+        QuestPatches.advance(player)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
@@ -477,6 +491,7 @@ constructor(
         state.protected = false
         player.save(patch, state, planted = nowMinutes())
         statAdvance(stats.farming, crop.plantXp * xpMods.get(player, stats.farming))
+        FarmingHooks.firePlanted(player, patch.key, crop.key)
         if (auguste) {
             // Wiki (Transcript:Enlightened Journey, "Planting the sapling").
             VarPlayerIntMapSetter.set(player, FarmingQuestVarBits.zep_sapling_check, 1)
@@ -635,6 +650,7 @@ constructor(
      * it. Disease is off on this server, so protection only changes the inspect text.
      */
     private suspend fun ProtectedAccess.pay(npc: Npc, which: Int) {
+        if (with(FarmingHooks) { vetoesPay(npc) }) return
         val area =
             FarmingData.allAreas.minByOrNull {
                 abs(it.centre.x - npc.coords.x) + abs(it.centre.z - npc.coords.z)
