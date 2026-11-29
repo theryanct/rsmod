@@ -26,6 +26,11 @@ object KittenCare {
     const val HUNGRY = 48
     const val VERY_HUNGRY = 54
     const val HUNGER_RUN = 60
+    /**
+     * OSRS kittens run away when neglected. Off by default here (QoL, manager/Ryan 2026-11-29): the
+     * warnings still show, but hunger/attention stop one step short of running away.
+     */
+    const val RUNS_AWAY = false
 
     const val ATTENTION = 50
     const val LONELY = 64

@@ -344,10 +344,14 @@ constructor(
             return
         }
         if (hunger >= KittenCare.HUNGER_RUN || attention >= KittenCare.ATTENTION_RUN) {
-            runAway(player)
-            return
+            if (KittenCare.RUNS_AWAY) {
+                runAway(player)
+                return
+            }
         }
-        VarPlayerIntMapSetter.set(player, KittenVarps.state, KittenCare.pack(growth, hunger, attention, credit))
+        val keptHunger = if (KittenCare.RUNS_AWAY) hunger else minOf(hunger, KittenCare.HUNGER_RUN - 1)
+        val keptAttention = if (KittenCare.RUNS_AWAY) attention else minOf(attention, KittenCare.ATTENTION_RUN - 1)
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, KittenCare.pack(growth, keptHunger, keptAttention, credit))
         when (hunger) {
             KittenCare.HUNGRY -> player.queue(PetQueues.award, 1, KITTEN_EVENT + HUNGRY)
             KittenCare.VERY_HUNGRY -> {

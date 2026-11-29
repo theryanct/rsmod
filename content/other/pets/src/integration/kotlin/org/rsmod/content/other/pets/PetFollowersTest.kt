@@ -109,16 +109,17 @@ class PetFollowersTest {
         }
 
     @Test
-    fun GameTestState.`a starving kitten runs away`() =
+    fun GameTestState.`a starving kitten stays when running away is off`() =
         runGameTest(Pets::class) {
             val kitten = cacheTypes.objs.getValue(BROWN_KITTEN_OBJ)
             player.setVarp(KittenVarps.state, KittenCare.pack(0, KittenCare.HUNGER_RUN - 1, 0, 0))
             dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
             advance(ticks = KittenCare.TICK + 5)
             val near = nearbyNpcs(player.coords).map { it.id }
-            assertTrue(BROWN_KITTEN_NPC !in near) { "Starving kitten still out: $near" }
-            assertTrue(player.vars[KittenVarps.state] == 0) { "Kitten state not reset: ${player.vars[KittenVarps.state]}" }
-            assertDoesNotContain(player.inv, kitten)
+            check(!KittenCare.RUNS_AWAY) { "Update this test: kitten run-away was turned on" }
+            assertTrue(BROWN_KITTEN_NPC in near) { "Starving kitten ran away with RUNS_AWAY off: $near" }
+            val hunger = KittenCare.hunger(player.vars[KittenVarps.state])
+            assertTrue(hunger == KittenCare.HUNGER_RUN - 1) { "Hunger not held below run-away: $hunger" }
         }
 
     @Test
