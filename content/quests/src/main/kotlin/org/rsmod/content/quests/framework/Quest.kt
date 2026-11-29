@@ -44,15 +44,6 @@ public class QuestDef(
 
     init {
         require((varp == null) != (varbit == null)) { "$name: set exactly one of varp / varbit" }
-        registry += this
-    }
-
-    public companion object {
-        private val registry = java.util.concurrent.CopyOnWriteArrayList<QuestDef>()
-
-        /** Every quest defined so far (each quest object registers when its script loads). */
-        public val all: List<QuestDef>
-            get() = registry.toList()
     }
 }
 
@@ -92,6 +83,9 @@ public fun Player.grantQuest(quest: QuestDef): Boolean {
     val before = questPoints
     if (!wasComplete) setQuestState(quest, quest.complete)
     syncQuestPoints()
+    // Every completion path (completeQuest, ::questcomplete incl. `all`) unlocks the quest's
+    // music tracks; a no-op for tracks already unlocked.
+    MusicUnlocks.unlockQuestTracks(this, quest.name)
     return !wasComplete || (quest.questPoints > 0 && questPoints >= before + quest.questPoints)
 }
 
@@ -103,7 +97,6 @@ public fun Player.grantQuest(quest: QuestDef): Boolean {
 public fun ProtectedAccess.completeQuest(quest: QuestDef) {
     if (!player.grantQuest(quest)) return
     with(QuestRewards) { grant(quest) }
-    MusicUnlocks.unlockQuestTracks(player, quest.name)
     showQuestComplete(quest)
 }
 
