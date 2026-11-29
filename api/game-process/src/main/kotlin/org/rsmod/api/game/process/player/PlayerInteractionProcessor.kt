@@ -155,7 +155,9 @@ constructor(
                 reachLogger.info { "CANT-REACH $target from $coords" }
                 logReachRefused(interaction)
                 mes(Constants.dm_reach, ChatType.Engine)
-                InputLog.resolve(this, InputLog.Outcome.REACH_REFUSED) { "$target from $coords" }
+                InputLog.resolve(this@postMovementInteraction, InputLog.Outcome.REACH_REFUSED) {
+                    "$target from $coords"
+                }
             }
         }
 
