@@ -321,7 +321,9 @@ constructor(
                         "You give the instrument to the crab." to
                             {
                                 invDel(inv, CrabObjs.bass)
-                                // Saved with the hand-in (a closed chat lost the bass, not the state).
+                                // Saved with the hand-in (a closed chat lost the bass, not the state);
+                                // the name picked after this box defaults to "I don't actually know."
+                                if (player.vars[CrabVarBits.bassname] == 0) setVar(CrabVarBits.bassname, NAME_BANJO)
                                 setState(PRACTISING)
                                 false
                             }

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.enlightenedjourney
 
 import jakarta.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -523,13 +524,16 @@ constructor(
             with(balloons) {
                 if (!weightOk()) return
                 invDel(inv, EjObjs.logs, QUEST_LOGS)
-                flight(Balloons.Station.TAVERLEY, quest = true)
+                try {
+                    flight(Balloons.Station.TAVERLEY, quest = true)
+                } catch (e: CancellationException) {
+                    // The flight's chat was closed (not a crash): the logs come back for another
+                    // go; they were lost with the quest stuck before.
+                    invAdd(inv, EjObjs.logs, QUEST_LOGS) // Their slots were just freed.
+                    throw e
+                }
             }
-        if (!landed) {
-            // The flight was cut short (its chat closed): the logs come back for another go.
-            invAdd(inv, EjObjs.logs, QUEST_LOGS) // Their slots were just freed.
-            return
-        }
+        if (!landed) return
         setBit(EjVarBits.piccard, 1)
         setState(LANDED)
         with(balloons) { arrive(Balloons.Station.TAVERLEY) }
