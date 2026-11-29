@@ -400,7 +400,7 @@ constructor(
     }
 
     private fun ProtectedAccess.invAddOrDropWeeds() {
-        if (!inv.isFull()) invAdd(inv, FarmingObjs.weeds)
+        if (!inv.isFull()) invAddGathered(FarmingObjs.weeds)
     }
 
     private fun ProtectedAccess.compost(patch: Patch, supercompost: Boolean) {
@@ -767,7 +767,7 @@ constructor(
             return
         }
         anim(FarmingSeqs.pick)
-        invAdd(inv, FarmingObjs.willow_branch, count)
+        invAddGathered(FarmingObjs.willow_branch, count)
         // Branches left on the tree stay counted: wind the clock back by them.
         player.save(patch, state, planted = nowMinutes() - (grown - count) * BRANCH_MINUTES)
         mes(if (count == 1) "You cut a willow branch." else "You cut $count willow branches.") // Authored.

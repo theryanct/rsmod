@@ -2,6 +2,7 @@ package org.rsmod.content.skills.fishing.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.script.onOpHeldU
@@ -51,10 +52,10 @@ class BarbarianGutting @Inject constructor(private val xpMods: XpModifiers) : Pl
             spam("You cut open the fish but find nothing of use, so you discard it.") // Authored (not Wiki)
             return true
         }
-        invAdd(inv, eggs)
+        invAddGathered(eggs)
         statAdvance(stats.cooking, fish.cookingXp * xpMods.get(player, stats.cooking))
         if (random.of(fish.offcutDenominator) < fish.offcutNumerator) {
-            invAdd(inv, fishing_objs.fish_offcuts)
+            invAddGathered(fishing_objs.fish_offcuts)
             spam("You cut open the fish and extract some ${fish.eggName} and some offcuts.") // Authored (not Wiki)
         } else {
             spam("You cut open the fish and extract some ${fish.eggName}, but the rest is discarded.") // Authored (not Wiki)

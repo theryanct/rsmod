@@ -118,7 +118,7 @@ constructor(
             return
         }
         invDel(inv, ImplingObjs.empty_jar, 1)
-        invAdd(inv, ImplingObjs.jars[imp.type - 1])
+        invAddGathered(ImplingObjs.jars[imp.type - 1])
         val xp = if (puro) imp.puroXp else imp.worldXp
         statAdvance(stats.hunter, xp * xpMods.get(player, stats.hunter))
         mes("You manage to catch the impling and squeeze it into a jar.")
