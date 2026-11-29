@@ -604,7 +604,14 @@ constructor(
                 actions = mapOf("above" to { play(GotqHooks(this@talkRoald), argue) }),
                 takeover = setOf("above"),
             )
-        converse(npc) { playSection(hooks, section) }
+        // The Wiki nests "Not really." one level too deep (under the first option), so the
+        // opening menu is built here: the greeting, then both options.
+        converse(npc) {
+            chatPlayer(neutral, "Greetings, your majesty.")
+            chatNpc(neutral, "Yes, citizen. Do you need something?")
+            val label = pick(listOf("Would you like to follow me for a minute?", "Not really."))
+            playBranch(hooks, section, label)
+        }
         if (agreed) gardenTour()
     }
 
