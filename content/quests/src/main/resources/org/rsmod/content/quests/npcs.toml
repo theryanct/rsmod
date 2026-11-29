@@ -688,6 +688,7 @@ npc = 'trufitus'
 coords = '0_43_48_57_14'
 
 # Gertrude's Cat: Gertrude west of Varrock, her sons in Varrock Square, Fluffs up the Lumber Yard ladder.
+# (Fluffs on the loft floor next to the ladder top; the Wiki pin 3310,3506 is off the loft floor.)
 [[spawn]]
 npc = 'gertrude'
 coords = '0_49_53_15_17'
@@ -702,7 +703,7 @@ coords = '0_50_53_21_42'
 
 [[spawn]]
 npc = 'gertrudescat'
-coords = '1_51_54_46_50'
+coords = '1_51_54_46_52'
 
 # Murder Mystery: the Sinclair Mansion household and guard, and the Seers' Village poison salesman.
 [[spawn]]
