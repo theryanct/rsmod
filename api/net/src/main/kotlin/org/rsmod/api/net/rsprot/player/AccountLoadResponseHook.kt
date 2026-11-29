@@ -253,11 +253,30 @@ class AccountLoadResponseHook(
         }
 
         player.slotId = slotId
+        val t0 = System.nanoTime()
         eventBus.publish(SessionStart(player, session))
+        val t1 = System.nanoTime()
         val register = playerRegistry.add(player)
+        val t2 = System.nanoTime()
         if (register.isSuccess()) {
-            eventBus.publish(SessionStateEvent.Login(player))
+            val handlers = ArrayList<Pair<String, Long>>()
+            eventBus.publishTimed(SessionStateEvent.Login(player)) { n, ns -> handlers += n to ns }
+            val t3 = System.nanoTime()
             eventBus.publish(SessionStateEvent.EngineLogin(player))
+            val t4 = System.nanoTime()
+            val totalMs = (t4 - t0) / 1_000_000
+            if (totalMs >= LOGIN_WARN_MS) {
+                val top =
+                    handlers.sortedByDescending { it.second }.take(8).joinToString(" ") {
+                        "${it.first.substringBefore("\$\$Lambda").substringAfterLast('.')}=${it.second / 1_000_000}"
+                    }
+                logger.warn {
+                    "Slow login player=${player.username} total=${totalMs}ms " +
+                        "sessionStart=${(t1 - t0) / 1_000_000} register=${(t2 - t1) / 1_000_000} " +
+                        "login=${(t3 - t2) / 1_000_000} engineLogin=${(t4 - t3) / 1_000_000} " +
+                        "handlers=${handlers.size} top: $top"
+                }
+            }
             return
         }
         logger.warn { "Failed to register player: $register (player=$player)" }
@@ -305,6 +324,9 @@ class AccountLoadResponseHook(
 
         /** Once the game update timer hits this value, we reject any further login requests. */
         private const val UPDATE_TIMER_REJECT_BUFFER = 25
+
+        /** Logins at or above this many ms log a per-handler breakdown (slow-cycle diagnosis). */
+        private const val LOGIN_WARN_MS = 100L
 
         private val logger = InlineLogger()
 
