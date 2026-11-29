@@ -504,7 +504,10 @@ class DialogueIndex:
         self.texts = list(dict.fromkeys(t for t in texts if t))
         self.set = set(self.texts)
         self.joined = "\n".join(self.texts)
-        self.placeholder = [row_regex(t) for t in self.texts if "[" in t or "{player}" in t]
+        # Rows that are mostly placeholder ("[Directions].", "[Option]") would accept anything:
+        # only rows with 8+ letters/digits outside their placeholders take part.
+        self.placeholder = [row_regex(t) for t in self.texts if ("[" in t or "{player}" in t)
+                            and len(re.sub(r"[^A-Za-z0-9]", "", re.sub(r"\[[^\[\]]*\]|\{player\}", "", t))) >= 8]
         self.low = [t.lower() for t in self.texts]
 
     def match(self, s):
@@ -512,7 +515,9 @@ class DialogueIndex:
         if SENT not in s:
             if s in self.set:
                 return True
-            if bounded_find(self.joined, s):
+            # Part of a longer row (a Wiki line split over two calls): not for one-word labels
+            # ("A", "Stop") that occur inside any sentence.
+            if (len(s) >= 12 or " " in s) and bounded_find(self.joined, s):
                 return True
         else:
             pat = "".join(".+" if c == SENT else re.escape(c) for c in re.split(f"({SENT})", s) if c)
