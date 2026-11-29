@@ -336,6 +336,9 @@ public class QuestDialogueRunner(
                     // A nested Yes/No confirm (Jack's body "Take the letter?" Yes -> other /
                     // No -> end): re-showing it offers nothing new, so back to the menu around it.
                     if (nested && isYesNoConfirm(options, picked)) return Flow.Repeat
+                    // A nested Yes/No whose both answers say `other` (Yarlo's "Would you like a
+                    // hammer?" Yes/No -> other): back to the menu around it, not the same prompt.
+                    if (nested && isYesNoLoop(options)) return Flow.Repeat
                     answered += picked
                     // Every (visible) option looped back (`other`): no way out, so hand the
                     // repeat to the enclosing menu (Dragon Slayer's map-piece submenu).
@@ -359,6 +362,17 @@ public class QuestDialogueRunner(
             other.label.startsWith("No", ignoreCase = true) &&
             other.endsOnly()
     }
+
+    /** Exactly a Yes.../No... pair whose both answers end in `other` (nothing new to offer). */
+    private fun isYesNoLoop(options: List<Node.Option>): Boolean {
+        if (options.size != 2) return false
+        val yes = options.firstOrNull { it.label.startsWith("Yes", ignoreCase = true) } ?: return false
+        val no = options.first { it !== yes }
+        return no.label.startsWith("No", ignoreCase = true) && yes.loopsOther() && no.loopsOther()
+    }
+
+    private fun Node.Option.loopsOther(): Boolean =
+        children.lastOrNull().let { it is Node.Action && it.tag.equals("other", ignoreCase = true) }
 
     private fun Node.Option.endsOnly(): Boolean =
         children.isNotEmpty() &&
