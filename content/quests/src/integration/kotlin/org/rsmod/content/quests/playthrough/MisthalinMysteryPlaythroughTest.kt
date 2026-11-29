@@ -78,13 +78,14 @@ class MisthalinMysteryPlaythroughTest {
 
     private fun PlaythroughBuilder.riddleTwo() {
         // Over the damaged wall: Lacey's murder (the answer doesn't matter). The scene needs the
-        // player to end east of the wall; the runner picks the starting side.
+        // player to cross west to east.
         locOp(
             "mistmyst_destructable_wall_climbable_broken",
             "Climb",
             near = CANDLES,
             radius = 10,
             options = listOf("Say nothing"),
+            from = Side.West,
         )
         expectState(MisthalinMystery.LACEY_DEAD)
         locOp("mistmyst_clue_outside_vis", "Take", near = LACEY, radius = 12)

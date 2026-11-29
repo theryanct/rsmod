@@ -429,7 +429,7 @@ class PlaythroughRunner(
         }
         val op = interactionOp(slot)
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
-        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags, step.from)
         beginAction()
         with(scope) {
             when (slot) {
@@ -1161,6 +1161,7 @@ class PlaythroughRunner(
         angle: Int = 0,
         shape: Int = -1,
         blockAccess: Int = 0,
+        from: Side? = null,
     ) {
         val ring =
             (1..2).asSequence().flatMap { gap ->
@@ -1186,7 +1187,15 @@ class PlaythroughRunner(
         }
         // Wall decorations (shapes 4-8: candles, signs) are used from their own tile.
         val own = if (shape in 4..8 && isWalkable(target)) listOf(target) else emptyList()
-        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).toList()
+        fun onSide(tile: CoordGrid): Boolean =
+            when (from) {
+                null -> true
+                Side.West -> tile.x < target.x
+                Side.East -> tile.x >= target.x + width
+                Side.South -> tile.z < target.z
+                Side.North -> tile.z >= target.z + length
+            }
+        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).filter(::onSide).toList()
         val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
