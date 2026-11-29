@@ -290,9 +290,9 @@ constructor(
         const val FULL_LAP = CRUSHERS or STONES_DONE or 8 or 16 or 32 or 64 or ICE_DONE or SLID
 
         /* Positions from the rev 243 map (tools/agility/maplocs.py) and its tile flags. */
-        /** In the water below the ice steps (2635,4054). */
-        val WATER_START = CoordGrid(2634, 4054, 0)
-        val WATER_FALL = CoordGrid(2629, 4056, 0)
+        /** In the water below the ice steps (2635,4054); the whole course is on level 1 (plane 0 is not loaded here: QUEST CHECK batch 68). */
+        val WATER_START = CoordGrid(2634, 4054, 1)
+        val WATER_FALL = CoordGrid(2629, 4056, 1)
         /** The stone tops (the jump clickzones, level 1), then the far shore. */
         val STONES =
             listOf(
