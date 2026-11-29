@@ -82,7 +82,7 @@ class BarbarianTrainingPlaythroughTest {
                 expectVarbit("brut_craft_ship", 2)
                 expectNotCarrying("brut_barbarian_bones")
                 expectNotCarrying("logs")
-                talkAndClose(OTTO, closeAfter = 3, options = listOf(TRAINING, "I've created a pyre ship!"))
+                talkAndClose(OTTO, closeAfter = 4, options = listOf(TRAINING, "I've created a pyre ship!"))
                 expectVarbit("brut_craft_ship", 3)
                 expectState(5)
                 // After the pyre lesson Otto has a book for the caverns.
@@ -123,7 +123,7 @@ class BarbarianTrainingPlaythroughTest {
                 expectVarbit("brut_herb_potion", 1)
                 give("brutal_2dose1attack")
                 // Interruption: close at the hand-in; the mix and the lesson change hands together.
-                talkAndClose(OTTO, closeAfter = 3, options = listOf(TRAINING, "I've made a barbarian potion!"))
+                talkAndClose(OTTO, closeAfter = 4, options = listOf(TRAINING, "I've made a barbarian potion!"))
                 expectNotCarrying("brutal_2dose1attack")
                 expectVarbit("brut_herb_potion", 2)
                 expectState(9)
