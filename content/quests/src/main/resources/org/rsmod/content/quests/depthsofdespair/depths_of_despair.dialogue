@@ -1,0 +1,249 @@
+# Generated from the OSRS Wiki page "Transcript:The Depths of Despair" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Lord Kandur Hosidius	I am Lord Kandur Hosidius, ruler of this city. Who are you?
+2	line	Player	I'm {player}.
+2	line	Lord Kandur Hosidius	Pleased to meet you {player}. It is a shame we could not meet in better circumstances.
+2	line	Player	Anything I can help you with?
+2	action	below
+1	option	Anything I can help you with?
+2	line	Player	Anything I can help you with?
+2	cond	If the player does not have the requirements to start the quest:
+3	line	Lord Kandur Hosidius	Our family is in dire need of assistance. Alas, I do not feel I can trust you enough to involve you in this.
+3	action	end
+2	cond	If the player has the requirements to start the quest:
+3	line	Lord Kandur Hosidius	Our family is in dire need of assistance. My eldest son, Artur, has gone missing and we could desperately use some help in finding him.
+3	line	Lord Kandur Hosidius	Would you be willing to assist us? You will be rewarded if you bring him home safe.
+3	select	Start The Depths of Despair quest?
+3	option	Yes.
+4	line	Player	I can help. What do you need me to do?
+4	line	Lord Kandur Hosidius	Thank you friend. I suggest you begin your search by talking to my family and servants. One of them might know where Artur has gone.
+4	action	end
+3	option	No.
+4	line	Player	No. I'm afraid I have other things to be doing.
+4	line	Lord Kandur Hosidius	I'm sorry to hear that. If you change your mind please return to me as soon as you can.
+4	action	end
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Lord Kandur Hosidius	Until next time.
+2	action	end
+0	section	Talking to Lord Hosidius again
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there. Have you found my son yet?
+1	line	Player	Not yet.
+1	line	Lord Kandur Hosidius	I suggest you begin your search by talking to my family and servants. One of them might know where he's gone.
+1	action	end
+0	section	Talking to Butler Jarvis
+1	line	Butler Jarvis	Good day, [sir/madam].
+1	line	Player	Hello. I'm helping Lord Hosidius find his missing son. I was wondering if you could help me.
+1	line	Butler Jarvis	I'm afraid I know not where Artur has gone. I do not speak to him much. He keeps himself to himself.
+1	line	Butler Jarvis	However, I've noticed him speaking to Olivia before. Maybe she can help.
+1	line	Player	Great, thanks.
+1	action	end
+0	section	Talking to Butler Jarvis again
+1	line	Butler Jarvis	Good day [sir/madam]. I hope your quest is going well.
+1	action	end
+0	section	Talking to Elena Hosidius
+1	line	Player	Hello. I...
+1	line	Elena Hosidius	You're the one helping to find our son.
+1	line	Player	Yes I...
+1	line	Elena Hosidius	It's good that you're here to help. Artur is a good lad, but he does have a habit of biting off more than he can chew.
+1	line	Player	I was wondering if...
+1	line	Elena Hosidius	He's meant for greatness you know. He'll be a king one day.
+1	line	Player	Don't you mean...
+1	line	Elena Hosidius	Lord. I meant to say lord. Now be on your way. Artur needs your help.
+1	action	end
+0	section	Talking to Chef Olivia
+1	line	Player	Hello, I'm helping Lord Hosidius find his missing son. I was wondering if you had any idea where he might have gone?
+1	line	Chef Olivia	I'm sorry, but I don't know anything.
+1	line	Player	Are you sure?
+1	line	Chef Olivia	Well... I err...
+1	line	Player	Err?
+1	line	Chef Olivia	Oh this is awful. Please don't tell Lord Hosidius. He'll fire me if he finds out.
+1	line	Player	Calm down, you have nothing to fear from me. I just want to help find Artur. Do you know where he is?
+1	line	Chef Olivia	Artur and I, we're...
+1	line	Player	You're in love aren't you?
+1	line	Chef Olivia	Yes...
+1	line	Player	Well don't worry, your secret is safe with me.
+1	line	Chef Olivia	Thank you. Before he went missing, Artur told me he was going to find the original copy of the Royal Accord of Twill. That's where he will have gone.
+1	line	Chef Olivia	He's been spending a lot of time in the Arceuus Library recently, researching the Accord. He mentioned a librarian called Galana. Maybe she can help you.
+1	line	Player	Thank you.
+1	line	Chef Olivia	Please bring Artur back.
+1	action	end
+0	section	Talking to Chef Olivia again
+1	line	Chef Olivia	Please bring Artur back.
+1	line	Player	Where should I be looking again?
+1	line	Chef Olivia	He's been spending a lot of time in the Arceuus Library. He mentioned a librarian called Galana. Maybe she can help you.
+1	line	Player	Thank you.
+1	action	end
+0	section	The Envoy to Varlamore
+0	section	Talking to Galana
+1	line	Galana	Do you need something?
+1	line	Player	I'm looking for information on the Royal Accord of Twill.
+1	line	Galana	The Royal Accord of Twill was signed by the heads of Kourend's five houses, known then as the Royal Lords. This was over a thousand years ago.
+1	line	Galana	The Accord declared that they would take over rulership of Great Kourend from the Council of Elders.
+1	line	Galana	For many years after the Accord was signed, the Royal Lords took it in turns to rule the kingdom. Each of them ruled for ten years in turn.
+1	line	Galana	Those practices have long since been abolished though and Kourend is now ruled by the Kourend Council. The original Accord has since been lost, but copies still exist in this library.
+1	line	Player	What if I wanted to find the original?
+1	line	Galana	Many have tried and failed. You would likely have no better luck. However, if it interests you, you might wish to read The Envoy to Varlamore, by Deryk Paulson.
+1	line	Galana	It details how the original Accord was lost.
+1	line	Player	Do you know where I can find the book?
+1	line	Galana	Try the [top/middle/bottom] floor, [north/south] [eastern/western] bay.
+1	line	Player	Thank you.
+1	action	end
+0	section	Talking to Galana again
+1	line	Player	Could you remind me where I can find that book on the Accord?
+1	line	Galana	Try the [top/middle/bottom] floor, [north/south] [eastern/western] bay.
+1	line	Player	Thank you.
+1	action	end
+0	section	Searching the appropriate bookshelf
+1	cond	If the player already has the book:
+2	box	You find: The Envoy to Varlamore, by Deryk Paulson. You already have a copy.
+2	action	end
+1	cond	If the player has no inventory space:
+2	box	You find: The Envoy to Varlamore, by Deryk Paulson. You don't have room to take a copy.
+2	action	end
+1	box	You find: The Envoy to Varlamore, by Deryk Paulson. You take a copy.
+1	action	end
+0	section	Entering the cave
+1	box	You climb down into the cave.
+0	section	Entering the crevice
+1	box	You squeeze through the crevice.
+0	section	Crossing the stepping stone
+1	box	You attempt to cross the stepping stones.
+1	cond	If the player succesfully crosses:
+2	box	You successfully make it to the other side.
+2	action	end
+1	cond	If the player does not succesfully cross:
+2	box	You slip and fall into the water.
+2	line	Player	Crikey!
+2	box	You manage to swim back to the shore.
+2	action	end
+0	section	Climbing the rocks
+1	cond	If the player successfully crosses the rocks:
+2	box	You climb over the rocks.
+2	action	end
+1	cond	If the player does not successfully cross the rocks:
+2	line	Player	Ouch!
+2	action	end
+0	section	Climbing down the tunnel entrance
+1	box	You climb down the rope.
+0	section	Talking to Artur Hosidius
+1	line	Artur Hosidius	Hello. I wasn't expecting to see anyone else down here.
+1	line	Player	Are you Artur Hosidius?
+1	line	Artur Hosidius	That's me. Who are you?
+1	line	Player	I'm {player}. Your father sent me to find you. He's worried about you.
+1	line	Artur Hosidius	He really shouldn't worry, I'm fine. I'll head home as soon as I've finished here.
+1	line	Player	Well could I help speed things along in some way? I promised him I'd get you home.
+1	line	Artur Hosidius	Now that you mention it, I could use some help. There's a chest in the next cave with something important in it. It's got a big snake guarding it though.
+1	line	Player	By something important do you mean the Royal Accord of Twill?
+1	line	Artur Hosidius	How did you know that?
+1	line	Player	How do you think I found you?
+1	line	Artur Hosidius	Oh. Well as you already seem to know, yes I'm here looking for the Royal Accord of Twill. I think it's in that chest, but the snake is in the way. Could you kill it for me?
+1	line	Player	Can't you do it yourself?
+1	line	Artur Hosidius	I tried, but I'm not very good at fighting.
+1	line	Player	Typical. Fine, I'll kill the snake. Just wait here.
+1	action	end
+0	section	Talking to Artur Hosidius again
+1	line	Artur Hosidius	Have you killed that snake yet?
+1	line	Player	Not yet.
+1	line	Artur Hosidius	The sooner you kill it, the sooner I can head home.
+1	action	end
+0	section	Talking to Artur Hosidius after killing the snake
+1	line	Player	It's dead.
+1	line	Artur Hosidius	Great. Now we just need to empty that chest. Would you mind?
+1	line	Player	...
+1	line	Player	Fine. Wait here.
+1	action	end
+0	section	Looting the chest
+1	cond	If the player already has the royal accord:
+2	box	You have already recovered the Accord.
+2	action	end
+1	cond	If the player has no inventory space:
+2	box	You do not have enough inventory space to loot this chest.
+2	action	end
+1	box	You search the chest and find the original Royal Accord of Twill.
+1	action	end
+0	section	After emptying the Chest
+1	line	Player	I've emptied that chest.
+1	line	Artur Hosidius	And?
+1	line	Player	I found the Accord.
+1	line	Artur Hosidius	Great! Hand it over then.
+1	line	Player	Not yet. You'll get it once you've returned home.
+1	line	Artur Hosidius	Eugh. Fine, I'll go home. But you'd better not run off with the Accord.
+1	option	Why do you want the Accord anyway?
+2	line	Player	Why do you want the Accord anyway?
+2	line	Artur Hosidius	Why wouldn't I want it? The signing of the Accord marked the start of a golden age. Once the Royal Lords replaced the Council of Elders, Kourend prospered like never before.
+2	line	Player	But that was a long time ago. Why does it matter now?
+2	line	Artur Hosidius	Because I think it's time for another golden age. The Kourend Council, like the Council of Elders before them, have failed to do a good job in running this kingdom.
+2	line	Player	And you think the five houses would do a better job?
+2	line	Artur Hosidius	Exactly.
+2	option	What makes you say the Council have done a bad job?
+3	line	Player	What makes you say the Council have done a bad job?
+3	line	Artur Hosidius	More crime. Fewer homes. More illness. Loss of jobs. The list goes on.
+3	line	Player	But aren't the five houses partially to blame as well? They rule the cities.
+3	line	Artur Hosidius	The Council sets the laws and the Council sets the budgets. We have to do as they say, just like everyone else.
+3	line	Player	Hmmm, fair enough. Anyway, we'd better get off.
+3	action	end
+2	option	Fair enough. Now let's be off.
+3	line	Player	Fair enough. Now let's be off.
+3	action	end
+1	option	I won't. Now let's get going.
+2	line	Player	I won't. Now let's get going.
+2	action	end
+0	section	Climbing up the rope
+1	box	You climb up the rope.
+0	section	Climbing out of the caves
+1	box	You climb up the sand pile.
+0	section	Finishing up
+0	section	Talking to Artur
+1	line	Player	Hello again Artur.
+1	line	Artur Hosidius	Hello {player}. Thanks for your help in recovering the Accord.
+1	line	Player	No problem.
+1	line	Artur Hosidius	You should talk to my father. He will probably want to reward you.
+1	action	end
+0	section	Talking to Chef Olivia after Artur returns
+1	line	Chef Olivia	Thank you for bringing Artur home safe.
+1	action	end
+0	section	Talking to Butler Jarvis after Artur returns
+1	line	Butler Jarvis	Good day [sir/madam]. On behalf of the Hosidius family, I thank you for bringing Artur home.
+1	action	end
+0	section	Talking to Elena Hosidius after Artur returns
+1	line	Elena Hosidius	Thank you for finding our son. You've done this kingdom a great service.
+1	line	Player	It's no...
+1	line	Elena Hosidius	I do wonder if his father could have done more though. My brother would have had the entire army out searching.
+1	line	Player	Your brother...
+1	line	Elena Hosidius	My brother is Lord Shiro Shayzien. He commands the Shayzien Army. A luxury my husband doesn't have.
+1	line	Player	So you...
+1	line	Elena Hosidius	Maybe it doesn't always have to be that way. Things may well soon be different. Now be on your way, I have things to do.
+1	action	end
+0	section	Returning to Lord Hosidius
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there. Artur is safely back home again. I hear we have you to thank for that.
+1	line	Player	All in a days work.
+1	line	Lord Kandur Hosidius	He also said that you managed to recover the original copy of the Royal Accord of Twill.
+1	cond	If the player doesn't have the accord in their inventory:
+2	line	Player	I did. I don't have it with me though.
+2	line	Lord Kandur Hosidius	Well go fetch it and bring it here.
+2	action	end
+1	cond	If the player has the accord in their inventory:
+2	line	Player	I did. I assume you'll be wanting it.
+2	line	Lord Kandur Hosidius	Yes. I'll make sure it's well looked after. Now as for that reward I promised.
+2	line	Lord Kandur Hosidius	Is there anything else I can do for you?
+2	select	Select an Option
+2	option	Tell me about yourself.
+2	option	Tell me about Hosidius.
+2	option	Tell me about your plans.
+2	option	Goodbye.
+0	section	Talking to Lord Hosidius again before getting the full reward
+1	line	Player	Hello.
+1	line	Lord Kandur Hosidius	Hello there.
+1	line	Lord Kandur Hosidius	I assume you're after that reward I promised you. Here you go.
+1	select	Select an Option
+1	option	Tell me about yourself.
+1	option	Tell me about Hosidius.
+1	option	Tell me about your plans.
+1	option	Goodbye.

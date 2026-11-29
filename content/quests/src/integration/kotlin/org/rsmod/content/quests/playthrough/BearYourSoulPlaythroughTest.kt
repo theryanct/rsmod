@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
+import org.rsmod.content.quests.framework.ArceuusLibraryShelves
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.map.CoordGrid
 
@@ -23,14 +24,14 @@ class BearYourSoulPlaythroughTest {
     @Test
     fun GameTestState.`bear your soul playthrough`() =
         runPlaythrough(
-            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class) { route(ARETHA) }
+            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class, ArceuusLibraryShelves::class) { route(ARETHA) }
         )
 
     /** The same route with Aretha beside the altar (north of it), past her spawn bug. */
     @Test
     fun GameTestState.`bear your soul aretha beside the altar`() =
         runPlaythrough(
-            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class) {
+            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class, ArceuusLibraryShelves::class) {
                 route(ARETHA_BESIDE)
             }
         )
@@ -82,7 +83,7 @@ class BearYourSoulPlaythroughTest {
     @Test
     fun GameTestState.`bear your soul aretha declined`() =
         runPlaythrough(
-            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class) {
+            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class, ArceuusLibraryShelves::class) {
                 give("arceuus_library_soulbearerbook")
                 heldOp("arceuus_library_soulbearerbook", "Read", expectDialogue = true)
                 expectState(BearYourSoul.READ)

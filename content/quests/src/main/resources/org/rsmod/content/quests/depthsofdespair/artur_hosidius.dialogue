@@ -1,0 +1,40 @@
+# Generated from the OSRS Wiki page "Transcript:Artur Hosidius" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After the completion of The Depths of Despair
+1	line	Player	Hello again Artur.
+1	line	Artur Hosidius	Hello {player}. Thanks for your help in recovering the Accord.
+1	line	Player	No problem.
+1	option	Why is the Accord important?
+2	line	Player	Why is the Accord important?
+2	line	Artur Hosidius	The signing of the Accord marked the start of a golden age. Once the Royal Lords replaced the Council of Elders, Kourend prospered like never before.
+2	line	Player	But that was a long time ago. Why does it matter now?
+2	line	Artur Hosidius	Because I think it's time for another golden age. The Kourend Council, like the Council of Elders before them, have failed to do a good job in running this kingdom.
+2	line	Player	And you think the five houses would do a better job?
+2	line	Artur Hosidius	Exactly.
+2	option	What makes you say the council have done a bad job?
+3	line	Player	What makes you say the Council have done a bad job?
+3	line	Artur Hosidius	More crime. Fewer homes. More illness. Loss of jobs. The list goes on.
+3	line	Player	But aren't the five houses partially to blame as well? They rule the cities.
+3	line	Artur Hosidius	The Council sets the laws and the Council sets the budgets. We have to do as they say, just like everyone else.
+3	line	Player	Hmmm, fair enough. Anyway, we'd better get off.
+3	action	end
+2	option	Fair enough. See you later.
+3	line	Player	Fair enough. See you later.
+3	action	end
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	After the completion of A Kingdom Divided
+1	line	Player	Hello there Artur. Actually... I guess I should say Your Majesty now.
+1	line	King Artur Hosidius	For you friend, Artur is fine.
+1	line	Elena Hosidius	You should not dispense formalities Artur. A king should command respect.
+1	line	King Artur Hosidius	I can command respect without using fancy titles, mother.
+1	line	Player	So, how are you doing?
+1	line	King Artur Hosidius	I have a lot of responsibility now. There's much to learn and not much time to learn it in. The loss of father still weighs heavily on me as well.
+1	line	King Artur Hosidius	Still, I am well supported by those around me. I'm sure that with their help, I can be the ruler the people deserve.
+1	line	Player	I'm sure you can as well. Anyway, I'll let you get on with your work.
+1	line	King Artur Hosidius	Until next time.
+1	cond	If the player has lost Lunch by the Lancalliums:
+2	line	King Artur Hosidius	Before you go, my father would have wanted you to have this.
+2	action	
+1	action	end

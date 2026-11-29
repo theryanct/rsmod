@@ -1,0 +1,20 @@
+# Generated from the OSRS Wiki page "Transcript:Butler Jarvis" by tools/quests/transcript_to_dialogue.py
+0	section	Before completing The Depths of Despair
+1	line	Butler Jarvis	Good day [sir/madam].
+1	action	end
+0	section	During The Depths of Despair
+1	line	Butler Jarvis	Good day [sir/madam].
+1	line	Player	Hello. I'm helping Lord Hosidius find his missing son. I was wondering if you could help me.
+1	line	Butler Jarvis	I'm afraid I know not where Artur has gone. I do not speak to him much. He keeps himself to himself.
+1	line	Butler Jarvis	However, I've noticed him speaking to Olivia before. Maybe she can help.
+1	line	Player	Great, thanks.
+1	action	end
+0	section	After talking to Chef Olivia
+1	line	Butler Jarvis	Good day [sir/madam]. I hope your quest is going well.
+1	action	end
+0	section	After completing The Depths of Despair
+1	line	Butler Jarvis	Good day [sir/madam]. On behalf of the Hosidius family, I thank you for bringing Artur home.
+1	action	end
+0	section	After completing A Kingdom Divided
+1	line	Butler Jarvis	Good day [sir/madam]. I'm afraid I can't stop to talk. The new Lord Hosidius has plenty of work for me.
+1	action	end

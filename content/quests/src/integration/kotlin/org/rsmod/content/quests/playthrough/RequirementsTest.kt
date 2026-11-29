@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
@@ -172,6 +173,14 @@ class RequirementsTest {
             DigSitePlaythroughTest::class,
             "dig site playthrough",
             later = listOf(skill("agility", 10), skill("herblore", 10), skill("thieving", 25)),
+        )
+
+    @Test
+    fun GameTestState.`the depths of despair`() =
+        check(
+            DepthsOfDespairPlaythroughTest::class,
+            "depths of despair playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("agility", 18)),
         )
 
     @Test
