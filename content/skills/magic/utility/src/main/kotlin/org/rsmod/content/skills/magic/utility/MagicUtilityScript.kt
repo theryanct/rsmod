@@ -24,6 +24,8 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
+import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
@@ -110,6 +112,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.telegrab(obj: Obj) {
+        if (vetoed(obj)) return
         if (player.coords.chebyshevDistance(obj.coords) > TELEGRAB_RANGE ||
             player.level != obj.coords.level ||
             !lineOfSight(player.coords, obj.coords)
@@ -144,6 +147,7 @@ constructor(
         val take = player.invAdd(inv, obj.type, obj.count, autoCommit = false)
         if (take.success) {
             take.commitAll()
+            afterTaken(obj)
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }

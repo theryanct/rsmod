@@ -1,0 +1,1286 @@
+# Generated from the OSRS Wiki page "Transcript:The Giant Dwarf" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Talking to Dwarven Boatman
+1	line	Dwarven Boatman	Ho there, human!
+1	line	Player	{player}.
+1	line	Dwarven Boatman	Ho there, {player}! Want to take a ride with me?
+1	line	Player	Where are you going? Across the river?
+1	line	Dwarven Boatman	No no, that's what the ferryman is for! I'm going to Keldagrim, my home!
+1	line	Player	How much will that cost me then?
+1	line	Dwarven Boatman	For a human like you, I can do it for free!
+1	select	Select an Option
+1	option	That's a deal!
+2	line	Player	That's a deal!
+2	line	Dwarven Boatman	Excellent! I'm just waiting for my ship to arrive and then we can go.
+2	line	Dwarven Boatman	Mind, this trip could take a few minutes! Are you sure you're ready to go as well?
+2	select	Start The Giant Dwarf quest?
+2	option	Yes.
+3	line	Player	Yes, I'm ready and don't mind it taking a few minutes.
+3	line	Dwarven Boatman	Well, let's not waste any more time then!
+3	action	Note: The option to skip the cutscene only appears in Leagues and Community Event worlds.
+3	select	Select an option
+3	option	Skip Cutscene
+4	action	Continues below at "Identify yourself, human!"
+3	option	Play Cutscene
+4	line	Dwarven Boatman	Look, there's the statue of King Alvis, guarding the entrance to Keldagrim!
+4	line	Player	Amazing! And we're going to go straight past it?
+4	line	Dwarven Boatman	That's right!
+4	line	Dwarven Boatman	Er, hold on! There's something wrong!
+4	line	Both	Aaargh!
+4	line	Black Guard Berserker	Halt!
+4	line	Black Guard Berserker	Halt! By order of the Black Guard, you are under arrest!
+4	line	Player	What?? I didn't do anything! It wasn't me!
+4	line	Black Guard Berserker	Come with us, human! Commander Veldaban wants a word with you!
+4	line	Commander Veldaban	Identify yourself, human!
+4	line	Player	I err, I'm {player}. I was told I was under arrest. I had a little accident on the way in here.
+4	line	Commander Veldaban	Ah, so you're the one who knocked over the statue of our glorious king!
+4	line	Player	I suppose so... I mean, I didn't do it on purpose or anything...
+4	line	Commander Veldaban	Ah, don't worry about it!
+4	line	Commander Veldaban	We haven't been ruled by a king for many a year... that statue was long overdue for replacement anyway. You're not under arrest, I merely wanted to talk to you.
+4	line	Commander Veldaban	But let me introduce myself. I am Veldaban, son of Dondakan. I am the Commander of the Black Guard in Keldagrim.
+4	cond	If the player has completed Between a Rock...:
+5	line	Player	Dondakan, you say?
+5	line	Player	I helped your father in the mines south of the city.
+5	line	Commander Veldaban	Ah, so you are the one! I heard you banished a demon by defeating its avatar, most impressive.
+5	action	continue
+4	cond	If the player has started Between a Rock...:
+5	line	Player	Dondakan, you say?
+5	line	Player	I'm helping your father in the mines south of the city.
+5	line	Commander Veldaban	Ah, he is forever trying to break open that rock of his, until his death I sometimes think.
+5	line	Player	So you don't think it's possible?
+5	line	Commander Veldaban	Perhaps, human, perhaps... but if even our multicannon does not dent it, what chance is there really?
+5	action	continue
+4	cond	If the player has not started Between a Rock...:
+5	line	Player	Well, ehm... nice to meet you, Veldaban.
+5	action	continue
+4	line	Commander Veldaban	Now listen carefully. I have a task for you.
+4	line	Commander Veldaban	I want you to go and see the local sculptor and help him build a new statue.
+4	line	Commander Veldaban	Will you do this for us?
+4	select	Select an Option
+4	option	No, I can't be bothered.
+5	line	Player	No, I can't be bothered.
+5	line	Commander Veldaban	You destroy our statue and you cannot be bothered to help rebuild it? By Guthix, you are rude... even for a human!
+5	action	end
+4	option	Yes, I will do this.
+5	line	Player	Yes, I will do this.
+5	line	Commander Veldaban	You are a good human, {player}.
+5	line	Commander Veldaban	Now, I need you to go to Blasidar, he is a sculptor who lives in Keldagrim-East.
+5	line	Player	To be honest I'm not much of a sculptor myself.
+5	line	Commander Veldaban	Oh, don't worry! I just need you to help him out while he rebuilds the statue.
+5	line	Commander Veldaban	I'm sure there are many tasks that he needs doing.
+5	line	Player	I'll see what I can do.
+5	action	end
+2	option	No.
+3	line	Player	No, I don't have time right now, I'll be back later.
+3	line	Dwarven Boatman	Sure, sure! Come back when you need to!
+3	action	end
+1	option	I prefer the mines to the city.
+2	line	Player	I prefer the mines to the city.
+2	line	Dwarven Boatman	Well, suit yourself then!
+2	action	end
+0	section	Talking to Veldaban again after agreeing to help
+1	line	Commander Veldaban	How are you getting on with rebuilding our statue, {player}?
+1	line	Player	I haven't really done much yet...
+1	line	Commander Veldaban	Get back to it as soon as you can, please!
+1	action	end
+0	section	Talking to Riki before agreeing to help
+1	line	Player	Hello there, can you help me?
+1	line	Riki the sculptor's model	Talk... to Blasidar.
+1	line	Player	What? No, I was wondering if you could help me.
+1	line	Riki the sculptor's model	Talk... to Blasidar.
+1	line	Player	Alright, alright.
+1	action	end
+0	section	Talking to Blasidar the sculptor
+1	line	Player	Excuse me, are you Blasidar, the famous sculptor?
+1	line	Blasidar the sculptor	Why, yes, yes, that I am!
+1	line	Player	Oh, well, I'm {player}. Veldaban of the Black Guard sent me to you, you see. Said you might need some help with the statue.
+1	line	Blasidar the sculptor	Oh, I don't need an assistant sculptor, really, I can do just fine on my own.
+1	line	Player	I'm not a sculptor.
+1	line	Blasidar the sculptor	And I've also got a model here, you see, to base my statue on.
+1	line	Player	I'm not a model!
+1	line	Blasidar the sculptor	But come to think of it, I do need some errands run. Yes, quite important errands too.
+1	line	Blasidar the sculptor	Yes, you will do just fine.
+1	line	Player	Ehm, right, okay.
+1	line	Player	So what did you need doing?
+1	line	Blasidar the sculptor	Well, see... the Consortium has commisioned me to rebuild the statue exactly the way it was.
+1	line	Blasidar the sculptor	But the statue itself has broken into a million pieces... and we dwarves aren't very good painters, you know, so we don't have any paintings of it either.
+1	line	Player	Not a very artistic race, then, are you?
+1	line	Blasidar the sculptor	No, that's not what I said, I said we're not very good painters.
+1	line	Blasidar the sculptor	We're excellent with, for example, stone. Oh yes, quite good if I say so myself.
+1	line	Blasidar the sculptor	But I digress... simply speaking, I need some help with getting some items that I can base the new statue on.
+1	line	Blasidar the sculptor	Will you be able to help me with this, {player}?
+1	select	Select an Option
+1	option	No, I can't be bothered.
+2	line	Player	No, I can't be bothered.
+2	line	Blasidar the sculptor	How rude is that? I don't think the Black Guard will be very pleased with you!
+2	action	end
+1	option	Yes, I will do this.
+2	line	Player	Yes, I will do this.
+2	line	Blasidar the sculptor	Excellent, excellent! Now what I need is the following...
+2	line	Blasidar the sculptor	I will need a pair of boots, the most exquisite boots you can find. The more they look like the original the better, but I don't think you'll be able to find an exact match.
+2	line	Blasidar the sculptor	For the torso, I need clothes that look like King Alvis' clothes. I'm not sure where you would be able to find that, but I'm sure you'll manage.
+2	line	Blasidar the sculptor	Also, I need a battleaxe. Now this is particularly important. You are in luck, however, as I believe King Alvis' original axe still survives.
+2	line	Player	Right, so I need a pair of boots, a piece of clothing and a battleaxe. Is that all?
+2	line	Blasidar the sculptor	For now, {player}, for now! I wish you good luck, and hurry back with the items!
+2	line	Player	But... wait, wait, how am I supposed to find all this?
+2	line	Blasidar the sculptor	I don't know! You're supposed to find that out for me!
+2	line	Blasidar the sculptor	But it's a beautiful city, Keldagrim is, I'm sure you'll see many things while you do these tasks!
+2	action	end
+0	section	Talking to Blasidar after declining to help
+1	line	Player	What was it you needed doing again?
+1	action	Continues above from after "So what did you need doing?"
+0	section	Talking to Miodvetnir, Derni, and Dernu during the quest
+1	action	See Miodvetnir, Derni, and Dernu#Subsequent dialogue
+0	section	Clothes fit for a king
+0	section	Talking to Vermundi
+1	line	Vermundi	Welcome to my clothes stall, can I help you with anything?
+1	select	Select an Option
+1	option	Yes, what clothes do you have in stock?
+1	option	Yes, I'm looking for some special clothes.
+2	line	Player	Yes, I'm looking for some special clothes.
+2	line	Vermundi	Oh, that sounds interesting, what's this about?
+2	line	Player	I'm helping the sculptor to rebuild the statue of King Alvis. But he wants to know what his clothes looked like.
+2	line	Vermundi	Oh dear, that statue is in a terrible mess, isn't it?
+2	line	Vermundi	I could hear the tumult from over here!
+2	line	Player	But the clothes, do you have any similar clothes?
+2	line	Vermundi	Oh no, no, I can't quite recall what the clothes looked like. But I know someone who can!
+2	line	Player	Who's that?
+2	line	Vermundi	Well, I'm sure Hugi the librarian in West can help you along.
+2	line	Player	West?
+2	line	Vermundi	Keldagrim-West, dear... on the other side of the Kelda, towards the north end of the city.
+2	line	Vermundi	I'm sure he can show you the exact designs of the clothes.
+2	line	Player	But I need the actual clothes themselves, not just the designs.
+2	line	Vermundi	Oh, just bring the designs to me then, I'll fix you up some nice clothes!
+2	line	Vermundi	Sounds like a fun little thing to do!
+2	line	Player	Great, thanks a lot, I'll check out the library!
+2	action	end
+1	option	No, I'm just browsing.
+0	section	Talking to Hugi
+1	line	Librarian	Welcome to the Keldagrim library, human traveller!
+1	option	Can you tell me more about the library?
+1	option	Do you know anything about King Alvis' clothes?
+2	line	Player	Do you know anything about King Alvis's clothes?
+2	line	Librarian	His clothes? How do you mean?
+2	line	Player	I'm helping Blasidar the sculptor to rebuild the statue of King Alvis, but he needs to know the design of his clothes.
+2	line	Librarian	I see, I see.
+2	line	Librarian	There is a book, somewhere in the library, that may help you. It is the 'Scholars Guide to Dwarven Costumes' and it contains the designs of the costumes of a lot of old Kings and dwarven dignitaries.
+2	line	Player	Sounds like just the thing. Where exactly could I find it?
+2	line	Librarian	Let me think... I believe it is on the top shelf of one of the bookcases in the library, because it is such an old book.
+2	line	Player	Can you be any more specific? Upstairs, downstairs?
+2	line	Librarian	I don't remember, sorry. You will have to try several bookcases. You will probably need the ladders, tall a human though you are.
+2	line	Player	Well, thanks, I'll have a look.
+2	action	end
+0	section	Retrieving the book
+1	cond	Before talking to the librarian:
+2	box	You have no reason to climb that very wobbly looking ladder.
+2	action	end
+1	cond	If the player is over 30kg:
+2	box	As you put your foot on the bottom of the ladder, you hear it creak loudly... It nearly breaks! This ladder can't support your weight!
+2	line	Player	Bah. Annoying dwarven ladders, they're much too flimsy.
+2	action	end
+1	cond	If the player is under 30kg:
+2	box	You dust off the book you just retrieved and read the title: 'Scholars Guide to Dwarven Costumes'. Just what you need! You can take this to the clothes stall in the palace market now.
+2	action	end
+1	cond	If you already have the book:
+2	box	You already have a copy of the 'Scholars Guide to Dwarven Costumes'. That's quite enough for you.
+2	action	end
+0	section	Trying to pick up the book off the ground while already having a copy
+1	box	You already have a copy of this book.
+1	action	end
+0	section	Returning to Vermundi
+1	line	Vermundi	Welcome to my clothes stall, can I help you with anything?
+1	select	Select an Option
+1	option	Yes, what clothes do you have in stock?
+1	option	Yes, about those special clothes again...
+2	line	Player	Yes, about those special clothes again...
+2	line	Vermundi	Oh yes, did you get those designs from the librarian?
+2	cond	If the player has not spoken to Hugi:
+3	line	Player	I haven't actually spoken to the librarian yet, let me do that now.
+3	action	end
+2	cond	If the player has spoken to Hugi but did not retrieve the book:
+3	line	Player	No, I don't have them yet, but I can get them for you. The librarian has a book.
+2	line	Vermundi	A book, how wonderful!
+3	action	end
+2	cond	If the player has the book on costumes:
+3	line	Player	Yes, I have a book right here, have a look at it!
+3	action	The player gives the book to Vermundi.
+3	line	Vermundi	Oh, I see, I see!
+3	line	Vermundi	I can definitely help you with this.
+3	line	Vermundi	I only have one small problem, you see... I've run out of fuel for my spinning machine.
+3	line	Player	What does it run on?
+3	line	Vermundi	Steam, of course!
+3	line	Vermundi	But I've used up all my coal and wood and I don't have the time to leave my stall to get them.
+3	line	Player	Don't worry, I'll get them for you. Let's see... some coal and some logs. Shouldn't be too hard.
+3	action	end
+1	option	No, I'm just browsing.
+0	section	Loading the spinning machine
+1	box	You load the spinning machine with coal and logs.
+0	section	Lighting the spinning machine
+1	box	You bend down to light the logs.
+1	cond	If the player succeeds in lighting the logs.
+2	box	...and successfully start the engine!
+1	cond	If the player fails to light the logs.
+2	box	...but fail miserably.
+2	box	Perhaps you should improve your firemaking skill? Or just try again...
+0	section	Attempting to light the spinning machine after it is already lit
+1	box	You've already done this.
+0	section	Talking to Vermundi after giving her the book
+1	line	Vermundi	Welcome to my clothes stall, can I help you with anything?
+1	select	Select an Option
+1	option	Yes, what clothes do you have in stock?
+1	option	Yes, about those special clothes again...
+2	line	Player	Yes, about those special clothes again...
+2	cond	If the player has not loaded the spinning machine:
+3	line	Vermundi	Well, like I said, I can't do anything really without my spinning machine.
+3	line	Player	Right, and what did you need again to start the engine?
+3	line	Vermundi	Some coal and logs should do it!
+3	cond	If the player has both items:
+4	line	Player	I've got them right here!
+4	line	Vermundi	Then put them in the machine dear!
+3	action	end
+2	cond	If the player has loaded the spinning machine but not started it:
+3	line	Vermundi	Well, the spinning machine is all ready now, except that it needs to be powered up.
+3	line	Vermundi	As soon as it's up and running, I can spin your clothes for you.
+3	line	Player	How does that work?
+3	line	Vermundi	Why, you light the logs of course!
+3	line	Player	Okay, okay, I'll do it! Just a moment.
+3	action	end
+2	cond	If the player has started the engine on the spinning machine:
+3	line	Player	Can I have those clothes now?
+3	line	Vermundi	Yes, I can spin them for you, but I will have to ask you for a small payment of money for them.
+3	line	Player	What, after all that work?
+3	line	Vermundi	I'm sorry, but the cloth to spin this is expensive. But for you, I can make the clothes for a nominal fee of 200 credits.
+3	select	Select an Option
+3	option	I'll pay.
+4	line	Player	I'll pay, I'll pay.
+4	line	Vermundi	Wonderful, let me get started then!
+4	line	Vermundi	There we go! And look how beautiful these clothes look!
+4	action	
+4	line	Player	Thank you very much!
+4	action	end
+3	option	I won't pay.
+4	line	Player	I won't pay, that's outrageous!
+4	line	Vermundi	I'm sorry you feel that way, I was looking forward to making these clothes.
+4	action	end
+1	option	No, I'm just browsing.
+0	section	Attempting to pick up exquisite clothes when you already have some
+1	box	You're not sure what those clothes are for, but you don't need them. You have the clothes you need for the sculptor already.
+1	action	end
+0	section	Wearing the clothes
+1	line	Player	These clothes are too small for me, I might ruin them if I put them on. I'd better take them to the sculptor instead.
+1	action	end
+0	section	Boots fit for a king
+0	section	Talking to Saro
+1	line	Saro	Welcome to my store, human! Are you interested in buying anything?
+1	select	Select an Option
+1	option	Yes, I'm looking for some armour.
+1	option	Yes, I'm looking for a pair of special boots.
+2	line	Player	Yes, I'm looking for a pair of special boots.
+2	line	Saro	Boots, you say? What kind of boots?
+2	line	Player	The best you have! Boots fit for a king!
+2	line	Saro	Hmm, let's see... Well, I've got this pair of very exclusive boots. They're not armoured, but they look nice.
+2	line	Saro	Or rather, I had. I'm afraid I sold them, come to think of it.
+2	line	Player	And you don't have anything else?
+2	line	Saro	I don't normally stock boots, no, nothing that's appropriate for... what did you say? A king?
+2	line	Player	Please, tell me! Who did you sell the boots to?
+2	line	Saro	Old chap here in the west part of town, his name is Dromund. He's quite well known, not only for his wealth, but also for his... pecularities.
+2	line	Player	What house does he live in?
+2	line	Saro	Go out the door, and head north. You'll have the headquarters of the Black Guard on your left and the bank on your right. Keep heading north and you'll find Dromund's house on your right. Can't miss it!
+2	line	Saro	And if you're going to try to get the boots off him, good luck. You'll need it.
+2	line	Player	Thanks!
+2	action	end
+1	option	No thanks.
+0	section	Talking to Saro again
+1	line	Saro	Welcome to my store, human! Are you interested in buying anything?
+1	select	Select an Option
+1	option	Yes, I'm looking for some armour.
+1	option	Yes, I'm looking for a pair of special boots.
+2	line	Player	Yes, I'm looking for a pair of special boots.
+2	line	Saro	I thought I already told you where to get them?
+2	line	Player	Oh yes. The old dwarf north of the bank has them, I remember now.
+2	action	end
+1	option	No thanks.
+0	section	Trying to take the boots before talking to Dromund
+1	box	You don't need this boot.
+0	section	Talking to Dromund
+1	line	Dromund	You're trespassing, get out!
+1	line	Player	Calm down! I just want to ask you a few questions.
+1	line	Dromund	Are you with the Black Guard or something?
+1	line	Dromund	No, you wouldn't be, you're just a human.
+1	line	Dromund	What do you want from me?
+1	line	Player	I went to the Quality Armour shop. The proprietor told me you have just recently purchased a pair of boots from him.
+1	line	Dromund	Right, and nice they look too on my display tables.
+1	line	Player	You're not actually using them then? Might I be able to buy them off you?
+1	line	Dromund	Good one, human!
+1	line	Dromund	They're mine and the last thing I'll do is part with them!
+1	line	Player	Tell me, how much will you accept for these boots?
+1	line	Dromund	Get out you pesky human! The boots are mine and you're not having them!
+1	action	end
+0	section	Talking to Dromund again
+1	line	Player	Are you sure you don't want to give me those boots?
+1	line	Dromund	Get out of here before I get one of my servants to throw you out!
+1	action	end
+0	section	Taking the left boot
+1	cond	If the player is in Dromund's line of sight:
+2	line	Dromund	What are you doing there?!
+2	line	Player	Nothing...
+2	action	end
+1	cond	If the player is outside Dromund's line of sight:
+2	action	
+0	section	Taking the right boot
+1	cond	If the player is inside the house:
+2	line	Cat	Get your hands off that, you dirty human!
+2	line	Dromund	Stay away from there! Who do you think you are, coming into my house like that?
+2	box	You don't think you'll be able to get close to this boot without the old dwarf noticing you, what with his cat guarding.
+2	action	end
+1	cond	If the player is inside the house and casts Telekinetic Grab on the boots, outside Dromund's line of sight:
+2	line	Dromund	What are you doing, casting spells in my house? Get out!
+2	action	end
+1	cond	If the player is outside the house and casts Telekinetic Grab on the boots whilst it is in Dromund's line of sight:
+2	line	Dromund	Hey! Is there someone at my window?
+2	line	Dromund	Scram before I get the Black Guard to arrest you!
+2	action	end
+1	cond	If the player is outside the house and casts Telekinetic Grab on the boots, whilst it is outside Dromund's line of sight:
+2	action	
+1	cond	If the player casts Telekinetic Grab on the boots from too far away:
+2	box	This is going to be a very difficult grab, try moving a little closer.
+2	action	end
+0	section	Trying to pick up the left or right boot while already having the exquisite boots
+1	box	You already have the perfect pair of boots, you don't need to bother with this one.
+1	action	end
+0	section	Trying to pick up a boot while already having one that looks similar
+1	box	That looks like a different boot than you need. Besides, you already have one that looks similar.
+1	action	end
+0	section	Wearing the boots
+1	cond	If the player only has one boot:
+2	line	Player	What, wear just one boot? Besides, the boot is too precious for that.
+2	action	end
+1	cond	If the player has the left and right boot:
+2	box	You now have the perfect pair of boots to bring to the sculptor's model!
+2	action	
+1	cond	If the player has the exquisite boots:
+2	line	Player	I shouldn't wear these boots, I don't want anything to happen to them before I bring them to the sculptor.
+2	action	end
+0	section	Dropping the boots
+1	box	You drop one boot, but then the other shoe falls... you've lost them both!
+1	action	end
+0	section	An axe fit for a king
+0	section	Talking to Santiri
+1	line	Santiri	Welcome, human, to the Quality Weapons Shop! Can I interest you in a purchase?
+1	select	Select an Option
+1	option	Yes, I'm looking for some weapons.
+1	option	Yes, I'm looking for a particular battleaxe.
+2	line	Player	Yes, I'm looking for a particular battleaxe.
+2	line	Santiri	Fancy a particular colour then? Blue is quite popular at the moment, and red is on the rise.
+2	line	Player	No, actually, I'm looking for King Alvis' axe.
+2	line	Santiri	The King's axe!
+2	line	Santiri	What would a human want with it?
+2	line	Player	I've been tasked by Veldaban, Commander of the Black Guard in Keldagrim, to assist in every way possible with the rebuilding of King Alvis' statue.
+2	line	Santiri	Oh yes, the statue... a most unfortunate incident.
+2	line	Santiri	Not that I'm entirely sure that it was merely an accident, of course.
+2	line	Player	How do you mean?
+2	line	Santiri	I'm not entirely sure what I mean, human. But the axe, you say, what exactly did you need it for?
+2	select	Select an Option
+2	option	Just give me the axe already, I know you have it!
+3	line	Player	Just give me the axe already, I know you have it!
+3	line	Santiri	I'll give it to you, embedded into your head!
+3	line	Player	I've had just about enough of this! Goodbye!
+3	action	end
+2	option	Blasidar the sculptor needs it for his statue.
+3	line	Player	Blasidar the sculptor needs it for his statue. He wants a model for the axe, you see, and he believes the original axe still survives.
+3	line	Santiri	And so it does!
+3	line	Santiri	It's been in my family's care for a few generations now, after it has been lost for a long time.
+3	line	Player	What happened to it?
+3	line	Santiri	I do not know how it got lost, but my great-grandfather found it at the banks of the Kelda, further downstream from the city.
+3	line	Player	Can I see it?
+3	line	Santiri	There is not much left of it, to be honest. The blade has almost completely rusted away, and the sapphires on the hilt were either stolen or were washed away by the river before it was found.
+3	line	Santiri	I doubt it is useful to Blasidar in this state, master sculptor though he is.
+3	line	Player	Are you sure this is the real axe then?
+3	line	Santiri	Not entirely, no, but it matches the description well enough, and the holes for the sapphires are still clearly visible on the hilt. But since no one has a similar claim, I don't really care. It's genuine to me.
+3	select	Select an Option
+3	option	This is tedious, I've lost interest.
+4	line	Player	This is tedious, I've lost interest.
+4	line	Santiri	I'll get back to work then.
+4	action	end
+3	option	Perhaps I can repair the axe?
+4	line	Player	Perhaps I can repair the axe?
+4	line	Santiri	On your own? I doubt it. The sapphires, perhaps, if you are a skilled enough crafter. But the blade...
+4	cond	If the player has a Smithing level between 1 and 29:
+5	line	Santiri	Your feeble smithing skills will be of no use. No, you will need expert help on this.
+5	action	continue
+4	cond	If the player has a Smithing level between 30 and 74:
+5	line	Santiri	You're a decent smith, but this is far beyond your capabilities.
+5	action	continue
+4	cond	If the player has a Smithing level between 75 and 98:
+5	line	Santiri	Formidable though your smithing skills are, this is beyond your capabilities.
+5	action	continue
+4	cond	If the player has level 99 Smithing:
+5	line	Santiri	Clearly you are a master smith, perhaps one of the best human smiths in all of Gielinor. Yet this is beyond even you.
+5	action	continue
+4	line	Santiri	What you need is the skills of an Imcando dwarf... but they must all be dead by now.
+4	cond	If the player has not completed The Knight's Sword:
+5	line	Player	Perhaps I could try and find one?
+5	line	Santiri	Yes, perhaps, perhaps...
+5	line	Santiri	Perhaps the librarian, just due east of here, can help you.
+5	line	Santiri	Yes, I like the sound of this!
+5	action	continues
+4	cond	If the player has completed The Knight's Sword:
+5	line	Player	Oh, I know where I can find an Imcando dwarf!
+5	line	Player	He actually made a sword for me a while ago. I'm sure I can get him to help me again.
+5	line	Santiri	Really? That is amazing news.
+5	line	Player	He lives on a cliff at the very south end of Asgarnia, just south of Port Sarim. I can visit him again if you like.
+5	line	Santiri	Excellent! You can take a cart to Ice Mountain from the station here, that should help you get there faster.
+5	action	continues
+4	line	Santiri	I will entrust you with King Alvis' battleaxe, then, human.
+4	line	Santiri	Help to restore it to its former glory!
+4	line	Santiri	And please ask Blasidar to return it to me after he's done with it, I would sure love to see the restored blade again.
+4	line	Player	Thank you. I will not disappoint you.
+4	action	end
+2	option	I don't really care for it after all.
+3	line	Player	I don't really care for it after all.
+3	line	Santiri	Then stop wasting my time.
+3	action	end
+1	option	No thanks.
+0	section	Talking to Santiri again
+1	line	Santiri	Welcome, human, to the Quality Weapons Shop! Can I interest you in a purchase?
+1	select	Select an Option
+1	option	Yes, I'm looking for some weapons.
+1	option	Yes, I'm looking for a particular battleaxe.
+2	line	Player	Yes, I'm looking for a particular battleaxe.
+2	cond	If the player still has the axe:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	Yes, but I was just wondering what I should be doing with this piece of junk.
+3	line	Santiri	Piece of junk??
+3	line	Santiri	I thought you were going to put sapphires on it and bring it to an Imcando dwarf?
+3	line	Player	Oh yes, of course, that's what I was going to do!
+3	action	end
+2	cond	If the player lost the axe:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	I... sort of... ehm...
+3	line	Player	Look, I lost it!
+3	line	Santiri	At least you are honest, human.
+3	line	Santiri	I found it, actually, after you lost it. I'm not happy with giving it to you again, but the rebuilding of the statue is important.
+3	line	Santiri	Be careful with it this time, alright?
+3	action	end
+2	cond	If the player lost the axe after having Thurgo repair it:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	Er, well... I had it repaired by an Imcando dwarf, but...
+3	line	Santiri	Yes, {player}?
+3	line	Player	I lost it! I don't remember where I put it!
+3	line	Santiri	Then you'd better go back to your Imcando dwarf and find out!
+3	action	end
+2	cond	If the player still has the axe and added sapphires to it:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	Yes, and I've crafted some sapphires on the hilt, look!
+3	line	Santiri	That's a great start! Now if you can find an Imcando dwarf so the blade can be repaired, that would be even better!
+3	action	end
+2	cond	If the player still has the axe and has had it restored by Thurgo:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	Yes, and I got Thurgo the Imcando dwarf to fix it up nice and proper! Look!
+3	line	Santiri	Oh, that's beautiful! All it needs now is three sapphires crafted onto the hilt.
+3	action	end
+2	cond	If the player still has the axe and has fully restored it:
+3	line	Santiri	Ah, you mean King Alvis' axe? You still have it, yes?
+3	line	Player	Yes, and look, it's all fixed up now! I got Thurgo the Imcando dwarf to fix the blade, and I've crafted three sapphires onto the hilt.
+3	line	Santiri	That is amazing! Absolutely astounding work!
+3	line	Santiri	Go and give Blasidar a hand with it then, and make sure to tell him to send it back to me when he's done with it!
+3	action	end
+2	cond	If the player has given the axe to Riki:
+3	line	Santiri	Ah, you mean King Alvis' axe? Didn't you give it to Blasidar?
+3	line	Player	I did, actually, I was just wondering if he returned it to you yet.
+3	line	Santiri	No, I believe he's still using it.
+3	line	Santiri	But thanks for your help with restoring the axe to its former glory!
+3	action	end
+1	option	No thanks.
+0	section	Trying to pick up the axe while already having one
+1	box	You already have King Alvis' axe. You're not sure what that axe is for, but you don't need it.
+1	action	end
+0	section	Trying to wield the axe
+1	line	Player	I should be very careful with this battleaxe, it's almost a museum piece! I don't want to damage it by wielding it.
+1	action	end
+0	section	Talking to Hugi (with The Knight's Sword incomplete)
+1	line	Librarian	Welcome to the Keldagrim library, human traveller!
+1	select	Select an Option
+1	option	Can you tell me more about the library?
+1	option	Can you help me find an Imcando dwarf?
+2	line	Player	Can you help me find an Imcando dwarf?
+2	line	Librarian	An Imcando dwarf, you say?
+2	line	Player	Yes, I need the help of an Imcando dwarf to repair an ancient battleaxe.
+2	line	Librarian	I see, I see.
+2	line	Librarian	Ah, I'm afraid I can't help you here, Keldagrim lost contact with that particular tribe of dwarves a long time ago.
+2	line	Player	Is there no one else who can help me?
+2	line	Librarian	I suppose you could try Reldo, in the palace of Varrock. He is a most capable human librarian and knows quite a bit about us dwarves.
+2	line	Player	Do you think he can help me?
+2	line	Librarian	He lives quite a good deal closer to where the Imcando used to live than we do, so it is not unlikely. Tell him Hugi the librarian sent you and I'm sure he'll be happy to help.
+2	line	Librarian	And take a cart to Ice Mountain from the station in the east side of the city. It'll help you get to Varrock faster.
+2	action	end
+0	section	Talking to Reldo (with The Knight's Sword incomplete)
+1	select	Select an Option
+1	option	What do you know about the Imcando dwarves?
+2	line	Player	What do you know about the Imcando dwarves?
+2	line	Reldo	The Imcando dwarves, you say? Let's see...
+2	line	Reldo	Ah, yes... For many hundreds of years, they were the world's most skilled smiths. They used secret smithing knowledge passed down from generation to generation.
+2	line	Reldo	Unfortunately, about a century ago, the once thriving group was wiped out during the barbarian invasions of that time.
+2	line	Reldo	I believe a few of them survived, but with the bulk of their population destroyed, their numbers dwindled even further. If any are left now, they'll no doubt keep to themselves.
+2	line	Reldo	However, I have heard tales of their love for redberry pie. Perhaps one of those could convince one to reveal their true heritage.
+2	line	Player	So I just go around offering random dwarves redberry pie?
+2	line	Reldo	Well, not totally random. Apparently some of the surviving Imcando made a home for themselves near the cliffs on the Asgarnian southern peninsula. That would be a good place to start.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Thurgo
+1	select	Select an Option
+1	option	Can you help me with this ancient axe?
+2	line	Player	Can you help me with this ancient axe?
+2	cond	If the player has not completed The Knight's Sword:
+3	line	Thurgo	No. I don't do that anymore. I'm getting old.
+3	select	Select an Option
+3	option	Would you like a redberry pie?
+4	action	below
+3	option	I'll come back another time.
+2	cond	If the player has completed The Knight's Sword:
+3	line	Thurgo	Well, you know what to do! Get me another redberry pie and I'll have a look at that axe of yours!
+3	select	Select an Option
+3	option	Would you like a redberry pie?
+4	action	below
+3	option	I'll come back another time.
+1	option	Would you like a redberry pie?
+2	line	Player	Would you like a redberry pie?
+2	box	You see Thurgo's eyes light up.
+2	line	Thurgo	I'd never say no to a redberry pie! We Imcando dwarves love them - they're GREAT!
+2	box	You hand over the pie. Thurgo eats the pie. Thurgo pats his stomach.
+2	line	Thurgo	By Guthix! THAT was good pie! Anyone who makes pie like THAT has got to be alright!
+2	select	Select an Option
+2	option	Can you help me with this ancient axe?
+3	line	Player	Can you help me with this ancient axe?
+3	line	Thurgo	You make excellent redberry pies, {player}, so how can I refuse? Let me see what's wrong with it then.
+3	line	Player	Here... the blade of this axe has become extremely dull and brittle. I need it restored to its former glory.
+3	line	Thurgo	Its former glory eh? May I ask where exactly you got this axe from?
+3	line	Player	It was given to me by someone in Keldagrim. I prefer not to say any more than that.
+3	line	Thurgo	Ah, Keldagrim. We have not been there for a long time.
+3	line	Player	We?
+3	line	Thurgo	Never mind.
+3	line	Thurgo	Hand me the axe and I'll fix it right up for you.
+3	cond	If the player has not completed The Knight's Sword:
+4	line	Player	Will you need any materials?
+4	action	continues
+3	cond	If the player has completed The Knight's Sword:
+4	line	Player	You don't want any blurite this time?
+4	line	Thurgo	Oh no, blurite is not appropriate here. No no, this is going to be a very delicate piece of work, requiring only a small amount in the way of raw materials.
+4	action	continues
+3	line	Thurgo	Can you get me one bar of iron? Then I'll be able to start my work on this.
+3	cond	If the player does not have an iron bar:
+4	line	Player	Of course.
+4	action	end
+3	cond	If the player has an iron bar:
+4	line	Player	I've got one right here.
+4	line	Thurgo	Good, good! Hand me the axe and I'll get to work.
+4	cond	If the sapphires haven't been added yet:
+5	line	Thurgo	Here's your axe, {player}. It looks like there's some damage to the hilt as well, probably some missing sapphires. But I'm sure you can take care of that yourself.
+5	action	continues
+4	cond	If the sapphires were already added:
+5	line	Thurgo	Here you go, {player}, good as new.
+5	action	continues
+4	line	Player	Thanks for your help Thurgo!
+4	cond	If the sapphires haven't been added yet:
+5	box	You are well on your way to restoring the axe. Do you wish to return to Keldagrim now?
+5	action	continues
+4	cond	If the sapphires were already added:
+5	box	You have restored the axe to its former glory! You should return to Blasidar in Keldagrim now, do you wish to return at once?
+5	action	continues
+4	select	Select an Option
+4	option	Return to Keldagrim immediately.
+4	option	Explore the area before returning.
+5	action	end
+2	option	What is that cape you're wearing?
+1	option	What is that cape you're wearing?
+0	section	Talking to Thurgo after being asked for an iron bar
+1	select	Select an Option
+1	option	Can you repair that axe now?
+2	line	Player	Can you repair that axe now?
+2	line	Thurgo	Do you have a bar of iron for me?
+2	cond	If the player does not have an iron bar:
+3	line	Player	No, not yet.
+3	line	Thurgo	Better go get one then, huh?
+3	action	end
+2	cond	If the player has an iron bar:
+3	line	Player	I've got one right here.
+3	line	Thurgo	Good, good! Hand me the axe and I'll get to work.
+3	action	above
+0	section	Talking to Thurgo after he has repaired the axe
+1	select	Select an Option
+1	option	Thanks for fixing that axe!
+2	line	Player	Thanks for fixing that axe!
+2	line	Thurgo	You're welcome - thanks for the pie!
+2	action	end
+1	option	I've lost that axe you repaired for me.
+2	line	Player	I've lost that axe you repaired for me.
+2	line	Thurgo	I did find something washed up on the beach. It looks like the axe I repaired for you, yes.
+2	line	Player	Thanks!
+2	action	end
+0	section	Using sapphires on the axe before having Thurgo repair it
+1	box	You take three of your cut sapphires and start your work...
+1	box	Great, all it needs now is a little sharpening!
+0	section	Using fewer than three sapphires on the axe
+1	box	You need three sapphires to properly do this job.
+0	section	Using the sapphires on the axe after having Thurgo repair it
+1	box	Excellent, you've restored the battleaxe to its former glory! You'd better bring it to Blasidar the sculptor now.
+1	action	end
+0	section	Trying to wield the restored axe
+1	box	I went through all this trouble to restore this axe, I'm not going to ruin it now by wielding it and accidentally smashing it to pieces. I'd better take it to the sculptor.
+1	action	end
+0	section	The head of a dwarf
+0	section	Talking to Blasidar the sculptor before giving the items to Riki
+1	line	Blasidar the sculptor	How are you getting along with those items, {player}?
+1	cond	If the player has not finished getting boots:
+2	line	Player	I don't have your boots yet.
+2	action	continues
+1	cond	If the player only has one boot:
+2	line	Player	Well, I have one of your boots... if that helps?
+2	line	Blasidar the sculptor	Don't be silly now! Is my statue supposed to stand on one leg? Philistine!
+2	action	continues
+1	cond	If the player has exquisite boots in their inventory:
+2	line	Player	I have your boots!
+2	line	Blasidar the sculptor	Excellent, excellent! Go and give them to Riki over there so I can start my work on the base of the statue!
+2	action	continues
+1	line	Blasidar the sculptor	What else?
+1	cond	If the player has the boots but not finished getting clothes:
+2	line	Player	I don't have your clothes yet.
+2	action	continues
+1	cond	If the player doesn't have the boots or clothes:
+2	line	Player	I also don't have your clothes yet, I'm afraid.
+2	action	continues
+1	cond	If the player has exquisite clothes in their inventory:
+2	line	Player	I had Vermundi make these clothes!
+2	line	Blasidar the sculptor	Oh yes, Vermundi is a good woman, she's very reliable. Wonderful clothing. Give it to Riki please.
+2	action	continues
+1	cond	If the player has given the boots and clothes to Riki:
+2	line	Blasidar the sculptor	You're getting on well so far, but what about the battleaxe?
+2	action	continues
+1	cond	Otherwise:
+2	line	Blasidar the sculptor	And? The battleaxe?
+2	action	continues
+1	cond	If the player has not finished getting the battleaxe:
+2	line	Player	Sorry, no, I'm still looking for it.
+2	line	Blasidar the sculptor	Look a little harder please!
+2	action	end
+1	cond	If the player has a dwarven battleaxe in their inventory, but hasn't fully restored it:
+2	line	Player	Look, I've got it right here.
+2	line	Blasidar the sculptor	What, that old thing? Is that a piece of rubbish you found in the garbage?
+2	line	Blasidar the sculptor	It looks so brittle it might well fall apart at any moment. I can't base my statue on that!
+2	line	Blasidar the sculptor	Besides, from what I recall of the original axe, this doesn't even look anything like it.
+2	action	end
+1	cond	If the player has a fully restored dwarven battleaxe in their inventory:
+2	line	Player	Oh, yes, I've got it right here!
+2	line	Blasidar the sculptor	Good job! Riki is your man, right over there. Give it to him please!
+2	action	end
+0	section	Talking to Riki the sculptor's model before giving him anything
+1	line	Player	Don't worry, I'll be back later with all those items!
+1	action	end
+0	section	Talking to Riki the sculptor's model with two items left
+1	line	Player	Don't worry, I'll be back with the rest of the items later!
+1	action	end
+0	section	Talking to Riki the sculptor's model with one item left
+1	line	Player	I'll be back with the last item before you know it!
+1	action	end
+0	section	Talking to Riki the sculptor's model with clothes but not other items
+1	line	Player	I have some clothes for you to wear.
+1	line	Riki the sculptor's model	Thank... you.
+1	action	
+1	action	end
+0	section	Talking to Riki the sculptor's model with the battleaxe but not other items
+1	line	Player	I have this battleaxe for you.
+1	line	Riki the sculptor's model	Thank... you.
+1	action	
+1	action	end
+0	section	Talking to Riki the sculptor's model with all items
+1	line	Player	Here, I have these boots for you to wear.
+1	line	Riki the sculptor's model	Thank... you.
+1	action	
+1	line	Player	And look, I have some clothes as well!
+1	line	Riki the sculptor's model	Thank... you.
+1	action	
+1	line	Player	And finally, I have this battleaxe for you!
+1	line	Riki the sculptor's model	Thank... you.
+1	action	
+1	action	end
+0	section	Talking to Riki the sculptor's model after giving all items to him
+1	line	Player	Hey, you're looking nice in that outfit!
+1	line	Riki the sculptor's model	Yes... I do.
+1	line	Player	So is the job done now?
+1	line	Player	Hello?
+1	line	Riki the sculptor's model	No... it isn't.
+1	line	Player	Care to tell me why not?
+1	line	Riki the sculptor's model	Talk... to Blasidar.
+1	line	Player	It's very tiring trying to talk to you, you know?
+1	action	end
+0	section	Talking to Blasidar the sculptor after giving the items to Riki
+1	line	Player	I've all the items you asked me to get you. Can you make the statue now?
+1	line	Blasidar the sculptor	Yes, yes, that will do just fine. There is only one problem now, I still need to make the head.
+1	line	Player	So you need me to find a crown now as well?
+1	line	Blasidar the sculptor	Oh no, no no, apparantly the Consortium has decided that crowns are out of fashion. As well as kings. Well, kings have been out of fashion here for hundreds of years.
+1	line	Player	So what is the head supposed to look like now?
+1	line	Blasidar the sculptor	I don't think they've quite made a decision on that. You see, I think each of the directors of the Consortium fancies their own face on top of the statue.
+1	line	Player	What? But I thought the whole point was that it would look like king what's-his-face?
+1	line	Blasidar the sculptor	Yes, the Consortium can be a little fickle like that, unfortunately.
+1	line	Blasidar the sculptor	But can you go and see if they've made a decision yet? I can't very well continue working on this statue without knowing what the face should look like, can I?
+1	line	Player	No, I suppose you can't. Alright, I'll check it out.
+1	line	Blasidar the sculptor	Great! In the mean time, I'll build the statue up to the neck!
+1	action	end
+0	section	Talking to Blasidar the sculptor again
+1	line	Blasidar the sculptor	Any word from the Consortium yet?
+1	line	Player	No, the directors have not made a decision yet.
+1	line	Blasidar the sculptor	Then please, try to persuade one of the directors to force the Consortium into a decision. I must finish this statue before I can move onto my other work.
+1	action	end
+0	section	Talking to Riki the sculptor's model after talking to Blasidar
+1	line	Player	I'm glad I don't have to talk to you anymore!
+1	line	Riki the sculptor's model	Hrm.
+1	action	end
+0	section	Talking to a company secretary
+1	cond	If the player has completed zero or few tasks for the secretary:
+2	option	Dialogue 1
+3	line	[company name] Secretary	What can I do for you, human?
+2	option	Dialogue 2
+3	line	[company name] Secretary	Can I help you with anything?
+2	option	Dialogue 3
+3	line	[company name] Secretary	Was there anything you wanted?
+2	option	Dialogue 4
+3	line	[company name] Secretary	What did you need of the [company name]?
+2	option	Dialogue 5
+3	line	[company name] Secretary	Is there anything you need assistance with?
+2	option	Dialogue 6
+3	line	[company name] Secretary	And what can I do for you?
+1	cond	If the player has completed some tasks for the secretary:
+2	option	Dialogue 1
+3	line	[company name] Secretary	Oh, hello there {player}! Nice to see you!
+2	option	Dialogue 2
+3	line	[company name] Secretary	And what can I do for you on this fine day?
+2	option	Dialogue 3
+3	line	[company name] Secretary	Welcome back to the palace of Keldagrim, {player}!
+2	option	Dialogue 4
+3	line	[company name] Secretary	Come in, come in! And tell us what you need!
+2	option	Dialogue 4
+3	line	[company name] Secretary	How may the [company name] assist you today?
+2	option	Dialogue 5
+3	line	[company name] Secretary	Come to help us out some more, {player}?
+1	cond	If the player is talking to the Purple Pewter Secretary and wearing H.A.M. robes:
+2	line	Purple Pewter Secretary	Oh, by the way, I really like that outfit of yours!
+1	select	Select an Option
+1	option	Who are you?
+1	option	Where am I?
+1	option	Is there anything I can help you with?
+2	line	Player	Is there anything I can help you with?
+2	cond	If the player was already assigned a task:
+3	line	[company name] Secretary	Have you completed your task yet? Did you get our [number] pieces of [copper ore/tin ore/clay/iron ore/silver ore/coal/gold ore/mithril ore]?
+3	line	Player	No, not yet.
+3	line	[company name] Secretary	Then please, hurry up before time runs out.
+3	action	end
+2	cond	If the player has completed enough tasks for the secretary:
+3	option	Dialogue 1
+4	line	[company name] Secretary	You should speak directly to the director.
+3	option	Dialogue 2
+4	line	[company name] Secretary	I'm afraid I have no more work to offer you, {player}, please speak to the director.
+3	action	end
+2	cond	If the player has completed zero or few tasks for the secretary:
+3	option	Dialogue 1
+4	line	[company name] Secretary	There's always work to be done, yes.
+3	option	Dialogue 2
+4	line	[company name] Secretary	Just a moment.
+3	option	Dialogue 3
+4	line	[company name] Secretary	Yes, the [company name] always has work to do!
+3	option	Dialogue 4
+4	line	[company name] Secretary	Yes, I think we do have something for you.
+3	option	Dialogue 5
+4	line	[company name] Secretary	Let's see... yes, yes, I do have a task for you.
+3	option	Dialogue 6
+4	line	[company name] Secretary	I believe we have some work available, yes.
+2	cond	If the player has completed some tasks for the secretary:
+3	option	Dialogue 1
+4	line	[company name] Secretary	Oh yes, as you know the [company name] always has work!
+3	option	Dialogue 2
+4	line	[company name] Secretary	Ah, always looking for ways to help us!
+3	option	Dialogue 3
+4	line	[company name] Secretary	Of course, we reserve our best tasks just for you, {player}!
+3	option	Dialogue 4
+4	line	[company name] Secretary	The [company name] is pleased to offer more work to an eager worker such as yourself, {player}!
+3	option	Dialogue 5
+4	line	[company name] Secretary	I do believe we do, yes!
+3	option	Dialogue 6
+4	line	[company name] Secretary	I dare say we have something for you, yes.
+3	option	Dialogue 7
+4	line	[company name] Secretary	Naturally, my good human, naturally!
+2	line	[company name] Secretary	We need [number] pieces of [copper ore/tin ore/clay/iron ore/silver ore/coal/gold ore/mithril ore] in the next [number] minutes.
+2	select	Select an Option
+2	option	I'll take it.
+3	cond	If the player has completed zero or few tasks for the secretary:
+4	option	Dialogue 1
+5	line	[company name] Secretary	That ore needs to go on the trade floor soon, {player}, please hurry back with it.
+4	option	Dialogue 2
+5	line	[company name] Secretary	I will await your return soon, then.
+4	option	Dialogue 3
+5	line	[company name] Secretary	The clock is ticking, please hurry back.
+4	option	Dialogue 4
+5	line	[company name] Secretary	Thanks, it's appreciated.
+4	option	Dialogue 5
+5	line	[company name] Secretary	The [company name] has noted your willingness to help.
+3	cond	If the player has completed some tasks for the secretary:
+4	option	Dialogue 1
+5	line	[company name] Secretary	Excellent, I thought you'd like this!
+4	option	Dialogue 2
+5	line	[company name] Secretary	You never disappoint, {player}!
+4	option	Dialogue 3
+5	line	[company name] Secretary	The [company name] appreciates the hard work you do.
+4	option	Dialogue 4
+5	line	[company name] Secretary	Thanks! But hurry back please, we really need that ore!
+4	option	Dialogue 5
+5	line	[company name] Secretary	I'm happy to hear that!
+4	action	end
+2	option	No thanks.
+3	cond	If the player has completed zero or few tasks for the secretary:
+4	option	Dialogue 1
+5	line	[company name] Secretary	That's unfortunate to hear.
+4	option	Dialogue 2
+5	line	[company name] Secretary	That does not reflect well on you.
+4	option	Dialogue 3
+5	line	[company name] Secretary	Please, it would be appreciated if you made up your mind before you ask. I'm very busy you know.
+4	option	Dialogue 4
+5	line	[company name] Secretary	Fair enough, maybe some other time?
+4	option	Dialogue 5
+5	line	[company name] Secretary	I can't say I'm too pleased to hear that, to be honest.
+4	option	Dialogue 6
+5	line	[company name] Secretary	The [company name] isn't too pleased to hear that.
+4	option	Dialogue 7
+5	line	[company name] Secretary	Please, in that case, you're wasting my time.
+3	cond	If the player has completed some tasks for the secretary:
+4	option	Dialogue 1
+5	line	[company name] Secretary	Oh. Didn't know you were the type to refuse work.
+4	option	Dialogue 2
+5	line	[company name] Secretary	That's a great shame, {player}.
+4	option	Dialogue 3
+5	line	[company name] Secretary	I suppose you have other important business to attend to?
+4	option	Dialogue 4
+5	line	[company name] Secretary	Is everything okay? I didn't think you normally refused our tasks.
+4	option	Dialogue 5
+5	line	[company name] Secretary	No? That's unusual for you, {player}.
+4	action	end
+1	option	I need to speak to the director.
+2	line	Player	I need to speak to the director.
+2	cond	If the player has completed zero or few tasks for the secretary:
+3	option	Dialogue 1
+4	line	[company name] Secretary	And I would grant you such a request, why?
+4	line	[company name] Secretary	You need to prove yourself to the company first before such a privilege is bestowed on you.
+3	option	Dialogue 2
+4	line	[company name] Secretary	I don't see any reason to grant such a privilege to a lowly worker. No, first you must prove yourself.
+3	select	Select an Option
+3	option	But I've come from Blasidar the sculptor.
+4	line	Player	But you don't understand. I've come from Blasidar the sculptor.
+4	line	[company name] Secretary	Blasidar does not command the [company name].
+4	line	Player	But... Commander Veldaban of the Black Guard has instructed me to do this!
+4	line	[company name] Secretary	Nor does the Black Guard. They are under the command of the Consortium, not the other way around.
+4	action	end
+3	option	How can I prove myself?
+4	line	Player	How can I prove myself?
+4	line	[company name] Secretary	It's all very simple. You perform some tasks for us, help us out a little when we need something done urgently, and in reward you will rise in our estimation.
+4	action	end
+2	cond	If the player has completed some tasks for the secretary:
+3	option	Dialogue 1
+4	line	[company name] Secretary	That is not a request that I can grant you yet, {player}, even though I am impressed with you so far.
+3	option	Dialogue 2
+4	line	[company name] Secretary	The [company name] appreciates what you have done so far, {player}, but the director will only speak to the most loyal of followers.
+3	select	Select an Option
+3	option	But I've come from Blasidar the sculptor.
+4	line	Player	But you don't understand. I've come from Blasidar the sculptor.
+4	line	[company name] Secretary	Blasidar does not command the [company name].
+4	line	Player	But... Commander Veldaban of the Black Guard has instructed me to do this!
+4	line	[company name] Secretary	I see. This sounds like a most serious matter, but I cannot bend the rules.
+4	action	end
+3	option	What else must I do?
+4	line	Player	What else must I do to prove myself?
+4	line	[company name] Secretary	Keep up what you're doing, {player}! The more you help us out, the more we appreciate you!
+4	line	[company name] Secretary	I'm sure the director will be happy to talk to you once the time is right.
+4	action	end
+2	cond	If the player has completed enough tasks for the secretary:
+3	line	[company name] Secretary	Why, naturally {player}! The director is standing right over there!
+3	action	end
+1	option	I have to go!
+0	section	Turning in items
+1	line	Player	I've completed your task! Here is your ore!
+1	cond	If the player has completed zero or few tasks for the secretary:
+2	option	Dialogue 1
+3	line	[company name] Secretary	And not a minute too late as well. Well done.
+2	option	Dialogue 2
+3	line	[company name] Secretary	I am happy to see that the trust we put in you has not been in vain.
+2	option	Dialogue 3
+3	line	[company name] Secretary	The [company name] recognizes your performance.
+2	option	Dialogue 4
+3	line	[company name] Secretary	That's good to hear, thanks.
+2	option	Dialogue 5
+3	line	[company name] Secretary	I have to admit, I was worried for a moment, but I'm glad to see you came through for us.
+1	cond	If the player has completed some tasks for the secretary:
+2	option	Dialogue 1
+3	line	[company name] Secretary	Well done, well done!
+2	option	Dialogue 2
+3	line	[company name] Secretary	You're always reliable, {player}!
+2	option	Dialogue 3
+3	line	[company name] Secretary	You have done a great service to the [company name]!
+2	option	Dialogue 4
+3	line	[company name] Secretary	Wonderful! I will personally oversee that it goes to the trade floor on time!
+2	option	Dialogue 5
+3	line	[company name] Secretary	I knew you were the right human for the job!
+2	option	Dialogue 6
+3	line	[company name] Secretary	Thanks, I will make sure the director hears of your expeditiousness!
+1	select	Select an Option
+1	option	Who are you?
+1	option	Where am I?
+1	option	Do you have another task for me?
+2	line	Player	Do you have another task for me?
+3	action	above
+1	option	I need to speak to the director.
+3	action	above
+1	option	I have to go!
+0	section	Talking to the Red Axe Secretary
+1	line	Red Axe Secretary	Don't bother me!
+1	action	end
+0	section	Talking to the Brown Engine Secretary (before 9 November 2022)
+1	action	above
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Brown Engine Secretary	I am the head secretary of the Brown Engine.
+2	line	Player	The what?
+2	line	Brown Engine Secretary	The Brown Engine. We are one of the eight major mining companies, but our standard is higher than that of all the others.
+2	line	Player	How is that?
+2	line	Brown Engine Secretary	Our policy is strictly gentlemen only, you see.
+2	cond	If the player's gender is male:
+3	line	Player	I don't quite see how that is good, but if you say so...
+3	action	initial
+2	cond	If the player's gender is female:
+3	line	Player	And this is a good thing, how?
+3	line	Brown Engine Secretary	Oh, my dear, please don't take it personally.
+3	line	Player	Don't patronise me. I've had enough of this.
+3	action	end
+1	option	Where am I?
+1	option	Is there anything I can help you with?
+2	line	Player	Is there anything I can help you with?
+2	cond	If the player's gender is female:
+3	line	Brown Engine Secretary	The Brown Engine is a gentleman only society, I'm afraid.
+3	line	Player	How rude.
+3	action	end
+2	cond	If the player's gender is male:
+3	action	above
+1	option	I need to speak to the director.
+2	action	above
+1	option	I have to go!
+0	section	Talking to the Yellow Fortune Secretary (before 9 November 2022)
+1	action	above
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Yellow Fortune Secretary	I am the head secretary of the Yellow Fortune.
+2	line	Player	The what?
+2	line	Yellow Fortune Secretary	The Yellow Fortune! We are the grandest of the mining companies that make up the Consortium!
+2	line	Player	How is that?
+2	line	Yellow Fortune Secretary	Why, because men are not allowed to work in our company, of course!
+2	cond	If the player's gender is female:
+3	line	Player	Ha, I see what you mean!
+3	action	initial
+2	cond	If the player's gender is male:
+3	line	Player	That's a bit drastic, don't you think?
+3	line	Yellow Fortune Secretary	We simply consider men to be weak and inferior.
+3	line	Player	I think I'd better go now, I don't like being insulted.
+3	action	end
+1	option	Where am I?
+1	option	Is there anything I can help you with?
+2	line	Player	Is there anything I can help you with?
+2	cond	If the player's gender is male:
+3	line	Yellow Fortune Secretary	The Yellow Fortune does not employ the services of men.
+3	line	Player	Why not?
+3	line	Yellow Fortune Secretary	We often find that they are too weak or too slow to be of sufficient use.
+3	line	Player	You shouldn't say such things to people.
+3	action	end
+2	cond	If the player's gender is female:
+3	action	above
+1	option	I need to speak to the director.
+2	action	above
+1	option	I have to go!
+0	section	Talking to a company director
+1	cond	If the player has not completed enough tasks to talk to the director:
+2	option	Dialogue 1
+3	line	[company name] Director	How did you get in here? I don't have time to talk to you!
+2	option	Dialogue 2
+3	line	[company name] Director	Talk to my secretary, I don't have time to deal with you.
+2	option	Dialogue 3
+3	line	[company name] Director	My secretary will deal with any inquiries you have about the [company name].
+2	option	Dialogue 4
+3	line	[company name] Director	I'm busy, please leave.
+2	option	Dialogue 5
+3	line	[company name] Director	I'm too important to talk to the likes of you, leave.
+2	option	Dialogue 6
+3	line	[company name] Director	I can't help you, go and see my secretary.
+2	option	Dialogue 7
+3	line	[company name] Director	Do you mind? You're blocking my view.
+2	option	Dialogue 8
+3	line	[company name] Director	Today is not a good day, can you come back tomorrow?
+2	option	Dialogue 9
+3	line	[company name] Director	My secretary is sitting just over there, thank you.
+2	option	Dialogue 10
+3	line	[company name] Director	If you're looking for the market, it's downstairs.
+2	action	end
+1	cond	If the player has completed enough tasks to talk to the director:
+2	option	Dialogue 1
+3	line	[company name] Director	You are an exceptional member of the [company name].
+2	option	Dialogue 2
+3	line	[company name] Director	{player}! I've been hearing great things about you!
+2	option	Dialogue 3
+3	line	[company name] Director	Come in, {player}, my secretary has been saying good things about you.
+2	option	Dialogue 4
+3	line	[company name] Director	What have you come to ask of us, honourable {player}?
+2	option	Dialogue 5
+3	line	[company name] Director	Have you come to serve the [company name] again, {player}?
+2	option	Dialogue 6
+3	line	[company name] Director	Come, {player}, let us converse a while on your future with us.
+2	option	Dialogue 7
+3	line	[company name] Director	You are proving yourself a loyal member of the [company name], {player}!
+1	cond	If the player has joined the company:
+2	option	Dialogue 1
+3	line	[company name] Director	Hello again, {player}, come in!
+2	option	Dialogue 2
+3	line	[company name] Director	Come in, come in my friend!
+2	option	Dialogue 3
+3	line	[company name] Director	The [company name] is pleased to see you again!
+2	option	Dialogue 4
+3	line	[company name] Director	Welcome back {player}, it's great to see you again!
+1	select	Select an Option
+1	option	It's an honour to meet you!
+2	line	Player	It's an honour to meet you!
+2	option	Dialogue 1
+3	line	[company name] Director	I'm always happy to make time for you, {player}!
+2	option	Dialogue 2
+3	line	[company name] Director	And I'm honoured to make some time for you, {player}!
+2	option	Dialogue 3
+3	line	[company name] Director	Don't mention it, {player}!
+2	option	Dialogue 4
+3	line	[company name] Director	Almost as much an honour as it is to meet you again, {player}!
+2	action	initial
+1	option	I'd like to officially join your company.
+2	line	Player	I'd like to officially join your company.
+2	line	[company name] Director	Hmm, interesting, a human joining the [company name].
+2	cond	If the player has completed zero or few tasks for the director:
+3	line	[company name] Director	But no. You may have proven yourself to my head secretary, and much appreciated that is as well, you have not fully proven yourself to me yet.
+3	line	[company name] Director	So no, I cannot grant you this request yet, but I will certainly keep it in mind. In the mean time make sure you help out the [company name] in any way you can.
+3	action	initial
+2	cond	If the player has completed enough tasks for the director:
+3	line	[company name] Director	But you have certainly proven yourself to be a most worthwhile contributor. I have not seen such dedication in all my years as a director of this company.
+3	line	[company name] Director	It is agreed then! You are now a 'trusted associate' of the [company name]. Welcome!
+3	line	Player	I will not disappoint you!
+3	action	other
+1	option	Do you have any more tasks for me?
+2	line	Player	Do you have any more tasks for me?
+2	cond	If the player already has a task:
+3	line	[company name] Director	Have you completed your current task yet? Did you get me my bars of [bronze/iron/steel/silver/gold/mithril]?
+3	line	Player	I'm still working on it, sorry.
+3	line	[company name] Director	Hurry then, I don't have time for all this.
+3	action	initial
+2	cond	If the player doesn't have a task:
+3	cond	If the player has not joined the company:
+4	option	Dialogue 1
+5	line	[company name] Director	Verily, I believe I do.
+4	option	Dialogue 2
+5	line	[company name] Director	I do believe so, yes.
+4	option	Dialogue 3
+5	line	[company name] Director	Why, certainly.
+4	option	Dialogue 4
+5	line	[company name] Director	A moment please, let me check.
+5	line	[company name] Director	Yes, I have something appropriate for you here.
+3	cond	If the player has joined the company:
+4	line	[company name] Director	You don't need to do this anymore, you know?
+3	line	[company name] Director	We need [number] bars of [bronze/iron/steel/silver/gold/mithril] in the next [number] minutes.
+3	select	Select an Option
+3	option	I'll take it.
+4	line	Player	I'll take it.
+4	option	Dialogue 1
+5	line	[company name] Director	Happy to hear that!
+4	option	Dialogue 2
+5	line	[company name] Director	Admirable attitude, {player}!
+4	option	Dialogue 3
+5	line	[company name] Director	The [company name] appreciates what you're doing, {player}.
+4	option	Dialogue 4
+5	line	[company name] Director	Excellent, get to it now!
+4	option	Dialogue 5
+5	line	[company name] Director	Then hurry back, {player}, I'm counting on you!
+3	option	No thanks.
+4	line	Player	No thanks.
+4	option	Dialogue 1
+5	line	[company name] Director	I'm sorry to hear that, {player}, the company really needed those bars.
+4	option	Dialogue 2
+5	line	[company name] Director	I don't understand, I thought you were a loyal follower?
+4	option	Dialogue 3
+5	line	[company name] Director	Then why did you ask, {player}?
+4	option	Dialogue 4
+5	line	[company name] Director	That is an unusual thing to say for you, {player}.
+4	option	Dialogue 5
+5	line	[company name] Director	Oh? I thought you liked doing this kind of work?
+4	action	end
+1	option	Blasidar the sculptor has sent me.
+2	line	Player	Blasidar the sculptor has sent me.
+2	line	[company name] Director	Oh yes? This is in connection with the statue, presumably?
+2	line	Player	He says he needs to know what the head of the statue should look like now that it's no longer going to look like King Alvis.
+2	line	[company name] Director	Oh yes, Hreidmar suggested that it should be one of us. The Era of Kings is long gone, after all. Now the Consortium provides peace and above all prosperity... so the statue should reflect this.
+2	line	Player	Hreidmar? Who is Hreidmar?
+2	line	[company name] Director	He is the Director of the Red Axe. Ha, that old fool quite fancies his own head up on that statue, he thinks he can get away with that just because his company is one of the largest in the Consortium.
+2	line	Player	So I shouldn't tell the sculptor that he should base it on him then?
+2	line	[company name] Director	Certainly not!
+2	line	[company name] Director	The Consortium has yet to make a decision... all the companies are vying for the honour.
+2	select	Select an Option
+2	option	I would support you.
+3	line	Player	I would support you.
+3	line	[company name] Director	Ah, would you now, would you?
+3	cond	If the player has completed zero or few tasks for the director:
+4	line	[company name] Director	I'm not altogether sure... much appreciated though you are, you are not really part of the [company name]. Not as such.
+4	line	Player	What if I were?
+4	line	[company name] Director	Were what? A part of the [company name]?
+4	line	[company name] Director	Yes, that might certainly change things...
+4	action	initial
+3	cond	If the player has completed enough tasks for the director:
+4	line	[company name] Director	This might well work. Yes, an outsider to the city might have considerably more influence than one might expect, if we play our cards right.
+4	line	Player	How do you mean, play our cards right?
+4	line	[company name] Director	We wait until the most opportune moment for you to show your support. Yes, you must really come along to one of our meetings.
+4	line	Player	Now you're really losing me... what meetings?
+4	line	[company name] Director	A Consortium meeting, when all the directors meet on the top floor of the palace. We have them from time to time. We'll have another one soon, to once and for all solve our little problem with the statue.
+4	line	[company name] Director	So what do you say, will you speak out for me at the next meeting, so that they will base the head of the statue on me?
+4	select	Select an Option
+4	option	Yes! Long live the [company name]!
+5	line	Player	Yes! Long live the [company name]!
+5	line	[company name] Director	Hurrah!
+5	box	Now would be a good time to visit Veldaban of the Black Guard, in the west of Keldagrim.
+5	action	end
+4	option	I need to have a think about that.
+5	line	Player	I need to have a think about that.
+5	line	[company name] Director	Understandable, yes. Just be sure not to think about it for too long.
+5	action	initial
+2	option	I hope you lot figure it out soon.
+3	line	Player	I hope you lot figure it out soon. This little job is starting to tire me out.
+3	line	[company name] Director	Don't count on it being any time soon. We're rather locked in an impasse on it.
+3	line	Player	Just my luck.
+3	action	initial
+1	option	Thank you for your time.
+2	line	Player	Thank you for your time.
+2	line	[company name] Director	Not at all, it was a delight to speak to you once more!
+2	action	end
+0	section	Turning in items
+1	line	Player	I've completed your task! Here are your bars!
+1	option	Dialogue 1
+2	line	[company name] Director	I will get my secretary to send this to the trade floor at once!
+1	option	Dialogue 2
+2	line	[company name] Director	You never fail to satisfy, {player}!
+1	option	Dialogue 3
+2	line	[company name] Director	You are a true asset to the [company name]!
+1	option	Dialogue 4
+2	line	[company name] Director	I am well pleased with your work, {player}!
+1	option	Dialogue 5
+2	line	[company name] Director	Guthix be praised!
+1	option	Dialogue 6
+2	line	[company name] Director	The [company name] can always rely on you, {player}.
+1	line	[company name] Director	Have you ever considered joining the [company name], {player}? You would truly make a marvelous member.
+1	select	Select an Option
+1	option	It's an honour to meet you!
+1	option	Do you have any more tasks for me?
+2	action	above
+1	option	Blasidar the sculptor has sent me.
+2	action	above
+1	option	Thank you for your time.
+2	action	above
+0	section	Talking to the Red Axe Director
+1	line	Red Axe Director	I am conducting a meeting here, begone!
+1	action	end
+0	section	Talking to the Brown Engine Director (before 9 November 2022)
+1	cond	If the player changed their gender from male to female:
+1	option	Dialogue 1
+2	line	Brown Engine Director	Hello, {player}, are you trying to get in touch with your female side?
+1	option	Dialogue 2
+2	line	Brown Engine Director	Hello there! You're looking a little feminine today, {player}!
+1	select	Select an Option
+1	action	above
+0	section	Talking to the Yellow Fortune Director (before 9 November 2022)
+1	cond	If the player changed their gender from female to male:
+1	option	Dialogue 1
+2	line	Yellow Fortune Director	You are looking more and more like a male these days, {player}... be careful now!
+1	option	Dialogue 2
+2	line	Yellow Fortune Director	Hello there, {player}. You look a little masculine today!
+1	select	Select an Option
+1	action	above
+0	section	Art by committee
+0	section	Talking to Commander Veldaban
+1	line	Commander Veldaban	What news from the Consortium, {player}?
+1	line	Player	I have told the director of the [company name] that I will support their bid to be put upon the statue.
+1	line	Commander Veldaban	Then perhaps they can finally end their impasse! Well, let's go to the meeting then!
+1	line	Player	What, now?
+1	cond	If all sixteen cutscene rooms are occupied:
+2	line	Commander Veldaban	Well... not exactly now, no. I believe the Consortium has some other important business to attend to first. Come back in a minute or so.
+2	action	end
+1	cond	If a cutscene room is available:
+2	line	Commander Veldaban	Yes, now! Are you ready?
+2	select	Select an Option
+2	option	I'm ready.
+3	line	Player	I'm ready.
+3	line	Commander Veldaban	I do have to warn you, this meeting may take a while. Do you want to attend the meeting personally, or do you simply want the minutes of the meetings so you can read what happened afterwards?
+3	select	Select an Option
+3	option	I want to see the meeting.
+4	line	Player	I want to see the meeting.
+4	line	Commander Veldaban	Happy to hear that! Let's hurry then, I think the meeting is already starting!
+4	cond	If all sixteen cutscene rooms are occupied:
+5	line	Commander Veldaban	Oh, I'm sorry, I was mistaken. The meeting hasn't started yet, we need to wait a bit longer.
+5	action	end
+4	cond	If a cutscene room is available:
+5	action	below
+3	option	I do NOT want to attend, I don't have time to waste.
+4	line	Player	I do NOT want to attend, I don't have time to waste.
+4	line	Commander Veldaban	{player}, are you absolutely sure? You might not get another chance like this. Are you sure you just want to read the summary of the meeting instead of seeing the actual meeting?
+4	select	Select an Option
+4	option	On second thought, I can spare a few minutes to attend.
+5	line	Player	On second thought, I can spare a few minutes to attend.
+5	line	Commander Veldaban	Happy to hear that! Let's hurry then, I think the meeting is already starting!
+5	action	below
+4	option	I just have a lot of smithing to do today, I can't attend.
+5	line	Player	I just have a lot of smithing to do today, I can't attend.
+5	line	Commander Veldaban	Very well. I'll give you the meeting minutes after it's finished.
+5	action	
+2	option	No, I need more time.
+3	line	Player	No, I need more time.
+3	line	Commander Veldaban	Very well then. Come back when you're ready, but hurry! You don't want to miss the meeting.
+3	action	end
+0	section	The Consortium Meeting
+1	line	Brown Engine Director	Clearly it is I who is most suitable.
+1	line	Yellow Fortune Director	You? How preposterous! Evidently, it should be my head atop that statue!
+1	line	Silver Cog Director	Surely, your claim to the statue can be no better than anyone else's?
+1	line	Red Axe Director	Enough of this, everyone! This bickering is pointless.
+1	line	Red Axe Director	The Red Axe is the largest and wealthiest mining company, we have all rights here!
+1	cond	If the player has not completed Between a Rock...:
+2	line	White Chisel Director	The fact that The Red Axe does its accounting behind closed doors makes that claim quite dubious!
+2	line	Blue Opal Director	We are not assembled here to squabble over accounting details or the economic state of the Consortium.
+2	action	continue
+1	cond	If the player has completed Between a Rock...:
+2	line	White Chisel Director	Dondakan's breaking of his rock, and the finding of his gold, has laid doubt to that claim!
+2	line	Blue Opal Director	It is not yet clear what consequences that discovery will have on the economy.
+2	action	continue
+1	line	Green Gemstone Director	Perhaps, then, we should choose a director for the statue at random?
+1	line	Red Axe Director	No! I will go on top of that statue! I proposed this in the first place!
+1	line	Commander Veldaban	Veldaban, Commander of the Black Guard in Keldagrim, presenting himself to the Consortium with a guest.
+1	line	Red Axe Director	A human, at a Consortium meeting? What is this?
+1	line	Commander Veldaban	This human helped to rebuild the statue. [He deserves/She deserves/They deserve] this honour, surely?
+1	line	Purple Pewter Director	Aye.
+1	line	Green Gemstone Director	Aye.
+1	line	Silver Cog Director	Aye.
+1	line	Purple Pewter Director	Well then... instead of flipping a coin, why don't we let the human decide?
+1	line	Brown Engine Director	Amusing, I accept!
+1	line	Red Axe Director	This is outrageous! I'm warning you, The Red Axe will boycott the Trade Octagon!
+1	line	Yellow Fortune Director	Stop your hollow threats and let the human speak.
+1	line	Commander Veldaban	Well then, {player}, what is it going to be?
+1	line	Player	I choose...
+1	line	Player	The [chosen company name]!
+1	line	Red Axe Director	You'll regret this, all of you!
+0	section	Prior to 9 November 2022
+1	line	Brown Engine Director	Clearly it is I who is most suitable.
+1	line	Yellow Fortune Director	A male? How preposterous!
+1	line	Silver Cog Director	But the statue is clearly male! It can't have a female head!
+1	line	Red Axe Director	Enough of this, everyone! This bickering is pointless.
+1	action	above
