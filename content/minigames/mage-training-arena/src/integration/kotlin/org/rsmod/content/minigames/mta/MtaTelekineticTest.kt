@@ -81,7 +81,8 @@ class MtaTelekineticTest {
             println("MTA TELE: points $before -> ${player.vars[points]}, xp +${player.statMap.getXP(stats.magic) - xpBefore}")
             // 2 base points x the 5x multiplier: the credit goes through minigamePoints once.
             assertEquals(before + POINTS * MULTIPLIER, player.vars[points])
-            assertEquals(1, player.vars[varbit(STREAK_VARBIT)] and STREAK_MASK)
+            val streakNow: Int = player.vars[varbit(STREAK_VARBIT)] % STREAK_MOD
+            assertEquals(1, streakNow)
             assertTrue(player.statMap.getXP(stats.magic) - xpBefore >= SOLVE_XP)
             // The statue became the freed guardian on the pad.
             assertTrue(deps.npcs.any { it.coords == PAD && it.type.internalName == FREED })
@@ -109,7 +110,8 @@ class MtaTelekineticTest {
             println("MTA TELE: bonus points $before -> ${player.vars[points]}")
             // (2 + 8) base points x 5, one credit.
             assertEquals(before + BONUS_POINTS * MULTIPLIER, player.vars[points])
-            assertEquals(0, player.vars[varbit(STREAK_VARBIT)] and STREAK_MASK)
+            val streakNow: Int = player.vars[varbit(STREAK_VARBIT)] % STREAK_MOD
+            assertEquals(0, streakNow)
             assertEquals(BONUS_LAWS, player.inv.count(obj("lawrune")))
             assertEquals(RUN_MAX, player.runEnergy)
         }
@@ -132,8 +134,10 @@ class MtaTelekineticTest {
             advance(ticks = 2)
             assertFalse(statue.isSlotAssigned)
             assertTrue(deps.npcs.none { it.type.internalName == STATUE })
-            assertEquals(3, player.vars[streak] and STREAK_MASK)
-            assertEquals(0, player.vars[streak] shr MAZE_SHIFT)
+            val kept: Int = player.vars[streak] % STREAK_MOD
+            val saved: Int = player.vars[streak] / (1 shl MAZE_SHIFT)
+            assertEquals(3, kept)
+            assertEquals(0, saved)
             assertEquals(0, player.vars[varbit(SOLVED_VARBIT)])
         }
 
@@ -226,7 +230,7 @@ class MtaTelekineticTest {
         const val BONUS_LAWS = 10
         const val SOLVE_XP = 250
         const val RUN_MAX = 10_000
-        const val STREAK_MASK = 0x7
+        const val STREAK_MOD = 8
         const val MAZE_SHIFT = 3
 
         /** magictraining_points_tele (unnamed cache varbit 1485, named by MTA core). */
