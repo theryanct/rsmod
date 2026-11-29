@@ -560,7 +560,7 @@ constructor(
         startDialogue {
             while (!solved) {
                 val action =
-                    choice5(
+                    choice5( // Authored (not Wiki): puzzle UI.
                         "Turn a valve left", 0, "Turn a valve right", 1,
                         leverLabel(leftDown, "left"), 2,
                         leverLabel(rightDown, "right"), 3,
@@ -569,6 +569,7 @@ constructor(
                     )
                 when (action) {
                     0, 1 -> {
+                        // Authored (not Wiki): puzzle UI.
                         val pipe = choice4("Valve 1", 0, "Valve 2", 1, "Valve 3", 2, "Valve 4", 3, title = "Which valve?")
                         turnValve(pipe, if (action == 1) 1 else -1, valves, leftDown, rightDown)
                     }
@@ -630,7 +631,7 @@ constructor(
                 val fitted = TolVarbits.pipe_pieces.count { access.vars[it] == 1 }
                 val rotation = access.vars[TolVarbits.pipe5_rot]
                 val action =
-                    choice3(
+                    choice3( // Authored (not Wiki): puzzle UI.
                         "Fit the next pipe piece", 0, "Turn the end piece", 1, "Leave the machine", 2,
                         title = "Pieces fitted: $fitted/${TolVarbits.pipe_pieces.size}, end piece turned $rotation",
                     )
@@ -673,11 +674,12 @@ constructor(
                 val bars = ArrayList<Bar>()
                 while (bars.size < BARS_PER_SIDE) {
                     val vertical =
-                        choice3(
+                        choice3( // Authored (not Wiki): puzzle UI.
                             "Horizontal bar", 0, "Vertical bar", 1, "Leave the cage", 2,
                             title = "Side ${side + 1}, bar ${bars.size + 1} of $BARS_PER_SIDE",
                         )
                     if (vertical == 2) return@startDialogue
+                    // Authored (not Wiki): puzzle UI.
                     val size = choice3("Size 2", 2, "Size 3", 3, "Size 4", 4, title = "Which size?")
                     bars += Bar(vertical == 1, size)
                 }
@@ -689,8 +691,10 @@ constructor(
                         complete = true
                         return@startDialogue
                     }
+                    // Authored (not Wiki): puzzle UI.
                     mesbox("You fix the part of the cage!")
                 } else {
+                    // Authored (not Wiki): puzzle UI.
                     mesbox("The bars don't fit together. You take them back out.")
                 }
             }

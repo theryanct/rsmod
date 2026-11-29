@@ -528,6 +528,7 @@ constructor(
         }
         // Authored (not Wiki): the hunt's teleport-to-hint simplification.
         var go = false
+        // Authored (not Wiki): teleport offer.
         startDialogue { go = choice2("Teleport me there.", true, "No, thanks.", false) }
         if (go) {
             telejump(spot.tele)

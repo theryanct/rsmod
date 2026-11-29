@@ -392,6 +392,7 @@ constructor(
 
     private suspend fun ProtectedAccess.pickFlower() {
         if (inv.isFull()) {
+            // Authored (not Wiki).
             startDialogue { chatPlayer(neutral, "I know it's only a flower, but I haven't got enough space...") }
             return
         }
