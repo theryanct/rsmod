@@ -45,7 +45,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   `sheepherder_sheep_a..d`: 1 penned (the enclosure multinpc then shows it), 2 poisoned (its
  *   bones taken), 3 burned in the incinerator. 3 complete with all four burned: 4 QP, 3,100 coins.
  *
- * Simplified: one prod sends a sheep straight over the gate (OSRS herds it step by step).
+ * Simplified on purpose (RYAN DECISION 2026-11-29, keep it): one prod sends a sheep straight over
+ * the gate. OSRS herds it step by step; Ryan does not want that, so do not "fix" it toward OSRS.
  */
 class SheepHerder
 @Inject
