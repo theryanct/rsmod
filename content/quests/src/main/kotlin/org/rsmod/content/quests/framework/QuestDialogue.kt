@@ -448,7 +448,7 @@ public class QuestDialogueRunner(
     private suspend fun Dialogue.choose(options: List<Node.Option>, title: String?): Node.Option {
         // Shown rewritten (e.g. "[NPC] says..." -> the witness's name); hooks still match the
         // picked option by its raw Wiki label.
-        val labels = options.map { personalise(hooks.rewrite(it.label)) }
+        val labels = options.map { option -> personalise(hooks.rewrite(option.label)).ifBlank { option.label } }
         val header = title ?: "Select an option"
         val index =
             when (labels.size) {
