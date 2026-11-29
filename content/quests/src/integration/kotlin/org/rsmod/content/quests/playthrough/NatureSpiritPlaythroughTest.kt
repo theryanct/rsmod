@@ -54,9 +54,10 @@ class NatureSpiritPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(NatureSpirit.MET)
-                // Quick guide 4: the mirror under the washing bowl. TODO: no washing bowl / bench
-                // handler in the quest, so the mirror is given.
-                give("mirror")
+                // Quick guide 4: the washing bowl and the mirror under it, on the bench.
+                pickUp("bowl_empty_filliman", near = BENCH, radius = 2)
+                pickUp("mirror", near = BENCH, radius = 2)
+                expectCarrying("mirror")
                 // Quick guide 5: the mirror on Filliman. He stands north of the orange stone, so
                 // the runner puts the player on it (needed for the puzzle step).
                 useOnNpc("mirror", "filliman_tarlock_spirit", at = FILLIMAN)
@@ -136,5 +137,7 @@ class NatureSpiritPlaythroughTest {
         val FILLIMAN = CoordGrid(3440, 3336, 0)
         val FAITH_STONE = CoordGrid(3440, 3335, 0)
         val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
+        /** The bench's ground spawns (quests objs.toml). */
+        val BENCH = coords("0_53_52_45_9")
     }
 }
