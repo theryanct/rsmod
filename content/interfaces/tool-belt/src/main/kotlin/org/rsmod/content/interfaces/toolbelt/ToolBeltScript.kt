@@ -94,10 +94,12 @@ constructor(
         onIfOpen(interfaces.tool_belt_side) { player.drawTab() }
         onIfOverlayButton(comps.tab_items) { player.clickTab(comsub, op) }
 
-        // Ryan: the tab only listed the belt. Every belt-able tool (bar axes / pickaxes, whose
-        // objs other editors own) gets an inventory "Belt" op (ToolBeltOpEdits).
-        for ((obj, ops) in ToolBeltOpObjs.ops) {
-            when (ops.indexOf(BELT_OP) + 1) {
+        // Ryan: the tab only listed the belt. Tools carry an inventory "Belt" op: ours from
+        // ToolBeltOpEdits, axes / pickaxes from the Woodcutting / Mining editors (skilling).
+        // Bind whichever slot each belt tool's (packed) iops put it in.
+        for (id in tools.byObj.keys) {
+            val obj = objTypes.getOrDefault(id, null) ?: continue
+            when (obj.iop.indexOfFirst { it.equals(BELT_OP, ignoreCase = true) } + 1) {
                 3 -> onOpHeld3(obj) { beltFromInv(it.slot) }
                 4 -> onOpHeld4(obj) { beltFromInv(it.slot) }
                 5 -> onOpHeld5(obj) { beltFromInv(it.slot) }
