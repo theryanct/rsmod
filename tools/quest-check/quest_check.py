@@ -8,6 +8,7 @@ Reads content/quests sources only (no gradle, no cache). Writes, under .data/que
 Checks:
   4 end-state   setQuestState(Q, v) with v >= Q's complete (or `.complete`): ERROR. Only
                 completeQuest() may write the complete value (world: Sheep Shearer class).
+  6 variants    a "Dialogue N" (Wiki random variant) option grouped with real options: WARN.
   5 dialogue    runQuestSection / runQuestBranch with a literal null npc whose dialogue section
                 has non-Player speakers missing from the call's `speakers` map: ERROR for a
                 section, WARN for a branch (only part of the section may run). (Restless Ghost.)
@@ -118,6 +119,42 @@ def dialogue_sections(pkg_dir):
     return sections
 
 
+VARIANT = re.compile(r"^Dialogue ?\d+$", re.I)
+
+
+def variant_groups(primary, owner, pkg, dname, text, findings, suppress):
+    """Check 6: Wiki "Dialogue N" random-variant headings. The runner plays one at random only
+    when EVERY option of the group is a "Dialogue N"; a group mixing them with real options
+    shows a menu with "Dialogue 1" in it (General Bentnoze): WARN."""
+    groups, parents, run = {}, [], {}  # parents: stack of (depth, line number)
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3 or not parts[0].isdigit():
+            continue
+        depth = int(parts[0])
+        if parts[1] == "section":
+            parents = []
+        while parents and parents[-1][0] >= depth:
+            parents.pop()
+        parent = parents[-1][1] if parents else -1
+        key = (parent, depth)
+        if parts[1] == "option":
+            # Like the runner: only consecutive sibling options form one menu.
+            groups.setdefault(key + (run.get(key, 0),), []).append((lineno, parts[2].strip()))
+        else:
+            run[key] = run.get(key, 0) + 1
+        parents.append((depth, lineno))
+    for opts in groups.values():
+        hits = [o for o in opts if VARIANT.match(o[1])]
+        subject = f"{dname}:{hits[0][0]}" if hits else ""
+        if hits and len(hits) != len(opts) and ("6-variants", subject) not in suppress:
+            findings.append((primary, owner, "6-variants", "WARN", subject,
+                             "'Dialogue N' variants mixed with real options: shown as a menu",
+                             f"{pkg}/{subject}"))
+
+
 def main():
     owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv"), 2)}
     suppress_rows = load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)
@@ -188,6 +225,7 @@ def main():
             for dname in os.listdir(dpath):
                 if not dname.endswith(".dialogue"):
                     continue
+                variant_groups(primary, owner, pkg, dname, read(os.path.join(dpath, dname)), findings, suppress)
                 for lineno, line in enumerate(read(os.path.join(dpath, dname)).splitlines(), 1):
                     parts = line.split("\t")
                     if len(parts) < 3 or parts[1] != "action":

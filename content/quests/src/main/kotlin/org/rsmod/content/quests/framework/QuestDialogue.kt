@@ -183,6 +183,8 @@ public class QuestDialogueRunner(
 ) {
     private companion object {
         val CONDITION_TEXT = Regex("^(If|On|When) ", RegexOption.IGNORE_CASE)
+        /** Random-variant sub-headings ("Dialogue 1", "Dialogue 2", ...). */
+        val VARIANT_LABEL = Regex("^Dialogue ?[0-9]+$", RegexOption.IGNORE_CASE)
         /** Guard for a first menu that loops back without a choice (single option -> initial). */
         const val MAX_INITIAL_ROUNDS = 50
         val logger = InlineLogger()
@@ -272,6 +274,16 @@ public class QuestDialogueRunner(
     }
 
     private suspend fun Dialogue.menu(options: List<Node.Option>, title: String?): Flow {
+        // Wiki "Dialogue 1..N" sub-headings are random variants of one chat (General Bentnoze's
+        // arguments), not choices: play one at random, no menu.
+        if (options.size > 1 && options.all { VARIANT_LABEL.matches(it.label) }) {
+            val picked = options[kotlin.random.Random.nextInt(options.size)]
+            with(hooks) { onOption(picked.label) }
+            return when (val flow = runNodes(picked.children, menuTitle = null)) {
+                Flow.End, Flow.Initial -> flow
+                else -> Flow.Continue
+            }
+        }
         while (true) {
             val picked = if (options.size == 1) options[0] else choose(options.take(5), title)
             with(hooks) { onOption(picked.label) }
