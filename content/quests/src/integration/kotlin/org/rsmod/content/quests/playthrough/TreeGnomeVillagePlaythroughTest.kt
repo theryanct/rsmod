@@ -1,0 +1,97 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
+import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.map.CoordGrid
+
+/**
+ * Tree Gnome Village, one step per Quick guide step.
+ *
+ * Not covered: the maze walk and Elkoy's Follow (the runner teleports next to each target), the
+ * stronghold door and the ladder to the orb chest, the fight itself (the warlord dies to one hit),
+ * and picking up the dropped orbs (given). The ballista's x coordinate is rolled when Montai sends
+ * you to the trackers; the test pins it to 0001 with the `ballista` varbit.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class TreeGnomeVillagePlaythroughTest {
+    @Test
+    fun GameTestState.`tree gnome village playthrough`() =
+        runPlaythrough(
+            playthrough(
+                TREE_GNOME_VILLAGE,
+                TreeGnomeVillage::class,
+                NpcHitScript::class,
+                NpcDeathScript::class,
+            ) {
+                val bolren = coords("0_39_49_46_34") // 2542,3170
+                val montai = coords("0_39_50_24_13") // 2520,3213
+                // Quick guide 1: King Bolren, in the middle of the maze.
+                talk("king_bolren", at = bolren, options = listOf("Can I help at all?", "Yes."))
+                expectState(1)
+                // 2: Commander Montai, on the battlefield, wants six logs.
+                talk(
+                    "commander_montai",
+                    at = montai,
+                    options = listOf("Ok, I'll gather some wood."),
+                )
+                expectState(2)
+                give("logs", 6)
+                talk("commander_montai")
+                expectState(3)
+                expectNotCarrying("logs")
+                // 3: Montai sends you to the three tracker gnomes for the stronghold's coordinates.
+                talk("commander_montai", options = listOf("I'll try my best."))
+                expectState(4)
+                // The mad tracker's x coordinate is random (0-3): pin it to 0001.
+                setVarbit("ballista", 0)
+                talk("tracker1", at = coords("0_39_50_8_63")) // 2504,3263
+                expectVarbit("gnometracker_h", 1)
+                talk("tracker2", at = coords("0_39_50_28_57")) // 2524,3257
+                expectVarbit("gnometracker_y", 1)
+                talk("tracker3", at = coords("0_38_50_60_31")) // 2492,3231
+                expectVarbit("gnometracker_x", 1)
+                // 4: fire the ballista with the right x coordinate.
+                locOp(
+                    "catabow",
+                    "Fire",
+                    near = CoordGrid(2509, 3211, 0),
+                    options = listOf("0001"),
+                    radius = 12,
+                )
+                expectState(5)
+                // 5: climb over the wrecked wall and take the orb from the stronghold chest.
+                locOp("khazzacklowwall", "Climb-over", near = CoordGrid(2509, 3253, 0), radius = 12)
+                locOp("chestclosed_khazard", "Open", near = CoordGrid(2504, 3255, 1), radius = 12)
+                locOp("chestopen_khazard", "Search", near = CoordGrid(2504, 3255, 1), radius = 12)
+                expectState(6)
+                expectCarrying("orb_of_protection")
+                // 6: the orb back to Bolren; the village was raided and the warlord has the rest.
+                talk(
+                    "king_bolren",
+                    at = bolren,
+                    options = listOf("I will find the warlord and bring back the orbs."),
+                )
+                expectState(7)
+                expectNotCarrying("orb_of_protection")
+                // 7: the Khazard warlord, west of the battlefield: talk, then kill him.
+                val warlord = coords("0_38_51_25_38") // 2457,3302
+                talk("khazard_warlord", at = warlord)
+                expectVarbit("khazard_warlord_fighting", 1)
+                kill("khazard_warlord", at = warlord)
+                expectState(8)
+                // His dropped orbs (the ground pickup isn't driven).
+                give("orbs_of_protection")
+                // 8: the orbs back to Bolren.
+                talk("king_bolren", at = bolren)
+                expectComplete()
+                expectNotCarrying("orbs_of_protection")
+                expectCarrying("gnome_amulet")
+            }
+        )
+}
