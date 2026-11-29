@@ -145,6 +145,9 @@ public interface QuestDialogueHooks {
     /** Whether the transcript condition (exact Wiki text) holds; unknown conditions are false. */
     public fun condition(text: String): Boolean = false
 
+    /** Whether to leave out a transcript line (e.g. a first-meeting intro on a re-talk). */
+    public fun skipLine(text: String): Boolean = false
+
     /** Called when the player picks [label], before its branch runs (e.g. start the quest). */
     public suspend fun Dialogue.onOption(label: String) {}
 
@@ -230,7 +233,7 @@ public class QuestDialogueRunner(
         while (index < nodes.size) {
             when (val node = nodes[index]) {
                 is Node.Line -> {
-                    line(node)
+                    if (!hooks.skipLine(node.text)) line(node)
                     val flow = runNodes(node.children, title)
                     if (flow != Flow.Continue) return flow
                 }
