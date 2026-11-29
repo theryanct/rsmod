@@ -25,6 +25,36 @@ class NpcMovementProcessorTest {
      * For example, if a player temporarily occupies the NPC's tile and then moves away, the NPC
      * should restore its collision flag as long as it has an active route destination.
      */
+    /**
+     * Regression (2026-11-29, skilling's runners): naiveDestination drops the level, so an npc
+     * chasing a player above plane 0 asked for a step to level 0 and StepValidator threw (combat
+     * upstairs: Rum Deal spirit, Eagles' Peak kebbit, Zogre zombies).
+     */
+    @Test
+    fun GameTestState.`npc chasing a target on level 1 stays on level 1`() =
+        runBasicGameTest {
+            withCollisionState {
+                val targetCoords = CoordGrid(1, 0, 0, 0, 7)
+                val startCoords = CoordGrid(1, 0, 0, 0, 0)
+                val type = npcTypeFactory.create()
+                val npc = npcFactory.create(type, startCoords)
+                val target = entityFactory.createAvatar(targetCoords)
+                it.allocateCollision(ZoneKey(0, 0, 1))
+                withNpc(npc) {
+                    val movement = NpcMovementProcessor(it.collision, it.stepFactory, eventBus)
+                    move(target)
+                    repeat(3) { index ->
+                        previousCoords = coords
+                        currentMapClock++
+                        processedMapClock++
+                        movement.process(this)
+                        assertEquals(startCoords.translateZ(1 + index), coords)
+                    }
+                    assertEquals(1, coords.level)
+                }
+            }
+        }
+
     @Test
     fun GameTestState.`reapply collision flag without steps but valid route destination`() =
         runBasicGameTest {

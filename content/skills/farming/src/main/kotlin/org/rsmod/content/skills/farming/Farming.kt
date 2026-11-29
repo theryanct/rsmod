@@ -8,8 +8,10 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.woodcuttingLvl
@@ -79,6 +81,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -400,7 +403,8 @@ constructor(
     }
 
     private fun ProtectedAccess.invAddOrDropWeeds() {
-        if (!inv.isFull()) invAddGathered(FarmingObjs.weeds)
+        // Noted gathering: a full inventory still takes weeds onto a held note stack.
+        if (!invFullForGathering(objTypes, listOf(FarmingObjs.weeds))) invAddGathered(FarmingObjs.weeds)
     }
 
     private fun ProtectedAccess.compost(patch: Patch, supercompost: Boolean) {
@@ -557,7 +561,7 @@ constructor(
         }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
-            invAddGathered(produce, crop.fixedYield)
+            invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
             mes("You harvest the ${patch.kind.noun}.")
             empty(patch)

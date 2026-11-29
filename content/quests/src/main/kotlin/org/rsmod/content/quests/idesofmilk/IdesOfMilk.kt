@@ -190,16 +190,20 @@ constructor(
         when {
             state == STARTED && !flag(IomVarBits.gillie_info) -> {
                 val seth = flag(IomVarBits.seth_info)
+                // Only her answer about the cows counts ("I'm fine, thanks." set it too).
+                var asked = false
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
                                 "If the player has not yet talked to Seth Groats:" to { !seth },
                                 "If the player has already talked to Seth Groats:" to { seth },
-                            )
+                            ),
+                        options =
+                            mapOf("Can you share what makes your cows so productive?" to { asked = true }),
                     )
                 runQuestSection(npc, dialogue, "Talking to Gillie", hooks)
-                setFlag(IomVarBits.gillie_info)
+                if (asked) setFlag(IomVarBits.gillie_info)
             }
             state == DUKE_ASKED -> {
                 val nodes = dialogue.section("Talking to Gillie (2)")

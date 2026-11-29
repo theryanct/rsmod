@@ -342,7 +342,16 @@
 3	line	'Squawking' Steve Beanie	Yarr! You've got it!
 3	line	Player	I see. So, back to Will and Anne. Do you have any idea where they might have gone?
 3	line	'Squawking' Steve Beanie	Shiver me timbers! I'm afraid not. Old Grog said he might try and track them down. Perhaps he has an idea of where to find them.
-3	action	below
+# Hand edit: the Wiki's "below" rejoins the Will and Anne answer after its first reply.
+3	line	Player	And where would I find Old Grog?
+3	line	'Squawking' Steve Beanie	Ah, the old scallywag left not that long ago, but he'll be back here before long. He enjoys a drink far too much! In the meantime, you should hoist the sails and ready your vessel!
+3	line	Player	But I don't have a vessel...
+3	line	'Squawking' Steve Beanie	What? But then how did you get here?
+3	line	Player	Will and Anne threw me overboard and I washed up here. I did mention this earlier...
+3	line	'Squawking' Steve Beanie	Blistering barnacles! Well, you won't be getting far without a boat of your own. You should head to the docks and speak with Junior Jim, our local shipwright. He'll get you sorted out.
+3	line	Player	Alright, I'll go and see him.
+3	line	'Squawking' Steve Beanie	Jolly Roger!
+3	action	end
 2	option	Do you have any idea where Will and Anne might have gone?
 3	line	Player	Do you have any idea where Will and Anne might have gone?
 3	line	'Squawking' Steve Beanie	Shiver me timbers! I'm afraid not. Old Grog said he might try and track them down. Perhaps he has an idea of where to find them.

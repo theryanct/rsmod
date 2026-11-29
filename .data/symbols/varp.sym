@@ -3409,6 +3409,7 @@
 65678	farming_herb_troll_stronghold_time
 65679	pets_active_form
 65680	falconry_invested
+65681	pets_kitten
 65700	slayer_task
 65701	slayer_task_count
 65702	slayer_points
@@ -3608,6 +3609,7 @@
 65809	ilh_progress
 65810	tom_progress
 65811	mm1_progress
+65812	poison_stale_cleared
 65440	crest_progress
 65559	mh_points
 65560	mh_contract

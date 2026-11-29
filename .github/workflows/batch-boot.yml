@@ -48,6 +48,14 @@ jobs:
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "quest check not present yet"; fi
 
+      # Quest transcript diff (world): fails on NEW dialogue errors and on fixed rows still listed
+      # in the baseline (shrink-only). Skipped until present.
+      - name: Quest transcript diff
+        run: |
+          if [ -f tools/quest-check/transcript_diff.py ]; then
+            python3 -I tools/quest-check/transcript_diff.py --baseline tools/quest-check/transcript_baseline.tsv
+          else echo "transcript diff not present yet"; fi
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'

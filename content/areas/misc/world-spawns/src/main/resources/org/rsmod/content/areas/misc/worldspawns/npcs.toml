@@ -946,7 +946,7 @@ coords = '0_30_77_33_17'
 
 [[spawn]]
 npc = 'sos_death_ghost2_b'
-coords = '0_30_77_33_25'
+coords = '0_30_77_31_27'
 
 [[spawn]]
 npc = 'sos_death_ghost2_c'
@@ -982,7 +982,7 @@ coords = '0_30_77_43_13'
 
 [[spawn]]
 npc = 'sos_death_ghost2_b'
-coords = '0_30_77_43_20'
+coords = '0_30_77_40_17'
 
 [[spawn]]
 npc = 'sos_death_ghost2_c'
@@ -1138,7 +1138,7 @@ coords = '0_30_78_15_25'
 
 [[spawn]]
 npc = 'sos_pest_catablepon3'
-coords = '0_30_78_15_57'
+coords = '0_30_78_14_58'
 
 [[spawn]]
 npc = 'sos_pest_spider'
@@ -1162,7 +1162,7 @@ coords = '0_30_78_17_25'
 
 [[spawn]]
 npc = 'sos_pest_catablepon3'
-coords = '0_30_78_17_54'
+coords = '0_30_78_16_53'
 
 [[spawn]]
 npc = 'sos_pest_giantspider1'
@@ -1318,7 +1318,7 @@ coords = '0_30_78_42_25'
 
 [[spawn]]
 npc = 'sos_pest_giantspider1'
-coords = '0_30_78_42_57'
+coords = '0_30_78_40_55'
 
 [[spawn]]
 npc = 'sos_pest_spider'
@@ -1334,7 +1334,7 @@ coords = '0_30_78_43_4'
 
 [[spawn]]
 npc = 'sos_pest_giantspider1'
-coords = '0_30_78_43_57'
+coords = '0_30_78_44_56'
 
 [[spawn]]
 npc = 'sos_pest_giantspider1'
@@ -1430,7 +1430,7 @@ coords = '0_30_78_57_2'
 
 [[spawn]]
 npc = 'sos_pest_scorpion2'
-coords = '0_30_78_57_42'
+coords = '0_30_78_54_39'
 
 [[spawn]]
 npc = 'sos_pest_catablepon3'

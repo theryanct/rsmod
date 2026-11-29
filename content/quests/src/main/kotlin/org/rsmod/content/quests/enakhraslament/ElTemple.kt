@@ -453,7 +453,11 @@ constructor(
             quest
                 .section("Talk to the second Boneguard")
                 .replaceOption("Who's trapped you in this form?", attackBranch.fromLine("Who's trapped you in this form?"))
-                .withoutOption("Of course, I'll help you out.")
+                // Wiki: "Same as above from" his treasure question (the attack branch's line).
+                .replaceOption(
+                    "Of course, I'll help you out.",
+                    attackBranch.fromLine("Of course, I'll help you out. But first of all, do you have any treasure?"),
+                )
         val hooks =
             elHooks(
                 conditions =

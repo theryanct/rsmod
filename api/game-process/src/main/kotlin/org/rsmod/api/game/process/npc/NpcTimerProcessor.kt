@@ -26,7 +26,7 @@ constructor(
             if (isBusy) {
                 break
             }
-            val timerType = entry.shortKey
+            val timerType = entry.intKey
             // Note: Counter is incremented _before_ being checked against its interval.
             var counter = timerMap.extractClockCounter(entry.longValue) + 1
             val interval = timerMap.extractInterval(entry.longValue)
@@ -37,7 +37,7 @@ constructor(
             val packed = timerMap.packValues(clockCounter = counter, interval = interval)
             entry.setValue(packed)
             if (publish) {
-                publishEvent(timerType.toInt())
+                publishEvent(timerType)
             }
         }
     }

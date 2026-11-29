@@ -3,10 +3,12 @@ package org.rsmod.content.skills.thieving
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.gatheredStacksInto
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.thievingLvl
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -22,6 +24,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -40,7 +43,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class ThievingChests
 @Inject
-constructor(private val locTypes: LocTypeList, private val xpMods: XpModifiers) : PluginScript() {
+constructor(
+    private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
+    private val xpMods: XpModifiers,
+) : PluginScript() {
     /** Chest tile -> map clock when it can be looted again (shared, as in OSRS). */
     private val cooldowns = HashMap<CoordGrid, Int>()
 
@@ -81,7 +89,7 @@ constructor(private val locTypes: LocTypeList, private val xpMods: XpModifiers) 
             mes("The chest is empty.")
             return
         }
-        if (inv.freeSpace() < chest.loot.count { it.always } + 1) {
+        if (inv.freeSpace() < slotsNeeded(chest.loot)) {
             mes("You don't have enough inventory space.")
             return
         }
@@ -98,6 +106,17 @@ constructor(private val locTypes: LocTypeList, private val xpMods: XpModifiers) 
     private fun ProtectedAccess.springTrap() {
         mes("You have activated a trap on the chest.")
         queueHit(1, HitType.Typeless, maxOf(1, player.hitpoints / 10))
+    }
+
+    /**
+     * A slot per always line plus one for the roll; with noted gathering on, a line whose result
+     * grows a stack already held needs none (the roll needs none when every result would).
+     */
+    private fun ProtectedAccess.slotsNeeded(loot: List<Loot>): Int {
+        fun stacks(entry: Loot) = gatheredStacksInto(objTypes, ChestObjs.byName.getValue(entry.obj))
+        val weighted = loot.filter { !it.always }
+        val rollStacks = weighted.isNotEmpty() && weighted.all { stacks(it) }
+        return loot.count { it.always && !stacks(it) } + if (rollStacks) 0 else 1
     }
 
     /** Always lines are always given; the rest is one weighted roll (remainder = nothing). */
@@ -119,7 +138,7 @@ constructor(private val locTypes: LocTypeList, private val xpMods: XpModifiers) 
     private fun ProtectedAccess.give(entry: Loot) {
         val obj = ChestObjs.byName.getValue(entry.obj)
         val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
-        invAddGathered(obj, count)
+        invAddGatheredOrDrop(objTypes, objRepo, obj, count)
     }
 
     private companion object {
