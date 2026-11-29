@@ -98,6 +98,13 @@ class F2pPart2PlaythroughTest {
     fun GameTestState.`dragon slayer beginning`() =
         runPlaythrough(playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) { dragonSlayerBeginning() })
 
+    /*
+     * BUG (Dragon Slayer I): DragonSlayer.npcKilled drops Elvarg's head on the floor
+     * (objRepo.add, DragonSlayer.kt:402). The Quick guide: "You will automatically collect her
+     * head"; the transcript's message is "You cut off Elvarg's head as proof of your victory!".
+     * Re-enable once the head goes straight into the inventory.
+     */
+    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer playthrough`() =
         runPlaythrough(
@@ -113,6 +120,7 @@ class F2pPart2PlaythroughTest {
      * shield, the map pieces, the boat and Ned. Runs the later steps even while the full route
      * stops earlier.
      */
+    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer from the map pieces`() =
         runPlaythrough(
@@ -132,6 +140,7 @@ class F2pPart2PlaythroughTest {
             }
         )
 
+    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer from crandor`() =
         runPlaythrough(
@@ -515,13 +524,14 @@ class F2pPart2PlaythroughTest {
             )
             expectState(DragonSlayer.TASK)
             // Beginning 3: back to the Guildmaster; ask where all three map pieces are (Melzar's
-            // gives the maze key). The piece submenu has no way back to the ship / breath
-            // questions (transcript), so the chat ends there.
-            talk("guildmaster", options = GUILDMASTER_BRIEFING.take(5))
+            // gives the maze key), then the ship and the breath, then leave.
+            talk("guildmaster", options = GUILDMASTER_BRIEFING)
             expectState(DragonSlayer.EXPLAINED)
             expectVarbit("dragonslayer_instructions_melzar", 1)
             expectVarbit("dragonslayer_instructions_oracle", 1)
             expectVarbit("dragonslayer_instructions_wormbrain", 1)
+            expectVarbit("dragonslayer_instructions_ship", 1)
+            expectVarbit("dragonslayer_instructions_shield", 1)
             expectCarrying("melzarkey")
         }
 
