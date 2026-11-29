@@ -75,13 +75,19 @@ public object OpInterceptors {
     private val npcOps = CopyOnWriteArrayList<NpcOp>()
     private val locOps = CopyOnWriteArrayList<LocOp>()
 
-    /** Call from a plugin's `startup()`. */
+    /**
+     * Call from a plugin's `startup()`. A later registration of the same interceptor class replaces
+     * the earlier one (a restarted plugin, or each game-test scope, must not leave a stale instance
+     * that keeps winning the "first registered" tie with its old dependencies).
+     */
     public fun register(interceptor: NpcOp) {
+        npcOps.removeIf { it.javaClass == interceptor.javaClass }
         npcOps += interceptor
     }
 
-    /** Call from a plugin's `startup()`. */
+    /** Call from a plugin's `startup()`; replaces an earlier instance of the same class. */
     public fun register(interceptor: LocOp) {
+        locOps.removeIf { it.javaClass == interceptor.javaClass }
         locOps += interceptor
     }
 

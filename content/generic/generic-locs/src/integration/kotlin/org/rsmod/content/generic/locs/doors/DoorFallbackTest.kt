@@ -57,7 +57,8 @@ class DoorFallbackTest {
             val leftType = findLocTypes { it.internalName == "mcannon_dwarf_railing_gate" }.first()
             val rightType =
                 findLocTypes { it.internalName == "mcannon_dwarf_railing_gate_mir" }.first()
-            val base = CoordGrid(0, 50, 50, 34, 31)
+            // Open Varrock street tiles (no map locs nearby to block the walk or the swing).
+            val base = CoordGrid(0, 50, 53, 24, 35)
             val left = placeMapLoc(base, leftType, LocShape.WallStraight, LocAngle.South)
             val right =
                 placeMapLoc(base.translateX(1), rightType, LocShape.WallStraight, LocAngle.South)
