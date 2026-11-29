@@ -171,6 +171,7 @@ internal class FtManni(private val ft: FtContext) {
         val coins = carries(FtObjs.coins, KEG_PRICE)
         val room = inv.freeSpace() > 0
         var buy = false
+        var murderMystery = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -180,9 +181,15 @@ internal class FtManni(private val ft: FtContext) {
                         "If the player does not have inventory space:" to { !room },
                         "If the player has inventory space:" to { room },
                     ),
-                options = mapOf("Yes" to { buy = coins && room }),
+                options =
+                    mapOf(
+                        "Yes" to { buy = coins && room },
+                        "Talk about the Murder Mystery Quest" to { murderMystery = true },
+                    ),
             )
-        with(ft) { branch(npc, "Talking to the Poison Salesman", "Talk about the Fremennik Trials", hooks) }
+        // His own top menu (Wiki): Murder Mystery or the Fremennik Trials.
+        runQuestSection(npc, ft.dialogue, "Talking to the Poison Salesman", hooks)
+        if (murderMystery) with(QuestTalk) { talkDefault(npc, FtNpcs.poison_salesman) }
         if (buy) {
             invDel(inv, FtObjs.coins, KEG_PRICE)
             invAdd(inv, FtObjs.low_alcohol_keg)

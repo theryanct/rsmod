@@ -452,7 +452,8 @@ internal object EwLocs : LocReferences() {
     val leather_box = find("elemental_workshop_box_7")
     /** North-east of the hatch (Wiki: the stone bowl). */
     val bowl_box = find("elemental_workshop_box_4")
-    val needle_crates = find("elem_crate_3")
+    /** The two stacked crates in the west room (Wiki id 3395 at 2700,9887). */
+    val needle_crates = find("elemental_workshop_box_2")
     val troughs = (1..5).map { find("elemental_workshop_trough_$it") }
     val furnace_out = find("elemental_workshop_furnace_out")
     val furnace_lit = find("elemental_workshop_furnace_lit")

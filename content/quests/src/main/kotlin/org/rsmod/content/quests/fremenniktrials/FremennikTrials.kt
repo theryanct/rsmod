@@ -144,7 +144,7 @@ constructor(
                 when {
                     !player.ftStarted && trial != null -> notStarted(target)
                     player.merchantChainActive && trial != Trial.Sigmund && sigmund.linkFor(npc) != null ->
-                        if (merchantMenu(target)) with(sigmund) { merchant(target) } else own(target)
+                        if (merchantMenu(target)) with(sigmund) { merchant(target, linkFor(npc)) } else own(target)
                     else -> own(target)
                 }
             }
@@ -157,7 +157,7 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, npc, FREMENNIK_TRIALS, wants = { player.ftStarted }) { target ->
                 if (player.merchantChainActive && merchantMenu(target)) {
-                    with(sigmund) { merchant(target) }
+                    with(sigmund) { merchant(target, linkFor(npc)) }
                 } else {
                     other(target)
                 }
@@ -192,7 +192,7 @@ constructor(
                 )
         }
         when (picked) {
-            1 -> with(sigmund) { merchant(npc) }
+            1 -> with(sigmund) { merchant(npc, linkFor(FtNpcs.peer)) }
             2 -> with(peer) { talk(npc) }
             3 -> with(peer) { depositOffer(npc) }
         }

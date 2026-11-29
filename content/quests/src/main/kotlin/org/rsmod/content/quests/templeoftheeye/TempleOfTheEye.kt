@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -43,7 +44,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   all six empowers them; 60 the Dark Mage's abyssal incantation.
  * - 62 Persten copies it and teleports you (once) to the Wizards' Tower; 70 Sedridor takes the
  *   incantation; Traiborn sends you to his apprentices' three riddles (cache varbits
- *   tote_spoken_to_*); 80 the answer is 11; 85 Sedridor agrees to the incantation; 90 the portal
+ *   tote_spoken_to_*); 80 the answer is 11; 85 Sedridor agrees to the incantation; 100 the portal
  *   opens in the basement; through it, the Temple of the Eye: the cutscenes and the Guardians of
  *   the Rift tutorial are played as dialogue (ui owns the GotR mechanics); 130 complete: 1 QP,
  *   5,000 Runecraft xp, a medium pouch.
@@ -88,7 +89,7 @@ constructor(
                     talkMage(it)
                 }
             }
-            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN }) {
+            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN || state == TEA }) {
                 talkTeaSeller(it)
             }
             register(npcTypes, TeNpcs.dark_mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS..INCANTATION }) {
@@ -111,7 +112,7 @@ constructor(
                 }
             }
         }
-        for (mage in TeNpcs.mages) {
+        for (mage in TeNpcs.mages + TeNpcs.varrock_mage + TeNpcs.varrock_mage_base) {
             onOpNpcU(mage, TeObjs.amulet) { talkMage(it.npc) }
             onOpNpcU(mage, TeObjs.tea) { talkMage(it.npc) }
         }
@@ -142,6 +143,7 @@ constructor(
     private fun ProtectedAccess.invHooks(
         extra: Map<String, () -> Boolean> = emptyMap(),
         options: Map<String, suspend () -> Unit> = emptyMap(),
+        extraBoxes: Map<String, suspend () -> Boolean> = emptyMap(),
     ) =
         SimpleQuestHooks(
             options = options,
@@ -167,13 +169,13 @@ constructor(
                     "If the player did not ask \"Who are you?\":" to { true },
                 ) + extra,
             boxes =
-                mapOf(
+                mapOf<String, suspend () -> Boolean>(
                     "Persten hands you the amulet." to { give(TeObjs.amulet); false },
                     "Persten hands you an amulet." to { give(TeObjs.amulet); false },
                     "The Tea Seller hands you a strong cup of tea." to { give(TeObjs.tea); false },
                     "The Dark Mage hands you an incantation." to { give(TeObjs.incantation); false },
                     "Persten hands you a copy of the incantation." to { give(TeObjs.incantation); false },
-                ),
+                ) + extraBoxes,
         )
 
     /* Wizard Persten (Al Kharid) and the Mage of Zamorak */
@@ -194,8 +196,23 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten again", invHooks())
             state == INCANTATION -> {
                 var teleport = false
-                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
-                runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
+                var handed = false
+                // She takes the amulet back (or, if it was lost, keeps the one she found).
+                val hooks =
+                    invHooks(
+                        options = mapOf("Yes." to { teleport = true }),
+                        extraBoxes =
+                            mapOf(
+                                "You give the amulet back to Persten." to {
+                                    invDel(inv, TeObjs.amulet)
+                                    handed = true
+                                    false
+                                }
+                            ),
+                    )
+                commitOnClose({ if (handed) setState(TOWER) }) {
+                    runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
+                }
                 setState(TOWER)
                 if (teleport) telejump(TOWER_BASEMENT)
             }
@@ -223,7 +240,19 @@ constructor(
                 }
             ABYSS -> {
                 var teleport = false
-                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
+                // The offer's menu sits under the amulet + bucket conditions (unknown ones are
+                // false, so without these the chat ended after "Are you ready to be teleported?").
+                val hooks =
+                    invHooks(
+                        extra =
+                            mapOf(
+                                "If the player does not have the bucket of water:" to { !carries(TeObjs.bucket_water) },
+                                "If the player has the eye necklace and a bucket of water:" to {
+                                    carries(TeObjs.amulet) && carries(TeObjs.bucket_water)
+                                },
+                            ),
+                        options = mapOf("Yes." to { teleport = true }),
+                    )
                 runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again after he drinks the tea", hooks)
                 if (teleport) telejump(ABYSS_ARRIVAL)
             }
@@ -245,6 +274,7 @@ constructor(
             ),
         )
         give(TeObjs.tea)
+        if (state == SHOWN) setState(TEA)
     }
 
     /* The Abyss */
@@ -310,17 +340,18 @@ constructor(
                 setBit(TeVarBits.pre_story, 1)
             }
             state == SEDRIDOR && seen -> {
+                // His menu first; the number is asked after "Oh? Do tell." (Wiki).
+                val section = "Talking to Traiborn after seeing all three riddles"
+                val guess = "I think I know what a thingummywut is!"
+                var guessing = false
+                runQuestSection(npc, dialogue, section, SimpleQuestHooks(options = mapOf(guess to { guessing = true })))
+                if (!guessing) return
                 val answer = countDialog("Enter amount:")
-                val hooks =
-                    SimpleQuestHooks(
-                        conditions =
-                            mapOf(
-                                "If the input is 11:" to { answer == RIDDLE_ANSWER },
-                                "If the input is any other number:" to { answer != RIDDLE_ANSWER },
-                            ),
-                        rewrites = { it.replace("[number]", answer.toString()) },
-                    )
-                runQuestSection(npc, dialogue, "Talking to Traiborn after seeing all three riddles", hooks)
+                val cond = if (answer == RIDDLE_ANSWER) "If the input is 11:" else "If the input is any other number:"
+                val nodes =
+                    dialogue.branch(section, guess).filterIsInstance<QuestDialogue.Node.Cond>().firstOrNull { it.text == cond }?.children.orEmpty()
+                val hooks = SimpleQuestHooks(rewrites = { it.replace("[number]", answer.toString()) })
+                startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
                 if (answer == RIDDLE_ANSWER) setState(RIDDLE)
             }
             state == SEDRIDOR -> runQuestSection(npc, dialogue, "Talking to Traiborn again")
@@ -346,6 +377,8 @@ constructor(
 
     /** Sedridor or Persten in the basement: the incantation opens the portal (85, 90). */
     private suspend fun ProtectedAccess.gate(npc: Npc) {
+        // Saves from when PORTAL was 90 (its Enter child stayed hidden): talking here opens it.
+        if (state == LEGACY_PORTAL) setState(PORTAL)
         if (state == RIDDLE) setState(READY)
         if (state != READY) {
             runQuestSection(npc, dialogue, "Talking to Archmage Sedridor after entering the portal", speakers = speakers)
@@ -392,7 +425,9 @@ constructor(
         const val SEDRIDOR = 70
         const val RIDDLE = 80
         const val READY = 85
-        const val PORTAL = 90
+        /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
+        const val PORTAL = 100
+        private const val LEGACY_PORTAL = 90
         const val COMPLETE = 130
 
         private const val ENERGY_VISIBLE = 1
@@ -454,6 +489,13 @@ internal object TeNpcs : NpcReferences() {
     val persten_alkharid = find("tote_persten_alkharid_child")
     val persten_tower = find("tote_persten_tower_child")
     val mages = listOf(find("rcu_zammy_mage1a"), find("rcu_zammy_mage1b"))
+    /**
+     * The Varrock mage (`rcu_zammy_mage1_edge` base shows this): the Wiki's amulet and tea are used
+     * on him. His Talk-to is Enter the Abyss's forwardBase to [mages]; only the item uses bind here.
+     */
+    val varrock_mage = find("rcu_zammy_mage1_edgeb")
+    /** The spawned base of [varrock_mage] (item uses are bound on both ids). */
+    val varrock_mage_base = find("rcu_zammy_mage1_edge")
     val tea_seller = find("tea_seller")
     val dark_mage = find("rcu_zammy_mage2")
     val sedridors = listOf(find("head_wizard_1op"), find("head_wizard_2op"))
