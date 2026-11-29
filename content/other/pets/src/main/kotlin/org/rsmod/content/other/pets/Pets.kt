@@ -1,9 +1,13 @@
 package org.rsmod.content.other.pets
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.mesanims
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.events.CollectionLogObtained
+import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.events.StatAdvanced
+import org.rsmod.api.player.events.interact.NpcUDefaultEvents
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -12,15 +16,21 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isHeldOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpHeld1
+import org.rsmod.api.script.onOpHeld2
+import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -33,8 +43,10 @@ import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -44,9 +56,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   PlayerFollow mode, which also teleports it along). "Pick-up" puts it back in the inventory.
  *   The active pet is saved and comes back at login; it leaves at logout.
  * - Every pet item the cache has (`pet_forms.tsv`: the enum 985 pets, their obj param 446 form
- *   enums such as rock golem ores or rift guardian runes, and the kittens/cats) is its own follower
- *   form: Drop lets out that form's npc and Pick-up returns that form's item. "Metamorphosis" on a
- *   follower whose npc has the op cycles to the next metamorph form of its family (file order).
+ *   enums such as rock golem ores or rift guardian runes, the kittens/cats, the dogs and puppies
+ *   and the toy cat: every cache follower npc with a Pick-up op and a held item) is its own
+ *   follower form: Drop (or Release, when the item has no Drop) lets out that form's npc and
+ *   Pick-up returns that form's item. "Metamorphosis" on a follower whose npc has the op cycles to
+ *   the next metamorph form of its family (file order).
+ * - Kittens ([KittenCare], OSRS Wiki "Kitten"): grow into a cat after 3 hours out; hungry /
+ *   wanting attention warnings, then run away if neglected; Use fish / milk / a ball of wool on
+ *   them; Talk-to, Chase, Interact (Stroke, Chase Vermin, Guess age, Shoo away). Cats: Talk-to,
+ *   Chase, Interact (Stroke, Chase Vermin, Shoo away). Overgrown/lazy/wily cats: Talk-to.
  * - Skilling pets roll on every xp gain in their skill ([StatAdvanced]): 1/(base - 25 x level)
  *   per typical action (base level, capped at 99), scaled by the xp of the gain.
  * - Boss pets roll on the hero's kill of the boss ([NpcKilledEvent]) at the Wiki rate.
@@ -56,21 +74,28 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   followed..." instead. Lost pets can simply be obtained again (no insurance). Every pet
  *   obtained is recorded in the collection log ([CollectionLogObtained]).
  * Not included: metamorphosis unlock items, Probita, the 200M xp bonus, per-activity skilling
- * rates, kitten growth/feeding.
+ * rates; cat to overgrown cat growth (the Wiki gives only "five to six hours"), wily/lazy cat
+ * chasing, hell-rats / hellcat milk revert (needs the original colour), catspeak dialogue, the
+ * growth pause during dialogue, puppy growth and the dogs' Dig / Pet ops. The broav (While Guthix
+ * Sleeps) is a cache follower, but on the Wiki it stands still when dropped: not a follower here.
  */
 class Pets
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
+    private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val eventBus: EventBus,
 ) : PluginScript() {
     /** Active follower per player uid. */
     private val followers = HashMap<Int, Npc>()
+    /** Kitten care timer fires since the kitten came out, per player uid (growth sub-cycle). */
+    private val kittenFires = HashMap<Int, Int>()
 
     private val formsByItem by lazy { PetForms.forms.associateBy { PetFormObjs.byName.getValue(it.item).id } }
     private val formsByNpc by lazy { PetForms.forms.associateBy { PetFormNpcs.byName.getValue(it.npc).id } }
+    private val formsByItemName by lazy { PetForms.forms.associateBy { it.item } }
     private val bossPets by lazy {
         PetData.pets.filter { it.boss }.flatMap { pet -> pet.bosses.map { PetNpcs.byName.getValue(it).id to pet } }.toMap()
     }
@@ -78,16 +103,24 @@ constructor(
     override fun ScriptContext.startup() {
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
-            if (!isHeldOpBound(item, 5)) onOpHeld5(item) { letOut(form, item) }
+            bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
             val follower = PetFormNpcs.byName.getValue(form.npc)
             val ops = npcTypes[follower].op
-            val pickUpOp = ops.indexOfFirst { it.equals("Pick-up", ignoreCase = true) } + 1
-            bindNpcOp(follower, pickUpOp) { pickUp(it) }
+            bindNpcOp(follower, ops.opIndex("Pick-up")) { pickUp(it) }
             if (form.metamorph) {
                 val morphOp = ops.indexOfFirst { it?.startsWith("Metamorph", ignoreCase = true) == true } + 1
                 bindNpcOp(follower, morphOp) { metamorph(it) }
             }
+            val cat = PetForms.catKind(form) ?: continue
+            bindNpcOp(follower, ops.opIndex("Talk-to")) { talkCat(it) }
+            if (cat == PetForms.CatKind.Other) continue
+            bindNpcOp(follower, ops.opIndex("Chase")) { chaseVermin(it) }
+            bindNpcOp(follower, ops.opIndex("Interact")) { interactCat(it) }
+            if (!eventBus.contains(NpcUDefaultEvents.OpType::class.java, follower.id.toLong())) {
+                onOpNpcU(follower) { useOnCat(it.npc, it.objType, it.invSlot) }
+            }
         }
+        onPlayerSoftTimer(KittenTimers.care) { kittenTick(player) }
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
         onEvent<NpcKilledEvent> { bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) } }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
@@ -111,6 +144,25 @@ constructor(
         }
     }
 
+    /** Binds held op [op] of [item] unless another script already has. */
+    private fun ScriptContext.bindHeldOp(
+        item: ObjType,
+        op: Int,
+        action: suspend ProtectedAccess.() -> Unit,
+    ) {
+        if (op !in 1..5 || isHeldOpBound(item, op)) return
+        when (op) {
+            1 -> onOpHeld1(item) { action() }
+            2 -> onOpHeld2(item) { action() }
+            3 -> onOpHeld3(item) { action() }
+            4 -> onOpHeld4(item) { action() }
+            else -> onOpHeld5(item) { action() }
+        }
+    }
+
+    private fun Array<String?>.opIndex(label: String): Int =
+        indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+
     /* Rolls */
 
     private fun rollSkillPet(player: Player, stat: StatType, xp: Double) {
@@ -130,7 +182,11 @@ constructor(
 
     /* Awarding */
 
-    private fun ProtectedAccess.award(key: String) {
+    private suspend fun ProtectedAccess.award(key: String) {
+        if (key.startsWith(KITTEN_EVENT)) {
+            kittenEvent(key.removePrefix(KITTEN_EVENT))
+            return
+        }
         val pet = PetData.byKey[key] ?: return
         val item = PetObjs.byName.getValue(pet.item)
         val form = formsByItem[item.id] ?: return
@@ -180,6 +236,7 @@ constructor(
         invDel(inv, item, 1)
         spawnFollower(player, form, player.coords)
         setActive(player, form)
+        startKittenCare(player, form)
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
@@ -195,6 +252,7 @@ constructor(
         }
         removeFollower(player)
         setActive(player, null)
+        player.clearSoftTimer(KittenTimers.care)
         invAdd(inv, PetFormObjs.byName.getValue(form.item))
         mes("You pick up your pet.")
     }
@@ -227,6 +285,7 @@ constructor(
     }
 
     private fun removeFollower(player: Player) {
+        kittenFires.remove(player.uid.packed)
         val npc = followers.remove(player.uid.packed) ?: return
         npcRepo.del(npc, Int.MAX_VALUE)
     }
@@ -241,6 +300,7 @@ constructor(
             }
         val form = saved ?: legacy ?: return
         spawnFollower(player, form, player.coords)
+        startKittenCare(player, form)
     }
 
     /** Every path that lets out, changes or puts away a follower saves through here. */
@@ -252,7 +312,295 @@ constructor(
         VarPlayerIntMapSetter.set(player, PetVarps.active, petValue)
     }
 
+    /* Kittens and cats */
+
+    /** Starts the care timer when [form] is a kitten; a kitten past kitten age is a new kitten. */
+    private fun startKittenCare(player: Player, form: PetForms.Form) {
+        if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
+        val state = player.vars[KittenVarps.state]
+        if (KittenCare.growth(state) >= KittenCare.GROWN) VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
+        kittenFires[player.uid.packed] = 0
+        player.softTimer(KittenTimers.care, KittenCare.TICK)
+    }
+
+    private fun kittenTick(player: Player) {
+        val npc = followers[player.uid.packed]
+        val form = npc?.let { formsByNpc[it.id] }
+        if (npc == null || form == null || PetForms.catKind(form) != PetForms.CatKind.Kitten) {
+            player.clearSoftTimer(KittenTimers.care)
+            return
+        }
+        val state = player.vars[KittenVarps.state]
+        val fires = (kittenFires[player.uid.packed] ?: 0) + 1
+        kittenFires[player.uid.packed] = fires
+        var growth = KittenCare.growth(state)
+        if (fires % KittenCare.GROWTH_FIRES == 0) growth++
+        val hunger = KittenCare.hunger(state) + 1
+        var attention = KittenCare.attention(state)
+        var credit = KittenCare.credit(state)
+        if (credit > 0) credit-- else attention++
+        if (growth >= KittenCare.GROWN) {
+            growUp(player, npc, form)
+            return
+        }
+        if (hunger >= KittenCare.HUNGER_RUN || attention >= KittenCare.ATTENTION_RUN) {
+            runAway(player)
+            return
+        }
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, KittenCare.pack(growth, hunger, attention, credit))
+        when (hunger) {
+            KittenCare.HUNGRY -> player.queue(PetQueues.award, 1, KITTEN_EVENT + HUNGRY)
+            KittenCare.VERY_HUNGRY -> {
+                npc.say("Meeeooowww!")
+                player.queue(PetQueues.award, 1, KITTEN_EVENT + VERY_HUNGRY)
+            }
+        }
+        when {
+            credit > 0 -> Unit
+            attention == KittenCare.ATTENTION -> player.queue(PetQueues.award, 1, KITTEN_EVENT + ATTENTION)
+            attention == KittenCare.LONELY -> {
+                npc.say("Meeeooowww...")
+                player.queue(PetQueues.award, 1, KITTEN_EVENT + LONELY)
+            }
+        }
+    }
+
+    /** Wiki "Transcript:Kitten" life events: the player's line, then the red game message. */
+    private suspend fun ProtectedAccess.kittenEvent(event: String) {
+        when (event) {
+            HUNGRY -> {
+                chatPlayer(mesanims.neutral, "I think it's hungry!")
+                mes("<col=ef1020>Your kitten is hungry.</col>")
+            }
+            VERY_HUNGRY -> {
+                chatPlayer(mesanims.neutral, "I think it's very hungry!")
+                mes("<col=ef1020>Your kitten is very hungry.</col>")
+            }
+            ATTENTION -> {
+                chatPlayer(mesanims.neutral, "I think it wants some attention.")
+                mes("<col=ef1020>Your kitten wants attention.</col>")
+            }
+            LONELY -> {
+                chatPlayer(mesanims.neutral, "I think it's feeling lonely.")
+                mes("<col=ef1020>Your kitten really wants attention.</col>")
+            }
+            GROWN -> mesbox("Your kitten has grown into a healthy cat that can hunt for itself.")
+        }
+    }
+
+    /** The kitten form's cat (`kittenobject_x` -> `growncatobject_x`) takes its place. */
+    private fun growUp(player: Player, npc: Npc, form: PetForms.Form) {
+        player.clearSoftTimer(KittenTimers.care)
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
+        val cat = formsByItemName[form.item.replaceFirst(KITTEN_PREFIX, CAT_PREFIX)] ?: return
+        val at = npc.coords
+        removeFollower(player)
+        spawnFollower(player, cat, at)
+        setActive(player, cat)
+        followers[player.uid.packed]?.say("Meeeooow!")
+        player.queue(PetQueues.award, 1, KITTEN_EVENT + GROWN)
+    }
+
+    /** Neglected: gone for good (the item does not come back). */
+    private fun runAway(player: Player) {
+        removeFollower(player)
+        setActive(player, null)
+        player.clearSoftTimer(KittenTimers.care)
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
+        // Authored: the Wiki gives no message for a kitten running away; this is its shoo line.
+        player.mes("The cat has run away.")
+    }
+
+    private fun ProtectedAccess.ownsCat(npc: Npc): Boolean {
+        if (followers[player.uid.packed] === npc) return true
+        mes("This is not your pet.")
+        return false
+    }
+
+    private fun isKitten(npc: Npc): Boolean =
+        formsByNpc[npc.id]?.let { PetForms.catKind(it) } == PetForms.CatKind.Kitten
+
+    private suspend fun ProtectedAccess.talkCat(npc: Npc) {
+        if (!ownsCat(npc)) return
+        // Wiki transcripts, without a catspeak amulet.
+        if (isKitten(npc)) {
+            chatPlayer(mesanims.happy, "Hey kitty. What's new?")
+            chatNpc(npc, mesanims.happy, "Meow!")
+        } else {
+            chatPlayer(mesanims.happy, "Hey puss! Any news?")
+            chatNpc(npc, mesanims.happy, "Purr!")
+        }
+    }
+
+    private suspend fun ProtectedAccess.interactCat(npc: Npc) {
+        if (!ownsCat(npc)) return
+        val kitten = isKitten(npc)
+        val picked =
+            if (kitten) {
+                choice4(
+                    "Stroke", STROKE, "Chase Vermin", CHASE, "Guess age", AGE, "Shoo away", SHOO,
+                    title = "Interact with kitten",
+                )
+            } else {
+                choice3("Stroke", STROKE, "Chase Vermin", CHASE, "Shoo away", SHOO, title = "Interact with cat")
+            }
+        when (picked) {
+            STROKE -> stroke(npc, kitten)
+            CHASE -> chaseVermin(npc)
+            AGE -> guessAge()
+            SHOO -> shoo(npc, kitten)
+        }
+    }
+
+    private suspend fun ProtectedAccess.stroke(npc: Npc, kitten: Boolean) {
+        if (kitten) {
+            mes("You softly stroke your cat.")
+            npc.say("Purr...purr...")
+            val state = player.vars[KittenVarps.state]
+            if (KittenCare.credit(state) == 0) {
+                // One stroke: 18 min to the next warning; stroked again: 25 min.
+                val attention = KittenCare.attention(state)
+                val after = if (attention <= KittenCare.STROKED) 0 else KittenCare.STROKED
+                setCare(state, attention = after)
+            }
+            chatPlayer(mesanims.happy, "That cat sure loves to be stroked.")
+        } else {
+            npc.say("Purr...purr...")
+            chatPlayer(mesanims.happy, "Who's a good cat then?")
+            chatNpc(npc, mesanims.happy, "Me! Me! Scratch me behind the ears.")
+        }
+    }
+
+    private suspend fun ProtectedAccess.guessAge() {
+        val growth = KittenCare.growth(player.vars[KittenVarps.state])
+        val ageMinutes = growth * GROWTH_SECONDS / 60
+        val leftMinutes = (KittenCare.GROWN - growth) * GROWTH_SECONDS / 60
+        chatPlayer(mesanims.quiz, "I wonder how old you are...")
+        mesbox(
+            "After taking a good look at your kitten you guess that its age is: " +
+                "${ageMinutes / 60} hours ${ageMinutes % 60} minutes. And approximate time until " +
+                "fully adult: ${hours(leftMinutes / 60)} ${leftMinutes % 60} minutes, assuming you " +
+                "look after it."
+        )
+    }
+
+    private fun hours(count: Int): String = if (count == 1) "1 hour" else "$count hours"
+
+    private suspend fun ProtectedAccess.shoo(npc: Npc, kitten: Boolean) {
+        val sure = choice2("Yes I am.", true, "No I'm not.", false, title = "Are you sure you want to shoo away the cat?")
+        if (!sure) {
+            mes("You choose not to shoo away the cat.")
+            return
+        }
+        if (!kitten) {
+            chatPlayer(mesanims.angry, "Go on, get lost.")
+            chatNpc(
+                npc,
+                mesanims.angry,
+                "I was going anyway, hiss. You're probably the worst adventurer ever, I bet you'll be " +
+                    "killed by a chicken before too long, hisss!",
+            )
+        }
+        if (followers[player.uid.packed] !== npc) return
+        say("Shoo cat!")
+        npc.say("Meeeooow!")
+        removeFollower(player)
+        setActive(player, null)
+        player.clearSoftTimer(KittenTimers.care)
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
+        mes("The cat has run away.")
+    }
+
+    /** Chase (Wiki: kittens catch rats 10% of the time, cats 50%). */
+    private fun ProtectedAccess.chaseVermin(npc: Npc) {
+        if (!ownsCat(npc)) return
+        val rat =
+            npcRepo.findAll(ZoneKey.from(npc.coords), 1)
+                .filter { it !== npc && it.isSlotAssigned && it.hitpoints > 0 }
+                .filter { it.type.name.equals("Rat", ignoreCase = true) }
+                .filter { it.coords.level == npc.coords.level && it.coords.chebyshevDistance(npc.coords) <= RAT_RANGE }
+                .minByOrNull { it.coords.chebyshevDistance(npc.coords) }
+        if (rat == null) {
+            mes("There aren't any vermin around.")
+            return
+        }
+        say("Go on puss...kill that rat!")
+        npc.say("Meeeeeoooowww!")
+        rat.say("Eek!")
+        if (!catches(if (isKitten(npc)) KITTEN_CATCH else CAT_CATCH)) {
+            mes("The rat manages to get away!")
+            return
+        }
+        say("Hey well done puss, you got it!")
+        rat.queueDeath()
+    }
+
+    /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
+    private fun catches(odds: Int): Boolean = random.of(odds) == 0
+
+    private suspend fun ProtectedAccess.useOnCat(npc: Npc, item: ObjType, slot: Int) {
+        if (!ownsCat(npc)) return
+        val fish = objTypes[item].category in KittenCare.FISH_CATEGORIES
+        val milk = item.id == KittenObjs.bucket_milk.id
+        val wool = item.id == KittenObjs.ball_of_wool.id
+        if (!isKitten(npc)) {
+            if (fish || milk) chatPlayer(mesanims.neutral, "I don't need to feed the cat anymore.")
+            else mes("Nothing interesting happens.")
+            return
+        }
+        val state = player.vars[KittenVarps.state]
+        when {
+            fish -> {
+                invDel(inv, item, 1, slot = slot)
+                setCare(state, hunger = 0)
+                mes("The kitten gobbles up the fish.")
+                npc.say("Purr!")
+            }
+            milk -> {
+                invReplace(inv, KittenObjs.bucket_milk, 1, KittenObjs.bucket_empty)
+                setCare(state, hunger = 0)
+                mes("The kitten laps up the milk.")
+                npc.say("Purpurr")
+            }
+            wool -> {
+                setCare(state, attention = 0, credit = KittenCare.WOOL_CREDIT)
+                npc.say("Purr!")
+                chatPlayer(
+                    mesanims.happy,
+                    "That kitten loves to play with that ball of wool. I think it is its favourite.",
+                )
+            }
+            else -> mes("Nothing interesting happens.")
+        }
+    }
+
+    private fun ProtectedAccess.setCare(
+        state: Int,
+        hunger: Int = KittenCare.hunger(state),
+        attention: Int = KittenCare.attention(state),
+        credit: Int = KittenCare.credit(state),
+    ) {
+        val packed = KittenCare.pack(KittenCare.growth(state), hunger, attention, credit)
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, packed)
+    }
+
     private companion object {
+        const val KITTEN_EVENT = "kitten:"
+        const val HUNGRY = "hungry"
+        const val VERY_HUNGRY = "very_hungry"
+        const val ATTENTION = "attention"
+        const val LONELY = "lonely"
+        const val GROWN = "grown"
+        const val KITTEN_PREFIX = "kittenobject"
+        const val CAT_PREFIX = "growncatobject"
+        const val GROWTH_SECONDS = 90
+        const val STROKE = 1
+        const val CHASE = 2
+        const val AGE = 3
+        const val SHOO = 4
+        const val RAT_RANGE = 8
+        const val KITTEN_CATCH = 10
+        const val CAT_CATCH = 2
         const val MAX_LEVEL = 99
         const val SKILL_LEVEL_FACTOR = 25
         /** Not Int.MAX_VALUE: that marks an npc as a respawning map spawn. */
@@ -298,9 +646,19 @@ internal object PetData {
     val skillPets: Map<String, Pet> by lazy { pets.filter { !it.boss }.associateBy { it.stat!! } }
 }
 
-/** Every pet item form and its follower npc (`pet_forms.tsv`, generated from the cache). */
-internal object PetForms {
+/**
+ * Every pet item form and its follower npc (`pet_forms.tsv`, generated from the cache). Public so
+ * the integration test can map follower npcs to their items.
+ */
+object PetForms {
     class Form(val item: String, val npc: String, val family: String, val metamorph: Boolean)
+
+    enum class CatKind {
+        Kitten,
+        Cat,
+        /** Overgrown, lazy and wily cats. */
+        Other,
+    }
 
     /** pet_forms.tsv order is the saved index ([PetVarps.activeForm]): append only. */
     val forms: List<Form> by lazy {
@@ -315,13 +673,32 @@ internal object PetForms {
 
     /** Forms by family (the family's first form's item), in file order. */
     val byFamily: Map<String, List<Form>> by lazy { forms.groupBy { it.family } }
+
+    fun catKind(form: Form): CatKind? =
+        when {
+            form.item.startsWith("kittenobject") -> CatKind.Kitten
+            form.item.startsWith("growncatobject") -> CatKind.Cat
+            form.item.startsWith("overgrowncatobject") ||
+                form.item.startsWith("lazycatobject") ||
+                form.item.startsWith("wileycatobject") -> CatKind.Other
+            else -> null
+        }
+
+    /** The held op that lets a pet out: "Drop", else "Release" (toy cat), else op 5. */
+    fun letOutOp(iop: Array<String?>): Int {
+        val drop = iop.indexOfFirst { it.equals("Drop", ignoreCase = true) }
+        val release = iop.indexOfFirst { it.equals("Release", ignoreCase = true) }
+        return (if (drop >= 0) drop else if (release >= 0) release else DEFAULT_DROP_OP - 1) + 1
+    }
+
+    private const val DEFAULT_DROP_OP = 5
 }
 
-internal object PetFormObjs : ObjReferences() {
+object PetFormObjs : ObjReferences() {
     val byName: Map<String, ObjType> = PetForms.forms.map { it.item }.distinct().associateWith { find(it) }
 }
 
-internal object PetFormNpcs : NpcReferences() {
+object PetFormNpcs : NpcReferences() {
     val byName: Map<String, NpcType> = PetForms.forms.map { it.npc }.distinct().associateWith { find(it) }
 }
 
