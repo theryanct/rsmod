@@ -425,6 +425,19 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * A logout in the middle of a sequence (during a follower/tail, between a fight's start and
+     * the kill, inside a cutscene or instance): the player is dropped even if busy (a disconnect
+     * doesn't wait), saved, and logged back in on a NEW slot, so per-player script state keyed by
+     * the old `uid` / `Player` is gone, as it is live. [restart]: also a server restart: the
+     * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
+     * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
+     */
+    class RelogHere(val restart: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = if (restart) "relog here (server restart)" else "relog here"
+    }
+
+    /**
      * [op] on an npc the quest itself spawned (e.g. a trolley), the closest of type [npc]; the
      * player first stands at its tile + ([dx], [dz]) (which side matters for a push).
      */
@@ -822,6 +835,14 @@ class PlaythroughBuilder {
     /** Logs out and back in through the real save/load pipelines (an interruption test). */
     fun relog() {
         steps += PlaythroughStep.Relog
+    }
+
+    /**
+     * A mid-sequence logout ([PlaythroughStep.RelogHere]): new slot, busy or not; [restart] also
+     * despawns the quest's temp npcs. The steps after it must resume as a player would.
+     */
+    fun relogHere(restart: Boolean = true) {
+        steps += PlaythroughStep.RelogHere(restart)
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */

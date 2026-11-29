@@ -39,7 +39,13 @@ class HorrorFromTheDeepPlaythroughTest {
                 locOp(CAVE_LADDER, "Climb", near = CAVE_LADDER_TOP, radius = 1)
                 talk("horror_lighthousekeeeper_injured", at = JOSSIK_CAVE)
                 expectState(HorrorFromTheDeep.JOSSIK_FOUND)
-                npcKilled("horror_dagannoth_jr4", at = MONSTER)
+                // A server restart mid-fight (the dagannoth is gone): talking to Jossik again
+                // sends a new one, and killing that one counts.
+                relogHere()
+                expectState(HorrorFromTheDeep.JOSSIK_FOUND)
+                expectNpc("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8, present = false)
+                talk("horror_lighthousekeeeper_injured", at = JOSSIK_CAVE)
+                killSpawned("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8)
                 expectState(HorrorFromTheDeep.BABY_DEAD)
                 npcKilled("horror_dagganoth_air", at = MONSTER)
                 expectComplete()

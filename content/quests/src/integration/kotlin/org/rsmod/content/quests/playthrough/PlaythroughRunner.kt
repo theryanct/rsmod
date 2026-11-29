@@ -162,6 +162,12 @@ class PlaythroughRunner(
     /** A step done again after an interruption: menus may differ (see [PlaythroughMode]). */
     private var lenientRedo = false
 
+    /** Quest temp npcs an automatic mid-sequence relog already covered (one relog per npc). */
+    private val midRelogged = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Npc, Boolean>())
+
+    /** Mid-sequence relogs done (declared [PlaythroughStep.RelogHere] + automatic). */
+    private var midRelogs = 0
+
     fun run() {
         PlaythroughMode.capture?.let {
             it += playthrough
@@ -195,9 +201,12 @@ class PlaythroughRunner(
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
                 autoRelog(after)
             }
+            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere && step.isAction()) {
+                autoMidRelog(step)
+            }
         }
         PlaythroughMode.finalItems = items()
-        log("done", "state ${state()} (complete=${player.isQuestComplete(quest)})")
+        log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
     }
 
     /**
@@ -220,6 +229,104 @@ class PlaythroughRunner(
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
         }
+    }
+
+    /**
+     * The quest's temp npcs (fight opponents, followers/tails, cutscene actors: spawned with a
+     * finite lifespan) around the player. The runner's own staged npcs are permanent, so every
+     * temp npc here is one the quest spawned for this player.
+     */
+    private fun questTempNpcs(): List<Npc> {
+        val at = player.coords
+        return deps.npcList.filter { npc ->
+            npc.lifecycleDelCycle != -1 &&
+                npc.coords.level == at.level &&
+                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS
+        }
+    }
+
+    /**
+     * Quest DoD #2, mid-sequence: the state-change [autoRelog] never fires inside a sequence (a
+     * fight, a follower, a cutscene), where Children of the Sun lost its tail. After any action
+     * step that leaves a new quest temp npc alive near the player, log out and back in on a new
+     * slot ([midRelog], npcs kept: a live relog) once per npc. Then resume as a player would: if
+     * the quest's npcs are still there, carry on (the rest of the run proves the sequence still
+     * finishes with the new `uid`); if the quest cleared them on logout / login, do [step] again
+     * (talk to the npc again, re-enter) and it must bring the sequence back. Quests in
+     * [MID_RELOG_BASELINE] are skipped (known failures, that file only shrinks). Off with
+     * PLAYTHROUGH_MID_RELOG=0.
+     */
+    private fun autoMidRelog(step: PlaythroughStep) {
+        if (!MID_RELOG || quest.name in midRelogBaseline) return
+        // The interruption / tolerant modes replay steps themselves: one disruption at a time.
+        if (PlaythroughMode.interrupt || PlaythroughMode.swallowFailures) return
+        val fresh = questTempNpcs().filter { it !in midRelogged }
+        if (fresh.isEmpty()) return
+        midRelogged += fresh
+        val why = "auto: quest temp npc ${fresh.joinToString { describe(it) }} alive"
+        midRelog(why, restart = false)
+        val gone = fresh.filter { deps.npcList[it.slotId] !== it }
+        if (gone.isEmpty()) return
+        if (!redoable(step)) {
+            fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
+        }
+        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${step.desc}' again")
+        val stateBefore = state()
+        lenientRedo = true
+        try {
+            execute(step)
+        } catch (e: PlaythroughFailure) {
+            fail("MID-RELOG ($why): redoing the step after the relog failed: ${e.message?.substringAfter(": ")}")
+        } catch (e: RedoUnavailable) {
+            fail("MID-RELOG ($why): the step can't be done again after the relog: ${e.message}")
+        } finally {
+            lenientRedo = false
+        }
+        val back = questTempNpcs().filter { it !in midRelogged }
+        if (back.isEmpty()) {
+            fail("MID-RELOG ($why): '${step.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
+        }
+        midRelogged += back
+    }
+
+    /** Steps a player can simply do again after a relog to restart a sequence. */
+    private fun redoable(step: PlaythroughStep): Boolean =
+        step is PlaythroughStep.NpcOp ||
+            step is PlaythroughStep.LocOp ||
+            step is PlaythroughStep.UseOnNpc ||
+            step is PlaythroughStep.UseOnLoc ||
+            step is PlaythroughStep.NpcOpFrom
+
+    /**
+     * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
+     * doesn't wait for idle), saved and loaded onto a NEW slot (a new `uid`, a new [Player], as
+     * live), so script state keyed by the old player is gone. [restart]: a server restart, the
+     * quest's temp npcs around the player are despawned too.
+     */
+    private fun midRelog(why: String, restart: Boolean) {
+        val temps = questTempNpcs()
+        val oldSlot = player.slotId
+        player.clearInteraction()
+        try {
+            relog(auto = true, mid = true)
+        } catch (e: PlaythroughFailure) {
+            fail("MID-RELOG ($why): ${e.message?.substringAfter(": ")}")
+        }
+        var despawned = 0
+        if (restart) {
+            for (npc in temps) {
+                if (deps.npcList[npc.slotId] !== npc) continue
+                deps.npcRepo.del(npc, Int.MAX_VALUE)
+                despawned++
+            }
+            scope.advance()
+        }
+        midRelogs++
+        log(
+            "step $stepIndex mid-relog",
+            "$why; slot $oldSlot -> ${player.slotId}" +
+                (if (restart) "; server restart: $despawned quest temp npc(s) despawned" else "")
+        )
     }
 
     /* Interruptions (PlaythroughMode.interrupt) */
@@ -487,6 +594,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
+            is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
@@ -650,21 +758,25 @@ class PlaythroughRunner(
      * when it is a declared [LoginRelocation]; after an [auto] relog the player is then put back
      * at the saved coords so the playthrough's route continues.
      */
-    private fun relog(auto: Boolean = false) {
+    private fun relog(auto: Boolean = false, mid: Boolean = false) {
         closeIdleModal()
-        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+        if (!mid && (!isIdle() || player.ui.modals.isNotEmpty())) {
             fail("can't relog: the player is busy (interaction or modal open)")
         }
         val before = snapshot(player)
-        val loaded = scope.relog()
+        val loaded = scope.relog(newSlot = mid)
         if (scope.player !== loaded) fail("the scope still points at the logged-out player")
         scope.advance()
         val after = snapshot(player)
 
         val lost = ArrayList<String>()
+        // Mid-sequence, a quest may rightly reset a Perm var on login (an "in fight" / "followed"
+        // flag whose npc is gone) or move the player out of an instance: logged, not failed
+        // (persistence of every Perm var is proven by the state-change relogs).
+        val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
-            if (now != value) lost += "varp ${varpName(varp)} $value -> $now"
+            if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
             val now = after.permInvs[inv].orEmpty()
@@ -677,7 +789,7 @@ class PlaythroughRunner(
         val relocation =
             playthrough.loginRelocations.firstOrNull { it.covers(before.coords) && after.coords == it.to }
         if (after.coords != before.coords && relocation == null) {
-            lost += "coords ${before.coords} -> ${after.coords}"
+            (if (mid) reset else lost) += "coords ${before.coords} -> ${after.coords}"
         }
         // String varps are not persisted at all yet (no table; V12 reserved for devops): any
         // quest that starts using one fails here until persistence is built.
@@ -686,6 +798,7 @@ class PlaythroughRunner(
             if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
         }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+        if (reset.isNotEmpty()) log("step $stepIndex relog", "changed on login (mid-sequence): ${reset.joinToString("; ")}")
         if (relocation != null && after.coords != before.coords) {
             log("step $stepIndex relog", "relocation accepted (${relocation.reason}): ${before.coords} -> ${after.coords}")
             if (auto) {
@@ -2360,13 +2473,21 @@ class PlaythroughRunner(
         const val WIDE_RADIUS = 96
         val AUTO_RELOG: Boolean = System.getenv("PLAYTHROUGH_AUTO_RELOG") != "0"
         const val AUTO_RELOG_BASELINE = "content/quests/src/integration/resources/auto-relog-baseline.txt"
-        val autoRelogBaseline: Set<String> by lazy {
+        val autoRelogBaseline: Set<String> by lazy { baseline(AUTO_RELOG_BASELINE) }
+        val MID_RELOG: Boolean = System.getenv("PLAYTHROUGH_MID_RELOG") != "0"
+        const val MID_RELOG_BASELINE = "content/quests/src/integration/resources/mid-relog-baseline.txt"
+        val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
+        /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
+        const val MID_RELOG_RADIUS = 32
+
+        /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */
+        fun baseline(path: String): Set<String> {
             val root =
                 generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
                     .firstOrNull { java.io.File(it, "content/quests").isDirectory }
-            java.io.File(root ?: java.io.File("."), AUTO_RELOG_BASELINE)
+            return java.io.File(root ?: java.io.File("."), path)
                 .takeIf { it.isFile }?.readLines()
-                ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?.map { it.substringBefore('#').substringBefore('\t').trim() }?.filter { it.isNotEmpty() }?.toSet()
                 ?: emptySet()
         }
         /** A walked conversation longer than this is a loop. */
