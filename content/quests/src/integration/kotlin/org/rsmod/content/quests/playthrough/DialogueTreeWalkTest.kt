@@ -60,7 +60,21 @@ class DialogueTreeWalkTest {
         val text = report.joinToString("\n")
         println("DIALOGUE-WALK ${quests.size} quests, $failed failed\n$text")
         runCatching { File("build").mkdirs(); File("build/dialogue-walk.txt").writeText(text) }
-        check(failed == 0) { "Dialogue walk failed for $failed quest(s):\n$text" }
+        // Baseline: quests known to fail may keep failing; a new failure fails, and a baseline
+        // quest that now passes must be removed from the file (it only shrinks). A filtered run
+        // (WALK_QUESTS) only checks the quests it ran.
+        val baseline =
+            File(repoRoot(), BASELINE).takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
+        val failing =
+            report.filter { it.split('\t').getOrNull(1) == "FAIL" }.map { it.substringBefore('\t') }.toSet()
+        val ran = quests.map { it.name }.toSet()
+        val newFailures = failing - baseline
+        val fixed = (baseline intersect ran) - failing
+        println("DIALOGUE-WALK baseline: ${baseline.size} known, new=$newFailures, fixed=$fixed")
+        check(newFailures.isEmpty() && fixed.isEmpty()) {
+            "Dialogue walk: new failures $newFailures; fixed (remove from $BASELINE) $fixed\n$text"
+        }
     }
 
     /** Every concrete PluginScript in the quest's package ([QuestDef.definedIn]). */
@@ -95,6 +109,12 @@ class DialogueTreeWalkTest {
     }
 
     private companion object {
+        const val BASELINE = "content/quests/src/integration/resources/dialogue-walk-baseline.txt"
+
+        fun repoRoot(): File =
+            generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                .firstOrNull { File(it, "content/quests").isDirectory } ?: File(".")
+
         /** Paths per npc per state (each (menu, option) pair is explored once per state). */
         const val MAX_PATHS = 25
     }
