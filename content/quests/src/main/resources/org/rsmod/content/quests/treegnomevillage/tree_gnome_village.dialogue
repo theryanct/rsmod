@@ -129,7 +129,7 @@
 2	action	end
 1	cond	If the player has 6 logs in their inventory:
 2	line	Commander Montai	Hello again, we're still desperate for wood soldier.
-2	line	Player	I have some here. #ffffff|(You give six loads of logs to the commander.)
+2	line	Player	I have some here. (You give six loads of logs to the commander.)
 2	line	Commander Montai	That's excellent, now we can make more defensive battlements. Give me a moment to organise the troops and then come speak to me. I'll inform you of our next phase of attack.
 2	action	end
 0	section	Talking to Commander Montai afterwards
@@ -161,7 +161,7 @@
 0	section	Tracker gnome #1
 1	line	Player	Do you know the coordinates of the Khazard stronghold?
 1	line	Tracker gnome 1	I managed to get one, although it wasn't easy.
-1	box	height}} coordinate.
+1	box	The gnome tells you the height coordinate.
 1	line	Player	Well done.
 1	line	Tracker gnome 1	The other two tracker gnomes should have the other coordinates if they're still alive.
 1	line	Player	OK, take care.
@@ -172,7 +172,7 @@
 1	line	Tracker gnome 2	But I didn't crack. I told them nothing. They can't break me!
 1	line	Player	I'm sorry little man.
 1	line	Tracker gnome 2	Don't be. I have the position of the stronghold!
-1	box	y coordinate.}}
+1	box	The gnome tells you the y coordinate.
 1	line	Player	Well done.
 1	line	Tracker gnome 2	Now leave before they find you and all is lost.
 1	line	Player	Hang in there.

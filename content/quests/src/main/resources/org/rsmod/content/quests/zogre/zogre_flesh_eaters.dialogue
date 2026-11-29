@@ -12,7 +12,7 @@
 2	line	Player	What do you mean sickies?
 2	line	Grish	Da zogries comin wiv da sickies...yous get bashed by da zogries and get da sickies...den you gonna be like da zogries.
 2	line	Player	Sorry, I just don't understand...
-2	line	Grish	Da sickies is when yous creature goes like orange till green and then goes 'Urggghhhh!' blue|~ Grish imitates falling down with only the white of his eyes visible. ~
+2	line	Grish	Da sickies is when yous creature goes like orange till green and then goes 'Urggghhhh!' ~ Grish imitates falling down with only the white of his eyes visible. ~
 2	select	Select an Option
 2	option	I'm just looking around thanks.
 3	action	above
@@ -52,7 +52,7 @@
 5	line	Grish	Dats da good fing yous creature...yous does Grish a good fing. But yous know dat yous get sickies and mebe get dead!
 5	line	Player	If that's your idea of a pep talk, I have to say that it leaves a lot to be desired.
 5	line	Grish	Yous creatures is alus says funny stuff...speaks proper like Grish!
-5	box	Goes to ground with full inventory
+5	box	Grish hands you some food and two potions.
 5	line	Grish	Der's yous go creatures...da best me's do for yous...and be back wivout da sickies.
 5	action	end
 4	option	Hmm, sorry, it sounds a bit too dangerous.
@@ -456,7 +456,7 @@
 1	line	Player	Many thanks for your help, it's really very good of you.
 1	line	Bartender	Not at all, just doing my part.
 0	section	Look-at Signed portrait
-1	box	I, the bartender of the Dragon Inn, do swear that this is a true likeness of the wizzy who was talking to Brentle Vahn, my customer the other day.}}'
+1	box	You see an image of Sithik with a message underneath 'I, the bartender of the Dragon Inn, do swear that this is a true likeness of the wizzy who was talking to Brentle Vahn, my customer the other day.'
 1	action	end
 0	section	Using the Signed portrait on Sithik Ints
 1	line	Player	Hey, what do you think of this? I'm going to show it to Zavistic and you're going to be in trouble!
@@ -557,7 +557,7 @@
 1	cond	If the player has lost the potion:
 2	line	Player	Well, actually, I've lost it, could I have another one please?
 2	line	Zavistic Rarve	Sure, but don't lose it this time.
-2	box	Drops to the ground with full inventory.
+2	box	Zavistic hands you a bottle of strange potion.
 2	action	end
 1	line	Player	No, not yet, what was I supposed to do again?
 1	line	Zavistic Rarve	Try to use the potion on Sithik somehow, he should undergo an interesting transformation, though you'll probably want to leave the house in case there are any side effects. Then go back and question Sithik and tell
@@ -697,7 +697,7 @@
 2	line	Grish	Dat is da bad fing creature...we's needs new Jiggig for da fallin' down jig.
 2	line	Player	Yes, that's right, you'll need to create a new ceremonial dance area.
 2	line	Grish	Urghhh...not good fing creature, yous gotta get da ogrish old fings for da making new jiggig special. You's creature needs da key for getting in da low bury place.
-2	box	Drops to the ground if inventory is full.
+2	box	Grish gives you a crudely crafted key.
 2	line	Player	Oh, so you want me to go back in there and look for something for you?
 2	line	Grish	Yeah creature, yous gotta get da ogrish old fings for da making new jiggig and proper in da special way.
 2	action	end
@@ -705,7 +705,7 @@
 2	line	Player	Sithik told me how to make Brutal arrows which means I can kill these zogres from a distance!
 2	line	Grish	Uhggh, whas you's sayin' creature? Yous speakies too stupid for Grish...
 2	line	Player	I know how to make large arrows...you know, 'big stabbers', to kill the zogres...they're bigger and apparently do a lot of damage, only thing is, the normal ogre bow I need to fire it is quite slow.
-2	line	Grish	Why you's not say so creature...me's shows you how to make da bigger stabber chucker... blue|~ Grish gets a couple of items out of his back pack.~
+2	line	Grish	Why you's not say so creature...me's shows you how to make da bigger stabber chucker... ~ Grish gets a couple of items out of his back pack.~
 2	line	Grish	De're creature...now yous is makin' da bigga stabber chucker...
 2	line	Player	Thanks! I think....
 2	action	previous
@@ -768,7 +768,7 @@
 2	line	Player	Sithik told me how to make Brutal arrows which means I can kill these zogres from a distance!
 2	line	Grish	Uhggh, whas you's sayin' creature? Yous speakies too stupid for Grish...
 2	line	Player	I know how to make large arrows...you know, 'big stabbers', to kill the zogres...they're bigger and apparently do a lot of damage, only thing is, the normal ogre bow I need to fire it is quite slow.
-2	line	Grish	Why you's not say so creature...me's shows you how to make da bigger stabber chucker... blue|~ Grish gets a couple of items out of his back pack.~
+2	line	Grish	Why you's not say so creature...me's shows you how to make da bigger stabber chucker... ~ Grish gets a couple of items out of his back pack.~
 2	box	Grish shows you he has Achey tree logs and wolf bones, he starts to whittle away at them both with a knife.
 2	box	Grish shows you his achievement, a rather powerful looking composite bow frame...
 2	box	He shows you the bow frame and the string and after some time and a great deal of effort, he strings the composite ogre bow.
@@ -815,7 +815,7 @@
 1	option	Yeah, I have them here!
 2	line	Player	Yeah, I have them here!
 2	line	Grish	Dat is da goodly fing yous creature, now's we's can make da new Jiggig place away from zogries! Yous been da big helpy fing yous creature, Grish wishin' yous good stuff for da next fings for creature.
-2	line	Grish	blue|~ Grish seems very pleased about the return of the artefacts. ~
+2	line	Grish	~ Grish seems very pleased about the return of the artefacts. ~
 2	line	Player	Thanks, that's very nice of you!
 1	option	How's everything going now?
 2	line	Player	How's everything going now?

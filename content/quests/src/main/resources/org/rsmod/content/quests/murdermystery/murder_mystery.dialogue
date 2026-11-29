@@ -135,7 +135,7 @@
 1	box	It seems like Lord Sinclair was drinking from this before he died.
 1	action	end
 0	section	Investigating the smashed window
-1	box	Thread drops to ground with full inventory
+1	box	Some thread seems to have been caught on a loose nail on the window.
 1	action	end
 0	section	Investigating the smashed window again
 1	box	Some thread seems to have been caught on a loose nail on the window.
@@ -246,7 +246,7 @@
 2	action	end
 1	option	Do you recognise this thread?
 2	line	Player	Do you recognise this thread?
-2	box	missing punctuation}}
+2	box	You show him the thread you found on the study window
 2	cond	If the criminal's thread is green:
 3	line	David	It's some Greenincorrectly capitalised thread, like my trousers are made of. Are you finished? I'm not sure which I dislike more about you, your face or your general bad odourmissing punctuation
 2	cond	If the criminal's thread is not green:
@@ -285,7 +285,7 @@
 2	line	Frank	I don't know, somewhere around here probably.
 2	line	Frank	Could you spare me a few coins? I'll be able to pay you double tomorrow it's just there's this poker night tonight in town...
 2	action	end
-1	option	Even when not holding the thread
+1	option	Do you recognise this thread?
 2	line	Player	Do you recognise this thread?
 2	box	Frank examines the thread from the crime scene.
 2	line	Frank	It looks like thread to me, but I'm not exactly an expert. Is it worth something? Can I have it? Actually, can you spare me a few gold?
@@ -420,7 +420,7 @@
 1	option	Who do you think is responsible?
 2	line	Player	Who do you think is responsible?
 2	line	Louisa	Elizabeth.
-2	line	Louisa	Her father confronted her about her constant petty thieving, and was devestatedmisspelled to find she had stolen a silver needle which had meant a lot to him.
+2	line	Louisa	Her father confronted her about her constant petty thieving, and was devestated to find she had stolen a silver needle which had meant a lot to him.
 2	line	Louisa	You could hear their argument from Lumbridge!
 2	action	end
 1	option	Where were you at the time of the murder?
@@ -884,7 +884,7 @@
 1	option	How did Lord Sinclair die?
 2	action	above
 1	option	I know who did it!
-2	line	Player	I know who did it!Note: With only one piece of evidence, the dialogue goes straight to that option.
+2	line	Player	I know who did it!
 2	select	Select an Option
 2	option	I have proof that it wasn't any of the servants.
 3	line	Player	I have proof that it wasn't any of the servants!

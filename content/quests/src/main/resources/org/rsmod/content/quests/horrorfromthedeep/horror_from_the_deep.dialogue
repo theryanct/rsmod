@@ -259,7 +259,7 @@
 1	line	Player	I don't think I'll get that back if I put it in there.
 1	select	Really place the weapon into the door?
 1	option	Yes
-2	box	does this change if its a longsword
+2	box	You place a sword into the slot in the wall.
 2	action	end
 1	option	No
 2	action	end

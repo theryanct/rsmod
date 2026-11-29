@@ -83,7 +83,7 @@
 2	action	initial
 1	cond	If the player has at least one space in their inventory for a reward:
 2	option	Herbs
-3	box	Abbot Langley gives you some banknotes that can be exchanged for herbs.}}
+3	box	Abbot Langley gives you some banknotes that can be exchanged for herbs.
 3	action	herbs]]
 3	line	Abbot Langley	I grow a few herbs in my little cabbage patch; please take some as a sign of my gratitude.
 3	action	initial
@@ -91,6 +91,6 @@
 2	option	Runes
 2	option	Seeds
 2	option	Prayer experience
-3	box	Abbot Langley blesses you. You gain some prayer xp.}}
+3	box	Abbot Langley blesses you. You gain some prayer xp.
 3	line	Abbot Langley	Allow me to bestow on you Saradomin's blessings...
 3	action	initial
