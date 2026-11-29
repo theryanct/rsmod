@@ -145,6 +145,12 @@ constructor(
                             mapOf(
                                 "If the player does not meet the quest's requirements:" to { !reqs },
                                 "If the player meets the quest's requirements:" to { reqs },
+                                "If the player hasn't completed Gertrude's Cat:" to {
+                                    !player.isQuestComplete(GERTRUDES_CAT)
+                                },
+                                "If the player has completed Gertrude's Cat:" to {
+                                    player.isQuestComplete(GERTRUDES_CAT)
+                                },
                             ),
                         options = mapOf("Yes." to { start = reqs }),
                     )

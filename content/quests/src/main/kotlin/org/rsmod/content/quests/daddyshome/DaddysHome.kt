@@ -73,6 +73,8 @@ constructor(
             register(npcTypes, DhNpcs.sawmill, DADDYS_HOME, wants = { state >= BUILDING && carries(DhObjs.waxwood_logs, 3) }) {
                 waxwood(it)
             }
+            // The sawmill operators stand behind their counter rail: talked to across it.
+            overBarrier(npcTypes, DhNpcs.sawmill)
         }
         for (piece in DhLocs.removable) {
             onLocOpLabel(locTypes, piece, "Demolish") { remove(it) }

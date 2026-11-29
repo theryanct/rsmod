@@ -18,6 +18,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -58,6 +59,11 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SeaSlug::class.java, "sea_slug") }
 
+    private suspend fun ProtectedAccess.takeSlug() {
+        runQuestSection(null, dialogue, "Taking a Sea slug")
+        queueHit(1, HitType.Typeless, SLUG_DAMAGE)
+    }
+
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, SsNpcs.caroline, "Talk-to") { talkCaroline(it) }
         // Holgart and Bailey are Sea Slug's by default; The Slug Menace registers them while it
@@ -75,10 +81,11 @@ constructor(
         onNpcOpLabel(npcTypes, SsNpcs.holgart_island, "Talk-to") { talkHolgartIsland(it) }
         onNpcOpLabel(npcTypes, SsNpcs.kennith, "Talk-to") { talkKennith(it) }
         onNpcOpLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
-        onNpcOpLabel(npcTypes, SsNpcs.sea_slug, "Take") {
-            runQuestSection(null, dialogue, "Taking a Sea slug")
-            queueHit(1, HitType.Typeless, SLUG_DAMAGE)
-        }
+        onNpcOpLabel(npcTypes, SsNpcs.sea_slug, "Take") { takeSlug() }
+        // Kent (on the island) and the platform's sea slug have no walkable neighbour in our map
+        // collision, but are in sight from 2 tiles: talk/take from there (NpcReachSweepTest).
+        onNpcApLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
+        onNpcApLabel(npcTypes, SsNpcs.sea_slug, "Take") { takeSlug() }
 
         onLocOpLabel(locTypes, SsLocs.ladder, "Climb-up") { climbUp() }
         onLocOpLabel(locTypes, SsLocs.ladder_top, "Climb-down") {

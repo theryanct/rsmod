@@ -11,7 +11,6 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -106,6 +105,8 @@ constructor(
             }
             register(npcTypes, GtNpcs.glough, GRAND_TREE, wants = { true }) { talkGlough(it) }
             register(npcTypes, GtNpcs.charlie, GRAND_TREE, wants = { true }) { talkCharlie(it) }
+            // Charlie is caged at the top of the Grand Tree: talked to through the bars.
+            overBarrier(npcTypes, GtNpcs.charlie)
             register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state == PLANS }) { talkAnita(it) }
             register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == CRASHED }) {
                 talkForeman(it)
@@ -118,9 +119,6 @@ constructor(
             }
         }
         onLocOpLabel(locTypes, GtLocs.cupboard, "Open") { searchCupboard() }
-        // Charlie is locked in the top-floor cell: he is talked to through its bars (no tile
-        // beside him is reachable, so the Talk-to op alone never fires: "I can't reach that!").
-        onApNpc1(GtNpcs.charlie) { if (isWithinApRange(it.npc, CHARLIE_REACH)) talkCharlie(it.npc) }
         onLocOpLabel(locTypes, GtLocs.cupboard_open, "Search") { searchCupboard() }
         onLocOpLabel(locTypes, GtLocs.chest, "Open") { openChest() }
         for (gate in GtLocs.shipyard_gates) onLocOpLabel(locTypes, gate, "Open") { shipyardGate(it) }
@@ -636,7 +634,6 @@ constructor(
         const val GLOUGH = 40
         const val CHARLIE = 50
         /** Through the cell bars: Charlie's tile is one step past the cell wall. */
-        private const val CHARLIE_REACH = 2
         const val REPORTED = 60
         const val JOURNAL = 70
         const val ARRESTED = 80
