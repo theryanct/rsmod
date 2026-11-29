@@ -48,7 +48,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             val type = item.obj
             val family = JewelleryData.families[item.family] ?: continue
             if (!onOpHeldLabel(objTypes, type, "Rub") { rub(item, family) }) {
-                logger.warn { "Teleport jewellery: ${item.sym} has no free Rub op." }
+                logger.error { "BOOTCHECK ERROR Teleport jewellery: ${item.sym} has no free Rub op." }
             }
             // The slayer ring's inventory "Teleport" opens the same menu (Wiki: Rub and Teleport).
             if (family.name == SLAYER) onOpHeldLabel(objTypes, type, "Teleport") { rub(item, family) }
@@ -89,7 +89,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             }
         }
         if (bound == 0 && item.charges != 0) {
-            logger.warn { "Teleport jewellery: ${item.sym}'s worn ops match no destination label." }
+            logger.error { "BOOTCHECK ERROR Teleport jewellery: ${item.sym}'s worn ops match no destination label." }
         }
     }
 

@@ -25,6 +25,11 @@ for ((t = 0; t < timeout; t += 3)); do
       grep -m1 -oE 'questcheck: .*' "$log" || echo "questcheck: no summary line (checker not present or timed out)"
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    # Boot audits that must fail CI (binders that found nothing to bind).
+    if grep -q 'BOOTCHECK ERROR' "$log"; then
+      echo "BOOT CHECK FAILED:"; grep -m20 'BOOTCHECK ERROR' "$log"
+      exit 1
+    fi
     exit 0
   fi
   if grep -qE 'Exception in thread|already registered|verifyTypeResolver|could not be resolved' "$log" \
