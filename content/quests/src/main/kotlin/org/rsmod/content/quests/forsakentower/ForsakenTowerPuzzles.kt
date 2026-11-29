@@ -21,7 +21,6 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
-import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -751,8 +750,8 @@ internal object TftPuzzleState {
  * solution" is the only way all 36 pipes join up). Pipe ends are bits N=1, E=2, S=4, W=8; a
  * model's rotation-0 ends come from its vertices (+z north, +x east).
  */
-internal object TftGrid {
-    const val SIZE = 36
+public object TftGrid {
+    public const val SIZE: Int = 36
     private const val N = 1
     private const val E = 2
     private const val S = 4
@@ -792,13 +791,13 @@ internal object TftGrid {
      * Every pipe joins up. The client's turn direction and axes can't be checked offline, so any
      * of the 8 orientations of the model space is accepted (only the true one matches the picture).
      */
-    fun solved(rotations: IntArray): Boolean =
+    public fun solved(rotations: IntArray): Boolean =
         (0 until CONVENTIONS).any { convention ->
             (0 until SIZE).all { slot -> ends(slot, rotations[slot], convention) == SOLUTION[slot] }
         }
 
     /** The rotation-right clicks (0-3) slot [slot] needs from rotation 0 (+1 = 90 degrees clockwise). */
-    fun target(slot: Int): Int = (0..3).first { ends(slot, it, 0) == SOLUTION[slot] }
+    public fun target(slot: Int): Int = (0..3).first { ends(slot, it, 0) == SOLUTION[slot] }
 
     private fun ends(slot: Int, rotation: Int, convention: Int): Int {
         var mask = BASE[KIND[slot]]

@@ -64,7 +64,7 @@ internal object TftSub {
     const val PYLON_SOLVED = 16
 }
 
-internal val THE_FORSAKEN_TOWER =
+public val THE_FORSAKEN_TOWER: QuestDef =
     QuestDef(
         name = "The Forsaken Tower",
         varbit = { TftVarBits.quest },
