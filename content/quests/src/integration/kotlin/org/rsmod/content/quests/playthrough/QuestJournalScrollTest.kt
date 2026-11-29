@@ -34,8 +34,12 @@ class QuestJournalScrollTest {
             client.clearOutgoing()
             // Journal id 1 = Cook's Assistant (quest_ids.txt).
             eventBus.publish(IfOverlayButton(player, list, 1, null, IfButtonOp.Op1))
-            advance(ticks = 2)
-            val sizes = client.filterIsInstance<RunClientScript>().filter { it.id == JOURNAL_SIZE }
+            // advance() clears the capture at the start of every tick: read what the open sent
+            // right away, plus anything flushed by the next tick.
+            val sent = client.filterIsInstance<RunClientScript>().toMutableList()
+            advance()
+            sent += client.filterIsInstance<RunClientScript>()
+            val sizes = sent.filter { it.id == JOURNAL_SIZE }
             assertTrue(sizes.isNotEmpty(), "quest_journal_size (cs2 $JOURNAL_SIZE) was not sent")
             assertEquals(6, sizes.last().values.size, "quest_journal_size takes 6 int args")
         }
