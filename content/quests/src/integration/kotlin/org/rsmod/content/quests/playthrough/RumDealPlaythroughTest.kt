@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -109,7 +108,7 @@ class RumDealPlaythroughTest {
                 expectCarrying("deal_wrench_blessed")
                 expectNotCarrying("deal_wrench")
                 expectState(8)
-                // The holy wrench on the controls: see `rum deal evil spirit` (disabled).
+                // The holy wrench on the controls: see `rum deal evil spirit`.
             }
         )
 
@@ -119,10 +118,6 @@ class RumDealPlaythroughTest {
      * which can return the player's own tile (or the blocked pin when nothing is free); the chase
      * then asks for a 0,0 step and StepValidator throws "Invalid step tile offset: 0, 0".
      */
-    @Disabled(
-        "engine: an npc chasing a player above plane 0 routes to plane 0 (NpcMovementProcessor " +
-            "naiveDestination drops the level), then StepValidator throws offset 0,0"
-    )
     @Test
     fun GameTestState.`rum deal evil spirit`() =
         runPlaythrough(

@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -94,18 +93,6 @@ class F2pPlaythroughTest {
             }
         )
 
-    /*
-     * BUG (dialogue runner / transcript): QuestDialogueRunner only groups *consecutive* option
-     * nodes into a menu. In restless_ghost.dialogue a node sits between the options of two menus
-     * (Aereck's "Take care travelling..." line between "Yes" and "No"; Urhney's "Father Urhney
-     * hands you an amulet." box between "He's got a ghost haunting his graveyard." and "You mean
-     * he gets himself into lots of problems?"), so each menu splits into lone options that run
-     * without being shown: the quest starts without the "Start The Restless Ghost quest?" prompt
-     * and Urhney's follow-up menu never appears. OSRS (Quick guide) shows both menus. Fix the
-     * transcript indentation (or the runner's grouping), then re-enable. Until then the coffin,
-     * altar, wear and OpU steps below are not exercised.
-     */
-    @Disabled("Restless Ghost: start prompt and Urhney menu split into auto-picked lone options")
     @Test
     fun GameTestState.`the restless ghost playthrough`() =
         runPlaythrough(
@@ -198,15 +185,6 @@ class F2pPlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Rune Mysteries, transcript): the Quick guide's route answers Sedridor with "Actually,
-     * I'm not interested." then "Yes, certainly.". In rune_mysteries.dialogue that branch's
-     * "Yes, certainly." holds only `action above` (the Wiki's shorthand for "as the Go ahead
-     * branch"), so the runner hands out no research package and the state stays 1: a player who
-     * skips the lore can never continue. Fix: give that branch the package lines (or a hook that
-     * runs the Go-ahead "Yes, certainly." branch), then re-enable.
-     */
-    @Disabled("Rune Mysteries: 'Actually, I'm not interested.' route hands out no package")
     @Test
     fun GameTestState.`rune mysteries quick guide route`() =
         runPlaythrough(
@@ -232,15 +210,6 @@ class F2pPlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Imp Catcher): the world spawns `wizard_mizgog` (npcs.toml), a multinpc base, but
-     * ImpCatcher binds Talk-to only on its variants `wizard_mizgog_quest` / `wizard_mizgog_post`.
-     * NpcInteractions resolves the trigger on the variant, yet the op event is published under the
-     * spawned npc's id (NpcEvents.Op uses npc.id), where nothing listens: clicking Talk-to on
-     * Mizgog does nothing, so the quest cannot be started. Fix: forward the base's op
-     * (`QuestTalk.forwardBase`, as Rune Mysteries does for `head_wizard`). Re-enable after.
-     */
-    @Disabled("Imp Catcher: Talk-to bound on wizard_mizgog variants, spawn is the op-less base")
     @Test
     fun GameTestState.`imp catcher playthrough`() =
         runPlaythrough(
