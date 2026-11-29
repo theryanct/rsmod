@@ -1045,15 +1045,16 @@ coords = '0_40_49_6_63'
 npc = 'cromperty_pre_diary'
 coords = '0_41_51_60_61'
 
-# Sheep Herder: Councillor Halgrive (Wiki 2617,3300), the blue sheep's field spawn (2560,3389), and the
-# four enclosure multinpcs (shown when each sheep is penned).
+# Sheep Herder: Councillor Halgrive (Wiki 2617,3300), the blue sheep's field spawn (Quick guide map
+# 2569,3383, north-west of the incinerator; red/yellow/green are world-spawns), and the four
+# enclosure multinpcs (child 0 none: each shows only once its sheep is penned).
 [[spawn]]
 npc = 'councillor_halgrive'
 coords = '0_40_51_57_36'
 
 [[spawn]]
 npc = 'plaguesheep_3'
-coords = '0_40_52_0_61'
+coords = '0_40_52_9_55'
 
 [[spawn]]
 npc = 'herder_plaguesheep_1_enclosure'
