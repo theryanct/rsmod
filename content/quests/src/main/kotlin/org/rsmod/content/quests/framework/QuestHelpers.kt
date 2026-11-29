@@ -89,7 +89,7 @@ public fun ScriptContext.onHeldOpLabel(
             5 -> HeldObjEvents.Op5::class.java
             else -> return false
         }
-    if (eventBus.contains(event, obj.id)) return false
+    if (eventBus.isClaimed(event, obj.id)) return false
     QuestAudit.record(QuestAudit.Kind.Obj, obj, "held op$op $label")
     when (op) {
         1 -> onOpHeld1(obj) { action() }

@@ -50,8 +50,8 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
             val a = obj(key.first)
             val b = obj(key.second)
             // A pair another script (e.g. a quest) already binds, in either order: skip it.
-            if (eventBus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id))) continue
-            if (eventBus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))) continue
+            if (eventBus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id))) continue
+            if (eventBus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))) continue
             onOpHeldU(a, b) { selectRecipe(recipes) }
         }
         // "Fletch" on logs (tool-belt material op): the knife may be carried or on the belt.

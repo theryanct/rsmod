@@ -1,6 +1,7 @@
 package org.rsmod.api.repo.obj
 
 import jakarta.inject.Inject
+import org.rsmod.game.WorldMutations
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.obj.ObjRegistryResult
 import org.rsmod.api.registry.obj.isSuccess
@@ -26,6 +27,7 @@ constructor(
     private val addDelayed = ArrayDeque<ObjAddDelayed>()
 
     public fun add(obj: Obj, duration: Int, reveal: Int = DEFAULT_REVEAL_DELAY): Boolean {
+        WorldMutations.bump()
         val register = register(obj, duration, reveal)
         return register.isSuccess()
     }
@@ -55,6 +57,7 @@ constructor(
         count: Int = 1,
         reveal: Int = DEFAULT_REVEAL_DELAY,
     ): Obj {
+        WorldMutations.bump()
         val obj =
             if (receiver != null) {
                 Obj.fromOwner(receiver, coords, type, count)
@@ -72,6 +75,7 @@ constructor(
         receiver: Player? = null,
         reveal: Int = DEFAULT_REVEAL_DELAY,
     ): Obj {
+        WorldMutations.bump()
         val obj =
             if (receiver != null) {
                 Obj.fromOwner(receiver, coords, invObj)
@@ -83,6 +87,7 @@ constructor(
     }
 
     public fun del(obj: Obj, duration: Int = obj.respawnRate()): Boolean {
+        WorldMutations.bump()
         val deleted = registry.del(obj)
         if (!deleted.isSuccess()) {
             return false

@@ -85,14 +85,14 @@ constructor(
     /* Binding helpers (duplicate binds crash boot: skip what another script already owns). */
 
     private fun ScriptContext.bindLocU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(LocUEvents.Op) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj, action)
     }
 
     private fun ScriptContext.bindHeldU(first: ObjType, second: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(first.id, second.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(second.id, first.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(first.id, second.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(second.id, first.id))) return
         onOpHeldU(first, second) { action() }
     }
 

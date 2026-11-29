@@ -54,6 +54,7 @@ def main(paths):
         for key, count in counts.most_common(25):
             print(f'{count:5}  {key}')
     script_errors(paths)
+    noops(paths)
 
 
 SCRIPT_ERROR = re.compile(r'^(\S+ \S+) .*SCRIPT_ERROR (.*)$')
@@ -82,6 +83,30 @@ def script_errors(paths):
     for key, count in groups.most_common(25):
         print(f'{count:5}  {key}')
         print(f'       last {last[key]}')
+
+
+
+NOOP = re.compile(r'^(\S+ \S+) .*NOOP (.*)$')
+
+
+def noops(paths):
+    """NOOP lines (op handler ran but changed nothing; NoopDetector) from gameplay-problems*.log,
+    one row per clicked target + op."""
+    files = [p for p in (paths or sorted(glob.glob('.data/logs/gameplay-problems*.log'))) if 'problems' in p]
+    rows = collections.OrderedDict()
+    for path in files:
+        for line in open(path, encoding='utf-8', errors='replace'):
+            m = NOOP.match(line.rstrip('\n'))
+            if not m:
+                continue
+            when, rest = m.groups()
+            key = re.sub(r'^player=\S+ ', '', rest).split(' at=')[0]
+            rows.setdefault(key, when)
+    if not rows:
+        return
+    print(f'\n## noop ({len(rows)} handled-but-nothing-happened ops)')
+    for key, when in list(rows.items())[:50]:
+        print(f'  {when}  {key}')
 
 
 if __name__ == '__main__':

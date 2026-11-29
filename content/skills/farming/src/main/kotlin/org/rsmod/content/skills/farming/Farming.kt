@@ -191,7 +191,7 @@ constructor(
     }
 
     private fun ScriptContext.isLocUBound(loc: LocType, obj: ObjType): Boolean =
-        eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
+        eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
 
     /** Child (stage) locs are shared by every patch of a kind; the event's base loc picks it. */
     private fun ScriptContext.bindChildOps(type: UnpackedLocType): Int {
@@ -208,7 +208,7 @@ constructor(
                     4 -> LocEvents.Op4::class.java
                     else -> LocEvents.Op5::class.java
                 }
-            if (eventBus.contains(event, type.id)) continue
+            if (eventBus.isClaimed(event, type.id)) continue
             when (op) {
                 1 -> if (!isLocOpBound(type, 1)) onOpLoc1(type) { patchOp(it.loc, label, op) }
                 2 -> if (!isLocOpBound(type, 2)) onOpLoc2(type) { patchOp(it.loc, label, op) }

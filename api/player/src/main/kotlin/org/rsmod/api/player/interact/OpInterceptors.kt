@@ -1,6 +1,7 @@
 package org.rsmod.api.player.interact
 
 import java.util.concurrent.CopyOnWriteArrayList
+import org.rsmod.events.HandlerTier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -19,6 +20,11 @@ import org.rsmod.map.CoordGrid
  * A claimed op counts as having an op trigger (so the player walks up even if nothing else is
  * bound). Npc claims also run from the ap step within [NPC_AP_RANGE] tiles (shopkeepers behind
  * counters); loc claims suppress the ap trigger and run once adjacent.
+ *
+ * Precedence: each interceptor has a [HandlerTier] (inferred from its package like script
+ * bindings). A GENERIC interceptor (fallback) runs only if nothing is bound for the op; other
+ * interceptors win over bound handlers while they claim (see [claimWins]). When several
+ * interceptors claim, the highest tier wins (first registered among equals).
  */
 public object OpInterceptors {
     public interface NpcOp {
@@ -26,6 +32,10 @@ public object OpInterceptors {
         public fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean
 
         public suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp)
+
+        /** Precedence against bound handlers and other interceptors (default: from the package). */
+        public val tier: HandlerTier
+            get() = HandlerTier.forClass(javaClass)
 
         /** Shown by `::unboundops` for the ops [auditCovers] reports. */
         public val auditName: String
@@ -42,6 +52,10 @@ public object OpInterceptors {
         public fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean
 
         public suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp)
+
+        /** Precedence against bound handlers and other interceptors (default: from the package). */
+        public val tier: HandlerTier
+            get() = HandlerTier.forClass(javaClass)
 
         /** Shown by `::unboundops` for the ops [auditCovers] reports. */
         public val auditName: String
@@ -72,10 +86,34 @@ public object OpInterceptors {
     }
 
     public fun npc(player: Player, npc: Npc, op: InteractionOp): NpcOp? =
-        npcOps.firstOrNull { it.claims(player, npc, op) }
+        highest(npcOps, { it.tier }) { it.claims(player, npc, op) }
 
     public fun loc(player: Player, loc: BoundLocInfo, op: InteractionOp): LocOp? =
-        locOps.firstOrNull { it.claims(player, loc, op) }
+        highest(locOps, { it.tier }) { it.claims(player, loc, op) }
+
+    /** Highest-tier element matching [claims]; first registered among equal tiers. */
+    private inline fun <T> highest(list: List<T>, tier: (T) -> HandlerTier, claims: (T) -> Boolean): T? {
+        var best: T? = null
+        var bestTier: HandlerTier? = null
+        for (e in list) {
+            val t = tier(e)
+            if (bestTier != null && t <= bestTier) continue
+            if (claims(e)) {
+                best = e
+                bestTier = t
+            }
+        }
+        return best
+    }
+
+    /**
+     * True if a claim at [claimTier] should run instead of a bound handler at [boundTier] (null =
+     * nothing bound). Generic fallbacks (doors, ladders, take, containers, transports) only run
+     * when nothing is bound. Other interceptors are per-player, state-gated claims (a clue step,
+     * a quest stage) and keep priority over static bindings while they claim.
+     */
+    public fun claimWins(claimTier: HandlerTier, boundTier: HandlerTier?): Boolean =
+        boundTier == null || claimTier != HandlerTier.GENERIC
 
     /** `::unboundops`: the name of the first interceptor that may claim this npc op, or null. */
     public fun auditNpc(type: UnpackedNpcType, coords: CoordGrid, op: Int): String? =
