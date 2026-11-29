@@ -22,7 +22,13 @@ class PriestInPerilCellGateTest {
             playthrough(PRIEST_IN_PERIL, PriestInPeril::class) {
                 forceState(PriestInPeril.SENT_BACK)
                 give("pipkey_iron")
-                useOnLoc("pipkey_iron", "pip_prisondoor", near = CELL_GATE, radius = 2)
+                useOnLoc(
+                    "pipkey_iron",
+                    "pip_prisondoor",
+                    near = CELL_GATE,
+                    radius = 2,
+                    options = listOf("What do we do?"),
+                )
                 expectState(PriestInPeril.UNLOCKED)
             }
         )
