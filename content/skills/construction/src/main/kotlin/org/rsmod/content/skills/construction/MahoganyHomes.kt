@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
@@ -366,11 +367,12 @@ constructor(
         val tier = tiers[player.tierIndex()]
         player.setDisplay(0)
         player.setContract(-1, 0, player.lastTier(), signed = true)
-        val points = player.points() + tier.points
+        val earned = player.minigamePoints(tier.points)
+        val points = player.points() + earned
         player.setPoints(points)
         statAdvance(stats.construction, tier.completionXp * xpMultiplier())
         startDialogue(npc) { chatNpc(happy, "That's wonderful, thank you! I'll let Amy know you did a great job.") }
-        mes("You have completed your contract. You have been awarded ${tier.points} carpenter points (total ${"%,d".format(points)}).")
+        mes("You have completed your contract. You have been awarded $earned carpenter points (total ${"%,d".format(points)}).")
     }
 
     /* Hotspots */

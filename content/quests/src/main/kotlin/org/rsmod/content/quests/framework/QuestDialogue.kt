@@ -154,8 +154,19 @@ public interface QuestDialogueHooks {
      */
     public suspend fun Dialogue.onBox(text: String): Boolean = false
 
-    /** Transcript actions other than end / above / other (e.g. "continues"). */
+    /**
+     * Every transcript action except end / initial: "continues" etc., and also the flow tags
+     * above / below / other / previous (which then re-show the enclosing menu, unless
+     * [takesOver] says the hook replaces that flow).
+     */
     public suspend fun Dialogue.onAction(tag: String) {}
+
+    /**
+     * Whether [onAction] replaces the flow of tag above / below / other / previous (it runs the
+     * follow-up itself, e.g. "below" continues in another Wiki section): the conversation ends
+     * after the hook instead of re-showing the menu.
+     */
+    public fun takesOver(tag: String): Boolean = false
 
     /** Fills Wiki placeholders such as "[1-19]" in a line or box before it is shown. */
     public fun rewrite(text: String): String = text
@@ -192,6 +203,8 @@ public class QuestDialogueRunner(
         val CONDITION_TEXT = Regex("^(If|On|When) ", RegexOption.IGNORE_CASE)
         /** Random-variant sub-headings ("Dialogue 1", "Dialogue 2", ...). */
         val VARIANT_LABEL = Regex("^Dialogue ?[0-9]+$", RegexOption.IGNORE_CASE)
+        const val LEVEL_WARNING = "Before starting this quest, be aware that"
+        val RECOMMENDED_LEVEL = Regex("recommended level of ([0-9]+)")
         /** Guard for a first menu that loops back without a choice (single option -> initial). */
         const val MAX_INITIAL_ROUNDS = 50
         const val MAX_MENU = 5
@@ -235,8 +248,10 @@ public class QuestDialogueRunner(
                     if (flow != Flow.Continue) return flow
                 }
                 is Node.Box -> {
-                    with(hooks) {
-                        if (!onBox(node.text)) mesbox(personalise(hooks.rewrite(node.text)))
+                    if (!isUnmetLevelWarning(node.text)) {
+                        with(hooks) {
+                            if (!onBox(node.text)) mesbox(personalise(hooks.rewrite(node.text)))
+                        }
                     }
                     val flow = runNodes(node.children, title)
                     if (flow != Flow.Continue) return flow
@@ -248,7 +263,12 @@ public class QuestDialogueRunner(
                         "above",
                         "below",
                         "other",
-                        "previous" -> return Flow.Repeat
+                        "previous" -> {
+                            // These never reached the hooks (Haunted Mine, Troll Romance and
+                            // Wanted's "below" hooks were dead).
+                            with(hooks) { onAction(node.tag) }
+                            return if (hooks.takesOver(node.tag)) Flow.End else Flow.Repeat
+                        }
                         "initial" -> return Flow.Initial
                         else ->
                             if (CONDITION_TEXT.containsMatchIn(node.tag)) {
@@ -336,6 +356,9 @@ public class QuestDialogueRunner(
                     // A nested Yes/No confirm (Jack's body "Take the letter?" Yes -> other /
                     // No -> end): re-showing it offers nothing new, so back to the menu around it.
                     if (nested && isYesNoConfirm(options, picked)) return Flow.Repeat
+                    // A nested Yes/No whose both answers say `other` (Yarlo's "Would you like a
+                    // hammer?" Yes/No -> other): back to the menu around it, not the same prompt.
+                    if (nested && isYesNoLoop(options)) return Flow.Repeat
                     answered += picked
                     // Every (visible) option looped back (`other`): no way out, so hand the
                     // repeat to the enclosing menu (Dragon Slayer's map-piece submenu).
@@ -359,6 +382,17 @@ public class QuestDialogueRunner(
             other.label.startsWith("No", ignoreCase = true) &&
             other.endsOnly()
     }
+
+    /** Exactly a Yes.../No... pair whose both answers end in `other` (nothing new to offer). */
+    private fun isYesNoLoop(options: List<Node.Option>): Boolean {
+        if (options.size != 2) return false
+        val yes = options.firstOrNull { it.label.startsWith("Yes", ignoreCase = true) } ?: return false
+        val no = options.first { it !== yes }
+        return no.label.startsWith("No", ignoreCase = true) && yes.loopsOther() && no.loopsOther()
+    }
+
+    private fun Node.Option.loopsOther(): Boolean =
+        children.lastOrNull().let { it is Node.Action && it.tag.equals("other", ignoreCase = true) }
 
     private fun Node.Option.endsOnly(): Boolean =
         children.isNotEmpty() &&
@@ -443,6 +477,18 @@ public class QuestDialogueRunner(
      * "/" option, the first two are used whatever they say); "[Good stuff, old boy|Good lass]" (Wiki pipe pair, any text) -> the
      * same split on "|".
      */
+    /**
+     * The Wiki's quest-start "Before starting this quest, be aware that your combat level is lower
+     * than the recommended level of N" box carries no condition in most transcripts, so everyone
+     * saw it (Fight Arena and ~8 others). Shown only when the combat level really is below N; the
+     * skill-only variant can't be judged here, so it is skipped.
+     */
+    private fun Dialogue.isUnmetLevelWarning(text: String): Boolean {
+        if (!text.startsWith(LEVEL_WARNING)) return false
+        val recommended = RECOMMENDED_LEVEL.find(text)?.groupValues?.get(1)?.toIntOrNull()
+        return recommended == null || player.combatLevel >= recommended
+    }
+
     private fun Dialogue.personalise(text: String): String {
         val first = player.appearance.bodyType == constants.bodytype_a
         return text

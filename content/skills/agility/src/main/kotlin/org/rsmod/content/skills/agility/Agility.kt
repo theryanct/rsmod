@@ -59,10 +59,16 @@ constructor(
                 register(name, registered) { obstacle(obstacle) }
             }
         }
+        // One loc type can sit at several shortcuts (Mount Karuulm, the Great Conch, copies in
+        // other map squares): the row whose sides are nearest the player is the one used.
+        val byLoc = LinkedHashMap<String, MutableList<Shortcut>>()
         for (shortcut in AgilityData.shortcuts) {
             for (name in shortcut.locs) {
-                register(name, registered) { shortcut(shortcut) }
+                byLoc.getOrPut(name) { ArrayList() } += shortcut
             }
+        }
+        for ((name, rows) in byLoc) {
+            register(name, registered) { shortcut(rows) }
         }
     }
 
@@ -124,7 +130,21 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.shortcut(shortcut: Shortcut) {
+    private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {
+        val here = player.coords
+        val shortcut =
+            rows
+                .filter { it.sideA.level == here.level || it.sideB.level == here.level }
+                .minByOrNull { reach(it) }
+        if (shortcut == null || reach(shortcut) > MAX_REACH) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        val gate = shortcut.quest
+        if (gate != null && !questDone(gate)) {
+            mes("You need to complete ${gate.quest} to use this shortcut.")
+            return
+        }
         if (player.agilityLvl < shortcut.level) {
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
@@ -136,6 +156,17 @@ constructor(
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
         }
+    }
+
+    /** Tiles from the player to the nearer side of [row]. */
+    private fun ProtectedAccess.reach(row: Shortcut): Int =
+        minOf(distance(player.coords, resolve(row.sideA)), distance(player.coords, resolve(row.sideB)))
+
+    private fun ProtectedAccess.questDone(gate: AgilityData.QuestGate): Boolean {
+        val state =
+            if (gate.varbit) player.vars[AgilityQuestVarBits.byName.getValue(gate.name)]
+            else player.vars[AgilityQuestVarps.byName.getValue(gate.name)]
+        return state >= gate.complete
     }
 
     private suspend fun ProtectedAccess.move(anim: String, ticks: Int, end: CoordGrid, climb: Boolean) {
@@ -165,5 +196,10 @@ constructor(
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
+        /**
+         * A shortcut row is used only when the player is this close to one of its sides (a loc copy
+         * in another map square has no row and must not move the player across the map).
+         */
+        const val MAX_REACH = 12
     }
 }

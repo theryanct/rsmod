@@ -370,21 +370,10 @@ constructor(
             in STEVE_RIBS until RIBS_TOLD -> steveMenu(npc, "Talking to Squaking' Steve Beanie again")
             in RIBS_TOLD until STEVE_JIM -> {
                 var told = false
-                var below = false
-                val hooks =
-                    steveHooks(
-                        extraOptions = mapOf("About Will and Anne..." to { told = true }),
-                        actions = mapOf("below" to { below = true }),
-                    )
+                // The "one rule" branch rejoins the other question's answer (Wiki "below"): expanded
+                // in the transcript, as the framework reshows the menu on a non-bare "below".
+                val hooks = steveHooks(extraOptions = mapOf("About Will and Anne..." to { told = true }))
                 runQuestSection(npc, dialogue, "Talking to 'Squawking' Steve Beanie again", hooks, speakers)
-                if (below) {
-                    // The "one rule" branch rejoins the other question's answer (Wiki "below").
-                    val rest =
-                        dialogue
-                            .branch("Talking to 'Squawking' Steve Beanie again", "Do you have any idea where Will and Anne might have gone?")
-                            .drop(2)
-                    startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, rest) }
-                }
                 if (told) setState(STEVE_JIM)
                 steveAfterMenu(npc)
             }

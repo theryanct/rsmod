@@ -101,7 +101,7 @@ constructor(
                     2 -> NpcEvents.Op2::class.java
                     else -> NpcEvents.Op3::class.java
                 }
-            if (op > 0 && !eventBus.contains(event, spot.id)) {
+            if (op > 0 && !eventBus.isClaimed(event, spot.id)) {
                 onNpcOpLabel(npcTypes, spot, "Bait") { fishContest(spot) }
             }
         }

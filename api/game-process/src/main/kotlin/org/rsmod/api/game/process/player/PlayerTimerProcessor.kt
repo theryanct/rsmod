@@ -35,7 +35,7 @@ constructor(
             if (isAccessProtected) {
                 break
             }
-            val event = PlayerTimerEvent.Normal(timerType.toInt())
+            val event = PlayerTimerEvent.Normal(timerType)
             protectedAccess.launch(this) { eventBus.publish(this, event) }
 
             // `packedValue` holds the packed (expiry << 32 | interval) if the timer is still
@@ -51,7 +51,7 @@ constructor(
     private fun Player.processSoftTimers() {
         val expired = softTimerMap.toExpiredKeys()
         for (timerType in expired) {
-            val event = PlayerTimerEvent.Soft(this, timerType.toInt())
+            val event = PlayerTimerEvent.Soft(this, timerType)
             eventBus.publish(event)
 
             // `packedValue` holds the packed (expiry << 32 | interval) if the timer is still
@@ -64,12 +64,12 @@ constructor(
         }
     }
 
-    private fun PlayerTimerMap.toExpiredKeys(): Set<Short> {
+    private fun PlayerTimerMap.toExpiredKeys(): Set<Int> {
         expiredKeysBuffer.clear()
         for (entry in this) {
             val expiry = extractExpiry(entry.longValue)
             if (mapClock >= expiry) {
-                expiredKeysBuffer.add(entry.shortKey)
+                expiredKeysBuffer.add(entry.intKey)
             }
         }
         return expiredKeysBuffer

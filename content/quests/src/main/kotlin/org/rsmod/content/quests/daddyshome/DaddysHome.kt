@@ -172,24 +172,26 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.yarloHelp(npc: Npc) {
-        val missing = listOf(DhObjs.hammer, DhObjs.saw).filter { !carries(it) }
-        val word = if (missing.firstOrNull() == DhObjs.saw) "saw" else "hammer"
+        // Re-read on every pick: the menu comes back after each tool (no second hammer).
+        val missing = { listOf(DhObjs.hammer, DhObjs.saw).filter { !carries(it) } }
+        val word = { if (missing().firstOrNull() == DhObjs.saw) "saw" else "hammer" }
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player already has a saw and hammer:" to { missing.isEmpty() },
-                        "If the player doesn't have a saw or hammer:" to { missing.isNotEmpty() },
+                        "If the player already has a saw and hammer:" to { missing().isEmpty() },
+                        "If the player doesn't have a saw or hammer:" to { missing().isNotEmpty() },
                     ),
                 boxes =
                     mapOf(
                         "Yarlo gives you a [hammer/saw.]" to {
-                            missing.firstOrNull()?.let { invAddOrDrop(objRepo, it) }
-                            mesbox("Yarlo gives you a $word.")
+                            val tool = word()
+                            missing().firstOrNull()?.let { invAddOrDrop(objRepo, it) }
+                            mesbox("Yarlo gives you a $tool.")
                             true
                         }
                     ),
-                rewrites = { it.replace("[hammer/saw]", word) },
+                rewrites = { it.replace("[hammer/saw]", word()) },
             )
         runQuestSection(npc, dialogue, "Talking to Old Man Yarlo again", hooks)
     }

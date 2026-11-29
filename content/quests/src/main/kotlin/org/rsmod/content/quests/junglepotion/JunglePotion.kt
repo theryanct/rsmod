@@ -101,6 +101,9 @@ constructor(
         val herb = HERBS[index]
         val hasClean = carries(herb.clean())
         val hasGrimy = carries(herb.grimy())
+        // Advance only when the hand-in box ran (not on "what's the clue again?"), and in
+        // `finally` so closing the chat at that box can't lose the herb.
+        var handedIn = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -119,19 +122,24 @@ constructor(
                     mapOf(
                         GIVE_BOXES[index] to {
                             invDel(inv, herb.clean())
+                            handedIn = true
                             false
                         }
                     ),
             )
         val section =
             if (index == 0) "Talking to Trufitus" else "Talking to Trufitus (${index + 1})"
-        runQuestSection(npc, dialogue, section, hooks)
-        if (!hasClean) return
-        if (index == HERBS.lastIndex) {
-            statAdvance(stats.herblore, REWARD_XP * xpMods.get(player, stats.herblore))
-            completeQuest(JUNGLE_POTION)
-        } else {
-            setState(state + 2)
+        try {
+            runQuestSection(npc, dialogue, section, hooks)
+        } finally {
+            if (handedIn) {
+                if (index == HERBS.lastIndex) {
+                    statAdvance(stats.herblore, REWARD_XP * xpMods.get(player, stats.herblore))
+                    completeQuest(JUNGLE_POTION)
+                } else {
+                    setState(state + 2)
+                }
+            }
         }
     }
 

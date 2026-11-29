@@ -34,7 +34,23 @@ internal object AgilityData {
         val ticks: Int,
         val sideA: Target,
         val sideB: Target,
+        /** Quest completion the Wiki requires, or null. */
+        val quest: QuestGate? = null,
     )
+
+    /** `varp:<name>>=<value>:<quest>` or `varbit:<name>>=<value>:<quest>` (agility.tsv column 9). */
+    class QuestGate(val varbit: Boolean, val name: String, val complete: Int, val quest: String)
+
+    private fun gate(text: String?): QuestGate? {
+        if (text == null || text == "-" || text.isBlank()) {
+            return null
+        }
+        val (kind, rest) = text.split(':', limit = 2)
+        val (cond, quest) = rest.split(':', limit = 2)
+        val (name, value) = cond.split(">=")
+        require(kind == "varp" || kind == "varbit") { "Bad shortcut quest gate: $text" }
+        return QuestGate(kind == "varbit", name, value.toInt(), quest)
+    }
 
     private class Parsed(
         val courses: List<Course>,
@@ -103,6 +119,7 @@ internal object AgilityData {
                             ticks = p[5].toInt(),
                             sideA = checkNotNull(target(p[6])),
                             sideB = checkNotNull(target(p[7])),
+                            quest = gate(p.getOrNull(8)),
                         )
                     )
                 else -> error("Unknown agility line: $raw")

@@ -123,8 +123,8 @@ constructor(
     /** Binds [first] used on [second] unless either order is already taken (duplicates crash boot). */
     private fun ScriptContext.bindHeldU(first: ObjType, second: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(first.id, second.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(second.id, first.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(first.id, second.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(second.id, first.id))) return
         onOpHeldU(first, second) { action() }
     }
 
@@ -286,10 +286,11 @@ constructor(
         val tattered = scroll.id == SvObjs.tattered_scroll.id
         val section = if (tattered) "Read Tattered scroll" else "Read Crumpled scroll"
         val tag = if (tattered) "Opens Transcript:Tattered scroll" else "Opens Transcript:Crumpled scroll"
-        val text = if (tattered) TATTERED_TEXT else CRUMPLED_TEXT
+        val text = if (tattered) TATTERED_TEXT else listOf(CRUMPLED_TEXT)
         var open = false
         svSection(dialogue, null, section, SvHooks(this, actions = mapOf(tag to { open = true })))
-        if (open) mesbox(text)
+        // A message box holds 8 lines: the tattered scroll is two boxes (one crashed the dialogue).
+        if (open) for (page in text) mesbox(page)
     }
 
     private suspend fun ProtectedAccess.readNotes() {
@@ -482,13 +483,15 @@ constructor(
         private val MOSOL_MES =
             setOf("Mosol leaves you by the gate and walks back out into the jungle.", "You decide not to visit the village.")
 
-        private const val TATTERED_TEXT =
-            "Bervirius, son of King Danthalas, was killed in battle. His devout mother Rashiliyia was so heartbroken that " +
-                "she swore fealty to Zamorak if he would return her son to her. Bervirius returned as an undead creature " +
-                "and terrorized the King and Queen. Many guards died fighting the undead Bervirius. Eventually the undead " +
-                "Bervirius was set on fire and soon only the bones remained. His remains were taken far to the South, and " +
-                "then towards the setting sun to a tomb that is surrounded by and level with the sea. This is the only " +
-                "way to contain the spirits of witches and the undead."
+        private val TATTERED_TEXT =
+            listOf(
+                "Bervirius, son of King Danthalas, was killed in battle. His devout mother Rashiliyia was so heartbroken " +
+                    "that she swore fealty to Zamorak if he would return her son to her. Bervirius returned as an undead " +
+                    "creature and terrorized the King and Queen. Many guards died fighting the undead Bervirius.",
+                "Eventually the undead Bervirius was set on fire and soon only the bones remained. His remains were " +
+                    "taken far to the South, and then towards the setting sun to a tomb that is surrounded by and level " +
+                    "with the sea. This is the only way to contain the spirits of witches and the undead.",
+            )
         private const val CRUMPLED_TEXT =
             "Rashiliyia's rage went unchecked. She killed without mercy for revenge of her son's life. Like a spectre " +
                 "through the night she entered houses and one by one quietly strangled life from the occupants. It is " +

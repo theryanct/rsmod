@@ -127,7 +127,7 @@ constructor(
         locU(EjLocs.metal_frame, EjObjs.willow_branch) { weaveBasket() }
         for (pit in EjLocs.sandpits) locU(pit, EjObjs.empty_sack) { fillSandbags() }
         val branchKey = EventBus.composeLongKey(EjNpcs.auguste.id, EjObjs.willow_branch.id)
-        if (!eventBus.contains(NpcUEvents.Op::class.java, branchKey)) {
+        if (!eventBus.isClaimed(NpcUEvents.Op::class.java, branchKey)) {
             onOpNpcU(EjNpcs.auguste, EjObjs.willow_branch) {
                 runQuestSection(it.npc, dialogue, "Using a willow branch on Auguste", speakers = speakers)
             }
@@ -152,15 +152,15 @@ constructor(
 
     /** loc + obj, unless another script already handles the pair (duplicate binds crash boot). */
     private fun ScriptContext.locU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action(it.loc) }
     }
 
     /** obj + obj, unless either order is already bound. */
     private fun ScriptContext.heldU(a: ObjType, b: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(a.id, b.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(b.id, a.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(a.id, b.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(b.id, a.id))) return
         onOpHeldU(a, b) { action() }
     }
 
@@ -338,9 +338,47 @@ constructor(
             bit(EjVarBits.bowl) == 1
 
     private suspend fun ProtectedAccess.expedition(npc: Npc) {
-        runPreparation(npc, dialogue.section(PREPARING))
+        runPreparation(npc, preparation)
         if (allHandedIn()) setState(HANDED_IN)
     }
+
+    /**
+     * The preparation section with each "If all the materials are finally handed in: above" (the
+     * sandbags, silk, bowl and one-dye answers) given the dye answer's "That's the last of it!"
+     * run, as the Wiki means: the framework's `above` would show the item menu again.
+     */
+    private val preparation: List<Node> by lazy {
+        val section = dialogue.section(PREPARING)
+        val last =
+            checkNotNull(findCond(section, ALL_HANDED_IN) { it.children.any { c -> c is Node.Line } }).children
+        section.withLastHandIn(last)
+    }
+
+    private fun findCond(nodes: List<Node>, text: String, accept: (Node.Cond) -> Boolean): Node.Cond? {
+        for (node in nodes) {
+            if (node is Node.Cond && node.text == text && accept(node)) return node
+            findCond(node.children, text, accept)?.let { return it }
+        }
+        return null
+    }
+
+    private fun List<Node>.withLastHandIn(last: List<Node>): List<Node> =
+        map { node ->
+            val above =
+                node is Node.Cond && node.text == ALL_HANDED_IN && node.children.size == 1 &&
+                    (node.children[0] as? Node.Action)?.tag == "above"
+            val copy =
+                when (node) {
+                    is Node.Line -> Node.Line(node.speaker, node.text)
+                    is Node.Select -> Node.Select(node.title)
+                    is Node.Option -> Node.Option(node.label)
+                    is Node.Cond -> Node.Cond(node.text)
+                    is Node.Box -> Node.Box(node.text)
+                    is Node.Action -> Node.Action(node.tag)
+                }
+            copy.children += if (above) last else node.children.withLastHandIn(last)
+            copy
+        }
 
     /**
      * After every hand-in: Auguste's "How are you getting on with the willow?" menu (the Wiki's
@@ -763,6 +801,7 @@ constructor(
         private const val FIREMAKING_XP = 4000.0
 
         private const val PREPARING = "Preparing for the expedition"
+        private const val ALL_HANDED_IN = "If all the materials are finally handed in:"
         private const val LOST_SAPLING = "I have lost my willow sapling. Can I buy a replacement?"
         private const val YES = "Yes."
         private const val NO = "No."

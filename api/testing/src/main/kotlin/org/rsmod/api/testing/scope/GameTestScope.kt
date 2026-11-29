@@ -176,6 +176,7 @@ import org.rsmod.map.zone.ZoneGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.plugin.scripts.startupWithTier
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.loc.LocLayerConstants
 import org.rsmod.server.app.modules.ParserModule
@@ -837,7 +838,7 @@ constructor(
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)
-                with(script) { context.startup() }
+                script.startupWithTier(context)
             }
         }
     }

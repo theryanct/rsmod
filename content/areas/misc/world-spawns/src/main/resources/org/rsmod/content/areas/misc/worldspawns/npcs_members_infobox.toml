@@ -713,7 +713,7 @@ coords = '0_21_46_61_3'
 # Tziuhtla
 [[spawn]]
 npc = 'farming_gardener_calquat_2'
-coords = '0_21_47_23_24'
+coords = '0_21_47_21_22'
 
 # Ziggy
 [[spawn]]
@@ -773,7 +773,7 @@ coords = '0_21_51_22_38'
 # Aub
 [[spawn]]
 npc = 'farming_gardener_tree_7'
-coords = '0_21_51_22_57'
+coords = '0_21_51_20_55'
 
 # Ranulph
 [[spawn]]
@@ -1548,12 +1548,12 @@ coords = '0_23_57_27_52'
 # Lynx (Cage)
 [[spawn]]
 npc = 'lynx02_noop'
-coords = '0_23_57_43_14'
+coords = '0_23_57_42_13'
 
 # Lynx (Cage)
 [[spawn]]
 npc = 'lynx02_noop'
-coords = '0_23_57_5_17'
+coords = '0_23_57_6_16'
 
 # Soldier (Lizardman Canyon)
 [[spawn]]
@@ -2018,7 +2018,7 @@ coords = '0_25_51_59_10'
 # Nesty
 [[spawn]]
 npc = 'wcguild_nesty'
-coords = '0_25_54_14_58'
+coords = '0_25_54_15_57'
 
 # Greyhound (wandering)
 [[spawn]]
@@ -2398,7 +2398,7 @@ coords = '0_26_54_9_48'
 # Lammy Langle
 [[spawn]]
 npc = 'farming_gardener_spirit_tree_4'
-coords = '0_26_55_29_22'
+coords = '0_26_55_27_20'
 
 # Konoo
 [[spawn]]
@@ -2583,7 +2583,7 @@ coords = '0_26_58_38_57'
 # Okina
 [[spawn]]
 npc = 'arceuus_bloodguardian'
-coords = '0_26_59_53_54'
+coords = '0_26_59_51_56'
 
 # Loinur
 [[spawn]]
@@ -2903,7 +2903,7 @@ coords = '0_27_77_12_51'
 # Penguin display
 [[spawn]]
 npc = 'vm_natural_history_display_case_penguin'
-coords = '0_27_77_14_26'
+coords = '0_27_77_11_23'
 
 # Leech display
 [[spawn]]
@@ -3208,7 +3208,7 @@ coords = '0_28_58_41_57'
 # Captain Khaled
 [[spawn]]
 npc = 'piscarilius_captain_khaled_multi'
-coords = '0_28_58_55_43'
+coords = '0_28_58_54_42'
 
 # Dock worker
 [[spawn]]
@@ -3233,12 +3233,12 @@ coords = '0_28_59_54_50'
 # Aretha
 [[spawn]]
 npc = 'arceuus_soulguardian'
-coords = '0_28_60_22_14'
+coords = '0_28_60_20_12'
 
 # Sister Soul Jar
 [[spawn]]
 npc = 'sister_soul_jar'
-coords = '0_28_60_22_14'
+coords = '0_28_60_20_12'
 
 # Gull
 [[spawn]]
@@ -3878,7 +3878,7 @@ coords = '0_34_46_57_5'
 # Zul-Onan
 [[spawn]]
 npc = 'snakeboss_fisherman'
-coords = '0_34_47_13_62'
+coords = '0_34_47_12_61'
 
 # High Priestess Zul-Harcinqa
 [[spawn]]
@@ -4038,7 +4038,7 @@ coords = '0_34_59_48_20'
 # 'Sticky' Sanders
 [[spawn]]
 npc = 'lunar_pirate_generic_pirate_10'
-coords = '0_34_59_50_32'
+coords = '0_34_59_49_31'
 
 # Sam (barmaid)
 [[spawn]]
@@ -4163,7 +4163,7 @@ coords = '0_35_53_43_52'
 # Red Panda
 [[spawn]]
 npc = 'prif_west'
-coords = '0_35_53_45_15'
+coords = '0_35_53_43_14'
 
 # Tide
 [[spawn]]
@@ -4193,7 +4193,7 @@ coords = '0_35_74_30_23'
 # Goblin (Observatory Dungeon)
 [[spawn]]
 npc = 'observatory_goblin_patrol1'
-coords = '0_36_146_32_32'
+coords = '0_36_146_31_31'
 
 # Sleve McDichael
 [[spawn]]
@@ -4878,7 +4878,7 @@ coords = '0_38_53_48_35'
 # Prissy Scilla
 [[spawn]]
 npc = 'farming_gardener_tree_gnome'
-coords = '0_38_53_4_23'
+coords = '0_38_53_2_21'
 
 # Cute Creature
 [[spawn]]
@@ -4928,7 +4928,7 @@ coords = '0_38_69_17_13'
 # Frog (Zanaris)
 [[spawn]]
 npc = 'fairy_frog'
-coords = '0_38_69_1_2'
+coords = '0_38_68_0_63'
 
 # Co-ordinator
 [[spawn]]
@@ -6242,7 +6242,7 @@ coords = '0_41_54_34_44'
 # Rhonen
 [[spawn]]
 npc = 'farming_gardener_hops_4'
-coords = '0_41_55_42_5'
+coords = '0_41_55_39_2'
 
 # Council workman
 [[spawn]]
@@ -6612,7 +6612,7 @@ coords = '0_42_43_26_40'
 # Captain Shoracks
 [[spawn]]
 npc = 'pilot_apeatoll'
-coords = '0_42_43_26_51'
+coords = '0_42_43_24_53'
 
 # Duke (monkey)
 [[spawn]]
@@ -6827,12 +6827,12 @@ coords = '0_42_82_24_61'
 # Goblin fish
 [[spawn]]
 npc = 'dorgesh_goblin_fish'
-coords = '0_42_82_25_14'
+coords = '0_42_82_23_12'
 
 # Goblin fish
 [[spawn]]
 npc = 'dorgesh_goblin_fish'
-coords = '0_42_82_26_39'
+coords = '0_42_82_24_37'
 
 # Moths (Dorgesh-Kaan)
 [[spawn]]
@@ -7767,7 +7767,7 @@ coords = '0_44_53_9_62'
 # Captain Bleemadge
 [[spawn]]
 npc = 'pilot_white_wolf'
-coords = '0_44_54_33_44'
+coords = '0_44_54_31_42'
 
 # Grimgnash
 [[spawn]]
@@ -8532,7 +8532,7 @@ coords = '0_46_52_44_13'
 # Shady stranger
 [[spawn]]
 npc = 'wgs_spy_multinpc'
-coords = '0_46_52_45_17'
+coords = '0_46_52_44_16'
 
 # Amy
 [[spawn]]
@@ -8842,7 +8842,7 @@ coords = '0_48_56_56_41'
 # Slave (The Blood Moon Rises)
 [[spawn]]
 npc = 'myq6_lab_slave_1'
-coords = '0_49_116_46_32'
+coords = '0_49_116_45_31'
 
 # Dusty Aliv
 [[spawn]]
@@ -9282,7 +9282,7 @@ coords = '0_50_43_43_61'
 # Azzanadra
 [[spawn]]
 npc = 'azzanadra'
-coords = '0_50_45_33_9'
+coords = '0_50_45_32_10'
 
 # Eblis
 [[spawn]]
@@ -9324,7 +9324,7 @@ coords = '0_50_54_29_21'
 # Treznor
 [[spawn]]
 npc = 'farming_gardener_tree_3_02'
-coords = '0_50_54_29_3'
+coords = '0_50_54_27_1'
 
 # Bob (Mahogany Homes)
 [[spawn]]
@@ -10599,7 +10599,7 @@ coords = '0_54_54_38_14'
 # Malak
 [[spawn]]
 npc = 'fourdiamonds_vampire_lord'
-coords = '0_54_54_40_19'
+coords = '0_54_54_39_20'
 
 # Stranger (In Search of the Myreque)
 [[spawn]]
@@ -10859,7 +10859,7 @@ coords = '0_56_52_14_34'
 # Mortina Daubenton
 [[spawn]]
 npc = 'mortina_daubenton'
-coords = '0_56_52_14_54'
+coords = '0_56_52_13_54'
 
 # Episcula Helsing
 [[spawn]]
@@ -10924,7 +10924,7 @@ coords = '0_56_52_36_55'
 # Prisoner (Darkmeyer)
 [[spawn]]
 npc = 'myq5_prisoner'
-coords = '0_56_52_38_52'
+coords = '0_56_52_37_53'
 
 # Spider (Morytania)
 [[spawn]]
@@ -11414,7 +11414,7 @@ coords = '0_57_60_3_44'
 # Bobbing fossil
 [[spawn]]
 npc = 'fossil_pool_bobber_1'
-coords = '0_57_60_40_42'
+coords = '0_57_60_38_41'
 
 # Irene
 [[spawn]]
@@ -11859,7 +11859,7 @@ coords = '0_64_86_21_46'
 # Banker (The Fractured Archive)
 [[spawn]]
 npc = 'tfa_lobby_banker'
-coords = '0_64_86_39_51'
+coords = '0_64_86_37_49'
 
 # Record Keeper
 [[spawn]]
@@ -12554,7 +12554,7 @@ coords = '1_45_53_30_58'
 # Eohric
 [[spawn]]
 npc = 'death_headservant'
-coords = '1_45_55_19_44'
+coords = '1_45_55_20_45'
 
 # Harold
 [[spawn]]
@@ -13000,7 +13000,7 @@ coords = '2_51_95_19_44'
 # Lenwe
 [[spawn]]
 npc = 'prif_citizen_lenwe'
-coords = '2_51_95_20_23'
+coords = '2_51_95_19_24'
 
 # Enel
 [[spawn]]

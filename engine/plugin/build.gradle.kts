@@ -8,6 +8,6 @@ kotlin {
 
 dependencies {
     implementation(libs.guice)
-    implementation(projects.engine.events)
+    api(projects.engine.events)
     implementation(projects.engine.game)
 }

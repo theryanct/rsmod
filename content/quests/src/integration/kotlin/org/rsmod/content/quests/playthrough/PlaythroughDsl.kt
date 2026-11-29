@@ -194,9 +194,14 @@ sealed class PlaythroughStep {
         val expectDialogue: Boolean,
         /** false: don't wait for the player to settle (the op suspends on an interface). */
         val settle: Boolean = true,
+        /**
+         * true: click the op like the client does (an inv_items If3Button through the real
+         * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
+         */
+        val click: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory)"
+            get() = "$op $obj (inventory${if (click) " click" else ""})"
     }
 
     /**
@@ -213,6 +218,15 @@ sealed class PlaythroughStep {
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc, close after $closeAfter page(s)"
+    }
+
+    /**
+     * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
+     * stands, such as a spade dig.
+     */
+    class StandAt(val coords: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "stand at $coords"
     }
 
     /** Sets [varbit] to [value]: progress a skill tracks outside the quest (e.g. catches). */
@@ -234,6 +248,15 @@ sealed class PlaythroughStep {
     class ForceState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "force state $state"
+    }
+
+    /**
+     * Marks another quest complete: a requirement the playthrough doesn't play (a varp quest
+     * [SetVarbit] can't reach, e.g. Priest in Peril before Rum Deal).
+     */
+    class CompleteOtherQuest(val other: QuestDef) : PlaythroughStep() {
+        override val desc: String
+            get() = "requirement: ${other.name} complete"
     }
 
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
@@ -298,6 +321,11 @@ sealed class PlaythroughStep {
     class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
         override val desc: String
             get() = "expect not carrying $obj"
+    }
+
+    class ExpectNear(val coords: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect within $radius of $coords"
     }
 }
 
@@ -416,8 +444,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         expectDialogue: Boolean = false,
         settle: Boolean = true,
+        click: Boolean = false,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
@@ -438,6 +467,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter)
     }
 
+    /** Moves the player to [coords] (travel is not under test), e.g. a dig spot. */
+    fun standAt(coords: CoordGrid) {
+        steps += PlaythroughStep.StandAt(coords)
+    }
+
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
     fun setVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.SetVarbit(varbit, value)
@@ -451,6 +485,11 @@ class PlaythroughBuilder {
     /** Skips a random roll by setting the quest state (comment which roll). */
     fun forceState(state: Int) {
         steps += PlaythroughStep.ForceState(state)
+    }
+
+    /** Meets a quest requirement: marks [other] complete (it is not played). */
+    fun completeOtherQuest(other: QuestDef) {
+        steps += PlaythroughStep.CompleteOtherQuest(other)
     }
 
     fun kill(npc: String, at: CoordGrid? = null) {
@@ -498,6 +537,11 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */
+    fun expectNear(coords: CoordGrid, radius: Int = 3) {
+        steps += PlaythroughStep.ExpectNear(coords, radius)
     }
 
     private companion object {

@@ -234,10 +234,10 @@ private constructor(
     }
 
     private fun UnpackedLocType.multiVarValue(vars: VarPlayerIntMap): Int? {
-        if (multiVarp > 0) {
+        if (multiVarp >= 0) {
             val varp = varpTypes[multiVarp] ?: return null
             return vars[varp]
-        } else if (multiVarBit > 0) {
+        } else if (multiVarBit >= 0) {
             val varBit = varBitTypes[multiVarBit] ?: return null
             val packed = vars[varBit.baseVar]
             return packed.getBits(varBit.bits)

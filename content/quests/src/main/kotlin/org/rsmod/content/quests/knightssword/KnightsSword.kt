@@ -81,7 +81,7 @@ constructor(
             val type = locTypes[rock]
             val op = type.op.indexOfFirst { it.equals("Mine", ignoreCase = true) } + 1
             val event = MINE_EVENTS.getOrNull(op - 1) ?: continue
-            if (type.contentGroup == -1 && !eventBus.contains(event, rock.id)) {
+            if (type.contentGroup == -1 && !eventBus.isClaimed(event, rock.id)) {
                 onLocOpLabel(locTypes, rock, "Mine") { mineBlurite() }
             }
         }

@@ -7,6 +7,10 @@ public sealed class EventIdMap<K, V> : EventMap<K, MutableMap<Long, V>>() {
         return events[type]?.containsKey(key) == true
     }
 
+    internal fun remove(type: Class<out K>, key: Long) {
+        events[type]?.remove(key)
+    }
+
     protected fun getOrPutIdMap(type: Class<out K>): MutableMap<Long, V> {
         return events.getOrPut(type) { defaultMap() }
     }
@@ -35,6 +39,11 @@ public class KeyedEventMap : EventIdMap<KeyedEvent, KeyedEvent.() -> Unit>() {
         val map = getOrPutIdMap(type)
         return map.putIfAbsent(key, action as (KeyedEvent.() -> Unit))
     }
+
+    @Suppress("UNCHECKED_CAST")
+    public fun <T : KeyedEvent> put(type: Class<out T>, key: Long, action: T.() -> Unit) {
+        getOrPutIdMap(type)[key] = action as (KeyedEvent.() -> Unit)
+    }
 }
 
 private typealias EventHandler<R, T> = suspend R.(T) -> Unit
@@ -58,5 +67,9 @@ public class SuspendEventMap : EventIdMap<SuspendEvent<*>, EventHandler<*, *>>()
     ): EventHandler<*, *>? {
         val map = getOrPutIdMap(type)
         return map.putIfAbsent(key, action)
+    }
+
+    public fun <R, T : SuspendEvent<R>> put(type: Class<T>, key: Long, action: suspend R.(T) -> Unit) {
+        getOrPutIdMap(type)[key] = action
     }
 }

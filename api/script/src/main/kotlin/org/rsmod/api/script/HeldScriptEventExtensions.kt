@@ -109,6 +109,10 @@ public fun ScriptContext.onOpHeldU(
     // catch duplicate registrations - we must manually check that the reversed combination has
     // not already been registered.
     val opposite = EventBus.composeLongKey(second.id, first.id)
+    // Tiers: a lower-tier opposite binding is evicted (this one wins); a higher-tier one wins.
+    eventBus.evictLowerTier(HeldUEvents.Type::class.java, opposite)
+    val oppositeTier = eventBus.tierOf(HeldUEvents.Type::class.java, opposite)
+    if (oppositeTier != null && oppositeTier > eventBus.registrationTier) return
     val registeredOpposite = eventBus.contains(HeldUEvents.Type::class.java, opposite)
     if (registeredOpposite) {
         val message = "OpHeldU for combination already registered: first=$second, second=$first"
@@ -152,6 +156,10 @@ public fun ScriptContext.onOpHeldU(
     // catch duplicate registrations - we must manually check that the reversed combination has
     // not already been registered.
     val opposite = EventBus.composeLongKey(second.id, first.id)
+    // Tiers: a lower-tier opposite binding is evicted (this one wins); a higher-tier one wins.
+    eventBus.evictLowerTier(HeldUContentEvents.Content::class.java, opposite)
+    val oppositeTier = eventBus.tierOf(HeldUContentEvents.Content::class.java, opposite)
+    if (oppositeTier != null && oppositeTier > eventBus.registrationTier) return
     val registeredOpposite = eventBus.contains(HeldUContentEvents.Content::class.java, opposite)
     if (registeredOpposite) {
         val message = "OpHeldU for combination already registered: first=$second, second=$first"

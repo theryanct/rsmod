@@ -120,7 +120,7 @@ constructor(
     }
 
     private fun ScriptContext.bindNpcU(npc: NpcType, obj: ObjType, action: suspend ProtectedAccess.(Npc) -> Unit) {
-        if (eventBus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
+        if (eventBus.isClaimed(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
         onOpNpcU(npc, obj) { action(it.npc) }
     }
 
@@ -187,7 +187,11 @@ constructor(
 
     private suspend fun ProtectedAccess.repeatFirstExam(npc: Npc) {
         var again = false
-        section(npc, "Repeating the exam", DigHooks(this, options = mapOf("Yes, I certainly am." to { again = true })))
+        // "Yes" ends in "above" (the exam from the top): end this menu and run it, instead of the
+        // Yes/No prompt coming back until the player says No.
+        val hooks =
+            DigHooks(this, options = mapOf("Yes, I certainly am." to { again = true }), actions = mapOf("above" to {}))
+        section(npc, "Repeating the exam", hooks)
         if (again) firstExam(npc, handIn = false)
     }
 

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
+import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
@@ -9,6 +10,7 @@ import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.inv.HeldUOpScript
 import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.inv.NpcUOpScript
@@ -18,6 +20,7 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -33,6 +36,7 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -49,7 +53,18 @@ class PlaythroughFailure(message: String) : AssertionError(message)
  * bus, packet handlers and interaction processor).
  */
 private val INV_U_BRIDGES =
-    listOf(NpcUOpScript::class, LocUOpScript::class, PlayerUOpScript::class, HeldUOpScript::class)
+    listOf(
+        NpcUOpScript::class,
+        LocUOpScript::class,
+        PlayerUOpScript::class,
+        HeldUOpScript::class,
+        // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
+        HeldOpScript::class,
+    )
+
+/** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
+private val HELD_BUTTON_OPS =
+    listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     resetQuestTalk()
@@ -58,6 +73,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        PlaythroughTypes.varBits = deps.varBitTypes
         PlaythroughRunner(this, deps, mapLocs, playthrough).run()
     }
 }
@@ -100,6 +116,8 @@ class PlaythroughRunner(
             if (player.observerUUID == null) player.observerUUID = TEST_OBSERVER
             player.teleport(STAGING)
         }
+        // A logged-in player always has one (account load); npc death drops are owned by it.
+        if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         scope.advance()
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
@@ -118,8 +136,10 @@ class PlaythroughRunner(
             is PlaythroughStep.PickUp -> pickUp(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)
+            is PlaythroughStep.StandAt -> standAt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
+            is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
             is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
@@ -137,6 +157,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
+            is PlaythroughStep.ExpectNear -> expectNear(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
         }
@@ -162,6 +183,14 @@ class PlaythroughRunner(
         }
     }
 
+    private fun standAt(step: PlaythroughStep.StandAt) {
+        closeIdleModal()
+        scope.allocZoneCollision(step.coords)
+        with(scope) { player.teleport(step.coords) }
+        scope.advance()
+        if (player.coords != step.coords) fail("the player stands at ${player.coords}")
+    }
+
     private fun setLevel(step: PlaythroughStep.SetLevel) {
         val id = PlaythroughNames.stat(step.stat)
         val type = deps.statTypes.types[id] ?: fail("no stat type '${step.stat}'")
@@ -175,6 +204,13 @@ class PlaythroughRunner(
         closeIdleModal()
         player.setQuestState(quest, state)
         if (state() != state) fail("the quest state reads ${state()} after forcing $state")
+    }
+
+    private fun completeOtherQuest(step: PlaythroughStep.CompleteOtherQuest) {
+        val other = step.other
+        if (other == quest) fail("completeOtherQuest is for requirements, not ${quest.name} itself")
+        player.setQuestState(other, other.complete)
+        if (!player.isQuestComplete(other)) fail("${other.name} doesn't read complete after setting it")
     }
 
     private fun expectState(expected: Int) {
@@ -223,6 +259,15 @@ class PlaythroughRunner(
     private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
         val held = player.inv.count(objType(step.obj))
         if (held > 0) fail("expected not to carry ${step.obj}, carrying $held; ${invSummary()}")
+    }
+
+    private fun expectNear(step: PlaythroughStep.ExpectNear) {
+        val at = player.coords
+        val near =
+            at.level == step.coords.level &&
+                at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
+                at.z in step.coords.z - step.radius..step.coords.z + step.radius
+        if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
     }
 
     /* Actions */
@@ -412,7 +457,13 @@ class PlaythroughRunner(
             fail("${step.obj} has no ${labels.joinToString("/")} op (iops=${type.iop.toList()})")
         }
         beginAction()
-        launch {
+        if (step.click) {
+            // The client's inventory click: HeldOpScript maps If op2..op7 (skipping op5, Use) to
+            // HeldOp1..5, closes interfaces and refuses while busy, then runs the HeldOp script.
+            val buttonOp = HELD_BUTTON_OPS[op - 1]
+            val event = IfOverlayButton(player, components.inv_items, slot, type, buttonOp)
+            if (!scope.eventBus.publish(event)) fail("no inv_items button handler (HeldOpScript)")
+        } else launch {
             when (op) {
                 1 -> opHeld1(slot)
                 2 -> opHeld2(slot)
@@ -458,6 +509,13 @@ class PlaythroughRunner(
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // The server drops a click on a button with no static or server-set events (Dwarf
+        // Cannon's toolkit): fail here instead of "state unchanged" later.
+        val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
+        val op1 = org.rsmod.game.type.interf.IfEvent.Op1
+        if (!comp.hasEvent(op1) && !player.ui.hasEvent(comp, 0, op1)) {
+            fail("${step.component} has no click events (needs ifSetEvents when the modal opens)")
+        }
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =
@@ -700,7 +758,7 @@ class PlaythroughRunner(
     private fun npcFor(name: String, at: CoordGrid?): Npc {
         val existing = spawned[name]
         if (existing != null && deps.npcList[existing.slotId] === existing) {
-            approach(existing.coords, 1, 1)
+            approachNpc(existing)
             return existing
         }
         val type = scope.npcTypes.types[PlaythroughNames.npc(name)] ?: fail("no npc type '$name'")
@@ -708,9 +766,18 @@ class PlaythroughRunner(
         scope.allocZoneCollision(coords)
         val npc = scope.spawnNpc(coords, type)
         spawned[name] = npc
-        approach(coords, 1, 1)
+        approachNpc(npc)
         return npc
     }
+
+    /**
+     * Next to [npc] by the engine's npc reach (exclusive rectangle, shape -2). It used shape -1
+     * (no strategy: "reached" only when standing on the npc), so every ring tile failed the
+     * reach check and the first walkable one won, sometimes across a wall: CANT-REACH for the
+     * sawmill operator, Eohric, tracker2 and Jorral (all indoors behind a wall line).
+     */
+    private fun approachNpc(npc: Npc) =
+        approach(npc.coords, npc.size, npc.size, shape = NPC_REACH_SHAPE)
 
     /**
      * Finds the [name] loc within [radius] of [near]: first in the test world (placed earlier or
@@ -735,9 +802,28 @@ class PlaythroughRunner(
             val type = locType(real.id)
             return scope.placeMapLoc(real.coords, type, real.shape, real.angle)
         }
+        // Name the nearest real one (any level, 96 tiles) so a wrong `near` is a one-line fix
+        // (Waterfall's chest was 26 tiles west of the ladder the test searched around).
+        val nearest =
+            registry?.let { reg ->
+                (0..3)
+                    .asSequence()
+                    .map { CoordGrid(near.x, near.z, it) }
+                    .mapNotNull { centre ->
+                        closest(centre, WIDE_RADIUS, id, zonesAround(centre, WIDE_RADIUS).flatMap {
+                            reg.findAll(ZoneKey.from(it))
+                        })
+                    }
+                    .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+            }
+        // A real one nearby means the step's coords are wrong: placing a stand-in there hid that
+        // (Waterfall's chest and crate "worked" but never gave their items).
+        if (nearest != null) {
+            fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $radius of $near; placing it there",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -959,9 +1045,13 @@ class PlaythroughRunner(
 
         val BOX_DIALOGUES = setOf("messagebox", "objectbox", "objectbox_double")
         const val CHATBOX_MULTI_SCRIPT = 58
+        const val OBSERVER_UUID = 1L
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
+        const val WIDE_RADIUS = 96
+        /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
+        const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
