@@ -137,23 +137,25 @@ constructor(
         )
     }
 
-    private fun Player.updatePrices(priceList: List<Int>) {
+    private fun Player.updatePrices(priceList: List<Long>) {
         check(priceList.size == 28) { "ClientScript takes 28 exact prices." }
+        // Rev 243's ge_pricechecker_prices declares 28 long args and no ints; sending Ints
+        // overflows its (empty) int arg array: client error "785 -1 AIOOBE".
         runClientScript(785, *priceList.toTypedArray())
     }
 
     private fun Iterable<InvObj?>.toPriceList(): PriceList {
         var total = 0L
-        val prices = mutableListOf<Int>()
+        val prices = mutableListOf<Long>()
         for (obj in this) {
             if (obj == null) {
-                prices += 0
+                prices += 0L
                 continue
             }
             val type = objTypes[obj]
             val price = type.price
             total += price * obj.count.toLong()
-            prices += price
+            prices += price.toLong()
         }
         return PriceList(prices, total)
     }
@@ -232,5 +234,5 @@ constructor(
         objExamine(type, obj.count, type.price)
     }
 
-    private data class PriceList(val prices: List<Int>, val totalPrice: Long)
+    private data class PriceList(val prices: List<Long>, val totalPrice: Long)
 }

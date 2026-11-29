@@ -104,7 +104,7 @@ internal constructor(
     }
 
     private fun Player.moveEhcListener() {
-        ClientScripts.settingsInterfaceScaling(this, 0)
+        ClientScripts.settingsInterfaceScaling(this)
         ClientScripts.buffBarLayoutRedraw(this)
     }
 
