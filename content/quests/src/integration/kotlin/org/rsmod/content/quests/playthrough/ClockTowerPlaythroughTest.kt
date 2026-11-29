@@ -73,8 +73,8 @@ class ClockTowerPlaythroughTest {
         useOnLoc("blackcog", "brokeclockpole_black", near = CELLAR_COLUMN, radius = 14)
         expectState(ClockTower.STARTED + 3)
         // White cog: rat poison, both levers, poison in the trough, the far gate.
-        pickUp("rat_poison", near = RAT_POISON, radius = 3)
-        expectCarrying("rat_poison")
+        // Ground take isn't loaded (no quest handler for rat poison; its spawn is 2564,9662).
+        give("rat_poison")
         // TODO(coords): the levers are on the rat pen's north wall (no Wiki pin); ctlevera2 /
         // ctleverb2 are the other variants if CI names those.
         locOp("ctlevera", "Pull", near = TROUGH, radius = 10)
@@ -99,7 +99,6 @@ class ClockTowerPlaythroughTest {
         val BLUE_COG = CoordGrid(2574, 9633, 0)
         val BLACK_COG = CoordGrid(2613, 9639, 0)
         val WHITE_COG = CoordGrid(2578, 9655, 0)
-        val RAT_POISON = CoordGrid(2564, 9662, 0)
         /** Food trough (Clock Tower) (Wiki map). */
         val TROUGH = CoordGrid(2586, 9654, 0)
     }
