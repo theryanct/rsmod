@@ -78,7 +78,7 @@ public enum class Feature(
         "aggression",
         "Monster aggression",
         defaultOn = true,
-        slot = 12,
+        slot = 13,
         declaredCategory = FeatureCategory.Combat,
     );
 
