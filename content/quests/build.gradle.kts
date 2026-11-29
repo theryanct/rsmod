@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.spells)
     implementation(projects.content.interfaces.bank)
+    implementation(projects.content.other.skillcapes)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.magic.utility)
