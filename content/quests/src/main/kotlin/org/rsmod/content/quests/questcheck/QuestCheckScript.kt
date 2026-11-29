@@ -152,9 +152,10 @@ constructor(
                 findings += Finding(quest, owner, "6-transport", "ERROR", subject, "destination mapsquare not loaded on that plane", location)
                 continue
             }
-            val flags = collision[x, z, level]
-            if (flags and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) != 0) {
-                findings += Finding(quest, owner, "6-transport", "WARN", subject, "destination tile is blocked", location)
+            if (!walkable(x, z, level)) {
+                val near = nearestWalkable(x, z, level)?.let { "nearest walkable ${it.first},${it.second},$level" }
+                findings += Finding(quest, owner, "6-transport", "WARN", subject,
+                    "destination tile is blocked" + (near?.let { "; $it" } ?: ""), location)
             }
         }
     }
@@ -262,6 +263,23 @@ constructor(
             val at = sample.first().let { "${it.x},${it.z},${it.level}" }
             findings += Finding(quest, owner, "3-reach", "WARN", subject, "no walkable tile next to it (at $at)", site)
         }
+    }
+
+    private fun walkable(x: Int, z: Int, level: Int): Boolean =
+        collision.isZoneAllocated(x, z, level) &&
+            collision[x, z, level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
+
+    /** The closest walkable tile within 5 (Chebyshev rings), for the fix hint. */
+    private fun nearestWalkable(x: Int, z: Int, level: Int): Pair<Int, Int>? {
+        for (r in 1..5) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                    if (walkable(x + dx, z + dz, level)) return (x + dx) to (z + dz)
+                }
+            }
+        }
+        return null
     }
 
     private fun readTsv(path: Path): List<List<String>> {
