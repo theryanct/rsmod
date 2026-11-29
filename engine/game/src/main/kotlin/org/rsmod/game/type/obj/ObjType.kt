@@ -156,8 +156,12 @@ public data class UnpackedObjType(
     public val lowAlch: Int
         get() = cost * 40 / 100
 
+    /**
+     * Whether op2 equips this obj. OSRS labels the equip op "Wield", "Wear", "Hold" (greegrees and
+     * other held items) or "Equip"; only the first two used to count, so "Hold" items never equipped.
+     */
     public val isEquipable: Boolean
-        get() = wearpos1 != -1 && (iop[1] == "Wield" || iop[1] == "Wear")
+        get() = wearpos1 != -1 && iop[1] in EQUIP_OPS
 
     public fun <T : Any> param(type: ParamType<T>): T = paramMap.resolve(type)
 
@@ -496,3 +500,5 @@ public fun ObjType?.isAnyType(type1: ObjType, type2: ObjType, vararg types: ObjT
     contract { returns(true) implies (this@isAnyType != null) }
     return this != null && (type1.id == id || type2.id == id || types.any { it.id == id })
 }
+
+private val EQUIP_OPS = setOf("Wield", "Wear", "Hold", "Equip")
