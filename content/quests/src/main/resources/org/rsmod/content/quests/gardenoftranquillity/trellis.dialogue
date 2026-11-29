@@ -1,0 +1,4 @@
+# Generated from the OSRS Wiki page "Transcript:Trellis (Varrock)" by tools/quests/transcript_to_dialogue.py
+0	section	Attempting to climb without Garden of Tranquillity completed
+1	line	Queen Ellamaria	I shall not allow you to climb my trellis, peasant. Only providing your assistance to my project might cause me to reconsider.
+1	action	end

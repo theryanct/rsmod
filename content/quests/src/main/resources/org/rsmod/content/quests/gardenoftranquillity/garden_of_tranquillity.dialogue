@@ -1,0 +1,1141 @@
+# Generated from the OSRS Wiki page "Transcript:Garden of Tranquillity" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Talking to Ellamaria
+1	line	Player	What's going on here? I see a lot of farming patches with nothing growing in them.
+1	line	Queen Ellamaria	No, one has just had them installed. One has had the most marvellous idea to bring renewed happiness to one's own dearest husband.
+1	line	Player	One? I'm not sure I understand you-
+1	line	Queen Ellamaria	Oh dear - the common classes, oh how they fill one with intolerable levels of exasperation, I swear to be most true.
+1	line	Player	Ri-ight ... if you say so, my lady. I'll be off then, if you don't mind-
+1	line	Queen Ellamaria	Yes, be off with you, before I call the guards.
+1	line	Player	No problem, sorry to have bothered you.
+1	line	Queen Ellamaria	Peasant - WAIT!!!
+1	line	Player	Are you speaking to me?
+1	line	Queen Ellamaria	Who else would I be speaking to, you funny little fool? Of course you.
+1	line	Player	Well for a moment there I thought there was a dog around here somewhere...
+1	line	Queen Ellamaria	Oh yes, sarcasm - how amusing. No, no, peasant - I have a question to ask of you, and you are required to answer.
+1	line	Player	Well, seeing as you put it so nicely...
+1	line	Queen Ellamaria	Do you know of anyone who might have some degree of horticultural experience?
+1	cond	If the player does not meet all of the requirements to start the quest:
+2	line	Player	Not really.
+2	line	Queen Ellamaria	Well, hurry off then. You are of no use to me.
+2	box	You do not meet all of the requirements to start the Garden of Tranquillity quest.
+2	action	end
+1	cond	If the player meets all of the requirements to start the quest:
+2	line	Queen Ellamaria	Oh, marvellous! Peasant, I hereby order you to assist me with a little project I have planned.
+2	line	Player	You'll have to ask me nicely first.
+2	line	Queen Ellamaria	Oh, what I have to deal with these days - to think this is what being a Queen has become. Very well then: would you ... good sir help me with a little project of mine?
+2	select	Start the Garden of Tranquillity quest?
+2	option	Yes.
+3	cond	If the player does not have inventory space:
+4	line	Queen Ellamaria	Oh dear, what a pathetic creature you are. One would give you a list, but you do not appear to have room enough to carry it.
+4	action	end
+3	cond	If the player has one free inventory space:
+4	action	
+4	line	Player	I would be happy to help someone who is so in touch with the people.
+4	line	Queen Ellamaria	Ah, more sarcasm - wonderful. Well, it is nice to have a master of the fine art of gardening to assist me; in the absence of any such person, I gladly accept your service.
+4	line	Player	I'm not sure if that's a compliment or not. Anyway, what would you like me to do, and what do I get out of it?
+4	line	Queen Ellamaria	To answer your first question, you have noticed the new farming patches that we have had installed around us. We wish to grow many varied and exotic plants in them, to bring happiness back to my husband.
+4	line	Player	King Roald?
+4	line	Queen Ellamaria	The very same, and that's 'His Most Royal Majesty' to you. Now we come to the plants that one wishes you to grow in these patches. I would tell you all at once, but I fear that your small mind would not cope.
+4	line	Player	Thanks, I'm sure. So tell me Queeny, how do I know which plants I am to get for you?
+4	line	Queen Ellamaria	I have given you a list of the items that I need in each patch. One is sure that you will know how to use the list with each patch to find out what needs to go in each one. There is one more thing, though.
+4	line	Player	One listens with bated breath...
+4	line	Queen Ellamaria	Obtaining the seeds may prove difficult if you go about it by hacking and slashing everything that moves. No, to gather these items you will need to employ a finer tactic; the art of persuasion.
+4	line	Queen Ellamaria	You must go at once and converse with the wise old man who is said to dwell in Draynor Village; he may guide you in mastering this delicate and sophisticated ability.
+4	action	end
+2	option	No.
+3	line	Player	I'd rather jump off the docks at Port Sarim.
+3	line	Queen Ellamaria	Well don't allow one to delay you - it is probably the most constructive thing you could do with your life, to be honest.
+3	action	end
+0	section	Talking to Queen Ellamaria again
+1	select	Select an Option
+1	cond	If the player does not have a list:
+2	option	Can I have another list?
+3	line	Player	Can I have another list?
+3	line	Queen Ellamaria	Take better care with this one.
+3	action	
+3	action	end
+1	option	How am I supposed to move statues all the way here?
+2	line	Player	How am I supposed to move statues all the way here?
+2	line	Queen Ellamaria	You use the dormant object that lies between your ears, that's how. A statue may be far too heavy to carry, but simplicity itself to push.
+2	line	Player	Push?
+2	cond	If the player does not have inventory space:
+3	line	Queen Ellamaria	Yes peasant, push. One would give you something to help with this task, but you do not appear to have room enough to carry it.
+3	action	end
+2	cond	If the player has one free space:
+3	line	Queen Ellamaria	Yes peasant, push. Here - take this trolley. You can use it to push the statues here.
+3	action	
+3	action	end
+1	option	What I am supposed to be getting again?
+2	line	Player	What I am supposed to be getting again?
+2	line	Queen Ellamaria	Haven't you got that list I gave you?
+2	cond	If the player does not have the list:
+2	line	Player	Err ... no ... I seem to have lost it.
+2	cond	If the player does not have one free inventory space:
+3	line	Queen Ellamaria	Oh dear, what a pathetic creature you are. One would give you another list, but you do not appear to have room enough to carry it.
+3	action	end
+2	cond	If the player has one free inventory space:
+3	line	Queen Ellamaria	Oh dear, what a pathetic creature you are. Here, have another one.
+3	action	
+3	action	end
+1	option	Will these patches need much in the way of watering?
+2	line	Player	Will these patches need much in the way of watering?
+2	line	Queen Ellamaria	Well, you are supposed to be the gardener here, but I would say not. One had the soil imported from an extremely fertile area at great cost - watering should not be necessary one would have thought.
+2	action	end
+1	cond	If the player uses the list or the trolley on Queen Ellamaria:
+2	line	Queen Ellamaria	Very good peasant, thank you for showing one that, but one has given you a job to do. Do it.
+2	action	end
+0	section	Inspecting the Statue Plinth
+1	cond	If the player searches the southern plinth:
+2	line	Queen Ellamaria	I want you to place a statue of Saradomin there.
+2	action	end
+1	cond	If the player searches the northern plinth:
+2	line	Queen Ellamaria	I want you to place a statue of a Misthalin king there.
+2	action	end
+0	section	Inspecting the plantpots
+1	cond	If the player inspects the eastern plantpot:
+2	line	Queen Ellamaria	I want you to grow yellow orchids there.
+2	action	end
+1	cond	If the player inspects the western plantpot:
+2	line	Queen Ellamaria	I want you to grow pink orchids there.
+2	action	end
+0	section	Reading the list
+1	action	See Transcript:List
+0	section	Talking to the Wise Old Man
+1	line	Wise Old Man	Greetings, {player}.
+1	select	Select an option
+1	option	Queen Ellamaria has sent me to seek your guidance.
+2	line	Player	Queen Ellamaria has sent me to seek your guidance.
+2	line	Wise Old Man	Ellamaria? Well, if you're in her service my guidance is this: do the fastest run that you can off the shortest pier you can find.
+2	line	Player	You know Queen Ellamaria?
+2	line	Wise Old Man	Oh yes, we go way back, long before she married that fool the King of Varrock. She wasn't always royal you know.
+2	line	Player	Really?
+2	line	Wise Old Man	No, in her youth she was a barmaid at the Blue Moon inn. All that fancy talk, that's just for show. No, the Ellamaria I knew was as common as muck, until she lucked onto good King Roald.
+2	line	Player	I'll certainly look at her in a different light when I return to Varrock.
+2	line	Wise Old Man	So what sort of guidance has Little-Miss-Hoity-Toity sent you to seek?
+2	line	Player	I am supposed to gain some knowledge of diplomacy and persuasion from you.
+2	line	Wise Old Man	That is an area that - luckily for you, young {player} - I have studied. Have you heard of the diplomat known as Charos?
+2	line	Player	Charos? I must say the name rings a bell...
+2	line	Player	Charos...
+2	line	Player	Yes, I remember! Once, during my travels to Morytania, I came upon an item of magical jewellery called the Ring of Charos.
+2	line	Wise Old Man	You have found the Ring of Charos?!? Tell me - do you still have it in your possession?
+2	cond	If the player is wearing the Ring of Charos:
+3	line	Player	Yes, I'm wearing it at the moment. Is it important, then?
+3	action	continue
+2	cond	If the Ring of Charos is in the player's inventory:
+3	line	Player	Yes, I have it in my bag. Is it important, then?
+3	action	continue
+2	cond	If the Ring of Charos is in the player's bank, grave, in death's office or any item retrieval service:
+3	line	Player	Yes, I have it stored somewhere. Is it important, then?
+3	line	Wise Old Man	Important?!? This ring possesses hidden power beyond belief! Go and get it, and I will tell you its secrets.
+3	action	end
+2	cond	If the player is not wearing the ring or in their inventory:
+3	line	Player	No, I'm afraid that I lost it at some point.
+3	line	Wise Old Man	Lost the Ring of Charos?!? That is indeed a disastrous turn of events. This ring that you have so casually thrown away possesses hidden power beyond belief.
+3	line	Player	How can I re-obtain the Ring of Charos?
+3	line	Wise Old Man	If everything I have heard about Charos's ring is true, it will not stay lost forever. Where did you originally find it?
+3	line	Player	I ... um ... 'borrowed' it from a rather shady character called Fenkenstrain.
+3	line	Wise Old Man	In order to find the ring it may be wise to return to Fenkenstrain - he may have found a way to regain it. If you manage to reobtain the ring, return to me and I will reveal its secrets to you.
+3	action	end
+2	line	Wise Old Man	Charos rose to power under the rule of Lord Drakan of Morytania, his only living servant. The Vampyre Lord suffered the existence of Charos because of the talents that this sophisticated diplomat had to offer.
+2	line	Player	The art of persuasion?
+2	line	Wise Old Man	Indeed. Charos had many uses - spy, assassin, negotiator - because he could convince anyone to do his wishes. These talents were in some part Charos's own, but greatly enhanced by the ring that he fashioned.
+2	line	Player	The Ring of Charos.
+2	line	Wise Old Man	Exactly. One who wears the ring must possess some innate ability of their own, which the ring enhances so that the wearer can convince all but the most strong- minded to do their bidding.
+2	line	Player	What happened to Charos? And why did Fenkenstrain have the ring?
+2	line	Wise Old Man	Charos had a castle built on the northern coast of Morytania, where he dwelt for many years in service to Drakan. None really know what became of him, but some say that he became too certain of his abilities,
+2	line	Wise Old Man	and turned them on his master. This would have been his ultimate downfall, for the ring's power would have had little or no effect upon Drakan.
+2	line	Wise Old Man	Fenkenstrain probably found the ring many years later, buried somewhere within the depths of Charos's castle.
+2	line	Player	So what you are telling me is that nobody really knows what happened to Charos? That he could still be alive? And if he is still alive...
+2	line	Wise Old Man	...he would naturally come looking for the ring that is his by right. But I don't believe that you should worry about that - it has been many years since his disappearance, and the likelyhood is that he is dead.
+2	line	Player	Still - it doesn't inspire me with much confidence.
+2	line	Wise Old Man	I could activate the power within this ring for you, but for me to do that I must know that you will use it wisely. To do that I must ask you a few questions, to see how good a diplomat you can be.
+2	line	Player	Okay, go ahead...
+2	action	Note that the answers are randomly shuffled; Answer A may switch to C/B if retaking the test.
+2	box	1/7: Two goblins are fighting over the colour of their armour. What do you do? [A] Kill them both and steal their bronze spears. [B] Leave them to it. Armour's not going to help - any noob could take them. [C] Show them a range of colours so that they can come to a compromise.
+2	box	2/7: A Drunken dwarf offers you a kebab. What do you do? [A] Take his generous gift even though you have no need for it. [B] Run away leaving the lonely dwarf on his own. [C] Stand there until he gets annoyed and attacks you.
+2	box	3/7: Are you enjoying your experience of Farming? [A] Definitely. [B] Yes. [C] It's absolutely, unquestionably the most interesting thing I've ever done!
+2	box	4/7: A dwarf asks you to put on a silly golden helmet so that you can be fired from a cannon into a wall. What do you do? [A] Refuse this crazy request blankly. [B] Put on the silly helmet and jump into the cannon. [C] Put the helmet on the dwarf and fire him into the wall.
+2	box	5/7: You meet Pkmaster0036 in the wilderness who asks you who is the greatest player killer in the world. How do you answer? [A] Cower in fear and quickly cast teleport to Varrock. [B] You of course Pkmaster0036, no one could ever challenge your greatness! [C] I am, prepare to meet your doom Pkmaster0036!
+2	box	6/7: Queen Ellamaria orders you to go on a foolish quest without any offer of reward. What do you say? [A] I'll do whatever you ask - I just love the monarchy! [B] Ask me nicely and I might consider it. [C] Stop ordering me about and get behind the bar where you belong!
+2	box	7/7: A Draynor bank guard asks you if you've seen any suspicious characters lately, because the bank has been robbed. What do you say? [A] No, especially not that wise old man, who doesn't look at all suspicious. [B] If I do I'll let you know. [C] Yes, that wise old man over there looks incredibly dodgy.
+2	line	Player	Okay, I've answered your questions - what's the verdict?
+2	line	Wise Old Man	Mmmm, it was close but..
+2	cond	If the player failed the diplomacy test:
+3	line	Wise Old Man	... but I'm afraid that you don't seem to have the aptitude. To you, the Ring of Charos is but a worthless trinket.
+3	select	Select an option
+3	option	I can't believe that - can I have another go?
+4	line	Player	I can't believe that - can I have another go?
+4	line	Wise Old Man	Well, if you think it will do any good ... here goes then-
+4	action	above
+3	option	Oh well, that's that I suppose.
+4	line	Player	Oh well, that's that I suppose.
+4	line	Wise Old Man	Now look, don't start making me feel sorry for you...
+4	line	Player	No, I'm just a dull-headed moron, you're right about that.
+4	line	Wise Old Man	I didn't say that - look, if you want another try, come back and speak to me again.
+4	action	end
+2	cond	If the player passed the diplomacy test:
+3	line	Wise Old Man	... Congratulations! You have clearly got what it takes to use the Ring of Charos. Wait a moment, {player}...
+3	cond	If the player is wearing the Ring of Charos:
+4	box	The wise old man passes his hand slowly over the Ring of Charos that encircles your ring-finger. Gradually, you feel the ring begin to vibrate with gentle energy.
+4	line	Wise Old Man	The Ring of Charos has now been opened to you, {player}. You may use its power to charm the weak-minded, but it will only work whilst you are wearing it.
+4	select	Select an option
+4	option	Thanks for your help, wise old man.
+5	action	below
+4	option	[Charm] I think you wanted to give me a thousand coins...
+5	line	Player	I think you wanted to give me a thousand coins...
+5	line	Wise Old Man	Ha ha! I thought you might try that!! But remember, {player} - the power of the Ring of Charos will not work with everybody, especially not a wise old bird like me!
+5	action	end
+3	cond	If the Ring of Charos is in the player's inventory:
+4	box	The wise old man passes his hand slowly over the Ring of Charos that lies in your outstretched palm. Gradually, you feel the ring begin to vibrate with gentle energy.
+4	line	Wise Old Man	The Ring of Charos has now been opened to you, {player}. You may use its power to charm the weak-minded, but it will only work whilst you are wearing it.
+4	line	Player	Thanks for your help, wise old man.
+4	line	Wise Old Man	Funny, I thought you would take the chance to test the power of the ring on me! No matter - leave me be now, I have important surveillance duties to carry out.
+4	action	end
+1	option	More...
+0	section	Talking to the Wise Old Man again after being told to bring him the Ring of Charos
+1	line	Wise Old Man	Greetings, {player}.
+1	select	Select an option
+1	option	How can I re-obtain the Ring of Charos?
+2	line	Player	How can I re-obtain the Ring of Charos?
+2	action	above
+1	option	I have returned to you with the Ring of Charos.
+2	line	Player	I have returned to you with the Ring of Charos. Now will you reveal its 'hidden power beyond belief'?
+2	cond	If the Ring of Charos isn't equipped nor in the player's inventory:
+3	line	Wise Old Man	I don't see it on you - do you have it in your bag?
+3	line	Player	Er, no - I've stored it somewhere.
+3	line	Wise Old Man	Well go and get it then, and I will tell you its secrets.
+3	action	end
+2	cond	If the Ring of Charos is equipped or in the player's inventory:
+3	line	Wise Old Man	The Ring of Charos? What's that?
+3	line	Player	I thought you told me to-
+3	line	Wise Old Man	Just joking, {player} - good good, I will now tell you what this ring is capable of.
+3	line	Wise Old Man	Charos rose to power under the rule of Lord Drakan of Morytania, his only living servant. The Vampyre Lord suffered the existence of Charos because of the talents that this sophisticated diplomat had to offer.
+3	action	above
+1	option	More...
+0	section	Talking to the Wise Old Man again after attempting the diplomacy test
+1	line	Wise Old Man	Greetings, {player}.
+1	select	Select an option
+1	option	Can I retake the diplomacy test?
+2	line	Player	Can I retake the diplomacy test?
+2	line	Wise Old Man	Do you have the ring with you?
+2	cond	If the Ring of Charos isn't equipped nor in the player's inventory or bank:
+3	line	Player	No, I'm afraid that I lost it at some point.
+3	action	above
+2	cond	If the player has the Ring of Charos in their bank:
+3	line	Wise Old Man	Do you have the ring with you?
+3	line	Player	I have it stored in the bank. Should I go and get it then?
+3	line	Wise Old Man	Yes, yes get it and return back to me.
+3	action	end
+2	cond	If the Ring of Charos is equipped or in the player's inventory:
+3	line	Wise Old Man	Well, if you think it will do any good ... here goes then-
+3	action	above
+1	option	More...
+0	section	Talking to the Wise Old Man again after he activates the Ring of Charos
+1	line	Wise Old Man	Greetings, {player}.
+1	option	Thanks for your help, wise old man.
+2	action	above
+1	option	More...
+1	option	[Charm] I think you wanted to give me a thousand coins...
+2	action	above
+0	section	Talking to Elstan
+1	select	Select an option
+1	option	Do you have any delphinium seeds to spare?
+2	line	Player	Do you have any delphinium seeds to spare?
+2	line	Elstan	I do have delphinium seeds, yes - but to spare, I'm not so sure. You don't look like that much of a gardener to me.
+2	cond	If the player does not have the enchanted Ring of Charos and all of the farming equipment:
+3	line	Player	I'll have you know I'm a pretty good farmer, actually!
+3	action	end
+2	cond	If the player has the enchanted Ring of Charos:
+3	select	Select an option
+3	option	I'll have you know I'm a pretty good farmer, actually!
+4	action	end
+3	option	[Charm] That is why I have come to an expert for advice.
+4	line	Player	That is why I have come to an expert for advice.
+4	line	Elstan	Ah, now that I like the sound of. So people are saying I'm an expert, then?
+4	select	Select an option
+4	option	No, I just said that to get you to give me some seeds.
+5	line	Player	No, I just said that to get you to give me some seeds.
+5	line	Elstan	Really?!? Well, give me any more of that kind of talk and I'll give you something to remember me by, and I'll tell you now that it ain't seeds!!
+5	action	end
+4	option	Yeah, carry on - milk it for all it's worth.
+5	line	Player	Yeah, carry on - milk it for all it's worth.
+5	line	Elstan	What?!? Any more of that talk and it'll be curtains for you, mate!
+5	action	end
+4	option	[Charm] Not just AN expert, Elstan - they say you are THE expert.
+5	line	Player	Not just AN expert, Elstan - they say you are THE expert.
+5	line	Elstan	I can't say that I'm surprised, really - I do seem to have the golden touch with the old gardening lark. Only just the other day I managed to grow a - I'm not boring you, am I?
+5	select	Select an option
+5	option	Yes, please stop right now.
+6	line	Player	Yes, please stop right now.
+6	line	Elstan	As a matter of fact I will! I'm not wasting my time on the likes of you!
+5	option	[Charm] Oh no, I love listening to gardening stories...
+6	line	Player	Oh no, I love listening to gardening stories...
+6	line	Elstan	You do! That's the first person I've ever met has said that! Well, don't you worry mate, I've got millions of 'em!
+6	select	Select an option
+6	option	Somebody kill me now.
+7	line	Player	Somebody kill me now.
+7	action	end
+6	option	[Charm] Millions? Ah, just what I wanted to hear...
+7	line	Player	Millions? Ah, just what I wanted to hear...
+7	line	Elstan	Ah, but there's plenty of time for stories. You wanted delphinium seeds, did you say?
+7	line	Player	Er .. what ... er ...
+7	line	Player	Yes, delphinium seeds!
+7	line	Elstan	As I'm in an especially good mood I think I will let you have some. But you have to do something for me first.
+7	line	Player	And what's that?
+7	line	Elstan	I need some marigolds to give to Lyra, one of my fellow gardeners over in Morytania. She's a bit mysterious, and has some - well - sinister ways to be sure, but she's just my type.
+7	line	Player	So, a bunch of marigolds then?
+7	line	Elstan	Yes, and while I'm at it I can see how good a gardener you are. Grow those marigolds in this flower patch here from seed to flower, pick them and give them to me, and I'll give you some delphinium seeds.
+7	cond	If the player already has marigolds in their inventory:
+8	line	Player	I have those marigolds for you.
+8	line	Elstan	Ah, fantastic - Lyra will surely be mine now! Here you go mate, here's those delphinium seeds you were after. Yes, here you go – I hope they grow for you.
+8	action	
+8	action	end
+7	select	Select an option
+7	option	Okay, I'll grow you some marigolds.
+8	line	Player	Okay, I'll grow you some marigolds.
+8	action	end
+7	option	No, I don't have time to do that.
+8	line	Player	No, I don't have time to do that.
+8	line	Elstan	Have it your own way, mate. No seeds for you then.
+7	option	[Charm] Are you sure you don't just want to give me the seeds now?
+8	line	Player	Are you sure you don't just want to give me the seeds now?
+8	line	Elstan	Strange - there's this funny buzzing in my head that says that I should - but I don't think I will. I need those marigolds for Lyra.
+8	action	previous
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Talking to Elstan again
+1	select	Select an option
+1	option	I have those marigolds for you.
+2	line	Player	I have those marigolds for you.
+2	cond	If the player did not grow the marigolds in his patch:
+3	line	Elstan	Hang on, I didn't see you growing any marigolds! I want them grown here, in this patch.
+3	line	Player	But they'll be no different to any other marigolds!
+3	line	Elstan	Do you want those seeds or not?
+3	line	Player	If you're going to be like that, it'll take more than flowers to make Lyra want to date you.
+3	action	end
+2	cond	If the player grew the marigolds in his patch:
+3	line	Elstan	Ah, fantastic - Lyra will surely be mine now! Here you go mate, here's those delphinium seeds you were after.
+3	line	Elstan	Yes, here you go - I hope they grow for you.
+3	box	Elstan gives you some delphinium seeds.
+3	action	
+3	action	end
+1	option	What did I agree to do for delphinium seeds?
+2	line	Player	What did I agree to do for delphinium seeds?
+2	line	Elstan	I need some marigolds so that I can woo Lyra. Grow them from seed to flower in this flower patch here, pick them and give them to me, and I'll give you some delphinium seeds.
+2	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+1	cond	If the player is also growing an allotment/herb/flower in his garden and is paying for protection:
+2	line	Elstan	I can't believe you're asking me to do that! I asked you to grow some marigolds for me, not for me to look after them for you! No, I won't look after them!
+2	action	end
+0	section	Subsequent dialogue with Elstan
+1	cond	If the player lost the delphinium seeds:
+2	line	Player	Can I have some more delphinium seeds?
+2	cond	If the player does not have inventory space:
+3	line	Elstan	I would give you some, but you don't appear to have room to carry them.
+3	action	end
+2	cond	If the player has inventory space:
+3	line	Elstan	Yes, here you go - I hope they grow for you.
+3	box	Elstan gives you some delphinium seeds.
+3	action	end
+0	section	Talking to Lyra
+1	select	Select an option
+1	option	Do you have any orchid seeds to spare?
+2	line	Player	Do you have any orchid seeds to spare?
+2	line	Lyra	Please, do not bother me - I have problems to attend to.
+2	cond	If the player is not wearing the Ring of Charos:
+3	line	Player	Oh sorry, I didn't mean to take up your valuable time.
+3	action	end
+2	cond	If the player is wearing the Ring of Charos:
+3	option	[Charm] If you tell me your problems, I may be able to help you.
+4	line	Player	If you tell me your problems, I may be able to help you.
+4	line	Lyra	As you ask so nicely I will relate my problems to you, but I very much doubt that you may help me at all.
+4	line	Player	Try me.
+4	line	Lyra	You must think it strange that a girl such as myself would choose to ply her trade in a place such as this, this darkest of lands.
+4	select	Select an option
+4	option	No, not really - you fit in here a treat.
+5	line	Player	No, not really - you fit in here a treat.
+5	line	Lyra	Then begone simple fool and halt your churlish tongue. There are things about me that would leave you with nightmares for the rest of your life.
+5	action	end
+4	option	[Charm] Yes, I was wondering about that.
+5	line	Player	Yes, I was wondering about that.
+5	line	Lyra	My mother, Alice, tends to our farming shop in yonder farmhouse, while I tend to this small allotment. Passing trade has quite literally died off in recent years, and with it our income.
+5	select	Select an option
+5	option	I can only say one thing to you - move.
+6	line	Player	I can only say one thing to you - move.
+6	line	Lyra	And leave behind all that we possess?!? Never!!!
+6	action	end
+5	option	[Charm] Times must be very hard for you.
+6	line	Player	Times must be very hard for you.
+6	line	Lyra	It is but the smallest of our worries. We get by, we survive, on the miserable harvests that I grow here. The price of our survival is what pains me, as it is a price I have paid with the souls of others.
+6	select	Select an option
+6	option	Ah, it all makes sense now - you're a psychopath.
+7	line	Player	Ah, it all makes sense now - you're a psychopath.
+7	action	end
+6	option	[Charm] Whatever you've done, I'm sure you had just cause.
+7	line	Lyra	You say this, but you know nothing of my crimes. I cannot tell you all, but this much I will say – that being allowed to exist in this land is a privilege that must be paid for, and the cost is dear.
+7	select	Select an option
+7	option	*Yawn* Could you get to the point please?
+8	line	Lyra	If your time is so pressing then leave me be and go about your business!
+8	action	end
+7	option	[Charm] And what is the nature of this fee that you pay?
+8	line	Player	And what is the nature of this fee that you pay?
+8	line	Lyra	Mother and I must pay a tithe of blood to the vampyres. Father would have protected us, but he is no longer with us, although his presence still walks among us in the fields. We pay with the blood of others.
+8	select	Select an option
+8	option	Er, can I withdraw my offer of help now?
+9	line	Player	Er, can I withdraw my offer of help now?
+9	action	end
+8	option	[Charm] If not yours, then whose blood are you offering?
+9	line	Player	If not yours, then whose blood are you offering?
+9	line	Lyra	Sometimes I travel to market fairs in distant lands, and I use my feminine arts to lure young farmers back to this land; then the vampyres come for them and I see them no more.
+9	select	Select an option
+9	option	Something tells me that you actually enjoy it, really.
+10	line	Player	Something tells me that you actually enjoy it, really.
+10	line	Lyra	I would not talk so if I were you - I know a secret call that will bring the vampyres here right now, and then you may live only long enough to feel regret for your impertinence.
+10	action	end
+9	option	[Charm] How can you deal with so much guilt?
+10	line	Player	How can you deal with so much guilt?
+10	line	Lyra	Please - ask me no more. You said that you were looking for some orchid seeds? I do have some as a matter of fact, and you may as well have them because they do not grow well in this grim land.
+10	line	Player	Okay, can I have them then...
+10	line	Lyra	You must pass a test first. These are no ordinary flowers, and no ordinary farmer can grow them. You must grow onions here in one of these patches, and when they are fully grown I will give you the seeds.
+10	select	Select an option
+10	option	That's a deal - I'll grow a patch of onions for you.
+11	line	Player	That's a deal – I'll grow a patch of onions for you.
+11	line	Lyra	Speak to me when they are fully grown. You need not pick them for me, I will be able to assess your skills by simply watching you.
+11	action	end
+10	option	I think not - I've loitered too long in this land.
+11	line	Player	I think not – I've loitered too long in this land.
+11	line	Lyra	Yes, I agree - far too long.
+11	action	end
+10	option	[Charm] Oh for Saradomin's sake, just give me the seeds!
+11	line	Player	Oh for Saradomin's sake, just give me the seeds!
+11	line	Lyra	This feeling in my head - it is so strange - and it is a feeling I have felt before, although I cannot explain it. If you are trying to use some unnatural power over me, you have failed.
+11	action	previous
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Talking to Lyra again
+1	cond	If the player has planted the onion seeds:
+2	option	What did you ask me to do?
+3	line	Player	What did you ask me to do?
+3	line	Lyra	I need you to grow some onions in one of these vegetable patches, from seed until they are fully grown - then I will give you some orchid seeds.
+3	action	end
+1	cond	If the player fully grown the onion seeds:
+2	line	Player	Okay, I've grown those onions like you asked.
+2	cond	If the player does not have inventory space:
+3	line	Lyra	Yes, you have demonstrated that you have some moderate skills as a farmer, but I fear that you would not have the space to carry them.
+3	action	end
+2	cond	If the player has inventory space:
+3	line	Lyra	Yes, you have demonstrated that you have some moderate skills as a farmer. Take these seeds, and do with them what you will.
+3	box	Lyra gives you some orchid seeds.
+3	action	
+3	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+1	cond	If it has been 40 minutes after planting the onion seeds:
+2	box	Perhaps I should check the onions that I planted for Lyra...
+2	action	end
+1	cond	If the player is also growing an allotment/herb/flower in her garden and is paying for protection:
+2	line	Lyra	I can't believe you're asking me to do that! I asked you to grow some onions for me, not for me to look after them for you! No, I won't look after them!
+2	action	end
+0	section	Subsequent dialogue with Lyra
+1	select	Select an option
+1	option	Can I have some more orchid seeds?
+2	line	Player	Can I have some more orchid seeds?
+2	cond	If the player has no inventory space:
+3	line	Lyra	I would give you some orchid seeds, but I fear that you would not have the space to carry them.
+3	action	end
+2	cond	If the player has inventory space:
+3	box	Lyra gives you some orchid seeds.
+3	action	
+3	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Talking to Kragen
+1	select	Select an option
+1	option	Do you have any snowdrop seeds to spare?
+2	line	Player	Do you have any snowdrop seeds to spare?
+2	line	Kragen	No I don't, as it happens. Sorry.
+2	cond	If the player is not wearing the Ring of Charos:
+3	line	Player	But I was told that you did!
+3	line	Kragen	Well, you were told wrong then!
+3	line	Kragen	Goodbye!!
+3	action	end
+2	cond	If the player is wearing the Ring of Charos:
+3	select	Select an option
+3	option	But I was told that you did!
+4	action	above
+3	option	[Charm] You seem to be a little irritable, my friend.
+4	line	Player	You seem to be a little irritable, my friend.
+4	line	Kragen	Oh, you think so?!? And what concern is it of yours?
+4	select	Select an option
+4	option	I'm not concerned, I just want you to give me some snowdrop seeds.
+5	line	Player	I'm not concerned, I just want you to give me some snowdrop seeds.
+5	line	Kragen	Is that right?!? Well, I do actually have some snowdrop seeds, but you would be the last person I would give them to.
+5	action	end
+4	option	[Charm] I don't like to see a fellow human being so upset.
+5	line	Player	I don't like to see a fellow human being so upset.
+5	line	Kragen	I must say, you don't often meet people who show concern the way you have done.
+5	select	Select an option
+5	option	I can't take it anymore - just give me the seeds.
+6	line	Player	I can't take it anymore - just give me the seeds.
+6	line	Kragen	And to think I listened to you! I was right after all - there is no kindness between human beings anymore.
+6	action	end
+5	option	[Charm] So what ails you, my friend?
+6	line	Player	So what ails you, my friend?
+6	line	Kragen	All these people, asking me to look after their crops! And no-one ever asking me how I feel, or if there's something they can do for me!
+6	select	Select an option
+6	option	Oh stop whining, it's not like you do it for free.
+7	line	Player	Oh stop whining, it's not like you do it for free.
+7	box	Kragen stares at you in silence, in such a manner that says to you that it's probably best to end this conversation right now.
+7	action	end
+6	option	[Charm] Well, is there anything I can do for you?
+7	line	Player	Well, is there anything I can do for you?
+7	line	Kragen	Oh, that's very kind of you! And there I was, thinking of giving it all up and heading off across the seas to find my fortune!
+7	select	Select an option
+7	option	Don't let me stop you, there are plenty of ships missing cabin boys.
+8	line	Player	Don't let me stop you, there are plenty of ships missing cabin boys.
+8	line	Kragen	If you carry on speaking to me like that I might just put this spade to good use, and I'm not talking about digging!
+8	action	end
+7	option	[Charm] So what can I do for you?
+8	line	Player	So what can I do for you?
+8	line	Kragen	I'd like just for once for somebody to grow something for me. Just something simple; some vegetables would be nice.
+8	line	Player	How about some potatoes?
+8	line	Kragen	Nah, there's a whole field of them over to the west. I don't have any particular use for onions, so how about cabbages, then?
+8	line	Player	Cabbages? Sounds good to me. Where do you want me to grow them?
+8	line	Kragen	Oh, in one of these allotments here. Plant them from seed, and when they're ready for harvesting let me know, I'll give you your seeds.
+8	select	Select an option
+8	option	That's a deal - I'll let you know when your cabbages are ready.
+9	line	Player	That's a deal - I'll let you know when your cabbages are ready.
+8	option	I'm not wasting my time growing cabbages.
+9	line	Player	I'm not wasting my time growing cabbages.
+9	line	Kragen	And I'm not wasting my seeds on an upstart like you!
+9	action	end
+8	option	[Charm] Aarrrrrghhhh! I hate cabbages!!!! Give me the seeds!!!!!
+9	line	Player	Aarrrrrghhhh! I hate cabbages!!!! Give me the seeds!!!!!
+9	line	Kragen	Give ... you ... the ...
+9	line	Kragen	... yes I should ...
+9	line	Kragen	... no I won't ...
+9	line	Kragen	Not after speaking to me like that you upstart!!! Is it a deal or not?!?
+9	action	previous
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Talking to Kragen again
+1	select	Select an option
+1	cond	If the player has not grown the seeds:
+2	option	What did you ask me to do?
+3	line	Player	What did you ask me to do?
+3	line	Kragen	You said that you would grow me some cabbages in one of these allotments. When they're ready for harvest come and talk to me, and I'll give you those snowdrop seeds that you're after.
+3	action	end
+1	cond	If the player has fully grown the seeds:
+2	option	Okay, I've grown those cabbages like you asked.
+3	line	Player	Okay, I've grown those cabbages like you asked.
+3	line	Kragen	Yes, I saw - what fine farming prowess! Nobody has ever done anything like that for me before; here you go, these are the seeds you were after I believe.
+3	cond	If the player does not have inventory space:
+4	line	Kragen	I would give you some, but you don't appear to have room to carry them.
+4	action	end
+3	cond	If the player has inventory space:
+4	line	Kragen	Yes, here you go - I hope they grow for you.
+4	box	Kragen gives you some snowdrop seeds.
+4	action	
+4	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+1	cond	If it has been 40 minutes after planting the cabbage seeds:
+2	box	Perhaps I should check the cabbages that I planted for Kragen...
+2	action	end
+1	cond	If the player is also growing an allotment/herb/flower in his garden and wants to pay for protection:
+2	line	Kragen	I can't believe you're asking me to do that! I asked you to grow some cabbages for me, not for me to look after them for you! No, I won't look after them!
+2	action	end
+0	section	Subsequent dialogue with Kragen
+1	select	Select an option
+1	option	Can I have some more snowdrop seeds?
+2	line	Player	Can I have some more snowdrop seeds?
+2	line	Kragen	Yes, here you go - I hope they grow for you.
+2	cond	If the player does not have inventory space:
+3	action	above
+2	cond	If the player has inventory space:
+3	box	Kragen gives you some snowdrop seeds.
+3	action	
+3	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Talking to Bernald
+1	line	Bernald	Do you know anything about grapevine diseases?
+1	line	Player	I might - what's the problem?
+1	line	Bernald	You see those grapevines over there?
+1	line	Player	Yes. They don't look too happy at the moment.
+1	line	Bernald	They've come down with some strange disease that I've never encountered before. I've tried everything with them, but nothing seems to work. If it carries on like this I will lose all this year's crops.
+1	line	Player	I could probably help you with that, but I'd need something in return.
+1	line	Bernald	Anything, you just need to ask!
+1	line	Player	Well, I'd like a supply of Burthorpe Vine seeds.
+1	line	Bernald	I'm afraid I can't do that.
+1	cond	If the player is not wearing the Ring of Charos:
+2	line	Player	I thought you said anything!
+2	line	Bernald	I'm afraid that is the one thing I cannot give you. Burthorpe Vine has been bred over many years and many past generations of my family. I could never give away something so special.
+2	action	end
+1	cond	If the player is wearing the Ring of Charos:
+2	select	Select an option
+2	option	I thought you said anything!
+3	action	above
+2	option	[Charm] But it is the only way that these vines will be cured.
+3	line	Player	But it is the only way that these vines will be cured.
+3	line	Bernald	Hmm, you may be right. If I lose these crops what use are more seeds to me, when I have gone out of business? Very well then, this is the deal - cure my vines and I will give you some Burthorpe Vine seeds.
+3	select	Select an option
+3	option	I accept the deal.
+3	option	Actually, it seems like a lot of hard work for nothing.
+4	line	Player	Actually, it seems like a lot of hard work for nothing.
+4	line	Bernald	I wouldn't call my livelihood 'nothing' if I were you. Very well, I shall find someone else to assist me.
+4	action	end
+1	cond	If the player uses the plant cure on the diseased grapevines:
+2	box	You treat the diseased grapevines with plant cure ...
+2	box	... but it doesn't seem to make any difference.
+2	action	end
+0	section	Talking to Bernald after trying to cure the vines
+1	line	Bernald	Plant cure not doing the trick, eh?
+1	line	Player	I don't understand - it's worked with everything else.
+1	line	Bernald	That grapevine disease must be much stronger than the usual. You'll need something a bit more potent to cut out that infection.
+1	line	Player	Do you know of any stronger cures?
+1	line	Bernald	No, I don't - but I know of a man who might. Not far from here there's a druid gardener who goes by the name of Alain. He's an expert on things like this, so they tell me.
+1	line	Player	Why didn't you just go and ask him yourself?
+1	line	Bernald	These vines are very precious indeed. I could not hazard the risk that someone would steal my grapes while I was away - they may be diseased, but they still contain Burthorpe Vine seeds.
+1	action	end
+0	section	Talking to Alain
+1	select	Select an option
+1	option	I need to ask you about strong plant cures.
+2	line	Player	I need to ask you about strong plant cures.
+2	line	Alain	Well, you have come to the right person, then - I researched exotic plant diseases as part of my druidic training. What is the affliction that you need to cure?
+2	line	Player	Bernald up in Burthorpe has got some seriously diseased grapevines. I tried plant cure on them, but it didn't seem to have any positive effect.
+2	line	Alain	Ah, so is this the famous Burthorpe Vine?
+2	line	Player	The very one.
+2	line	Alain	I'm afraid that my researches did not extend to Burthorpe Vine. Bernald and his ancestors have always closely guarded their heritage, that vine. In fact, I'm surprised that he has involved you.
+2	line	Player	Er, I did have some ... assistance there.
+2	line	Alain	I see. Well, if it involves some unnatural power I would rather not know. I prefer the use of power that can be brought forth from the plants around us.
+2	select	Select an option
+2	option	Are you sure there's nothing you can suggest?
+3	line	Player	Are you sure there's nothing you can suggest?
+3	line	Alain	Well...
+3	line	Alain	There is one thing you could try. One of the most potent cures I have discovered involves using the natural power held within a very special mineral, but it is a very closely guarded secret.
+3	line	Player	Do you mean the rune essence?
+3	line	Alain	You know of that?!? Then I can do no further harm here. You can make a potent plant cure by mixing some crumbled rune essence into a normal plant cure. This may possibly cure Bernald's vines.
+3	line	Player	Thank you Alain, I will try it out immediately!
+3	action	end
+2	option	[Charm] You're hiding something from me.
+3	line	Player	You're hiding something from me.
+3	line	Alain	This is the power you are abusing!! I feel it now - it emanates from the ring you wear, a festering fountain of corruption that appalls my very soul!!!
+3	line	Player	Oh, sorry. I forgot that it only works on the weak- minded.
+3	line	Alain	You, {player}, are the one who must be weak- minded, if you consider using such a dreadful weapon. Beware - it may one day be your downfall.
+3	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Making a stronger plant cure
+1	cond	If the player uses the pestle mortar on the rune/pure essence:
+2	box	The [rune/pure] essence is too big to grind. You might want to break it up into shards first.
+2	action	end
+1	cond	If the player uses a hammer on the rune/pure essence:
+2	box	You break up the [rune/pure] essence into shards.
+2	action	
+2	action	end
+1	cond	If the player uses the rune/pure essence with the pestle and mortar:
+2	box	You break up the [rune/pure essence] shards into dust.
+2	action	
+2	action	end
+1	cond	If the player uses the rune dust with the plant cure:
+2	box	You mix the rune dust into the plant cure.
+2	action	
+2	action	end
+0	section	Talking to Bernald with the stronger plant cure
+1	cond	If the player has not gotten the plant cure in their inventory yet:
+2	line	Bernald	Have you spoken to Alain yet?
+2	line	Player	Yes. He has given me some knowledge so that I can make a more potent plant cure.
+2	line	Bernald	Let's hope that it does the job, then.
+2	action	end
+1	cond	If the player uses the stronger plant cure on the vines:
+2	box	You treat the diseased grapevines with strong plant cure ...
+2	box	... and they blossom with new found life!
+2	action	end
+1	cond	If the player talks to Bernald after curing the vines:
+2	line	Bernald	My vines are cured! You have worked a wonder here, {player}! Here, you can have those seeds like I promised.
+2	cond	If the player does not have inventory space:
+3	line	Bernald	I would give you some, but you don't appear to have room to carry them.
+3	action	end
+2	cond	If the player has inventory space:
+3	line	Bernald	Yes, here you go - I hope they grow for you.
+3	box	Bernald gives you some Burthorpe Vine seeds.
+3	action	
+3	action	end
+0	section	Subsequent dialogue with Bernald
+1	cond	If the player is missing vine seeds:
+2	line	Player	Do you have any more Burthorpe Vine seeds?
+2	line	Bernald	What did you do with the ones I gave you?
+2	line	Player	Erm...
+2	cond	If the player does not have inventory space:
+3	action	above
+2	cond	If the player has inventory space:
+3	line	Bernald	Yes, here you go - I hope they grow for you.
+3	box	Bernald gives you some Burthorpe Vine seeds.
+3	action	
+3	action	end
+1	cond	If the player has the vine seeds in their inventory or bank:
+2	line	Player	How are your grapes coming along?
+2	line	Bernald	Marvellously, thanks to your help, {player}!
+2	action	end
+0	section	Talking to Dantaera
+1	select	Select an option
+1	option	Do you know how I could grow a White Tree?
+2	line	Player	Do you know how I could grow a White Tree?
+2	line	Dantaera	There are no more White Trees left in the world - they have all been chopped down, and their beauty has forever left this world.
+2	cond	If the player is not wearing a Ring of Charos:
+3	line	Player	Then my quest is over - I cannot grow a White Tree.
+3	line	Dantaera	Even if there were a White Tree somewhere I would not tell you, for as soon as it would grow then it would be slaughtered in its prime. Man's hunger for fire is greater than his admiration of beauty.
+3	action	end
+2	cond	If the player is wearing a Ring of Charos:
+3	select	Select an option
+3	option	Then my quest is over - I cannot grow a White Tree.
+4	action	above
+3	option	[Charm] I think that there is something that you are not telling me.
+4	line	Player	I think that there is something that you are not telling me.
+4	line	Dantaera	Am I so transparent? You have seen through me; there is something I would rather not tell you.
+4	select	Select an option
+4	option	You need to chill out and stop taking yourself so seriously.
+5	line	Player	You need to chill out and stop taking yourself so seriously.
+5	line	Dantaera	Leave me in peace then, if you are so unable to understand my grief.
+5	action	end
+4	option	[Charm] A secret is a dreadful burden to have to keep to yourself.
+5	line	Player	A secret is a dreadful burden to have to keep to yourself.
+5	line	Dantaera	It is not hard to keep this secret - to give it away would cause me great sorrow.
+5	line	Player	I don't see how. Tell me your secret, and I will keep it as well as you have done.
+5	line	Dantaera	Very well - I feel deep trust in you for some reason. It is the White Tree, last survivor of a race of Trees that have disappeared from our landscape. Once they covered the land; now there is only one.
+5	line	Player	What happened to them?
+5	line	Dantaera	Man desired the wood of the White Tree, because of its wood of pure white. Need I tell you more?
+5	line	Player	I can fill in the rest. So where is the remaining White Tree?
+5	line	Dantaera	She stands atop Ice Mountain, alone and sorrowful; and, I fear, that she is dying.
+5	line	Player	If I took a cutting from ... her ... then I could grow another one.
+5	line	Dantaera	Yes, but she only has life enough to produce one shoot. Cut this shoot, and she will die, last of her kind gone forever. If you failed to grow this shoot, there would be no more White Trees.
+5	select	Select an option
+5	option	You should get out a bit more and quit worrying about trees.
+6	line	Player	You should get out a bit more and quit worrying about trees.
+6	line	Dantaera	No, I am afraid I cannot do that. She is the last White Tree, and I am the last to care about her. I will not let her pass away alone and unloved.
+6	action	end
+5	option	[Charm] Unless you allow me to do this she will die anyway.
+6	line	Player	Unless you allow me to do this she will die anyway.
+6	line	Dantaera	I know, but I try not to think about that. You speak truly - she does not have much time left.
+6	line	Player	Then will you allow me to take this cutting?
+6	line	Dantaera	Do so with my blessing. I wish you good fortune, {player}. Go now, and save the beauty of the White Tree.
+6	action	end
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	That's all, thanks.
+0	section	Getting the white tree shoot
+1	cond	If this is the first time the player cuts down the shoot:
+2	line	Player	Here is the shoot that Dantaera spoke of. Everything she told me is true – this tree will die once I cut this shoot. Well, here goes...
+2	action	The player uses the secateurs from their inventory and cuts a shoot.
+2	box	You cut a shoot from the White Tree.
+2	action	
+2	action	end
+1	cond	If the player attempts to cut down the White tree after receiving a shoot in their inventory:
+2	line	Player	I have already cut the shoot from the White Tree. I should quickly grow a new tree in Queen Ellamaria's garden.
+2	action	end
+1	cond	If there are other subsequent attempts after losing the shoot:
+2	line	Player	Ah, luckily there is another shoot here that I can cut. Better not lose this one...
+2	action	end
+0	section	Talking to Dantaera again
+1	cond	If the player gets the white tree shoot and loses it after:
+2	line	Player	I have lost the cutting from the White Tree.
+2	line	Dantaera	I do not believe what I am hearing, after everything you said to me before!
+2	line	Player	Er, yes I know ... sorry ...
+2	line	Dantaera	Maybe - just maybe - there might be another shoot somewhere on the Tree that you can take as a cutting. Go and havea look, before she dies without offspring!
+2	action	end
+1	cond	If the player has the white tree shoot in their inventory without planting it:
+2	action	Shows general Farming dialogue.
+2	action	end
+0	section	Talking to Brother Althric
+1	cond	If the player talks to him without the Ring of Charos:
+2	line	Player	Can I have some rosebush seeds, please?
+2	line	Brother Althric	No, I think not. These bushes are my pride and joy, and I will not give them away so cheaply.
+1	cond	If the player talks to him whilst wearing the ring:
+2	select	Select an option
+2	option	Can I have some rosebush seeds, please?
+3	action	above
+2	option	[Charm] These are the most beautiful rosebushes I've ever seen.
+3	line	Player	These are the most beautiful rosebushes I've ever seen.
+3	line	Brother Althric	Nice of you to say so, but I sense the use of some unnatural power underneath your fine words. You are concealing something of great evil, an evil that cannot touch someone of my purity.
+3	line	Player	Oh ... no, that's not true ...
+3	line	Brother Althric	Nonsense, you reek of this evil power! I suggest that you throw whatever dark talisman it is that you are using down the Edgeville well, and never think of it again! Either that or just simply destroy it!
+3	action	end
+0	section	The Edgeville Well
+1	cond	If the player uses the ring on the well without talking to Brother Althric:
+2	box	Nothing interesting happens.
+2	action	end
+1	cond	If the player uses the fishing rod on the well without throwing the ring in first:
+2	line	Player	Fish in a well? There can't be anything down there except water!! Perhaps I should try some place where I might expect to find fish - a fishing spot maybe?
+2	action	end
+1	cond	If the player uses the ring on the well:
+2	box	You throw the Ring of Charos down the well.
+2	box	You hear a splash from far below.
+2	action	end
+1	cond	If the player uses the oily fishing rod or barbarian rod on the well:
+2	box	Nothing interesting happens.
+2	action	end
+1	cond	If the player uses the fishing rod (or the oily version) on the well:
+2	box	You cast out your line into the well...
+2	box	The hook catches onto something...
+2	action	The player will occasionally sing...
+2	option	Dialogue 1
+3	line	Player	la-de-da
+3	action	continues
+2	option	Dialogue 2
+3	line	Player	dum-de-dum
+3	action	continues
+2	option	Dialogue 3
+3	line	Player	Nice day for it.
+3	action	continues
+2	option	Dialogue 4
+3	line	Player	(whistles a happy tune)
+3	action	continues
+2	cond	If the player is successful:
+3	box	... and you retrieve the Ring of Charos.
+2	cond	If the player is unsuccessful:
+3	box	...but it drops back into the water with a splash.
+3	action	end
+0	section	Talking to Brother Althric again
+1	cond	If the player did or did not throw the ring in the well:
+2	line	Player	Very nice rosebushes you have here.
+2	line	Brother Althric	Yes, it has taken me many long hours in this garden to bring them to this state of near-perfection.
+2	action	end
+1	cond	If the player attempts to pick some seeds whilst still having the ring:
+2	line	Brother Althric	Are you messing about with my rosebushes again?
+2	line	Player	Er ... no ... I was just admiring them.
+2	line	Brother Althric	Nonsense, you reek of this evil power! I suggest that you throw whatever dark talisman it is that you are using down the Edgeville well, and never think of it again! Either that or just simply destroy it!
+2	action	end
+1	cond	If the player attempts to pick some seeds after throwing the ring in the well:
+2	line	Brother Althric	Are you messing about with my rosebushes again?
+2	line	Player	Er ... no ... I was just admiring them.
+2	line	Brother Althric	Ah, I sense that you speak so without the use of the evil power you carried before. That is good. As you have taken the road back towards the light, you may take any seeds that you wish.
+2	action	end
+0	section	Taking seeds from the roses
+1	cond	If the player takes some seeds from the red bush:
+2	cond	If the player does not have inventory space:
+3	box	You don't have enough inventory space to do that.
+3	action	end
+2	cond	If the player has enough inventory space:
+3	box	You take some seeds from the pink rosebush.
+3	action	
+3	action	end
+1	cond	If the player takes some seeds from the white bush:
+2	cond	If the player does not have inventory space:
+3	action	above
+3	action	end
+2	cond	If the player has enough inventory space:
+3	box	You take some seeds from the white rosebush.
+3	action	
+3	action	end
+1	cond	If the player takes some seeds from the pink bush:
+2	cond	If the player does not have inventory space:
+3	action	above
+3	action	end
+2	cond	If the player has enough inventory space:
+3	box	You take some seeds from the yellow rosebush.
+3	action	
+3	action	end
+0	section	Pushing the Statues
+0	section	Statue of Saradomin (Falador)
+1	cond	If the player uses the trolley on the statue of Saradomin north of Falador:
+2	box	Nothing interesting happens.
+1	cond	If the player uses the trolley on the statue of Saradomin at the centre of Falador:
+2	line	Player	(Hmmm ... better not let those guards see me...)
+2	box	Meanwhile, Billy - a new recruit of the Falador Guard - has just arrived for his first shift, guarding the Northern Falador gates...
+2	line	Billy, a guard of Falador	So what are you doing this weekend?
+2	line	Bob, another guard of Falador	This weekend?
+2	line	Bob, another guard of Falador	You haven't been here long I take it.
+2	line	Billy, a guard of Falador	What do you mean?
+2	line	Bob, another guard of Falador	Do you know the life expectancy of a Falador guard?
+2	line	Billy, a guard of Falador	No...
+2	line	Bob, another guard of Falador	About thirty seconds, I reckon.
+2	line	Billy, a guard of Falador	Thirty seconds???
+2	line	Billy, a guard of Falador	They didn't tell me that when I signed up!!!
+2	line	Bob, another guard of Falador	Any second now someone is going to try and kill us, for no apparent reason, completely unprovoked.
+2	line	Billy, a guard of Falador	But why, Bob???
+2	line	Billy, a guard of Falador	What have we ever done to them?
+2	line	Bob, another guard of Falador	I don't know, Billy.
+2	line	Bob, another guard of Falador	But I'm not wasting my final seconds worrying about it.
+2	box	Meanwhile...
+2	line	Bob, another guard of Falador	Uh-oh, someone's coming...
+2	line	Billy, a guard of Falador	Bob???
+2	line	Bob, another guard of Falador	Steady, Billy - remember you are a guard of Falador.
+2	line	Billy, a guard of Falador	But...
+2	action	Note: Due to a bug, the following part of the cutscene does not occur:
+2	line	Bob, another guard of Falador	See you in the next world...
+2	line	Bob, another guard of Falador	Aaarrrgghhh!!!!
+2	line	Billy, a guard of Falador	NOOOOO!!!!!!!!!
+2	line	Billy, a guard of Falador	Why are you doing this?!?
+2	line	Billy, a guard of Falador	Aaarrrgghhh!!!!
+1	cond	If the player pushes the trolley:
+2	cond	If nothing is blocking the trolley:
+3	action	The trolley moves one square away from the player.
+3	action	end
+2	cond	If something is blocking the trolley:
+3	action	The statue doesn't move.
+3	action	end
+1	cond	If the player pulls the trolley:
+2	cond	If nothing is blocking the trolley:
+3	action	The player pulls the trolley one square back towards the player's direction.
+3	action	end
+2	cond	If something is blocking the trolley:
+3	action	The statue doesn't move.
+3	action	end
+1	cond	If the player pushes big on the trolley:
+2	cond	If nothing is in the way:
+3	action	The trolley moves 4 spaces away from the player.
+3	action	end
+2	cond	If something is blocking the trolley:
+3	action	The statue doesn't move.
+3	action	end
+1	cond	If the player takes longer than two minutes to push the trolley:
+2	box	The guards have recaptured the statue of Saradomin, and placed it back in Falador.
+2	action	The guards also take the player's trolley.
+2	action	end
+1	cond	If the player pushes/pulls the trolley toward the northern Falador gates:
+2	action	end
+2	cond	If the player takes too long to push/pull the trolley from the back of the Castle to Ellamaria's garden:
+3	box	The guards have recaptured the state of Saradomin, and placed it back in Falador.
+3	action	end
+2	cond	If the player attempts to place the statue more than one square from a plinth:
+3	box	You need to move the trolley next to a plinth before you can place the statue - it's too heavy to carry very far.
+2	cond	If the player attempts to place the statue on the incorrect plinth:
+3	box	This statue needs to go on the other plinth.
+2	cond	If the player attempts to place the statue on the correct plinth:
+3	box	You place the state of Saradomin on the plinth.
+3	action	
+3	action	end
+0	section	Lumbridge King
+1	cond	If the player attempts to use the trolley on the Queen statue:
+2	line	Player	I'm supposed to be getting a statue of a KING from Lumbridge. I'm no expert, but that looks like a QUEEN to me.
+2	action	end
+1	cond	If the player attempts to use the trolley on the King statue:
+2	action	All of the (big) push, pull, and place mechanics are identical as mentioned above.
+2	action	end
+1	cond	If the player attempts to place the statue more than one square from a plinth:
+2	box	You need to move the trolley next to a plinth before you can place the statue - it's too heavy to carry very far.
+1	cond	If the player attempts to place the statue on the incorrect plinth:
+2	box	This statue needs to go on the other plinth.
+1	cond	If the player attempts to place the statue on the correct plinth:
+2	box	You place the statue of the king on a plinth.
+0	section	Talking to Ellamaria with the seeds
+1	cond	If the player uses the white tree sapling on Ellamaria:
+2	line	Queen Ellamaria	Very good peasant, thank you for showing one that, but one has given you a job to do. Do it.
+2	action	end
+1	cond	If the player uses the delphinium seeds on Ellamaria:
+2	line	Queen Ellamaria	Yes, very good peasant, you've got the seed; but it's delphiniums that one wishes, not seeds. Plant it in the delphinium patch, and let it grow.
+2	action	end
+1	cond	If the player uses either the pink or yellow orchid seeds on Ellamaria:
+2	line	Queen Ellamaria	Yes, very good peasant, you've got the seed; but it's orchids that one wishes, not seeds. Plant it in the orchid patch, and let it grow.
+2	action	end
+1	cond	If the player uses the vine seeds on Ellamaria:
+2	line	Queen Ellamaria	Yes, very good peasant, you've got the seed; but it's Burthorpe vine that one wishes, not seeds. Plant it in the Burthorpe vine patch, and let it grow.
+2	action	end
+1	cond	If the player uses the red/white/yellow rose seeds on Ellamaria:
+2	line	Queen Ellamaria	Yes, very good peasant, you've got the seed; but it's a [red/white/yellow] rosebush that one wishes, not seeds. Plant it in the [red/white/yellow] rosebush patch, and let it grow.
+2	action	end
+1	cond	If the player uses the snowdrop seeds on Ellamaria:
+2	line	Queen Ellamaria	Yes, very good peasant, you've got the seed; but it's snowdrops that one wishes, not seeds. Plant it in the snowdrop patch, and let it grow.
+2	action	end
+0	section	Planting the seeds
+1	cond	If the player plants the seeds in the correct patch:
+2	box	You plant [3-4] seeds in the [grapevine/delphinium/snowdrop/[white/red/yellow] rosebush/white tree] patch.
+1	cond	If the player plants the seeds in the wrong patch:
+2	box	You can only plant those in the Varrock Palace garden.
+2	action	end
+1	cond	If the player attempts to use a watering can on the patches:
+2	box	These don't really need watering - the soil seems to be extremely fertile.
+2	action	end
+1	cond	If the player attempts to use regular/super/ultracompost on the patches:
+2	box	This patch doesn't really need treating with compost - the soil seems to be extremely fertile.
+2	action	end
+1	cond	If the player attempts to use a spade on a planted patch:
+2	line	Queen Ellamaria	Hey, why are you digging that up? Leave it alone!
+2	line	Player	Oh, sorry, didn't mean to...
+2	action	end
+1	cond	If the player attempts to use a soil-filled plant pot on the plantpot:
+2	box	You need to fill it with compost rather than soil.
+2	action	end
+1	cond	If the player attempts to use the seeds on the plantpot before adding compost first:
+2	box	This plantpot needs some compost in it first.
+2	action	end
+1	cond	If the player attempts to use the wrong seeds on the plantpots:
+2	box	These seeds need to be planted in the other plantpot.
+2	action	end
+0	section	Talking to Ellamaria after planting the seeds
+1	line	Player	Well, I think that's everything...
+1	line	Ellamaria	One finds that hard to believe. Out of my way, let me see for myself.
+1	cond	If a patch hasn't finished growing:
+2	line	Ellamaria	One was right not to trust your word, common as it is. The garden is not yet complete.
+2	line	Player	Really? What haven't I finished yet?
+2	line	Ellamaria	I see that the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If two patches haven't finished growing:
+2	line	Ellamaria	Also, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If three patches haven't finished growing:
+2	line	Ellamaria	Thirdly, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If four patches haven't finished growing:
+2	line	Ellamaria	Oh look, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If five patches haven't finished growing:
+2	line	Ellamaria	To add to that, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If six patches haven't finished growing:
+2	line	Ellamaria	And what a surprise, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If seven patches haven't finished growing:
+2	line	Ellamaria	Oh you are doing so well, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If eight patches haven't finished growing:
+2	line	Ellamaria	To add insult to injury, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	cond	If nine patches haven't finished growing:
+2	line	Ellamaria	And finally, the [plant name] [hasn't/haven't] finished growing.
+2	action	continues
+1	line	Ellamaria	One suggest you learn a little patience. These plants should not take long to grow - these patches have been filled with extremely fertile soil that was very expensive to import.
+1	cond	If all of the plants are fully grown and statues are placed on their plinths:
+2	line	Ellamaria	Oh yes, very nice, if a little yobbish. Rollie will be so pleased–
+2	line	Player	Rollie?!?
+2	line	Ellamaria	You will address my husband by his proper title!!!!! Speaking of whom, I think it is time that we brought him to see his new garden. And when one says we, one means you.
+2	line	Player	Oh, you want me to go and get Roald – sorry ... King Roald ... and bring him here. Fair enough, wait here then, I'll be back in a mo.
+0	section	Talking to Ellamaria before fetching Roald
+1	line	Ellamaria	So are you going to get Rollie then?
+1	line	Player	No, I haven't spoken to Roll ... King Roald ... yet.
+1	line	Ellamaria	Well hurry along peasant. This garden will be such a wonderful surprise!
+1	action	end
+0	section	Talking to King Roald
+1	line	Player	Greetings, your majesty.
+1	line	King Roald	Yes, citizen. Do you need something?
+1	select	Select an option
+1	option	Would you like to follow me for a minute?
+2	line	Player	Would you like to follow me for a minute?
+2	line	King Roald	Follow you?!? I am the King! I am the followed, not the follower!!
+2	cond	If the player is not wearing the Ring of Charos:
+3	line	Player	Well, if you can't be bothered then neither can I.
+3	line	King Roald	Suit yourself.
+3	line	Player	No, you suit yourself.
+3	line	King Roald	You're quite argumentative for a peasant.
+3	line	Player	I'm not the one who's arguing, you are.
+3	line	King Roald	Then why do you keep answering me back?
+3	line	Player	No, you're answering me back.
+3	line	Player	Well, stop talking and I'll stop answering.
+3	line	King Roald	No, you stop talking.
+3	line	Player	I have stopped talking.
+3	line	King Roald	No you haven't, you're doing it now.
+3	line	Player	No, I'm just answering what you're saying.
+3	line	King Roald	Okay, so if I don't say anything, you won't answer me back.
+3	line	Player	Suits me.
+3	line	King Roald	Go on, then.
+3	line	Player	No, you first.
+3	box	King Roald doesn't say anything to you.
+3	box	You don't say anything back.
+3	line	King Roald	See, that's better.
+3	line	Player	Yes, much better.
+3	line	King Roald	What were you saying about me following you somewhere?
+3	line	Player	I can't remember, it was such a long time ago.
+3	line	King Roald	Ah, that's a shame - I could have done with a breath of fresh air.
+3	line	Player	Oh well.
+3	line	King Roald	Yes, never mind.
+3	line	Player	See you around.
+3	line	King Roald	Yes, see you later.
+3	line	King Roald	I thought you were going.
+3	line	Player	I was until you spoke to me again.
+3	line	King Roald	I'm sorry, I'll stop speaking to you then.
+3	line	Player	See you around.
+3	line	King Roald	Yes, see you later.
+3	action	end
+2	cond	If the player is wearing the Ring of Charos:
+3	select	Select an option
+3	option	Well, if you can't be bothered then neither can I.
+4	action	above
+3	option	[Charm] Of course, your majesty - please forgive me.
+4	line	Player	Of course, your majesty - please forgive me.
+4	line	King Roald	Forgiveness is something that cannot be earned so easily. And I'm certainly not following you off on some wild goose chase when I have important matters of state to attend to.
+4	select	Select an option
+4	option	That's it - I've had it with royalty.
+5	line	Player	That's it - I've had it with royalty.
+5	line	King Roald	And I've had enough of peasantry! Get out of my castle!
+5	action	end
+4	option	[Charm] The Queen asked me to bring you.
+5	line	Player	The Queen asked me to bring you.
+5	line	King Roald	Ellie?
+5	line	King Roald	Now that's a different matter. Lead on, peasant - let's see what my darling wife has been up to now.
+5	action	end
+2	option	Not really.
+3	line	Player	Not really.
+3	line	King Roald	You will have to excuse me then. I am very busy as I have a kingdom to run!
+3	action	end
+0	section	The Garden of Tranquillity
+1	line	King Roald	This is murder on my hay fever you know...
+1	line	Queen Ellamaria	Ah, Rollie my love!
+1	line	King Roald	What have you been up to now, pumpkin?
+1	line	Queen Ellamaria	Behold your new garden!!
+1	line	King Roald	Have you been spending my money again?
+1	line	Player	Here's some orchids from Morytania.
+1	line	King Roald	Orchids bring me out in a rash.
+1	line	Player	Vines from Burthorpe!
+1	line	King Roald	Oh great, let's hope they don't eat into the walls.
+1	line	Player	Snowdrops from Ardougne!
+1	line	King Roald	What a boring colour.
+1	line	Player	The last surviving White Tree!
+1	line	King Roald	Should make a nice table and chairs.
+1	line	Player	Delphiniums from Falador!
+1	line	King Roald	I hate delphiniums.
+1	line	Queen Ellamaria	Rollie?
+1	line	King Roald	Yes pumpkin?
+1	line	Queen Ellamaria	One has gone to great pains to provide you with this beautiful garden!
+1	line	Queen Ellamaria	YOU CAN SHOW ONE A LITTLE GRATITUDE!!
+1	line	Player	Actually I think I did most of-
+1	line	Queen Ellamaria	SILENCE!!
+1	line	Queen Ellamaria	Well? Are you going to thank one, Rollie?
+1	line	King Roald	Pumpkin I-
+1	line	Queen Ellamaria	SPEAK UP, I CAN'T HEAR YOU!!
+1	line	King Roald	Thank you very much my darling.
+1	line	Queen Ellamaria	Much better. Now get back to the castle and rule our kingdom.
+1	line	King Roald	Yes pumpkin.
+1	line	Queen Ellamaria	Excuse my husband, he can be so rude sometimes.
+1	line	Player	Only sometimes?
+1	line	Queen Ellamaria	Are you being rude again ... ?
+1	line	Queen Ellamaria	Yes, and that's all he deserves! Here you go, your help here has proved invaluable.
+1	box	Congratulations, you've completed a quest: Garden of Tranquillity
+1	action	
+1	action	end
+0	section	Post-quest dialogue
+0	section	Talking to Queen Ellamaria
+1	select	Select an option
+1	option	What's the supercompost potion for?
+2	line	Player	What's the supercompost potion for?
+2	line	Queen Ellamaria	Oh, let one see peasant - perhaps it is a potion for making supercompost?
+2	line	Player	No, I didn't mean that-
+2	line	Queen Ellamaria	You wish to know how to use it? Pour it on some normal compost and it will transform into supercompost. You can do this with a bucket of compost, although it is possibly wiser to use it on a full compost bin.
+2	action	end
+1	option	Can I use this garden for my own farming?
+2	line	Player	Can I use this garden for my own farming?
+2	line	Queen Ellamaria	What, you want to dig up the plants that took one so long to grow? Don't be ridiculous, you silly little fool.
+2	line	Player	All right then, sorry I asked.
+2	line	Queen Ellamaria	Impertinent peasant! Oh, if you promise to leave one alone then feel free to pick fruit from the White Tree. One is told that they are a great natural energy restorative.
+2	action	end

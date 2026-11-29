@@ -3,7 +3,6 @@ package org.rsmod.content.quests.npcs.draynor
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -40,8 +39,14 @@ constructor(private val npcTypes: NpcTypeList, private val random: GameRandom) :
         talk(DraynorNpcs.diango, "diango", "Standard dialogue")
         talk(DraynorNpcs.town_crier, "town_crier", "Standard dialogue")
         talk(DraynorNpcs.bank_guard, "bank_guard", "Before knowing about the bank robbery")
-        // The Wise Old Man's base multinpc has no ops of its own: bind op1 directly.
-        onOpNpc1(DraynorNpcs.wise_old_man) { runQuestSection(it.npc, dialogue("wise_old_man"), "Initial dialogue") }
+        // The Wise Old Man's base multinpc has no ops of its own: forward Talk-to to the visible
+        // child, shared (QuestTalk) with Garden of Tranquillity.
+        with(QuestTalk) {
+            forwardBase(npcTypes, DraynorNpcs.wise_old_man, DraynorNpcs.wise_old_man_vis)
+            default(npcTypes, DraynorNpcs.wise_old_man_vis) {
+                runQuestSection(it, dialogue("wise_old_man"), "Initial dialogue")
+            }
+        }
         talk(
             DraynorNpcs.miss_schism,
             "miss_schism",
@@ -84,4 +89,6 @@ internal object DraynorNpcs : NpcReferences() {
 
     /** The Wise Old Man's base multinpc (npc op events key on the base). */
     val wise_old_man = find("wom_multi")
+    /** The Wise Old Man shown for `wom_multi` (carries Talk-to). */
+    val wise_old_man_vis = find("wise_old_man")
 }

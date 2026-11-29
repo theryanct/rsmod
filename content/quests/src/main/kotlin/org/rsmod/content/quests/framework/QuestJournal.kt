@@ -215,7 +215,8 @@ public object JournalStages {
     private val hooks = HashMap<String, (Player) -> Int?>()
 
     public fun register(quest: QuestDef, snapshot: (Player) -> Int?) {
-        check(quest.listRow !in hooks) { "JournalStages: two hooks for ${quest.listRow}" }
+        // Replaced, not rejected: a quest's script re-registers when it is booted again (the
+        // playthrough runner and the dialogue walker boot each quest in the same JVM).
         hooks[quest.listRow] = snapshot
     }
 
