@@ -47,6 +47,10 @@ constructor(
         }
         command("questreset", "Reset a quest to unstarted: ::questreset name") { reset(this) }
         command("queststate", "Show a quest's state: ::queststate name") { state(this) }
+        command("questaudit", "Dump every quest's binds to .data/logs/quest-manifest.tsv") {
+            val out = QuestAudit.dump()
+            player.mes("Quest audit: ${QuestAudit.binds().size} binds -> $out")
+        }
     }
 
     private fun ScriptContext.command(name: String, desc: String, action: Cheat.() -> Unit) {

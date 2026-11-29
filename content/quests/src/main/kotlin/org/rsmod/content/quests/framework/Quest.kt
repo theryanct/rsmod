@@ -38,6 +38,9 @@ public class QuestDef(
     public val listRow: String =
         listRow ?: ("quest_" + name.lowercase().filter { it.isLetterOrDigit() })
 
+    /** The package the quest was defined in (its script's), for [QuestAudit]. */
+    public val definedIn: String = QuestAudit.callerClass().substringBeforeLast('.')
+
     init {
         require((varp == null) != (varbit == null)) { "$name: set exactly one of varp / varbit" }
     }
