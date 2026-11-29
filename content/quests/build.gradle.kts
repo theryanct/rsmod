@@ -19,6 +19,7 @@ dependencies {
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.runecraft)
     implementation(projects.content.skills.sailing)
+    implementation(projects.content.skills.thieving)
     implementation(projects.content.travel.ships)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)

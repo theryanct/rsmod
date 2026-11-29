@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
@@ -185,6 +186,14 @@ class RequirementsTest {
             "giant dwarf playthrough",
             later =
                 listOf(skill("crafting", 12), skill("firemaking", 16), skill("magic", 33), skill("thieving", 14)),
+        )
+
+    @Test
+    fun GameTestState.`the queen of thieves`() =
+        check(
+            QueenOfThievesPlaythroughTest::class,
+            "queen of thieves playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("thieving", 20)),
         )
 
     @Test
