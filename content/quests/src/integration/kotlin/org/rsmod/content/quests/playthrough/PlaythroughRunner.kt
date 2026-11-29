@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
+import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
@@ -508,6 +509,13 @@ class PlaythroughRunner(
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // The server drops a click on a button with no static or server-set events (Dwarf
+        // Cannon's toolkit): fail here instead of "state unchanged" later.
+        val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
+        val op1 = org.rsmod.game.type.interf.IfEvent.Op1
+        if (!comp.hasEvent(op1) && !player.ui.hasEvent(comp, 0, op1)) {
+            fail("${step.component} has no click events (needs ifSetEvents when the modal opens)")
+        }
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =
@@ -750,7 +758,7 @@ class PlaythroughRunner(
     private fun npcFor(name: String, at: CoordGrid?): Npc {
         val existing = spawned[name]
         if (existing != null && deps.npcList[existing.slotId] === existing) {
-            approach(existing.coords, 1, 1)
+            approachNpc(existing)
             return existing
         }
         val type = scope.npcTypes.types[PlaythroughNames.npc(name)] ?: fail("no npc type '$name'")
@@ -758,9 +766,18 @@ class PlaythroughRunner(
         scope.allocZoneCollision(coords)
         val npc = scope.spawnNpc(coords, type)
         spawned[name] = npc
-        approach(coords, 1, 1)
+        approachNpc(npc)
         return npc
     }
+
+    /**
+     * Next to [npc] by the engine's npc reach (exclusive rectangle, shape -2). It used shape -1
+     * (no strategy: "reached" only when standing on the npc), so every ring tile failed the
+     * reach check and the first walkable one won, sometimes across a wall: CANT-REACH for the
+     * sawmill operator, Eohric, tracker2 and Jorral (all indoors behind a wall line).
+     */
+    private fun approachNpc(npc: Npc) =
+        approach(npc.coords, npc.size, npc.size, shape = NPC_REACH_SHAPE)
 
     /**
      * Finds the [name] loc within [radius] of [near]: first in the test world (placed earlier or
@@ -785,9 +802,28 @@ class PlaythroughRunner(
             val type = locType(real.id)
             return scope.placeMapLoc(real.coords, type, real.shape, real.angle)
         }
+        // Name the nearest real one (any level, 96 tiles) so a wrong `near` is a one-line fix
+        // (Waterfall's chest was 26 tiles west of the ladder the test searched around).
+        val nearest =
+            registry?.let { reg ->
+                (0..3)
+                    .asSequence()
+                    .map { CoordGrid(near.x, near.z, it) }
+                    .mapNotNull { centre ->
+                        closest(centre, WIDE_RADIUS, id, zonesAround(centre, WIDE_RADIUS).flatMap {
+                            reg.findAll(ZoneKey.from(it))
+                        })
+                    }
+                    .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+            }
+        // A real one nearby means the step's coords are wrong: placing a stand-in there hid that
+        // (Waterfall's chest and crate "worked" but never gave their items).
+        if (nearest != null) {
+            fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $radius of $near; placing it there",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -1013,6 +1049,9 @@ class PlaythroughRunner(
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
+        const val WIDE_RADIUS = 96
+        /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
+        const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50

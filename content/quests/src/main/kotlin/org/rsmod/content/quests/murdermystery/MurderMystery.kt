@@ -390,7 +390,7 @@ constructor(
         if (culprit != index) return
         invDel(inv, MmObjs.unknown_print)
         invAdd(inv, MmObjs.killers_print)
-        mes("The prints match exactly. This must be the killer's print!")
+        mes("The finger prints are an exact match to ${NAMES[index]}.")
         setFlag(PRINT_MATCHED)
     }
 
