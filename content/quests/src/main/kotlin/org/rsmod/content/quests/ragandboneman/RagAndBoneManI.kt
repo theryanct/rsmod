@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -58,6 +59,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(RagAndBoneManI::class.java, "rag_and_bone_man_1") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(RAG_AND_BONE_MAN_I) {
+            statAdvance(stats.cooking, XP * xpMods.get(player, stats.cooking))
+            statAdvance(stats.prayer, XP * xpMods.get(player, stats.prayer))
+        }
         with(QuestTalk) {
             // Tagged: the start and bone hand-ins stay offered while Rag and Bone Man II wants him.
             default(npcTypes, RbNpcs.odd_old_man, RAG_AND_BONE_MAN_I, wants = { state < COMPLETE }) {
@@ -119,9 +125,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, RbVarps.progress, handed)
         if (BONES.all { handed and it.bit != 0 }) {
             runQuestSection(npc, dialogue, "Finishing up")
-            statAdvance(stats.cooking, XP * xpMods.get(player, stats.cooking))
-            statAdvance(stats.prayer, XP * xpMods.get(player, stats.prayer))
-            completeQuest(RAG_AND_BONE_MAN_I)
+            completeQuest(RAG_AND_BONE_MAN_I) // Rewards come from the reward hook.
         } else {
             runQuestSection(npc, dialogue, "Handing in some bones")
         }

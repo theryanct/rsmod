@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -58,6 +59,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(RagAndBoneManII::class.java, "rag_and_bone_man_2") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(RAG_AND_BONE_MAN_II) {
+            statAdvance(stats.prayer, PRAYER_XP * xpMods.get(player, stats.prayer))
+        }
         with(QuestTalk) {
             register(npcTypes, RbNpcs.odd_old_man, RAG_AND_BONE_MAN_II, wants = { wants() }) { talkOldMan(it) }
         }
@@ -131,8 +136,7 @@ constructor(
         if (helm) invAddOrDrop(objRepo, Rb2Objs.helm)
         if (sack) invAddOrDrop(objRepo, Rb2Objs.bonesack)
         if (!helm && !sack) invAddOrDrop(objRepo, Rb2Objs.helm)
-        statAdvance(stats.prayer, PRAYER_XP * xpMods.get(player, stats.prayer))
-        completeQuest(RAG_AND_BONE_MAN_II)
+        completeQuest(RAG_AND_BONE_MAN_II) // Prayer xp from the reward hook; the item pick stays here.
     }
 
     private fun ProtectedAccess.potBone(bone: Rb2Bone) {

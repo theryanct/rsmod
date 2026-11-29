@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -97,6 +98,12 @@ constructor(
     private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(FAIRYTALE_I) {
+            statAdvance(stats.farming, 3500.0 * xpMods.get(player, stats.farming))
+            statAdvance(stats.attack, 2000.0 * xpMods.get(player, stats.attack))
+            statAdvance(stats.magic, 1000.0 * xpMods.get(player, stats.magic))
+        }
         with(QuestTalk) {
             register(npcTypes, FtNpcs.martin, FAIRYTALE_I, wants = { state < GODFATHER }) {
                 talkMartin(it)
@@ -563,10 +570,7 @@ constructor(
     private suspend fun ProtectedAccess.finish(npc: Npc) {
         runQuestSection(npc, dialogue, "Returning to the Fairy Godfather")
         invDel(inv, FtObjs.queen_secateurs)
-        statAdvance(stats.farming, 3500.0 * xpMods.get(player, stats.farming))
-        statAdvance(stats.attack, 2000.0 * xpMods.get(player, stats.attack))
-        statAdvance(stats.magic, 1000.0 * xpMods.get(player, stats.magic))
-        completeQuest(FAIRYTALE_I)
+        completeQuest(FAIRYTALE_I) // Rewards come from the reward hook.
     }
 
     companion object {

@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -81,6 +82,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(PLAGUE_CITY) {
+            invAddOrDrop(objRepo, PcObjs.scroll)
+            statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
+        }
         onNpcOpLabel(npcTypes, PcNpcs.edmond, "Talk-to") { talkEdmond(it) }
         onNpcOpLabel(npcTypes, PcNpcs.alrena, "Talk-to") { talkAlrena(it) }
         onOpNpcU(PcNpcs.alrena, PcObjs.dwellberries) { talkAlrena(it.npc) }
@@ -208,9 +214,7 @@ constructor(
                 mes("Edmond pulls the grill off the pipe.")
             }
             FREED -> {
-                invAddOrDrop(objRepo, PcObjs.scroll)
-                statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
-                completeQuest(PLAGUE_CITY)
+                completeQuest(PLAGUE_CITY) // Rewards come from the reward hook.
             }
         }
     }

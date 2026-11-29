@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -120,6 +121,13 @@ constructor(
     private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(ICTHLARINS_LITTLE_HELPER) {
+            statAdvance(stats.thieving, REWARD_THIEVING_XP * xpMods.get(player, stats.thieving))
+            statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
+            statAdvance(stats.woodcutting, REWARD_XP * xpMods.get(player, stats.woodcutting))
+            invAddOrDrop(objRepo, IlhObjs.catspeak)
+        }
         // The wanderer is an op-less multinpc base: its clicks arrive on the base.
         onOpNpc1(IlhNpcs.wanderer) { talkWanderer(it.npc) }
         onOpNpcU(IlhNpcs.wanderer, IlhObjs.tinderbox) { talkWanderer(it.npc) }
@@ -372,11 +380,7 @@ constructor(
     }
 
     private fun ProtectedAccess.finishQuest() {
-        statAdvance(stats.thieving, REWARD_THIEVING_XP * xpMods.get(player, stats.thieving))
-        statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
-        statAdvance(stats.woodcutting, REWARD_XP * xpMods.get(player, stats.woodcutting))
-        invAddOrDrop(objRepo, IlhObjs.catspeak)
-        completeQuest(ICTHLARINS_LITTLE_HELPER)
+        completeQuest(ICTHLARINS_LITTLE_HELPER) // Rewards come from the reward hook.
     }
 
     /* The High Priest (ceremony chamber) */

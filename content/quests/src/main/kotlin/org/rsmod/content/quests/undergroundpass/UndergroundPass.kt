@@ -27,6 +27,7 @@ import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -109,6 +110,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(UNDERGROUND_PASS) {
+            statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
+            statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
+        }
         with(QuestTalk) {
             // Tagged: the start and the finish stay offered while Biohazard / Making History want him.
             default(npcTypes, UpNpcs.lathas_vis, UNDERGROUND_PASS, wants = { state == 0 || state == IBAN_DEAD }) {
@@ -312,9 +318,7 @@ constructor(
             val count = invTotal(inv, obj)
             if (count > 0) invDel(inv, obj, count)
         }
-        statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
-        statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
-        completeQuest(UNDERGROUND_PASS)
+        completeQuest(UNDERGROUND_PASS) // Rewards come from the reward hook.
     }
 
     /* Koftik */

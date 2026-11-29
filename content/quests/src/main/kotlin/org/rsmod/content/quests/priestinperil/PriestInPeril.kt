@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -73,6 +74,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(PRIEST_IN_PERIL) {
+            invAddOrDrop(objRepo, PipObjs.wolfbane)
+            statAdvance(stats.prayer, REWARD_XP * xpMods.get(player, stats.prayer))
+        }
         // A quest entry, not only the default: the default runs only when no quest wants Roald,
         // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
         // Wanted only where Roald moves the quest (the start, the dead-dog report): five other
@@ -425,9 +431,7 @@ constructor(
 
     private suspend fun ProtectedAccess.finishEssence(npc: Npc) {
         runQuestSection(npc, dialogue, "Giving Drezel the last of the essence")
-        invAddOrDrop(objRepo, PipObjs.wolfbane)
-        statAdvance(stats.prayer, REWARD_XP * xpMods.get(player, stats.prayer))
-        completeQuest(PRIEST_IN_PERIL)
+        completeQuest(PRIEST_IN_PERIL) // Rewards come from the reward hook.
     }
 
     private suspend fun ProtectedAccess.passBarrier(barrier: BoundLocInfo) {

@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -81,6 +82,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(TEMPLE_OF_THE_EYE) {
+            give(TeObjs.medium_pouch)
+            statAdvance(stats.runecrafting, 5000.0 * xpMods.get(player, stats.runecrafting))
+        }
         with(QuestTalk) {
             register(npcTypes, TeNpcs.persten_alkharid, TEMPLE_OF_THE_EYE, wants = { state <= INCANTATION }) {
                 talkPersten(it)
@@ -414,9 +420,7 @@ constructor(
         }
         telejump(TOWER_BASEMENT)
         runQuestSection(null, dialogue, "Sedridor cutscene", speakers = speakers)
-        give(TeObjs.medium_pouch)
-        statAdvance(stats.runecrafting, 5000.0 * xpMods.get(player, stats.runecrafting))
-        completeQuest(TEMPLE_OF_THE_EYE)
+        completeQuest(TEMPLE_OF_THE_EYE) // Rewards come from the reward hook.
     }
 
     companion object {

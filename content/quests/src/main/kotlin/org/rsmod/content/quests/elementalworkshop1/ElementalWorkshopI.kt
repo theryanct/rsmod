@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.elementalworkshop2.Ew2Workbench
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -72,6 +73,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ElementalWorkshopI::class.java, "elemental_workshop_1") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(ELEMENTAL_WORKSHOP_I) {
+            statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
+            statAdvance(stats.smithing, REWARD_XP * xpMods.get(player, stats.smithing))
+        }
         onLocOpLabel(locTypes, EwLocs.bookcase, "Search") { searchBookcase() }
         onOpHeld1(EwObjs.book) { readBook() }
         onOpHeld1(EwObjs.slashed_book) { readBook() }
@@ -364,9 +370,7 @@ constructor(
         mes("Following the instructions in the book, you make an elemental shield.")
         if (started && !player.isQuestComplete(ELEMENTAL_WORKSHOP_I)) {
             setFlag(EwVarBits.finished, 1)
-            statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
-            statAdvance(stats.smithing, REWARD_XP * xpMods.get(player, stats.smithing))
-            completeQuest(ELEMENTAL_WORKSHOP_I)
+            completeQuest(ELEMENTAL_WORKSHOP_I) // Rewards come from the reward hook.
         }
     }
 

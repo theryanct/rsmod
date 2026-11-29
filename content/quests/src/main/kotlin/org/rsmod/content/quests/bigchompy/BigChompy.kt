@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -85,6 +86,12 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(BIG_CHOMPY) {
+            statAdvance(stats.fletching, FLETCHING_XP * xpMods.get(player, stats.fletching))
+            statAdvance(stats.cooking, COOKING_XP * xpMods.get(player, stats.cooking))
+            statAdvance(stats.ranged, RANGED_XP * xpMods.get(player, stats.ranged))
+        }
         with(QuestTalk) {
             for (rantz in BcNpcs.rantzes) {
                 register(npcTypes, rantz, BIG_CHOMPY, wants = { state < COMPLETE }) { talkRantz(it) }
@@ -181,10 +188,7 @@ constructor(
                 if (carries(BcObjs.seasoned_chompy)) {
                     runQuestSection(npc, dialogue, "Handing the chompy to Rantz or trying to cook another raw chompy", speakers = speakers)
                     invDel(inv, BcObjs.seasoned_chompy)
-                    statAdvance(stats.fletching, FLETCHING_XP * xpMods.get(player, stats.fletching))
-                    statAdvance(stats.cooking, COOKING_XP * xpMods.get(player, stats.cooking))
-                    statAdvance(stats.ranged, RANGED_XP * xpMods.get(player, stats.ranged))
-                    completeQuest(BIG_CHOMPY)
+                    completeQuest(BIG_CHOMPY) // Rewards come from the reward hook.
                 } else {
                     val nodes = pickDialogue(dialogue.section("Talking to Rantz again before cooking the chompy"), rantzPick())
                     startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes) }

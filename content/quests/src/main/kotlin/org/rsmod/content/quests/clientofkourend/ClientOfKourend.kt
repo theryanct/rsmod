@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -112,6 +113,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(CLIENT_OF_KOUREND) {
+            repeat(REWARD_LAMPS) { invAddOrDrop(objRepo, CokObjs.lamp) }
+            invAddOrDrop(objRepo, CokObjs.memoirs)
+        }
         with(QuestTalk) {
             forwardBase(npcTypes, CokNpcs.veos_sarim, CokNpcs.veos_visible)
             forwardBase(npcTypes, CokNpcs.veos_pisc, CokNpcs.veos_vis)
@@ -278,9 +284,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks, speakers)
         if (!talked || state >= COMPLETE) return
-        repeat(REWARD_LAMPS) { invAddOrDrop(objRepo, CokObjs.lamp) }
-        invAddOrDrop(objRepo, CokObjs.memoirs)
-        completeQuest(CLIENT_OF_KOUREND)
+        completeQuest(CLIENT_OF_KOUREND) // Rewards come from the reward hook.
     }
 
     /* The general store owners */

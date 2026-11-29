@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -66,6 +67,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(WitchsHouse::class.java, "witchs_house") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(WITCHS_HOUSE) {
+            statAdvance(stats.hitpoints, REWARD_XP * xpMods.get(player, stats.hitpoints))
+        }
         onNpcOpLabel(npcTypes, WhNpcs.boy, "Talk-to") { talkBoy(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(WhNpcs.boy, WhObjs.ball) { talkBoy(it.npc) }
@@ -135,9 +140,7 @@ constructor(
                 // The ball is handed over at the box: a closed chat still completes the quest.
                 commitOnClose({
                     if (given && state == DEFEATED) {
-                        val xp = REWARD_XP * xpMods.get(player, stats.hitpoints)
-                        statAdvance(stats.hitpoints, xp)
-                        completeQuest(WITCHS_HOUSE)
+                        completeQuest(WITCHS_HOUSE) // Rewards come from the reward hook.
                     }
                 }) {
                     runQuestSection(npc, dialogue, "Finishing up", hooks)

@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -103,6 +104,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(HEROES_QUEST) {
+            for ((stat, xp) in REWARD_XP) statAdvance(stat, xp * xpMods.get(player, stat))
+        }
         onNpcOpLabel(npcTypes, HqNpcs.achietties, "Talk-to") { talkAchietties(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         for (handIn in listOf(HqObjs.hot_feather, HqObjs.lava_eel, HqObjs.armband)) {
@@ -233,8 +238,7 @@ constructor(
         invDel(inv, HqObjs.hot_feather)
         invDel(inv, HqObjs.lava_eel)
         if (armbandWorn) invDel(worn, HqObjs.armband) else invDel(inv, HqObjs.armband)
-        for ((stat, xp) in REWARD_XP) statAdvance(stat, xp * xpMods.get(player, stat))
-        completeQuest(HEROES_QUEST)
+        completeQuest(HEROES_QUEST) // Rewards come from the reward hook.
     }
 
     private suspend fun ProtectedAccess.guildDoor(door: BoundLocInfo) {

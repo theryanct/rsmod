@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -78,6 +79,10 @@ constructor(
     private val abbotDialogue by lazy { QuestDialogue.load(ScorpionCatcher::class.java, "abbot_langley") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SCORPION_CATCHER) {
+            statAdvance(stats.strength, STRENGTH_XP * xpMods.get(player, stats.strength))
+        }
         with(QuestTalk) {
             register(npcTypes, ScNpcs.thormac, SCORPION_CATCHER, wants = { state < COMPLETE }) { talkThormac(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -133,8 +138,7 @@ constructor(
             carries(ScObjs.cage_full) -> {
                 runQuestSection(npc, dialogue, "Finishing up")
                 invDel(inv, ScObjs.cage_full)
-                statAdvance(stats.strength, STRENGTH_XP * xpMods.get(player, stats.strength))
-                completeQuest(SCORPION_CATCHER)
+                completeQuest(SCORPION_CATCHER) // Rewards come from the reward hook.
             }
             else -> {
                 runQuestSection(npc, dialogue, "Subsequent dialogue")

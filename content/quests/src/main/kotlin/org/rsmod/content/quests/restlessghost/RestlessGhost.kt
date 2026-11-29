@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -59,6 +60,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(RESTLESS_GHOST) {
+            statAdvance(stats.prayer, 1125.0 * xpMods.get(player, stats.prayer))
+        }
         // Tagged: the start stays offered while The Lost Tribe wants Father Aereck.
         with(QuestTalk) {
             default(npcTypes, RestlessGhostNpcs.aereck, RESTLESS_GHOST, wants = { state == 0 }) { talkAereck(it) }
@@ -182,8 +187,7 @@ constructor(
         invDel(inv, RestlessGhostObjs.skull)
         // The skull is in the coffin: a closed chat still completes the quest.
         commitOnClose({
-            statAdvance(stats.prayer, 1125.0 * xpMods.get(player, stats.prayer))
-            completeQuest(RESTLESS_GHOST)
+            completeQuest(RESTLESS_GHOST) // Rewards come from the reward hook.
         }) {
             runQuestSection(null, dialogue, "Putting the skull in the coffin", speakers = mapOf("Restless ghost" to RestlessGhostNpcs.ghost))
         }

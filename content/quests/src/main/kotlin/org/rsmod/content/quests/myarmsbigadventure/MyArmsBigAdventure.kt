@@ -27,6 +27,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -121,6 +122,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MY_ARMS_BIG_ADVENTURE) {
+            xp(stats.herblore, HERBLORE_XP)
+            xp(stats.farming, FARMING_XP)
+        }
         with(QuestTalk) {
             // Eadgar's Ruse owns Burntmeat's default conversation.
             register(npcTypes, MabaNpcs.burntmeat, MY_ARMS_BIG_ADVENTURE, wants = { player.isQuestComplete(EADGARS_RUSE) }) {
@@ -695,11 +701,9 @@ constructor(
             )
         talk(npc, "Talking to My Arm after talking to Burntmeat", hooks)
         if (state != REWARDED) return
-        xp(stats.herblore, HERBLORE_XP)
-        xp(stats.farming, FARMING_XP)
         // After the quest My Arm keeps the goutweed growing beside the herb patch.
         setPatch(PATCH_GROWN)
-        completeQuest(MY_ARMS_BIG_ADVENTURE)
+        completeQuest(MY_ARMS_BIG_ADVENTURE) // Rewards come from the reward hook.
     }
 
     /* The rocs */

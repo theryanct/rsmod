@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -94,6 +95,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(EADGARS_RUSE) {
+            statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
+        }
         with(QuestTalk) {
             register(npcTypes, ErNpcs.sanfew, EADGARS_RUSE, wants = { drDone() && state < COMPLETE }) {
                 talkSanfew(it)
@@ -198,8 +203,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
             state >= GIVEN && carries(ErObjs.goutweed) -> {
                 runQuestSection(npc, dialogue, "Talking to Sanfew after getting goutweed")
                 invDel(inv, ErObjs.goutweed)
-                statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
-                completeQuest(EADGARS_RUSE)
+                completeQuest(EADGARS_RUSE) // Rewards come from the reward hook.
             }
             state in SHOWN until FAKE_MAN && !hasFlag(ROBE) && !carries(ErObjs.dirty_robe) ->
                 runQuestSection(npc, dialogue, "Talking to Sanfew about the robes")

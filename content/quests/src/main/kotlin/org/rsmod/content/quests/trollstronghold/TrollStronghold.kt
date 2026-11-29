@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -86,6 +87,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(TROLL_STRONGHOLD) {
+            give(TsObjs.law_talisman)
+            statAdvance(stats.agility, AGILITY_XP * xpMods.get(player, stats.agility))
+        }
         with(QuestTalk) {
             register(npcTypes, TsNpcs.denulth, TROLL_STRONGHOLD, wants = { dpDone() && state < COMPLETE }) {
                 talkDenulth(it)
@@ -194,9 +200,7 @@ constructor(
             return
         }
         runQuestSection(npc, dialogue, "Talking to Dunstan (2)")
-        give(TsObjs.law_talisman)
-        statAdvance(stats.agility, AGILITY_XP * xpMods.get(player, stats.agility))
-        completeQuest(TROLL_STRONGHOLD)
+        completeQuest(TROLL_STRONGHOLD) // Rewards come from the reward hook.
     }
 
     /** After the quest: a replacement law talisman (Wiki: 1,000 coins; Transcript:Dunstan). */

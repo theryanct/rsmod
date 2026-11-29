@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -94,6 +95,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DRAGON_SLAYER) {
+            statAdvance(stats.strength, REWARD_XP * xpMods.get(player, stats.strength))
+            statAdvance(stats.defence, REWARD_XP * xpMods.get(player, stats.defence))
+        }
         onNpcOpLabel(npcTypes, Ds1Npcs.guildmaster, "Talk-to") { talkGuildmaster(it) }
         onNpcOpLabel(npcTypes, Ds1Npcs.oziach, "Talk-to") { talkOziach(it) }
         onNpcOpLabel(npcTypes, Ds1Npcs.oracle, "Talk-to") {
@@ -292,9 +298,7 @@ constructor(
 
     private suspend fun ProtectedAccess.finish() {
         if (state != ELVARG_DEAD) return
-        statAdvance(stats.strength, REWARD_XP * xpMods.get(player, stats.strength))
-        statAdvance(stats.defence, REWARD_XP * xpMods.get(player, stats.defence))
-        completeQuest(DRAGON_SLAYER)
+        completeQuest(DRAGON_SLAYER) // Rewards come from the reward hook.
     }
 
     /* Melzar's Maze */
