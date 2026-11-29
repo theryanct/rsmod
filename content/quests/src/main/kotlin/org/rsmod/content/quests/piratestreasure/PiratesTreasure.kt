@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -184,12 +185,16 @@ constructor(
             startDialogue(npc) { chatNpc(happy, "Arr, Matey! Found Hector's treasure yet?") }
             return
         }
-        runQuestSection(npc, dialogue, section, hooks)
-        if (tookRum || gaveKey) {
-            invAddOrDrop(objRepo, PirateObjs.chest_key)
-        }
-        if (tookRum) {
-            player.setQuestState(PIRATES_TREASURE, 2)
+        // Saved with the rum (a closed chat lost the rum, not the key or the state).
+        commitOnClose({
+            if (tookRum || gaveKey) {
+                invAddOrDrop(objRepo, PirateObjs.chest_key)
+            }
+            if (tookRum) {
+                player.setQuestState(PIRATES_TREASURE, 2)
+            }
+        }) {
+            runQuestSection(npc, dialogue, section, hooks)
         }
     }
 

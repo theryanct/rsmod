@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -215,8 +216,10 @@ constructor(
                     var teleport = false
                     invDel(inv, TeObjs.tea)
                     val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
-                    runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
-                    setState(ABYSS)
+                    // The tea is handed over above: a closed chat still saves the state.
+                    commitOnClose({ setState(ABYSS) }) {
+                        runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
+                    }
                     if (teleport) telejump(ABYSS_ARRIVAL)
                 } else {
                     runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again", invHooks())
@@ -286,10 +289,14 @@ constructor(
     private suspend fun ProtectedAccess.talkSedridor(npc: Npc) {
         when {
             state == TOWER && carries(TeObjs.incantation) -> {
+                var gave = false
                 val hooks = SimpleQuestHooks(
-                    boxes = mapOf("You give the incantation to Sedridor." to { invDel(inv, TeObjs.incantation); false })
+                    boxes = mapOf("You give the incantation to Sedridor." to { invDel(inv, TeObjs.incantation); gave = true; false })
                 )
-                runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
+                // Saved with the incantation (a closed chat lost it, not the state).
+                commitOnClose({ if (gave) setState(SEDRIDOR) }) {
+                    runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
+                }
                 setState(SEDRIDOR)
             }
             state == TOWER -> runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", invHooks())

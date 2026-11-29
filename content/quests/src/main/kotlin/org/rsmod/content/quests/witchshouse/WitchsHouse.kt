@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -205,9 +206,13 @@ constructor(
             return
         }
         invDel(inv, WhObjs.magnet)
-        runQuestSection(null, dialogue, "Using a magnet on the mouse")
-        if (mouse.isSlotAssigned) npcRepo.del(mouse, Int.MAX_VALUE)
-        setState(DOOR_UNLOCKED)
+        // The magnet is used: a closed chat still unlocks the door.
+        commitOnClose({
+            if (mouse.isSlotAssigned) npcRepo.del(mouse, Int.MAX_VALUE)
+            setState(DOOR_UNLOCKED)
+        }) {
+            runQuestSection(null, dialogue, "Using a magnet on the mouse")
+        }
     }
 
     private suspend fun ProtectedAccess.gardenDoor(door: BoundLocInfo) {

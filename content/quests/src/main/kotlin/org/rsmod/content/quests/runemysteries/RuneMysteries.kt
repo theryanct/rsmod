@@ -13,6 +13,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -156,7 +157,17 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 }
             HAS_TALISMAN -> runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
             HAS_PACKAGE -> runQuestSection(npc, dialogue, "Talking to Sedridor again", hooks)
-            HAS_NOTES -> runQuestSection(npc, dialogue, "Talking to Sedridor", hooks)
+            // Completed with the notes (a closed chat lost the notes, not the quest).
+            HAS_NOTES ->
+                commitOnClose({
+                    if (complete) {
+                        complete = false
+                        give(RuneMysteriesObjs.air_talisman)
+                        completeQuest(RUNE_MYSTERIES)
+                    }
+                }) {
+                    runQuestSection(npc, dialogue, "Talking to Sedridor", hooks)
+                }
             else ->
                 startDialogue(npc) {
                     chatNpc(happy, "Thanks to you, we have rediscovered the art of Runecrafting!")

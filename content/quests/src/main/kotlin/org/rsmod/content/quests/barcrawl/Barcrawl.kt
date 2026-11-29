@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -96,8 +97,10 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                                 }
                             ),
                     )
-                runQuestSection(npc, dialogue, "Talking to the barbarian guard", hooks)
-                if (given) setState(STARTED)
+                // Saved with the card (a closed chat kept the card, not the state).
+                commitOnClose({ if (given) setState(STARTED) }) {
+                    runQuestSection(npc, dialogue, "Talking to the barbarian guard", hooks)
+                }
             }
             state == STARTED && carries(BarObjs.card) && signed() and ALL_BARS == ALL_BARS -> {
                 val hooks =

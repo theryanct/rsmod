@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -374,9 +375,13 @@ constructor(
                         },
                     ),
             )
-        runQuestSection(npc, dialogue, "Talking to Joe (2)", hooks)
-        if (drunk) {
-            setState(JOE_DRUNK)
+        // Saved with the last beers (a closed chat lost them, not the state).
+        commitOnClose({
+            if (drunk) {
+                setState(JOE_DRUNK)
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Talking to Joe (2)", hooks)
         }
     }
 

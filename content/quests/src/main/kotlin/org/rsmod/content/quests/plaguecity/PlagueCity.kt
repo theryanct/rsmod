@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -338,9 +339,13 @@ constructor(
             return
         }
         invDel(inv, PcObjs.rope)
-        runQuestSection(null, dialogue, "Using rope on grill")
-        setVar(PcVarBits.pipe, 1)
-        setState(ROPE)
+        // The rope is tied on: a closed chat still saves it.
+        commitOnClose({
+            setVar(PcVarBits.pipe, 1)
+            setState(ROPE)
+        }) {
+            runQuestSection(null, dialogue, "Using rope on grill")
+        }
     }
 
     private suspend fun ProtectedAccess.climbPipe() {

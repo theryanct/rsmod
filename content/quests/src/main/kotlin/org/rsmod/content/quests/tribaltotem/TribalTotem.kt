@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -142,8 +143,8 @@ constructor(
             return
         }
         invDel(inv, TtObjs.label)
-        runQuestSection(null, dialogue, "Using the Address label on Cromperty's crate")
-        setState(LABELLED)
+        // The label is stuck on: a closed chat still saves it.
+        commitOnClose({ setState(LABELLED) }) { runQuestSection(null, dialogue, "Using the Address label on Cromperty's crate") }
     }
 
     private suspend fun ProtectedAccess.talkCromperty(npc: Npc) {

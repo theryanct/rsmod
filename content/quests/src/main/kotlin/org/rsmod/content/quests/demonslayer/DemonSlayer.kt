@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -276,8 +277,10 @@ constructor(
         invDel(inv, DsObjs.bucket_water)
         invAdd(inv, DsObjs.bucket)
         if (state == STARTED && player.vars[DsVarBits.drain_key] == 0) {
-            runQuestSection(null, dialogue, "Pouring water in the drain")
-            VarPlayerIntMapSetter.set(player, DsVarBits.drain_key, IN_MUD)
+            // The water is already poured: a closed chat still washes the key down.
+            commitOnClose({ VarPlayerIntMapSetter.set(player, DsVarBits.drain_key, IN_MUD) }) {
+                runQuestSection(null, dialogue, "Pouring water in the drain")
+            }
         } else {
             runQuestSection(null, dialogue, "Pouring more water down the drain")
         }

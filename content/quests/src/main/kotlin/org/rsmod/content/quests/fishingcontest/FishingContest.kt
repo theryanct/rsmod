@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -190,10 +191,14 @@ constructor(
                 }
                 invDel(inv, FcObjs.coins, ENTRY_FEE)
                 setBit(FcVarBits.paid)
-                runQuestSection(npc, dialogue, "If choosing Bonzo's pay option")
-                if (bit(FcVarBits.garlic)) {
-                    setBit(FcVarBits.stranger)
-                    mes("Your fishing competition spot is now beside the pipes.")
+                // Paid above: a closed chat still moves the stranger off the pipes.
+                commitOnClose({
+                    if (bit(FcVarBits.garlic)) {
+                        setBit(FcVarBits.stranger)
+                        mes("Your fishing competition spot is now beside the pipes.")
+                    }
+                }) {
+                    runQuestSection(npc, dialogue, "If choosing Bonzo's pay option")
                 }
             }
         }
