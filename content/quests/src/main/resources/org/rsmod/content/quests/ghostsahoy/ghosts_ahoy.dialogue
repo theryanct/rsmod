@@ -92,7 +92,7 @@
 2	select	Select an option
 2	option	Do you know where this woman can be found?
 3	line	Player	Do you know where this woman can be found?
-3	line	Velorina	I have a vision of a small wooden shack, the land it was built on the unholy soil of Morytania. I sense the sea is very close, and that there are loomsSupposed to be loom castles to the west and the east.
+3	line	Velorina	I have a vision of a small wooden shack, the land it was built on the unholy soil of Morytania. I sense the sea is very close, and that there are looms castles to the west and the east.
 3	action	end
 2	option	If it was such a long time ago, won't she be dead already?
 3	line	Player	If it was such a long time ago, won't she be dead already?
@@ -564,7 +564,7 @@
 2	line	Gravingas	Come on - you haven't even started yet! You need 10 more signatures.
 2	action	end
 1	cond	If the player has one signature:
-2	line	Gravingas	Well, that's a start I supposeno full stop You need [#] more signatures.
+2	line	Gravingas	Well, that's a start I suppose You need [#] more signatures.
 2	action	end}
 1	cond	If the player has 4-6 signatures:
 2	line	Gravingas	Not doing bad I see! You need 6 more signatures.

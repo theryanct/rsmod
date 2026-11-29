@@ -158,7 +158,7 @@
 1	option	Is there anyone else worth talking to around here?
 2	action	above
 1	option	Ok, thanks
-2	line	Player	Ok, thanksNo period.
+2	line	Player	Ok, thanks
 2	action	end
 0	section	Killing shades
 1	box	That's one Shade!
