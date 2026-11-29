@@ -1268,7 +1268,17 @@ class PlaythroughRunner(
             ),
             Pause("levelup", interfaces.levelup_display, components.levelup_continue, -1),
             Pause("chatmenu", interfaces.chatmenu, components.chatmenu_pbutton, 1, menu = true),
+            skillMultiPause,
         )
+
+    /**
+     * A skill's "How many do you wish to make?" chatbox (skillmulti, e.g. Herblore's potions): the
+     * first product, quantity 1 (the resume's sub is the quantity).
+     */
+    private val skillMultiPause: Pause by lazy {
+        val first = org.rsmod.game.ui.Component(PlaythroughNames.component("skillmulti:a"))
+        Pause("skillmulti", deps.interfaceTypes[first], deps.componentTypes[first], 1)
+    }
 
     private fun openDialogue(): Pause? {
         val known = pauses().firstOrNull { player.ui.containsModal(it.interf) }

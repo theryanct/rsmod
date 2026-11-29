@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
+import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
@@ -247,6 +248,15 @@ class RequirementsTest {
                     skill("construction", 34),
                     skill("thieving", 15),
                 ),
+        )
+
+    @Test
+    fun GameTestState.`fairytale ii`() =
+        check(
+            FairytaleIIPlaythroughTest::class,
+            "fairytale ii playthrough",
+            start = listOf(quest(FAIRYTALE_I)),
+            later = listOf(skill("thieving", 40), skill("farming", 49), skill("herblore", 57)),
         )
 
     @Test

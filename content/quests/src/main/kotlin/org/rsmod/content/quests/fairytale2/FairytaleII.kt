@@ -75,8 +75,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   plane (CKP, 2-5 minutes after you arrive, Farming 49, the certificate needed until the quest
  *   is done); goraks on DIR drop gorak claws. Herblore's own recipes make the potion (57). 75
  *   Nuff after visiting both planes (optional).
- * - 80 a dose used on the Queen; the scene plays, then the lamp: 100 (no room: 90, talk to her
- *   again). Rewards: 2 QP, 3,500 Herblore, 2,500 Thieving, an antique lamp (2,500 XP, skill 30+),
+ * - A dose used on the Queen: the scene plays, then the lamp: 100 (no room: 90, talk to her
+ *   again; she stands by her stretcher at 80-90). Rewards: 2 QP, 3,500 Herblore, 2,500 Thieving, an antique lamp (2,500 XP, skill 30+),
  *   fairy ring access.
  *
  * Simplified (authored): no grotto cutscene (taking the certificate counts), the Godfather's
@@ -135,7 +135,7 @@ constructor(
             register(npcTypes, Ft2Npcs.advisor, FAIRYTALE_II, wants = { state >= MET_NUFF }) { talkAdvisor(it) }
             forwardBase(npcTypes, Ft2Npcs.queen_multi2, Ft2Npcs.queen2)
             forwardBase(npcTypes, Ft2Npcs.queen_multi3, Ft2Npcs.queen2)
-            register(npcTypes, Ft2Npcs.queen2, FAIRYTALE_II, wants = { state in CURED until COMPLETE }) {
+            register(npcTypes, Ft2Npcs.queen2, FAIRYTALE_II, wants = { state == LAMP_OWED }) {
                 talkQueen(it)
             }
             forwardBase(npcTypes, Ft2Npcs.fairy_multi, Ft2Npcs.fairy)
@@ -403,7 +403,7 @@ constructor(
     /* The hideout */
 
     /** The hideout's Fairy Nuff (her grotto spawn is a multinpc that hides from 20). */
-    private fun ProtectedAccess.wantsNuff(): Boolean = state in PERMISSION until CURED
+    private fun ProtectedAccess.wantsNuff(): Boolean = state in PERMISSION until LAMP_OWED
 
     private suspend fun ProtectedAccess.talkNuff(npc: Npc) {
         when {
@@ -625,37 +625,35 @@ constructor(
     /* The cure */
 
     private suspend fun ProtectedAccess.useEssence(dose: ObjType) {
-        if (state !in SECATEURS_GIVEN until CURED) {
-            if (state in MET_NUFF until SECATEURS_GIVEN) {
-                // Wiki: without the secateurs given back the dose is lost and she sleeps on.
-                drinkDose(dose)
-                // authored: the Wiki gives the outcome, not the message
-                mes("The potion has no effect on the sleeping queen.")
-            }
+        if (state in MET_NUFF until SECATEURS_GIVEN) {
+            // Wiki: without the secateurs given back the dose is lost and she sleeps on.
+            drinkDose(dose)
+            // authored: the Wiki gives the outcome, not the message
+            mes("The potion has no effect on the sleeping queen.")
             return
         }
-        drinkDose(dose)
-        setState(CURED)
-        cureScene()
+        if (state in SECATEURS_GIVEN until LAMP_OWED) cureScene(dose)
     }
 
     private fun ProtectedAccess.drinkDose(dose: ObjType) {
+        if (!carries(dose)) return
         val index = ESSENCE.indexOfFirst { it().id == dose.id }
         invDel(inv, dose)
         invAdd(inv, if (index == ESSENCE.lastIndex) Ft2Objs.vial else ESSENCE[index + 1]())
     }
 
     private suspend fun ProtectedAccess.talkQueen(npc: Npc) {
-        if (state == CURED) {
-            cureScene(npc)
-            return
-        }
         // authored: the transcript only records the lamp on the first try
         startDialogue(npc) { chatNpc(neutral, "Ah, ${player.displayName}. Do you have room for my thanks now?") }
         giveLamp()
     }
 
-    private suspend fun ProtectedAccess.cureScene(npc: Npc? = null) {
+    /**
+     * The Queen wakes. The dose and the outcome commit together at the lamp (or at "no room"):
+     * a scene closed before then leaves the dose and the stage as they were (authored: in OSRS the
+     * dose goes as the scene starts), so using the potion again replays it.
+     */
+    private suspend fun ProtectedAccess.cureScene(dose: ObjType) {
         var lamp = false
         var noRoom = false
         val hooks =
@@ -675,8 +673,14 @@ constructor(
                         }
                     ),
             )
-        commitOnClose({ if (lamp) finish() else if (noRoom && state == CURED) setState(LAMP_OWED) }) {
-            runQuestSection(npc, dialogue, "After using the magic essence potion on the Fairy Queen", hooks, speakers)
+        val commit: ProtectedAccess.() -> Unit = {
+            if ((lamp || noRoom) && state in SECATEURS_GIVEN until LAMP_OWED && carries(dose)) {
+                drinkDose(dose)
+                if (lamp) finish() else setState(LAMP_OWED)
+            }
+        }
+        commitOnClose(commit) {
+            runQuestSection(null, dialogue, "After using the magic essence potion on the Fairy Queen", hooks, speakers)
         }
     }
 
@@ -707,7 +711,6 @@ constructor(
         const val SECATEURS = 50
         const val SECATEURS_GIVEN = 70
         const val INGREDIENTS = 75
-        const val CURED = 80
         const val LAMP_OWED = 90
         const val COMPLETE = 100
 
