@@ -890,7 +890,7 @@ class PlaythroughRunner(
 
     private fun useOnLoc(step: PlaythroughStep.UseOnLoc) {
         val loc = locFor(step.loc, step.near, step.radius)
-        useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt)
+        useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
     }
 
     private fun useOnEachLoc(step: PlaythroughStep.UseOnEachLoc) {
@@ -913,11 +913,17 @@ class PlaythroughRunner(
         options: List<String>,
         expectDialogue: Boolean,
         closeAt: CloseAt?,
+        from: CoordGrid? = null,
     ) {
         val (objType, slot) = heldSlot(obj)
         val type = scope.locTypes[loc]
         val hasTrigger = locUBound(loc, type, objType)
-        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        if (from != null) {
+            with(scope) { player.teleport(from) }
+            scope.advance()
+        } else {
+            approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        }
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
         drive(options, expectDialogue, closeAt = closeAt) {

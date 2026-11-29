@@ -170,6 +170,8 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val closeAt: CloseAt? = null,
+        /** Stand on exactly this tile instead (an item used from a distance through an ap trigger). */
+        val from: CoordGrid? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $loc${closeAt.suffix()}"
@@ -553,9 +555,10 @@ class PlaythroughBuilder {
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
         closeAt: CloseAt? = null,
+        from: CoordGrid? = null,
     ) {
         steps +=
-            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt)
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from)
     }
 
     fun useOnEachLoc(
