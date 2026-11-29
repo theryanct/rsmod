@@ -139,6 +139,10 @@ class ShadesOfMorttonPlaythroughTest {
         runPlaythrough(
             playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
                 forceState(ShadesOfMortton.REPAIRED)
+                // The broken altar into the test world first (the map holds it, but the runner
+                // only copies a loc in when a step targets it by its own name), so the temple's
+                // altar changes (broken -> unlit -> lit) land on it.
+                placeLoc("templefire_altar_nofire_broken", at = ALTAR)
                 setLevel("crafting", 20)
                 setLevel("firemaking", 5)
                 give("hammer")
