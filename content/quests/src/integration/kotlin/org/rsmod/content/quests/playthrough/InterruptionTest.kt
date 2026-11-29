@@ -45,6 +45,7 @@ class InterruptionTest {
 
     @Test fun GameTestState.`spirit of adventure`() = sweep(SpiritOfAdventurePlaythroughTest::class)
 
+    @Test fun GameTestState.`swan song`() = sweep(SwanSongPlaythroughTest::class)
     @Test fun GameTestState.`tale of the righteous`() = sweep(TaleOfTheRighteousPlaythroughTest::class)
 
     @Test fun GameTestState.`tears of guthix`() = sweep(TearsOfGuthixPlaythroughTest::class)

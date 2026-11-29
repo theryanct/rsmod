@@ -3076,3 +3076,23 @@ coords = '1_24_59_40_44'
 [[spawn]]
 npc = 'trobin_arceuus'
 coords = '1_24_59_40_44'
+
+# Swan Song: Herman Caranos outside the colony (multinpc base: the Wise Old Man from stage 30),
+# at the quest's dbrow startcoord by the tunnel.
+[[spawn]]
+npc = 'swan_multioutside'
+coords = '0_36_57_41_2'
+
+# Swan Song: the Wise Old Man in Herman's office (multinpc base, shown at stages 65-180).
+[[spawn]]
+npc = 'swan_wom_office'
+coords = '0_36_57_51_32'
+
+# Swan Song: the two capeless Master Crafters in the Crafting Guild (the youngest by the door).
+[[spawn]]
+npc = 'master_crafter_2'
+coords = '0_45_51_51_21'
+
+[[spawn]]
+npc = 'master_crafter_3'
+coords = '0_45_51_52_23'

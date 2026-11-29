@@ -106,6 +106,7 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_THE_MOGRES
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
+import org.rsmod.content.quests.swansong.SwanSong.Companion.SWAN_SONG
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
@@ -248,6 +249,7 @@ public object BuiltQuests {
             TAI_BWO_WANNAI_TRIO,
             SLUG_MENACE,
             SPIRITS_OF_THE_ELID,
+            SWAN_SONG,
             TALE_OF_THE_RIGHTEOUS,
             TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,

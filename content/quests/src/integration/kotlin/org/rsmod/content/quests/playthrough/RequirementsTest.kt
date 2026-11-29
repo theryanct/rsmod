@@ -11,8 +11,10 @@ import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -160,6 +162,23 @@ class RequirementsTest {
             TaleOfTheRighteousPlaythroughTest::class,
             "tale of the righteous playthrough",
             start = listOf(quest(CLIENT_OF_KOUREND), skill("strength", 16), skill("mining", 10)),
+        )
+
+    @Test
+    fun GameTestState.`swan song`() =
+        check(
+            SwanSongPlaythroughTest::class,
+            "swan song playthrough",
+            start = listOf(quest(ONE_SMALL_FAVOUR), quest(gardenOfTranquillity()), qp(100)),
+            later =
+                listOf(
+                    skill("magic", 66),
+                    skill("cooking", 62),
+                    skill("fishing", 62),
+                    skill("smithing", 45),
+                    skill("firemaking", 42),
+                    skill("crafting", 40),
+                ),
         )
 
     @Test
@@ -326,6 +345,9 @@ class RequirementsTest {
     private fun quest(quest: QuestDef) = Req.Quest(quest)
 
     private fun qp(points: Int) = Req.Qp(points)
+
+    /** `GARDEN_OF_TRANQUILLITY` is internal to the quests module; the registry has it by name. */
+    private fun gardenOfTranquillity(): QuestDef = BuiltQuests.all.single { it.name == "Garden of Tranquillity" }
 
     /**
      * Runs the variants for one quest: all at (started), each [start] requirement one below

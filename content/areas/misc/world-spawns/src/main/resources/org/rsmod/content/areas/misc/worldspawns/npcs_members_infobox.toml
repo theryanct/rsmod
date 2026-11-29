@@ -4312,9 +4312,9 @@ coords = '0_36_57_39_54'
 npc = 'swan_fishingspot'
 coords = '0_36_57_45_54'
 
-# Herman Caranos
+# Herman Caranos (his office; the start one outside is quest-spawned: swan_multioutside)
 [[spawn]]
-npc = 'swan_multioutside'
+npc = 'swan_herman'
 coords = '0_36_57_50_33'
 
 # Fishing spot (Piscatoris Fishing Colony)

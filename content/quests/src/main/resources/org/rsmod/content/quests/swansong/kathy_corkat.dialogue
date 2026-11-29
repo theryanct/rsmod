@@ -1,0 +1,68 @@
+# Generated from the OSRS Wiki page "Transcript:Kathy Corkat" by tools/quests/transcript_to_dialogue.py
+0	section	Before completion of Swan Song
+0	section	Standard dialogue near Eagles' Peak
+1	line	Kathy Corkat	Oh dear, oh dear, oh dear...
+1	line	Player	Oh dear?
+1	line	Kathy Corkat	It's terrible!
+1	line	Player	What's terrible?
+1	line	Kathy Corkat	Oh, never mind, dearie. What can I do for you?
+1	select	What would you like to say?
+1	option	Can you take me downstream in your boat?
+2	line	Player	Can you take me downstream in your boat?
+2	line	Kathy Corkat	Ooh, it's dangerous up there at the moment!
+2	select	What would you like to say?
+2	option	I'm not afraid - let's go!
+3	line	Player	I'm not afraid - let's go!
+3	line	Kathy Corkat	It's dangerous up there for me too, dearie.
+3	line	Player	Would it help if I gave you some money?
+3	line	Kathy Corkat	Ooh, that's better! I'll take you up north for 50 shiny coins.
+3	select	Select an Option
+3	option	Alright, I'll pay.
+4	line	Player	Alright, I'll pay.
+4	box	Kathy Corkat rows you down the river to the sea...
+3	option	Not a chance!
+4	line	Player	Not a chance!
+4	line	Kathy Corkat	Then you can find your own way north, dearie!
+4	action	end
+2	option	Dangerous? Nah, forget it!
+3	line	Player	Dangerous? Nah, forget it!
+3	action	end
+1	option	I don't think I want anything, thanks.
+2	line	Player	I don't think I want anything, thanks.
+2	line	Kathy Corkat	Everybody wants something, dearie!
+2	line	Player	Huh? Oh, forget it!
+2	action	end
+0	section	Standard dialogue near Piscatoris Fishing Colony
+1	line	Kathy Corkat	I'll be glad to get away from this place, dearie! Fancy a lift up the river?
+1	select	What would you like to say?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	box	Kathy Corkat rows you up the river...
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	After completion of Swan Song
+0	section	Standard dialogue near Eagles' Peak
+1	line	Kathy Corkat	Hello dearie. Heading up north to the Fishing Colony, are we?
+1	select	What would you like to say?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	box	Kathy Corkat rows you down the river to the sea...
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Standard dialogue near Piscatoris Fishing Colony
+1	line	Kathy Corkat	Are ye wantin' a lift up the river, dearie?
+1	select	What would you like to say?
+1	option	Why don't you row right into the Colony?
+2	line	Player	Why don't you row right into the Colony? It'd make it much easier to get in there.
+2	line	Kathy Corkat	Oh, Franklin doesn't like it if I take my boat too close. He says I'll damage the nets and scare the fish. But were you wanting a lift up to the river?
+2	action	initial
+1	option	Yes please.
+2	line	Player	Yes please.
+2	box	Kathy Corkat rows you up the river...
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
