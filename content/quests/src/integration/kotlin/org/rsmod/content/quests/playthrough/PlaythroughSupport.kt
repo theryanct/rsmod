@@ -15,6 +15,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.server.shared.module.SymbolModule
 
@@ -36,6 +37,7 @@ constructor(
     val protectedAccess: ProtectedAccessLauncher,
     val npcList: NpcList,
     val collision: CollisionFlagMap,
+    val varBitTypes: VarBitTypeList,
 )
 
 /** Sym name -> id, read from the same `.sym` files the server resolves `find()` with. */
@@ -49,6 +51,9 @@ object PlaythroughNames {
     fun loc(name: String): Int = mapping.locs[name] ?: error("No loc sym named '$name'.")
 
     fun obj(name: String): Int = mapping.objs[name] ?: error("No obj sym named '$name'.")
+
+    fun varbit(name: String): Int =
+        mapping.varbits[name] ?: error("No varbit sym named '$name'.")
 }
 
 /**

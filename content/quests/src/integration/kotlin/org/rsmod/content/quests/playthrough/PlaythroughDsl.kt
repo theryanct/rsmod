@@ -125,6 +125,28 @@ sealed class PlaythroughStep {
             get() = "$op $obj (inventory)"
     }
 
+    /**
+     * Clicks [op] on [npc] like [NpcOp], answers [closeAfter] dialogue pages (menus pick from
+     * [options]), then closes the dialogue as the client's close button does (`CloseModal` ->
+     * `ifClose`). The step passes once the player is idle and no dialogue reopens.
+     */
+    class Interrupt(
+        val npc: String,
+        val op: String,
+        val at: CoordGrid?,
+        val options: List<String>,
+        val closeAfter: Int,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $npc, close after $closeAfter page(s)"
+    }
+
+    /** Sets [varbit] to [value]: progress a skill tracks outside the quest (e.g. catches). */
+    class SetVarbit(val varbit: String, val value: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set varbit $varbit = $value"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
         override val desc: String
@@ -144,6 +166,11 @@ sealed class PlaythroughStep {
     class ExpectCarrying(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect carrying $count x $obj"
+    }
+
+    class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect not carrying $obj"
     }
 }
 
@@ -232,6 +259,24 @@ class PlaythroughBuilder {
         heldOp(obj, "Wear|Wield|Equip")
     }
 
+    /**
+     * "Talk-to" [npc], answer [closeAfter] pages, then close the dialogue mid-chat (the
+     * interruption case: a re-talk afterwards must lose no items and not stall).
+     */
+    fun talkAndClose(
+        npc: String,
+        closeAfter: Int,
+        options: List<String> = emptyList(),
+        at: CoordGrid? = null,
+    ) {
+        steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter)
+    }
+
+    /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
+    fun setVarbit(varbit: String, value: Int) {
+        steps += PlaythroughStep.SetVarbit(varbit, value)
+    }
+
     fun kill(npc: String, at: CoordGrid? = null) {
         steps += PlaythroughStep.Kill(npc, at)
     }
@@ -246,6 +291,11 @@ class PlaythroughBuilder {
 
     fun expectCarrying(obj: String, count: Int = 1) {
         steps += PlaythroughStep.ExpectCarrying(obj, count)
+    }
+
+    /** Asserts none of [obj] is in the inventory (a hand-in took it). */
+    fun expectNotCarrying(obj: String) {
+        steps += PlaythroughStep.ExpectNotCarrying(obj)
     }
 
     private companion object {
