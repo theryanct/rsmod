@@ -54,6 +54,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.loc.LocLayerConstants
 import org.simmetrics.metrics.StringMetrics
 
+private const val TELE_USAGE =
+    "Use as ::tele x,z[,plane] (ex: 2841,4829,0) or ::tele level mx mz [lx lz] (ex: 0 50 50 0 0)"
+
 class AdminCommands
 @Inject
 constructor(
@@ -81,7 +84,7 @@ constructor(
         onCommand("reset", "Reset all stats", ::reset)
         onCommand("mypos", "Get current coordinates", ::mypos)
         onCommand("tele", "Teleport to coordgrid", ::tele) {
-            invalidArgs = "Use as ::tele level mx mz lx lz (ex: 0 50 50 0 0)"
+            invalidArgs = TELE_USAGE
         }
         onCommand("telezone", "Teleport to zone key", ::teleZone) {
             invalidArgs = "Use as ::telezone zoneX zoneY level (ex: 400 400 0)"
@@ -146,15 +149,35 @@ constructor(
             player.mes("  BuildArea(${player.buildArea})")
         }
 
+    /**
+     * `::tele x,z[,plane]` / `::tele x z [plane]` (absolute, e.g. 2841,4829,0: detected by x or z
+     * over 1000), or `::tele level mx mz [lx lz]` / `0_50_50_21_18` (map square + local).
+     */
     private fun tele(cheat: Cheat) =
         with(cheat) {
-            val args = if (args.size == 1) args[0].split(",") else args
-            val level = args[0].toInt()
-            val mx = args[1].toInt()
-            val mz = args[2].toInt()
-            val lx = args.getOrNull(3)?.toInt() ?: 0
-            val lz = args.getOrNull(4)?.toInt() ?: 0
-            val coords = CoordGrid(level, mx, mz, lx, lz)
+            val raw = if (args.size == 1) args[0].split(',', '_') else args
+            val parts = raw.map { it.trim() }.filter { it.isNotEmpty() }
+            val nums = parts.map { it.toIntOrNull() }
+            if (nums.isEmpty() || nums.any { it == null } || nums.size > 5) {
+                player.mes(TELE_USAGE)
+                return@with
+            }
+            val n = nums.filterNotNull()
+            val absolute = n.size in 2..3 && (n[0] > 1000 || n[1] > 1000)
+            val coords =
+                runCatching {
+                    if (absolute) {
+                        CoordGrid(n[0], n[1], n.getOrElse(2) { 0 })
+                    } else if (n.size >= 3) {
+                        CoordGrid(n[0], n[1], n[2], n.getOrElse(3) { 0 }, n.getOrElse(4) { 0 })
+                    } else {
+                        null
+                    }
+                }.getOrNull()
+            if (coords == null || coords.level !in 0..3) {
+                player.mes(TELE_USAGE)
+                return@with
+            }
             protectedAccess.launch(player) {
                 player.mes("Teleported to $coords.")
                 telejump(coords)
