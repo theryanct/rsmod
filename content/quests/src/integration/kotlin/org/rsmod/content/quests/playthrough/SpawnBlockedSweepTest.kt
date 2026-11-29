@@ -8,11 +8,12 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 import org.rsmod.server.shared.module.SymbolModule
 
 /**
  * Regression (skilling runners, 2026-11-29: Aretha inside the Soul Altar, Captain Bleemadge inside
- * his glider, so neither could be talked to): no toml npc spawn may stand on a tile a loc blocks.
+ * his glider, so neither could be talked to): no toml npc spawn may stand on a loc tile with no free neighbour that can reach it.
  * Each hit names the nearest walkable tile so the fix is one coords edit (check it against the
  * Wiki map before using it).
  */
@@ -22,6 +23,7 @@ class SpawnBlockedSweepTest {
     fun GameTestState.`no npc spawns inside a loc`() = runBasicGameTest {
         val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val spawns = spawns()
+        var onLoc = 0
         check(spawns.isNotEmpty()) { "No npc spawns read under $repoRoot" }
         val blocked =
             spawns
@@ -32,13 +34,17 @@ class SpawnBlockedSweepTest {
                     val inside =
                         (0 until size).any { dx -> (0 until size).any { dz -> blocked(spawn.x + dx, spawn.z + dz, spawn.level) } }
                     if (!inside) return@mapNotNull null
+                    onLoc++
+                    // Standing on a counter/decor tile is fine while a neighbour can still talk to
+                    // it; only a spawn nobody can reach is a bug (Aretha in the altar).
+                    if (talkable(spawn.x, spawn.z, spawn.level, size)) return@mapNotNull null
                     val free = nearestFree(spawn.x, spawn.z, spawn.level, size)
                     "${spawn.file}\t${spawn.npc}\t${spawn.coords}\t" +
                         "flags=0x%08x".format(collision[spawn.x, spawn.z, spawn.level].toLong() and 0xffffffffL) +
                         "\tnearest_free=" + (free?.let { (x, z) -> coordsOf(spawn.level, x, z) } ?: "none")
                 }
                 .sorted()
-        println("SPAWN-BLOCKED ${blocked.size}\n" + blocked.joinToString("\n"))
+        println("SPAWN-BLOCKED ${blocked.size} (on a loc tile: $onLoc)\n" + blocked.joinToString("\n"))
         check(blocked.isEmpty()) {
             "Npc spawns inside a loc (${blocked.size}; file, npc, coords, flags, nearest free):\n" +
                 blocked.joinToString("\n")
@@ -48,6 +54,30 @@ class SpawnBlockedSweepTest {
     /** A loc on the tile (not plain BLOCK_WALK: fishing spots and the like stand on water). */
     private fun GameTestState.blocked(x: Int, z: Int, level: Int): Boolean =
         (collision[x, z, level] and CollisionFlag.LOC) != 0
+
+    /** Some free tile beside the footprint (no corners) from which the npc reach check passes. */
+    private fun GameTestState.talkable(x: Int, z: Int, level: Int, size: Int): Boolean {
+        val ring =
+            (0 until size).flatMap { i ->
+                listOf(x + i to z - 1, x + i to z + size, x - 1 to z + i, x + size to z + i)
+            }
+        return ring.any { (tx, tz) ->
+            collision.isZoneAllocated(tx, tz, level) &&
+                (collision[tx, tz, level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0 &&
+                ReachStrategy.reached(
+                    flags = collision,
+                    level = level,
+                    srcX = tx,
+                    srcZ = tz,
+                    destX = x,
+                    destZ = z,
+                    destWidth = size,
+                    destLength = size,
+                    srcSize = 1,
+                    locShape = -2,
+                )
+        }
+    }
 
     private fun GameTestState.nearestFree(x: Int, z: Int, level: Int, size: Int): Pair<Int, Int>? {
         for (r in 1..MAX_RELOCATE) {
