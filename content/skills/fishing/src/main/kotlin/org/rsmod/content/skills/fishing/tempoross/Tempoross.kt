@@ -136,7 +136,7 @@ constructor(
 
         onPlayerSoftTimer(TemporossTimers.tick) { tick(player) }
         onPlayerLogout { abandon(player) }
-        onPlayerLogin { abandon(player) }
+        onPlayerLogin { loginCheck(player) }
     }
 
     /* Binding helpers (ops located by label; skip ops another script already owns). */
@@ -264,6 +264,7 @@ constructor(
         }
         val game = Game(region)
         games[player.uid.packed] = game
+        VarPlayerIntMapSetter.set(player, TemporossVarps.in_game, 1)
         spawn(game)
         telejump(game.at(TemporossMap.ARRIVAL))
         ifOpenOverlay(TemporossInterfaces.hud)
@@ -320,6 +321,7 @@ constructor(
     }
 
     private fun cleanup(player: Player) {
+        clearGameItems(player)
         val game = games.remove(player.uid.packed) ?: return
         for (npc in game.npcs.toList()) despawn(npc, game)
         // Put changed locs back so a reused region slot starts clean.
@@ -335,13 +337,45 @@ constructor(
         player.clearSoftTimer(TemporossTimers.tick)
     }
 
-    /** Logout/login inside a game: drop it and put the player back on the Unkah dock. */
+    /**
+     * Wiki: harpoonfish can't leave the cove. Removed (with the in-game marker) on every way out:
+     * the boat, forfeit, logout, death or a teleport (the loop notices the player left the instance).
+     */
+    private fun clearGameItems(player: Player) {
+        val inv = player.inv
+        for (slot in inv.indices) {
+            val id = inv[slot]?.id ?: continue
+            if (id == TemporossObjs.raw_harpoonfish.id || id == TemporossObjs.cooked_harpoonfish.id) inv[slot] = null
+        }
+        if (player.vars[TemporossVarps.in_game] != 0) VarPlayerIntMapSetter.set(player, TemporossVarps.in_game, 0)
+    }
+
+    /** Logout inside a game: drop it and put the player back on the Unkah dock. */
     private fun abandon(player: Player) {
-        val inCove = games.containsKey(player.uid.packed)
+        val inCove = games.containsKey(player.uid.packed) || player.vars[TemporossVarps.in_game] != 0
         cleanup(player)
         if (player.vars[TemporossVarBits.tethered] != 0) VarPlayerIntMapSetter.set(player, TemporossVarBits.tethered, 0)
         // Only move players we own; other instances (e.g. a house) handle their own players.
         if (inCove && RegionRegistry.inWorkingArea(player.coords)) player.coords = TemporossMap.UNKAH_DOCK
+    }
+
+    /**
+     * Login: a save taken mid-game (autosave, then a crash) still has the in-game marker and the
+     * instance coords, whose region no longer exists. Back to the Unkah dock, not the generic
+     * stranded-in-an-instance fallback (Lumbridge), whichever login handler runs first.
+     */
+    private fun loginCheck(player: Player) {
+        val wasInGame = player.vars[TemporossVarps.in_game] != 0
+        cleanup(player)
+        if (player.vars[TemporossVarBits.tethered] != 0) VarPlayerIntMapSetter.set(player, TemporossVarBits.tethered, 0)
+        if (wasInGame) PathingEntityCommon.teleport(player, collision, TemporossMap.UNKAH_DOCK)
+    }
+
+    /** Died or teleported out of the instance: the game ends without the boat. */
+    @OptIn(InternalApi::class)
+    private fun leftCove(player: Player) {
+        cleanup(player)
+        launcher.launchLenient(player) { ifCloseSub(TemporossInterfaces.hud) }
     }
 
     private fun ProtectedAccess.forfeit() {
@@ -366,6 +400,10 @@ constructor(
         val game = player.game()
         if (game == null) {
             player.clearSoftTimer(TemporossTimers.tick)
+            return
+        }
+        if (!game.inside(player.coords)) {
+            leftCove(player)
             return
         }
         game.ticks += TemporossTuning.LOOP_TICKS
