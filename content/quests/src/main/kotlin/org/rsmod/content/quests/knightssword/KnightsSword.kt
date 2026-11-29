@@ -9,6 +9,7 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -64,6 +65,13 @@ constructor(
         onNpcOpLabel(npcTypes, KnightsSwordNpcs.squire, "Talk-to") { talkSquire(it) }
         // Thurgo's Talk-to goes through QuestTalk so The Giant Dwarf can add its axe branch.
         with(QuestTalk) { default(npcTypes, KnightsSwordNpcs.thurgo) { talkThurgo(it) } }
+        // Using the quest items on them is the same as talking (Ryan, b81: Portrait on Thurgo did
+        // nothing). The pie, the portrait and the ore/bars are what Thurgo's talk checks for.
+        for (obj in KnightsSwordObjs.forThurgo) {
+            onOpNpcU(KnightsSwordNpcs.thurgo, obj) { talkThurgo(it.npc) }
+        }
+        onOpNpcU(KnightsSwordNpcs.squire, KnightsSwordObjs.sword) { talkSquire(it.npc) }
+        onOpNpcU(KnightsSwordNpcs.squire, KnightsSwordObjs.portrait) { talkSquire(it.npc) }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_shut, "Open") { openCupboard(it) }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_open, "Search") { searchCupboard() }
         onLocOpLabel(locTypes, KnightsSwordLocs.cupboard_open, "Shut") { shutCupboard(it) }
@@ -343,6 +351,7 @@ internal object KnightsSwordObjs : ObjReferences() {
     val blurite_ore = find("blurite_ore")
     val iron_bar = find("iron_bar")
     val sword = find("faladian_sword")
+    val forThurgo = listOf(redberry_pie, portrait, blurite_ore, iron_bar)
 }
 
 internal object KnightsSwordVarps : VarpReferences() {
