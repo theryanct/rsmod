@@ -91,8 +91,10 @@ constructor(
         AlchemyHooks.override { access, obj, _ -> alchemyAnswer(access, obj) }
         onEvent<GameLifecycle.LateCycle> { tick() }
         onPlayerLogout {
-            // The 2024 change: logging out keeps your progress, so the coins are deposited.
-            MtaAlchemy.settle(player, bankOf(player), random.of(100), takeItems = false)
+            // The 2024 change: logging out keeps your progress, so the coins are deposited. Items
+            // stay only if you log out inside the room (e.g. not after a pending teleport out).
+            val stay = MtaAlchemy.inRoom(player.coords)
+            MtaAlchemy.settle(player, bankOf(player), random.of(100), takeItems = !stay)
             inside -= player
             pending -= player
             MtaAlchemy.hudClosed(player)
