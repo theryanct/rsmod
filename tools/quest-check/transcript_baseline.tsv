@@ -227,10 +227,3 @@ unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .
 unassigned	barbariantraining	barbariantraining/BarbarianTraining.kt	option (no .dialogue)	You think so?
 unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	chatNpc	Who are you? I've got salvage to sort, if you don't mind.
 unassigned	spiritofadventure	spiritofadventure/SpiritOfAdventure.kt	mesbox	The ghost is trying to say something, but you can't understand her.
-world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	There you go, dearie.
-world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	What can I help you with, dearie?
-world	Prince Ali Rescue	aggie/Aggie.kt	chatNpc	You don't have what I need for that, dearie.
-world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make blue dye for me? (2 woad leaves, 5 coins)
-world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make red dye for me? (3 redberries, 5 coins)
-world	Prince Ali Rescue	aggie/Aggie.kt	option	Can you make yellow dye for me? (2 onions, 5 coins)
-world	Prince Ali Rescue	aggie/Aggie.kt	option	Never mind.
