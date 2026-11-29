@@ -196,8 +196,18 @@ constructor(
                         }
                     // Take into account that any tile that has this bit flag will cause locs below
                     // it to "visually" go one level down.
+                    // A level-0 tile can carry its own LINK_BELOW flag while level 1 above it does
+                    // not (Agility Pyramid ground steps at 3354,2831,0). The client only shifts by
+                    // the tile above, so it shows that loc on level 0; it used to be dropped here.
+                    // A level-0 loc under a real bridge (level 1 flagged) is still dropped.
+                    val ownLevel0Flag =
+                        loc.level == 0 &&
+                            (tileAboveFlags and MapTileSimpleDefinition.LINK_BELOW) == 0
                     val visualLevel =
-                        if ((resolvedTileFlags and MapTileSimpleDefinition.LINK_BELOW) != 0) {
+                        if (
+                            (resolvedTileFlags and MapTileSimpleDefinition.LINK_BELOW) != 0 &&
+                                !ownLevel0Flag
+                        ) {
                             loc.level - 1
                         } else {
                             loc.level
