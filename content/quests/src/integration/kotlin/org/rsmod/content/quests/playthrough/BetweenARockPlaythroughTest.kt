@@ -175,11 +175,12 @@ class BetweenARockPlaythroughTest {
     private fun GameTestState.runWithRequirements(playthrough: Playthrough) {
         resetQuestTalk()
         val mapLocs = realMapLocs()
-        val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
+        val realCollision = realCollision()
+        val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
             complete(DWARF_CANNON)
             complete(FISHING_CONTEST)
-            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+            PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
         }
     }
 

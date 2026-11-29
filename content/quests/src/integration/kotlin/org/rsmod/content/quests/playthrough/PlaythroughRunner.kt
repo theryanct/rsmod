@@ -31,7 +31,12 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import kotlin.reflect.KClass
+import org.rsmod.content.generic.locs.doors.DoorFallback
 import org.rsmod.content.generic.locs.doors.DoorScript
+import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.content.generic.locs.transports.TransportFallback
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.content.generic.locs.doors.DoubleDoorScript
 import org.rsmod.content.generic.locs.gate.PicketGate
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
@@ -85,8 +90,9 @@ internal val INV_U_BRIDGES =
     )
 
 /**
- * Strict mode's bound door / gate / ladder / stairs scripts (the generic fallbacks are global
- * interceptors the booted server already registered, so they are not loaded again).
+ * Strict mode's door / gate / ladder / stairs / transport scripts, as the live server has them.
+ * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; each strict run
+ * removes the ones its scope added ([StrictInterceptors]).
  */
 internal val STRICT_LOC_SCRIPTS =
     listOf(
@@ -96,7 +102,17 @@ internal val STRICT_LOC_SCRIPTS =
         LadderScript::class,
         DungeonLadderScript::class,
         SpiralStaircaseScript::class,
+        DoorFallback::class,
+        LadderFallback::class,
+        TransportFallback::class,
     )
+
+/** [STRICT_LOC_SCRIPTS] in strict mode, else none (for wrappers that build their own scope). */
+internal fun strictLocScripts(): List<KClass<out PluginScript>> {
+    if (!PlaythroughMode.strict) return emptyList()
+    StrictInterceptors.capture()
+    return STRICT_LOC_SCRIPTS
+}
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
 private val HELD_BUTTON_OPS =
@@ -117,8 +133,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     val realCollision = realCollision()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
-    val strictScripts = if (PlaythroughMode.strict) STRICT_LOC_SCRIPTS else emptyList()
-    val scripts = (playthrough.scripts + INV_U_BRIDGES + strictScripts).toSet().toTypedArray()
+    val scripts = (playthrough.scripts + INV_U_BRIDGES + strictLocScripts()).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
         PlaythroughTypes.varps = deps.varpTypes
@@ -197,6 +212,14 @@ class PlaythroughRunner(
     private var lenientRedo = false
 
     fun run() {
+        try {
+            runSteps()
+        } finally {
+            if (strict) StrictInterceptors.restore()
+        }
+    }
+
+    private fun runSteps() {
         PlaythroughMode.capture?.let {
             it += playthrough
             return

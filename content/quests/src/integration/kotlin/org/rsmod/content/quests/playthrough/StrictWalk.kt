@@ -569,6 +569,38 @@ internal class StrictWalker(
 }
 
 /**
+ * The global op-interceptor lists before the first strict scope registered its fallbacks
+ * (DoorFallback, LadderFallback, TransportFallback): [restore] after each strict playthrough drops
+ * the ones its scope added, so no interceptor outlives its test world (reflection, test-only).
+ */
+internal object StrictInterceptors {
+    private val baseline = HashMap<String, List<Any?>>()
+
+    fun capture() {
+        if (baseline.isNotEmpty()) return
+        for (name in FIELDS) list(name)?.let { baseline[name] = ArrayList(it) }
+    }
+
+    fun restore() {
+        for ((name, items) in baseline) {
+            val list = list(name) ?: continue
+            list.retainAll(items.toSet())
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun list(name: String): MutableList<Any?>? =
+        runCatching {
+            val f = Class.forName(OWNER).getDeclaredField(name)
+            f.isAccessible = true
+            f.get(null) as MutableList<Any?>
+        }.getOrNull()
+
+    private const val OWNER = "org.rsmod.api.player.interact.OpInterceptors"
+    private val FIELDS = listOf("npcOps", "locOps")
+}
+
+/**
  * Test-scoped listener for the gameplay-problems lines (GameplayLog's NOTHING / UNHANDLED,
  * PlayerInteractionProcessor's REACH_REFUSED, NoopDetector's NOOP, Player/NpcScriptErrors'
  * SCRIPT_ERROR): a logback appender on ROOT and on the `gameplay` logger (forced to INFO while

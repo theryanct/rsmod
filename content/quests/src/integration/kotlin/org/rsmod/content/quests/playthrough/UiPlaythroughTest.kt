@@ -637,10 +637,11 @@ class UiPlaythroughTest {
         val mapLocs = realMapLocs()
         // The runner's inv_items -> OpU bridges: without them every use-on step was "Nothing
         // interesting happens" (WotW's knife on Lan).
-        val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
+        val realCollision = realCollision()
+        val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
             setup()
-            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+            PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
         }
     }
 

@@ -115,6 +115,7 @@ class StrictQuestReportTest {
         return when {
             e !is PlaythroughFailure -> "CRASH"
             "not world-spawned" in message -> "NPC_SPAWN"
+            "can't reach that" in message -> "REACH_REFUSED"
             "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
             "dialogue never opened" in message -> "NO_DIALOGUE"
             "option" in message -> "OPTIONS"
