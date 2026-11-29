@@ -6,6 +6,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -64,6 +65,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val registry: FollowerRegistry,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MudfootsBigAdventure::class.java, "mudfoots_big_adventure") }
 
@@ -240,11 +242,21 @@ constructor(
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
         followers[player.uid.packed] = npc
+        registry.register(player, npc) { respawnFollower(it) }
     }
 
     private fun removeFollower(player: Player) {
         val npc = followers.remove(player.uid.packed) ?: return
+        registry.unregister(player, npc)
         if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+    }
+
+    /** Call follower after Mudfoot left the world (his lifetime ran out) while still following. */
+    private fun respawnFollower(player: Player): Npc? {
+        val old = followers[player.uid.packed] ?: return null
+        if (old.isSlotAssigned) return null
+        spawnFollower(player)
+        return followers[player.uid.packed]
     }
 
     /* The outlaws */
