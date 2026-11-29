@@ -107,7 +107,8 @@ class HazeelCultPlaythroughTest {
                     options = listOf("Yes."),
                     radius = 10,
                 )
-                locOp("carnilleanshutchest_normal", "Search", near = hiddenRoom, radius = 10)
+                // The chest is on the top floor (real map 2571,3269 L2).
+                locOp("carnilleanshutchest_normal", "Search", near = CoordGrid(2571, 3269, 2), radius = 3)
                 expectState(6)
                 expectCarrying("hazeel_scroll")
                 expectNotCarrying("carnilleanchestkey")
