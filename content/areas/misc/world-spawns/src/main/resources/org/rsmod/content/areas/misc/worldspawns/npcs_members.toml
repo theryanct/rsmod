@@ -42885,31 +42885,31 @@ npc = 'feud_desert_snake'
 coords = '0_52_46_0_8'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_10_2'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_10_6'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_14_14'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_16_6'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_18_1'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_18_10'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_19_17'
 
 [[spawn]]
@@ -42917,43 +42917,43 @@ npc = 'magic_carpet_monkey'
 coords = '0_52_46_22_56'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_23_17'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_24_7'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_1'
+npc = 'feud_arabian_guard2_multi'
 coords = '0_52_46_26_43'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_2'
+npc = 'feud_arabian_guard_multi'
 coords = '0_52_46_26_50'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_1'
+npc = 'feud_arabian_guard2_multi'
 coords = '0_52_46_26_56'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_2'
+npc = 'feud_arabian_guard_multi'
 coords = '0_52_46_29_57'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_1'
+npc = 'feud_arabian_guard2_multi'
 coords = '0_52_46_32_55'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_2'
+npc = 'feud_arabian_guard_multi'
 coords = '0_52_46_33_59'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_1'
+npc = 'feud_arabian_guard2_multi'
 coords = '0_52_46_34_44'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_2'
+npc = 'feud_arabian_guard_multi'
 coords = '0_52_46_39_53'
 
 [[spawn]]
@@ -42965,11 +42965,11 @@ npc = 'feud_desert_snake_outside'
 coords = '0_52_46_3_17'
 
 [[spawn]]
-npc = 'feud_arabian_guard2_1'
+npc = 'feud_arabian_guard2_multi'
 coords = '0_52_46_43_40'
 
 [[spawn]]
-npc = 'feud_egyptian_doorman_2'
+npc = 'feud_egyptian_doorman_multi'
 coords = '0_52_46_5_8'
 
 [[spawn]]
@@ -54794,59 +54794,59 @@ coords = '3_58_51_30_53'
 
 # The Feud: Pollnivneach villagers (Wiki LocLine) and the two gang leaders (Wiki maps).
 [[spawn]]
-npc = 'feud_villager_1_1'
+npc = 'feud_villager_multi_1'
 coords = '0_52_46_34_31'
 
 [[spawn]]
-npc = 'feud_villager_2_1'
+npc = 'feud_villager_multi_2'
 coords = '0_52_46_30_25'
 
 [[spawn]]
-npc = 'feud_villager_3_1'
+npc = 'feud_villager_multi_3'
 coords = '0_52_46_27_5'
 
 [[spawn]]
-npc = 'feud_villager_1_1'
+npc = 'feud_villager_multi_1'
 coords = '0_52_46_33_25'
 
 [[spawn]]
-npc = 'feud_villager_2_1'
+npc = 'feud_villager_multi_2'
 coords = '0_52_46_35_19'
 
 [[spawn]]
-npc = 'feud_villager_3_1'
+npc = 'feud_villager_multi_3'
 coords = '0_52_46_27_13'
 
 [[spawn]]
-npc = 'feud_villager_1_1'
+npc = 'feud_villager_multi_1'
 coords = '0_52_46_14_10'
 
 [[spawn]]
-npc = 'feud_villager_2_1'
+npc = 'feud_villager_multi_2'
 coords = '0_52_46_37_47'
 
 [[spawn]]
-npc = 'feud_villager_3_1'
+npc = 'feud_villager_multi_3'
 coords = '0_52_46_39_39'
 
 [[spawn]]
-npc = 'feud_villager_1_1'
+npc = 'feud_villager_multi_1'
 coords = '0_52_46_31_31'
 
 [[spawn]]
-npc = 'feud_villager_2_1'
+npc = 'feud_villager_multi_2'
 coords = '0_52_46_33_23'
 
 [[spawn]]
-npc = 'feud_villager_3_1'
+npc = 'feud_villager_multi_3'
 coords = '0_52_46_21_10'
 
 [[spawn]]
-npc = 'feud_villager_1_1'
+npc = 'feud_villager_multi_1'
 coords = '1_52_46_39_47'
 
 [[spawn]]
-npc = 'feud_villager_2_1'
+npc = 'feud_villager_multi_2'
 coords = '2_52_46_28_40'
 
 [[spawn]]

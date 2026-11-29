@@ -4133,7 +4133,7 @@ npc = 'fortressguard_01'
 coords = '0_47_54_0_61'
 
 [[spawn]]
-npc = 'fortressguard_01'
+npc = 'fortressguard_02'
 coords = '0_47_54_10_60'
 
 [[spawn]]
@@ -4221,7 +4221,7 @@ npc = 'fortressguard_01'
 coords = '0_47_54_5_59'
 
 [[spawn]]
-npc = 'fortressguard_01'
+npc = 'fortressguard_03'
 coords = '0_47_54_7_58'
 
 [[spawn]]
@@ -4233,7 +4233,7 @@ npc = 'aggressive_black_knight_f'
 coords = '0_47_54_8_60'
 
 [[spawn]]
-npc = 'fortressguard_01'
+npc = 'fortressguard_04'
 coords = '0_47_54_9_58'
 
 [[spawn]]
