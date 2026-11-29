@@ -14,6 +14,9 @@ from the visible type, death from the base type), and npc names content code fin
            skeleton: ERROR (any npc, in scope or not).
   default  an in-scope npc with an Attack op and no attack_anim / death_anim gets the human
            defaults (human_unarmedpunch / human_death): ERROR on a non-human rig.
+  length   a death_anim whose server tick duration is outside 1..17 (keyframe-only seqs are 0;
+           a delay over 32767 goes negative in SeqType's ShortArray): ERROR, NpcDeath would
+           throw and the npc never dies (Swan Song sea troll queen, 2026-11-29).
 Out-of-scope npcs with wrong-rig defaults are only counted. Seqs with no frames and no keyframe
 set are WARN; npcs with no ready/walk seq are skipped (nothing to compare against).
 
@@ -29,7 +32,7 @@ Usage: python3 -I tools/quest-check/npc_anim_skeletons.py [--fix] [--cache DIR] 
 Writes .data/quest-check/npc_anim_skeletons.tsv. Last line:
   npc-anim-skeletons: E errors, W warns    (exit 1 when E > 0)
 """
-import argparse, os, re, sys
+import argparse, math, os, re, sys
 from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -51,6 +54,7 @@ ROLE = {
 STOP = {"ready", "walk", "stand", "idle", "run", "turn", "left", "right", "back", "update", "npc",
         "anim", "loop", "new", "rework", "version", "the"}
 UNRESOLVED = "unresolved: no role seq on this skeleton"
+MAX_DEATH_TICKS = 17  # ~10 s
 
 
 def read_sym(path):
@@ -64,8 +68,36 @@ def read_sym(path):
 def words(s): return {w for w in re.split(r"[_\d\s()'.-]+", s.lower()) if len(w) >= 3} - STOP
 
 
+def seq_delays(d):
+    """A seq's frame delays (opcode 1), [] for a keyframe-only ("maya") seq."""
+    b = cache_dump.Buf(d)
+    while True:
+        op = b.u8()
+        if op == 0: return []
+        if op == 1: return [b.u16() for _ in range(b.u16())]
+        if op in (2, 6, 7): b.u16()
+        elif op == 3: b.p += b.u8()
+        elif op in (5, 8, 9, 10, 11, 16): b.u8()
+        elif op == 12: b.p += 4 * b.u8()
+        elif op == 13 or op == 15: b.p += 4
+        elif op == 14: b.p += 8 * b.u16()
+        elif op == 17: b.p += b.u8()
+        elif op == 18: b.string()
+        elif op not in (4, 19): return []
+
+
+def server_ticks(delays):
+    """SeqType.tickDuration as the server computes it: delays are read into a ShortArray, so a
+    delay over 32767 (a "hold" frame, e.g. 34464) turns negative and is NOT dropped as > 30."""
+    v = [x - 0x10000 if x > 0x7FFF else x for x in delays]
+    while v and v[-1] > 30: v.pop()
+    buf = 5 if len(v) != len(delays) else 0
+    return math.ceil((sum(v) + buf) * 20 / 600)
+
+
 def decode(cache_dir):
-    """seq id -> (kind, skeleton); npc id -> (display, ready, walk, ops, multinpc children)."""
+    """seq id -> (kind, skeleton, server ticks); npc id -> (display, ready, walk, ops, multinpc
+    children, examine)."""
     c = Cache(cache_dir)
     frames, keys = {}, {}
 
@@ -85,7 +117,7 @@ def decode(cache_dir):
             return ("error", -3)
         return ("none", -1)
 
-    seqs = {sid: skeleton(*cache_dump.decode_seq(d))
+    seqs = {sid: skeleton(*cache_dump.decode_seq(d)) + (server_ticks(seq_delays(d)),)
             for sid, d in c.group_files(cache_dump.CONFIG, cache_dump.SEQ_GROUP).items()}
     npcs = {}
     for nid, d in c.group_files(cache_dump.CONFIG, cache_dump.NPC_GROUP).items():
@@ -124,7 +156,7 @@ def main():
     npc_ids = {v: k for k, v in npc_names.items()}
     seqs, npcs = decode(a.cache)
     by_skel = defaultdict(list)
-    for sid, (_, sk) in seqs.items():
+    for sid, (_, sk, _) in seqs.items():
         if sk >= 0 and sid in seq_names: by_skel[sk].append(sid)
     human = seqs[seq_ids["human_unarmedpunch"]][1]
 
@@ -151,9 +183,16 @@ def main():
     for kid, ps in parents.items():
         for p in ps: relatives[p].add(kid); relatives[kid].add(p)
 
+    def death_ok(sid):
+        """NpcDeath delays by the seq's server tick duration: it must be 1..MAX_DEATH_TICKS (0 or
+        negative throws in StandardNpcAccess.delay, so the npc never dies)."""
+        return 1 <= seqs.get(sid, ("", -1, 0))[2] <= MAX_DEATH_TICKS
+
     def pick(npc, field, skel, ready, walk):
         pool = [s for s in by_skel.get(skel, []) if ROLE[field].search(seq_names[s])
                 and (field == "death_anim" or not ROLE["death_anim"].search(seq_names[s]))]
+        if field == "death_anim":
+            pool = [s for s in pool if death_ok(s)]
         if field == "defend_anim":  # "_hit" seqs that are attacks are not blocks
             pool = [s for s in pool if not ROLE["attack_anim"].search(seq_names[s])]
         if not pool: return None
@@ -191,13 +230,15 @@ def main():
                 sid = seq_ids[DEFAULTS[field]]
             else:
                 continue
-            kind, sk = seqs.get(sid, ("missing", -1))
+            kind, sk, ticks = seqs.get(sid, ("missing", -1, 0))
             if skel < 0:
                 counts["no_ref_skeleton"] += 1; continue
             if kind == "none":
                 rows.append((npc, field, "WARN", "seq has no frames", seq_names.get(sid, sid), "", "")); warns += 1
                 continue
-            if sk == skel or (not explicit and skel == human):
+            bad_len = field == "death_anim" and not death_ok(sid)
+            if bad_len: counts["death_bad_length"] += 1
+            if (sk == skel or (not explicit and skel == human)) and not bad_len:
                 counts["ok"] += 1; continue
             if not explicit and not in_scope:
                 counts["default_out_of_scope"] += 1; continue
@@ -215,7 +256,8 @@ def main():
             level = "FIXED" if a.fix and action != UNRESOLVED else "ERROR"
             if level == "ERROR": errors += 1
             rows.append((npc, field, level, "config" if explicit else "default",
-                         f"{seq_names.get(sid, sid)} (skel {sk})", f"{seq_names.get(ref, ref)} (skel {skel})", action))
+                         f"{seq_names.get(sid, sid)} (skel {sk}, {ticks} ticks)",
+                         f"{seq_names.get(ref, ref)} (skel {skel})", action))
         if fixed_here and "defend_anim" not in have:
             new = pick(npc, "defend_anim", skel, ready, walk)
             if new is not None:

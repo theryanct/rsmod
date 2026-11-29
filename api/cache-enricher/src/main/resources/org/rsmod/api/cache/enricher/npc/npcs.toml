@@ -3752,7 +3752,7 @@ defend_anim = 5032
 npc = 'myarm_giant_roc'
 examine = 'A very, very large mountain-dwelling bird.'
 attack_anim = 5023
-death_anim = 5027
+death_anim = 5033
 defend_anim = 5026
 
 [[config]]
@@ -3907,7 +3907,6 @@ examine = 'A mounted lancer.'
 [[config]]
 npc = 'contact_locust_bow'
 examine = 'A mounted archer.'
-death_anim = 5449
 attack_anim = 5451
 defend_anim = 5448
 
@@ -13119,7 +13118,6 @@ examine = "Does what too many people aren't interested in doing."
 [[config]]
 npc = 'dog_stray'
 examine = 'A mangy mutt.'
-death_anim = 4775
 attack_anim = 4776
 defend_anim = 4774
 
@@ -19163,7 +19161,7 @@ examine = 'This will not be so easy.'
 npc = 'swan_seatroll_queen'
 examine = 'The mother of all sea trolls!'
 attack_anim = 3991
-death_anim = 3993
+death_anim = 13244
 defend_anim = 3990
 
 [[config]]
@@ -49547,7 +49545,6 @@ slayer_req = 62
 [[config]]
 npc = 'pmoon_sulphur_nagua'
 examine = 'Brittle, rocky skin hiding pockets of volatile explosive sulphur.'
-death_anim = 11569
 attack_anim = 11530
 slayer_req = 48
 
@@ -52265,14 +52262,12 @@ examine = 'The heir to the throne of Varlamore, going undercover.'
 [[config]]
 npc = 'vmq3_ruins_frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
-death_anim = 11569
 attack_anim = 11530
 slayer_req = 48
 
 [[config]]
 npc = 'frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
-death_anim = 11569
 attack_anim = 11530
 slayer_req = 48
 
@@ -54523,7 +54518,6 @@ examine = 'A portable teleporter.'
 [[config]]
 npc = 'earth_nagua'
 examine = 'Strong, sharp and dangerous.'
-death_anim = 12295
 attack_anim = 12291
 slayer_req = 48
 
@@ -55821,7 +55815,6 @@ defend_anim = 6538
 [[config]]
 npc = 'dogq_dog_stray'
 attack_anim = 4776
-death_anim = 4775
 defend_anim = 4774
 
 [[config]]
@@ -55960,17 +55953,14 @@ defend_anim = 13636
 [[config]]
 npc = 'slayer_gryphon_1'
 attack_anim = 12551
-death_anim = 12556
 
 [[config]]
 npc = 'slayer_gryphon_2'
 attack_anim = 12551
-death_anim = 12556
 
 [[config]]
 npc = 'slayer_lava_strykewyrm'
 attack_anim = 13654
-death_anim = 13652
 
 [[config]]
 npc = 'tob_male_orator_vis'
@@ -56059,24 +56049,19 @@ defend_anim = 6375
 [[config]]
 npc = 'venator'
 attack_anim = 14046
-death_anim = 14045
 
 [[config]]
 npc = 'venator_2'
 attack_anim = 14046
-death_anim = 14045
 
 [[config]]
 npc = 'venator_3'
 attack_anim = 14046
-death_anim = 14045
 
 [[config]]
 npc = 'venator_4'
 attack_anim = 14046
-death_anim = 14045
 
 [[config]]
 npc = 'venator_5'
 attack_anim = 14046
-death_anim = 14045
