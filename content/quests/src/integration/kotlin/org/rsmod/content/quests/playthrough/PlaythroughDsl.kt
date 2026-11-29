@@ -168,6 +168,12 @@ sealed class PlaythroughStep {
             get() = "kill $npc"
     }
 
+    /** Sends resume_pausebutton on [component] (sym name) with [sub], as a client script does. */
+    class PauseButton(val component: String, val sub: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "pause button $component sub $sub"
+    }
+
     class ExpectState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
@@ -309,6 +315,10 @@ class PlaythroughBuilder {
 
     fun kill(npc: String, at: CoordGrid? = null) {
         steps += PlaythroughStep.Kill(npc, at)
+    }
+
+    fun pauseButton(component: String, sub: Int) {
+        steps += PlaythroughStep.PauseButton(component, sub)
     }
 
     fun expectState(state: Int) {
