@@ -153,9 +153,10 @@ class SharedNpcTalkTest {
      *   also start Q (a "Start the ... quest?" menu / "... is started." action in it, or a path
      *   that moves Q's state); at complete the section must be Q's post-quest one
      *   ("Post-quest", "... after the quest", "After completing <Q>").
-     * offered != expected fails, except at complete, where only offered-without-post-quest fails
-     * (post-quest dialogue that isn't offered is noted). A Talk-to that runs nothing (no entry
-     * wanted, no default) fails too. A quest whose conversation opens no transcript section at
+     * Offered without expected fails (over-match). Not offered fails only for a start npc at 0
+     * (its section has the start menu/action); other under-matches are noted ("maybe hidden"),
+     * since a forced handler's fallback branch plays some section at any state. A Talk-to that
+     * runs nothing (no entry wanted, no QuestTalk default anywhere) fails too. A quest whose conversation opens no transcript section at
      * any state is SKIP (hand-written: audited by reading). A 4-entry menu that drops Q is noted.
      *
      * Baseline `shared-npc-menu-baseline.txt` (npc<TAB>quest  # PENDING <owner>), shrink-only as
@@ -273,13 +274,15 @@ class SharedNpcTalkTest {
                     }
                 if (own.isNotEmpty()) anySection = true
                 val post = own.filter { (d, title) -> isPostQuest(quest, d, title) }
-                val stage = own.filter { it !in post && !isSmallTalk(it.second) }
-                val signal = stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) }
-                // No start menu/action in the transcript: does a deeper path start it?
+                // A lost-item reclaim ("... after losing the map") is stage dialogue too.
+                val stage = own.filter { (it !in post || LOST.containsMatchIn(it.second.lowercase())) && !isSmallTalk(it.second) }
+                // Proof this npc starts Q: a "Start the Q quest?" menu / "Q is started." action.
+                val signal = state == 0 && stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) }
+                // Leniency for an offered start without those nodes: a path that moves Q off 0.
                 val starts =
-                    state == 0 &&
-                        stage.isNotEmpty() &&
-                        (signal || walk.moved || walkForced(npc, quest, START_PATHS, restore).moved)
+                    signal ||
+                        (state == 0 && offered && stage.isNotEmpty() &&
+                            (walk.moved || walkForced(npc, quest, START_PATHS, restore).moved))
                 val expected =
                     when {
                         state == 0 -> starts
@@ -295,10 +298,11 @@ class SharedNpcTalkTest {
                     state >= quest.complete && own.isNotEmpty() && own.all { GATE.containsMatchIn(it.second.lowercase()) } ->
                         notes += "$state: offered behind a gate ($seen)"
                     offered -> problems += "$state: offered, nothing for it ($seen)"
-                    // Hidden counts only with proof the npc has this stage: it starts Q, or a path
-                    // moves Q on. A forced handler's fallback section alone isn't (Arhein's
-                    // "After submitting the weather report" at every One Small Favour state).
-                    state == 0 || walk.moved -> problems += "$state: hidden, has '$seen'"
+                    // Hidden counts only with proof (a start npc at 0). A forced handler's fallback
+                    // section isn't proof (Arhein's "After submitting the weather report" at every
+                    // One Small Favour state), nor a moved state (the Goblin Generals' handler sets
+                    // Lost Tribe's state whatever it was).
+                    signal -> problems += "$state: hidden, has '$seen'"
                     else -> notes += "$state: maybe hidden ('$seen')"
                 }
             }
@@ -497,6 +501,7 @@ class SharedNpcTalkTest {
 
         /** An item-gate section: what the npc says next needs an item the probe doesn't carry. */
         val GATE = Regex("^without|without (a|an|the) |after losing")
+        val LOST = Regex("after losing")
         val POST_NAMED = Regex("after (finishing|completing|having completed|the completion of|completion of) (.+)")
 
         /** Option paths walked per default per state to find one that moves the quest. */

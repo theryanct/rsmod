@@ -123,7 +123,7 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             // Eadgar's Ruse owns Burntmeat's default conversation.
-            register(npcTypes, MabaNpcs.burntmeat, MY_ARMS_BIG_ADVENTURE, wants = { player.isQuestComplete(EADGARS_RUSE) }) {
+            register(npcTypes, MabaNpcs.burntmeat, MY_ARMS_BIG_ADVENTURE, wants = { player.isQuestComplete(EADGARS_RUSE) && state < COMPLETE }) {
                 talkBurntmeat(it)
             }
             // Companions owns the roof My Arm's default (post-quest companion) conversation.
