@@ -1,6 +1,9 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import java.io.File
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -13,7 +16,11 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestRewardLines
 import org.rsmod.content.quests.framework.QuestRewardLines.Reward
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.QuestCommands
 import org.rsmod.content.quests.framework.grantQuest
+import org.rsmod.content.quests.monksfriend.MonksFriend
+import org.rsmod.content.quests.porcine.PorcineOfInterest
+import org.rsmod.game.cheat.CheatCommandMap
 
 /**
  * Every built quest's completion rewards come from [QuestRewards] (ui's Tower of Life fix, scaled
@@ -99,6 +106,42 @@ class QuestRewardsCompletionTest {
         }
     }
 
+    /**
+     * `::questcomplete` itself (the real command handler) stacks stackable rewards: Monk's Friend's
+     * 8 law runes (its reward hook) and A Porcine of Interest's 5,000-coin bounty (a kept item)
+     * each end up in exactly one inventory slot of the real obj with the full count. Also: the
+     * Wiki-line fallback resolves "8 Law runes" to `lawrune` (not a same-named variant).
+     */
+    @Test
+    fun GameTestState.`questcomplete stacks stackable rewards in one slot`() {
+        val law = PlaythroughNames.obj("lawrune")
+        val coins = PlaythroughNames.obj("coins")
+        val cases = listOf(Triple("monks friend", law, 8), Triple("porcine", coins, 5_000))
+        for ((query, obj, count) in cases) {
+            // A fresh scope (and player) per quest: the first scroll would leave the player busy.
+            resetQuestTalk()
+            runInjectedGameTest(
+                CommandDeps::class,
+                null,
+                QuestCommands::class,
+                MonksFriend::class,
+                PorcineOfInterest::class,
+            ) { deps ->
+                val parsed = QuestRewardLines.parse("8 Law runes", objTypes) as? Reward.Item
+                assertEquals(law, parsed?.obj?.id, "\"8 Law runes\" should resolve to lawrune")
+                assertTrue(parsed?.obj?.isStackable == true, "lawrune is stackable")
+                assertTrue(deps.cheats.execute(player, "questcomplete", query.split(' ')), "no ::questcomplete")
+                advance()
+                val slots = player.inv.indices.filter { player.inv[it]?.id == obj }
+                assertEquals(1, slots.size, "::questcomplete $query: obj $obj in slots $slots")
+                val held = player.inv[slots.single()]?.count ?: 0
+                assertTrue(held >= count, "::questcomplete $query: $held of obj $obj, want $count")
+            }
+        }
+    }
+
+    class CommandDeps @Inject constructor(val cheats: CheatCommandMap)
+
     /** Runs the `::questcomplete` grant for [quest] on the scope's fresh player: (status, detail). */
     private fun completeAndCheck(scope: GameTestScope, deps: PlaythroughDeps, quest: QuestDef): Pair<String, String> {
         val player = scope.player
@@ -153,6 +196,16 @@ class QuestRewardsCompletionTest {
             val name = scope.objTypes[item.obj].lowercaseName
             val gained = (itemsAfter[name] ?: 0) - (itemsBefore[name] ?: 0)
             if (gained < item.count) missing += "kept $name x${item.count} (gained $gained)"
+        }
+        // A stackable reward lands in one slot (Monk's Friend's 8 law runes were 8 slots, 2026-11-29).
+        val stackables =
+            expected.mapNotNull { (it.second as? Reward.Item)?.obj?.takeIf { o -> o.isStackable }?.lowercaseName } +
+                kept.map { scope.objTypes[it.obj] }.filter { it.isStackable }.map { it.lowercaseName }
+        for (name in stackables.toSet()) {
+            val slots = player.inv.indices.count { slot ->
+                player.inv[slot]?.let { scope.objTypes.getOrNull(it)?.lowercaseName } == name
+            }
+            if (slots > 1) missing += "$name split over $slots slots"
         }
         val granted = itemsAfter.filter { (k, v) -> v > (itemsBefore[k] ?: 0) }.keys
         if (missing.isNotEmpty()) return "FAIL" to "not granted: ${missing.joinToString("; ")}"

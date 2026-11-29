@@ -42,10 +42,13 @@ public object QuestRewardLines {
         val wanted =
             listOf(name, name.removeSuffix("s"), name.removeSuffix("es")).map { it.lowercase() }
         for (candidate in wanted) {
+            // Lowest id: the cache has same-named variants (roguetrader_lawrune, fake_lawrune,
+            // boardgames_lawrune: "Law rune", not stackable) and the map's order is hash order, so
+            // firstOrNull gave Monk's Friend 8 single law runes (Ryan 2026-11-29).
             val match =
-                objTypes.values.firstOrNull {
-                    it.lowercaseName == candidate && !it.isCert && !it.isPlaceholder
-                }
+                objTypes.values
+                    .filter { it.lowercaseName == candidate && !it.isCert && !it.isPlaceholder }
+                    .minByOrNull { it.id }
             if (match != null) return match
         }
         return null
