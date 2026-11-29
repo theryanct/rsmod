@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""QUEST CHECK, static half (manager's quest-quality program, 2026-11-28).
+
+Reads content/quests sources only (no gradle, no cache). Writes, under .data/quest-check/:
+  static.tsv     quest, owner, check, level, subject, detail, file:line   (checks 4 and 5)
+  teleports.tsv  quest, x, z, level, file:line   (CoordGrid literals; the boot half verifies them)
+
+Checks:
+  4 end-state   setQuestState(Q, v) with v >= Q's complete (or `.complete`): ERROR. Only
+                completeQuest() may write the complete value (world: Sheep Shearer class).
+  5 dialogue    runQuestSection / runQuestBranch with a literal null npc whose dialogue section
+                has non-Player speakers missing from the call's `speakers` map: ERROR for a
+                section, WARN for a branch (only part of the section may run). (Restless Ghost.)
+
+Suppress a finding with a row in tools/quest-check/quest_check_suppress.tsv:
+  check<TAB>subject<TAB>note   (subject as printed in static.tsv).
+Owners come from tools/quest-check/quest_owners.tsv (quest name -> owner); default "unassigned".
+
+Usage: python3 tools/quest-check/quest_check.py [repo_root]
+Exit code is always 0 (report-only); the summary line is
+  questcheck-static: E errors, W warns
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", ".."))
+KT = os.path.join(ROOT, "content", "quests", "src", "main", "kotlin", "org", "rsmod", "content", "quests")
+RES = os.path.join(ROOT, "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")
+OUT = os.path.join(ROOT, ".data", "quest-check")
+TOOLS = os.path.join(ROOT, "tools", "quest-check")
+
+QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*=\s*QuestDef\(", re.M)
+CONST = re.compile(r"(?:const\s+)?val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*Int)?\s*=\s*(-?\d+)\b")
+SET_STATE = re.compile(r"setQuestState\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*,\s*([^)\n]+)\)")
+RUN_CALL = re.compile(r"runQuest(Section|Branch)\(\s*null\s*,")
+COORD = re.compile(r"CoordGrid\(\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?(?:,\s*(-?\d+)\s*,\s*(-?\d+)\s*)?\)")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def load_tsv(path, cols):
+    rows = []
+    if not os.path.exists(path):
+        return rows
+    for line in read(path).splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) >= cols:
+            rows.append(parts)
+    return rows
+
+
+def call_args(text, start):
+    """Text of the call starting at the '(' at or after `start`, up to its matching ')'."""
+    i = text.index("(", start)
+    depth = 0
+    for j in range(i, len(text)):
+        c = text[j]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return text[i + 1 : j]
+    return text[i + 1 :]
+
+
+def split_args(args):
+    out, depth, cur, quote = [], 0, "", False
+    for c in args:
+        if c == '"':
+            quote = not quote
+        if not quote:
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == "," and depth == 0:
+                out.append(cur.strip())
+                cur = ""
+                continue
+        cur += c
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def dialogue_sections(pkg_dir):
+    """section title -> list of speaker names (non-Player lines), over every .dialogue in pkg."""
+    sections = {}
+    if not os.path.isdir(pkg_dir):
+        return sections
+    for name in os.listdir(pkg_dir):
+        if not name.endswith(".dialogue"):
+            continue
+        current, seen = None, {}
+        for line in read(os.path.join(pkg_dir, name)).splitlines():
+            if line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) >= 3 and parts[1] == "section":
+                title = parts[2]
+                seen[title] = seen.get(title, 0) + 1
+                if seen[title] > 1:
+                    title = f"{title} ({seen[title]})"
+                current = sections.setdefault(title, set())
+            elif len(parts) >= 4 and parts[1] == "line" and current is not None:
+                if parts[2] != "Player":
+                    current.add(parts[2])
+    return sections
+
+
+def main():
+    owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv"), 2)}
+    suppress = {(r[0].strip(), r[1].strip()) for r in load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)}
+    findings, teleports = [], []
+
+    for pkg in sorted(os.listdir(KT)):
+        pdir = os.path.join(KT, pkg)
+        if not os.path.isdir(pdir) or pkg == "framework":
+            continue
+        files = {f: read(os.path.join(pdir, f)) for f in os.listdir(pdir) if f.endswith(".kt")}
+        consts = {}
+        for text in files.values():
+            for m in CONST.finditer(text):
+                consts[m.group(1)] = int(m.group(2))
+        quests = {}  # const name -> (display name, complete)
+        for text in files.values():
+            for m in QUESTDEF.finditer(text):
+                args = call_args(text, m.end() - 1)
+                kv = dict(
+                    (a.split("=", 1)[0].strip(), a.split("=", 1)[1].strip())
+                    for a in split_args(args)
+                    if "=" in a
+                )
+                name = kv.get("name", m.group(1)).strip('"')
+                comp = kv.get("complete", "")
+                complete = int(comp) if re.fullmatch(r"-?\d+", comp) else consts.get(comp)
+                quests[m.group(1)] = (name, complete)
+        if not quests:
+            continue
+        primary = next(iter(quests.values()))[0]
+        owner = owners.get(primary.lower(), "unassigned")
+        sections = dialogue_sections(os.path.join(RES, pkg))
+
+        def add(check, level, subject, detail, fname, pos, text):
+            if (check, subject) in suppress:
+                return
+            line = text.count("\n", 0, pos) + 1
+            findings.append((primary, owner, check, level, subject, detail, f"{pkg}/{fname}:{line}"))
+
+        for fname, text in files.items():
+            # Check 4: direct writes of the complete value.
+            for m in SET_STATE.finditer(text):
+                qname, value = m.group(1).split(".")[-1], m.group(2).strip()
+                q = quests.get(qname)
+                if q is None:
+                    continue
+                complete = q[1]
+                v = None
+                if re.fullmatch(r"-?\d+", value):
+                    v = int(value)
+                elif value in consts:
+                    v = consts[value]
+                if value.endswith(".complete") or (v is not None and complete is not None and v >= complete):
+                    add("4-end-state", "ERROR", f"setQuestState({qname}, {value})",
+                        f"writes >= complete ({complete}); use completeQuest()", fname, m.start(), text)
+            # Check 5: null-npc dialogue with npc speakers.
+            for m in RUN_CALL.finditer(text):
+                args = split_args(call_args(text, m.start()))
+                kind = m.group(1)
+                if len(args) < 3:
+                    continue
+                sec = args[2].strip()
+                if not (sec.startswith('"') and sec.endswith('"')):
+                    continue
+                sec = sec.strip('"')
+                # speakers: named, or positional (5th arg of runQuestSection, 6th of runQuestBranch).
+                named = next((a for a in args if re.match(r"speakers\s*=", a)), None)
+                pos = 4 if kind == "Section" else 5
+                positional = [a for a in args if not re.match(r"[a-z]+\s*=", a)]
+                if named:
+                    speakers_arg = named.split("=", 1)[1].strip()
+                else:
+                    speakers_arg = positional[pos] if len(positional) > pos else ""
+                needed = sections.get(sec)
+                if needed is None:
+                    add("5-dialogue", "WARN", f"section '{sec}'", "section not found in the quest's .dialogue", fname, m.start(), text)
+                    continue
+                if speakers_arg and not re.match(r"(mapOf|emptyMap)\b", speakers_arg):
+                    # Built elsewhere (a variable or function): its keys can't be seen statically.
+                    continue
+                provided = set(re.findall(r'"([^"]+)"\s+to\b', speakers_arg))
+                missing = sorted(needed - provided)
+                if missing:
+                    level = "ERROR" if kind == "Section" else "WARN"
+                    add("5-dialogue", level, f"section '{sec}'",
+                        f"null npc; no speaker for {', '.join(missing)}", fname, m.start(), text)
+            # Check 6 (extraction): CoordGrid literals used as teleport destinations: on a line
+            # that teleports, or a `val NAME = CoordGrid(...)` whose NAME a teleport call uses.
+            tele_names = set(re.findall(r"(?:telejump|teleport\w*|telejumpTo)\(\s*([A-Z][A-Z0-9_]*)", text))
+            for m in COORD.finditer(text):
+                line_start = text.rfind("\n", 0, m.start()) + 1
+                line_text = text[line_start : text.find("\n", m.end())]
+                named = re.match(r"\s*(?:private\s+)?(?:const\s+)?val\s+([A-Z][A-Z0-9_]*)\s*=", line_text)
+                is_tele = re.search(r"telejump|teleport", line_text, re.I) or (named and named.group(1) in tele_names)
+                if not is_tele:
+                    continue
+                g = [x for x in m.groups() if x is not None]
+                if len(g) == 5:  # level, mx, mz, lx, lz
+                    level, mx, mz, lx, lz = map(int, g)
+                    x, z = mx * 64 + lx, mz * 64 + lz
+                elif len(g) in (2, 3):
+                    x, z = int(g[0]), int(g[1])
+                    level = int(g[2]) if len(g) == 3 else 0
+                else:
+                    continue
+                line = text.count("\n", 0, m.start()) + 1
+                teleports.append((primary, x, z, level, f"{pkg}/{fname}:{line}"))
+
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "static.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("quest\towner\tcheck\tlevel\tsubject\tdetail\tlocation\n")
+        for row in sorted(findings, key=lambda r: (r[3] != "ERROR", r[1], r[0])):
+            f.write("\t".join(map(str, row)) + "\n")
+    with open(os.path.join(OUT, "teleports.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("quest\tx\tz\tlevel\tlocation\n")
+        for row in teleports:
+            f.write("\t".join(map(str, row)) + "\n")
+    errors = sum(1 for r in findings if r[3] == "ERROR")
+    warns = sum(1 for r in findings if r[3] == "WARN")
+    print(f"questcheck-static: {errors} errors, {warns} warns ({len(teleports)} coords for the boot check)")
+
+
+if __name__ == "__main__":
+    main()
