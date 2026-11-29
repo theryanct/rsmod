@@ -155,7 +155,6 @@ class ErnestTheChickenPlaythroughTest {
         val FISH_FOOD = coords("1_48_52_37_29")
         val OIL_CAN = coords("0_48_152_20_27")
         val RUBBER_TUBE = coords("0_48_52_39_39")
-        val SPADE = coords("0_48_52_48_31")
         /** The middle of the basement's 3x3 rooms (the levers have unique names). */
         val BASEMENT = CoordGrid(3104, 9757, 0)
         /** The middle of the manor grounds (the compost heap has a unique name). */
