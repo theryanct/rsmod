@@ -219,7 +219,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openRobeDoor(door: BoundLocInfo) {
-        if (player.coords.x <= ROBE_DOOR_X) {
+        // Inside (east of the doors) going out is free; the key and robes gate the way in.
+        if (player.coords.x > ROBE_DOOR_X) {
             passThroughWall(door)
             return
         }

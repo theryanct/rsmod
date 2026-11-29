@@ -20,6 +20,13 @@ object LumbridgeNpcs : NpcReferences() {
     val hans = find("hans", 6542439647165622063)
     val bartender = find("ram_bartender", 8992800129813020972)
     val hatius_lumbridge_diary = find("hatius_cosaintus")
+    // Lumbridge tutors renamed in the 3 Nov 2026 "Lumbridge Tidy-Up" (rev 243 ids).
+    val arthur = find("clue_hunter_arthur")
+    val feoras = find("lumbridge_blacksmith")
+    val wilfred = find("wilfred")
+    val finlay = find("finlay")
+    val monlum = find("monlum")
+    val cadmus = find("cadmus")
     val bob = find("bob", 852523917703846821)
     val father_aereck = find("father_aereck", 1703535979713856985)
     val cook = find("cook", 817286823331370240)
@@ -86,6 +93,21 @@ internal object LumbridgeNpcEditor : NpcEditor() {
             respawnDir = east
             wanderRange = 0
         }
+
+        edit(lumbridge_npcs.arthur) {
+            respawnDir = north
+            wanderRange = 0
+            timer = 20
+        }
+
+        edit(lumbridge_npcs.finlay) {
+            respawnDir = east
+            wanderRange = 0
+        }
+
+        edit(lumbridge_npcs.feoras) { moveRestrict = indoors }
+
+        edit(lumbridge_npcs.cadmus) { moveRestrict = indoors }
 
         edit(lumbridge_npcs.bartender) {
             respawnDir = west

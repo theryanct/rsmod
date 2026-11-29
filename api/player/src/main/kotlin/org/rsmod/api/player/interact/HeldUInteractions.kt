@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.interact.HeldUContentEvents
 import org.rsmod.api.player.events.interact.HeldUDefaultEvents
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
@@ -67,6 +68,7 @@ constructor(private val eventBus: EventBus, private val objTypes: ObjTypeList) {
             return
         }
 
+        GameplayLog.input(player) { "heldU obj=${selectedObjType.id} '${selectedObjType.name}' on=${targetObjType.id} '${targetObjType.name}'" }
         mes(constants.dm_default, ChatType.Engine)
         logger.debug {
             "opHeldU for `${selectedObjType.name}` on `${targetObjType.name}` is not " +

@@ -105,6 +105,7 @@ class PlaythroughRunner(
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
             is PlaythroughStep.HeldOp -> heldOp(step)
             is PlaythroughStep.Kill -> kill(step)
+            is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
@@ -485,6 +486,13 @@ class PlaythroughRunner(
         return null
     }
 
+    private fun pauseButton(step: PlaythroughStep.PauseButton) {
+        val packed = PlaythroughNames.component(step.component)
+        val message = ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub)
+        scope.client.queue(deps.resumePauseButton, message)
+        repeat(PAUSE_TICKS) { scope.advance() }
+    }
+
     private fun resume(button: ComponentType, sub: Int) {
         val message = ResumePauseButton(CombinedId(button.interfaceId, button.component), sub)
         scope.client.queue(deps.resumePauseButton, message)
@@ -701,5 +709,6 @@ class PlaythroughRunner(
         const val LINES_SHOWN = 6
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
+        const val PAUSE_TICKS = 3
     }
 }

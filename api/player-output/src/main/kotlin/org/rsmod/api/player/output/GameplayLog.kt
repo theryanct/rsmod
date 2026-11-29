@@ -47,6 +47,11 @@ public object GameplayLog {
         logger.info { "REFUSED player=${player.username} ${what()} last=${lastInput[player]}" }
     }
 
+    /** A loc transport moved the player (ladder, stairs, cave): from -> to, for bad landings. */
+    public fun transport(player: Player, what: () -> String) {
+        logger.info { "TRANSPORT player=${player.username} ${what()}" }
+    }
+
     public fun session(player: Player, what: () -> String) {
         logger.info { "SESSION player=${player.username} at=${player.coords} ${what()}" }
     }

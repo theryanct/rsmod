@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
+import org.rsmod.api.player.stat.Skillcapes
 import org.rsmod.api.shops.cost.StandardGpCostCalculations
 import org.rsmod.api.shops.restock.ShopRestockProcess
 import org.rsmod.api.utils.format.formatAmount
@@ -62,6 +63,13 @@ constructor(
         val shopInv = shop.inv
         val obj = shopInv[slot] ?: return
         val objType = objTypes[obj]
+
+        // Skillcapes and hoods need 99 in their skill (trimmed: a second 99 too); wearing was
+        // already gated, buying was not.
+        Skillcapes.buyRefusal(player, objType)?.let {
+            player.mes(it)
+            return
+        }
 
         val initialPurchaseRequest = min(shopInv.count(obj, objType), request)
         if (initialPurchaseRequest == 0) {

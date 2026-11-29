@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Player
@@ -66,6 +67,7 @@ constructor(
                 }
             }
             logger.info { "TRANSPORT ${type.internalName ?: type.id} '$label' ${loc.coords}: ${player.coords} -> ${row.dest}" }
+            GameplayLog.transport(player) { "data loc=${type.id} '$label' at=${loc.coords} ${player.coords} -> ${row.dest}" }
             delay(1)
             telejump(row.dest)
         }

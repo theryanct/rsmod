@@ -13,6 +13,23 @@ public class EventBus(
         return true
     }
 
+    /**
+     * Like [publish], but reports each subscriber's wall time to [timing] (subscriber class name,
+     * nanos). For diagnosing slow one-off events such as logins; not for per-tick events.
+     */
+    public inline fun <T : UnboundEvent> publishTimed(
+        event: T,
+        timing: (String, Long) -> Unit,
+    ): Boolean {
+        val actions = unbound[event::class.java] ?: return false
+        for (action in actions) {
+            val start = System.nanoTime()
+            action(event)
+            timing(action.javaClass.name, System.nanoTime() - start)
+        }
+        return true
+    }
+
     public fun <T : UnboundEvent> subscribeUnbound(type: Class<T>, action: T.() -> Unit) {
         unbound.add(type, action)
     }
