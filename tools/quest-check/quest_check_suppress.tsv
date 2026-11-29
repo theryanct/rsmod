@@ -1,3 +1,6 @@
 # QuestCheck suppressions: check<TAB>subject<TAB>note (subject exactly as in quest-check.tsv).
 speaker	Mysterious Voice	Priest in Peril: a voice behind the door, no npc (world: intentional mesbox)
 speaker	Mysterious Voice 2	Priest in Peril: as above
+6-variants	enakhras_lament.dialogue:88	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
+6-variants	enakhras_lament.dialogue:138	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
+6-variants	enakhras_lament.dialogue:167	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)

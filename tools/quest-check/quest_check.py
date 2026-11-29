@@ -8,6 +8,7 @@ Reads content/quests sources only (no gradle, no cache). Writes, under .data/que
 Checks:
   4 end-state   setQuestState(Q, v) with v >= Q's complete (or `.complete`): ERROR. Only
                 completeQuest() may write the complete value (world: Sheep Shearer class).
+  7 placeholder a transcript "[token]" in a shown line that no quest code substitutes: INFO.
   6 variants    a "Dialogue N" (Wiki random variant) option grouped with real options: WARN.
   5 dialogue    runQuestSection / runQuestBranch with a literal null npc whose dialogue section
                 has non-Player speakers missing from the call's `speakers` map: ERROR for a
@@ -155,6 +156,32 @@ def variant_groups(primary, owner, pkg, dname, text, findings, suppress):
                              f"{pkg}/{subject}"))
 
 
+PLACEHOLDER = re.compile(r"\[([^\[\]/]+)\]")
+
+
+def placeholders(primary, owner, pkg, dname, text, all_code, findings, suppress):
+    """Check 7: transcript placeholders ("[word 1]", "[X]", "[1-32]") in shown lines/boxes that no
+    hook substitutes: the player sees them literally (Demon Slayer's incantation). A token counts
+    as handled when the quest's code mentions it (or its first word, e.g. "[word"). "[a/b]" pairs
+    are the runner's own (body type). INFO, one per token per file."""
+    seen = set()
+    for lineno, line in enumerate(text.splitlines(), 1):
+        parts = line.split("\t")
+        if len(parts) < 3 or parts[1] not in ("line", "box"):
+            continue
+        shown = parts[-1]
+        for m in PLACEHOLDER.finditer(shown):
+            token = m.group(0)
+            head = "[" + m.group(1).split(" ")[0]
+            if token in seen or token in all_code or (" " in m.group(1) and head in all_code):
+                continue
+            seen.add(token)
+            if ("7-placeholder", f"{dname}:{token}") in suppress:
+                continue
+            findings.append((primary, owner, "7-placeholder", "INFO", f"{dname}:{token}",
+                             "placeholder shown literally (no hook substitutes it)", f"{pkg}/{dname}:{lineno}"))
+
+
 def main():
     owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv"), 2)}
     suppress_rows = load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)
@@ -226,6 +253,7 @@ def main():
                 if not dname.endswith(".dialogue"):
                     continue
                 variant_groups(primary, owner, pkg, dname, read(os.path.join(dpath, dname)), findings, suppress)
+                placeholders(primary, owner, pkg, dname, read(os.path.join(dpath, dname)), all_code, findings, suppress)
                 for lineno, line in enumerate(read(os.path.join(dpath, dname)).splitlines(), 1):
                     parts = line.split("\t")
                     if len(parts) < 3 or parts[1] != "action":
