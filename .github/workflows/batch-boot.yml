@@ -63,6 +63,13 @@ jobs:
             python3 -I tools/quest-check/transport_ap_shadow.py
           else echo "transport ap shadow check not present yet"; fi
 
+      # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
+      - name: Hand-in use-on check
+        run: |
+          if [ -f tools/quest-check/handin_use_on.py ]; then
+            python3 -I tools/quest-check/handin_use_on.py
+          else echo "hand-in use-on check not present yet"; fi
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'

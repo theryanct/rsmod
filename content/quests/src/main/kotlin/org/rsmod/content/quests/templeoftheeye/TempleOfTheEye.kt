@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
@@ -83,6 +84,10 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, TeNpcs.persten_alkharid, TEMPLE_OF_THE_EYE, wants = { state <= INCANTATION }) {
                 talkPersten(it)
+            }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(TeNpcs.persten_alkharid, TeObjs.amulet) {
+                questTalk(it.npc, TeNpcs.persten_alkharid)
             }
             for (mage in TeNpcs.mages) {
                 register(npcTypes, mage, TEMPLE_OF_THE_EYE, wants = { state in AMULET until INCANTATION }) {

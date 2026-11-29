@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -79,6 +80,8 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, ScNpcs.thormac, SCORPION_CATCHER, wants = { state < COMPLETE }) { talkThormac(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(ScNpcs.thormac, ScObjs.cage_full) { questTalk(it.npc, ScNpcs.thormac) }
             register(npcTypes, ScNpcs.seer, SCORPION_CATCHER, wants = { state in STARTED until COMPLETE }) {
                 talkSeer(it)
             }

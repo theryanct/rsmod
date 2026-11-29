@@ -10,6 +10,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLocT
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -69,6 +70,8 @@ constructor(
     override fun ScriptContext.startup() {
         for (dwarf in FcNpcs.dwarves) {
             onNpcOpLabel(npcTypes, dwarf, "Talk-to") { talkDwarf(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(dwarf, FcObjs.trophy) { talkDwarf(it.npc) }
         }
         onNpcOpLabel(npcTypes, FcNpcs.morris, "Talk-to") {
             runQuestSection(it, dialogue, "Talking to Morris", passHooks())
@@ -77,6 +80,7 @@ constructor(
             onLocOpLabel(locTypes, gate, "Open") { contestGate(it) }
         }
         onNpcOpLabel(npcTypes, FcNpcs.bonzo, "Talk-to") { talkBonzo(it) }
+        onOpNpcU(FcNpcs.bonzo, FcObjs.giant_carp) { talkBonzo(it.npc) }
         onNpcOpLabel(npcTypes, FcNpcs.grandpa_jack, "Talk-to") {
             runQuestSection(it, dialogue, "Speaking to Grandpa Jack")
         }

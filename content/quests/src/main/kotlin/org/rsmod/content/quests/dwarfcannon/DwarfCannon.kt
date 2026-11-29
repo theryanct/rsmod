@@ -75,6 +75,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, DcNpcs.lawgof, "Talk-to") { talkLawgof(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(DcNpcs.lawgof, DcObjs.notes) { talkLawgof(it.npc) }
         // Using the remains on him hands them in too (Ryan, live: "NOTHING npcU ... use=0").
         onOpNpcU(DcNpcs.lawgof, DcObjs.remains) { talkLawgof(it.npc) }
         onNpcOpLabel(npcTypes, DcNpcs.nulodion, "Talk-to") { talkNulodion(it) }

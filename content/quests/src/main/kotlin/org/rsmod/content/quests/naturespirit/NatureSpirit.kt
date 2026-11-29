@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
@@ -137,6 +138,8 @@ constructor(
                 talkSpirit(it)
             }
         }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(NsNpcs.spirit, NsObjs.sickle) { questTalk(it.npc, NsNpcs.spirit) }
 
         onOpHeld1(NsObjs.bloom_spell) { castBloom(fromSickle = false) }
         onOpHeld1(NsObjs.sickle_blessed) { castBloom(fromSickle = true) }

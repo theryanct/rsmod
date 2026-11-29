@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
@@ -115,6 +117,10 @@ constructor(
             forwardBase(npcTypes, CokNpcs.veos_pisc, CokNpcs.veos_vis)
             for (veos in listOf(CokNpcs.veos_visible, CokNpcs.veos_vis)) {
                 register(npcTypes, veos, CLIENT_OF_KOUREND, wants = { wantsVeos() }) { talkVeos(it) }
+                // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+                for (handIn in listOf(CokObjs.quill, CokObjs.scroll)) {
+                    onOpNpcU(veos, handIn) { questTalk(it.npc, veos) }
+                }
             }
             default(npcTypes, CokNpcs.veos_vis) { greetVeos(it) }
             for (house in houses) {

@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.game.entity.Npc
@@ -130,14 +131,23 @@ constructor(
             register(npcTypes, IlhNpcs.high_priest_vis, ICTHLARINS_LITTLE_HELPER, wants = { state < COMPLETE }) {
                 talkHighPriest(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(IlhNpcs.high_priest_vis, IlhObjs.token) {
+                questTalk(it.npc, IlhNpcs.high_priest_vis)
+            }
             default(npcTypes, IlhNpcs.high_priest_vis) { highPriestAfter(it) }
             forwardBase(npcTypes, IlhNpcs.high_priest_town, IlhNpcs.high_priest_vis)
         }
         onOpNpc1(IlhNpcs.high_priest_ceremony) { talkCeremonyPriest(it.npc) }
+        onOpNpcU(IlhNpcs.high_priest_ceremony, IlhObjs.holy_symbol) { talkCeremonyPriest(it.npc) }
         bindTalk(IlhNpcs.priest) { talkPriest(it) }
         bindTalk(IlhNpcs.sphinx) { talkSphinx(it) }
         bindTalk(IlhNpcs.embalmer) { talkEmbalmer(it) }
+        for (handIn in listOf(IlhObjs.linen, IlhObjs.sap)) {
+            onOpNpcU(IlhNpcs.embalmer, handIn) { talkEmbalmer(it.npc) }
+        }
         bindTalk(IlhNpcs.carpenter) { talkCarpenter(it) }
+        onOpNpcU(IlhNpcs.carpenter, IlhObjs.willow_logs) { talkCarpenter(it.npc) }
         bindTalk(IlhNpcs.raetul) { talkRaetul(it) }
 
         // Klenter's Pyramid.
