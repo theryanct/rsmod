@@ -586,7 +586,17 @@ private class PyramidRun(
             with(scope) { player.stats[stats.agility] = 99 }
             val first = rows.first { it[0] == "stairs" }
             val tile = checkNotNull(AgilityCourseData.tile(first[2])).resolve(CoordGrid.NULL)
-            with(scope) { player.teleport(walkableNear(tile.translate(0, -1))) }
+            val id = checkNotNull(locId(first[1]))
+            if (AgilityMapLocs.byId(mapLocs, id, tile) == null) {
+                // KNOWN ENGINE ISSUE (reported, not fixed here): the ground steps 3354,2831,0 sit on
+                // a level-0 tile whose own settings carry LINK_BELOW, so GameMapDecoder.putLocs drops
+                // the loc (visual level -1). Start on level 1 at the steps' landing instead.
+                val dest = checkNotNull(AgilityCourseData.tile(first[3])).resolve(CoordGrid.NULL)
+                say("WARN ground steps ${first[2]} not in the server map (dropped at boot); starting at $dest")
+                with(scope) { player.teleport(walkableNear(dest)) }
+            } else {
+                with(scope) { player.teleport(walkableNear(tile.translate(0, -1))) }
+            }
             scope.advance()
             val xp = player.statMap.getFineXP(stats.agility)
             var obstaclesDone = 0
