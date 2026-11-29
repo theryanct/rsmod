@@ -14,7 +14,6 @@ import net.rsprot.protocol.game.incoming.locs.OpLoc6V1
 import net.rsprot.protocol.game.incoming.locs.OpLoc6V2
 import net.rsprot.protocol.game.incoming.locs.OpLocTV1
 import net.rsprot.protocol.game.incoming.locs.OpLocTV2
-import net.rsprot.protocol.game.incoming.locs.OpLocV2
 import net.rsprot.protocol.game.incoming.locs.OpLocV3
 import net.rsprot.protocol.game.incoming.messaging.MessagePrivate
 import net.rsprot.protocol.game.incoming.messaging.MessagePublic
@@ -31,11 +30,9 @@ import net.rsprot.protocol.game.incoming.misc.user.Teleport
 import net.rsprot.protocol.game.incoming.npcs.OpNpc
 import net.rsprot.protocol.game.incoming.npcs.OpNpc6
 import net.rsprot.protocol.game.incoming.npcs.OpNpcT
-import net.rsprot.protocol.game.incoming.npcs.OpNpcV2
 import net.rsprot.protocol.game.incoming.objs.OpObj
 import net.rsprot.protocol.game.incoming.objs.OpObj6
 import net.rsprot.protocol.game.incoming.objs.OpObjT
-import net.rsprot.protocol.game.incoming.objs.OpObjV2
 import net.rsprot.protocol.game.incoming.players.OpPlayer
 import net.rsprot.protocol.game.incoming.players.OpPlayerT
 import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
@@ -173,9 +170,6 @@ constructor(
         builder.addListener(MessagePrivate::class.java, messagePrivate)
         // Decoded but not handled yet: log as UNHANDLED rather than dropping silently.
         builder.addListener(IfScriptTrigger::class.java, UnhandledMessageHandler())
-        builder.addListener(OpLocV2::class.java, UnhandledMessageHandler())
-        builder.addListener(OpNpcV2::class.java, UnhandledMessageHandler())
-        builder.addListener(OpObjV2::class.java, UnhandledMessageHandler())
         builder.addListener(ResumePLongDialog::class.java, UnhandledMessageHandler())
         builder.addListener(ClickWorldMap::class.java, UnhandledMessageHandler())
         builder.addListener(IfCrmViewOp::class.java, UnhandledMessageHandler())
