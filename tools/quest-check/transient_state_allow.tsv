@@ -83,3 +83,6 @@ minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/Mt
 minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	npc	skilling	PENDING owner review
 minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	sessions	skilling	PENDING owner review
 minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaTelekinetic.kt	hud	skilling	PENDING owner review
+minigames/guardians-of-the-rift/src/main/kotlin/org/rsmod/content/minigames/gotr/GotrScript.kt	games	world	transient: the running game; logout ends it (logoutGame), login cleans up (loginCleanup). Row, not a note: an untouched file keeps prepush import_scan quiet
+minigames/guardians-of-the-rift/src/main/kotlin/org/rsmod/content/minigames/gotr/GotrScript.kt	mining	world	transient: the remains being mined (a repeat action)
+minigames/rogues-den/src/main/kotlin/org/rsmod/content/minigames/roguesden/RoguesDenScript.kt	runs	world	transient: the maze run; logout drops it (logoutRun), login clears the maze (loginCheck)
