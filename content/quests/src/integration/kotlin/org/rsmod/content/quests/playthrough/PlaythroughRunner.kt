@@ -635,7 +635,7 @@ class PlaythroughRunner(
         }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
         if (relocation != null && after.coords != before.coords) {
-            log("step $stepIndex relog", "expected login relocation ${before.coords} -> ${after.coords} (${relocation.reason})")
+            log("step $stepIndex relog", "relocation accepted (${relocation.reason}): ${before.coords} -> ${after.coords}")
             if (auto) {
                 scope.allocZoneCollision(before.coords)
                 with(scope) { player.teleport(before.coords) }
