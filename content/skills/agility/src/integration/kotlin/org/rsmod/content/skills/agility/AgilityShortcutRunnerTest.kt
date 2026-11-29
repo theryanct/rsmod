@@ -35,8 +35,15 @@ class AgilityShortcutRunnerTest {
         val mapLocs = realMapLocs()
         val map = collision
         val types: (Int) -> UnpackedLocType? = { cacheTypes.locs.getOrDefault(it, null) }
+        // Multiloc bases the map holds for a row's loc (Wyrmscraig: the map has
+        // wyrmscraig_cliff_shortcut_top, whose variant wyrmscraig_cliff_shortcut_top_vis is bound).
+        val bases = HashMap<Int, MutableSet<Int>>()
+        for (type in cacheTypes.locs.values) {
+            val variants = type.multiLoc.map { it.toInt() and 0xFFFF } + type.multiLocDefault
+            for (variant in variants) bases.getOrPut(variant) { HashSet() } += type.id
+        }
         runGameTest(Agility::class, GenericObstacles::class) {
-            ObstacleSweep(this, map, mapLocs, types).shortcuts()
+            ObstacleSweep(this, map, mapLocs, types) { bases[it].orEmpty() }.shortcuts()
         }
     }
 
@@ -69,6 +76,7 @@ private class ObstacleSweep(
     private val map: CollisionFlagMap,
     private val mapLocs: LocRegistry,
     private val locType: (Int) -> UnpackedLocType?,
+    private val basesOf: (Int) -> Set<Int> = { emptySet() },
 ) {
     private val player: Player
         get() = scope.player
@@ -163,7 +171,11 @@ private class ObstacleSweep(
 
     /** One shortcut crossing from [from] to [to]; false (and a failure row) when it doesn't land. */
     private fun go(label: String, from: CoordGrid, to: CoordGrid, ids: Set<Int>, anim: String): Boolean {
-        val loc = nearestLoc(ids, from, exact = true)
+        // A multiloc base right beside this side beats a farther row loc (the far rock).
+        val base =
+            ids.flatMap(basesOf).mapNotNull { AgilityMapLocs.byId(mapLocs, it, from) }
+                .minByOrNull { it.coords.chebyshevDistance(from) }
+        val loc = base ?: nearestLoc(ids, from, exact = true)
         if (loc == null) {
             failures += "$label: no loc within 12 of $from"
             return false
@@ -251,6 +263,11 @@ private class ObstacleSweep(
                 )
             }
             .maxByOrNull { it.chebyshevDistance(landing) }
+            // Hand holds / rope swings over the pit (ap reach 2): the platform tile within 2.
+            ?: (-2..width + 1)
+                .flatMap { dx -> (-2..length + 1).map { dz -> loc.coords.translate(dx, dz) } }
+                .filter { AgilityCourseData.blockedFlags(map, it) == null }
+                .maxByOrNull { it.chebyshevDistance(landing) }
     }
 
     private fun bind(loc: LocInfo): BoundLocInfo {
