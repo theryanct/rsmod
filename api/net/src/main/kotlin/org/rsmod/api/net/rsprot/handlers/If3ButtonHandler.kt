@@ -119,6 +119,12 @@ constructor(
                     }
                 }
             }
+            return
+        }
+        // Neither an open overlay nor an open modal: the click used to vanish without a trace.
+        GameplayLog.unhandled(player) {
+            "button-closed-interface=${componentType.internalName ?: message.asComponent} " +
+                "sub=$comsub op=${buttonOp.slot}"
         }
     }
 
