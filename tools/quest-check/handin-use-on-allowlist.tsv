@@ -3,11 +3,6 @@
 # Read by tools/quest-check/handin_use_on.py; a row whose pair is gone or now bound prints as stale.
 # PENDING <owner>: the quest owner binds (or allowlists with a reason) and deletes the row.
 *	*	coins	payment chosen in dialogue (amount/menu); using coins on an npc is not a hand-in
-A Ruff Situation	dogq_goblin_picklenose	dogq_stuffed_dog	PENDING ui
-A Ruff Situation	dogq_goblin_toetaller	dogq_stuffed_dog	PENDING ui
-A Ruff Situation	dogq_talia	dogq_puppy_one_object	PENDING ui
-A Ruff Situation	dogq_talia	dogq_puppy_three_object	PENDING ui
-A Ruff Situation	dogq_talia	dogq_puppy_two_object	PENDING ui
 Animal Magnetism	anma_assistant	anma_chicken_sack_full	Wiki has distinct "Using items on Ava" replies per item (animal_magnetism.dialogue); needs a per-item handler, not the talk
 Animal Magnetism	anma_assistant	anma_container	Wiki has distinct "Using items on Ava" replies per item (animal_magnetism.dialogue); needs a per-item handler, not the talk
 Animal Magnetism	anma_assistant	anma_magnet	Wiki has distinct "Using items on Ava" replies per item (animal_magnetism.dialogue); needs a per-item handler, not the talk
@@ -26,8 +21,6 @@ Crab Quest	crab_maincrab_blushing	crab_bass	PENDING skilling
 Crab Quest	crab_maincrab_end	crab_bass	PENDING skilling
 Crab Quest	crab_maincrab_start	crab_bass	PENDING skilling
 Crab Quest	crab_maincrab_start_nomove	crab_bass	PENDING skilling
-Creature of Fenkenstrain	fenk_fenkenstrain_model	needle	PENDING ui
-Creature of Fenkenstrain	fenk_fenkenstrain_model	thread	PENDING ui
 Eagles' Peak	eaglepeak_nickolaus_disguise	hunting_eagle_cape	PENDING skilling
 Eagles' Peak	eaglepeak_nickolaus_disguise	hunting_fake_beak	PENDING skilling
 Eagles' Peak	eaglepeak_nickolaus_normal	hunting_eagle_cape	PENDING skilling
@@ -45,44 +38,18 @@ Enlightened Journey	zep_piccard	sack_potato_10	PENDING skilling
 Enlightened Journey	zep_piccard	zep_bomber_cap	PENDING skilling
 Enlightened Journey	zep_piccard	zep_test_balloon	PENDING skilling
 Fairytale II - Cure a Queen	fairy_nuff	fairy_queen_secateurs2	PENDING skilling
-Family Crest	avan_fitzharmon_avan_1op	perfect_ruby_necklace	PENDING ui
-Family Crest	avan_fitzharmon_avan_1op	perfect_ruby_ring	PENDING ui
-Family Crest	caleb_fitzharmon_1op	bass	PENDING ui
-Family Crest	caleb_fitzharmon_1op	salmon	PENDING ui
-Family Crest	caleb_fitzharmon_1op	shrimp	PENDING ui
-Family Crest	caleb_fitzharmon_1op	swordfish	PENDING ui
-Family Crest	caleb_fitzharmon_1op	tuna	PENDING ui
-Family Crest	dimintheis	avan_crest	PENDING ui
-Family Crest	dimintheis	caleb_crest	PENDING ui
-Family Crest	dimintheis	family_crest	PENDING ui
-Family Crest	dimintheis	johnathon_crest	PENDING ui
 Forgettable Tale...	dwarf_city_drunken_dwarf	beer	PENDING skilling
 Forgettable Tale...	dwarf_city_drunken_dwarf	kelda_stout	PENDING skilling
 Garden of Tranquillity	wise_old_man	ring_of_charos	PENDING skilling
-In Search of the Myreque	route_cyreg_paddlehorn	woodplank	PENDING ui
-In Search of the Myreque	route_veliaf_hurtz	steel_dagger	PENDING ui
-In Search of the Myreque	route_veliaf_hurtz	steel_longsword	PENDING ui
-In Search of the Myreque	route_veliaf_hurtz	steel_mace	PENDING ui
-In Search of the Myreque	route_veliaf_hurtz	steel_sword	PENDING ui
-In Search of the Myreque	route_veliaf_hurtz	steel_warhammer	PENDING ui
-Making History	kinglathas_vis	makinghistory_letter1	PENDING ui
-Making History	makinghistory_jorral	makinghistory_journal	PENDING ui
-Making History	makinghistory_jorral	makinghistory_letter2	PENDING ui
-Making History	makinghistory_jorral	makinghistory_scroll1	PENDING ui
-Making History	makinghistory_melina	strung_sapphire_amulet	PENDING ui
 Mountain Daughter	mdaughter_svidi	mdaughter_safety_guarantee	PENDING skilling
 Mountain Daughter	viking_brundt_child	mdaughter_half_rock	PENDING skilling
 My Arm's Big Adventure	myarm_multi_brimhaven	myarm_lump	covered on the multinpc child: onOpNpcU(my_arm, lump) runs itemOnMyArm -> giveLump (NpcU resolves the child first)
 My Arm's Big Adventure	myarm_multi_kitchen	myarm_lump	covered on the multinpc child: onOpNpcU(my_arm, lump) runs itemOnMyArm -> giveLump (NpcU resolves the child first)
 My Arm's Big Adventure	myarm_multi_village	myarm_lump	covered on the multinpc child: onOpNpcU(my_arm, lump) runs itemOnMyArm -> giveLump (NpcU resolves the child first)
 Rum Deal	deal_davey	deal_wrench	PENDING skilling
-Spirits of the Elid	elid_genie	elid_sole	PENDING ui
 Swan Song	wise_old_man	bloodrune	PENDING skilling
 Swan Song	wise_old_man	lavarune	PENDING skilling
 Swan Song	wise_old_man	mistrune	PENDING skilling
-Tai Bwo Wannai Trio	tbwt_tinsay	tbwt_burnt_jogre_bones_marinated_in_karambwanji	PENDING ui
-Tai Bwo Wannai Trio	tbwt_tinsay	tbwt_seaweed_in_monkey_skin_sandwich	PENDING ui
-Tai Bwo Wannai Trio	tbwt_tinsay	tbwt_sliced_banana_in_karamja_rum	PENDING ui
 Temple of Ikov	ikov_lucien2	ikov_staffofarmardyl	PENDING skilling
 Temple of Ikov	ikov_lucien2_vis	ikov_staffofarmardyl	PENDING skilling
 Temple of Ikov	ikov_lucien2_vis_noattack	ikov_staffofarmardyl	PENDING skilling
@@ -94,26 +61,8 @@ The Dig Site	student1	rock_sample1	PENDING skilling
 The Dig Site	student2	rock_sample3	PENDING skilling
 The Dig Site	student3	rock_sample2	PENDING skilling
 The Giant Dwarf	dwarf_city_shop_cloth_poor	dwarf_library_book	PENDING skilling
-The Hand in the Sand	betty	handsand_sand	PENDING ui
-The Hand in the Sand	betty	vial_empty	PENDING ui
-The Hand in the Sand	handsand_bert_1op	handsand_rota_bert	PENDING ui
-The Hand in the Sand	handsand_bert_1op	handsand_rota_sandy	PENDING ui
-The Hand in the Sand	handsand_bert_2ops	handsand_rota_bert	PENDING ui
-The Hand in the Sand	handsand_bert_2ops	handsand_rota_sandy	PENDING ui
-The Hand in the Sand	handsand_guard_captain	beer	PENDING ui
-The Hand in the Sand	handsand_guard_captain	handsand_sandyhand	PENDING ui
-The Hand in the Sand	handsand_sandy0	handsand_orb_storage	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	bucket_sand	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	earthrune	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	handsand_beerhand	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	handsand_orb_recording	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	handsand_scroll_magic	PENDING ui
-The Hand in the Sand	zogre_human_zavistic_rarve	handsand_wizhead	PENDING ui
 The Queen of Thieves	piscquest_citizen	stew	PENDING skilling
 The Queen of Thieves	piscquest_official_visible	piscquest_documents	PENDING skilling
-The Slug Menace	bailey	slug2_seaslug_young	PENDING ui
-The Slug Menace	makinghistory_jorral	slug2_transcript	PENDING ui
-The Slug Menace	rd_teleporter_guy	wanted_crystal_ball	PENDING ui
 The Tourist Trap	escaped_slave	metal_key	PENDING skilling
 The Tourist Trap	escaped_slave	thcelldoorkey	PENDING skilling
 The Tourist Trap	mining_cart_driver	metal_key	PENDING skilling
@@ -122,24 +71,5 @@ The Tourist Trap	mining_slave_male	metal_key	PENDING skilling
 The Tourist Trap	mining_slave_male	thcelldoorkey	PENDING skilling
 The Tourist Trap	tourtrap_qip_still_desert_mining_guard	metal_key	PENDING skilling
 The Tourist Trap	tourtrap_qip_still_desert_mining_guard	thcelldoorkey	PENDING skilling
-Troll Romance	death_smithy	rope	PENDING ui
-Troll Romance	trollromance_ug	trollromance_rare_flower	PENDING ui
-Watchtower	grew	ogretooth	PENDING ui
-Watchtower	og	stolen_gold	PENDING ui
-Watchtower	ogre_guard	gold_bar	PENDING ui
-Watchtower	ogre_guard	rockcake	PENDING ui
-Watchtower	ogre_guard1	gold_bar	PENDING ui
-Watchtower	ogre_guard1	rockcake	PENDING ui
-Watchtower	ogre_guard2	gold_bar	PENDING ui
-Watchtower	ogre_guard2	rockcake	PENDING ui
-Watchtower	ogre_guard3	gold_bar	PENDING ui
-Watchtower	ogre_guard3	rockcake	PENDING ui
-Watchtower	toban	dragon_bones	PENDING ui
-Watchtower	watchtower_wizard	ogre_potion	PENDING ui
-Watchtower	watchtower_wizard	relicpart1	PENDING ui
-Watchtower	watchtower_wizard	relicpart2	PENDING ui
-Watchtower	watchtower_wizard	relicpart3	PENDING ui
-What Lies Below	surok_rat	surok_letter2	PENDING ui
-What Lies Below	surok_surok	surok_letter1	PENDING ui
 Zogre Flesh Eaters	zogre_ogre_shaman	zogre_artifacts	PENDING skilling
 Zogre Flesh Eaters	zogre_ogre_shaman	zogre_tomb_artefact_key	PENDING skilling

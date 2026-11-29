@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -186,6 +187,12 @@ constructor(
             onOpHeldU(SlugObjs.glue, fragment) { glueFragments() }
         }
         onEvent<NpcKilledEvent> { if (npc.type.id == SlugNpcs.prince.id) princeKilled(hero, npc) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(SlugNpcs.bailey, SlugObjs.dead_slug)
+            useOnTalk(SlugNpcs.jorral, SlugObjs.transcript)
+            useOnTalk(SlugNpcs.tiffy, SlugObjs.old_orb)
+        }
     }
 
     /** Binds [type]'s op labelled [label] unless another script already owns it. */

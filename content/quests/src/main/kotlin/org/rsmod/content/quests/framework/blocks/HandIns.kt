@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework.blocks
 
+import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -27,17 +28,20 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   click would ([questTalk]: QuestTalk's quest choice, `wants` gates, default conversation), so
  *   stage logic, the transcript section, and commitOnClose live in one place and a player who
  *   can't start the quest gets the normal reply. Pass a custom `talk` only for npcs that aren't
- *   QuestTalk-registered. HandIns does NOT own the npc's QuestTalk `wants`. The quest's talk handler decides
- *   per stage (including "have you got X yet?" without the item), as the shared-npc menu rule wants.
+ *   QuestTalk-registered. HandIns does NOT own the npc's QuestTalk `wants`: the quest's talk
+ *   handler decides per stage (including "have you got X yet?" without the item), as the
+ *   shared-npc menu rule wants.
  * - [useOnLoc]: the same for locs (an item used on an altar, a machine, a chest).
  * - [handInUpTo]: partial or multi-trip hand-ins (PiP's 50 essence in two trips, R&B bones, toads).
  *   Takes what the player carries up to what's still owed, and adds it to a progress var.
  *
- * Bind at script startup. Pairs another script already bound are skipped, never doubled (two
+ * Bind LAST in script startup(). Pairs already bound are skipped with a WARN, never doubled (two
  * handlers for one op id crash the boot). tools/quest-check/handin_use_on.py counts these calls
  * as Use-on coverage.
  */
 public object HandIns {
+    private val logger = InlineLogger()
+
     /** Use-item-on-[npc] for each of [objs] runs [talk] (default: the npc's full Talk-to). */
     public fun ScriptContext.useOnTalk(
         npc: NpcType,
@@ -46,7 +50,12 @@ public object HandIns {
     ) {
         for (obj in objs) {
             val key = EventBus.composeLongKey(npc.id, obj.id)
-            if (eventBus.isClaimed(NpcUEvents.Op::class.java, key)) continue
+            if (eventBus.isClaimed(NpcUEvents.Op::class.java, key)) {
+                // Fine when the quest bound it first. Call useOnTalk LAST in startup(): a
+                // binding registered after it would be a second handler (boot crash).
+                logger.warn { "HandIns: ${npc.internalName}+${obj.internalName} already bound" }
+                continue
+            }
             onOpNpcU(npc, obj) { talk(it.npc) }
         }
     }
@@ -63,7 +72,10 @@ public object HandIns {
     ) {
         for (obj in objs) {
             val key = EventBus.composeLongKey(loc.id, obj.id)
-            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
+            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) {
+                logger.warn { "HandIns: ${loc.internalName}+${obj.internalName} already bound" }
+                continue
+            }
             onOpLocU(loc, obj) { action(it.loc, obj) }
         }
     }
@@ -75,6 +87,10 @@ public object HandIns {
      * commit of a commitOnClose (or after the dialogue) and never before the reply that says so.
      */
     public fun ProtectedAccess.handInUpTo(obj: ObjType, progress: VarBitType, total: Int): Int {
+        val width = progress.msb - progress.lsb + 1
+        require(width >= 31 || total < (1 shl width)) {
+            "handInUpTo: total $total doesn't fit ${progress.internalName} ($width bits)"
+        }
         val owed = (total - player.vars[progress]).coerceAtLeast(0)
         val taken = take(obj, owed)
         if (taken > 0) VarPlayerIntMapSetter.set(player, progress, player.vars[progress] + taken)

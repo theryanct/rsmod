@@ -338,6 +338,8 @@ def main():
             args, _, _ = call_at(t, m.end() - 1)
             if len(args) < 2:
                 continue
+            # Named args (`npc = X`, `objs = listOf(..)`): strip the name (world review nit 1).
+            args = [re.sub(r"^\w+\s*=\s*", "", a.strip()) for a in args]
             objs = []
             for a in args[1:]:
                 a = a.strip()

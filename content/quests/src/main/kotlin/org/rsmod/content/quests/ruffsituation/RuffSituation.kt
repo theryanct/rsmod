@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -111,6 +112,12 @@ constructor(
         }
         onOpHeldU(RuffObjs.grain, RuffObjs.fur) { craftStuffedDog() }
         onEvent<NpcKilledEvent> { outlawKilled(this) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(RuffNpcs.picklenose, RuffObjs.stuffed_dog)
+            useOnTalk(RuffNpcs.toetaller, RuffObjs.stuffed_dog)
+            useOnTalk(RuffNpcs.talia, RuffObjs.puppies)
+        }
     }
 
     private val ProtectedAccess.stage: Int

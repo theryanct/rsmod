@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -246,6 +247,15 @@ constructor(
         }
         onLocOpLabel(locTypes, WtLocs.lever, "Pull") { pullLever() }
         onHeldOpLabel(objTypes, WtObjs.scroll, "Read") { readScroll() }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(WtNpcs.grew, WtObjs.tooth)
+            useOnTalk(WtNpcs.og, WtObjs.toban_gold)
+            for (npc in WtNpcs.ogre_guards) useOnTalk(npc, WtObjs.gold_bar, WtObjs.rock_cake)
+            useOnTalk(WtNpcs.toban, WtObjs.dragon_bones)
+            useOnTalk(WtNpcs.wizard, WtObjs.ogre_potion)
+            useOnTalk(WtNpcs.wizard, WtObjs.relic_parts)
+        }
     }
 
     /* State */

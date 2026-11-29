@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -169,6 +170,18 @@ constructor(
             }
         }
         onEvent<NpcKilledEvent> { chronozonKilled(this) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(CrestNpcs.avan, CrestObjs.necklace, CrestObjs.ring)
+            useOnTalk(CrestNpcs.caleb, CrestObjs.fish)
+            useOnTalk(
+                CrestNpcs.dimintheis,
+                CrestObjs.avan_crest,
+                CrestObjs.caleb_crest,
+                CrestObjs.family_crest,
+                CrestObjs.johnathon_crest,
+            )
+        }
     }
 
     private val ProtectedAccess.stage: Int

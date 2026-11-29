@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -118,6 +119,11 @@ constructor(
         bindLoc(TrLocs.slope_down, "Slide") { slide(it) }
         bindLoc(TrLocs.slope_up, "Slide") {
             mes("You can't sled up the slope.") // Authored (not Wiki).
+        }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(TrNpcs.dunstan, TrObjs.rope)
+            useOnTalk(TrNpcs.ug, TrObjs.rare_flower)
         }
     }
 
