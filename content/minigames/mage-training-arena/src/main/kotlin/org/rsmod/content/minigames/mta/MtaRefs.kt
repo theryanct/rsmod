@@ -99,3 +99,95 @@ internal object MtaNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<MtaNpcSpawns>("npcs.toml")
     }
 }
+
+// Authored: Alchemists' Playground refs (branch 2).
+internal object MtaAlchemyNpcs : NpcReferences() {
+    /** The Alchemy Guardian (2x2, spawned in the middle of the hall). */
+    val guardian = find("magictraining_guard_alchem")
+}
+
+internal object MtaAlchemyLocs : LocReferences() {
+    /**
+     * The six cupboards in clockwise order (closed and open look; the map places the open ones):
+     * 0..2 on the west wall at z 9632/9636/9640, 3..5 on the east wall at z 9640/9636/9632.
+     */
+    val cupboards =
+        listOf(
+            listOf(find("magictraining_alchem_cupboard0"), find("magictraining_alchem_cupboard0_open")),
+            listOf(find("magictraining_alchem_cupboard1"), find("magictraining_alchem_cupboard1_open")),
+            listOf(find("magictraining_alchem_cupboard2"), find("magictraining_alchem_cupboard2_open")),
+            listOf(find("magictraining_alchem_cupboard3"), find("magictraining_alchem_cupboard3_open")),
+            listOf(find("magictraining_alchem_cupboard4"), find("magictraining_alchem_cupboard4_open")),
+            listOf(find("magictraining_alchem_cupboard5"), find("magictraining_alchem_cupboard5_open")),
+        )
+    /** "Coin Collector" (3364,9646,2): Deposit. */
+    val coin_collector = find("magictraining_coin_collector")
+}
+
+internal object MtaAlchemyObjs : ObjReferences() {
+    val leather_boots = find("magictraining_leather_boots")
+    val adamant_kiteshield = find("magictraining_adamant_kiteshield")
+    val adamant_med_helm = find("magictraining_adamant_med_helm")
+    val emerald = find("magictraining_emerald")
+    val rune_longsword = find("magictraining_rune_longsword")
+    /** The room's own (untradeable) coins that alchemy pays out. */
+    val coins = find("magictraining_coins")
+    /** Thieving coin pouches: not allowed into the room (the Wiki). */
+    val coin_pouches =
+        listOf(
+            find("pickpocket_coin_pouch_citizen"),
+            find("pickpocket_coin_pouch_farmer"),
+            find("pickpocket_coin_pouch_ham"),
+            find("pickpocket_coin_pouch_warrior"),
+            find("pickpocket_coin_pouch_rogue"),
+            find("pickpocket_coin_pouch_cavegoblin"),
+            find("pickpocket_coin_pouch_guard"),
+            find("pickpocket_coin_pouch_fremennik"),
+            find("pickpocket_coin_pouch_bandit2"),
+            find("pickpocket_coin_pouch_desertbandit"),
+            find("pickpocket_coin_pouch_knight"),
+            find("pickpocket_coin_pouch_bandit"),
+            find("pickpocket_coin_pouch_watchman"),
+            find("pickpocket_coin_pouch_menaphite"),
+            find("pickpocket_coin_pouch_paladin"),
+            find("pickpocket_coin_pouch_gnome"),
+            find("pickpocket_coin_pouch_hero"),
+            find("pickpocket_coin_pouch_elf"),
+            find("pickpocket_coin_pouch_vyre"),
+            find("pickpocket_coin_pouch_varlamore_wealthy"),
+            find("pickpocket_coin_pouch_pirate"),
+        )
+}
+
+internal object MtaAlchemyInterfaces : InterfaceReferences() {
+    /** The values table overlay (labels are cache text; the server sets costs, arrows, points). */
+    val table = find("magictraining_alchem")
+}
+
+internal object MtaAlchemyComponents : ComponentReferences() {
+    /** Text "999" per row: boots, kiteshield, med helm, emerald, longsword (cache label order). */
+    val costs =
+        listOf(
+            find("magictraining_alchem:magictrain_alchem_cost1"),
+            find("magictraining_alchem:magictrain_alchem_cost2"),
+            find("magictraining_alchem:magictrain_alchem_cost3"),
+            find("magictraining_alchem:magictrain_alchem_cost4"),
+            find("magictraining_alchem:magictrain_alchem_cost5"),
+        )
+    /** The green "free to convert" arrow per row. */
+    val arrows =
+        listOf(
+            find("magictraining_alchem:magictrain_arrow1"),
+            find("magictraining_alchem:magictrain_arrow2"),
+            find("magictraining_alchem:magictrain_arrow3"),
+            find("magictraining_alchem:magictrain_arrow4"),
+            find("magictraining_alchem:magictrain_arrow5"),
+        )
+    /** "Pizazz Points:" value. */
+    val points = find("magictraining_alchem:magictrain_alchem_pts")
+}
+
+internal object MtaAlchemyVarbits : VarBitReferences() {
+    /** Coin reward still owed when the bank and inventory were full (paid with the next deposit). */
+    val coinreward = find("magictraining_alchem_coinreward")
+}
