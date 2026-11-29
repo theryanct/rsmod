@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.output.InputLog
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -27,7 +28,9 @@ class InputLogTest {
     @Test
     fun GameTestState.`each gameplay packet logs exactly one tagged input line`() {
         resetQuestTalk()
-        runInjectedGameTest(PlaythroughDeps::class, null, TeleportJewelleryScript::class) { deps ->
+        // HeldOpScript is the inventory click bridge (If3Button/IfSubOp on inv_items -> held ops).
+        val scripts = arrayOf(TeleportJewelleryScript::class, HeldOpScript::class)
+        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
             val lines = ArrayList<String>()
             InputLog.sink = { lines += it }
             try {
