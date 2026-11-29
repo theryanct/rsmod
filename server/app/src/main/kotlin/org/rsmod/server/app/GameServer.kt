@@ -283,14 +283,10 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
             val out = Path.of(".data", "logs", "handler-tiers.tsv")
             java.nio.file.Files.createDirectories(out.parent)
             val text = buildString {
-                append("event	key	winner_tier	winner	shadowed_tier	shadowed	changed_by_tier
-")
+                append("event\tkey\twinner_tier\twinner\tshadowed_tier\tshadowed\tchanged_by_tier\n")
                 for (r in rows) {
-                    append(r.eventType.substringAfterLast('.')).append('	').append(r.key).append('	')
-                    append(r.winnerTier).append('	').append(r.winnerOwner).append('	')
-                    append(r.shadowedTier).append('	').append(r.shadowedOwner).append('	')
-                    append(if (r.changedByTier) "yes" else "no").append('
-')
+                    val cols = listOf(r.eventType.substringAfterLast('.'), r.key, r.winnerTier, r.winnerOwner, r.shadowedTier, r.shadowedOwner, if (r.changedByTier) "yes" else "no")
+                    append(cols.joinToString("\t")).append("\n")
                 }
             }
             java.nio.file.Files.writeString(out, text)
