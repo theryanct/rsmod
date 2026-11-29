@@ -77,7 +77,10 @@ class TreeGnomeVillagePlaythroughTest {
                 setVarbit("ballista", 0)
                 talk("tracker1", at = coords("0_39_50_8_63")) // 2504,3263
                 expectVarbit("gnometracker_h", 1)
-                talk("tracker2", at = coords("0_39_50_28_57")) // 2524,3257
+                // 2524,3257, in the jail cell behind the railing (2522-2526,3256): players talk
+                // across the bars from the tile south of it (Ryan's find; the approach used to
+                // stand inside the cell). The railing is copied in, so this needs the ap trigger.
+                talk("tracker2", at = coords("0_39_50_28_57"), from = CoordGrid(2524, 3256, 0))
                 expectVarbit("gnometracker_y", 1)
                 talk("tracker3", at = coords("0_38_50_60_31")) // 2492,3231
                 expectVarbit("gnometracker_x", 1)
@@ -107,6 +110,10 @@ class TreeGnomeVillagePlaythroughTest {
                 // 7: the Khazard warlord, west of the battlefield: talk, then kill him.
                 talk("khazard_warlord", at = warlord)
                 expectVarbit("khazard_warlord_fighting", 1)
+                // A long fight (eating, retreating) outlasts his 500-tick temp spawn: he must not
+                // despawn while the challenger stays close (Ryan, live: gone at 10% hp).
+                idle(600)
+                expectNpc("khazard_warlord_combat", near = warlord, radius = 16)
                 killSpawned("khazard_warlord_combat", near = warlord)
                 expectState(8)
                 expectVarbit("khazard_warlord_fighting", 0)

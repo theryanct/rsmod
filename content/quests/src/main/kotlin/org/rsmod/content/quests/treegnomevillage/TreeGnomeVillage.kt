@@ -448,7 +448,14 @@ constructor(
     /** The combat warlord despawned unkilled (he wandered off, or the player took too long). */
     private fun watchWarlord(player: Player) {
         val warlord = warlords[player.uid.packed]
-        if (warlord != null && warlord.isSlotAssigned) return
+        if (warlord != null && warlord.isSlotAssigned) {
+            // Never despawn mid-fight: while his challenger is close (fighting, eating), push his
+            // temp lifespan on by each watch period (Ryan: he vanished at 10% hp after ~500 ticks).
+            val near = warlord.coords.level == player.coords.level &&
+                warlord.coords.chebyshevDistance(player.coords) <= FIGHT_RANGE
+            if (near && warlord.lifecycleDelCycle != -1) warlord.lifecycleDelCycle += WATCH_TICKS
+            return
+        }
         endWarlordFight(player, despawn = false)
     }
 
@@ -505,6 +512,8 @@ constructor(
         private const val ORBS_DROP_TICKS = 200
         /** The challenged warlord's lifetime (the Wiki: "He may despawn if you take too long"). */
         const val WARLORD_TICKS = 500
+        /** His temp lifespan keeps sliding while the challenger stays this close. */
+        private const val FIGHT_RANGE = 16
         private const val WATCH_TICKS = 5
         private const val MAZE_NORTH_EDGE = 3189
 

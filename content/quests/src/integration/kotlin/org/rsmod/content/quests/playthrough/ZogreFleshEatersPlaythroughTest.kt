@@ -31,7 +31,7 @@ class ZogreFleshEatersPlaythroughTest {
                 setVarbit("thzfe_blocking_barricade", 1)
                 // The cave: search the skeleton by the broken lectern, kill the zombie.
                 locOp("zogre_brentle_skeleton", "Search", near = LECTERN, expectDialogue = true)
-                npcKilled("zogre_human_brentle_vahn", at = ZOMBIE)
+                npcKilled("zogre_human_brentle_vahn", at = ZOMBIE, scripted = true)
                 expectVarbit("thzfe_brentle_skele", 1)
             }
         )
@@ -165,7 +165,7 @@ class ZogreFleshEatersPlaythroughTest {
                 expectVarbit("thzfe_makecompozogrebow", 1)
                 // The stand in the ceremonial chamber: Slash Bash.
                 locOp("zogre_stand", "Search", near = STAND, expectDialogue = true)
-                npcKilled("zogre_slash_bash", at = BASH)
+                npcKilled("zogre_slash_bash", at = BASH, scripted = true)
                 expectState(11)
                 // His ogre artefact (see the class doc) to Grish.
                 give("zogre_artifacts")

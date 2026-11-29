@@ -245,7 +245,7 @@ class OlafsQuestPlaythroughTest {
         expectNear(EAST_LANDING, radius = 0)
         // Quick guide 18: Sven's chest raises Ulfric (level 100).
         locOp("olaf2_chest_closed", "Open", near = CHEST, radius = 2)
-        npcKilled("olaf2_ulfric", at = ULFRIC)
+        npcKilled("olaf2_ulfric", at = ULFRIC, scripted = true)
         expectVarbit("olaf2_killed_ulfric", 1)
         // Quick guide 19: the chest again: the treasure.
         locOp("olaf2_chest_closed", "Open", near = CHEST, radius = 2)

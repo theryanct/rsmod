@@ -78,7 +78,7 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
         expectDialogue = true,
     )
     // 5: defeat Sir Mordred; Morgan Le Faye begs for his life and explains the ritual.
-    kill("sir_mordred", at = coords("2_43_53_18_10")) // 2770,3402,2
+    kill("sir_mordred", at = coords("2_43_53_18_10"), scripted = true) // 2770,3402,2
     talk(
         "morgan_le_faye",
         at = coords("2_43_53_18_12"), // 2770,3404,2
