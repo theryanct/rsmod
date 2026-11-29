@@ -84,7 +84,10 @@ class WikiAggressionTest {
         // The test loads the real map: stand on a real wolf spawn tile south of West Ardougne
         // (2465,3272, open ground a size-2 npc fits on), not inside Lumbridge castle's walls.
         val npcCoords = CoordGrid(0, 38, 51, 33, 8)
-        val playerCoords = npcCoords.translate(3, 0)
+        // Right beside the npc's east edge: this tests the hunt (the npc picks the player and
+        // runs op2), not routing. At 3 tiles the size-2 level-64 wolf targeted the player
+        // (OpPlayer2, op trigger) but never stepped the last tile on this map spot.
+        val playerCoords = npcCoords.translate(type.size, 0)
         allocZoneCollision(npcCoords)
         allocZoneCollision(playerCoords)
         player.placeAt(playerCoords)
