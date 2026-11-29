@@ -10,6 +10,7 @@ import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -88,6 +89,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val npcRepo: NpcRepository,
     private val xpMods: XpModifiers,
+    private val gameRandom: GameRandom,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ThroneOfMiscellania::class.java, "throne_of_miscellania") }
 
@@ -484,7 +486,7 @@ constructor(
         val index = open[random.of(open.size)]
         val branch = dialogue.branch(set.section, "Dialogue ${index + 1}")
         val head = branch.filter { it !is Node.Option }
-        val answers = branch.filterIsInstance<Node.Option>().filter { it.label != RANDOM_OPTION }.shuffled()
+        val answers = branch.filterIsInstance<Node.Option>().filter { it.label != RANDOM_OPTION }.shuffledBy(gameRandom)
         val nodes = head + answers + randomOption(astrid)
         val hooks =
             tomHooks(
@@ -503,7 +505,7 @@ constructor(
 
     private fun randomOption(astrid: Boolean): Node.Option {
         val section = dialogue.section(if (astrid) "Random dialogue options (2)" else "Random dialogue options")
-        val pick = section.filterIsInstance<Node.Option>().random()
+        val pick = gameRandom.pick(section.filterIsInstance<Node.Option>())
         val reply = section.filterIsInstance<Node.Line>().first()
         return Node.Option(pick.label).also {
             it.children += pick.children
@@ -711,7 +713,19 @@ constructor(
         if (line != null) return line.text
         // Astrid's Blow Kiss has two random replies.
         val replies = cond.children.filterIsInstance<Node.Option>().mapNotNull { option -> option.children.filterIsInstance<Node.Line>().firstOrNull() }
-        return replies.randomOrNull()?.text
+        return gameRandom.pickOrNull(replies)?.text
+    }
+
+    /** Fisher-Yates with the injected [GameRandom], so tests can seed it. */
+    private fun <T> List<T>.shuffledBy(random: GameRandom): List<T> {
+        val out = toMutableList()
+        for (i in out.lastIndex downTo 1) {
+            val j = random.of(i + 1)
+            val tmp = out[i]
+            out[i] = out[j]
+            out[j] = tmp
+        }
+        return out
     }
 
     /* The anthem */

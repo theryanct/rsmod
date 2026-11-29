@@ -80,6 +80,9 @@ constructor(
 
     private suspend fun ProtectedAccess.talkOldMan(npc: Npc) {
         when {
+            // Every bone is in (the varp keeps them): closing "Finishing up", or "Can I have both?"
+            // with a full pack, lands here again instead of stranding the quest.
+            Rb2Objs.bones.all { isHanded(it) } -> handIn(npc)
             Rb2Objs.bones.any { !isHanded(it) && carries(it.polished) } -> handIn(npc)
             Rb2Objs.bones.any { !isHanded(it) && (carries(it.raw) || carries(it.potted)) } ->
                 runQuestSection(npc, dialogue, "Trying to hand in unclean bones")
@@ -107,6 +110,7 @@ constructor(
         }
         var helm = false
         var sack = false
+        var later = false
         val hooks =
             SimpleQuestHooks(
                 conditions = mapOf("If the player's inventory is full:" to { inv.freeSpace() < 2 }),
@@ -117,10 +121,13 @@ constructor(
                         "Can I have both?" to {
                             helm = inv.freeSpace() >= 2
                             sack = inv.freeSpace() >= 2
+                            later = !helm
                         },
                     ),
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks)
+        // Wiki: "came back later with an empty backpack" - nothing given, quest not yet complete.
+        if (later) return
         if (helm) invAddOrDrop(objRepo, Rb2Objs.helm)
         if (sack) invAddOrDrop(objRepo, Rb2Objs.bonesack)
         if (!helm && !sack) invAddOrDrop(objRepo, Rb2Objs.helm)
