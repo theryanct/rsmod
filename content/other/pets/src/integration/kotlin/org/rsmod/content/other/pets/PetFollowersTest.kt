@@ -139,6 +139,94 @@ class PetFollowersTest {
             dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
         }
 
+    /**
+     * OSRS follower movement (engine NpcPlayerFollowModeProcessor, shared with quest companions and
+     * thralls): the pet trails onto the tile the player just left, never stands on the player's
+     * square, ends next to the player when they stop, and only teleports when too far away.
+     */
+    @Test
+    fun GameTestState.`a follower trails the player and never stands on the player's tile`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            assertFollowing(pet, "after drop")
+            walkAndWatch(pet, FOLLOW_START.translate(6, 0), maxGap = 2, label = "walk east")
+            walkAndWatch(pet, FOLLOW_START.translate(6, 5), maxGap = 2, label = "walk north (corner)")
+            advance(ticks = 2)
+            assertFollowing(pet, "after stopping")
+            assertEquals(FOLLOW_START.translate(6, 4), pet.coords)
+
+            player.enableRun()
+            walkAndWatch(pet, FOLLOW_START.translate(-4, 5), maxGap = 3, label = "run west")
+            advance(ticks = 2)
+            assertFollowing(pet, "after running")
+        }
+
+    @Test
+    fun GameTestState.`a follower paths around a wall to reach the player`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            val wall = findLocTypes { it.width == 1 && it.length == 1 && it.blockWalk != 0 }.first()
+            // A 5-tile wall west of the player; the pet starts behind it.
+            val walls = (-2..2).map { placeMapLoc(FOLLOW_START.translate(-1, it), wall) }
+            pet.telejump(FOLLOW_START.translate(-2, 0))
+            advance()
+            var last = pet.coords
+            repeat(8) {
+                advance()
+                val moved = pet.coords.chebyshevDistance(last)
+                assertTrue(moved <= 2) { "Pet teleported around the wall: $last -> ${pet.coords}" }
+                assertTrue(pet.coords != player.coords) { "Pet on the player's tile ${player.coords}" }
+                last = pet.coords
+            }
+            assertFollowing(pet, "around the wall")
+            assertTrue(pet.coords.x != FOLLOW_START.x - 1) { "Pet stuck in/at the wall: ${pet.coords}" }
+            walls.forEach { locDel(it) }
+        }
+
+    @Test
+    fun GameTestState.`a follower catches up after a teleport and a plane change`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            player.teleport(FOLLOW_START.translate(30, 0))
+            advance(ticks = 3)
+            assertFollowing(pet, "after teleport")
+            player.teleport(CoordGrid(player.coords.x, player.coords.z, 1))
+            advance(ticks = 3)
+            assertEquals(1, pet.coords.level)
+            assertFollowing(pet, "after plane change")
+        }
+
+    private fun GameTestScope.dropPuppyWithRoom(puppy: UnpackedObjType): Npc {
+        for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
+        val pet = dropAndExpectFollower(puppy, LAB_PUPPY_NPC)
+        check(player.coords == FOLLOW_START) { "Unexpected start ${player.coords}" }
+        advance(ticks = 2)
+        return pet
+    }
+
+    private fun GameTestScope.walkAndWatch(pet: Npc, dest: CoordGrid, maxGap: Int, label: String) {
+        player.moveGameClick(dest)
+        var last = pet.coords
+        for (tick in 0 until 20) {
+            advance()
+            val gap = pet.coords.chebyshevDistance(player.coords)
+            println("PET FOLLOW $label t$tick: player ${player.coords} pet ${pet.coords} gap $gap")
+            assertTrue(pet.coords != player.coords) { "$label: pet on the player's tile ${player.coords}" }
+            assertTrue(gap <= maxGap) { "$label: pet $gap tiles behind (max $maxGap): ${pet.coords}" }
+            assertTrue(pet.coords.chebyshevDistance(last) <= 2) { "$label: pet teleported $last -> ${pet.coords}" }
+            last = pet.coords
+            if (player.coords == dest) break
+        }
+        assertEquals(dest, player.coords)
+    }
+
+    private fun GameTestScope.assertFollowing(pet: Npc, label: String) {
+        assertTrue(pet.isSlotAssigned) { "$label: pet was removed" }
+        assertTrue(pet.coords.level == player.coords.level) { "$label: pet on level ${pet.coords.level}" }
+        val gap = pet.coords.chebyshevDistance(player.coords)
+        assertTrue(gap == 1) { "$label: pet ${pet.coords} not adjacent to player ${player.coords} (gap $gap)" }
+    }
+
     private fun GameTestScope.dropAndExpectFollower(
         item: UnpackedObjType,
         expectedNpc: Int,
@@ -196,6 +284,7 @@ class PetFollowersTest {
 
     private companion object {
         const val PET_LIST_ENUM = 985
+        val FOLLOW_START = CoordGrid(0, 50, 50, 21, 18)
         const val FORMS_PARAM = 446
         const val MIN_PET_OBJS = 220
         const val MIN_FOLLOWER_NPCS = 290
