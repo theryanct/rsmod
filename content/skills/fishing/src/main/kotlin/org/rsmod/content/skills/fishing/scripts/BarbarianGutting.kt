@@ -6,6 +6,8 @@ import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.fishing.configs.fishing_objs
 import org.rsmod.content.skills.fishing.configs.fishing_seqs
@@ -19,20 +21,22 @@ import org.rsmod.plugin.scripts.ScriptContext
  * sturgeon): trout level/150, salmon and sturgeon level/80 (certain at 80 Cooking). A good cut
  * gives 10 (trout, salmon) or 15 (sturgeon) Cooking xp and then a 1/2, 3/4 or 5/6 chance of fish
  * offcuts as well; a failed cut gives nothing. After the first cut the next fish is cut every
- * [CUT_TICKS] ticks automatically while any remain.
+ * [CUT_TICKS] ticks automatically while any remain, on a weak queue so a walk or any click stops
+ * it (a `delay()` loop dropped those clicks until every fish was cut).
  */
 class BarbarianGutting @Inject constructor(private val xpMods: XpModifiers) : PluginScript() {
     override fun ScriptContext.startup() {
         for (fish in Gut.entries) {
             onOpHeldU(fishing_objs.knife, fish.fish()) { gut(fish) }
         }
+        onPlayerQueueWithArgs<Gut>(GuttingQueues.gut) { gut(it.args) }
     }
 
-    private suspend fun ProtectedAccess.gut(fish: Gut) {
-        while (fish.fish() in inv) {
-            if (!cut(fish)) return
-            if (fish.fish() !in inv) return
-            delay(CUT_TICKS)
+    private fun ProtectedAccess.gut(fish: Gut) {
+        if (fish.fish() !in inv) return
+        if (!cut(fish)) return
+        if (fish.fish() in inv) {
+            weakQueue(GuttingQueues.gut, CUT_TICKS, fish)
         }
     }
 
@@ -82,4 +86,8 @@ class BarbarianGutting @Inject constructor(private val xpMods: XpModifiers) : Pl
         /** Wiki Fish offcuts: "a new fish is cut every 3 ticks automatically". */
         const val CUT_TICKS = 3
     }
+}
+
+internal object GuttingQueues : QueueReferences() {
+    val gut = find("fishing_barbarian_gutting")
 }

@@ -13,10 +13,12 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.firemaking.configs.FiremakingBarbarianVarBits
 import org.rsmod.content.skills.firemaking.configs.FiremakingBows
+import org.rsmod.content.skills.firemaking.configs.FiremakingQueues
 import org.rsmod.content.skills.firemaking.configs.firemaking_locs
 import org.rsmod.content.skills.firemaking.configs.firemaking_objs
 import org.rsmod.content.skills.firemaking.configs.firemaking_seqs
@@ -49,6 +51,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 // walking a line. One log every [FEED_TICKS] ticks for the normal lighting xp, until that log runs
 // out or the player does anything else. On a fire lit here, each log adds [FEED_BURN_TICKS] to its
 // remaining burn, capped at the burn it was lit with; unfed, it burns down from what is left.
+//
+// Feeding and the lighting retries run on a weak queue, so a walk or any click stops them (a
+// delay() loop dropped those clicks until the logs ran out or the fire caught).
 class Firemaking
 @Inject
 constructor(
@@ -83,9 +88,15 @@ constructor(
                 onOpLocU(type, log.obj) { feed(it.loc, it.type, log) }
             }
         }
+        onPlayerQueueWithArgs<FmJob>(FiremakingQueues.repeat) {
+            when (val job = it.args) {
+                is FmJob.Feed -> feedOne(job)
+                is FmJob.Light -> lightRoll(job)
+            }
+        }
     }
 
-    private suspend fun ProtectedAccess.feed(
+    private fun ProtectedAccess.feed(
         fire: BoundLocInfo,
         fireType: LocType,
         log: BurnableLog,
@@ -94,22 +105,29 @@ constructor(
             mes("You need a Firemaking level of ${log.level} to burn these logs.")
             return
         }
-        val tile = fire.coords
-        while (log.obj in inv) {
-            val current = locRepo.findExact(tile, fireType)
-            if (current == null) {
-                mes("The fire has gone out.")
-                break
-            }
-            invDel(inv, log.obj, count = 1)
-            faceSquare(tile)
-            anim(firemaking_seqs.human_createfire)
-            extendBurn(tile, current)
-            statAdvance(stats.firemaking, log.xp * xpMods.get(player, stats.firemaking))
-            spam("You add the logs to the fire.") // Authored (QoL feature).
-            delay(FEED_TICKS)
+        feedOne(FmJob.Feed(fire.coords, fireType, log))
+    }
+
+    /** One log on the fire; the next one [FEED_TICKS] later while logs and the fire last. */
+    private fun ProtectedAccess.feedOne(job: FmJob.Feed) {
+        val tile = job.tile
+        if (job.log.obj !in inv) {
+            resetAnim()
+            return
         }
-        resetAnim()
+        val current = locRepo.findExact(tile, job.fireType)
+        if (current == null) {
+            mes("The fire has gone out.")
+            resetAnim()
+            return
+        }
+        invDel(inv, job.log.obj, count = 1)
+        faceSquare(tile)
+        anim(firemaking_seqs.human_createfire)
+        extendBurn(tile, current)
+        statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
+        spam("You add the logs to the fire.") // Authored (QoL feature).
+        weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
     /** Adds [FEED_BURN_TICKS] to a player-lit fire, capped at its full burn; moves the ashes too. */
@@ -124,7 +142,7 @@ constructor(
         objRepo.rescheduleDelayed(lit.ashes, burn)
     }
 
-    private suspend fun ProtectedAccess.lightWithTinderbox(log: BurnableLog) {
+    private fun ProtectedAccess.lightWithTinderbox(log: BurnableLog) {
         if (!player.hasTool(firemaking_objs.tinderbox)) {
             mes("You need a tinderbox to light these logs.")
             return
@@ -132,7 +150,7 @@ constructor(
         light(log)
     }
 
-    private suspend fun ProtectedAccess.lightWithBow(log: BurnableLog, seq: SeqType) {
+    private fun ProtectedAccess.lightWithBow(log: BurnableLog, seq: SeqType) {
         if (player.vars[FiremakingBarbarianVarBits.fire] < LESSON_TAUGHT) {
             mes("Nothing interesting happens.") // Authored (not Wiki): untrained bow lighting.
             return
@@ -142,49 +160,66 @@ constructor(
             mes("You need a Firemaking level of ${log.bowLevel} to light these logs with a bow.")
             return
         }
-        if (!light(log, seq)) return
+        light(log, seq, bowLesson = true)
+    }
+
+    /** The first oak logs lit with a bow during Otto's lesson complete it. */
+    private fun ProtectedAccess.finishBowLesson(log: BurnableLog) {
         if (log.obj == firemaking_objs.oak_logs && player.vars[FiremakingBarbarianVarBits.fire] == LESSON_TAUGHT) {
             VarPlayerIntMapSetter.set(player, FiremakingBarbarianVarBits.fire, LESSON_DONE)
             mes("You feel you have learned more of barbarian ways. Otto might wish to talk to you more.")
         }
     }
 
-    /** Lights [log] on the player's tile; `true` once the fire is lit. */
-    private suspend fun ProtectedAccess.light(
+    /** Puts [log] down on the player's tile and starts the lighting attempts ([lightRoll]). */
+    private fun ProtectedAccess.light(
         log: BurnableLog,
         seq: SeqType = firemaking_seqs.human_createfire,
-    ): Boolean {
+        bowLesson: Boolean = false,
+    ) {
         if (seq == firemaking_seqs.human_createfire && player.firemakingLvl < log.level) {
             mes("You need a Firemaking level of ${log.level} to burn these logs.")
-            return false
+            return
         }
         if (!canLightAt(coords)) {
             mes("You can't light a fire here.")
-            return false
+            return
         }
 
         // Like OSRS, the logs are placed on the floor first and lit there. Walking away leaves
         // them on the ground for the player to pick back up.
         val removed = invDel(inv, log.obj, count = 1)
         if (removed.failure) {
-            return false
+            return
         }
         val tile = coords
         val groundLogs = objRepo.add(log.obj, tile, duration = GROUND_LOG_DURATION, player)
         mes("You attempt to light the logs.")
+        lightAttempt(FmJob.Light(log, seq, tile, groundLogs, bowLesson))
+    }
 
-        while (true) {
-            anim(seq)
-            delay(LIGHT_ATTEMPT_TICKS)
-            if (statRandom(stats.firemaking, LIGHT_LOW, LIGHT_HIGH, invisibleLvls)) {
-                break
-            }
+    private fun ProtectedAccess.lightAttempt(job: FmJob.Light) {
+        anim(job.seq)
+        weakQueue(FiremakingQueues.repeat, LIGHT_ATTEMPT_TICKS, job)
+    }
+
+    /** One lighting roll; a miss starts the next attempt (until the player does something else). */
+    private fun ProtectedAccess.lightRoll(job: FmJob.Light) {
+        val log = job.log
+        val tile = job.tile
+        if (coords != tile) {
+            resetAnim()
+            return
+        }
+        if (!statRandom(stats.firemaking, LIGHT_LOW, LIGHT_HIGH, invisibleLvls)) {
+            lightAttempt(job)
+            return
         }
 
         // Logs may have been picked up by someone else (or despawned) while we were lighting.
-        if (!objRepo.del(groundLogs, duration = Int.MAX_VALUE)) {
+        if (!objRepo.del(job.groundLogs, duration = Int.MAX_VALUE)) {
             resetAnim()
-            return false
+            return
         }
 
         val burnTicks = random.of(FIRE_MIN_TICKS, FIRE_MAX_TICKS)
@@ -200,7 +235,7 @@ constructor(
         mes("The fire catches and the logs begin to burn.")
         resetAnim()
         stepAwayFromFire(tile)
-        return true
+        if (job.bowLesson) finishBowLesson(log)
     }
 
     /** OSRS order: west, then east, south, north. */
@@ -250,6 +285,18 @@ constructor(
     private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int)
 
     private class LitFire(val fullTicks: Int, var expiresAt: Int, val ashes: Obj)
+
+    private sealed class FmJob {
+        class Feed(val tile: CoordGrid, val fireType: LocType, val log: BurnableLog) : FmJob()
+
+        class Light(
+            val log: BurnableLog,
+            val seq: SeqType,
+            val tile: CoordGrid,
+            val groundLogs: Obj,
+            val bowLesson: Boolean,
+        ) : FmJob()
+    }
 
     private companion object {
         /** OSRS Wiki: one Firemaking success curve for all regular logs. */

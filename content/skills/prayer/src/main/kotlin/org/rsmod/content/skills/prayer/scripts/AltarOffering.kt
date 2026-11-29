@@ -6,6 +6,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.content.skills.prayer.configs.BoneXp
 import org.rsmod.content.skills.prayer.configs.prayer_seqs
 import org.rsmod.content.skills.prayer.configs.prayer_spotanims
@@ -20,6 +22,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Local-server tweak (Ryan): bones can be offered on ANY prayer altar in the game for gilded-altar
  * xp ([BoneXp.ALTAR_OFFER_MULTIPLIER] x bury xp). Offering continues through the inventory until
  * the player runs out of that bone or does something else.
+ *
+ * The repeat is a weak queue (like Smelting): `delay()` between offers kept the player delayed, so
+ * walk/op clicks were dropped and the player was stuck until the bones ran out (Ryan, 2026-11-29).
+ * A walk or any new op clears weak queues, which stops the offering.
  */
 class AltarOffering
 @Inject
@@ -35,9 +41,10 @@ constructor(private val locTypes: LocTypeList, private val worldRepo: WorldRepos
             if (!type.isPrayerAltar()) {
                 continue
             }
-            onOpLocU(type) { offerLoop(it.loc, it.objType) }
+            onOpLocU(type) { startOffering(it.loc, it.objType) }
             count++
         }
+        onPlayerQueueWithArgs<OfferJob>(AltarQueues.offer) { offer(it.args) }
         logger.info { "Bone offering enabled on $count prayer altar loc types." }
     }
 
@@ -48,28 +55,39 @@ constructor(private val locTypes: LocTypeList, private val worldRepo: WorldRepos
         return op.any { it != null && it.startsWith("Pray", ignoreCase = true) }
     }
 
-    private suspend fun ProtectedAccess.offerLoop(altar: BoundLocInfo, bone: UnpackedObjType) {
+    private fun ProtectedAccess.startOffering(altar: BoundLocInfo, bone: UnpackedObjType) {
         val baseXp = BoneXp.buryXp(bone)
         if (baseXp == null) {
             mes("Nothing interesting happens.")
             return
         }
-        while (bone in inv) {
-            val removed = invDel(inv, bone, count = 1)
-            if (removed.failure) {
-                return
-            }
-            faceSquare(altar.coords)
-            anim(prayer_seqs.human_bone_sacrifice)
-            spotanimMap(worldRepo, prayer_spotanims.poh_bone_sacrifice, altar.coords)
-            statAdvance(stats.prayer, baseXp * BoneXp.ALTAR_OFFER_MULTIPLIER)
-            mes("The gods are pleased with your offering.")
-            delay(OFFER_TICKS)
+        offer(OfferJob(altar, bone, baseXp))
+    }
+
+    /** One offering; queues the next while that bone is still carried. */
+    private fun ProtectedAccess.offer(job: OfferJob) {
+        val removed = invDel(inv, job.bone, count = 1)
+        if (removed.failure) {
+            return
+        }
+        faceSquare(job.altar.coords)
+        anim(prayer_seqs.human_bone_sacrifice)
+        spotanimMap(worldRepo, prayer_spotanims.poh_bone_sacrifice, job.altar.coords)
+        statAdvance(stats.prayer, job.baseXp * BoneXp.ALTAR_OFFER_MULTIPLIER)
+        mes("The gods are pleased with your offering.")
+        if (job.bone in inv) {
+            weakQueue(AltarQueues.offer, OFFER_TICKS, job)
         }
     }
+
+    private class OfferJob(val altar: BoundLocInfo, val bone: UnpackedObjType, val baseXp: Double)
 
     private companion object {
         /** Gilded altar offering cadence. */
         const val OFFER_TICKS = 3
     }
+}
+
+internal object AltarQueues : QueueReferences() {
+    val offer = find("prayer_altar_offer")
 }

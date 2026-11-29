@@ -2,6 +2,7 @@ package org.rsmod.content.skills.firemaking.configs
 
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.type.obj.ObjType
@@ -27,6 +28,11 @@ internal object FiremakingObjs : ObjReferences() {
     val yew_logs = find("yew_logs")
     val magic_logs = find("magic_logs")
     val redwood_logs = find("redwood_logs")
+}
+
+/** Feeding and lighting retries: weak, so any walk or click stops them. */
+internal object FiremakingQueues : QueueReferences() {
+    val repeat = find("firemaking_repeat")
 }
 
 internal object FiremakingLocs : LocReferences() {
