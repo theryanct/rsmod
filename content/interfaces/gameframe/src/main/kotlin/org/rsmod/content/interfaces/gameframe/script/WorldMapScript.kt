@@ -31,6 +31,8 @@ class WorldMapScript @Inject constructor(private val eventBus: EventBus) : Plugi
     override fun ScriptContext.startup() {
         onIfOverlayButton(worldmap_components.orb_worldmap) { player.toggleWorldMap() }
         onIfOverlayButton(worldmap_components.close) { player.closeWorldMap() }
+        // Esc with the map open (the client sends worldmap:esckey; was UNHANDLED in gameplay.log).
+        onIfOverlayButton(worldmap_components.esckey) { player.closeWorldMap() }
         onPlayerSoftTimer(WorldMapTimers.youarehere) { player.followPlayer() }
     }
 
