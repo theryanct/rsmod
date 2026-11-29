@@ -106,6 +106,14 @@ internal object FarmingQuestVarBits : VarBitReferences() {
     val zep_sapling_check = find("zep_sapling_check")
 }
 
+/** Barbarian Training's Farming lessons (0 untaught, 1 taught, 2 done, 3 reported to Otto). */
+internal object FarmingBarbarianVarBits : VarBitReferences() {
+    val planting = find("brut_farming_planting")
+    val smashing = find("brut_farming_smashing")
+    val smash_automatically = find("brut_smash_pots_automatically")
+    val dibber_failed = find("brut_dibber_failed_attempts")
+}
+
 internal object FarmingTimers : TimerReferences() {
     val refresh = find("farming_refresh")
 }
