@@ -35,9 +35,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Sea Slug (OSRS Wiki). `seaslugquest` varp (cache db end state 12). The cache keys the rowboat
  * (fixed from 3), Kennith's badly repaired wall (broken from 9) and Kennith and Kent back home
  * (from 11) on it; the steps in between are ours: 1 Caroline's worry, 2 Holgart wants swamp
- * paste, 3 boat fixed, 4 met Bailey on the platform, 5 found Kennith, 6 Holgart sails for Kent,
- * 7 found Kent (and he pulls a sea slug off you), 8 Bailey's damp torch, 9 kicked the wall,
- * 10 told Kennith, 11 the crane lowered him to Holgart, 12 complete (Caroline: oyster pearls,
+ * paste, 3 boat fixed, 4 met Bailey on the platform (optional), 5 found Kennith, 6 Holgart sails
+ * for Kent, 7 found Kent (and he pulls a sea slug off you), 8 Bailey's damp torch, 9 kicked the
+ * wall, 10 told Kennith, 11 the crane lowered him to Holgart, 12 complete (Caroline: oyster pearls,
  * 7,175 Fishing xp, 1 QP).
  *
  * The torch: broken glass on damp sticks dries them, and rubbing the dry sticks (30 Firemaking)
@@ -68,6 +68,8 @@ constructor(
             }
             default(npcTypes, SsNpcs.bailey) { talkBailey(it) }
         }
+        // The fixed-boat Holgart (cache multinpc child from state 3) sails straight there.
+        onNpcOpLabel(npcTypes, SsNpcs.holgart_land_travel, "Travel") { travelHolgartLand() }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_platform, "Talk-to") { talkHolgartPlatform(it) }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_platform, "Travel") { talkHolgartPlatform(it) }
         onNpcOpLabel(npcTypes, SsNpcs.holgart_island, "Talk-to") { talkHolgartIsland(it) }
@@ -167,6 +169,12 @@ constructor(
         if (sail) telejump(PLATFORM)
     }
 
+    private fun ProtectedAccess.travelHolgartLand() {
+        if (state < BOAT_FIXED) return
+        mes("You arrive at the fishing platform.")
+        telejump(PLATFORM)
+    }
+
     /* The fishing platform */
 
     private suspend fun ProtectedAccess.talkHolgartPlatform(npc: Npc) {
@@ -228,7 +236,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkKennith(npc: Npc) {
         when {
-            state == BAILEY -> {
+            // Bailey is optional (the Wiki Quick guide goes straight to Kennith).
+            state == BOAT_FIXED || state == BAILEY -> {
                 runQuestSection(npc, dialogue, "Talking to Kennith")
                 setState(KENNITH)
             }
@@ -351,7 +360,7 @@ constructor(
         private const val LADDER_DAMAGE = 4
 
         private val WITCHAVEN = CoordGrid(2722, 3302, 0)
-        private val PLATFORM = CoordGrid(2782, 3284, 1)
+        private val PLATFORM = CoordGrid(2782, 3284, 0)
         private val ISLAND = CoordGrid(2798, 3317, 0)
 
         private const val HOLGART_PLATFORM = "Talking to Holgart at the Fishing Platform"
@@ -377,8 +386,9 @@ constructor(
 internal object SsNpcs : NpcReferences() {
     val caroline = find("caroline")
 
-    /* The holgartland multinpc's children (it shows the no-travel one throughout). */
-    val holgart_land = listOf(find("holgartlandnotravel"), find("holgartlandtravel"))
+    /* The holgartland multinpc's children (no-travel before state 3, then travel). */
+    val holgart_land_travel = find("holgartlandtravel")
+    val holgart_land = listOf(find("holgartlandnotravel"), holgart_land_travel)
     val holgart_platform = find("holgartplatform")
     val holgart_island = find("holgartoutwater")
     val bailey = find("bailey")

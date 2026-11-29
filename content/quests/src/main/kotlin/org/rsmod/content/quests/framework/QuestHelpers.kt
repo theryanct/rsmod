@@ -115,6 +115,17 @@ public suspend fun ProtectedAccess.passThroughWall(door: BoundLocInfo) {
 }
 
 /**
+ * Whether [tile] is the east (or north, for an east-west wall) of [door]'s two tiles: "crossed to
+ * the east side" checks must not compare with the wall's own x (it is the east tile itself when
+ * the wall sits on the west edge: Misthalin's damaged wall never played Lacey's scene).
+ */
+public fun isFarSideOf(door: BoundLocInfo, tile: CoordGrid): Boolean {
+    val (a, b) = wallTiles(door)
+    val far = if (a.x != b.x) (if (a.x > b.x) a else b) else (if (a.z > b.z) a else b)
+    return tile == far
+}
+
+/**
  * True when [a] and [b] are on the same side of wall-shaped [door] (from its angle: 0 west edge,
  * 1 north, 2 east, 3 south). Use it instead of comparing a raw x or z with the door's: which axis
  * the wall crosses depends on the angle. Pass a tile known to be on one side (an npc's spawn, a

@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -173,8 +174,10 @@ constructor(
                                 }
                             ),
                     )
-                runQuestSection(npc, dialogue, "Initial conversation (2)", hooks, speakers)
-                if (given) setState(GOGGLES)
+                // Saved with the goggles (a closed chat kept the goggles, not the state).
+                commitOnClose({ if (given) setState(GOGGLES) }) {
+                    runQuestSection(npc, dialogue, "Initial conversation (2)", hooks, speakers)
+                }
             }
             GOGGLES -> {
                 val lost = !carries(PoiObjs.goggles) && !wearingGoggles()

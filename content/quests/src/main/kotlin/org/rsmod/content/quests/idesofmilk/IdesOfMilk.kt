@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -356,8 +357,10 @@ constructor(
             return
         }
         invDel(inv, IomObjs.sample_2)
-        runQuestSection(null, dialogue, "Drinking the second sample", SimpleQuestHooks(), speakers)
-        setState(BULL_TASK)
+        // The sample is drunk: a closed chat still sets the bull task.
+        commitOnClose({ setState(BULL_TASK) }) {
+            runQuestSection(null, dialogue, "Drinking the second sample", SimpleQuestHooks(), speakers)
+        }
     }
 
     private suspend fun ProtectedAccess.talkDuke(npc: Npc) {

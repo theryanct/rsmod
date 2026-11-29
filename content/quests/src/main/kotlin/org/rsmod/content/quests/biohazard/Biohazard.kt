@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -296,8 +297,8 @@ constructor(
     private suspend fun ProtectedAccess.poisonStew() {
         if (state != OVER_WALL) return
         invDel(inv, BioObjs.rotten_apple)
-        runQuestSection(null, dialogue, "Using rotten apple on cauldron")
-        setState(STEW)
+        // The apple is already in the stew: a closed chat still poisons it.
+        commitOnClose({ setState(STEW) }) { runQuestSection(null, dialogue, "Using rotten apple on cauldron") }
     }
 
     private suspend fun ProtectedAccess.searchNurseCupboard() {
@@ -391,9 +392,13 @@ constructor(
 
     private suspend fun ProtectedAccess.talkChemist(npc: Npc) {
         if (!carries(BioObjs.touch_paper) && state == SAMPLES && !hasFlag(CHEMIST_MET)) {
+            var gave = false
             val hooks =
-                SimpleQuestHooks(boxes = mapOf("The chemist gives you some touch paper." to { give(BioObjs.touch_paper); false }))
-            runQuestSection(npc, dialogue, "Talking to Chemist", hooks)
+                SimpleQuestHooks(
+                    boxes = mapOf("The chemist gives you some touch paper." to { give(BioObjs.touch_paper); gave = true; false })
+                )
+            // Met with the touch paper (a closed chat kept the paper; the errand boys then refused).
+            commitOnClose({ if (gave) setFlag(CHEMIST_MET) }) { runQuestSection(npc, dialogue, "Talking to Chemist", hooks) }
             setFlag(CHEMIST_MET)
             return
         }

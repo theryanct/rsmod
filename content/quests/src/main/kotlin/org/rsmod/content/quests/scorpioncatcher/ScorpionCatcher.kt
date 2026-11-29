@@ -146,14 +146,21 @@ constructor(
     private suspend fun ProtectedAccess.talkSeer(npc: Npc) {
         val caughtA = cage()?.let { 'a' in ScObjs.cages.getValue(it) } == true
         when {
+            // Only the scorpion question advances ("I seek knowledge and power!" does not).
             state == STARTED -> {
-                runQuestSection(npc, dialogue, "Help from a seer")
-                seerMirror()
-                setState(SEER)
+                var asked = false
+                val hooks = SimpleQuestHooks(options = mapOf(SEER_ASK to { asked = true }))
+                runQuestSection(npc, dialogue, "Help from a seer", hooks)
+                if (asked) {
+                    seerMirror()
+                    setState(SEER)
+                }
             }
             state == SEER && caughtA -> {
-                runQuestSection(npc, dialogue, "More help from a seer")
-                setState(SEER_AGAIN)
+                var asked = false
+                val hooks = SimpleQuestHooks(options = mapOf(SEER_ASK_AGAIN to { asked = true }))
+                runQuestSection(npc, dialogue, "More help from a seer", hooks)
+                if (asked) setState(SEER_AGAIN)
             }
             else -> {
                 runQuestSection(npc, dialogue, "Subsequent dialogue (2)")
@@ -203,10 +210,17 @@ constructor(
                     mapOf(
                         "Without having a dusty key in the inventory:" to { !hasKey },
                         "With a dusty key in the inventory:" to { hasKey },
-                    )
+                    ),
+                // The key only comes with "Yes please!" (handed over at the box).
+                boxes =
+                    mapOf(
+                        "Velrak reaches somewhere mysterious and passes you a key." to {
+                            if (!carries(ScObjs.dusty_key)) invAddOrDrop(objRepo, ScObjs.dusty_key)
+                            false
+                        }
+                    ),
             )
         runQuestSection(npc, velrakDialogue, "Standard dialogue", hooks)
-        if (!hasKey) invAddOrDrop(objRepo, ScObjs.dusty_key)
     }
 
     private suspend fun ProtectedAccess.lockedDoor(door: BoundLocInfo, key: ObjType, locked: String) {
@@ -294,6 +308,9 @@ constructor(
         const val SEER = 2
         const val SEER_AGAIN = 3
         const val COMPLETE = 6
+
+        private const val SEER_ASK = "I need to locate some scorpions."
+        private const val SEER_ASK_AGAIN = "I've retrieved the scorpion from near the spiders."
 
         private const val MONASTERY_MEMBER = 1 shl 0
         private const val PRAYER_LEVEL = 31
