@@ -153,7 +153,8 @@ class PetFollowersTest {
             walkAndWatch(pet, FOLLOW_START.translate(6, 5), maxGap = 2, label = "walk north (corner)")
             advance(ticks = 2)
             assertFollowing(pet, "after stopping")
-            assertEquals(FOLLOW_START.translate(6, 4), pet.coords)
+            val trail = FOLLOW_START.translate(6, 4)
+            assertTrue(pet.coords == trail) { "Pet not on the trailing tile $trail: ${diag(pet)}" }
 
             player.enableRun()
             walkAndWatch(pet, FOLLOW_START.translate(-4, 5), maxGap = 3, label = "run west")
@@ -207,8 +208,10 @@ class PetFollowersTest {
     private fun GameTestScope.dropPuppyWithRoom(puppy: UnpackedObjType): Npc {
         for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
         val pet = dropAndExpectFollower(puppy, LAB_PUPPY_NPC)
+        // Lumbridge has real map collision; move to the open test square (the pet catches up).
+        player.teleport(FOLLOW_START)
+        advance(ticks = 3)
         check(player.coords == FOLLOW_START) { "Unexpected start ${player.coords}" }
-        advance(ticks = 2)
         println("PET FOLLOW dropped: ${diag(pet)}")
         return pet
     }
@@ -299,7 +302,8 @@ class PetFollowersTest {
 
     private companion object {
         const val PET_LIST_ENUM = 985
-        val FOLLOW_START = CoordGrid(0, 50, 50, 21, 18)
+        /** A map square with no cache map data: allocated zones are open floor (no real collision). */
+        val FOLLOW_START = CoordGrid(0, 100, 100, 32, 32)
         const val FORMS_PARAM = 446
         const val MIN_PET_OBJS = 220
         const val MIN_FOLLOWER_NPCS = 290
