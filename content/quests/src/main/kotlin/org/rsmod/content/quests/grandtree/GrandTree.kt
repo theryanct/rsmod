@@ -105,6 +105,8 @@ constructor(
             }
             register(npcTypes, GtNpcs.glough, GRAND_TREE, wants = { true }) { talkGlough(it) }
             register(npcTypes, GtNpcs.charlie, GRAND_TREE, wants = { true }) { talkCharlie(it) }
+            // Charlie is caged at the top of the Grand Tree: talked to through the bars.
+            overBarrier(npcTypes, GtNpcs.charlie)
             register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state == PLANS }) { talkAnita(it) }
             register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == CRASHED }) {
                 talkForeman(it)

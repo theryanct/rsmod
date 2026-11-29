@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -143,6 +144,10 @@ constructor(
         locOp(UpLocs.unicorn_pipe, "Squeeze-through") { unicornPipe(it) }
         for ((index, slave) in UpNpcs.slaves.withIndex()) {
             onOpNpc1(slave) { runQuestSection(it.npc, dialogue, "Slave ${index + 1}") }
+            // The slaves are caged behind railing: talked to through the bars (NpcReachSweepTest).
+            onApNpc1(slave) {
+                if (isWithinApRange(it.npc, THROUGH_BARS_RANGE)) runQuestSection(it.npc, dialogue, "Slave ${index + 1}")
+            }
         }
         onOpLocU(UpLocs.loose_mud, UpObjs.spade) { digMud() }
         QuestDigSpots.register {
@@ -1336,6 +1341,9 @@ constructor(
         const val TEMPLE_ENTERED = 9
         const val IBAN_DEAD = 10
         const val COMPLETE = 11
+
+        /** Talking to a caged slave through the railing. */
+        private const val THROUGH_BARS_RANGE = 2
 
         /* upass_progress bits */
         private const val KOFTIK_BRIDGE = 1
