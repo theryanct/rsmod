@@ -81,13 +81,18 @@ class DigSitePlaythroughTest {
                 talk("student3")
                 // Interruption: close the second exam at its first question. No certificate, no
                 // stage change; the re-sit passes.
-                talkAndClose("examiner", closeAfter = 4)
+                talkAndClose(
+                    "examiner",
+                    closeAfter = 5,
+                    options = listOf("I am ready for the next exam."),
+                )
                 expectState(4)
                 expectNotCarrying("level2certificate")
                 talk(
                     "examiner",
                     options =
                         listOf(
+                            "I am ready for the next exam.",
                             "Samples taken in rough form; kept only in sealed containers.",
                             "Finds must be carefully handled, and gloves worn.",
                             "Always handle with care; strike cleanly on its cleaving point.",

@@ -196,7 +196,7 @@ class EaglesPeakPlaythroughTest {
                 expectVarbit("eaglepeak_puzzle1_mechbird3", 0)
                 expectCarrying("eaglepeak_bird_seed", 3)
                 // (7) the east lever.
-                locOp("eaglepeak_puzzle1_lever4", "Pull-down", near = GOLD_ROOM, radius = GOLD_RADIUS)
+                locOp("eaglepeak_puzzle1_lever4", "Pull-down", near = EAST_LEVER, radius = 4)
                 expectVarbit("eaglepeak_puzzle1_gate4", 1)
                 // (8) feeder 3: the east bird.
                 useOnLoc("eaglepeak_bird_seed", "eaglepeak_bird_feeder3", GOLD_ROOM, radius = GOLD_RADIUS)
@@ -358,5 +358,7 @@ class EaglesPeakPlaythroughTest {
         /** The middle of the golden feather room (its rails span 1927-1971, 4890-4915). */
         val GOLD_ROOM = CoordGrid(1949, 4902, 2)
         const val GOLD_RADIUS = 28
+        /** The east lever (`puzzle1_lever4`) at its real map tile, outside [GOLD_RADIUS] of the middle. */
+        val EAST_LEVER = CoordGrid(1978, 4891, 2)
     }
 }
