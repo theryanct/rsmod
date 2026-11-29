@@ -202,7 +202,8 @@ constructor(
                         },
                         "If the model ship is fixed and correctly recoloured:" to { correct },
                     ),
-                rewrites = { if (it == "Is this your toy boat?" && !broken && !repaired) "" else it },
+                // The boat option only shows while carrying a toy boat.
+                visibility = mapOf("Is this your toy boat?" to { broken || repaired }),
             )
         runQuestSection(npc, dialogue, "Talking to the Old man", hooks, GaNpcs.speakers)
         if (correct && carries(GaObjs.toy_boat_repaired)) {
