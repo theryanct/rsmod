@@ -28,6 +28,7 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Children of the Sun (OSRS Wiki). Quest varbit `vmq1` (bits 0-6 of `vmq1_primary`), end state 24;
@@ -51,6 +52,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val npcRepo: NpcRepository,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ChildrenOfTheSun::class.java, "children_of_the_sun") }
 
@@ -60,6 +62,8 @@ constructor(
     private class Tail(val guard: Npc) {
         var waypoint = 0
         var lookTicks = 0
+        var lastCoords = guard.coords
+        var stillTicks = 0
     }
 
     private val speakers: Map<String, NpcType> by lazy {
@@ -163,15 +167,42 @@ constructor(
                 return
             }
             if (tail.lookTicks == 0) advance(tail)
-        } else if (guard.coords.chebyshevDistance(ROUTE[tail.waypoint]) <= 1) {
+        } else if (guard.coords.chebyshevDistance(ROUTE[tail.waypoint]) <= arriveRange(tail)) {
             if (tail.waypoint == ROUTE.lastIndex) {
                 finishTail(player)
                 return
             }
             tail.lookTicks = LOOK_TICKS
             guard.say("...") // He stops and looks round.
+        } else {
+            unstick(tail)
         }
         player.softTimer(CotsTimers.tail, 1)
+    }
+
+    /** The hideout's door may be shut: reaching its doorstep counts as getting inside. */
+    private fun arriveRange(tail: Tail): Int = if (tail.waypoint == ROUTE.lastIndex) HIDEOUT_RANGE else 1
+
+    /**
+     * A guard that stopped short of his waypoint (a closed door, another npc, a long detour) is
+     * re-sent, then put on the waypoint: the tail must never stall with no message (Ryan, b81).
+     */
+    private fun unstick(tail: Tail) {
+        val guard = tail.guard
+        if (guard.coords != tail.lastCoords) {
+            tail.lastCoords = guard.coords
+            tail.stillTicks = 0
+            return
+        }
+        tail.stillTicks++
+        when (tail.stillTicks) {
+            RESEND_TICKS -> guard.walk(ROUTE[tail.waypoint])
+            STUCK_TICKS -> {
+                guard.teleport(collision, ROUTE[tail.waypoint])
+                tail.lastCoords = guard.coords
+                tail.stillTicks = 0
+            }
+        }
     }
 
     private fun advance(tail: Tail) {
@@ -315,9 +346,12 @@ constructor(
         private const val LOSE_RANGE = 16
         private const val LOOK_TICKS = 4
         private const val TAIL_TICKS = 400
+        private const val HIDEOUT_RANGE = 2
+        private const val RESEND_TICKS = 3
+        private const val STUCK_TICKS = 8
 
         /** The bag guard's route: Varrock Square to the hideout door south of Aubury's. */
-        private val ROUTE =
+        internal val ROUTE =
             listOf(
                 CoordGrid(3211, 3434, 0),
                 CoordGrid(3222, 3428, 0),
