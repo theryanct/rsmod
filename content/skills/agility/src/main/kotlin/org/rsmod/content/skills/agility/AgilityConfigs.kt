@@ -4,13 +4,38 @@ import org.rsmod.api.type.builders.bas.BasBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.bas.UnpackedBasType
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.seq.SeqType
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.type.varp.VarpType
 
 object AgilityLocs : LocReferences() {
     val byName: Map<String, LocType> =
         (AgilityData.obstacles.flatMap { it.locs } + AgilityData.shortcuts.flatMap { it.locs })
+            .distinct()
+            .associateWith { find(it) }
+}
+
+/** Quest varps / varbits that gate shortcuts (agility.tsv column 9). */
+object AgilityQuestVarps : VarpReferences() {
+    val byName: Map<String, VarpType> =
+        AgilityData.shortcuts
+            .mapNotNull { it.quest }
+            .filter { !it.varbit }
+            .map { it.name }
+            .distinct()
+            .associateWith { find(it) }
+}
+
+object AgilityQuestVarBits : VarBitReferences() {
+    val byName: Map<String, VarBitType> =
+        AgilityData.shortcuts
+            .mapNotNull { it.quest }
+            .filter { it.varbit }
+            .map { it.name }
             .distinct()
             .associateWith { find(it) }
 }

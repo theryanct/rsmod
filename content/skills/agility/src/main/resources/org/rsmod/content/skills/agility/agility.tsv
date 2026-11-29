@@ -6,7 +6,10 @@
 #
 # course   <key> <title> <lap bonus xp> <mark of grace 1/N per lap, 0 = none> <mark spawn coord|->
 # obstacle <course> <step> <loc names> <level> <xp> <walk|climb> <anim> <ticks> <end> <start|->
-# shortcut <loc names> <level> <xp> <anim> <ticks> <side a> <side b>
+# shortcut <loc names> <level> <xp> <anim> <ticks> <side a> <side b> [quest gate]
+#   quest gate (Wiki "quest" requirement): varp:<name>>=<complete>:<Quest name> or varbit:..., "-" for none.
+#   A loc name may appear in several rows (one loc type at several shortcuts): the row with a side nearest the
+#   player is used, and none beyond 12 tiles (loc copies in other map squares do nothing).
 
 course	gnome	Gnome Stronghold Agility Course	50	0	-
 obstacle	gnome	1	gnome_log_balance1	1	10	walk	human_walk_logbalance	7	2474,3429,0	2474,3436,0
@@ -116,9 +119,9 @@ shortcut	yanille_castlewall_sc,yanille_castlehole_sc	16	0	agilty_shortcut_tunnel
 shortcut	monkeybars_end1	15	20	human_monkeybars_walk	7	3120,9963,0	3120,9970,0
 shortcut	mine_log_balance1	20	8.5	human_walk_logbalance	5	2598,3477,0	2603,3477,0
 shortcut	varrock_sc_tunnel_west,varrock_sc_tunnel_east	21	0	agilty_shortcut_tunnel_walk	5	3137,3516,0	3143,3514,0
-# Draynor underwall tunnel (Wiki: 42 Agility, 0 xp; diary TASK only, never diary-gated since May 2024). East loc
-# 19036 at 3069,3257 (live log); Wiki map centre 3068,3257, so the wall is x 3068 and the sides are guessed one
-# tile out from each entrance. Confirm in game.
+# Draynor underwall tunnel (Wiki: 42 Agility, 0 xp; diary TASK only, never diary-gated since May 2024). Map
+# (ShortcutBindingsTest, CI): west entrance 19032 at 3067,3257 (angle 2), east 19036 at 3069,3257 (angle 0), the
+# wall is x 3068; the sides are the tiles outside each entrance.
 shortcut	draynor_diary_under_wall_w,draynor_diary_under_wall_e	42	0	agilty_shortcut_tunnel_walk	4	3066,3257,0	3070,3257,0
 shortcut	falador_sc_castlewall_south,falador_sc_castlewall_north	26	0	agilty_shortcut_tunnel_walk	4	2948,3309,0	2948,3313,0
 shortcut	alkharid_mine_sc_top,alkharid_mine_sc_bottom	38	0	human_reachforladder	4	3306,3315,0	3302,3315,0
@@ -133,3 +136,52 @@ shortcut	ntk_agility_climbing_rocks_2	30	0	human_reachforladder	3	3349,*,0	3351,
 # sides are the free tiles beside them: 2322,3502 by the tent and 2324,3497 by the peak's door.
 shortcut	hunting_polar_climbing_rocks,hunting_polar_climbing_rocks_inactive	35	1	human_reachforladder	4	2740,3830,1	2744,3830,1
 shortcut	ep_climbing_rocks01	25	1	human_reachforladder	5	2322,3502,0	2324,3497,0
+# Shortcut sweep (ShortcutBindingsTest): loc tiles printed from the booted map in CI; levels / xp from each
+# shortcut's Wiki page (wiki-cache/shortcut-pages). Climbs land on the other rock's tile (decor, walkable);
+# tunnels / walls / logs land on the tile beyond. Rows marked (confirm) have a guessed landing side.
+shortcut	aldarin_cliff_shortcut_bottom,aldarin_cliff_shortcut_top	54	0	human_reachforladder	4	1339,2917,0	1342,2917,0
+shortcut	archeuus_runestone_shortcut_midgrey_bottom,archeuus_runestone_shortcut_midgrey_top	52	0	human_reachforladder	4	1770,3849,0	1773,3849,0
+shortcut	archeuus_runestone_shortcut_grey_bottom,archeuus_runestone_shortcut_grey_top	73	0	human_reachforladder	5	1751,3854,0	1743,3854,0
+shortcut	ardougne_log_balance_left_sc,ardougne_log_balance_right_sc	33	4	human_walk_logbalance	4	2598,3336,0	2602,3336,0
+shortcut	slayer_river_sc_logbalance_1,slayer_river_sc_logbalance_3	48	4	human_walk_logbalance	4	2722,3596,0	2722,3592,0
+shortcut	barrows_drystonewall_shortcut	72	25	human_jump_hurdle	2	3545,3282,0	3546,3282,0
+shortcut	crandor_shortcut_bottom,crandor_shortcut_top	84	0	human_reachforladder	4	2832,3248,0	2832,3251,0
+shortcut	dagannoth_waterbirth_rock_climb_agility_shortcut_bottom,dagannoth_waterbirth_rock_climb_agility_shortcut_top	85	0	human_reachforladder	4	2547,3748,0	2547,3745,0
+shortcut	darkfrost_shortcut_bottom,darkfrost_shortcut_top	76	0	human_reachforladder	3	1477,3308,0	1477,3306,0
+# Giants' Plateau: the Wiki map pin (3393,3155) is these locs (its page lists 62423/62424, which sit at Catherby).
+shortcut	gh_climbing_rocks_bottom,gh_climbing_rocks_top	54	7.5	human_reachforladder	4	3395,3155,0	3392,3155,0
+# Catherby cliff, barehanded (Wiki Rocks (Catherby): 68, 0 xp; grapple route not built).
+shortcut	hilltop_shortcut_bottom,hilltop_shortcut_top	68	0	human_reachforladder	3	2867,3428,0	2868,3428,0
+shortcut	ice_mountain_shortcut_bottom,ice_mountain_shortcut_top	68	0	human_reachforladder	4	2998,3483,0	3001,3483,0
+shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3778,0	1324,3784,0
+shortcut	mount_karuulm_shortcut_rocks	62	0	human_reachforladder	5	1324,3788,0	1324,3794,0
+shortcut	proudspire_climbing_rocks_dark01_op	45	0	human_reachforladder	4	1587,3261,0	1590,3258,0
+shortcut	proudspire_climbing_rocks_grey01_op,proudspire_climbing_rocks_grey03_op	71	0	human_reachforladder	4	1580,3249,0	1576,3253,0
+shortcut	ralos_rise_sc	47	0	human_reachforladder	5	1456,3128,0	1464,3128,0
+shortcut	shortcut_shilo_rocks_bottom,shortcut_shilo_rocks_top	79	0	human_reachforladder	4	2871,3007,0	2871,3004,0
+shortcut	wyrmscraig_cliff_shortcut_bottom,wyrmscraig_cliff_shortcut_top_vis	54	5	human_reachforladder	3	2553,2209,0	2551,2209,0
+# The Great Conch (Wiki: Summer Shore 50, eastern plateau 52, Cape Conch 55, eastern plateau north-east 57).
+shortcut	great_conch_cliff_shortcut_town_bottom,great_conch_cliff_shortcut_town_top	50	0	human_reachforladder	3	3180,2432,0	3180,2434,0
+shortcut	great_conch_cliff_shortcut_east_1_bottom,great_conch_cliff_shortcut_east_1_top	52	0	human_reachforladder	3	3235,2387,0	3235,2389,0
+shortcut	great_conch_cliff_shortcut_southeast_bottom,great_conch_cliff_shortcut_southeast_top	55	0	human_reachforladder	4	3272,2328,0	3272,2332,0
+shortcut	great_conch_cliff_shortcut_east_2_bottom,great_conch_cliff_shortcut_east_2_top	57	0	human_reachforladder	4	3259,2398,0	3255,2398,0
+# Wall-decor climbing rocks: across the edge the decor sits on (Yanille angle 1 = north edge, Taverley angle 0 = west).
+shortcut	watchshortcut	5	25	human_reachforladder	3	2561,3108,0	2561,3109,0
+shortcut	tavelryshortcut	66	25	human_reachforladder	3	2945,3439,0	2946,3439,0
+# Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
+# Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
+shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2839,3693,0	2843,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Goblin Village tight-gap (Wiki 14): locs at 2927,3522 / 2928,3521, squeezed diagonally (confirm).
+shortcut	burthorpe_diary_shortcut	14	0	railing_squeeze	3	2926,3523,0	2929,3520,0
+# Miscellania stepping stone (Wiki 55) at 2573,3861; the navigator locs mark 2573,3860 and 2574,3861 (confirm).
+shortcut	misc_diary_steppingstone	55	0	human_steppingstonejump	3	2573,3860,0	2574,3861,0
+# Lumbridge Swamp -> desert stepping stone (Wiki 66) at 3214,3135 (confirm sides).
+shortcut	lumbridge_diary_desert_shortcut	66	0	human_steppingstonejump	3	3212,3135,0	3216,3135,0
+# Draynor Manor -> Champions' Guild stepping stone (Wiki 31, 3 xp) at 3151,3363 (confirm sides).
+shortcut	lumbridge_sc_stepstone	31	3	human_steppingstonejump	3	3149,3363,0	3153,3363,0
+# North of Sophanem (Wiki 79, 5 xp): stones at 3265 and 3269,2817 (confirm banks).
+shortcut	sophanem_agility_stone_river	79	5	human_steppingstonejump	4	3264,2817,0	3270,2817,0
+# Gu'Tanoth crumbling wall (Wiki 71, Watchtower): wall on the west edge of 2546,3031, rocks at 2548,3031.
+shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder	4	2545,3031,0	2548,3031,0	varp:itwatchtower>=13:Watchtower
+# Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
+shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2488,2898,0	2486,2898,0	varp:dragonquest>=10:Dragon Slayer I
