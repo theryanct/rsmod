@@ -98,6 +98,8 @@ constructor(
     private val ProtectedAccess.state: Int
         get() = player.questState(BLACK_KNIGHTS_FORTRESS)
 
+    // transient: the meeting room's Black Knight (temp npc); going in again spawns one for the
+    // (new) uid; no progress is kept here.
     private val knights = HashMap<Int, Npc>()
 
     private fun ProtectedAccess.disguised(): Boolean =
@@ -169,6 +171,9 @@ constructor(
         carries(BkfObjs.dossier) || carries(BkfObjs.dossier_wieldable)
 
     /** Which side of each door is "in" (where the player landed going through it). */
+    // transient: which side of a door is 'in'; lost on a relog, the guard door wants the disguise
+    // to leave, which the player still wears or carries (no geometric fallback yet: no placement
+    // data for the door).
     private val insideSide = HashMap<Int, MutableMap<Int, CoordGrid>>()
 
     private fun ProtectedAccess.isLeaving(door: BoundLocInfo): Boolean {

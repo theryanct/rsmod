@@ -80,6 +80,7 @@ constructor(
         val disarmed = HashSet<CoordGrid>()
     }
 
+    // transient: the maze run; logout drops it (logoutRun) and login clears the maze (loginCheck).
     private val runs = WeakHashMap<Player, Run>()
     private val dazedUntil = HashMap<Npc, Long>()
     private var clock = 0L

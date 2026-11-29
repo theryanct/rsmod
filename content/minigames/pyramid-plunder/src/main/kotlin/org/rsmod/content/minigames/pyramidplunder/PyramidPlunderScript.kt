@@ -111,9 +111,12 @@ constructor(
         val spawned = ArrayList<Npc>()
     }
 
+    // transient: the running plunder; logout ends it (logoutRun) and login checks the tomb
+    // (loginCheck).
     private val runs = WeakHashMap<Player, Run>()
 
     /** Correct outside door per player (1..4 = N, E, S, W) and when it re-rolls. */
+    // transient: the player's rolled correct entrance (re-rolled when missing).
     private val entrances = WeakHashMap<Player, Pair<Int, Int>>()
 
     private val urnBases by lazy { PpLocs.urn_bases.mapIndexed { i, t -> t.id to i + 1 }.toMap() }

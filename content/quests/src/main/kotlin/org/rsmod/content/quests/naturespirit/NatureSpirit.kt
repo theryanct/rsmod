@@ -96,6 +96,8 @@ constructor(
     }
 
     /** Each player's summoned Filliman apparition (outside the grotto). */
+    // transient: Filliman's apparition (temp npc); entering the grotto summons one for the (new)
+    // uid before he talks.
     private val apparitions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

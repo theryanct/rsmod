@@ -173,6 +173,7 @@ constructor(
         var surged = false
     }
 
+    // transient: the running game; logout ends it (logoutGame) and login cleans up (loginCleanup).
     private val games = WeakHashMap<Player, Game>()
 
     override fun ScriptContext.startup() {
@@ -400,6 +401,7 @@ constructor(
 
     private enum class Remains { Fragments13, Fragments24, Essence }
 
+    // transient: the remains being mined (a repeat action, restarted by clicking again).
     private val mining = WeakHashMap<Player, Remains>()
 
     private fun ProtectedAccess.mine(remains: Remains) {

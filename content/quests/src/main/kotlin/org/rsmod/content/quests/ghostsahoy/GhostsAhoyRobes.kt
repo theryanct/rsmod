@@ -40,6 +40,7 @@ constructor(
     private val locRepo: LocRepository,
 ) : PluginScript() {
     /** The villager each player asked last (identity), so they can't ask the same one twice. */
+    // transient: which robe npc was asked last (dialogue variety only).
     private val lastAsked = HashMap<Long, Int>()
 
     override fun ScriptContext.startup() {
