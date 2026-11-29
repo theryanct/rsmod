@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 12 Hunter
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Speak to <col=800000>Mori</col> in the centre of <col=800000>Arceuus</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<col=000080>Head south-west to <col=800000>Kourend Castle</col> and speak to <col=800000>Councillor Andrews</col> on east side of the uk=1.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
 line	
 line	<col=000080>Return and speak to Mori.</col>
-step	4	-	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Return and speak to Mori.</str>
 line	
 line	<col=000080>Walk north-west to the <col=800000>Tower of Magic</col> west of the <col=800000>Arceuus Library</col> and speak to the <col=800000>Tower Mage</col> outside the doors.</col>
-step	5	-	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Walk north-west to the Tower of Magic west of the Arceuus Library and speak to the Tower Mage outside the doors.</str>
 line	
 line	<col=000080>Enter the tower and defeat the 5 <col=800000>Tormented Soul</col>s.</col>
-step	6	-	Quick guide step 6
+step	6	5	Quick guide step 6
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Enter the tower and defeat the 5 Tormented Souls.</str>
 line	
 line	<col=000080>After the fight, head upstairs.</col>
-step	7	-	Quick guide step 7
+step	7	5	Quick guide step 7
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -64,7 +64,7 @@ line
 line	<str>After the fight, head upstairs.</str>
 line	
 line	<col=000080>Speak to <col=800000>Asteros Arceuus</col>.</col>
-step	8	-	Quick guide step 8
+step	8	7	Quick guide step 8
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Speak to Asteros Arceuus.</str>
 line	
 line	<col=000080>Head to <col=800000>Mount Karuulm</col>. (Fairy ring code CIR)</col>
-step	9	-	Quick guide step 9
+step	9	7	Quick guide step 9
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Head to Mount Karuulm. (Fairy ring code CIR)</str>
 line	
 line	<col=000080>Go to the centre of Mount Karuulm and activate the elevator.</col>
-step	10	-	Quick guide step 10
+step	10	7	Quick guide step 10
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go to the centre of Mount Karuulm and activate the elevator.</str>
 line	
 line	<col=000080>Speak to <col=800000>Kaal-Xil-Dar</col>.</col>
-step	11	-	Quick guide step 11
+step	11	8	Quick guide step 11
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Speak to Kaal-Xil-Dar.</str>
 line	
 line	<col=000080>Exit to the south and head to the grave located south-east of the mountain, just west of the Battlefront. It is south of the water source. (By the <col=800000>Battlefront teleport</col> tablet or Arceuus spell location.)</col>
-step	12	-	Quick guide step 12
+step	12	8	Quick guide step 12
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Exit to the south and head to the grave located south-east of the mountain, just west of the Battlefront. It is south of the water source. (By the Battlefront teleport tablet or Arceuus spell location.)</str>
 line	
 line	<col=000080>Inspect the <col=800000>Ancient Grave</col> then follow the tracks, searching bushes and plants nearby to where the tracks end.</col>
-step	13	-	Quick guide step 13
+step	13	10	Quick guide step 13
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Inspect the Ancient Grave then follow the tracks, searching bushes and plants nearby to where the tracks end.</str>
 line	
 line	<col=000080>Eventually you'll reach the hiding spot of the <col=800000>Trapped Soul</col>. Defeat it.</col>
-step	14	-	Quick guide step 14
+step	14	11	Quick guide step 14
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Eventually you'll reach the hiding spot of the Trapped Soul. Defeat it.</str>
 line	
 line	<col=000080>Return to Mount Karuulm and speak to <col=800000>Kaal-Xil-Dar</col> once more.</col>
-step	15	-	Quick guide step 15
+step	15	12	Quick guide step 15
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Return to Mount Karuulm and speak to Kaal-Xil-Dar once more.</str>
 line	
 line	<col=000080>Head to the <col=800000>Dark Altar</col> north of Arceuus (fairy ring code CIS, or use a games necklace teleport to Wintertodt then run south) and inspect the rocks that surround the altar until you find a device; it will automatically be destroyed upon being found.</col>
-step	16	-	Quick guide step 16
+step	16	13	Quick guide step 16
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>

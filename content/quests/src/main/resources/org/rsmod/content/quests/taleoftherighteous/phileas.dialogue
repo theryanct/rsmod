@@ -1,0 +1,21 @@
+# Generated from the OSRS Wiki page "Transcript:Phileas Rimor" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before Tale of the Righteous
+1	line	Player	Good day.
+1	line	Phileas Rimor	Hello there. Not very often I get visitors. What brings you here?
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Phileas Rimor	The name's Phileas Rimor. I was once a soldier in the Shayzien Army but now I'm retired.
+2	line	Player	Do you need help with anything?
+2	line	Phileas Rimor	I'm fine thank you. Thanks for asking though.
+2	box	You do not meet all of the requirements to start the Tale of the Righteous quest.
+2	action	end
+1	option	Do you need help with anything?
+2	line	Player	Do you need help with anything?
+2	line	Phileas Rimor	I'm fine thank you. Thanks for asking though.
+2	box	You do not meet all of the requirements to start the Tale of the Righteous quest.
+2	action	end
+1	option	Nothing.
+2	line	Player	Nothing.
+2	line	Phileas Rimor	Oh, okay then.
+2	action	end

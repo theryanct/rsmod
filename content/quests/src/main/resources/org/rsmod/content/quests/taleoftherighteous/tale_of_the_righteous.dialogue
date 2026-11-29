@@ -1,0 +1,292 @@
+# Generated from the OSRS Wiki page "Transcript:Tale of the Righteous" by tools/quests/transcript_to_dialogue.py
+0	section	Getting started
+0	section	Talking to Phileas
+1	line	Player	Good day.
+1	line	Phileas Rimor	Hello there. Not very often I get visitors. What brings you here?
+1	option	Who are you?
+2	line	Phileas Rimor	The name's Phileas Rimor. I was once a soldier in the Shayzien Army but now I'm retired.
+2	line	Player	Do you need help with anything?
+2	action	below
+1	option	Do you need help with anything?
+2	line	Player	Do you need help with anything?
+2	cond	If the player does not have the requirements to start the quest:
+3	line	Phileas Rimor	I'm fine thank you. Thanks for asking though.
+3	action	end
+2	cond	If the player has the requirements to start the quest:
+3	line	Phileas Rimor	Well let me think...
+3	line	Phileas Rimor	You know, there is something I wouldn't mind some help with.
+3	line	Player	Great! What is it?
+3	line	Phileas Rimor	When I was a boy, my grandfather would tell me the story of my ancestor, Magnus Rimor. He was a great explorer who lived a thousand years ago.
+3	line	Phileas Rimor	One day, Magnus was approached by none other than King Shayzien VII himself. The King asked him to lead an expedition to explore Mount Quidamortem in the Kebos Lowlands.
+3	line	Phileas Rimor	Alas, according to records, the party never returned and were declared to have perished in the field.
+3	line	Player	That's very interesting and all but why are you telling me this?
+3	line	Phileas Rimor	A few days ago, I received a parcel. There was no name on it and I never saw the person that delivered it. Inside, I found something truly fascinating.
+3	line	Player	What was it?
+3	line	Phileas Rimor	There was an old journal, along with a note. The note claims that the journal was stolen from the Tower of Magic during the uprising against Xeric.
+3	line	Phileas Rimor	But that's not all. Apparently the journal was written by King Shayzien VII himself!
+3	line	Player	Again, really great and all but I still don't see where I come into this.
+3	line	Phileas Rimor	Most of the journal is illegible but I've still managed to find a few readable extracts. Listen to this one...
+3	line	Phileas Rimor	'Quidamortem's creatures are compatible. The experimentation is proving successful and we will soon be ready to mass produce.'
+3	line	Player	So?
+3	line	Phileas Rimor	That extract had a date in the 37th decade but the expedition was declared a failure in the 36th decade! If the expedition truly was a failure, why was the King writing about Quidamortem years later?
+3	line	Player	Maybe there was another expedition.
+3	line	Phileas Rimor	Maybe. Or maybe someone wasn't telling the truth about that expedition. Regardless, I must find out what really happened. Can you help me?
+3	select	Start the Tale of the Righteous quest?
+3	option	Yes.
+4	line	Player	What do you need?
+4	line	Phileas Rimor	We need to find out more about that expedition. The Library Historical Archive should have records on it. Talk to Archeio in the Arceuus Library. He can take you there.
+4	line	Player	That doesn't sound too hard. Leave it with me.
+4	action	end
+3	option	No.
+4	line	Player	I've got other things to do.
+4	line	Phileas Rimor	Oh, okay then.
+4	action	end
+1	option	Nothing.
+2	line	Player	Nothing.
+2	action	end
+0	section	Talking to Phileas again
+1	line	Player	Good day.
+1	line	Phileas Rimor	Hello again. How is your quest going?
+1	line	Player	I haven't actually started yet.
+1	line	Phileas Rimor	Well you need to find out more about that expedition. The Library Historical Archive should have records on it. Talk to Archeio in the Arceuus Library. He can take you there.
+1	action	end
+0	section	Perhaps the archives are incomplete
+0	section	Talking to Archeio
+1	line	Archeio	Hello. Would you like to visit the Library Historical Archive? We've recently opened the archive to visitors.
+1	action	(Shows Archeio's standard dialogue)
+0	section	Talking to Istoria
+1	line	Istoria	Welcome to the Library Historical Archive.
+1	option	What is this place?
+1	option	What do you do here?
+1	option	I have a question about King Shayzien VII.
+2	line	Player	I have a question about King Shayzien VII.
+2	line	Istoria	Well you've come to the right place. What would you like to know?
+2	line	Player	I'm searching for information on an expedition to Mount Quidamortem during his reign.
+2	line	Istoria	Ah yes, I know of that expedition. King Shayzien VII was one of Kourend's most notable rulers. According to the history books, his reign was defined by violence.
+2	line	Istoria	The expedition to Quidamortem was part of his aggressive plans to expand Kourend's territory. Unfortunately, it was a failure. The entire party was killed.
+2	line	Istoria	The King himself died a few years later and was succeeded by Xeric, a tyrannical mage who made the King seem meek in comparison. Though of course, many believe them to actually be the same person.
+2	line	Istoria	But I digress. The key thing to note is that no more expeditions were ordered under King Shayzien VII's rule. Does that help you?
+2	line	Player	No, not really. I have reason to believe that not everyone was killed on that expedition.
+2	line	Istoria	I'm afraid I can't help you there. All the evidence we have tells us that the expedition had no survivors.
+2	line	Player	So I'm at a dead end?
+2	line	Istoria	It would seem that way. However, if you do want to learn more about King Shayzien VII, it might be worth talking to Pagida. He's recently been investigating the King's additions to the Tower of Magic.
+2	line	Player	Okay, thanks.
+2	action	end
+1	option	How do I get out of here?
+1	option	Goodbye.
+0	section	Talking to Pagida
+1	line	Pagida	Hello there, what can I do for you?
+1	option	I don't know, what can you do for me?
+1	option	I have a question about King Shayzien VII.
+2	line	Player	I have a question about King Shayzien VII.
+2	line	Pagida	What do you wish to know?
+2	line	Player	I'm trying to find out more about the expedition he ordered to Mount Quidamortem.
+2	line	Pagida	I'm afraid I don't have any information on that expedition. You're probably better off talking to one of the others.
+2	line	Pagida	I could tell you about the King's work on the Tower of Magic though.
+2	line	Player	Well it's not like I have anything better to do. Fire away.
+2	line	Pagida	During the time of King Shayzien VII, the Tower of Magic was the seat of power in Kourend. The King spent a lot of his time at the Tower, more than any other ruler.
+2	line	Pagida	In fact, he oversaw the construction of various new sections, most notably the prison.
+2	line	Player	When was this?
+2	line	Pagida	Well now that I think about it, it was around the same time as the expedition you were asking about. That said, I doubt the two are connected.
+2	line	Player	I see. Would it be possible to visit the prison?
+2	line	Pagida	Well the prison is abandoned and has been for many years, so I suppose there's no harm in letting you see it.
+2	line	Pagida	Be aware that the magic in that part of the tower is a bit unstable, so any items left in the prison will be lost. Would you like me to teleport you there now?
+2	option	Yes please.
+3	line	Player	Yes please.
+3	line	Pagida	Very well, prepare yourself.
+3	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	line	Pagida	I'll be here if you change your mind.
+3	action	end
+0	section	Investigating the skeleton
+1	box	You notice some writing carved into the floor beside the skeleton: 'Lizards on the mountain. Do not trust the King. The Altar is a lie.'
+1	line	Player	Hmm. I should tell Phileas about this.
+1	action	end
+0	section	Another expedition
+0	section	Talking to Phileas
+1	line	Player	Good day.
+1	line	Phileas Rimor	Hello again. How is your quest going?
+1	line	Player	So I went to the Library Historical Archive. I found out that King Shayzien VII ordered the construction of a prison there around the time the expedition was taking place.
+1	line	Player	I investigated the prison and in one of the cells I found a strange message.
+1	line	Phileas Rimor	What did it say?
+1	line	Player	'Lizards on the mountain. Do not trust the King. The Altar is a lie.'
+1	line	Phileas Rimor	Lizards on the mountain? So it was true! Someone did return from that expedition! Do you think it was Magnus?
+1	line	Player	Impossible to say I'm afraid.
+1	line	Phileas Rimor	That's a shame. I would have liked to have known what happened to him.
+1	line	Phileas Rimor	That's one to dwell on later though. For now, we need to work out our next steps.
+1	line	Player	Next steps?
+1	line	Phileas Rimor	Absolutely. We now know for sure that someone returned from that expedition, but we still don't really know why. We need to find out.
+1	line	Player	But why does it matter? This all happened a thousand years ago. Anyone involved is long dead now.
+1	line	Phileas Rimor	That doesn't mean it doesn't matter! This isn't just the chance to discover the truth about my ancestor. We also have the chance to expose the treachery of a former king!
+1	line	Player	Okay, I see you feel strongly about this. What do you need me to do?
+1	line	Phileas Rimor	If we're to find out what happened on that expedition, we're going to have to retrace its route. And by we, I mean you.
+1	line	Player	Yeah, I had a feeling that would be the case.
+1	line	Phileas Rimor	First things first, you'll need to talk to Lord Shayzien. He's ordered that any research work done on the mountain be approved by him first. You'll find him in the War Tent in the Shayzien Encampment to the
+1	line	Phileas Rimor	north.
+1	line	Player	I guess I'll be on my way then.
+1	action	end
+0	section	Talking to Phileas again
+1	line	Player	Good day.
+1	line	Phileas Rimor	Hello again. How is your quest going?
+1	line	Player	I still need to talk to Lord Shayzien.
+1	line	Phileas Rimor	Well you'll find him in the War Tent in the Shayzien Encampment to the north.
+1	action	end
+0	section	Talking to Lord Shayzien
+1	line	Player	Hello.
+1	line	Lord Shiro Shayzien	What do you need citizen?
+1	line	Player	I'd like to perform some research on Mount Quidamortem, but I need your permission to do so.
+1	line	Lord Shiro Shayzien	Quite right. Quidamortem is a dangerous place and I don't want to be ordering my troops on any unnecessary rescue missions.
+1	line	Lord Shiro Shayzien	So, tell me about your research.
+1	line	Player	Many years ago there was an expedition to Quidamortem ordered by King Shayzien VII. The expedition supposedly ended in failure.
+1	line	Lord Shiro Shayzien	But?
+1	line	Player	But I have reason to believe that wasn't the case. I think something was discovered on that expedition. I want to find out what it was.
+1	line	Lord Shiro Shayzien	Fair enough. I will approve your research, on one condition.
+1	line	Player	What is it?
+1	line	Lord Shiro Shayzien	If you discover anything, you will bring it to me first. King Shayzien VII was my ancestor and I want to be made aware of any discoveries that would present him in a bad light.
+1	line	Player	But surely the library should be made aware of any important discoveries?
+1	line	Lord Shiro Shayzien	They will be made aware. But only after I have reviewed the discoveries first.
+1	line	Player	Hmm. Fair enough.
+1	line	Lord Shiro Shayzien	Excellent. Consider your research approved. If you require assistance with your work, I'd recommend talking to Historian Duffy on Quidamortem. He's been researching the mountain for a while.
+1	line	Lord Shiro Shayzien	Good luck citizen.
+1	action	end
+0	section	Talking to Lord Shayzien again
+1	line	Player	Hello.
+1	line	Lord Shiro Shayzien	How's your expedition citizen?
+1	line	Player	I haven't started yet.
+1	line	Lord Shiro Shayzien	Well if you require assistance, I'd recommend talking to Historian Duffy on Quidamortem. He's been researching the mountain for a while.
+1	action	end
+0	section	Talking to Historian Duffy
+1	line	Player	Hello. Are you Duffy?
+1	line	Historian Duffy	That's me. Do you need something?
+1	line	Player	Lord Shayzien told me that you might be able to help with some research I'm doing.
+1	line	Historian Duffy	I'm rather busy with my own research.
+1	line	Player	Please. It's important.
+1	line	Historian Duffy	Well what is it?
+1	line	Player	I'm trying to retrace the steps of an expedition ordered by King Shayzien VII. I believe something important was found on that expedition, but I don't know what.
+1	line	Historian Duffy	Interesting. So you don't know anything about what they found?
+1	line	Player	I have a quote which I believe is from someone on the expedition.
+1	line	Player	'Lizards on the mountain. Do not trust the King. The Altar is a lie.'
+1	line	Historian Duffy	Fascinating. We've been researching the lizard creatures here for a while now. We have reason to believe they are not of natural origin and may in fact have been created by Xeric or his followers.
+1	line	Historian Duffy	But this quote of yours suggests the lizardmen may have existed during the time of King Shayzien VII, before Xeric's rule.
+1	line	Player	So will you help me?
+1	line	Historian Duffy	Yes. This is definitely worth pursuing. In fact, I think I know where we should begin.
+1	line	Player	Where?
+1	line	Historian Duffy	We recently found a small crevice on the western face of the mountain. It seems to be manmade and appears to be older than the rest of the caves around here.
+1	line	Player	Alright, I'll start there.
+1	action	end
+0	section	Investigating the crevice
+1	line	Player	This must be the crevice that Duffy mentioned. I'll need a rope to get in.
+1	action	end
+0	section	Using a rope on the crevice
+1	box	You attach a rope to the crevice.
+1	box	Do you want to enter the crevice? Any items left in there, including upon death, will be lost.
+1	select	Do you want to enter?
+1	option	Yes.
+2	action	end
+1	option	No.
+2	action	end
+0	section	Inspecting the Unstable Altar
+1	box	As you approach the altar you hear a strange voice.
+1	line	Mysterious Voice	Rickard! Turn away! Don't do this!
+1	line	Player	Hello? Is anyone there?
+1	line	Player	Hmm, I wonder what that was about.
+1	line	Player	Oh well, I may as well go and tell Historian Duffy what I've found.
+1	action	end
+0	section	Returning to Duffy
+1	cond	If the player did not kill the Corrupt Lizardman:
+2	line	Player	Hello.
+2	line	Historian Duffy	Find anything in that cave?
+2	line	Player	Not yet.
+2	line	Historian Duffy	Well let us know when you do. It's on the western face of the mountain.
+2	action	end
+1	cond	If the player inspected the unstable altar:
+1	line	Player	Hello again.
+1	line	Historian Duffy	Hello. Did you find anything in that cave?
+1	line	Player	I did. There was a weird looking lizardman along with a strange altar.
+1	line	Historian Duffy	A lizardman? Is it safe?
+1	line	Player	Don't worry, I took care of it.
+1	line	Historian Duffy	Well in that case, we'll go take a look.
+1	action	end
+0	section	Talking to Duffy in the cave
+1	line	Historian Duffy	This cave is quite fascinating. We could really be on to something big here.
+1	line	Player	What have you discovered?
+1	line	Historian Duffy	We've never come across lizards like the ones in this cave before. It would appear that they are a previously undiscovered species.
+1	line	Player	Interesting.
+1	line	Historian Duffy	That's nothing. The really interesting part is that these lizards appear to be directly related to the lizardmen that roam this region.
+1	line	Player	So this is where the lizardmen came from?
+1	line	Historian Duffy	It would appear so. That's not all though. This cave definitely predates Xeric, who we originally believed to be the creator of the lizardmen.
+1	line	Player	So who did create them?
+1	line	Historian Duffy	Impossible to say for sure, but with what we've already learnt about King Shayzien VII, I do wonder if he was the one responsible.
+1	line	Player	But if King Shayzien VII did create the lizardmen, why did they fight for Xeric?
+1	line	Historian Duffy	There are some who believe that King Shayzien VII and Xeric were one and the same. They claim that after his death, the King was resurrected by his followers, taking on the name Xeric.
+1	line	Historian Duffy	Anyway, I'm going to carry on with my research. I'd recommend you talk to Gnosi. She's made some interesting discoveries of her own.
+1	action	end
+0	section	Talking to Gnosi
+1	line	Player	Hello. Duffy said you'd found something interesting.
+1	line	Gnosi	The Dark Altar was the key to Xeric's power. Because of it, he was able to rule Kourend unopposed for nearly a hundred years. His reign was so dark, it became known as the Age of Strife.
+1	line	Gnosi	Once he was finally defeated, Xeric came to Quidamortem and built the Chambers of Xeric deep below the mountain.
+1	line	Gnosi	For many years we've tried to work out how he managed to survive out here without the power of the Dark Altar. Thanks to this cave, I think we've found the answer.
+1	line	Player	What is it?
+1	line	Gnosi	This altar, it seems to give off the same power as the Dark Altar.
+1	line	Player	So this altar was how Xeric kept his power after he was defeated?
+1	line	Gnosi	I believe so.
+1	line	Player	But why is it here?
+1	line	Gnosi	It appears to be manmade. I believe this altar was created to amplify the power of the Dark Altar, allowing it to reach areas it previously couldn't.
+1	line	Gnosi	This discovery does bring about an intriguing question though.
+1	line	Player	What is it?
+1	line	Gnosi	The altar here is still giving out power. That means Xeric could have potentially used it to live for hundreds of years after his defeat. It's long been believed that Xeric eventually died here, but what if he didn't?
+1	line	Player	That's a worrying thought.
+1	line	Gnosi	Indeed. I'm going to stay here and continue working. Do you mind heading to the library to let them know what we've discovered.
+1	line	Player	Actually, Lord Shayzien asked me to go to him first with any discoveries.
+1	line	Gnosi	Hmm, I can see why he would take an interest. Very well, go let him know what we've found.
+1	line	Player	Will do, see you later.
+1	action	end
+0	section	Finishing up
+0	section	Reporting to Lord Shayzien
+1	line	Player	Hello.
+1	line	Lord Shiro Shayzien	How is your research going citizen?
+1	line	Player	We've made some important discoveries.
+1	line	Lord Shiro Shayzien	Well?
+1	line	Player	We've discovered a small cave on the western face of Quidamortem. It's manmade and it predates the time of Xeric.
+1	line	Player	Inside, we found an altar. It seems to be giving off the same power as the Dark Altar.
+1	line	Player	We also discovered a unique lizard species, one that shares many similarities with the lizardmen.
+1	line	Lord Shiro Shayzien	What does that mean?
+1	line	Player	It seems that this cave was the origin of the lizardmen. The fact that it predates Xeric suggests the lizardmen do as well.
+1	line	Lord Shiro Shayzien	You believe they were the creation of my ancestor?
+1	line	Player	Hard to say for sure. It would make sense though.
+1	line	Lord Shiro Shayzien	How so?
+1	line	Player	From the evidence we have, I believe that King Shayzien VII ordered an expedition to Quidamortem, hoping to discover a suitable species for his lizardman project.
+1	line	Player	Once the expedition found one, he had them killed to keep the discovery a secret.
+1	line	Lord Shiro Shayzien	But we don't have proof?
+1	line	Player	Not definitive, but there's a lot of evidence.
+1	line	Lord Shiro Shayzien	So you claim. However, you never actually told me where this evidence came from.
+1	line	Player	It started with a parcel delivered to Phileas Rimor. It contained a journal written by King Shayzien VII himself. The journal mentioned creatures on Quidamortem.
+1	line	Lord Shiro Shayzien	A parcel? King Shayzien VII's journal was delivered in a parcel? Who sent it?
+1	line	Player	I don't know.
+1	line	Lord Shiro Shayzien	Well you need to find out. Go to Phileas Rimor and retrieve this parcel. I need to see it for myself.
+1	line	Player	Eugh, so much walking. Fine, I'll go see Phileas.
+1	action	end
+0	section	Talking to Lord Shayzien again
+1	line	Player	Hello.
+1	line	Lord Shiro Shayzien	Do you have the parcel citizen?
+1	line	Player	Not yet.
+1	line	Lord Shiro Shayzien	Well go and fetch it then. I need to see it for myself.
+1	action	end
+0	section	Entering Phileas' home
+1	line	Player	Err, this doesn't look good. I'd better tell Lord Shayzien.
+1	action	end
+0	section	Returning to Lord Shayzien
+1	line	Player	Hello.
+1	line	Lord Shiro Shayzien	Do you have the parcel citizen?
+1	line	Player	I'm afraid not. I went to see Phileas but his home was trashed and he was gone.
+1	line	Lord Shiro Shayzien	Gone? That's not good.
+1	line	Player	What do we do now?
+1	line	Lord Shiro Shayzien	I'll open an investigation into this immediately. Hopefully we can find out what happened to Phileas.
+1	line	Player	What about the research?
+1	line	Lord Shiro Shayzien	I'm afraid that without that parcel we don't have anything to link King Shayzien VII to your discoveries.
+1	line	Lord Shiro Shayzien	However, the rest of your research is still valid. I'll contact the research team on the mountain and make sure their discoveries are documented in the Arceuus Library.
+1	line	Player	Anything I can do?
+1	line	Lord Shiro Shayzien	You've done enough for now citizen. I'll be in touch if we require your assistance again. For now, here is payment for your time.
+1	line	Lord Shiro Shayzien	Need anything else citizen?
+1	action	(Non-quest dialogue.)

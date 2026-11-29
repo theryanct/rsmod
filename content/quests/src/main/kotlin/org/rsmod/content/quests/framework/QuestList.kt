@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework
 import org.rsmod.api.type.refs.dbrow.DbRowReferences
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.barbariantraining.BarbarianTraining.Companion.BARBARIAN_TRAINING
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
@@ -87,6 +88,7 @@ import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.porcine.PorcineOfInterest.Companion.PORCINE
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
+import org.rsmod.content.quests.queenofthieves.QueenOfThieves.Companion.QUEEN_OF_THIEVES
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
@@ -107,6 +109,7 @@ import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
@@ -139,6 +142,7 @@ public object BuiltQuests {
         listOf(
             A_RUFF_SITUATION,
             ANIMAL_MAGNETISM,
+            ASCENT_OF_ARCEUUS,
             BARBARIAN_TRAINING,
             BARCRAWL,
             BEAR_YOUR_SOUL,
@@ -223,6 +227,7 @@ public object BuiltQuests {
             PORCINE,
             PRIEST_IN_PERIL,
             PRINCE_ALI_RESCUE,
+            QUEEN_OF_THIEVES,
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
             RECRUITMENT_DRIVE,
@@ -243,6 +248,7 @@ public object BuiltQuests {
             TAI_BWO_WANNAI_TRIO,
             SLUG_MENACE,
             SPIRITS_OF_THE_ELID,
+            TALE_OF_THE_RIGHTEOUS,
             TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,

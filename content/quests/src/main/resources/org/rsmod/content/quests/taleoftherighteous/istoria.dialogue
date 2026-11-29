@@ -1,0 +1,84 @@
+# Generated from the OSRS Wiki page "Transcript:Istoria" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Istoria	Welcome to the Grand Library Historical Archive.
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Istoria	This is the Library Historical Archive. Here you'll find historical documents and texts from all eras of Great Kourend's history, dating all the way back to the first decade.
+2	line	Istoria	Are you looking for something in particular?
+2	select	Which subject would you like to hear about?
+2	option	What information do you have on Xeric?
+3	line	Player	What information do you have on Xeric?
+3	line	Istoria	Ah, Xeric. Our most infamous ruler... We do have extensive records regarding Xeric. You can examine some of the texts here or speak to Ektheme, our Xerician expert.
+3	line	Istoria	Is there something else I can help you with?
+3	action	initial
+2	option	What can you tell me about the Wintertodt?
+3	line	Player	What can you tell me about the Wintertodt?
+3	line	Istoria	The Wintertodt, or the Winter beast as it was often known at the time, terrorised northern Kourend for five decades.
+3	line	Istoria	Logios is currently studying the Wintertodt Invasion, and we have various texts from that era.
+3	line	Istoria	Is there something else I can help you with?
+3	action	initial
+2	option	What can you tell me about Mount Quidamortem?
+3	line	Player	What can you tell me about Mount Quidamortem?
+3	line	Istoria	Our first records of the mountain date back to the 36th decade where a Shayzien patrol discovered the mountain during a survey of the Kebos Lowlands.
+3	line	Istoria	King Shayzien VII was keen on conquering more land for Kourend and demanded his people explore suitable territories.
+3	line	Istoria	The mountain became known as Mount Quidamortem after it was realised venturing towards the summit resulted in certain death.
+3	line	Istoria	Gnosi is our expert on Mount Quidamortem, but I'm afraid she's currently on an expedition to the temple near the summit of the mountain. However, we do have some texts available detailing the great expedition.
+3	line	Istoria	Is there something else I can help you with?
+3	action	initial
+2	option	None
+3	line	Player	No thanks.
+3	action	end
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Istoria	My name is Istoria. I'm the chief historian and curator of the Library Historical Archive.
+2	action	other
+1	option	How do I get out of here?
+2	line	Player	How do I get out of here?
+2	line	Istoria	I can teleport you back to the Grand Library. Would you like to leave now?
+2	select	Leave the Library Historical Archive?
+2	option	Yes please.
+3	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	action	end
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	above
+0	section	During Tale of the Righteous
+1	line	Istoria	Welcome to the Grand Library Historical Archive.
+1	option	What is this place?
+2	action	above
+1	option	What do you do here?
+2	action	above
+1	option	I have a question about King Shayzien VII.
+2	line	Player	I have a question about King Shayzien VII.
+2	line	Istoria	Well you've come to the right place. What would you like to know?
+2	line	Player	I'm searching for information on an expedition to Mount Quidamortem during his reign.
+2	line	Istoria	Ah yes, I know of that expedition. King Shayzien VII's reign was quite a violent one according to the history books. The expedition to Quidamortem was part of his aggressive plans to expand Kourend's territory.
+2	line	Istoria	Unfortunately, the expedition was a failure and the entire party was killed. The king himself died a few years later and was succeeded by the tyrant Xeric. No more expeditions were ordered under his rule.
+2	line	Istoria	Does that help you?
+2	line	Player	No not really. I have reason to believe that not everyone was killed on that expedition.
+2	line	Istoria	I'm afraid I can't help you there, all the evidence we have tells us that the expedition had no survivors.
+2	line	Player	So I'm at a dead end?
+2	line	Istoria	It would seem that way. However, if you do want to learn more about King Shayzien VII it might be worth talking to Pagida. He's recently been investigating the kings' additions to the Tower of Magic.
+2	line	Player	Okay, thanks.
+2	action	end
+1	option	How do I get out of here?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	During Dragon Slayer II
+1	line	Istoria	Welcome to the Grand Library Historical Archive.
+1	option	What is this place?
+2	action	above
+1	option	What do you do here?
+2	action	above
+1	option	Do you know anything about Camorra?
+2	line	Player	Do you know anything about Camorra? She was a hero who lived around two thousand years ago.
+2	line	Istoria	I have heard that name, though we have very few records from before the founding of Kourend. Perhaps Imerominia could help you? She is the Horologist of the library; such ancient topics may fall within her purview.
+2	line	Player	Thanks.
+2	action	end
+1	option	How do I get out of here?
+2	action	above
+1	option	Goodbye.
+2	action	above
