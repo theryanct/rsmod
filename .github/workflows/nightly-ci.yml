@@ -45,6 +45,22 @@ jobs:
         continue-on-error: true
         run: ./gradlew integration --continue --console=plain
 
+      - name: Strict quest report (report only, never fails)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          STRICT_QUESTS: '1'
+        run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
+
+      - name: Upload strict quest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strict-quest-report
+          path: build/reports/strict-quest-report*
+          if-no-files-found: warn
+
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
         if: always()
