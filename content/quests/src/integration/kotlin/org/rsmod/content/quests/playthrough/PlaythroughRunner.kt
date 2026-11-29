@@ -1263,6 +1263,7 @@ class PlaythroughRunner(
                 conversations += walkNpc(npc, state, inv, step.maxPaths, problems)
             }
         }
+        if (step.npc == null) problems += baseBindingProblems(npcs, states, inv)
         restoreFor(states.first(), inv)
         log("step $stepIndex walk", "$conversations conversations, ${problems.size} problem(s)")
         if (problems.isNotEmpty()) {
@@ -1380,6 +1381,53 @@ class PlaythroughRunner(
             }
         }
         return found.toList()
+    }
+
+    /**
+     * The world spawns a multinpc's op-less BASE, and clicks arrive on the base id: Talk-to bound
+     * only on the children never runs (Reldo, Imp Catcher's wizard). For every world-spawned base
+     * whose variants include one of [npcs], at each state, the click must reach a listener.
+     */
+    private fun baseBindingProblems(
+        npcs: List<String>,
+        states: List<Int>,
+        held: List<org.rsmod.game.inv.InvObj>,
+    ): List<String> {
+        val childIds = npcs.mapNotNull { PlaythroughNames.npcOrNull(it) }.toSet()
+        val bases =
+            spawnedNpcNames()
+                .mapNotNull { name -> PlaythroughNames.npcOrNull(name)?.let { scope.npcTypes.types[it] } }
+                .filter { type -> type.multiNpc.any { (it.toInt() and 0xFFFF) in childIds } }
+                .distinctBy { it.id }
+        val out = ArrayList<String>()
+        for (base in bases) {
+            for (state in states) {
+                restoreFor(state, held)
+                scope.allocZoneCollision(STAGING.translateX(3))
+                val npc = scope.spawnNpc(STAGING.translateX(3), base)
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                val slot = opSlot(shown.op.toList(), "Talk-to")
+                if (slot !in 1..5) continue
+                val diagnosis = npcDiagnosis(npc, slot, "Talk-to")
+                if ("published under the spawned npc's id" in diagnosis) {
+                    out += "state $state: world-spawned base ${base.internalName}: $diagnosis"
+                    break
+                }
+            }
+        }
+        return out
+    }
+
+    private fun spawnedNpcNames(): Set<String> {
+        val root =
+            generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                .firstOrNull { java.io.File(it, "content/quests").isDirectory } ?: return emptySet()
+        val npc = Regex("""^npc\s*=\s*'([^']+)'""")
+        return java.io.File(root, "content")
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "toml" && "/build/" !in it.invariantSeparatorsPath }
+            .flatMap { f -> f.readLines().mapNotNull { npc.find(it)?.groupValues?.get(1) } }
+            .toSet()
     }
 
     /* Targets */
