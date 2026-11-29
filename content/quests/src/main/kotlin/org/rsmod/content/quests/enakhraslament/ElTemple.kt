@@ -276,10 +276,11 @@ constructor(
         invDel(inv, ElObjs.akth_head, 1)
         setElVar(ElVarBits.pedestal_head, 1)
         setElVar(ElVarBits.seen_pedestal, 1)
-        elSection(null, "Using the stone head (cavity) on the pedestal")
+        // Saved before the vision: a chat closed part-way keeps the head placed and the stage.
         // Wiki: Lazim appears next to you after the vision.
         setElVar(ElVarBits.where_is_lazim, 2)
         if (elStage < HEAD_PLACED) setElStage(HEAD_PLACED)
+        elSection(null, "Using the stone head (cavity) on the pedestal")
     }
 
     private val ProtectedAccess.allRooms: Boolean
@@ -391,8 +392,9 @@ constructor(
         val fuel = listOf(ElObjs.logs, ElObjs.oak_logs, ElObjs.willow_logs, ElObjs.maple_logs, ElObjs.lit_candle, ElObjs.coal)[index]
         invDel(inv, fuel, 1)
         setElVar(ElVarBits.braziers[index], 1)
-        startDialogue { mesbox(BRAZIER_LIT[index]) }
+        // Before the box: closing it on the sixth brazier left the shadow room unsolved for good.
         if (ElVarBits.braziers.all { elVar(it) == 1 }) setElVar(ElVarBits.shadow_room, 1)
+        startDialogue { mesbox(BRAZIER_LIT[index]) }
     }
 
     /* Top floor: the Boneguards, Enakhra, the wall */

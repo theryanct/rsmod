@@ -154,8 +154,13 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     /** A box hook that hands the player [obj] as the box shows. */
-    private fun ProtectedAccess.giving(obj: ObjType, then: () -> Unit = {}): suspend () -> Boolean = {
-        give(obj)
+    /**
+     * A box that hands over [obj]. [once]: the box comes before the stage moves on (a chat closed
+     * after it is talked through again), so it only gives the item while the player has none; it
+     * gave a fresh one per close (the Apothecary's tincture filled the inventory).
+     */
+    private fun ProtectedAccess.giving(obj: ObjType, once: Boolean = false, then: () -> Unit = {}): suspend () -> Boolean = {
+        if (!once || !owns(obj)) give(obj)
         then()
         false
     }
@@ -272,7 +277,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     type,
                     "Asking Jungle forester for Red mahogany",
                     options = mapOf("Okay, I'll take your axe to get it sharpened." to { setState(FORESTER) }),
-                    boxes = mapOf("The Jungle Forester hands you the blunt axe." to giving(OsfObjs.blunt_axe)),
+                    boxes = mapOf("The Jungle Forester hands you the blunt axe." to giving(OsfObjs.blunt_axe, once = true)),
                 )
             state == FORESTER && !owns(OsfObjs.blunt_axe) ->
                 talk(
@@ -586,7 +591,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     type,
                     "Asking the apothecary for medicine",
                     options = offer,
-                    boxes = mapOf("The Apothecary shows you the herbal tincture." to giving(OsfObjs.tincture)),
+                    boxes = mapOf("The Apothecary shows you the herbal tincture." to giving(OsfObjs.tincture, once = true)),
                 )
             state == APOTHECARY_REFUSED -> {
                 talk(npc, type, "Speaking to the apothecary after refusing to go to Barbarian Village")
