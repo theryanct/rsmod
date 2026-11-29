@@ -437,7 +437,9 @@ class F2pPart2PlaythroughTest {
             )
             expectCarrying("silverlight_key_1")
             // Second key: a bucket of water down the kitchen drain, then the key in the sewers.
+            // Pouring leaves the quest state alone; only delrith_drain_key moves (0, 1, 2).
             give("bucket_water")
+            expectVarbit("delrith_drain_key", 0)
             useOnLoc(
                 "bucket_water",
                 "qip_ds_questdrain_key",
