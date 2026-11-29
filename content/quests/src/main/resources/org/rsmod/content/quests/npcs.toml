@@ -2989,15 +2989,15 @@ coords = '0_36_69_48_39'
 # Fairytale II: the Cosmic Being and the star flower seedlings on the cosmic plane (CKP).
 [[spawn]]
 npc = 'fairytale2_cosmic_entity'
-coords = '0_32_75_32_42'
+coords = '0_32_75_22_42'
 
 [[spawn]]
 npc = 'fairy2_starflower_seed'
-coords = '0_32_75_34_46'
+coords = '0_32_75_29_45'
 
 [[spawn]]
 npc = 'fairy2_starflower_seed'
-coords = '0_32_75_24_40'
+coords = '0_32_75_20_40'
 
 # Fairytale II: goraks on the Gorak Plane (DIR).
 [[spawn]]

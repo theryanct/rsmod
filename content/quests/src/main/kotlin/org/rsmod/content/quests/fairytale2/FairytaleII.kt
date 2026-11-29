@@ -751,7 +751,7 @@ constructor(
         private val COSMIC_RING = CoordGrid(2075, 4848, 0)
         private const val COSMIC_LEVEL = 0
         private const val COSMIC_RADIUS = 32
-        val STARFLOWER_SPOT = CoordGrid(2078, 4851, 0)
+        val STARFLOWER_SPOT = CoordGrid(2074, 4846, 0)
         private const val GROW_MIN_TICKS = 200
         private const val GROW_MAX_TICKS = 500
         private const val STARFLOWER_TICKS = 300

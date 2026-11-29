@@ -220,7 +220,7 @@ class FairytaleIIPlaythroughTest {
         val FIXIT = coords("0_37_69_45_18")
         val NUFF = coords("0_36_69_51_40")
         val STRETCHER = CoordGrid(2351, 4457, 0)
-        val COSMIC_BEING = CoordGrid(2080, 4842, 0)
+        val COSMIC_BEING = CoordGrid(2070, 4842, 0)
         val GORAK = CoordGrid(3042, 5345, 0)
 
         /** Fairy rings (map loc fairyring_homehub / fairyring_minorhub; Wiki "Fairy ring" codes). */
