@@ -318,6 +318,36 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * Kills the live [npc] the quest itself spawned within [radius] of [near] (a personal clone,
+     * not a fresh test spawn) with one big hit. With [credit] false nobody is credited, so it dies
+     * without an `NpcKilledEvent` (as an unkilled despawn would end it). [mes], when set, must be
+     * sent as a game message by the time it's gone.
+     */
+    class KillSpawned(
+        val npc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val credit: Boolean,
+        val mes: String?,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
+    }
+
+    /** Asserts whether a live [npc] stands within [radius] of [near]. */
+    class ExpectNpc(val npc: String, val near: CoordGrid, val radius: Int, val present: Boolean) :
+        PlaythroughStep() {
+        override val desc: String
+            get() = "expect $npc ${if (present) "near" else "not near"} $near"
+    }
+
+    /** Advances [ticks] game ticks with the player left alone. */
+    class Idle(val ticks: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "idle $ticks ticks"
+    }
+
+    /**
      * Spawns [npc] and publishes its `NpcKilledEvent` with the player as the hero (combat is not
      * under test), then drives any dialogue the quest opens for the kill.
      */
@@ -678,6 +708,25 @@ class PlaythroughBuilder {
 
     fun kill(npc: String, at: CoordGrid? = null) {
         steps += PlaythroughStep.Kill(npc, at)
+    }
+
+    /** Kills the live [npc] the quest spawned near [near] (see [PlaythroughStep.KillSpawned]). */
+    fun killSpawned(
+        npc: String,
+        near: CoordGrid,
+        radius: Int = 8,
+        credit: Boolean = true,
+        mes: String? = null,
+    ) {
+        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes)
+    }
+
+    fun expectNpc(npc: String, near: CoordGrid, radius: Int = 8, present: Boolean = true) {
+        steps += PlaythroughStep.ExpectNpc(npc, near, radius, present)
+    }
+
+    fun idle(ticks: Int) {
+        steps += PlaythroughStep.Idle(ticks)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */

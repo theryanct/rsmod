@@ -3,17 +3,23 @@ package org.rsmod.content.quests.treegnomevillage
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
@@ -48,8 +54,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Cache varbits: `gnometracker_h` / `gnometracker_y` / `gnometracker_x` (each tracker's coordinate
  * learnt), `ballista` (the mad tracker's x coordinate, 0-3 for 0001-0004, rolled when Montai sends
- * you) and `khazard_warlord_fighting` (the warlord multinpc turns attackable once he's
- * challenged). Elkoy's "guides you through the maze" is a teleport between the maze's north
+ * you) and `khazard_warlord_fighting`. The `khazard_warlord` multinpc has a single child
+ * (`khazard_warlord_chat`, Talk-to) at 0, so setting the varbit to 1 hides him from that player;
+ * as in OSRS, talking to him swaps in a personal, timed `khazard_warlord_combat` that attacks
+ * (any stage; he drops the orbs only after Bolren has the first one). The varbit resets when that
+ * warlord dies, despawns (the watch timer) or the player logs in again. Elkoy's "guides you through the maze" is a teleport between the maze's north
  * entrance and the village.
  *
  * Not done: Bolkoy's shop and the local gnomes' chatter.
@@ -61,8 +70,13 @@ constructor(
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
+    private val npcRepo: NpcRepository,
+    private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
+    /** Each player's challenged warlord (player uid -> its personal combat warlord). */
+    private val warlords = HashMap<Int, Npc>()
+
     private val dialogue by lazy {
         QuestDialogue.load(TreeGnomeVillage::class.java, "tree_gnome_village")
     }
@@ -105,6 +119,9 @@ constructor(
         }
         onNpcOpLabel(npcTypes, TgvNpcs.warlord_chat, "Talk-to") { talkWarlord(it) }
         onEvent<NpcKilledEvent> { warlordKilled(this) }
+        onPlayerSoftTimer(TgvTimers.warlord_watch) { watchWarlord(player) }
+        // The varbit hides the Talk-to warlord: never let it outlive the fight (it is saved).
+        onPlayerLogin { endWarlordFight(player, despawn = true) }
 
         onLocOpLabel(locTypes, TgvLocs.ballista, "Fire") { fireBallista() }
         onLocOpLabel(locTypes, TgvLocs.crumbled_wall, "Climb-over") { climbWall(it) }
@@ -413,15 +430,52 @@ constructor(
                 else -> "Talking to the Khazard warlord"
             }
         runQuestSection(npc, dialogue, section)
-        setVar(TgvVarBits.warlord_fighting, 1)
+        challengeWarlord(player, npc.coords)
+    }
+
+    /** Hides the Talk-to warlord for [player] and sends a personal combat warlord at them. */
+    private fun challengeWarlord(player: Player, at: CoordGrid) {
+        val current = warlords[player.uid.packed]
+        if (current != null && current.isSlotAssigned) return
+        val warlord = Npc(npcTypes[TgvNpcs.warlord_combat], at)
+        npcRepo.add(warlord, WARLORD_TICKS)
+        warlords[player.uid.packed] = warlord
+        VarPlayerIntMapSetter.set(player, TgvVarBits.warlord_fighting, 1)
+        player.softTimer(TgvTimers.warlord_watch, WATCH_TICKS)
+        warlord.opPlayer2(player, aiInteractions)
+    }
+
+    /** The combat warlord despawned unkilled (he wandered off, or the player took too long). */
+    private fun watchWarlord(player: Player) {
+        val warlord = warlords[player.uid.packed]
+        if (warlord != null && warlord.isSlotAssigned) return
+        endWarlordFight(player, despawn = false)
+    }
+
+    private fun endWarlordFight(player: Player, despawn: Boolean) {
+        val warlord = warlords.remove(player.uid.packed)
+        if (despawn && warlord != null && warlord.isSlotAssigned) {
+            npcRepo.del(warlord, Int.MAX_VALUE)
+        }
+        player.clearSoftTimer(TgvTimers.warlord_watch)
+        VarPlayerIntMapSetter.set(player, TgvVarBits.warlord_fighting, 0)
     }
 
     private fun warlordKilled(event: NpcKilledEvent) {
         val id = event.npc.type.id
         if (id != TgvNpcs.warlord_combat.id && id != TgvNpcs.warlord.id) return
+        val owner = warlords.entries.firstOrNull { it.value === event.npc }?.key
         val player = event.hero
-        VarPlayerIntMapSetter.set(player, TgvVarBits.warlord_fighting, 0)
-        if (player.questState(TREE_GNOME_VILLAGE) != ORB_RETURNED || player.hasOrbs()) return
+        endWarlordFight(player, despawn = false)
+        if (owner != null && owner != player.uid.packed) warlords.remove(owner)
+        val state = player.questState(TREE_GNOME_VILLAGE)
+        if (state < ORB_RETURNED) {
+            // Authored (not Wiki): the Wiki only notes he drops the orbs after you've seen Bolren.
+            player.mes("The warlord has nothing of interest on him yet.")
+            return
+        }
+        // ORBS_FOUND too: Bolren sends you back if the dropped orbs were lost (no softlock).
+        if (state > ORBS_FOUND || player.hasOrbs()) return
         objRepo.add(TgvObjs.orbs, event.npc.coords, ORBS_DROP_TICKS, receiver = player)
         player.setQuestState(TREE_GNOME_VILLAGE, ORBS_FOUND)
         player.mes(
@@ -449,6 +503,9 @@ constructor(
         private const val REWARD_XP = 11450.0
         private const val CHEST_TICKS = 200
         private const val ORBS_DROP_TICKS = 200
+        /** The challenged warlord's lifetime (the Wiki: "He may despawn if you take too long"). */
+        const val WARLORD_TICKS = 500
+        private const val WATCH_TICKS = 5
         private const val MAZE_NORTH_EDGE = 3189
 
         private val MAZE_ENTRANCE = CoordGrid(2504, 3192, 0)
@@ -511,6 +568,11 @@ internal object TgvObjs : ObjReferences() {
 
 internal object TgvVarps : VarpReferences() {
     val treequest = find("treequest")
+}
+
+internal object TgvTimers : TimerReferences() {
+    /** Custom timer (65706): resets `khazard_warlord_fighting` once the combat warlord is gone. */
+    val warlord_watch = find("tgv_warlord_watch")
 }
 
 internal object TgvVarBits : VarBitReferences() {

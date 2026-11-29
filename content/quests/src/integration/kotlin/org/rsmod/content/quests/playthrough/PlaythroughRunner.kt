@@ -410,6 +410,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNotCarrying,
             is PlaythroughStep.ExpectVarbit,
             is PlaythroughStep.ExpectHeard,
+            is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -461,6 +462,9 @@ class PlaythroughRunner(
             is PlaythroughStep.HeldOp -> heldOp(step)
             is PlaythroughStep.Kill -> kill(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
+            is PlaythroughStep.KillSpawned -> killSpawned(step)
+            is PlaythroughStep.ExpectNpc -> expectNpc(step)
+            is PlaythroughStep.Idle -> repeat(step.ticks) { scope.advance() }
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
@@ -1037,6 +1041,42 @@ class PlaythroughRunner(
             "${describe(npc)} did not die within $KILL_TICKS ticks of a $KILL_DAMAGE hit " +
                 "(load the npc death script, e.g. NpcDeathScript, with the quest)"
         )
+    }
+
+    private fun spawnedNear(name: String, near: CoordGrid, radius: Int): Npc? {
+        val id = PlaythroughNames.npc(name)
+        return deps.npcList
+            .filter { it.type.id == id && it.coords.level == near.level }
+            .filter { abs(it.coords.x - near.x) <= radius && abs(it.coords.z - near.z) <= radius }
+            .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+    }
+
+    private fun killSpawned(step: PlaythroughStep.KillSpawned) {
+        val npc =
+            spawnedNear(step.npc, step.near, step.radius)
+                ?: fail("no live ${step.npc} within ${step.radius} of ${step.near} (the quest spawns it)")
+        closeIdleModal()
+        if (step.credit) npc.heroPoints(player, KILL_DAMAGE)
+        with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }
+        val seen = ArrayList<String>()
+        repeat(KILL_TICKS) {
+            scope.advance()
+            seen += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            if (deps.npcList[npc.slotId] !== npc) {
+                val mes = step.mes
+                if (mes != null && seen.none { mes in it }) {
+                    fail("${describe(npc)} died without the message \"$mes\"; messages: $seen")
+                }
+                return
+            }
+        }
+        fail("${describe(npc)} did not die within $KILL_TICKS ticks of a $KILL_DAMAGE hit")
+    }
+
+    private fun expectNpc(step: PlaythroughStep.ExpectNpc) {
+        val found = spawnedNear(step.npc, step.near, step.radius)
+        if (step.present && found == null) fail("no live ${step.npc} within ${step.radius} of ${step.near}")
+        if (!step.present && found != null) fail("${describe(found)} is still near ${step.near}")
     }
 
     private fun npcKilled(step: PlaythroughStep.NpcKilled) {

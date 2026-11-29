@@ -14,8 +14,8 @@ import org.rsmod.map.CoordGrid
  * Tree Gnome Village, one step per Quick guide step.
  *
  * Not covered: the maze walk and Elkoy's Follow (the runner teleports next to each target), the
- * stronghold door and the ladder to the orb chest, the fight itself (the warlord dies to one hit),
- * and picking up the dropped orbs (given). The ballista's x coordinate is rolled when Montai sends
+ * stronghold door and the ladder to the orb chest, and the fight itself (the personal combat
+ * warlord dies to one hit). The ballista's x coordinate is rolled when Montai sends
  * you to the trackers; the test pins it to 0001 with the `ballista` varbit.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -31,6 +31,7 @@ class TreeGnomeVillagePlaythroughTest {
             ) {
                 val bolren = coords("0_39_49_46_34") // 2542,3170
                 val montai = coords("0_39_50_24_13") // 2520,3213
+                val warlord = coords("0_38_51_25_38") // 2457,3302
                 // Quick guide 1: King Bolren, in the middle of the maze.
                 talk("king_bolren", at = bolren, options = listOf("Can I help at all?", "Yes."))
                 expectState(1)
@@ -48,6 +49,28 @@ class TreeGnomeVillagePlaythroughTest {
                 // 3: Montai sends you to the three tracker gnomes for the stronghold's coordinates.
                 talk("commander_montai", options = listOf("I'll try my best."))
                 expectState(4)
+                // Early warlord (Ryan, live): Talk-to swaps in a personal combat warlord at any
+                // stage, but he has no orbs before Bolren has the first one. Afterwards the Talk-to
+                // warlord must be back (the varbit that hides him resets), not gone for good.
+                talk("khazard_warlord", at = warlord)
+                expectVarbit("khazard_warlord_fighting", 1)
+                expectNpc("khazard_warlord_combat", near = warlord)
+                killSpawned(
+                    "khazard_warlord_combat",
+                    near = warlord,
+                    mes = "The warlord has nothing of interest on him yet.",
+                )
+                expectState(4)
+                expectVarbit("khazard_warlord_fighting", 0)
+                expectNotCarrying("orbs_of_protection")
+                // Challenged again, he dies uncredited (as a timed-out despawn ends him): the watch
+                // timer resets the varbit.
+                talk("khazard_warlord", at = warlord)
+                expectVarbit("khazard_warlord_fighting", 1)
+                killSpawned("khazard_warlord_combat", near = warlord, credit = false)
+                idle(8)
+                expectVarbit("khazard_warlord_fighting", 0)
+                expectNpc("khazard_warlord_combat", near = warlord, present = false)
                 // The mad tracker's x coordinate is random (0-3): pin it to 0001.
                 setVarbit("ballista", 0)
                 talk("tracker1", at = coords("0_39_50_8_63")) // 2504,3263
@@ -80,13 +103,13 @@ class TreeGnomeVillagePlaythroughTest {
                 expectState(7)
                 expectNotCarrying("orb_of_protection")
                 // 7: the Khazard warlord, west of the battlefield: talk, then kill him.
-                val warlord = coords("0_38_51_25_38") // 2457,3302
                 talk("khazard_warlord", at = warlord)
                 expectVarbit("khazard_warlord_fighting", 1)
-                kill("khazard_warlord", at = warlord)
+                killSpawned("khazard_warlord_combat", near = warlord)
                 expectState(8)
-                // His dropped orbs (the ground pickup isn't driven).
-                give("orbs_of_protection")
+                expectVarbit("khazard_warlord_fighting", 0)
+                pickUp("orbs_of_protection", near = warlord)
+                expectCarrying("orbs_of_protection")
                 // 8: the orbs back to Bolren.
                 talk("king_bolren", at = bolren)
                 expectComplete()
