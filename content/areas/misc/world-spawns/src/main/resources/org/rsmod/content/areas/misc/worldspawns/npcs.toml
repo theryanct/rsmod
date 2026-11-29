@@ -962,15 +962,15 @@ coords = '0_30_77_37_30'
 
 [[spawn]]
 npc = 'sos_death_ghost2_b'
-coords = '0_30_77_39_21'
+coords = '0_30_77_35_17'
 
 [[spawn]]
 npc = 'sos_death_ghost2_c'
-coords = '0_30_77_42_21'
+coords = '0_30_77_38_17'
 
 [[spawn]]
 npc = 'sos_death_ghost2_d'
-coords = '0_30_77_42_28'
+coords = '0_30_77_38_28'
 
 [[spawn]]
 npc = 'sos_death_ghost2'

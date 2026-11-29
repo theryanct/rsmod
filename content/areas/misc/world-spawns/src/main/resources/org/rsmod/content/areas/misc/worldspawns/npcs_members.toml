@@ -290,11 +290,11 @@ coords = '0_18_160_38_24'
 
 [[spawn]]
 npc = 'kourend_hellhound'
-coords = '0_18_160_40_36'
+coords = '0_18_160_36_30'
 
 [[spawn]]
 npc = 'hellhound'
-coords = '0_18_160_43_33'
+coords = '0_18_160_37_30'
 
 [[spawn]]
 npc = 'hellhound_strongholdcave'
@@ -1674,7 +1674,7 @@ coords = '0_20_155_39_13'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
-coords = '0_20_155_44_18'
+coords = '0_20_155_40_14'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
@@ -26202,7 +26202,7 @@ coords = '0_40_154_56_11'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_40_154_56_24'
+coords = '0_40_154_60_20'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -35842,11 +35842,11 @@ coords = '0_45_82_11_37'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_44'
+coords = '2_45_82_11_44'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_49'
+coords = '2_45_82_11_49'
 
 [[spawn]]
 npc = 'godwars_ancient_hellhound'
@@ -35854,11 +35854,11 @@ coords = '0_45_82_12_54'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_14_50'
+coords = '2_45_82_14_50'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_39'
+coords = '2_45_82_19_39'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35866,7 +35866,7 @@ coords = '0_45_82_19_47'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_56'
+coords = '2_45_82_19_56'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35878,7 +35878,7 @@ coords = '0_45_82_22_52'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_27_53'
+coords = '2_45_82_27_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35890,7 +35890,7 @@ coords = '0_45_82_29_49'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_3_38'
+coords = '2_45_82_3_38'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35906,11 +35906,11 @@ coords = '0_45_82_6_36'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_43'
+coords = '2_45_82_6_43'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_53'
+coords = '2_45_82_6_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -42182,11 +42182,11 @@ coords = '0_52_148_11_6'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_52_148_13_20'
+coords = '0_52_148_8_19'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_52_148_13_40'
+coords = '0_52_148_17_44'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
@@ -42354,7 +42354,7 @@ coords = '0_52_148_62_33'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_52_148_8_42'
+coords = '0_52_148_13_48'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
@@ -42438,7 +42438,7 @@ coords = '0_52_157_29_28'
 
 [[spawn]]
 npc = 'wild_cave_icegiant'
-coords = '0_52_157_29_4'
+coords = '0_52_157_24_5'
 
 [[spawn]]
 npc = 'wild_cave_ankou'
@@ -50126,7 +50126,7 @@ coords = '0_60_152_39_32'
 
 [[spawn]]
 npc = 'slayer_pyrefiend_3'
-coords = '0_60_152_44_32'
+coords = '0_60_152_39_27'
 
 [[spawn]]
 npc = 'slayer_pyrebeast_1'
@@ -52270,7 +52270,7 @@ coords = '1_41_149_45_39'
 
 [[spawn]]
 npc = 'babygreendragon2'
-coords = '1_41_149_46_44'
+coords = '1_41_149_42_40'
 
 [[spawn]]
 npc = 'babygreendragon3'
