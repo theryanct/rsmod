@@ -530,9 +530,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     /* Fishing */
 
     private suspend fun Dialogue.harpoons(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.fishing_s, LESSON_TAUGHT)
         chatPlayer(quiz, "Please teach me of your cunning with harpoons.")
         if (state == 0) {
-            setBit(BarbarianVarBits.fishing_s, LESSON_TAUGHT)
             chatNpc(
                 neutral,
                 "To learn more of such as tool, you must first focus your studies on those fish " +
@@ -573,8 +573,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.fishedWithHands() {
-        chatPlayer(happy, "I've fished with my hands!")
         setBit(BarbarianVarBits.fishing_s, LESSON_REPORTED)
+        chatPlayer(happy, "I've fished with my hands!")
         chatNpc(neutral, "I sense you have more understanding of harpoons through your studies.")
         chatPlayer(quiz, "Well it was interesting, can I move on to more sane hobbies now?")
         chatNpc(
@@ -592,9 +592,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.fishingRod(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.fishing_r, LESSON_TAUGHT)
         chatPlayer(quiz, "What can I learn about the use of a fishing rod?")
         if (state == 0) {
-            setBit(BarbarianVarBits.fishing_r, LESSON_TAUGHT)
             chatNpc(
                 neutral,
                 "While you civilised folk use small, weak fishing rods, we barbarians are skilled " +
@@ -629,8 +629,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.fishedWithRod() {
-        chatPlayer(happy, "I've fished with a barbarian rod!")
         setBit(BarbarianVarBits.fishing_r, LESSON_REPORTED)
+        chatPlayer(happy, "I've fished with a barbarian rod!")
         chatNpc(neutral, "Your mind is as clear as the waters you have fished. This is good.")
         chatPlayer(
             confused,
@@ -647,9 +647,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     /* Firemaking */
 
     private suspend fun Dialogue.firemaking(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.fire, LESSON_TAUGHT)
         chatPlayer(quiz, "I'm ready for your firemaking wisdom. Please instruct me.")
         if (state == 0) {
-            setBit(BarbarianVarBits.fire, LESSON_TAUGHT)
             chatNpc(
                 neutral,
                 "The first point in your progression is that of lighting fires without a tinderbox.",
@@ -675,14 +675,14 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.litWithBow() {
-        chatPlayer(happy, "I've set fire to logs with a bow!")
         setBit(BarbarianVarBits.fire, LESSON_REPORTED)
+        chatPlayer(happy, "I've set fire to logs with a bow!")
         chatNpc(happy, "Fine news indeed!")
     }
 
     private suspend fun Dialogue.pyreShips() {
-        chatPlayer(quiz, "I have completed firemaking with a bow. What follows this?")
         if (bit(BarbarianVarBits.craft_ship) == 0) setBit(BarbarianVarBits.craft_ship, LESSON_TAUGHT)
+        chatPlayer(quiz, "I have completed firemaking with a bow. What follows this?")
         chatNpc(
             neutral,
             "The next stage is quite complex, so listen well. In order to send our ancestors into " +
@@ -743,8 +743,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.createdPyreShip() {
-        chatPlayer(happy, "I've created a pyre ship!")
         setBit(BarbarianVarBits.craft_ship, LESSON_REPORTED)
+        chatPlayer(happy, "I've created a pyre ship!")
         chatNpc(
             happy,
             "Hail to you, saviour of my ancestors. The spirits herald your presence with a " +
@@ -761,9 +761,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     /* Farming */
 
     private suspend fun Dialogue.agriculture(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.farming_planting, LESSON_TAUGHT)
         chatPlayer(quiz, "How can I use my strength in the ways of agriculture?")
         if (state == 0) {
-            setBit(BarbarianVarBits.farming_planting, LESSON_TAUGHT)
             chatNpc(
                 neutral,
                 "Ah, so you wish to get your hands dirty? I can teach you how to plant seeds " +
@@ -791,8 +791,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.plantedWithFists() {
-        chatPlayer(happy, "I've planted seeds with my fists!")
         setBit(BarbarianVarBits.farming_planting, LESSON_REPORTED)
+        chatPlayer(happy, "I've planted seeds with my fists!")
         chatNpc(neutral, "Yes, I sensed you had found success. Well done.")
         chatPlayer(neutral, "It definitely tested my patience.")
         chatNpc(neutral, "Patience comes alongside a strong spirit.")
@@ -801,9 +801,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.potSmashing(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.farming_smashing, LESSON_TAUGHT)
         chatPlayer(quiz, "Are there any other fist related farming activities I can learn?")
         if (state == 0) {
-            setBit(BarbarianVarBits.farming_smashing, LESSON_TAUGHT)
             chatNpc(
                 neutral,
                 "This technique fully embraces your strength as a barbarian. Nuance is not " +
@@ -835,8 +835,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.smashedPot() {
-        chatPlayer(happy, "I've smashed a pot whilst farming!")
         setBit(BarbarianVarBits.farming_smashing, LESSON_REPORTED)
+        chatPlayer(happy, "I've smashed a pot whilst farming!")
         // The toggle starts on (Wiki: "can be toggled in the settings menu").
         VarPlayerIntMapSetter.set(player, BarbarianVarBits.smash_pots, 1)
         chatNpc(
@@ -853,10 +853,13 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     /* Smithing */
 
     private suspend fun Dialogue.spears(state: Int) {
+        val trio = player.isQuestComplete(TAI_BWO_WANNAI_TRIO)
+        if (state == 0 && trio) setBit(BarbarianVarBits.smith_spear, LESSON_TAUGHT)
+        if (state == LESSON_DONE) setBit(BarbarianVarBits.smith_spear, LESSON_REPORTED)
         chatPlayer(quiz, "Tell me more about the use of spears.")
         when (state) {
             0 -> {
-                if (!player.isQuestComplete(TAI_BWO_WANNAI_TRIO)) {
+                if (!trio) {
                     chatNpc(
                         neutral,
                         "The next step is to manufacture a spear, suitable for combat. To do so, " +
@@ -877,7 +880,6 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                     )
                     return
                 }
-                setBit(BarbarianVarBits.smith_spear, LESSON_TAUGHT)
                 chatNpc(
                     neutral,
                     "Many warriors complain that spears are difficult to find, we barbarians thus " +
@@ -909,7 +911,6 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                 chatNpc(neutral, "Indeed they did. There are no secrets from those who live eternally.")
             }
             else -> {
-                setBit(BarbarianVarBits.smith_spear, LESSON_REPORTED)
                 chatNpc(
                     neutral,
                     "The manufacture of spears is now yours as a speciality. Use your skill well. " +
@@ -921,10 +922,11 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun Dialogue.hastae(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.smith_hasta, LESSON_TAUGHT)
+        if (state == LESSON_DONE) setBit(BarbarianVarBits.smith_hasta, LESSON_REPORTED)
         chatPlayer(quiz, "What of the one handed spears of which you spoke?")
         when (state) {
             0 -> {
-                setBit(BarbarianVarBits.smith_hasta, LESSON_TAUGHT)
                 chatNpc(
                     neutral,
                     "The next step is to manufacture a one-handed version of a spear, suitable " +
@@ -962,7 +964,6 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                 chatPlayer(neutral, "I'll be back.")
             }
             else -> {
-                setBit(BarbarianVarBits.smith_hasta, LESSON_REPORTED)
                 chatNpc(
                     neutral,
                     "I see you have constructed your hasta, and are approaching readiness.",
@@ -982,9 +983,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     private fun Dialogue.hasAttackMix(): Boolean = BarbarianObjs.attack_mixes.any { carries(it) }
 
     private suspend fun Dialogue.herblore(state: Int) {
+        if (state == 0) setBit(BarbarianVarBits.herb_potion, 1)
         chatPlayer(quiz, "What was that secret knowledge of herblore we talked of?")
         if (state == 0) {
-            setBit(BarbarianVarBits.herb_potion, 1)
             chatNpc(
                 neutral,
                 "The secret is linked to the fish in the lake nearby. If you use your knife upon " +
@@ -1029,10 +1030,10 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
 
     private suspend fun Dialogue.handInMix() {
         val mix = BarbarianObjs.attack_mixes.firstOrNull { carries(it) } ?: return
-        chatPlayer(happy, "I've made a barbarian potion!")
-        // The mix and the lesson change hands together (a close on a later page loses nothing).
+        // The mix and the lesson change hands together (a close on any page loses nothing).
         if (access.invDel(access.inv, mix).failure) return
         setBit(BarbarianVarBits.herb_potion, HERB_DONE)
+        chatPlayer(happy, "I've made a barbarian potion!")
         chatNpc(
             neutral,
             "I will take that off your hands now. I will say no more than that I am eternally " +
