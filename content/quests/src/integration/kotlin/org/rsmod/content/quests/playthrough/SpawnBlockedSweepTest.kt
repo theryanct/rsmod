@@ -28,13 +28,13 @@ class SpawnBlockedSweepTest {
         val allowed =
             File(repoRoot, ALLOWLIST).takeIf { it.isFile }?.readLines()
                 ?.filter { it.isNotBlank() && !it.startsWith("#") }
-                ?.map { it.split('	').take(2).joinToString("	") }
+                ?.map { it.split('\t').take(2).joinToString("\t") }
                 ?.toSet() ?: emptySet()
         check(spawns.isNotEmpty()) { "No npc spawns read under $repoRoot" }
         val blocked =
             spawns
                 .mapNotNull { spawn ->
-                    if ("${spawn.npc}	${spawn.coords}" in allowed) return@mapNotNull null
+                    if ("${spawn.npc}\t${spawn.coords}" in allowed) return@mapNotNull null
                     val id = names.npcs[spawn.npc] ?: return@mapNotNull null
                     val size = cacheTypes.npcs[id]?.size ?: 1
                     if (!collision.isZoneAllocated(spawn.x, spawn.z, spawn.level)) return@mapNotNull null
