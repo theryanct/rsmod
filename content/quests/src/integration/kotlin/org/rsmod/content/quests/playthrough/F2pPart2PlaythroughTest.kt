@@ -325,7 +325,7 @@ class F2pPart2PlaythroughTest {
         val MAZE_CHEST = CoordGrid(2935, 9657, 0)
         val MAGIC_DOOR = CoordGrid(3050, 9839, 0)
         val ORACLE_CHEST = CoordGrid(3057, 9841, 0)
-        val GANGPLANK = CoordGrid(3047, 3205, 1)
+        val GANGPLANK = CoordGrid(3047, 3205, 0)
         val DECK_LADDER = CoordGrid(3049, 3208, 1)
         val SHIP_HOLE = CoordGrid(3047, 9639, 1)
 
