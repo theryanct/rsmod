@@ -1982,15 +1982,8 @@ npc = 'crab_maincrab_practising'
 coords = '0_47_41_44_14'
 
 # In Search of the Myreque: npcs the world spawns lack. Authored placements (Ryan-test).
-# Vanstrom Klause in the Canifis pub
-[[spawn]]
-npc = 'route_vanstrom_klause_sitting'
-coords = '0_54_54_35_17'
-
-# the Stranger who replaces him
-[[spawn]]
-npc = 'canafis_stranger'
-coords = '0_54_54_37_16'
+# Vanstrom Klause / the Stranger: the world's multi_vanstrom_stranger_entity spawn (3503,3477),
+# switched by varbit thsfm_vanstrom_hide (set at HELLHOUND_DEAD).
 
 # Veliaf in the Myreque hideout
 [[spawn]]
