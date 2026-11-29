@@ -13,7 +13,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 /** "Handled but nothing happened" detector (no silent failures, Ryan 2026-11-29). */
 class NoopDetectorTest {
     @Test
-    fun GameTestState.`an op handler that changes nothing is reported, one that messages is not`() =
+    fun GameTestState.`an op handler that changes nothing is reported`() =
         runGameTest(NoopTestScript::class) {
             val empty = placeMapLoc(CoordGrid(0, 50, 50, 30, 30), emptyCrate)
             player.teleport(CoordGrid(0, 50, 50, 30, 29))
@@ -23,11 +23,15 @@ class NoopDetectorTest {
                 NoopDetector.reportedKeys.any { it.contains("loc=${emptyCrate.id} ") },
                 "noop handler not reported: ${NoopDetector.reportedKeys}",
             )
+        }
 
-            val talky = placeMapLoc(CoordGrid(0, 50, 50, 34, 30), signpost)
-            player.teleport(CoordGrid(0, 50, 50, 34, 29))
+    @Test
+    fun GameTestState.`an op handler that sends a message is not reported`() =
+        runGameTest(NoopTestScript::class) {
+            val talky = placeMapLoc(CoordGrid(0, 50, 50, 30, 30), signpost)
+            player.teleport(CoordGrid(0, 50, 50, 30, 29))
             player.opLoc1(talky)
-            advance(ticks = 2)
+            advance(ticks = 1)
             assertMessageSent(NoopTestScript.READ)
             assertTrue(
                 NoopDetector.reportedKeys.none { it.contains("loc=${signpost.id} ") },
