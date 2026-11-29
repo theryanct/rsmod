@@ -315,3 +315,47 @@ internal object MtaGraveyardVarbits : VarBitReferences() {
     val owed_low = find("magictraining_grave_bone1count")
     val owed_high = find("magictraining_grave_bone2count")
 }
+
+// Authored: Telekinetic Theatre refs (branch 5).
+internal object MtaTeleNpcs : NpcReferences() {
+    /** The Telekinetic Guardian (one per maze room, Wiki map pins). */
+    val guardian = find("magictraining_guard_tele")
+    /** The Maze Guardian statue: Observe (op1), Reset (op3); the Telekinetic Grab target. */
+    val statue = find("magictraining_guard_maze_incomplete")
+    /** The statue while it slides (no ops, so it can't be grabbed again mid-move). */
+    val moving = find("magictraining_guard_maze_moving")
+    /** The freed guardian on the solved maze's pad: New-maze (op1). */
+    val freed = find("magictraining_guard_maze_complete")
+}
+
+internal object MtaTeleObjs : ObjReferences() {
+    /** The five-maze bonus pays 10 law runes. */
+    val law_rune = find("lawrune")
+}
+
+internal object MtaTeleInterfaces : InterfaceReferences() {
+    /** The bottom-right overlay ("Telekinetic", "Pizazz Points:", "Solved:"). */
+    val hud = find("magictraining_tele")
+}
+
+internal object MtaTeleComponents : ComponentReferences() {
+    /** "Pizazz Points:" value. */
+    val points = find("magictraining_tele:magictrain_tele_pts")
+    /** "Solved:" value (mazes solved towards the five-maze bonus). */
+    val solved = find("magictraining_tele:magictrain_maze_number")
+}
+
+/**
+ * The room's cache varbits (all on the Perm varps magictraining5/6, so they survive a logout).
+ * - [streak]: mazes solved towards the five-maze bonus (0..4). The cache's
+ *   magictraining_tele_points_old (13 bits) is otherwise unused since points moved to
+ *   [MtaVarbits.points_tele]; this branch reuses it as the streak counter.
+ * - [solved]: 1 while the current maze is solved and not yet swapped for a new one (no double
+ *   credit; a relog on a solved maze gets the freed guardian back).
+ * - [camstat]: 1 while the Observe view is on.
+ */
+internal object MtaTeleVarbits : VarBitReferences() {
+    val streak = find("magictraining_tele_points_old")
+    val solved = find("magictraining_mazesolved")
+    val camstat = find("magictraining_tele_camstat")
+}
