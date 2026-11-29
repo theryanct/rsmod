@@ -352,6 +352,25 @@ sealed class PlaythroughStep {
             get() = "relog"
     }
 
+    /**
+     * [op] on an npc the quest itself spawned (e.g. a trolley), the closest of type [npc]; the
+     * player first stands at its tile + ([dx], [dz]) (which side matters for a push).
+     */
+    class NpcOpFrom(
+        val npc: String,
+        val op: String,
+        val dx: Int,
+        val dz: Int,
+        val options: List<String>,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $npc from ($dx, $dz)"
+    }
+
+    /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
+    class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
+
     /** Turns the player's QuestGates feature toggle on or off (it gates quest-point checks). */
     class QuestGates(val on: Boolean) : PlaythroughStep() {
         override val desc: String
@@ -663,6 +682,23 @@ class PlaythroughBuilder {
     /** Logs out and back in through the real save/load pipelines (an interruption test). */
     fun relog() {
         steps += PlaythroughStep.Relog
+    }
+
+    /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
+    fun npcOpFrom(
+        npc: String,
+        op: String,
+        dx: Int,
+        dz: Int,
+        options: List<String> = emptyList(),
+        expectDialogue: Boolean = false,
+    ) {
+        steps += PlaythroughStep.NpcOpFrom(npc, op, dx, dz, options, expectDialogue)
+    }
+
+    /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */
+    fun server(desc: String, action: (org.rsmod.game.entity.Player) -> Unit) {
+        steps += PlaythroughStep.Server(desc, action)
     }
 
     fun expectState(state: Int) {

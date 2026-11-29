@@ -30,6 +30,11 @@ import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.gardenoftranquillity.GotqObjs
+import org.rsmod.content.quests.gardenoftranquillity.GotqStage
+import org.rsmod.content.quests.gardenoftranquillity.GotqVarBits
+import org.rsmod.content.quests.gardenoftranquillity.gotqStage
+import org.rsmod.content.quests.gardenoftranquillity.owns
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
@@ -330,10 +335,18 @@ constructor(
                 // Now he hides in the tower and Rologarth is free (fenk_quest 8-9).
                 VarPlayerIntMapSetter.set(player, FenkVarps.quest, COMPLETE)
             }
+            // Wiki "Ring of Charos": a lost ring is recovered by pickpocketing him (activated once
+            // the Wise Old Man has activated it), but not while it lies in the Edgeville well.
+            stage >= COMPLETE && !ownsCharosRing() && player.vars[GotqVarBits.ring_in_well] == 0 -> {
+                event("Stealing the Ring of Charos", "If the player pickpockets Dr Fenkenstrain:")
+                give(if (player.gotqStage >= GotqStage.RING_ACTIVE) GotqObjs.ring_a else FenkObjs.ring)
+            }
             // Authored line (not Wiki).
             else -> mes("You don't find anything worth taking.")
         }
     }
+
+    private fun ProtectedAccess.ownsCharosRing(): Boolean = owns(FenkObjs.ring) || owns(GotqObjs.ring_a)
 
     /* The castle's books, clock and amulets */
 

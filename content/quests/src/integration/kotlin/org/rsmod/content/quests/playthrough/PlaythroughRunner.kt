@@ -463,6 +463,12 @@ class PlaythroughRunner(
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
+            is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
+            is PlaythroughStep.Server -> {
+                closeIdleModal()
+                step.action(player)
+                scope.advance()
+            }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
             is PlaythroughStep.SetQuestPoints -> setQuestPoints(step.points)
             is PlaythroughStep.SetOtherQuestState -> player.setQuestState(step.other, step.state)
@@ -740,6 +746,28 @@ class PlaythroughRunner(
             }
         val options = if (lenientRedo) step.options + step.resume else step.options
         drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+    }
+
+    private fun npcOpFrom(step: PlaythroughStep.NpcOpFrom) {
+        val id = PlaythroughNames.npc(step.npc)
+        val npc =
+            deps.npcList
+                .filter { it.type.id == id }
+                .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
+                ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
+        // The test world has no map collision: allocate the zones the npc may move through.
+        for (dx in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
+            for (dz in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
+                scope.allocZoneCollision(npc.coords.translate(dx, dz))
+            }
+        }
+        val stand = npc.coords.translate(step.dx, step.dz)
+        closeIdleModal()
+        with(scope) { player.teleport(stand) }
+        scope.advance()
+        if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
+        val diagnosis = clickNpc(npc, step.op)
+        drive(step.options, step.expectDialogue) { diagnosis }
     }
 
     private fun interrupt(step: PlaythroughStep.Interrupt) {
@@ -1820,6 +1848,8 @@ class PlaythroughRunner(
         const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
+        /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
+        const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
         const val MAX_INTERRUPT_PAGES = 200
         const val MAX_FIRST_PICKS = 3

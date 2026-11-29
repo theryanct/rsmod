@@ -127,14 +127,62 @@ class Seedlings : PluginScript() {
             for (slot in inv.indices) {
                 val obj = inv[slot] ?: continue
                 val index = SeedlingObjs.watered.indexOfFirst { it.id == obj.id }
-                if (index < 0) continue
-                val sapling = SeedlingObjs.saplings[index]
+                val sapling = if (index >= 0) SeedlingObjs.saplings[index] else QuestSeedlings.saplingFor(obj.id) ?: continue
                 // A bank stack of saplings elsewhere would duplicate; leave this one to grow later.
                 if (bank && inv.indices.any { inv[it]?.id == sapling.id }) continue
                 inv[slot] = InvObj(sapling, obj.count, obj.vars)
                 grown += obj.count
             }
             return grown
+        }
+    }
+}
+
+/**
+ * Quest-only seedlings (Garden of Tranquillity's white tree shoot): a cutting used on a filled plant
+ * pot (gardening trowel in the inventory), watered, then grown into its sapling on the next growth
+ * tick by [Seedlings.grow], like the tree seedlings. Bound from the quest's own script.
+ */
+public object QuestSeedlings {
+    private val saplings = java.util.concurrent.ConcurrentHashMap<Int, ObjType>()
+
+    internal fun saplingFor(watered: Int): ObjType? = saplings[watered]
+
+    /**
+     * @param sow the quest's message once the cutting is in the pot (Wiki text), or null for none.
+     */
+    public fun ScriptContext.bindQuestSeedling(
+        cutting: ObjType,
+        seedling: ObjType,
+        watered: ObjType,
+        sapling: ObjType,
+        label: String,
+        sow: (suspend ProtectedAccess.() -> Unit)? = null,
+    ) {
+        saplings[watered.id] = sapling
+        onOpHeldU(cutting, SeedlingObjs.filled_pot) {
+            if (SeedlingObjs.trowel !in inv) {
+                mes("You need a gardening trowel to do that.")
+                return@onOpHeldU
+            }
+            invDel(inv, cutting)
+            invDel(inv, SeedlingObjs.filled_pot)
+            invAdd(inv, seedling)
+            anim(FarmingSeqs.dibbing)
+            if (sow != null) sow() else mes("You plant the $label in the pot.") // Authored (not Wiki).
+        }
+        for (can in SeedlingObjs.watering_cans.drop(1)) {
+            onOpHeldU(can, seedling) {
+                val cans = SeedlingObjs.watering_cans
+                val charges = cans.indexOfFirst { c -> c.id == it.first.id || c.id == it.second.id }
+                if (charges <= 0) return@onOpHeldU
+                invDel(inv, cans[charges])
+                invAdd(inv, cans[charges - 1])
+                invDel(inv, seedling)
+                invAdd(inv, watered)
+                anim(FarmingSeqs.watering)
+                mes("You water the $label.") // Authored (not Wiki).
+            }
         }
     }
 }
