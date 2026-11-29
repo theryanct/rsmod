@@ -36,15 +36,8 @@ class DigSitePlaythroughTest {
                 expectNotCarrying("digplainletter")
                 expectCarrying("recommendedletter")
                 // Back to the examiner: the letter is taken and the first exam is failed.
-                talk(
-                    "examiner",
-                    options =
-                        listOf(
-                            "The study of planets and the history of the worlds.",
-                            "Professors, students and workmen only.",
-                            "Protective clothing to be worn; tools kept away from site.",
-                        ),
-                )
+                // Without the students' answers the exam stops after the first question.
+                talk("examiner", options = listOf("The study of planets and the history of the worlds."))
                 expectState(3)
                 expectNotCarrying("recommendedletter")
                 expectNotCarrying("level1certificate")
