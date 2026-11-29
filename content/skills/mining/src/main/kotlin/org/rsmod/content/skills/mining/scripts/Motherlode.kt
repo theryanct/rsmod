@@ -3,8 +3,10 @@ package org.rsmod.content.skills.mining.scripts
 import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
@@ -199,7 +201,8 @@ constructor(
                 val at = depleteAt.getOrPut(vein.coords) {
                     this@Motherlode.mapClock.cycle + if (upper) random.of(60, 66) else random.of(38, 45)
                 }
-                if (this@Motherlode.mapClock.cycle >= at) {
+                val keep = player.isFeatureOn(Feature.ResourcesNeverDeplete)
+                if (this@Motherlode.mapClock.cycle >= at && !keep) {
                     depleteAt.remove(vein.coords)
                     val current = locRepo.findExact(vein.coords, MotherlodeLocs.active.getValue(vein.depleted))
                     if (current != null) {
