@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -36,32 +35,22 @@ class GrandTreePlaythroughTest {
             }
         )
 
-    /*
-     * BUG (interruption, GrandTree.kt:316-326): "Daconia Delivered"'s box hook deletes the rock
-     * before the box is shown, and the xp + completeQuest only run after the section. Closing the
-     * box leaves the quest at 150 with the rock gone (it can be searched for again). OSRS: the
-     * hand-in completes the quest. Fix: complete in the box hook (or a `finally`, as Doric does).
+    /**
+     * Interruption: closing at the Daconia hand-in box still completes the quest (the rock and
+     * the reward go together; the tunnel King is then gone).
      */
-    @Disabled("Closing at the Daconia hand-in box loses the rock and doesn't complete")
     @Test
     fun GameTestState.`grand tree close at the daconia hand-in`() =
         runPlaythrough(
             playthrough(GRAND_TREE, GrandTree::class) {
                 toRock()
                 talk(KING_TUNNEL_NPC, at = TUNNEL_KING, closeAt = CloseAt.Box)
-                // Either the hand-in finished, or the rock is still held and a re-talk does.
-                talk(KING_TUNNEL_NPC)
                 expectComplete()
                 expectNotCarrying("grandtree_daconiarock")
             }
         )
 
-    /*
-     * BUG (requirement, GrandTree.kt:122): the watchtower tree in Glough's house needs 25 Agility
-     * (Wiki: "requires 25 Agility to climb"), but its Climb-up op telejumps with no level check.
-     * Fix: below 25 Agility, a message and no climb.
-     */
-    @Disabled("The watchtower tree has no 25 Agility check")
+    /** Requirement: below 25 Agility the watchtower tree in Glough's house refuses the climb. */
     @Test
     fun GameTestState.`grand tree watchtower blocked at 24 agility`() =
         runPlaythrough(

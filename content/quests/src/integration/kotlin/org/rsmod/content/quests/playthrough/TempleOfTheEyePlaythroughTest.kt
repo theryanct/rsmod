@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -102,14 +101,10 @@ class TempleOfTheEyePlaythroughTest {
             }
         )
 
-    /*
-     * BUG (TempleOfTheEye.talkSedridor): the box hook "You give the incantation to Sedridor."
-     * deletes the incantation, but the stage (70) is only set after the whole section. Closing at
-     * that box keeps 62 with no incantation, and nobody gives another at 62 (Persten Al Kharid
-     * wants <= 60, the Dark Mage 40-60): soft-lock. OSRS: the hand-in and the stage go together.
-     * Fix: setState(SEDRIDOR) in the box hook (or delete the scroll after the section).
+    /**
+     * Interruption: closing at "You give the incantation to Sedridor." saves the hand-in with the
+     * stage (the scroll is gone and Sedridor has it).
      */
-    @Disabled("Sedridor's incantation hand-in: closing at the box loses the scroll, stage stays 62")
     @Test
     fun GameTestState.`temple of the eye close at the incantation hand-in`() =
         runPlaythrough(
@@ -123,11 +118,8 @@ class TempleOfTheEyePlaythroughTest {
                     options = listOf(HELP_INCANTATION),
                     closeAt = CloseAt.Box,
                 )
-                // Correct: the scroll is still held at 62, and handing it in again works.
-                expectState(TempleOfTheEye.TOWER)
-                expectCarrying("tote_incantation")
-                useOnNpc("tote_incantation", "head_wizard", options = listOf(HELP_INCANTATION, "Okay, thanks."))
                 expectState(TempleOfTheEye.SEDRIDOR)
+                expectNotCarrying("tote_incantation")
             }
         )
 

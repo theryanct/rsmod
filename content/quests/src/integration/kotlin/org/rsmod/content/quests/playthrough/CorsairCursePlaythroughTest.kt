@@ -66,7 +66,10 @@ class CorsairCursePlaythroughTest {
             options = listOf("What kind of help do you need?", "Sure, I'll try to help with your curse."),
         )
         expectState(CorsairCurse.AGREED)
-        // Quick guide 1.2: his ship west of Rimmington sails to the cove.
+        // Quick guide 1.2: his ship west of Rimmington sails to the cove. The test world only
+        // holds collision for zones it has touched and sailTo refuses an unloaded landing zone, so
+        // the cove landing is loaded first (talking to Tock moves the player back to Rimmington).
+        standAt(COVE_LANDING)
         talk(
             "corsair_ferry_rimmington",
             at = TOCK_RIMMINGTON,
@@ -140,11 +143,8 @@ class CorsairCursePlaythroughTest {
                 ),
         )
         expectVarbit("corscurs_thief", FRANCOIS)
-        // Quick guide 3.4 wants "I hear the Captain's thinking of firing Ithoi." from Colin.
-        // BUG (CorsairCurse.kt:319): from state 30 Colin always runs "Talking to Colin (2)" (the
-        // dinner menu); "Talking to Colin again (2)", the one with the firing line, is never run.
-        // Take the dinner line it does offer; Colin isn't needed for Ithoi's confession.
-        talk("corscurs_cabinboy_sick", options = listOf("I hear it happened straight after dinner."))
+        // Quick guide 3.4: Colin hears the Captain's thinking of firing Ithoi.
+        talk("corscurs_cabinboy_sick", options = listOf("I hear the Captain's thinking of firing Ithoi."))
         // Quick guide 3.5: Ithoi confesses.
         talk(
             "corscurs_navigator_sick",
