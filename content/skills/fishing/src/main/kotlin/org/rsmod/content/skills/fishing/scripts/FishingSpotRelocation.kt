@@ -88,7 +88,7 @@ constructor(
     private fun Npc.relocate() {
         val range = timers[type.id] ?: return
         aiTimer(random.of(range))
-        if (hidden) {
+        if (!isVisible) {
             return
         }
         val origin = origins.getOrPut(this) { spawnCoords }
@@ -141,7 +141,7 @@ constructor(
             for (dz in -ZONE_SIZE..ZONE_SIZE step ZONE_SIZE) {
                 val probe = tile.translate(dx, dz)
                 for (other in registry.findAll(ZoneKey.from(probe))) {
-                    if (other.hidden || other.coords.level != tile.level) {
+                    if (!other.isVisible || other.coords.level != tile.level) {
                         continue
                     }
                     val size = other.type.size
