@@ -35,25 +35,25 @@ constructor(
     private val playerPostTick: PlayerPostTickProcess,
 ) {
     public fun tick() {
-        eventBus.publish(GameLifecycle.StartCycle)
+        phase(0) { eventBus.publish(GameLifecycle.StartCycle) }
         preTick()
         mapClock.tick()
-        eventBus.publish(GameLifecycle.LateCycle)
+        phase(11) { eventBus.publish(GameLifecycle.LateCycle) }
         postTick()
-        eventBus.publish(GameLifecycle.EndCycle)
+        phase(14) { eventBus.publish(GameLifecycle.EndCycle) }
     }
 
     private fun preTick() {
-        worldMain.process()
-        npcPreTick.process()
-        playerShuffle.process()
-        playerInput.process()
-        playerRouteRequest.process()
-        npcMain.process()
-        controllerMain.process()
-        playerMain.process()
-        playerLogout.process()
-        playerLogin.process()
+        phase(1) { worldMain.process() }
+        phase(2) { npcPreTick.process() }
+        phase(3) { playerShuffle.process() }
+        phase(4) { playerInput.process() }
+        phase(5) { playerRouteRequest.process() }
+        phase(6) { npcMain.process() }
+        phase(7) { controllerMain.process() }
+        phase(8) { playerMain.process() }
+        phase(9) { playerLogout.process() }
+        phase(10) { playerLogin.process() }
     }
 
     /*
@@ -62,7 +62,17 @@ constructor(
      * after 99 cycles, not 100.
      */
     private fun postTick() {
-        worldPostTick.process()
-        playerPostTick.process()
+        phase(12) { worldPostTick.process() }
+        phase(13) { playerPostTick.process() }
+    }
+
+    /** Times [block] into [CycleTimings] slot [index] (see [CycleTimings.PHASES]). */
+    private inline fun phase(index: Int, block: () -> Unit) {
+        val start = System.nanoTime()
+        try {
+            block()
+        } finally {
+            CycleTimings.nanos[index] = System.nanoTime() - start
+        }
     }
 }
