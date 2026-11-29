@@ -70,7 +70,7 @@ class DigSitePlaythroughTest {
                             "Yes, I certainly am.",
                             "The study of the earth, its contents and history.",
                             "All that have passed the appropriate Earth Sciences exam.",
-                            "Rubber chickens to be worn on the head at all times.",
+                            "Gloves and boots to be worn at all times; proper tools must be used.",
                         ),
                 )
                 expectState(4)
