@@ -36,7 +36,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 // Barbarian fishing (Use-rod: leaping trout/salmon/sturgeon, + Agility/Strength xp) and karambwan
 // fishing (Fish at karambwan spots with a loaded vessel) use the same per-type op binding.
-// Not yet: moving spots (skipped by decision), special members spots (anglerfish, dark crab,
+// Spot relocation lives in FishingSpotRelocation.kt. Not yet: special members spots (anglerfish, dark crab,
 // eels), big net junk items, angler outfit, clue bottles, heron pet, karambwanji net fishing.
 // Barbarian Training (Otto, content/quests barbariantraining): the barbarian rod stays usable
 // without Otto's lesson (kept ungated on purpose so existing saves keep working); a leaping catch
