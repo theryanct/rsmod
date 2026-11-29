@@ -76,7 +76,8 @@ class CorsairCursePlaythroughTest {
             options = listOf("Okay, I'm ready go to Corsair Cove."),
         )
         expectState(CorsairCurse.SAILED)
-        expectNear(COVE_LANDING, 3)
+        // The pin is a hull tile: the ferry lands on the nearest walkable one (within 5).
+        expectNear(COVE_LANDING, 5)
         // Quick guide 1.3: Ithoi first, upstairs in the south-westernmost hut.
         talk("corscurs_navigator_sick", at = ITHOI, options = listOf(CURSED))
         expectState(CorsairCurse.THEORIES)

@@ -80,11 +80,8 @@ class TempleOfTheEyePlaythroughTest {
 
     /**
      * Interruption at the tea hand-in: closing at "The Mage of Zamorak takes the strong cup of
-     * tea..." leaves the stage at 20 (no Abyss teleport); the Tea Seller makes another cup and the
-     * hand-in runs again.
-     *
-     * Note (quest code): TempleOfTheEye.talkMage deletes the tea before the dialogue and sets 40
-     * after it, so a close at that box loses the tea; recoverable via the Tea Seller (state 20).
+     * tea..." keeps the hand-in (the tea is gone, the stage is 40, commitOnClose) without the
+     * teleport; talking to the Mage again offers the one-time Abyss teleport.
      */
     @Test
     fun GameTestState.`temple of the eye close at the tea hand-in`() =
@@ -93,11 +90,11 @@ class TempleOfTheEyePlaythroughTest {
                 requirements()
                 toTea()
                 useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW), closeAt = CloseAt.Box)
-                expectState(TempleOfTheEye.SHOWN)
-                talk("tea_seller", options = listOf(STRONG_TEA))
-                expectCarrying("tote_cup_of_tea_strong")
-                useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW, "Yes."))
                 expectState(TempleOfTheEye.ABYSS)
+                expectNotCarrying("tote_cup_of_tea_strong")
+                talk(MAGE, options = listOf(HELP_NOW, "Yes."))
+                expectState(TempleOfTheEye.ABYSS)
+                expectNear(ABYSS_ARRIVAL, 3)
             }
         )
 
