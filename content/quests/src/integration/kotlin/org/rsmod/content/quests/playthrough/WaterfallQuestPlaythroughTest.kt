@@ -27,7 +27,7 @@ class WaterfallQuestPlaythroughTest {
             playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
                 toBookRead()
                 // Quick guide 6: Golrie's key from the crate, then his pebble.
-                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE, radius = 16)
+                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE_CRATE, radius = 3)
                 expectCarrying("golrie_key_waterfall_quest")
                 talk("golrie_waterfall_quest", at = GOLRIE)
                 expectCarrying("glarials_pebble_waterfall_quest")
@@ -42,7 +42,7 @@ class WaterfallQuestPlaythroughTest {
         runPlaythrough(
             playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
                 toBookRead()
-                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE, radius = 16)
+                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE_CRATE, radius = 3)
                 talkAndClose("golrie_waterfall_quest", closeAfter = 1, at = GOLRIE)
                 expectCarrying("golrie_key_waterfall_quest")
                 talk("golrie_waterfall_quest")
@@ -133,6 +133,8 @@ class WaterfallQuestPlaythroughTest {
         val ISLAND = CoordGrid(2512, 3481, 0)
         /** Hudon's barrel on the river bank (real map). */
         val BARREL = CoordGrid(2512, 3463, 0)
+        /** The crate with the key, in the dungeon east of Golrie (real map, the only one). */
+        val GOLRIE_CRATE = CoordGrid(2548, 9565, 0)
         val ROCK = CoordGrid(2512, 3467, 0)
         val LEDGE = CoordGrid(2511, 3463, 0)
         val TOMBSTONE = CoordGrid(2558, 3445, 0)
