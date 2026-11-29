@@ -126,10 +126,13 @@ class PlagueCityPlaythroughTest {
                 expectState(18)
                 expectNotCarrying("hangover_cure")
                 expectCarrying("warrant")
-                // 15: past the mourner with the warrant; the key in the basement barrel; Elena.
+                // 15: past the mourner with the warrant; the key in the barrel west of the stairs
+                // (Wiki; its real loc at 2534,3268, not in the basement); down to Elena.
                 locOp("plagueelenadoorshut_vis", "Open", near = plagueHouse)
-                locOp("plaguekeybarrel", "Search", near = basement)
+                locOp("plaguekeybarrel", "Search", near = CoordGrid(2534, 3268, 0), radius = 0)
                 expectCarrying("elenakey")
+                locOp("plaguehousestairsdown", "Walk-down", near = CoordGrid(2536, 3268, 0), radius = 0)
+                expectNear(basement, radius = 4)
                 locOp("elenagateshut", "Open", near = basement)
                 talk("elenap", at = coords("0_39_151_45_7")) // 2541,9671
                 expectState(19)
