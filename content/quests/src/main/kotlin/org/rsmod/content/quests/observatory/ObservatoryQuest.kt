@@ -82,6 +82,7 @@ constructor(
             onOpNpcU(ObNpcs.professor, ObObjs.lens) { questTalk(it.npc, ObNpcs.professor) }
             onOpNpcU(ObNpcs.professor, ObObjs.molten_glass) { questTalk(it.npc, ObNpcs.professor) }
             onOpNpcU(ObNpcs.professor, ObObjs.plank) { questTalk(it.npc, ObNpcs.professor) }
+            onOpNpcU(ObNpcs.professor, ObObjs.mould) { questTalk(it.npc, ObNpcs.professor) }
             register(npcTypes, ObNpcs.assistant, OBSERVATORY_QUEST, wants = { state in STARTED until COMPLETE }) {
                 talkAssistant(it)
             }
