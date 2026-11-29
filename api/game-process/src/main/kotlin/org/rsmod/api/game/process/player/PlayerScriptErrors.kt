@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.forceDisconnect
+import org.rsmod.api.player.output.InputLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.utils.logging.GameExceptionHandler
@@ -55,6 +56,10 @@ constructor(
                     .joinToString(" < ") {
                         "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}"
                     }
+            InputLog.tag(this, InputLog.Outcome.SCRIPT_ERROR) {
+                "${e::class.simpleName}: ${e.message}"
+            }
+            InputLog.resolve(this, InputLog.Outcome.SCRIPT_ERROR)
             logger.error(e) {
                 "SCRIPT_ERROR phase=$phase player=$username coords=$coords interaction=$interaction " +
                     "count=${errors.size} ex=${e::class.simpleName}: ${e.message} frames=[$frames]"

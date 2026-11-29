@@ -2,7 +2,10 @@ package org.rsmod.content.quests.playthrough
 
 import com.google.inject.Guice
 import jakarta.inject.Inject
+import java.io.File
 import java.lang.reflect.Modifier
+import kotlin.reflect.KClass
+import org.rsmod.api.net.rsprot.handlers.If1ButtonHandler
 import org.rsmod.api.net.rsprot.handlers.If3ButtonHandler
 import org.rsmod.api.net.rsprot.handlers.IfSubOpHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
@@ -27,6 +30,7 @@ import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.server.shared.module.SymbolModule
 
 /**
@@ -41,6 +45,7 @@ class PlaythroughDeps
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val if3Button: If3ButtonHandler,
+    val if1Button: If1ButtonHandler,
     val ifSubOp: IfSubOpHandler,
     val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
     val interfaceTypes: org.rsmod.game.type.interf.InterfaceTypeList,
@@ -155,3 +160,53 @@ fun miniquest(name: String, varbit: String, complete: Int): QuestDef =
         scrollObj = { error("$name has no quest scroll.") },
         listRow = "miniquest_none",
     )
+
+/** Every concrete PluginScript class directly in package [pkg] (a quest's [QuestDef.definedIn]). */
+@Suppress("UNCHECKED_CAST")
+internal fun packageScripts(pkg: String): List<KClass<out PluginScript>> {
+    val path = pkg.replace('.', '/')
+    val loader = Thread.currentThread().contextClassLoader ?: PlaythroughNames::class.java.classLoader
+    val names = LinkedHashSet<String>()
+    for (url in loader.getResources(path).toList()) {
+        when (url.protocol) {
+            "file" ->
+                File(url.toURI()).listFiles()?.forEach { f ->
+                    if (f.isFile && f.name.endsWith(".class")) names += f.name.removeSuffix(".class")
+                }
+            "jar" -> {
+                val jar = (url.openConnection() as java.net.JarURLConnection).jarFile
+                for (entry in jar.entries()) {
+                    val n = entry.name
+                    if (n.startsWith("$path/") && n.endsWith(".class") && '/' !in n.removePrefix("$path/")) {
+                        names += n.removePrefix("$path/").removeSuffix(".class")
+                    }
+                }
+            }
+        }
+    }
+    return names
+        .filter { '$' !in it }
+        .mapNotNull { runCatching { Class.forName("$pkg.$it", false, loader) }.getOrNull() }
+        .filter { PluginScript::class.java.isAssignableFrom(it) && !Modifier.isAbstract(it.modifiers) }
+        .map { (it as Class<out PluginScript>).kotlin }
+}
+
+/**
+ * [quest]'s states as its [scripts] declare them: 0, every `const val` Int in 1..complete on the
+ * script classes (and their nested/companion classes), and the end state (as the dialogue walk).
+ */
+internal fun declaredQuestStates(quest: QuestDef, scripts: List<KClass<out PluginScript>>): List<Int> {
+    val found = sortedSetOf(0, quest.complete)
+    for (script in scripts) {
+        val classes = listOf(script.java) + script.java.declaredClasses.toList()
+        for (cls in classes) {
+            for (field in cls.declaredFields) {
+                if (!Modifier.isStatic(field.modifiers) || !Modifier.isFinal(field.modifiers)) continue
+                if (field.type != Int::class.javaPrimitiveType) continue
+                val value = runCatching { field.isAccessible = true; field.getInt(null) }.getOrNull()
+                if (value != null && value in 1..quest.complete) found += value
+            }
+        }
+    }
+    return found.toList()
+}

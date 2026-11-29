@@ -40,6 +40,35 @@
     </encoder>
   </appender>
 
+  <!-- One INPUT line per player action (InputLog), async and unflushed so a click never waits
+       on disk. Non-OK outcomes are WARN, so gameplay-problems.log gets them too. -->
+  <appender name="INPUT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>.data/logs/input.log</file>
+    <immediateFlush>false</immediateFlush>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>.data/logs/input.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+      <maxFileSize>20MB</maxFileSize>
+      <maxHistory>14</maxHistory>
+      <totalSizeCap>300MB</totalSizeCap>
+    </rollingPolicy>
+    <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %msg%n</pattern>
+      <charset>utf8</charset>
+    </encoder>
+  </appender>
+
+  <appender name="INPUT" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>4096</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="INPUT_FILE" />
+  </appender>
+
+  <logger name="input" level="INFO" additivity="false">
+    <appender-ref ref="INPUT" />
+    <appender-ref ref="GAMEPLAY_PROBLEMS" />
+  </logger>
+
   <logger name="gameplay" level="INFO" additivity="false">
     <appender-ref ref="GAMEPLAY" />
   </logger>

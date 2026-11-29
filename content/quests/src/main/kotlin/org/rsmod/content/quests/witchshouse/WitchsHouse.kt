@@ -67,6 +67,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, WhNpcs.boy, "Talk-to") { talkBoy(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(WhNpcs.boy, WhObjs.ball) { talkBoy(it.npc) }
         onLocOpLabel(locTypes, WhLocs.pot, "Look-under") { lookUnderPot() }
         onLocOpLabel(locTypes, WhLocs.front_door, "Open") { frontDoor(it) }
         onLocOpLabel(locTypes, WhLocs.ladder_down, "Climb-down") { telejump(BASEMENT) }

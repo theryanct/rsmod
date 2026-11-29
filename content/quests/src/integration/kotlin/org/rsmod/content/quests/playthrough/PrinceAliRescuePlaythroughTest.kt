@@ -59,6 +59,24 @@ class PrinceAliRescuePlaythroughTest {
             }
         )
 
+    /**
+     * Regression (use-on hand-in, multinpc): the soft clay used on Lady Keli takes the imprint
+     * like Talk-to does. The world spawns her `princequest` multinpc base `lady_keli`; the
+     * binding is on the `lady_keli_vis` child her Talk-to uses (NpcU resolves the child first).
+     */
+    @Test
+    fun GameTestState.`prince ali rescue use the soft clay on keli`() =
+        runPlaythrough(
+            playthrough(PRINCE_ALI_RESCUE, PrinceAliRescue::class, Aggie::class) {
+                // Skips Hassan and Osman (covered by the playthrough).
+                forceState(PrinceAliRescue.BRIEFED)
+                give("softclay")
+                useOnNpc("softclay", "lady_keli", at = KELI, options = KELI_KEY)
+                expectNotCarrying("softclay")
+                expectCarrying("keyprint")
+            }
+        )
+
     /** Quick guide: Hassan, Osman, the disguise, the key, Joe, Keli and the cell door. */
     private fun PlaythroughBuilder.toCellOpened() {
         // Getting started: Chancellor Hassan in the Al Kharid palace.
@@ -118,18 +136,7 @@ class PrinceAliRescuePlaythroughTest {
         give("pink_skirt")
         // Obtaining a key: Keli shows it; the soft clay takes the imprint.
         give("softclay")
-        talk(
-            "lady_keli",
-            at = KELI,
-            options =
-                listOf(
-                    "Heard of you? You're famous in Gielinor!",
-                    "What's your latest plan then?",
-                    "How do you know someone won't try to free him?",
-                    "Could I see the key please?",
-                    "Could I touch the key for a moment please?",
-                ),
-        )
+        talk("lady_keli", at = KELI, options = KELI_KEY)
         expectNotCarrying("softclay")
         expectCarrying("keyprint")
         // The imprint and a bronze bar to Osman, who has the copy sent to Leela.
@@ -171,6 +178,14 @@ class PrinceAliRescuePlaythroughTest {
         val KELI = coords("0_48_50_56_44")
         val JOE = coords("0_48_50_53_46")
         val PRINCE = coords("0_48_50_52_41")
+        val KELI_KEY =
+            listOf(
+                "Heard of you? You're famous in Gielinor!",
+                "What's your latest plan then?",
+                "How do you know someone won't try to free him?",
+                "Could I see the key please?",
+                "Could I touch the key for a moment please?",
+            )
         const val DYE_PRICE = 5
         const val JOE_BEERS = 3
         const val REWARD_COINS = 700

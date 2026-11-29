@@ -84,7 +84,11 @@ constructor(
             register(name, registered) { shortcut(rows) }
             // Stepping stones sit in water: no walkable tile touches them, so the op route never
             // arrives. Like OSRS's ap range, they also answer from up to STONE_REACH tiles away.
-            if (rows.any { it.anim == STEPPING_STONE_ANIM }) registerAp(name) { shortcut(rows) }
+            if (rows.any { it.anim == STEPPING_STONE_ANIM }) {
+                registerAp(name) { shortcut(rows) }
+            } else {
+                AP_REACH[name]?.let { reach -> registerAp(name, reach) { shortcut(rows) } }
+            }
         }
     }
 
@@ -265,6 +269,9 @@ constructor(
                 "rooftops_pollnivneach_tree" to 2,
                 "rooftops_pollnivneach_treetop" to 2,
                 "rooftops_pollnivneach_line" to 2,
+                // Goblin Village tight gap: used from the south-east bank across the rocks
+                // (shortcut sweep, CI 46294085365).
+                "burthorpe_diary_shortcut" to 3,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to

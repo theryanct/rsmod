@@ -33,7 +33,6 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.comp.ComponentType
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -75,6 +74,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, DcNpcs.lawgof, "Talk-to") { talkLawgof(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(DcNpcs.lawgof, DcObjs.notes) { talkLawgof(it.npc) }
         // Using the remains on him hands them in too (Ryan, live: "NOTHING npcU ... use=0").
         onOpNpcU(DcNpcs.lawgof, DcObjs.remains) { talkLawgof(it.npc) }
         onNpcOpLabel(npcTypes, DcNpcs.nulodion, "Talk-to") { talkNulodion(it) }
@@ -394,12 +395,10 @@ constructor(
             return
         }
         for (tool in DcVarBits.tools) setBit(tool, false)
+        // mcannon_interface is an if1 interface: its tools and parts are buttontype 4 (toggle), so
+        // the client sends each click as If1Button (If1ButtonHandler publishes it as the
+        // IfModalButton the binds above take). if1 components ignore IF_SETEVENTS.
         ifOpenMainModal(DcInterfaces.toolkit)
-        // The toolkit's tools and parts have no static click events: enable them, or the client
-        // never sends (and the server drops) the clicks, so the cannon could never be fixed.
-        for (component in DcComponents.tools + listOf(DcComponents.safety, DcComponents.spring, DcComponents.gear)) {
-            ifSetEvents(component, -1..-1, IfEvent.Op1)
-        }
     }
 
     /** The tool the player picked up by clicking it (the cache tracks it in mcannonmulti bits). */

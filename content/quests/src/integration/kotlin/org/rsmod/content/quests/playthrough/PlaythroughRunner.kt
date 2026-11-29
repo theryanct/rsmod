@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
 import kotlin.math.abs
+import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
@@ -58,6 +59,7 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.comp.UnpackedComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
@@ -131,6 +133,8 @@ internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript
     StrictInterceptors.capture()
     return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
 }
+/** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
+private val IF1_BUTTON_TYPES = setOf(1, 4, 5)
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
 private val HELD_BUTTON_OPS =
@@ -824,6 +828,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
             is PlaythroughStep.WalkTalk -> walkTalk(step)
+            is PlaythroughStep.Probe -> probe(step)
             is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
@@ -1410,7 +1415,8 @@ class PlaythroughRunner(
                 sub = slot,
                 obj = type.id,
                 op = HELD_BUTTON_OPS[index].slot,
-                subop = subIndex + 1,
+                // The 243 client sends the sub-menu index 0-based (live-confirmed).
+                subop = step.raw ?: subIndex,
             )
         scope.client.queue(deps.ifSubOp, message)
         drive(emptyList(), expectDialogue = false) { "${step.op} > ${step.subop} on ${step.obj}" }
@@ -1509,13 +1515,21 @@ class PlaythroughRunner(
         drive(emptyList(), expectDialogue = false) { "kill of ${describe(npc)}" }
     }
 
-    /** An interface click, as the client sends it; the open modal is left open for it. */
+    /**
+     * An interface click, as the client sends it; the open modal is left open for it. The packet
+     * type follows the component's cache format, as the real client does: an old-style (if1)
+     * component sends If1Button (no slot, no op, no if3 events), an if3 one If3Button.
+     */
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
-        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
-        // The server drops a click on a button with no static or server-set events (Dwarf
-        // Cannon's toolkit): fail here instead of "state unchanged" later.
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
+        if (!comp.v3) {
+            if1Button(step, packed, comp)
+            return
+        }
+        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // The server drops a click on a button with no static or server-set events: fail here
+        // instead of "state unchanged" later.
         val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
         val slot = if (step.sub < 0) 0 else step.sub
         val static = step.sub < 0 && comp.hasEvent(event)
@@ -1528,6 +1542,28 @@ class PlaythroughRunner(
             If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
+    }
+
+    /**
+     * An if1 click (Dwarf Cannon's toolkit, Animal Magnetism's notes, the tanner): the client only
+     * offers a menu entry, and sends If1Button, for if1 button types 1 (ok), 4 (toggle) and 5
+     * (select). The packet carries just the component, so a slot or op on the step is a test bug.
+     */
+    private fun if1Button(step: PlaythroughStep.IfButton, packed: Int, comp: UnpackedComponentType) {
+        if (comp.buttonType !in IF1_BUTTON_TYPES) {
+            fail("${step.component} is an if1 buttontype ${comp.buttonType}: the client sends no If1Button for it")
+        }
+        if (step.sub >= 0 || step.op != 1) {
+            fail("${step.component} is if1: its click has no slot or op (sub=${step.sub} op=${step.op})")
+        }
+        val interfaceType = deps.interfaceTypes[org.rsmod.game.ui.Component(packed)]
+        if (!player.ui.containsModal(interfaceType) && !player.ui.containsOverlay(interfaceType)) {
+            fail("${step.component}'s interface is not open")
+        }
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        scope.client.queue(deps.if1Button, If1Button(CombinedId(packed ushr 16, packed and 0xFFFF)))
+        drive(emptyList(), expectDialogue = false) { "if1 click ${step.component}" }
     }
 
     private fun unequip(step: PlaythroughStep.Unequip) {
@@ -1833,6 +1869,120 @@ class PlaythroughRunner(
             with(scope) { player.ifClose() }
         }
     }
+
+    /* Probe (SharedNpcTalkTest) */
+
+    private fun probe(step: PlaythroughStep.Probe) {
+        val before = state()
+        try {
+            step.block(probeAccess)
+        } finally {
+            probeAccess.reset()
+            player.setQuestState(quest, before)
+        }
+    }
+
+    private val probeAccess =
+        object : PlaythroughProbe {
+            override fun reset() {
+                closeIdleModal()
+                with(scope) { player.ifClose() }
+                with(scope) { player.clearInv() }
+                settleAfterClose()
+            }
+
+            override fun setState(quest: org.rsmod.content.quests.framework.QuestDef, state: Int) {
+                player.setQuestState(quest, state)
+            }
+
+            override fun stateOf(quest: org.rsmod.content.quests.framework.QuestDef): Int =
+                player.questState(quest)
+
+            override fun maxStats() {
+                for (type in deps.statTypes.types.values) {
+                    if (type.unreleased) continue
+                    val level = runCatching { type.maxLevel }.getOrDefault(MAX_STAT_LEVEL)
+                    with(scope) {
+                        player.setBaseLevel(type, level)
+                        player.setCurrentLevel(type, level)
+                    }
+                }
+            }
+
+            override fun runSetup(step: PlaythroughStep) = execute(step)
+
+            override fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch? {
+                val target = npcFor(npc, null)
+                val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
+                if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return null
+                org.rsmod.content.quests.framework.QuestTalk.clearLastDispatch()
+                clickNpc(target, "Talk-to")
+                try {
+                    drive(emptyList(), expectDialogue = false, chooser = { -1 }) { "probe $npc" }
+                } catch (e: PlaythroughFailure) {
+                    // The dispatch is already recorded; a chat that misbehaves after the close is
+                    // DialogueTreeWalkTest's to report.
+                    log("probe", "talk to $npc: ${e.message?.lines()?.first()}")
+                }
+                return org.rsmod.content.quests.framework.QuestTalk.lastDispatch
+            }
+
+            override fun anyPathMoves(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): Boolean {
+                val queue = ArrayDeque<List<Int>>()
+                queue += emptyList<Int>()
+                val explored = HashSet<String>()
+                var paths = 0
+                while (queue.isNotEmpty() && paths < maxPaths) {
+                    val prefix = queue.removeFirst()
+                    paths++
+                    reset()
+                    restore()
+                    val start = player.questState(quest)
+                    val menus = ArrayList<List<String>>()
+                    val taken = ArrayList<Int>()
+                    val usedHere = HashSet<String>()
+                    try {
+                        val target = npcFor(npc, null)
+                        val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
+                        if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return false
+                        clickNpc(target, "Talk-to")
+                        drive(emptyList(), expectDialogue = false, chooser = { labels ->
+                            val depth = menus.size
+                            val sig = labels.joinToString("|")
+                            val pick =
+                                if (depth < prefix.size) {
+                                    prefix[depth].coerceAtMost(labels.lastIndex)
+                                } else {
+                                    labels.indices.firstOrNull { "$sig#$it" !in usedHere } ?: -1
+                                }
+                            if (pick >= 0) {
+                                usedHere += "$sig#$pick"
+                                explored += "$sig#$pick"
+                                menus += labels
+                                taken += pick
+                            }
+                            pick
+                        }) { "probe walk $npc" }
+                    } catch (e: PlaythroughFailure) {
+                        // A broken branch is DialogueTreeWalkTest's to report; try the next path.
+                    }
+                    if (player.questState(quest) != start) return true
+                    for (depth in prefix.size until menus.size) {
+                        val sig = menus[depth].joinToString("|")
+                        for (alt in menus[depth].indices) {
+                            if (!explored.add("$sig#$alt")) continue
+                            queue += taken.take(depth) + alt
+                        }
+                    }
+                }
+                return false
+            }
+        }
 
     /* Dialogue tree walk */
 
@@ -2657,5 +2807,6 @@ class PlaythroughRunner(
         /** Strict mode: tiles around the start / a spawn whose zones get the real map. */
         const val STRICT_START_RADIUS = 8
         const val STRICT_ZONE_RADIUS = 8
+        const val MAX_STAT_LEVEL = 99
     }
 }

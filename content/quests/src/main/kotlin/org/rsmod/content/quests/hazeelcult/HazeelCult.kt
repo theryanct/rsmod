@@ -9,6 +9,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -79,6 +80,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, HcNpcs.ceril, "Talk-to") { talkCeril(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(HcNpcs.ceril, HcObjs.armour) { talkCeril(it.npc) }
         onNpcOpLabel(npcTypes, HcNpcs.jones, "Talk-to") { talkJones(it) }
         onNpcOpLabel(npcTypes, HcNpcs.henryeta, "Talk-to") { talkFamily(it, HENRYETA) }
         onNpcOpLabel(npcTypes, HcNpcs.philipe, "Talk-to") { talkFamily(it, PHILIPE) }
@@ -86,6 +89,7 @@ constructor(
         onNpcOpLabel(npcTypes, HcNpcs.guard, "Talk-to") { talkFamily(it, GUARD) }
         onNpcOpLabel(npcTypes, HcNpcs.clivet, "Talk-to") { talkClivet(it) }
         onNpcOpLabel(npcTypes, HcNpcs.alomone_talk, "Talk-to") { talkAlomone(it) }
+        onOpNpcU(HcNpcs.alomone_talk, HcObjs.scroll) { talkAlomone(it.npc) }
         for (cultist in HcNpcs.cultists) {
             onNpcOpLabel(npcTypes, cultist, "Talk-to") { talkCultist(it) }
         }

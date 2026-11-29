@@ -12,6 +12,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
@@ -96,15 +98,32 @@ constructor(
             register(npcTypes, ErNpcs.sanfew, EADGARS_RUSE, wants = { drDone() && state < COMPLETE }) {
                 talkSanfew(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(ErNpcs.sanfew, ErObjs.goutweed) { questTalk(it.npc, ErNpcs.sanfew) }
             register(npcTypes, ErNpcs.eadgar, EADGARS_RUSE, wants = { state in STARTED until COMPLETE }) {
                 talkEadgar(it)
             }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.dirty_robe) { questTalk(it.npc, ErNpcs.eadgar) }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.drunk_parrot) { questTalk(it.npc, ErNpcs.eadgar) }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.troll_potion) { questTalk(it.npc, ErNpcs.eadgar) }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.grain) { questTalk(it.npc, ErNpcs.eadgar) }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.logs) { questTalk(it.npc, ErNpcs.eadgar) }
+            onOpNpcU(ErNpcs.eadgar, ErObjs.raw_chicken) { questTalk(it.npc, ErNpcs.eadgar) }
             default(npcTypes, ErNpcs.eadgar) {
                 runQuestSection(it, dialogue, "Talking to Eadgar after finishing the quest")
             }
-            default(npcTypes, ErNpcs.burntmeat) { talkBurntmeat(it) }
+            // Tagged: Burntmeat's steps stay offered while My Arm's Big Adventure wants him.
+            default(
+                npcTypes,
+                ErNpcs.burntmeat,
+                EADGARS_RUSE,
+                wants = { state == STARTED || (state == FAKE_MAN && carries(ErObjs.fake_man)) },
+            ) {
+                talkBurntmeat(it)
+            }
+            onOpNpcU(ErNpcs.burntmeat, ErObjs.fake_man) { questTalk(it.npc, ErNpcs.burntmeat) }
             default(npcTypes, ErNpcs.tegid) { talkTegid(it) }
-            default(npcTypes, ErNpcs.pete) { talkPete(it) }
+default(npcTypes, ErNpcs.pete) { talkPete(it) }
         }
 
         onLocOpLabel(locTypes, ErLocs.cave_entrance, "Enter") { telejump(CAVE_INSIDE) }

@@ -7,6 +7,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -45,6 +46,8 @@ constructor(
         onNpcOpLabel(npcTypes, GaNpcs.innkeeper, "Talk-to") { talkInnkeeper(it) }
         onNpcOpLabel(npcTypes, GaNpcs.gravingas, "Talk-to") { talkGravingas(it) }
         onNpcOpLabel(npcTypes, GaNpcs.villager, "Talk-to") { talkVillager(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(GaNpcs.villager, GaObjs.ecto_token) { talkVillager(it.npc) }
 
         onOpHeldU(GaObjs.bedsheet, GaObjs.slime) {
             invDel(inv, GaObjs.bedsheet)

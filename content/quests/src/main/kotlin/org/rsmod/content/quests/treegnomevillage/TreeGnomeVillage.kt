@@ -13,6 +13,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -103,6 +104,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, TgvNpcs.bolren, "Talk-to") { talkBolren(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        for (handIn in listOf(TgvObjs.orb, TgvObjs.orbs)) {
+            onOpNpcU(TgvNpcs.bolren, handIn) { talkBolren(it.npc) }
+        }
         for (elkoy in TgvNpcs.elkoys) {
             onNpcOpLabel(npcTypes, elkoy, "Talk-to") { talkElkoy(it) }
         }
@@ -110,6 +115,7 @@ constructor(
         onNpcOpLabel(npcTypes, TgvNpcs.remsai, "Talk-to") { talkRemsai(it) }
         onNpcOpLabel(npcTypes, TgvNpcs.kalron, "Talk-to") { talkKalron(it) }
         onNpcOpLabel(npcTypes, TgvNpcs.montai, "Talk-to") { talkMontai(it) }
+        onOpNpcU(TgvNpcs.montai, TgvObjs.logs) { talkMontai(it.npc) }
         for ((index, tracker) in TgvNpcs.trackers.withIndex()) {
             onNpcOpLabel(npcTypes, tracker, "Talk-to") { talkTracker(it, index) }
             // Tracker gnome 2 is jailed: OSRS talks to him through the cell bars (blockwalk, not
@@ -448,7 +454,14 @@ constructor(
     /** The combat warlord despawned unkilled (he wandered off, or the player took too long). */
     private fun watchWarlord(player: Player) {
         val warlord = warlords[player.uid.packed]
-        if (warlord != null && warlord.isSlotAssigned) return
+        if (warlord != null && warlord.isSlotAssigned) {
+            // Never despawn mid-fight: while his challenger is close (fighting, eating), push his
+            // temp lifespan on by each watch period (Ryan: he vanished at 10% hp after ~500 ticks).
+            val near = warlord.coords.level == player.coords.level &&
+                warlord.coords.chebyshevDistance(player.coords) <= FIGHT_RANGE
+            if (near && warlord.lifecycleDelCycle != -1) warlord.lifecycleDelCycle += WATCH_TICKS
+            return
+        }
         endWarlordFight(player, despawn = false)
     }
 
@@ -505,6 +518,8 @@ constructor(
         private const val ORBS_DROP_TICKS = 200
         /** The challenged warlord's lifetime (the Wiki: "He may despawn if you take too long"). */
         const val WARLORD_TICKS = 500
+        /** His temp lifespan keeps sliding while the challenger stays this close. */
+        private const val FIGHT_RANGE = 16
         private const val WATCH_TICKS = 5
         private const val MAZE_NORTH_EDGE = 3189
 

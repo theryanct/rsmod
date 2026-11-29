@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -97,6 +98,7 @@ constructor(
         bindLoc1(MotherlodeLocs.exit_guild) { telejump(arrival(GUILD_OUTSIDE)) }
         if (!isNpcOpBound(MotherlodeNpcs.percy, 3)) onOpNpc3(MotherlodeNpcs.percy) { shop() }
         if (!isNpcOpBound(MotherlodeNpcs.percy, 1)) onOpNpc1(MotherlodeNpcs.percy) { shop() }
+        onPlayerQueueWithArgs<Int>(MiningQueues.strut_repair) { strutRoll(it.args) }
     }
 
     private fun ScriptContext.bindLoc1(type: LocType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -324,18 +326,31 @@ constructor(
             return
         }
         mes("You start repairing the strut.")
-        while (!strutFixed[index]) {
-            anim(MotherlodeSeqs.hammer)
-            delay(1)
-            val level = player.smithingLvl
-            val chance = 12 + (15 * (level - 1)) / 98
-            if (random.of(1, 100) <= chance) {
-                setStrut(index, fixed = true)
-                statAdvance(stats.smithing, 1.5 * level * xpMods.get(player, stats.smithing))
-                mes("You repair the strut.")
-                flush()
-            }
+        strutSwing(index)
+    }
+
+    /**
+     * One hammer swing; the repair roll is next tick. Repeats on a weak queue until the strut is
+     * fixed, so a walk or any click stops it (a `delay()` loop dropped those clicks).
+     */
+    private fun ProtectedAccess.strutSwing(index: Int) {
+        if (strutFixed[index]) return
+        anim(MotherlodeSeqs.hammer)
+        weakQueue(MiningQueues.strut_repair, 1, index)
+    }
+
+    private fun ProtectedAccess.strutRoll(index: Int) {
+        if (strutFixed[index]) return
+        val level = player.smithingLvl
+        val chance = 12 + (15 * (level - 1)) / 98
+        if (random.of(1, 100) <= chance) {
+            setStrut(index, fixed = true)
+            statAdvance(stats.smithing, 1.5 * level * xpMods.get(player, stats.smithing))
+            mes("You repair the strut.")
+            flush()
+            return
         }
+        strutSwing(index)
     }
 
     private fun ProtectedAccess.clearRockfall(loc: BoundLocInfo) {

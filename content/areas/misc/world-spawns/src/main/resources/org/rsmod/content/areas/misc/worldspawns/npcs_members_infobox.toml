@@ -5697,10 +5697,7 @@ coords = '0_40_50_57_25'
 npc = 'brother_kojo'
 coords = '0_40_50_9_49'
 
-# Omart
-[[spawn]]
-npc = 'sote_resistance_omart'
-coords = '0_40_51_0_2'
+# Omart: the quest's `omart` (quests npcs.toml) stands here; the Song of the Elves copy doubled him.
 
 # Henryeta Carnillean
 [[spawn]]
@@ -7307,9 +7304,7 @@ npc = 'sir_gawain'
 coords = '0_43_54_11_50'
 
 # King Arthur
-[[spawn]]
-npc = 'kr_multi_king_arthur'
-coords = '0_43_54_12_59'
+# King Arthur: the quests' `king_arthur` (quests npcs.toml) stands here; King's Ransom's multinpc copy doubled him (op-less for Camelot quests).
 
 # Sir Palomedes
 [[spawn]]

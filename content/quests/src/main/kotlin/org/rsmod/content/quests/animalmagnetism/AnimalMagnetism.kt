@@ -34,7 +34,6 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -82,6 +81,10 @@ constructor(
         onNpcOpLabel(npcTypes, AmNpcs.alice, "Talk-to") { talkAlice(it) }
         for (malcolm in AmNpcs.malcolms) {
             onNpcOpLabel(npcTypes, malcolm, "Talk-to") { talkMalcolm(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            for (handIn in listOf(AmObjs.crone_amulet, AmObjs.ecto_token)) {
+                onOpNpcU(malcolm, handIn) { talkMalcolm(it.npc) }
+            }
         }
         // The crone is shared with Ghosts Ahoy (QuestTalk menu while both want her).
         with(QuestTalk) {
@@ -95,6 +98,7 @@ constructor(
             }
         }
         onNpcOpLabel(npcTypes, AmNpcs.witch, "Talk-to") { talkWitch(it) }
+        onOpNpcU(AmNpcs.witch, AmObjs.iron_bar) { talkWitch(it.npc) }
         onOpNpcU(AmNpcs.turael, AmObjs.mithril_axe) { askTurael(it.npc) }
         onOpNpcU(AmNpcs.turael, AmObjs.holy_symbol) { askTurael(it.npc) }
         onOpHeldU(AmObjs.hammer, AmObjs.selected_iron) { hammerIron() }
@@ -494,8 +498,8 @@ constructor(
         runQuestSection(null, dialogue, "Reading the research notes")
         setOrbs(0)
         ifOpenMainModal(AmInterfaces.notes)
-        // The orbs have no static click events: enable them (buttons without events are dropped).
-        for (orb in AmComponents.orbs_on + AmComponents.orbs_off) ifSetEvents(orb, -1..-1, IfEvent.Op1)
+        // anma_rgb is an if1 interface (buttontype 1 orbs): the client sends If1Button, no
+        // IF_SETEVENTS needed.
         refreshNotes()
     }
 

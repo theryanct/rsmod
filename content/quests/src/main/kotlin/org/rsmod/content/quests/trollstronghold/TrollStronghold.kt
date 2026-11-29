@@ -94,7 +94,11 @@ constructor(
                 talkDunstan(it)
             }
             default(npcTypes, TsNpcs.dunstan) { dunstanAfter(it) }
-            default(npcTypes, TsNpcs.tenzing) { talkTenzing(it) }
+            // Tagged: Tenzing's climbing boots are a Troll Stronghold step (Death Plateau and Troll
+            // Romance also register him).
+            default(npcTypes, TsNpcs.tenzing, TROLL_STRONGHOLD, wants = { dpDone() && state < COMPLETE }) {
+                talkTenzing(it)
+            }
             default(npcTypes, TsNpcs.dad) { talkDad(it) }
         }
         onEvent<NpcKilledEvent> { npcKilled(this) }

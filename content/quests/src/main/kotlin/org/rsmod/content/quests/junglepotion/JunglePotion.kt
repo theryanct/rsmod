@@ -54,7 +54,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         // Talk-to is shared through QuestTalk (Shilo Village asks Trufitus too).
-        with(QuestTalk) { default(npcTypes, JpNpcs.trufitus) { talkTrufitus(it) } }
+        // Tagged: while Shilo Village wants Trufitus, the start and herb hand-ins stay offered.
+        with(QuestTalk) {
+            default(npcTypes, JpNpcs.trufitus, JUNGLE_POTION, wants = { state < COMPLETE }) { talkTrufitus(it) }
+        }
         for ((index, herb) in HERBS.withIndex()) {
             onLocOpLabel(locTypes, herb.full(), "Search") { searchHerb(it, index) }
             onHeldOpLabel(objTypes, herb.grimy(), "Clean") { clean(herb) }

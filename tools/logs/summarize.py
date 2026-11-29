@@ -109,5 +109,52 @@ def noops(paths):
         print(f'  {when}  {key}')
 
 
+INPUT = re.compile(r'^(\S+ \S+) INPUT tag=(\S+) (.*)$')
+FIELD = re.compile(r'(player|packet|handler|detail)=(\S+)')
+
+
+def input_report(args):
+    """--input [--tag TAG[,TAG]] [--since 'YYYY-MM-DD HH:MM'] [--player NAME] [files]:
+    filter .data/logs/input*.log INPUT lines, then count by tag and packet. Default tags: every
+    non-OK one (the "nothing happened" hunt)."""
+    tags, since, player, files = None, None, None, []
+    it = iter(args)
+    for a in it:
+        if a == '--tag':
+            tags = set(next(it).upper().split(','))
+        elif a == '--since':
+            since = next(it)
+        elif a == '--player':
+            player = next(it)
+        else:
+            files.append(a)
+    files = files or sorted(glob.glob('.data/logs/input*.log'))
+    counts = collections.Counter()
+    shown = 0
+    for path in files:
+        for line in open(path, encoding='utf-8', errors='replace'):
+            m = INPUT.match(line.rstrip('\n'))
+            if not m:
+                continue
+            when, tag, rest = m.groups()
+            if since and when < since:
+                continue
+            if (tags and tag not in tags) or (not tags and tag == 'OK'):
+                continue
+            fields = dict(FIELD.findall(rest))
+            if player and fields.get('player') != player:
+                continue
+            counts[(tag, fields.get('packet', '?'))] += 1
+            if shown < 40:
+                print(line.rstrip('\n')[:300])
+                shown += 1
+    print()
+    for (tag, packet), n in counts.most_common():
+        print(f'{n:6d}  {tag:14s} {packet}')
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    if '--input' in sys.argv[1:]:
+        input_report([a for a in sys.argv[1:] if a != '--input'])
+    else:
+        main(sys.argv[1:])

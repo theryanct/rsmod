@@ -1,0 +1,56 @@
+# Allowlist for ground_spawn_quest_items.py: obj<TAB>reason, or obj<TAB>coords<TAB>reason.
+# Quest-referenced untradeable objs whose world (Wiki) ground spawns are genuine: no quest
+# code path also gives the item through a loc op.
+arcenia_root	Digsite: Wiki ground spawns are the only source in quest code
+ball	Witch's House: quest binds onOpObj3 on the ground ball
+blackcog	Clock Tower: cogs are ground items, no quest give
+bluecog	Clock Tower: ground item
+broken_glass	generic Wiki spawns; Sea Slug/others only use the item
+burnt_chicken	generic Wiki spawn
+burnt_meat	generic Wiki spawns
+cake_slice	generic Wiki spawns
+cattleprod	Sheep Herder: ground item, no quest give
+childs_blanket	Monk's Friend: ground item, no quest give
+coins	generic coin piles (Wiki spawns); quests only pay/charge coins
+damp_sticks	Sea Slug: ground item, no quest give
+death_cannonball_red	Death Plateau: stone ball ground items
+digsitearmour1	Digsite: Wiki ground spawns (no loc op gives them)
+digsitearrow	Digsite: Wiki ground spawns (no loc op gives them)
+druid_pouch_empty	borderline: Filliman also gives one (npc, not a loc op); Wiki spawn kept
+dusty_key	borderline: Velrak also gives one (npc, not a loc op); Wiki spawn kept
+elena_picture	Plague City: ground item is the only source
+elid_key	Spirits of the Elid: ground item is the only source
+elid_shoes	Spirits of the Elid: ground item is the only source
+fake_coins	Shilo Village: ground item, no quest give
+fenk_brain	Creature of Fenkenstrain: ground item, no quest give
+grail_bell	Holy Grail: ground item, no quest give
+half_a_redberry_pie	generic Wiki spawn
+holy_grail	Holy Grail: ground item, no quest give
+ikov_bootsoflightness	Temple of Ikov: ground item
+ikov_lever	Temple of Ikov: ground item
+ikov_shinykey	Temple of Ikov: ground item
+ikov_staffofarmardyl	Temple of Ikov: ground item
+lit_candle	generic Wiki spawns
+magic_whistle	Holy Grail: whistles are ground items
+mdaughter_broken_stick	Mountain Daughter: ground item
+mdaughter_rock	Mountain Daughter: muddy rocks are ground items
+mdaughter_stick	Mountain Daughter: ground item
+mm_ancient_monkey_skull	Monkey Madness I: ground item
+murderpot2	Murder Mystery: evidence ground item
+murderweapon	Murder Mystery: evidence ground item
+nightshade	Watchtower: cave nightshade ground items
+oil_can	Ernest the Chicken: ground item (PARTS only hands it in)
+olaf2_walkway_repair_barrel_inv	Olaf's Quest: ground items
+pigeons	Biohazard: 3 Wiki cages 2 tiles from the quest module's own cage (0_40_51_56_58); unverified which is extra, kept
+rat_poison	Clock Tower: ground item, no quest give
+redcog	Clock Tower: ground item
+rotten_food	generic Wiki spawn
+rottenapples	generic Wiki spawns
+rubber_tube	Ernest the Chicken: ground item (PARTS only hands it in)
+shaman_robe	Watchtower: ground item
+tray_empty	Digsite: Wiki ground spawn, no quest give
+trollromance_toboggon	borderline: Dunstan makes one (npc, not a loc op); Wiki spawn kept
+upass_journal	Underground Pass: ground item
+viking_beerkeg	Fremennik Trials: ground item
+whitecog	Clock Tower: ground item
+zogre_cup_of_tea_sithix	Zogre Flesh Eaters: quest binds onOpObj3 on the ground cup

@@ -280,6 +280,8 @@ constructor(
 
 internal object MiningQueues : QueueReferences() {
     val resume = find("mining_resume")
+    /** Motherlode strut repair attempts (weak: a walk or click stops them). */
+    val strut_repair = find("mining_strut_repair")
 }
 
 internal object MiningGlories : ObjReferences() {

@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
@@ -131,7 +132,14 @@ constructor(
         onNpcOpLabel(npcTypes, NsNpcs.filliman, "Talk-to") { talkFilliman(it) }
         onOpNpcU(NsNpcs.filliman, NsObjs.mirror) { useMirror(it.npc) }
         onOpNpcU(NsNpcs.filliman, NsObjs.journal) { useJournal(it.npc) }
-        with(QuestTalk) { default(npcTypes, NsNpcs.spirit) { talkSpirit(it) } }
+        // Tagged: the sickle blessing and the finish stay offered while Fairytale I wants him.
+        with(QuestTalk) {
+            default(npcTypes, NsNpcs.spirit, NATURE_SPIRIT, wants = { state in TRANSFORMED..KILLED_ALL }) {
+                talkSpirit(it)
+            }
+        }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(NsNpcs.spirit, NsObjs.sickle) { questTalk(it.npc, NsNpcs.spirit) }
 
         onOpHeld1(NsObjs.bloom_spell) { castBloom(fromSickle = false) }
         onOpHeld1(NsObjs.sickle_blessed) { castBloom(fromSickle = true) }

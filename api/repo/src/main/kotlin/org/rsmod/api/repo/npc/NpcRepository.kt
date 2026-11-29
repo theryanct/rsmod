@@ -152,7 +152,13 @@ constructor(
     private fun computeDurations() {
         for (npc in npcList) {
             if (shouldTrigger(npc.lifecycleDelCycle)) {
-                delNpcs.add(npc)
+                if (isMidFight(npc)) {
+                    // A temp npc (quest boss, summoned foe) never vanishes mid-fight: retry soon
+                    // (TGV warlord despawned at 10% hp, Ryan).
+                    npc.lifecycleDelCycle = mapClock + MID_FIGHT_RETRY
+                } else {
+                    delNpcs.add(npc)
+                }
             }
             if (shouldTrigger(npc.lifecycleAddCycle)) {
                 addNpcs.add(npc)
@@ -195,4 +201,12 @@ constructor(
     }
 
     private fun shouldTrigger(triggerCycle: Int): Boolean = mapClock.cycle == triggerCycle
+
+    /** Hurt and still interacting (fighting): an escort or idle temp npc is unhurt and expires. */
+    private fun isMidFight(npc: Npc): Boolean =
+        npc.isSlotAssigned && npc.interaction != null && npc.hitpoints < npc.baseHitpointsLvl
+
+    private companion object {
+        private const val MID_FIGHT_RETRY = 10
+    }
 }

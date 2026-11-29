@@ -53,7 +53,7 @@ constructor(
     override fun ScriptContext.startup() {
         // Gertrude is shared (QuestTalk): A Ruff Situation talks to her too.
         with(QuestTalk) {
-            default(npcTypes, GcNpcs.gertrude) { talkGertrude(it) }
+            default(npcTypes, GcNpcs.gertrude, GERTRUDES_CAT, wants = { state < COMPLETE }) { talkGertrude(it) }
             default(npcTypes, GcNpcs.gertrude_post) {
                 // authored: fallback line, the Wiki transcript has none
                 startDialogue(it) { chatNpc(happy, "Fluffs and her kitten are doing wonderfully!") }

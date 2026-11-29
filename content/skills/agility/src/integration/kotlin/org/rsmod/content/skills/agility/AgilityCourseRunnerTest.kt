@@ -7,9 +7,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.agility.pyramid.PyramidBlockClock
+import org.rsmod.content.skills.agility.pyramid.PyramidHazardTick
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
@@ -74,7 +78,10 @@ class AgilityCourseRunnerTest {
     @Test
     fun GameTestState.`werewolf course`() = runCourse("werewolf")
 
-    @Disabled("not built: Penguin Agility Course (Cold War) has no agility.tsv rows")
+    @Disabled(
+        "built in quest code (content/quests coldwar/PenguinAgility.kt): lapped by ColdWarPlaythroughTest " +
+            "`cold war agility course` in the quests integration suite"
+    )
     @Test
     fun GameTestState.`penguin course`() = runCourse("penguin")
 
@@ -107,25 +114,64 @@ class AgilityCourseRunnerTest {
     }
 
     /**
-     * Agility Pyramid: every pyramid.tsv obstacle in file order (one op per obstacle, on the hotspot
-     * nearest the player) and the steps up between levels, by the real route from the ground stairs
-     * to the top floor. The rolling / moving blocks are not built (Pyramid.kt).
-     *
-     * Disabled until the two blockers its first CI runs found are fixed (46291279506, 46292240986):
-     * the ground steps 3354,2831,0 are dropped from the server map at boot (their level-0 tile
-     * carries LINK_BELOW, GameMapDecoder.putLocs gives them visual level -1), and on level 1 the
-     * walkway at 3354,2841 is blocked by agility_pyramid_tilting_floor_multi_1 (a walk-on hazard
-     * that is not built), so the first low wall (3354,2849,1) is "I can't reach that!".
+     * The ground steps (3354,2831,0) must be in the server map and lead onto level 1. Their level-0
+     * tile carries its own LINK_BELOW, so GameMapDecoder.putLocs drops them at boot; the first
+     * decoder fix duplicated level-0 locs and was withdrawn.
      */
-    @Disabled("Agility Pyramid can't be climbed yet: ground steps dropped at boot, level-1 tilting floor blocks the walkway")
+    @Test
+    fun GameTestState.`pyramid ground steps lead onto level 1`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        val ids = locIdsByName(this)
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
+            PyramidRun(this, map, mapLocs, types) { ids[it] }.groundStepsEntry()
+        }
+    }
+
+    /**
+     * Agility Pyramid: from level 1 (the steps' landing: the ground steps are tested above), every pyramid.tsv obstacle in file order (one op per
+     * obstacle, on the hotspot nearest the player) and the steps up between levels, by the real
+     * route; the five stone blocks on the way throw the player over (99 Agility never fails) and
+     * the obstacle is clicked again, as in game. At the top the climbing rocks give the pyramid top
+     * and the lap bonus, and the doorway returns the player to the base. Every obstacle and stone
+     * block is checked like the course runners (reach, seq, walkable landing, default BAS, can
+     * move) and the lap's xp must add up. The moving blocks are frozen here (timing hazards; see
+     * `pyramid block pushes the player off the level`).
+     */
     @Test
     fun GameTestState.`agility pyramid climb`() {
         val mapLocs = realMapLocs()
         val map = collision
         val types = cacheLocs(this)
         val ids = locIdsByName(this)
-        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
-            PyramidRun(this, map, mapLocs, types) { ids[it] }.climb()
+        val top = checkNotNull(cacheTypes.objs.values.firstOrNull { it.internalName == "agility_pyramid_gold_pyramid" })
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
+            PyramidRun(this, map, mapLocs, types) { ids[it] }.climb(top.id)
+        }
+    }
+
+    /** At 30 Agility with the roll forced to fail, the first stone block drops the player to the ground for 6. */
+    @Test
+    fun GameTestState.`pyramid stone block can drop the player a level`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        val ids = locIdsByName(this)
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
+            PyramidRun(this, map, mapLocs, types) { ids[it] }.stoneBlockFall()
+        }
+    }
+
+    /** Standing on the level-1 block's walkway when it slides out pushes the player down for 8. */
+    @Test
+    fun GameTestState.`pyramid block pushes the player off the level`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        val ids = locIdsByName(this)
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class, PlayerHitScript::class) {
+            PyramidRun(this, map, mapLocs, types) { ids[it] }.blockPush()
         }
     }
 
@@ -485,7 +531,7 @@ private class CourseRun(
 }
 
 /** Real map locs of the agility data rows, indexed once (map + boot-spawned locs, by reflection). */
-private object AgilityMapLocs {
+internal object AgilityMapLocs {
     @Volatile private var cached: List<LocInfo>? = null
 
     fun index(registry: LocRegistry): List<LocInfo> {
@@ -570,7 +616,7 @@ private object AgilityMapLocs {
     private val LADDER_IDS = mapOf("barbarian_laddertop_norim" to 42487)
 }
 
-/** The Agility Pyramid climb through the real op path (see the test's doc). */
+/** The Agility Pyramid climb and its hazards through the real op path (see the tests' docs). */
 private class PyramidRun(
     private val scope: GameTestScope,
     private val map: CollisionFlagMap,
@@ -586,71 +632,216 @@ private class PyramidRun(
     private val placed = HashSet<CoordGrid>()
     private val rows = AgilityCourseData.rows("pyramid/pyramid.tsv")
 
-    fun climb() {
-        val me = player
-        AgilityTrace.listener = { p, e -> if (p === me) events += e }
-        try {
-            with(scope) { player.stats[stats.agility] = 99 }
-            val first = rows.first { it[0] == "stairs" }
-            val tile = checkNotNull(AgilityCourseData.tile(first[2])).resolve(CoordGrid.NULL)
-            val id = checkNotNull(locId(first[1]))
-            if (AgilityMapLocs.byId(mapLocs, id, tile) == null) {
-                // KNOWN ENGINE ISSUE (reported, not fixed here): the ground steps 3354,2831,0 sit on
-                // a level-0 tile whose own settings carry LINK_BELOW, so GameMapDecoder.putLocs drops
-                // the loc (visual level -1). Start on level 1 at the steps' landing instead.
-                val dest = checkNotNull(AgilityCourseData.tile(first[3])).resolve(CoordGrid.NULL)
-                say("WARN ground steps ${first[2]} not in the server map (dropped at boot); starting at $dest")
-                with(scope) { player.teleport(walkableNear(dest)) }
-            } else {
-                with(scope) { player.teleport(walkableNear(tile.translate(0, -1))) }
-            }
-            scope.advance()
-            val xp = player.statMap.getFineXP(stats.agility)
-            var obstaclesDone = 0
-            var lastGroup: List<String>? = null
-            for (row in rows) {
-                when (row[0]) {
-                    "stairs" -> {
-                        if (row[1] != "agility_pyramid_steps1") continue
-                        val at = checkNotNull(AgilityCourseData.tile(row[2])).resolve(CoordGrid.NULL)
-                        if (at.level != player.coords.level || at.chebyshevDistance(player.coords) > 15) continue
-                        val dest = checkNotNull(AgilityCourseData.tile(row[3])).resolve(CoordGrid.NULL)
-                        op(row[1], at)
-                        waitFor("stairs ${row[2]}") { player.coords == dest && isIdle() }
-                    }
-                    "obstacle" -> {
-                        val group = listOf(row[4], row[6], row[7])
-                        if (group == lastGroup) continue
-                        lastGroup = group
-                        val at = checkNotNull(AgilityCourseData.tile(row[2])).resolve(CoordGrid.NULL)
-                        val a = checkNotNull(AgilityCourseData.tile(row[6]))
-                        val b = checkNotNull(AgilityCourseData.tile(row[7]))
-                        events.clear()
-                        op(row[1], at)
-                        waitFor("${row[1]} ${row[2]}") {
-                            events.any { it is AgilityTrace.Event.Land } && isIdle() &&
-                                (a.matches(player.coords) || b.matches(player.coords))
+    fun climb(topObj: Int) =
+        traced {
+            PyramidBlockClock.frozen = true
+            try {
+                with(scope) {
+                    player.stats[stats.agility] = 99
+                    player.setBaseLevel(stats.hitpoints, 99)
+                    player.setCurrentLevel(stats.hitpoints, 99)
+                }
+                startOnLevel1()
+                val xp = player.statMap.getFineXP(stats.agility)
+                var expectedXp = 0.0
+                var obstaclesDone = 0
+                var tilts = 0
+                var topTaken = false
+                var lastGroup: List<String>? = null
+                for (row in rows) {
+                    when (row[0]) {
+                        "stairs" -> {
+                            if (row[1] != "agility_pyramid_steps1") continue
+                            val at = tile(row[2])
+                            if (at.level != player.coords.level || at.chebyshevDistance(player.coords) > 15) continue
+                            val dest = tile(row[3])
+                            op(row[1], at)
+                            waitFor("stairs ${row[2]}") { player.coords == dest && isIdle() }
                         }
-                        val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
-                        check(anim == row[4]) { "PYRAMID ${row[1]} ${row[2]}: anim $anim, expected ${row[4]}.\n$log" }
-                        scope.advance()
-                        check(player.bas == null) { "PYRAMID ${row[2]}: bas ${player.bas?.internalName}.\n$log" }
-                        val flags = AgilityCourseData.blockedFlags(map, player.coords)
-                        check(flags == null) { "PYRAMID ${row[2]}: landed on ${player.coords} ($flags).\n$log" }
-                        obstaclesDone++
+                        "obstacle" -> {
+                            val group = listOf(row[4], row[6], row[7])
+                            if (group == lastGroup) continue
+                            lastGroup = group
+                            // The climbing rocks are beside the top steps' landing, before the last
+                            // stone block and jump round to the doorway (Wiki "Pyramid top").
+                            if (tile(row[2]) == TOP_JUMP) {
+                                op("agility_pyramid_wall_rocks", TOP_ROCKS)
+                                waitFor("climbing rocks") { isIdle() && player.inv.objs.any { it?.id == topObj } }
+                                topTaken = true
+                            }
+                            tilts += cross(row)
+                            expectedXp += row[3].toDouble()
+                            obstaclesDone++
+                        }
                     }
                 }
+                expectedXp += tilts * STONE_BLOCK_XP
+                check(tilts == STONE_BLOCKS) { "PYRAMID: crossed $tilts stone blocks, expected $STONE_BLOCKS.\n$log" }
+                // The climbing rocks gave the pyramid top and the lap bonus (capped 1,000 at 99).
+                check(topTaken) { "PYRAMID: never reached the climbing rocks.\n$log" }
+                expectedXp += LAP_BONUS_AT_99
+                val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
+                say("TOP: $obstaclesDone obstacles + $tilts stone blocks + bonus: $gained xp (expected $expectedXp)")
+                check(abs(gained - expectedXp) < 0.5) { "PYRAMID: lap gave $gained xp, expected $expectedXp.\n$log" }
+                // Back down: the doorway returns to the base.
+                op("agility_pyramid_door_hotspot", TOP_DOOR)
+                waitFor("doorway") { player.coords == BOTTOM && isIdle() }
+                canMove("bottom")
+                say("PASS pyramid: $obstaclesDone obstacles, $tilts stone blocks, $gained xp, back at ${player.coords}")
+                check(obstaclesDone > 10) { "PYRAMID: only $obstaclesDone obstacles crossed.\n$log" }
+            } finally {
+                PyramidBlockClock.frozen = false
             }
-            val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
-            say("PASS pyramid: $obstaclesDone obstacles, ${gained} xp, at ${player.coords}")
-            check(obstaclesDone > 10) { "PYRAMID: only $obstaclesDone obstacles crossed.\n$log" }
-            print(log)
-        } catch (t: Throwable) {
-            print(log)
-            throw t
-        } finally {
-            AgilityTrace.listener = null
         }
+
+    fun stoneBlockFall() =
+        traced {
+            with(scope) {
+                player.stats[stats.agility] = 30
+                player.setBaseLevel(stats.hitpoints, 99)
+                player.setCurrentLevel(stats.hitpoints, 99)
+            }
+            startOnLevel1()
+            val xp = player.statMap.getFineXP(stats.agility)
+            // Walk north up the west side: the route stops on the first stone block (3354,2841,1).
+            events.clear()
+            scope.random.next = 0
+            with(scope) { player.moveGameClick(CoordGrid(3354, 2847, 1)) }
+            waitFor("stone block fall") { events.any { it is AgilityTrace.Event.Land } && isIdle() }
+            scope.advance(2)
+            val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+            say("stone block fall: anim=$anim at ${player.coords} hp=${player.hitpoints} events=$events")
+            check(anim == "agility_pyramid_tilt_fall") { "PYRAMID stone block: anim $anim.\n$log" }
+            check(player.coords.level == 0) { "PYRAMID stone block: not dropped a level (${player.coords}).\n$log" }
+            check(player.hitpoints == 99 - 6) { "PYRAMID stone block: hp ${player.hitpoints}, expected 93.\n$log" }
+            check(player.statMap.getFineXP(stats.agility) == xp) { "PYRAMID stone block: xp on a fall.\n$log" }
+            check(player.bas == null) { "PYRAMID stone block: bas ${player.bas?.internalName}.\n$log" }
+            check(AgilityCourseData.blockedFlags(map, player.coords) == null) {
+                "PYRAMID stone block: landed on a blocked tile ${player.coords}.\n$log"
+            }
+            canMove("stone block fall")
+        }
+
+    fun blockPush() =
+        traced {
+            with(scope) {
+                player.stats[stats.agility] = 99
+                player.setBaseLevel(stats.hitpoints, 99)
+                player.setCurrentLevel(stats.hitpoints, 99)
+            }
+            startOnLevel1()
+            events.clear()
+            // The level-1 block slides east over x 3374-3375, z 2847-2848 for 5 ticks of every 15.
+            with(scope) { player.teleport(EAST_BLOCK_WALKWAY) }
+            waitFor("pyramid block push") { events.any { it is AgilityTrace.Event.Land } && isIdle() }
+            scope.advance(2)
+            val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+            say("block push: anim=$anim at ${player.coords} hp=${player.hitpoints} events=$events")
+            check(anim == "agility_pyramid_block_push_2") { "PYRAMID block: anim $anim.\n$log" }
+            check(player.coords.level == 0) { "PYRAMID block: not pushed down a level (${player.coords}).\n$log" }
+            check(player.hitpoints == 99 - 8) { "PYRAMID block: hp ${player.hitpoints}, expected 91.\n$log" }
+            check(player.bas == null) { "PYRAMID block: bas ${player.bas?.internalName}.\n$log" }
+            canMove("block push")
+        }
+
+    fun groundStepsEntry() = traced {
+        // The pyramid needs 30 Agility (the steps answered "You need an Agility level of 30").
+        with(scope) { player.stats[stats.agility] = 99 }
+        groundSteps()
+    }
+
+    /**
+     * Starts on level 1 at the ground steps' landing (3354,2833,1), with the hazard tick the steps
+     * would start; the steps themselves are `pyramid ground steps lead onto level 1`.
+     */
+    private fun startOnLevel1() {
+        val first = rows.first { it[0] == "stairs" }
+        with(scope) { player.teleport(walkableNear(tile(first[3]))) }
+        PyramidHazardTick.start(player)
+        scope.advance()
+        say("start on level 1 at ${player.coords}")
+    }
+
+    /** The ground steps (3354,2831,0) must be in the server map (GameMapDecoder LINK_BELOW). */
+    private fun groundSteps() {
+        val first = rows.first { it[0] == "stairs" }
+        val at = tile(first[2])
+        val id = checkNotNull(locId(first[1]))
+        checkNotNull(AgilityMapLocs.byId(mapLocs, id, at)) {
+            "PYRAMID: ground steps ${first[2]} not in the server map (dropped at boot: GameMapDecoder LINK_BELOW)."
+        }
+        with(scope) { player.teleport(walkableNear(at.translate(0, -1))) }
+        scope.advance()
+        val dest = tile(first[3])
+        op(first[1], at)
+        waitFor("ground steps") { player.coords == dest && isIdle() }
+    }
+
+    /** One obstacle; returns the stone blocks thrown over on the way (each re-clicks the obstacle). */
+    private fun cross(row: List<String>): Int {
+        val at = tile(row[2])
+        val a = checkNotNull(AgilityCourseData.tile(row[6]))
+        val b = checkNotNull(AgilityCourseData.tile(row[7]))
+        val label = "${row[1]} ${row[2]}"
+        var tilts = 0
+        val level = player.coords.level
+        while (true) {
+            events.clear()
+            op(row[1], at)
+            var tilted = false
+            waitFor(label) {
+                val anims = events.filterIsInstance<AgilityTrace.Event.Anim>().map { it.name }
+                val landed = events.any { it is AgilityTrace.Event.Land } && isIdle()
+                tilted = landed && TILT_ANIM in anims && row[4] !in anims
+                tilted || (landed && row[4] in anims && (a.matches(player.coords) || b.matches(player.coords)))
+            }
+            if (tilted) {
+                tilts++
+                check(tilts <= 2) { "PYRAMID $label: thrown over $tilts stone blocks on the way.\n$log" }
+                landingChecks("stone block before $label", TILT_ANIM, level)
+                continue
+            }
+            landingChecks(label, row[4], level)
+            return tilts
+        }
+    }
+
+    private fun landingChecks(label: String, expected: String, level: Int) {
+        val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+        check(anim == expected) { "PYRAMID $label: anim $anim, expected $expected.\n$log" }
+        check(player.coords.level == level) { "PYRAMID $label: fell to ${player.coords}.\n$log" }
+        scope.advance()
+        check(player.bas == null) { "PYRAMID $label: bas ${player.bas?.internalName}.\n$log" }
+        val flags = AgilityCourseData.blockedFlags(map, player.coords)
+        check(flags == null) { "PYRAMID $label: landed on ${player.coords} ($flags).\n$log" }
+        canMove(label)
+    }
+
+    /** Walks one tile off the landing and back (not onto a stone block's or moving block's walkway). */
+    private fun canMove(label: String) {
+        val here = player.coords
+        val options =
+            listOf(here.translate(1, 0), here.translate(-1, 0), here.translate(0, 1), here.translate(0, -1))
+                .filter { AgilityCourseData.blockedFlags(map, it) == null && HAZARD_TILES.none { h -> h(it) } }
+        if (options.isEmpty()) {
+            say("$label: no walkable tile beside $here; move check skipped")
+            return
+        }
+        for (next in options) {
+            with(scope) { player.moveGameClick(next) }
+            scope.advance(3)
+            if (player.coords == next) {
+                with(scope) { player.moveGameClick(here) }
+                scope.advance(6)
+                if (player.coords != here) {
+                    say("$label: walked off to $next but not back to $here (at ${player.coords}); placed back")
+                    with(scope) { player.teleport(here) }
+                    scope.advance()
+                }
+                return
+            }
+        }
+        error("PYRAMID $label: can't walk off $here to any of $options (stuck after landing).\n$log")
     }
 
     private fun waitFor(label: String, done: () -> Boolean) {
@@ -662,7 +853,7 @@ private class PyramidRun(
             val bad = messages.firstOrNull { m -> PYRAMID_REFUSALS.any { m.startsWith(it) } }
             check(bad == null) { "PYRAMID $label: '$bad' ($from -> ${player.coords}).\n$log" }
             if (done()) {
-                say("$label: $from -> ${player.coords} in $tick ticks events=$events")
+                say("$label: $from -> ${player.coords} in $tick ticks events=$events messages=$messages")
                 return
             }
         }
@@ -691,6 +882,8 @@ private class PyramidRun(
         }
     }
 
+    private fun tile(text: String): CoordGrid = checkNotNull(AgilityCourseData.tile(text)).resolve(CoordGrid.NULL)
+
     private fun walkableNear(tile: CoordGrid): CoordGrid =
         (0..3).asSequence()
             .flatMap { r -> (-r..r).asSequence().flatMap { dx -> (-r..r).asSequence().map { dz -> tile.translate(dx, dz) } } }
@@ -702,8 +895,48 @@ private class PyramidRun(
         log.append("PYRAMID $line\n")
     }
 
+    private inline fun traced(block: () -> Unit) {
+        val me = player
+        AgilityTrace.listener = { p, e -> if (p === me) events += e }
+        try {
+            block()
+            print(log)
+        } catch (t: Throwable) {
+            print(log)
+            throw t
+        } finally {
+            AgilityTrace.listener = null
+        }
+    }
+
     private companion object {
         val PYRAMID_REFUSALS =
             listOf("I can't reach that", "Nothing interesting happens", "You can't do that from here", "Invalid teleport")
+
+        const val TILT_ANIM = "agility_pyramid_tilting_floor"
+        const val STONE_BLOCKS = 5
+        const val STONE_BLOCK_XP = 12.0
+        const val LAP_BONUS_AT_99 = 1000.0
+        val TOP_ROCKS = CoordGrid(3043, 4697, 3)
+        val TOP_JUMP = CoordGrid(3046, 4697, 3)
+        val TOP_DOOR = CoordGrid(3045, 4696, 3)
+        val BOTTOM = CoordGrid(3364, 2829, 0)
+        val EAST_BLOCK_WALKWAY = CoordGrid(3374, 2847, 1)
+
+        private fun box(x: Int, z: Int, level: Int): (CoordGrid) -> Boolean = { c ->
+            c.level == level && c.x in x..x + 1 && c.z in z..z + 1
+        }
+
+        /** Stone block footprints and moving block walkways (Pyramid.kt PyramidHazards). */
+        val HAZARD_TILES =
+            listOf(
+                box(3354, 2841, 1),
+                box(3368, 2849, 2),
+                box(3374, 2835, 1),
+                box(3048, 4699, 2),
+                box(3044, 4699, 3),
+                box(3374, 2847, 1),
+                box(3366, 2847, 3),
+            )
     }
 }
