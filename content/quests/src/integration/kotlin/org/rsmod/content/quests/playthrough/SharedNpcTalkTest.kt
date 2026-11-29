@@ -55,7 +55,8 @@ class SharedNpcTalkTest {
         val byName = BuiltQuests.all.associateBy { it.name }
         val shared = sortedMapOf<String, Shared>()
         for (bind in binds) {
-            val entry = shared.getOrPut(bind.name!!) { Shared(bind.id, bind.name) }
+            val name = checkNotNull(bind.name)
+            val entry = shared.getOrPut(name) { Shared(bind.id, name) }
             val quest = bind.quest?.let(byName::get)
             when (bind.use) {
                 "QuestTalk.register" -> if (quest != null) entry.registered += quest
