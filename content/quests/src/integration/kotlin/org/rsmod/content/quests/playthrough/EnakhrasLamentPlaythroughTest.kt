@@ -422,7 +422,12 @@ class EnakhrasLamentPlaythroughTest {
             }
             expectState(EnakhrasLament.WALL_BUILT)
             // Talk to the Boneguard again: Akthanakos is freed, the Camulet, the cutscene.
-            talk("enakh_akthanakos_boneguard_multinpc", at = AKTHANAKOS)
+            talk(
+                "enakh_akthanakos_boneguard_multinpc",
+                at = AKTHANAKOS,
+                // A chat closed after he turns back: the freed Akthanakos carries on.
+                resumeNpc = "enakh_akthanakos_multinpc" to coords("1_48_145_33_17"),
+            )
             expectComplete()
             expectCarrying("camulet")
         }

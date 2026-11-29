@@ -66,7 +66,8 @@ class CrabQuestPlaythroughTest {
                 talk("crab_maincrab", options = listOf("A bass.", "Let me show you!"))
                 expectState(45)
                 expectNotCarrying("crab_bass")
-                expectVarbit("crab_bassname", 2)
+                // The name is picked after the hand-in box: a chat closed there leaves the default.
+                expectVarbit("crab_bassname", 2, plainOnly = true)
                 // Investigate the trees and bushes: six crabs come out and join the practice.
                 investigate("crab_palm_update02", WESTERN_PALM)
                 expectVarbit("crab_recruited_bandmate_4", 1)

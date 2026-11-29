@@ -94,6 +94,15 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val closeAt: CloseAt? = null,
+        /** Interruption sweep only: menu labels of the re-talk after a close (a resume menu). */
+        val resume: List<String> = emptyList(),
+        /**
+         * Interruption sweep only: who carries the conversation on once the step's dialogue
+         * moved the state and was closed (the player has moved on to them), with their spawn.
+         */
+        val resumeNpc: Pair<String, CoordGrid?>? = null,
+        /** [resumeNpc] takes over only from this quest state on (null: once the state moves). */
+        val resumeFromState: Int? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc${closeAt.suffix()}"
@@ -323,6 +332,30 @@ sealed class PlaythroughStep {
             get() = "relog"
     }
 
+    /** Turns the player's QuestGates feature toggle on or off (it gates quest-point checks). */
+    class QuestGates(val on: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = "quest gates ${if (on) "on" else "off"}"
+    }
+
+    /** Sets the player's quest points (the `qp` varp) for a quest-point requirement. */
+    class SetQuestPoints(val points: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set quest points $points"
+    }
+
+    /** Sets another quest's state, e.g. one short of complete for a requirement check. */
+    class SetOtherQuestState(val other: QuestDef, val state: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "requirement: ${other.name} state $state"
+    }
+
+    /** Asserts the quest has started (state > 0). */
+    object ExpectStarted : PlaythroughStep() {
+        override val desc: String
+            get() = "expect started"
+    }
+
     class ExpectState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
@@ -338,7 +371,9 @@ sealed class PlaythroughStep {
             get() = "expect carrying $count x $obj"
     }
 
-    class ExpectVarbit(val varbit: String, val value: Int) : PlaythroughStep() {
+    /** [plainOnly]: a choice a closed chat skips (e.g. naming the crab's instrument). */
+    class ExpectVarbit(val varbit: String, val value: Int, val plainOnly: Boolean = false) :
+        PlaythroughStep() {
         override val desc: String
             get() = "expect varbit $varbit = $value"
     }
@@ -388,8 +423,14 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         at: CoordGrid? = null,
         closeAt: CloseAt? = null,
+        resume: List<String> = emptyList(),
+        resumeNpc: Pair<String, CoordGrid?>? = null,
+        resumeFromState: Int? = null,
     ) {
-        npcOp(npc, "Talk-to", options, at, expectDialogue = true, closeAt = closeAt)
+        steps +=
+            PlaythroughStep.NpcOp(
+                npc, "Talk-to", at, options, true, closeAt, resume, resumeNpc, resumeFromState,
+            )
     }
 
     fun npcOp(
@@ -399,8 +440,9 @@ class PlaythroughBuilder {
         at: CoordGrid? = null,
         expectDialogue: Boolean = true,
         closeAt: CloseAt? = null,
+        resume: List<String> = emptyList(),
     ) {
-        steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue, closeAt)
+        steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue, closeAt, resume)
     }
 
     fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
@@ -532,6 +574,24 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.CompleteOtherQuest(other)
     }
 
+    /** Turns the QuestGates feature on (quest-point gates only apply with it on) or off. */
+    fun questGates(on: Boolean) {
+        steps += PlaythroughStep.QuestGates(on)
+    }
+
+    fun setQuestPoints(points: Int) {
+        steps += PlaythroughStep.SetQuestPoints(points)
+    }
+
+    /** Sets [other]'s state (a requirement one short of complete: `other.complete - 1`). */
+    fun setOtherQuestState(other: QuestDef, state: Int) {
+        steps += PlaythroughStep.SetOtherQuestState(other, state)
+    }
+
+    fun expectStarted() {
+        steps += PlaythroughStep.ExpectStarted
+    }
+
     fun kill(npc: String, at: CoordGrid? = null) {
         steps += PlaythroughStep.Kill(npc, at)
     }
@@ -571,8 +631,8 @@ class PlaythroughBuilder {
     }
 
     /** Asserts a quest sub-state kept in its own varbit (e.g. a tutorial or a step's flag). */
-    fun expectVarbit(varbit: String, value: Int) {
-        steps += PlaythroughStep.ExpectVarbit(varbit, value)
+    fun expectVarbit(varbit: String, value: Int, plainOnly: Boolean = false) {
+        steps += PlaythroughStep.ExpectVarbit(varbit, value, plainOnly)
     }
 
     fun expectLevel(level: Int) {
