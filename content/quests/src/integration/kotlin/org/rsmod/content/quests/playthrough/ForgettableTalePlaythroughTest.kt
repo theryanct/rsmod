@@ -32,6 +32,9 @@ class ForgettableTalePlaythroughTest {
         runPlaythrough(
             playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 prereqs()
+                // Wiki: "If you log out at anytime while in the cave, you will be transported out in
+                // the city, and your progress will be saved." (map square 29_77, all levels)
+                expectLoginRelocation(1856..1919, 4928..4991, to = KELDAGRIM_RETURN, reason = "logout in the mines")
                 setLevel("cooking", 21)
                 setLevel("farming", 16)
                 // Starting out: Veldaban; the intro ends at the drunken dwarf's house.
@@ -354,6 +357,8 @@ class ForgettableTalePlaythroughTest {
         val VAT = coords("1_45_159_37_18")
         /** The cart ForgettableTaleMines places on the tunnel track (2926,10159). */
         val CART = coords("0_45_158_46_47")
+        /** Where a login in the mines puts you (ForgettableTaleMines.KELDAGRIM_RETURN, 2926,10161). */
+        val KELDAGRIM_RETURN = coords("0_45_158_46_49")
         val PUB = coords("0_45_159_35_17")
 
         // The mines (map square 29_77): the chasm's box, machinery and cart; rooms 2 and 4.
