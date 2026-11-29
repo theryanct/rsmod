@@ -29,6 +29,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss playthrough`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 meetAndGetOrb()
                 chargeOrb()
                 // Quick guide 6-8: the orb back to the mage; the rewards come with it.
@@ -46,6 +49,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss needs rune mysteries`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Alright, I'll go."))
                 expectState(0)
             },
@@ -57,6 +63,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss close before the orb`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Alright, I'll go."))
                 expectState(EnterTheAbyss.MET)
                 talk("rcu_zammy_mage1_edge", at = VARROCK_MAGE, options = DEAL, closeAt = CloseAt.AfterPages(3))
@@ -74,6 +83,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss think about it then deal`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Alright, I'll go."))
                 talk("rcu_zammy_mage1_edge", at = VARROCK_MAGE, options = DEAL.dropLast(1) + "I need to think about it.")
                 expectState(EnterTheAbyss.THINKING)
@@ -89,6 +101,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss close at the orb hand-in`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 meetAndGetOrb()
                 chargeOrb()
                 talk("rcu_zammy_mage1_edge", closeAt = CloseAt.Box)
@@ -108,6 +123,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss close at the reward box`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 meetAndGetOrb()
                 chargeOrb()
                 talk("rcu_zammy_mage1_edge", closeAt = CloseAt.AfterPages(16))
@@ -124,6 +142,9 @@ class EnterTheAbyssPlaythroughTest {
     fun GameTestState.`enter the abyss reward abyss teleport and rifts`() =
         runWith(
             playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Could you teleport me to the Abyss?"))
                 expectNear(ABYSS_CENTRE, 30)
                 // Layout 0: the passage is spot 7 (north), rocks at spot 2.

@@ -173,6 +173,17 @@ files suffixed `-shard<i>`).
   `[NO_ROUTE] no route from X to Y`. The last tiles to an npc or loc are walked by the engine's
   own interaction route (that is where `REACH_REFUSED` comes from). `from =`, `standAt` and
   `npcOpFrom` walk too.
+- **Transports** (`StrictTransports.kt`): the planner's A* runs over walking steps plus a
+  `TransportGraph` of the server's real transport data: every `loc_transports.tsv` row
+  (generic-locs, what TransportFallback moves you by; skill-gated rows only when the player has the
+  level) and the npc travel the server implements (Port Sarim <-> Karamja boats, Entrana monks,
+  charter ships from `charter.tsv`). Each edge is executed with its real op (loc op, npc op, menu
+  pick; a fare is topped up with coins, logged), so the gameplay hooks see it. An op that doesn't
+  move the player fails `[TRANSPORT_BROKEN]` (a game bug); a row whose loc isn't in our map is a
+  WARN `[TRANSPORT_MISSING]` and planned around. The old nearest-ladder guess is the fallback.
+- **Quest-only areas**: `strictTeleportArea(x, z, reason)` in a playthrough declares an instance /
+  cutscene map the quest teleports into or out of. A walk from or into it that finds no route
+  teleports (logged, listed in the report's "Declared quest-only-area teleports").
 - **Teleport-allowed steps** (`PlaythroughStep.teleportAllowed`): `forceState`, `server`,
   `relog` (and undoing a declared login relocation), and `standAt(coords, teleport = true)`, a move
   OSRS itself makes by teleport. Quest scripts that teleport the player still do. Dialogue walks

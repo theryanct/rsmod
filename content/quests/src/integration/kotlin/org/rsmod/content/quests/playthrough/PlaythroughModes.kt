@@ -58,6 +58,9 @@ object PlaythroughMode {
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
+    /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
+    val strictTeleportsUsed: ArrayList<String> = ArrayList()
+
     fun reset() {
         interrupt = false
         lenientOptions = false
@@ -70,6 +73,7 @@ object PlaythroughMode {
         strictTransports = 0
         strictFailStep = null
         strictWarns.clear()
+        strictTeleportsUsed.clear()
     }
 }
 

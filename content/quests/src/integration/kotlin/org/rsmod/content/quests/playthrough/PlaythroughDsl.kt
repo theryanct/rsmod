@@ -32,7 +32,17 @@ class Playthrough(
      * target (logged).
      */
     val strictStart: CoordGrid? = null,
+    /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
+    val strictTeleports: List<StrictTeleportArea> = emptyList(),
 )
+
+/**
+ * A quest-only area (an instance, a cutscene map) strict mode may not walk into or out of: a walk
+ * that starts or ends inside the box and finds no route teleports instead, logged with [reason].
+ */
+class StrictTeleportArea(val x: IntRange, val z: IntRange, val level: Int?, val reason: String) {
+    fun covers(c: CoordGrid): Boolean = (level == null || c.level == level) && c.x in x && c.z in z
+}
 
 /**
  * A login relocation the quest does on purpose (declared with
@@ -53,6 +63,7 @@ fun playthrough(
     val builder = PlaythroughBuilder().apply(block)
     return Playthrough(
         quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
+        builder.strictTeleports.toList(),
     )
 }
 
@@ -531,6 +542,17 @@ class PlaythroughBuilder {
 
     /** Strict mode: the start tile (see [Playthrough.strictStart]). */
     var strictStart: CoordGrid? = null
+
+    internal val strictTeleports = mutableListOf<StrictTeleportArea>()
+
+    /**
+     * Strict mode: the box [x] x [z] (on [level], any if null) is a quest-only area (an instance, a
+     * cutscene map) the quest itself teleports into or out of. A walk that starts or ends in it and
+     * finds no route teleports, logged with [reason] and listed in the strict report.
+     */
+    fun strictTeleportArea(x: IntRange, z: IntRange, reason: String, level: Int? = null) {
+        strictTeleports += StrictTeleportArea(x, z, level, reason)
+    }
 
     /**
      * Declares (for the whole playthrough, not a step) that logging in inside the box [x] x [z]

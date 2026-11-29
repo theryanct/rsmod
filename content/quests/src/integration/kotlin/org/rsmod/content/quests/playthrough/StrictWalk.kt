@@ -8,6 +8,7 @@ import java.util.PriorityQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.math.max
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.loc.BoundLocInfo
@@ -92,7 +93,16 @@ internal class StrictWalker(
     private val fail: (String) -> Nothing,
     /** Clicks op [slot] on the loc and drives what it opens, menus preferring the given labels. */
     private val useLoc: (BoundLocInfo, Int, List<String>) -> Unit,
+    /** Uses an npc travel edge: the npc's op (fare coins topped up), its menus from the edge. */
+    private val useNpc: (TransportEdge.Npc) -> Unit,
+    /** The declared quest-only areas ([StrictTeleportArea]) a stuck walk may teleport into / out of. */
+    private val teleportAreas: List<StrictTeleportArea> = emptyList(),
 ) {
+    private val graph: TransportGraph by lazy { TransportGraph(real) }
+
+    /** Edges whose loc or op isn't in the test world (stale data): planned around. */
+    private val deadEdges = HashSet<TransportEdge>()
+
     /** Game ticks spent walking (and on transports) so far. */
     var ticks: Int = 0
         private set
@@ -146,7 +156,7 @@ internal class StrictWalker(
     private fun loadCorridor(path: List<CoordGrid>) {
         var last: CoordGrid? = null
         for (tile in path) {
-            if (last != null && last.chebyshevDistance(tile) < 6) continue
+            if (last != null && last.level == tile.level && last.chebyshevDistance(tile) < 6) continue
             loadAround(tile, CORRIDOR)
             last = tile
         }
@@ -166,6 +176,7 @@ internal class StrictWalker(
         val startTicks = ticks
         val tried = HashSet<Long>()
         var replans = 0
+        var hops = 0
         var transportTries = 0
         while (true) {
             settle()
@@ -174,25 +185,72 @@ internal class StrictWalker(
             if (ticks - startTicks > WALK_TICK_BUDGET) {
                 fail("[WALK_BUDGET] walk to ${goal.desc} from $start over $WALK_TICK_BUDGET ticks (at $here)")
             }
-            val route = if (here.level == goal.target.level) plan(here, goal) else null
+            val route = plan(here, goal, transports)
             if (route != null) {
                 loadCorridor(route.tiles)
-                if (follow(route.tiles)) {
-                    val now = player.coords
-                    if (route.approx || goal.reached(deps.collision, now.x, now.z, now.level) || now == goal.target) {
-                        if (route.approx) log("WARN no tile reaches ${goal.desc}; walked to $now (within $NEAR)")
-                        return
+                when (follow(route)) {
+                    Outcome.Done -> {
+                        val now = player.coords
+                        if (route.approx || goal.reached(deps.collision, now.x, now.z, now.level) || now == goal.target) {
+                            if (route.approx) log("WARN no tile reaches ${goal.desc}; walked to $now (within $NEAR)")
+                            return
+                        }
+                        if (++replans > MAX_REPLANS) {
+                            if (declaredTeleport(start, goal)) return
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}")
+                        }
                     }
-                }
-                if (++replans > MAX_REPLANS) {
-                    fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}")
+                    Outcome.Stuck ->
+                        if (++replans > MAX_REPLANS) {
+                            if (declaredTeleport(start, goal)) return
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}")
+                        }
+                    Outcome.Moved ->
+                        if (++hops > MAX_GRAPH_HOPS) {
+                            if (declaredTeleport(start, goal)) return
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: over $MAX_GRAPH_HOPS transports (at ${player.coords})")
+                        }
                 }
                 continue
             }
             if (!transports || transportTries++ >= MAX_TRANSPORTS || !transportHop(goal, tried)) {
+                if (transports && declaredTeleport(start, goal)) return
                 fail("[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)")
             }
         }
+    }
+
+    /**
+     * A stuck walk from or into a declared quest-only area ([teleportAreas]): teleports next to the
+     * goal (teleport-allowed, logged and listed in the report). False if no area covers it.
+     */
+    private fun declaredTeleport(start: CoordGrid, goal: StrictGoal): Boolean {
+        val here = player.coords
+        val area = teleportAreas.firstOrNull { it.covers(here) || it.covers(start) || it.covers(goal.target) } ?: return false
+        val dest = arrival(goal)
+        loadAround(dest, CORRIDOR)
+        with(scope) { player.teleport(dest) }
+        scope.advance()
+        ticks++
+        val line = "$here -> $dest (${goal.desc}): ${area.reason}"
+        log("teleport-allowed (quest-only area) $line")
+        PlaythroughMode.strictTeleportsUsed += line
+        return true
+    }
+
+    /** A real-map walkable tile that reaches [goal] (or its target itself). */
+    private fun arrival(goal: StrictGoal): CoordGrid {
+        val t = goal.target
+        if (goal.exact) return t
+        for (r in 1..NEAR + 1) {
+            for (dx in -r..r + goal.width) {
+                for (dz in -r..r + goal.length) {
+                    val c = t.translate(dx, dz)
+                    if (walkable(c.x, c.z, c.level) && goal.reached(real, c.x, c.z, c.level)) return c
+                }
+            }
+        }
+        return t
     }
 
     /** Closes an idle modal and lets a delay run out (a click is ignored while delayed). */
@@ -207,8 +265,111 @@ internal class StrictWalker(
         }
     }
 
+    private enum class Outcome {
+        Done,
+        Stuck,
+        /** A transport moved the player: plan again from where they landed. */
+        Moved,
+    }
+
+    /** Walks [plan] (from the player's tile): walking legs, then its first transport. */
+    private fun follow(plan: Plan): Outcome {
+        val tiles = plan.tiles
+        val edge = (0 until tiles.lastIndex).firstOrNull { it in plan.edges }
+        val end = edge ?: tiles.lastIndex
+        if (!followWalk(tiles.subList(0, end + 1))) return Outcome.Stuck
+        if (edge == null) return Outcome.Done
+        return useTransport(plan.edges.getValue(edge))
+    }
+
+    /** Uses [edge]'s real op from its origin; the player must be moved by it. */
+    private fun useTransport(edge: TransportEdge): Outcome {
+        if (player.coords != edge.origin && edge is TransportEdge.Loc && !walkHop(edge.origin)) return Outcome.Stuck
+        loadAround(edge.dest, CORRIDOR)
+        val before = player.coords
+        log("transport: ${edge.desc}")
+        when (edge) {
+            is TransportEdge.Loc -> {
+                val loc = edgeLoc(edge)
+                if (loc == null) {
+                    deadEdges += edge
+                    log("WARN [TRANSPORT_MISSING] no loc ${edge.locId} with '${edge.op}' within $EDGE_RADIUS of ${edge.origin} in our map; planning around it")
+                    return Outcome.Moved
+                }
+                val (bound, slot) = loc
+                val prefer = if (edge.dest.level > edge.origin.level || edge.dest.z < edge.origin.z - 3000) UP_LABELS else DOWN_LABELS
+                useLoc(bound, slot, prefer)
+            }
+            is TransportEdge.Npc -> useNpc(edge)
+        }
+        settle()
+        val after = player.coords
+        val moved = after.level != before.level || after.chebyshevDistance(before) > 2
+        if (!moved) {
+            fail("[TRANSPORT_BROKEN] ${edge.desc}: the real op did nothing (player still at $after)")
+        }
+        if (after.level != edge.dest.level || after.chebyshevDistance(edge.dest) > EDGE_RADIUS) {
+            log("WARN transport ${edge.desc} landed at $after, not near ${edge.dest}")
+        }
+        transportsUsed++
+        loadAround(after, CORRIDOR)
+        return Outcome.Moved
+    }
+
+    /** The edge's loc in the test world near its origin, with the op slot matching its label. */
+    private fun edgeLoc(edge: TransportEdge.Loc): Pair<BoundLocInfo, Int>? {
+        loadAround(edge.origin, EDGE_RADIUS)
+        val want = normalOp(edge.op)
+        val found =
+            zonesNear(edge.origin, EDGE_RADIUS)
+                .flatMap { scope.findLocs(it) }
+                .filter { it.coords.level == edge.origin.level && it.coords.chebyshevDistance(edge.origin) <= EDGE_RADIUS }
+                .filter { matchesLoc(it.id, edge.locId) }
+                .sortedBy { it.coords.chebyshevDistance(edge.origin) }
+        for (loc in found) {
+            val type = scope.locTypes[loc]
+            val index = type.op.indexOfFirst { it != null && normalOp(it) == want }
+            if (index >= 0) return BoundLocInfo(loc, type) to index + 1
+        }
+        return null
+    }
+
+    private fun matchesLoc(id: Int, wanted: Int): Boolean {
+        if (id == wanted) return true
+        val type = scope.locTypes.types[id] ?: return false
+        return type.multiLocDefault == wanted || type.multiLoc.any { (it.toInt() and 0xFFFF) == wanted }
+    }
+
+    private fun zonesNear(c: CoordGrid, radius: Int): List<CoordGrid> {
+        val out = ArrayList<CoordGrid>()
+        for (zx in ((c.x - radius) shr 3)..((c.x + radius) shr 3)) {
+            for (zz in ((c.z - radius) shr 3)..((c.z + radius) shr 3)) out += CoordGrid(zx shl 3, zz shl 3, c.level)
+        }
+        return out
+    }
+
+    /** Up/down synonyms share one label, as TransportFallback's rows do. */
+    private fun normalOp(label: String): String =
+        when (val l = label.trim().lowercase().replace(' ', '-')) {
+            "climb-up", "walk-up", "go-up", "ascend", "climb-up-stairs" -> "~up"
+            "climb-down", "walk-down", "go-down", "descend", "climb-down-stairs" -> "~down"
+            else -> l
+        }
+
+    private fun edgeUsable(edge: TransportEdge): Boolean {
+        if (edge in deadEdges) return false
+        if (!real.isZoneAllocated(edge.dest.x, edge.dest.z, edge.dest.level)) return false
+        if (edge is TransportEdge.Loc) {
+            for ((level, skill) in edge.skills) {
+                val type = deps.statTypes.values.firstOrNull { it.internalName == skill } ?: continue
+                if (player.statBase(type) < level) return false
+            }
+        }
+        return true
+    }
+
     /** Walks [path] (a plan from the player's tile) hop by hop; false when the walk stopped short. */
-    private fun follow(path: List<CoordGrid>): Boolean {
+    private fun followWalk(path: List<CoordGrid>): Boolean {
         var i = 0
         while (i < path.lastIndex) {
             val door = (i until path.lastIndex).firstOrNull { crossing(path[it], path[it + 1]) }
@@ -326,66 +487,85 @@ internal class StrictWalker(
 
     /* Planning */
 
-    class Plan(val tiles: List<CoordGrid>, val approx: Boolean)
+    /** [edges]: index i -> the transport taking tiles[i] to tiles[i + 1]. */
+    class Plan(val tiles: List<CoordGrid>, val approx: Boolean, val edges: Map<Int, TransportEdge>)
 
-    /** Bounded A* from [from] to a tile [goal] accepts (or, failing that, one within [NEAR]). */
-    private fun plan(from: CoordGrid, goal: StrictGoal): Plan? {
-        val level = from.level
+    /**
+     * Bounded A* from [from] over walking steps and (with [transports]) the [TransportGraph]'s
+     * edges, to a tile [goal] accepts (or, failing that, one within [NEAR] on its level).
+     */
+    private fun plan(from: CoordGrid, goal: StrictGoal, transports: Boolean): Plan? {
+        val tl = goal.target.level
         val tx = goal.target.x
-        val tz = goal.target.z
+        val tz = fold(goal.target.z)
         val g = HashMap<Int, Int>()
         val parent = HashMap<Int, Int>()
+        val via = HashMap<Int, TransportEdge>()
         val open = PriorityQueue<Long>()
-        val startKey = tileKey(from.x, from.z)
+        val startKey = TransportGraph.key(from)
         g[startKey] = 0
         open += startKey.toLong() and MASK
         var near: Int? = null
         var nearDistance = Int.MAX_VALUE
         var expanded = 0
         var found: Int? = null
+        val edges = if (transports) graph.byOrigin else emptyMap()
         while (open.isNotEmpty() && expanded < MAX_NODES) {
             val entry = open.poll()
             val key = (entry and MASK).toInt()
-            val x = key ushr 14
+            val level = key ushr 28
+            val x = (key ushr 14) and 0x3FFF
             val z = key and 0x3FFF
             val cost = g[key] ?: continue
             val f = (entry ushr 32).toInt()
             if (f > cost + heuristic(x, z, tx, tz)) continue
             expanded++
-            if (goal.reached(real, x, z, level)) {
+            if (level == tl && goal.reached(real, x, z, level)) {
                 found = key
                 break
             }
-            val d = goal.distance(x, z)
-            if (d in 1..NEAR && d < nearDistance && walkable(x, z, level)) {
-                near = key
-                nearDistance = d
+            if (level == tl) {
+                val d = goal.distance(x, z)
+                if (d in 1..NEAR && d < nearDistance && walkable(x, z, level)) {
+                    near = key
+                    nearDistance = d
+                }
+            }
+            fun relax(nk: Int, ng: Int, edge: TransportEdge?) {
+                val old = g[nk]
+                if (old != null && old <= ng) return
+                g[nk] = ng
+                parent[nk] = key
+                if (edge != null) via[nk] = edge else via.remove(nk)
+                val nx = (nk ushr 14) and 0x3FFF
+                val nz = nk and 0x3FFF
+                open += ((ng + heuristic(nx, nz, tx, tz)).toLong() shl 32) or (nk.toLong() and MASK)
             }
             for ((dx, dz) in DIRECTIONS) {
                 val step = stepCost(level, x, z, dx, dz)
                 if (step < 0) continue
-                val nk = tileKey(x + dx, z + dz)
-                val ng = cost + step
-                val old = g[nk]
-                if (old != null && old <= ng) continue
-                g[nk] = ng
-                parent[nk] = key
-                val nf = ng + heuristic(x + dx, z + dz, tx, tz)
-                open += (nf.toLong() shl 32) or (nk.toLong() and MASK)
+                relax(TransportGraph.key(x + dx, z + dz, level), cost + step, null)
             }
+            edges[key]?.forEach { edge -> if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge) }
         }
         val end = found ?: near ?: return null
-        val tiles = ArrayList<CoordGrid>()
+        val keys = ArrayList<Int>()
         var at: Int? = end
         while (at != null) {
-            tiles += CoordGrid(at ushr 14, at and 0x3FFF, level)
+            keys += at
             at = parent[at]
         }
-        tiles.reverse()
-        return Plan(tiles, approx = found == null)
+        keys.reverse()
+        val tiles = keys.map { CoordGrid((it ushr 14) and 0x3FFF, it and 0x3FFF, it ushr 28) }
+        val used = HashMap<Int, TransportEdge>()
+        for (i in 1 until keys.size) via[keys[i]]?.let { used[i - 1] = it }
+        return Plan(tiles, approx = found == null, edges = used)
     }
 
-    private fun heuristic(x: Int, z: Int, tx: Int, tz: Int): Int = max(abs(x - tx), abs(z - tz))
+    /** The underground (z >= 6400) folded onto the surface above it, for the heuristic. */
+    private fun fold(z: Int): Int = if (z >= UNDERGROUND_Z) z - UNDERGROUND_Z else z
+
+    private fun heuristic(x: Int, z: Int, tx: Int, tz: Int): Int = max(abs(x - tx), abs(fold(z) - tz))
 
     private fun walkable(x: Int, z: Int, level: Int): Boolean =
         real.isZoneAllocated(x, z, level) &&
@@ -543,6 +723,10 @@ internal class StrictWalker(
         const val MAX_NODES = 300_000
         const val MAX_REPLANS = 6
         const val MAX_TRANSPORTS = 8
+        const val MAX_GRAPH_HOPS = 16
+        const val EDGE_RADIUS = 6
+        val UP_LABELS = listOf("Climb-up", "Climb up", "Go-up", "Up")
+        val DOWN_LABELS = listOf("Climb-down", "Climb down", "Go-down", "Down")
         const val WALK_TICK_BUDGET = 3_000
         const val TRANSPORT_TICKS = 3
         const val SETTLE_MAX = 20

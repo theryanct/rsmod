@@ -35,6 +35,7 @@ class StrictQuestReportTest {
         val transports: Int,
         val warns: Int,
         val ms: Long,
+        val teleports: List<String> = emptyList(),
     )
 
     @Test
@@ -80,6 +81,7 @@ class StrictQuestReportTest {
             return Row(
                 name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
+                PlaythroughMode.strictTeleportsUsed.toList(),
             )
         } catch (e: Throwable) {
             val ms = (System.nanoTime() - started) / 1_000_000
@@ -89,6 +91,7 @@ class StrictQuestReportTest {
             return Row(
                 name, main.name, "FAIL", step, kind(message, e), reason, PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
+                PlaythroughMode.strictTeleportsUsed.toList(),
             )
         } finally {
             PlaythroughMode.reset()
@@ -151,6 +154,9 @@ class StrictQuestReportTest {
             val reason = r.reason.take(REASON_CHARS).replace("|", "\\|")
             md.append("| ${r.quest} | ${r.result} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
         }
+        md.append("\n## Declared quest-only-area teleports (teleport-allowed)\n\n")
+        val used = rows.flatMap { r -> r.teleports.map { "| ${r.quest} | ${it.replace("|", "\\|")} |" } }
+        if (used.isEmpty()) md.append("none\n") else md.append("| quest | teleport (from -> to: reason) |\n|---|---|\n").append(used.joinToString("\n")).append('\n')
         File(dir, "strict-quest-report$suffix.md").writeText(md.toString())
     }
 

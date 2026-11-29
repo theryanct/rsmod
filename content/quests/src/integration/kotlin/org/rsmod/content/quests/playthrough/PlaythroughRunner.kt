@@ -43,6 +43,9 @@ import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.ladders.LadderScript
 import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.lostcity.LostCity
+import org.rsmod.content.quests.piratestreasure.PiratesTreasure
+import org.rsmod.content.travel.charter.Charter
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.events.EventBus
@@ -105,6 +108,11 @@ internal val STRICT_LOC_SCRIPTS =
         DoorFallback::class,
         LadderFallback::class,
         TransportFallback::class,
+        // Npc travel the strict planner uses (TransportGraph): Port Sarim <-> Karamja boats,
+        // Entrana monks, charter ships.
+        PiratesTreasure::class,
+        LostCity::class,
+        Charter::class,
     )
 
 /** [STRICT_LOC_SCRIPTS] in strict mode, else none (for wrappers that build their own scope). */
@@ -191,6 +199,8 @@ class PlaythroughRunner(
                 log = { log("step $stepIndex strict", it) },
                 fail = { fail(it) },
                 useLoc = { loc, slot, prefer -> strictUseLoc(loc, slot, prefer) },
+                useNpc = { edge -> strictUseNpc(edge) },
+                teleportAreas = playthrough.strictTeleports,
             )
         } else {
             null
@@ -395,11 +405,35 @@ class PlaythroughRunner(
                 else -> player.opLoc5(loc)
             }
         }
-        val chooser: (List<String>) -> Int = { shown ->
-            val pick = shown.indexOfFirst { label -> prefer.any { label.contains(it, ignoreCase = true) } }
-            if (pick >= 0) pick else 0
+        drive(emptyList(), expectDialogue = false, chooser = preferChooser(prefer)) { "strict walk: loc at ${loc.coords}" }
+        driveSawDialogue = saw
+    }
+
+    /** Menus pick the first of [prefer] (in order) a label contains, else the first label. */
+    private fun preferChooser(prefer: List<String>): (List<String>) -> Int = { shown ->
+        prefer.asSequence()
+            .map { want -> shown.indexOfFirst { it.contains(want, ignoreCase = true) } }
+            .firstOrNull { it >= 0 } ?: 0
+    }
+
+    /**
+     * An npc travel edge for the strict walker: the world-spawned npc's real op (the fare topped up
+     * first, logged), then its menus. A missing op or npc fails as the plain runner would.
+     */
+    private fun strictUseNpc(edge: TransportEdge.Npc) {
+        val saw = driveSawDialogue
+        if (edge.fare > 0) {
+            val coins = objType("coins")
+            val held = player.inv.count(coins)
+            if (held < edge.fare) {
+                log("step $stepIndex WARN", "gave ${edge.fare - held} coins for the fare (${edge.desc})")
+                closeIdleModal()
+                launch { invAdd(inv, coins, edge.fare - held) }
+            }
         }
-        drive(emptyList(), expectDialogue = false, chooser = chooser) { "strict walk: loc at ${loc.coords}" }
+        val npc = spawnFor(edge.npc, edge.origin, scripted = false, lenient = true)
+        clickNpc(npc, edge.op)
+        drive(emptyList(), expectDialogue = false, chooser = preferChooser(edge.prefer)) { "strict walk: ${edge.desc}" }
         driveSawDialogue = saw
     }
 

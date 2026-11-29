@@ -35,6 +35,7 @@ class BetweenARockPlaythroughTest {
     fun GameTestState.`between a rock playthrough to the avatar`() =
         runWithRequirements(
             playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class, Crafting::class) {
+                strictTeleportArea(2304..2367, 4928..4991, "Arzinian Mine: the quest teleports you in and out")
                 // The rock: Dondakan in the Keldagrim mines.
                 talk(
                     "dwarfrock_multi_dondakan",
@@ -151,6 +152,7 @@ class BetweenARockPlaythroughTest {
     fun GameTestState.`between a rock finishing up`() =
         runWithRequirements(
             playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class) {
+                strictTeleportArea(2304..2367, 4928..4991, "Arzinian Mine: the quest teleports you in and out")
                 forceState(BetweenARock.DEFEATED)
                 talk("dwarfrock_multi_dondakan", at = DONDAKAN)
                 expectComplete()
@@ -163,6 +165,7 @@ class BetweenARockPlaythroughTest {
     fun GameTestState.`between a rock needs its requirements`() =
         runPlaythrough(
             playthrough(BETWEEN_A_ROCK, BetweenARock::class) {
+                strictTeleportArea(2304..2367, 4928..4991, "Arzinian Mine: the quest teleports you in and out")
                 talk("dwarfrock_multi_dondakan", at = DONDAKAN)
                 expectState(0)
             }

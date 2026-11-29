@@ -49,6 +49,8 @@ dependencies {
     integrationImplementation(projects.server.shared)
     // Strict playthrough mode: the gameplay-problems listener is a logback appender.
     integrationImplementation(libs.logback.classic)
+    // Strict mode's planner uses the charter ships (TransportGraph).
+    integrationImplementation(projects.content.travel.charter)
 }
 
 // Strict quest report (StrictQuestReportTest): `-Pstrict=true` turns it on (or env STRICT_QUESTS=1).
