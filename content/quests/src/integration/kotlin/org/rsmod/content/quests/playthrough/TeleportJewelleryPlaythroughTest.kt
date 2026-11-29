@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
+import org.rsmod.map.CoordGrid
 
 /**
  * Regression (Ryan): "Rub on a games necklace does nothing". Rubbing teleports and uses a charge;
@@ -32,6 +33,40 @@ class TeleportJewelleryPlaythroughTest {
                 give("necklace_of_minigames_1")
                 heldOp("necklace_of_minigames_1", "Rub", options = listOf("Burthorpe"))
                 expectNotCarrying("necklace_of_minigames_1")
+            }
+        )
+
+    /*
+     * Regression (Ryan 2026-11-28 23:04): inventory Rub on glory/games necklace "does nothing"
+     * while worn Rub works. These click the inventory op like the client (inv_items If3Button op6
+     * -> HeldOpScript -> HeldOp4) instead of calling opHeld4 directly, then pick the menu option
+     * through the real resume handler.
+     */
+    @Test
+    fun GameTestState.`clicking Rub on a glory in the inventory teleports to Edgeville`() =
+        runPlaythrough(
+            playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
+                give("amulet_of_glory_6")
+                heldOp("amulet_of_glory_6", "Rub", options = listOf("Edgeville"), click = true)
+                expectCarrying("amulet_of_glory_5")
+                expectNotCarrying("amulet_of_glory_6")
+                expectNear(CoordGrid(3087, 3496), radius = 3)
+            }
+        )
+
+    @Test
+    fun GameTestState.`clicking Rub on a games necklace in the inventory teleports`() =
+        runPlaythrough(
+            playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
+                give("necklace_of_minigames_8")
+                heldOp(
+                    "necklace_of_minigames_8",
+                    "Rub",
+                    options = listOf("Burthorpe"),
+                    click = true,
+                )
+                expectCarrying("necklace_of_minigames_7")
+                expectNotCarrying("necklace_of_minigames_8")
             }
         )
 }
