@@ -271,6 +271,8 @@ constructor(
         player.characterId = resolvedUuid.toInt()
         player.accountHash = resolvedUuid
         player.userId = resolvedUuid
+        // Real logins set this (CharacterAccountApplier); owned floor drops need it.
+        if (player.observerUUID == null) player.observerUUID = resolvedUuid
         player.runEnergy = Int.MAX_VALUE
         player.assignUid()
         players[slot] = player
