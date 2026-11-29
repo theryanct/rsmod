@@ -315,7 +315,10 @@ class PlaythroughRunner(
             }
         }
         drive(step.options, step.expectDialogue) {
-            "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
+            "loc ${type.internalName ?: type.id} at ${loc.coords} shape=${loc.shapeId} " +
+                "angle=${loc.angleId} size=${loc.width}x${loc.length}: op trigger bound=$bound; " +
+                "player@${player.coords} approach=$lastApproach (reachOk=$lastApproachReached, " +
+                "ring=$lastRingSize) delayed=${player.isDelayed} protected=${player.isAccessProtected}"
         }
     }
 
