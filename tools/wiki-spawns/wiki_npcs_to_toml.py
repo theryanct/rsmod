@@ -13,8 +13,11 @@ log, as are all exclusions.
 Map squares that already have hand-curated spawns in any given existing npcs.toml are skipped
 entirely, so area modules own their squares.
 """
-import json, re, sys
+import json, os, re, sys
 from collections import Counter, defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spawn_region_check import locline_pins, mismatch, region_table, relocated_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -164,6 +167,7 @@ def pick_version(versions, kv, location, levels):
 
 
 spawns, log, stats, seen = [], [], Counter(), set()
+regions = region_table(locline_pins(pages))  # square -> owning Wiki location, for mismatch logging
 rotation = defaultdict(int)
 for title, text in sorted(pages.items()):
     lines = list(templates(text, "LocLine"))
@@ -202,6 +206,15 @@ for title, text in sorted(pages.items()):
             stats["match_" + how] += len(pts)
             for x, z in pts:
                 pl = plane
+                # Wiki maps that draw far-away areas at made-up tiles (Waterbirth sub-levels over
+                # the Goblin Cave): never spawn there. spawn_region_check.py audits the output.
+                why = relocated_pin(map_id[0] if map_id else None, x, z, plane)
+                if why:
+                    stats["relocated_map"] += 1; log.append((title, location, why, f"{x},{z}")); continue
+                # Kept but logged (a few are real borders): audit with spawn_region_check.py --allow.
+                why = mismatch(regions, map_id[0] if map_id else None, location, plane, x, z)
+                if why:
+                    stats["region_mismatch"] += 1; log.append((title, location, why, f"{x},{z}"))
                 # The Wiki's Troll Stronghold map (mapID 22) draws the top floor beside the jail:
                 # those pins sit 128 east / 64 north of the real plane-2 tiles.
                 if map_id and map_id[0] == 22 and 2940 <= x <= 3000 and 10100 <= z <= 10180:

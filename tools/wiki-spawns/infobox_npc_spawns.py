@@ -22,6 +22,8 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "npc-anims"))
 from jagcache import Cache  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spawn_region_check import relocated_pin  # noqa: E402
 
 RADIUS = 16
 SPECIAL_ID = re.compile(
@@ -290,8 +292,11 @@ def main():
                 log.append((title, "", "instance map", f.get("mapid"))); continue
             plane = (ints(f.get("plane")) or [0])[0]
             members = (f.get("members") or "yes").lower() not in MEMBERS_F2P
+            map_id = (ints(f.get("mapid")) or [None])[0]
             for x, z in re.findall(r"x:\s*(\d+)(?:\.\d+)?\s*,\s*y:\s*(\d+)", raw):
                 x, z = int(x), int(z)
+                if relocated_pin(map_id, x, z, plane):
+                    log.append((title, "", "relocated wiki map", f"{map_id} {x},{z}")); continue
                 xyz = (plane, x, z)
                 def dist(i):
                     q = sq(i)
@@ -342,6 +347,8 @@ def main():
                     continue
                 if ints(mapid) and ints(mapid)[0] >= 10000 or any(x >= 6400 or y >= 13000 for x, y in pts):
                     log.append((title, where, "instance map", mapid)); stats["instance"] += 1; continue
+                if any(relocated_pin((ints(mapid) or [None])[0], x, y, plane) for x, y in pts):
+                    log.append((title, where, "relocated wiki map", mapid)); stats["relocated"] += 1; continue
                 ids = [i for i in ints(get("id")) if i in sym]
                 good = [i for i in ids if not SPECIAL_ID.search(sym[i]) and sym[i] not in exclude
                         and not FISHING_HELD.search(sym[i])
