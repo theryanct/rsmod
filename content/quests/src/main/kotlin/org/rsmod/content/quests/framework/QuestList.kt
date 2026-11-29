@@ -74,6 +74,7 @@ import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYS
 import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure.Companion.MY_ARMS_BIG_ADVENTURE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.olafsquest.OlafsQuest.Companion.OLAFS_QUEST
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
@@ -204,6 +205,7 @@ public object BuiltQuests {
             MY_ARMS_BIG_ADVENTURE,
             NATURE_SPIRIT,
             OBSERVATORY_QUEST,
+            OLAFS_QUEST,
             ONE_SMALL_FAVOUR,
             PANDEMONIUM,
             PIRATES_TREASURE,

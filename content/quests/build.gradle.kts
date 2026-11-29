@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(libs.fastutil)
+    implementation(libs.rsprot.api)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
