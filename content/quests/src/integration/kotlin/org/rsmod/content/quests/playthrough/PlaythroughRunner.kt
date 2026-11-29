@@ -926,6 +926,17 @@ class PlaythroughRunner(
         }
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
+        if (from != null) {
+            // Used from a distance: the ap trigger fires where the player stands; walking off
+            // [from] means the op path was taken instead (no ap trigger fired).
+            scope.advance()
+            if (player.coords != from) {
+                fail(
+                    "use $obj on ${type.internalName ?: type.id} at ${loc.coords} from $from: the " +
+                        "player walked to ${player.coords} (no ap trigger fired)"
+                )
+            }
+        }
         drive(options, expectDialogue, closeAt = closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: OpU trigger for " +
                 "$obj bound=$hasTrigger"

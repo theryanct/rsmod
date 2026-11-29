@@ -41,7 +41,7 @@ mdaughter_sulphar_gas	2766,3696,0	Mountain Daughter: off-island gas vent, Listen
 rd_large_crates	2477,4943,0	PENDING ui (recruitmentdrive): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
 deal_stagnant	2133,5163,0	Rum Deal: west-edge tile of the 4x4 Stagnant Lake; 11 other tiles of the same lake reach for the bucket
 deal_stagnant	2133,5164,0	Rum Deal: west-edge tile of the 4x4 Stagnant Lake; 11 other tiles of the same lake reach for the bucket
-zq_rashrocks	2930,9515,0	Shilo Village: tomb rock pile edge rock, seen only diagonally from the gate tile; 2928,9515 (from the gate) and 2927/2928/2929,9511-9512 (below) reach for Climb
+zq_rashrocks	2930,9515,0	Shilo Village: tomb rock pile edge rock, seen only diagonally from the gate tile; 2928,9515 (from the gate) and 2927,9511 / 2928,9512 / 2929,9511 (below) reach for Climb
 tog_blue_stone_rocks1	3215,9498,2	Tears of Guthix: one magic stone is needed; ~45 other blue rocks in the same cave reach
 tog_blue_stone_rocks1	3216,9490,2	Tears of Guthix: one magic stone is needed; ~45 other blue rocks in the same cave reach
 tog_blue_stone_rocks2	3216,9492,2	Tears of Guthix: one magic stone is needed; ~45 other blue rocks in the same cave reach
