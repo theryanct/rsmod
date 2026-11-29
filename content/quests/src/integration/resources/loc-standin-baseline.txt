@@ -1,0 +1,13 @@
+# Quest-bound locs a playthrough still stands in although the cache map has none near the step
+# (PlaythroughRunner.locFor). Format: quest name<TAB>loc  # note. Only shrinks: fix the test
+# (real loc/coords) or the quest (spawn it) and remove the line. New stand-ins fail the step.
+Between a Rock...	furnace  # real: varrock_diary_furnace 3110,3499 (skilling)
+Between a Rock...	anvil  # real: dwarf_keldagrim_anvil 2869,10202 (skilling)
+Cold War	peng_boat_ice  # real one at 2654,3985 level 0, test looks on level 1 (skilling)
+Crab Quest	crab_palm_update01  # not in the cache map near the test coords (skilling)
+Crab Quest	crab_palm_update02  # (skilling)
+Crab Quest	crab_palm_update03  # (skilling)
+Crab Quest	crab_enakh_leaflessbush  # (skilling)
+Crab Quest	crab_groundcover_plant4_withered  # (skilling)
+Eagles' Peak	eaglepeak_books_messy  # map has eaglepeak_books_multi 2319,3506 (skilling)
+Temple of Ikov	ikov_mendedlever  # script swaps the bracket via locRepo.change (skilling)
