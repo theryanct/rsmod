@@ -24,10 +24,17 @@ class SpawnBlockedSweepTest {
         val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val spawns = spawns()
         var onLoc = 0
+        // Unreachable in OSRS too (water creatures, caged npcs...): npc<TAB>coords<TAB>reason.
+        val allowed =
+            File(repoRoot, ALLOWLIST).takeIf { it.isFile }?.readLines()
+                ?.filter { it.isNotBlank() && !it.startsWith("#") }
+                ?.map { it.split('	').take(2).joinToString("	") }
+                ?.toSet() ?: emptySet()
         check(spawns.isNotEmpty()) { "No npc spawns read under $repoRoot" }
         val blocked =
             spawns
                 .mapNotNull { spawn ->
+                    if ("${spawn.npc}	${spawn.coords}" in allowed) return@mapNotNull null
                     val id = names.npcs[spawn.npc] ?: return@mapNotNull null
                     val size = cacheTypes.npcs[id]?.size ?: 1
                     if (!collision.isZoneAllocated(spawn.x, spawn.z, spawn.level)) return@mapNotNull null
@@ -121,6 +128,7 @@ class SpawnBlockedSweepTest {
 
     private companion object {
         const val MAX_RELOCATE = 6
+        const val ALLOWLIST = "content/quests/src/integration/resources/spawn-blocked-allowlist.tsv"
         val NPC = Regex("""^npc\s*=\s*'([^']+)'""")
         val COORDS = Regex("""^coords\s*=\s*'([^']+)'""")
 
