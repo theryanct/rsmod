@@ -8,8 +8,8 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 /**
  * Npcs that sit (a seated/chair/bench ready anim) or never move in OSRS: wander range 0, so a
  * seated pose never slides around the room (Ryan: Iffie in Thessalia's shop, 2026-11-29). The
- * list comes from StationaryNpcSweepTest (quests integration): every spawned npc whose ready anim
- * is a sitting pose must be here or already have wander range 0.
+ * seated list came from a ready-anim sweep; StationaryNpcSweepTest (quests integration) now checks
+ * every `find` here reads 0, and the Wiki import ([WikiWanderRanges]) never overrides these.
  */
 internal object StationaryNpcs : NpcReferences() {
     val iffie = find("varrock_granny_1")

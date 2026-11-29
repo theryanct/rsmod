@@ -1,0 +1,2602 @@
+npc	reason	wiki
+100_dwarf_mountain	hand-set wanderRange kept (Wiki 4)	Mountain Dwarf
+100_selim	hand-set wanderRange kept (Wiki 3)	Selim
+achietties	ambiguous: shape without a radius	Achietties
+agrith_sandstorm	ambiguous: r=25 (an area square, not a wander radius)	Sand storm
+ahoy_crone	ambiguous: shape without a radius	Old crone
+ahoy_ghost_captain_2	ambiguous: 1/2 spawns have no Wiki map point	Ghost captain (ghostship)
+ahoy_ghost_guard	ambiguous: 1/2 spawns have no Wiki map point	Ghost guard
+ahoy_ghost_villager	ambiguous: shape without a radius	Ghost villager
+aldarin_brewing_helper	ambiguous: shape without a radius	Lucrezia
+aldarin_food_store	ambiguous: shape without a radius	Faustus
+aldarin_gem_store	ambiguous: shape without a radius	Toci
+aldarin_wine_store	ambiguous: shape without a radius	Antonius
+aluft_gnome_customer_one	hand-set wanderRange kept (Wiki 2)	Perrdur
+aluft_gnome_customer_two	hand-set wanderRange kept (Wiki 2)	Dalila
+aluft_gnome_explorer_jungle	ambiguous: r=21 (an area square, not a wander radius)	Penwie
+anl_dishop_dennis_multi	ambiguous: shape without a radius	Dishop Dennis
+ap_guide_parent	hand-set wanderRange kept (Wiki 3)	Adventurer Jon
+arceuus_cleric	ambiguous: shape without a radius	Mofina
+arceuus_novice	ambiguous: shape without a radius	Novice
+arceuus_researcher	ambiguous: shape without a radius	Ouditor
+arctic_squirrel	ambiguous: shape without a radius	Squirrel (Weiss)
+artist2	ambiguous: shape without a radius	Da Vinci
+auburn_axe_store	ambiguous: shape without a radius	Lunami
+auburn_bartender	ambiguous: shape without a radius	Bartender (Auburn Pub)
+auburn_general_store	ambiguous: shape without a radius	Shopkeeper (Auburnvale)
+auburn_staff_store	ambiguous: shape without a radius	Sebamo
+auburn_tanner	ambiguous: shape without a radius	Chouani
+auburnvale_guard_captain	ambiguous: shape without a radius	Captain Ariadna
+aubury_2op	ambiguous: shape without a radius	Aubury
+badger1	ambiguous: shape without a radius	Badger
+bedabin_guard	ambiguous: shape without a radius	Bedabin Nomad Guard
+bim_burntof_pub	ambiguous: spawns disagree [2, 4]	Burntof
+bim_checkal_barb	ambiguous: spawns disagree [2, 4]	Checkal
+bim_marley_edge	ambiguous: spawns disagree [2, 4]	Marley
+bim_willow	ambiguous: 1/2 spawns have no Wiki map point	Willow (Below Ice Mountain)
+bionurse	ambiguous: shape without a radius	Nurse Sarah
+blast_furnace_instructor	ambiguous: shape without a radius	Blast Furnace Foreman
+bob	ambiguous: shape without a radius	Bob
+brain_island_fenkenstrain	ambiguous: spawns disagree [0, 4]	Dr Fenkenstrain
+brain_rufus	ambiguous: shape without a radius	Rufus
+burgh_vilager_sit1	hand-set wanderRange kept (Wiki 1)	Calin
+burgh_vilager_sit2	hand-set wanderRange kept (Wiki 1)	Mihail
+burgh_vilager_sit3	hand-set wanderRange kept (Wiki 1)	Nicoleta
+burgh_vilager_sit4	hand-set wanderRange kept (Wiki 1)	Simona
+cadmus	hand-set wanderRange kept (Wiki 2)	Cadmus
+canoeing_bill	hand-set wanderRange kept (Wiki 0)	Barfy Bill
+canoeing_cave_scenery_1	ambiguous: shape without a radius	Cave Scenery
+carnillean_wife	ambiguous: 1/2 spawns have no Wiki map point	Henryeta Carnillean
+cavewitch	ambiguous: shape without a radius	Kardia
+chasm_smithing_imp	ambiguous: shape without a radius	Jim
+chihuahua_wander_multi	ambiguous: shape without a radius	Chihuahua (wandering)
+clan_hall_banker_0	ambiguous: shape without a radius	Banker (Clan Hall)
+clue_hunter_arthur	hand-set wanderRange kept (Wiki 0)	Arthur
+collie_wander_multi	ambiguous: shape without a radius	Border Collie (wandering)
+con_contractor	ambiguous: shape without a radius	Amy
+con_contractor_ardougne	ambiguous: shape without a radius	Ellie
+con_contractor_varrock	ambiguous: shape without a radius	Marlo
+conch_eagle_winged_land	ambiguous: shape without a radius	Eagle
+contact_banker_male	ambiguous: shape without a radius	Banker (Sophanem)
+cook	hand-set wanderRange kept (Wiki 3)	Cook (Lumbridge)
+corgi_wander_multi	ambiguous: shape without a radius	Corgi (wandering)
+corsair_captain_throne	hand-set wanderRange kept (Wiki 0)	Captain Tock
+corscurs_cabinboy_sick	ambiguous: 1/2 spawns have no Wiki map point	Cabin Boy Colin
+corscurs_cook_sick	ambiguous: 1/2 spawns have no Wiki map point	Gnocci the Cook
+corscurs_resource_meditate	hand-set wanderRange kept (Wiki 2)	Altarkiz
+corscurs_thief_sick	ambiguous: 1/2 spawns have no Wiki map point	Arsen the Thief
+count_check	hand-set wanderRange kept (Wiki 3)	Count Check
+cws_doomsayer	hand-set wanderRange kept (Wiki 0)	Doomsayer
+death_ig_solider_wounded	hand-set wanderRange kept (Wiki 4)	Soldier (Death Plateau)
+death_mountain_goat	ambiguous: shape without a radius	Billy
+deepfin_dwarf_brikka	ambiguous: shape without a radius	Brikka
+deepfin_dwarf_korgan	ambiguous: shape without a radius	Korgan
+dog	ambiguous: shape without a radius	Dog (NPC)
+dogq_black_lab	ambiguous: shape without a radius	Sky
+dogq_chase_multi	ambiguous: shape without a radius	Chase
+dogq_puppy_one_multi_shelter	ambiguous: shape without a radius	Blaze
+dogq_puppy_three_multi_shelter	ambiguous: shape without a radius	Rumi
+dogq_puppy_two_multi_shelter	ambiguous: shape without a radius	Vinny
+dogq_talia	ambiguous: shape without a radius	Talia
+dorgesh_baby2	hand-set wanderRange kept (Wiki 0)	Tyke
+dorgesh_goblin_fish	ambiguous: shape without a radius	Goblin fish
+dorgesh_moths	ambiguous: shape without a radius	Moths (Dorgesh-Kaan)
+doti_mysterious_dog	ambiguous: shape without a radius	Smart-looking dog
+duke_of_lumbridge	ambiguous: shape without a radius	Duke Horacio
+dwarf_city_black_guard_supreme_leader	ambiguous: shape without a radius	Supreme Commander
+dwarf_city_director_blue_opal	ambiguous: shape without a radius	Blue Opal Director
+dwarf_city_director_brown_engine	ambiguous: shape without a radius	Brown Engine Director
+dwarf_city_director_green_gemstone	ambiguous: shape without a radius	Green Gemstone Director
+dwarf_city_director_purple_pewter	ambiguous: shape without a radius	Purple Pewter Director
+dwarf_city_director_silver_cog	ambiguous: shape without a radius	Silver Cog Director
+dwarf_city_director_yellow_fortune	ambiguous: shape without a radius	Yellow Fortune Director
+dwarf_city_dwarf_man6	ambiguous: shape without a radius	Gauss
+dwarf_city_factory_guard	ambiguous: shape without a radius	Factory Manager
+dwarf_city_factory_worker1	ambiguous: shape without a radius	Factory Worker
+dwarf_city_guarding_cat	hand-set wanderRange kept (Wiki 2)	Dromund's cat
+dwarf_city_rowdy_dwarf	ambiguous: shape without a radius	Rowdy dwarf
+dwarf_city_secretary_purple_pewter	ambiguous: shape without a radius	Purple Pewter Secretary
+dwarf_city_secretary_yellow_fortune	ambiguous: shape without a radius	Yellow Fortune Secretary
+dwarf_city_shop_armour	ambiguous: shape without a radius	Saro
+eaglepeak_eagle_desert	ambiguous: 1/2 spawns have no Wiki map point	Desert eagle
+eaglepeak_eagle_jungle	ambiguous: 1/2 spawns have no Wiki map point	Jungle eagle
+eaglepeak_eagle_polar	ambiguous: 1/2 spawns have no Wiki map point	Polar eagle
+elid_waterspirit_sitting	hand-set wanderRange kept (Wiki 4)	Tirrie
+emblem_trader	ambiguous: spawns disagree [0, 4]	Emblem Trader
+entrana_glassblower	ambiguous: shape without a radius	Fritz the Glassblower
+eyeglo_fluffie_1	ambiguous: r=65 (an area square, not a wander radius)	Cute Creature
+fai_varrock_bench	hand-set wanderRange kept (Wiki 0)	Bench (What Lies Below)
+fairy_frog	ambiguous: r=60 (an area square, not a wander radius)	Frog (Zanaris)
+fairyqueen_multi3	ambiguous: shape without a radius	Fairy Queen
+farming_gardener_calquat_3	ambiguous: shape without a radius	Guppa
+father_aereck	hand-set wanderRange kept (Wiki 6)	Father Aereck
+father_urhney	ambiguous: shape without a radius	Father Urhney
+feud_dye_lady_multi	ambiguous: shape without a radius	Ali the dyer
+fever_mama_la_fiette	ambiguous: shape without a radius	Mama
+fh_rakkar	hand-set wanderRange kept (Wiki 3)	Rakkar
+finlay	hand-set wanderRange kept (Wiki 3)	Finlay
+fossil_dog_tray	ambiguous: shape without a radius	Dog (Museum Camp)
+fossil_herbiboar_anim_visible	ambiguous: 2/4 spawns have no Wiki map point	Herbiboar
+fossil_herbiboar_visible	ambiguous: 1/5 spawns have no Wiki map point	Herbiboar
+fossil_john_camp	hand-set wanderRange kept (Wiki 2)	John
+fossil_mermaid_deepwater	hand-set wanderRange kept (Wiki 3)	Mairin
+fossil_puffer_fish_1	ambiguous: shape without a radius	Puffer Fish
+fossil_squirrel_gardener3	ambiguous: shape without a radius	Squirrel (Fossil Island)
+fourdiamonds_elder	ambiguous: shape without a radius	Eblis
+gambler2	ambiguous: shape without a radius	Chancy
+ge_clerk_1	ambiguous: shape without a radius	Grand Exchange Clerk
+ge_clerk_2	ambiguous: shape without a radius	Grand Exchange Clerk
+ge_clerk_3	ambiguous: shape without a radius	Grand Exchange Clerk
+ge_clerk_4	ambiguous: shape without a radius	Grand Exchange Clerk
+generalassistant1	hand-set wanderRange kept (Wiki 5)	Shop assistant (Lumbridge)
+generalshopkeeper1	hand-set wanderRange kept (Wiki 0)	Shop keeper (Lumbridge)
+generalshopkeeper3	ambiguous: shape without a radius	Shop keeper (Al Kharid)
+gnomeballer_green	ambiguous: shape without a radius	Gnome winger
+grandpa_jack	ambiguous: shape without a radius	Grandpa Jack
+greyhound_wander_multi	ambiguous: shape without a radius	Greyhound (wandering)
+gujuo	ambiguous: shape without a radius	Gujuo
+hairdresser_boutique	ambiguous: shape without a radius	Emma
+handsand_sandy	ambiguous: shape without a radius	Sandy
+harmless_island_crab	ambiguous: shape without a radius	Crab (Mos Le'Harmless)
+hatius_cosaintus	hand-set wanderRange kept (Wiki 3)	Hatius Cosaintus
+herder_plaguesheep_1_enclosure	ambiguous: shape without a radius	Red Sheep
+herder_plaguesheep_2_enclosure	ambiguous: shape without a radius	Green Sheep
+herder_plaguesheep_3_enclosure	ambiguous: shape without a radius	Blue Sheep
+herder_plaguesheep_4_enclosure	ambiguous: shape without a radius	Yellow Sheep
+hg_fur_trader	ambiguous: shape without a radius	Pellem
+hg_quetzal	ambiguous: shape without a radius	Quetzal (NPC)
+high_priest_of_entrana	ambiguous: shape without a radius	High Priest (Entrana)
+hobbes_the_butler	ambiguous: spawns disagree [3, 4]	Hobbes,Louisa
+hosidius_citykitchen_assistant	ambiguous: shape without a radius	Talia (Hosidius)
+hosidius_citykitchen_chef	ambiguous: shape without a radius	Ramocean
+hosidius_historian	ambiguous: shape without a radius	Jonathan
+hosidius_mess_cat	ambiguous: shape without a radius	Cat (Mess)
+hosidius_mess_jon	ambiguous: shape without a radius	Jon
+hosidius_servery_diner_south_1	hand-set wanderRange kept (Wiki 0)	Soldier (Mess)
+hosidius_servery_waiter_n	ambiguous: shape without a radius	Servery assistant
+hosidius_tithe_farmer	hand-set wanderRange kept (Wiki 4)	Farmer Gricoller
+husky_wander_multi	ambiguous: shape without a radius	Husky (wandering)
+hw24_straydog	ambiguous: shape without a radius	Stray dog (pumpkin costume)
+ic_citlalli	ambiguous: shape without a radius	Citlalli
+jail_guard_sleeping	ambiguous: shape without a radius	Guard (Port Sarim, sleeping)
+jail_mugger_noop	ambiguous: shape without a radius	Mugger (Shayzien Prison)
+jungleforester_f	ambiguous: shape without a radius	Jungle forester
+kastori_farming_trader	ambiguous: shape without a radius	Ameyalli
+kastori_fishing_trader	ambiguous: shape without a radius	Sulisal
+kastori_general_store	ambiguous: shape without a radius	Shopkeeper (Kastori)
+kastori_harvester_01	ambiguous: shape without a radius	Harvester
+kebos_farming_guild_gazebo_cat_box	ambiguous: shape without a radius	Cat (Farming Guild)
+kennith_land	ambiguous: 1/2 spawns have no Wiki map point	Kennith
+kent_land	ambiguous: 1/2 spawns have no Wiki map point	Kent
+kharidbanker1	ambiguous: shape without a radius	Banker (Al Kharid)
+kinglathas	ambiguous: spawns disagree [3, 4]	King Lathas,King Thoros
+kw_butcher_lan	ambiguous: shape without a radius	Lan the Butcher
+kw_dog_floki	hand-set wanderRange kept (Wiki 2)	Floki
+kw_hugor	ambiguous: shape without a radius	Hugor
+lathas_shopkeeper	ambiguous: shape without a radius	Shop keeper (Combat Training Camp)
+legends_guild_guard1	ambiguous: shape without a radius	Legends' Guard
+lost_tribe_sigmund	ambiguous: shape without a radius	Sigmund
+lotr_banker	ambiguous: shape without a radius	Odovacar
+louisa_the_cook	ambiguous: spawns disagree [3, 4]	Hobbes,Louisa,Stanford
+lovakengj_architect	ambiguous: shape without a radius	Lovada
+lovakengj_charcoal_mother	ambiguous: shape without a radius	Moggy
+lovakengj_generalstore	ambiguous: shape without a radius	Munty
+lumbridge_blacksmith	hand-set wanderRange kept (Wiki 3)	Feoras
+lumbridge_guide	hand-set wanderRange kept (Wiki 3)	Lumbridge Guide
+lunar_baba_yaga_house	ambiguous: shape without a radius	House (Berty)
+lynx02_noop	ambiguous: shape without a radius	Lynx (Cage)
+mac	ambiguous: shape without a radius	Mac
+macro_beekeeper_bees	ambiguous: shape without a radius	Bees!
+magic_carpet_seller5	hand-set wanderRange kept (Wiki 0)	Rug Merchant
+mary_the_maid	ambiguous: spawns disagree [3, 4]	Hobbes,Louisa
+mdaughter_eagle	ambiguous: shape without a radius	Bald Headed Eagle
+mikasi_lumbridge_diary	hand-set wanderRange kept (Wiki 4)	Mikasi
+millie_the_miller	hand-set wanderRange kept (Wiki 5)	Millie Miller
+mini_chaos_ele	ambiguous: shape without a radius	Miniature chaotic clouds
+minotaurs_rest_beastmaster	ambiguous: shape without a radius	Petrus
+misc_etc_woman_3	ambiguous: shape without a radius	Ashild
+misc_sailor	ambiguous: shape without a radius	Sailor
+misc_ulby_doorguard	ambiguous: shape without a radius	Guard (Miscellania Castle)
+mistmyst_hewey	hand-set wanderRange kept (Wiki 3)	Hewey
+mistrock_overseer	ambiguous: shape without a radius	Overseer Khougo
+mm2_le_smith_pos1_multi	ambiguous: r=45 (an area square, not a wander radius)	Assistant Le Smith
+mm2_tortured_gorilla_small	ambiguous: shape without a radius	Stunted demonic gorilla
+mm_daero	ambiguous: 1/2 spawns have no Wiki map point	Daero
+mm_hamab	ambiguous: shape without a radius	Hamab
+mm_solihib	ambiguous: shape without a radius	Solihib
+mm_waydar	ambiguous: 1/2 spawns have no Wiki map point	Waydar
+molch_lizardman_guard	ambiguous: shape without a radius	Shayzien Infiltrator
+monlum	hand-set wanderRange kept (Wiki 4)	Monlum
+multi_vanstrom_stranger_entity	ambiguous: spawns disagree [0, 2]	Stranger (In Search of the Myreque),Vanstrom Klause
+muriel	ambiguous: shape without a radius	Muriel
+myq3_cat_01	ambiguous: shape without a radius	Cat (Meiyerditch)
+myq3_cat_02	ambiguous: shape without a radius	Cat (Meiyerditch)
+myq3_dog_stray_01	ambiguous: shape without a radius	Stray dog (Meiyerditch)
+myq3_dog_stray_02	ambiguous: shape without a radius	Stray dog (Meiyerditch)
+myq5_prisoner	ambiguous: shape without a radius	Prisoner (Darkmeyer)
+myths_guild_cape_seller	ambiguous: shape without a radius	Jack
+nasty_tree	ambiguous: 1/3 spawns have no Wiki map point	Undead tree
+nightmare_sleepwalker_pre1	ambiguous: shape without a radius	Sleepwalker
+nightmare_sleepwalker_pre4_canifis	ambiguous: shape without a radius	Sleepwalker
+nora_t_hagg	ambiguous: shape without a radius	Nora T. Hagg
+noterazzo	ambiguous: shape without a radius	Noterazzo
+ntk_mummy_guardian	ambiguous: 1/2 spawns have no Wiki map point	Guardian mummy
+observatory_goblin_patrol1	ambiguous: r=31 (an area square, not a wander radius)	Goblin (Observatory Dungeon)
+ogre_hunter2	ambiguous: shape without a radius	Scarg
+ogress_tess	ambiguous: 1/2 spawns have no Wiki map point	Chief Tess
+pandemonium_polly	ambiguous: shape without a radius	Polly
+piscarilius_foodshop	ambiguous: shape without a radius	Kenelme
+piscquest_target	ambiguous: shape without a radius	Conrad King
+pitrat_sarim_def	ambiguous: shape without a radius	Rat (Rat Pits)
+plaguesheep_1	ambiguous: shape without a radius	Red Sheep
+plaguesheep_2	ambiguous: shape without a radius	Green Sheep
+plaguesheep_3	ambiguous: shape without a radius	Blue Sheep
+plaguesheep_4	ambiguous: shape without a radius	Yellow Sheep
+pmoon_little_frog	ambiguous: shape without a radius	Frog (Neypotzli)
+poh_sawmill_opp	hand override	Sawmill operator
+porcine_sheepdog_multi	hand-set wanderRange kept (Wiki 2)	Sheepdog
+prif_bankerm1	ambiguous: shape without a radius	Banker (Prifddinas)
+prif_bankerm2	ambiguous: shape without a radius	Banker (Prifddinas)
+prif_lenny	hand-set wanderRange kept (Wiki 2)	Lenny
+prince_ali_palace	ambiguous: shape without a radius	Prince Ali
+proudspire_teoki_ralos	ambiguous: shape without a radius	Yolotli, Teoki of Ralos
+proudspire_teoki_ranul	ambiguous: shape without a radius	Ezco, Teoki of Ranul
+questscorpiona	ambiguous: shape without a radius	Kharid Scorpion
+questscorpionb	ambiguous: shape without a radius	Kharid Scorpion
+raids_mountainguide_temple_multi	ambiguous: shape without a radius	Mountain Guide
+ram_bartender	hand-set wanderRange kept (Wiki 5)	Bartender (The Sheared Ram)
+rd_observer_room_7	hand-set wanderRange kept (Wiki 4)	Ms. Hynn Terprett
+rooftops_grace_dog	hand-set wanderRange kept (Wiki 2)	Mark (dog)
+route_curpile_fyod	ambiguous: shape without a radius	Curpile Fyod
+salvager_overlook_general_store	ambiguous: shape without a radius	Shopkeeper (Salvager Overlook)
+samoyed_wander_multi	ambiguous: shape without a radius	Samoyed (wandering)
+sarim_pub_drinker_1	ambiguous: shape without a radius	Jack Seagull
+sarim_pub_sitting_patron	hand-set wanderRange kept (Wiki 4)	Ahab
+seer	ambiguous: shape without a radius	Seer
+shayzien_outofplace_soldier	ambiguous: shape without a radius	New Recruit Tony
+shepard_wander_multi	ambiguous: shape without a radius	Bernese Mountain Dog (wandering)
+shiba_wander_multi	ambiguous: shape without a radius	Shiba (wandering)
+shipyard_chief_mouser01	ambiguous: shape without a radius	Joint-Chief Mouser to the Shipyard Office
+shipyard_sailing_cat	ambiguous: shape without a radius	Cat (Shipyard, captain)
+sir_pelleas	ambiguous: 1/2 spawns have no Wiki map point	Sir Pelleas
+snakeboss_gnome_1	hand-set wanderRange kept (Wiki 2)	Zul-Cheray
+snakeboss_highpriest	hand-set wanderRange kept (Wiki 2)	High Priestess Zul-Harcinqa
+soc_antos	ambiguous: shape without a radius	Antos
+soc_parent	ambiguous: shape without a radius	Aemilia
+soc_parent_2	ambiguous: shape without a radius	Francis (Auburnvale)
+sos_guard	hand-set wanderRange kept (Wiki 3)	Security Guard
+spider_noncombat	ambiguous: shape without a radius	Spider (Morytania)
+spider_that_spawns_vampyres	ambiguous: shape without a radius	Spider (Morytania)
+spiritofadventure_bernina	ambiguous: shape without a radius	Ghost (Bernina)
+stanford_the_gardener	ambiguous: spawns disagree [3, 4]	Louisa,Stanford
+surok_annajones	hand-set wanderRange kept (Wiki 2)	Anna Jones
+swan_boat_boatwoman	ambiguous: 1/2 spawns have no Wiki map point	Kathy Corkat
+swan_multioutside	ambiguous: shape without a radius	Herman Caranos
+tailor_boutique	ambiguous: shape without a radius	Suzie
+tal_teklan_farmer	ambiguous: shape without a radius	Farmer (Tal Teklan)
+tal_teklan_general_store	ambiguous: shape without a radius	Shopkeeper (Tal Teklan)
+tal_teklan_rune_trader	ambiguous: shape without a radius	Teicuh
+tbwcu_karaday_multinpc	ambiguous: shape without a radius	Karaday
+tempoross_lobby_pool_watcher	hand-set wanderRange kept (Wiki 3)	Spirit Angler (Reward pool)
+toad	ambiguous: 6/7 spawns have no Wiki map point	Swamp Toad
+tob_spectator_misthalin	hand-set wanderRange kept (Wiki 2)	Abigaila
+troll_block_1	ambiguous: spawns disagree [0, 3]	Ice block,Troll father
+varlamore_dog_bloodhound_cabbage	ambiguous: shape without a radius	Locke McScruff
+varlamore_dog_chiribaya_cabbage	ambiguous: shape without a radius	Woofson
+varlamore_dog_ziggy_broccoli	ambiguous: shape without a radius	Ziggy
+varlamore_mountain_toucan	ambiguous: shape without a radius	Mountain toucan
+varrock_granny_1	hand-set wanderRange kept (Wiki 3)	Iffie
+vatrachos_raccoon	ambiguous: shape without a radius	Raccoon (Vatrachos Island)
+vc_partyguests_ali_m	ambiguous: shape without a radius	Ali Morrisane
+vc_partyguests_gem_merchant	ambiguous: shape without a radius	Gem merchant
+vc_partyguests_silver_merchant	ambiguous: shape without a radius	Silver merchant
+vc_partyguests_sir_ceril_carnillean	ambiguous: shape without a radius	Henryeta Carnillean
+viking_ant_hambling	hand-set wanderRange kept (Wiki 0)	Hambling
+viking_brundt	ambiguous: shape without a radius	Brundt the Chieftain
+viking_golden_sheepunsheered	ambiguous: shape without a radius	Golden sheep
+viking_heckler	hand-set wanderRange kept (Wiki 5)	Ospak
+viking_heckler_2	hand-set wanderRange kept (Wiki 5)	Styrmir
+viking_heckler_3	hand-set wanderRange kept (Wiki 5)	Torbrund
+viking_heckler_4	hand-set wanderRange kept (Wiki 5)	Fridgeir
+viking_sailor	ambiguous: shape without a radius	Sailor
+viking_thorvald	ambiguous: shape without a radius	Thorvald the Warrior
+vm_patrol_route_workmen_1	ambiguous: r=28 (an area square, not a wander radius)	Workman (Digsite)
+vmq2_quetzal_fortis	ambiguous: shape without a radius	Primio
+vmq2_quetzal_varrock	ambiguous: shape without a radius	Primio
+w_ardoungechild1	ambiguous: shape without a radius	Child
+warguild_gamfred	ambiguous: shape without a radius	Gamfred
+warguild_potion_shopkeeper	ambiguous: shape without a radius	Lilly
+warguild_sloane	ambiguous: shape without a radius	Sloane
+warguild_yadech	ambiguous: shape without a radius	Yadech Strongarm
+werewolf_trainer_1	ambiguous: shape without a radius	Skullball Trainer
+werewolf_trainer_2	ambiguous: shape without a radius	Agility Trainer
+werewolf_trainer_stick	ambiguous: shape without a radius	Agility Trainer
+wgs_idria_multinpc	ambiguous: spawns disagree [2, 3]	Idria
+wilderness_capeseller_1	ambiguous: r=30 (an area square, not a wander radius)	William
+wilderness_capeseller_3	ambiguous: shape without a radius	Larry (merchant)
+wilderness_capeseller_4	ambiguous: shape without a radius	Darren
+wilderness_capeseller_5	ambiguous: r=25 (an area square, not a wander radius)	Edward
+wilderness_capeseller_7	ambiguous: shape without a radius	Neil
+wildy_hub_refugee1	hand-set wanderRange kept (Wiki 0)	Skully
+wilfred	hand-set wanderRange kept (Wiki 3)	Wilfred
+wom_gossip	hand-set wanderRange kept (Wiki 3)	Miss Schism
+wotw_farmer	ambiguous: shape without a radius	Joyce
+wotw_forester	ambiguous: shape without a radius	Kyle
+wotw_hudson_lands_end	ambiguous: 1/2 spawns have no Wiki map point	Sergeant Hudson
+wotw_monk	ambiguous: shape without a radius	Monk (The Writing's on the Wall)
+yorkie_wander_multi	ambiguous: shape without a radius	Yorkie (wandering)
+zadimus_ghost	ambiguous: shape without a radius	Spirit of Zadimus
+zeah_dock_passenger_04	ambiguous: shape without a radius	Sarah (Piscarilius)
+zeah_dock_passenger_07	ambiguous: shape without a radius	Simon (Piscarilius)
+zeah_dock_passenger_10	ambiguous: shape without a radius	Lorraine
+100_jubbly_multi_boat_feldip	changed 5 -> 0	Ogre boat
+100_jubbly_multi_boat_karamja	changed 5 -> 0	Ogre boat
+100_pirate_mogre_nung	changed 5 -> 4	Nung
+25th_cat	changed 5 -> 3	Sookie
+25th_host	changed 5 -> 3	Wizard Gary
+abbot_langley	changed 5 -> 9	Abbot Langley
+aemad	changed 5 -> 0	Aemad
+afl_atza	changed 5 -> 3	Atza
+afl_hunter_fox_multi	changed 5 -> 2	Guild Hunter Fox
+afl_kiko	changed 5 -> 4	Guild Hunter Kiko
+aggie	changed 5 -> 0	Aggie
+agility_pyramid_penny_waterfall_npc_east	changed 5 -> 3	Pyramid block (Agility Pyramid)
+agility_pyramid_penny_waterfall_npc_north	changed 5 -> 3	Pyramid block (Agility Pyramid)
+agility_pyramid_simon	changed 5 -> 3	Simon Templeton
+agilityarena_clerk	changed 5 -> 4	Cap'n Izzy No-Beard
+agilityarena_tickettrader	changed 5 -> 3	Pirate Jackie the Fruit
+agrith_badden_walking	changed 5 -> 4	Father Badden
+agrith_reen_walking	changed 5 -> 4	Father Reen
+ahoy_akharanu	changed 5 -> 1	Ak-Haranu
+ahoy_disciple	changed 5 -> 8	Ghost disciple
+ahoy_ghost_banker	changed 5 -> 0	Ghost banker
+ahoy_ghost_captain_1	changed 5 -> 2	Ghost captain
+ahoy_ghost_innkeeper	changed 5 -> 2	Ghost innkeeper
+ahoy_ghost_protestor	changed 5 -> 3	Gravingas
+ahoy_ghost_sailor	changed 5 -> 0	Ghost sailor
+ahoy_ghost_shopkeeper	changed 5 -> 3	Ghost shopkeeper
+ahoy_necrovarus	changed 5 -> 3	Necrovarus
+ahoy_oldman	changed 5 -> 4	Old man
+ahoy_velorina	changed 5 -> 3	Velorina
+akd_martin_holt_kingstown	changed 5 -> 2	Martin Holt,Protest Leader
+al_shabim	changed 5 -> 4	Al Shabim
+al_the_camel	changed 5 -> 4	Al the Camel
+aldarin_bartender	changed 5 -> 0	Bartender (Sunlight's Sanctum)
+aldarin_general_store	changed 5 -> 0	Shopkeeper (Aldarin)
+aldarin_not_hitman	changed 5 -> 0	Well-dressed man
+aldarin_vine_worker_1	changed 5 -> 0	Vineyard worker
+aldarin_vineyard_foreman	changed 5 -> 0	Vineyard foreman
+alec_kincade	changed 5 -> 4	Alec Kincade
+alek_constantine	changed 5 -> 4	Alek Constantine
+alfonse_the_waiter	changed 5 -> 0	Alfonse the waiter
+ali_leaflet_dropper	changed 5 -> 1	Ali the Leaflet Dropper
+ali_the_carter	changed 5 -> 4	Ali the Carter
+ali_the_farmer_multinpc	changed 5 -> 6	Ali the Farmer
+ali_the_guard_multinpc	changed 5 -> 6	Ali the Guard
+ali_the_smith_multinpc	changed 5 -> 6	Ali the Smith
+ali_the_tailor_multinpc	changed 5 -> 4	Ali the Tailor
+almera_waterfall_quest	changed 5 -> 3	Almera
+alrena	changed 5 -> 4	Alrena
+aluft_customer_male	changed 5 -> 3	Eebel
+aluft_customer_spinner	changed 5 -> 2	Ermin
+aluft_gianne	changed 5 -> 0	Aluft Gianne snr.
+aluft_gnome_cheerleader	changed 5 -> 3	Damwin
+aluft_gnome_delivery_controller	changed 5 -> 2	Gianne jnr.
+aluft_gnome_delivery_one	changed 5 -> 3	Timble
+aluft_gnome_delivery_three	changed 5 -> 3	Spang
+aluft_gnome_delivery_two	changed 5 -> 2	Tamble
+aluft_gnome_diplomat_falador	changed 5 -> 9	Ambassador Spanfipple
+aluft_gnome_explorer_safari	changed 5 -> 0	Wingstone
+aluft_gnome_inventor	changed 5 -> 6	Professor Manglethorp
+aluft_gnome_mage	changed 5 -> 8	Professor Onglewip
+aluft_gnome_mage_2	changed 5 -> 6	Professor Imblewyn
+aluft_gnome_terrorbird_trainer	changed 5 -> 2	Meegle
+aluft_gnomeknight	changed 5 -> 2	Burkor
+aluft_pilot_ninto	changed 5 -> 3	Captain Ninto
+aluft_terrorchic	changed 5 -> 3	Terrorchick gnome
+aluft_toad_handler	changed 5 -> 3	Sarble
+anma_assistant	changed 5 -> 4	Ava
+anna_sinclair	changed 5 -> 3	Anna
+apothecary	changed 5 -> 3	Apothecary
+aprilfoolshorsesalesman	changed 5 -> 3	Diango
+arabian_sorceress	changed 5 -> 4	Sorceress
+arabian_sorceress_apprentice	changed 5 -> 4	Apprentice
+araxxor_sister_weave	changed 5 -> 0	Weave
+arceuus_banker_1_west	changed 5 -> 3	Banker (Arceuus)
+arceuus_bartender	changed 5 -> 4	Rassain
+arceuus_bloodguardian	changed 5 -> 8	Okina
+arceuus_darkguardian	changed 5 -> 4	Tyss
+arceuus_darkwizard_reading	changed 5 -> 0	Dark wizard (Great Kourend)
+arceuus_fairyring_curator	changed 5 -> 4	Trossa
+arceuus_generalstore	changed 5 -> 0	Regath
+arceuus_library_assistant	changed 5 -> 0	Biblia
+arceuus_library_customer_1	changed 5 -> 3	Horphis
+arceuus_library_customer_2	changed 5 -> 3	Villia
+arceuus_library_customer_3	changed 5 -> 3	Professor Gracklebone
+arceuus_library_customer_4	changed 5 -> 3	Sam
+arceuus_library_librarian	changed 5 -> 3	Logosia
+arceuus_petbat_owner	changed 5 -> 3	Freald
+arceuus_runeshop	changed 5 -> 0	Thyria
+arceuus_soulguardian	changed 5 -> 6	Aretha
+arceuus_staffshop	changed 5 -> 0	Filamina
+arceuus_towerguardian	changed 5 -> 0	Tower Mage
+arceuus_wizard_reading	changed 5 -> 0	Wizard (Arceuus)
+arceuus_wizard_visitor	changed 5 -> 0	Wizard (Arceuus)
+archaeological_expert	changed 5 -> 4	Terry Balando
+archeradventurerpg	changed 5 -> 4	Archer (Lost City)
+arcquest_mori	changed 5 -> 3	Mori
+arcquest_mori_postquest	changed 5 -> 0	Mori
+arcquest_towermage1	changed 5 -> 0	Tower Mage
+arcquest_towermage2	changed 5 -> 0	Tower Mage
+arcquest_towermage3	changed 5 -> 0	Tower Mage
+arcquest_towermage4	changed 5 -> 0	Tower Mage
+ardougne_prison_guard_head	changed 5 -> 0	Knight of Ardougne (NPC)
+ardounge_wizard	changed 5 -> 0	Wizard Cromperty
+arena_guard2	changed 5 -> 4	Head Guard (Fight Arena)
+arena_guard_door_1	changed 5 -> 1	Door Guard
+arena_guard_door_2	changed 5 -> 1	Door Guard
+arena_spectator	changed 5 -> 3	Spectator (Fight Arena)
+arhein	changed 5 -> 3	Arhein
+aris	changed 5 -> 3	Aris
+artist1	changed 5 -> 4	Da Vinci
+asteros_arceuus	changed 5 -> 2	Asteros Arceuus
+auburn_grave_watcher	changed 5 -> 3	Adrinus
+auburn_sawmill_operator	changed 5 -> 4	Sawmill Operator (Auburnvale)
+auburn_teoki_ralos	changed 5 -> 3	Litlihui, Teoki of Ralos
+auburn_teoki_ranul	changed 5 -> 3	Dominicus, Teoki of Ranul
+auburnvale_banker_west_1	changed 5 -> 0	Banker (Auburnvale)
+avan	changed 5 -> 3	Avan
+avium_savannah_bard_singer	changed 5 -> 4	Bard
+azzanadra	changed 5 -> 2	Azzanadra
+baker_merchant	changed 5 -> 3	Baker
+ballboy	changed 5 -> 3	Boy
+banker1_new	changed 5 -> 0	Banker (Varrock)
+baraek	changed 5 -> 3	Baraek
+barbguard1	changed 5 -> 4	Barbarian guard
+baw_bee_dealer_multi	changed 5 -> 4	Bee dealer
+bcs_maisa_combat	changed 5 -> 4	Maisa
+bcs_necropolis_citizen_s1	changed 5 -> 0	Citizen (Menaphos)
+bcs_scabaras_high_priest	changed 5 -> 0	High Priest of Scabaras
+betty	changed 5 -> 0	Betty
+bh_emblem_trader	changed 5 -> 0	Emblem Trader
+bigdave	changed 5 -> 4	Big Dave
+biles	changed 5 -> 3	Biles
+billy_rehnison	changed 5 -> 4	Billy Rehnison
+bim_atlas	changed 5 -> 0	Atlas
+bim_willow_outside	changed 5 -> 4	Willow (Below Ice Mountain)
+bkf_cat	changed 5 -> 2	Black Cat
+blandebir	changed 5 -> 3	Blandebir
+blast_furnace_automaton_cog_repairer	changed 5 -> 0	Thumpy
+blast_furnace_automaton_pedaller	changed 5 -> 0	Stumpy
+blast_furnace_automaton_pipe_repairer	changed 5 -> 0	Numpty
+blast_furnace_automaton_pumper	changed 5 -> 0	Pumpy
+blast_furnace_automaton_stoker_coke	changed 5 -> 0	Dumpy
+bluemoon_bartender	changed 5 -> 3	Bartender (Blue Moon Inn)
+blurberry	changed 5 -> 3	Blurberry
+boardgames_barmaid	changed 5 -> 4	Sam (barmaid)
+boardgames_barmaid2	changed 5 -> 4	Rachael
+boardgames_barmaid3	changed 5 -> 3	Meredith
+bob_sinclair	changed 5 -> 4	Bob (Sinclair)
+bond_james_bond	changed 5 -> 4	James
+bonzo	changed 5 -> 3	Bonzo
+boot_the_dwarf	changed 5 -> 6	Boot
+borderguard1	changed 5 -> 0	Border Guard
+borderguard2	changed 5 -> 0	Border Guard
+brain_multi_monk_1	changed 5 -> 4	Monk (Harmony Island)
+brain_tranquility	changed 5 -> 3	Brother Tranquility
+brass_hand_harry	changed 5 -> 0	Brass Hand Harry
+bravek	changed 5 -> 3	Bravek
+brian	changed 5 -> 6	Brian
+brimhavencartdriver	changed 5 -> 2	Hajedy
+broken_down_golem	changed 5 -> 0	Broken golem
+brother_cedric	changed 5 -> 3	Brother Cedric
+brother_galahad	changed 5 -> 4	Galahad
+brother_jered	changed 5 -> 8	Brother Jered
+brother_kojo	changed 5 -> 3	Brother Kojo
+brut_ascending_spirit	changed 5 -> 2	Peaceful barbarian spirit
+brut_otto	changed 5 -> 3	Otto Godblessed
+bucket_aranei	changed 5 -> 0	Aranei bucket dealer
+burgh_bed_man	changed 5 -> 3	Marius
+burgh_bed_man_wife	changed 5 -> 3	Gabriela
+burgh_farmer	changed 5 -> 4	Teodor
+burgh_general_store_owner	changed 5 -> 0	Aurel
+burgh_potential_bank_teller_multinpc	changed 5 -> 3	Cornelius
+burgh_vilager_1	changed 5 -> 2	Luscion
+burgh_vilager_2	changed 5 -> 3	Sergiu
+burgh_vilager_3	changed 5 -> 3	Radu
+burgh_vilager_4	changed 5 -> 3	Grigore
+burgh_vilager_5	changed 5 -> 2	Ileana
+burgh_vilager_6	changed 5 -> 3	Valeria
+burgh_vilager_7	changed 5 -> 3	Emilia
+burgh_vilager_8	changed 5 -> 3	Florin
+burgh_vilager_leader	changed 5 -> 4	Elisabeta
+burgh_vilager_rat_3	changed 5 -> 4	Luminata
+burgh_villager_0	changed 5 -> 4	Sorin
+burgh_villager_child1	changed 5 -> 3	Catalina
+burgh_villager_child2	changed 5 -> 3	Ivan
+burgh_villager_child3	changed 5 -> 3	Victor
+burgh_villager_child4	changed 5 -> 3	Helena
+butler_jones_hazeel_cultist	changed 5 -> 7	Butler Jones
+butler_jones_hazeel_cultist_jail	changed 5 -> 0	Butler Jones
+cabin_boy_jenkins	changed 5 -> 3	Cabin Boy Jenkins
+cam_the_camel	changed 5 -> 4	Cam the Camel
+cam_torum_banker_1	changed 5 -> 0	Banker (Cam Torum)
+cam_torum_bartender	changed 5 -> 0	Bartender (The Lost Pickaxe)
+cam_torum_citizen_cuica	changed 5 -> 4	Cuica
+cam_torum_citizen_drunk_1	changed 5 -> 4	Funbo
+cam_torum_citizen_drunk_2	changed 5 -> 4	Kalko
+cam_torum_friendly_miner	changed 5 -> 4	Callio
+cam_torum_seer	changed 5 -> 3	Seer (Cam Torum)
+cam_torum_shop_baker	changed 5 -> 0	Yarnio
+cam_torum_shop_barber	changed 5 -> 0	Sonalo
+cam_torum_shop_blacksmith	changed 5 -> 0	Blacksmith (Cam Torum)
+cam_torum_shop_general	changed 5 -> 0	Shopkeeper (Cam Torum)
+cam_torum_shop_herbalist	changed 5 -> 0	Huito
+cam_torum_shop_jewellery	changed 5 -> 0	Conara
+cam_torum_shop_magic	changed 5 -> 0	Nahta
+cam_torum_shop_mining	changed 5 -> 0	Tizoro
+cam_torum_worker_m_1	changed 5 -> 0	Worker (Cam Torum)
+camdozaal_ramarno_entrance_multi	changed 5 -> 0	Ramarno
+camdozaal_ramarno_multi	changed 5 -> 0	Ramarno
+candle_maker	changed 5 -> 0	Candle maker
+caninelle_draynar	changed 5 -> 4	Caninelle Draynar
+canoeing_amergin	changed 5 -> 2	Amergin
+canoeing_hari	changed 5 -> 0	Hari
+canoeing_kaiquir	changed 5 -> 2	Kaiquir
+canoeing_marten	changed 5 -> 0	Marten
+canoeing_pete	changed 5 -> 2	Pete
+canoeing_porkai	changed 5 -> 2	Porkai
+canoeing_sigurd	changed 5 -> 0	Sigurd
+canoeing_tarquin	changed 5 -> 0	Tarquin
+capt_siad	changed 5 -> 1	Captain Siad
+captain_harlan	changed 5 -> 4	Captain Harlan
+captain_rovin	changed 5 -> 4	Captain Rovin
+captain_shanks	changed 5 -> 7	Captain Shanks
+carnivus_belamorta	changed 5 -> 4	Carnivus Belamorta
+carol_sinclair	changed 5 -> 2	Carol
+caroline	changed 5 -> 3	Caroline
+cassie	changed 5 -> 4	Cassie
+cata_adventurer1	changed 5 -> 4	Kineer
+cata_man	changed 5 -> 3	Man (Catacombs of Kourend)
+cata_pirate	changed 5 -> 4	Pirate (Catacombs of Kourend)
+cata_wanderer	changed 5 -> 4	Lillia
+catwalk_goblin	changed 5 -> 3	Grubfoot
+cave_monk	changed 5 -> 3	Cave monk
+cave_slave2	changed 5 -> 0	Slave (Underground Pass)
+cave_slave3	changed 5 -> 2	Slave (Underground Pass)
+cave_slave4	changed 5 -> 2	Slave (Underground Pass)
+cave_slave5	changed 5 -> 0	Slave (Underground Pass)
+cave_slave6	changed 5 -> 0	Slave (Underground Pass)
+cave_slave7	changed 5 -> 2	Slave (Underground Pass)
+caveguide1	changed 5 -> 0	Koftik
+caveguide7	changed 5 -> 0	Koftik
+chadwell	changed 5 -> 3	Chadwell
+chameleon_green	changed 5 -> 0	Chameleon
+chantergnome	changed 5 -> 4	Local Gnome
+charlie_the_cook	changed 5 -> 3	Charlie the cook
+chemist	changed 5 -> 3	Chemist
+chinchompa_area_guide	changed 5 -> 3	Hunting expert (Red chinchompa hunting ground)
+civitas_park_fishingspot_hmm	changed 5 -> 0	Fishing spot (Civitas illa Fortis)
+clan_clerk	changed 5 -> 2	Clerk (Clan Hub)
+clan_hall_bartender_0	changed 5 -> 3	Raqueel
+clan_hall_bartender_1	changed 5 -> 3	Gem (Clan Hall)
+clan_hall_gardener	changed 5 -> 6	Gardener Jay Jr.
+clan_medieval_stool_cat	changed 5 -> 0	Hannibal
+clanwars_doctor	changed 5 -> 3	Dr Ford
+clanwars_nun	changed 5 -> 4	Sister Scarophia
+claus_carnillean	changed 5 -> 4	Claus the Chef
+clerk	changed 5 -> 4	Clerk
+cob_the_bat	changed 5 -> 4	Cob
+commander_montai	changed 5 -> 7	Commander Montai
+con_contract_client_1	changed 5 -> 0	Bob (Mahogany Homes)
+con_contract_client_10	changed 5 -> 0	Leela (Mahogany Homes)
+con_contract_client_11	changed 5 -> 0	Barbara
+con_contract_client_2	changed 5 -> 0	Jeff (Mahogany Homes)
+con_contract_client_3	changed 5 -> 0	Sarah (Mahogany Homes)
+con_contract_client_4	changed 5 -> 0	Tau
+con_contract_client_5	changed 5 -> 0	Larry (Mahogany Homes)
+con_contract_client_6	changed 5 -> 0	Noella
+con_contract_client_7	changed 5 -> 0	Ross
+con_contract_client_8	changed 5 -> 0	Jess
+con_contract_client_9	changed 5 -> 0	Mariah
+con_contractor_hosidius	changed 5 -> 3	Angelo
+contact_maisa_multi	changed 5 -> 4	Maisa
+contact_market_baker	changed 5 -> 2	Nathifa
+contact_market_craft	changed 5 -> 3	Jamila
+contact_market_dagger	changed 5 -> 3	Urbi
+contact_menaphos_guard_01	changed 5 -> 2	Menaphite Guard
+contact_stone_mason_multi	changed 5 -> 3	Stonemason (Sophanem)
+cormac	changed 5 -> 3	Cormac
+corsair_captain_crossroads	changed 5 -> 0	Captain Tock
+corsair_ferry_covedocks	changed 5 -> 0	Captain Tock
+corsair_ferry_rimmington	changed 5 -> 0	Captain Tock
+corscurs_lord_marshal	changed 5 -> 2	Lord Marshal Brogan
+corscurs_resource_guard	changed 5 -> 2	Haris
+corscurs_spa_owner	changed 5 -> 2	Madame Caldarium
+councillor_halgrive	changed 5 -> 3	Councillor Halgrive
+cowboss_farmer	changed 5 -> 4	Cassius
+crab_flotsam_multi	changed 5 -> 0	Flotsam
+crane_posessed_mine	changed 5 -> 0	Loading crane
+crimsonette_van_marr	changed 5 -> 6	Crimsonette van Marr
+cromperty_pre_diary	changed 5 -> 0	Wizard Cromperty
+curator	changed 5 -> 3	Curator Haig Halen
+current_affairs_councillor	changed 5 -> 0	Councillor Catherine
+customs_officer	changed 5 -> 12	Customs officer
+daddyshome_daddy	changed 5 -> 2	Old Man Yarlo
+dagannoth_weak_door_south	changed 5 -> 0	Door-support
+dallas_jones_musa	changed 5 -> 3	Dallas Jones
+dantaera	changed 5 -> 4	Dantaera
+darkm_auctioneer	changed 5 -> 4	Auctioneer
+darkm_banker_female	changed 5 -> 4	Banker (Darkmeyer)
+darkm_bloodveld_pet	changed 5 -> 4	Frank (Bloodveld)
+darkm_buyer_1	changed 5 -> 4	Spectator
+darkm_trader_candles	changed 5 -> 0	Grinka Krast
+darkm_trader_clothes	changed 5 -> 0	Varrian Sobak
+darkm_trader_food	changed 5 -> 0	Lenyig Karna
+darkm_trader_general	changed 5 -> 0	Drasdan Ranor
+darkm_trader_pub	changed 5 -> 0	Despoina Callidra
+darkm_werewolf_1	changed 5 -> 4	Werewolf (Darkmeyer)
+darkm_werewolf_2	changed 5 -> 4	Werewolf (Darkmeyer)
+darkm_werewolf_3	changed 5 -> 4	Werewolf (Darkmeyer)
+david_sinclair	changed 5 -> 2	David (Murder Mystery)
+davon	changed 5 -> 2	Davon
+deadman_insurancebroker	changed 5 -> 3	Gelin
+deadman_nigel	changed 5 -> 3	Nigel
+deadmans_bartender	changed 5 -> 0	Bartender (Dead Man's Chest)
+deal_50luke	changed 5 -> 3	50% Luke
+deal_brewer_1	changed 5 -> 4	Brewer
+deal_brewer_2	changed 5 -> 4	Brewer
+deal_brewer_3	changed 5 -> 4	Brewer
+deal_brewer_4	changed 5 -> 4	Brewer
+deal_brewer_5	changed 5 -> 4	Brewer
+deal_brewer_6	changed 5 -> 4	Brewer
+deal_brewer_7	changed 5 -> 4	Brewer
+deal_brewer_8	changed 5 -> 4	Brewer
+deal_captian_braindeath	changed 5 -> 4	Captain Braindeath
+deal_captian_donnie	changed 5 -> 4	Captain Donnie
+deal_davey	changed 5 -> 0	Davey
+deal_pete	changed 5 -> 4	Pirate Pete
+deal_zombie_protester_1	changed 5 -> 0	Zombie protester
+deal_zombie_protester_2	changed 5 -> 0	Zombie protester
+deal_zombie_protester_3	changed 5 -> 0	Zombie protester
+deal_zombie_protester_4	changed 5 -> 0	Zombie protester
+deal_zombie_protester_5	changed 5 -> 0	Zombie protester
+deal_zombie_protester_6	changed 5 -> 0	Zombie protester
+death_growncat_black_sophanem	changed 5 -> 4	Bob (cat)
+death_guard_equiproom	changed 5 -> 2	Harold
+death_hermit	changed 5 -> 4	Saba
+death_ig_commander	changed 5 -> 3	Denulth
+death_ig_sergeant_drilling	changed 5 -> 7	Sergeant
+death_office_death	changed 5 -> 0	Death (NPC)
+death_sherpa	changed 5 -> 4	Tenzing
+death_smithy	changed 5 -> 3	Dunstan
+death_troll_cook1	changed 5 -> 6	Dung
+death_troll_cook2	changed 5 -> 6	Ash
+desmodus_lasiurus	changed 5 -> 4	Desmodus Lasiurus
+devious_monk_hooded	changed 5 -> 2	Monk (Devious Minds)
+diary_queen	changed 5 -> 4	Twiggy O'Korn
+diary_rabbit	changed 5 -> 2	Luna
+digworkman1	changed 5 -> 0	Digsite workman
+digworkman2	changed 5 -> 3	Doug Deeping
+dimintheis	changed 5 -> 4	Dimintheis
+diphylla_bechstein	changed 5 -> 4	Diphylla Bechstein
+dmine_miner_1	changed 5 -> 4	Slave (daeyalt essence mine)
+dmine_miner_2	changed 5 -> 4	Slave (daeyalt essence mine)
+dmine_miner_3	changed 5 -> 4	Slave (daeyalt essence mine)
+doctor_orbon	changed 5 -> 4	Doctor Orbon
+dogq_goblin_picklenose_multi	changed 5 -> 0	Picklenose
+dogq_goblin_toetaller_multi	changed 5 -> 0	Toetaller
+dommik	changed 5 -> 3	Dommik
+donkey_bartender	changed 5 -> 3	Bartender (Dancing Donkey Inn)
+donovan_the_family_handyman	changed 5 -> 2	Donovan the Family Handyman
+dorgesh_baby1	changed 5 -> 0	Young 'un
+dorgesh_baby3	changed 5 -> 2	Nipper
+dorgesh_childminder	changed 5 -> 0	Mernik
+dorgesh_dark_wizard	changed 5 -> 4	Movario
+dorgesh_female_1	changed 5 -> 0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_6	changed 5 -> 0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_7	changed 5 -> 0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_council_1	changed 5 -> 0	Ur-taal
+dorgesh_female_council_2	changed 5 -> 0	Ur-meg
+dorgesh_female_council_3	changed 5 -> 0	Ur-lun
+dorgesh_female_council_4	changed 5 -> 0	Ur-pel
+dorgesh_female_lamp_seller	changed 5 -> 4	Miltog
+dorgesh_goblin_frogspit	changed 5 -> 2	Spit goblin
+dorgesh_gourmet_male2	changed 5 -> 4	Gourmet
+dorgesh_khazard_bodyguard	changed 5 -> 4	Darve
+dorgesh_male_1	changed 5 -> 0	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_6	changed 5 -> 0	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_banker	changed 5 -> 3	Banker (Dorgesh-Kaan)
+dorgesh_male_bone_seller	changed 5 -> 4	Barlak
+dorgesh_male_child4	changed 5 -> 0	Cave goblin child
+dorgesh_male_council_1	changed 5 -> 0	Ur-zek
+dorgesh_male_council_2	changed 5 -> 6	Ur-vass
+dorgesh_male_engineer	changed 5 -> 4	Turgall
+dorgesh_male_ironmonger	changed 5 -> 4	Bartak
+dorgesh_male_leather_seller	changed 5 -> 4	Reldak
+dorgesh_male_patrol1	changed 5 -> 4	Crate goblin
+dorgesh_male_patrol2	changed 5 -> 4	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_scribe	changed 5 -> 3	Goblin scribe
+dorgesh_market_female1	changed 5 -> 4	Tindar
+dorgesh_market_female2	changed 5 -> 4	Gundik
+dorgesh_market_female3	changed 5 -> 4	Zenkog
+dorgesh_market_head	changed 5 -> 8	Lurgon
+dorgesh_market_male1	changed 5 -> 4	Turgok
+dorgesh_market_male2	changed 5 -> 4	Markog
+dorgesh_market_male3	changed 5 -> 4	Durgok
+dorgesh_oldak	changed 5 -> 4	Oldak
+dorgesh_urtaq	changed 5 -> 0	Ur-tag
+dorgesh_zanik	changed 5 -> 0	Zanik
+doric	changed 5 -> 4	Doric
+doti_constantinius_downstairs	changed 5 -> 2	Constantinius
+doti_cozyac_downstairs	changed 5 -> 2	Cozyac
+doti_headbutler	changed 5 -> 0	Head Butler
+doti_hutza_multi_interrogation	changed 5 -> 0	Hutza
+doti_patzi	changed 5 -> 0	Patzi
+doti_pavo_downstairs	changed 5 -> 2	Pavo
+doti_stradius_multi_interrogation	changed 5 -> 0	Stradius
+doti_villa_guard_blocking	changed 5 -> 0	Villa Guard
+doti_wanderingguard	changed 5 -> 0	Wandering Guard
+doti_xocotla_downstairs	changed 5 -> 2	Xocotla
+dr_harlow	changed 5 -> 4	Dr Harlow
+draconis_sanguine	changed 5 -> 4	Draconis Sanguine
+dragon_bartender	changed 5 -> 0	Bartender (Dragon Inn)
+dream_cyrisus	changed 5 -> 0	Cyrisus
+drogo	changed 5 -> 3	Drogo dwarf
+drunk1	changed 5 -> 4	Hops (Biohazard)
+drunk2	changed 5 -> 2	Hops (Biohazard)
+dt2_lovakengj_historian	changed 5 -> 4	Barus
+dt2_scar_maze_1_electric_npc	changed 5 -> 10	Cerebral pathfinder
+dt2_scar_maze_1_electric_npc_reverse	changed 5 -> 10	Cerebral pathbreaker
+dt2_scar_maze_3_pathing_npc	changed 5 -> 0	Abyssal axon
+dt_bandit_shopkeeper	changed 5 -> 0	Bandit shopkeeper
+dttd_bone_dealer	changed 5 -> 3	Nardok
+dttd_delivery_dwarf	changed 5 -> 0	Dwarf (Death to the Dorgeshuun)
+dttd_maze_guide	changed 5 -> 3	Dartog
+duel_crowdfemale2	changed 5 -> 4	Afrah
+duel_fadli	changed 5 -> 3	Fadli
+duel_monk	changed 5 -> 3	Hamid
+duel_mubariz	changed 5 -> 4	Mubariz
+duel_nurse1	changed 5 -> 4	A'abla
+dwarf_city_banker1	changed 5 -> 0	Banker (Keldagrim)
+dwarf_city_barmaid_poor	changed 5 -> 3	Barmaid
+dwarf_city_barman_rich	changed 5 -> 3	Barman (King's Axe Inn)
+dwarf_city_black_guard_leader	changed 5 -> 4	Commander Veldaban
+dwarf_city_blue_trader1	changed 5 -> 4	Trader (The Blue Opal)
+dwarf_city_boatman_city	changed 5 -> 0	Dwarven Boatman
+dwarf_city_boatman_mines	changed 5 -> 0	Dwarven Boatman
+dwarf_city_director_red_axe_multi	changed 5 -> 4	Red Axe Director
+dwarf_city_director_white_chisel	changed 5 -> 4	White Chisel Director
+dwarf_city_drunken_dwarf_multi	changed 5 -> 3	Drunken Dwarf (Keldagrim)
+dwarf_city_dwarf_man1	changed 5 -> 3	Sune
+dwarf_city_dwarf_man10	changed 5 -> 4	Odmar
+dwarf_city_dwarf_man11	changed 5 -> 4	Audmann
+dwarf_city_dwarf_man2	changed 5 -> 2	Bentamir
+dwarf_city_dwarf_man3	changed 5 -> 2	Ulifed
+dwarf_city_dwarf_man4	changed 5 -> 3	Reinald
+dwarf_city_dwarf_man5	changed 5 -> 4	Karl
+dwarf_city_dwarf_man7	changed 5 -> 4	Myndill
+dwarf_city_dwarf_man8	changed 5 -> 4	Kjut
+dwarf_city_dwarf_man9	changed 5 -> 3	Tombar
+dwarf_city_dwarf_sack_carrier_full	changed 5 -> 0	Dwarven Miner
+dwarf_city_evil_cat_multi	changed 5 -> 4	Red Axe Cat
+dwarf_city_gardener_dwarf	changed 5 -> 4	Rind the gardener
+dwarf_city_gnome_emissary_multi	changed 5 -> 4	Gnome emissary
+dwarf_city_gnome_female_emissary_multi	changed 5 -> 4	Gnome traveller
+dwarf_city_inn_keeper_rich	changed 5 -> 0	Inn Keeper
+dwarf_city_old_dwarf1	changed 5 -> 4	Hegir
+dwarf_city_old_dwarf2	changed 5 -> 4	Haera
+dwarf_city_old_dwarf3	changed 5 -> 3	Runvastr
+dwarf_city_secretary_blue_opal	changed 5 -> 2	Blue Opal Secretary
+dwarf_city_secretary_brown_engine	changed 5 -> 2	Brown Engine Secretary
+dwarf_city_secretary_green_gemstone	changed 5 -> 2	Green Gemstone Secretary
+dwarf_city_secretary_red_axe_multi	changed 5 -> 4	Red Axe Secretary
+dwarf_city_secretary_silver_cog	changed 5 -> 2	Silver Cog Secretary
+dwarf_city_secretary_white_chisel	changed 5 -> 2	White Chisel Secretary
+dwarf_city_shop_bakery	changed 5 -> 2	Randivor
+dwarf_city_shop_cloth	changed 5 -> 3	Agmundi
+dwarf_city_shop_cloth_poor	changed 5 -> 2	Vermundi
+dwarf_city_shop_craft	changed 5 -> 2	Nolar
+dwarf_city_shop_gems	changed 5 -> 2	Hervi
+dwarf_city_shop_general_store	changed 5 -> 0	Gunslik
+dwarf_city_shop_pickaxe	changed 5 -> 3	Tati
+dwarf_city_shop_sculpture	changed 5 -> 4	Blasidar the sculptor
+dwarf_city_shop_sculpture_model_multi	changed 5 -> 3	Riki the sculptor's model
+dwarf_city_shop_ship_mechanic	changed 5 -> 0	Wemund
+dwarf_city_shop_silver	changed 5 -> 2	Gulldamar
+dwarf_city_shop_warhammer	changed 5 -> 0	Vigr
+dwarf_city_shop_weapons	changed 5 -> 0	Santiri
+dwarf_city_trader_referee	changed 5 -> 3	Trade Referee
+dwarf_city_train_conductor1	changed 5 -> 0	Cart conductor
+dwarf_city_train_conductor6	changed 5 -> 3	Cart conductor (White Wolf Mountain)
+dwarf_city_train_conductor7	changed 5 -> 2	Cart conductor (Dwarven Mine)
+dwarfrock_boatman_bruv1	changed 5 -> 4	Miodvetnir
+dwarfrock_boatman_bruv2	changed 5 -> 0	Dernu
+dwarfrock_boatman_bruv3	changed 5 -> 4	Derni
+dwarfrock_engineer1	changed 5 -> 0	Dwarven Engineer
+dwarfrock_engineer2	changed 5 -> 4	Khorvak, a dwarven engineer
+dwarfrock_ferryman1	changed 5 -> 0	Dwarven Ferryman
+dwarfrock_ferryman2	changed 5 -> 0	Dwarven Ferryman
+dwarfrock_multi_gold_boatman	changed 5 -> 4	Dwarven Boatman (ore hauler)
+dwarfrock_rolad	changed 5 -> 4	Rolad
+dwarven_shopkeeper	changed 5 -> 4	Dwarf (Dwarven shopping store)
+eadgar_druid_washing	changed 5 -> 2	Tegid
+eadgar_parrotts	changed 5 -> 2	Parrots
+eadgar_troll_thistle	changed 5 -> 0	Thistle (Trollheim)
+eadgar_zoo_keeper_aviary	changed 5 -> 2	Parroty Pete
+eaglepeak_eagle_guard	changed 5 -> 4	Eagle (giant)
+eaglepeak_nickolaus_campsite	changed 5 -> 3	Nickolaus
+eaglepeak_zookeeper_charlie	changed 5 -> 3	Charlie
+edmond_top	changed 5 -> 4	Edmond
+elemental_wizard_boss	changed 5 -> 10	Malignius Mortifer
+elena_basement	changed 5 -> 3	Elena
+elena_prison	changed 5 -> 3	Elena
+elenap	changed 5 -> 3	Elena
+elid_banker	changed 5 -> 4	Nardah Banker
+elid_choc_ice_seller	changed 5 -> 0	Rokuh
+elid_general_seller	changed 5 -> 0	Kazemde
+elid_genie	changed 5 -> 0	Genie (Spirits of the Elid)
+elid_herbalist	changed 5 -> 3	Zahur
+elid_mayor	changed 5 -> 6	Awusah the Mayor
+elid_shield_seller	changed 5 -> 0	Seddu
+elid_shiratti	changed 5 -> 3	Shiratti the Custodian
+elid_villager1	changed 5 -> 4	Usi
+elid_villager3	changed 5 -> 3	Garai
+elid_villager4	changed 5 -> 2	Habibah
+elid_villager5	changed 5 -> 4	Meskhenet
+elid_villager6	changed 5 -> 6	Zahra
+elid_waterspirit	changed 5 -> 4	Nirrie
+elid_waterspirit_male	changed 5 -> 4	Hallak
+elise_kourend_kebos_diary	changed 5 -> 3	Elise
+elizabeth_sinclair	changed 5 -> 2	Elizabeth
+elkoy	changed 5 -> 3	Elkoy
+ellis_tanner	changed 5 -> 4	Ellis
+elly_the_camel	changed 5 -> 4	Elly the Camel
+enakh_akthanakos_boneguard_multinpc	changed 5 -> 4	Boneguard
+enakh_akthanakos_multinpc	changed 5 -> 3	Akthanakos
+enakh_aristarchus	changed 5 -> 4	Aristarchus
+enakh_boneguard_multinpc	changed 5 -> 4	Boneguard
+enakh_dummy_fountain_multinpc	changed 5 -> 0	Crust of ice
+enakh_dummy_furnace_multinpc	changed 5 -> 0	Furnace grate
+enakh_enakhra_multinpc	changed 5 -> 3	Enakhra
+enakh_lazim_statue_east_multinpc	changed 5 -> 2	Lazim
+enakh_pentyn	changed 5 -> 3	Pentyn
+ent_enjoyer_1	changed 5 -> 3	Taz
+ent_enjoyer_2	changed 5 -> 0	Ocuil
+ent_enjoyer_3	changed 5 -> 0	Toch
+ent_totems_intro_ranulph	changed 5 -> 0	Ranulph
+episcula_helsing	changed 5 -> 4	Episcula Helsing
+etc_fish_monger	changed 5 -> 4	Fishmonger
+etc_veg_monger	changed 5 -> 3	Greengrocer
+events_shop	changed 5 -> 0	Nevet
+eyeglo_gnome_soldier_1	changed 5 -> 4	Gnome soldier
+eyeglo_goblin_soldier_1	changed 5 -> 4	Goblin (Battle of Atarisundri)
+fai_barbarian_9	changed 5 -> 4	Hunding
+fai_dwarf_worker_hammer	changed 5 -> 4	Engineer
+fai_dwarf_worker_patrol_01	changed 5 -> 7	Engineering assistant
+fai_varrock_bluemoon_chef	changed 5 -> 4	Cook (Blue Moon Inn)
+fai_varrock_cleaner	changed 5 -> 12	Cleaner
+fai_varrock_guard_trainer	changed 5 -> 4	Captain
+fai_varrock_guard_training	changed 5 -> 4	Trainee Guard
+fai_varrock_jollyboar_chef	changed 5 -> 4	Cook (Jolly Boar Inn)
+fairy2_centaur_male	changed 5 -> 4	Centaur
+fairy2_repair_2ops	changed 5 -> 4	Fairy Fixit
+fairy_banker	changed 5 -> 4	Banker (Zanaris)
+fairy_chef	changed 5 -> 4	Fairy chef
+fairy_godfather_multi	changed 5 -> 2	Fairy Godfather
+fairy_godfatherarmy_multi1	changed 5 -> 0	Ork (Zanaris)
+fairy_henchman1_multi	changed 5 -> 2	Slim Louie
+fairy_henchman2_multi	changed 5 -> 2	Fat Rocco
+fairy_lunderwin	changed 5 -> 3	Lunderwin
+fairy_mindslayer	changed 5 -> 7	Gatekeeper
+fairy_mindslayer_guard_multi	changed 5 -> 2	Gatekeeper
+fairy_nuff	changed 5 -> 7	Fairy Nuff
+fairy_nuff_multi	changed 5 -> 4	Fairy Nuff
+fairy_queen_multi	changed 5 -> 3	Fairy Queen
+fairyliquid_multi2	changed 5 -> 0	Fairy Very Wise
+fairyresistance_multi2	changed 5 -> 0	Fairy (Fairy Resistance Hideout)
+falador_man4	changed 5 -> 0	Norman
+falador_woman	changed 5 -> 3	Cecilia
+farm_rooster	changed 5 -> 2	Rooster (South Falador Farm)
+farmer_brumty	changed 5 -> 4	Farmer Brumty
+farming_gardener_bush_1	changed 5 -> 2	Dreven
+farming_gardener_bush_2	changed 5 -> 4	Taria
+farming_gardener_bush_3	changed 5 -> 4	Rhazien
+farming_gardener_bush_4	changed 5 -> 3	Torrell
+farming_gardener_cactus	changed 5 -> 6	Ayesha
+farming_gardener_calquat	changed 5 -> 4	Imiago
+farming_gardener_calquat_2	changed 5 -> 4	Tziuhtla
+farming_gardener_farmguild_celastrus	changed 5 -> 2	Taylor
+farming_gardener_farmguild_redwood	changed 5 -> 3	Alexandra
+farming_gardener_farmguild_t1	changed 5 -> 2	Alan (Farming Guild)
+farming_gardener_farmguild_t2	changed 5 -> 2	Rosie
+farming_gardener_farmguild_t3	changed 5 -> 2	Nikkie
+farming_gardener_fruit_1	changed 5 -> 3	Bolongo
+farming_gardener_fruit_2	changed 5 -> 4	Gileth
+farming_gardener_fruit_4	changed 5 -> 4	Ellena
+farming_gardener_fruit_7	changed 5 -> 4	Ehecatl
+farming_gardener_fruit_tree_5	changed 5 -> 2	Liliwen
+farming_gardener_hardwood_tree_5	changed 5 -> 2	Argo
+farming_gardener_hops_1	changed 5 -> 3	Selena
+farming_gardener_hops_4	changed 5 -> 6	Rhonen
+farming_gardener_hops_5	changed 5 -> 2	Ercos
+farming_gardener_spirit_tree_1	changed 5 -> 1	Frizzy Skernip
+farming_gardener_spirit_tree_2	changed 5 -> 3	Yulf Squecks
+farming_gardener_spirit_tree_5	changed 5 -> 3	Latlink Fastbell
+farming_gardener_tree_1	changed 5 -> 4	Alain
+farming_gardener_tree_2	changed 5 -> 4	Heskel
+farming_gardener_tree_3_02	changed 5 -> 4	Treznor
+farming_gardener_tree_4	changed 5 -> 1	Fayeth
+farming_gardener_tree_7	changed 5 -> 4	Aub
+farming_guild_anima_gardener	changed 5 -> 3	Felfiz Yaryus
+farming_guild_banker1	changed 5 -> 2	Banker (Farming Guild)
+farming_guild_guard_1	changed 5 -> 0	Soldier (Kebos Lowlands)
+farming_guild_guard_2	changed 5 -> 0	Sergeant (Kebos Lowlands)
+farming_guild_guard_3	changed 5 -> 0	Ranger (Kebos Lowlands)
+farming_guild_hespori_farmer	changed 5 -> 3	Arno
+farming_guild_master	changed 5 -> 3	Guildmaster Jane
+farming_guild_rabbit1	changed 5 -> 0	Rabbit (Farming Guild)
+farming_guild_rabbit2	changed 5 -> 0	Rabbit (Farming Guild)
+farming_guild_rabbit3	changed 5 -> 0	Rabbit (Farming Guild)
+farming_shopkeeper_1	changed 5 -> 6	Sarah
+farming_shopkeeper_2	changed 5 -> 0	Vanessa
+farming_shopkeeper_3	changed 5 -> 4	Richard (Ardougne)
+farming_shopkeeper_4	changed 5 -> 3	Alice
+fat_tony	changed 5 -> 3	Fat Tony
+father_lawrence	changed 5 -> 4	Father Lawrence
+favour_hammerspike_stoutbeard	changed 5 -> 4	Hammerspike Stoutbeard
+favour_johanhus_ulsbrecht	changed 5 -> 3	Johanhus Ulsbrecht
+favour_phantuwti_farsight	changed 5 -> 3	Phantuwti Fanstuwi Farsight
+favour_seth_groats	changed 5 -> 4	Seth Groats
+favour_tassie_slipcast	changed 5 -> 4	Tassie Slipcast
+fenk_creature_released	changed 5 -> 3	Lord Rologarth
+fenk_fenkenstrain_in_tower	changed 5 -> 4	Dr Fenkenstrain
+fenk_gardener_multi	changed 5 -> 4	Gardener Ghost
+fenk_gardener_multi_2	changed 5 -> 4	Gardener Ghost
+feud_ali_m	changed 5 -> 3	Ali Morrisane
+feud_ali_the_barman	changed 5 -> 0	Ali the Barman
+feud_ali_the_discount_camel_seller_multi	changed 5 -> 4	Ali the Camel Man
+feud_arabian_guard_coward	changed 5 -> 6	Cowardly Bandit
+feud_bandit_boss	changed 5 -> 6	Bandit Leader
+feud_black_jack_seller_multi	changed 5 -> 2	Blackjack seller
+feud_camel_multi	changed 5 -> 4	Ali the Camel
+feud_charmers_snake	changed 5 -> 1	Snake (The Asp & Snake Bar)
+feud_drunken_ali_multi	changed 5 -> 4	Drunken Ali
+feud_hag_multi	changed 5 -> 4	Ali the Hag
+feud_kebabman_multi	changed 5 -> 0	Ali the Kebab seller
+feud_marketseller	changed 5 -> 0	Market seller
+feud_mayor	changed 5 -> 3	Ali the Mayor
+feud_menap_boss	changed 5 -> 3	Menaphite Leader
+feud_snakecharmer_multi	changed 5 -> 2	Ali the Snake Charmer
+feud_street_urchin	changed 5 -> 10	Street urchin
+fever_banker_01	changed 5 -> 2	Banker (Mos Le'Harmless)
+fever_dodgy_mike	changed 5 -> 0	Mike
+fever_harpoon_joe	changed 5 -> 3	Joe
+fever_pirate_two_feet_charley	changed 5 -> 4	Charley
+fever_smithing_smith	changed 5 -> 3	Smith
+fightslave	changed 5 -> 20	Slave (Fight Arena)
+fightslave_joe	changed 5 -> 3	Joe (Fight Arena)
+fightslave_kelvin	changed 5 -> 3	Kelvin
+fionella	changed 5 -> 7	Fionella
+fisherman_hugh	changed 5 -> 0	Hugh
+fishguildshop	changed 5 -> 3	Roachey
+fishing_npc_angler	changed 5 -> 4	Alry the Angler
+flyinghorse_bartender	changed 5 -> 0	Bartender (Flying Horse Inn)
+flynn	changed 5 -> 3	Flynn
+flytrap	changed 5 -> 0	Fly trap
+foresters_bartender	changed 5 -> 3	Bartender (Forester's Arms)
+forestry_poh_bees	changed 5 -> 3	Account security tutor
+fortis_barracks_captain	changed 5 -> 4	Guard Captain (Civitas illa Fortis)
+fortis_bartender_1	changed 5 -> 0	Bartender (The Flaming Arrow)
+fortis_bartender_2	changed 5 -> 0	Bartender (Atlazora's Rest)
+fortis_gardener	changed 5 -> 9	Harminia
+fortis_museum_curator	changed 5 -> 0	Curator Herminius
+fortis_palace_advisor	changed 5 -> 2	Helvia
+fortis_prison_warden	changed 5 -> 4	Warden (Civitas illa Fortis)
+fortis_prisoner_1	changed 5 -> 0	Prisoner (Civitas illa Fortis)
+fortis_shop_baker	changed 5 -> 3	Baker (Civitas illa Fortis)
+fortis_shop_blacksmith	changed 5 -> 0	Blacksmith
+fortis_shop_crafting	changed 5 -> 0	Artima
+fortis_shop_farming	changed 5 -> 4	Agelus
+fortis_shop_food	changed 5 -> 0	Cobado
+fortis_shop_fur	changed 5 -> 4	Fur Merchant
+fortis_shop_gems	changed 5 -> 2	Gem Merchant (Civitas illa Fortis)
+fortis_shop_general_1	changed 5 -> 0	Shopkeeper (Civitas illa Fortis)
+fortis_shop_general_2	changed 5 -> 3	Shopkeeper (Outer Fortis)
+fortis_shop_maces	changed 5 -> 0	Spike
+fortis_shop_seamstress_normal	changed 5 -> 0	Floria
+fortis_shop_silk	changed 5 -> 4	Silk Merchant (Civitas illa Fortis)
+fortis_shop_spices	changed 5 -> 4	Spice Merchant
+fossil_charles	changed 5 -> 3	Charles (Fossil Island)
+fossil_chemist	changed 5 -> 4	Irene
+fossil_david_camp	changed 5 -> 2	David (Fossil Island)
+fossil_gardener_underwater	changed 5 -> 0	Mernia
+fossil_general_store	changed 5 -> 0	Shop keeper (Fossil Island)
+fossil_john	changed 5 -> 4	John (Fossil Island)
+fossil_mermaid_driftnets	changed 5 -> 0	Annette
+fossil_mermaid_fishing	changed 5 -> 4	Ceto
+fossil_mineguard	changed 5 -> 4	Petrified Pete
+fossil_panner	changed 5 -> 2	Peter
+fossil_pool_bobber_1	changed 5 -> 2	Bobbing fossil
+fossil_shopkeeper	changed 5 -> 3	Fossil Collector
+fossil_slayerdungeonguard	changed 5 -> 3	Weve
+fossil_swamp_corrupted_archaeologist	changed 5 -> 3	Charles Charlington
+fourdiamonds_bartender	changed 5 -> 0	Bartender (The Big Heist Lodge)
+fourdiamonds_elder2	changed 5 -> 3	Eblis
+fourdiamonds_troll_child	changed 5 -> 3	Troll child
+fourdiamonds_vampire_lord	changed 5 -> 4	Malak
+francis	changed 5 -> 4	Francis
+frank_sinclair	changed 5 -> 2	Frank
+fred_the_farmer	changed 5 -> 3	Fred the Farmer
+frincos	changed 5 -> 4	Frincos
+fris_mine_guard	changed 5 -> 4	Gruva Patrull
+fris_r_burgher	changed 5 -> 3	Mawnis Burowgar
+fris_r_chancellor	changed 5 -> 3	Thorkel Silkbeard
+fris_r_engineer	changed 5 -> 0	Thakkrad Sigmundson
+fris_r_ferry_iznot	changed 5 -> 2	Maria Gunnars
+fris_r_ferry_rellikka	changed 5 -> 2	Maria Gunnars
+fris_r_ferryman_izso	changed 5 -> 2	Mord Gunnars
+fris_r_ferryman_rellekka	changed 5 -> 2	Mord Gunnars
+fris_r_gaurdcaptain	changed 5 -> 4	Fridleif Shieldson
+fris_r_guardizso	changed 5 -> 0	Guard (Jatizso)
+fris_r_guardizso2	changed 5 -> 0	Guard (Jatizso)
+fris_r_king	changed 5 -> 3	King Gjuki Sorvott IV
+fris_r_kingscat	changed 5 -> 3	HRH Hrafn
+fris_red_axe_secretary	changed 5 -> 4	Brendt
+fris_red_axe_trader	changed 5 -> 4	Grundt
+fris_spymaster	changed 5 -> 3	Slug Hemligssen
+frisb_bouncer_1	changed 5 -> 2	Kjedelig Uppsen
+frisb_bouncer_2	changed 5 -> 2	Trogen Konungarde
+frisb_n_pesant_f	changed 5 -> 7	Anne Isaakson
+frisb_n_pesant_f2	changed 5 -> 4	Lisse Isaakson
+frisb_n_pesant_m	changed 5 -> 6	Gunnar Holdstrom
+frisb_n_pesant_m2	changed 5 -> 4	Morten Holdstrom
+frisb_n_phy	changed 5 -> 4	Bork Sigmundson
+frisb_n_sto	changed 5 -> 2	Jofridr Mordstatter
+frisd_armourmerchant	changed 5 -> 3	Raum Urda-Stein
+frisd_banker	changed 5 -> 2	Magnus Gram
+frisd_beggertax	changed 5 -> 6	Eric (Jatizso)
+frisd_cook	changed 5 -> 2	Keepa Kettilon
+frisd_fishmerchant	changed 5 -> 0	Flosi Dalksson
+frisd_izso_landlady	changed 5 -> 0	Vanligga Gastfrihet
+frisd_izso_viking_shouter	changed 5 -> 0	Guard (Jatizso watchtower)
+frisd_izso_viking_woman1	changed 5 -> 6	Freygerd (Jatizso)
+frisd_izso_viking_woman4	changed 5 -> 7	Sassilik (Jatizso)
+frisd_oremerchant	changed 5 -> 3	Hring Hring
+frisd_village_miner2	changed 5 -> 0	Miner (Jatizso)
+frisd_weaponmerchant	changed 5 -> 0	Skuli Myrka
+fur_merchant	changed 5 -> 3	Fur trader (East Ardougne)
+ga_gordon	changed 5 -> 3	Gordon
+ga_mary	changed 5 -> 3	Mary (Kebos Lowlands)
+ga_sergeant	changed 5 -> 0	Sergeant (Kebos Lowlands)
+gaius	changed 5 -> 3	Gaius
+gambler1	changed 5 -> 4	Chancy
+game_zone_recruiter_saradomin	changed 5 -> 2	Saradominist recruiter
+game_zone_recruiter_zamorak	changed 5 -> 2	Zamorakian recruiter
+garden_trolley	changed 5 -> 0	Trolley (Saradomin)
+garv	changed 5 -> 4	Garv
+ge_boss	changed 5 -> 1	Brugsen Bursen
+gem_merchant	changed 5 -> 2	Gem merchant (Kourend Castle)
+gem_merchant_ardougne	changed 5 -> 3	Gem merchant
+gem_trader	changed 5 -> 3	Gem trader
+gemstone_crab_director	changed 5 -> 0	Ru Merald
+general_bentnoze_red	changed 5 -> 3	General Bentnoze
+general_montoya	changed 5 -> 0	General Montoya
+general_wartface_green	changed 5 -> 3	General Wartface
+generalassistant4	changed 5 -> 4	Shop assistant (Falador)
+generalassistant5	changed 5 -> 0	Shop assistant (Edgeville)
+generalassistant8	changed 5 -> 3	Fairy shop assistant
+generalshopkeeper2	changed 5 -> 4	Shop keeper (Varrock)
+generalshopkeeper4	changed 5 -> 0	Shop keeper (Falador)
+generalshopkeeper5	changed 5 -> 0	Shop keeper (Edgeville)
+generalshopkeeper8	changed 5 -> 3	Fairy shop keeper
+gerald_waterfall_quest	changed 5 -> 3	Gerald
+gerrant	changed 5 -> 2	Gerrant
+gertrude	changed 5 -> 3	Gertrude
+ghostx	changed 5 -> 3	Restless ghost
+giants_den_natural_historian	changed 5 -> 4	Farolt
+giants_foundry_kovac_multi	changed 5 -> 3	Kovac
+giants_foundry_kovac_multi_outside	changed 5 -> 3	Kovac
+gillie_the_milkmaid	changed 5 -> 3	Gillie Groats
+gnome_ball_coach	changed 5 -> 0	Gnome Coach
+gnome_bank_guard	changed 5 -> 4	Guard Vemmeldo
+gnome_brimstail	changed 5 -> 2	Brimstail
+gnome_gulluck	changed 5 -> 2	Gulluck
+gnome_heckelfunch	changed 5 -> 0	Heckel Funch
+gnome_hudo	changed 5 -> 4	Hudo
+gnome_rometti	changed 5 -> 0	Rometti
+gnome_tortoise_commander	changed 5 -> 6	Lieutenant Schepbur
+gnome_tortoise_trainer	changed 5 -> 4	Trainer Nacklepen
+gnome_waiter	changed 5 -> 0	Gnome Waiter
+gnomeballer_red	changed 5 -> 0	Gnome baller
+gnomebanker	changed 5 -> 0	Gnome banker
+gnomecheerleader	changed 5 -> 3	Cheerleader
+gnomereferee	changed 5 -> 3	Gnome ball referee
+gnometrainer	changed 5 -> 13	Gnome trainer
+gnormadium_avlafrim	changed 5 -> 3	Gnormadium Avlafrim
+goat_pit_helper	changed 5 -> 0	Geoff
+goblin_cook	changed 5 -> 4	Goblin Cook
+goblin_cook_charred	changed 5 -> 4	Goblin Cook
+godwars_paladin_multi	changed 5 -> 0	Knight (Sir Gerry)
+golem_elissa	changed 5 -> 4	Elissa
+golem_golem	changed 5 -> 3	Clay golem
+golem_phoenix	changed 5 -> 6	Desert Phoenix
+golrie_waterfall_quest	changed 5 -> 3	Golrie
+gossipy_man	changed 5 -> 4	Gossip
+gotr_cordelia	changed 5 -> 4	Apprentice Cordelia
+gotr_reward_trader	changed 5 -> 0	Apprentice Felix
+gotr_tamara_parent	changed 5 -> 0	Apprentice Tamara
+grail_fisherman	changed 5 -> 4	Fisherman (Holy Grail)
+grail_maiden	changed 5 -> 0	Grail Maiden
+grandtree_anita	changed 5 -> 3	Anita
+grandtree_charlie_multi	changed 5 -> 2	Charlie (prisoner)
+grandtree_femi	changed 5 -> 3	Femi
+grandtree_hazelmere_multi	changed 5 -> 2	Hazelmere
+grandtree_narnode_2ops	changed 5 -> 4	King Narnode Shareen
+graveyard_volf_home_multi	changed 5 -> 4	Volf Olafson
+greldo	changed 5 -> 4	Greldo
+grigor_rasputin	changed 5 -> 6	Grigor Rasputin
+grillknight	changed 5 -> 4	Black Knight Captain
+grim_gnome_incage_2	changed 5 -> 4	Winkin
+grim_grimgnash	changed 5 -> 3	Grimgnash
+grim_miazrqa	changed 5 -> 4	Miazrqa
+grim_rupert	changed 5 -> 0	Rupert the Beard
+grim_sylas	changed 5 -> 3	Sylas
+grimstone_uncerter_bank	changed 5 -> 0	Isles
+grimstone_uncerter_boat	changed 5 -> 0	Isles
+grinder_drew	changed 5 -> 3	Drew
+grubor	changed 5 -> 7	Grubor
+grum	changed 5 -> 4	Grum
+guard_carnillean	changed 5 -> 6	Guard (Carnillean)
+gub_musa_multi_child_2	changed 5 -> 4	Jill
+gub_musa_multi_child_3	changed 5 -> 4	Jeff (child)
+guidor	changed 5 -> 2	Guidor
+guidors_wife	changed 5 -> 3	Julie
+guild_wizard	changed 5 -> 6	Wizard Distentor
+guildmaster	changed 5 -> 4	Guildmaster
+gunnjorn	changed 5 -> 7	Gunnjorn
+gwenith_elf_1	changed 5 -> 2	Rhoddwr Tan
+gwenith_elf_2	changed 5 -> 2	Meddwl Ymlaen Llaw
+gwenith_elf_3	changed 5 -> 2	Lleidr Golau
+gwenith_elf_4	changed 5 -> 4	Gwerin Hapus
+gwenith_elf_5	changed 5 -> 3	Preswylwyr Dall
+gwenith_elf_6	changed 5 -> 3	Marwolaeth Dawnsio
+hadley_waterfall_quest	changed 5 -> 10	Hadley
+haemas_lamescus	changed 5 -> 4	Haemas Lamescus
+hagus	changed 5 -> 4	Hagus
+hairdresser	changed 5 -> 4	Hairdresser
+hairy_grub	changed 5 -> 4	Grub
+hallowed_lobby_npc_3op	changed 5 -> 3	Mysterious Stranger (Hallowed Sepulchre)
+handsand_bert	changed 5 -> 4	Bert
+handsand_guard_captain	changed 5 -> 4	Guard Captain
+handsand_naziom	changed 5 -> 4	Mazion
+handsand_reeso	changed 5 -> 4	Reeso
+happy_peasant	changed 5 -> 0	Peasant
+harmless_island_cave_pirate	changed 5 -> 4	Cavey Davey
+harry	changed 5 -> 0	Harry
+haskell_rellekka	changed 5 -> 3	Haskell
+hassan	changed 5 -> 3	Chancellor Hassan
+hauntedmine_boss_key	changed 5 -> 0	Innocent-looking key
+hazeel	changed 5 -> 2	Hazeel
+hazeel_cultist	changed 5 -> 0	Hazeel Cultist
+head_chef	changed 5 -> 6	Head chef
+head_wizard	changed 5 -> 0	Archmage Sedridor
+helemos	changed 5 -> 4	Helemos
+hengrad	changed 5 -> 3	Hengrad
+herquin	changed 5 -> 3	Herquin
+hetty	changed 5 -> 4	Hetty
+hg_apatura	changed 5 -> 3	Guildmaster Apatura
+hg_banker_dwarf	changed 5 -> 3	Banker (Hunter Guild)
+hg_mixedhide_seller	changed 5 -> 4	Imia
+hg_verity	changed 5 -> 4	Guild Scribe Verity
+hickton	changed 5 -> 0	Hickton
+holgartland	changed 5 -> 2	Holgart
+horacio	changed 5 -> 3	Horacio
+horror_lighthousekeeeper_well	changed 5 -> 3	Jossik
+horvik_the_armourer	changed 5 -> 3	Horvik
+hosdun_aimeri	changed 5 -> 3	Brother Aimeri
+hosdun_eodan	changed 5 -> 3	Eodan
+hosdun_faeded_beast	changed 5 -> 3	Shaeded Beast
+hosdun_olbertus	changed 5 -> 3	Olbertus
+hosidius_allotment_gardener	changed 5 -> 6	Marisi
+hosidius_banker_m_west	changed 5 -> 3	Banker (Hosidius)
+hosidius_bartender_1	changed 5 -> 0	Golova
+hosidius_bartender_2	changed 5 -> 0	Richard (Hosidius)
+hosidius_chief_farmer	changed 5 -> 4	Dale
+hosidius_cleric	changed 5 -> 0	Father Jean
+hosidius_drunken_farmer_boss_1	changed 5 -> 4	Farmer (The Golden Field)
+hosidius_evilgrapegirl	changed 5 -> 4	Bologa
+hosidius_farmingstore	changed 5 -> 0	Vannah
+hosidius_foodstore	changed 5 -> 0	Logava
+hosidius_generalstore	changed 5 -> 0	Horace
+hosidius_man_on_toilet	changed 5 -> 0	Man (Hosidius)
+hosidius_private_gardener	changed 5 -> 4	Farmer Hayfield
+hosidius_saltpetre_miner	changed 5 -> 20	Konoo
+hosidius_servery_chef	changed 5 -> 0	Ewesey
+hosidius_vintner	changed 5 -> 3	Gallow
+hosidiusquest_butler	changed 5 -> 3	Butler Jarvis
+hosidiusquest_chef	changed 5 -> 3	Chef Olivia
+hosidiusquest_lady	changed 5 -> 3	Elena Hosidius
+hosidiusquest_librarian	changed 5 -> 3	Galana
+hosidiusquest_lord	changed 5 -> 3	Lord Kandur Hosidius
+hosidiusquest_son_home	changed 5 -> 2	Artur Hosidius
+hudon_waterfall_quest	changed 5 -> 2	Hudon
+huey_lobby_chef_multibase	changed 5 -> 0	Marla
+huey_lobby_guard	changed 5 -> 0	Guard (The Darkfrost)
+huey_lobby_leader	changed 5 -> 0	Taala
+huey_lobby_seer	changed 5 -> 0	Seer (The Darkfrost)
+huey_lobby_worker_1	changed 5 -> 0	Worker (The Darkfrost)
+huey_nelta	changed 5 -> 2	Manauia
+hundred_dave_bigrat	changed 5 -> 0	Hell-Rat Behemoth
+hundred_dave_frozen	changed 5 -> 3	Evil Dave
+hundred_dave_hellrat	changed 5 -> 0	Hell-Rat
+hundred_dave_mum	changed 5 -> 0	Doris
+hundred_dwarf_dad_multi	changed 5 -> 4	Rohak
+hundred_ilm_iwazaru	changed 5 -> 3	Iwazaru
+hundred_ilm_kikazaru	changed 5 -> 3	Kikazaru
+hundred_ilm_mizaru	changed 5 -> 3	Mizaru
+hunter_diana	changed 5 -> 3	Diana (Auburn Valley)
+hunter_guild_chinchompa	changed 5 -> 4	Orsaga's chinchompa
+hunter_guild_witchy	changed 5 -> 4	Orsaga
+hunting_falcon_on_perch	changed 5 -> 6	Gyr Falcon
+hunting_jungle_information	changed 5 -> 2	Hunting expert
+hunting_npc_falconer	changed 5 -> 6	Matthias
+hunting_polar_information	changed 5 -> 2	Hunting expert (Rellekka Hunter area)
+hunting_shop_owner_nardah	changed 5 -> 0	Artimeus
+hunting_shop_owner_yanille	changed 5 -> 4	Aleck
+hunting_weapon_designer	changed 5 -> 4	Leon
+hw22_costumed_child_1	changed 5 -> 2	Costumed child
+ic_ecatl	changed 5 -> 2	Ecatl
+ics_little_carpenter	changed 5 -> 2	Carpenter
+ics_little_embalmer_nospots	changed 5 -> 0	Embalmer
+ics_little_hipriest_town	changed 5 -> 2	High Priest (Sophanem)
+ics_little_linen1_2op	changed 5 -> 3	Raetul
+ics_little_multi_wanderer	changed 5 -> 4	Wanderer
+ics_little_priest	changed 5 -> 4	Priest (Sophanem)
+ics_little_sphinx	changed 5 -> 4	Sphinx
+ics_little_worker1	changed 5 -> 0	Worker (Sophanem)
+ii_fairy	changed 5 -> 6	Fairy Aeryka
+ii_lost_impling	changed 5 -> 3	Wandering impling
+ikov_winelda	changed 5 -> 4	Winelda
+inferno_master	changed 5 -> 2	TzHaar-Ket-Keh
+irksol	changed 5 -> 6	Irksol
+ironman_tutor_1	changed 5 -> 0	Ironman tutor
+jad_challenge_master	changed 5 -> 3	TzHaar-Ket-Rak
+jail_guard_lookout	changed 5 -> 4	Guard (Port Sarim)
+jakut	changed 5 -> 4	Jukat
+jardric_camp	changed 5 -> 4	Jardric
+jatix	changed 5 -> 0	Jatix
+jb_viking_dude	changed 5 -> 0	Bardur
+jerico	changed 5 -> 4	Jerico
+jethick	changed 5 -> 4	Jethick
+jiminua	changed 5 -> 4	Jiminua
+joe	changed 5 -> 4	Joe (jail)
+johnathon_fitzharmon	changed 5 -> 4	Johnathon
+jollyboar_bartender	changed 5 -> 3	Bartender (Jolly Boar Inn)
+jormungand_frozen	changed 5 -> 2	The Jormungand
+joshua	changed 5 -> 4	Joshua
+juliet_multi_visible	changed 5 -> 3	Juliet
+junior_jim	changed 5 -> 2	Junior Jim
+kahlith_artisan_1	changed 5 -> 3	Haldor quo Keran
+kahlith_artisan_2	changed 5 -> 3	Vortas quo Keran
+kahlith_artisan_3	changed 5 -> 2	Mallak quo Keran
+kahlith_drake_hunter	changed 5 -> 0	Kormar quo Maten
+kahlith_guardian_1	changed 5 -> 3	Darcor quo Narga
+kahlith_guardian_2	changed 5 -> 3	Uurrak quo Narga
+kahlith_guardian_3	changed 5 -> 2	Marmor quo Narga
+kahlith_guardian_4	changed 5 -> 2	Lornor quo Narga
+kahlith_guardian_bank	changed 5 -> 2	Gorhak quo Narga
+kahlith_hunter_1	changed 5 -> 3	Fornek quo Maten
+kahlith_hunter_2	changed 5 -> 2	Vornas quo Maten
+kahlith_hydra_hunter	changed 5 -> 0	Tarfol quo Maten
+kahlith_mystic_1	changed 5 -> 3	Corkat quo Sihar
+kahlith_mystic_2	changed 5 -> 3	Lokraa quo Sihar
+kahlith_mystic_3	changed 5 -> 3	Wengra quo Sihar
+kahlith_mystic_main	changed 5 -> 2	Xorrah quo Sihar
+kahlith_wyrm_hunter	changed 5 -> 0	Garbek quo Maten
+kanel	changed 5 -> 4	Kanel
+kangai_mau	changed 5 -> 3	Kangai Mau
+karam_dungeon_backdoor	changed 5 -> 3	Banisoch
+karam_dungeon_metaldragonguardian	changed 5 -> 2	Hieve
+kebab_seller	changed 5 -> 2	Karim
+kebos_farmer_1	changed 5 -> 3	Keith
+kebos_farming_store	changed 5 -> 2	Allanna
+kebos_seed_merchant	changed 5 -> 2	Amelia (Farming Guild)
+kebos_spear_salesmen	changed 5 -> 3	Leke quo Keran
+keeper_of_keys	changed 5 -> 2	Key Master
+khazard_barman	changed 5 -> 6	Khazard Barman
+kilron	changed 5 -> 2	Kilron
+king_arthur	changed 5 -> 2	King Arthur
+king_bolren	changed 5 -> 3	King Bolren
+king_roald	changed 5 -> 3	King Roald
+kiyahtla	changed 5 -> 3	Kiyahtla
+klarense	changed 5 -> 3	Klarense
+kortan	changed 5 -> 0	Kortan
+kourend_entrance_bartender	changed 5 -> 4	Bast
+kourend_protester	changed 5 -> 6	Protester
+kourend_royal_guard_male	changed 5 -> 0	Royal Guard
+kourend_statue_architect	changed 5 -> 4	Hosa
+kourend_wayfarer1	changed 5 -> 4	Reshi
+kourend_wayfarer2	changed 5 -> 4	Thomdril
+kourend_wayfarer3	changed 5 -> 4	Kendall
+kr_court_house_guard_01	changed 5 -> 8	Guard (courthouse)
+kr_court_prosecutor	changed 5 -> 4	Prosecutor
+kr_keep_guard_hair	changed 5 -> 4	Guard (King's Ransom)
+kr_multi_king_arthur	changed 5 -> 2	King Arthur
+kr_multi_merlin_jail	changed 5 -> 4	Merlin
+kr_multi_murderer	changed 5 -> 3	Anna
+kr_squire	changed 5 -> 3	Squire (Camelot)
+kragen	changed 5 -> 6	Kragen
+kw_duck_guy	changed 5 -> 4	Duck (Kourend Woodland)
+kw_red_guy	changed 5 -> 4	Reginald
+kw_yellow_guy	changed 5 -> 4	Roy jr.
+lady_keli	changed 5 -> 4	Lady Keli
+lady_servil	changed 5 -> 3	Lady Servil
+lady_shadum	changed 5 -> 4	Lady Nadezhda Shadum
+ladyofthelake	changed 5 -> 3	The Lady of the Lake
+lake_beggar	changed 5 -> 4	Beggar
+lamb2	changed 5 -> 12	Lamb
+lanscape_finale_shop_npc	changed 5 -> 0	Gary Gilbert
+lasenna_rasputin	changed 5 -> 4	Lasenna Rasputin
+league6_greater_demon_study_01	changed 5 -> 0	Demon scholar
+league_3_sage_multi	changed 5 -> 3	The Sage (Shattered Relics League)
+league_butler	changed 5 -> 6	Demon butler
+league_navigator	changed 5 -> 0	League Navigator
+leela	changed 5 -> 3	Leela
+lesabre_mort_diary	changed 5 -> 4	Le-sabrè
+lesser_fanatic_diary	changed 5 -> 4	Lesser Fanatic
+leviathan_buff_npc	changed 5 -> 0	Abyssal pathfinder
+lizardman_cave_guard	changed 5 -> 3	Captain Cleive
+lord_cadarn	changed 5 -> 4	Lord Baxtorian Cadarn
+lord_daquarius	changed 5 -> 3	Lord Daquarius
+lord_iorwerth_new	changed 5 -> 4	Lord Iestin Iorwerth
+lord_jovkai	changed 5 -> 4	Lord Alexei Jovkai
+lord_myrmel	changed 5 -> 4	Lord Mischa Myrmel
+lost_tribe_guide	changed 5 -> 4	Kazgar
+lost_tribe_mistag	changed 5 -> 4	Mistag
+lost_tribe_sigmund_ham	changed 5 -> 9	Sigmund
+lotg_dipflip	changed 5 -> 3	Dipflip
+lotg_goblin_guard1	changed 5 -> 3	Goblin guard (Land of the Goblins)
+lotg_goblin_guard_blue	changed 5 -> 2	Guard (Goblin)
+lotg_goblin_guard_purple	changed 5 -> 2	Guard (Goblin)
+lotg_goblin_guard_yellow	changed 5 -> 2	Guard (Goblin)
+lotg_goblin_high_priest	changed 5 -> 2	High Priest Bighead
+lotg_goblin_preacher	changed 5 -> 2	Preacher
+lotg_goblin_priest_black	changed 5 -> 4	Priest (Goblin)
+lotg_goblin_priest_blue	changed 5 -> 4	Priest (Goblin)
+lotg_goblin_priest_purple	changed 5 -> 4	Priest (Goblin)
+lotg_goblin_priest_yellow	changed 5 -> 4	Priest (Goblin)
+louie_legs	changed 5 -> 2	Louie Legs
+lova_tinker	changed 5 -> 3	Old dwarf
+lovakengj_bartender	changed 5 -> 0	Fuggy
+lovakengj_blast_hopperguard	changed 5 -> 0	Operator
+lovakengj_blast_oreguard	changed 5 -> 0	Operator
+lovakengj_charcoal_keeper	changed 5 -> 6	Smoggy
+lovakengj_drunkard_boss	changed 5 -> 4	Miner (The Deeper Lode)
+lovakengj_mine_supervisor_1	changed 5 -> 20	Mine supervisor
+lovakengj_minecart_arceuus	changed 5 -> 3	Loinur
+lovakengj_minecart_farming_guild	changed 5 -> 3	Ferain
+lovakengj_minecart_hosidius	changed 5 -> 4	Traxi
+lovakengj_minecart_kingstown	changed 5 -> 3	Hordal
+lovakengj_minecart_kourend_woodland	changed 5 -> 3	Buneir
+lovakengj_minecart_lovakengj	changed 5 -> 3	Miriam
+lovakengj_minecart_piscarilius	changed 5 -> 3	Raeli
+lovakengj_minecart_quidamortem	changed 5 -> 3	Stuliette
+lovakengj_minecart_shayzien	changed 5 -> 3	Mogrim
+lovakengj_minecart_shayzien_wall	changed 5 -> 3	Hatna
+lovakengj_minecart_tithe_farm	changed 5 -> 3	Elnes
+lovakengj_sulphur_keeper	changed 5 -> 3	Toothy
+lovakengj_thirus_pre_diary	changed 5 -> 0	Thirus
+lowe	changed 5 -> 3	Lowe
+lunar_fremennik_pirate	changed 5 -> 3	Lokar Searunner
+lunar_moonclan_baba_yaga	changed 5 -> 2	Baba Yaga
+lunar_moonclan_monk1	changed 5 -> 3	Pauline Polaris
+lunar_moonclan_monk3	changed 5 -> 4	Melana Moonlander
+lunar_moonclan_monk5	changed 5 -> 3	Rimae Sirsalis
+lunar_moonclan_monk_watering	changed 5 -> 8	Bouquet Mac Hyacinth
+lunar_oneiromancer	changed 5 -> 4	Oneiromancer
+lunar_pirate_cabin_boy	changed 5 -> 4	Cabin boy
+lunar_pirate_captain	changed 5 -> 4	Captain Bentley
+lunar_pirate_cook	changed 5 -> 4	'Beefy' Burns
+lunar_pirate_first_mate	changed 5 -> 4	First mate 'Davey-boy'
+lunar_pirate_generic_pirate_1	changed 5 -> 4	'Picarron' Pete
+lunar_pirate_generic_pirate_10	changed 5 -> 4	'Sticky' Sanders
+lunar_pirate_generic_pirate_3	changed 5 -> 4	Tommy 2-times
+lunar_pirate_generic_pirate_4	changed 5 -> 4	Murky Pat
+lunar_pirate_generic_pirate_5	changed 5 -> 4	Jack Sails
+lunar_pirate_generic_pirate_6	changed 5 -> 4	'Betty' B.Boppin
+lunar_pirate_generic_pirate_8	changed 5 -> 4	Jenny Blade
+lunar_pirate_lookout	changed 5 -> 2	'Eagle-eye' Shultz
+lunar_pirate_navigator_multi	changed 5 -> 3	'Birds-Eye' Jack
+lyra	changed 5 -> 3	Lyra
+macaroni_penguin	changed 5 -> 3	Macaroni Penguin
+macro_evil_bob_female_servant	changed 5 -> 4	Servant (ScapeRune)
+macro_pirate	changed 5 -> 3	Cap'n Hand
+mad_skavid	changed 5 -> 4	Mad skavid
+magic_carpet_seller1	changed 5 -> 4	Rug Merchant
+magic_carpet_seller2	changed 5 -> 4	Rug Merchant
+magic_carpet_seller3	changed 5 -> 4	Rug Merchant
+magic_carpet_seller6	changed 5 -> 0	Rug Merchant
+magic_store_owner	changed 5 -> 6	Wizard Akutha
+magic_store_owner2	changed 5 -> 6	Wizard Sinina
+magictraining_guard_encha	changed 5 -> 0	Enchantment Guardian
+magictraining_guard_entrance	changed 5 -> 6	Entrance Guardian
+magictraining_guard_rewards	changed 5 -> 3	Rewards Guardian (Mage Training Arena)
+makeover_mage	changed 5 -> 4	Makeover Mage
+makeover_mage_frog	changed 5 -> 3	Frog (Makeover Mage)
+makinghistory_blanin	changed 5 -> 4	Blanin
+makinghistory_droalak_multi	changed 5 -> 3	Droalak
+makinghistory_melina_multi	changed 5 -> 4	Melina
+maris	changed 5 -> 0	Maris
+martha_rehnison	changed 5 -> 4	Martha Rehnison
+martin_the_master_farmer	changed 5 -> 4	Martin the Master Gardener
+master_crafter	changed 5 -> 10	Master Crafter
+max_boulder	changed 5 -> 0	Boulder (Mac)
+maz	changed 5 -> 4	Maz
+mba_mudfoot_ruined_building	changed 5 -> 0	Mudfoot
+mcgruborforester	changed 5 -> 4	Forester (McGrubor's Wood)
+mdaughter_goat	changed 5 -> 4	Mountain Goat (Mountain Camp)
+mdaughter_hamal	changed 5 -> 4	Hamal the Chieftain
+mdaughter_jokul	changed 5 -> 4	Jokul
+mdaughter_ragnar	changed 5 -> 2	Ragnar
+mdaughter_rockslide_guard	changed 5 -> 2	Guard (Mountain Camp)
+mdaughter_svidi	changed 5 -> 15	Svidi
+menaphos_faaid	changed 5 -> 4	Faaid
+merchant_pies	changed 5 -> 6	Romily Weaklax
+merlin2	changed 5 -> 4	Merlin
+metarialus	changed 5 -> 4	Metarialus
+mguild_amethystminer	changed 5 -> 3	Utrec
+mguild_capeseller	changed 5 -> 3	Gadrin
+mguild_dwarf1	changed 5 -> 4	Dwarf (Mining Guild)
+mguild_guard1	changed 5 -> 2	Dwarf (Mining Guild)
+mguild_guard2	changed 5 -> 2	Dwarf (Mining Guild)
+mguild_oreseller	changed 5 -> 4	Hendor
+mguild_pickaxeseller	changed 5 -> 3	Yarsul
+mguild_rewardseller	changed 5 -> 3	Belona
+milli	changed 5 -> 2	Milli Rehnison
+mining_cart_driver	changed 5 -> 3	Mine cart driver
+mining_slave_male	changed 5 -> 0	Male slave
+misc_advisor_ghrim	changed 5 -> 2	Advisor Ghrim
+misc_banker	changed 5 -> 2	Banker (Etceteria)
+misc_etc_carpenter	changed 5 -> 2	Carpenter Kjallak
+misc_etc_farmer	changed 5 -> 2	Farmer Fromund
+misc_etc_man_1	changed 5 -> 4	Arnor
+misc_etc_man_2	changed 5 -> 3	Haming
+misc_etc_man_3	changed 5 -> 4	Moldof
+misc_etc_woman_1	changed 5 -> 4	Helga
+misc_etc_woman_2	changed 5 -> 3	Matilda
+misc_farmer	changed 5 -> 4	Farmer (Miscellania)
+misc_fisherman	changed 5 -> 2	Fisherman Frodi
+misc_flowergirl	changed 5 -> 6	Flower Girl
+misc_gardener	changed 5 -> 2	Gardener Gunnhild
+misc_king_vargas	changed 5 -> 3	King Vargas
+misc_lumberjack	changed 5 -> 2	Lumberjack Leif
+misc_miner	changed 5 -> 3	Miner Magnus
+misc_prince_brand	changed 5 -> 4	Prince Brand
+misc_princess_astrid	changed 5 -> 4	Princess Astrid
+misc_queen_sigrid	changed 5 -> 3	Queen Sigrid
+misc_smithy	changed 5 -> 3	Derrik
+misdrievus_shadum	changed 5 -> 4	Misdrievus Shadum
+mistmyst_abigale	changed 5 -> 3	Abigale
+mistmyst_mandy_post	changed 5 -> 0	Mandy
+mistmyst_sid_woozy	changed 5 -> 4	Sid
+mistrock_banker_1	changed 5 -> 0	Banker (Mistrock)
+mistrock_mining_store	changed 5 -> 0	Necto
+mistrock_shield_store	changed 5 -> 3	Ichta
+mistrock_worker_m_1	changed 5 -> 0	Worker (Mistrock)
+mm2_carado_postboss_multi	changed 5 -> 0	Carado
+mm2_javelinstoreowner	changed 5 -> 3	Oobapohk
+mm2_lumo_breach_multi	changed 5 -> 0	Lumo
+mm2_monkey_banker	changed 5 -> 3	Jumaane
+mm2_zooknock_postboss_multi	changed 5 -> 4	Zooknock
+mm_aberab	changed 5 -> 6	Aberab
+mm_bunkdo_final_battle	changed 5 -> 0	Bunkdo
+mm_bunkwicket	changed 5 -> 0	Bunkwicket
+mm_bunkwicket_gs	changed 5 -> 0	Bunkwicket
+mm_carado_final_battle	changed 5 -> 0	Carado
+mm_caranock	changed 5 -> 3	G.L.O. Caranock
+mm_daga	changed 5 -> 3	Daga
+mm_dugopul	changed 5 -> 4	Dugopul
+mm_duke_noncombat	changed 5 -> 4	Duke (monkey)
+mm_elder_guard_1	changed 5 -> 3	Elder Guard
+mm_garkor	changed 5 -> 0	Garkor
+mm_garkor_gs	changed 5 -> 0	Garkor
+mm_hafuba	changed 5 -> 3	Hafuba
+mm_ifaba	changed 5 -> 4	Ifaba
+mm_karam	changed 5 -> 4	Karam
+mm_kruk_multi	changed 5 -> 4	Kruk
+mm_lab_supervisor	changed 5 -> 3	Supervisor Lalo
+mm_lab_tech_01	changed 5 -> 3	Meztlan
+mm_lab_tech_02	changed 5 -> 0	Clanila
+mm_lab_tech_04	changed 5 -> 3	Juatil
+mm_lab_tech_05	changed 5 -> 2	Alaxxi
+mm_lab_tech_06	changed 5 -> 3	Kali
+mm_lumdo	changed 5 -> 0	Lumdo
+mm_lumo_final_battle	changed 5 -> 0	Lumo
+mm_monkey_child	changed 5 -> 4	Monkey Child
+mm_monkey_minder	changed 5 -> 7	Monkey minder
+mm_monkeys_uncle	changed 5 -> 4	The Monkey's Uncle
+mm_murowoi	changed 5 -> 3	Muruwoi
+mm_sleeping_monkey_guard	changed 5 -> 2	Sleeping Monkey
+mm_trefaji	changed 5 -> 6	Trefaji
+mm_tutab	changed 5 -> 3	Tutab
+mm_uwogo	changed 5 -> 3	Uwogo
+mm_waymottin	changed 5 -> 0	Waymottin
+mm_waymottin_gs	changed 5 -> 0	Waymottin
+mm_zooknock	changed 5 -> 4	Zooknock
+molch_altar_shaman	changed 5 -> 2	Ket'sal K'uk
+molch_city_shaman	changed 5 -> 3	Ek'ans Chan
+molch_lova_engineer	changed 5 -> 0	Lovakengj Engineer
+molch_shay_bowmen_1	changed 5 -> 0	Ranger (Shayzien)
+molch_shay_general	changed 5 -> 2	General Vir
+molch_shay_nurse	changed 5 -> 4	Nurse Emma Gentsy
+molch_shay_spearmen_1	changed 5 -> 0	Soldier (Battlefront)
+molch_shay_spearmen_2	changed 5 -> 0	Doyen
+molch_shay_swordsmen_1	changed 5 -> 0	Soldier (Battlefront)
+molch_shay_swordsmen_2	changed 5 -> 0	Doyen
+molch_shay_wounded_1	changed 5 -> 4	Wounded soldier (Battlefront)
+monkadventurerpg	changed 5 -> 4	Monk (Lost City)
+mordan_nikazsi	changed 5 -> 4	Mordan Nikazsi
+morgan	changed 5 -> 3	Morgan
+morgan_le_faye	changed 5 -> 6	Morgan Le Faye
+morris	changed 5 -> 2	Morris
+mort_myre_gate_guard	changed 5 -> 2	Ulizius
+mort_nightshade	changed 5 -> 4	Mort Nightshade
+mortina_daubenton	changed 5 -> 4	Mortina Daubenton
+mosol_rei_multi	changed 5 -> 3	Mosol Rei
+motherlode_guard	changed 5 -> 3	Guard (Motherlode Mine)
+motherlode_mguild_guard	changed 5 -> 4	Dwarf (Motherlode Mine)
+motherlode_miner_1	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_miner_10	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_miner_12	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_miner_2	changed 5 -> 4	Runite Minor
+motherlode_miner_3	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_miner_4	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_miner_5	changed 5 -> 0	Miner (Motherlode Mine)
+motherlode_mother	changed 5 -> 0	Mercy
+motherlode_percy	changed 5 -> 3	Prospector Percy
+mourner_armed	changed 5 -> 0	Mourner (Biohazard)
+mourner_elena_guard	changed 5 -> 0	Mourner (Plague City)
+mourner_hideout_gnome	changed 5 -> 4	Gnome (Mourner Headquarters)
+mournerstew1	changed 5 -> 0	Mourner (Biohazard)
+mourning_elf_bankerm	changed 5 -> 2	Banker (Lletya)
+mourning_elven_cook	changed 5 -> 3	Gethin
+mourning_stores_man	changed 5 -> 4	Eudav
+mourning_town_elf_1	changed 5 -> 4	Goreu
+mourning_town_elf_3	changed 5 -> 3	Arvel
+multi_skippy	changed 5 -> 3	Skippy
+murder_mystery_guarddog	changed 5 -> 2	Sinclair Guard dog
+murderguard	changed 5 -> 3	Guard (Sinclair Mansion)
+murphy	changed 5 -> 3	Murphy
+my2arm_dontknowwhat_throneroom	changed 5 -> 3	Don't Know What
+my2arm_mother_multi_standing	changed 5 -> 3	Mother
+my2arm_mushroom_throneroom	changed 5 -> 0	Odd Mushroom
+my2arm_sentry_boulder_background	changed 5 -> 4	Boulder
+my2arm_sentry_butterfly_fakespectator	changed 5 -> 2	Butterfly (troll)
+my2arm_sentry_driftwood_background	changed 5 -> 3	Driftwood
+my2arm_sentry_goatpoo_background	changed 5 -> 3	Goat Poo
+my2arm_sentry_icicle_background	changed 5 -> 2	Icicle
+my2arm_sentry_oddstone_fakespectator	changed 5 -> 3	Odd Stone
+my2arm_sentry_pebble_background	changed 5 -> 3	Pebble
+my2arm_sentry_root_background	changed 5 -> 3	Root
+my2arm_sentry_squirrel_fakespectator	changed 5 -> 2	Squirrel (troll)
+my2arm_sentry_yellowsnow_background	changed 5 -> 2	Yellow Snow
+my2arm_snowflake_outside	changed 5 -> 1	Snowflake
+myarm_barnaby	changed 5 -> 6	Captain Barnaby
+myarm_fixed	changed 5 -> 3	My Arm
+myarm_leprechaun	changed 5 -> 2	Tool Leprechaun (Larry)
+myarm_multi_walk0	changed 5 -> 3	My Arm
+myarm_troll_deaddwarf_multi	changed 5 -> 0	Drunken Dwarf's Leg
+myq3_aeonisig_roalds_advisor	changed 5 -> 3	Aeonisig Raispher
+myq3_black_market_trader	changed 5 -> 4	Trader Sven
+myq3_citizen_male_old_1	changed 5 -> 0	Meiyerditch citizen
+myq3_multi_sarius_castle	changed 5 -> 0	Sarius Guile
+myq4_andiess	changed 5 -> 0	Andiess Juip
+myq4_flaygian	changed 5 -> 4	Flaygian Screwte
+myq4_harpert	changed 5 -> 4	Harpert
+myq4_kael	changed 5 -> 0	Kael Forshaw
+myq4_mekritus	changed 5 -> 4	Mekritus A'hara
+myq4_noble_1	changed 5 -> 4	Vyrelord
+myq4_noble_2	changed 5 -> 4	Vyrelady
+myq5_slepe_jester	changed 5 -> 0	Hameln the Jester
+myq5_slepe_thief	changed 5 -> 0	Hanchen the Hound
+myq6_lab_slave_1	changed 5 -> 7	Slave (The Blood Moon Rises)
+myreque_pt3_miner1	changed 5 -> 4	Meiyerditch miner
+myths_guild_dog	changed 5 -> 15	Dog (Myths' Guild)
+myths_guild_dungeon_guard	changed 5 -> 2	Ponts the Bridgemaster
+myths_guild_frem	changed 5 -> 3	Freja
+myths_guild_herbalist	changed 5 -> 3	Primula
+myths_guild_hero	changed 5 -> 3	Mysterious Adventurer
+myths_guild_librarian	changed 5 -> 3	Lutwidge
+myths_guild_smith	changed 5 -> 3	Erdan
+myths_guild_trainer	changed 5 -> 3	Ellen
+myths_guild_weapon_seller	changed 5 -> 3	Diana
+nakasa_jovkai	changed 5 -> 4	Nakasa Jovkai
+nasty_nick	changed 5 -> 0	Nasty Nick
+natalidae_shadum	changed 5 -> 4	Natalidae Shadum
+naughtyseabird	changed 5 -> 10	Gull (naughty)
+ned	changed 5 -> 3	Ned
+neferti_the_camel	changed 5 -> 3	Neferti the Camel
+nemus_retreat_bartender	changed 5 -> 0	Bartender (Nemus Retreat)
+nex_story_npc_outer	changed 5 -> 0	Ashuelot Reis
+nightmare_challenge_sister	changed 5 -> 4	Sister Senga
+nightmare_sleepwalker_pre3_canifis	changed 5 -> 4	Sleepwalker
+noctillion_lugosi	changed 5 -> 4	Noctillion Lugosi
+ntk_tarik_nospots	changed 5 -> 4	Tarik
+nulodion	changed 5 -> 4	Nulodion
+nurmof	changed 5 -> 3	Nurmof
+oasis_knight_morgiana	changed 5 -> 3	Morgiana
+oasis_mage_cassim	changed 5 -> 3	Cassim
+oasis_tea_ali	changed 5 -> 3	Ali the Tea Seller
+observatory_professor_multi	changed 5 -> 3	Observatory professor
+observatory_professor_multi2	changed 5 -> 3	Observatory professor
+og	changed 5 -> 4	Og
+ogre_guard	changed 5 -> 0	Ogre guard
+ogre_guard1	changed 5 -> 0	Ogre guard
+ogre_guard2	changed 5 -> 0	Ogre guard
+ogre_guard3	changed 5 -> 0	Ogre guard
+ogre_merchant	changed 5 -> 2	Ogre merchant
+ogre_trader1	changed 5 -> 2	Ogre trader (Dal)
+olaf_camp	changed 5 -> 2	Olaf Hradson
+olaf_volf_multi	changed 5 -> 6	Volf Olafson
+ollie_the_camel	changed 5 -> 6	Ollie the Camel
+omart	changed 5 -> 2	Omart
+oracle	changed 5 -> 4	Oracle
+orbon_priest	changed 5 -> 4	Priest (East Ardougne)
+osb10_post_architect_parent	changed 5 -> 0	Sir Pear Visor
+osman	changed 5 -> 3	Osman,Osman (The man who is not Osman)
+osten	changed 5 -> 3	Osten
+oziach	changed 5 -> 0	Oziach
+pandemonium_fiora	changed 5 -> 2	Fiora
+pandemonium_fishmonger	changed 5 -> 3	Henderson
+pandemonium_preston	changed 5 -> 0	Parleying Preston
+pandemonium_rosalee	changed 5 -> 0	One Eyed Rosalee
+panning_guide	changed 5 -> 6	Panning guide
+partyroom_barmaid	changed 5 -> 4	Megan
+partyroom_barmaid2	changed 5 -> 4	Lucy
+partyroom_knight	changed 5 -> 3	Knight (Falador Party Room)
+partyroom_pete	changed 5 -> 4	Party Pete
+peksa	changed 5 -> 3	Peksa
+peng_agility_crushcourse_crushblock01_npc	changed 5 -> 0	Crusher (Penguin Agility Course)
+peng_agility_instructor	changed 5 -> 4	Agility Instructor
+peng_larry_ice	changed 5 -> 0	Larry
+peng_larry_rell	changed 5 -> 0	Larry
+peng_larry_zoo	changed 5 -> 0	Larry
+peng_multi_kgp	changed 5 -> 3	KGP Agent
+peng_ping	changed 5 -> 3	Ping
+peng_pong	changed 5 -> 3	Pong
+peng_zoo	changed 5 -> 4	Penguin (Cold War)
+pest_squire_rangeshop	changed 5 -> 3	Squire (Void Knights ranged shop)
+pest_squire_refunds	changed 5 -> 3	Dodgy Squire
+pest_squire_runeshop	changed 5 -> 2	Squire (Void Knights magic shop)
+pest_squire_ship_portsarim	changed 5 -> 4	Squire (Void Knights)
+pest_squire_storemaster	changed 5 -> 3	Squire (Void Knights general store)
+pest_voidknight_1	changed 5 -> 0	Void Knight
+pest_voidknight_elite	changed 5 -> 2	Elite Void Knight
+pestlemortar_crusher	changed 5 -> 1	Wesley
+pet_insurance_broker	changed 5 -> 0	Probita
+phileas_rimor	changed 5 -> 4	Phileas Rimor
+philipe_carnillean	changed 5 -> 2	Philipe Carnillean
+phillipa	changed 5 -> 4	Phillipa
+philop	changed 5 -> 4	Philop
+pierre_the_family_dog_handler	changed 5 -> 4	Pierre
+pillory_tramp_thrower_seers	changed 5 -> 3	Tramp (pillory)
+pillory_tramp_thrower_yanille	changed 5 -> 3	Tramp (pillory)
+pilot_al_kharid	changed 5 -> 4	Captain Dalbur
+pilot_apeatoll	changed 5 -> 3	Captain Shoracks
+pilot_digsite	changed 5 -> 0	Captain Errdo
+pilot_grand_tree	changed 5 -> 0	Captain Errdo
+pilot_karamja	changed 5 -> 2	Captain Klemfoodle
+pilot_white_wolf	changed 5 -> 2	Captain Bleemadge
+pipistrelle_draynar	changed 5 -> 4	Pipistrelle Draynar
+piscarilius_banker_1	changed 5 -> 3	Banker (Port Piscarilius)
+piscarilius_captain_khaled_multi	changed 5 -> 4	Captain Khaled
+piscarilius_dockmaster	changed 5 -> 6	Dockmaster
+piscarilius_dockworker_repair	changed 5 -> 0	Dock worker
+piscarilius_fish_trader	changed 5 -> 0	Frankie
+piscarilius_fisherman	changed 5 -> 4	Fisherman (Port Piscarilius)
+piscarilius_fishing_supplies_trader	changed 5 -> 0	Tynan
+piscarilius_generalstore_keeper	changed 5 -> 0	Leenz
+piscarilius_grub_hunter	changed 5 -> 0	Nicholas
+piscarilius_patrolman_nw_1	changed 5 -> 0	Patrolman
+piscarilius_poor_citizen	changed 5 -> 0	Poor looking man
+piscarilius_poor_citizen_2	changed 5 -> 0	Poor looking man
+piscarilius_poor_citizen_female	changed 5 -> 0	Poor looking woman
+piscarilius_poor_citizen_female_2	changed 5 -> 0	Poor looking woman
+piscarilius_poor_citizen_female_3	changed 5 -> 0	Poor looking woman
+piscquest_citizen	changed 5 -> 4	Robert O'Reilly
+piscquest_official	changed 5 -> 4	Tomas Lawry
+piscquest_queen	changed 5 -> 0	Lady Shauna Piscarilius
+pmod_town_crier_east_ardoyne	changed 5 -> 4	Town Crier
+pmod_town_crier_falador	changed 5 -> 6	Town Crier
+pmod_town_crier_seers	changed 5 -> 4	Town Crier
+pmod_town_crier_varrock	changed 5 -> 4	Town Crier
+pmod_town_crier_zeah	changed 5 -> 4	Town Crier
+pmoon_jessica	changed 5 -> 3	Jessamine
+poh_garden_supplier	changed 5 -> 3	Garden supplier
+poh_stonemason	changed 5 -> 4	Stonemason
+poison_salesman	changed 5 -> 4	Poison Salesman
+port_roberts_bartender	changed 5 -> 0	Bartender (The Rolling Tide)
+port_roberts_campbell	changed 5 -> 0	Captain Campbell
+port_roberts_cannonball_trader	changed 5 -> 0	Iron Bill
+port_roberts_fish_trader	changed 5 -> 1	Gregory
+port_roberts_fur_trader	changed 5 -> 2	Perdie
+port_roberts_gem_trader	changed 5 -> 2	Eleanor
+port_roberts_gerardus	changed 5 -> 0	Gerardus
+port_roberts_jail_guard	changed 5 -> 0	Jail Guard (Port Roberts)
+port_roberts_madison	changed 5 -> 0	Madison
+port_roberts_netmaster_kellan	changed 5 -> 0	Netmaster Kellan
+port_roberts_ore_trader	changed 5 -> 2	Delf
+port_roberts_shopkeeper	changed 5 -> 0	Shopkeeper (Port Roberts)
+port_roberts_silk_trader	changed 5 -> 2	Doria
+port_roberts_silver_trader	changed 5 -> 2	Amos
+port_roberts_spice_trader	changed 5 -> 2	Samir
+port_roberts_veg_trader	changed 5 -> 2	Marla (Port Roberts)
+port_task_master_pandemonium	changed 5 -> 0	Port master
+port_task_master_port_sarim	changed 5 -> 0	Port master
+pride22_gilbert	changed 5 -> 3	Gilbert
+priestperiltrappedmonk2	changed 5 -> 3	Drezel
+prif_acorn_trader	changed 5 -> 4	Pennant
+prif_agility	changed 5 -> 4	Ystwyth
+prif_armourstore	changed 5 -> 0	Aneirin
+prif_bartender	changed 5 -> 0	Eira
+prif_citizen_amrod	changed 5 -> 4	Amrod
+prif_citizen_anaire	changed 5 -> 4	Anaire
+prif_citizen_aranwe	changed 5 -> 4	Aranwe
+prif_citizen_aredhel	changed 5 -> 4	Aredhel
+prif_citizen_caranthir	changed 5 -> 4	Caranthir
+prif_citizen_celebrian	changed 5 -> 4	Celebrian
+prif_citizen_celegorm	changed 5 -> 4	Celegorm
+prif_citizen_cirdan	changed 5 -> 4	Cirdan
+prif_citizen_curufin	changed 5 -> 4	Curufin
+prif_citizen_earwen	changed 5 -> 4	Earwen
+prif_citizen_edrahil	changed 5 -> 4	Edrahil
+prif_citizen_elenwe	changed 5 -> 4	Elenwe
+prif_citizen_elladan	changed 5 -> 4	Elladan
+prif_citizen_enel	changed 5 -> 4	Enel
+prif_citizen_enelye	changed 5 -> 4	Enelye
+prif_citizen_enerdhil	changed 5 -> 4	Enerdhil
+prif_citizen_erestor	changed 5 -> 4	Erestor
+prif_citizen_feanor	changed 5 -> 4	Feanor
+prif_citizen_findis	changed 5 -> 4	Findis
+prif_citizen_finduilas	changed 5 -> 4	Finduilas
+prif_citizen_fingolfin	changed 5 -> 4	Fingolfin
+prif_citizen_fingon	changed 5 -> 4	Fingon
+prif_citizen_galathil	changed 5 -> 4	Galathil
+prif_citizen_gelmir	changed 5 -> 4	Gelmir
+prif_citizen_glorfindel	changed 5 -> 4	Glorfindel
+prif_citizen_guilin	changed 5 -> 4	Guilin
+prif_citizen_hendor	changed 5 -> 4	Hendor (elf)
+prif_citizen_idril	changed 5 -> 4	Idril
+prif_citizen_imin	changed 5 -> 4	Imin
+prif_citizen_iminye	changed 5 -> 4	Iminye
+prif_citizen_indis	changed 5 -> 4	Indis
+prif_citizen_ingwe	changed 5 -> 4	Ingwe
+prif_citizen_ingwion	changed 5 -> 4	Ingwion
+prif_citizen_lenwe	changed 5 -> 4	Lenwe
+prif_citizen_lindir	changed 5 -> 4	Lindir
+prif_citizen_maeglin	changed 5 -> 4	Maeglin
+prif_citizen_mahtan	changed 5 -> 4	Mahtan
+prif_citizen_miriel	changed 5 -> 4	Miriel
+prif_citizen_mithrellas	changed 5 -> 4	Mithrellas
+prif_citizen_nellas	changed 5 -> 4	Nellas
+prif_citizen_nerdanel	changed 5 -> 4	Nerdanel
+prif_citizen_nimloth	changed 5 -> 4	Nimloth
+prif_citizen_oropher	changed 5 -> 4	Oropher
+prif_citizen_orophin	changed 5 -> 4	Orophin
+prif_citizen_saeros	changed 5 -> 4	Saeros
+prif_citizen_salgant	changed 5 -> 4	Salgant
+prif_citizen_tatie	changed 5 -> 4	Tatie
+prif_citizen_thingol	changed 5 -> 4	Thingol
+prif_citizen_turgon	changed 5 -> 4	Turgon
+prif_citizen_vaire	changed 5 -> 4	Vaire
+prif_city_guard_multi	changed 5 -> 0	Guard (Prifddinas gatekeeper)
+prif_dyestore	changed 5 -> 0	Guinevere
+prif_ed	changed 5 -> 4	Ed
+prif_estate_agent	changed 5 -> 4	Alwyn
+prif_farmingstore	changed 5 -> 0	Branwen
+prif_foodstore	changed 5 -> 0	Derwen (elf)
+prif_gardener	changed 5 -> 4	Oswallt
+prif_gee	changed 5 -> 4	Bear Cub (Prifddinas)
+prif_gem	changed 5 -> 4	Glenda
+prif_generalstore	changed 5 -> 0	Gwallter
+prif_gladiator1	changed 5 -> 4	Gladiator
+prif_herbstore	changed 5 -> 0	Llio
+prif_lliann	changed 5 -> 0	Lliann
+prif_macestore	changed 5 -> 0	Iwan
+prif_miningstore	changed 5 -> 4	Gwyn
+prif_priest	changed 5 -> 4	Crefydd
+prif_rangestore	changed 5 -> 0	Sian
+prif_raven	changed 5 -> 4	Raven
+prif_runestore	changed 5 -> 0	Efa
+prif_ry	changed 5 -> 4	Crab (Prifddinas)
+prif_sawmill_operator	changed 5 -> 4	Sawmill Operator (Prifddinas)
+prif_seamstress	changed 5 -> 0	Nia
+prif_silk	changed 5 -> 4	Anwen
+prif_silver	changed 5 -> 4	Osian
+prif_singer1_multi	changed 5 -> 4	Reese
+prif_singer2_multi	changed 5 -> 4	Conwenna
+prif_slippers	changed 5 -> 1	Slippers
+prif_spectator1	changed 5 -> 4	Rhyfel
+prif_spectator10	changed 5 -> 4	Saeth
+prif_spectator2	changed 5 -> 4	Gwyl
+prif_spectator3	changed 5 -> 4	Enilly
+prif_spectator4	changed 5 -> 4	Ffoni
+prif_spectator5	changed 5 -> 4	Ymladd
+prif_spectator6	changed 5 -> 4	Sadwrn
+prif_spectator7	changed 5 -> 4	Diol
+prif_spectator8	changed 5 -> 4	Ysbeid
+prif_spectator9	changed 5 -> 4	Cleddyf
+prif_spice	changed 5 -> 4	Caerwyn
+prif_staffstore	changed 5 -> 0	Elgan
+prif_surma	changed 5 -> 1	Surma
+prif_tide	changed 5 -> 4	Tide
+prif_weaponstore	changed 5 -> 0	Celyn
+prif_west	changed 5 -> 4	Red Panda
+professor_oddenstein	changed 5 -> 4	Professor Oddenstein
+pub_mistrock	changed 5 -> 0	Bartender (Stick Your Ore Inn)
+qip_digsite_digworkman_03	changed 5 -> 0	Digsite workman
+qip_digsite_digworkman_04	changed 5 -> 0	Digsite workman
+qip_obs_proffesors_assistant	changed 5 -> 3	Observatory assistant
+qip_watchtower_wizard_02	changed 5 -> 4	Wizard (Watchtower)
+qip_watchtower_wizard_03	changed 5 -> 4	Wizard (Watchtower)
+qip_watchtower_wizard_04	changed 5 -> 4	Wizard (Watchtower)
+queen_ellamaria	changed 5 -> 3	Queen Ellamaria
+quetzacalli_bartender	changed 5 -> 0	Bartender (The Windbreaker)
+quetzacalli_dwarf_worker	changed 5 -> 0	Worker (The Windbreaker)
+quetzacalli_general_store	changed 5 -> 0	Shopkeeper (Quetzacalli Gorge)
+quetzacalli_mountain_guide_auburnvale	changed 5 -> 4	Mountain Guide (Auburn Valley)
+quetzacalli_pilgrim	changed 5 -> 0	Pilgrim
+radimus_erkle_hut	changed 5 -> 3	Radimus Erkle
+rag3_stalker	changed 5 -> 0	Horrifying Creature
+rag_odd_old_man	changed 5 -> 2	Odd Old Man
+rag_wine_merchant	changed 5 -> 3	Fortunato
+raidquest_library_archive_guardian	changed 5 -> 4	Archeio
+raidquest_library_historian	changed 5 -> 4	Istoria
+raidquest_library_traphunter	changed 5 -> 4	Pagida
+raids_temple_captain	changed 5 -> 4	Captain Rimor
+raids_temple_duffy	changed 5 -> 4	Historian Duffy
+raids_temple_gnosi	changed 5 -> 3	Gnosi
+raids_temple_historian	changed 5 -> 4	Natural Historian (Mount Quidamortem)
+raids_xerician_priest	changed 5 -> 4	Swamp Priest
+rainforest_troupe_singer_1	changed 5 -> 4	Bard
+ramble_priest	changed 5 -> 4	Hiylik Myna
+ranael	changed 5 -> 4	Ranael
+ranging_advisor1	changed 5 -> 3	Tower Advisor
+ranging_guild_armour_salesman	changed 5 -> 0	Armour salesman
+ranging_guild_bow_salesman	changed 5 -> 4	Bow and Arrow salesman
+ranging_guild_competition_judge	changed 5 -> 4	Competition Judge
+ranging_guild_doorman	changed 5 -> 1	Ranging Guild Doorman
+ranging_guild_leatherworker	changed 5 -> 4	Leatherworker
+ranging_guild_shield_master	changed 5 -> 4	Shield master
+ranging_guild_ticket_exchange	changed 5 -> 4	Ticket Merchant
+ranging_guild_tribal_salesman	changed 5 -> 4	Tribal Weapon Salesman
+rantz	changed 5 -> 4	Rantz
+rat_boss_biologist	changed 5 -> 2	Historian Aldo
+ratcatcher_staticguard	changed 5 -> 0	Guard (Ratcatchers)
+razmire_keelgan_afflicted	changed 5 -> 4	Razmire Keelgan
+rc_zmi_banker	changed 5 -> 0	Eniola
+rc_zmi_chaosmonk	changed 5 -> 4	Mage of Zamorak (Ourania)
+rcu_zammy_mage2	changed 5 -> 4	Dark Mage (Abyss)
+rd_observer_room_1	changed 5 -> 4	Sir Spishyus
+rd_observer_room_2	changed 5 -> 4	Lady Table
+rd_observer_room_3	changed 5 -> 4	Sir Kuam Ferentse
+rd_observer_room_4	changed 5 -> 4	Sir Tinley
+rd_observer_room_5	changed 5 -> 4	Sir Ren Itchood
+rd_observer_room_6	changed 5 -> 4	Miss Cheevers
+rd_teleporter_guy	changed 5 -> 3	Sir Tiffy Cashien
+red_rock_captain	changed 5 -> 2	Captain Maclean
+red_rock_head_engineer	changed 5 -> 0	Chief Engineer Greyson
+regicide_evil_elf2	changed 5 -> 4	Morvran
+regicide_general_hining	changed 5 -> 4	General Hining
+regicide_good_elf3	changed 5 -> 4	Arianwyn
+regicidegeneralshopkeeper	changed 5 -> 2	Quartermaster
+reldo	changed 5 -> 3	Reldo
+remsai	changed 5 -> 4	Remsai
+remus_kaninus	changed 5 -> 4	Remus Kaninus
+risingsun_barmaid	changed 5 -> 3	Emily
+risingsun_barmaid2	changed 5 -> 4	Kaylee
+risingsun_barmaid3	changed 5 -> 4	Tina
+roguesden_trader	changed 5 -> 3	Martin Thwait
+romeo_juliet_pew_sleeping_man	changed 5 -> 3	Jeremy Clerksin
+romeo_juliet_pew_sleeping_woman	changed 5 -> 3	Martina Scorsby
+rommik	changed 5 -> 4	Rommik
+rooftops_bigredjapan	changed 5 -> 0	BigRedJapan
+route_cyreg_paddlehorn	changed 5 -> 3	Cyreg Paddlehorn
+route_harold_evans	changed 5 -> 0	Harold Evans
+route_polmafi_ferdygris_parent	changed 5 -> 4	Polmafi Ferdygris
+route_radigad_ponfit_parent	changed 5 -> 4	Radigad Ponfit
+route_veliaf_hurtz	changed 5 -> 2	Veliaf Hurtz
+roving_bowyer	changed 5 -> 0	Islwyn
+roving_female_woodelf_temp	changed 5 -> 0	Eluned
+roving_golrie	changed 5 -> 3	Golrie
+roving_update_female_woodelf	changed 5 -> 0	Ilfeen
+royal_barmaid	changed 5 -> 4	Runa
+royal_citizen_man1	changed 5 -> 3	Runolf
+royal_citizen_man2	changed 5 -> 3	Tjorvi
+royal_citizen_woman1	changed 5 -> 3	Ingrid
+royal_citizen_woman2	changed 5 -> 3	Thora
+royal_clotheshop_owner	changed 5 -> 4	Halla
+royal_dwarf_drunk	changed 5 -> 4	Donal
+royal_dwarf_miner1	changed 5 -> 2	Thorodin (dwarf)
+royal_dwarf_miner2	changed 5 -> 2	Ferd
+royal_etc_guard	changed 5 -> 3	Guard (Etceteria)
+royal_foodshop_owner	changed 5 -> 2	Osvald
+royal_fremennik_teen1	changed 5 -> 4	Signy
+royal_fremennik_teen2	changed 5 -> 4	Hild (Miscellania)
+royal_fremennik_teen3	changed 5 -> 4	Armod
+royal_fremennik_teen4	changed 5 -> 4	Beigarth
+royal_fremennik_teen5	changed 5 -> 4	Reinn
+royal_generalstore_owner	changed 5 -> 2	Finn
+royal_misc_guard	changed 5 -> 2	Guard (Miscellania)
+rpdt_employee	changed 5 -> 4	GPDT employee
+rubium_miner	changed 5 -> 2	Kragin
+rustyanchor_bartender	changed 5 -> 0	Bartender (Rusty Anchor Inn)
+sailing_intro_anne_sarim	changed 5 -> 0	Anne
+sailing_intro_ribs	changed 5 -> 2	Ribs (The Pandemonium)
+sailing_intro_will_sarim	changed 5 -> 0	Will
+sailing_shipwright_port_sarim	changed 5 -> 0	Shipwright Sam
+sailing_shipyard_manager_vis	changed 5 -> 0	Shipwright Seb
+salesman_ranging	changed 5 -> 4	Brian (Rimmington)
+salvager_izel	changed 5 -> 0	Izel
+salvager_overlook_platebody_store	changed 5 -> 3	Salius
+sanctuary_dark_wizard	changed 5 -> 4	Daer Krand
+sanctuary_demon_lithil	changed 5 -> 4	Lithil
+sanctuary_lumiere	changed 5 -> 4	Lumiere
+sanctuary_oathbreaker_2h	changed 5 -> 4	Oathbreaker E'piws
+sanctuary_oathbreaker_lord	changed 5 -> 4	Oath Lord D'rows
+sanctuary_oathbreaker_maul	changed 5 -> 4	Oathbreaker M'als
+sanctuary_oathbreaker_spear	changed 5 -> 4	Oathbreaker B'ats
+sanctuary_sister1	changed 5 -> 4	Sister Aseret
+sanctuary_sister2	changed 5 -> 4	Sister Naoj
+sanctuary_sister3	changed 5 -> 4	Sister Salohcin
+sanctuary_strong_ronny	changed 5 -> 4	Strong Ronny
+sanfew	changed 5 -> 3	Sanfew
+sanguinesti_old_man_ral	changed 5 -> 3	Old Man Ral
+sanguinesti_vertida_sefalatis	changed 5 -> 0	Vertida Sefalatis
+saradominist_zealot	changed 5 -> 4	Zealot
+sarah_corvo	changed 5 -> 4	Sarah (Port Phasmatys)
+sarim_pub_drinker_2	changed 5 -> 3	Longbow Ben
+scared_skavid	changed 5 -> 0	Scared skavid
+scrambled_alan_multi	changed 5 -> 3	Alan (Scrambled!)
+scrambled_blacksmith	changed 5 -> 0	Blacksmith (Tal Teklan)
+scrambled_king	changed 5 -> 0	King (Tal Teklan)
+scrambled_kings_man_1_village	changed 5 -> 2	Nezketi
+scrambled_kings_man_2_village	changed 5 -> 2	Kauayotl
+scrambled_kings_man_3_village	changed 5 -> 2	Acatzin
+seaman_morris	changed 5 -> 2	Seaman Morris
+seed_merchant	changed 5 -> 4	Olivia
+seers_diary_wedge	changed 5 -> 4	The 'Wedge'
+shades_coffin_keeper	changed 5 -> 4	Dampe
+shadow_maj_ghost	changed 5 -> 4	Ghost (The General's Shadow)
+shadow_maj_multi_khazard	changed 5 -> 4	General Khazard
+shadow_maj_multi_scout1	changed 5 -> 20	Scout (Tai Bwo Wannai)
+shadow_maj_multi_scout2	changed 5 -> 10	Scout (Tree Gnome Stronghold)
+shadow_maj_multi_scout3	changed 5 -> 10	Scout (Falador)
+shadow_maj_multi_scout4	changed 5 -> 7	Scout (Shantay Pass)
+shadow_maj_seer	changed 5 -> 4	Sin Seer
+shadow_warrior_rasool	changed 5 -> 4	Rasolo
+shantay	changed 5 -> 6	Shantay
+shayzien_armourshop	changed 5 -> 0	Blair
+shayzien_banker_m_north	changed 5 -> 0	Banker (Shayzien)
+shayzien_barmaid	changed 5 -> 3	Sheryl
+shayzien_barman	changed 5 -> 0	Oswald
+shayzien_bosstent_engineer	changed 5 -> 2	General Kilian
+shayzien_bosstent_logistics	changed 5 -> 2	General Babacus
+shayzien_bosstent_strategist	changed 5 -> 2	General Salara
+shayzien_church_father	changed 5 -> 4	Father Eysseric
+shayzien_church_woman	changed 5 -> 4	Mia
+shayzien_clothesshop	changed 5 -> 0	Robyn
+shayzien_commissioner	changed 5 -> 3	Commissioner Anwar
+shayzien_crime_controller	changed 5 -> 4	Captain Ginea
+shayzien_eager_sergeant	changed 5 -> 3	Sergeant Ricardo
+shayzien_exercise_commander	changed 5 -> 2	Drill Sergeant
+shayzien_forester	changed 5 -> 3	Jessie
+shayzien_gardener	changed 5 -> 2	Elijah
+shayzien_generalstore	changed 5 -> 0	Jennifer (Shayzien)
+shayzien_historian	changed 5 -> 3	Amelia
+shayzien_lizardfighter_1	changed 5 -> 0	Soldier (Lizardman Canyon)
+shayzien_lizardfighter_2	changed 5 -> 0	Soldier (Lizardman Canyon)
+shayzien_lizardfighter_3	changed 5 -> 0	Soldier (Lizardman Canyon)
+shayzien_northern_guardian	changed 5 -> 4	Look-out
+shayzien_nurse_info	changed 5 -> 2	Nurse Boubou
+shayzien_oldman	changed 5 -> 2	Old man (Shayzien)
+shayzien_pub_patron_1	changed 5 -> 2	Farmer (Shayzien)
+shayzien_pub_patron_2	changed 5 -> 0	Soldier (The Cloak and Stagger)
+shayzien_pub_patron_4	changed 5 -> 3	Drunken soldier
+shayzien_ranger	changed 5 -> 0	Ranger (Shayzien)
+shayzien_ranger_firing	changed 5 -> 0	Ranger (Shayzien)
+shayzien_rangeshop	changed 5 -> 0	Daryl
+shayzien_recruitment_captain	changed 5 -> 3	Captain Bruce
+shayzien_trainee_1	changed 5 -> 0	Soldier (Shayzien, historical)
+shayzien_weaponshop	changed 5 -> 0	Briget
+shayzien_wounded_down_1_north	changed 5 -> 0	Wounded soldier
+sheep_shearer_the_thing	changed 5 -> 10	Sheep (penguins)
+shiloantiques	changed 5 -> 4	Yanni Salika
+shilobanker	changed 5 -> 2	Banker (Shilo Village)
+shilocartdriver	changed 5 -> 3	Vigroy
+shilofishowner	changed 5 -> 0	Fernahei
+shilofurnaceowner	changed 5 -> 4	Yohnus
+shilogeneralstore	changed 5 -> 0	Obli
+shilop	changed 5 -> 4	Shilop
+shiloshiptickets	changed 5 -> 0	Seravel
+shipmonk	changed 5 -> 4	Monk of Entrana
+shipmonk1_b	changed 5 -> 4	Monk of Entrana
+shipmonk1_c	changed 5 -> 4	Monk of Entrana
+shiro_shayzien	changed 5 -> 3	Lord Shiro Shayzien
+shura	changed 5 -> 4	Shura
+siegfried_erkle	changed 5 -> 3	Siegfried Erkle
+sigbert_the_adventurer	changed 5 -> 3	Sigbert the Adventurer
+silk_merchant	changed 5 -> 3	Silk merchant
+silk_trader	changed 5 -> 4	Silk trader
+silver_merchant_ardougne	changed 5 -> 3	Silver merchant
+sinister_stranger	changed 5 -> 6	Sinister Stranger
+sir_amik_varze	changed 5 -> 3	Sir Amik Varze
+sir_ceril_carnillean	changed 5 -> 2	Ceril Carnillean
+sir_gawain	changed 5 -> 4	Sir Gawain
+sir_kay	changed 5 -> 4	Sir Kay
+sir_lancelot	changed 5 -> 4	Sir Lancelot
+sir_lucan	changed 5 -> 4	Sir Lucan
+sir_palomedes	changed 5 -> 4	Sir Palomedes
+sir_prysin	changed 5 -> 4	Sir Prysin
+sir_tristram	changed 5 -> 4	Sir Tristram
+sister_soul_jar	changed 5 -> 6	Sister Soul Jar
+skavidtalker1	changed 5 -> 0	Skavid
+skavidtalker2	changed 5 -> 0	Skavid
+skavidtalker3	changed 5 -> 0	Skavid
+skavidtalker4	changed 5 -> 0	Skavid
+skillcapes_firemaster	changed 5 -> 4	Ignatius Vulcan
+skippy_target	changed 5 -> 0	A pile of broken glass
+slayer_cave_entomologist	changed 5 -> 0	Entomologist
+slayer_dust_devil_guard	changed 5 -> 2	Dusty Aliv
+slayer_gryphon_guardian	changed 5 -> 3	Elder Kelmo
+slayer_kraken_cove_lieve	changed 5 -> 7	Lieve McCracken
+slayer_larran	changed 5 -> 4	Larran
+slayer_master_1_tureal	changed 5 -> 3	Aya,Turael
+slayer_master_2_mazchna	changed 5 -> 3	Mazchna
+slayer_master_3	changed 5 -> 3	Vannaka
+slayer_master_4	changed 5 -> 3	Chaeldar
+slayer_master_5_duradel	changed 5 -> 3	Duradel,Kuradal
+slayer_master_7	changed 5 -> 0	Krystilia
+slayer_master_8	changed 5 -> 3	Konar quo Maten
+slayer_master_9	changed 5 -> 0	Spria
+slayer_master_nieve	changed 5 -> 0	Nieve,Steve
+slayer_tower_dungeon_ghost	changed 5 -> 3	Raulyn
+slayer_venator_guardian	changed 5 -> 0	Aranei (venator breeding grounds)
+slepe_bartender	changed 5 -> 4	Carl
+slepe_boatman	changed 5 -> 3	Andras
+slepe_child_female_2_noop	changed 5 -> 0	Child (Slepe)
+slepe_lector	changed 5 -> 3	Lector Gura
+slepe_monk_noop	changed 5 -> 2	Painted One
+slepe_poor_man1_noop	changed 5 -> 4	Kurt
+slepe_poor_man2_noop	changed 5 -> 3	Don
+slepe_poor_woman1_noop	changed 5 -> 4	Debra
+slepe_poor_woman2_noop	changed 5 -> 4	Tanya (Slepe)
+slepe_posh_man2	changed 5 -> 4	Lahsram
+slepe_posh_man3	changed 5 -> 4	Erodoeht
+slepe_posh_man4	changed 5 -> 4	Nemishka
+slepe_posh_woman1	changed 5 -> 1	Lady Crombwick
+slepe_sister1	changed 5 -> 4	Sister Sevi
+slepe_sister2	changed 5 -> 4	Sister Toen
+slepe_sister3	changed 5 -> 4	Sister Yram
+slepe_thief	changed 5 -> 0	Hanchen the Hound
+sleve_mcdichael	changed 5 -> 2	Sleve McDichael
+slice_cave_goblin1	changed 5 -> 4	Cave goblin (train station)
+slice_cave_goblin2	changed 5 -> 0	Cave goblin (train station)
+slice_cave_goblin3	changed 5 -> 0	Cave goblin (train station)
+slice_cave_goblin4	changed 5 -> 0	Cave goblin (train station)
+slice_cave_goblin_inspector	changed 5 -> 4	Ticket goblin
+slice_dwarf1	changed 5 -> 0	Dwarf (train station)
+slice_dwarf4	changed 5 -> 0	Dwarf (train station)
+slice_dwarf_alvijar	changed 5 -> 0	Ambassador Alvijar
+slice_dwarf_inspector	changed 5 -> 4	Ticket dwarf
+slice_dwarf_miner1	changed 5 -> 4	Builder
+slice_goblin_archaeologist	changed 5 -> 4	Tegdak
+slice_sergeant_mossfists_swamp	changed 5 -> 6	Sergeant Mossfists
+slice_sergeant_slimetoes_swamp	changed 5 -> 6	Sergeant Slimetoes
+slice_zanik_hostage	changed 5 -> 0	Sigmund and Zanik
+slug2_hobb	changed 5 -> 3	Mayor Hobb
+slug2_jeb	changed 5 -> 3	Jeb
+slug2_maledict	changed 5 -> 3	Brother Maledict
+slug2_oniall	changed 5 -> 3	Col. O'Niall
+smithing_guild_buyer	changed 5 -> 3	Jorzik
+smithing_guild_ore_seller	changed 5 -> 3	Ordan
+smoke_devil_guardian	changed 5 -> 4	Breive
+snakeboss_fisherman	changed 5 -> 2	Zul-Onan
+snakeboss_gnome_2	changed 5 -> 4	Zul-Gutusolly
+snakeboss_gnome_victim	changed 5 -> 3	Sacrifice
+snakeboss_ogre_1	changed 5 -> 3	Zul-Urgish
+snakeboss_priest	changed 5 -> 2	Priestess Zul-Gwenwynig
+snakeboss_spectator	changed 5 -> 4	Broken Handz
+snakeboss_tyrasguard_1	changed 5 -> 3	Zul-Aniel
+snakeboss_tyrasguard_2	changed 5 -> 3	Zul-Areth
+soc_citizen	changed 5 -> 0	Marcus
+soc_etz_multi	changed 5 -> 0	Etz
+soc_injured_person_intown	changed 5 -> 0	Shas
+soc_sillyman	changed 5 -> 3	Ictus
+sos_barb	changed 5 -> 6	Litara
+sos_barb_spirit	changed 5 -> 4	Solztun
+sote_hining	changed 5 -> 4	General Hining
+sote_kamen	changed 5 -> 4	Kamen
+sote_klank	changed 5 -> 4	Klank
+sote_lady_hefin_upass	changed 5 -> 4	Lady Carys Hefin
+sote_lady_ithell_village	changed 5 -> 4	Kelyn
+sote_lady_meilyr_upass	changed 5 -> 4	Lady Ffion Meilyr
+sote_lady_trahaearn_upass	changed 5 -> 4	Lady Tangwen Trahaearn
+sote_lord_amlodd_upass	changed 5 -> 3	Lord Ieuan Amlodd
+sote_lord_crwys_upass	changed 5 -> 4	Lord Piquan Crwys
+sote_niloof	changed 5 -> 4	Niloof
+sote_resistance_kilron	changed 5 -> 2	Kilron
+sote_resistance_omart	changed 5 -> 2	Omart
+sote_thorgel	changed 5 -> 0	Thorgel
+soul_wars_imp	changed 5 -> 4	Zimberfizz
+soul_wars_nomad	changed 5 -> 3	Nomad
+soulbane_launa_multi	changed 5 -> 4	Launa
+soulbane_tolna_multi	changed 5 -> 4	Tolna
+speedrunning_shop	changed 5 -> 3	Eliza
+spice_merchant	changed 5 -> 3	Spice seller
+spirit_of_scorpius	changed 5 -> 3	Spirit of Scorpius
+spiritofadventure_jasper	changed 5 -> 0	Jasper
+squire	changed 5 -> 3	Squire
+stankers	changed 5 -> 7	Stankers
+star_trader	changed 5 -> 2	Dusuri
+steve_beanie	changed 5 -> 0	'Squawking' Steve Beanie
+stonecutter_dwarf_m_1	changed 5 -> 0	Worker (Stonecutter Outpost)
+stonecutter_liaison	changed 5 -> 4	Avinia
+stonecutter_stonemason	changed 5 -> 4	Metla
+stranglewood_fishingspot_hmm	changed 5 -> 0	Fishing spot (The Stranglewood)
+straven	changed 5 -> 3	Straven
+strength_referree1	changed 5 -> 2	Ref
+student1	changed 5 -> 4	Student
+student2	changed 5 -> 4	Student
+student3	changed 5 -> 4	Student
+sunset_coast_fishing_shop	changed 5 -> 0	Picaria
+sunset_coast_fremennik_1	changed 5 -> 4	Reinn (Sunset Coast)
+sunset_coast_fremennik_2	changed 5 -> 4	Inga (Sunset Coast)
+sunset_coast_fremennik_3	changed 5 -> 3	Arnkel
+sunset_coast_general_store	changed 5 -> 0	Shopkeeper (Sunset Coast)
+sunset_coast_helmet_shop	changed 5 -> 0	Thurid
+sunset_coast_to_aldarin_sailor	changed 5 -> 1	Antonia
+surok_monk1	changed 5 -> 4	Mishkal'un Dorn
+surok_monk2	changed 5 -> 4	Dakh'thoulan Aegis
+surok_monk3	changed 5 -> 4	Sil'as Dahcsnu
+surok_rat	changed 5 -> 2	Rat Burgiss
+surok_surok	changed 5 -> 3	Surok Magis
+surok_zaff	changed 5 -> 3	Zaff
+sw_adventurer	changed 5 -> 1	Garl
+swamp_candle_guy	changed 5 -> 2	Candle seller
+swan_arnold	changed 5 -> 0	Arnold Lydspor
+swan_boat_colonist	changed 5 -> 3	Devin Mendelberg
+swan_colonist_2	changed 5 -> 3	George Laxmeister
+swan_colonist_3	changed 5 -> 4	Ramara du Croissant
+swan_franklin	changed 5 -> 4	Franklin Caranos
+swordshop1	changed 5 -> 4	Shop keeper (Varrock Swordshop)
+tailorp	changed 5 -> 3	Asyff
+tal_teklan_archery_trader	changed 5 -> 4	Arcuani
+tal_teklan_banker	changed 5 -> 0	Banker (Tal Teklan)
+tal_teklan_dye_trader	changed 5 -> 1	Xochitl
+tal_teok_teoki_ralos	changed 5 -> 3	Jatziri, Teoki of Ralos
+tasakaal_ket	changed 5 -> 3	Kaal-Ket-Jor
+tasakaal_mej	changed 5 -> 3	Kaal-Mej-San
+tasakaal_xil	changed 5 -> 3	Kaal-Xil-Dar
+tbwcu_gabooty_multinpc	changed 5 -> 7	Gabooty
+tbwcu_layleen_multinpc	changed 5 -> 3	Layleen
+tbwcu_mamma_bufetta_multinpc	changed 5 -> 4	Mamma Bufetta
+tbwcu_murcaily_multinpc	changed 5 -> 1	Murcaily
+tbwcu_rionasta_multinpc	changed 5 -> 4	Rionasta
+tbwcu_safta_doc_multinpc	changed 5 -> 4	Safta Doc
+tbwcu_sharimika_multinpc	changed 5 -> 3	Sharimika
+tbwt_lubufu	changed 5 -> 4	Lubufu
+tbwt_tamayu_final	changed 5 -> 4	Tamayu
+tbwt_tamayu_multinpc_jungle	changed 5 -> 4	Tamayu
+tbwt_tiadeche_final	changed 5 -> 4	Tiadeche
+tbwt_tiadeche_multinpc_shore	changed 5 -> 4	Tiadeche
+tbwt_tinsay_multinpc_house	changed 5 -> 2	Tinsay
+tbwt_tinsay_multinpc_island	changed 5 -> 2	Tinsay
+tea_seller	changed 5 -> 4	Tea Seller
+ted_rehnison	changed 5 -> 4	Ted Rehnison
+telecrystal_wizard	changed 5 -> 3	Rick (2020 Halloween event),Rick (Wizards' Tower)
+tempoross_ferry_from_lobby_npc	changed 5 -> 2	Ferryman Nathwood
+tempoross_ferry_to_lobby_npc	changed 5 -> 0	Ferryman Sathwood
+tempoross_hut_character	changed 5 -> 3	Retired sailor
+tempoross_ishmael	changed 5 -> 3	Ishmael
+tempoross_koanee	changed 5 -> 3	Koanee
+tempoross_lauretta	changed 5 -> 3	Lauretta
+tempoross_lobby_announcer	changed 5 -> 3	Captain Dudi
+tempoross_lobby_character	changed 5 -> 2	Sailor (Ruins of Unkah)
+tempoross_lobby_host	changed 5 -> 3	Captain Pudi
+tempoross_lobby_outfit_vendor	changed 5 -> 3	Gita Prymes
+tempoross_lobby_spirit_angler_man_1	changed 5 -> 0	Spirit Angler
+tempoross_pass_guard	changed 5 -> 0	Shantay Guard (Ruins of Unkah)
+tempoross_taiman	changed 5 -> 3	Taiman
+tempoross_timallus	changed 5 -> 3	Timallus
+tfa_guardian_dead	changed 5 -> 0	Archive Guardian
+tfa_lobby_banker	changed 5 -> 0	Banker (The Fractured Archive)
+tfa_record_keeper	changed 5 -> 0	Record Keeper
+thessalia_normal	changed 5 -> 3	Thessalia
+thurgo	changed 5 -> 2	Thurgo
+tlati_lost_lover_fabia	changed 5 -> 6	Fabia
+tlati_lost_lover_xilo	changed 5 -> 7	Xilo
+tlati_riverboat_owner_north	changed 5 -> 0	Achilka
+tlati_riverboat_owner_south	changed 5 -> 0	Achilka
+tlati_riverboat_owner_west	changed 5 -> 0	Achilka
+tlati_stranded_man	changed 5 -> 0	Felix
+tob_dog_stranger_multi	changed 5 -> 0	Mysterious Stranger (dog)
+tob_male_orator	changed 5 -> 0	Vyre Orator
+tob_noble_3	changed 5 -> 4	Vyrelord
+tob_noble_4	changed 5 -> 4	Vyrelady
+tob_stranger_2op	changed 5 -> 0	Mysterious Stranger
+toban	changed 5 -> 4	Toban
+toby_varrock_diary	changed 5 -> 3	Toby
+tol_npc_barry01	changed 5 -> 3	Bonafido
+tol_npc_builder01	changed 5 -> 3	'Black-eye'
+tol_npc_builder02	changed 5 -> 3	'No fingers'
+tol_npc_builder03	changed 5 -> 3	'Gummy'
+tol_npc_builder04	changed 5 -> 3	'The Guns'
+tol_npc_efergy01_multi	changed 5 -> 4	Effigy
+tol_npc_mage01_multi	changed 5 -> 3	'Transmute' The Alchemist
+tol_npc_mage02_multi	changed 5 -> 3	'Currency' The Alchemist
+tonali_teoki_ralos	changed 5 -> 3	Xopanatl, Teoki of Ralos
+tonali_teoki_ranul	changed 5 -> 3	Nenetl, Teoki of Ranul
+torfinn_rellekka	changed 5 -> 4	Torfinn
+torfinn_ungael	changed 5 -> 4	Torfinn
+tortugan_amma	changed 5 -> 0	Amma
+tortugan_banker	changed 5 -> 0	Banker (tortugan)
+tortugan_blunn	changed 5 -> 0	Elder Blunn
+tortugan_blunn_2ops	changed 5 -> 0	Elder Blunn
+tortugan_coco	changed 5 -> 0	Elder Coco
+tortugan_coco_2ops	changed 5 -> 0	Elder Coco
+tortugan_coral_farmer	changed 5 -> 2	Chet
+tortugan_dalna	changed 5 -> 0	Dalna
+tortugan_finn	changed 5 -> 0	Finn (tortugan)
+tortugan_grove_guardian	changed 5 -> 0	Elder Katt
+tortugan_kebba	changed 5 -> 0	Kebba
+tortugan_krill	changed 5 -> 0	Elder Krill
+tortugan_krill_2ops	changed 5 -> 0	Elder Krill
+tortugan_leff	changed 5 -> 3	Leff
+tortugan_mag	changed 5 -> 0	Mag
+tortugan_mag_2ops	changed 5 -> 0	Mag
+tortugan_marm	changed 5 -> 0	Marm
+tortugan_reggle	changed 5 -> 2	Elder Reggle
+tortugan_reggle_2ops	changed 5 -> 2	Elder Reggle
+tortugan_torgan	changed 5 -> 0	Elder Torgan
+tote_cordelia_wizard_tower_parent	changed 5 -> 4	Apprentice Cordelia
+tote_felix_wizard_tower_parent	changed 5 -> 0	Apprentice Felix
+tote_persten_alkharid_parent	changed 5 -> 4	Wizard Persten
+tote_tamara_wizard_tower_parent	changed 5 -> 0	Apprentice Tamara
+tourtrap_qip_ana_multi	changed 5 -> 4	Ana
+tourtrap_qip_irena_multi_happy	changed 5 -> 4	Irena
+tourtrap_qip_irena_multi_sad	changed 5 -> 4	Irena
+tourtrap_qip_mineslave_clothes_multi	changed 5 -> 0	Escaping slave
+tourtrap_qip_mining_slave_female_1	changed 5 -> 0	Female slave
+tourtrap_qip_mining_slave_female_2	changed 5 -> 0	Female slave
+tracker1	changed 5 -> 3	Tracker gnome 1
+tracker2	changed 5 -> 3	Tracker gnome 2
+tracker3	changed 5 -> 3	Tracker gnome 3
+traiborn	changed 5 -> 3	Wizard Traiborn
+trail_falo_the_bard	changed 5 -> 4	Falo the Bard
+trail_watson	changed 5 -> 4	Watson
+tramp	changed 5 -> 15	Tramp
+tramppg	changed 5 -> 4	Charlie the Tramp
+treevillage_shopkeeper1	changed 5 -> 3	Bolkoy
+tribes_boatman	changed 5 -> 4	Sandicrahb
+tribesman_doorman	changed 5 -> 4	Saniboch
+trobert	changed 5 -> 7	Trobert
+trobin_arceuus	changed 5 -> 2	Lord Trobin Arceuus
+trobin_arceuus_focus	changed 5 -> 2	Lord Trobin Arceuus
+troll_cook	changed 5 -> 3	Cook (Troll Stronghold)
+troll_godric	changed 5 -> 4	Godric
+troll_sguard1	changed 5 -> 0	Guard (Goutweed)
+troll_stronghold_camp_guard	changed 5 -> 2	Mushroom (mountain troll)
+trollromance_ug	changed 5 -> 2	Ug
+trr_red_rock_receptionist	changed 5 -> 0	Receptionist
+trufitus	changed 5 -> 0	Trufitus
+tt_korel_pearl_combat	changed 5 -> 0	Elder Korel
+tt_pearl_elder_1	changed 5 -> 0	Elder Hubber
+tt_pearl_elder_2	changed 5 -> 0	Elder Root
+tt_raley_conch	changed 5 -> 3	Elder Raley
+tunnel_dwarf	changed 5 -> 3	Austri
+tunnel_dwarf1	changed 5 -> 3	Vestri
+twilight_cultist_chef	changed 5 -> 0	Emissary Chef
+twilight_cultist_fisher	changed 5 -> 0	Emissary Fisher
+twilight_cultist_goat_1	changed 5 -> 0	Goat (Twilight Temple)
+twilight_cultist_goat_herder	changed 5 -> 2	Emissary Herder
+twocats_niete	changed 5 -> 3	Neite
+twocats_unferth	changed 5 -> 3	Unferth
+tzhaar_banker1	changed 5 -> 3	TzHaar-Ket-Zuh
+tzhaar_banker2	changed 5 -> 3	TzHaar-Ket-Yil
+tzhaar_elder1	changed 5 -> 4	TzHaar-Mej-Dir
+tzhaar_fightcave_master	changed 5 -> 3	TzHaar-Mej-Jal
+tzhaar_fightpit_master	changed 5 -> 2	TzHaar-Mej-Kah
+tzhaar_merchant_cityoreandgem	changed 5 -> 3	TzHaar-Hur-Rin
+tzhaar_merchant_equipment	changed 5 -> 3	TzHaar-Hur-Tel
+tzhaar_merchant_oreandgem	changed 5 -> 3	TzHaar-Hur-Lek
+tzhaar_merchant_rune	changed 5 -> 3	TzHaar-Mej-Roh
+ulsquire_shauncy_afflicted	changed 5 -> 4	Ulsquire Shauncy
+unattackable_ghost	changed 5 -> 9	Ghost (Malignius Mortifer)
+unattackable_skeleton	changed 5 -> 9	Skeleton (Malignius Mortifer)
+unattackable_skeleton_mage	changed 5 -> 9	Skeleton mage (Malignius Mortifer)
+unattackable_zombie	changed 5 -> 9	Zombie (Malignius Mortifer)
+uncerter_bandit	changed 5 -> 3	Tiles
+uncerter_jiminua	changed 5 -> 4	Aisles
+uncerter_pollnivneach	changed 5 -> 2	Banknote Exchange Merchant
+unhappy_peasant	changed 5 -> 0	Peasant
+unicorn_upass	changed 5 -> 4	Unicorn (Underground Pass)
+upassdwarf1	changed 5 -> 4	Niloof
+upassmage	changed 5 -> 4	Dark Mage
+valentin_rasputin	changed 5 -> 4	Valentin Rasputin
+valentina_diaemus	changed 5 -> 4	Valentina Diaemus
+vallessia_dracyula	changed 5 -> 4	Vallessia Dracyula
+vallessia_von_pitt	changed 5 -> 4	Vallessia von Pitt
+vampyre_banker_female	changed 5 -> 0	Banker (Ver Sinhaza)
+vampyressa_van_von	changed 5 -> 4	Vampyressa van Von
+vampyrium_aranei_death_helper	changed 5 -> 0	Aranei scout
+vampyrium_aranei_forest_guide_multi_east	changed 5 -> 0	Aranei scout
+vampyrium_aranei_forest_guide_multi_west	changed 5 -> 0	Aranei scout
+vampyrus_diaemus	changed 5 -> 4	Vampyrus Diaemus
+vardorvis_big_tentacle	changed 5 -> 0	Large Tendril
+varlamore_banker_s_1	changed 5 -> 0	Banker (Civitas illa Fortis)
+varlamore_banker_w_1	changed 5 -> 0	Banker (Quetzacalli Gorge)
+varlamore_border_guard_m_1	changed 5 -> 3	Border Guard (Varlamore)
+varlamore_dodgy_character_multi	changed 5 -> 3	Oriana
+varlamore_dog_lola	changed 5 -> 4	Lola
+varlamore_salvager_m_1	changed 5 -> 0	Salvager
+varlamore_sun_knight_parent	changed 5 -> 3	Knight of Varlamore (Kourend Castle)
+varlamore_thieving_house_urchin_a	changed 5 -> 6	Rufus (Civitas illa Fortis)
+varlamore_thieving_house_urchin_b	changed 5 -> 4	Ava (Civitas illa Fortis)
+varlamore_thieving_house_urchin_c	changed 5 -> 6	Lucia
+varlamore_thieving_house_urchin_d	changed 5 -> 4	Oli
+varlamore_thieving_street_urchin_a	changed 5 -> 4	Leo (Civitas illa Fortis)
+varlamore_thieving_street_urchin_b	changed 5 -> 4	Julia
+varlamore_thieving_street_urchin_c	changed 5 -> 4	Aurelia
+varlamore_wealthy_citizen_a	changed 5 -> 0	Wealthy citizen
+varlamore_wyrm_agility_worker	changed 5 -> 0	Construction Worker
+varrock_granny_2	changed 5 -> 1	Elsie
+varrock_sani	changed 5 -> 3	Sani
+vatrachos_dwarf	changed 5 -> 4	Thigo
+vc_bellemorde	changed 5 -> 3	Bellemorde
+vc_bones	changed 5 -> 4	Bones (kitten)
+vc_captaintom	changed 5 -> 4	Captain Tom
+vc_debussi	changed 5 -> 4	Claude
+vc_dwarf_poor1	changed 5 -> 4	Oxi
+vc_dwarf_poor2	changed 5 -> 4	Fior
+vc_dwarf_poor3	changed 5 -> 4	Sagira
+vc_dwarf_poor4	changed 5 -> 4	Anleif
+vc_dwarf_rich1	changed 5 -> 4	Rauborn
+vc_dwarf_rich2	changed 5 -> 4	Vaeringk
+vc_face	changed 5 -> 3	The Face
+vc_felkrash_the_bard	changed 5 -> 0	Felkrash
+vc_gambler_rich3	changed 5 -> 4	Barman (Ratpit bar)
+vc_gambler_rich4	changed 5 -> 2	Gamer
+vc_gambler_woman1	changed 5 -> 2	Gamer
+vc_gambler_woman2	changed 5 -> 2	Gamer
+vc_gambler_woman3	changed 5 -> 2	Gamer
+vc_grimesquit	changed 5 -> 4	Grimesquit
+vc_hooknosed_jack	changed 5 -> 4	Hooknosed Jack
+vc_jimmy_dazzler	changed 5 -> 0	Jimmy Dazzler
+vc_loki	changed 5 -> 4	Loki
+vc_mittens	changed 5 -> 4	Mittens
+vc_partyguests_councillor_halgrive	changed 5 -> 3	Councillor Halgrive
+vc_partyguests_zenesha	changed 5 -> 0	Zenesha
+vc_phingspet	changed 5 -> 4	Phingspet
+vc_pizz	changed 5 -> 4	Topsy
+vc_pox	changed 5 -> 4	Pox
+vc_pusskins	changed 5 -> 4	Pusskins
+vc_smokin_joe	changed 5 -> 3	Smokin' Joe
+vc_the_beast	changed 5 -> 2	The Beast
+vc_treacle	changed 5 -> 4	Treacle
+vc_trotters	changed 5 -> 3	Trotters
+vc_turbogroomer	changed 5 -> 4	Turbogroomer
+velrak_the_explorer	changed 5 -> 4	Velrak the explorer
+veos_sarim	changed 5 -> 3	Veos
+veronica	changed 5 -> 3	Veronica
+viking_askelapen	changed 5 -> 0	Askeladden
+viking_askelapen_dagganoth_mountain	changed 5 -> 0	Askeladden
+viking_clothing_shopkeeper	changed 5 -> 3	Yrsa
+viking_dagganoth_cave_ferryman_rellekka	changed 5 -> 0	Jarvald
+viking_dagganoth_cave_waterbirth_island	changed 5 -> 0	Jarvald
+viking_fish_monger	changed 5 -> 4	Fish monger
+viking_fisherman1	changed 5 -> 1	Fisherman (Rellekka)
+viking_frem_diary	changed 5 -> 4	Thorodin
+viking_fur_monger	changed 5 -> 3	Fur trader (Rellekka)
+viking_lake_spirit	changed 5 -> 3	Fossegrimen
+viking_lalli_troll	changed 5 -> 3	Lalli
+viking_longhall_barkeep	changed 5 -> 4	Thora the Barkeep
+viking_longhall_bouncer	changed 5 -> 4	Longhall Bouncer
+viking_longhall_guard1	changed 5 -> 0	Guard (Rellekka)
+viking_man	changed 5 -> 7	Agnar
+viking_man5	changed 5 -> 3	Pontak
+viking_olaf	changed 5 -> 4	Olaf the Bard
+viking_peer	changed 5 -> 2	Peer the Seer
+viking_reveller	changed 5 -> 6	Bjorn
+viking_reveller_2	changed 5 -> 6	Eldgrim
+viking_reveller_3	changed 5 -> 4	Manni the Reveller
+viking_sigli	changed 5 -> 4	Sigli the Huntsman
+viking_sigmund	changed 5 -> 4	Sigmund The Merchant
+viking_town_entrance_guard1	changed 5 -> 3	Town Guard
+viking_weapons_salesman	changed 5 -> 3	Skulgrimen
+viking_woman	changed 5 -> 3	Freygerd
+viking_woman4	changed 5 -> 4	Sassilik
+viking_woman_indoors	changed 5 -> 3	Inga
+violetta_sanguine	changed 5 -> 4	Violetta Sanguine
+vlad_bechstein	changed 5 -> 4	Vlad Bechstein
+vlad_diaemus	changed 5 -> 4	Vlad Diaemus
+vm_advent_01	changed 5 -> 3	Torrcs
+vm_advent_02	changed 5 -> 3	Marfet
+vm_art_critic	changed 5 -> 2	Art Critic Jacques
+vm_canal_barge_foremen_talking	changed 5 -> 4	Barge foreman
+vm_canal_barge_workman_hammering	changed 5 -> 2	Barge workman
+vm_collector	changed 5 -> 2	The Collector
+vm_digworkman_loader	changed 5 -> 15	Dig Site workman
+vm_fossil_expert	changed 5 -> 4	David (Varrock Museum)
+vm_info_booth_lady	changed 5 -> 2	Information clerk
+vm_nathis_apprentice	changed 5 -> 3	Orlando Smith
+vm_natural_history_display_case_battle_tortoise	changed 5 -> 0	Battle tortoise display
+vm_natural_history_display_case_camel	changed 5 -> 0	Camel display
+vm_natural_history_display_case_leech	changed 5 -> 0	Leech display
+vm_natural_history_display_case_lizard	changed 5 -> 0	Lizard display
+vm_natural_history_display_case_mole	changed 5 -> 0	Mole display
+vm_natural_history_display_case_monkey	changed 5 -> 0	Monkey display
+vm_natural_history_display_case_penguin	changed 5 -> 0	Penguin display
+vm_natural_history_display_case_seaslugs	changed 5 -> 0	Sea slugs display
+vm_natural_history_display_case_snail	changed 5 -> 0	Snail display
+vm_natural_history_display_case_terror_bird	changed 5 -> 0	Terrorbird display
+vm_natural_history_display_case_wyvern	changed 5 -> 0	Wyvern display
+vm_natural_history_display_dragon	changed 5 -> 0	Dragon display
+vm_patrol_route_wheelbarrow_empty	changed 5 -> 4	Workman (wheelbarrow)
+vm_prayer_uncerter	changed 5 -> 6	Virilis
+vm_school_boy_blonde	changed 5 -> 4	Schoolboy
+vm_school_teacher_male_and_boy	changed 5 -> 0	Teacher and pupil
+vm_teacher_girl_multi	changed 5 -> 4	Teacher and pupil
+vm_timeline_historian	changed 5 -> 3	Historian Minas
+vm_woodcutter	changed 5 -> 3	Ed Wood
+vmq1_alina	changed 5 -> 0	Alina
+vmq1_guard_4	changed 5 -> 0	Guard (Children of the Sun)
+vmq1_guard_6	changed 5 -> 0	Guard (Children of the Sun)
+vmq1_guard_7	changed 5 -> 0	Guard (Children of the Sun)
+vmq1_guard_8	changed 5 -> 0	Guard (Children of the Sun)
+vmq1_guard_sergeant	changed 5 -> 3	Sergeant Tobyn
+vmq1_knight_1_castle	changed 5 -> 0	Knight of Varlamore (Children of the Sun)
+vmq1_knight_3	changed 5 -> 3	Knight of Varlamore (Children of the Sun)
+vmq1_knight_4	changed 5 -> 0	Knight of Varlamore (Children of the Sun)
+vmq1_knight_6	changed 5 -> 3	Knight of Varlamore (Children of the Sun)
+vmq2_quetzal_keeper_fortis	changed 5 -> 2	Regulus Cento
+vmq2_quetzal_keeper_varrock	changed 5 -> 2	Regulus Cento
+vmq2_servius_teomat_injured	changed 5 -> 0	Servius, Teokan of Ralos
+vmq3_recruit_3_joined	changed 5 -> 2	Sergius
+vmq3_recruit_4_joined	changed 5 -> 2	Nova
+vmq3_temple_cultist_pedestal	changed 5 -> 0	Forebearer Honos
+vmq3_tower_twilight_foreman_trials	changed 5 -> 2	Forebearer Janus
+vmq4_captain_vibia_basement	changed 5 -> 0	Captain Vibia
+vmq4_crypt_assault_defender_melee_m	changed 5 -> 10	Tonali Warrior
+vmq4_crypt_assault_defender_ranged_m	changed 5 -> 10	Tonali Archer
+vmq4_janus_house_janus	changed 5 -> 0	Forebearer Janus
+voice_of_yama	changed 5 -> 0	Voice of Yama
+von_van_von	changed 5 -> 4	Von van Von
+vonnetta_varnis	changed 5 -> 4	Vonnetta Varnis
+vormar_vakan	changed 5 -> 6	Vormar Vakan
+vt_council_workmen	changed 5 -> 3	Council workman
+w_ardougnecitizen3	changed 5 -> 4	Man (West Ardougne)
+w_ardoungepriest	changed 5 -> 3	Priest (West Ardougne)
+waa_werewolf_guard	changed 5 -> 2	Werewolf (Werewolf Agility Course)
+wandering_doomscorpion	changed 5 -> 0	Scorpion (Varlamore)
+wantcat1	changed 5 -> 0	Civilian
+wantcat2	changed 5 -> 0	Civilian
+war_strength_drunken_warrior	changed 5 -> 4	Jimmy (Warriors' Guild)
+warguild_ajjat	changed 5 -> 2	Ajjat
+warguild_banker	changed 5 -> 3	Jade (Warriors' Guild)
+warguild_cyclops_pet	changed 5 -> 4	Rory
+warguild_food_shopkeeper	changed 5 -> 4	Lidio
+warguild_ghommal	changed 5 -> 4	Ghommal
+warguild_kamfreena	changed 5 -> 3	Kamfreena
+warguild_laidee_multi	changed 5 -> 4	Laidee Gnonock
+warguild_lorelai	changed 5 -> 4	Lorelai
+warguild_shanomi	changed 5 -> 3	Shanomi
+warrens_barman	changed 5 -> 2	Bartender (The Warrens)
+warrens_citizen_1	changed 5 -> 2	Man (The Warrens)
+warrens_citizen_2	changed 5 -> 3	Man (The Warrens)
+warrens_citizen_3	changed 5 -> 2	Woman (The Warrens)
+warrens_citizen_4	changed 5 -> 3	Woman (The Warrens)
+warrens_fishmonger	changed 5 -> 3	Fish monger (The Warrens)
+warrens_shopkeeper	changed 5 -> 0	Shop keeper (The Warrens)
+warrioradventurerpg	changed 5 -> 4	Warrior (Lost City)
+watchtower_wizard	changed 5 -> 4	Watchtower Wizard
+watson_bloodhoundpet	changed 5 -> 4	Gruff McScruff
+wayne	changed 5 -> 4	Wayne
+wcguild_axeseller	changed 5 -> 2	Perry
+wcguild_cave_guard	changed 5 -> 3	Murfet
+wcguild_guard	changed 5 -> 3	Berry (Woodcutting Guild)
+wcguild_kai	changed 5 -> 4	Kai
+wcguild_lars	changed 5 -> 3	Guildmaster Lars
+wcguild_nesty	changed 5 -> 2	Nesty
+werewolfbanker	changed 5 -> 3	Banker (Canifis)
+werewolfinnkeeper	changed 5 -> 3	Roavar
+werewolfshopkeeper1	changed 5 -> 4	Rufus
+werewolfshopkeeper3	changed 5 -> 4	Fidelio
+werewolftanner	changed 5 -> 4	Sbott
+wgs_akrisae_multi	changed 5 -> 3	Akrisae
+wgs_cyrisus_recruit_melee	changed 5 -> 4	Cyrisus
+wgs_hunting_broav_multi	changed 5 -> 0	Wild broav
+wgs_ivy_sophista	changed 5 -> 3	Ivy Sophista
+wgs_spy_multinpc	changed 5 -> 0	Shady stranger
+wgs_thaerisk_cemphier_multinpc1	changed 5 -> 2	Thaerisk
+wgs_undead_mage	changed 5 -> 0	Undead Mage
+wgs_washerman	changed 5 -> 3	Khazard Launderer
+whisperer_spawn	changed 5 -> 0	Odd Figure
+white_knight_crypt_squire	changed 5 -> 3	Squire (Crypt)
+white_knight_diary	changed 5 -> 3	Sir Rebral
+wild_cave_trader	changed 5 -> 4	Emblem Trader
+wild_chaos_uncerter	changed 5 -> 4	Elder Chaos druid (NPC)
+wilderness_capeseller_2	changed 5 -> 18	Ian
+wilderness_capeseller_8	changed 5 -> 12	Edmond (merchant)
+wilderness_capeseller_9	changed 5 -> 7	Simon
+wilderness_resource_certer	changed 5 -> 10	Piles
+wilderness_resource_guardian	changed 5 -> 2	Mandrith
+wildwars_redeemer	changed 5 -> 4	Recruiter (Wilderness Wars)
+wildy_banker_protector	changed 5 -> 4	Mercenary (Ferox Enclave)
+wildy_bear_hunter	changed 5 -> 4	Derse Venator
+wildy_hub_acolyte1	changed 5 -> 4	Zamorakian Acolyte
+wildy_hub_banker	changed 5 -> 4	Banker (Ferox Enclave)
+wildy_hub_chief	changed 5 -> 4	Ferox
+wildy_hub_guard	changed 5 -> 4	Sigismund
+wildy_hub_pub_owner	changed 5 -> 4	Camarst
+wildy_hub_refugee2	changed 5 -> 0	Refugee
+wildy_hub_refugee3	changed 5 -> 0	Refugee
+wildy_skeleton_hunter	changed 5 -> 4	Andros Mai
+wildy_spider_hunter	changed 5 -> 4	Phabelle Bile
+wilough	changed 5 -> 4	Wilough
+wizard_frumscone	changed 5 -> 3	Wizard Frumscone
+wizard_grayzag	changed 5 -> 3	Wizard Grayzag
+wizard_mizgog	changed 5 -> 3	Wizard Mizgog
+wizardadventuterpg	changed 5 -> 4	Wizard (Lost City)
+wom_bankguard	changed 5 -> 3	Bank guard
+wom_multi	changed 5 -> 0	Wise Old Man
+wotw_betty_lands_end	changed 5 -> 0	Betty (The Writing's on the Wall)
+wotw_soldier_lands_end_1	changed 5 -> 2	Corporal Breiman
+wotw_soldier_lands_end_2	changed 5 -> 3	Corporal Campter
+wyrmscraig_clothier	changed 5 -> 0	Declan
+wyrmscraig_noble_1	changed 5 -> 0	Catriona
+wyrmscraig_noble_2	changed 5 -> 0	Baldwin
+wyrmscraig_shop_keeper	changed 5 -> 0	Mr Supplies Jnr
+wyrmscraig_smith	changed 5 -> 0	Oisin
+wyrmscraig_villager_1	changed 5 -> 0	Ffion
+wyrmscraig_villager_2	changed 5 -> 0	Angus
+wyrmscraig_villager_3	changed 5 -> 0	Rian
+wyson	changed 5 -> 3	Wyson the gardener
+wyvern_cave_guardian	changed 5 -> 2	Pieve,Steve
+xbows_sales_dwarf_keldegrim	changed 5 -> 2	Hirko
+xbows_sales_dwarf_mine	changed 5 -> 3	Hura
+xbows_sales_dwarf_white_wolf_mt	changed 5 -> 3	Holoy
+xmas20_goblin_green	changed 5 -> 0	Goblin (Scrubfoot's cave)
+zaff	changed 5 -> 3	Zaff
+zalcano_instructor	changed 5 -> 4	Rhiannon
+zandar_horfyre	changed 5 -> 4	Zandar Horfyre
+zeah_dock_captain_janaway	changed 5 -> 13	Captain Janaway
+zeah_dock_dark_wizard	changed 5 -> 4	Dark wizard (Great Kourend)
+zeah_dock_passenger_01	changed 5 -> 15	Mark
+zeah_dock_passenger_02	changed 5 -> 13	Cheryl
+zeah_dock_passenger_03	changed 5 -> 13	Charles
+zeah_dock_passenger_08	changed 5 -> 4	Andrea
+zeah_dock_passenger_09	changed 5 -> 15	Elizabeth (Piscarilius)
+zeah_dock_passenger_11	changed 5 -> 8	Ross and Ben
+zeah_dock_passenger_13	changed 5 -> 12	Alexander
+zeah_dock_worker	changed 5 -> 0	Port worker
+zeah_general_central	changed 5 -> 3	Captain Rachelle
+zeah_head_councillor	changed 5 -> 3	Councillor Andrews
+zeah_magoro	changed 5 -> 3	Captain Magoro
+zeah_raids_captain	changed 5 -> 3	Captain Sdiar
+zeah_ranger	changed 5 -> 0	Ranger (Shayzien)
+zeke	changed 5 -> 3	Zeke
+zembo	changed 5 -> 3	Zembo
+zenesha	changed 5 -> 0	Zenesha
+zep_multi_assistant_cast	changed 5 -> 3	Assistant Marrow
+zep_multi_assistant_craft	changed 5 -> 7	Assistant Brock
+zep_multi_assistant_gno	changed 5 -> 3	Assistant Le Smith
+zep_multi_assistant_varr	changed 5 -> 3	Assistant Serf
+zep_multi_piccard	changed 5 -> 3	Assistant Stan
+zep_piccard	changed 5 -> 3	Auguste
+zogre_dying1	changed 5 -> 3	Pilg
+zogre_human_zavistic_rarve	changed 5 -> 6	Zavistic Rarve
+zogre_ogre_guard	changed 5 -> 0	Ogre guard (Jiggig)
+zogre_sithik_man	changed 5 -> 1	Sithik Ints
+zoo_keeper	changed 5 -> 16	Zoo keeper

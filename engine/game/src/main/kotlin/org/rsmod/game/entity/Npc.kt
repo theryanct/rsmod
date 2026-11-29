@@ -5,6 +5,7 @@ import org.rsmod.game.WorldMutations
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.entity.npc.OpVisibility
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.util.EntityFaceTarget
@@ -159,8 +160,9 @@ public class Npc(
     public val blockWalk: BlockWalk
         get() = type.blockWalk
 
+    /** The cache wander range, unless [NpcWanderRules] overrides it for this type. */
     public val wanderRange: Int
-        get() = type.wanderRange
+        get() = NpcWanderRules.wanderRange(type.id, type.wanderRange)
 
     public val defaultMode: NpcMode
         get() = type.defaultMode

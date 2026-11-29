@@ -1,0 +1,2274 @@
+# Npc wander ranges imported from OSRS Wiki infobox maps (square r=N -> N, pin -> 0) by
+# tools/wiki-spawns/wiki_wander_ranges.py (log: wander_ranges_log.tsv); only types whose
+# every [[spawn]] matched. Applied at startup by WikiWanderRanges. Columns: npc, range, page.
+100_jubbly_multi_boat_feldip	0	Ogre boat
+100_jubbly_multi_boat_karamja	0	Ogre boat
+100_pirate_mogre_nung	4	Nung
+25th_cat	3	Sookie
+25th_host	3	Wizard Gary
+abbot_langley	9	Abbot Langley
+aemad	0	Aemad
+afl_atza	3	Atza
+afl_hunter_fox_multi	2	Guild Hunter Fox
+afl_kiko	4	Guild Hunter Kiko
+aggie	0	Aggie
+agility_pyramid_penny_waterfall_npc_east	3	Pyramid block (Agility Pyramid)
+agility_pyramid_penny_waterfall_npc_north	3	Pyramid block (Agility Pyramid)
+agility_pyramid_simon	3	Simon Templeton
+agilityarena_clerk	4	Cap'n Izzy No-Beard
+agilityarena_tickettrader	3	Pirate Jackie the Fruit
+agrith_badden_walking	4	Father Badden
+agrith_reen_walking	4	Father Reen
+ahoy_akharanu	1	Ak-Haranu
+ahoy_disciple	8	Ghost disciple
+ahoy_ghost_banker	0	Ghost banker
+ahoy_ghost_captain_1	2	Ghost captain
+ahoy_ghost_innkeeper	2	Ghost innkeeper
+ahoy_ghost_protestor	3	Gravingas
+ahoy_ghost_sailor	0	Ghost sailor
+ahoy_ghost_shopkeeper	3	Ghost shopkeeper
+ahoy_necrovarus	3	Necrovarus
+ahoy_oldman	4	Old man
+ahoy_velorina	3	Velorina
+akd_martin_holt_kingstown	2	Martin Holt,Protest Leader
+al_shabim	4	Al Shabim
+al_the_camel	4	Al the Camel
+aldarin_bartender	0	Bartender (Sunlight's Sanctum)
+aldarin_general_store	0	Shopkeeper (Aldarin)
+aldarin_not_hitman	0	Well-dressed man
+aldarin_vine_worker_1	0	Vineyard worker
+aldarin_vineyard_foreman	0	Vineyard foreman
+alec_kincade	4	Alec Kincade
+alek_constantine	4	Alek Constantine
+alfonse_the_waiter	0	Alfonse the waiter
+ali_leaflet_dropper	1	Ali the Leaflet Dropper
+ali_the_carter	4	Ali the Carter
+ali_the_farmer_multinpc	6	Ali the Farmer
+ali_the_guard_multinpc	6	Ali the Guard
+ali_the_smith_multinpc	6	Ali the Smith
+ali_the_tailor_multinpc	4	Ali the Tailor
+almera_waterfall_quest	3	Almera
+alrena	4	Alrena
+aluft_customer_male	3	Eebel
+aluft_customer_spinner	2	Ermin
+aluft_gianne	0	Aluft Gianne snr.
+aluft_gnome_cheerleader	3	Damwin
+aluft_gnome_delivery_controller	2	Gianne jnr.
+aluft_gnome_delivery_one	3	Timble
+aluft_gnome_delivery_three	3	Spang
+aluft_gnome_delivery_two	2	Tamble
+aluft_gnome_diplomat_falador	9	Ambassador Spanfipple
+aluft_gnome_explorer_safari	0	Wingstone
+aluft_gnome_inventor	6	Professor Manglethorp
+aluft_gnome_mage	8	Professor Onglewip
+aluft_gnome_mage_2	6	Professor Imblewyn
+aluft_gnome_terrorbird_trainer	2	Meegle
+aluft_gnomeknight	2	Burkor
+aluft_pilot_ninto	3	Captain Ninto
+aluft_terrorchic	3	Terrorchick gnome
+aluft_toad_handler	3	Sarble
+anma_assistant	4	Ava
+anna_sinclair	3	Anna
+apothecary	3	Apothecary
+aprilfoolshorsesalesman	3	Diango
+arabian_sorceress	4	Sorceress
+arabian_sorceress_apprentice	4	Apprentice
+araxxor_sister_weave	0	Weave
+arceuus_banker_1_west	3	Banker (Arceuus)
+arceuus_bartender	4	Rassain
+arceuus_bloodguardian	8	Okina
+arceuus_darkguardian	4	Tyss
+arceuus_darkwizard_reading	0	Dark wizard (Great Kourend)
+arceuus_fairyring_curator	4	Trossa
+arceuus_generalstore	0	Regath
+arceuus_library_assistant	0	Biblia
+arceuus_library_customer_1	3	Horphis
+arceuus_library_customer_2	3	Villia
+arceuus_library_customer_3	3	Professor Gracklebone
+arceuus_library_customer_4	3	Sam
+arceuus_library_librarian	3	Logosia
+arceuus_petbat_owner	3	Freald
+arceuus_runeshop	0	Thyria
+arceuus_soulguardian	6	Aretha
+arceuus_staffshop	0	Filamina
+arceuus_towerguardian	0	Tower Mage
+arceuus_wizard_reading	0	Wizard (Arceuus)
+arceuus_wizard_visitor	0	Wizard (Arceuus)
+archaeological_expert	4	Terry Balando
+archeradventurerpg	4	Archer (Lost City)
+arcquest_mori	3	Mori
+arcquest_mori_postquest	0	Mori
+arcquest_towermage1	0	Tower Mage
+arcquest_towermage2	0	Tower Mage
+arcquest_towermage3	0	Tower Mage
+arcquest_towermage4	0	Tower Mage
+ardougne_prison_guard_head	0	Knight of Ardougne (NPC)
+ardounge_wizard	0	Wizard Cromperty
+arena_guard2	4	Head Guard (Fight Arena)
+arena_guard_door_1	1	Door Guard
+arena_guard_door_2	1	Door Guard
+arena_spectator	3	Spectator (Fight Arena)
+arhein	3	Arhein
+aris	3	Aris
+artist1	4	Da Vinci
+asteros_arceuus	2	Asteros Arceuus
+auburn_grave_watcher	3	Adrinus
+auburn_sawmill_operator	4	Sawmill Operator (Auburnvale)
+auburn_teoki_ralos	3	Litlihui, Teoki of Ralos
+auburn_teoki_ranul	3	Dominicus, Teoki of Ranul
+auburnvale_banker_west_1	0	Banker (Auburnvale)
+avan	3	Avan
+avium_savannah_bard_singer	4	Bard
+azzanadra	2	Azzanadra
+baker_merchant	3	Baker
+ballboy	3	Boy
+banker1_new	0	Banker (Varrock)
+baraek	3	Baraek
+barbguard1	4	Barbarian guard
+baw_bee_dealer_multi	4	Bee dealer
+bcs_maisa_combat	4	Maisa
+bcs_necropolis_citizen_s1	0	Citizen (Menaphos)
+bcs_scabaras_high_priest	0	High Priest of Scabaras
+betty	0	Betty
+bh_emblem_trader	0	Emblem Trader
+bigdave	4	Big Dave
+biles	3	Biles
+billy_rehnison	4	Billy Rehnison
+bim_atlas	0	Atlas
+bim_willow_outside	4	Willow (Below Ice Mountain)
+bkf_cat	2	Black Cat
+blandebir	3	Blandebir
+blast_furnace_automaton_cog_repairer	0	Thumpy
+blast_furnace_automaton_pedaller	0	Stumpy
+blast_furnace_automaton_pipe_repairer	0	Numpty
+blast_furnace_automaton_pumper	0	Pumpy
+blast_furnace_automaton_stoker_coke	0	Dumpy
+bluemoon_bartender	3	Bartender (Blue Moon Inn)
+blurberry	3	Blurberry
+boardgames_barmaid	4	Sam (barmaid)
+boardgames_barmaid2	4	Rachael
+boardgames_barmaid3	3	Meredith
+bob_sinclair	4	Bob (Sinclair)
+bond_james_bond	4	James
+bonzo	3	Bonzo
+boot_the_dwarf	6	Boot
+borderguard1	0	Border Guard
+borderguard2	0	Border Guard
+brain_multi_monk_1	4	Monk (Harmony Island)
+brain_tranquility	3	Brother Tranquility
+brass_hand_harry	0	Brass Hand Harry
+bravek	3	Bravek
+brian	6	Brian
+brimhavencartdriver	2	Hajedy
+broken_down_golem	0	Broken golem
+brother_cedric	3	Brother Cedric
+brother_galahad	4	Galahad
+brother_jered	8	Brother Jered
+brother_kojo	3	Brother Kojo
+brut_ascending_spirit	2	Peaceful barbarian spirit
+brut_otto	3	Otto Godblessed
+bucket_aranei	0	Aranei bucket dealer
+burgh_bed_man	3	Marius
+burgh_bed_man_wife	3	Gabriela
+burgh_farmer	4	Teodor
+burgh_general_store_owner	0	Aurel
+burgh_potential_bank_teller_multinpc	3	Cornelius
+burgh_vilager_1	2	Luscion
+burgh_vilager_2	3	Sergiu
+burgh_vilager_3	3	Radu
+burgh_vilager_4	3	Grigore
+burgh_vilager_5	2	Ileana
+burgh_vilager_6	3	Valeria
+burgh_vilager_7	3	Emilia
+burgh_vilager_8	3	Florin
+burgh_vilager_leader	4	Elisabeta
+burgh_vilager_rat_3	4	Luminata
+burgh_villager_0	4	Sorin
+burgh_villager_child1	3	Catalina
+burgh_villager_child2	3	Ivan
+burgh_villager_child3	3	Victor
+burgh_villager_child4	3	Helena
+butler_jones_hazeel_cultist	7	Butler Jones
+butler_jones_hazeel_cultist_jail	0	Butler Jones
+cabin_boy_jenkins	3	Cabin Boy Jenkins
+cam_the_camel	4	Cam the Camel
+cam_torum_banker_1	0	Banker (Cam Torum)
+cam_torum_bartender	0	Bartender (The Lost Pickaxe)
+cam_torum_citizen_cuica	4	Cuica
+cam_torum_citizen_drunk_1	4	Funbo
+cam_torum_citizen_drunk_2	4	Kalko
+cam_torum_friendly_miner	4	Callio
+cam_torum_seer	3	Seer (Cam Torum)
+cam_torum_shop_baker	0	Yarnio
+cam_torum_shop_barber	0	Sonalo
+cam_torum_shop_blacksmith	0	Blacksmith (Cam Torum)
+cam_torum_shop_general	0	Shopkeeper (Cam Torum)
+cam_torum_shop_herbalist	0	Huito
+cam_torum_shop_jewellery	0	Conara
+cam_torum_shop_magic	0	Nahta
+cam_torum_shop_mining	0	Tizoro
+cam_torum_worker_m_1	0	Worker (Cam Torum)
+camdozaal_ramarno_entrance_multi	0	Ramarno
+camdozaal_ramarno_multi	0	Ramarno
+candle_maker	0	Candle maker
+caninelle_draynar	4	Caninelle Draynar
+canoeing_amergin	2	Amergin
+canoeing_hari	0	Hari
+canoeing_kaiquir	2	Kaiquir
+canoeing_marten	0	Marten
+canoeing_pete	2	Pete
+canoeing_porkai	2	Porkai
+canoeing_sigurd	0	Sigurd
+canoeing_tarquin	0	Tarquin
+capt_siad	1	Captain Siad
+captain_harlan	4	Captain Harlan
+captain_rovin	4	Captain Rovin
+captain_shanks	7	Captain Shanks
+carnivus_belamorta	4	Carnivus Belamorta
+carol_sinclair	2	Carol
+caroline	3	Caroline
+cassie	4	Cassie
+cata_adventurer1	4	Kineer
+cata_man	3	Man (Catacombs of Kourend)
+cata_pirate	4	Pirate (Catacombs of Kourend)
+cata_wanderer	4	Lillia
+catwalk_goblin	3	Grubfoot
+cave_monk	3	Cave monk
+cave_slave2	0	Slave (Underground Pass)
+cave_slave3	2	Slave (Underground Pass)
+cave_slave4	2	Slave (Underground Pass)
+cave_slave5	0	Slave (Underground Pass)
+cave_slave6	0	Slave (Underground Pass)
+cave_slave7	2	Slave (Underground Pass)
+caveguide1	0	Koftik
+caveguide7	0	Koftik
+chadwell	3	Chadwell
+chameleon_green	0	Chameleon
+chantergnome	4	Local Gnome
+charlie_the_cook	3	Charlie the cook
+chemist	3	Chemist
+chinchompa_area_guide	3	Hunting expert (Red chinchompa hunting ground)
+civitas_park_fishingspot_hmm	0	Fishing spot (Civitas illa Fortis)
+clan_clerk	2	Clerk (Clan Hub)
+clan_hall_bartender_0	3	Raqueel
+clan_hall_bartender_1	3	Gem (Clan Hall)
+clan_hall_gardener	6	Gardener Jay Jr.
+clan_medieval_stool_cat	0	Hannibal
+clanwars_doctor	3	Dr Ford
+clanwars_nun	4	Sister Scarophia
+claus_carnillean	4	Claus the Chef
+clerk	4	Clerk
+cob_the_bat	4	Cob
+commander_montai	7	Commander Montai
+con_contract_client_1	0	Bob (Mahogany Homes)
+con_contract_client_10	0	Leela (Mahogany Homes)
+con_contract_client_11	0	Barbara
+con_contract_client_2	0	Jeff (Mahogany Homes)
+con_contract_client_3	0	Sarah (Mahogany Homes)
+con_contract_client_4	0	Tau
+con_contract_client_5	0	Larry (Mahogany Homes)
+con_contract_client_6	0	Noella
+con_contract_client_7	0	Ross
+con_contract_client_8	0	Jess
+con_contract_client_9	0	Mariah
+con_contractor_hosidius	3	Angelo
+contact_maisa_multi	4	Maisa
+contact_market_baker	2	Nathifa
+contact_market_craft	3	Jamila
+contact_market_dagger	3	Urbi
+contact_menaphos_guard_01	2	Menaphite Guard
+contact_stone_mason_multi	3	Stonemason (Sophanem)
+cormac	3	Cormac
+corsair_captain_crossroads	0	Captain Tock
+corsair_ferry_covedocks	0	Captain Tock
+corsair_ferry_rimmington	0	Captain Tock
+corscurs_lord_marshal	2	Lord Marshal Brogan
+corscurs_resource_guard	2	Haris
+corscurs_spa_owner	2	Madame Caldarium
+councillor_halgrive	3	Councillor Halgrive
+cowboss_farmer	4	Cassius
+crab_flotsam_multi	0	Flotsam
+crane_posessed_mine	0	Loading crane
+crimsonette_van_marr	6	Crimsonette van Marr
+cromperty_pre_diary	0	Wizard Cromperty
+curator	3	Curator Haig Halen
+current_affairs_councillor	0	Councillor Catherine
+customs_officer	12	Customs officer
+daddyshome_daddy	2	Old Man Yarlo
+dagannoth_weak_door_south	0	Door-support
+dallas_jones_musa	3	Dallas Jones
+dantaera	4	Dantaera
+darkm_auctioneer	4	Auctioneer
+darkm_banker_female	4	Banker (Darkmeyer)
+darkm_bloodveld_pet	4	Frank (Bloodveld)
+darkm_buyer_1	4	Spectator
+darkm_trader_candles	0	Grinka Krast
+darkm_trader_clothes	0	Varrian Sobak
+darkm_trader_food	0	Lenyig Karna
+darkm_trader_general	0	Drasdan Ranor
+darkm_trader_pub	0	Despoina Callidra
+darkm_werewolf_1	4	Werewolf (Darkmeyer)
+darkm_werewolf_2	4	Werewolf (Darkmeyer)
+darkm_werewolf_3	4	Werewolf (Darkmeyer)
+david_sinclair	2	David (Murder Mystery)
+davon	2	Davon
+deadman_insurancebroker	3	Gelin
+deadman_nigel	3	Nigel
+deadmans_bartender	0	Bartender (Dead Man's Chest)
+deal_50luke	3	50% Luke
+deal_brewer_1	4	Brewer
+deal_brewer_2	4	Brewer
+deal_brewer_3	4	Brewer
+deal_brewer_4	4	Brewer
+deal_brewer_5	4	Brewer
+deal_brewer_6	4	Brewer
+deal_brewer_7	4	Brewer
+deal_brewer_8	4	Brewer
+deal_captian_braindeath	4	Captain Braindeath
+deal_captian_donnie	4	Captain Donnie
+deal_davey	0	Davey
+deal_pete	4	Pirate Pete
+deal_zombie_protester_1	0	Zombie protester
+deal_zombie_protester_2	0	Zombie protester
+deal_zombie_protester_3	0	Zombie protester
+deal_zombie_protester_4	0	Zombie protester
+deal_zombie_protester_5	0	Zombie protester
+deal_zombie_protester_6	0	Zombie protester
+death_growncat_black_sophanem	4	Bob (cat)
+death_guard_equiproom	2	Harold
+death_hermit	4	Saba
+death_ig_commander	3	Denulth
+death_ig_sergeant_drilling	7	Sergeant
+death_office_death	0	Death (NPC)
+death_sherpa	4	Tenzing
+death_smithy	3	Dunstan
+death_troll_cook1	6	Dung
+death_troll_cook2	6	Ash
+desmodus_lasiurus	4	Desmodus Lasiurus
+devious_monk_hooded	2	Monk (Devious Minds)
+diary_queen	4	Twiggy O'Korn
+diary_rabbit	2	Luna
+digworkman1	0	Digsite workman
+digworkman2	3	Doug Deeping
+dimintheis	4	Dimintheis
+diphylla_bechstein	4	Diphylla Bechstein
+dmine_miner_1	4	Slave (daeyalt essence mine)
+dmine_miner_2	4	Slave (daeyalt essence mine)
+dmine_miner_3	4	Slave (daeyalt essence mine)
+doctor_orbon	4	Doctor Orbon
+dogq_goblin_picklenose_multi	0	Picklenose
+dogq_goblin_toetaller_multi	0	Toetaller
+dommik	3	Dommik
+donkey_bartender	3	Bartender (Dancing Donkey Inn)
+donovan_the_family_handyman	2	Donovan the Family Handyman
+dorgesh_baby1	0	Young 'un
+dorgesh_baby3	2	Nipper
+dorgesh_childminder	0	Mernik
+dorgesh_dark_wizard	4	Movario
+dorgesh_female_1	0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_6	0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_7	0	Cave goblin (Dorgesh-Kaan)
+dorgesh_female_council_1	0	Ur-taal
+dorgesh_female_council_2	0	Ur-meg
+dorgesh_female_council_3	0	Ur-lun
+dorgesh_female_council_4	0	Ur-pel
+dorgesh_female_lamp_seller	4	Miltog
+dorgesh_goblin_frogspit	2	Spit goblin
+dorgesh_gourmet_male2	4	Gourmet
+dorgesh_khazard_bodyguard	4	Darve
+dorgesh_male_1	0	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_6	0	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_banker	3	Banker (Dorgesh-Kaan)
+dorgesh_male_bone_seller	4	Barlak
+dorgesh_male_child4	0	Cave goblin child
+dorgesh_male_council_1	0	Ur-zek
+dorgesh_male_council_2	6	Ur-vass
+dorgesh_male_engineer	4	Turgall
+dorgesh_male_ironmonger	4	Bartak
+dorgesh_male_leather_seller	4	Reldak
+dorgesh_male_patrol1	4	Crate goblin
+dorgesh_male_patrol2	4	Cave goblin (Dorgesh-Kaan)
+dorgesh_male_scribe	3	Goblin scribe
+dorgesh_market_female1	4	Tindar
+dorgesh_market_female2	4	Gundik
+dorgesh_market_female3	4	Zenkog
+dorgesh_market_head	8	Lurgon
+dorgesh_market_male1	4	Turgok
+dorgesh_market_male2	4	Markog
+dorgesh_market_male3	4	Durgok
+dorgesh_oldak	4	Oldak
+dorgesh_urtaq	0	Ur-tag
+dorgesh_zanik	0	Zanik
+doric	4	Doric
+doti_constantinius_downstairs	2	Constantinius
+doti_cozyac_downstairs	2	Cozyac
+doti_headbutler	0	Head Butler
+doti_hutza_multi_interrogation	0	Hutza
+doti_patzi	0	Patzi
+doti_pavo_downstairs	2	Pavo
+doti_stradius_multi_interrogation	0	Stradius
+doti_villa_guard_blocking	0	Villa Guard
+doti_wanderingguard	0	Wandering Guard
+doti_xocotla_downstairs	2	Xocotla
+dr_harlow	4	Dr Harlow
+draconis_sanguine	4	Draconis Sanguine
+dragon_bartender	0	Bartender (Dragon Inn)
+dream_cyrisus	0	Cyrisus
+drogo	3	Drogo dwarf
+drunk1	4	Hops (Biohazard)
+drunk2	2	Hops (Biohazard)
+dt2_lovakengj_historian	4	Barus
+dt2_scar_maze_1_electric_npc	10	Cerebral pathfinder
+dt2_scar_maze_1_electric_npc_reverse	10	Cerebral pathbreaker
+dt2_scar_maze_3_pathing_npc	0	Abyssal axon
+dt_bandit_shopkeeper	0	Bandit shopkeeper
+dttd_bone_dealer	3	Nardok
+dttd_delivery_dwarf	0	Dwarf (Death to the Dorgeshuun)
+dttd_maze_guide	3	Dartog
+duel_crowdfemale2	4	Afrah
+duel_fadli	3	Fadli
+duel_monk	3	Hamid
+duel_mubariz	4	Mubariz
+duel_nurse1	4	A'abla
+dwarf_city_banker1	0	Banker (Keldagrim)
+dwarf_city_barmaid_poor	3	Barmaid
+dwarf_city_barman_rich	3	Barman (King's Axe Inn)
+dwarf_city_black_guard_leader	4	Commander Veldaban
+dwarf_city_blue_trader1	4	Trader (The Blue Opal)
+dwarf_city_boatman_city	0	Dwarven Boatman
+dwarf_city_boatman_mines	0	Dwarven Boatman
+dwarf_city_director_red_axe_multi	4	Red Axe Director
+dwarf_city_director_white_chisel	4	White Chisel Director
+dwarf_city_drunken_dwarf_multi	3	Drunken Dwarf (Keldagrim)
+dwarf_city_dwarf_man1	3	Sune
+dwarf_city_dwarf_man10	4	Odmar
+dwarf_city_dwarf_man11	4	Audmann
+dwarf_city_dwarf_man2	2	Bentamir
+dwarf_city_dwarf_man3	2	Ulifed
+dwarf_city_dwarf_man4	3	Reinald
+dwarf_city_dwarf_man5	4	Karl
+dwarf_city_dwarf_man7	4	Myndill
+dwarf_city_dwarf_man8	4	Kjut
+dwarf_city_dwarf_man9	3	Tombar
+dwarf_city_dwarf_sack_carrier_full	0	Dwarven Miner
+dwarf_city_evil_cat_multi	4	Red Axe Cat
+dwarf_city_gardener_dwarf	4	Rind the gardener
+dwarf_city_gnome_emissary_multi	4	Gnome emissary
+dwarf_city_gnome_female_emissary_multi	4	Gnome traveller
+dwarf_city_inn_keeper_rich	0	Inn Keeper
+dwarf_city_old_dwarf1	4	Hegir
+dwarf_city_old_dwarf2	4	Haera
+dwarf_city_old_dwarf3	3	Runvastr
+dwarf_city_secretary_blue_opal	2	Blue Opal Secretary
+dwarf_city_secretary_brown_engine	2	Brown Engine Secretary
+dwarf_city_secretary_green_gemstone	2	Green Gemstone Secretary
+dwarf_city_secretary_red_axe_multi	4	Red Axe Secretary
+dwarf_city_secretary_silver_cog	2	Silver Cog Secretary
+dwarf_city_secretary_white_chisel	2	White Chisel Secretary
+dwarf_city_shop_bakery	2	Randivor
+dwarf_city_shop_cloth	3	Agmundi
+dwarf_city_shop_cloth_poor	2	Vermundi
+dwarf_city_shop_craft	2	Nolar
+dwarf_city_shop_gems	2	Hervi
+dwarf_city_shop_general_store	0	Gunslik
+dwarf_city_shop_pickaxe	3	Tati
+dwarf_city_shop_sculpture	4	Blasidar the sculptor
+dwarf_city_shop_sculpture_model_multi	3	Riki the sculptor's model
+dwarf_city_shop_ship_mechanic	0	Wemund
+dwarf_city_shop_silver	2	Gulldamar
+dwarf_city_shop_warhammer	0	Vigr
+dwarf_city_shop_weapons	0	Santiri
+dwarf_city_trader_referee	3	Trade Referee
+dwarf_city_train_conductor1	0	Cart conductor
+dwarf_city_train_conductor6	3	Cart conductor (White Wolf Mountain)
+dwarf_city_train_conductor7	2	Cart conductor (Dwarven Mine)
+dwarfrock_boatman_bruv1	4	Miodvetnir
+dwarfrock_boatman_bruv2	0	Dernu
+dwarfrock_boatman_bruv3	4	Derni
+dwarfrock_engineer1	0	Dwarven Engineer
+dwarfrock_engineer2	4	Khorvak, a dwarven engineer
+dwarfrock_ferryman1	0	Dwarven Ferryman
+dwarfrock_ferryman2	0	Dwarven Ferryman
+dwarfrock_multi_gold_boatman	4	Dwarven Boatman (ore hauler)
+dwarfrock_rolad	4	Rolad
+dwarven_shopkeeper	4	Dwarf (Dwarven shopping store)
+eadgar_druid_washing	2	Tegid
+eadgar_parrotts	2	Parrots
+eadgar_troll_thistle	0	Thistle (Trollheim)
+eadgar_zoo_keeper_aviary	2	Parroty Pete
+eaglepeak_eagle_guard	4	Eagle (giant)
+eaglepeak_nickolaus_campsite	3	Nickolaus
+eaglepeak_zookeeper_charlie	3	Charlie
+edmond_top	4	Edmond
+elemental_wizard_boss	10	Malignius Mortifer
+elena_basement	3	Elena
+elena_prison	3	Elena
+elenap	3	Elena
+elid_banker	4	Nardah Banker
+elid_choc_ice_seller	0	Rokuh
+elid_general_seller	0	Kazemde
+elid_genie	0	Genie (Spirits of the Elid)
+elid_herbalist	3	Zahur
+elid_mayor	6	Awusah the Mayor
+elid_shield_seller	0	Seddu
+elid_shiratti	3	Shiratti the Custodian
+elid_villager1	4	Usi
+elid_villager3	3	Garai
+elid_villager4	2	Habibah
+elid_villager5	4	Meskhenet
+elid_villager6	6	Zahra
+elid_waterspirit	4	Nirrie
+elid_waterspirit_male	4	Hallak
+elise_kourend_kebos_diary	3	Elise
+elizabeth_sinclair	2	Elizabeth
+elkoy	3	Elkoy
+ellis_tanner	4	Ellis
+elly_the_camel	4	Elly the Camel
+enakh_akthanakos_boneguard_multinpc	4	Boneguard
+enakh_akthanakos_multinpc	3	Akthanakos
+enakh_aristarchus	4	Aristarchus
+enakh_boneguard_multinpc	4	Boneguard
+enakh_dummy_fountain_multinpc	0	Crust of ice
+enakh_dummy_furnace_multinpc	0	Furnace grate
+enakh_enakhra_multinpc	3	Enakhra
+enakh_lazim_statue_east_multinpc	2	Lazim
+enakh_pentyn	3	Pentyn
+ent_enjoyer_1	3	Taz
+ent_enjoyer_2	0	Ocuil
+ent_enjoyer_3	0	Toch
+ent_totems_intro_ranulph	0	Ranulph
+episcula_helsing	4	Episcula Helsing
+etc_fish_monger	4	Fishmonger
+etc_veg_monger	3	Greengrocer
+events_shop	0	Nevet
+eyeglo_gnome_soldier_1	4	Gnome soldier
+eyeglo_goblin_soldier_1	4	Goblin (Battle of Atarisundri)
+fai_barbarian_9	4	Hunding
+fai_dwarf_worker_hammer	4	Engineer
+fai_dwarf_worker_patrol_01	7	Engineering assistant
+fai_varrock_bluemoon_chef	4	Cook (Blue Moon Inn)
+fai_varrock_cleaner	12	Cleaner
+fai_varrock_guard_trainer	4	Captain
+fai_varrock_guard_training	4	Trainee Guard
+fai_varrock_jollyboar_chef	4	Cook (Jolly Boar Inn)
+fairy2_centaur_male	4	Centaur
+fairy2_repair_2ops	4	Fairy Fixit
+fairy_banker	4	Banker (Zanaris)
+fairy_chef	4	Fairy chef
+fairy_godfather_multi	2	Fairy Godfather
+fairy_godfatherarmy_multi1	0	Ork (Zanaris)
+fairy_henchman1_multi	2	Slim Louie
+fairy_henchman2_multi	2	Fat Rocco
+fairy_lunderwin	3	Lunderwin
+fairy_mindslayer	7	Gatekeeper
+fairy_mindslayer_guard_multi	2	Gatekeeper
+fairy_nuff	7	Fairy Nuff
+fairy_nuff_multi	4	Fairy Nuff
+fairy_queen_multi	3	Fairy Queen
+fairyliquid_multi2	0	Fairy Very Wise
+fairyresistance_multi2	0	Fairy (Fairy Resistance Hideout)
+falador_man4	0	Norman
+falador_woman	3	Cecilia
+farm_rooster	2	Rooster (South Falador Farm)
+farmer_brumty	4	Farmer Brumty
+farming_gardener_bush_1	2	Dreven
+farming_gardener_bush_2	4	Taria
+farming_gardener_bush_3	4	Rhazien
+farming_gardener_bush_4	3	Torrell
+farming_gardener_cactus	6	Ayesha
+farming_gardener_calquat	4	Imiago
+farming_gardener_calquat_2	4	Tziuhtla
+farming_gardener_farmguild_celastrus	2	Taylor
+farming_gardener_farmguild_redwood	3	Alexandra
+farming_gardener_farmguild_t1	2	Alan (Farming Guild)
+farming_gardener_farmguild_t2	2	Rosie
+farming_gardener_farmguild_t3	2	Nikkie
+farming_gardener_fruit_1	3	Bolongo
+farming_gardener_fruit_2	4	Gileth
+farming_gardener_fruit_4	4	Ellena
+farming_gardener_fruit_7	4	Ehecatl
+farming_gardener_fruit_tree_5	2	Liliwen
+farming_gardener_hardwood_tree_5	2	Argo
+farming_gardener_hops_1	3	Selena
+farming_gardener_hops_4	6	Rhonen
+farming_gardener_hops_5	2	Ercos
+farming_gardener_spirit_tree_1	1	Frizzy Skernip
+farming_gardener_spirit_tree_2	3	Yulf Squecks
+farming_gardener_spirit_tree_5	3	Latlink Fastbell
+farming_gardener_tree_1	4	Alain
+farming_gardener_tree_2	4	Heskel
+farming_gardener_tree_3_02	4	Treznor
+farming_gardener_tree_4	1	Fayeth
+farming_gardener_tree_7	4	Aub
+farming_guild_anima_gardener	3	Felfiz Yaryus
+farming_guild_banker1	2	Banker (Farming Guild)
+farming_guild_guard_1	0	Soldier (Kebos Lowlands)
+farming_guild_guard_2	0	Sergeant (Kebos Lowlands)
+farming_guild_guard_3	0	Ranger (Kebos Lowlands)
+farming_guild_hespori_farmer	3	Arno
+farming_guild_master	3	Guildmaster Jane
+farming_guild_rabbit1	0	Rabbit (Farming Guild)
+farming_guild_rabbit2	0	Rabbit (Farming Guild)
+farming_guild_rabbit3	0	Rabbit (Farming Guild)
+farming_shopkeeper_1	6	Sarah
+farming_shopkeeper_2	0	Vanessa
+farming_shopkeeper_3	4	Richard (Ardougne)
+farming_shopkeeper_4	3	Alice
+fat_tony	3	Fat Tony
+father_lawrence	4	Father Lawrence
+favour_hammerspike_stoutbeard	4	Hammerspike Stoutbeard
+favour_johanhus_ulsbrecht	3	Johanhus Ulsbrecht
+favour_phantuwti_farsight	3	Phantuwti Fanstuwi Farsight
+favour_seth_groats	4	Seth Groats
+favour_tassie_slipcast	4	Tassie Slipcast
+fenk_creature_released	3	Lord Rologarth
+fenk_fenkenstrain_in_tower	4	Dr Fenkenstrain
+fenk_gardener_multi	4	Gardener Ghost
+fenk_gardener_multi_2	4	Gardener Ghost
+feud_ali_m	3	Ali Morrisane
+feud_ali_the_barman	0	Ali the Barman
+feud_ali_the_discount_camel_seller_multi	4	Ali the Camel Man
+feud_arabian_guard_coward	6	Cowardly Bandit
+feud_bandit_boss	6	Bandit Leader
+feud_black_jack_seller_multi	2	Blackjack seller
+feud_camel_multi	4	Ali the Camel
+feud_charmers_snake	1	Snake (The Asp & Snake Bar)
+feud_drunken_ali_multi	4	Drunken Ali
+feud_hag_multi	4	Ali the Hag
+feud_kebabman_multi	0	Ali the Kebab seller
+feud_marketseller	0	Market seller
+feud_mayor	3	Ali the Mayor
+feud_menap_boss	3	Menaphite Leader
+feud_snakecharmer_multi	2	Ali the Snake Charmer
+feud_street_urchin	10	Street urchin
+fever_banker_01	2	Banker (Mos Le'Harmless)
+fever_dodgy_mike	0	Mike
+fever_harpoon_joe	3	Joe
+fever_pirate_two_feet_charley	4	Charley
+fever_smithing_smith	3	Smith
+fightslave	20	Slave (Fight Arena)
+fightslave_joe	3	Joe (Fight Arena)
+fightslave_kelvin	3	Kelvin
+fionella	7	Fionella
+fisherman_hugh	0	Hugh
+fishguildshop	3	Roachey
+fishing_npc_angler	4	Alry the Angler
+flyinghorse_bartender	0	Bartender (Flying Horse Inn)
+flynn	3	Flynn
+flytrap	0	Fly trap
+foresters_bartender	3	Bartender (Forester's Arms)
+forestry_poh_bees	3	Account security tutor
+fortis_barracks_captain	4	Guard Captain (Civitas illa Fortis)
+fortis_bartender_1	0	Bartender (The Flaming Arrow)
+fortis_bartender_2	0	Bartender (Atlazora's Rest)
+fortis_gardener	9	Harminia
+fortis_museum_curator	0	Curator Herminius
+fortis_palace_advisor	2	Helvia
+fortis_prison_warden	4	Warden (Civitas illa Fortis)
+fortis_prisoner_1	0	Prisoner (Civitas illa Fortis)
+fortis_shop_baker	3	Baker (Civitas illa Fortis)
+fortis_shop_blacksmith	0	Blacksmith
+fortis_shop_crafting	0	Artima
+fortis_shop_farming	4	Agelus
+fortis_shop_food	0	Cobado
+fortis_shop_fur	4	Fur Merchant
+fortis_shop_gems	2	Gem Merchant (Civitas illa Fortis)
+fortis_shop_general_1	0	Shopkeeper (Civitas illa Fortis)
+fortis_shop_general_2	3	Shopkeeper (Outer Fortis)
+fortis_shop_maces	0	Spike
+fortis_shop_seamstress_normal	0	Floria
+fortis_shop_silk	4	Silk Merchant (Civitas illa Fortis)
+fortis_shop_spices	4	Spice Merchant
+fossil_charles	3	Charles (Fossil Island)
+fossil_chemist	4	Irene
+fossil_david_camp	2	David (Fossil Island)
+fossil_gardener_underwater	0	Mernia
+fossil_general_store	0	Shop keeper (Fossil Island)
+fossil_john	4	John (Fossil Island)
+fossil_mermaid_driftnets	0	Annette
+fossil_mermaid_fishing	4	Ceto
+fossil_mineguard	4	Petrified Pete
+fossil_panner	2	Peter
+fossil_pool_bobber_1	2	Bobbing fossil
+fossil_shopkeeper	3	Fossil Collector
+fossil_slayerdungeonguard	3	Weve
+fossil_swamp_corrupted_archaeologist	3	Charles Charlington
+fourdiamonds_bartender	0	Bartender (The Big Heist Lodge)
+fourdiamonds_elder2	3	Eblis
+fourdiamonds_troll_child	3	Troll child
+fourdiamonds_vampire_lord	4	Malak
+francis	4	Francis
+frank_sinclair	2	Frank
+fred_the_farmer	3	Fred the Farmer
+frincos	4	Frincos
+fris_mine_guard	4	Gruva Patrull
+fris_r_burgher	3	Mawnis Burowgar
+fris_r_chancellor	3	Thorkel Silkbeard
+fris_r_engineer	0	Thakkrad Sigmundson
+fris_r_ferry_iznot	2	Maria Gunnars
+fris_r_ferry_rellikka	2	Maria Gunnars
+fris_r_ferryman_izso	2	Mord Gunnars
+fris_r_ferryman_rellekka	2	Mord Gunnars
+fris_r_gaurdcaptain	4	Fridleif Shieldson
+fris_r_guardizso	0	Guard (Jatizso)
+fris_r_guardizso2	0	Guard (Jatizso)
+fris_r_king	3	King Gjuki Sorvott IV
+fris_r_kingscat	3	HRH Hrafn
+fris_red_axe_secretary	4	Brendt
+fris_red_axe_trader	4	Grundt
+fris_spymaster	3	Slug Hemligssen
+frisb_bouncer_1	2	Kjedelig Uppsen
+frisb_bouncer_2	2	Trogen Konungarde
+frisb_n_pesant_f	7	Anne Isaakson
+frisb_n_pesant_f2	4	Lisse Isaakson
+frisb_n_pesant_m	6	Gunnar Holdstrom
+frisb_n_pesant_m2	4	Morten Holdstrom
+frisb_n_phy	4	Bork Sigmundson
+frisb_n_sto	2	Jofridr Mordstatter
+frisd_armourmerchant	3	Raum Urda-Stein
+frisd_banker	2	Magnus Gram
+frisd_beggertax	6	Eric (Jatizso)
+frisd_cook	2	Keepa Kettilon
+frisd_fishmerchant	0	Flosi Dalksson
+frisd_izso_landlady	0	Vanligga Gastfrihet
+frisd_izso_viking_shouter	0	Guard (Jatizso watchtower)
+frisd_izso_viking_woman1	6	Freygerd (Jatizso)
+frisd_izso_viking_woman4	7	Sassilik (Jatizso)
+frisd_oremerchant	3	Hring Hring
+frisd_village_miner2	0	Miner (Jatizso)
+frisd_weaponmerchant	0	Skuli Myrka
+fur_merchant	3	Fur trader (East Ardougne)
+ga_gordon	3	Gordon
+ga_mary	3	Mary (Kebos Lowlands)
+ga_sergeant	0	Sergeant (Kebos Lowlands)
+gaius	3	Gaius
+gambler1	4	Chancy
+game_zone_recruiter_saradomin	2	Saradominist recruiter
+game_zone_recruiter_zamorak	2	Zamorakian recruiter
+garden_trolley	0	Trolley (Saradomin)
+garv	4	Garv
+ge_boss	1	Brugsen Bursen
+gem_merchant	2	Gem merchant (Kourend Castle)
+gem_merchant_ardougne	3	Gem merchant
+gem_trader	3	Gem trader
+gemstone_crab_director	0	Ru Merald
+general_bentnoze_red	3	General Bentnoze
+general_montoya	0	General Montoya
+general_wartface_green	3	General Wartface
+generalassistant4	4	Shop assistant (Falador)
+generalassistant5	0	Shop assistant (Edgeville)
+generalassistant8	3	Fairy shop assistant
+generalshopkeeper2	4	Shop keeper (Varrock)
+generalshopkeeper4	0	Shop keeper (Falador)
+generalshopkeeper5	0	Shop keeper (Edgeville)
+generalshopkeeper8	3	Fairy shop keeper
+gerald_waterfall_quest	3	Gerald
+gerrant	2	Gerrant
+gertrude	3	Gertrude
+ghostx	3	Restless ghost
+giants_den_natural_historian	4	Farolt
+giants_foundry_kovac_multi	3	Kovac
+giants_foundry_kovac_multi_outside	3	Kovac
+gillie_the_milkmaid	3	Gillie Groats
+gnome_ball_coach	0	Gnome Coach
+gnome_bank_guard	4	Guard Vemmeldo
+gnome_brimstail	2	Brimstail
+gnome_gulluck	2	Gulluck
+gnome_heckelfunch	0	Heckel Funch
+gnome_hudo	4	Hudo
+gnome_rometti	0	Rometti
+gnome_tortoise_commander	6	Lieutenant Schepbur
+gnome_tortoise_trainer	4	Trainer Nacklepen
+gnome_waiter	0	Gnome Waiter
+gnomeballer_red	0	Gnome baller
+gnomebanker	0	Gnome banker
+gnomecheerleader	3	Cheerleader
+gnomereferee	3	Gnome ball referee
+gnometrainer	13	Gnome trainer
+gnormadium_avlafrim	3	Gnormadium Avlafrim
+goat_pit_helper	0	Geoff
+goblin_cook	4	Goblin Cook
+goblin_cook_charred	4	Goblin Cook
+godwars_paladin_multi	0	Knight (Sir Gerry)
+golem_elissa	4	Elissa
+golem_golem	3	Clay golem
+golem_phoenix	6	Desert Phoenix
+golrie_waterfall_quest	3	Golrie
+gossipy_man	4	Gossip
+gotr_cordelia	4	Apprentice Cordelia
+gotr_reward_trader	0	Apprentice Felix
+gotr_tamara_parent	0	Apprentice Tamara
+grail_fisherman	4	Fisherman (Holy Grail)
+grail_maiden	0	Grail Maiden
+grandtree_anita	3	Anita
+grandtree_charlie_multi	2	Charlie (prisoner)
+grandtree_femi	3	Femi
+grandtree_hazelmere_multi	2	Hazelmere
+grandtree_narnode_2ops	4	King Narnode Shareen
+graveyard_volf_home_multi	4	Volf Olafson
+greldo	4	Greldo
+grigor_rasputin	6	Grigor Rasputin
+grillknight	4	Black Knight Captain
+grim_gnome_incage_2	4	Winkin
+grim_grimgnash	3	Grimgnash
+grim_miazrqa	4	Miazrqa
+grim_rupert	0	Rupert the Beard
+grim_sylas	3	Sylas
+grimstone_uncerter_bank	0	Isles
+grimstone_uncerter_boat	0	Isles
+grinder_drew	3	Drew
+grubor	7	Grubor
+grum	4	Grum
+guard_carnillean	6	Guard (Carnillean)
+gub_musa_multi_child_2	4	Jill
+gub_musa_multi_child_3	4	Jeff (child)
+guidor	2	Guidor
+guidors_wife	3	Julie
+guild_wizard	6	Wizard Distentor
+guildmaster	4	Guildmaster
+gunnjorn	7	Gunnjorn
+gwenith_elf_1	2	Rhoddwr Tan
+gwenith_elf_2	2	Meddwl Ymlaen Llaw
+gwenith_elf_3	2	Lleidr Golau
+gwenith_elf_4	4	Gwerin Hapus
+gwenith_elf_5	3	Preswylwyr Dall
+gwenith_elf_6	3	Marwolaeth Dawnsio
+hadley_waterfall_quest	10	Hadley
+haemas_lamescus	4	Haemas Lamescus
+hagus	4	Hagus
+hairdresser	4	Hairdresser
+hairy_grub	4	Grub
+hallowed_lobby_npc_3op	3	Mysterious Stranger (Hallowed Sepulchre)
+handsand_bert	4	Bert
+handsand_guard_captain	4	Guard Captain
+handsand_naziom	4	Mazion
+handsand_reeso	4	Reeso
+happy_peasant	0	Peasant
+harmless_island_cave_pirate	4	Cavey Davey
+harry	0	Harry
+haskell_rellekka	3	Haskell
+hassan	3	Chancellor Hassan
+hauntedmine_boss_key	0	Innocent-looking key
+hazeel	2	Hazeel
+hazeel_cultist	0	Hazeel Cultist
+head_chef	6	Head chef
+head_wizard	0	Archmage Sedridor
+helemos	4	Helemos
+hengrad	3	Hengrad
+herquin	3	Herquin
+hetty	4	Hetty
+hg_apatura	3	Guildmaster Apatura
+hg_banker_dwarf	3	Banker (Hunter Guild)
+hg_mixedhide_seller	4	Imia
+hg_verity	4	Guild Scribe Verity
+hickton	0	Hickton
+holgartland	2	Holgart
+horacio	3	Horacio
+horror_lighthousekeeeper_well	3	Jossik
+horvik_the_armourer	3	Horvik
+hosdun_aimeri	3	Brother Aimeri
+hosdun_eodan	3	Eodan
+hosdun_faeded_beast	3	Shaeded Beast
+hosdun_olbertus	3	Olbertus
+hosidius_allotment_gardener	6	Marisi
+hosidius_banker_m_west	3	Banker (Hosidius)
+hosidius_bartender_1	0	Golova
+hosidius_bartender_2	0	Richard (Hosidius)
+hosidius_chief_farmer	4	Dale
+hosidius_cleric	0	Father Jean
+hosidius_drunken_farmer_boss_1	4	Farmer (The Golden Field)
+hosidius_evilgrapegirl	4	Bologa
+hosidius_farmingstore	0	Vannah
+hosidius_foodstore	0	Logava
+hosidius_generalstore	0	Horace
+hosidius_man_on_toilet	0	Man (Hosidius)
+hosidius_private_gardener	4	Farmer Hayfield
+hosidius_saltpetre_miner	20	Konoo
+hosidius_servery_chef	0	Ewesey
+hosidius_vintner	3	Gallow
+hosidiusquest_butler	3	Butler Jarvis
+hosidiusquest_chef	3	Chef Olivia
+hosidiusquest_lady	3	Elena Hosidius
+hosidiusquest_librarian	3	Galana
+hosidiusquest_lord	3	Lord Kandur Hosidius
+hosidiusquest_son_home	2	Artur Hosidius
+hudon_waterfall_quest	2	Hudon
+huey_lobby_chef_multibase	0	Marla
+huey_lobby_guard	0	Guard (The Darkfrost)
+huey_lobby_leader	0	Taala
+huey_lobby_seer	0	Seer (The Darkfrost)
+huey_lobby_worker_1	0	Worker (The Darkfrost)
+huey_nelta	2	Manauia
+hundred_dave_bigrat	0	Hell-Rat Behemoth
+hundred_dave_frozen	3	Evil Dave
+hundred_dave_hellrat	0	Hell-Rat
+hundred_dave_mum	0	Doris
+hundred_dwarf_dad_multi	4	Rohak
+hundred_ilm_iwazaru	3	Iwazaru
+hundred_ilm_kikazaru	3	Kikazaru
+hundred_ilm_mizaru	3	Mizaru
+hunter_diana	3	Diana (Auburn Valley)
+hunter_guild_chinchompa	4	Orsaga's chinchompa
+hunter_guild_witchy	4	Orsaga
+hunting_falcon_on_perch	6	Gyr Falcon
+hunting_jungle_information	2	Hunting expert
+hunting_npc_falconer	6	Matthias
+hunting_polar_information	2	Hunting expert (Rellekka Hunter area)
+hunting_shop_owner_nardah	0	Artimeus
+hunting_shop_owner_yanille	4	Aleck
+hunting_weapon_designer	4	Leon
+hw22_costumed_child_1	2	Costumed child
+ic_ecatl	2	Ecatl
+ics_little_carpenter	2	Carpenter
+ics_little_embalmer_nospots	0	Embalmer
+ics_little_hipriest_town	2	High Priest (Sophanem)
+ics_little_linen1_2op	3	Raetul
+ics_little_multi_wanderer	4	Wanderer
+ics_little_priest	4	Priest (Sophanem)
+ics_little_sphinx	4	Sphinx
+ics_little_worker1	0	Worker (Sophanem)
+ii_fairy	6	Fairy Aeryka
+ii_lost_impling	3	Wandering impling
+ikov_winelda	4	Winelda
+inferno_master	2	TzHaar-Ket-Keh
+irksol	6	Irksol
+ironman_tutor_1	0	Ironman tutor
+jad_challenge_master	3	TzHaar-Ket-Rak
+jail_guard_lookout	4	Guard (Port Sarim)
+jakut	4	Jukat
+jardric_camp	4	Jardric
+jatix	0	Jatix
+jb_viking_dude	0	Bardur
+jerico	4	Jerico
+jethick	4	Jethick
+jiminua	4	Jiminua
+joe	4	Joe (jail)
+johnathon_fitzharmon	4	Johnathon
+jollyboar_bartender	3	Bartender (Jolly Boar Inn)
+jormungand_frozen	2	The Jormungand
+joshua	4	Joshua
+juliet_multi_visible	3	Juliet
+junior_jim	2	Junior Jim
+kahlith_artisan_1	3	Haldor quo Keran
+kahlith_artisan_2	3	Vortas quo Keran
+kahlith_artisan_3	2	Mallak quo Keran
+kahlith_drake_hunter	0	Kormar quo Maten
+kahlith_guardian_1	3	Darcor quo Narga
+kahlith_guardian_2	3	Uurrak quo Narga
+kahlith_guardian_3	2	Marmor quo Narga
+kahlith_guardian_4	2	Lornor quo Narga
+kahlith_guardian_bank	2	Gorhak quo Narga
+kahlith_hunter_1	3	Fornek quo Maten
+kahlith_hunter_2	2	Vornas quo Maten
+kahlith_hydra_hunter	0	Tarfol quo Maten
+kahlith_mystic_1	3	Corkat quo Sihar
+kahlith_mystic_2	3	Lokraa quo Sihar
+kahlith_mystic_3	3	Wengra quo Sihar
+kahlith_mystic_main	2	Xorrah quo Sihar
+kahlith_wyrm_hunter	0	Garbek quo Maten
+kanel	4	Kanel
+kangai_mau	3	Kangai Mau
+karam_dungeon_backdoor	3	Banisoch
+karam_dungeon_metaldragonguardian	2	Hieve
+kebab_seller	2	Karim
+kebos_farmer_1	3	Keith
+kebos_farming_store	2	Allanna
+kebos_seed_merchant	2	Amelia (Farming Guild)
+kebos_spear_salesmen	3	Leke quo Keran
+keeper_of_keys	2	Key Master
+khazard_barman	6	Khazard Barman
+kilron	2	Kilron
+king_arthur	2	King Arthur
+king_bolren	3	King Bolren
+king_roald	3	King Roald
+kiyahtla	3	Kiyahtla
+klarense	3	Klarense
+kortan	0	Kortan
+kourend_entrance_bartender	4	Bast
+kourend_protester	6	Protester
+kourend_royal_guard_male	0	Royal Guard
+kourend_statue_architect	4	Hosa
+kourend_wayfarer1	4	Reshi
+kourend_wayfarer2	4	Thomdril
+kourend_wayfarer3	4	Kendall
+kr_court_house_guard_01	8	Guard (courthouse)
+kr_court_prosecutor	4	Prosecutor
+kr_keep_guard_hair	4	Guard (King's Ransom)
+kr_multi_king_arthur	2	King Arthur
+kr_multi_merlin_jail	4	Merlin
+kr_multi_murderer	3	Anna
+kr_squire	3	Squire (Camelot)
+kragen	6	Kragen
+kw_duck_guy	4	Duck (Kourend Woodland)
+kw_red_guy	4	Reginald
+kw_yellow_guy	4	Roy jr.
+lady_keli	4	Lady Keli
+lady_servil	3	Lady Servil
+lady_shadum	4	Lady Nadezhda Shadum
+ladyofthelake	3	The Lady of the Lake
+lake_beggar	4	Beggar
+lamb2	12	Lamb
+lanscape_finale_shop_npc	0	Gary Gilbert
+lasenna_rasputin	4	Lasenna Rasputin
+league6_greater_demon_study_01	0	Demon scholar
+league_3_sage_multi	3	The Sage (Shattered Relics League)
+league_butler	6	Demon butler
+league_navigator	0	League Navigator
+leela	3	Leela
+lesabre_mort_diary	4	Le-sabrè
+lesser_fanatic_diary	4	Lesser Fanatic
+leviathan_buff_npc	0	Abyssal pathfinder
+lizardman_cave_guard	3	Captain Cleive
+lord_cadarn	4	Lord Baxtorian Cadarn
+lord_daquarius	3	Lord Daquarius
+lord_iorwerth_new	4	Lord Iestin Iorwerth
+lord_jovkai	4	Lord Alexei Jovkai
+lord_myrmel	4	Lord Mischa Myrmel
+lost_tribe_guide	4	Kazgar
+lost_tribe_mistag	4	Mistag
+lost_tribe_sigmund_ham	9	Sigmund
+lotg_dipflip	3	Dipflip
+lotg_goblin_guard1	3	Goblin guard (Land of the Goblins)
+lotg_goblin_guard_blue	2	Guard (Goblin)
+lotg_goblin_guard_purple	2	Guard (Goblin)
+lotg_goblin_guard_yellow	2	Guard (Goblin)
+lotg_goblin_high_priest	2	High Priest Bighead
+lotg_goblin_preacher	2	Preacher
+lotg_goblin_priest_black	4	Priest (Goblin)
+lotg_goblin_priest_blue	4	Priest (Goblin)
+lotg_goblin_priest_purple	4	Priest (Goblin)
+lotg_goblin_priest_yellow	4	Priest (Goblin)
+louie_legs	2	Louie Legs
+lova_tinker	3	Old dwarf
+lovakengj_bartender	0	Fuggy
+lovakengj_blast_hopperguard	0	Operator
+lovakengj_blast_oreguard	0	Operator
+lovakengj_charcoal_keeper	6	Smoggy
+lovakengj_drunkard_boss	4	Miner (The Deeper Lode)
+lovakengj_mine_supervisor_1	20	Mine supervisor
+lovakengj_minecart_arceuus	3	Loinur
+lovakengj_minecart_farming_guild	3	Ferain
+lovakengj_minecart_hosidius	4	Traxi
+lovakengj_minecart_kingstown	3	Hordal
+lovakengj_minecart_kourend_woodland	3	Buneir
+lovakengj_minecart_lovakengj	3	Miriam
+lovakengj_minecart_piscarilius	3	Raeli
+lovakengj_minecart_quidamortem	3	Stuliette
+lovakengj_minecart_shayzien	3	Mogrim
+lovakengj_minecart_shayzien_wall	3	Hatna
+lovakengj_minecart_tithe_farm	3	Elnes
+lovakengj_sulphur_keeper	3	Toothy
+lovakengj_thirus_pre_diary	0	Thirus
+lowe	3	Lowe
+lunar_fremennik_pirate	3	Lokar Searunner
+lunar_moonclan_baba_yaga	2	Baba Yaga
+lunar_moonclan_monk1	3	Pauline Polaris
+lunar_moonclan_monk3	4	Melana Moonlander
+lunar_moonclan_monk5	3	Rimae Sirsalis
+lunar_moonclan_monk_watering	8	Bouquet Mac Hyacinth
+lunar_oneiromancer	4	Oneiromancer
+lunar_pirate_cabin_boy	4	Cabin boy
+lunar_pirate_captain	4	Captain Bentley
+lunar_pirate_cook	4	'Beefy' Burns
+lunar_pirate_first_mate	4	First mate 'Davey-boy'
+lunar_pirate_generic_pirate_1	4	'Picarron' Pete
+lunar_pirate_generic_pirate_10	4	'Sticky' Sanders
+lunar_pirate_generic_pirate_3	4	Tommy 2-times
+lunar_pirate_generic_pirate_4	4	Murky Pat
+lunar_pirate_generic_pirate_5	4	Jack Sails
+lunar_pirate_generic_pirate_6	4	'Betty' B.Boppin
+lunar_pirate_generic_pirate_8	4	Jenny Blade
+lunar_pirate_lookout	2	'Eagle-eye' Shultz
+lunar_pirate_navigator_multi	3	'Birds-Eye' Jack
+lyra	3	Lyra
+macaroni_penguin	3	Macaroni Penguin
+macro_evil_bob_female_servant	4	Servant (ScapeRune)
+macro_pirate	3	Cap'n Hand
+mad_skavid	4	Mad skavid
+magic_carpet_seller1	4	Rug Merchant
+magic_carpet_seller2	4	Rug Merchant
+magic_carpet_seller3	4	Rug Merchant
+magic_carpet_seller6	0	Rug Merchant
+magic_store_owner	6	Wizard Akutha
+magic_store_owner2	6	Wizard Sinina
+magictraining_guard_encha	0	Enchantment Guardian
+magictraining_guard_entrance	6	Entrance Guardian
+magictraining_guard_rewards	3	Rewards Guardian (Mage Training Arena)
+makeover_mage	4	Makeover Mage
+makeover_mage_frog	3	Frog (Makeover Mage)
+makinghistory_blanin	4	Blanin
+makinghistory_droalak_multi	3	Droalak
+makinghistory_melina_multi	4	Melina
+maris	0	Maris
+martha_rehnison	4	Martha Rehnison
+martin_the_master_farmer	4	Martin the Master Gardener
+master_crafter	10	Master Crafter
+max_boulder	0	Boulder (Mac)
+maz	4	Maz
+mba_mudfoot_ruined_building	0	Mudfoot
+mcgruborforester	4	Forester (McGrubor's Wood)
+mdaughter_goat	4	Mountain Goat (Mountain Camp)
+mdaughter_hamal	4	Hamal the Chieftain
+mdaughter_jokul	4	Jokul
+mdaughter_ragnar	2	Ragnar
+mdaughter_rockslide_guard	2	Guard (Mountain Camp)
+mdaughter_svidi	15	Svidi
+menaphos_faaid	4	Faaid
+merchant_pies	6	Romily Weaklax
+merlin2	4	Merlin
+metarialus	4	Metarialus
+mguild_amethystminer	3	Utrec
+mguild_capeseller	3	Gadrin
+mguild_dwarf1	4	Dwarf (Mining Guild)
+mguild_guard1	2	Dwarf (Mining Guild)
+mguild_guard2	2	Dwarf (Mining Guild)
+mguild_oreseller	4	Hendor
+mguild_pickaxeseller	3	Yarsul
+mguild_rewardseller	3	Belona
+milli	2	Milli Rehnison
+mining_cart_driver	3	Mine cart driver
+mining_slave_male	0	Male slave
+misc_advisor_ghrim	2	Advisor Ghrim
+misc_banker	2	Banker (Etceteria)
+misc_etc_carpenter	2	Carpenter Kjallak
+misc_etc_farmer	2	Farmer Fromund
+misc_etc_man_1	4	Arnor
+misc_etc_man_2	3	Haming
+misc_etc_man_3	4	Moldof
+misc_etc_woman_1	4	Helga
+misc_etc_woman_2	3	Matilda
+misc_farmer	4	Farmer (Miscellania)
+misc_fisherman	2	Fisherman Frodi
+misc_flowergirl	6	Flower Girl
+misc_gardener	2	Gardener Gunnhild
+misc_king_vargas	3	King Vargas
+misc_lumberjack	2	Lumberjack Leif
+misc_miner	3	Miner Magnus
+misc_prince_brand	4	Prince Brand
+misc_princess_astrid	4	Princess Astrid
+misc_queen_sigrid	3	Queen Sigrid
+misc_smithy	3	Derrik
+misdrievus_shadum	4	Misdrievus Shadum
+mistmyst_abigale	3	Abigale
+mistmyst_mandy_post	0	Mandy
+mistmyst_sid_woozy	4	Sid
+mistrock_banker_1	0	Banker (Mistrock)
+mistrock_mining_store	0	Necto
+mistrock_shield_store	3	Ichta
+mistrock_worker_m_1	0	Worker (Mistrock)
+mm2_carado_postboss_multi	0	Carado
+mm2_javelinstoreowner	3	Oobapohk
+mm2_lumo_breach_multi	0	Lumo
+mm2_monkey_banker	3	Jumaane
+mm2_zooknock_postboss_multi	4	Zooknock
+mm_aberab	6	Aberab
+mm_bunkdo_final_battle	0	Bunkdo
+mm_bunkwicket	0	Bunkwicket
+mm_bunkwicket_gs	0	Bunkwicket
+mm_carado_final_battle	0	Carado
+mm_caranock	3	G.L.O. Caranock
+mm_daga	3	Daga
+mm_dugopul	4	Dugopul
+mm_duke_noncombat	4	Duke (monkey)
+mm_elder_guard_1	3	Elder Guard
+mm_garkor	0	Garkor
+mm_garkor_gs	0	Garkor
+mm_hafuba	3	Hafuba
+mm_ifaba	4	Ifaba
+mm_karam	4	Karam
+mm_kruk_multi	4	Kruk
+mm_lab_supervisor	3	Supervisor Lalo
+mm_lab_tech_01	3	Meztlan
+mm_lab_tech_02	0	Clanila
+mm_lab_tech_04	3	Juatil
+mm_lab_tech_05	2	Alaxxi
+mm_lab_tech_06	3	Kali
+mm_lumdo	0	Lumdo
+mm_lumo_final_battle	0	Lumo
+mm_monkey_child	4	Monkey Child
+mm_monkey_minder	7	Monkey minder
+mm_monkeys_uncle	4	The Monkey's Uncle
+mm_murowoi	3	Muruwoi
+mm_sleeping_monkey_guard	2	Sleeping Monkey
+mm_trefaji	6	Trefaji
+mm_tutab	3	Tutab
+mm_uwogo	3	Uwogo
+mm_waymottin	0	Waymottin
+mm_waymottin_gs	0	Waymottin
+mm_zooknock	4	Zooknock
+molch_altar_shaman	2	Ket'sal K'uk
+molch_city_shaman	3	Ek'ans Chan
+molch_lova_engineer	0	Lovakengj Engineer
+molch_shay_bowmen_1	0	Ranger (Shayzien)
+molch_shay_general	2	General Vir
+molch_shay_nurse	4	Nurse Emma Gentsy
+molch_shay_spearmen_1	0	Soldier (Battlefront)
+molch_shay_spearmen_2	0	Doyen
+molch_shay_swordsmen_1	0	Soldier (Battlefront)
+molch_shay_swordsmen_2	0	Doyen
+molch_shay_wounded_1	4	Wounded soldier (Battlefront)
+monkadventurerpg	4	Monk (Lost City)
+mordan_nikazsi	4	Mordan Nikazsi
+morgan	3	Morgan
+morgan_le_faye	6	Morgan Le Faye
+morris	2	Morris
+mort_myre_gate_guard	2	Ulizius
+mort_nightshade	4	Mort Nightshade
+mortina_daubenton	4	Mortina Daubenton
+mosol_rei_multi	3	Mosol Rei
+motherlode_guard	3	Guard (Motherlode Mine)
+motherlode_mguild_guard	4	Dwarf (Motherlode Mine)
+motherlode_miner_1	0	Miner (Motherlode Mine)
+motherlode_miner_10	0	Miner (Motherlode Mine)
+motherlode_miner_12	0	Miner (Motherlode Mine)
+motherlode_miner_2	4	Runite Minor
+motherlode_miner_3	0	Miner (Motherlode Mine)
+motherlode_miner_4	0	Miner (Motherlode Mine)
+motherlode_miner_5	0	Miner (Motherlode Mine)
+motherlode_mother	0	Mercy
+motherlode_percy	3	Prospector Percy
+mourner_armed	0	Mourner (Biohazard)
+mourner_elena_guard	0	Mourner (Plague City)
+mourner_hideout_gnome	4	Gnome (Mourner Headquarters)
+mournerstew1	0	Mourner (Biohazard)
+mourning_elf_bankerm	2	Banker (Lletya)
+mourning_elven_cook	3	Gethin
+mourning_stores_man	4	Eudav
+mourning_town_elf_1	4	Goreu
+mourning_town_elf_3	3	Arvel
+multi_skippy	3	Skippy
+murder_mystery_guarddog	2	Sinclair Guard dog
+murderguard	3	Guard (Sinclair Mansion)
+murphy	3	Murphy
+my2arm_dontknowwhat_throneroom	3	Don't Know What
+my2arm_mother_multi_standing	3	Mother
+my2arm_mushroom_throneroom	0	Odd Mushroom
+my2arm_sentry_boulder_background	4	Boulder
+my2arm_sentry_butterfly_fakespectator	2	Butterfly (troll)
+my2arm_sentry_driftwood_background	3	Driftwood
+my2arm_sentry_goatpoo_background	3	Goat Poo
+my2arm_sentry_icicle_background	2	Icicle
+my2arm_sentry_oddstone_fakespectator	3	Odd Stone
+my2arm_sentry_pebble_background	3	Pebble
+my2arm_sentry_root_background	3	Root
+my2arm_sentry_squirrel_fakespectator	2	Squirrel (troll)
+my2arm_sentry_yellowsnow_background	2	Yellow Snow
+my2arm_snowflake_outside	1	Snowflake
+myarm_barnaby	6	Captain Barnaby
+myarm_fixed	3	My Arm
+myarm_leprechaun	2	Tool Leprechaun (Larry)
+myarm_multi_walk0	3	My Arm
+myarm_troll_deaddwarf_multi	0	Drunken Dwarf's Leg
+myq3_aeonisig_roalds_advisor	3	Aeonisig Raispher
+myq3_black_market_trader	4	Trader Sven
+myq3_citizen_male_old_1	0	Meiyerditch citizen
+myq3_multi_sarius_castle	0	Sarius Guile
+myq4_andiess	0	Andiess Juip
+myq4_flaygian	4	Flaygian Screwte
+myq4_harpert	4	Harpert
+myq4_kael	0	Kael Forshaw
+myq4_mekritus	4	Mekritus A'hara
+myq4_noble_1	4	Vyrelord
+myq4_noble_2	4	Vyrelady
+myq5_slepe_jester	0	Hameln the Jester
+myq5_slepe_thief	0	Hanchen the Hound
+myq6_lab_slave_1	7	Slave (The Blood Moon Rises)
+myreque_pt3_miner1	4	Meiyerditch miner
+myths_guild_dog	15	Dog (Myths' Guild)
+myths_guild_dungeon_guard	2	Ponts the Bridgemaster
+myths_guild_frem	3	Freja
+myths_guild_herbalist	3	Primula
+myths_guild_hero	3	Mysterious Adventurer
+myths_guild_librarian	3	Lutwidge
+myths_guild_smith	3	Erdan
+myths_guild_trainer	3	Ellen
+myths_guild_weapon_seller	3	Diana
+nakasa_jovkai	4	Nakasa Jovkai
+nasty_nick	0	Nasty Nick
+natalidae_shadum	4	Natalidae Shadum
+naughtyseabird	10	Gull (naughty)
+ned	3	Ned
+neferti_the_camel	3	Neferti the Camel
+nemus_retreat_bartender	0	Bartender (Nemus Retreat)
+nex_story_npc_outer	0	Ashuelot Reis
+nightmare_challenge_sister	4	Sister Senga
+nightmare_sleepwalker_pre3_canifis	4	Sleepwalker
+noctillion_lugosi	4	Noctillion Lugosi
+ntk_tarik_nospots	4	Tarik
+nulodion	4	Nulodion
+nurmof	3	Nurmof
+oasis_knight_morgiana	3	Morgiana
+oasis_mage_cassim	3	Cassim
+oasis_tea_ali	3	Ali the Tea Seller
+observatory_professor_multi	3	Observatory professor
+observatory_professor_multi2	3	Observatory professor
+og	4	Og
+ogre_guard	0	Ogre guard
+ogre_guard1	0	Ogre guard
+ogre_guard2	0	Ogre guard
+ogre_guard3	0	Ogre guard
+ogre_merchant	2	Ogre merchant
+ogre_trader1	2	Ogre trader (Dal)
+olaf_camp	2	Olaf Hradson
+olaf_volf_multi	6	Volf Olafson
+ollie_the_camel	6	Ollie the Camel
+omart	2	Omart
+oracle	4	Oracle
+orbon_priest	4	Priest (East Ardougne)
+osb10_post_architect_parent	0	Sir Pear Visor
+osman	3	Osman,Osman (The man who is not Osman)
+osten	3	Osten
+oziach	0	Oziach
+pandemonium_fiora	2	Fiora
+pandemonium_fishmonger	3	Henderson
+pandemonium_preston	0	Parleying Preston
+pandemonium_rosalee	0	One Eyed Rosalee
+panning_guide	6	Panning guide
+partyroom_barmaid	4	Megan
+partyroom_barmaid2	4	Lucy
+partyroom_knight	3	Knight (Falador Party Room)
+partyroom_pete	4	Party Pete
+peksa	3	Peksa
+peng_agility_crushcourse_crushblock01_npc	0	Crusher (Penguin Agility Course)
+peng_agility_instructor	4	Agility Instructor
+peng_larry_ice	0	Larry
+peng_larry_rell	0	Larry
+peng_larry_zoo	0	Larry
+peng_multi_kgp	3	KGP Agent
+peng_ping	3	Ping
+peng_pong	3	Pong
+peng_zoo	4	Penguin (Cold War)
+pest_squire_rangeshop	3	Squire (Void Knights ranged shop)
+pest_squire_refunds	3	Dodgy Squire
+pest_squire_runeshop	2	Squire (Void Knights magic shop)
+pest_squire_ship_portsarim	4	Squire (Void Knights)
+pest_squire_storemaster	3	Squire (Void Knights general store)
+pest_voidknight_1	0	Void Knight
+pest_voidknight_elite	2	Elite Void Knight
+pestlemortar_crusher	1	Wesley
+pet_insurance_broker	0	Probita
+phileas_rimor	4	Phileas Rimor
+philipe_carnillean	2	Philipe Carnillean
+phillipa	4	Phillipa
+philop	4	Philop
+pierre_the_family_dog_handler	4	Pierre
+pillory_tramp_thrower_seers	3	Tramp (pillory)
+pillory_tramp_thrower_yanille	3	Tramp (pillory)
+pilot_al_kharid	4	Captain Dalbur
+pilot_apeatoll	3	Captain Shoracks
+pilot_digsite	0	Captain Errdo
+pilot_grand_tree	0	Captain Errdo
+pilot_karamja	2	Captain Klemfoodle
+pilot_white_wolf	2	Captain Bleemadge
+pipistrelle_draynar	4	Pipistrelle Draynar
+piscarilius_banker_1	3	Banker (Port Piscarilius)
+piscarilius_captain_khaled_multi	4	Captain Khaled
+piscarilius_dockmaster	6	Dockmaster
+piscarilius_dockworker_repair	0	Dock worker
+piscarilius_fish_trader	0	Frankie
+piscarilius_fisherman	4	Fisherman (Port Piscarilius)
+piscarilius_fishing_supplies_trader	0	Tynan
+piscarilius_generalstore_keeper	0	Leenz
+piscarilius_grub_hunter	0	Nicholas
+piscarilius_patrolman_nw_1	0	Patrolman
+piscarilius_poor_citizen	0	Poor looking man
+piscarilius_poor_citizen_2	0	Poor looking man
+piscarilius_poor_citizen_female	0	Poor looking woman
+piscarilius_poor_citizen_female_2	0	Poor looking woman
+piscarilius_poor_citizen_female_3	0	Poor looking woman
+piscquest_citizen	4	Robert O'Reilly
+piscquest_official	4	Tomas Lawry
+piscquest_queen	0	Lady Shauna Piscarilius
+pmod_town_crier_east_ardoyne	4	Town Crier
+pmod_town_crier_falador	6	Town Crier
+pmod_town_crier_seers	4	Town Crier
+pmod_town_crier_varrock	4	Town Crier
+pmod_town_crier_zeah	4	Town Crier
+pmoon_jessica	3	Jessamine
+poh_garden_supplier	3	Garden supplier
+poh_stonemason	4	Stonemason
+poison_salesman	4	Poison Salesman
+port_roberts_bartender	0	Bartender (The Rolling Tide)
+port_roberts_campbell	0	Captain Campbell
+port_roberts_cannonball_trader	0	Iron Bill
+port_roberts_fish_trader	1	Gregory
+port_roberts_fur_trader	2	Perdie
+port_roberts_gem_trader	2	Eleanor
+port_roberts_gerardus	0	Gerardus
+port_roberts_jail_guard	0	Jail Guard (Port Roberts)
+port_roberts_madison	0	Madison
+port_roberts_netmaster_kellan	0	Netmaster Kellan
+port_roberts_ore_trader	2	Delf
+port_roberts_shopkeeper	0	Shopkeeper (Port Roberts)
+port_roberts_silk_trader	2	Doria
+port_roberts_silver_trader	2	Amos
+port_roberts_spice_trader	2	Samir
+port_roberts_veg_trader	2	Marla (Port Roberts)
+port_task_master_pandemonium	0	Port master
+port_task_master_port_sarim	0	Port master
+pride22_gilbert	3	Gilbert
+priestperiltrappedmonk2	3	Drezel
+prif_acorn_trader	4	Pennant
+prif_agility	4	Ystwyth
+prif_armourstore	0	Aneirin
+prif_bartender	0	Eira
+prif_citizen_amrod	4	Amrod
+prif_citizen_anaire	4	Anaire
+prif_citizen_aranwe	4	Aranwe
+prif_citizen_aredhel	4	Aredhel
+prif_citizen_caranthir	4	Caranthir
+prif_citizen_celebrian	4	Celebrian
+prif_citizen_celegorm	4	Celegorm
+prif_citizen_cirdan	4	Cirdan
+prif_citizen_curufin	4	Curufin
+prif_citizen_earwen	4	Earwen
+prif_citizen_edrahil	4	Edrahil
+prif_citizen_elenwe	4	Elenwe
+prif_citizen_elladan	4	Elladan
+prif_citizen_enel	4	Enel
+prif_citizen_enelye	4	Enelye
+prif_citizen_enerdhil	4	Enerdhil
+prif_citizen_erestor	4	Erestor
+prif_citizen_feanor	4	Feanor
+prif_citizen_findis	4	Findis
+prif_citizen_finduilas	4	Finduilas
+prif_citizen_fingolfin	4	Fingolfin
+prif_citizen_fingon	4	Fingon
+prif_citizen_galathil	4	Galathil
+prif_citizen_gelmir	4	Gelmir
+prif_citizen_glorfindel	4	Glorfindel
+prif_citizen_guilin	4	Guilin
+prif_citizen_hendor	4	Hendor (elf)
+prif_citizen_idril	4	Idril
+prif_citizen_imin	4	Imin
+prif_citizen_iminye	4	Iminye
+prif_citizen_indis	4	Indis
+prif_citizen_ingwe	4	Ingwe
+prif_citizen_ingwion	4	Ingwion
+prif_citizen_lenwe	4	Lenwe
+prif_citizen_lindir	4	Lindir
+prif_citizen_maeglin	4	Maeglin
+prif_citizen_mahtan	4	Mahtan
+prif_citizen_miriel	4	Miriel
+prif_citizen_mithrellas	4	Mithrellas
+prif_citizen_nellas	4	Nellas
+prif_citizen_nerdanel	4	Nerdanel
+prif_citizen_nimloth	4	Nimloth
+prif_citizen_oropher	4	Oropher
+prif_citizen_orophin	4	Orophin
+prif_citizen_saeros	4	Saeros
+prif_citizen_salgant	4	Salgant
+prif_citizen_tatie	4	Tatie
+prif_citizen_thingol	4	Thingol
+prif_citizen_turgon	4	Turgon
+prif_citizen_vaire	4	Vaire
+prif_city_guard_multi	0	Guard (Prifddinas gatekeeper)
+prif_dyestore	0	Guinevere
+prif_ed	4	Ed
+prif_estate_agent	4	Alwyn
+prif_farmingstore	0	Branwen
+prif_foodstore	0	Derwen (elf)
+prif_gardener	4	Oswallt
+prif_gee	4	Bear Cub (Prifddinas)
+prif_gem	4	Glenda
+prif_generalstore	0	Gwallter
+prif_gladiator1	4	Gladiator
+prif_herbstore	0	Llio
+prif_lliann	0	Lliann
+prif_macestore	0	Iwan
+prif_miningstore	4	Gwyn
+prif_priest	4	Crefydd
+prif_rangestore	0	Sian
+prif_raven	4	Raven
+prif_runestore	0	Efa
+prif_ry	4	Crab (Prifddinas)
+prif_sawmill_operator	4	Sawmill Operator (Prifddinas)
+prif_seamstress	0	Nia
+prif_silk	4	Anwen
+prif_silver	4	Osian
+prif_singer1_multi	4	Reese
+prif_singer2_multi	4	Conwenna
+prif_slippers	1	Slippers
+prif_spectator1	4	Rhyfel
+prif_spectator10	4	Saeth
+prif_spectator2	4	Gwyl
+prif_spectator3	4	Enilly
+prif_spectator4	4	Ffoni
+prif_spectator5	4	Ymladd
+prif_spectator6	4	Sadwrn
+prif_spectator7	4	Diol
+prif_spectator8	4	Ysbeid
+prif_spectator9	4	Cleddyf
+prif_spice	4	Caerwyn
+prif_staffstore	0	Elgan
+prif_surma	1	Surma
+prif_tide	4	Tide
+prif_weaponstore	0	Celyn
+prif_west	4	Red Panda
+professor_oddenstein	4	Professor Oddenstein
+pub_mistrock	0	Bartender (Stick Your Ore Inn)
+qip_digsite_digworkman_03	0	Digsite workman
+qip_digsite_digworkman_04	0	Digsite workman
+qip_obs_proffesors_assistant	3	Observatory assistant
+qip_watchtower_wizard_02	4	Wizard (Watchtower)
+qip_watchtower_wizard_03	4	Wizard (Watchtower)
+qip_watchtower_wizard_04	4	Wizard (Watchtower)
+queen_ellamaria	3	Queen Ellamaria
+quetzacalli_bartender	0	Bartender (The Windbreaker)
+quetzacalli_dwarf_worker	0	Worker (The Windbreaker)
+quetzacalli_general_store	0	Shopkeeper (Quetzacalli Gorge)
+quetzacalli_mountain_guide_auburnvale	4	Mountain Guide (Auburn Valley)
+quetzacalli_pilgrim	0	Pilgrim
+radimus_erkle_hut	3	Radimus Erkle
+rag3_stalker	0	Horrifying Creature
+rag_odd_old_man	2	Odd Old Man
+rag_wine_merchant	3	Fortunato
+raidquest_library_archive_guardian	4	Archeio
+raidquest_library_historian	4	Istoria
+raidquest_library_traphunter	4	Pagida
+raids_temple_captain	4	Captain Rimor
+raids_temple_duffy	4	Historian Duffy
+raids_temple_gnosi	3	Gnosi
+raids_temple_historian	4	Natural Historian (Mount Quidamortem)
+raids_xerician_priest	4	Swamp Priest
+rainforest_troupe_singer_1	4	Bard
+ramble_priest	4	Hiylik Myna
+ranael	4	Ranael
+ranging_advisor1	3	Tower Advisor
+ranging_guild_armour_salesman	0	Armour salesman
+ranging_guild_bow_salesman	4	Bow and Arrow salesman
+ranging_guild_competition_judge	4	Competition Judge
+ranging_guild_doorman	1	Ranging Guild Doorman
+ranging_guild_leatherworker	4	Leatherworker
+ranging_guild_shield_master	4	Shield master
+ranging_guild_ticket_exchange	4	Ticket Merchant
+ranging_guild_tribal_salesman	4	Tribal Weapon Salesman
+rantz	4	Rantz
+rat_boss_biologist	2	Historian Aldo
+ratcatcher_staticguard	0	Guard (Ratcatchers)
+razmire_keelgan_afflicted	4	Razmire Keelgan
+rc_zmi_banker	0	Eniola
+rc_zmi_chaosmonk	4	Mage of Zamorak (Ourania)
+rcu_zammy_mage2	4	Dark Mage (Abyss)
+rd_observer_room_1	4	Sir Spishyus
+rd_observer_room_2	4	Lady Table
+rd_observer_room_3	4	Sir Kuam Ferentse
+rd_observer_room_4	4	Sir Tinley
+rd_observer_room_5	4	Sir Ren Itchood
+rd_observer_room_6	4	Miss Cheevers
+rd_teleporter_guy	3	Sir Tiffy Cashien
+red_rock_captain	2	Captain Maclean
+red_rock_head_engineer	0	Chief Engineer Greyson
+regicide_evil_elf2	4	Morvran
+regicide_general_hining	4	General Hining
+regicide_good_elf3	4	Arianwyn
+regicidegeneralshopkeeper	2	Quartermaster
+reldo	3	Reldo
+remsai	4	Remsai
+remus_kaninus	4	Remus Kaninus
+risingsun_barmaid	3	Emily
+risingsun_barmaid2	4	Kaylee
+risingsun_barmaid3	4	Tina
+roguesden_trader	3	Martin Thwait
+romeo_juliet_pew_sleeping_man	3	Jeremy Clerksin
+romeo_juliet_pew_sleeping_woman	3	Martina Scorsby
+rommik	4	Rommik
+rooftops_bigredjapan	0	BigRedJapan
+route_cyreg_paddlehorn	3	Cyreg Paddlehorn
+route_harold_evans	0	Harold Evans
+route_polmafi_ferdygris_parent	4	Polmafi Ferdygris
+route_radigad_ponfit_parent	4	Radigad Ponfit
+route_veliaf_hurtz	2	Veliaf Hurtz
+roving_bowyer	0	Islwyn
+roving_female_woodelf_temp	0	Eluned
+roving_golrie	3	Golrie
+roving_update_female_woodelf	0	Ilfeen
+royal_barmaid	4	Runa
+royal_citizen_man1	3	Runolf
+royal_citizen_man2	3	Tjorvi
+royal_citizen_woman1	3	Ingrid
+royal_citizen_woman2	3	Thora
+royal_clotheshop_owner	4	Halla
+royal_dwarf_drunk	4	Donal
+royal_dwarf_miner1	2	Thorodin (dwarf)
+royal_dwarf_miner2	2	Ferd
+royal_etc_guard	3	Guard (Etceteria)
+royal_foodshop_owner	2	Osvald
+royal_fremennik_teen1	4	Signy
+royal_fremennik_teen2	4	Hild (Miscellania)
+royal_fremennik_teen3	4	Armod
+royal_fremennik_teen4	4	Beigarth
+royal_fremennik_teen5	4	Reinn
+royal_generalstore_owner	2	Finn
+royal_misc_guard	2	Guard (Miscellania)
+rpdt_employee	4	GPDT employee
+rubium_miner	2	Kragin
+rustyanchor_bartender	0	Bartender (Rusty Anchor Inn)
+sailing_intro_anne_sarim	0	Anne
+sailing_intro_ribs	2	Ribs (The Pandemonium)
+sailing_intro_will_sarim	0	Will
+sailing_shipwright_port_sarim	0	Shipwright Sam
+sailing_shipyard_manager_vis	0	Shipwright Seb
+salesman_ranging	4	Brian (Rimmington)
+salvager_izel	0	Izel
+salvager_overlook_platebody_store	3	Salius
+sanctuary_dark_wizard	4	Daer Krand
+sanctuary_demon_lithil	4	Lithil
+sanctuary_lumiere	4	Lumiere
+sanctuary_oathbreaker_2h	4	Oathbreaker E'piws
+sanctuary_oathbreaker_lord	4	Oath Lord D'rows
+sanctuary_oathbreaker_maul	4	Oathbreaker M'als
+sanctuary_oathbreaker_spear	4	Oathbreaker B'ats
+sanctuary_sister1	4	Sister Aseret
+sanctuary_sister2	4	Sister Naoj
+sanctuary_sister3	4	Sister Salohcin
+sanctuary_strong_ronny	4	Strong Ronny
+sanfew	3	Sanfew
+sanguinesti_old_man_ral	3	Old Man Ral
+sanguinesti_vertida_sefalatis	0	Vertida Sefalatis
+saradominist_zealot	4	Zealot
+sarah_corvo	4	Sarah (Port Phasmatys)
+sarim_pub_drinker_2	3	Longbow Ben
+scared_skavid	0	Scared skavid
+scrambled_alan_multi	3	Alan (Scrambled!)
+scrambled_blacksmith	0	Blacksmith (Tal Teklan)
+scrambled_king	0	King (Tal Teklan)
+scrambled_kings_man_1_village	2	Nezketi
+scrambled_kings_man_2_village	2	Kauayotl
+scrambled_kings_man_3_village	2	Acatzin
+seaman_morris	2	Seaman Morris
+seed_merchant	4	Olivia
+seers_diary_wedge	4	The 'Wedge'
+shades_coffin_keeper	4	Dampe
+shadow_maj_ghost	4	Ghost (The General's Shadow)
+shadow_maj_multi_khazard	4	General Khazard
+shadow_maj_multi_scout1	20	Scout (Tai Bwo Wannai)
+shadow_maj_multi_scout2	10	Scout (Tree Gnome Stronghold)
+shadow_maj_multi_scout3	10	Scout (Falador)
+shadow_maj_multi_scout4	7	Scout (Shantay Pass)
+shadow_maj_seer	4	Sin Seer
+shadow_warrior_rasool	4	Rasolo
+shantay	6	Shantay
+shayzien_armourshop	0	Blair
+shayzien_banker_m_north	0	Banker (Shayzien)
+shayzien_barmaid	3	Sheryl
+shayzien_barman	0	Oswald
+shayzien_bosstent_engineer	2	General Kilian
+shayzien_bosstent_logistics	2	General Babacus
+shayzien_bosstent_strategist	2	General Salara
+shayzien_church_father	4	Father Eysseric
+shayzien_church_woman	4	Mia
+shayzien_clothesshop	0	Robyn
+shayzien_commissioner	3	Commissioner Anwar
+shayzien_crime_controller	4	Captain Ginea
+shayzien_eager_sergeant	3	Sergeant Ricardo
+shayzien_exercise_commander	2	Drill Sergeant
+shayzien_forester	3	Jessie
+shayzien_gardener	2	Elijah
+shayzien_generalstore	0	Jennifer (Shayzien)
+shayzien_historian	3	Amelia
+shayzien_lizardfighter_1	0	Soldier (Lizardman Canyon)
+shayzien_lizardfighter_2	0	Soldier (Lizardman Canyon)
+shayzien_lizardfighter_3	0	Soldier (Lizardman Canyon)
+shayzien_northern_guardian	4	Look-out
+shayzien_nurse_info	2	Nurse Boubou
+shayzien_oldman	2	Old man (Shayzien)
+shayzien_pub_patron_1	2	Farmer (Shayzien)
+shayzien_pub_patron_2	0	Soldier (The Cloak and Stagger)
+shayzien_pub_patron_4	3	Drunken soldier
+shayzien_ranger	0	Ranger (Shayzien)
+shayzien_ranger_firing	0	Ranger (Shayzien)
+shayzien_rangeshop	0	Daryl
+shayzien_recruitment_captain	3	Captain Bruce
+shayzien_trainee_1	0	Soldier (Shayzien, historical)
+shayzien_weaponshop	0	Briget
+shayzien_wounded_down_1_north	0	Wounded soldier
+sheep_shearer_the_thing	10	Sheep (penguins)
+shiloantiques	4	Yanni Salika
+shilobanker	2	Banker (Shilo Village)
+shilocartdriver	3	Vigroy
+shilofishowner	0	Fernahei
+shilofurnaceowner	4	Yohnus
+shilogeneralstore	0	Obli
+shilop	4	Shilop
+shiloshiptickets	0	Seravel
+shipmonk	4	Monk of Entrana
+shipmonk1_b	4	Monk of Entrana
+shipmonk1_c	4	Monk of Entrana
+shiro_shayzien	3	Lord Shiro Shayzien
+shura	4	Shura
+siegfried_erkle	3	Siegfried Erkle
+sigbert_the_adventurer	3	Sigbert the Adventurer
+silk_merchant	3	Silk merchant
+silk_trader	4	Silk trader
+silver_merchant_ardougne	3	Silver merchant
+sinister_stranger	6	Sinister Stranger
+sir_amik_varze	3	Sir Amik Varze
+sir_ceril_carnillean	2	Ceril Carnillean
+sir_gawain	4	Sir Gawain
+sir_kay	4	Sir Kay
+sir_lancelot	4	Sir Lancelot
+sir_lucan	4	Sir Lucan
+sir_palomedes	4	Sir Palomedes
+sir_prysin	4	Sir Prysin
+sir_tristram	4	Sir Tristram
+sister_soul_jar	6	Sister Soul Jar
+skavidtalker1	0	Skavid
+skavidtalker2	0	Skavid
+skavidtalker3	0	Skavid
+skavidtalker4	0	Skavid
+skillcapes_firemaster	4	Ignatius Vulcan
+skippy_target	0	A pile of broken glass
+slayer_cave_entomologist	0	Entomologist
+slayer_dust_devil_guard	2	Dusty Aliv
+slayer_gryphon_guardian	3	Elder Kelmo
+slayer_kraken_cove_lieve	7	Lieve McCracken
+slayer_larran	4	Larran
+slayer_master_1_tureal	3	Aya,Turael
+slayer_master_2_mazchna	3	Mazchna
+slayer_master_3	3	Vannaka
+slayer_master_4	3	Chaeldar
+slayer_master_5_duradel	3	Duradel,Kuradal
+slayer_master_7	0	Krystilia
+slayer_master_8	3	Konar quo Maten
+slayer_master_9	0	Spria
+slayer_master_nieve	0	Nieve,Steve
+slayer_tower_dungeon_ghost	3	Raulyn
+slayer_venator_guardian	0	Aranei (venator breeding grounds)
+slepe_bartender	4	Carl
+slepe_boatman	3	Andras
+slepe_child_female_2_noop	0	Child (Slepe)
+slepe_lector	3	Lector Gura
+slepe_monk_noop	2	Painted One
+slepe_poor_man1_noop	4	Kurt
+slepe_poor_man2_noop	3	Don
+slepe_poor_woman1_noop	4	Debra
+slepe_poor_woman2_noop	4	Tanya (Slepe)
+slepe_posh_man2	4	Lahsram
+slepe_posh_man3	4	Erodoeht
+slepe_posh_man4	4	Nemishka
+slepe_posh_woman1	1	Lady Crombwick
+slepe_sister1	4	Sister Sevi
+slepe_sister2	4	Sister Toen
+slepe_sister3	4	Sister Yram
+slepe_thief	0	Hanchen the Hound
+sleve_mcdichael	2	Sleve McDichael
+slice_cave_goblin1	4	Cave goblin (train station)
+slice_cave_goblin2	0	Cave goblin (train station)
+slice_cave_goblin3	0	Cave goblin (train station)
+slice_cave_goblin4	0	Cave goblin (train station)
+slice_cave_goblin_inspector	4	Ticket goblin
+slice_dwarf1	0	Dwarf (train station)
+slice_dwarf4	0	Dwarf (train station)
+slice_dwarf_alvijar	0	Ambassador Alvijar
+slice_dwarf_inspector	4	Ticket dwarf
+slice_dwarf_miner1	4	Builder
+slice_goblin_archaeologist	4	Tegdak
+slice_sergeant_mossfists_swamp	6	Sergeant Mossfists
+slice_sergeant_slimetoes_swamp	6	Sergeant Slimetoes
+slice_zanik_hostage	0	Sigmund and Zanik
+slug2_hobb	3	Mayor Hobb
+slug2_jeb	3	Jeb
+slug2_maledict	3	Brother Maledict
+slug2_oniall	3	Col. O'Niall
+smithing_guild_buyer	3	Jorzik
+smithing_guild_ore_seller	3	Ordan
+smoke_devil_guardian	4	Breive
+snakeboss_fisherman	2	Zul-Onan
+snakeboss_gnome_2	4	Zul-Gutusolly
+snakeboss_gnome_victim	3	Sacrifice
+snakeboss_ogre_1	3	Zul-Urgish
+snakeboss_priest	2	Priestess Zul-Gwenwynig
+snakeboss_spectator	4	Broken Handz
+snakeboss_tyrasguard_1	3	Zul-Aniel
+snakeboss_tyrasguard_2	3	Zul-Areth
+soc_citizen	0	Marcus
+soc_etz_multi	0	Etz
+soc_injured_person_intown	0	Shas
+soc_sillyman	3	Ictus
+sos_barb	6	Litara
+sos_barb_spirit	4	Solztun
+sote_hining	4	General Hining
+sote_kamen	4	Kamen
+sote_klank	4	Klank
+sote_lady_hefin_upass	4	Lady Carys Hefin
+sote_lady_ithell_village	4	Kelyn
+sote_lady_meilyr_upass	4	Lady Ffion Meilyr
+sote_lady_trahaearn_upass	4	Lady Tangwen Trahaearn
+sote_lord_amlodd_upass	3	Lord Ieuan Amlodd
+sote_lord_crwys_upass	4	Lord Piquan Crwys
+sote_niloof	4	Niloof
+sote_resistance_kilron	2	Kilron
+sote_resistance_omart	2	Omart
+sote_thorgel	0	Thorgel
+soul_wars_imp	4	Zimberfizz
+soul_wars_nomad	3	Nomad
+soulbane_launa_multi	4	Launa
+soulbane_tolna_multi	4	Tolna
+speedrunning_shop	3	Eliza
+spice_merchant	3	Spice seller
+spirit_of_scorpius	3	Spirit of Scorpius
+spiritofadventure_jasper	0	Jasper
+squire	3	Squire
+stankers	7	Stankers
+star_trader	2	Dusuri
+steve_beanie	0	'Squawking' Steve Beanie
+stonecutter_dwarf_m_1	0	Worker (Stonecutter Outpost)
+stonecutter_liaison	4	Avinia
+stonecutter_stonemason	4	Metla
+stranglewood_fishingspot_hmm	0	Fishing spot (The Stranglewood)
+straven	3	Straven
+strength_referree1	2	Ref
+student1	4	Student
+student2	4	Student
+student3	4	Student
+sunset_coast_fishing_shop	0	Picaria
+sunset_coast_fremennik_1	4	Reinn (Sunset Coast)
+sunset_coast_fremennik_2	4	Inga (Sunset Coast)
+sunset_coast_fremennik_3	3	Arnkel
+sunset_coast_general_store	0	Shopkeeper (Sunset Coast)
+sunset_coast_helmet_shop	0	Thurid
+sunset_coast_to_aldarin_sailor	1	Antonia
+surok_monk1	4	Mishkal'un Dorn
+surok_monk2	4	Dakh'thoulan Aegis
+surok_monk3	4	Sil'as Dahcsnu
+surok_rat	2	Rat Burgiss
+surok_surok	3	Surok Magis
+surok_zaff	3	Zaff
+sw_adventurer	1	Garl
+swamp_candle_guy	2	Candle seller
+swan_arnold	0	Arnold Lydspor
+swan_boat_colonist	3	Devin Mendelberg
+swan_colonist_2	3	George Laxmeister
+swan_colonist_3	4	Ramara du Croissant
+swan_franklin	4	Franklin Caranos
+swordshop1	4	Shop keeper (Varrock Swordshop)
+tailorp	3	Asyff
+tal_teklan_archery_trader	4	Arcuani
+tal_teklan_banker	0	Banker (Tal Teklan)
+tal_teklan_dye_trader	1	Xochitl
+tal_teok_teoki_ralos	3	Jatziri, Teoki of Ralos
+tasakaal_ket	3	Kaal-Ket-Jor
+tasakaal_mej	3	Kaal-Mej-San
+tasakaal_xil	3	Kaal-Xil-Dar
+tbwcu_gabooty_multinpc	7	Gabooty
+tbwcu_layleen_multinpc	3	Layleen
+tbwcu_mamma_bufetta_multinpc	4	Mamma Bufetta
+tbwcu_murcaily_multinpc	1	Murcaily
+tbwcu_rionasta_multinpc	4	Rionasta
+tbwcu_safta_doc_multinpc	4	Safta Doc
+tbwcu_sharimika_multinpc	3	Sharimika
+tbwt_lubufu	4	Lubufu
+tbwt_tamayu_final	4	Tamayu
+tbwt_tamayu_multinpc_jungle	4	Tamayu
+tbwt_tiadeche_final	4	Tiadeche
+tbwt_tiadeche_multinpc_shore	4	Tiadeche
+tbwt_tinsay_multinpc_house	2	Tinsay
+tbwt_tinsay_multinpc_island	2	Tinsay
+tea_seller	4	Tea Seller
+ted_rehnison	4	Ted Rehnison
+telecrystal_wizard	3	Rick (2020 Halloween event),Rick (Wizards' Tower)
+tempoross_ferry_from_lobby_npc	2	Ferryman Nathwood
+tempoross_ferry_to_lobby_npc	0	Ferryman Sathwood
+tempoross_hut_character	3	Retired sailor
+tempoross_ishmael	3	Ishmael
+tempoross_koanee	3	Koanee
+tempoross_lauretta	3	Lauretta
+tempoross_lobby_announcer	3	Captain Dudi
+tempoross_lobby_character	2	Sailor (Ruins of Unkah)
+tempoross_lobby_host	3	Captain Pudi
+tempoross_lobby_outfit_vendor	3	Gita Prymes
+tempoross_lobby_spirit_angler_man_1	0	Spirit Angler
+tempoross_pass_guard	0	Shantay Guard (Ruins of Unkah)
+tempoross_taiman	3	Taiman
+tempoross_timallus	3	Timallus
+tfa_guardian_dead	0	Archive Guardian
+tfa_lobby_banker	0	Banker (The Fractured Archive)
+tfa_record_keeper	0	Record Keeper
+thessalia_normal	3	Thessalia
+thurgo	2	Thurgo
+tlati_lost_lover_fabia	6	Fabia
+tlati_lost_lover_xilo	7	Xilo
+tlati_riverboat_owner_north	0	Achilka
+tlati_riverboat_owner_south	0	Achilka
+tlati_riverboat_owner_west	0	Achilka
+tlati_stranded_man	0	Felix
+tob_dog_stranger_multi	0	Mysterious Stranger (dog)
+tob_male_orator	0	Vyre Orator
+tob_noble_3	4	Vyrelord
+tob_noble_4	4	Vyrelady
+tob_stranger_2op	0	Mysterious Stranger
+toban	4	Toban
+toby_varrock_diary	3	Toby
+tol_npc_barry01	3	Bonafido
+tol_npc_builder01	3	'Black-eye'
+tol_npc_builder02	3	'No fingers'
+tol_npc_builder03	3	'Gummy'
+tol_npc_builder04	3	'The Guns'
+tol_npc_efergy01_multi	4	Effigy
+tol_npc_mage01_multi	3	'Transmute' The Alchemist
+tol_npc_mage02_multi	3	'Currency' The Alchemist
+tonali_teoki_ralos	3	Xopanatl, Teoki of Ralos
+tonali_teoki_ranul	3	Nenetl, Teoki of Ranul
+torfinn_rellekka	4	Torfinn
+torfinn_ungael	4	Torfinn
+tortugan_amma	0	Amma
+tortugan_banker	0	Banker (tortugan)
+tortugan_blunn	0	Elder Blunn
+tortugan_blunn_2ops	0	Elder Blunn
+tortugan_coco	0	Elder Coco
+tortugan_coco_2ops	0	Elder Coco
+tortugan_coral_farmer	2	Chet
+tortugan_dalna	0	Dalna
+tortugan_finn	0	Finn (tortugan)
+tortugan_grove_guardian	0	Elder Katt
+tortugan_kebba	0	Kebba
+tortugan_krill	0	Elder Krill
+tortugan_krill_2ops	0	Elder Krill
+tortugan_leff	3	Leff
+tortugan_mag	0	Mag
+tortugan_mag_2ops	0	Mag
+tortugan_marm	0	Marm
+tortugan_reggle	2	Elder Reggle
+tortugan_reggle_2ops	2	Elder Reggle
+tortugan_torgan	0	Elder Torgan
+tote_cordelia_wizard_tower_parent	4	Apprentice Cordelia
+tote_felix_wizard_tower_parent	0	Apprentice Felix
+tote_persten_alkharid_parent	4	Wizard Persten
+tote_tamara_wizard_tower_parent	0	Apprentice Tamara
+tourtrap_qip_ana_multi	4	Ana
+tourtrap_qip_irena_multi_happy	4	Irena
+tourtrap_qip_irena_multi_sad	4	Irena
+tourtrap_qip_mineslave_clothes_multi	0	Escaping slave
+tourtrap_qip_mining_slave_female_1	0	Female slave
+tourtrap_qip_mining_slave_female_2	0	Female slave
+tracker1	3	Tracker gnome 1
+tracker2	3	Tracker gnome 2
+tracker3	3	Tracker gnome 3
+traiborn	3	Wizard Traiborn
+trail_falo_the_bard	4	Falo the Bard
+trail_watson	4	Watson
+tramp	15	Tramp
+tramppg	4	Charlie the Tramp
+treevillage_shopkeeper1	3	Bolkoy
+tribes_boatman	4	Sandicrahb
+tribesman_doorman	4	Saniboch
+trobert	7	Trobert
+trobin_arceuus	2	Lord Trobin Arceuus
+trobin_arceuus_focus	2	Lord Trobin Arceuus
+troll_cook	3	Cook (Troll Stronghold)
+troll_godric	4	Godric
+troll_sguard1	0	Guard (Goutweed)
+troll_stronghold_camp_guard	2	Mushroom (mountain troll)
+trollromance_ug	2	Ug
+trr_red_rock_receptionist	0	Receptionist
+trufitus	0	Trufitus
+tt_korel_pearl_combat	0	Elder Korel
+tt_pearl_elder_1	0	Elder Hubber
+tt_pearl_elder_2	0	Elder Root
+tt_raley_conch	3	Elder Raley
+tunnel_dwarf	3	Austri
+tunnel_dwarf1	3	Vestri
+twilight_cultist_chef	0	Emissary Chef
+twilight_cultist_fisher	0	Emissary Fisher
+twilight_cultist_goat_1	0	Goat (Twilight Temple)
+twilight_cultist_goat_herder	2	Emissary Herder
+twocats_niete	3	Neite
+twocats_unferth	3	Unferth
+tzhaar_banker1	3	TzHaar-Ket-Zuh
+tzhaar_banker2	3	TzHaar-Ket-Yil
+tzhaar_elder1	4	TzHaar-Mej-Dir
+tzhaar_fightcave_master	3	TzHaar-Mej-Jal
+tzhaar_fightpit_master	2	TzHaar-Mej-Kah
+tzhaar_merchant_cityoreandgem	3	TzHaar-Hur-Rin
+tzhaar_merchant_equipment	3	TzHaar-Hur-Tel
+tzhaar_merchant_oreandgem	3	TzHaar-Hur-Lek
+tzhaar_merchant_rune	3	TzHaar-Mej-Roh
+ulsquire_shauncy_afflicted	4	Ulsquire Shauncy
+unattackable_ghost	9	Ghost (Malignius Mortifer)
+unattackable_skeleton	9	Skeleton (Malignius Mortifer)
+unattackable_skeleton_mage	9	Skeleton mage (Malignius Mortifer)
+unattackable_zombie	9	Zombie (Malignius Mortifer)
+uncerter_bandit	3	Tiles
+uncerter_jiminua	4	Aisles
+uncerter_pollnivneach	2	Banknote Exchange Merchant
+unhappy_peasant	0	Peasant
+unicorn_upass	4	Unicorn (Underground Pass)
+upassdwarf1	4	Niloof
+upassmage	4	Dark Mage
+valentin_rasputin	4	Valentin Rasputin
+valentina_diaemus	4	Valentina Diaemus
+vallessia_dracyula	4	Vallessia Dracyula
+vallessia_von_pitt	4	Vallessia von Pitt
+vampyre_banker_female	0	Banker (Ver Sinhaza)
+vampyressa_van_von	4	Vampyressa van Von
+vampyrium_aranei_death_helper	0	Aranei scout
+vampyrium_aranei_forest_guide_multi_east	0	Aranei scout
+vampyrium_aranei_forest_guide_multi_west	0	Aranei scout
+vampyrus_diaemus	4	Vampyrus Diaemus
+vardorvis_big_tentacle	0	Large Tendril
+varlamore_banker_s_1	0	Banker (Civitas illa Fortis)
+varlamore_banker_w_1	0	Banker (Quetzacalli Gorge)
+varlamore_border_guard_m_1	3	Border Guard (Varlamore)
+varlamore_dodgy_character_multi	3	Oriana
+varlamore_dog_lola	4	Lola
+varlamore_salvager_m_1	0	Salvager
+varlamore_sun_knight_parent	3	Knight of Varlamore (Kourend Castle)
+varlamore_thieving_house_urchin_a	6	Rufus (Civitas illa Fortis)
+varlamore_thieving_house_urchin_b	4	Ava (Civitas illa Fortis)
+varlamore_thieving_house_urchin_c	6	Lucia
+varlamore_thieving_house_urchin_d	4	Oli
+varlamore_thieving_street_urchin_a	4	Leo (Civitas illa Fortis)
+varlamore_thieving_street_urchin_b	4	Julia
+varlamore_thieving_street_urchin_c	4	Aurelia
+varlamore_wealthy_citizen_a	0	Wealthy citizen
+varlamore_wyrm_agility_worker	0	Construction Worker
+varrock_granny_2	1	Elsie
+varrock_sani	3	Sani
+vatrachos_dwarf	4	Thigo
+vc_bellemorde	3	Bellemorde
+vc_bones	4	Bones (kitten)
+vc_captaintom	4	Captain Tom
+vc_debussi	4	Claude
+vc_dwarf_poor1	4	Oxi
+vc_dwarf_poor2	4	Fior
+vc_dwarf_poor3	4	Sagira
+vc_dwarf_poor4	4	Anleif
+vc_dwarf_rich1	4	Rauborn
+vc_dwarf_rich2	4	Vaeringk
+vc_face	3	The Face
+vc_felkrash_the_bard	0	Felkrash
+vc_gambler_rich3	4	Barman (Ratpit bar)
+vc_gambler_rich4	2	Gamer
+vc_gambler_woman1	2	Gamer
+vc_gambler_woman2	2	Gamer
+vc_gambler_woman3	2	Gamer
+vc_grimesquit	4	Grimesquit
+vc_hooknosed_jack	4	Hooknosed Jack
+vc_jimmy_dazzler	0	Jimmy Dazzler
+vc_loki	4	Loki
+vc_mittens	4	Mittens
+vc_partyguests_councillor_halgrive	3	Councillor Halgrive
+vc_partyguests_zenesha	0	Zenesha
+vc_phingspet	4	Phingspet
+vc_pizz	4	Topsy
+vc_pox	4	Pox
+vc_pusskins	4	Pusskins
+vc_smokin_joe	3	Smokin' Joe
+vc_the_beast	2	The Beast
+vc_treacle	4	Treacle
+vc_trotters	3	Trotters
+vc_turbogroomer	4	Turbogroomer
+velrak_the_explorer	4	Velrak the explorer
+veos_sarim	3	Veos
+veronica	3	Veronica
+viking_askelapen	0	Askeladden
+viking_askelapen_dagganoth_mountain	0	Askeladden
+viking_clothing_shopkeeper	3	Yrsa
+viking_dagganoth_cave_ferryman_rellekka	0	Jarvald
+viking_dagganoth_cave_waterbirth_island	0	Jarvald
+viking_fish_monger	4	Fish monger
+viking_fisherman1	1	Fisherman (Rellekka)
+viking_frem_diary	4	Thorodin
+viking_fur_monger	3	Fur trader (Rellekka)
+viking_lake_spirit	3	Fossegrimen
+viking_lalli_troll	3	Lalli
+viking_longhall_barkeep	4	Thora the Barkeep
+viking_longhall_bouncer	4	Longhall Bouncer
+viking_longhall_guard1	0	Guard (Rellekka)
+viking_man	7	Agnar
+viking_man5	3	Pontak
+viking_olaf	4	Olaf the Bard
+viking_peer	2	Peer the Seer
+viking_reveller	6	Bjorn
+viking_reveller_2	6	Eldgrim
+viking_reveller_3	4	Manni the Reveller
+viking_sigli	4	Sigli the Huntsman
+viking_sigmund	4	Sigmund The Merchant
+viking_town_entrance_guard1	3	Town Guard
+viking_weapons_salesman	3	Skulgrimen
+viking_woman	3	Freygerd
+viking_woman4	4	Sassilik
+viking_woman_indoors	3	Inga
+violetta_sanguine	4	Violetta Sanguine
+vlad_bechstein	4	Vlad Bechstein
+vlad_diaemus	4	Vlad Diaemus
+vm_advent_01	3	Torrcs
+vm_advent_02	3	Marfet
+vm_art_critic	2	Art Critic Jacques
+vm_canal_barge_foremen_talking	4	Barge foreman
+vm_canal_barge_workman_hammering	2	Barge workman
+vm_collector	2	The Collector
+vm_digworkman_loader	15	Dig Site workman
+vm_fossil_expert	4	David (Varrock Museum)
+vm_info_booth_lady	2	Information clerk
+vm_nathis_apprentice	3	Orlando Smith
+vm_natural_history_display_case_battle_tortoise	0	Battle tortoise display
+vm_natural_history_display_case_camel	0	Camel display
+vm_natural_history_display_case_leech	0	Leech display
+vm_natural_history_display_case_lizard	0	Lizard display
+vm_natural_history_display_case_mole	0	Mole display
+vm_natural_history_display_case_monkey	0	Monkey display
+vm_natural_history_display_case_penguin	0	Penguin display
+vm_natural_history_display_case_seaslugs	0	Sea slugs display
+vm_natural_history_display_case_snail	0	Snail display
+vm_natural_history_display_case_terror_bird	0	Terrorbird display
+vm_natural_history_display_case_wyvern	0	Wyvern display
+vm_natural_history_display_dragon	0	Dragon display
+vm_patrol_route_wheelbarrow_empty	4	Workman (wheelbarrow)
+vm_prayer_uncerter	6	Virilis
+vm_school_boy_blonde	4	Schoolboy
+vm_school_teacher_male_and_boy	0	Teacher and pupil
+vm_teacher_girl_multi	4	Teacher and pupil
+vm_timeline_historian	3	Historian Minas
+vm_woodcutter	3	Ed Wood
+vmq1_alina	0	Alina
+vmq1_guard_4	0	Guard (Children of the Sun)
+vmq1_guard_6	0	Guard (Children of the Sun)
+vmq1_guard_7	0	Guard (Children of the Sun)
+vmq1_guard_8	0	Guard (Children of the Sun)
+vmq1_guard_sergeant	3	Sergeant Tobyn
+vmq1_knight_1_castle	0	Knight of Varlamore (Children of the Sun)
+vmq1_knight_3	3	Knight of Varlamore (Children of the Sun)
+vmq1_knight_4	0	Knight of Varlamore (Children of the Sun)
+vmq1_knight_6	3	Knight of Varlamore (Children of the Sun)
+vmq2_quetzal_keeper_fortis	2	Regulus Cento
+vmq2_quetzal_keeper_varrock	2	Regulus Cento
+vmq2_servius_teomat_injured	0	Servius, Teokan of Ralos
+vmq3_recruit_3_joined	2	Sergius
+vmq3_recruit_4_joined	2	Nova
+vmq3_temple_cultist_pedestal	0	Forebearer Honos
+vmq3_tower_twilight_foreman_trials	2	Forebearer Janus
+vmq4_captain_vibia_basement	0	Captain Vibia
+vmq4_crypt_assault_defender_melee_m	10	Tonali Warrior
+vmq4_crypt_assault_defender_ranged_m	10	Tonali Archer
+vmq4_janus_house_janus	0	Forebearer Janus
+voice_of_yama	0	Voice of Yama
+von_van_von	4	Von van Von
+vonnetta_varnis	4	Vonnetta Varnis
+vormar_vakan	6	Vormar Vakan
+vt_council_workmen	3	Council workman
+w_ardougnecitizen3	4	Man (West Ardougne)
+w_ardoungepriest	3	Priest (West Ardougne)
+waa_werewolf_guard	2	Werewolf (Werewolf Agility Course)
+wandering_doomscorpion	0	Scorpion (Varlamore)
+wantcat1	0	Civilian
+wantcat2	0	Civilian
+war_strength_drunken_warrior	4	Jimmy (Warriors' Guild)
+warguild_ajjat	2	Ajjat
+warguild_banker	3	Jade (Warriors' Guild)
+warguild_cyclops_pet	4	Rory
+warguild_food_shopkeeper	4	Lidio
+warguild_ghommal	4	Ghommal
+warguild_kamfreena	3	Kamfreena
+warguild_laidee_multi	4	Laidee Gnonock
+warguild_lorelai	4	Lorelai
+warguild_shanomi	3	Shanomi
+warrens_barman	2	Bartender (The Warrens)
+warrens_citizen_1	2	Man (The Warrens)
+warrens_citizen_2	3	Man (The Warrens)
+warrens_citizen_3	2	Woman (The Warrens)
+warrens_citizen_4	3	Woman (The Warrens)
+warrens_fishmonger	3	Fish monger (The Warrens)
+warrens_shopkeeper	0	Shop keeper (The Warrens)
+warrioradventurerpg	4	Warrior (Lost City)
+watchtower_wizard	4	Watchtower Wizard
+watson_bloodhoundpet	4	Gruff McScruff
+wayne	4	Wayne
+wcguild_axeseller	2	Perry
+wcguild_cave_guard	3	Murfet
+wcguild_guard	3	Berry (Woodcutting Guild)
+wcguild_kai	4	Kai
+wcguild_lars	3	Guildmaster Lars
+wcguild_nesty	2	Nesty
+werewolfbanker	3	Banker (Canifis)
+werewolfinnkeeper	3	Roavar
+werewolfshopkeeper1	4	Rufus
+werewolfshopkeeper3	4	Fidelio
+werewolftanner	4	Sbott
+wgs_akrisae_multi	3	Akrisae
+wgs_cyrisus_recruit_melee	4	Cyrisus
+wgs_hunting_broav_multi	0	Wild broav
+wgs_ivy_sophista	3	Ivy Sophista
+wgs_spy_multinpc	0	Shady stranger
+wgs_thaerisk_cemphier_multinpc1	2	Thaerisk
+wgs_undead_mage	0	Undead Mage
+wgs_washerman	3	Khazard Launderer
+whisperer_spawn	0	Odd Figure
+white_knight_crypt_squire	3	Squire (Crypt)
+white_knight_diary	3	Sir Rebral
+wild_cave_trader	4	Emblem Trader
+wild_chaos_uncerter	4	Elder Chaos druid (NPC)
+wilderness_capeseller_2	18	Ian
+wilderness_capeseller_8	12	Edmond (merchant)
+wilderness_capeseller_9	7	Simon
+wilderness_resource_certer	10	Piles
+wilderness_resource_guardian	2	Mandrith
+wildwars_redeemer	4	Recruiter (Wilderness Wars)
+wildy_banker_protector	4	Mercenary (Ferox Enclave)
+wildy_bear_hunter	4	Derse Venator
+wildy_hub_acolyte1	4	Zamorakian Acolyte
+wildy_hub_banker	4	Banker (Ferox Enclave)
+wildy_hub_chief	4	Ferox
+wildy_hub_guard	4	Sigismund
+wildy_hub_pub_owner	4	Camarst
+wildy_hub_refugee2	0	Refugee
+wildy_hub_refugee3	0	Refugee
+wildy_skeleton_hunter	4	Andros Mai
+wildy_spider_hunter	4	Phabelle Bile
+wilough	4	Wilough
+wizard_frumscone	3	Wizard Frumscone
+wizard_grayzag	3	Wizard Grayzag
+wizard_mizgog	3	Wizard Mizgog
+wizardadventuterpg	4	Wizard (Lost City)
+wom_bankguard	3	Bank guard
+wom_multi	0	Wise Old Man
+wotw_betty_lands_end	0	Betty (The Writing's on the Wall)
+wotw_soldier_lands_end_1	2	Corporal Breiman
+wotw_soldier_lands_end_2	3	Corporal Campter
+wyrmscraig_clothier	0	Declan
+wyrmscraig_noble_1	0	Catriona
+wyrmscraig_noble_2	0	Baldwin
+wyrmscraig_shop_keeper	0	Mr Supplies Jnr
+wyrmscraig_smith	0	Oisin
+wyrmscraig_villager_1	0	Ffion
+wyrmscraig_villager_2	0	Angus
+wyrmscraig_villager_3	0	Rian
+wyson	3	Wyson the gardener
+wyvern_cave_guardian	2	Pieve,Steve
+xbows_sales_dwarf_keldegrim	2	Hirko
+xbows_sales_dwarf_mine	3	Hura
+xbows_sales_dwarf_white_wolf_mt	3	Holoy
+xmas20_goblin_green	0	Goblin (Scrubfoot's cave)
+zaff	3	Zaff
+zalcano_instructor	4	Rhiannon
+zandar_horfyre	4	Zandar Horfyre
+zeah_dock_captain_janaway	13	Captain Janaway
+zeah_dock_dark_wizard	4	Dark wizard (Great Kourend)
+zeah_dock_passenger_01	15	Mark
+zeah_dock_passenger_02	13	Cheryl
+zeah_dock_passenger_03	13	Charles
+zeah_dock_passenger_08	4	Andrea
+zeah_dock_passenger_09	15	Elizabeth (Piscarilius)
+zeah_dock_passenger_11	8	Ross and Ben
+zeah_dock_passenger_13	12	Alexander
+zeah_dock_worker	0	Port worker
+zeah_general_central	3	Captain Rachelle
+zeah_head_councillor	3	Councillor Andrews
+zeah_magoro	3	Captain Magoro
+zeah_raids_captain	3	Captain Sdiar
+zeah_ranger	0	Ranger (Shayzien)
+zeke	3	Zeke
+zembo	3	Zembo
+zenesha	0	Zenesha
+zep_multi_assistant_cast	3	Assistant Marrow
+zep_multi_assistant_craft	7	Assistant Brock
+zep_multi_assistant_gno	3	Assistant Le Smith
+zep_multi_assistant_varr	3	Assistant Serf
+zep_multi_piccard	3	Assistant Stan
+zep_piccard	3	Auguste
+zogre_dying1	3	Pilg
+zogre_human_zavistic_rarve	6	Zavistic Rarve
+zogre_ogre_guard	0	Ogre guard (Jiggig)
+zogre_sithik_man	1	Sithik Ints
+zoo_keeper	16	Zoo keeper
