@@ -142,6 +142,8 @@ constructor(
             }
             state < AMULET_GIVEN -> runQuestSection(npc, dialogue, "Talking to Ava again")
             state == AMULET_GIVEN || state == ONE_CHICKEN -> handChickens(npc)
+            state == BOTH_CHICKENS && hasFlag(MET_WITCH) ->
+                runQuestSection(npc, dialogue, "Talking to Ava before giving the iron bars to the Witch")
             state == BOTH_CHICKENS -> runQuestSection(npc, dialogue, AVA_BEFORE_WITCH)
             state == IRON_GIVEN && carries(AmObjs.magnet) -> {
                 runQuestSection(npc, dialogue, "Handing the magnet to Ava")
@@ -330,20 +332,25 @@ constructor(
                 runQuestSection(npc, dialogue, CRONE_AFTER)
             state == AMULET_MADE && carries(AmObjs.crone_amulet) ->
                 runQuestSection(npc, dialogue, CRONE_BEFORE_ALICE)
-            !ghostspeak -> 
-                runQuestSection(npc, dialogue, CRONE_NO_GHOSTSPEAK)
-            inv.isFull() -> 
-                runQuestSection(npc, dialogue, "Speaking to the old crone without inventory space")
-            else -> {
+            // First talk: she takes Alice's hair and asks for a ghostspeak amulet and space (Wiki).
+            state == CRONE_ASKED && !hasFlag(CRONE_HAIR) -> {
                 val ahoyDone = player.isQuestComplete(GHOSTS_AHOY)
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf("If the player has completed Ghosts Ahoy:" to { ahoyDone })
                     )
+                runQuestSection(npc, dialogue, "Speaking to the old crone", hooks)
+                setFlag(CRONE_HAIR)
+            }
+            !ghostspeak -> 
+                runQuestSection(npc, dialogue, CRONE_NO_GHOSTSPEAK)
+            inv.isFull() -> 
+                runQuestSection(npc, dialogue, "Speaking to the old crone without inventory space")
+            else -> {
                 val section =
-                    if (state == AMULET_MADE) CRONE_LOST else "Speaking to the old crone"
-                runQuestSection(npc, dialogue, section, hooks)
+                    if (state == AMULET_MADE) CRONE_LOST else "Speaking to the old crone again"
+                runQuestSection(npc, dialogue, section)
                 invAdd(inv, AmObjs.crone_amulet)
                 setState(AMULET_MADE)
             }
@@ -357,6 +364,11 @@ constructor(
         when {
             // authored: fallback line, the Wiki transcript has none
             state < BOTH_CHICKENS -> startDialogue(npc) { chatNpc(neutral, "Shoo, I'm busy.") }
+            // First chat (Wiki "Helpful Witch"): she asks for the 5 iron bars.
+            state == BOTH_CHICKENS && !hasFlag(MET_WITCH) -> {
+                runQuestSection(npc, dialogue, "Helpful Witch")
+                setFlag(MET_WITCH)
+            }
             state == BOTH_CHICKENS && bars == 0 ->
                 runQuestSection(npc, dialogue, "Talking to the Witch again without iron bars")
             state == BOTH_CHICKENS && bars < IRON_BARS ->
@@ -437,6 +449,12 @@ constructor(
         invDel(inv, AmObjs.holy_symbol)
         invAdd(inv, AmObjs.blessed_axe)
         if (state == MAGNET_GIVEN) setState(BLESSED_AXE)
+    }
+
+    private fun ProtectedAccess.hasFlag(flag: Int): Boolean = player.vars[AmVarps.progress] and flag != 0
+
+    private fun ProtectedAccess.setFlag(flag: Int) {
+        VarPlayerIntMapSetter.set(player, AmVarps.progress, player.vars[AmVarps.progress] or flag)
     }
 
     private fun ProtectedAccess.askedTurael(): Boolean =
@@ -552,6 +570,10 @@ constructor(
         const val COMPLETE = 240
 
         private const val ASKED_TURAEL = 1
+        /** [AmVarps.progress] bit 10: the Witch's first chat ("Helpful Witch") was had. */
+        private const val MET_WITCH = 1 shl 10
+        /** [AmVarps.progress] bit 11: the crone has taken Alice's hair (her first talk). */
+        private const val CRONE_HAIR = 1 shl 11
         private const val ORBS = 9
         private const val ORB_MASK = (1 shl ORBS) - 1
 
@@ -684,7 +706,10 @@ internal object AmVarBits : VarBitReferences() {
 }
 
 internal object AmVarps : VarpReferences() {
-    /** Server varp (65783): bit 0 asked Turael about the trees; bits 1-9 unlit note orbs. */
+    /**
+     * Server varp (65783): bit 0 asked Turael about the trees; bits 1-9 unlit note orbs; bit 10
+     * met the Witch; bit 11 the crone took Alice's hair.
+     */
     val progress = find("anma_progress")
 }
 

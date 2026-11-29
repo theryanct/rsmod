@@ -207,8 +207,11 @@ constructor(
             // authored: fallback line, the Wiki transcript has none
             state < SAILED -> startDialogue(npc) { chatNpc(sad, "Leave me be... I'm cursed.") }
             state == SAILED -> {
-                runQuestSection(npc, dialogue, "Talking to Ithoi", hooks)
-                setState(THEORIES)
+                // Only hearing his theory counts ("I think I'll leave you to get on with it." doesn't).
+                var heard = false
+                val first = SimpleQuestHooks(options = mapOf("I hear you've been cursed." to { heard = true }))
+                runQuestSection(npc, dialogue, "Talking to Ithoi", first)
+                if (heard) setState(THEORIES)
             }
             state == THEORIES -> runQuestSection(npc, dialogue, ITHOI_INVESTIGATION, hooks)
             state == TRAITOR && toldEveryone -> runQuestSection(npc, dialogue, ITHOI_ALL, hooks)
@@ -316,6 +319,9 @@ constructor(
         when {
             state < THEORIES ->
                 runQuestSection(npc, dialogue, "Talking to Colin before talking to Ithoi")
+            // Once Arsen has told you about the firing, Colin's menu asks about it (Wiki).
+            state >= TRAITOR && crew(CorsairVarBits.thief) >= FRANCOIS ->
+                runQuestSection(npc, dialogue, "Talking to Colin again (2)", hooks)
             state >= TRAITOR -> runQuestSection(npc, dialogue, "Talking to Colin (2)", hooks)
             crew(boy) == 0 -> {
                 runQuestSection(npc, dialogue, "Talking to Colin", hooks)
