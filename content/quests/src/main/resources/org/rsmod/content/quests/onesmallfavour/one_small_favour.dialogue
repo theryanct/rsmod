@@ -152,7 +152,8 @@
 1	option	'Ello
 1	option	Do you sharpen axes?
 2	line	Player	Do you sharpen axes?
-3	cond	If the player doesn't have the blunt axe
+# Hand edit: the Wiki indents this cond's lines beside it, not under it (they always ran).
+2	cond	If the player doesn't have the blunt axe
 3	line	Brian	You don't have any blunt axes on you!
 3	line	Player	You know what! You're absolutely right! I must have dropped it or left it somewhere.
 3	line	Brian	Well, come back if you need any help with it, we may be able to work something out.
