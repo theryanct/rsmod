@@ -55,10 +55,12 @@ import org.rsmod.routefinder.reach.ReachStrategy
 class PlaythroughFailure(message: String) : AssertionError(message)
 
 /**
- * Plays [playthrough] in a fresh test scope that loads only its scripts (through the real event
- * bus, packet handlers and interaction processor).
+ * The client-input bridges every playthrough scope needs next to the quest's own scripts. A
+ * wrapper that builds its own scope (a setup hook) must add these too: without them every use-on
+ * step says "Nothing interesting happens" while the OpU diagnosis still reads bound=true (WotW's
+ * knife on Lan in UiPlaythroughTest).
  */
-private val INV_U_BRIDGES =
+internal val INV_U_BRIDGES =
     listOf(
         NpcUOpScript::class,
         LocUOpScript::class,
@@ -75,6 +77,10 @@ private val INV_U_BRIDGES =
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
+/**
+ * Plays [playthrough] in a fresh test scope that loads only its scripts (through the real event
+ * bus, packet handlers and interaction processor).
+ */
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     PlaythroughMode.capture?.let {
         it += playthrough
