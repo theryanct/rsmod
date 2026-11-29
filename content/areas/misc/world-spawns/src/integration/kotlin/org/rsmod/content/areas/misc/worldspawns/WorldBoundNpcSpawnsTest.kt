@@ -1,11 +1,7 @@
 package org.rsmod.content.areas.misc.worldspawns
 
 import com.google.inject.Guice
-import com.google.inject.Injector
-import io.github.classgraph.ClassGraph
-import jakarta.inject.Inject
 import java.io.File
-import java.lang.reflect.Modifier
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -15,9 +11,7 @@ import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.plugin.scripts.startupWithTier
+import org.rsmod.events.EventBus
 import org.rsmod.server.shared.module.SymbolModule
 
 /**
@@ -27,9 +21,9 @@ import org.rsmod.server.shared.module.SymbolModule
  * least one world `[[spawn]]` (any content toml) of that type or of a multinpc base that can show
  * it (the op events key on the visible child, see NpcInteractions.opTrigger).
  *
- * Runtime, not a source regex: every PluginScript on the classpath (server/shared pulls in all
- * content) is started on one test event bus, so table-driven binders (team-rewards' rewards.tsv,
- * generic shops) count. Scripts that cannot be built in the test injector are listed, not failed.
+ * Runtime, not a source regex: GameTestState boots the real server (all plugin modules and
+ * scripts) and this reads that event bus, so table-driven binders (team-rewards' rewards.tsv,
+ * generic shops) count.
  *
  * Cache-scan binders (GENERIC tier, or a script binding more than [BULK] types: bankers,
  * pickpocket, fishing spots) are reported but never fail. Script-spawned npcs (quest temps,
@@ -38,24 +32,17 @@ import org.rsmod.server.shared.module.SymbolModule
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WorldBoundNpcSpawnsTest {
-    class Deps @Inject constructor(val injector: Injector)
-
     @Test
-    fun GameTestState.`every op-bound npc is world-spawned`() = runInjectedGameTest(Deps::class) { deps ->
+    fun GameTestState.`every op-bound npc is world-spawned`() {
+        // GameTestState boots the real server (GameServer.prepareGame: every plugin module and
+        // script), so this is the live event bus with every binding the world has.
+        sweep(eventBus)
+    }
+
+    private fun GameTestState.sweep(bus: EventBus) {
         val names: NameMapping = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val nameOf = HashMap<Int, String>().apply { names.npcs.forEach { (n, id) -> putIfAbsent(id, n) } }
-        val context = deps.injector.getInstance(ScriptContext::class.java)
-        val failedScripts = ArrayList<String>()
-        val classes = pluginScripts()
-        check(classes.isNotEmpty()) { "No PluginScript classes on the classpath" }
-        for (clazz in classes) {
-            try {
-                deps.injector.getInstance(clazz).startupWithTier(context)
-            } catch (t: Throwable) {
-                failedScripts += "${clazz.name}\t${(t.cause ?: t).javaClass.simpleName}: ${firstLine(t.cause ?: t)}"
-            }
-        }
-        val bus = context.eventBus
+        val failedScripts = emptyList<String>()
 
         // npc type id -> (event label -> owner)
         val bound = HashMap<Int, MutableMap<String, String>>()
@@ -109,7 +96,7 @@ class WorldBoundNpcSpawnsTest {
         val stale = allowed.keys.filter { n -> names.npcs[n]?.let { it in showable || it !in bound } ?: true }
         val summary =
             "WORLD-BOUND-NPCS unspawned=$hits allowlisted=$listed bulk=$bulk bound=${bound.size} " +
-                "scripts=${classes.size} failed_scripts=${failedScripts.size} stale_allowlist=${stale.size}"
+                "stale_allowlist=${stale.size}"
         writeReport(summary, rows, failedScripts, stale)
         println(summary + "\n" + hitLines.joinToString("\n"))
         check(hits == 0) {
@@ -146,20 +133,6 @@ class WorldBoundNpcSpawnsTest {
             }
         )
     }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun pluginScripts(): List<Class<out PluginScript>> =
-        ClassGraph().enableClassInfo().acceptPackages("org.rsmod").scan().use { result ->
-            result
-                .getSubclasses(PluginScript::class.java.name)
-                .filter { !it.isAbstract && !it.isInterface }
-                .mapNotNull { runCatching { it.loadClass() }.getOrNull() }
-                .filter { !Modifier.isAbstract(it.modifiers) && PluginScript::class.java.isAssignableFrom(it) }
-                .map { it as Class<out PluginScript> }
-                .sortedBy { it.name }
-        }
-
-    private fun firstLine(t: Throwable): String = (t.message ?: "").lineSequence().firstOrNull().orEmpty().take(160)
 
     private val repoRoot: File by lazy {
         generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
