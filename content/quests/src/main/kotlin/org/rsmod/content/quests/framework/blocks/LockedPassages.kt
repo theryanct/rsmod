@@ -13,6 +13,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -90,21 +91,14 @@ public object LockedPassages {
             }
         }
 
-        // The base and every multiloc child the client may be showing.
         val base = locTypes[loc]
-        val children = base.multiLoc.map { it.toInt() and 0xFFFF }.filter { it != 0xFFFF }
-        val candidates = (listOf(base.id) + children + base.multiLocDefault).distinct()
-        var bound = 0
-        for (id in candidates) {
-            val type = locTypes[id] ?: continue
-            if (onLocOpLabel(locTypes, type, label) { tryPass(it) }) bound++
-        }
-        check(bound > 0) {
+        val targets = bindTargets(locTypes, loc, label)
+        check(targets.isNotEmpty()) {
             "LockedPassages: no '$label' op on ${base.internalName} or its multiloc children"
         }
+        for (type in targets) onLocOpLabel(locTypes, type, label) { tryPass(it) }
         if (key != null) {
-            for (id in candidates) {
-                val type = locTypes[id] ?: continue
+            for (type in candidates(locTypes, loc)) {
                 val claimKey = EventBus.composeLongKey(type.id, key.id)
                 if (eventBus.isClaimed(LocUEvents.Op::class.java, claimKey)) {
                     logger.warn {
@@ -121,6 +115,22 @@ public object LockedPassages {
             QuestAudit.record(QuestAudit.Kind.Obj, key, use, quest)
         }
     }
+
+    /** [loc] and every multiloc child the client may show instead (base first). */
+    public fun candidates(locTypes: LocTypeList, loc: LocType): List<UnpackedLocType> {
+        val base = locTypes[loc]
+        val children = base.multiLoc.map { it.toInt() and 0xFFFF }.filter { it != 0xFFFF }
+        return (listOf(base.id) + children + base.multiLocDefault)
+            .distinct()
+            .mapNotNull { locTypes[it] }
+    }
+
+    /**
+     * The types [door] binds [label] on: [loc] and each multiloc child that has the op (an op-less
+     * base binds nothing itself; the engine resolves the shown child first).
+     */
+    public fun bindTargets(locTypes: LocTypeList, loc: LocType, label: String): List<UnpackedLocType> =
+        candidates(locTypes, loc).filter { type -> type.op.any { it.equals(label, ignoreCase = true) } }
 
     /** Wall shapes: straight, diagonal-corner, L-corner, square-corner, diagonal wall. */
     private val WALL_SHAPES = setOf(0, 1, 2, 3, 9)
