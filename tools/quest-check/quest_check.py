@@ -160,16 +160,26 @@ def main():
             line = text.count("\n", 0, pos) + 1
             findings.append((primary, owner, check, level, subject, detail, f"{pkg}/{fname}:{line}"))
 
-        # Npc refs the quest code spawns itself (Npc(npcTypes[Refs.field], ...)): the boot check
-        # treats a bound-but-unspawned npc in this list as quest-spawned (INFO), not missing.
+        # Npc refs the quest code spawns or transmogs into itself: any `Refs.field` on a line that
+        # builds an `Npc(npcTypes[...])` or calls `.transmog(npcTypes[...])` (list fields like
+        # `locals[index]` and if/else picks included). The boot check treats a bound-but-unspawned
+        # npc in this list as quest-spawned (INFO), not missing.
         fields = {}
         for text in files.values():
             for m in re.finditer(r'val\s+([a-z_][a-z0-9_]*)\s*=\s*find\("([^"]+)"\)', text):
-                fields[m.group(1)] = m.group(2)
+                fields.setdefault(m.group(1), set()).add(m.group(2))
+            for m in re.finditer(r'val\s+([a-z_][a-z0-9_]*)\s*=\s*listOf\((.*?)\)\s*\n(?=\s*(?:val|\}|/\*|//))', text, re.S):
+                for name in re.findall(r'find\("([^"]+)"\)', m.group(2)):
+                    fields.setdefault(m.group(1), set()).add(name)
         for text in files.values():
-            for m in re.finditer(r'Npc\(\s*npcTypes\[\s*[A-Za-z_]+\.([a-z_][a-z0-9_]*)\s*\]', text):
-                if m.group(1) in fields:
-                    spawned.add(fields[m.group(1)])
+            for line in text.splitlines():
+                if "npcTypes[" not in line or not ("Npc(" in line or ".transmog(" in line):
+                    continue
+                for ref in re.findall(r'\b[A-Z][A-Za-z0-9_]*\.([a-z_][a-z0-9_]*)', line):
+                    spawned.update(fields.get(ref, ()))
+        for row in suppress_rows:
+            if row[0].strip() == "spawned":  # `spawned<TAB>npc_name` allowance
+                spawned.add(row[1].strip())
 
         # Check 5b: dialogue action tags the runner doesn't know and no hook mentions.
         all_code = "\n".join(files.values())
