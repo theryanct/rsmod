@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.LocUDefaultEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.OpEvent
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
@@ -64,6 +65,7 @@ private constructor(
             eventBus.publish(this, script)
             return
         }
+        GameplayLog.input(player) { "locU loc=${locType.id} '${locType.name}' use=${objType.id} '${objType.name}' at=${target.coords}" }
         mes(constants.dm_default, ChatType.Engine)
         logger.debug {
             "opLocU for `${objType.name}` on `${locType.name}` is not implemented: " +

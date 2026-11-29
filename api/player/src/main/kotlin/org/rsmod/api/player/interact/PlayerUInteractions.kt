@@ -8,6 +8,7 @@ import org.rsmod.api.player.events.interact.OpEvent
 import org.rsmod.api.player.events.interact.PlayerUContentEvents
 import org.rsmod.api.player.events.interact.PlayerUEvents
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
@@ -43,6 +44,7 @@ public class PlayerUInteractions @Inject constructor(private val eventBus: Event
             eventBus.publish(this, script)
             return
         }
+        GameplayLog.input(player) { "playerU player=${target.username} use=${objType.id} '${objType.name}'" }
         mes(constants.dm_default, ChatType.Engine)
         logger.debug {
             "opPlayerU for `${objType.name}` is not implemented: " +
