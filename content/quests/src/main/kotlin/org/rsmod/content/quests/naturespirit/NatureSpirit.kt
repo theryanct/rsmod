@@ -235,7 +235,8 @@ constructor(
                                 "If the player has killed 1 ghast:" to { killed <= 1 },
                                 "If the player has killed 2 ghasts:" to { killed == 2 },
                                 "If the player has killed 3 ghasts:" to { killed >= 3 },
-                            )
+                            ),
+                        rewrites = { it.replace("[X]", killed.toString()) },
                     )
                 runQuestSection(npc, dialogue, "Talking to Drezel (4)", hooks, speakers)
             }

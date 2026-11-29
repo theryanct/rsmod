@@ -284,6 +284,7 @@ public class QuestDialogueRunner(
                 else -> Flow.Continue
             }
         }
+        val answered = HashSet<Node.Option>()
         while (true) {
             val picked = if (options.size == 1) options[0] else choose(options.take(5), title)
             with(hooks) { onOption(picked.label) }
@@ -302,7 +303,14 @@ public class QuestDialogueRunner(
                 // Re-show the menu (also for an option whose only child is `above`: skilling's
                 // review found those ended the chat). With a single option there's no choice to
                 // wait on, so that would spin: carry on instead.
-                Flow.Repeat -> if (options.size > 1) continue else return Flow.Continue
+                // Once every option has looped back (`other`) the menu has no way out (Dragon
+                // Slayer's map-piece submenu): hand the repeat to the enclosing menu instead.
+                Flow.Repeat -> {
+                    if (options.size <= 1) return Flow.Continue
+                    answered += picked
+                    if (answered.size >= options.size) return Flow.Repeat
+                    continue
+                }
                 Flow.Continue -> return Flow.Continue
             }
         }
@@ -359,15 +367,22 @@ public class QuestDialogueRunner(
         return options[index]
     }
 
-    /** `{player}` -> name; "[lad/lass]" -> first word for body type A, second for B. */
+    /**
+     * `{player}` -> name; "[lad/lass]" -> first word for body type A, second for B (with a third
+     * "/" option, the first two are used whatever they say); "[Good stuff, old boy|Good lass]" (Wiki pipe pair, any text) -> the
+     * same split on "|".
+     */
     private fun Dialogue.personalise(text: String): String {
         val first = player.appearance.bodyType == constants.bodytype_a
         return text
             .replace("{player}", player.displayName)
+            .replace(PIPE_PAIR) { if (first) it.groupValues[1] else it.groupValues[2] }
             .replace(GENDERED) {
-                val (a, b) = it.destructured
+                val (a, b, c) = it.destructured
                 when {
-                    (a.lowercase() to b.lowercase()) !in GENDER_PAIRS -> it.value
+                    // A three-way "[Thank you sir/Thank you m'lady/Thank you]" is always the
+                    // Wiki's male/female/neutral form (Ernest the Chicken).
+                    c.isEmpty() && (a.lowercase() to b.lowercase()) !in GENDER_PAIRS -> it.value
                     first -> a
                     else -> b
                 }
@@ -423,4 +438,7 @@ private fun speakerName(speaker: String): String =
 private val SPEAKER_NUMBER = Regex(""" \(\d+\)$""")
 
 /* "[lad/lass]", also "[lad/lass/kid]" (the third, neutral option is dropped). */
-private val GENDERED = Regex("""\[([A-Za-z' ]+)/([A-Za-z' ]+)(?:/[A-Za-z' ]+)?]""")
+/** "[A|B]": a Wiki body-type pair written with a pipe (Slug Menace's Sir Tiffy). */
+private val PIPE_PAIR = Regex("""\[([^\]|/]+)\|([^\]|/]+)]""")
+
+private val GENDERED = Regex("""\[([A-Za-z' ]+)/([A-Za-z' ]+)(?:/([A-Za-z' ]+))?]""")

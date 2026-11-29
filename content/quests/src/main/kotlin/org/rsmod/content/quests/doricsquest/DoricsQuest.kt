@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.doricsquest
 
+import org.rsmod.api.config.refs.objs
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -72,6 +73,10 @@ constructor(
                         "Yes." to {
                             if (player.questState(DORICS_QUEST) == 0) {
                                 player.setQuestState(DORICS_QUEST, STARTED)
+                                // "Take this pickaxe with you just in case you need it."
+                                if (!carries(objs.bronze_pickaxe)) {
+                                    invAddOrDrop(objRepo, objs.bronze_pickaxe)
+                                }
                             }
                         },
                     ),
