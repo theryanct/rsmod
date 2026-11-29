@@ -65,6 +65,15 @@ sealed class PlaythroughStep {
             get() = "$op $npc"
     }
 
+    /**
+     * Takes (op3) the ground [obj] nearest [near] within [radius]; if none is in the test world
+     * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
+     */
+    class PickUp(val obj: String, val near: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "take $obj near $near"
+    }
+
     /** Clicks the loc op labelled [op] on the [loc] found within [radius] tiles of [near]. */
     class LocOp(
         val loc: String,
@@ -230,6 +239,10 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = true,
     ) {
         steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue)
+    }
+
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
+        steps += PlaythroughStep.PickUp(obj, near, radius)
     }
 
     fun locOp(
