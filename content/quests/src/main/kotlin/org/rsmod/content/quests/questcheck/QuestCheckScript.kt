@@ -36,8 +36,8 @@ private val logger = InlineLogger()
  * - 6 transports: every teleport destination the static pass extracted is on a loaded mapsquare
  *   (ERROR if not) and on a walkable tile (WARN if blocked: some land next to a loc on purpose).
  * - 1 npcs: every npc a quest binds (QuestAudit manifest) is spawned, or is a child of a spawned
- *   multinpc. Bound Talk-to on a child X whose spawned base B has no ops and no forwardBase B->X:
- *   ERROR (clicks arrive on B; Sedridor / Lathas class). Bound but never present: ERROR for
+ *   multinpc. An op bind on a child X that is only spawned via its base B, with no forwardBase
+ *   B->X: ERROR (op events key on B; Sedridor / Lathas / TBWT brothers class). Bound but never present: ERROR for
  *   Talk-to / QuestTalk binds, WARN for others (may be a temporary quest spawn).
  * - 2 locs: every loc a quest binds is placed in the world (itself or as a multiloc child): WARN if
  *   not (it may be spawned by the quest).
@@ -204,10 +204,12 @@ constructor(
                                         b.use.startsWith("QuestTalk.forwardBase") &&
                                         b.id in bases
                                 }
-                            val opLess = bases.all { base -> npcTypes[base]?.op?.all { it.isNullOrBlank() } == true }
-                            if (talk && opLess && !forwarded) {
+                            // Op events key on the spawned base id, so a bind on the child never
+                            // fires without a forwardBase (skilling: TBWT brothers, Watchtower
+                            // shamans; world: Sedridor, Lathas).
+                            if (!forwarded) {
                                 add("1-npc", "ERROR", subject,
-                                    "only spawned as multinpc base ${bases.joinToString()} (no ops, no forwardBase): clicks never reach it",
+                                    "only spawned as multinpc base ${bases.joinToString()} and no forwardBase: clicks never reach it",
                                     bind.site)
                             }
                             continue
