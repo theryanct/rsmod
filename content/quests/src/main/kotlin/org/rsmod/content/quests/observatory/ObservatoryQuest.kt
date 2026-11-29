@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -34,6 +35,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -70,6 +72,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ObservatoryQuest::class.java, "observatory") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(OBSERVATORY_QUEST) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, ObNpcs.professor, OBSERVATORY_QUEST, wants = { state < COMPLETE }) {
                 talkProfessor(it)
@@ -103,6 +106,37 @@ constructor(
         for (scope in ObLocs.telescopes) {
             onLocOpLabel(locTypes, scope, "View") { viewTelescope() }
             onOpLocU(scope, ObObjs.lens) { mes("The professor will need to fit that.") }
+        }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_observatory.journal step) within a stage, as the Wiki
+     * quick guide walks it: stage 4 is the dungeon (stairs, key chest, guard, stove, back with the
+     * mould), 5 the lens, 6 the trip to the telescope room. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        val inDungeon = player.coords.level == 0 && player.coords.x in 2295..2370 && player.coords.z in 9340..9410
+        val inDome = player.coords.x in 2433..2448 && player.coords.z in 3154..3169
+        return when (player.questState(OBSERVATORY_QUEST)) {
+            MOULD ->
+                when {
+                    carrying(ObObjs.lens) -> 10
+                    carrying(ObObjs.mould) -> 8
+                    player.vars[ObVarBits.gate_lock] == 1 -> 7
+                    carrying(ObObjs.key) -> 6
+                    inDungeon -> 5
+                    else -> 4
+                }
+            LENS -> if (carrying(ObObjs.lens)) 10 else 9
+            TELESCOPE ->
+                when {
+                    player.vars[ObVarBits.scope_looked] == 1 -> 14
+                    inDome -> 13
+                    inDungeon -> 12
+                    else -> 11
+                }
+            else -> null
         }
     }
 
@@ -336,7 +370,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.inspectStove() {
-        if (state != MOULD || carries(ObObjs.mould) || player.vars[ObVarBits.mould_taken] == 1) {
+        // Wiki (lens mould): "You'll have to get another down in the dungeon" once destroyed, one at
+        // a time: another while neither the mould nor the lens is carried (stages 4-5).
+        if (state !in MOULD..LENS || carries(ObObjs.mould) || carries(ObObjs.lens)) {
             runQuestSection(null, dialogue, "Inspecting the goblin stove")
             return
         }
