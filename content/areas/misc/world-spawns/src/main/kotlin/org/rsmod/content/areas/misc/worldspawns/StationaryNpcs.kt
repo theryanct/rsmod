@@ -15,6 +15,11 @@ internal object StationaryNpcs : NpcReferences() {
     val iffie = find("varrock_granny_1")
     /* Ryan (2026-11-29): stands at his hut's counter window, Lumber Yard (the Wiki map has r=4). */
     val poh_sawmill_opp = find("poh_sawmill_opp")
+    /* Team-reward shopkeepers spawned by npcs_script_bound.toml (2026-11-29): stand at their stalls. */
+    val castlewars_judge = find("castlewars_judge")
+    val honest_jimmy = find("honest_jimmy")
+    val barbassault_barbarian_commander = find("barbassault_barbarian_commander")
+    val br_reward_shopkeeper = find("br_reward_shopkeeper")
 
     /* From StationaryNpcSweepTest (2026-11-29): spawned npcs whose ready anim is a sitting pose. */
     val n_100_dwarf_mountain = find("100_dwarf_mountain")
@@ -64,6 +69,10 @@ internal object StationaryNpcEditor : NpcEditor() {
     init {
         edit(StationaryNpcs.iffie) { wanderRange = 0 }
         edit(StationaryNpcs.poh_sawmill_opp) { wanderRange = 0 }
+        edit(StationaryNpcs.castlewars_judge) { wanderRange = 0 }
+        edit(StationaryNpcs.honest_jimmy) { wanderRange = 0 }
+        edit(StationaryNpcs.barbassault_barbarian_commander) { wanderRange = 0 }
+        edit(StationaryNpcs.br_reward_shopkeeper) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_dwarf_mountain) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_selim) { wanderRange = 0 }
         edit(StationaryNpcs.aluft_gnome_customer_one) { wanderRange = 0 }

@@ -15,5 +15,7 @@ object WorldMembersNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<WorldMembersNpcSpawns>("npcs_members.toml")
         resourceFile<WorldMembersNpcSpawns>("npcs_members_resolved.toml")
         resourceFile<WorldMembersNpcSpawns>("npcs_members_infobox.toml")
+        // Op-bound npcs no other toml spawned (WorldBoundNpcSpawnsTest): team-reward shopkeepers.
+        resourceFile<WorldMembersNpcSpawns>("npcs_script_bound.toml")
     }
 }

@@ -1,0 +1,25 @@
+# Npcs a content script binds an op on but no other toml spawned (WorldBoundNpcSpawnsTest, Ryan
+# 2026-11-29: Lanthus missing from the Castle Wars lobby). Tiles from the OSRS Wiki infobox
+# {{Map}} x/y/plane; shopkeepers stand still (StationaryNpcs).
+
+# Lanthus (Castle Wars rewards, team-rewards Trade). Wiki x=2441 y=3090: the spawned type is the
+# multinpc base castlewars_judge (varbit deadman_mode; [0] = castlewars_judge_model, which has
+# Trade, and op events key on the visible child).
+[[spawn]]
+npc = 'castlewars_judge'
+coords = '0_38_48_9_18'
+
+# Honest Jimmy (Trouble Brewing rewards, team-rewards Trade). Wiki x=3812 y=3021.
+[[spawn]]
+npc = 'honest_jimmy'
+coords = '0_59_47_36_13'
+
+# Commander Connad (Barbarian Assault rewards, team-rewards Get-rewards). Wiki x=2534 y=3574.
+[[spawn]]
+npc = 'barbassault_barbarian_commander'
+coords = '0_39_55_38_54'
+
+# Justine (Last Man Standing rewards, team-rewards Trade), Ferox Enclave. Wiki x=3142 y=3635.
+[[spawn]]
+npc = 'br_reward_shopkeeper'
+coords = '0_49_56_6_51'

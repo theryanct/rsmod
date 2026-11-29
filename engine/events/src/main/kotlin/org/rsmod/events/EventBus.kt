@@ -104,6 +104,13 @@ public class EventBus(
     public fun ownerOf(type: Class<*>, key: Long): String? = registrations[type]?.get(key)?.owner
 
     /**
+     * Every key bound for [type], with the owner (script class) of its handler. For whole-world
+     * sweeps (e.g. world-spawns' WorldBoundNpcSpawnsTest: every op-bound npc is spawned).
+     */
+    public fun boundKeys(type: Class<*>): Map<Long, String> =
+        registrations[type]?.mapValues { it.value.owner } ?: emptyMap()
+
+    /**
      * Decides whether a new registration for ([type], [key]) should be stored. Higher tier
      * replaces, lower tier is ignored (both recorded in [resolutions]); the same tier twice is an
      * error naming both owners (boot fails, so CI fails).
