@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -56,7 +55,6 @@ class WitchsHousePlaythroughTest {
      * is the only way back). Fix: complete in `finally` once the ball is taken, or take it after
      * the section.
      */
-    @Disabled("bug: closing at the ball hand-in box loses the ball (WitchsHouse.kt:119-132)")
     @Test
     fun GameTestState.`witchs house close the hand-in box still completes`() =
         runPlaythrough(
