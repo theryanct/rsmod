@@ -2635,13 +2635,13 @@ npc = 'horror_girlfriend_prequest'
 coords = '0_39_56_12_50'
 
 # Between a Rock...: the mines-side Dwarven Ferryman and the docks boatman (Wiki maps; the boatman
-# as his post-Giant Dwarf self so Travel works without that quest).
+# is his multi: The Giant Dwarf's start before that quest, Travel after).
 [[spawn]]
 npc = 'dwarfrock_ferryman2'
 coords = '0_44_158_39_32'
 
 [[spawn]]
-npc = 'dwarf_city_boatman_mines_postquest'
+npc = 'dwarf_city_boatman_mines'
 coords = '0_44_158_26_17'
 
 # The Slug Menace: Witchaven villagers. Each tile holds both multinpcs: the normal child shows until
