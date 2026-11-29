@@ -121,6 +121,10 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
                     menu(minigame.name, hotkeys = false, choices = minigame.spots.map { it.first })
                 minigame.spots.getOrNull(which)?.second ?: return
             }
+        // Close the menu before the cast: delay() aborts (protected access lost) when the main
+        // modal it saw at the start has changed, and the menu closing mid-cast did exactly that,
+        // so the teleport silently never happened.
+        ifClose()
         anim(MinigameSeqs.incantation)
         delay(CAST_TICKS)
         anim(MinigameSeqs.teleporting)
