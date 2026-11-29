@@ -1,30 +1,6 @@
 # transcript_diff.py known ERRORs (owner, quest, file, kind, text). CI fails on any ERROR not
 # listed here and on any listed one that no longer occurs (remove it: the file only shrinks).
 # Regenerate after fixing: python -I tools/quest-check/transcript_diff.py --baseline <this> --write-baseline
-skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	chatNpc	Use bars and weapons. Crucible can take both.
-skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	option	Back to the first moulds
-skilling	Sleeping Giants	sleepinggiants/SleepingGiants.kt	option	More moulds...
-skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	option	Attempt translation.
-skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	option	Close.
-skilling	The Garden of Death	gardenofdeath/GardenOfDeath.kt	title	Where would you like to go?
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatNpc	Sorry, but you can't use the tent without permission. But thanks for all your help with the Bedabin people.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatNpc	The whole place is falling apart, to be honest. I'd jump at the chance to shut it all down for good.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	chatPlayer	How is the camp holding up?
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	mesbox	You need a hammer to work the metal with.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Agility.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Fletching.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Smithing.
-skilling	The Tourist Trap	touristtrap/TouristTrap.kt	option	Thieving
-skilling	The Tourist Trap	touristtrap/TtCamp.kt	chatNpc	What are you looking at?
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	chatNpc	Ah yes, splendid! It'll be quite safe with us. Here, take this for your trouble.
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>gonna get bashed and shoved down da under-earth wiv da zogries,<br>yous gonna get da sickies by da zogries and end up a </col><col=800000>dead-un! ~</col>
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>gonna get bashed and shoved down da under-earth wiv da zogries,<br>yous gonna get da sickies by da zogries and end up a </col><col=800000>dead-un! ~</col>
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	The lid to the coffin feels very solid, it won't budge. However, you can see a very crude lock mechanism, maybe a key will open it?
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	You find something...
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	mesbox	You see a sign nearby which catches your attention.
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	option	No, I've had second thoughts.
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	option	Yes, I'll continue picking the lock.
-skilling	Zogre Flesh Eaters	zogre/ZogreFleshEaters.kt	title	Are you sure you want to pick the lock?
 ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' necklace
 ui	Family Crest	familycrest/FamilyCrest.kt	option	'Perfect' ring
 ui	Family Crest	familycrest/FamilyCrest.kt	title	What would you like to make?

@@ -194,6 +194,7 @@ constructor(
     private suspend fun ProtectedAccess.chooseSkill(dlg: Dialogue) {
         if (state != KEY_GIVEN && state != FIRST_SKILL) return
         val skill =
+            // wiki: The Tourist Trap (Irena's menu; the .dialogue has it as the "Choose a reward skill" action)
             dlg.choice4(
                 "Fletching.",
                 stats.fletching,
@@ -518,6 +519,7 @@ constructor(
     private suspend fun ProtectedAccess.talkNomadGuard(npc: Npc) {
         if (state >= COMPLETE) {
             startDialogue(npc) {
+                // wiki: Bedabin Nomad Guard
                 chatNpc(neutral, "Sorry, but you can't use the tent without permission. But thanks for all your help with the Bedabin people.")
             }
             return
@@ -556,7 +558,7 @@ constructor(
             return
         }
         if (!carries(TtObjs.hammer)) {
-            mesbox("You need a hammer to work the metal with.") // Smithing's line.
+            mesbox("You need a hammer to work the metal with.") // Authored (not Wiki): Smithing's usual line.
             return
         }
         val success = random.randomDouble() < chance(stat(stats.smithing), SMITH_LOW, SMITH_HIGH)
@@ -616,9 +618,19 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSiad(npc: Npc) {
         if (state >= COMPLETE) {
+            // Transcript:Captain Siad, "Standard dialogue after The Tourist Trap" (its crew option waits on
+            // Sailing recruitment, so the menu is the "Historical" one).
             startDialogue(npc) {
-                chatPlayer(neutral, "How is the camp holding up?")
-                chatNpc(neutral, "The whole place is falling apart, to be honest. I'd jump at the chance to shut it all down for good.")
+                // wiki: Captain Siad
+                val camp = choice2("How is the camp holding up?", true, "Goodbye.", false, title = "Select an option")
+                if (camp) {
+                    chatPlayer(neutral, "How is the camp holding up?") // wiki: Captain Siad
+                    // wiki: Captain Siad
+                    chatNpc(neutral, "The whole place is falling apart, to be honest. I'd jump at the chance to shut it all down for good.")
+                } else {
+                    chatPlayer(neutral, "Goodbye.") // wiki: Captain Siad
+                    chatNpc(neutral, "Until next time.") // wiki: Captain Siad
+                }
             }
             return
         }
