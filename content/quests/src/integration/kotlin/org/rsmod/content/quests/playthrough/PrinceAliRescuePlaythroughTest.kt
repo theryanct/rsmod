@@ -96,7 +96,9 @@ class PrinceAliRescuePlaythroughTest {
             options =
                 listOf(
                     "Can you make dyes for me please?",
-                    "Can you make yellow dye for me? (2 onions, 5 coins)",
+                    // Aggie's Wiki dye talk (Transcript:Aggie).
+                    "What do you need to make yellow dye?",
+                    "Okay, make me some yellow dye please.",
                 ),
         )
         expectCarrying("yellowdye")
