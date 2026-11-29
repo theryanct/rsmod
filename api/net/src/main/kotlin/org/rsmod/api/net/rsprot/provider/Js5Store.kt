@@ -1,7 +1,10 @@
 package org.rsmod.api.net.rsprot.provider
 
+import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
+import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
 import net.rsprot.protocol.api.js5.Js5Service
@@ -28,20 +31,13 @@ private constructor(
 ) {
     private val lock = Any()
     private var cachedBytes = 0L
-    private val lru =
-        object : LinkedHashMap<Int, ByteBuf>(1024, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ByteBuf>): Boolean {
-                if (cachedBytes <= maxCacheBytes) return false
-                cachedBytes -= eldest.value.capacity()
-                return true
-            }
-        }
+    private val lru = Int2ObjectLinkedOpenHashMap<ByteBuf>(1024)
 
     fun response(archive: Int, group: Int): ByteBuf {
         val key = (archive shl 16) or group
         pinned.getOrDefault(key, null)?.let { return it }
         synchronized(lock) {
-            lru[key]?.let { return it }
+            lru.getAndMoveToLast(key)?.let { return it }
             val data =
                 try {
                     store.read(archive, group)
@@ -52,13 +48,18 @@ private constructor(
             val response = prepare(archive, group, data)
             if (maxCacheBytes > 0) {
                 cachedBytes += response.capacity()
-                lru[key] = response
+                lru.putAndMoveToLast(key, response)
+                while (cachedBytes > maxCacheBytes && lru.size > 1) {
+                    cachedBytes -= lru.removeFirst().capacity()
+                }
             }
             return response
         }
     }
 
     companion object {
+        private val logger = InlineLogger()
+
         private val DEFAULT_CACHE_MB: Long =
             System.getProperty("rsmod.js5.cacheMb")?.toLongOrNull() ?: 48L
 
@@ -76,7 +77,30 @@ private constructor(
                 prepare(Store.ARCHIVESET, Store.ARCHIVESET, generateMasterResponse(masterIndex))
 
             val crc = masterIndex.entries.map { it.checksum }.toIntArray()
+            if (System.getProperty("rsmod.js5.verify") == "true") {
+                verify(store, Js5Store(crc, pinned, store, 0L))
+            }
             return Js5Store(crc, pinned, store, DEFAULT_CACHE_MB * 1024 * 1024)
+        }
+
+        /** CI self-check: every group served lazily must equal the old eager response. */
+        private fun verify(store: Store, lazy: Js5Store) {
+            var groups = 0
+            var mismatches = 0
+            for (archive in store.list()) {
+                for (group in store.list(archive)) {
+                    val data = store.read(archive, group)
+                    if (archive != Store.ARCHIVESET) VersionTrailer.strip(data)
+                    val eager = prepare(archive, group, data)
+                    if (!ByteBufUtil.equals(eager, lazy.response(archive, group))) {
+                        if (mismatches < 10) logger.error { "js5verify mismatch $archive:$group" }
+                        mismatches++
+                    }
+                    groups++
+                }
+            }
+            logger.info { "js5verify: $groups groups, $mismatches mismatches" }
+            check(mismatches == 0) { "js5verify: $mismatches mismatching groups" }
         }
 
         /** Wraps [buf] as a JS5 response and releases [buf]. */
