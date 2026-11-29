@@ -1599,7 +1599,8 @@ coords = '0_52_145_43_38'
 
 # Children of the Sun: Noah and Alina (east side of Varrock Square), Sergeant Tobyn (north side),
 # the roof cell's Tobyn and Prince Itzla (palace roof), and the ten square/east-road guards
-# (multinpcs on vmq1_guard_N; 1, 3, 4 and 8 are the disguised bandits at the Wiki's spots).
+# (multinpcs on vmq1_guard_N; 1-4 are the disguised bandits at the Wiki's spots: 1 outside Aris's
+# tent, 2 (no helmet) by Benny's news stand, 4 (leaning) outside Lowe's, 3 (mace) further east).
 [[spawn]]
 npc = 'vmq1_alina'
 coords = '0_50_53_25_34'
@@ -1626,7 +1627,7 @@ coords = '0_50_53_5_34'
 
 [[spawn]]
 npc = 'vmq1_guard_2'
-coords = '0_50_53_12_36'
+coords = '0_50_53_18_40'
 
 [[spawn]]
 npc = 'vmq1_guard_3'
@@ -1650,7 +1651,7 @@ coords = '0_50_53_38_36'
 
 [[spawn]]
 npc = 'vmq1_guard_8'
-coords = '0_50_53_18_40'
+coords = '0_50_53_12_36'
 
 [[spawn]]
 npc = 'vmq1_guard_9'

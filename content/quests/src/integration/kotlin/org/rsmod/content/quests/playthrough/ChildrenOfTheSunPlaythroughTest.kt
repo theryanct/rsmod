@@ -49,11 +49,11 @@ class ChildrenOfTheSunPlaythroughTest {
                 mark(1)
                 mark(2)
                 mark(3)
-                mark(4)
+                mark(8)
                 talk("vmq1_guard_sergeant")
                 expectState(ChildrenOfTheSun.MARKING)
-                npcOp("vmq1_guard_2", "Unmark")
-                mark(8)
+                npcOp("vmq1_guard_8", "Unmark")
+                mark(4)
                 talk("vmq1_guard_sergeant")
                 expectState(ChildrenOfTheSun.ROOF)
             }
@@ -158,19 +158,19 @@ class ChildrenOfTheSunPlaythroughTest {
         /** vmq1_bandit_door 3259,3400 (maplocs.py), the hideout south of Aubury's. */
         val HIDEOUT_DOOR = coords("0_50_53_59_8")
 
-        /** Hands on hips, mace, leaning, no helmet (the quest's bandits). */
-        val BANDITS = listOf(1, 3, 4, 8)
+        /** Hands on hips, no helmet, mace, leaning (the quest's bandits, 1-based). */
+        val BANDITS = ChildrenOfTheSun.BANDITS.map { it + 1 }.sorted()
 
         val GUARDS =
             mapOf(
                 1 to coords("0_50_53_5_34"),
-                2 to coords("0_50_53_12_36"),
+                2 to coords("0_50_53_18_40"),
                 3 to coords("0_50_53_45_37"),
                 4 to coords("0_50_53_33_33"),
                 5 to coords("0_50_53_20_28"),
                 6 to coords("0_50_53_28_39"),
                 7 to coords("0_50_53_38_36"),
-                8 to coords("0_50_53_18_40"),
+                8 to coords("0_50_53_12_36"),
                 9 to coords("0_50_53_14_28"),
                 10 to coords("0_50_53_26_23"),
             )
