@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import org.rsmod.api.player.music.MusicUnlocks
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -82,6 +83,9 @@ public fun Player.grantQuest(quest: QuestDef): Boolean {
     val before = questPoints
     if (!wasComplete) setQuestState(quest, quest.complete)
     syncQuestPoints()
+    // Every completion path (completeQuest, ::questcomplete incl. `all`) unlocks the quest's
+    // music tracks; a no-op for tracks already unlocked.
+    MusicUnlocks.unlockQuestTracks(this, quest.name)
     return !wasComplete || (quest.questPoints > 0 && questPoints >= before + quest.questPoints)
 }
 

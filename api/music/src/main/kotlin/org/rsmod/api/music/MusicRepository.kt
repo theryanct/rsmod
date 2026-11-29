@@ -57,6 +57,34 @@ constructor(private val random: GameRandom, private val dbTables: DbTableResolve
 
         val classicAreas = loadClassicAreas(musicRows)
         this.classicAreas = Int2ObjectOpenHashMap(classicAreas)
+
+        this.questTracks = loadQuestTracks(musicRows)
+    }
+
+    /** Rows whose unlock varp index is past [unlockVarps] (a new rev added varps). */
+    public var unknownVarpRows: Int = 0
+        private set
+
+    private var questTracks: Map<String, List<Music>> = emptyMap()
+
+    /**
+     * Tracks the cache's unlock hint ties to [quest] ("during the Dragon Slayer I quest."),
+     * matched on the quest name ignoring case and punctuation; also tries without a trailing
+     * " I" (Dragon Slayer -> Dragon Slayer I).
+     */
+    public fun questTracks(quest: String): List<Music> {
+        val key = questKey(quest)
+        return questTracks[key] ?: questTracks[key + "i"].orEmpty()
+    }
+
+    private fun loadQuestTracks(musicRows: Map<Int, Music>): Map<String, List<Music>> {
+        val map = HashMap<String, MutableList<Music>>()
+        for (music in musicRows.values) {
+            if (!music.canUnlock) continue
+            val match = QUEST_HINT.find(music.unlockHint.trim()) ?: continue
+            map.getOrPut(questKey(match.groupValues[1])) { mutableListOf() } += music
+        }
+        return map
     }
 
     private fun loadMusicRows(unlockVarps: List<VarpType>): Map<Int, Music> {
@@ -72,6 +100,9 @@ constructor(private val random: GameRandom, private val dbTables: DbTableResolve
             val hidden = row[music_columns.hidden]
             val secondary = row.getOrNull(music_columns.secondary_track)
             val unlockVarp = unlockVarps.getOrNull(variable.varpIndex - 1)
+            if (unlockVarp == null && variable.varpIndex > unlockVarps.size) {
+                unknownVarpRows++
+            }
             val music =
                 Music(
                     id = currId++,
@@ -161,5 +192,13 @@ constructor(private val random: GameRandom, private val dbTables: DbTableResolve
             music_varps.multi_23,
             music_varps.multi_24,
             music_varps.multi_25,
+            music_varps.multi_26,
+            music_varps.multi_27,
+            music_varps.multi_28,
         )
 }
+
+/** "during the X quest." / "during The X quest." (a lowercase "the" isn't part of the name). */
+private val QUEST_HINT = Regex("^during (?:the )?(.+?) quest\\.?$")
+
+private fun questKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }

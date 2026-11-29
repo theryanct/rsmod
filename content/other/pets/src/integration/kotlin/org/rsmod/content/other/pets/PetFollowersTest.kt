@@ -139,6 +139,112 @@ class PetFollowersTest {
             dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
         }
 
+    /**
+     * OSRS follower movement (engine NpcPlayerFollowModeProcessor, shared with quest companions and
+     * thralls): the pet trails onto the tile the player just left, never stands on the player's
+     * square, ends next to the player when they stop, and only teleports when too far away.
+     */
+    @Test
+    fun GameTestState.`a follower trails the player and never stands on the player's tile`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            assertFollowing(pet, "after drop")
+            walkAndWatch(pet, FOLLOW_START.translate(6, 0), maxGap = 2, label = "walk east")
+            walkAndWatch(pet, FOLLOW_START.translate(6, 5), maxGap = 2, label = "walk north (corner)")
+            advance(ticks = 2)
+            assertFollowing(pet, "after stopping")
+            val trail = FOLLOW_START.translate(6, 4)
+            assertTrue(pet.coords == trail) { "Pet not on the trailing tile $trail: ${diag(pet)}" }
+
+            player.enableRun()
+            walkAndWatch(pet, FOLLOW_START.translate(-4, 5), maxGap = 3, label = "run west")
+            advance(ticks = 2)
+            assertFollowing(pet, "after running")
+        }
+
+    @Test
+    fun GameTestState.`a follower paths around a wall to reach the player`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            val wall = findLocTypes { it.width == 1 && it.length == 1 && it.blockWalk != 0 }.first()
+            // A 5-tile wall west of the player; the pet starts behind it.
+            val walls = (-2..2).map { placeMapLoc(FOLLOW_START.translate(-1, it), wall) }
+            try {
+                pet.telejump(FOLLOW_START.translate(-2, 0))
+                println("PET FOLLOW wall: telejumped ${diag(pet)}")
+                var last = pet.coords
+                repeat(8) { tick ->
+                    advance()
+                    println("PET FOLLOW wall t$tick: ${diag(pet)}")
+                    val moved = pet.coords.chebyshevDistance(last)
+                    assertTrue(moved <= 2) { "wall t$tick: pet teleported from $last: ${diag(pet)}" }
+                    assertTrue(pet.coords != player.coords) { "wall t$tick: pet on the player's tile: ${diag(pet)}" }
+                    last = pet.coords
+                }
+                assertFollowing(pet, "around the wall")
+                assertTrue(pet.coords.x != FOLLOW_START.x - 1) { "Pet stuck in/at the wall: ${diag(pet)}" }
+            } finally {
+                walls.forEach { locDel(it) }
+            }
+        }
+
+    @Test
+    fun GameTestState.`a follower catches up after a teleport and a plane change`() =
+        runGameTest(Pets::class) {
+            val pet = dropPuppyWithRoom(cacheTypes.objs.getValue(LAB_PUPPY_OBJ))
+            println("PET FOLLOW teleport before: ${diag(pet)}")
+            player.teleport(FOLLOW_START.translate(30, 0))
+            repeat(3) { tick ->
+                advance()
+                println("PET FOLLOW teleport t$tick: ${diag(pet)}")
+            }
+            assertFollowing(pet, "after teleport")
+            player.teleport(CoordGrid(player.coords.x, player.coords.z, 1))
+            advance(ticks = 3)
+            assertEquals(1, pet.coords.level)
+            assertFollowing(pet, "after plane change")
+        }
+
+    private fun GameTestScope.dropPuppyWithRoom(puppy: UnpackedObjType): Npc {
+        for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
+        val pet = dropAndExpectFollower(puppy, LAB_PUPPY_NPC)
+        // Lumbridge has real map collision; move to the open test square (the pet catches up).
+        player.teleport(FOLLOW_START)
+        advance(ticks = 3)
+        check(player.coords == FOLLOW_START) { "Unexpected start ${player.coords}" }
+        println("PET FOLLOW dropped: ${diag(pet)}")
+        return pet
+    }
+
+    private fun GameTestScope.walkAndWatch(pet: Npc, dest: CoordGrid, maxGap: Int, label: String) {
+        player.moveGameClick(dest)
+        var last = pet.coords
+        for (tick in 0 until 20) {
+            advance()
+            val gap = pet.coords.chebyshevDistance(player.coords)
+            println("PET FOLLOW $label t$tick gap $gap: ${diag(pet)}")
+            assertTrue(pet.coords != player.coords) { "$label t$tick: pet on the player's tile: ${diag(pet)}" }
+            assertTrue(gap <= maxGap) { "$label t$tick: pet $gap behind (max $maxGap): ${diag(pet)}" }
+            assertTrue(pet.coords.chebyshevDistance(last) <= 2) { "$label t$tick: pet teleported from $last: ${diag(pet)}" }
+            last = pet.coords
+            if (player.coords == dest) break
+        }
+        assertEquals(dest, player.coords)
+    }
+
+    private fun GameTestScope.diag(pet: Npc): String =
+        "pet ${pet.coords} mode ${pet.mode} facingPlayer ${pet.isFacingPlayer}:${if (pet.isFacingPlayer) pet.faceEntity.playerSlot else -1} " +
+            "route ${pet.routeDestination.toList()} speed ${pet.moveSpeed} restrict ${pet.type.moveRestrict} " +
+            "| player ${player.coords} follow ${player.followCoord} last ${player.lastProcessedCoord} " +
+            "slot ${player.slotId} clock ${mapClock.cycle}"
+
+    private fun GameTestScope.assertFollowing(pet: Npc, label: String) {
+        assertTrue(pet.isSlotAssigned) { "$label: pet was removed" }
+        assertTrue(pet.coords.level == player.coords.level) { "$label: pet on level ${pet.coords.level}" }
+        val gap = pet.coords.chebyshevDistance(player.coords)
+        assertTrue(gap == 1) { "$label: not adjacent (gap $gap): ${diag(pet)}" }
+    }
+
     private fun GameTestScope.dropAndExpectFollower(
         item: UnpackedObjType,
         expectedNpc: Int,
@@ -196,6 +302,8 @@ class PetFollowersTest {
 
     private companion object {
         const val PET_LIST_ENUM = 985
+        /** A map square with no cache map data: allocated zones are open floor (no real collision). */
+        val FOLLOW_START = CoordGrid(0, 100, 100, 32, 32)
         const val FORMS_PARAM = 446
         const val MIN_PET_OBJS = 220
         const val MIN_FOLLOWER_NPCS = 290

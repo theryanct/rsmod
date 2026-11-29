@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
@@ -20,9 +21,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The Lovakengj Minecart Network (OSRS Wiki): "Travel" on a station's minecart (or its conductor)
- * lists the twelve stations; a ride costs 20 coins (free after The Forsaken Tower, not built yet,
- * so always 20). The carts' tiles come from the real map (MinecartDumpTest, 2026-11-29); you
- * arrive on the free tile beside the destination's cart. Ryan (b81): Travel on the Lovakengj cart
+ * lists the twelve stations; a ride costs 20 coins, free after The Forsaken Tower (Wiki reward;
+ * read straight from its cache quest varbit, so this module needs no quest dependency). The
+ * carts' tiles come from the real map (MinecartDumpTest, 2026-11-29); you arrive on the free tile
+ * beside the destination's cart. Ryan (b81): Travel on the Lovakengj cart
  * did nothing.
  */
 class LovakengjMinecarts @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
@@ -60,11 +62,12 @@ class LovakengjMinecarts @Inject constructor(private val npcTypes: NpcTypeList) 
             mes("You're already at this station.") // Authored (not Wiki).
             return
         }
-        if (invTotal(inv, objs.coins) < FARE) {
+        val free = player.vars[MinecartVarBits.forsaken_tower] >= FORSAKEN_TOWER_COMPLETE
+        if (!free && invTotal(inv, objs.coins) < FARE) {
             mes("You need $FARE coins to travel on the minecart.") // Authored (not Wiki).
             return
         }
-        invDel(inv, objs.coins, FARE)
+        if (!free) invDel(inv, objs.coins, FARE)
         fadeOverlay(
             startColour = 0,
             startTransparency = 255,
@@ -104,6 +107,8 @@ class LovakengjMinecarts @Inject constructor(private val npcTypes: NpcTypeList) 
 
     private companion object {
         const val FARE = 20
+        /** `lovaquest` at The Forsaken Tower's cache db end state. */
+        const val FORSAKEN_TOWER_COMPLETE = 11
         const val TITLE = "Where would you like to travel to?"
         const val CONDUCTOR_PREFIX = "lovakengj_minecart_"
         const val HERE_RADIUS = 8
@@ -114,4 +119,9 @@ class LovakengjMinecarts @Inject constructor(private val npcTypes: NpcTypeList) 
 
 internal object MinecartLocs : LocReferences() {
     val minecart = find("lovakengj_minecart")
+}
+
+internal object MinecartVarBits : VarBitReferences() {
+    /** The Forsaken Tower's quest varbit (complete: free rides). */
+    val forsaken_tower = find("lovaquest")
 }

@@ -56,6 +56,7 @@ class SkippyAndTheMogres @Inject constructor(private val npcTypes: NpcTypeList) 
                 startDialogue(npc) {
                     // Authored (not Wiki): his shouting at the sea (Wiki trivia).
                     chatNpc(neutral, "The horror! The horror!")
+                    // Authored (not Wiki).
                     chatPlayer(neutral, "He's too drunk to make any sense. Maybe some cold water would help.")
                 }
             DAMP ->

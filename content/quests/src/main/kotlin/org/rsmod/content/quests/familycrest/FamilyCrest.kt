@@ -497,6 +497,7 @@ constructor(
                 ring && necklace -> {
                     var pick = true
                     startDialogue {
+                        // Authored (not Wiki): the furnace make menu.
                         pick = choice2("'Perfect' ring", true, "'Perfect' necklace", false, title = "What would you like to make?")
                     }
                     pick

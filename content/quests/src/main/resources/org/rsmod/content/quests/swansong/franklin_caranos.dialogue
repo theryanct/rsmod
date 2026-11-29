@@ -1,0 +1,20 @@
+# Generated from the OSRS Wiki page "Transcript:Franklin Caranos" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Franklin Caranos	Hello again, {player}.
+1	line	Player	Hello. How's the repair work going?
+1	line	Franklin Caranos	I'm working on it. I can always do with more iron sheets, so if you've got any more, I'll give you 20 gp per sheet.
+1	line	Player	Thanks, I'll remember that.
+1	action	end
+0	section	With one or more iron sheets in inventory
+1	cond	With one sheet:
+2	line	Franklin Caranos	Hello again, {player}. Were you wanting to sell me that iron sheet? I'd give you 20 gp for it.
+1	cond	With multiple sheets:
+2	line	Franklin Caranos	Hello again, {player}. Were you wanting to sell me those iron sheets? I'd give you [amount] gp.
+1	option	Yes, that'll do nicely.
+2	line	Player	Yes, that'll do nicely.
+2	action	
+2	action	end
+1	option	No, I'd rather not.
+2	line	Player	No, I'd rather not.
+2	line	Franklin Caranos	That's ok.
+2	action	end

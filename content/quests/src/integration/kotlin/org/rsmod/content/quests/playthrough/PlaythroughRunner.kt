@@ -1053,14 +1053,16 @@ class PlaythroughRunner(
         // The server drops a click on a button with no static or server-set events (Dwarf
         // Cannon's toolkit): fail here instead of "state unchanged" later.
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
-        val op1 = org.rsmod.game.type.interf.IfEvent.Op1
-        if (!comp.hasEvent(op1) && !player.ui.hasEvent(comp, 0, op1)) {
-            fail("${step.component} has no click events (needs ifSetEvents when the modal opens)")
+        val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
+        val slot = if (step.sub < 0) 0 else step.sub
+        val static = step.sub < 0 && comp.hasEvent(event)
+        if (!static && !player.ui.hasEvent(comp, slot, event)) {
+            fail("${step.component} has no op${step.op} events (needs ifSetEvents when the modal opens)")
         }
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =
-            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), -1, obj = -1, op = 1)
+            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
     }
@@ -1296,7 +1298,17 @@ class PlaythroughRunner(
             ),
             Pause("levelup", interfaces.levelup_display, components.levelup_continue, -1),
             Pause("chatmenu", interfaces.chatmenu, components.chatmenu_pbutton, 1, menu = true),
+            skillMultiPause,
         )
+
+    /**
+     * A skill's "How many do you wish to make?" chatbox (skillmulti, e.g. Herblore's potions): the
+     * first product, quantity 1 (the resume's sub is the quantity).
+     */
+    private val skillMultiPause: Pause by lazy {
+        val first = org.rsmod.game.ui.Component(PlaythroughNames.component("skillmulti:a"))
+        Pause("skillmulti", deps.interfaceTypes[first], deps.componentTypes[first], 1)
+    }
 
     private fun openDialogue(): Pause? {
         val known = pauses().firstOrNull { player.ui.containsModal(it.interf) }
