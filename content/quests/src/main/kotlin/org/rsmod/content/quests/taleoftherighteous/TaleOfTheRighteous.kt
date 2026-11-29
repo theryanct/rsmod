@@ -194,11 +194,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.shiroFinish(npc: Npc) {
-        // The completion is committed at the transcript's "Quest complete!" action (it comes with
-        // his "payment for your time"); a close before it leaves the talk to be done again.
+        // The Wiki's "Quest complete!" ({{Qact}}, dropped by the converter) sits between his
+        // payment line and "Need anything else citizen?": completed at the conversation's end
+        // (its "(Non-quest dialogue.)" action), after the last page; a close before it leaves the
+        // talk to be done again.
         val hooks =
             SimpleQuestHooks(
-                actions = mapOf(QUEST_COMPLETE to { if (state == HOUSE_SEEN) completeQuest(TALE_OF_THE_RIGHTEOUS) })
+                actions = mapOf(COMPLETE_ACTION to { if (state == HOUSE_SEEN) completeQuest(TALE_OF_THE_RIGHTEOUS) })
             )
         section(npc, dialogue, "Returning to Lord Shayzien", hooks)
     }
@@ -298,7 +300,7 @@ constructor(
         const val START_MINING = 10
         private const val REWARD_COINS = 8000
         private const val REWARD_MINING_XP = 1500.0
-        private const val QUEST_COMPLETE = "Congratulations! Quest complete!"
+        private const val COMPLETE_ACTION = "(Non-quest dialogue.)"
 
         val TALE_OF_THE_RIGHTEOUS =
             QuestDef(
