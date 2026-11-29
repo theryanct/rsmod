@@ -5,8 +5,10 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.tools.bestTool
@@ -108,16 +110,18 @@ constructor(
                 spam("You get some logs.")
                 statAdvance(stats.woodcutting, TREE_XP * xpMods.get(player, stats.woodcutting))
                 invAddGathered(objs.logs)
-                val respawn =
-                    if (tree.respawnHigh > tree.respawnLow) {
-                        random.of(tree.respawnLow, tree.respawnHigh)
-                    } else {
-                        tree.respawnLow
-                    }
-                locRepo.change(loc, JungleLocs.byName.getValue(tree.stump), respawn)
-                resetAnim()
-                soundSynth(synths.tree_fall_sound)
-                return
+                if (!player.isFeatureOn(Feature.ResourcesNeverDeplete)) {
+                    val respawn =
+                        if (tree.respawnHigh > tree.respawnLow) {
+                            random.of(tree.respawnLow, tree.respawnHigh)
+                        } else {
+                            tree.respawnLow
+                        }
+                    locRepo.change(loc, JungleLocs.byName.getValue(tree.stump), respawn)
+                    resetAnim()
+                    soundSynth(synths.tree_fall_sound)
+                    return
+                }
             }
         }
         opLoc1(loc)

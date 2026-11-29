@@ -2,8 +2,10 @@ package org.rsmod.content.skills.mining.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.repo.loc.LocRepository
@@ -101,7 +103,8 @@ constructor(
                 val obj = SpecialRockObjs.byName.getValue(product.obj)
                 invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
                 statAdvance(stats.mining, product.xp * xpMods.get(player, stats.mining))
-                val depletes = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
+                val rolled = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
+                val depletes = rolled && !player.isFeatureOn(Feature.ResourcesNeverDeplete)
                 if (depletes && deplete != null) {
                     locRepo.change(loc, SpecialRockLocs.byName.getValue(deplete.loc), deplete.ticks)
                     resetAnim()

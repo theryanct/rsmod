@@ -2,6 +2,8 @@ package org.rsmod.content.skills.mining.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -180,7 +182,10 @@ constructor(
 
     private fun explode(player: Player, fuse: Fuse) {
         val burning = locRepo.findExact(fuse.coords, fuse.rock.burning) ?: return
-        locRepo.change(burning, fuse.rock.shattered, SHATTERED_TICKS)
+        // Resources never deplete (feature toggle, default on): the hard rock is back at once.
+        val keep = player.isFeatureOn(Feature.ResourcesNeverDeplete)
+        val after = if (keep) fuse.rock.hard else fuse.rock.shattered
+        locRepo.change(burning, after, SHATTERED_TICKS)
         objRepo.add(BmObjs.blasted_ore, fuse.drop, ORE_TICKS, player)
         if (player.coords.level == fuse.coords.level && player.coords.chebyshevDistance(fuse.coords) <= 1) {
             player.queueHit(delay = 1, type = HitType.Typeless, damage = BLAST_DAMAGE)
