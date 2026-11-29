@@ -136,6 +136,9 @@ internal object FtNpcs : NpcReferences() {
     /** Children of the `viking_askelapen` multi (askelladen_hasop). */
     val askeladdens = listOf(find("viking_askelladen_norockop"), find("viking_askelladen_rockop"))
 
+    /** The world spawn (the multinpc base); talks arrive with this type. */
+    val askeladden_base = find("viking_askelapen")
+
     val lalli = find("viking_lalli_troll")
     val fossegrimen = find("viking_lake_spirit")
     val bouncer = find("viking_longhall_bouncer")

@@ -11,6 +11,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -117,10 +118,20 @@ constructor(
             }
         }
         onLocOpLabel(locTypes, GtLocs.cupboard, "Open") { searchCupboard() }
+        // Charlie is locked in the top-floor cell: he is talked to through its bars (no tile
+        // beside him is reachable, so the Talk-to op alone never fires: "I can't reach that!").
+        onApNpc1(GtNpcs.charlie) { if (isWithinApRange(it.npc, CHARLIE_REACH)) talkCharlie(it.npc) }
         onLocOpLabel(locTypes, GtLocs.cupboard_open, "Search") { searchCupboard() }
         onLocOpLabel(locTypes, GtLocs.chest, "Open") { openChest() }
         for (gate in GtLocs.shipyard_gates) onLocOpLabel(locTypes, gate, "Open") { shipyardGate(it) }
-        onLocOpLabel(locTypes, GtLocs.climb_tree, "Climb-up") { telejump(player.coords.translateLevel(1)) }
+        onLocOpLabel(locTypes, GtLocs.climb_tree, "Climb-up") {
+            // Wiki: Glough's watchtower needs 25 Agility (boostable).
+            if (stat(stats.agility) < AGILITY_LEVEL) {
+                mes("You need an Agility level of $AGILITY_LEVEL to climb this tree.") // Authored (not Wiki).
+                return@onLocOpLabel
+            }
+            telejump(player.coords.translateLevel(1))
+        }
         onLocOpLabel(locTypes, GtLocs.down_tree, "Climb-down") {
             telejump(player.coords.translateLevel(-1))
         }
@@ -163,7 +174,11 @@ constructor(
     private suspend fun ProtectedAccess.talkKing(npc: Npc) {
         when (state) {
             0 -> {
-                runQuestSection(npc, dialogue, "The Dying Tree")
+                // The cutscene follows only "You seem worried, what's up?" (not "I'll be off now.").
+                var worried = false
+                val intro = SimpleQuestHooks(options = mapOf("You seem worried, what's up?" to { worried = true }))
+                runQuestSection(npc, dialogue, "The Dying Tree", intro)
+                if (!worried) return
                 val hooks =
                     SimpleQuestHooks(
                         conditions = mapOf("If the player is below level 50 combat:" to { false }),
@@ -255,12 +270,14 @@ constructor(
     private suspend fun ProtectedAccess.kingPlans(npc: Npc) {
         when {
             carries(GtObjs.plans) -> {
+                var handed = false
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
                                 "You give the King the invasion plans." to {
                                     invDel(inv, GtObjs.plans)
+                                    handed = true
                                     false
                                 },
                                 "The King has given you some twigs lashed together." to {
@@ -269,7 +286,10 @@ constructor(
                                 },
                             )
                     )
-                runQuestSection(npc, dialogue, "Talking to King Narnode Shareen", hooks)
+                // Plans handed over but the chat closed before the twigs: give them anyway.
+                commitOnClose({ if (handed && !hasFlag(TWIGS_GIVEN)) giveTwigs() }) {
+                    runQuestSection(npc, dialogue, "Talking to King Narnode Shareen", hooks)
+                }
             }
             hasTwigsOrPlaced() -> {
                 val missing = GtObjs.twigs.withIndex().any { (i, twig) -> !hasFlag(i) && !carries(twig) }
@@ -310,17 +330,25 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.finish(npc: Npc) {
+        var handed = false
         val hooks =
             SimpleQuestHooks(
                 boxes =
                     mapOf(
                         "You give the King the Daconia rock." to {
                             invDel(inv, GtObjs.daconia)
+                            handed = true
                             false
                         }
                     )
             )
-        runQuestSection(npc, dialogue, "Daconia Delivered", hooks)
+        // The rock and the reward go together (completed even if the chat is closed after it).
+        commitOnClose({ if (handed && state != COMPLETE) reward() }) {
+            runQuestSection(npc, dialogue, "Daconia Delivered", hooks)
+        }
+    }
+
+    private fun ProtectedAccess.reward() {
         statAdvance(stats.attack, 18400.0 * xpMods.get(player, stats.attack))
         statAdvance(stats.agility, 7900.0 * xpMods.get(player, stats.agility))
         statAdvance(stats.magic, 2150.0 * xpMods.get(player, stats.magic))
@@ -332,12 +360,15 @@ constructor(
 
     private suspend fun ProtectedAccess.talkHazelmere(npc: Npc) {
         if (state == STARTED && carries(GtObjs.bark)) {
+            // Saved with the bark (a closed chat lost the bark and kept the stage).
+            var handed = false
             val hooks =
                 SimpleQuestHooks(
                     boxes =
                         mapOf(
                             "You give the bark sample to Hazelmere." to {
                                 invDel(inv, GtObjs.bark)
+                                handed = true
                                 false
                             },
                             "Hazelmere has given you the scroll." to {
@@ -346,8 +377,14 @@ constructor(
                             },
                         )
                 )
-            runQuestSection(npc, dialogue, "Hazelmere's Island", hooks)
-            setState(HAZELMERE)
+            commitOnClose({
+                if (handed && state == STARTED) {
+                    giveIfMissing(GtObjs.scroll)
+                    setState(HAZELMERE)
+                }
+            }) {
+                runQuestSection(npc, dialogue, "Hazelmere's Island", hooks)
+            }
             return
         }
         runQuestSection(npc, dialogue, "When speaking again to Hazelmere")
@@ -598,6 +635,8 @@ constructor(
         const val TRANSLATED = 30
         const val GLOUGH = 40
         const val CHARLIE = 50
+        /** Through the cell bars: Charlie's tile is one step past the cell wall. */
+        private const val CHARLIE_REACH = 2
         const val REPORTED = 60
         const val JOURNAL = 70
         const val ARRESTED = 80
@@ -609,6 +648,9 @@ constructor(
         const val DEMON = 140
         const val ROCK = 150
         const val COMPLETE = 160
+
+        /** Wiki: 25 Agility (boostable) to climb the watchtower tree in Glough's house. */
+        private const val AGILITY_LEVEL = 25
 
         private const val GATE_PASSED = 4
         private const val TWIGS_GIVEN = 5

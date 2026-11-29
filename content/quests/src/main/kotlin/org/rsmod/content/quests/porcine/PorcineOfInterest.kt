@@ -140,7 +140,7 @@ constructor(
                                 "If the player has the sourhog foot:" to { has },
                             )
                     )
-                runQuestSection(npc, dialogue, "Talking to Sarah", hooks)
+                runQuestSection(npc, dialogue, "Talking to Sarah (2)", hooks)
                 if (has) {
                     invDel(inv, PoiObjs.foot)
                     invAddOrDrop(objRepo, PoiObjs.coins, BOUNTY)
@@ -194,9 +194,9 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "After acquiring the Reinforced goggles", hooks, speakers)
             }
-            KILLED -> runQuestSection(npc, dialogue, "Talking to Spria", speakers = speakers)
+            KILLED -> runQuestSection(npc, dialogue, "Talking to Spria (2)", speakers = speakers)
             BOUNTY_PAID -> {
-                runQuestSection(npc, dialogue, "Talking to Spria (2)", SimpleQuestHooks(), speakers)
+                runQuestSection(npc, dialogue, "Talking to Spria (3)", SimpleQuestHooks(), speakers)
                 statAdvance(stats.slayer, SLAYER_XP * xpMods.get(player, stats.slayer))
                 completeQuest(PORCINE)
             }

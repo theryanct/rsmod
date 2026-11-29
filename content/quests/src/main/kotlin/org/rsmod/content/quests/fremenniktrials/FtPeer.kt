@@ -341,7 +341,9 @@ internal class FtPeer(private val ft: FtContext) {
     /* Ladders and trapdoors (the upper floor's map level is resolved from the loc) */
 
     private suspend fun ProtectedAccess.upstairs(x: Int) {
-        val level = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_open, 1..3)
+        // The map has the closed trapdoor; the open one only exists for a while after "Open".
+        val open = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_open, 1..3)
+        val level = ft.levelOf(WEST_X, HATCH_Z, FtLocs.trapdoor_closed, 1..3, fallback = open)
         delay(1)
         telejump(ft.tile(x, HATCH_Z + 1, level))
     }
