@@ -120,11 +120,16 @@ internal val STRICT_LOC_SCRIPTS =
         Charter::class,
     )
 
-/** [STRICT_LOC_SCRIPTS] in strict mode, else none (for wrappers that build their own scope). */
-internal fun strictLocScripts(): List<KClass<out PluginScript>> {
+/**
+ * Strict mode's extra scripts (else none; also for wrappers that build their own scope): every
+ * content / api PluginScript the live server loads ([StrictScripts], minus its exclusions) plus
+ * [STRICT_LOC_SCRIPTS]. [all] false: only [STRICT_LOC_SCRIPTS] (the fallback when the full set
+ * can't build a test world).
+ */
+internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript>> {
     if (!PlaythroughMode.strict) return emptyList()
     StrictInterceptors.capture()
-    return STRICT_LOC_SCRIPTS
+    return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
 }
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
@@ -146,16 +151,39 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     val realCollision = realCollision()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
-    val scripts = (playthrough.scripts + INV_U_BRIDGES + strictLocScripts()).toSet().toTypedArray()
-    runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
-        PlaythroughTypes.varBits = deps.varBitTypes
-        PlaythroughTypes.varps = deps.varpTypes
-        setup()
-        try {
-            PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
-        } finally {
-            characterDatabase.close()
+    fun play(extra: List<KClass<out PluginScript>>) {
+        val scripts = (playthrough.scripts + INV_U_BRIDGES + extra).toSet().toTypedArray()
+        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+            PlaythroughMode.strictScopeBuilt = true
+            PlaythroughTypes.varBits = deps.varBitTypes
+            PlaythroughTypes.varps = deps.varpTypes
+            setup()
+            try {
+                PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
+            } finally {
+                characterDatabase.close()
+            }
         }
+    }
+    if (!PlaythroughMode.strict) {
+        play(emptyList())
+        return
+    }
+    // Strict: every script the live server loads. If that set can't build a test world (a
+    // duplicate registration, a binding the test injector lacks), say why and use the hand-picked
+    // set, so the quest is still reported.
+    PlaythroughMode.strictScopeBuilt = false
+    try {
+        play(strictLocScripts(all = true))
+        PlaythroughMode.strictScope = "all ${StrictScripts.all.size} live scripts"
+    } catch (e: Throwable) {
+        if (PlaythroughMode.strictScopeBuilt) throw e
+        resetQuestTalk()
+        StrictInterceptors.restore()
+        val why = (e.message ?: e.toString()).lineSequence().first().take(300)
+        PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
+        println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
+        play(strictLocScripts(all = false))
     }
 }
 

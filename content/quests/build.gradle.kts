@@ -51,6 +51,9 @@ dependencies {
     integrationImplementation(libs.logback.classic)
     // Strict mode's planner uses the charter ships (TransportGraph).
     integrationImplementation(projects.content.travel.charter)
+    // Strict mode loads every live PluginScript (StrictScripts: the server's ClassGraph scan;
+    // server:shared already puts every content/api plugin module on this classpath).
+    integrationImplementation(libs.classgraph)
 }
 
 // Strict quest report (StrictQuestReportTest): `-Pstrict=true` turns it on (or env STRICT_QUESTS=1).
