@@ -613,7 +613,7 @@ class PlaythroughBuilder {
 
     /**
      * Right-click [op] > [subop] on [obj] in the inventory: sends the real rev 243 IF_SUBOP packet
-     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list).
+     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list, as HeldOpScript reads it).
      */
     fun heldSubOp(obj: String, op: String, subop: String) {
         steps += PlaythroughStep.HeldSubOp(obj, op, subop)

@@ -70,15 +70,16 @@ private constructor(
 
     /**
      * Rev 243 inventory sub-menu (Rub > Burthorpe): the label is the obj's isubopN entry for the
-     * parent op. The client's index base isn't pinned down yet, so a 1-based index is tried first,
-     * then 0-based; both and the raw value are logged. Unregistered objs run the parent op.
+     * parent op. rsprot passes the client's byte raw; read as 1-based (the OSRS op convention) and
+     * logged raw, never guessed two ways (an off-by-one would teleport to the wrong place).
+     * Unregistered objs, or an index outside the list, run the parent op (the Rub menu).
      */
     private fun IfOverlaySubOp.opHeldSubOp() {
         val heldOp = op.toHeldOp() ?: return
         val invObj = player.inv[comsub] ?: return
         val type = objTypes[invObj]
         val subs = type.subOps(heldOp.slot)
-        val label = subs?.getOrNull(subop - 1) ?: subs?.getOrNull(subop)
+        val label = subs?.getOrNull(subop - 1)
         GameplayLog.held(player) {
             "subop slot=$comsub op=${heldOp.slot} subop=$subop obj=${type.internalName} " +
                 "label=$label subs=${subs?.toList()} busy=${player.isAccessProtected}"
