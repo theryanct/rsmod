@@ -32,8 +32,7 @@ import org.rsmod.server.shared.module.SymbolModule
  * [ENCLOSED_MAX] tiles is ENCLOSED (a cell, a pen, a closed room): the adjacent tiles inside it
  * pass an "adjacent reach tile exists" check, but the player can't get there.
  *
- * - `SEE-NOT-REACH`: enclosed, and some walkable tile outside the region (itself in open space)
- *   within [SIGHT_RANGE] tiles has line of sight to the npc. Bind an ap trigger for the op
+ * - `SEE-NOT-REACH`: enclosed, and some walkable tile outside the region within [SIGHT_RANGE] tiles has line of sight to the npc. Bind an ap trigger for the op
  *   (onApNpcN / onNpcApLabel + isWithinApRange) or allowlist it in [ALLOWLIST]
  *   (`npc<TAB>x,z,level<TAB>reason`, or `npc<TAB>*<TAB>reason`). Fails when neither.
  * - `ENCLOSED`: enclosed with no sight from outside (behind a closed door, reached some other
@@ -64,7 +63,6 @@ class NpcReachSweepTest {
                 ?.map { it.split('\t').take(2).joinToString("\t") }
                 ?.toSet() ?: emptySet()
         val allowHits = HashSet<String>()
-        val openCache = HashMap<Long, Boolean>()
 
         val seeNotReach = ArrayList<String>()
         val apOk = ArrayList<String>()
@@ -84,7 +82,7 @@ class NpcReachSweepTest {
             checked++
             val size = type.size.coerceAtLeast(1)
             val region = region(flags, steps, x, z, level, size) ?: continue // open: walkable to
-            val sees = sightFromOutside(flags, steps, los, region, x, z, level, size, openCache)
+            val sees = sightFromOutside(flags, los, region, x, z, level, size)
             val name = type.internalName ?: "npc_${type.id}"
             val coords = "$x,$z,$level"
             val row =
@@ -120,6 +118,10 @@ class NpcReachSweepTest {
         for (row in enclosed) println("ENCLOSED\t$row")
         for (stale in allowed - allowHits) println("STALE ALLOWLIST (fixed or moved?)\t$stale")
         check(checked > 0) { "No quest-bound npc spawns found." }
+        // Control: the jailed tracker is seen through the bars, not walkable, and has its ap trigger.
+        check(tracker2 == null || apOk.any { it.contains("	tracker2	") }) {
+            "Sweep control failed: tracker2 is not SEE-NOT-REACH (ap ok)"
+        }
         check(seeNotReach.isEmpty()) {
             "Quest npcs that can be seen but not walked to (${seeNotReach.size}; owner script, npc, " +
                 "coords): bind an ap trigger (isWithinApRange) or allowlist in $ALLOWLIST:\n" +
@@ -216,19 +218,18 @@ class NpcReachSweepTest {
     }
 
     /**
-     * Whether a walkable tile outside [region], within [SIGHT_RANGE] of the footprint and itself in
-     * open space (not another cell), has line of sight to the npc: the ap range check's sight test.
+     * Whether a walkable tile outside [region], within [SIGHT_RANGE] of the footprint, has line of
+     * sight to the npc: the ap range check's sight test. The outside tile need not be in open space
+     * (Tracker gnome 2's corridor is inside the jail building, behind its closed door).
      */
     private fun sightFromOutside(
         flags: CollisionFlagMap,
-        steps: StepValidator,
         los: LineValidator,
         region: Set<Long>,
         x: Int,
         z: Int,
         level: Int,
         size: Int,
-        openCache: HashMap<Long, Boolean>,
     ): Boolean {
         for (tx in x - SIGHT_RANGE until x + size + SIGHT_RANGE) {
             for (tz in z - SIGHT_RANGE until z + size + SIGHT_RANGE) {
@@ -247,12 +248,7 @@ class NpcReachSweepTest {
                         destLength = size,
                         extraFlag = CollisionFlag.BLOCK_PLAYERS,
                     )
-                if (!sees) continue
-                val open =
-                    openCache.getOrPut(tile + (level.toLong() shl 40)) {
-                        flood(flags, steps, listOf(tile), tx, tz, 1, level) == null
-                    }
-                if (open) return true
+                if (sees) return true
             }
         }
         return false
