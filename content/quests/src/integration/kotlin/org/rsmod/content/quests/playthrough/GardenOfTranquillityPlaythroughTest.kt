@@ -162,10 +162,14 @@ class GardenOfTranquillityPlaythroughTest {
                 expectCarrying("garden_trolley_obj")
                 useOnLoc("garden_trolley_obj", "garden_lumbridge_statue", near = LUMBRIDGE_STATUE)
                 expectVarbit("garden_king_statue_varbit", 1)
-                // East over the bridge: five big pushes from the west side.
-                repeat(5) { npcOpFrom("garden_trolley", "Big-push", dx = -1, dz = 0) }
+                // Real collision: east to x 3236 (the river starts at 3243), north onto the
+                // bridge (z 3226), then east across it (x 3237-3254).
+                npcOpFrom("garden_trolley", "Big-push", dx = -1, dz = 0)
+                npcOpFrom("garden_trolley", "Push", dx = -1, dz = 0)
+                repeat(2) { npcOpFrom("garden_trolley", "Big-push", dx = 0, dz = -1) }
+                repeat(4) { npcOpFrom("garden_trolley", "Big-push", dx = -1, dz = 0) }
                 expectNear(BACKYARD, radius = 2)
-                // South through the archway, then east to the north-eastern plinth.
+                // South through the archway (x 3230), then east to the north-eastern plinth.
                 npcOpFrom("garden_trolley", "Big-push", dx = 0, dz = 1)
                 repeat(2) { npcOpFrom("garden_trolley", "Push", dx = 0, dz = 1) }
                 // Pull it one square east (you step back), then push it one more.
