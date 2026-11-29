@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
@@ -83,6 +84,8 @@ constructor(
                 register(npcTypes, sigmund, LOST_TRIBE, wants = { state < COMPLETE }) { talkSigmund(it) }
             }
             register(npcTypes, LtNpcs.duke, LOST_TRIBE, wants = { state in STARTED until COMPLETE }) { talkDuke(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(LtNpcs.duke, LtObjs.silverware) { questTalk(it.npc, LtNpcs.duke) }
             for ((index, witness) in LtNpcs.witnesses.withIndex()) {
                 register(npcTypes, witness.second, LOST_TRIBE, wants = { state == STARTED }) {
                     askWitness(it, index)
@@ -103,6 +106,7 @@ constructor(
                 register(npcTypes, mistag, LOST_TRIBE, wants = { state in GENERALS until COMPLETE }) {
                     talkMistag(it)
                 }
+                onOpNpcU(mistag, LtObjs.treaty) { questTalk(it.npc, mistag) }
             }
             // The world spawns the op-less multinpc bases; clicks arrive on the base ids.
             forwardBase(npcTypes, LtNpcs.sigmund_base, LtNpcs.sigmund)

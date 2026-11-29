@@ -112,6 +112,8 @@ constructor(
         // West Ardougne
         onNpcOpLabel(npcTypes, PcNpcs.jethick, "Talk-to") { talkJethick(it) }
         onNpcOpLabel(npcTypes, PcNpcs.ted, "Talk-to") { talkTed(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(PcNpcs.ted, PcObjs.book) { talkTed(it.npc) }
         onNpcOpLabel(npcTypes, PcNpcs.martha, "Talk-to") { talkMartha(it) }
         onNpcOpLabel(npcTypes, PcNpcs.milli, "Talk-to") { talkMilli(it) }
         for (door in PcLocs.plague_doors) {
@@ -131,6 +133,7 @@ constructor(
         onLocOpLabel(locTypes, PcLocs.stairs_up, "Walk-up") { telejumpNear(PLAGUE_HOUSE) }
         onLocOpLabel(locTypes, PcLocs.elena_gate, "Open") { elenaGate(it) }
         onNpcOpLabel(npcTypes, PcNpcs.elena_prison, "Talk-to") { talkElena(it) }
+        onOpNpcU(PcNpcs.elena_prison, PcObjs.key) { talkElena(it.npc) }
         onHeldOpLabel(objTypes, PcObjs.scroll, "Read") { readScroll() }
     }
 

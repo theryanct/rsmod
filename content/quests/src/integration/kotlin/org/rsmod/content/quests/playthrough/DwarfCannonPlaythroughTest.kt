@@ -54,6 +54,22 @@ class DwarfCannonPlaythroughTest {
             }
         )
 
+    /** Regression (use-on hand-in): Nulodion's notes used on Lawgof finish the quest too. */
+    @Test
+    fun GameTestState.`dwarf cannon use the notes on lawgof`() =
+        runPlaythrough(
+            playthrough(DWARF_CANNON, DwarfCannon::class) {
+                // Skips the playthrough to Nulodion's hand-over (covered above).
+                forceState(DwarfCannon.MOULD_GIVEN)
+                give("ammo_mould")
+                give("nulodions_notes")
+                useOnNpc("nulodions_notes", "lawgof2", at = LAWGOF)
+                expectComplete()
+                expectNotCarrying("nulodions_notes")
+                expectCarrying("ammo_mould")
+            }
+        )
+
     /** Quick guide 1-3: Lawgof's railings, then Gilob's remains from the watchtower. */
     private fun PlaythroughBuilder.toRemainsTaken() {
         // A failed repair hurts for 0-2; the repairs below retry until each one holds.

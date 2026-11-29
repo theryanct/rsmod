@@ -12,6 +12,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -101,12 +103,17 @@ constructor(
             register(npcTypes, McNpcs.candle_maker, MERLINS_CRYSTAL, wants = { state >= RITUAL }) {
                 talkCandleMaker(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(McNpcs.candle_maker, McObjs.bucket_wax) {
+                questTalk(it.npc, McNpcs.candle_maker)
+            }
             register(npcTypes, McNpcs.lady, MERLINS_CRYSTAL, wants = { state >= RITUAL }) {
                 runQuestSection(it, dialogue, "The Lady of the Lake")
             }
             register(npcTypes, McNpcs.beggar, MERLINS_CRYSTAL, wants = { wantsBeggar() }) {
                 talkBeggar(it, again = true)
             }
+            onOpNpcU(McNpcs.beggar, McObjs.bread) { questTalk(it.npc, McNpcs.beggar) }
         }
         onLocOpLabel(locTypes, McLocs.crate, "Hide-in") { hideInCrate() }
         onLocOpLabel(locTypes, McLocs.keep_crate, "Hide-in") { telejump(CATHERBY_CRATE) }

@@ -6,6 +6,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -46,9 +48,14 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, DruidNpcs.kaqemeex, "Talk-to") { talkKaqemeex(it) }
         // QuestTalk: Eadgar's Ruse registers its own Sanfew conversation.
-        with(QuestTalk) { default(npcTypes, DruidNpcs.sanfew) { talkSanfew(it) } }
+        // Tagged: while Eadgar's Ruse wants Sanfew, his ingredient steps (states 1-2) stay offered.
+        with(QuestTalk) {
+            default(npcTypes, DruidNpcs.sanfew, DRUIDIC_RITUAL, wants = { state in 1..2 }) { talkSanfew(it) }
+        }
         for ((raw, enchanted) in DruidObjs.meats) {
             onOpLocU(DruidLocs.cauldron, raw) { dip(raw, enchanted) }
+            // Using an enchanted meat on Sanfew hands it in too (OSRS takes it either way).
+            onOpNpcU(DruidNpcs.sanfew, enchanted) { questTalk(it.npc, DruidNpcs.sanfew) }
         }
     }
 

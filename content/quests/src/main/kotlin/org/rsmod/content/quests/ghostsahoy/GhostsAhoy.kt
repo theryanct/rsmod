@@ -5,6 +5,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -14,6 +15,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
@@ -56,9 +58,14 @@ constructor(
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, GaNpcs.velorina, "Talk-to") { talkVelorina(it) }
         onNpcOpLabel(npcTypes, GaNpcs.necrovarus, "Talk-to") { talkNecrovarus(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(GaNpcs.necrovarus, GaObjs.petition) { talkNecrovarus(it.npc) }
         with(QuestTalk) {
             register(npcTypes, GaNpcs.crone, GHOSTS_AHOY, wants = { questStarted() }) {
                 talkCrone(it)
+            }
+            for (handIn in listOf(GaObjs.ghostspeak, GaObjs.cup_tea_milky)) {
+                onOpNpcU(GaNpcs.crone, handIn) { questTalk(it.npc, GaNpcs.crone) }
             }
             default(npcTypes, GaNpcs.crone) {
                 startDialogue(it) {

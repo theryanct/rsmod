@@ -13,6 +13,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -29,6 +30,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -99,10 +101,15 @@ constructor(
         with(QuestTalk) {
             for (king in GtNpcs.kings) {
                 register(npcTypes, king, GRAND_TREE, wants = { state < COMPLETE }) { talkKing(it) }
+                // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+                for (handIn in listOf(GtObjs.daconia, GtObjs.plans)) {
+                    onOpNpcU(king, handIn) { questTalk(it.npc, king) }
+                }
             }
             register(npcTypes, GtNpcs.hazelmere, GRAND_TREE, wants = { state >= STARTED }) {
                 talkHazelmere(it)
             }
+            onOpNpcU(GtNpcs.hazelmere, GtObjs.bark) { questTalk(it.npc, GtNpcs.hazelmere) }
             register(npcTypes, GtNpcs.glough, GRAND_TREE, wants = { true }) { talkGlough(it) }
             register(npcTypes, GtNpcs.charlie, GRAND_TREE, wants = { true }) { talkCharlie(it) }
             // Charlie is caged at the top of the Grand Tree: talked to through the bars.

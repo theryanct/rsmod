@@ -7,6 +7,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -92,6 +93,8 @@ constructor(
         onNpcOpLabel(npcTypes, WfNpcs.gerald, "Talk-to") { talkGerald(it) }
         onNpcOpLabel(npcTypes, WfNpcs.hadley, "Talk-to") { talkHadley(it) }
         onNpcOpLabel(npcTypes, WfNpcs.golrie, "Talk-to") { talkGolrie(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(WfNpcs.golrie, WfObjs.golrie_key) { talkGolrie(it.npc) }
 
         // Baxtorian Falls
         onLocOpLabel(locTypes, WfLocs.raft, "Board") { boardRaft() }

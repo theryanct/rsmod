@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -87,6 +88,8 @@ constructor(
         with(QuestTalk) {
             for (rantz in BcNpcs.rantzes) {
                 register(npcTypes, rantz, BIG_CHOMPY, wants = { state < COMPLETE }) { talkRantz(it) }
+                // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+                onOpNpcU(rantz, BcObjs.seasoned_chompy) { questTalk(it.npc, rantz) }
             }
             register(npcTypes, BcNpcs.bugs, BIG_CHOMPY, wants = { state < COMPLETE }) { talkBugs(it) }
             register(npcTypes, BcNpcs.fycie, BIG_CHOMPY, wants = { state < COMPLETE }) { talkFycie(it) }

@@ -6,6 +6,8 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApNpcU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -24,6 +26,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -73,8 +76,13 @@ constructor(
             register(npcTypes, DhNpcs.sawmill, DADDYS_HOME, wants = { state >= BUILDING && carries(DhObjs.waxwood_logs, 3) }) {
                 waxwood(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(DhNpcs.sawmill, DhObjs.waxwood_logs) { questTalk(it.npc, DhNpcs.sawmill) }
             // The sawmill operators stand behind their counter rail: talked to across it.
             overBarrier(npcTypes, DhNpcs.sawmill)
+            onApNpcU(DhNpcs.sawmill, DhObjs.waxwood_logs) {
+                if (isWithinApRange(it.npc, 2)) questTalk(it.npc, DhNpcs.sawmill)
+            }
         }
         for (piece in DhLocs.removable) {
             onLocOpLabel(locTypes, piece, "Demolish") { remove(it) }

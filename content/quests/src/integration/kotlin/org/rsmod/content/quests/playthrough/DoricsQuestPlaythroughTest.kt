@@ -109,6 +109,22 @@ class DoricsQuestPlaythroughTest {
             }
         )
 
+    /**
+     * Regression (use-on hand-in): using the clay on Doric hands the materials in like Talk-to
+     * does (his Talk-to is a QuestTalk registration; the binding dispatches through it).
+     */
+    @Test
+    fun GameTestState.`dorics quest use the clay on doric`() =
+        runPlaythrough(
+            playthrough(DORICS_QUEST, DoricsQuest::class) {
+                talk("doric", at = DORIC, options = START_EMPTY_HANDED)
+                giveMaterials()
+                useOnNpc("clay", "doric")
+                expectComplete()
+                materialsTaken()
+            }
+        )
+
     private fun PlaythroughBuilder.giveMaterials() {
         give("clay", 6)
         give("copper_ore", 4)
