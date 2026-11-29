@@ -432,7 +432,7 @@ constructor(
             return
         }
         if (!KeldaHopsHooks.mayPlant(player)) {
-            with(KeldaHopsHooks) { refused() }
+            KeldaHopsHooks.refused.invoke(this)
             return
         }
         if (player.farmingLvl < KeldaData.LEVEL) {
