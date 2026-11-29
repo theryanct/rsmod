@@ -5,7 +5,6 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -27,17 +26,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * 240). Its cs2 (`xpreward_select` / proc 3809) greys a skill out unless varp `if2` has its bit
  * (enum 81: stat -> bit 1..24) and the player's base level is at least varp `if1`; it tracks the
  * highlighted skill itself. So opening sets `if1` = the lamp's minimum level and `if2` = its
- * allowed-skill mask (Ryan: every skill showed "not available"); the server remembers the last
- * skill clicked and Confirm grants the xp.
+ * allowed-skill mask (Ryan: every skill showed "not available"); Confirm resumes the server's
+ * pause-button wait with the picked skill.
  *
  * Lamp XP (OSRS Wiki): genie lamp 10 x the skill's level, book of knowledge 15 x level, X Marks the
  * Spot's antique lamp a flat 300. Add more lamps to [LAMPS]. The xp ignores personal xp rates.
  */
 class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
-    /** The lamp each player is choosing a skill for, and the skill key they last clicked. */
-    private val pending = HashMap<Int, Lamp>()
-    private val selected = HashMap<Int, Int>()
-
     override fun ScriptContext.startup() {
         for (lamp in LAMPS) {
             val type = lamp.obj
@@ -61,31 +56,24 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 else -> onOpHeld4(type) { open(lamp) }
             }
         }
-        for (skill in LampComponents.skills) {
-            onIfModalButton(skill.button) { select(skill.key) }
-        }
-        onIfModalButton(LampComponents.confirm) { confirm() }
     }
 
-    private fun ProtectedAccess.open(lamp: Lamp) {
-        pending[player.uid.packed] = lamp
-        selected.remove(player.uid.packed)
+    /**
+     * The skill buttons are client-side only (cs2 highlights the pick); Confirm sends
+     * resume_pausebutton on `xpreward:universe` with sub = the skill's enum 681 key - 1 (live log:
+     * Fishing, key 15, came as sub 14). So enable the pause button and wait for it.
+     */
+    private suspend fun ProtectedAccess.open(lamp: Lamp) {
         VarPlayerIntMapSetter.set(player, LampVarps.if1, lamp.minLevel)
         VarPlayerIntMapSetter.set(player, LampVarps.if2, lamp.mask)
         ifOpenMainModal(LampInterfaces.xpreward)
-        for (skill in LampComponents.skills) {
-            ifSetEvents(skill.button, -1..-1, IfEvent.Op1)
-        }
-        ifSetEvents(LampComponents.confirm, -1..-1, IfEvent.Op1)
+        ifSetEvents(LampComponents.universe, 0..SUB_MAX, IfEvent.PauseButton)
+        val input = pauseButton()
+        if (!LampComponents.universe.isType(input.component)) return
+        grant(lamp, input.subcomponent + 1)
     }
 
-    private fun ProtectedAccess.select(key: Int) {
-        selected[player.uid.packed] = key
-    }
-
-    private fun ProtectedAccess.confirm() {
-        val lamp = pending[player.uid.packed] ?: return
-        val key = selected[player.uid.packed]
+    private fun ProtectedAccess.grant(lamp: Lamp, key: Int) {
         val skill = LampComponents.skills.firstOrNull { it.key == key }
         if (skill == null) {
             mes("You need to choose which skill you wish to be advanced.")
@@ -96,9 +84,6 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
             mes("This skill is not available.")
             return
         }
-        ifClose()
-        pending.remove(player.uid.packed)
-        selected.remove(player.uid.packed)
         if (invTotal(inv, lamp.obj) == 0) return
         val level = statBase(stat)
         if (level < lamp.minLevel) {
@@ -128,6 +113,10 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
         const val ALL_SKILLS = 0x1FFFFFE
         /** Attack, Strength, Ranged, Magic, Defence, Hitpoints (enum 81 bits 1-6). */
         const val COMBAT_SKILLS = 0x7E
+        /** Combat skills plus Prayer (enum 81 bits 1-7). */
+        const val COMBAT_PRAYER = 0xFE
+        /** Highest pause-button sub the picker sends (24 skills, keys 1..24). */
+        const val SUB_MAX = 24
 
         val LAMPS =
             listOf(
@@ -142,6 +131,8 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.veos_lamp) { 500.0 },
                 // One Small Favour (two from Yanni): 10,000 XP in a skill of level 30 or more.
                 Lamp(LampObjs.osf_lamp, minLevel = 30) { 10_000.0 },
+                // Desert Treasure II (three): 100,000 XP in a combat skill or Prayer of level 60+.
+                Lamp(LampObjs.dt2_lamp, minLevel = 60, mask = COMBAT_PRAYER) { 100_000.0 },
             )
     }
 }
@@ -151,7 +142,8 @@ internal object LampInterfaces : InterfaceReferences() {
 }
 
 internal object LampComponents : ComponentReferences() {
-    val confirm = find("xpreward:confirm")
+    /** Confirm resumes a pause button on the root layer (sub = skill key - 1). */
+    val universe = find("xpreward:universe")
 
     /** Each skill button, its stat and its enum 681 key (the value cs2 reads from `if1`). */
     val skills =
@@ -197,6 +189,7 @@ internal object LampObjs : ObjReferences() {
     val cowboss_lamp = find("cowboss_reward_lamp")
     val veos_lamp = find("veos_lamp")
     val osf_lamp = find("thosf_reward_lamp")
+    val dt2_lamp = find("dt2_reward_lamp")
 }
 
 internal object LampVarps : VarpReferences() {
