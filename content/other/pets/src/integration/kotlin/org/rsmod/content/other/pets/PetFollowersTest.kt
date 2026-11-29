@@ -1,6 +1,8 @@
 package org.rsmod.content.other.pets
 
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.testing.GameTestState
@@ -16,6 +18,8 @@ import org.rsmod.map.zone.ZoneKey
  * drop-to-floor): the pet list enum (985), every form enum its objs point to (obj param 446, e.g.
  * rock golem ores, rift guardian runes) and the kittens/cats.
  */
+// Same thread: the tests share the game state (collision map, type references).
+@Execution(ExecutionMode.SAME_THREAD)
 class PetFollowersTest {
     @Test
     fun GameTestState.`every cache pet obj has a drop script`() =
