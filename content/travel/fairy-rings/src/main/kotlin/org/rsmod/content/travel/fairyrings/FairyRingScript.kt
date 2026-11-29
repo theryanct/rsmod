@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.dbtable.DbTableReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -20,7 +21,6 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
-import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
@@ -46,12 +46,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FairyRingScript
 @Inject
-constructor(private val dbRows: DbRowTypeList, private val names: NameMapping) : PluginScript() {
+constructor(private val dbRows: DbRowTypeList) : PluginScript() {
     private class Destination(val code: String, val coords: CoordGrid?)
 
     /** Dial state index (0..63) -> destination, from the `fairyring` dbtable. */
     private val destinations: Map<Int, Destination> by lazy {
-        val table = names.dbTables["fairyring"] ?: return@lazy emptyMap()
+        // The table's id from its ref: the test boot's NameMapping has no dbtables, so a name lookup
+        // left every code without a destination there.
+        val table = FairyRingDbTables.fairyring.id
         val out = HashMap<Int, Destination>()
         for ((_, row) in dbRows) {
             if (row.table != table) {
@@ -184,6 +186,10 @@ internal object FairyRingLocs : LocReferences() {
     /** The Zanaris hub ring (no op1). */
     val home_hub = find("fairyring_homehub")
     val poh_ring = find("poh_fairy_ring")
+}
+
+internal object FairyRingDbTables : DbTableReferences() {
+    val fairyring = find("fairyring")
 }
 
 internal object FairyRingInterfaces : InterfaceReferences() {

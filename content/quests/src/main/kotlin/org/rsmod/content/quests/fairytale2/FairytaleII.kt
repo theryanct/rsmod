@@ -744,11 +744,14 @@ constructor(
         /** authored: where a failed pickpocket throws you (outside Zanaris, the Lumbridge Swamp shed). */
         private val THROWN_OUT = CoordGrid(3202, 3169, 0)
 
-        /** The cosmic plane's ring (CKP) and the star flower's tile; 2-5 minutes to grow (Wiki). */
-        private val COSMIC_RING = CoordGrid(2075, 4848, 1)
-        private const val COSMIC_LEVEL = 1
+        /**
+         * The cosmic plane's ring (CKP; level 0 as the fairyring dbtable says, the map stores the plane
+         * on a bridged level 1) and the star flower's tile; 2-5 minutes to grow (Wiki).
+         */
+        private val COSMIC_RING = CoordGrid(2075, 4848, 0)
+        private const val COSMIC_LEVEL = 0
         private const val COSMIC_RADIUS = 32
-        val STARFLOWER_SPOT = CoordGrid(2078, 4851, 1)
+        val STARFLOWER_SPOT = CoordGrid(2078, 4851, 0)
         private const val GROW_MIN_TICKS = 200
         private const val GROW_MAX_TICKS = 500
         private const val STARFLOWER_TICKS = 300
