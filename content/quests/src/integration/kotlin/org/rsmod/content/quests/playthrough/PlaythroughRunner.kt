@@ -1936,6 +1936,31 @@ class PlaythroughRunner(
                 quest: org.rsmod.content.quests.framework.QuestDef,
                 maxPaths: Int,
                 restore: () -> Unit,
+            ): Boolean = walkPaths(npc, quest, maxPaths, restore)
+
+            override fun walkForced(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): ForcedWalk {
+                val sections = LinkedHashSet<Pair<org.rsmod.content.quests.framework.QuestDialogue, String>>()
+                org.rsmod.content.quests.framework.QuestTalk.forced = quest.name
+                org.rsmod.content.quests.framework.QuestDialogue.recorder = { d, title -> sections += d to title }
+                try {
+                    val moved = walkPaths(npc, quest, maxPaths, restore)
+                    return ForcedWalk(sections.toList(), moved)
+                } finally {
+                    org.rsmod.content.quests.framework.QuestTalk.forced = null
+                    org.rsmod.content.quests.framework.QuestDialogue.recorder = null
+                }
+            }
+
+            private fun walkPaths(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
             ): Boolean {
                 val queue = ArrayDeque<List<Int>>()
                 queue += emptyList<Int>()
