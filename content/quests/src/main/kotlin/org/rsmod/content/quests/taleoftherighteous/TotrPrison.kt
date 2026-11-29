@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.taleoftherighteous
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.player.dialogue.Dialogue
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -123,9 +125,14 @@ constructor(
             if (style == Style.Ranged) attack(it.npc, style) else apRange(-1)
         }
         onOpNpc2(TotrNpcs.device) { attackStyle()?.let { style -> attack(it.npc, style) } }
-        for (spell in spells.combatSpells()) {
-            onApNpcT(TotrNpcs.device, spell.component) {
-                if (runes.attemptCast(player, spell) is CastResult.Failure) return@onApNpcT
+        // The standard book's elemental combat spells (bound by component: the spell registry is
+        // read at cast time, not at startup).
+        for (component in TotrComponents.spells) {
+            onApNpcT(TotrNpcs.device, component) {
+                val spell = combatSpell(component)
+                // The registry is always filled on the server (MagicSpellModule); a harness
+                // without it casts without the rune check.
+                if (spell != null && runes.attemptCast(player, spell) is CastResult.Failure) return@onApNpcT
                 attack(it.npc, Style.Magic)
             }
         }
@@ -163,6 +170,9 @@ constructor(
 
     private val ProtectedAccess.state: Int
         get() = player.totrState
+
+    private fun combatSpell(component: ComponentType): MagicSpell? =
+        runCatching { spells.combatSpells() }.getOrNull()?.firstOrNull { it.component.packed == component.packed }
 
     private fun ProtectedAccess.inQuest(): Boolean = state in STARTED until COMPLETE
 

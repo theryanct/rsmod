@@ -3,6 +3,7 @@ package org.rsmod.content.quests.taleoftherighteous
 import org.rsmod.api.type.builders.area.AreaBuilder
 import org.rsmod.api.type.builders.map.area.MapAreaBuilder
 import org.rsmod.api.type.refs.area.AreaReferences
+import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -79,6 +80,14 @@ internal object TotrVarBits : VarBitReferences() {
     val progress = find("shayzienquest")
     /** Set once the History and Hearsay page is in Kharedst's memoirs. */
     val memoir_page = find("shayzien_page")
+}
+
+internal object TotrComponents : ComponentReferences() {
+    /** Standard spellbook strike/bolt/blast/wave/surge (wind, water, earth, fire). */
+    val spells =
+        listOf("strike", "bolt", "blast", "wave", "surge").flatMap { tier ->
+            listOf("wind", "water", "earth", "fire").map { element -> find("magic_spellbook:${element}_$tier") }
+        }
 }
 
 internal object TotrSeqs : SeqReferences() {
