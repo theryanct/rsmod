@@ -468,7 +468,7 @@ class PlaythroughRunner(
                 else -> player.opLoc5(loc)
             }
         }
-        drive(step.options, step.expectDialogue) {
+        drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
         }
     }

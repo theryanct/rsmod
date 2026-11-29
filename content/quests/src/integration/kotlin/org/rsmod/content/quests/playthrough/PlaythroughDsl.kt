@@ -47,7 +47,7 @@ fun coords(text: String): CoordGrid {
 /**
  * Closes a step's dialogue part-way (as a client close or walking off does: the script's dialogue
  * is cancelled), once every option the step lists has been picked. For "close at a hand-in, then
- * talk again" checks on npc / use-item steps; a plain Talk-to closed after N pages can use
+ * talk again" checks on npc / loc / use-item steps; a plain Talk-to closed after N pages can use
  * [PlaythroughBuilder.talkAndClose] instead.
  */
 sealed class CloseAt {
@@ -120,9 +120,10 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val side: Side? = null,
+        val closeAt: CloseAt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $loc"
+            get() = "$op $loc${closeAt.suffix()}"
     }
 
     /** Uses inventory [obj] on [npc]. */
@@ -416,8 +417,19 @@ class PlaythroughBuilder {
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
         side: Side? = null,
+        closeAt: CloseAt? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side)
+        steps +=
+            PlaythroughStep.LocOp(
+                loc,
+                op,
+                near,
+                radius,
+                options,
+                expectDialogue,
+                side = side,
+                closeAt = closeAt,
+            )
     }
 
     fun useOnNpc(
