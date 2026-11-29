@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.events.interact.OpEvent
 import org.rsmod.api.player.output.ChatType
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.events.EventBus
@@ -59,6 +60,7 @@ private constructor(
             eventBus.publish(this, script)
             return
         }
+        GameplayLog.input(player) { "npcU npc=${npcType.id} '${npcType.name}' use=${objType.id} '${objType.name}' at=${target.coords}" }
         mes(constants.dm_default, ChatType.Engine)
         logger.debug {
             "opNpcU for `${objType.name}` on `${npcType.name}` is not implemented: " +
