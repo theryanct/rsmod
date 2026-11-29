@@ -6,6 +6,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
@@ -221,6 +222,17 @@ internal object PyramidHazards {
  */
 object PyramidBlockClock {
     @Volatile var frozen: Boolean = false
+}
+
+/**
+ * Starts the per-tick hazard check ([PyramidTimers.tick]); Pyramid.kt does on every pyramid op and
+ * on login on the pyramid. Public for the runner, which starts on level 1 while the ground steps
+ * are missing from the server map.
+ */
+object PyramidHazardTick {
+    fun start(player: Player) {
+        player.softTimer(PyramidTimers.tick, 1)
+    }
 }
 
 internal object PyramidLocs : LocReferences() {

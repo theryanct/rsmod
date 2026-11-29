@@ -95,7 +95,7 @@ constructor(
     }
 
     private fun startHazards(player: Player) {
-        player.softTimer(PyramidTimers.tick, 1)
+        PyramidHazardTick.start(player)
     }
 
     /* Walk-on hazards (per tick while on the pyramid) */

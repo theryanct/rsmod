@@ -83,6 +83,58 @@ class ShortcutBindingsTest {
         }
     }
 
+    /**
+     * Wider sweep (2026-11-29: the strict runner reported the Giants' Plateau rocks unclimbable):
+     * every spawned loc with a crossing-type op (Climb*, Jump*, Squeeze*, Crawl*, Cross, Balance*,
+     * Swing*, Shimmy, Vault, Leap, Hop, Walk-across ...), whatever its name or minimap icon, must be
+     * bound (as above) or allowlisted by name prefix with the reason ([WIDE_ALLOWLIST]). Ladders,
+     * stairs, doors and gates are left to the op interceptors. Prints
+     * `UNBOUND CROSSING <name> <id> op<n> '<text>' at ...` and a per-prefix count.
+     */
+    @Test
+    fun GameTestState.`every map loc with a crossing op is bound`() = runAdvancedGameTest { advanced ->
+        val locTypes = cacheTypes.locs
+        val storage = advanced.readOnly.locRegistry.zoneStorage()
+        val bus = eventBus
+        val unbound = LinkedHashMap<String, MutableList<String>>()
+        val allowed = sortedSetOf<String>()
+        var checked = 0
+        forEachLoc(storage) { entity, coords ->
+            val base = locTypes.getOrDefault(entity.id, null) ?: return@forEachLoc
+            val where = "${coords.x},${coords.z},${coords.level} shape=${entity.shape} angle=${entity.angle}"
+            for (type in variants(locTypes, base)) {
+                val name = type.internalName ?: "loc_${type.id}"
+                if (WIDE_EXCLUDED.containsMatchIn(name) || WIDE_EXCLUDED.containsMatchIn(type.name.lowercase())) continue
+                for (op in 1..5) {
+                    val text = type.op.getOrNull(op - 1)?.trim()?.lowercase() ?: continue
+                    if (!isCrossingVerb(text)) continue
+                    checked++
+                    if (bus.handled(type, op) || (type !== base && bus.handled(base, op))) continue
+                    if (OpInterceptors.auditLoc(type, entity.shape, coords, op) != null) continue
+                    if (allowlisted(name) != null || wideAllowlisted(name) != null) {
+                        allowed += name
+                        continue
+                    }
+                    unbound.getOrPut("$name ${type.id} op$op '$text'") { mutableListOf() } += "$where '${type.name}'"
+                }
+            }
+        }
+        println("CROSSING BINDINGS: checked $checked crossing ops, ${unbound.size} unbound, ${allowed.size} allowlisted")
+        val prefixes = unbound.keys.groupingBy { it.substringBefore(' ').split('_').take(2).joinToString("_") }.eachCount()
+        for ((prefix, count) in prefixes.entries.sortedByDescending { it.value }) println("UNBOUND CROSSING PREFIX $prefix $count")
+        for ((key, spots) in unbound) println("UNBOUND CROSSING $key at ${spots.first()} (${spots.size} spawns)")
+        assertTrue(checked > 0) { "No crossing locs found in the map." }
+        assertTrue(unbound.isEmpty()) {
+            "Unbound crossing loc ops (bind, add an agility.tsv row, or allowlist with the reason):
+" +
+                unbound.keys.joinToString("
+")
+        }
+    }
+
+    private fun isCrossingVerb(text: String): Boolean =
+        text in WIDE_VERBS || WIDE_VERB_PREFIXES.any { text.startsWith(it) }
+
     /** Map element ids the cache puts on the agility.tsv shortcut locs (the shortcut minimap icons). */
     private fun shortcutIcons(locTypes: LocTypeList): Set<Int> {
         val names = tsvShortcutLocs()
@@ -236,6 +288,18 @@ class ShortcutBindingsTest {
                 "archeuus_runestone_shortcut_boulder" to "dense essence boulder: single loc",
                 "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
+
+        val WIDE_VERB_PREFIXES = listOf("climb", "squeeze", "crawl", "jump", "balance", "swing", "shimmy", "vault", "leap")
+        val WIDE_VERBS = setOf("cross", "hop", "walk-across", "walk-along", "run-across", "tightrope", "teeth-grip")
+
+        /** Interceptor-owned (ladders, stairs, doors, gates, trapdoors, portals). */
+        val WIDE_EXCLUDED = Regex("""ladder|stair|door|gate|trapdoor|hatch|portal""")
+
+        /** Name prefixes outside [ALLOWLIST] that the wide sweep leaves unbound, with why. */
+        val WIDE_ALLOWLIST = linkedMapOf<String, String>()
+
+        fun wideAllowlisted(name: String): String? =
+            WIDE_ALLOWLIST.entries.firstOrNull { name.startsWith(it.key) }?.value
 
         fun allowlisted(name: String): String? =
             ALLOWLIST.entries.firstOrNull { name.startsWith(it.key) }?.value
