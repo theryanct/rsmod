@@ -60,7 +60,7 @@ constructor(
             onHeldOpLabel(objTypes, herb.grimy(), "Clean") { clean(herb) }
         }
         onLocOpLabel(locTypes, JpLocs.pothole_rocks, "Search") { searchRocks() }
-        onLocOpLabel(locTypes, JpLocs.cave_exit, "Climb") { telejump(POTHOLE_OUTSIDE) }
+        onLocOpLabel(locTypes, JpLocs.cave_exit, "Climb") { telejumpNear(POTHOLE_OUTSIDE) }
     }
 
     private class Herb(

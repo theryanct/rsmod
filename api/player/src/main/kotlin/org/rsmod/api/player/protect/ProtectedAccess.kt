@@ -344,6 +344,34 @@ public class ProtectedAccess(
         telejump(dest, context.collision)
     }
 
+    /**
+     * [telejump] to [dest], or to the nearest walkable tile within [radius] when [dest] itself is
+     * blocked (a hard-coded quest landing that sits on a wall, table or rock). Falls back to [dest].
+     */
+    public fun telejumpNear(dest: CoordGrid, radius: Int = 3) {
+        val collision = context.collision
+        val blocked = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+        fun free(tile: CoordGrid): Boolean =
+            collision.isZoneValid(tile) && collision[tile.x, tile.z, tile.level] and blocked == 0
+        if (free(dest)) {
+            telejump(dest, collision)
+            return
+        }
+        for (r in 1..radius) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                    val tile = dest.translate(dx, dz)
+                    if (free(tile)) {
+                        telejump(tile, collision)
+                        return
+                    }
+                }
+            }
+        }
+        telejump(dest, collision)
+    }
+
     public fun teleport(dest: CoordGrid, collision: CollisionFlagMap) {
         if (!collision.isZoneValid(dest)) {
             player.clearMapFlag()

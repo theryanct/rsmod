@@ -77,7 +77,7 @@ constructor(
         onNpcOpLabel(npcTypes, LcNpcs.cave_monk, "Talk-to") {
             runQuestSection(it, dialogue, "Cave monk")
         }
-        onLocOpLabel(locTypes, LcLocs.entrana_ladder, "Climb-down") { telejump(ENTRANA_DUNGEON) }
+        onLocOpLabel(locTypes, LcLocs.entrana_ladder, "Climb-down") { telejumpNear(ENTRANA_DUNGEON) }
 
         // The Dramen tree and Zanaris
         onLocOpLabel(locTypes, LcLocs.dramen_tree, "Chop down") { chopDramen() }

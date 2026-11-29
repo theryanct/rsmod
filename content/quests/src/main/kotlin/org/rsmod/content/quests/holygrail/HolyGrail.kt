@@ -212,7 +212,7 @@ constructor(
             inRealm() -> telejump(BRIMHAVEN)
             player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= NAPKIN -> {
                 if (state >= PERCIVAL) {
-                    telejump(RESTORED_ARRIVAL)
+                    telejumpNear(RESTORED_ARRIVAL)
                 } else {
                     telejump(DEAD_ARRIVAL)
                     summonTitan()

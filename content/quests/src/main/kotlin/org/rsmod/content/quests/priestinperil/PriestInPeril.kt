@@ -91,7 +91,7 @@ constructor(
         onLocOpLabel(locTypes, PipLocs.east_trapdoor, "Open") {
             locRepo.change(it, PipLocs.east_trapdoor_open, TRAPDOOR_TICKS)
         }
-        onLocOpLabel(locTypes, PipLocs.east_trapdoor_open, "Climb-down") { telejump(BARRIER_WEST) }
+        onLocOpLabel(locTypes, PipLocs.east_trapdoor_open, "Climb-down") { telejumpNear(BARRIER_WEST) }
 
         onEvent<NpcKilledEvent> { killed(this) }
         // Drezel is shared with Nature Spirit (QuestTalk menu while both want him).

@@ -94,7 +94,7 @@ constructor(
         // Edmond's garden and the sewer
         onOpLocU(PcLocs.mud, PcObjs.bucket_water) { pourWater() }
         QuestDigSpots.register { digMud() }
-        onLocOpLabel(locTypes, PcLocs.hole, "Climb-down") { telejump(SEWER_LANDING) }
+        onLocOpLabel(locTypes, PcLocs.hole, "Climb-down") { telejumpNear(SEWER_LANDING) }
         onLocOpLabel(locTypes, PcLocs.mud_pile, "Climb") { telejump(GARDEN) }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
@@ -105,7 +105,7 @@ constructor(
         }
         onLocOpLabel(locTypes, PcLocs.manhole_open, "Climb-down") {
             runQuestSection(null, dialogue, "Climb-down manhole out of West Ardougne")
-            telejump(SEWER_PIPE)
+            telejumpNear(SEWER_PIPE)
         }
 
         // West Ardougne
@@ -126,8 +126,8 @@ constructor(
         onOpHeldU(PcObjs.chocolate_dust, PcObjs.bucket_milk) { mixChocolate() }
         onOpHeldU(PcObjs.snape_grass, PcObjs.chocolaty_milk) { mixSnapeGrass() }
         onLocOpLabel(locTypes, PcLocs.barrel, "Search") { searchBarrel() }
-        onLocOpLabel(locTypes, PcLocs.stairs_down, "Walk-down") { telejump(BASEMENT) }
-        onLocOpLabel(locTypes, PcLocs.stairs_up, "Walk-up") { telejump(PLAGUE_HOUSE) }
+        onLocOpLabel(locTypes, PcLocs.stairs_down, "Walk-down") { telejumpNear(BASEMENT) }
+        onLocOpLabel(locTypes, PcLocs.stairs_up, "Walk-up") { telejumpNear(PLAGUE_HOUSE) }
         onLocOpLabel(locTypes, PcLocs.elena_gate, "Open") { elenaGate(it) }
         onNpcOpLabel(npcTypes, PcNpcs.elena_prison, "Talk-to") { talkElena(it) }
         onHeldOpLabel(objTypes, PcObjs.scroll, "Read") { readScroll() }
@@ -321,7 +321,7 @@ constructor(
             setVar(PcVarBits.dug_mud_pile, 1)
             setVar(PcVarBits.edmond_below, 1)
             setState(DUG)
-            telejump(SEWER_LANDING)
+            telejumpNear(SEWER_LANDING)
             return true
         }
         return false
@@ -469,7 +469,7 @@ constructor(
     private suspend fun ProtectedAccess.talkMourner(npc: Npc) {
         if (state in WARRANT until FREED && carries(PcObjs.warrant)) {
             runQuestSection(npc, dialogue, MOURNER_WARRANT)
-            telejump(PLAGUE_HOUSE)
+            telejumpNear(PLAGUE_HOUSE)
             return
         }
         runQuestSection(npc, dialogue, "Talking to Mourner or Head Mourner in West Ardougne")
