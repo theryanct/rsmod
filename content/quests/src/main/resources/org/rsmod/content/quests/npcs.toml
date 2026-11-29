@@ -2039,10 +2039,10 @@ coords = '0_48_155_15_17'
 npc = 'caveguide1'
 coords = '0_38_51_4_51'
 
-# Underground Pass: Koftik by the camp fire before the bridge (authored spot, Wiki: next to the fire).
+# Underground Pass: Koftik by the camp fire before the bridge (authored spot, Wiki: next to the fire; on the corridor row, the tile south has a wall on its north edge).
 [[spawn]]
 npc = 'caveguide2'
-coords = '0_38_151_17_51'
+coords = '0_38_151_17_52'
 
 # Underground Pass: Koftik before the grid, the stone bridge maze's end and inside Iban's lair (authored spots).
 [[spawn]]
