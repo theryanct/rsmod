@@ -146,10 +146,12 @@ constructor(
         onLocOpLabel(locTypes, WotwLocs.wardrobe, "Search") {
             runQuestSection(null, dialogue, "Inspecting the wardrobe")
             if (stage >= JAILED) setFlag(WotwVarBits.pisc_wardrobe, 1)
+            checkPiscarilius()
         }
         onLocOpLabel(locTypes, WotwLocs.pisc_bed, "Search") {
             runQuestSection(null, dialogue, "Inspecting the bed")
             if (stage >= JAILED) setFlag(WotwVarBits.pisc_bed, 1)
+            checkPiscarilius()
         }
         onLocOpLabel(locTypes, WotwLocs.cell_blood, "Inspect") { inspectCellBlood() }
 
@@ -207,7 +209,9 @@ constructor(
     private suspend fun ProtectedAccess.talkBetty(npc: Npc) {
         when {
             stage == 0 -> {
-                val reqs = stat(stats.agility) >= AGILITY_REQUIRED && stat(stats.thieving) >= THIEVING_REQUIRED
+                val reqs =
+                    statBase(stats.agility) >= AGILITY_REQUIRED &&
+                        statBase(stats.thieving) >= THIEVING_REQUIRED
                 var start = false
                 val hooks =
                     SimpleQuestHooks(
@@ -511,6 +515,16 @@ constructor(
                     )
             )
         section(null, "Inspecting Jensen's body", hooks)
+        checkPiscarilius()
+    }
+
+    /**
+     * Every Piscarilius clue found (after the escape): stage CELL_BLOOD, the only stages where the
+     * cell's blood (wotw_blood_piscarilius, multiloc 32-34) shows its Inspect op (skilling review:
+     * nothing set 32, so Shayzien was unreachable).
+     */
+    private fun ProtectedAccess.checkPiscarilius() {
+        if (stage in JAILED until CELL_BLOOD && all(PISCARILIUS_CLUES)) advance(CELL_BLOOD)
     }
 
     private suspend fun ProtectedAccess.inspectDrawers() {
@@ -529,10 +543,11 @@ constructor(
             // Authored (not Wiki): the transcript's action note, as a message.
             mes("The blood has been smeared into a key: the code's letters 'S', 'I' and 'N'.")
         }
+        checkPiscarilius()
     }
 
     private fun ProtectedAccess.inspectCellBlood() {
-        if (stage < JAILED || !all(PISCARILIUS_CLUES)) {
+        if (stage < CELL_BLOOD || !all(PISCARILIUS_CLUES)) {
             mes("There's blood smeared on the wall. You should look into what happened at Jensen's house first.")
             return
         }
