@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -371,11 +372,15 @@ constructor(
             return
         }
         invDel(inv, GolemObjs.program, 1)
-        runQuestSection(npc, dialogue, "After using the strange implement on the golem in Uzer and adding the new instructions", speakers = speakers)
-        setVarbit(GolemVarbits.head_open, 0)
-        statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
-        statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
-        completeQuest(THE_GOLEM)
+        // The program is in the golem: a close part-way still completes the quest.
+        commitOnClose({
+            setVarbit(GolemVarbits.head_open, 0)
+            statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
+            statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
+            completeQuest(THE_GOLEM)
+        }) {
+            runQuestSection(npc, dialogue, "After using the strange implement on the golem in Uzer and adding the new instructions", speakers = speakers)
+        }
     }
 
     companion object {

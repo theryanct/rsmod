@@ -32,9 +32,18 @@ constructor(
         playerList[slot] = player
         player.slotId = slot
         player.assignUid()
-        eventBus.publish(SessionStateEvent.Initialize(player))
+        lastInitializeTimings.clear()
+        eventBus.publishTimed(SessionStateEvent.Initialize(player)) { name, nanos ->
+            lastInitializeTimings += name to nanos
+        }
         return PlayerRegistryResult.Add.Success
     }
+
+    /**
+     * Wall time per `SessionStateEvent.Initialize` subscriber (class name, nanos) of the last [add];
+     * the slow-login WARN prints the top ones (login `register=` phase). Game thread only.
+     */
+    public val lastInitializeTimings: ArrayList<Pair<String, Long>> = ArrayList()
 
     public fun del(player: Player): PlayerRegistryResult.Delete {
         val slot = player.slotId

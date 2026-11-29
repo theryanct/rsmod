@@ -1,0 +1,701 @@
+# Generated from the OSRS Wiki page "Transcript:Forgettable Tale..." by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Without Fishing Contest completed
+1	line	Player	Hi there, Veldaban! Have you got any new quests for me?
+1	line	Commander Veldaban	Not at the moment, no, {player}.
+1	line	Player	That's too bad, I'm starting to get a little bored.
+1	line	Commander Veldaban	Then perhaps you should try your hand at the Hemenster Fishing Contest.
+1	line	Player	Er, that's a bit of a random suggestion. Why would I go on a fishing contest?
+1	line	Commander Veldaban	We dwarves don't know much about fishing, but a couple of our brothers at White Wolf Mountain want to win the competition.
+1	line	Player	Why would they want to do that if they don't know much about fishing?
+1	line	Commander Veldaban	Ah, you see, the trophy is made of pure gold. And these dwarves in particular love gold.
+1	line	Player	Alright, sounds interesting, I'll check it out. White Wolf mountain, you said?
+1	line	Commander Veldaban	Yes, you can speak to a dwarf at either side of the mountain.
+1	action	end
+0	section	Talking to Commander Veldaban
+1	line	Commander Veldaban	{player}! Have you heard?
+1	line	Player	You mean, half the world has suddenly become a sailor?
+1	line	Commander Veldaban	No, not that. It's the Red Axe!
+1	line	Player	What have those grumpy little guys done now?
+1	line	Commander Veldaban	They've left the city! They were already boycotting the trade floor, but now they've completely left the city.
+1	line	Player	Oh dear, is that serious?
+1	line	Commander Veldaban	It's never happened before! At the moment it's unclear yet if they've left the Consortium as well. The directors are in turmoil!
+1	line	Player	So what happens now?
+1	line	Commander Veldaban	Well... I may require your services again. Are you interested in hearing more?
+1	select	Select an Option
+1	option	Very interested!
+2	line	Player	Very interested!
+2	line	Commander Veldaban	We need some more information about what the Red Axe is up to.
+2	line	Player	Are you asking me to... spy on them? Isn't that treason?
+2	line	Commander Veldaban	The other directors of the Consortium don't think so and are likely to expel the Red Axe completely anyway.
+2	line	Player	So where would you like me to go?
+2	line	Commander Veldaban	That's the problem. We don't know where they moved their headquarters to. But we may have one lead...
+2	line	Player	Yes?
+2	line	Commander Veldaban	There is a dwarf, all the way to the northeast in Keldagrim-East. He talks about kebabs a lot. Don't suppose you've met him?
+2	select	Select an Option
+2	option	Yes.
+3	line	Player	Yes, I do believe I have. Smashed glasses, wrecked house? Poor personal hygiene standards? Brother or cousin to that other drunken dwarf?
+3	line	Commander Veldaban	That's him, poor fellow. He didn't always used to be like that.
+3	action	Continues below at "But he seems to know something about the Red Axe for some odd reason."
+2	option	No.
+3	line	Player	No, I don't believe so.
+3	line	Commander Veldaban	He lives in his brother's house.
+3	line	Commander Veldaban	Or was it his cousin?
+3	line	Commander Veldaban	In any case, he's a bit of a drunk these days. Well, when I say a bit, he's actually smashed all the time.
+3	line	Commander Veldaban	But he seems to know something about the Red Axe for some odd reason. He speaks of them sometimes in one of his many rants.
+3	line	Commander Veldaban	Problem is, no one believes him. Everyone thinks he's completely mad. And perhaps they're right.
+3	line	Commander Veldaban	But if he does indeed know something about the Red Axe or where their headquarters may be, we need to find out.
+3	line	Commander Veldaban	What do you say then, {player}? Do you want to help the Black Guard with this?
+3	select	Start the Forgettable Tale... quest?
+3	option	Yes.
+4	line	Player	Sounds like just the job for me!
+4	line	Commander Veldaban	Excellent, good luck to you in your quest! May Guthix protect you!
+4	line	Player	Well, here I am... at the drunken dwarf's relative's residence, who is also drunken. I wonder what drunken tales he can tell me.
+4	action	end
+3	option	No.
+4	line	Player	No, I try to stay away from drunken dwarves.
+4	line	Player	Although I wish they would try to stay away from me too...
+4	line	Commander Veldaban	Very well. Come back when you change your mind.
+4	action	end
+1	option	Some other time, perhaps.
+2	line	Player	Some other time, perhaps.
+2	line	Commander Veldaban	Very well.
+2	action	end
+0	section	Talking to Commander Veldaban again
+1	line	Commander Veldaban	How goes the search for the Red Axe?
+1	line	Player	Haven't found them yet, sorry.
+1	action	end
+0	section	Talking to Miodvetnir, Derni, and Dernu during the quest
+1	action	See Miodvetnir, Derni, and Dernu#Subsequent dialogue
+0	section	Talking to the drunken dwarf
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	THE RED AXE WILL COME FOR YOU!
+2	line	Player	What, what do you mean?
+2	line	Drunken Dwarf	I don't know... I c-c-c-can't think shtraight when I'm *hic* sober.
+2	line	Player	You don't look very sober to me!
+2	line	Drunken Dwarf	DON'T contradict me! Or I won't tell you about ehm... about the... whatever it is you wanted to know.
+2	line	Player	Have you ever considered to stop drinking? It's bad for you.
+2	line	Drunken Dwarf	I'll shtop, right after you get me shome of the good shtuff!
+2	action	end
+0	section	Talking to the drunken dwarf again
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	Did you get me shome of the good stuff yet?
+2	cond	If the player has a beer:
+3	line	Player	Yes, here you go.
+3	action	
+3	line	Drunken Dwarf	What wash that? *hic* No no no, this ish noooooo good! I want some of the REALLY good stuff.
+3	line	Player	What's the REALLY good stuff then?
+3	line	Drunken Dwarf	Some of them original Kelda Stout! Ash blue ash the river! Ash strong ash ole Dondakan's rock. Ash foul tasting ash ash.
+3	line	Player	Hey, er, I don't think that's good for you.
+3	line	Drunken Dwarf	I know, but get me shome of it anyway. 'ere, have a seed.
+3	line	Player	What am I supposed to do with a seed?
+3	line	Drunken Dwarf	You silly human! Silly shilly silly *hic* hman. You need FOUR seeds, and grow them into hops.
+3	line	Drunken Dwarf	Hop hop hop! *hic*
+3	line	Player	Where do I get the other seeds then?
+3	line	Drunken Dwarf	Some of me drinking buddies might have 'em. They're quite rare, you shee. Oh yesh, quite rare.
+3	line	Drunken Dwarf	Drinking buddies. Yes, find me some drinking buddies. No, find the other seeds. Yes.
+3	line	Player	Right, I think what you're trying to say is... I need to find some other drunken dwarves, collect Kelda seeds from them until I have four, then grow them into hops so I can make Kelda stout.
+3	line	Drunken Dwarf	You're awfully shmart for a human!
+3	line	Player	Maybe that's just because I don't drink as much as you.
+3	action	
+3	action	end
+2	cond	If the player doesn't have a beer:
+3	line	Player	No, sorry.
+3	line	Drunken Dwarf	Jusht pop down to the Laughing Miner and get some, will you?
+3	line	Player	The Laughing Miner?
+3	line	Drunken Dwarf	It'sh the pub to the... er. North. No, shouth. South.
+3	action	end
+0	section	Talking to the drunken dwarf again after giving him a beer
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	Got me my Kelda stout?
+2	cond	If the player doesn't have four Kelda seeds:
+3	line	Player	Not yet, no. I'm still trying to collect all of the seeds.
+3	action	end
+2	cond	If the player lost any Kelda seeds:
+3	line	Player	I'm having some problems with the seeds...
+3	line	Drunken Dwarf	Oh, you bothershome human. Here.
+3	action	
+3	action	end
+2	cond	If the player has all four Kelda seeds:
+3	line	Player	Not yet, no. I need to grow my seeds into hops first.
+3	action	end
+0	section	Getting the seeds
+0	section	Talking to the Laughing Miner barmaid
+1	line	Barmaid	Welcome to the Laughing Miner pub, human traveller.
+1	select	Select an Option
+1	option	Who is that man walking around outside?
+1	option	I'd like a beer please.
+1	option	I'd like some food please.
+1	option	I'd like a Kelda stout please.
+2	line	Player	I'd like a Kelda stout please.
+2	line	Barmaid	Sorry, we've stopped serving those. The seeds were too hard to get.
+2	line	Player	Yeah, tell me about it.
+2	action	end
+1	option	I have to go.
+0	section	Talking to the rowdy dwarf
+1	line	Player	Hold on a second there, I need your help!
+1	line	Rowdy dwarf	Help, from me? You musht be more drunk than I am.
+1	line	Player	No, I try not to get drunk, it's not good for you. But I do need help in brewing some beer.
+1	line	Rowdy dwarf	Mmmm, beer.
+1	line	Player	I need to brew Kelda stout, but I haven't got enough seeds to grow the hops.
+1	line	Rowdy dwarf	Mmmm, Kelda stout.
+1	line	Player	Do you know where I can find any seeds?
+1	line	Rowdy dwarf	I might... oh yeah, I jusht might have a sheed like that.
+1	line	Player	But you're not going to just give it to me, are you?
+1	line	Rowdy dwarf	No.
+1	line	Player	Alright then, what do you want for it?
+1	line	Rowdy dwarf	Lemme think... oh yesh. Get me... [item].
+1	line	Player	What?? Where am I going to get that!
+1	line	Rowdy dwarf	You can at least make the effort.
+1	action	end
+0	section	Talking to the rowdy dwarf again
+1	line	Player	Do you have any Kelda seeds?
+1	line	Rowdy dwarf	Where's my ehm... What wash it again? Oh yesh... [item].
+1	cond	If the player has the requested item:
+2	line	Player	Look, I've got it here!
+2	line	Rowdy dwarf	Shplendid! Give that to me please!
+2	action	
+2	action	
+2	line	Player	Now how about those seeds?
+2	line	Rowdy dwarf	Well, I've got a Kelda hop seed right here! Pashed down generation after generation in my family...
+2	line	Player	Wow, really?
+2	line	Rowdy dwarf	Nah, I'm just kidding! Here, have the seed, you won't catch me farming in shome dirt patch anyway!
+2	line	Player	I suppose you wouldn't ever have a proper job or do some decent hard work, no.
+2	line	Rowdy dwarf	What wash that?
+2	line	Player	Nothing...
+2	action	end
+1	cond	If the player doesn't have the requested item:
+2	line	Player	I'm still looking for that.
+2	line	Rowdy dwarf	Look a little harder!
+2	action	end
+0	section	Talking to Khorvak
+1	select	Select an Option
+1	option	Talk about multicannon schematics.
+1	option	Talk about Kelda hop seeds.
+2	line	Player	Hello there. I'm looking for some Kelda hop seeds.
+2	line	Khorvak, a dwarven engineer	Oh, we've got an expert here! Kelda shtout is delishious!
+2	line	Player	It sounds ghastly to me. But I want to brew some to help out, errr, a friend of mine.
+2	line	Khorvak, a dwarven engineer	Oh, I've got a sheed you might like to borrow!
+2	line	Player	Borrow?? How can I borrow a seed? I can hardly give it back once I've grown it.
+2	line	Khorvak, a dwarven engineer	Then we've got no deal!
+2	select	Select an Option
+2	option	What if I offer you a drink?
+3	line	Player	What if I offer you a drink?
+3	line	Khorvak, a dwarven engineer	Ah, err, are you offering?
+3	cond	If the player has a dwarven stout:
+4	line	Player	I just thought I'd save myself the trouble of waiting for you to ask me this time.
+4	line	Khorvak, a dwarven engineer	I've never ashked you for a drink in my life!
+4	line	Player	No, but it seems just about everyone else has!
+4	line	Khorvak, a dwarven engineer	Well it'sh hardly a big deal, ish it? We've got a huge shupply of dwarven shtouts right here.
+4	line	Player	That's not the point!
+4	line	Khorvak, a dwarven engineer	And a dwarven shtout against a Kelda hop seed? I'm not sure if that'sh a fair trade.
+4	line	Player	Look!
+4	line	Player	Dwarven stout, here!
+4	line	Player	Now do you want it or not? I'm not asking you again!
+4	line	Khorvak, a dwarven engineer	Alright, you talked me into it.
+4	action	
+4	action	
+4	line	Khorvak, a dwarven engineer	Hmm, that shtout was delicious... here, have my invaluable Kelda hop sheed now, it wash my lasht one.
+4	action	end
+3	cond	If the player doesn't have a dwarven stout:
+4	line	Player	Er, well, I was going to offer you a dwarven stout, but I seem to have left it in my other pants.
+4	line	Khorvak, a dwarven engineer	Haha, you make me laugh human!
+4	line	Player	Shtouts are just on the table over there, help yourshelf!
+3	action	end
+2	option	No wait, I want to borrow it after all.
+3	line	Player	No wait, I want to borrow it after all.
+3	line	Khorvak, a dwarven engineer	You are going to give it back after you're done widdit, right?
+3	line	Player	Of course, of course! After I've grown my Kelda seeds into hops, then harvested the hops and brewed my Kelda stout... sure, I'll give you back your seed!
+3	line	Khorvak, a dwarven engineer	That'sh very deshent of you, human.
+3	line	Player	Only too happy to help!
+3	line	Khorvak, a dwarven engineer	Hey, err... wait... wait a second! Hey, wait!
+3	line	Player	Err, yes?
+3	line	Khorvak, a dwarven engineer	How are you goin' to give me back my sheed once you've made the Kelda stout? You'll be too drunk to find your way back here!
+3	line	Player	Oh, don't worry... like I said, it's not for myself, it's for a friend.
+3	line	Khorvak, a dwarven engineer	That'sh alright then, here you go.
+3	action	
+3	action	end
+0	section	Talking to Khorvak again before obtaining his seed
+1	select	Select an Option
+1	option	Talk about multicannon schematics.
+1	option	Talk about Kelda hop seeds.
+2	line	Player	I'm still looking for some Kelda hop seeds.
+2	line	Khorvak, a dwarven engineer	Oh, I've got a sheed you might like to borrow!
+2	action	above
+0	section	Talking to the King's Axe Inn barman
+1	line	Barman	Yes? Can I help you with something?
+1	select	Select an Option.
+1	option	A beer please.
+1	option	A dwarven stout please.
+1	option	A fine wine please.
+1	option	A Kelda stout please.
+2	line	Player	I'd like a Kelda stout please.
+2	line	Barman	We don't serve that sort of brew here, this is a high class establishment!
+2	line	Player	Oh, I'm sorry... perhaps you can tell me where to get some then?
+2	line	Barman	If you insist. You might want to try the Laughing Miner in East. If anyone is selling that, it would be them.
+2	line	Barman	But I doubt it. Kelda stout is very rare these days. Fortunately.
+2	line	Player	Alright, I'll check it out, thanks.
+2	action	end
+1	option	Nothing, thanks
+0	section	Talking to Gauss
+1	line	Gauss	A good day to you, sir!
+1	line	Player	And to you!
+1	line	Player	Say, you know a lot about beer, right?
+1	line	Gauss	A fair bit if I say so myself, yes. What do you want to know?
+1	line	Player	Do you know anything about Kelda stout?
+1	line	Gauss	Ah, very rare that is! Very rare indeed. This place doesn't stock it. Don't think the Laughing Miner does either.
+1	line	Player	Yes, that's what I heard, so I'm going to brew it myself.
+1	line	Gauss	Then you'll probably need some seeds!
+1	line	Player	Have you got any?
+1	line	Gauss	Have a toast to our good health with me and I'll tell you!
+1	cond	If the player has a beer or beer glass:
+2	line	Player	Drinking is bad for you, but I'll make an exception this time.
+2	line	Gauss	Hurrah for the human!
+2	line	Player	Cheers!
+2	line	Gauss	Cheers!
+2	action	
+2	line	Gauss	That was fun! Here, I've got one Kelda seed left. A sociable chap like you is more than welcome to it.
+2	action	end
+1	cond	If the player has nothing to toast with:
+2	line	Player	I don't have anything suitable to toast with.
+2	line	Gauss	Then go get something from the bar!
+2	action	end
+0	section	Talking to Gauss again
+1	line	Player	So did you have any Kelda seeds?
+1	line	Gauss	Were you going to have a toast to our good health?
+1	action	above
+0	section	Brewing
+0	section	Attempting to plant Kelda seeds before asking for permission
+1	line	Player	I'd better ask the gardener for permission to use this patch first.
+1	action	end
+0	section	Talking to Rind
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I have four Kelda seeds here, but need some advice on growing them.
+1	line	Rind the gardener	Marvelous, those seeds are quite rare don't you know!
+1	line	Rind the gardener	First of all, you must remember that these seeds only grow underground. Sunlight is harmful to them, for some strange reason.
+1	line	Rind the gardener	There is a patch in the palace garden that you're more than welcome to use.
+1	line	Player	Thanks! Is there anything else I need to know?
+1	line	Rind the gardener	Just take care of the weed in the patch and plant your seeds. They'll grow into hops very quickly, if you're lucky. Kelda seeds have a remarkably fast grow rate.
+1	line	Player	Thank you! Your advice is much appreciated!
+1	action	end
+0	section	Talking to Rind again
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I think I need some more help with this whole farming business.
+1	line	Rind the gardener	Just get rid of the weeds in the patch, plant you seeds and wait for the hops to grow. The miracle of nature will do the rest!
+1	line	Player	Do I have to wait here all this time then?
+1	line	Rind the gardener	Yes and no. Yes, you do have to wait, but no, you don't have to stay here. You can help out people in the city, for instance, there's always someone who needs help with an urgent job.
+1	line	Player	You mean the mining companies? I did jobs for them, they're not very profitable.
+1	line	Rind the gardener	No no, just people like shopkeepers and such, they're quite willing to teach you things in exchange for the jobs as well.
+1	line	Rind the gardener	But here, tell you what, I'll give you some seeds if you can deliver this letter to a friend in Falador.
+1	line	Player	Do I have to do that? I just want to grow my hops and get on with my quest for Veldaban.
+1	line	Rind the gardener	Oh no, you don't have to do it all, I just thought you wanted something to do while you were waiting.
+1	select	Select an Option
+1	option	Alright, I'll deliver that letter for you.
+2	line	Player	Alright, I'll deliver that letter for you.
+2	line	Rind the gardener	Happy to hear that! His name is Elstan, he lives just south of Falador.
+2	action	
+2	line	Player	I'll be right back!
+2	action	end
+1	option	I'd rather just sit here and stare at this patch, thanks.
+2	line	Player	I'd rather just sit here and stare at this patch, thanks.
+2	line	Rind the gardener	Very well. That can be quite relaxing, actually, I often do it myself.
+2	action	end
+0	section	Talking to Rind after offering to deliver his letter
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Rind the gardener	Hello again, {player}! Have you been able to deliver that letter yet?
+1	select	Select an Option
+1	option	No, I haven't been to Falador yet, but I will soon.
+2	line	Player	No, I haven't been to Falador yet, but I will soon.
+2	line	Rind the gardener	Much appreciated, {player}!
+2	action	end
+1	option	No, I've decided not to deliver it after all.
+2	line	Player	No, I've decided not to deliver it after all.
+2	line	Rind the gardener	Oh, I'm sad to hear that.
+2	line	Rind the gardener	Oh well, I'll see if I can find someone else instead.
+2	action	
+2	action	end
+1	cond	If the player lost the letter:
+1	option	No, sorry, I've lost your letter.
+2	line	Player	No, sorry, I lost your letter.
+2	line	Rind the gardener	That's a little clumsy, {player}! Here, I've got a copy, please deliver this one instead.
+2	action	end
+0	section	Talking to Elstan
+1	line	Player	Hello there. Are you Elstan?
+1	line	Elstan	Why yes, I am. Have I become that well known?
+1	line	Player	Well, I've got a letter here from your friend in Keldagrim.
+1	line	Elstan	Ah, you mean Rind? Great to hear from the little fellow again. Can I see it please?
+1	line	Player	Of course.
+1	action	
+1	line	Elstan	Most enlightening. Please give him my regards next time you see him, I look forward to the next conference.
+1	action	end
+0	section	Talking to Rind after delivering his letter
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I've delivered your letter to Elstan, he told me to give you his regards.
+1	line	Rind the gardener	Wonderful, that's just wonderful! Here, have these two seeds as a reward. They may not be Kelda hop seeds, but you should be able to grow a decent amount of herbs with them.
+1	action	
+1	action	end
+0	section	Talking to Rind after finishing or refusing his letter delivery
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Rind the gardener	How are you getting along with growing your seeds into hops, {player}?
+1	line	Player	Hmm, I'm not sure... let me check the patch.
+1	action	end
+0	section	Attempting to compost the Kelda hops patch
+1	box	The soil in this patch is very rich - it's doesn't need compost.
+0	section	When the Kelda hops are grown
+1	box	Perhaps I should take a look and see if my Kelda hops have grown...
+0	section	Inspecting the fully grown Kelda hops
+1	box	This is a hops patch. The soil has not been treated. The patch (Crop) is fully grown.
+0	section	Speaking to Rind after harvesting the Kelda hops
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I've grown my seeds into hops, but I have no idea what to do with them. Can you turn them into stout for me please?
+1	line	Rind the gardener	Haha, it doesn't quite work like that, I'm afraid!
+1	line	Rind the gardener	You will have to bring your hops to a brewery.
+1	line	Player	Where's the nearest brewery then?
+1	line	Rind the gardener	Oh, there's one in Keldagrim-East, upstairs in the Laughing Miner. They brew their own beer they do.
+1	line	Player	How does it work though?
+1	line	Rind the gardener	I'm sure someone there will be able to help you out, it's not my specialty you see.
+1	line	Player	Alright, thanks a lot!
+1	action	end
+0	section	Speaking to Rind after losing the Kelda hops
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I've grown my seeds into hops, but I seem to have mislaid them.
+1	action	
+1	line	Rind the gardener	Ah! Fortunately I found some hops after your recent harvest. Here, I believe this belongs to you.
+1	action	end
+0	section	Talking to the drunken dwarf after harvesting the Kelda hops
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	I want my Kelda shtout!
+2	line	Player	My hops still need fermenting, sorry.
+2	action	end
+0	section	Attempting to add Kelda hops to a brewery other than the one in Keldagrim
+1	box	These special hops need to be brewed in the Keldagrim brewery. Oh well...
+0	section	Attempting to add Kelda hops to the vat prematurely
+1	box	This isn't the right time to be adding Kelda hops.
+0	section	Adding Kelda hops to the vat
+1	box	You add some Kelda hops to the vat.
+0	section	Speaking to Rind while the Kelda Stout is brewing
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I'm brewing my hops into Kelda stout, but it seems to be taking an awfully long time.
+1	line	Rind the gardener	Just have patience, my young friend! Have a wander around town, see if anyone has jobs for you!
+1	action	end
+0	section	When the Kelda Stout has finished brewing
+1	box	Perhaps I should have a look and see if my Kelda Stout has brewed...
+0	section	Speaking to Rind after the Kelda Stout has finished brewing
+1	line	Player	I need some help.
+1	line	Rind the gardener	Yes, {player}? What can a humble gardener like myself help you with?
+1	line	Player	I'm just so angry, my hops aren't fermenting at all. I want my Kelda stout!
+1	line	Rind the gardener	Now now, my young human friend! Are you sure about that?
+1	line	Rind the gardener	Perhaps you should go back to the brewery, I wouldn't be surprised if your stout has fermented by now.
+1	action	end
+0	section	Turning the vat valve after the Kelda Stout is finished
+1	box	You turn the valve.
+1	box	The barrel now contains 1 pint of Kelda Stout.
+0	section	Leveling the Kelda Stout
+1	box	There is 1 pint of Kelda Stout in the barrel.
+0	section	Collecting the Kelda Stout
+1	box	You pour a glass of Kelda Stout.
+1	box	The barrel is now empty.
+0	section	Attempting to drink the Kelda Stout
+1	line	Player	This stout seems absolutely vile and disgusting. Besides, I'm supposed to bring it to my drunken, kebab obsessed friend.
+1	action	end
+0	section	Talking to the Laughing Miner barmaid after brewing Kelda Stout
+1	line	Barmaid	Welcome to the Laughing Miner pub, human traveller.
+1	select	Select an Option
+1	option	Who is that man walking around outside?
+1	option	I'd like a beer please.
+1	option	I'd like some food please.
+1	option	I'd like a Kelda stout please.
+2	line	Player	I'd like a Kelda stout please
+2	cond	If the player has a Kelda Stout:
+3	line	Barmaid	They're quite hard to come by, and I believe you've already got one.
+3	line	Player	Oh yes.
+3	action	end
+2	cond	If the player lost the Kelda Stout:
+3	line	Barmaid	Here, I found a little left over Kelda stout, just enough for a glass. Take it.
+3	line	Player	Wow, for free?
+3	action	
+3	line	Barmaid	I don't think I'd be able to sell it to anyone.
+3	line	Barmaid	So yes, go ahead.
+3	action	end
+1	option	I have to go.
+0	section	Talking to the King's Axe Inn barman after brewing Kelda Stout
+1	line	Barman	Yes? Can I help you with something?
+1	select	Select an Option.
+1	option	A beer please.
+1	option	A dwarven stout please.
+1	option	A fine wine please.
+1	option	A Kelda stout please.
+2	line	Player	I'd like a Kelda stout please.
+2	line	Barman	They're not easy to come by... and I believe you already have one?
+2	line	Player	Oh yes, you're right.
+2	action	end
+1	option	Nothing, thanks
+0	section	Talking to the drunken dwarf after collecting the Kelda Stout
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	I want my Kelda shtout!
+2	cond	If the player doesn't have Kelda Stout:
+3	line	Player	Haven't got any on me, sorry.
+3	line	Drunken Dwarf	Well hurry up! I'm dying of thirsht!
+3	action	end
+2	cond	If the player has Kelda Stout:
+3	line	Player	I've got some Kelda stout right here. I just brewed it in the Laughing Miner!
+3	line	Drunken Dwarf	Now there'sh a good human, gimme that!
+3	line	Player	Are you sure? This is pretty bad stuff.
+3	line	Drunken Dwarf	You want to hear about the Red Kebabsh or what? I mean... the Red Axe.
+3	action	
+3	line	Player	Here you go then.
+3	line	Drunken Dwarf	Ooooh, THAT'sh the good shtuff!
+3	line	Drunken Dwarf	The Red Axe? You want to know about them, do you? Then let me tell you my tale. It is long and quite unforgettable...
+3	line	Drunken Dwarf	A long time ago, quite a while ago, yes... I resigned from my mining company, the Magenta Accordion.
+3	line	Player	The what? The Magenta Accordion? That's not a mining company!
+3	line	Drunken Dwarf	It is, it is! It's one of the many minor companies, not part of the Consortium.
+3	line	Player	Alright, if you say so...
+3	line	Drunken Dwarf	Right, so I had just left my company. I'd had enough of slaving away in the mines and decided to become an explorer. Oh yes, like my cousin.
+3	line	Drunken Dwarf	I explored this old mine, you know, just south of Keldagrim. I think it's boarded up now. Some amazing things I saw there.
+3	line	Drunken Dwarf	First of all...
+3	line	Drunken Dwarf	...and then I nearly fell into the Abyss! But I...
+3	line	Drunken Dwarf	...so I had to run for my life, but then...
+3	line	Drunken Dwarf	...pink dragons...
+3	line	Drunken Dwarf	...and I don't really remember anything after that. People think I'm a drunken fool.
+3	line	Player	That was very interesting! I'll ignore that part with the pink dragons though...
+3	line	Player	But I shall investigate that tunnel immediately! South of the cart station, just south of the carts to White Wolf mountain?
+3	line	Drunken Dwarf	If you shay sho... I just want to smash up shome shtuff now.
+3	action	end
+0	section	Talking to the drunken dwarf again
+1	select	Select an Option
+1	option	Hello there! Are you alright?
+1	option	I need to know about the Red Axe...
+2	line	Player	I need to know about the Red Axe...
+2	line	Drunken Dwarf	I don't know anyshing about the Red Kebabs.
+2	line	Player	But that tale you told me!
+2	line	Drunken Dwarf	I don't know what you're *hic* talking 'bout.
+2	action	end
+0	section	Talking to Veldaban after hearing the drunken dwarf's story
+1	line	Commander Veldaban	How goes the search for the Red Axe?
+1	line	Player	I think I'm on to something! Something about a disused mine tunnel southeast of town.
+1	line	Commander Veldaban	Happy to hear that, {player}! Please go and check it out!
+1	action	end
+0	section	Exploring the closed tunnel
+0	section	Before entering the tunnel
+0	section	Talking to the cart conductor
+1	select	Select an Option
+1	option	Ask about closed off tunnel.
+2	line	Player	Excuse me, can you tell me what's behind that boarded up tunnel to the south?
+2	line	Cart conductor	Why, that part of the mines hasn't been used in a long time. I don't rightly know what you would find behind there.
+2	line	Player	I need to go through there. Can you open up the tunnel for me?
+2	line	Cart conductor	I don't have the authority to do that kind of thing.
+2	line	Player	Then who do I talk to? I really need to get in.
+2	line	Cart conductor	I don't know. Perhaps you have an influential friend?
+2	action	end
+1	option	Ask any other question.
+0	section	Talking to the cart conductor again
+1	select	Select an Option
+1	option	Ask about closed off tunnel.
+2	line	Player	I really need to go through that tunnel.
+2	line	Cart conductor	I can't help you, sorry.
+2	line	Player	At least tell me who can, please?
+2	line	Cart conductor	I don't know that either. Don't you have any influential friends in the city?
+2	action	end
+1	option	Ask any other question.
+0	section	Talking to Veldaban after speaking to the cart conductor
+1	line	Commander Veldaban	How goes the search for the Red Axe?
+1	line	Player	I think I may have a good lead now!
+1	line	Player	But I need some boarding removed, I need to go through some disused mine cart tunnels.
+1	line	Commander Veldaban	I see... I cannot make that decision, I'm afraid. Speak to the director of [company name], he may be able to help you.
+1	line	Player	Ah yes, I'm a member now, they must be able to help!
+1	action	end
+0	section	Talking to the company director
+1	line	[company name] Director	Hello {player}! Have you seen the statue? It looks beautiful! It's a pity it's been overshadowed by the departure of the Red Axe.
+1	select	Select an Option
+1	option	It's an honour to meet you!
+1	option	Do you have any more tasks for me?
+1	option	Can you help me with a boarded up tunnel?
+2	line	Player	Can you help me with a boarded up tunnel?
+2	line	[company name] Director	Ah, and what would be lurking behind this particular tunnel?
+2	line	Player	I think it leads to something that might be related to the Red Axe.
+2	line	[company name] Director	The Red Axe!
+2	line	[company name] Director	This is indeed an important issue. They've gone too far this time. A major company willingly leaving the Consortium has never happened before.
+2	line	Player	Can you help me get the boarding removed then?
+2	line	[company name] Director	Forthwith, {player}, forthwith! I'll order the removal at once!
+2	line	Player	Thanks! I'll investigate the tunnel immediately!
+2	action	end
+1	option	Thank you for your time.
+0	section	Talking to Veldaban after talking to the company director
+1	line	Commander Veldaban	And? What of the Red Axe?
+1	line	Player	I will have lots to tell you soon, Veldaban!
+1	line	Commander Veldaban	Happy to hear that!
+1	action	end
+0	section	Room 1
+0	section	Entering the tunnel
+1	line	Player	I'm deep underground now, but how am I supposed to get across here?
+1	action	end
+0	section	Returning to Keldagrim on the cart
+1	select	Return to Keldagrim?
+1	option	Yes.
+1	option	No.
+0	section	Attempting to control the dwarven machinery without any square stones
+1	box	You look at the strange machinery and feel as if you're missing something... perhaps something to put into those strange holes in the stone slab?
+0	section	Riding the cart before the junction is switched
+1	line	Player	This junction is blocked. I'd better go back to the start and find some way to make it go left or right.
+1	action	end
+0	section	Searching the first box
+1	box	You find a green stone and a yellow stone in the storage box. You wonder what you can use these for...
+0	section	Searching a box again
+1	box	There is nothing more inside this box.
+0	section	Attempting to drop a square stone
+1	box	You'd better hang on to this, it looks important.
+0	section	Searching the second box
+1	box	You search the box and find another stone with a green marking on it. Perhaps you should take the cart back to the start and see what you can do with it?
+0	section	Riding the cart back to the start
+1	box	You take the minecart back to the start point.
+0	section	Searching the third box
+1	box	You search the box and find another stone with a yellow marking on it.
+0	section	Riding the cart to a dead end
+1	line	Player	I've come to a dead end. I'd better get back to the start.
+1	action	end
+0	section	Room 2
+0	section	Listening in on the Red Axe
+1	line	Red Axe Henchman	What's the new plan?
+1	line	Ogre shaman	Me dead human!
+1	line	Red Axe Director	No, not yet. He may still prove useful to us.
+1	line	Red Axe Henchman	My axe on his head would be more useful!
+1	line	Red Axe Director	Forget about the human and the statue for now. Our experiments are more important.
+1	line	Red Axe Henchman	We are nearly ready with our next test.
+1	line	Ogre shaman	More little fire lookers?
+1	line	Red Axe Director	This time they'll survive, I hope.
+1	line	Red Axe Henchman	Our slaves are too weak, it will never work.
+1	line	Red Axe Director	Yes, things would have been so much easier with the statue.
+1	line	Red Axe Henchman	It was a great plan! Sabotaging the base of the statue and bribing that boatman to crash into it!
+1	line	Red Axe Director	And we would have gotten away with it too, if it wasn't for that pesky human.
+1	line	Player	Pesky human, huh? Well, I think I have enough info now. I'd better explore the rest of these mines.
+1	action	end
+0	section	Attempting to enter the next room before the dialogue is finished
+1	line	Player	I should stay and listen for a bit longer...
+1	action	end
+0	section	Overhead text when listening in on the Red Axe
+0	section	Room 3
+0	section	Entering the room
+1	line	Player	Looks like another chasm I need to cross.
+1	action	end
+0	section	Searching the first box
+1	box	You find a green stone and two yellow stones in the storage box.
+0	section	Searching the second box
+1	box	You search the box and find another stone with a green marking on it.
+0	section	Searching the third box
+1	box	You search the box and find yet another stone with a green marking on it.
+0	section	Searching the fourth box
+1	box	The box turns out to be completely empty. And after all that effort to get here!
+0	section	Room 4
+0	section	Attempting to enter the next room without inspecting everything
+1	line	Player	I should explore this room fully before moving on. I should be able to find out a little bit more.
+1	action	end
+0	section	Searching the crate with administrative info
+1	line	Player	Statistical data, salary structures, shopping lists... no, I don't think there's anything interesting here.
+1	action	end
+0	section	Searching the crate with the boatman's letter
+1	box	You find a copy of a letter, addressed to the boatman that brought you to Keldagrim a while back.
+0	section	Searching the third crate
+1	box	You find something that seems to shed some light on what happened to the drunken dwarf in Keldagrim. You should read it carefully before moving on.
+0	section	Searching the bookcase
+1	box	You find an interesting book that seems to contain a lot of data about Red Axe employees. You should read it fully before continuing.
+0	section	Searching the bookcase again
+1	box	You take the Red Axe Employee Records book from its shelf again.
+1	action	above
+0	section	Searching other bookcases after finding the employee records
+1	box	You thoroughly search the bookcase but find no other books about the Red Axe.
+0	section	Entering the next room
+1	select	Move deeper into the mines?
+1	option	Yes.
+1	option	No.
+0	section	Room 5
+0	section	Entering the room
+1	line	Player	What the Guthix is this? Another chasm? And even more tracks!
+1	action	end
+0	section	Searching the first box
+1	box	You find two green stones and two yellow stones in the storage box.
+0	section	Searching the second box
+1	box	You search the box and find another two stones with markings on them: one green, one yellow.
+0	section	Searching the third box
+1	box	You search the box and find another two stones with markings on them. Well, you know what to do with those by now...
+0	section	Room 6
+1	line	Player	There's the Red Axe director again!
+1	line	Red Axe Director	How did the experiment go?
+1	line	Colonel Grimsson	The test subjects are still alive, director. They will suffice as soldiers.
+1	line	Red Axe Director	Excellent! We are improving. Laneel!
+1	line	Red Axe Director	Return to Arposandra and tell your superiors we've had a partial success.
+1	line	Gnome emissary	I will tell them, but I'd like to see some of your test subjects first, if I may.
+1	line	Colonel Grimsson	Look, here comes the first group!
+1	line	Red Axe Director	Behold the power of Zamorak!
+1	line	Player	Chaos dwarves!!!
+1	line	Player	I must tell Veldaban!!!
+1	line	Grunsh	Lookings likes we's finding da spying creatures'ies!
+1	line	Player	Nooooooo!
+1	line	Player	Er, what? Where am I? Errrrr... I must tell Veldaban... something. Yes... ehm. I don't remember what though. Errr...
+1	action	end
+0	section	Finishing up
+0	section	Talking to Veldaban
+1	line	Player	Veldaban, I must tell you something incredibly important!
+1	line	Commander Veldaban	What is it, {player}?
+1	line	Player	I must tell you about... about...
+1	line	Player	...about my incredible craving for a kebab. Mmm, kebabs. A kebab and a beer, that sounds great right now.
+1	line	Commander Veldaban	Errr, are you alright? Don't you have any important information about the Red Axe?
+1	line	Player	Mmm, yes, I'll be perfectly alright... just after I've had my beer and a kebab. Yes. I'll have a beer and a kebab in the Laughing Miner. Yum!
+1	line	Player	Watch out kebabs, I come for you!
+1	line	Commander Veldaban	Poor {player}, I think you've been bewitched.
+1	action	end
+0	section	Talking to Veldaban again
+1	line	Commander Veldaban	{player}, I thought you had something important to tell me?
+1	line	Player	Yes... yes... Red... ehm. Red...
+1	line	Player	Red Kebab? Red Ale?
+1	line	Player	I will feast on kebabs and beer! Ahahaha!
+1	action	end
+0	section	Final cutscene
+1	line	Player	I knew it were you matey! 'Ere, have some of the good stuff!
+1	line	Drunken Dwarf	Very kind ob you, {player}!
+1	line	Nolar	Tell us another tale, {player}!
+1	line	Factory Worker	Tell us more about your kebabs!
+1	line	Gauss	Haha, kebabs!
+1	line	Player	Right, these kebabsh, right? *hic* A whole g-g-group of kebabs came marching in! I'm telling you! Marching in line!
+1	line	Gunslik	Hahaha!
+1	line	Factory Worker	Tee hee hee!
+1	line	Player	And then, I'll tell you... Then! Ehm...
+1	line	Player	Then I'll have another drink!
+1	line	Nolar	Hahaha!
+1	line	Factory Worker	Hahaha, idiot!
+1	line	Gunslik	Tee hee hee!
+1	line	Colonel Grimsson	Ha, the spell has worked its magic again.
+1	line	Colonel Grimsson	No one will believe that drunken fool now!
+1	box	Congratulations, you've completed a quest: Forgettable Tale...
+0	section	Post-quest
+0	section	Talking to Veldaban
+1	line	Commander Veldaban	What happened, {player}, did you finish your assignment?
+1	line	Player	I think... I think I must have. It's so hard to remember.
+1	line	Commander Veldaban	Please, try to!
+1	line	Player	I have this terrible headache.
+1	line	Player	I don't know, I think something terrible has happened, but everyone seems to think I'm an idiot for some reason...
+1	line	Commander Veldaban	Don't worry, {player}, I believe you. You must have been put under a spell of some sort to make you forget.
+1	line	Commander Veldaban	I suppose we'll just have to wait and see what happens.
+1	action	end

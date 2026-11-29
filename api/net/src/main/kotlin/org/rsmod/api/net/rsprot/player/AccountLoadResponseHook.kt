@@ -270,11 +270,18 @@ class AccountLoadResponseHook(
                     handlers.sortedByDescending { it.second }.take(8).joinToString(" ") {
                         "${it.first.substringBefore("\$\$Lambda").substringAfterLast('.')}=${it.second / 1_000_000}"
                     }
+                val initTop =
+                    playerRegistry.lastInitializeTimings
+                        .sortedByDescending { it.second }
+                        .take(6)
+                        .joinToString(" ") {
+                            "${it.first.substringBefore("\$\$Lambda").substringAfterLast('.')}=${it.second / 1_000_000}"
+                        }
                 logger.warn {
                     "Slow login player=${player.username} total=${totalMs}ms " +
                         "sessionStart=${(t1 - t0) / 1_000_000} register=${(t2 - t1) / 1_000_000} " +
                         "login=${(t3 - t2) / 1_000_000} engineLogin=${(t4 - t3) / 1_000_000} " +
-                        "handlers=${handlers.size} top: $top"
+                        "handlers=${handlers.size} top: $top | init top: $initTop"
                 }
             }
             return
