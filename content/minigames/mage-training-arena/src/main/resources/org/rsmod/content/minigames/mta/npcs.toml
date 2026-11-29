@@ -24,3 +24,46 @@ coords = '0_52_150_36_47'
 [[spawn]]
 npc = 'magictraining_guard_grave'
 coords = '1_52_150_36_35'
+
+# Authored: the ten Telekinetic Guardians, one per Telekinetic Theatre maze room, at their Wiki map
+# pins (level 0: 3335,9703 / 3373,9690 / 3349,9687 / 3380,9713; level 1: 3373,9679 / 3358,9691 /
+# 3357,9713 / 3379,9707; level 2: 3355,9701 / 3358,9679).
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '0_52_151_7_39'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '0_52_151_45_26'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '0_52_151_21_23'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '0_52_151_52_49'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '1_52_151_45_15'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '1_52_151_30_27'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '1_52_151_29_49'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '1_52_151_51_43'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '2_52_151_27_37'
+
+[[spawn]]
+npc = 'magictraining_guard_tele'
+coords = '2_52_151_30_15'

@@ -11,6 +11,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -20,6 +21,7 @@ import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
@@ -30,6 +32,7 @@ import org.rsmod.content.skills.magic.utility.BonesHooks.castDone
 import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
@@ -52,6 +55,8 @@ private val logger = InlineLogger()
  * - Bones to bananas / peaches (peaches once unlocked at the Mage Training Arena), Lvl-1 (sapphire) .. Lvl-7 (zenyte) enchant.
  * - Telekinetic Grab on a ground item (spell-on-obj via [OpObjTEvent]): within 10 tiles and in
  *   line of sight, projectile to the item, then it is taken into the inventory if still there.
+ * - Authored: Telekinetic Grab on an npc (spell-on-npc, approached from range like the ground
+ *   item): only npcs a module owns through [TelegrabHooks.npc] react; the rest do nothing.
  */
 class MagicUtilityScript
 @Inject
@@ -89,6 +94,11 @@ constructor(
                 val target = obj
                 launch(player) { telegrab(target) }
             }
+        }
+        // Authored: spell-on-npc for Telekinetic Grab (Ap, so the caster stays where they stand).
+        val telegrabKey = MagicUtilityComponents.telegrab.packed
+        if (!eventBus.isClaimed(NpcTDefaultEvents.Ap::class.java, telegrabKey)) {
+            onApNpcT(MagicUtilityComponents.telegrab) { telegrabNpc(it.npc) }
         }
         bindOtherTeleports()
     }
@@ -163,6 +173,32 @@ constructor(
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }
+    }
+
+    // Authored: Telekinetic Grab on an npc a module owns (TelegrabHooks.npc).
+    private suspend fun ProtectedAccess.telegrabNpc(npc: Npc) {
+        val owner = TelegrabHooks.npcOwner(npc)
+        if (owner == null) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (owner.refuse(this, npc)) return
+        val spell = cast(MagicUtilitySpells.telegrab) ?: return
+        faceSquare(npc.coords)
+        anim(MagicUtilitySeqs.telegrab)
+        spotanim(MagicUtilitySpots.telegrab_casting, height = 92)
+        soundSynth(MagicUtilitySynths.telegrab)
+        val proj =
+            worldRepo.projAnim(
+                player,
+                npc.coords,
+                MagicUtilitySpots.telegrab_travel,
+                projanims.magic_spell,
+            )
+        magicXp(spell)
+        delay(maxOf(1, proj.durations.serverDelay))
+        spotanimMap(worldRepo, MagicUtilitySpots.telegrab_impact, npc.coords)
+        owner.grabbed(this, npc)
     }
 
     private fun ScriptContext.teleport(button: ComponentType, spellObj: ObjType, dest: CoordGrid) {

@@ -43,7 +43,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Room portals: Telekinetic (south, Magic 33), Alchemists' (north, 21), Enchanting (west, 7),
  *   Graveyard (east, 15). Arrival tiles are the cache's floor mats next to each room's Exit
  *   Teleport; every Exit Teleport brings you back to the mat in front of that room's portal. The
- *   rooms themselves are bare until their branches land.
+ *   rooms themselves are bare until their branches land. Authored (branch 5): the Telekinetic
+ *   portal picks one of the theatre's ten mazes ([MtaTelekinetic.entry]).
  */
 class MtaArenaScript
 @Inject
@@ -124,6 +125,11 @@ constructor(
             val inAlchemy = !inside && MtaAlchemy.inRoom(player.coords) // Authored
             val inEnchant = !inside && MtaEnchanting.inRoom(player.coords) // Authored (branch 3)
             val inGrave = !inside && MtaGraveyard.inRoom(player.coords) // Authored (branch 4)
+            val inTele = !inside && MtaTelekinetic.inRoom(player.coords) // Authored (branch 5)
+            if (!inTele && MtaTelekinetic.isHudOpen(player)) { // Authored (branch 5)
+                player.ifCloseOverlay(MtaTeleInterfaces.hud, eventBus) // Authored (branch 5)
+                MtaTelekinetic.hudClosed(player) // Authored (branch 5)
+            } // Authored (branch 5)
             if (!inGrave && MtaGraveyard.isHudOpen(player)) { // Authored (branch 4)
                 player.ifCloseOverlay(MtaGraveyardInterfaces.hud, eventBus) // Authored (branch 4)
                 MtaGraveyard.hudClosed(player) // Authored (branch 4)
@@ -155,6 +161,10 @@ constructor(
                 player.ifOpenOverlay(MtaGraveyardInterfaces.hud, components.toplevel_target_overlay_hud, eventBus) // Authored (branch 4)
                 MtaGraveyard.hudOpened(player) // Authored (branch 4)
             } // Authored (branch 4)
+            if (inTele && !MtaTelekinetic.isHudOpen(player)) { // Authored (branch 5)
+                player.ifOpenOverlay(MtaTeleInterfaces.hud, components.toplevel_target_overlay_hud, eventBus) // Authored (branch 5)
+                MtaTelekinetic.hudOpened(player) // Authored (branch 5)
+            } // Authored (branch 5)
         }
     }
 
@@ -185,6 +195,12 @@ constructor(
             mes("You can't take bones into the Creature Graveyard.") // Authored
             return // Authored
         } // Authored
+        // Authored (branch 5): the Telekinetic Theatre puts you at a random free maze's mat.
+        // ProtectedAccess.random (the game's GameRandom).
+        if (portal.room == MtaRoom.Telekinetic) { // Authored (branch 5)
+            telejump(MtaTelekinetic.entry(player, random)) // Authored (branch 5)
+            return // Authored (branch 5)
+        } // Authored (branch 5)
         telejump(portal.arrival)
     }
 
