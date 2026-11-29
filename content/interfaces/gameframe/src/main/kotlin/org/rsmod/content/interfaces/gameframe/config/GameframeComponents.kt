@@ -30,6 +30,7 @@ internal typealias worldmap_interfaces = WorldMapInterfaces
 object WorldMapComponents : ComponentReferences() {
     val orb_worldmap = find("orbs:worldmap")
     val close = find("worldmap:close")
+    val esckey = find("worldmap:esckey")
 }
 
 object WorldMapInterfaces : InterfaceReferences() {

@@ -78,6 +78,13 @@ constructor(
                 }
             }
 
+            // A waypoint on another level (same x/z, e.g. a scripted walk to an upstairs tile) has
+            // no step towards it: StepValidator threw "Invalid step tile offset: 0, 0" every tick
+            // (Biohazard playthrough). Drop the route instead.
+            if (target.level != current.level) {
+                destination.clear()
+                break
+            }
             val step = stepFactory.validated(this, current, target, collision)
             if (step == CoordGrid.NULL) {
                 break

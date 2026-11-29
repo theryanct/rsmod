@@ -250,7 +250,7 @@
 0	section	Closing manhole cover
 0	section	Opening doors to leave West Ardougne
 0	section	Talking to Men and Women in West Ardougne
-0	section	Woman (variant 1)id=1130,1142
+0	section	Woman (variant 1)
 1	line	Player	Hello, how's it going?
 1	line	Woman	Bah, those mourners... they're meant to be helping us, but I think they're doing more harm here than good. They won't even let me send a letter out to my family.
 1	select	Select an Option
@@ -263,7 +263,7 @@
 2	line	Player	You should stand up to them more.
 2	line	Woman	Oh I'm not one to cause a fuss.
 2	action	end
-0	section	Woman (variant 2)id=1139
+0	section	Woman (variant 2)
 1	line	Player	Hello, how's it going?
 1	line	Woman	Life is tough.
 1	select	Select an Option
@@ -294,12 +294,12 @@
 2	line	Player	I'm looking for a woman called Elena.
 2	line	Woman	Not heard of her.
 2	action	end
-0	section	Woman (variant 4)id=1119,1141
+0	section	Woman (variant 4)
 1	line	Player	Good day.
 1	line	Woman	An outsider! Can you get me out of this hell hole?
 1	line	Player	Sorry, that's not what I'm here to do.
 1	action	end
-0	section	Man (variant 1)id=1118
+0	section	Man (variant 1)
 1	line	Man	We don't have good days here anymore. Curse King Tyras.
 1	select	Select an Option
 1	option	Oh okay, bad day then.
@@ -363,7 +363,7 @@
 1	option	I'm just looking thanks.
 2	line	Player	I'm just looking thanks.
 2	action	end
-0	section	Talking to other Clerk in West Ardougneid=8969
+0	section	Talking to other Clerk in West Ardougne
 1	line	Player	Hello.
 1	line	Clerk	Sorry, I don't have time to talk. Bravek needs lots of help running the city.
 1	action	end

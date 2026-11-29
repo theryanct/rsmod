@@ -94,7 +94,7 @@
 1	cond	If the player already has the remains:
 2	line	Player	What? Carrying one set of Dwarf remains is enough...
 2	action	end
-1	line	Player	I had better take these remains. Remains drop to ground with full inventory.
+1	line	Player	I had better take these remains.
 1	action	end
 0	section	Talking to Captain Lawgof after picking up and losing the remains
 1	line	Player	Hello.

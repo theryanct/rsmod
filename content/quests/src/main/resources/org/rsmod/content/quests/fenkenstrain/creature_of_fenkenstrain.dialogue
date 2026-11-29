@@ -4,7 +4,7 @@
 2	select	Start the Creature of Fenkenstrain quest?
 1	option	Yes.
 2	box	The signpost has a note pinned onto it. The note says: '----Braindead Butler Wanted---- Gravedigging skills essential - Hunchback advantageous See Dr Fenkenstrain at the castle NE of Canifis'
-2	box	Creature of Fenkenstrain}}
+2	box	You've started a new quest: Creature of Fenkenstrain
 2	action	end
 1	option	No.
 2	action	end
@@ -165,7 +165,7 @@
 0	section	Westernmost grave
 1	cond	If the player reads the grave:
 2	box	The grave says:
-2	box	extra space?}}Unknown - REST IN PEACE'
+2	box	'Here lies Unknown - REST IN PEACE'
 2	action	end
 1	cond	If the player digs the grave:
 2	box	You start digging...
@@ -181,7 +181,7 @@
 0	section	Middle - East Grave
 1	cond	If the player reads the grave:
 2	box	The grave says:
-2	box	extra space?}}Unknown - REST IN PEACE'
+2	box	'Here lies Unknown - REST IN PEACE'
 2	action	end
 1	cond	If the player digs the grave:
 2	box	You start digging...
@@ -227,7 +227,7 @@
 0	section	Grave east of the Fairy Ring
 1	cond	If the player searches the grave:
 2	box	The grave says:
-2	box	extra space?}}Ed Lestwit - REST IN PEACE'
+2	box	'Here lies Ed Lestwit - REST IN PEACE'
 1	cond	If the player digs the grave:
 2	box	You start digging...
 2	action	
@@ -338,7 +338,7 @@
 2	action	end
 1	cond	If the player reads the grave north-west of the entrance:
 2	box	The grave says:
-2	box	extra space?}}Rolomere, 14th Lord of the North Coast - REST IN PEACE'
+2	box	'Here lies Rolomere, 14th Lord of the North Coast - REST IN PEACE'
 2	action	end
 1	cond	If the player digs the grave north-west of the entrance:
 2	box	You start digging...
@@ -348,7 +348,7 @@
 2	action	end
 1	cond	If the player reads the grave north of the entrance:
 2	box	The grave says:
-2	box	extra space?}}Rolovanne, 13th Lord of the North Coast - REST IN PEACE'
+2	box	'Here lies Rolovanne, 13th Lord of the North Coast - REST IN PEACE'
 2	action	end
 1	cond	If the player digs the grave north of the entrance:
 2	box	You start digging...
@@ -358,7 +358,7 @@
 2	action	end
 1	cond	If the player reads the grave north-east of the entrance:
 2	box	The grave says:
-2	box	extra space?}}Rologray, 12th Lord of the North Coast - REST IN PEACE'
+2	box	'Here lies Rologray, 12th Lord of the North Coast - REST IN PEACE'
 2	action	end
 1	cond	If the player digs the grave north-east of the entrance:
 2	box	You start digging...
@@ -373,7 +373,7 @@
 1	line	Player	Why not?
 1	line	Dr Fenkenstrain	If that thing keeps wriggling around, I'll never get the stitches straight.
 1	line	Dr Fenkenstrain	...And who knows what problems will come up if we have an undead head on a truly dead body.
-1	line	Dr Fenkenstrain	Bring me another head, one that isn't still movingno period
+1	line	Dr Fenkenstrain	Bring me another head, one that isn't still moving
 1	action	end
 0	section	Talking to Dr Fenkenstrain with the body parts
 1	select	Select an option

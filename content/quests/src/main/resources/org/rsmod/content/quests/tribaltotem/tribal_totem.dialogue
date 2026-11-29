@@ -67,7 +67,7 @@
 1	box	Senior Patents Clerk, Chamber of Invention, The Wizards' Tower, Misthalin. The crate is securely fastened shut and ready for delivery.
 1	action	end
 0	section	Investigating The Handelmorts' crate
-1	box	Drops to floor with full inventory
+1	box	There is a label on this crate. It says: Lord Handelmort, Handelmort Mansion, Ardougne You carefully peel it off and take it.
 1	action	
 1	action	end
 0	section	Investigating the Handelmorts' crate again

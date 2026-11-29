@@ -695,7 +695,7 @@
 4	line	Dondakan the Dwarf	How much gold would you be willing to pay for it? Not that I'm selling my boots, mind, I'm just curious.
 4	cond	If the number is below 1000:
 5	cond	If the player has enough coins:
-6	line	Dondakan the Dwarf	What, are you trying to scam old Dondakan? You want me to sell these boots for a measly [number] coins?Note: says "1 coins"
+6	line	Dondakan the Dwarf	What, are you trying to scam old Dondakan? You want me to sell these boots for a measly [number] coins?
 6	line	Dondakan the Dwarf	I'm not selling them anyway.
 6	action	end
 5	cond	If the player does not have enough coins:

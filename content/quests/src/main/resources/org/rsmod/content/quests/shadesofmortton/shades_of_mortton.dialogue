@@ -195,7 +195,7 @@
 2	action	
 1	option	I have another question.
 2	select	Select an Option
-2	option	Shouldn't exist}} about the shades?
+2	option	What do you know out about the shades?
 3	line	Player	What do you know about the shades?
 3	line	Razmire Keelgan	Ulsqire says they're the incarnation of the dead who were interred in the tombs under Mort'ton. If you can find a way to put these spirits to rest, I'll show you a way into their lair!
 3	line	Razmire Keelgan	Mind you...there must be thousands of them buried under there! Just imagine all the treasure they must have buried under there!
@@ -288,7 +288,7 @@
 0	section	Gaining the first sanctity
 1	box	You are now allowed to light the holy fire altar.
 0	section	Attempting to repair the temple without the required materials
-1	box	To repair the temple you need to increase your material resource pool by bringing limestone bricks, timber beams (or wooden planks) and swamp paste, either in your inventory or in a Flamtaer bag.}}
+1	box	~ Repairing the temple ~ To repair the temple you need to increase your material resource pool by bringing limestone bricks, timber beams (or wooden planks) and swamp paste, either in your inventory or in a Flamtaer bag.
 0	section	Returning to Ulsquire before making sacred oil
 1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
 1	line	Player	Hello there, I've started repairing the temple.

@@ -300,7 +300,7 @@
 3	action	initial
 2	option	I think I've solved the puzzle!
 3	line	Player	I think I've solved the puzzle!
-3	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! #0000ff|~ The druid attempts to cast a spell.~
+3	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! ~ The druid attempts to cast a spell.~
 3	cond	If the player does not have all three items:
 4	line	Filliman Tarlock	Hmm, something still doesn't seem right. I think we need something more before we can continue.
 4	action	end
@@ -346,12 +346,12 @@
 0	section	Talking to Filliman again on the orange stone
 1	cond	If the player asks for the spell but the items are not all on their respective stones:
 2	line	Player	I think I've solved the puzzle!
-2	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! #0000ff|~ The druid attempts to cast a spell.
+2	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! ~ The druid attempts to cast a spell.
 2	line	Filliman Tarlock	Hmm, something still doesn't seem right. I think we need something more before we can continue.
 2	action	end
 1	cond	If the player asks for the spell and all the items are placed onto their respective stones:
 2	line	Player	I think I've solved the puzzle!
-2	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! #0000ff|~ The druid attempts to cast a spell.~
+2	line	Filliman Tarlock	Oh really.. Have you placed all the items on the stones? Ok, well, lets try! ~ The druid attempts to cast a spell.~
 2	line	Filliman Tarlock	Aha, everything seems to be in place! You can come through now into the grotto for the final section of my transformation.
 2	action	end
 0	section	Searching all the stones after the spell
@@ -410,7 +410,7 @@
 2	line	Nature Spirit	Have you brought me the silver sickle?
 2	line	Player	Yes, here it is. What are you going to do with it?
 2	line	Nature Spirit	My friend, I will bless it for you and you will then be able to accomplish great things. Now then, I must cast the enchantment. You can bless a new sickle by dipping it in the holy water of the grotto.
-2	box	~ If you lose the blessed sickle, you can bless ~~ a new sickle by dipping it in the grotto waters. ~}}
+2	box	Your sickle has been blessed! ~ If you lose the blessed sickle, you can bless ~~ a new sickle by dipping it in the grotto waters. ~
 2	line	Nature Spirit	Now you can go forth and make the swamp bloom. Collect natures bounty to fill a druids pouch. So armed will the Ghasts be bound to you until, you flee or they are defeated.
 2	line	Nature Spirit	Before I can make this grotto into an Altar of Nature, I need to be sure that the Ghasts will be kept at bay. Go forth into Mort Myre and slay three Ghasts. You'll be releasing their souls from Mort Myre.
 2	cond	If the player does not have inventory space:

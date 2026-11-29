@@ -536,7 +536,7 @@
 2	action	end
 1	cond	If the player does not have Silverlight:
 2	line	Player	Not yet. And I, um, lost Silverlight.
-2	line	Sir Prysin	Yes, I know, someone returned it to me. Take better care of it this time. With full inventory it drops to the ground.
+2	line	Sir Prysin	Yes, I know, someone returned it to me. Take better care of it this time.
 2	action	end
 0	section	Aris after acquiring the sword
 1	line	Aris	How goes the quest?
@@ -545,7 +545,7 @@
 1	select	What would you like to say?
 1	option	What is the magical incantation?
 2	action	above
-1	option	No full stop.}}
+1	option	Well I'd better press on with it
 2	action	above
 1	option	Where can I find the demon?
 2	line	Player	Where can I find the demon?
