@@ -2937,3 +2937,33 @@ coords = '0_42_158_24_20'
 [[spawn]]
 npc = 'olaf2_cave_boulder'
 coords = '0_42_158_2_12'
+
+# Tale of the Righteous: Lord Shiro Shayzien, War Tent 1st floor (multinpc base on akd).
+[[spawn]]
+npc = 'shiro_shayzien'
+coords = '1_23_56_14_51'
+
+# Tale of the Righteous: Archeio, Arceuus Library.
+[[spawn]]
+npc = 'raidquest_library_archive_guardian'
+coords = '0_25_59_24_32'
+
+# Tale of the Righteous: Pagida, Library Historical Archive.
+[[spawn]]
+npc = 'raidquest_library_traphunter'
+coords = '0_24_159_18_45'
+
+# Tale of the Righteous: Istoria, Library Historical Archive (multinpc base on akd).
+[[spawn]]
+npc = 'raidquest_library_historian'
+coords = '0_24_159_16_48'
+
+# Tale of the Righteous: Historian Duffy and Gnosi by the Unstable Altar, Quidamortem Cave
+# (authored spots: the Wiki has no pin for the cave pair).
+[[spawn]]
+npc = 'shayzienquest_duffy'
+coords = '0_18_155_17_16'
+
+[[spawn]]
+npc = 'shayzienquest_gnosi'
+coords = '0_18_155_22_16'
