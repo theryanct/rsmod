@@ -94,8 +94,36 @@ public class QuestDialogue private constructor(private val sections: Map<String,
                 if (parent != null) parent.children += node else list += node
                 stack.addLast(depth to node)
             }
+            for (nodes in sections.values) foldStrays(nodes)
             return QuestDialogue(sections)
         }
+
+        /**
+         * Wiki transcripts sometimes indent a branch's last line one level too shallow, leaving it
+         * between two options of the same menu (Restless Ghost: Father Aereck's "Take care
+         * travelling..." sits between "Yes" and "No"). That split the menu, so its options ran
+         * without being offered. A run of lines/boxes/actions between two options is folded into
+         * the preceding option's branch.
+         */
+        private fun foldStrays(nodes: MutableList<Node>) {
+            var i = 0
+            while (i < nodes.size) {
+                val node = nodes[i]
+                if (node is Node.Option) {
+                    var j = i + 1
+                    while (j < nodes.size && nodes[j].isStray()) j++
+                    if (j > i + 1 && j < nodes.size && nodes[j] is Node.Option) {
+                        val strays = nodes.subList(i + 1, j)
+                        node.children += strays
+                        strays.clear()
+                    }
+                }
+                i++
+            }
+            for (node in nodes) foldStrays(node.children)
+        }
+
+        private fun Node.isStray(): Boolean = this is Node.Line || this is Node.Box || this is Node.Action
     }
 }
 
