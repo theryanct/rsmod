@@ -293,7 +293,7 @@ constructor(
 
     private fun ProtectedAccess.wantsNuff(): Boolean =
         state == NUFF || (state in LIST until ZANDAR && !carries(FtObjs.symptoms)) ||
-            (state == KILLED && carries(FtObjs.queen_secateurs))
+            state == KILLED
 
     private suspend fun ProtectedAccess.talkNuff(npc: Npc) {
         when (state) {

@@ -68,3 +68,4 @@ sir_pelleas	Holy Grail	# PENDING world (silent)
 sir_pelleas	Merlin's Crystal	# PENDING world (silent)
 sir_tristram	Holy Grail	# PENDING world (silent)
 sir_tristram	Merlin's Crystal	# PENDING world (silent)
+straven	Heroes' Quest	# ORACLE world (hidden): Straven talks Heroes' Quest only to a Phoenix Gang member, which the probe does not set

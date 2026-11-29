@@ -59,9 +59,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        // Tagged: the start stays offered while The Lost Tribe wants Father Aereck.
+        // Tagged: the start and every stage (he has a section for each) stay offered while The
+        // Lost Tribe wants Father Aereck.
         with(QuestTalk) {
-            default(npcTypes, RestlessGhostNpcs.aereck, RESTLESS_GHOST, wants = { state == 0 }) { talkAereck(it) }
+            default(npcTypes, RestlessGhostNpcs.aereck, RESTLESS_GHOST, wants = { state < COMPLETE }) { talkAereck(it) }
         }
         onNpcOpLabel(npcTypes, RestlessGhostNpcs.urhney, "Talk-to") { talkUrhney(it) }
         onNpcOpLabel(npcTypes, RestlessGhostNpcs.ghost, "Talk-to") { talkGhost(it) }
