@@ -129,7 +129,8 @@ constructor(
         val data = data(vat)
         val name = brew.ingredientName()
         if (brew.cider) {
-            if (value != BrewingData.VAT_EMPTY || data and WATER_MASK != 0) {
+            val started = mush(data) > 0 && value == BrewingData.VAT_WATER
+            if (!started && (value != BrewingData.VAT_EMPTY || data and WATER_MASK != 0)) {
                 mes("The vat needs to be empty to make cider.") // authored
                 return
             }
