@@ -1,0 +1,322 @@
+package org.rsmod.content.skills.agility
+
+import kotlin.math.abs
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.reach.ReachStrategy
+
+/**
+ * Shortcut sweep and Brimhaven Agility Arena runner (Ryan, 2026-11-29: every agility obstacle
+ * must work), through the real client op on the real map's loc:
+ * - every agility.tsv shortcut is crossed from side a to side b and back (quest gates set to
+ *   complete, 99 Agility); each crossing must answer no refusal, play the row's anim, land on the
+ *   other side (agilityLand reported) with the default BAS;
+ * - every brimhaven.tsv cross / wall is used from its take-off side and must land on (or, where
+ *   the arena snaps it, within [BRIM_LAND_SLACK] of) its landing tile.
+ * Every failing row is listed in one assertion; [SHORTCUT_ALLOWLIST] holds verified exceptions.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class AgilityShortcutRunnerTest {
+    @Test
+    fun GameTestState.`every agility shortcut crosses both ways`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types: (Int) -> UnpackedLocType? = { cacheTypes.locs.getOrDefault(it, null) }
+        runGameTest(Agility::class, GenericObstacles::class) {
+            ObstacleSweep(this, map, mapLocs, types).shortcuts()
+        }
+    }
+
+    @Test
+    fun GameTestState.`every brimhaven arena obstacle crosses`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types: (Int) -> UnpackedLocType? = { cacheTypes.locs.getOrDefault(it, null) }
+        val ids = cacheTypes.locs.values.filter { it.internalName != null }.associate { it.internalName!! to it.id }
+        runGameTest(BrimhavenArena::class) { ObstacleSweep(this, map, mapLocs, types).brimhaven(ids) }
+    }
+
+    private fun GameTestState.realMapLocs(): LocRegistry {
+        var registry: LocRegistry? = null
+        runAdvancedGameTest { advanced -> registry = advanced.readOnly.locRegistry }
+        return checkNotNull(registry)
+    }
+
+    internal companion object {
+        /** `<first loc name>` -> why the shortcut sweep skips it (verified). */
+        val SHORTCUT_ALLOWLIST: Map<String, String> = linkedMapOf()
+
+        /** The arena snaps a landing onto the nearest walkable tile (BrimhavenTuning.LAND_RADIUS). */
+        const val BRIM_LAND_SLACK = 2
+    }
+}
+
+private class ObstacleSweep(
+    private val scope: GameTestScope,
+    private val map: CollisionFlagMap,
+    private val mapLocs: LocRegistry,
+    private val locType: (Int) -> UnpackedLocType?,
+) {
+    private val player: Player
+        get() = scope.player
+
+    private val events = ArrayList<AgilityTrace.Event>()
+    private val log = StringBuilder()
+    private val placed = HashSet<CoordGrid>()
+    private val failures = ArrayList<String>()
+
+    fun shortcuts() =
+        traced {
+            with(scope) { player.stats[stats.agility] = 99 }
+            var crossed = 0
+            for (row in AgilityCourseData.rows("agility.tsv").filter { it[0] == "shortcut" }) {
+                val locs = row[1].split(',')
+                val label = "shortcut ${locs.first()}"
+                if (locs.first() in AgilityShortcutRunnerTest.SHORTCUT_ALLOWLIST) {
+                    say("$label: allowlisted (${AgilityShortcutRunnerTest.SHORTCUT_ALLOWLIST[locs.first()]})")
+                    continue
+                }
+                gate(row.getOrNull(8))
+                val ids = locs.mapNotNull { AgilityLocs.byName[it]?.id }.toSet()
+                val aTile = checkNotNull(AgilityCourseData.tile(row[6]))
+                val bTile = checkNotNull(AgilityCourseData.tile(row[7]))
+                val near = nearestLoc(ids, aTile)
+                if (near == null) {
+                    failures += "$label: no ${locs} near $aTile in the map"
+                    continue
+                }
+                val a = aTile.resolve(near.coords)
+                val b = bTile.resolve(near.coords)
+                if (!go(label, a, b, ids, row[4])) continue
+                if (!go("$label back", b, a, ids, row[4])) continue
+                crossed++
+            }
+            say("SHORTCUTS: $crossed crossed both ways, ${failures.size} failed")
+            finish("shortcut")
+        }
+
+    fun brimhaven(ids: Map<String, Int>) =
+        traced {
+            with(scope) { player.stats[stats.agility] = 99 }
+            var crossed = 0
+            for (row in AgilityCourseData.rows("brimhaven/brimhaven.tsv")) {
+                if (row[0] != "cross" && row[0] != "wall") continue
+                val label = "brimhaven ${row[0]} ${row[1]} ${row[2]}"
+                val id = ids[row[1]]
+                if (id == null) {
+                    failures += "$label: no loc sym"
+                    continue
+                }
+                val at = checkNotNull(AgilityCourseData.tile(row[2])).resolve(CoordGrid.NULL)
+                val real = AgilityMapLocs.byId(mapLocs, id, at)
+                if (real == null) {
+                    failures += "$label: not in the map"
+                    continue
+                }
+                // cross: landing column 4; wall: side b (column 4), used from side a (column 3).
+                val landing = checkNotNull(AgilityCourseData.tile(row[4])).resolve(CoordGrid.NULL)
+                val from =
+                    if (row[0] == "wall") {
+                        checkNotNull(AgilityCourseData.tile(row[3])).resolve(CoordGrid.NULL)
+                    } else {
+                        takeOff(real, landing)
+                    }
+                if (from == null) {
+                    failures += "$label: no walkable take-off tile beside ${real.coords}"
+                    continue
+                }
+                with(scope) { player.teleport(from) }
+                scope.advance()
+                events.clear()
+                op(bind(real))
+                val messages = waitLanding()
+                val landed = player.coords
+                val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+                say("$label: $from -> $landed anim=$anim events=$events messages=$messages")
+                val refusal = messages.firstOrNull { m -> REFUSALS.any { m.startsWith(it) } }
+                when {
+                    refusal != null -> failures += "$label: '$refusal' from $from"
+                    events.none { it is AgilityTrace.Event.Land } -> failures += "$label: never landed (at $landed)"
+                    landed.level != landing.level ||
+                        landed.chebyshevDistance(landing) > AgilityShortcutRunnerTest.BRIM_LAND_SLACK ->
+                        failures += "$label: landed $landed, expected $landing"
+                    player.bas != null -> failures += "$label: bas ${player.bas?.internalName} kept"
+                    else -> crossed++
+                }
+            }
+            say("BRIMHAVEN: $crossed crossed, ${failures.size} failed")
+            finish("brimhaven")
+        }
+
+    /** One shortcut crossing from [from] to [to]; false (and a failure row) when it doesn't land. */
+    private fun go(label: String, from: CoordGrid, to: CoordGrid, ids: Set<Int>, anim: String): Boolean {
+        val loc = nearestLoc(ids, from, exact = true)
+        if (loc == null) {
+            failures += "$label: no loc within 12 of $from"
+            return false
+        }
+        with(scope) { player.teleport(from) }
+        scope.advance()
+        events.clear()
+        op(bind(loc))
+        val messages = waitFor { events.any { it is AgilityTrace.Event.Land } && player.coords == to && isIdle() }
+        val played = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+        say("$label: $from -> ${player.coords} (want $to) anim=$played events=$events messages=$messages")
+        val refusal = messages.firstOrNull { m -> REFUSALS.any { m.startsWith(it) } }
+        val problem =
+            when {
+                refusal != null -> "'$refusal' (loc ${loc.coords})"
+                player.coords != to -> "ended on ${player.coords}, not $to (loc ${loc.coords})"
+                played != anim -> "anim $played, expected $anim"
+                else -> {
+                    scope.advance()
+                    if (player.bas != null) "bas ${player.bas?.internalName} kept" else null
+                }
+            }
+        if (problem != null) {
+            failures += "$label $from -> $to: $problem"
+            return false
+        }
+        return true
+    }
+
+    private fun gate(text: String?) {
+        if (text == null || text == "-" || text.isBlank()) return
+        val (kind, rest) = text.split(':', limit = 2)
+        val (name, value) = rest.substringBefore(':').split(">=")
+        with(scope) {
+            if (kind == "varbit") {
+                player.setVarBit(AgilityQuestVarBits.byName.getValue(name), value.toInt())
+            } else {
+                player.setVarp(AgilityQuestVarps.byName.getValue(name), value.toInt())
+            }
+        }
+    }
+
+    private fun nearestLoc(ids: Set<Int>, tile: Any, exact: Boolean = false): LocInfo? {
+        val (x, z, level) =
+            when (tile) {
+                is CoordGrid -> Triple(tile.x, tile.z, tile.level)
+                is AgilityCourseData.Tile -> Triple(tile.x, tile.z, tile.level)
+                else -> error("tile $tile")
+            }
+        return AgilityMapLocs.index(mapLocs)
+            .filter { it.id in ids && it.coords.level == level }
+            .minByOrNull { abs(it.coords.x - (x ?: it.coords.x)) + abs(it.coords.z - (z ?: it.coords.z)) }
+            ?.takeIf { !exact || it.coords.chebyshevDistance(tile as CoordGrid) <= 12 }
+    }
+
+    /** The walkable reach tile beside [loc] farthest from [landing] (the side the crossing starts from). */
+    private fun takeOff(loc: LocInfo, landing: CoordGrid): CoordGrid? {
+        val type = locType(loc.id) ?: return null
+        val odd = loc.angleId and 1 != 0
+        val width = if (odd) type.length else type.width
+        val length = if (odd) type.width else type.length
+        val ring = ArrayList<CoordGrid>()
+        for (dx in -1..width) {
+            for (dz in -1..length) {
+                val inside = dx in 0 until width && dz in 0 until length
+                if (!inside) ring += loc.coords.translate(dx, dz)
+            }
+        }
+        return ring
+            .filter { AgilityCourseData.blockedFlags(map, it) == null }
+            .filter {
+                ReachStrategy.reached(
+                    flags = map,
+                    level = it.level,
+                    srcX = it.x,
+                    srcZ = it.z,
+                    destX = loc.coords.x,
+                    destZ = loc.coords.z,
+                    destWidth = type.width,
+                    destLength = type.length,
+                    srcSize = 1,
+                    locAngle = loc.angleId,
+                    locShape = loc.shapeId,
+                    blockAccessFlags = type.forceApproachFlags,
+                )
+            }
+            .maxByOrNull { it.chebyshevDistance(landing) }
+    }
+
+    private fun bind(loc: LocInfo): BoundLocInfo {
+        val type = checkNotNull(locType(loc.id)) { "No loc type ${loc.id}" }
+        return if (placed.add(loc.coords)) scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+        else BoundLocInfo(loc, type)
+    }
+
+    private fun op(loc: BoundLocInfo) {
+        val ops = checkNotNull(locType(loc.id)).op
+        with(scope) {
+            when (ops.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) } + 1) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+        }
+    }
+
+    private fun waitLanding(): List<String> = waitFor { events.any { it is AgilityTrace.Event.Land } && isIdle() }
+
+    private fun waitFor(done: () -> Boolean): List<String> {
+        val messages = ArrayList<String>()
+        for (tick in 1..MAX_TICKS) {
+            scope.advance()
+            messages += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            if (messages.any { m -> REFUSALS.any { m.startsWith(it) } }) break
+            if (done()) break
+        }
+        return messages
+    }
+
+    private fun isIdle(): Boolean = player.interaction == null && !player.isDelayed
+
+    private fun say(line: String) {
+        log.append("AGILITY $line\n")
+    }
+
+    private fun finish(what: String) {
+        print(log)
+        failures.forEach { println("FAILED $what: $it") }
+        check(failures.isEmpty()) { "${failures.size} $what obstacles failed:\n" + failures.joinToString("\n") }
+    }
+
+    private inline fun traced(block: () -> Unit) {
+        val me = player
+        AgilityTrace.listener = { p, e -> if (p === me) events += e }
+        try {
+            block()
+        } finally {
+            AgilityTrace.listener = null
+        }
+    }
+
+    private companion object {
+        const val MAX_TICKS = 40
+        val REFUSALS =
+            listOf(
+                "I can't reach that",
+                "Nothing interesting happens",
+                "You can't do that from here",
+                "You need an Agility level",
+                "You need to complete",
+                "Invalid teleport",
+            )
+    }
+}

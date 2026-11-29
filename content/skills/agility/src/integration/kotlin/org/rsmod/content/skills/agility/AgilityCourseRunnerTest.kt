@@ -74,7 +74,10 @@ class AgilityCourseRunnerTest {
     @Test
     fun GameTestState.`werewolf course`() = runCourse("werewolf")
 
-    @Disabled("not built: Penguin Agility Course (Cold War) has no agility.tsv rows")
+    @Disabled(
+        "built in quest code (content/quests coldwar/PenguinAgility.kt): lapped by ColdWarPlaythroughTest " +
+            "`cold war agility course` in the quests integration suite"
+    )
     @Test
     fun GameTestState.`penguin course`() = runCourse("penguin")
 
@@ -485,7 +488,7 @@ private class CourseRun(
 }
 
 /** Real map locs of the agility data rows, indexed once (map + boot-spawned locs, by reflection). */
-private object AgilityMapLocs {
+internal object AgilityMapLocs {
     @Volatile private var cached: List<LocInfo>? = null
 
     fun index(registry: LocRegistry): List<LocInfo> {
