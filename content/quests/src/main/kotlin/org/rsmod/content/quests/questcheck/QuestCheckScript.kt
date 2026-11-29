@@ -37,7 +37,7 @@ private val logger = InlineLogger()
  *   (ERROR if not) and on a walkable tile (WARN if blocked: some land next to a loc on purpose).
  * - 1 npcs: every npc a quest binds (QuestAudit manifest) is spawned, or is a child of a spawned
  *   multinpc. An op bind on a child X that is only spawned via its base B, with no forwardBase
- *   B->X: ERROR (op events key on B; Sedridor / Lathas / TBWT brothers class). Bound but never present: ERROR for
+ *   B->X: INFO (was ERROR until world's engine fix keyed npc op events on the matched child). Bound but never present: ERROR for
  *   Talk-to / QuestTalk binds, WARN for others (may be a temporary quest spawn).
  * - 2 locs: every loc a quest binds is placed in the world (itself or as a multiloc child): WARN if
  *   not (it may be spawned by the quest).
@@ -208,7 +208,9 @@ constructor(
                             // fires without a forwardBase (skilling: TBWT brothers, Watchtower
                             // shamans; world: Sedridor, Lathas).
                             if (!forwarded) {
-                                add("1-npc", "ERROR", subject,
+                                // INFO since world's fix/multinpc-child-ops: npc op events key on
+                                // the matched multinpc child (base as fallback), so these fire.
+                                add("1-npc", "INFO", subject,
                                     "only spawned as multinpc base ${bases.joinToString()} and no forwardBase: clicks never reach it",
                                     bind.site)
                             }
