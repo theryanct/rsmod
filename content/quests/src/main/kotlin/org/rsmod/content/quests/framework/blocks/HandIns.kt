@@ -6,6 +6,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -22,9 +23,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Bug class: a Talk-to conversation takes an item, but using the item on the npc said "Nothing
  * interesting happens" (Thurgo, the Squire, Lawgof, and 72 of ui's hand-ins). OSRS players do both.
  *
- * - [useOnTalk]: using any of the hand-in items on the npc runs the SAME handler as the quest's
- *   Talk-to for that npc, so the stage logic, the transcript section, and commitOnClose all live in
- *   one place. HandIns does NOT own the npc's QuestTalk `wants`. The quest's talk handler decides
+ * - [useOnTalk]: using any of the hand-in items on the npc runs the npc's Talk-to exactly as a
+ *   click would ([questTalk]: QuestTalk's quest choice, `wants` gates, default conversation), so
+ *   stage logic, the transcript section, and commitOnClose live in one place and a player who
+ *   can't start the quest gets the normal reply. Pass a custom `talk` only for npcs that aren't
+ *   QuestTalk-registered. HandIns does NOT own the npc's QuestTalk `wants`. The quest's talk handler decides
  *   per stage (including "have you got X yet?" without the item), as the shared-npc menu rule wants.
  * - [useOnLoc]: the same for locs (an item used on an altar, a machine, a chest).
  * - [handInUpTo]: partial or multi-trip hand-ins (PiP's 50 essence in two trips, R&B bones, toads).
@@ -35,11 +38,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * as Use-on coverage.
  */
 public object HandIns {
-    /** Use-item-on-[npc] for each of [objs] runs [talk], the quest's own Talk-to handler. */
+    /** Use-item-on-[npc] for each of [objs] runs [talk] (default: the npc's full Talk-to). */
     public fun ScriptContext.useOnTalk(
         npc: NpcType,
         objs: Iterable<ObjType>,
-        talk: suspend ProtectedAccess.(Npc) -> Unit,
+        talk: suspend ProtectedAccess.(Npc) -> Unit = { questTalk(it, npc) },
     ) {
         for (obj in objs) {
             val key = EventBus.composeLongKey(npc.id, obj.id)
@@ -48,11 +51,9 @@ public object HandIns {
         }
     }
 
-    public fun ScriptContext.useOnTalk(
-        npc: NpcType,
-        vararg objs: ObjType,
-        talk: suspend ProtectedAccess.(Npc) -> Unit,
-    ): Unit = useOnTalk(npc, objs.asIterable(), talk)
+    /** [useOnTalk] with the npc's full Talk-to (QuestTalk) for each of [objs]. */
+    public fun ScriptContext.useOnTalk(npc: NpcType, vararg objs: ObjType): Unit =
+        useOnTalk(npc, objs.asIterable())
 
     /** Use-item-on-[loc] for each of [objs] runs [action] (usually the loc's own op handler). */
     public fun ScriptContext.useOnLoc(

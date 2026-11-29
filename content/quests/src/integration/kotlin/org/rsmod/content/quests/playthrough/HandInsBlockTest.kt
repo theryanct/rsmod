@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.wanted.Wanted
 import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 
@@ -18,6 +19,7 @@ class HandInsBlockTest {
     fun GameTestState.`using the ale on sir amik hands it in like talking does`() =
         runPlaythrough(
             playthrough(WANTED, Wanted::class) {
+                completeOtherQuest(RECRUITMENT_DRIVE)
                 forceState(Wanted.AMIK_VISITED)
                 setVarbit("wanted_joke_option", 1)
                 give("asgarnian_ale")
@@ -31,11 +33,25 @@ class HandInsBlockTest {
     fun GameTestState.`talking to sir amik with the ale hands it in`() =
         runPlaythrough(
             playthrough(WANTED, Wanted::class) {
+                completeOtherQuest(RECRUITMENT_DRIVE)
                 forceState(Wanted.AMIK_VISITED)
                 setVarbit("wanted_joke_option", 1)
                 give("asgarnian_ale")
                 talk("sir_amik_varze", at = AMIK)
                 expectNotCarrying("asgarnian_ale")
+            }
+        )
+
+    /** Without Recruitment Drive, Amik won't start Wanted!: using the ale doesn't bypass that. */
+    @Test
+    fun GameTestState.`using the ale before the requirements does not hand it in`() =
+        runPlaythrough(
+            playthrough(WANTED, Wanted::class) {
+                forceState(Wanted.AMIK_VISITED)
+                setVarbit("wanted_joke_option", 1)
+                give("asgarnian_ale")
+                useOnNpc("asgarnian_ale", "sir_amik_varze", at = AMIK, expectDialogue = false)
+                expectCarrying("asgarnian_ale")
             }
         )
 
