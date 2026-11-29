@@ -9756,11 +9756,6 @@ coords = '0_51_54_21_13'
 npc = 'zep_multi_assistant_varr'
 coords = '0_51_54_35_24'
 
-# Gertrude's cat (NPC)
-[[spawn]]
-npc = 'gertrudescat'
-coords = '0_51_54_46_50'
-
 # Larran
 [[spawn]]
 npc = 'slayer_larran'
