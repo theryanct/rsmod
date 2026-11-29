@@ -1037,7 +1037,8 @@ class PlaythroughRunner(
                 sub = slot,
                 obj = type.id,
                 op = HELD_BUTTON_OPS[index].slot,
-                subop = subIndex + 1,
+                // The 243 client sends the sub-menu index 0-based (live-confirmed).
+                subop = step.raw ?: subIndex,
             )
         scope.client.queue(deps.ifSubOp, message)
         drive(emptyList(), expectDialogue = false) { "${step.op} > ${step.subop} on ${step.obj}" }
