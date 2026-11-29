@@ -102,9 +102,20 @@
 4	line	Archmage Sedridor	It is critical I share this discovery with my associate, Aubury, as soon as possible. He's not much of a wizard, but he's an expert on runecrafting, and his insight will be essential.
 4	line	Archmage Sedridor	Would you be willing to visit him for me? I would go myself, but I wish to study this talisman some more.
 4	option	Yes, certainly.
-5	action	above
+5	line	Player	Yes, certainly.
+5	line	Archmage Sedridor	He runs a rune shop in the south east of Varrock. Please, take this package of research notes to him. If all goes well, the secrets of the essence mine may soon be ours once more!
+5	box	Sedridor hands you a package.
+5	line	Archmage Sedridor	Best of luck, {player}.
+5	cond	If the player gave the talisman to him while doubting his identity:
+6	action	end
+5	cond	If the player gave the talisman to him without doubting his identity:
+6	line	Player	I don't remember telling you my name... How do you know it?
+6	line	Archmage Sedridor	Really now? I am the Archmage you know.
+6	action	end
 4	option	No, I'm busy.
-5	action	above
+5	line	Player	No, I'm busy.
+5	line	Archmage Sedridor	As you wish adventurer. I will continue to study this talisman you have brought me. Return here if you find yourself with some spare time to help me.
+5	action	end
 2	cond	If the player does not have the talisman:
 3	line	Player	Okay, here you are.
 3	line	Archmage Sedridor	...
