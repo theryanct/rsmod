@@ -88,26 +88,31 @@ constructor(
                         },
                     ),
             )
-        when (player.questState(DORICS_QUEST)) {
-            0 -> runQuestSection(npc, dialogue, "Starting off", hooks)
-            STARTED -> {
-                val section =
-                    if (hasMaterials()) {
-                        "Returning with all the materials"
-                    } else {
-                        "Talking to Doric without all of the materials"
-                    }
-                runQuestSection(npc, dialogue, section, hooks)
-            }
-            else ->
-                startDialogue(npc) {
-                    chatNpc(happy, "Hello traveller, feel free to use my anvils any time.")
+        // The materials leave at the hand-in box: reward in `finally`, so closing the chat
+        // there can't lose them (runner: DoricsQuestPlaythroughTest close-at-box).
+        try {
+            when (player.questState(DORICS_QUEST)) {
+                0 -> runQuestSection(npc, dialogue, "Starting off", hooks)
+                STARTED -> {
+                    val section =
+                        if (hasMaterials()) {
+                            "Returning with all the materials"
+                        } else {
+                            "Talking to Doric without all of the materials"
+                        }
+                    runQuestSection(npc, dialogue, section, hooks)
                 }
-        }
-        if (handedIn) {
-            statAdvance(stats.mining, 1300.0 * xpMods.get(player, stats.mining))
-            invAddOrDrop(objRepo, DoricsQuestObjs.coins, 180)
-            completeQuest(DORICS_QUEST)
+                else ->
+                    startDialogue(npc) {
+                        chatNpc(happy, "Hello traveller, feel free to use my anvils any time.")
+                    }
+            }
+        } finally {
+            if (handedIn) {
+                statAdvance(stats.mining, 1300.0 * xpMods.get(player, stats.mining))
+                invAddOrDrop(objRepo, DoricsQuestObjs.coins, 180)
+                completeQuest(DORICS_QUEST)
+            }
         }
     }
 
