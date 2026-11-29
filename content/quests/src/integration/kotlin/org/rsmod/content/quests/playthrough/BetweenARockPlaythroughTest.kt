@@ -3,10 +3,6 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.inv.HeldUOpScript
-import org.rsmod.api.inv.LocUOpScript
-import org.rsmod.api.inv.NpcUOpScript
-import org.rsmod.api.inv.PlayerUOpScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.betweenarock.BetweenARock
@@ -188,14 +184,6 @@ class BetweenARockPlaythroughTest {
     }
 
     private companion object {
-        val INV_U_BRIDGES =
-            listOf(
-                NpcUOpScript::class,
-                LocUOpScript::class,
-                PlayerUOpScript::class,
-                HeldUOpScript::class,
-            )
-
         val DONDAKAN = coords("0_44_158_8_56")
         val ENGINEER = coords("0_44_159_55_23")
         val ROLAD = coords("0_47_53_13_60")
