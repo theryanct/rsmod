@@ -300,11 +300,13 @@ class GardenOfTranquillityPlaythroughTest {
      */
     private fun PlaythroughBuilder.rake(patch: String, near: org.rsmod.map.CoordGrid) {
         server("farming refresh") { player -> FarmingHooks.refresh(player) }
-        locOpUntil(patch, "Rake", near = near, obj = "weeds", count = 3)
+        // One click rakes all three weed stages (the rake re-ops itself until the patch is clear).
+        locOp(patch, "Rake", near = near)
         server("drop the weeds") { player ->
-            for (slot in player.inv.indices) {
-                if (player.inv[slot]?.id == WEEDS_ID) player.inv[slot] = null
-            }
+            // Noted gathering (a player toggle) may have noted them.
+            val raked = player.inv.indices.filter { player.inv[it]?.id in WEED_IDS }
+            check(raked.isNotEmpty()) { "raking $patch gave no weeds" }
+            for (slot in raked) player.inv[slot] = null
         }
     }
 
@@ -321,8 +323,8 @@ class GardenOfTranquillityPlaythroughTest {
                 Seedlings::class,
             )
 
-        /** obj.sym `weeds`. */
-        const val WEEDS_ID = 6055
+        /** obj.sym `weeds` and `cert_weeds`. */
+        val WEED_IDS = setOf(6055, 6056)
 
         val QUEEN = coords("0_50_54_29_21")
         val WOM = coords("0_48_50_17_54")
