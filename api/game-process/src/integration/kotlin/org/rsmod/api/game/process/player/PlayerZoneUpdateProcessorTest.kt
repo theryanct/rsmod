@@ -3,9 +3,8 @@ package org.rsmod.api.game.process.player
 import net.rsprot.protocol.api.util.ZonePartialEnclosedCacheBuffer
 import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollows
 import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosed
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -126,11 +125,13 @@ class PlayerZoneUpdateProcessorTest {
             assertEquals(startZone, lastProcessedZone)
 
             // `processVisibleZoneUpdates`
-            assertEquals(2, captured.count { it is ZoneProt })
+            // Rev 243: objs travel inside an UpdateZonePartialEnclosed (encoded payload), locs
+            // stay plain zone prots.
+            assertEquals(1, captured.count { it is ZoneProt })
             assertEquals(1, captured.countOf<LocAddChangeV2>())
             assertEquals(standardLoc, captured.singleMapOf(LocAddChangeV2::id))
-            assertEquals(1, captured.countOf<ObjAdd>())
-            assertEquals(standardObj, captured.singleMapOf(ObjAdd::id))
+            assertEquals(0, captured.countOf<ObjAdd>())
+            assertEquals(1, captured.countOf<UpdateZonePartialEnclosed>())
 
             process()
 
@@ -200,10 +201,9 @@ class PlayerZoneUpdateProcessorTest {
         process()
         check(zoneUpdateMap.updatedZones.size == 1)
 
-        // Obj should be sent to `client2`.
-        assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjAdd>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjAdd::id))
+        // Obj should be sent to `client2` (rev 243: inside its own enclosed packet).
+        assertEquals(1, client2.countOf<UpdateZonePartialEnclosed>())
+        assertEquals(0, client2.count { it is ZoneProt })
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })
@@ -224,12 +224,9 @@ class PlayerZoneUpdateProcessorTest {
 
         process()
 
-        // Obj count should be updated for `client2`.
-        assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjCount>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjCount::id))
-        assertEquals(1, client2.singleMapOf(ObjCount::oldQuantity))
-        assertEquals(5, client2.singleMapOf(ObjCount::newQuantity))
+        // Obj count should be updated for `client2` (rev 243: inside an enclosed packet).
+        assertEquals(1, client2.countOf<UpdateZonePartialEnclosed>())
+        assertEquals(0, client2.count { it is ZoneProt })
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })
@@ -244,10 +241,9 @@ class PlayerZoneUpdateProcessorTest {
         process()
 
         // Obj should be deleted for `client2`.
-        assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjDel>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjDel::id))
-        assertEquals(5, client2.singleMapOf(ObjDel::quantity))
+        // Rev 243: inside an enclosed packet.
+        assertEquals(1, client2.countOf<UpdateZonePartialEnclosed>())
+        assertEquals(0, client2.count { it is ZoneProt })
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })

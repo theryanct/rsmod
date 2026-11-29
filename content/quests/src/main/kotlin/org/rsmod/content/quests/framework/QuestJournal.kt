@@ -214,8 +214,11 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
 public object JournalStages {
     private val hooks = HashMap<String, (Player) -> Int?>()
 
+    /**
+     * The latest registration wins: a quest script's `startup()` runs again on every test scope
+     * (the booted server already ran it), like [QuestRewards.register].
+     */
     public fun register(quest: QuestDef, snapshot: (Player) -> Int?) {
-        check(quest.listRow !in hooks) { "JournalStages: two hooks for ${quest.listRow}" }
         hooks[quest.listRow] = snapshot
     }
 

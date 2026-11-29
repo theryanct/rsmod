@@ -136,9 +136,37 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             execute(step)
-            log("step $stepIndex ${step.desc}", "state $before -> ${state()}")
+            val after = state()
+            log("step $stepIndex ${step.desc}", "state $before -> $after")
+            // Not after a forced state: it skips the quest's own derived vars (Cold War's login
+            // sync re-derives peng_var bits a real state change would already have set).
+            if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
+                autoRelog(after)
+            }
         }
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)})")
+    }
+
+    /**
+     * Quest DoD #2 for every playthrough: after each step that changes the quest state, save and
+     * reload the player (the real [relog] step) so the rest of the run proves the stage survives
+     * a logout. Skipped while the player is busy (a cutscene or modal mid-step) and for quests in
+     * [AUTO_RELOG_BASELINE] (known failures; that file only shrinks). Off with
+     * PLAYTHROUGH_AUTO_RELOG=0.
+     */
+    private fun autoRelog(state: Int) {
+        if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        closeIdleModal()
+        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+            log("step $stepIndex auto-relog", "skipped at state $state (player busy)")
+            return
+        }
+        log("step $stepIndex auto-relog", "state $state")
+        try {
+            relog()
+        } catch (e: PlaythroughFailure) {
+            fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
+        }
     }
 
     private fun execute(step: PlaythroughStep) {
@@ -1184,7 +1212,9 @@ class PlaythroughRunner(
             val dz = tile.z - target.z
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
-        val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
+        // Wall decorations (shapes 4-8: candles, signs) are used from their own tile.
+        val own = if (shape in 4..8 && isWalkable(target)) listOf(target) else emptyList()
+        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).toList()
         val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
@@ -1312,6 +1342,17 @@ class PlaythroughRunner(
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
         const val WIDE_RADIUS = 96
+        val AUTO_RELOG: Boolean = System.getenv("PLAYTHROUGH_AUTO_RELOG") != "0"
+        const val AUTO_RELOG_BASELINE = "content/quests/src/integration/resources/auto-relog-baseline.txt"
+        val autoRelogBaseline: Set<String> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            java.io.File(root ?: java.io.File("."), AUTO_RELOG_BASELINE)
+                .takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?: emptySet()
+        }
         /** A walked conversation longer than this is a loop. */
         const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */

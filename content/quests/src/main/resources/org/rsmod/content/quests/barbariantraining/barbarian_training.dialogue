@@ -1,0 +1,494 @@
+# Generated from the OSRS Wiki page "Transcript:Barbarian Training" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Talking to Otto for the first time
+1	line	Otto Godblessed	Good day! You seem a hearty warrior. Maybe even some barbarian blood in that body of yours?
+1	select	Select an Option
+1	option	You think so?
+2	line	Player	You think so?
+2	line	Otto Godblessed	Who can tell? My forefathers weren't averse to travelling, so it is possible. They tended to cause too much trouble in your so-called civilised lands, however, so most returned to their ancestral homes.
+2	line	Otto Godblessed	In any case, given you seem the type, I think you are ready to learn our more secret tribal feats for yourself.
+2	line	Player	Oh, that sounds interesting. What sort of skills would these be?
+2	line	Otto Godblessed	To begin with, I can supply knowledge in the ways of firemaking, our special rod fishing tricks, a selection of spear skills and our agricultural techniques.
+2	line	Player	There are more advanced stages though, going by your description?
+2	line	Otto Godblessed	Your perception is creditable. I can eventually teach of more advanced firemaking techniques, and the rod fishing skills are but a preliminary to our special potions and brews.
+2	line	Otto Godblessed	These secrets must, however, wait until you have mastered the basics.
+2	select	Select an Option
+2	option	Please teach me of your cunning with harpoons.
+3	action	below
+2	option	What can I learn about the use of a fishing rod?
+3	action	below
+2	option	I'm ready for your firemaking wisdom. Please instruct me.
+3	action	below
+2	option	How can I use my strength in the ways of agriculture?
+3	action	below
+2	option	I'd better get going.
+3	line	Player	I'd better get going.
+3	action	end
+1	option	Who are you and why do you live all the way out here?
+2	line	Player	Who are you and why do you live all the way out here?
+2	line	Otto Godblessed	Me? I am Otto, known as the Godblessed. I follow the ways of our barbarian ancestors, communing with the spirits of the dead and teaching their ways to worthy disciples.
+2	line	Otto Godblessed	Perhaps you could be one of them. You look a likely sort to learn of these ways. As I say, you might even have a bit of barbarian blood hidden away in you.
+2	option	You think so?
+3	action	above
+1	option	I really don't think I'm related to any barbarian.
+3	action	below
+2	line	Player	I really don't think I'm related to any barbarian.
+2	line	Otto Godblessed	Your scepticism will be your loss.
+2	action	end
+1	option	Sorry, I'm too busy to talk about genealogy today.
+2	line	Player	Sorry, I'm too busy to talk about genealogy today.
+2	line	Otto Godblessed	Well then, we will talk when you learn to be less impetuous.
+2	action	end
+0	section	After speaking to him once
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Please teach me of your cunning with harpoons.
+2	line	Player	Please teach me of your cunning with harpoons.
+2	line	Otto Godblessed	To learn more of such as tool, you must first focus your studies on those fish that the tool is used to catch.
+2	line	Player	What do you mean?
+2	line	Otto Godblessed	You must catch fish which are usually harpooned, without a harpoon. You will be using your skill and strength.
+2	line	Player	How do you expect me to do that?
+2	line	Otto Godblessed	Use your arm as bait. Wriggle your fingers as if they are a tasty snack and hungry tuna and swordfish will throng to be caught by you.
+2	line	Player	That sounds rather insanely dangerous. I'm glad you didn't mention shark too.
+2	line	Otto Godblessed	Oh, my mind slipped for a moment, this method does indeed work with shark - though in this case the action must be more of a frenzied thrashing of the arm than a wriggle.
+2	line	Player	... and I thought fishing was a safe way to pass the time.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	line	Player	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	line	Player	I have no more questions at this time.
+3	line	Otto Godblessed	In that case, farewell.
+3	action	end
+1	option	What can I learn about the use of a fishing rod?
+2	line	Player	What can I learn about the use of a fishing rod?
+2	line	Otto Godblessed	While you civilised folk use small, weak fishing rods, we barbarians are skilled with heavier tackle. We fish in the lake nearby.
+2	line	Player	So can you teach me of your methods?
+2	line	Otto Godblessed	Certainly. Take the rod from under my bed and fish in the lake. When you have caught a few fish, I am sure you will be ready to talk more with me.
+2	line	Otto Godblessed	You will know when you are ready, since inspiration will fill your mind.
+2	line	Player	So I can obtain new foods from these fishing spots?
+2	line	Otto Godblessed	We do not use these fish quite as you might expect. When you return we can speak more of this matter.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+2	line	Player	I'm ready for your firemaking wisdom. Please instruct me.
+2	line	Otto Godblessed	The first point in your progression is that of lighting fires without a tinderbox.
+2	line	Player	That sounds pretty useful. Tell me more.
+2	line	Otto Godblessed	For this process you will require a strung bow. You use the bow to quickly rotate pieces of wood against one another. As you rub the wood, it becomes hot, eventually springing into flame.
+2	line	Player	No more secret details?
+2	line	Otto Godblessed	The spirits will aid you. The power they supply will guide your hands. Go and benefit from their guidance upon oak logs.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	How can I use my strength in the ways of agriculture?
+2	line	Player	How can I use my strength in the ways of agriculture?
+2	line	Otto Godblessed	Ah, so you wish to get your hands dirty? I can teach you how to plant seeds without the use of a seed dibber.
+2	line	Player	I can handle a little bit of muck. How does this work?
+2	line	Otto Godblessed	The difficulty in this method is providing enough force to deeply root the seed in the ground, yet with enough care so that the the seed itself is not damaged.
+2	line	Otto Godblessed	Practice this. You might fail at first, especially if like many a barbarian, you are not used to holding back. Indeed, it may be wise to avoid using seeds you are not willing to lose.
+2	line	Player	I'll do my best.
+2	line	Otto Godblessed	Remember to be calm, and good luck.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Talking to Otto again without doing as he asks
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Please teach me of your cunning with harpoons.
+2	line	Player	Please teach me of your cunning with harpoons.
+2	line	Otto Godblessed	I see you need encouragement in learning the ways of fishing without a harpoon.
+2	line	Player	It's not the most safe-sounding task I have ever been given.
+2	line	Otto Godblessed	Neither is it the most deadly. Go now and return when you have drawn a fish from the sea, with sheer strength and knowledge of our scaled prey.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	What can I learn about the use of a fishing rod?
+2	line	Player	What can I learn about the use of a fishing rod?
+2	line	Otto Godblessed	Alas, I do not sense that you have been successful in your fishing yet. The look in your eyes is not that of the osprey.
+2	line	Player	Osprey?
+2	line	Otto Godblessed	Legendary birds, which the ignorant call eagles. They prey upon fish. Do as they do to gain inspiration.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+2	line	Player	I'm ready for your firemaking wisdom. Please instruct me.
+2	line	Otto Godblessed	By now you know my response.
+2	line	Player	Go and light some oak logs using a strung bow?
+2	line	Otto Godblessed	Exactly.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	How can I use my strength in the ways of agriculture?
+2	line	Otto Godblessed	I see you have yet to be successful in planting a seed with your fists.
+2	line	Player	It's definitely one of the more delicate tasks you have provided me.
+2	line	Otto Godblessed	Remember to be calm, and good luck.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Speaking to Otto after learning of pyre ships
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Let's talk about my training.
+2	line	Player	Let's talk about my training.
+2	action	below
+1	option	Do you have anything for me?
+2	line	Player	Do you have anything for me?
+2	line	Otto Godblessed	I see you have free space and no way to record any information you may recover from the caverns. Please take this book as a record of your researches.
+2	action	
+2	line	Player	What kind of information are you thinking of?
+2	line	Otto Godblessed	Those who have previously entered the cavern have not all returned. Some of them seemed intent upon research and discovery as much as loot and daring deeds.
+2	line	Otto Godblessed	It would be a shame if you were to recover any of their notes and be unable to record them handily. I hope the new book will give you space for such discoveries.
+2	action	previous
+1	option	Could you tell me more of these spirits you continually refer to?
+2	line	Player	Could you tell me more of these spirits you continually refer to?
+2	line	Otto Godblessed	Certainly, though it is quite simple - they are the barbarians of the past who have died in the passing of the years. There are three categories which learned sages claim may describe all spirits encountered.
+2	line	Otto Godblessed	The majority are at peace, having died with their ambitions sated, even if this ambition was as simple as a glorious death. They can contact those in our world in order to spur us on to glory.
+2	line	Otto Godblessed	Of course, they cannot or will not contact all inhabitants of these lands, for not all are worthy.
+2	line	Player	So those are the spirits who give us guidance. What of the other sorts?
+2	line	Otto Godblessed	A second category of spirit is made up of those who are not yet at peace. However, all that is needed is for their mortal remains to be laid to rest and they will join the peaceful majority.
+2	line	Player	I can see the pyres serve this purpose. The final category is also restless?
+2	line	Otto Godblessed	Alas, there is a small minority who will never be at rest. These have been slain in moments of insanity by their brothers or by adventurers.
+2	line	Otto Godblessed	They are not at rest and will attack those they blame for their tortured state. They are not known, however, for being able to determine this blame with any great accuracy, so should be considered dangerous to all.
+2	line	Player	Thank you Otto. It makes a bit more sense now.
+2	action	previous
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Fishing
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	I've fished with my hands!
+2	line	Player	I've fished with my hands!
+2	line	Otto Godblessed	I sense you have more understanding of harpoons through your studies.
+2	line	Player	Well it was interesting, can I move on to more sane hobbies now?
+2	line	Otto Godblessed	Nothing is sane when one is born knowing only certain death. The spirits approve of you however, so death is on your side.
+2	line	Player	What is that supposed to mean?
+2	line	Otto Godblessed	I mean that when you eventually die and find peace, at least the spirits you encounter will be your friends. Alas for you adventurous sort, the natural ways of passing are close to impossible.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I've fished with a barbarian rod!
+2	line	Player	I've fished with a barbarian rod!
+2	line	Otto Godblessed	Your mind is as clear as the waters you have fished. This is good.
+2	line	Player	So what do I do with these fish? They are all bloated and so nasty looking that even a starving vulture wouldn't eat one.
+2	line	Otto Godblessed	Patience young one. These are fish which are fat with eggs rather than fat of flesh. It is these eggs that are the thing to make use of.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Firemaking
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	I've fished with my hands!
+1	option	I've fished with a barbarian rod!
+1	option	I've set fire to logs with a bow!
+2	line	Player	I've set fire to logs with a bow!
+2	line	Otto Godblessed	Fine news indeed!
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I have completed firemaking with a bow. What follows this?
+2	line	Player	I have completed firemaking with a bow. What follows this?
+2	line	Otto Godblessed	The next stage is quite complex, so listen well. In order to send our ancestors into the spirit world, their mortal remains must be burned with due ceremony.
+2	line	Otto Godblessed	This can only be done close to the water on the shore of the lake, just to our north-east. You will recognise the correct places by the ashes to be seen there.
+2	line	Otto Godblessed	You will need to construct a small ship by using an axe upon logs in this area, then add the bones of a long dead barbarian hero.
+2	line	Player	Where do I obtain these bones?
+2	line	Otto Godblessed	From the caverns beneath this lake. Many of our ancestors travelled to these caverns in order to hunt for glory, but found only death. Their bones must still lie inside, their spirits trapped in torment.
+2	line	Player	So I make sure I am in the right place, then throw these bones on a ceremonial ship before I set light to it?
+2	line	Otto Godblessed	Correct. The spirit will ascend to glory while the pyre will send the earthly remains to the depths. You will also obtain a closer link to the spirit world.
+2	line	Otto Godblessed	During this heightened contact, any bones you bury will have increased importance to the gods. The number of bones that may be buried before the link fades will depend on the wood used.
+2	line	Player	Is there anything else I should know?
+2	line	Otto Godblessed	I have little knowledge of the caverns - they are blocked from the sight of the spirits with whom I commune. I can only suspect that whatever slew the barbarian heroes is indeed mighty.
+2	line	Otto Godblessed	I also suspect that the bones you seek might well be very uncommon, since heroes are not found in vast numbers.
+2	line	Player	How do I enter the caverns?
+2	line	Otto Godblessed	Dive into the whirlpool in the lake to the east. The spirits will use their abilities to ensure you arrive in the correct location. Be warned, their influence fades, so you must find your own way out.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto after creating a pyre ship
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Let's talk about my training.
+2	line	Player	Let's talk about my training.
+2	select	Select an Option
+2	option	I've created a pyre ship!
+3	line	Player	I've created a pyre ship!
+3	line	Otto Godblessed	Hail to you, saviour of my ancestors. The spirits herald your presence with a spectral fanfare.
+3	line	Player	It's good to be appreciated.
+3	line	Otto Godblessed	On this great day you have my eternal thanks. May you find riches while rescuing my spiritual ancestors in the caverns for many moons to come.
+3	line	Otto Godblessed	And with that, your training is done. You have gone from apprentice, to master. Seek to inspire all with your daring deeds and legendary feats.
+3	action	initial
+2	option	I'd better get going.
+1	option	Do you have anything for me?
+1	option	I'd like to be calmer and not smash my pots.
+1	option	Could you tell me more of these spirits you continually refer to?
+1	option	I'd better get going.
+0	section	Smithing
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+2	line	Player	Tell me more about the use of spears.
+2	cond	If Tai Bwo Wannai Trio has not been completed:
+3	line	Otto Godblessed	The next step is to manufacture a spear, suitable for combat. To do so, you must speak with our distant cousins on Karamja, in the village of Tai Bwo Wannai.
+3	line	Player	Couldn't you just take a bribe or something? I am sure you could do with some cash.
+3	line	Otto Godblessed	I am afraid this is a vital step. The spirits foresee that your understanding of spears will increase through your journey there. You may not progress in the use of spears until you have completed this mission.
+3	select	Select an Option
+3	option	I seek more knowledge.
+4	action	initial
+3	option	I have no more questions at this time.
+4	action	above
+2	cond	If Tai Bwo Wannai Trio has been completed:
+3	line	Otto Godblessed	Many warriors complain that spears are difficult to find, we barbarians thus forge our own.
+3	line	Player	Can I just use some metal on an anvil, or is there something else involved?
+3	line	Otto Godblessed	If you use our special barbarian anvil here, you will find it ideal. Other anvils are not sturdy enough or shaped appropriately for the forging work involved. Make any of our spears and return.
+3	line	Otto Godblessed	Note well that you will require wood for the spear shafts; the quality of wood must be similar to that of the metal involved.
+3	select	Select an Option
+3	option	I seek more knowledge.
+4	action	initial
+3	option	I have no more questions at this time.
+4	action	above
+1	option	What of the one-handed spears of which you spoke?
+2	line	Player	What of the one handed spears of which you spoke?
+2	line	Otto Godblessed	The next step is to manufacture a one-handed version of a spear, suitable for combat. Such a spear is known to us as a hasta.
+2	line	Player	Can't I just pick one up and use it in one hand?
+2	line	Otto Godblessed	As you might suspect, our ways require greater understanding than is gained by simply looking at a weapon. It is also the case that the process involves a differently
+2	line	Otto Godblessed	balanced spear. Before you may use such a weapon in anger, you must make an example. Only then will you fully understand the poise and techniques involved.
+2	line	Player	So I must manufacture one? I see. This makes sense.
+2	line	Otto Godblessed	Indeed. You may use our special anvil for this spear type too. The ways of black and dragon spears are beyond our knowledge, however; these spears may not be created.
+1	option	What was that secret knowledge of herblore we talked of?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto again without making a spear
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+2	line	Player	Tell me more about the use of spears.
+2	line	Otto Godblessed	You do not exude the presence of one who has poured his soul into manufacturing spears.
+2	line	Player	The spirits told you?
+2	line	Otto Godblessed	Indeed they did. There are no secrets from those who live eternally.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	What was that secret knowledge of herblore we talked of?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto again without making a hasta
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	What of the one-handed spears of which you spoke?
+2	line	Player	What of the one handed spears of which you spoke?
+2	line	Otto Godblessed	Take some wood and metal and make a spear upon the nearby anvil, then you may return to me. As an example, you may use bronze bars with normal logs or iron bars with oak logs. If you perform this task I will
+2	line	Otto Godblessed	be freed from the spirits complaining of your lack of dedication.
+2	line	Player	I'll be back.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	What was that secret knowledge of herblore we talked of?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto again after making a spear
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+2	line	Player	Tell me more about the use of spears.
+2	line	Otto Godblessed	The manufacture of spears is now yours as a speciality. Use your skill well. In addition I am ready to reveal one-handed spear crafts.
+2	line	Player	This sounds interesting indeed.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	What was that secret knowledge of herblore we talked of?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto again after making a hasta
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	What of the one-handed spears of which you spoke?
+2	line	Player	What of the one handed spears of which you spoke?
+2	line	Otto Godblessed	I see you have constructed your hasta, and are approaching readiness.
+2	line	Player	If I may ask, readiness for what?
+2	line	Otto Godblessed	To live life to it's fullest of course - that you may be a peaceful spirit when your time ends.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	What was that secret knowledge of herblore we talked of?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Herblore
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+1	option	What was that secret knowledge of herblore we talked of?
+2	line	Player	What was that secret knowledge of herblore we talked of?
+2	line	Otto Godblessed	The secret is linked to the fish in the lake nearby. If you use your knife upon them, several new fishy items will be produced. Fish parts can be used as bait, but the roe and caviar is more useful for us.
+2	line	Player	Do I cook them?
+2	line	Otto Godblessed	Certainly not. Mixing these items with two dose potions is what should be done. This results in a nutritious slop, perfect for healing as well as imparting the effect of the potion.
+2	line	Otto Godblessed	Roe can only be used for some of the more easily combined mixes, while caviar may be used for any of the mixes of which I am aware.
+2	line	Player	What if I only have four dose potions?
+2	line	Otto Godblessed	You are able to decant a four dose potion into an empty vial, thus giving two potions of two doses. This will aid you in the process.
+2	line	Player	I guess you just want me to go away and make one of these potions?
+2	line	Otto Godblessed	Have I become so predictable? But yes, I do indeed require a potion. It is of the highest importance that you bring me a lesser attack potion combined with fish roe.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto again without an attack mix
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+1	option	What was that secret knowledge of herblore we talked of?
+2	line	Player	What was that secret knowledge of herblore we talked of?
+2	line	Otto Godblessed	Do you have my potion?
+2	line	Player	What was it you needed again?
+2	line	Otto Godblessed	Bring me a lesser attack potion combined with fish roe. There is more importance in this than you will ever know.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Speaking to Otto with an attack mix
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Tell me more about the use of spears.
+1	option	I've made a barbarian potion!
+2	line	Player	I've made a barbarian potion!
+2	line	Otto Godblessed	I will take that off your hands now. I will say no more than that I am eternally grateful.
+2	line	Player	I feel I am missing some vital information about your need for this potion, though I often have this suspicion.
+2	line	Otto Godblessed	I will not reveal all of my private matters to you. Some secrets are best kept rather than revealed.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	How can I use my strength in the ways of agriculture?
+1	option	I'd better get going.
+0	section	Farming
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Please teach me of your cunning with harpoons.
+1	option	What can I learn about the use of a fishing rod?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	I've planted seeds with my fists!
+2	line	Player	I've planted seeds with my fists!
+2	line	Otto Godblessed	Yes, I sensed you had found success. Well done.
+2	line	Player	It definitely tested my patience.
+2	line	Otto Godblessed	Patience comes alongside a strong spirit.
+2	line	Player	I hope you're not saying I'm weak?
+2	line	Otto Godblessed	No child, but we all have potential to improve our strength.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	Are there any other fist related farming activities I can learn?
+2	line	Player	Are there any other fist related farming activities I can learn?
+2	line	Otto Godblessed	This technique fully embraces your strength as a barbarian. Nuance is not required here. It's about the fine art of smashing pots.
+2	line	Player	Smashing pots? That doesn't sound overly difficult.
+2	line	Otto Godblessed	The secret is how to smash them in a way that doesn't leave debris on the ground, for that would not be of benefit to the environment.
+2	line	Player	That makes sense. I wouldn't want to be littering shards of pot everywhere. What's the trick?
+2	line	Otto Godblessed	Planting a tree is strenuous work. You need to channel this energy into pure anger. Release all that anger on the pot that contained it, shattering it into dust!
+2	line	Player	I'm good at getting angry. I'll give it a try.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+2	line	Otto Godblessed	May the spirits guide you into success.
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Speaking to Otto again without fisting in a tree
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Please teach me of your cunning with harpoons.
+1	option	What can I learn about the use of a fishing rod?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	Are there any other fist related farming activities I can learn?
+2	line	Player	Are there any other fist related farming activities I can learn?
+2	line	Otto Godblessed	You have not yet attempted to plant a tree. Why not?
+2	line	Player	I've been busy doing other stuff.
+2	line	Otto Godblessed	You know your task. Come back when you have completed it.
+2	select	Select an Option
+2	option	I seek more knowledge.
+3	action	initial
+2	option	I have no more questions at this time.
+3	action	above
+1	option	I'd better get going.
+0	section	Speaking to Otto again after fisting in a tree
+1	line	Otto Godblessed	Good day to you, hearty warrior! May the spirits guide you.
+1	select	Select an Option
+1	option	Please teach me of your cunning with harpoons.
+1	option	What can I learn about the use of a fishing rod?
+1	option	I'm ready for your firemaking wisdom. Please instruct me.
+1	option	I've smashed a pot whilst farming!
+2	line	Player	I've smashed a pot whilst farming!
+2	line	Otto Godblessed	I can see in your spirit that you have been successful in your latest endeavour.
+2	line	Player	I planted a tree and got really angry. The pot was gone before I even realised.
+2	line	Otto Godblessed	It will become more natural with practice.
+2	line	Otto Godblessed	And with that, your training is done. You have gone from apprentice, to master. Seek to inspire all with your daring deeds and legendary feats.
+2	select	Select an Option
+2	option	Do you have anything for me?
+2	option	I'd like to be calmer and not smash my pots.
+3	line	Player	I'd like to be calmer and not smash my pots.
+3	line	Otto Godblessed	Consider it done.
+3	action	initial
+2	option	I'd like to smash my pots when planting trees again.
+3	line	Player	I'd like to smash my pots when planting trees again.
+3	line	Otto Godblessed	Consider it done.
+3	action	initial
+2	option	Could you tell me more of these spirits you continually refer to?
+2	option	I'd better get going.
+1	option	I'd better get going.

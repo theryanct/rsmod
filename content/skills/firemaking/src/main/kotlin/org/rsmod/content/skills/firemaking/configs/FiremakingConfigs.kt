@@ -3,6 +3,9 @@ package org.rsmod.content.skills.firemaking.configs
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.seq.SeqType
 
 internal typealias firemaking_objs = FiremakingObjs
 
@@ -32,4 +35,42 @@ internal object FiremakingLocs : LocReferences() {
 
 internal object FiremakingSeqs : SeqReferences() {
     val human_createfire = find("human_createfire")
+}
+
+/** Standard bows and their barbarian fire-lighting animation (longbows share the shortbow's). */
+internal object FiremakingBows : ObjReferences() {
+    private val seqs = FiremakingBowSeqs
+
+    val bows: List<Pair<ObjType, SeqType>> =
+        listOf(
+            find("shortbow") to seqs.normal,
+            find("longbow") to seqs.normal,
+            find("oak_shortbow") to seqs.oak,
+            find("oak_longbow") to seqs.oak,
+            find("willow_shortbow") to seqs.willow,
+            find("willow_longbow") to seqs.willow,
+            find("maple_shortbow") to seqs.maple,
+            find("maple_longbow") to seqs.maple,
+            find("yew_shortbow") to seqs.yew,
+            find("yew_longbow") to seqs.yew,
+            find("magic_shortbow") to seqs.magic,
+            find("magic_longbow") to seqs.magic,
+        )
+}
+
+internal object FiremakingBowSeqs : SeqReferences() {
+    val normal = find("brut_player_firemaking_shortbow")
+    val oak = find("brut_player_firemaking_oak_shortbow")
+    val willow = find("brut_player_firemaking_willow_shortbow")
+    val maple = find("brut_player_firemaking_maple_shortbow")
+    val yew = find("brut_player_firemaking_yew_shortbow")
+    val magic = find("brut_player_firemaking_magic_shortbow")
+}
+
+/**
+ * Barbarian Training's Firemaking lesson (cache varbit, content/quests barbariantraining): 0
+ * untaught, 1 taught (bow lighting allowed), 2 oak logs lit with a bow, 3 reported to Otto.
+ */
+internal object FiremakingBarbarianVarBits : VarBitReferences() {
+    val fire = find("brut_fire")
 }

@@ -1,0 +1,18 @@
+# Generated from the OSRS Wiki page "Transcript:Whirlpool (Baxtorian Falls)" by tools/quests/transcript_to_dialogue.py
+0	section	When entering before starting Barbarian Pyremaking
+1	box	You are swept, out of control, through horrific underwater currents.
+1	box	You are swirled beneath the water, dashed against sharp rocks.
+1	box	You find yourself on the banks of the river, far below the lake.
+0	section	When attempting to enter for the first time, after being instructed to by Otto
+1	box	You realise that you are about to attempt entry an unknown and potentially hideously dangerous place, with no known exits. Doughty barbarian warriors have entered, never to return.
+1	select	Are you really sure you wish to enter?
+1	option	Yes, I wish to enter the unknown.
+2	box	You dive into the swirling maelstrom of the whirlpool.
+2	box	You are swirled beneath the water, the darkness and pressure are overwhelming.
+2	box	Mystical forces guide you into a cavern below the whirlpool.
+1	option	No, I fear the unknown perils.
+2	box	You decide that discretion is the better part of valour.
+0	section	When entering again
+1	box	You dive into the swirling maelstrom of the whirlpool.
+1	box	You are swirled beneath the water, the darkness and pressure are overwhelming.
+1	box	Mystical forces guide you into a cavern below the whirlpool.
