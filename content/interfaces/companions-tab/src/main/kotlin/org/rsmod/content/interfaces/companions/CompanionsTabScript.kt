@@ -172,6 +172,16 @@ constructor(
         for ((index, component) in CompanionsTabComponents.journal_lines.withIndex()) {
             ifSetText(component, lines.getOrElse(index) { "" })
         }
+        val c = CompanionsTabComponents
+        ClientScripts.questJournalSize(
+            player,
+            c.journal_universe.packed,
+            c.journal_inner.packed,
+            c.journal_container.packed,
+            c.journal_scroll.packed,
+            c.journal_scrollbar.packed,
+            c.journal_textlayer.packed,
+        )
     }
 
     /** The original chat-channel panel, on its Grouping tab (as its tab_3 button does). */
@@ -211,6 +221,12 @@ internal object CompanionsTabComponents : ComponentReferences() {
     val grouping_teleport = find("grouping:teleport")
     val journal_title = find("questjournal:title")
     val journal_lines = (1..12).map { find("questjournal:qj$it") }
+    val journal_universe = find("questjournal:universe")
+    val journal_inner = find("questjournal:inner")
+    val journal_container = find("questjournal:container")
+    val journal_scroll = find("questjournal:scroll")
+    val journal_scrollbar = find("questjournal:scrollbar")
+    val journal_textlayer = find("questjournal:textlayer")
 }
 
 internal object CompanionsTabInvs : InvReferences() {

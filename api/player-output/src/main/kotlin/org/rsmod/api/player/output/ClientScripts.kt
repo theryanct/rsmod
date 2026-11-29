@@ -164,6 +164,24 @@ public object ClientScripts {
         )
     }
 
+    /**
+     * `quest_journal_size` (cs2 6923): sizes the questjournal scroll layer to its text. The
+     * interface's onload (`questjournal_init`) runs it on open, before the server's lines arrive,
+     * so call it again after filling them or the journal won't scroll. Args are packed
+     * components: universe, inner, container, scroll, scrollbar, textlayer.
+     */
+    public fun questJournalSize(
+        player: Player,
+        universe: Int,
+        inner: Int,
+        container: Int,
+        scroll: Int,
+        scrollbar: Int,
+        textlayer: Int,
+    ) {
+        player.runClientScript(6923, universe, inner, container, scroll, scrollbar, textlayer)
+    }
+
     public fun examineItem(
         player: Player,
         obj: Int,
