@@ -139,12 +139,37 @@ private fun createTempArchiveFile(url: String, outputDir: Path): Path {
     return createTempFile(outputDir, cacheArchivePrefix, cacheArchiveExtension)
 }
 
+/** Retries 5xx/429 and I/O failures with backoff (OpenRS2 intermittently answers 502). */
 private fun OkHttpClient.download(url: String, output: Path) {
+    val backoffSeconds = longArrayOf(10, 20, 40, 60, 60)
+    var attempt = 0
+    while (true) {
+        try {
+            downloadOnce(url, output)
+            return
+        } catch (e: RetryableDownloadException) {
+            if (attempt >= backoffSeconds.size) throw e
+        } catch (e: IOException) {
+            if (attempt >= backoffSeconds.size) throw e
+        }
+        val wait = backoffSeconds[attempt++]
+        System.err.println("Download failed for $url; retry $attempt/${backoffSeconds.size} in ${wait}s")
+        Thread.sleep(wait * 1000)
+    }
+}
+
+private class RetryableDownloadException(message: String) : IOException(message)
+
+private fun OkHttpClient.downloadOnce(url: String, output: Path) {
     val request = Request.Builder().url(url).header("User-Agent", "rsmod").build()
 
     newCall(request).execute().use { response ->
         if (!response.isSuccessful) {
-            throw IOException("Failed to download cache from: error=${response.code}, url=$url")
+            val message = "Failed to download cache from: error=${response.code}, url=$url"
+            if (response.code >= 500 || response.code == 429) {
+                throw RetryableDownloadException(message)
+            }
+            throw IllegalStateException(message)
         }
         output.outputStream().use { outputStream ->
             response.body.byteStream().copyTo(outputStream)
