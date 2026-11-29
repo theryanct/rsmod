@@ -10,7 +10,7 @@
 3	line	Player	Yes, I will get you the materials.
 3	line	Doric	Clay is what I use more than anything, to make casts. Could you get me 6 clay, 4 copper ore, and 2 iron ore, please? I could pay a little, and let you use my anvils. Take this pickaxe with you just in case you need it.
 3	cond	If the player does not already have all of the materials:
-3	select	Select an Option
+4	select	Select an Option
 4	option	Where can I find those?
 5	line	Player	Where can I find those?
 5	line	Doric	You'll be able to find all those ores in the rocks just inside the Dwarven Mine. Head east from here and you'll find the entrance in the side of Ice Mountain.
