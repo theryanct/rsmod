@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -914,8 +915,9 @@ constructor(
         invDel(inv, CwObjs.feather, FEATHERS)
         give(CwObjs.id_card)
         give(CwObjs.report_fake)
-        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
+        // Saved with the trade, before his last line (a closed chat kept the items, not the state).
         setState(HAVE_ID)
+        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
     }
 
     private suspend fun ProtectedAccess.avalanche() {
@@ -1047,7 +1049,9 @@ constructor(
     /** The war room: Pescaling Pax's anti-magic catches you; the suit is confiscated. */
     private suspend fun ProtectedAccess.warRoom() {
         val nodes = dialogue.section("Entering the secret room")
-        val finished =
+        // Once in, you're caught however the scene ends: closing its chat (the cutscene is
+        // cancelled) left the player in the war room, suit on or off, with the panel refusing.
+        commitOnClose({ caught() }) {
             cutscenes.play(this, template = null, returnTo = player.coords) {
                 teleport(WAR_ROOM_PLAYER)
                 val pax = spawn(CwNpcs.pax, WAR_ROOM_PAX)
@@ -1068,7 +1072,11 @@ constructor(
                 fadeOut()
                 delay(2)
             }
-        if (!finished) return
+        }
+    }
+
+    private fun ProtectedAccess.caught() {
+        if (state != DISTRACTED) return
         if (suited) unsuitPlayer(player)
         val suits = invTotal(inv, CwObjs.suit)
         if (suits > 0) invDel(inv, CwObjs.suit, suits)

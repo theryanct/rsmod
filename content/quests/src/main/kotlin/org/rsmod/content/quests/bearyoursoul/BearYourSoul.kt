@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -166,8 +167,11 @@ constructor(
                         }
                     )
             )
-        runQuestSection(npc, dialogue, "Talking to the Key Master", hooks)
-        if (state < COMPLETE && carries(BysObjs.bearer)) completeQuest(BEAR_YOUR_SOUL)
+        // A chat closed after the repair still completes the quest (the next talk wouldn't: the
+        // Key Master only takes the quest's talk while a damaged soul bearer is carried).
+        commitOnClose({ if (state < COMPLETE && carries(BysObjs.bearer)) completeQuest(BEAR_YOUR_SOUL) }) {
+            runQuestSection(npc, dialogue, "Talking to the Key Master", hooks)
+        }
     }
 
     private suspend fun ProtectedAccess.keyMasterStandard(npc: Npc) {

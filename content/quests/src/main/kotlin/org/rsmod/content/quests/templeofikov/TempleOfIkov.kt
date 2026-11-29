@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.grantQuest
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -189,6 +190,7 @@ constructor(
             return
         }
         var handIn = false
+        var gave = false
         val staff = carries(IkObjs.staff)
         val hooks =
             IkHooks(
@@ -202,13 +204,18 @@ constructor(
                 boxes =
                     mapOf(
                         "You give Lucien the Staff of Armadyl." to {
-                            if (carries(IkObjs.staff)) invDel(inv, IkObjs.staff) else handIn = false
+                            if (carries(IkObjs.staff)) {
+                                invDel(inv, IkObjs.staff)
+                                gave = true
+                            } else {
+                                handIn = false
+                            }
                             false
                         }
                     ),
             )
-        section(npc, "Talking to Lucien near Varrock", hooks)
-        if (handIn) finish()
+        // Closing the chat after the staff is handed over still completes the quest.
+        commitOnClose({ if (gave) finish() }) { section(npc, "Talking to Lucien near Varrock", hooks) }
     }
 
     /** Zero damage unless the attacker wears the Armadyl pendant, with the "mind trick". */
@@ -266,18 +273,24 @@ constructor(
                             mapOf(
                                 "The guardian has given you a pendant." to {
                                     player.invAddOrDrop(objRepo, IkObjs.pendant_armadyl)
+                                    // Agreed before the box: saved with the pendant (a closed chat
+                                    // would otherwise give a second pendant on the next talk).
+                                    if (helping) helpGuardians()
                                     false
                                 }
                             ),
                     )
                 section(npc, "Talking to a Guardian of Armadyl while not wearing the Pendant of Lucien", hooks)
                 if (attack) npc.opPlayer2(player, aiInteractions)
-                if (helping && state in STARTED until COMPLETE) {
-                    setState(HELPING)
-                    VarPlayerIntMapSetter.set(player, IkVarBits.lucien_vis, LUCIEN_ATTACKABLE)
-                }
+                if (helping) helpGuardians()
             }
         }
+    }
+
+    private fun ProtectedAccess.helpGuardians() {
+        if (state !in STARTED until COMPLETE || state == HELPING) return
+        setState(HELPING)
+        VarPlayerIntMapSetter.set(player, IkVarBits.lucien_vis, LUCIEN_ATTACKABLE)
     }
 
     private suspend fun ProtectedAccess.takeStaff(obj: Obj) {

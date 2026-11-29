@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -171,6 +172,27 @@ public class SimpleQuestHooks(
     override fun takesOver(tag: String): Boolean = tag in actions
 
     override fun rewrite(text: String): String = rewrites(text)
+}
+
+/**
+ * Runs [dialogue] then [commit], and also runs [commit] when the player closes the dialogue
+ * part-way (the script is cancelled at a page): what the dialogue already handed over (a box that
+ * took or gave an item) is saved as it would be in OSRS, where the item and the state change go
+ * together. [commit] must not suspend, and must only write what flags set by hooks that actually
+ * ran (or the player's items) say happened, never an unconditional state change (closing on the
+ * first page would then skip the conversation).
+ */
+public suspend fun ProtectedAccess.commitOnClose(
+    commit: ProtectedAccess.() -> Unit,
+    dialogue: suspend ProtectedAccess.() -> Unit,
+) {
+    try {
+        dialogue()
+    } catch (e: CancellationException) {
+        commit()
+        throw e
+    }
+    commit()
 }
 
 /** Runs one transcript [section] with [npc] (or without an npc for item/loc dialogue). */
