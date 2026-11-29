@@ -5,6 +5,7 @@ import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -335,8 +336,9 @@ constructor(
             mes("Tag the next pillar too to start earning tickets.")
             return
         }
-        invAddOrDrop(objRepo, BrimhavenObjs.ticket)
-        invAddOrDrop(objRepo, BrimhavenObjs.voucher)
+        val count = player.minigamePoints(1)
+        invAddOrDrop(objRepo, BrimhavenObjs.ticket, count)
+        invAddOrDrop(objRepo, BrimhavenObjs.voucher, count)
         mes("You have received an Agility Arena Ticket and Brimhaven Voucher!")
     }
 

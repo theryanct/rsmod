@@ -5,6 +5,7 @@ import org.rsmod.annotations.InternalApi
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.spam
@@ -456,7 +457,7 @@ constructor(
         game.won = true
         game.endTicks = TemporossTuning.END_DELAY
         swapBoss(game, TemporossNpcs.boss_unengaged)
-        val permits = permitsFor(game.points)
+        val permits = player.minigamePoints(permitsFor(game.points))
         player.mes("Tempoross has been subdued! You scored ${game.points} points.")
         if (permits > 0) {
             val stored = (player.vars[TemporossVarps.permits] + permits).coerceAtMost(TemporossTuning.PERMIT_CAP)

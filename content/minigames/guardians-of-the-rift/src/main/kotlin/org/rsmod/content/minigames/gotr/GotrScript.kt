@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -612,8 +613,8 @@ constructor(
         val catalytic = game.catalyticEnergy
         val total = (elemental + catalytic).coerceAtMost(TOTAL_CAP)
         val scale = if (elemental + catalytic > 0) total.toDouble() / (elemental + catalytic) else 0.0
-        val ePoints = points((elemental * scale).toInt())
-        val cPoints = points((catalytic * scale).toInt())
+        val ePoints = player.minigamePoints(points((elemental * scale).toInt()))
+        val cPoints = player.minigamePoints(points((catalytic * scale).toInt()))
         VarPlayerIntMapSetter.set(player, GotrVarps.points_elemental, vars[GotrVarps.points_elemental] + ePoints)
         VarPlayerIntMapSetter.set(player, GotrVarps.points_catalytic, vars[GotrVarps.points_catalytic] + cPoints)
         if (total >= XP_ENERGY_THRESHOLD) {

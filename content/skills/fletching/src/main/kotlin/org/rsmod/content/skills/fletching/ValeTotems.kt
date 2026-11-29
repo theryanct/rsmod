@@ -3,6 +3,7 @@ package org.rsmod.content.skills.fletching
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.fletchingLvl
@@ -339,12 +340,13 @@ constructor(
         val site = siteOf(loc) ?: return
         val points = player.bit(site.points)
         if (points <= 0) return
-        if (invAdd(inv, VtObjs.vale_offerings, points).failure) {
+        val offerings = player.minigamePoints(points)
+        if (invAdd(inv, VtObjs.vale_offerings, offerings).failure) {
             mes("You don't have enough inventory space.")
             return
         }
         player.setBit(site.points, 0)
-        mes("You claim ${"%,d".format(points)} vale offerings.") // Authored.
+        mes("You claim ${"%,d".format(offerings)} vale offerings.") // Authored.
     }
 
     private fun ProtectedAccess.inspect(loc: BoundLocInfo) {
