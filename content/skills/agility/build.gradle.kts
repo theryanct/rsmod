@@ -10,4 +10,8 @@ dependencies {
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.engine.events)
+    integrationImplementation(projects.engine.game)
+    integrationImplementation(projects.engine.map)
 }
