@@ -43,9 +43,9 @@
 3	option	Oh. I suppose I'll give it a go then.
 4	line	Player	Oh. I suppose I'll give it a go then.
 4	line	Sir Amik Varze	You've come along at just the right time actually. All of my knights are already known to the Black Knights.
-4	action	above
+4	action	end
 3	option	No, I'm not ready to do that.
-4	action	above
+4	action	end
 1	option	I don't, I'm just looking around.
 2	line	Player	I don't, I'm just looking around.
 2	line	Sir Amik Varze	Ok. Please don't break anything.
