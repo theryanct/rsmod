@@ -12,8 +12,29 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class HatiusCosaintus : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpNpc1(lumbridge_npcs.hatius_lumbridge_diary) { startDialogue(it.npc) }
+        onOpNpc1(lumbridge_npcs.mikasi) { startDialogue(it.npc) }
+        onOpNpc1(lumbridge_npcs.hatius_cosaintus) { hatius(it.npc) }
     }
+
+    /** Hatius moved to the Falador pub (3 Nov 2026); his diary role went to Mikasi. */
+    private suspend fun ProtectedAccess.hatius(npc: Npc) =
+        startDialogue(npc) {
+            chatPlayer(neutral, "You look fancy.")
+            chatNpc(
+                happy,
+                "Ah, what ho! I am utterly astonished that you espied me! I did think myself to " +
+                    "be executing a most remarkable ruse. Alas, it seems I have faltered in my " +
+                    "attempt to blend in with the plebeian populace.",
+            )
+            chatPlayer(confused, "Er... Yeah...")
+            chatNpc(
+                neutral,
+                "Well, I will not allow this ignominious incident to sully this otherwise " +
+                    "resplendent day. Now, I beseech thee, be gone with alacrity. I wish to " +
+                    "partake in beverages without the trouble of your presence.",
+            )
+            chatPlayer(neutral, "Alright...")
+        }
 
     private suspend fun ProtectedAccess.startDialogue(npc: Npc) =
         startDialogue(npc) {
@@ -35,8 +56,7 @@ class HatiusCosaintus : PluginScript() {
         chatPlayer(quiz, "Who are you?")
         chatNpc(
             neutral,
-            "I am Hatius Cosaintus, the taskmaster for the " +
-                "Lumbridge & Draynor Achievement Diary.",
+            "I'm Mikasi, the taskmaster for the Lumbridge & Draynor Achievement Diary.",
         )
         chatPlayer(quiz, "What is the Achievement Diary?")
         chatNpc(
