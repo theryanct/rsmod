@@ -134,9 +134,13 @@ class FremennikTrialsPlaythroughTest {
         give("viking_beerkeg")
         talk("viking_reveller_3", options = listOf("Yes"))
         expectNotCarrying("viking_beerkeg")
-        // Seers' Village: the Poison Salesman's low alcohol keg (the Fremennik Trials branch).
+        // Seers' Village: the Poison Salesman's low alcohol keg (his topic menu, then the keg).
         give("coins", 250)
-        talk("poison_salesman", at = POISON_SALESMAN, options = listOf("Yes"))
+        talk(
+            "poison_salesman",
+            at = POISON_SALESMAN,
+            options = listOf("Talk about the Fremennik Trials", "Yes"),
+        )
         expectCarrying("viking_low_alcahol_beerkeg")
         // The council workman by the bridge trades a beer for his strange object.
         give("beer")
