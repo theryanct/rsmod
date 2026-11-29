@@ -18,6 +18,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -37,6 +38,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
@@ -106,11 +108,19 @@ constructor(
         with(QuestTalk) {
             forwardBase(npcTypes, OlafNpcs.olaf_camp, OlafNpcs.olaf)
             register(npcTypes, OlafNpcs.olaf, OLAFS_QUEST, wants = { true }) { talkOlaf(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(OlafNpcs.olaf, OlafObjs.logs) { questTalk(it.npc, OlafNpcs.olaf) }
             register(npcTypes, OlafNpcs.ingrid, OLAFS_QUEST, wants = { wantsIngrid() }) {
                 talkIngrid(it)
             }
+            onOpNpcU(OlafNpcs.ingrid, OlafObjs.carving_ingrid) {
+                questTalk(it.npc, OlafNpcs.ingrid)
+            }
             register(npcTypes, OlafNpcs.volf_multi, OLAFS_QUEST, wants = { wantsVolf() }) {
                 talkVolf(it)
+            }
+            onOpNpcU(OlafNpcs.volf_multi, OlafObjs.carving_volf) {
+                questTalk(it.npc, OlafNpcs.volf_multi)
             }
         }
 

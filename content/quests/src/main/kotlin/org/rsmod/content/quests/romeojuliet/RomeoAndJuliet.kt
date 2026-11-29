@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -73,6 +74,8 @@ constructor(
         onNpcOpLabel(npcTypes, RjNpcs.lawrence, "Talk-to") { talkLawrence(it) }
         // QuestTalk default, so quests (One Small Favour) can add a branch.
         with(QuestTalk) { default(npcTypes, RjNpcs.apothecary) { talkApothecary(it) } }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(RjNpcs.apothecary, RjObjs.berries) { questTalk(it.npc, RjNpcs.apothecary) }
         onHeldOpLabel(objTypes, RjObjs.potion, "Drink") {
             runQuestSection(null, dialogue, "Attempting to drink the potion elsewhere")
         }

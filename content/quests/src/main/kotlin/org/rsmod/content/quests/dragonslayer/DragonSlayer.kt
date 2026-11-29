@@ -14,6 +14,7 @@ import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -104,6 +106,11 @@ constructor(
         onNpcOpLabel(npcTypes, Ds1Npcs.klarense, "Talk-to") { talkKlarense(it) }
         with(QuestTalk) {
             register(npcTypes, Ds1Npcs.ned, DRAGON_SLAYER, wants = { wantsNed() }) { talkNed(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(Ds1Npcs.ned, Ds1Objs.map) { questTalk(it.npc, Ds1Npcs.ned) }
+            onOpNpcU(Ds1Npcs.ned, Ds1Objs.map_melzar) { questTalk(it.npc, Ds1Npcs.ned) }
+            onOpNpcU(Ds1Npcs.ned, Ds1Objs.map_thalzar) { questTalk(it.npc, Ds1Npcs.ned) }
+            onOpNpcU(Ds1Npcs.ned, Ds1Objs.map_lozar) { questTalk(it.npc, Ds1Npcs.ned) }
             register(npcTypes, Ds1Npcs.duke, DRAGON_SLAYER, wants = { needsShield() }) {
                 runQuestSection(it, dialogue, "Talking to Duke Horacio", shieldHooks())
             }

@@ -7,6 +7,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -66,6 +67,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, MmNpcs.guard, "Talk-to") { talkGuard(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(MmNpcs.guard, MmObjs.killers_print) { talkGuard(it.npc) }
         onNpcOpLabel(npcTypes, MmNpcs.gossip, "Talk-to") { talkGossip(it) }
         // Talk-to is shared through QuestTalk (The Fremennik Trials sells his low alcohol keg).
         with(QuestTalk) {

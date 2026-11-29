@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -18,6 +19,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -49,6 +51,16 @@ constructor(
                 wants = { !player.isQuestComplete(DORICS_QUEST) },
             ) {
                 talk(it)
+            }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(DoricsQuestNpcs.doric, DoricsQuestObjs.clay) {
+                questTalk(it.npc, DoricsQuestNpcs.doric)
+            }
+            onOpNpcU(DoricsQuestNpcs.doric, DoricsQuestObjs.copper_ore) {
+                questTalk(it.npc, DoricsQuestNpcs.doric)
+            }
+            onOpNpcU(DoricsQuestNpcs.doric, DoricsQuestObjs.iron_ore) {
+                questTalk(it.npc, DoricsQuestNpcs.doric)
             }
         }
     }

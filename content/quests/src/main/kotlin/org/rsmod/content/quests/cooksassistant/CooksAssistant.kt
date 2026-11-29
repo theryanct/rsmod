@@ -39,7 +39,16 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
     override fun ScriptContext.startup() {
         val cook = CooksAssistantRefs.cook
         // Talk-to is shared through QuestTalk (The Lost Tribe asks the Cook too).
-        with(QuestTalk) { default(npcTypes, cook) { talk(it) } }
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                cook,
+                COOKS_ASSISTANT,
+                wants = { player.questState(COOKS_ASSISTANT) < COOKS_ASSISTANT.complete },
+            ) {
+                talk(it)
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {
