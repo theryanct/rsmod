@@ -240,12 +240,15 @@ internal object TemporossVarBits : VarBitReferences() {
 object TemporossVarpBuilds : VarpBuilder() {
     init {
         build("tempoross_permits")
+        // 65984 (skilling free set): 1 while in a game, so a mid-game save logs back in on the dock.
+        build("tempoross_in_game")
     }
 }
 
 internal object TemporossVarps : VarpReferences() {
     val permits = find("tempoross_permits")
     val kills = find("total_tempoross_kills")
+    val in_game = find("tempoross_in_game")
 }
 
 internal object TemporossTimers : TimerReferences() {

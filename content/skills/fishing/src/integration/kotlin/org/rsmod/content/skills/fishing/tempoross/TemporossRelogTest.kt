@@ -5,14 +5,18 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.varp.VarpLifetime
 import org.rsmod.map.CoordGrid
 
 /**
  * Tempoross relog safety (relog() saves through the production pipelines and reloads): reward
  * permits and the kill count survive a logout; logging out mid-game drops the game and puts the
- * player back on the Unkah dock (no stranding in the instance).
+ * player back on the Unkah dock (no stranding in the instance). Harpoonfish never leave the cove:
+ * they are removed on logout, a teleport out, and a crash-login from a mid-game save.
  */
 class TemporossRelogTest {
     @Test
@@ -38,27 +42,92 @@ class TemporossRelogTest {
         }
 
     @Test
-    fun GameTestState.`logging out mid-game puts the player back on the Unkah dock`() =
+    fun GameTestState.`logging out mid-game puts the player back on the Unkah dock without harpoonfish`() =
         runGameTest(Tempoross::class) {
-            player.setBaseLevel(stats.fishing, 99)
-            player.setCurrentLevel(stats.fishing, 99)
-            val ladderType = findLocTypes { it.internalName == "tempoross_lobby_ladder" }.first()
-            allocZoneCollision(LADDER)
-            val ladder = placeMapLoc(LADDER, ladderType)
-            allocZoneCollision(LADDER.translateZ(-1))
-            player.teleport(LADDER.translateZ(-1))
-            advance(ticks = 1)
-            opLocLabel(ladder, ladderType.op, "Solo-start")
-            advanceUntil({ RegionRegistry.inWorkingArea(player.coords) }, timeoutTicks = 10) {
-                "Solo-start did not move the player into the cove instance: ${player.coords}"
-            }
+            startGame()
+            giveFish()
+            assertEquals(1, player.vars[cacheTypes.varps.getValue(IN_GAME)])
 
             relog()
             assertEquals(UNKAH_DOCK, player.coords)
             assertEquals(0, player.vars[cacheTypes.varbits.getValue(TETHERED)])
+            assertEquals(0, player.vars[cacheTypes.varps.getValue(IN_GAME)])
+            assertNoFish()
             advance(ticks = 2)
             assertEquals(UNKAH_DOCK, player.coords)
         }
+
+    @Test
+    fun GameTestState.`teleporting out of the cove ends the game and takes the harpoonfish`() =
+        runGameTest(Tempoross::class) {
+            startGame()
+            giveFish()
+            allocZoneCollision(AL_KHARID)
+            player.telejump(AL_KHARID)
+            advanceUntil({ raw().let { player.inv.count(it) } == 0 }, timeoutTicks = 20) {
+                "harpoonfish still held 20 ticks after teleporting out: ${player.inv.objs.filterNotNull()}"
+            }
+            assertNoFish()
+            assertEquals(0, player.vars[cacheTypes.varps.getValue(IN_GAME)])
+        }
+
+    @Test
+    fun GameTestState.`a crash-login from a mid-game save lands on the Unkah dock`() =
+        runGameTest(Tempoross::class) {
+            // What an autosave taken mid-game leaves after a crash: instance coords whose region is
+            // gone, the in-game marker set, harpoonfish held, and no game in memory.
+            val stale = CoordGrid(RegionRegistry.START_COORD_X + 100, 3000, 0)
+            allocZoneCollision(stale)
+            allocZoneCollision(UNKAH_DOCK)
+            player.placeAt(stale)
+            player.setVarp(cacheTypes.varps.getValue(IN_GAME), 1)
+            giveFish()
+
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance(ticks = 1)
+            assertEquals(UNKAH_DOCK, player.coords)
+            assertEquals(0, player.vars[cacheTypes.varps.getValue(IN_GAME)])
+            assertNoFish()
+        }
+
+    @Test
+    fun GameTestState.`tempoross in-game marker is a Perm varp`() =
+        runGameTest {
+            val varp = cacheTypes.varps.getValue(IN_GAME)
+            assertTrue(varp.scope == VarpLifetime.Perm) { "varp ${varp.id} (${varp.internalName}) is ${varp.scope}" }
+        }
+
+    private fun GameTestScope.startGame() {
+        player.setBaseLevel(stats.fishing, 99)
+        player.setCurrentLevel(stats.fishing, 99)
+        player.clearInv()
+        val ladderType = findLocTypes { it.internalName == "tempoross_lobby_ladder" }.first()
+        allocZoneCollision(LADDER)
+        val ladder = placeMapLoc(LADDER, ladderType)
+        allocZoneCollision(LADDER.translateZ(-1))
+        allocZoneCollision(UNKAH_DOCK)
+        player.teleport(LADDER.translateZ(-1))
+        advance(ticks = 1)
+        opLocLabel(ladder, ladderType.op, "Solo-start")
+        advanceUntil({ RegionRegistry.inWorkingArea(player.coords) }, timeoutTicks = 10) {
+            "Solo-start did not move the player into the cove instance: ${player.coords}"
+        }
+    }
+
+    private fun GameTestScope.raw(): UnpackedObjType = firstObjType { it.internalName == "tempoross_raw_harpoonfish" }
+
+    private fun GameTestScope.cooked(): UnpackedObjType = firstObjType { it.internalName == "tempoross_harpoonfish" }
+
+    private fun GameTestScope.giveFish() {
+        player.inv[20] = InvObj(raw())
+        player.inv[21] = InvObj(raw())
+        player.inv[22] = InvObj(cooked())
+    }
+
+    private fun GameTestScope.assertNoFish() {
+        assertEquals(0, player.inv.count(raw()))
+        assertEquals(0, player.inv.count(cooked()))
+    }
 
     private fun GameTestScope.opLocLabel(loc: BoundLocInfo, ops: Array<String?>, label: String) {
         val op = ops.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
@@ -76,9 +145,11 @@ class TemporossRelogTest {
         /** Ruins of Unkah lobby; any walkable tile works for the placed ladder. */
         val LADDER = CoordGrid(3135, 2840, 0)
         val UNKAH_DOCK = CoordGrid(3147, 2841, 0)
+        val AL_KHARID = CoordGrid(3271, 3145, 0)
         const val PERMITS = 65540
         const val KILLS = 2934
         const val REWARD_PERMITS = 11936
         const val TETHERED = 11895
+        const val IN_GAME = 65984
     }
 }
