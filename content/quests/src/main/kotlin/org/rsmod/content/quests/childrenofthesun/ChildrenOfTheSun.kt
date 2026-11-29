@@ -199,7 +199,21 @@ constructor(
     private fun finishTail(player: Player) {
         endTail(player)
         player.setQuestState(CHILDREN_OF_THE_SUN, OVERHEARD)
-        protectedAccess.launch(player) { runQuestSection(null, dialogue, "Successfully following the \"guard\"") }
+        protectedAccess.launch(player) {
+            runQuestSection(
+                null,
+                dialogue,
+                "Successfully following the \"guard\"",
+                speakers =
+                    mapOf(
+                        "Bandit (bearded)" to CotsNpcs.guards[0],
+                        "Bandit (red hood)" to CotsNpcs.guards[2],
+                        "Bandit (tanned)" to CotsNpcs.guards[3],
+                        "Bandit (woman)" to CotsNpcs.guards[7],
+                        "Guard" to CotsNpcs.guards[1],
+                    ),
+            )
+        }
     }
 
     /* Sergeant Tobyn and the disguised bandits */
