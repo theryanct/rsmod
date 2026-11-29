@@ -222,7 +222,13 @@ sealed class PlaythroughStep {
     }
 
     /** Picks [subop] in the inventory right-click sub-menu of [op] on [obj] (rev 243 IF_SUBOP). */
-    class HeldSubOp(val obj: String, val op: String, val subop: String) : PlaythroughStep() {
+    class HeldSubOp(
+        val obj: String,
+        val op: String,
+        val subop: String,
+        /** Send exactly this packet subop value (pins the client's index base). */
+        val raw: Int? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "$op > $subop on $obj (inventory sub-menu)"
     }
@@ -654,10 +660,10 @@ class PlaythroughBuilder {
 
     /**
      * Right-click [op] > [subop] on [obj] in the inventory: sends the real rev 243 IF_SUBOP packet
-     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list, as HeldOpScript reads it).
+     * through IfSubOpHandler (sub-op index 0-based into the obj's isubop list, as the 243 client sends it).
      */
-    fun heldSubOp(obj: String, op: String, subop: String) {
-        steps += PlaythroughStep.HeldSubOp(obj, op, subop)
+    fun heldSubOp(obj: String, op: String, subop: String, raw: Int? = null) {
+        steps += PlaythroughStep.HeldSubOp(obj, op, subop, raw)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
