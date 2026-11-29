@@ -2,6 +2,7 @@ package org.rsmod.server.app
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.lang.management.ManagementFactory
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
@@ -9,6 +10,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.measureNanoTime
 import kotlinx.coroutines.delay
+import org.rsmod.api.game.process.CycleTimings
 import org.rsmod.game.GameProcess
 import org.rsmod.server.services.concurrent.ScheduledListenerService
 
@@ -38,19 +40,59 @@ class GameService @Inject constructor(private val process: GameProcess) : Schedu
             }
         if (overdue) {
             logger.error {
-                "Cycle took too long (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms)"
+                "Cycle took too long (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms) " +
+                    phaseBreakdown(elapsedMillis)
             }
         } else if (elapsedMillis > SLOW_CYCLE_WARN_MS) {
             val now = System.nanoTime()
             if (now - lastSlowWarnNanos >= SLOW_WARN_INTERVAL_NANOS) {
                 lastSlowWarnNanos = now
-                logger.warn { "Slow cycle (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms)" }
+                logger.warn {
+                    "Slow cycle (elapsed=${elapsedMillis}ms, sleep=${sleepTime}ms) " +
+                        phaseBreakdown(elapsedMillis)
+                }
             }
         } else {
             logger.trace { "Cycle took ${elapsedMillis}ms, sleep=${sleepTime}ms" }
         }
         excessCycleNanos = elapsedNanos - TimeUnit.MILLISECONDS.toNanos(elapsedMillis)
+        if (++cyclesSinceHeapLine >= HEAP_LINE_CYCLES) {
+            cyclesSinceHeapLine = 0
+            logHeapLine()
+        }
         delay(sleepTime)
+    }
+
+    /**
+     * "phases: npc=820 playerpost=310 ... outside=40". `outside` is cycle time not spent in any
+     * phase: a large value means the game thread was stalled (GC/safepoint or OS paging).
+     */
+    private fun phaseBreakdown(elapsedMillis: Long): String {
+        val outside = (elapsedMillis - CycleTimings.totalMillis()).coerceAtLeast(0)
+        return "phases: ${CycleTimings.summary()} outside=$outside"
+    }
+
+    private var cyclesSinceHeapLine = 0
+    private var lastGcCount = 0L
+    private var lastGcMillis = 0L
+
+    /** Every ~5 minutes: heap used/committed/max and GC count/time since the previous line. */
+    private fun logHeapLine() {
+        val heap = ManagementFactory.getMemoryMXBean().heapMemoryUsage
+        var gcCount = 0L
+        var gcMillis = 0L
+        for (gc in ManagementFactory.getGarbageCollectorMXBeans()) {
+            gcCount += gc.collectionCount.coerceAtLeast(0)
+            gcMillis += gc.collectionTime.coerceAtLeast(0)
+        }
+        val mb = 1024 * 1024
+        logger.warn {
+            "HEAP used=${heap.used / mb}MB committed=${heap.committed / mb}MB " +
+                "max=${heap.max / mb}MB gc+${gcCount - lastGcCount} " +
+                "(${gcMillis - lastGcMillis}ms) total gc=$gcCount (${gcMillis}ms)"
+        }
+        lastGcCount = gcCount
+        lastGcMillis = gcMillis
     }
 
     override fun createExecutor(): ExecutorService {
@@ -90,6 +132,9 @@ class GameService @Inject constructor(private val process: GameProcess) : Schedu
         private const val GAME_THREAD_NAME = "game"
     }
 }
+
+/** 500 cycles x 600 ms = 5 minutes between HEAP lines (WARN, so they land in gameplay-problems). */
+private const val HEAP_LINE_CYCLES = 500
 
 /** Cycles slower than this (but under the tick) are logged at WARN, at most once per 10 s. */
 private const val SLOW_CYCLE_WARN_MS = 50L
