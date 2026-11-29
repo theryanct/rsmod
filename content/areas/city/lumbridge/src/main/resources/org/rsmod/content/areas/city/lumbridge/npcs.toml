@@ -2290,3 +2290,19 @@ coords = '0_50_51_29_16'
 npc = 'duck_update_on_land_drake'
 coords = '0_50_51_28_18'
 
+[[spawn]]
+npc = 'finlay'
+coords = '0_50_49_45_21'
+
+[[spawn]]
+npc = 'monlum'
+coords = '0_50_49_27_10'
+
+[[spawn]]
+npc = 'wilfred'
+coords = '0_50_50_28_45'
+
+[[spawn]]
+npc = 'cadmus'
+coords = '1_50_50_10_12'
+
