@@ -15,6 +15,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
@@ -68,6 +69,7 @@ class WikiAggressionTest {
             huntSetup(wolf, playerLevel = wolf.vislevel * 2 + 1)
             advance(ticks = HUNT_TICKS)
             assertTrue(attacks.isEmpty(), "attacked a player over 2x its level: $attacks")
+            restoreWander()
         }
 
     private fun GameTestState.aggressiveType(name: String): UnpackedNpcType {
@@ -87,6 +89,10 @@ class WikiAggressionTest {
         allocZoneCollision(playerCoords)
         player.placeAt(playerCoords)
         player.appearance.combatLevel = playerLevel
+        // Hold the npc on its spawn tile: a Wiki wander range (WikiWanderRanges) can walk it out
+        // of hunt range during the single-way combat delay. Restored by restoreWander().
+        wanderBefore[type.id] = NpcWanderRules.wanderRange(type.id, type.wanderRange)
+        NpcWanderRules.setWanderRange(type.id, 0)
         val npc = spawnNpc(npcCoords, type)
         // Hunt pauses while no client observes the npc; the test has no npc-info client.
         npc.infoProtocol = ObservedNpcInfo
@@ -98,9 +104,17 @@ class WikiAggressionTest {
     private fun GameTestScope.assertAttacks(npc: Npc, target: Player) {
         advanceUntil({ attacks.isNotEmpty() }, timeoutTicks = HUNT_TICKS) {
             "${npc.type.internalName} (level ${npc.type.vislevel}) never attacked a level " +
-                "${target.combatLevel} player"
+                "${target.combatLevel} player: npc at ${npc.coords} mode=${npc.mode} " +
+                "interaction=${npc.interaction} huntRange=${npc.huntRange} " +
+                "huntClock=${npc.huntClock} size=${npc.type.size}, player at ${target.coords}"
         }
         assertEquals(target, attacks.first())
+        restoreWander()
+    }
+
+    private fun restoreWander() {
+        for ((id, range) in wanderBefore) NpcWanderRules.setWanderRange(id, range)
+        wanderBefore.clear()
     }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
@@ -122,5 +136,6 @@ class WikiAggressionTest {
         const val HUNT_TICKS = 40
         val TEST_NPCS = listOf("wolf", "greater_demon", "pack_wolf_whiter")
         val attacks = mutableListOf<Player>()
+        val wanderBefore = HashMap<Int, Int>()
     }
 }
