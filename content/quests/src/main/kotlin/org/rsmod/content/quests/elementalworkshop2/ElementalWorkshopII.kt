@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -294,10 +295,11 @@ constructor(
             mes("You can't reach the claw while the crane is raised.") // Authored (not Wiki).
             return
         }
+        // Saved with the claw (a close on the box must not lose it).
         invDel(inv, Ew2Objs.claw)
-        section("Repairing the claw")
         setFlag(Ew2VarBits.fire_state, CRANE_EMPTY)
         advance(CLAW)
+        section("Repairing the claw")
     }
 
     private fun ProtectedAccess.liftCrane() {
@@ -366,8 +368,8 @@ constructor(
             JIG_PRIMED -> {
                 setFlag(Ew2VarBits.jig_state, JIG_EMPTY)
                 invAddOrDrop(objRepo, Ew2Objs.primed_bar)
-                section("Taking the primed bar")
                 advance(PRIMED)
+                section("Taking the primed bar")
             }
             JIG_HOT_BAR,
             JIG_FLAT_HOT -> mes("The bar is far too hot to touch.") // Authored (not Wiki).
@@ -576,8 +578,8 @@ constructor(
         setFlag(Ew2VarBits.mind_jig, GUN_EMPTY)
         if (mind) {
             invAddOrDrop(objRepo, Ew2Objs.mind_bar)
-            section("Taking the mind bar")
             advance(MIND_BAR)
+            section("Taking the mind bar")
         } else {
             invAddOrDrop(objRepo, Ew2Objs.primed_bar)
             mes("You take the primed bar.")
@@ -747,10 +749,14 @@ class Ew2Workbench @Inject constructor(private val xpMods: XpModifiers) {
                 mes("Following the instructions in the book, you make an elemental mind helm.")
                 return true
             }
-            runQuestSection(null, dialogue, "Using the workbench with the proper items")
-            statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
-            statAdvance(stats.smithing, REWARD_XP * xpMods.get(player, stats.smithing))
-            completeQuest(ElementalWorkshopII.ELEMENTAL_WORKSHOP_II)
+            // The bar is already the helm: a close on the box still completes the quest.
+            commitOnClose({
+                statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
+                statAdvance(stats.smithing, REWARD_XP * xpMods.get(player, stats.smithing))
+                completeQuest(ElementalWorkshopII.ELEMENTAL_WORKSHOP_II)
+            }) {
+                runQuestSection(null, dialogue, "Using the workbench with the proper items")
+            }
             return true
         }
         val wantsClaw =
