@@ -167,7 +167,8 @@
 1	line	Player	Hello.
 1	line	Examiner	Hello again. Are you ready for another shot at the exam?
 1	option	Yes, I certainly am.
-2	action	above
+2	line	Player	Yes, I certainly am.
+2	action	continues
 1	option	No, not at the moment.
 2	line	Player	No, not at the moment.
 2	line	Examiner	Okay, take your time if you wish.
