@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -102,8 +103,10 @@ constructor(
         // Getting around.
         locOp(RdLocs.ladder_up, "Climb-up") { climbLadder(1) }
         locOp(RdLocs.ladder_down, "Climb-down") { climbLadder(-1) }
-        locOp(RdLocs.stairs_up, "Climb-up") { climbStairs(it, 1) }
-        locOp(RdLocs.stairs_down, "Climb-down") { climbStairs(it, -1) }
+        // The brewery stairs (3 long, forceapproach on three sides) refuse the reach from the tile
+        // the route ends on beside them: climb from next to them (ap, these stair types only).
+        locOpAp(RdLocs.stairs_up, "Climb-up") { climbStairs(it, 1) }
+        locOpAp(RdLocs.stairs_down, "Climb-down") { climbStairs(it, -1) }
         locOp(RdLocs.gate, "Open") { openGate(it) }
         locU(RdLocs.stagnant, RdObjs.bucket) { fillStagnant() }
 
@@ -145,6 +148,14 @@ constructor(
         val op = locTypes[loc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
         if (op == 0 || isLocOpBound(loc, op)) return
         onLocOpLabel(locTypes, loc, label, action)
+    }
+
+    /** [locOp] plus its ap twin from [STAIRS_REACH] tiles, for locs whose reach refuses the side. */
+    private fun ScriptContext.locOpAp(loc: LocType, label: String, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+        val op = locTypes[loc].op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+        if (op == 0 || isLocOpBound(loc, op)) return
+        onLocOpLabel(locTypes, loc, label, action)
+        onLocApLabel(locTypes, loc, label, range = STAIRS_REACH, action)
     }
 
     private fun ScriptContext.npcOp(npc: NpcType, label: String, action: suspend ProtectedAccess.(Npc) -> Unit) {
@@ -451,6 +462,7 @@ constructor(
         const val FISH_TICKS = 4
         const val KARAM_CHANCE = 4
         const val CUPBOARD_TICKS = 300
+        const val STAIRS_REACH = 1
         const val RANDOM_PREFIX = "Dialogue "
         const val LUKE_COMBO = "The screen turns black and a message appears saying \"One 500 hit combo later...\""
     }
