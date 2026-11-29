@@ -565,6 +565,8 @@ constructor(private val shops: Shops, private val objTypes: ObjTypeList) : Plugi
     }
 }
 
-internal object tutor_objs : ObjReferences() {
+internal typealias tutor_objs = LumbridgeTutorObjs
+
+internal object LumbridgeTutorObjs : ObjReferences() {
     val small_fishing_net = find("net")
 }
