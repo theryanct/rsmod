@@ -42,10 +42,22 @@ class QuestJournalScrollTest {
             val sizes = sent.filter { it.id == JOURNAL_SIZE }
             assertTrue(sizes.isNotEmpty(), "quest_journal_size (cs2 $JOURNAL_SIZE) was not sent")
             assertEquals(6, sizes.last().values.size, "quest_journal_size takes 6 int args")
+            // The call that actually makes it scroll (b105 still didn't): script2523(toTop, lines),
+            // sent after the frame resize so the line count is what the scrollbar ends up with.
+            val lineCalls = sent.filter { it.id == JOURNAL_LINES }
+            assertTrue(lineCalls.isNotEmpty(), "script2523 (journal line count) was not sent")
+            val args = lineCalls.last().values
+            assertEquals(listOf<Any>(1), args.take(1), "script2523 arg 0 = scroll to top")
+            assertTrue((args[1] as Int) > 0, "script2523 line count must be > 0: $args")
+            assertTrue(
+                sent.indexOf(lineCalls.last()) > sent.indexOf(sizes.last()),
+                "script2523 must come after quest_journal_size",
+            )
         }
     }
 
     private companion object {
         const val JOURNAL_SIZE = 6923
+        const val JOURNAL_LINES = 2523
     }
 }
