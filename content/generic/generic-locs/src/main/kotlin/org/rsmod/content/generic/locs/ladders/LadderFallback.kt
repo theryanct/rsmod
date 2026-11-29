@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
@@ -102,17 +103,50 @@ constructor(
                 here.level > 0 -> here.translateLevel(-1)
                 else -> here.translateZ(UNDERGROUND_OFFSET)
             }
-        val dest = target?.let { landing(it, dir) }
+        val dest = target?.let { passThrough(loc.coords, it, dir) }?.let { landing(it, dir) }
         if (dest == null) {
             logger.info { "LADDER ${loc.coords}: no landing near $target" }
             mes("This doesn't seem to lead anywhere.")
             return
         }
         logger.info { "LADDER loc ${loc.id} ${loc.coords} ${if (dir > 0) "up" else "down"} (no transport row): $here -> $dest" }
+        GameplayLog.transport(player) { "ladder loc=${loc.id} at=${loc.coords} ${player.coords} -> $dest" }
         anim(if (dir > 0) seqs.human_reachforladder else seqs.human_pickupfloor)
         delay(1)
         telejump(dest)
     }
+
+    /**
+     * Skips floors that only hold an op-less middle section of the same ladder (Goblin Village's
+     * watchtower: goblin_ladder_middle on open scaffolding, no floor): the climb carries on to the
+     * level whose ladder can be climbed back. A floorless tile has no collision flags, so the
+     * landing check alone would put the player in mid-air.
+     */
+    private fun passThrough(ladder: CoordGrid, target: CoordGrid, dir: Int): CoordGrid {
+        if (dir != UP && dir != DOWN) return target
+        val step = if (dir == UP) 1 else -1
+        var at = target
+        while (isPassThrough(ladder, at.level)) {
+            val next = at.level + step
+            if (next !in 0..MAX_LEVEL || !hasClimbableAt(ladder, next)) break
+            at = at.translateLevel(step)
+        }
+        return at
+    }
+
+    private fun laddersAt(ladder: CoordGrid, level: Int): List<UnpackedLocType> =
+        locRepo
+            .findAll(CoordGrid(ladder.x, ladder.z, level))
+            .mapNotNull { locTypes.types[it.id] }
+            .filter { it.isClimbable() }
+            .toList()
+
+    private fun isPassThrough(ladder: CoordGrid, level: Int): Boolean {
+        val here = laddersAt(ladder, level)
+        return here.isNotEmpty() && here.none { type -> type.op.any { it != null && direction(it) != null } }
+    }
+
+    private fun hasClimbableAt(ladder: CoordGrid, level: Int): Boolean = laddersAt(ladder, level).isNotEmpty()
 
     /** Beside the paired loc near [target] if there is one, else [target] or the nearest free tile. */
     private fun landing(target: CoordGrid, dir: Int): CoordGrid? {
