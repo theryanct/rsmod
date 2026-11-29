@@ -84,7 +84,7 @@ constructor(
         onOpLocU(DcLocs.broken_cannon, DcObjs.toolkit) { useToolkit() }
         onLocOpLabel(locTypes, DcLocs.remains, "Take") { takeRemains() }
         onLocOpLabel(locTypes, DcLocs.crate, "Search") { searchCrate() }
-        onLocOpLabel(locTypes, DcLocs.cave, "Enter") { telejump(CAVE_INSIDE) }
+        onLocOpLabel(locTypes, DcLocs.cave, "Enter") { telejumpNear(CAVE_INSIDE) }
         onLocOpLabel(locTypes, DcLocs.mud_pile, "Climb-over") { telejump(CAVE_OUTSIDE) }
         onLocOpLabel(locTypes, DcLocs.tower_ladder, "Climb-up") { telejump(TOWER_TOP) }
 

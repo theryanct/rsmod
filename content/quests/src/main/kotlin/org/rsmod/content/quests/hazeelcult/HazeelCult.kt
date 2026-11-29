@@ -93,7 +93,7 @@ constructor(
 
         // The cave, the sewer and the hideout
         onLocOpLabel(locTypes, HcLocs.cave, "Enter") { telejump(SEWER_ENTRANCE) }
-        onLocOpLabel(locTypes, HcLocs.cave_stairs, "Climb-up") { telejump(CAVE_OUTSIDE) }
+        onLocOpLabel(locTypes, HcLocs.cave_stairs, "Climb-up") { telejumpNear(CAVE_OUTSIDE) }
         for ((index, valve) in HcLocs.valves.withIndex()) {
             onLocOpLabel(locTypes, valve, "Turn") { turnValve(index) }
         }
@@ -101,7 +101,7 @@ constructor(
         onLocOpLabel(locTypes, HcLocs.hideout_chest, "Search") { searchHideoutChest() }
 
         // The Carnillean mansion
-        onLocOpLabel(locTypes, HcLocs.ladder_down, "Climb-down") { telejump(KITCHEN) }
+        onLocOpLabel(locTypes, HcLocs.ladder_down, "Climb-down") { telejumpNear(KITCHEN) }
         onLocOpLabel(locTypes, HcLocs.ladder_up, "Climb-up") { telejump(HALL) }
         onLocOpLabel(locTypes, HcLocs.stairs, "Climb-up") {
             telejump(player.coords.translateLevel(1))
