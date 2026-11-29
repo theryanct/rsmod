@@ -215,6 +215,15 @@ sealed class PlaythroughStep {
             get() = "$op $npc, close after $closeAfter page(s)"
     }
 
+    /**
+     * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
+     * stands, such as a spade dig.
+     */
+    class StandAt(val coords: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "stand at $coords"
+    }
+
     /** Sets [varbit] to [value]: progress a skill tracks outside the quest (e.g. catches). */
     class SetVarbit(val varbit: String, val value: Int) : PlaythroughStep() {
         override val desc: String
@@ -436,6 +445,11 @@ class PlaythroughBuilder {
         at: CoordGrid? = null,
     ) {
         steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter)
+    }
+
+    /** Moves the player to [coords] (travel is not under test), e.g. a dig spot. */
+    fun standAt(coords: CoordGrid) {
+        steps += PlaythroughStep.StandAt(coords)
     }
 
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */

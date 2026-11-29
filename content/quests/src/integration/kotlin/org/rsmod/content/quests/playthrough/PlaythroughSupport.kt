@@ -16,6 +16,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
@@ -105,3 +106,26 @@ internal fun GameTestState.realMapLocs(): LocRegistry? {
     runAdvancedGameTest { advanced -> registry = advanced.readOnly.locRegistry }
     return registry
 }
+
+/** The running playthrough's type lists (set by [runPlaythrough]), for [miniquest]'s varbit. */
+internal object PlaythroughTypes {
+    lateinit var varBits: VarBitTypeList
+}
+
+/**
+ * A [QuestDef] for an unlisted miniquest that has none (no quest-list row, points or scroll),
+ * tracked by the cache varbit [varbit] and complete at [complete]: Lost Lover, Spirit of Adventure.
+ */
+fun miniquest(name: String, varbit: String, complete: Int): QuestDef =
+    QuestDef(
+        name = name,
+        varbit = {
+            val id = PlaythroughNames.varbit(varbit)
+            PlaythroughTypes.varBits.types[id] ?: error("No varbit type '$varbit' ($id).")
+        },
+        complete = complete,
+        questPoints = 0,
+        rewards = emptyList(),
+        scrollObj = { error("$name has no quest scroll.") },
+        listRow = "miniquest_none",
+    )

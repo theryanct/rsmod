@@ -58,6 +58,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        PlaythroughTypes.varBits = deps.varBitTypes
         PlaythroughRunner(this, deps, mapLocs, playthrough).run()
     }
 }
@@ -118,6 +119,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PickUp -> pickUp(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)
+            is PlaythroughStep.StandAt -> standAt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.SetLevel -> setLevel(step)
@@ -160,6 +162,14 @@ class PlaythroughRunner(
         if (actual != step.value) {
             fail("varbit ${step.varbit} reads $actual after setting it to ${step.value}")
         }
+    }
+
+    private fun standAt(step: PlaythroughStep.StandAt) {
+        closeIdleModal()
+        scope.allocZoneCollision(step.coords)
+        with(scope) { player.teleport(step.coords) }
+        scope.advance()
+        if (player.coords != step.coords) fail("the player stands at ${player.coords}")
     }
 
     private fun setLevel(step: PlaythroughStep.SetLevel) {
