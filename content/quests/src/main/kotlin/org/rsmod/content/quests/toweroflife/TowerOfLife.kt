@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.toweroflife
 
 import jakarta.inject.Inject
+import java.util.Collections
+import java.util.WeakHashMap
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
@@ -68,6 +70,9 @@ constructor(
     private val random: GameRandom,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TowerOfLife::class.java, "tower_of_life") }
+
+    /** Players who already heard "Returning to it" (memory only: after logout it plays again). */
+    private val metHomunculus: MutableSet<Player> = Collections.newSetFromMap(WeakHashMap())
 
     private val speakers: Map<String, NpcType> by lazy {
         mapOf(
@@ -378,7 +383,8 @@ constructor(
     /* Into the tower */
 
     private suspend fun ProtectedAccess.useDoor(door: BoundLocInfo) {
-        val inside = player.coords.z < door.coords.z
+        // The tower's bounds, not the door's z: the player's side of the wall decides.
+        val inside = inTower()
         if (!inside && state < COMPLETE && (state < BUILDER || !wearingOutfit())) {
             // Authored (not Wiki).
             mes("Only builders are allowed in the tower.")
@@ -702,15 +708,29 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCagedHomunculus(npc: Npc) {
         when (state) {
-            CREATED -> section(npc, "Leaving and talking to the Homunculus before helping it")
+            // Authored (not Wiki): the transcript has no lines before the alchemists send you.
+            CREATED -> authoredHomunculus(npc, "Stranger... nooo, help meee.")
             SENT_TO_HOMUNCULUS -> {
                 var fixed = false
                 var magic = false
+                // A re-talk after walking away plays the Wiki's "Leaving..." lines, then goes
+                // "above": straight into the questions, without the first-meeting intro.
+                val again = player in metHomunculus
+                if (again) section(npc, "Leaving and talking to the Homunculus before helping it")
+                metHomunculus += player
+                var started = !again
                 section(
                     npc,
                     "Returning to it",
                     object : QuestDialogueHooks {
                         override fun condition(text: String): Boolean = text == "When the Homunculus' mind is fixed:" && fixed
+
+                        override fun skipLine(text: String): Boolean = !started
+
+                        override suspend fun Dialogue.onBox(text: String): Boolean {
+                            if (text.startsWith("You must now make sense")) started = true
+                            return false
+                        }
 
                         override suspend fun Dialogue.onAction(tag: String) {
                             if (tag.startsWith("Choosing any one of the three options")) {
@@ -724,7 +744,10 @@ constructor(
                             if (!magic) text.replace("root for magic", "root for logic") else text
                     },
                 )
-                if (fixed) setState(MIND_FIXED)
+                if (fixed) {
+                    metHomunculus -= player
+                    setState(MIND_FIXED)
+                }
             }
             MIND_FIXED -> section(npc, "Talking to the Homunculus again")
             else -> authoredHomunculus(npc, "Me rest now.")
