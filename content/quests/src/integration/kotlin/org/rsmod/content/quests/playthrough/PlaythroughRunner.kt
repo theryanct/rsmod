@@ -20,6 +20,8 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
@@ -38,8 +40,10 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
+import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.varp.VarpLifetime
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -58,6 +62,9 @@ private val INV_U_BRIDGES =
         LocUOpScript::class,
         PlayerUOpScript::class,
         HeldUOpScript::class,
+        // Ground-item Take (pickUp steps; Nature Spirit's bowl and mirror said "Nothing
+        // interesting happens" without it).
+        org.rsmod.api.obj.plugin.ObjTakePlugin::class,
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
     )
@@ -74,7 +81,11 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
-        PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+        try {
+            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+        } finally {
+            characterDatabase.close()
+        }
     }
 }
 
@@ -140,10 +151,14 @@ class PlaythroughRunner(
             is PlaythroughStep.SetVarbit -> setVarbit(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
+            is PlaythroughStep.WalkTalk -> walkTalk(step)
             is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
+            is PlaythroughStep.PlaceLoc -> {
+                scope.placeMapLoc(step.at, locType(PlaythroughNames.loc(step.loc)))
+            }
             is PlaythroughStep.UseOnEachLoc -> useOnEachLoc(step)
             is PlaythroughStep.LocOpUntil -> locOpUntil(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
@@ -153,6 +168,7 @@ class PlaythroughRunner(
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
+            is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
@@ -269,6 +285,97 @@ class PlaythroughRunner(
                 at.z in step.coords.z - step.radius..step.coords.z + step.radius
         if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
     }
+
+    /* Relog */
+
+    private fun relog() {
+        closeIdleModal()
+        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+            fail("can't relog: the player is busy (interaction or modal open)")
+        }
+        val before = snapshot(player)
+        val loaded = scope.relog()
+        if (scope.player !== loaded) fail("the scope still points at the logged-out player")
+        scope.advance()
+        val after = snapshot(player)
+
+        val lost = ArrayList<String>()
+        for ((varp, value) in before.permVarps) {
+            val now = after.permVarps[varp] ?: 0
+            if (now != value) lost += "varp ${varpName(varp)} $value -> $now"
+        }
+        for ((inv, objs) in before.permInvs) {
+            val now = after.permInvs[inv].orEmpty()
+            if (now != objs) lost += "inv $inv $objs -> $now"
+        }
+        for ((stat, value) in before.stats) {
+            val now = after.stats[stat]
+            if (now != value) lost += "stat $stat $value -> $now"
+        }
+        if (after.coords != before.coords) lost += "coords ${before.coords} -> ${after.coords}"
+        // String varps are not persisted at all yet (no table; V12 reserved for devops): any
+        // quest that starts using one fails here until persistence is built.
+        for ((varp, value) in before.strVars) {
+            val now = after.strVars[varp]
+            if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
+        }
+        if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+
+        val dropped = before.tempVarps.filterValues { it != 0 }.keys.map(::varpName)
+        val tempInvs = before.tempInvs.filterValues { it.isNotEmpty() }.keys
+        log(
+            "step $stepIndex relog",
+            "saved + reloaded through ${scope.characterDatabase.pipelineNames}; " +
+                "${before.permVarps.size} perm varps, ${before.permInvs.size} perm invs kept" +
+                (if (dropped.isEmpty()) "" else "; temp varps dropped (by design): $dropped") +
+                (if (tempInvs.isEmpty()) "" else "; temp invs dropped (by design): $tempInvs")
+        )
+    }
+
+    private class Snapshot(
+        val permVarps: Map<Int, Int>,
+        val tempVarps: Map<Int, Int>,
+        val permInvs: Map<String, List<String>>,
+        val tempInvs: Map<String, List<String>>,
+        val stats: Map<String, String>,
+        val coords: CoordGrid,
+        val strVars: Map<Int, String>,
+    )
+
+    private fun snapshot(player: Player): Snapshot {
+        val perm = HashMap<Int, Int>()
+        val temp = HashMap<Int, Int>()
+        for ((id, value) in player.vars) {
+            val saved = deps.varpTypes[id]?.scope == VarpLifetime.Perm
+            if (saved) perm[id] = value else temp[id] = value
+        }
+        val permInvs = HashMap<String, List<String>>()
+        val tempInvs = HashMap<String, List<String>>()
+        for (inv in player.invMap.values) {
+            val objs =
+                inv.indices.mapNotNull { slot ->
+                    inv[slot]?.let { "$slot:${it.id}x${it.count}/${it.vars}" }
+                }
+            val name = inv.type.internalName ?: "${inv.type.id}"
+            if (inv.type.scope == InvScope.Perm) permInvs[name] = objs else tempInvs[name] = objs
+        }
+        val stats = LinkedHashMap<String, String>()
+        for (type in deps.statTypes.values) {
+            stats["${type.internalName}"] =
+                "${player.statBase(type)}/${player.stat(type)}/${player.statMap.getFineXP(type)}"
+        }
+        return Snapshot(
+            permVarps = perm,
+            tempVarps = temp,
+            permInvs = permInvs,
+            tempInvs = tempInvs,
+            stats = stats,
+            coords = player.coords,
+            strVars = HashMap(player.strVars.backing),
+        )
+    }
+
+    private fun varpName(id: Int): String = deps.varpTypes[id]?.internalName ?: "$id"
 
     /* Actions */
 
@@ -550,6 +657,7 @@ class PlaythroughRunner(
         expectDialogue: Boolean,
         closeAfter: Int? = null,
         closeAt: CloseAt? = null,
+        chooser: ((List<String>) -> Int)? = null,
         diagnosis: () -> String,
     ) {
         var pagesAfterOptions = 0
@@ -627,6 +735,19 @@ class PlaythroughRunner(
                 continue
             }
             val shown = labels ?: fail("a menu opened but its labels were never sent")
+            if (chooser != null) {
+                if (pages > WALK_MAX_PAGES) fail("LOOP: over $WALK_MAX_PAGES pages; menu $shown")
+                val picked = chooser(shown)
+                labels = null
+                if (picked < 0) {
+                    // Every option already taken and each loops back: the player closes the chat.
+                    with(scope) { player.ifClose() }
+                    closed = true
+                    continue
+                }
+                resume(dialogue.button, picked + 1)
+                continue
+            }
             val want =
                 pending.firstOrNull()
                     ?: fail("a menu opened with no option left to pick; options seen: $shown")
@@ -751,6 +872,139 @@ class PlaythroughRunner(
         if (!player.isModalButtonProtected && player.ui.modals.isNotEmpty()) {
             with(scope) { player.ifClose() }
         }
+    }
+
+    /* Dialogue tree walk */
+
+    private fun walkTalk(step: PlaythroughStep.WalkTalk) {
+        val npcs = step.npc?.let(::listOf) ?: questNpcs()
+        if (npcs.isEmpty()) fail("no quest npcs bound via QuestTalk to walk")
+        val states = step.states ?: questStates()
+        val inv = player.inv.indices.mapNotNull { player.inv[it] }
+        val problems = ArrayList<String>()
+        var conversations = 0
+        for (state in states) {
+            for (npc in npcs) {
+                conversations += walkNpc(npc, state, inv, step.maxPaths, problems)
+            }
+        }
+        restoreFor(states.first(), inv)
+        log("step $stepIndex walk", "$conversations conversations, ${problems.size} problem(s)")
+        if (problems.isNotEmpty()) {
+            fail("dialogue walk: ${problems.size} problem(s):\n" + problems.joinToString("\n"))
+        }
+    }
+
+    /** Breadth-first over option paths; each (menu, option) pair is explored once per state. */
+    private fun walkNpc(
+        name: String,
+        state: Int,
+        held: List<org.rsmod.game.inv.InvObj>,
+        maxPaths: Int,
+        problems: MutableList<String>,
+    ): Int {
+        val queue = ArrayDeque<List<Int>>()
+        queue += emptyList<Int>()
+        val explored = HashSet<String>()
+        var paths = 0
+        while (queue.isNotEmpty() && paths < maxPaths) {
+            val prefix = queue.removeFirst()
+            paths++
+            restoreFor(state, held)
+            val menus = ArrayList<List<String>>()
+            val taken = ArrayList<Int>()
+            val usedHere = HashSet<String>()
+            try {
+                val npc = npcFor(name, null)
+                // Op-less at this stage (a multinpc's hidden form): nothing to walk.
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) continue
+                clickNpc(npc, "Talk-to")
+                drive(emptyList(), expectDialogue = false, chooser = { shown ->
+                    val depth = menus.size
+                    val sig = shown.joinToString("|")
+                    val pick =
+                        if (depth < prefix.size) {
+                            prefix[depth].coerceAtMost(shown.lastIndex)
+                        } else {
+                            // Past the prefix: an option not yet used in this conversation (so a
+                            // menu that loops back is left, not re-picked forever), else the last.
+                            shown.indices.firstOrNull { "$sig#$it" !in usedHere } ?: -1
+                        }
+                    if (pick >= 0) {
+                        usedHere += "$sig#$pick"
+                        explored += "$sig#$pick"
+                        menus += shown
+                        taken += pick
+                    }
+                    pick
+                }) { "walk $name" }
+            } catch (e: PlaythroughFailure) {
+                problems += "state $state $name: ${e.message?.lines()?.first()?.substringAfter("quest npc: ")} | route ${route(menus, taken).take(400)}"
+                continue
+            } catch (e: Throwable) {
+                problems += "state $state $name: CRASH $e | route ${route(menus, taken).take(400)}"
+                continue
+            }
+            for (depth in prefix.size until menus.size) {
+                val sig = menus[depth].joinToString("|")
+                for (alt in menus[depth].indices) {
+                    if (!explored.add("$sig#$alt")) continue
+                    queue += taken.take(depth) + alt
+                }
+            }
+        }
+        return paths
+    }
+
+    private fun route(menus: List<List<String>>, taken: List<Int>): String =
+        if (taken.isEmpty()) "(no menu)"
+        else taken.indices.joinToString(" > ") { "\"${menus[it].getOrNull(taken[it])}\"" }
+
+    private fun restoreFor(state: Int, held: List<org.rsmod.game.inv.InvObj>) {
+        closeIdleModal()
+        with(scope) { player.ifClose() }
+        player.setQuestState(quest, state)
+        with(scope) { player.clearInv() }
+        val types = held.mapNotNull { obj -> scope.objTypes.types[obj.id]?.let { it to obj.count } }
+        if (types.isNotEmpty()) launch { for ((type, count) in types) invAdd(inv, type, count) }
+    }
+
+    /**
+     * Npcs this quest talks through (QuestAudit): QuestTalk binds for the quest, plus Talk-to ops
+     * bound from the quest's own package (quests that bind Talk-to directly, e.g. Waterfall).
+     */
+    private fun questNpcs(): List<String> {
+        val pkg = quest.definedIn + "."
+        return org.rsmod.content.quests.framework.QuestAudit.binds()
+            .filter { it.kind == org.rsmod.content.quests.framework.QuestAudit.Kind.Npc }
+            .filter { bind ->
+                bind.quest == quest.name ||
+                    (bind.site.startsWith(pkg) && bind.use.contains("Talk-to", ignoreCase = true))
+            }
+            .mapNotNull { it.name }
+            .distinct()
+    }
+
+    /**
+     * 0, every `const val` Int in 1..complete that the quest's plugin classes declare (their state
+     * constants), and the end state.
+     */
+    private fun questStates(): List<Int> {
+        val found = sortedSetOf(0, quest.complete)
+        for (script in playthrough.scripts) {
+            val classes = listOf(script.java) + script.java.declaredClasses.toList()
+            for (cls in classes) {
+                for (field in cls.declaredFields) {
+                    if (!java.lang.reflect.Modifier.isStatic(field.modifiers)) continue
+                    if (field.type != Int::class.javaPrimitiveType) continue
+                    if (!java.lang.reflect.Modifier.isFinal(field.modifiers)) continue
+                    val value = runCatching { field.isAccessible = true; field.getInt(null) }.getOrNull()
+                    if (value != null && value in 1..quest.complete) found += value
+                }
+            }
+        }
+        return found.toList()
     }
 
     /* Targets */
@@ -931,7 +1185,7 @@ class PlaythroughRunner(
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
         val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
-        val dest =
+        val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
                     flags = deps.collision,
@@ -947,7 +1201,15 @@ class PlaythroughRunner(
                     locShape = shape,
                     blockAccessFlags = blockAccess,
                 )
-            } ?: walkable.firstOrNull() ?: target
+            }
+        if (reachDest == null) {
+            log(
+                "step $stepIndex WARN",
+                "no tile around $target (${width}x$length shape=$shape angle=$angle) passes the reach " +
+                    "check (${walkable.size} walkable); standing at ${walkable.firstOrNull() ?: target}",
+            )
+        }
+        val dest = reachDest ?: walkable.firstOrNull() ?: target
         with(scope) { player.teleport(dest) }
         scope.advance()
     }
@@ -1050,6 +1312,8 @@ class PlaythroughRunner(
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
         const val WIDE_RADIUS = 96
+        /** A walked conversation longer than this is a loop. */
+        const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6

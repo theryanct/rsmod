@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.clikt)
     implementation(libs.guice)
     implementation(libs.jupiter.api)
+    implementation(libs.kotlin.coroutines.core)
     implementation(projects.api.account)
     implementation(projects.api.cache)
     implementation(projects.api.db)
