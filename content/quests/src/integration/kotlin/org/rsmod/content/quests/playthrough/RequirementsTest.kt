@@ -129,6 +129,14 @@ class RequirementsTest {
         )
 
     @Test
+    fun GameTestState.`the forsaken tower`() =
+        check(
+            ForsakenTowerPlaythroughTest::class,
+            "the forsaken tower playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND)),
+        )
+
+    @Test
     fun GameTestState.`shades of mortton`() =
         check(
             ShadesOfMorttonPlaythroughTest::class,

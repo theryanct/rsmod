@@ -1,0 +1,221 @@
+# Generated from the OSRS Wiki page "Transcript:The Forsaken Tower" by tools/quests/transcript_to_dialogue.py
+0	section	The Assembly
+0	section	Talking to Lady Lovakengj
+1	line	Councillor Unkar	...and he says that it's of the greatest urgency.
+1	line	Lady Vulcana Lovakengj	Greatest urgency? I don't like urgency. This is quite simply not on.
+1	line	Player	Hiya!
+1	line	Lady Vulcana Lovakengj	Who is this human, Councillor Unkar? What are they doing here?
+1	cond	If the player doees not have the requirements to start the quest:
+2	line	Councillor Unkar	I'm afraid I don't know.
+2	line	Lady Vulcana Lovakengj	Oh. Could you make them go away?
+2	line	Councillor Unkar	Sorry human. We're currently engaging in important official business. You'll need to come back another time.
+2	action	end
+1	cond	If the player has the requirements to start the quest:
+2	line	Councillor Unkar	This is {player}. They've been helping out in Lovakengj recently.
+2	line	Lady Vulcana Lovakengj	Well I've never heard of them. What do they want?
+2	line	Councillor Unkar	What do you want human?
+2	option	I'm looking for a quest.
+3	line	Player	I'm looking for a quest.
+3	line	Councillor Unkar	They're looking for a quest.
+3	line	Lady Vulcana Lovakengj	A quest? Well we don't have any of those lying around.
+3	line	Councillor Unkar	Well hang on. Maybe they could help us with this urgent matter.
+3	line	Lady Vulcana Lovakengj	What urgent matter?
+3	line	Councillor Unkar	The one we were just discussing. The one with the Doors of Dinh.
+3	line	Lady Vulcana Lovakengj	Ah yes, the urgent matter with the Doors of Dinh. Very clever Councillor Unkar. You put the human to work. I need a sherry.
+3	line	Lady Vulcana Lovakengj	Jorra! Bring me a sherry.
+3	line	Jorra	Yes Lady Lovakengj.
+3	line	Councillor Unkar	Human, we have a job for you.
+3	line	Player	Great. What do you need?
+3	line	Councillor Unkar	One of the finest smiths in Lovakengj, Undor, has been investigating issues with the Doors of Dinh. We've just received word that he has found the problem. However, he has requested we send assistance.
+3	line	Councillor Unkar	Could you go to him and see what help he needs? You'll find him right outside the Doors of Dinh, north of Arceuus.
+3	option	Who are you?
+4	line	Councillor Unkar	I'm Councillor Unkar, one of the members of the Kourend Council. We are responsible for running the entire Kingdom of Great Kourend.
+4	line	Player	What brings you to Lovakengj then?
+4	line	Councillor Unkar	It's important for the Council to maintain a good relationship with the rulers of the five cities. Although it is the Council that rules, we can only do so with their support.
+4	line	Councillor Unkar	I'm here to help Lady Lovakengj out and to make sure she has everything she needs to rule effectively.
+4	action	other
+3	option	What are the Doors of Dinh?
+4	line	Player	What are the Doors of Dinh?
+4	line	Councillor Unkar	They are a great set of doors built by a legendary smith, Dinh, in the early days of Kourend. They were created to imprison a deadly beast known as the Wintertodt.
+4	line	Councillor Unkar	Unfortunately, although the Doors kept the beast contained for over a thousand years, they've recently started to fail. The master smith, Undor, was sent to investigate.
+4	action	other
+3	option	I'll get going.
+4	line	Player	I'll get going.
+4	action	end
+2	option	Nothing.
+3	line	Player	Nothing.
+3	line	Councillor Unkar	They don't want anything.
+3	line	Lady Vulcana Lovakengj	Oh. Could you make them go away then?
+3	line	Councillor Unkar	Sorry human. We're currently engaging in important official business. If you don't have anything of importance to say, you'll need to come back another time.
+3	action	end
+0	section	Talking to Councillor Unkar again
+1	line	Councillor Unkar	Human, we have given you a job to do. What else do you need?
+1	line	Player	What do you need me to do again?
+1	line	Councillor Unkar	Go and speak to Undor and see what he has discovered. You'll find him outside the Doors of Dinh, north of Arceuus.
+1	option	Who are you?
+2	action	above
+1	option	What are the Doors of Dinh?
+2	action	above
+1	option	I'll get going.
+2	action	above
+0	section	The Quest for the Hammer
+0	section	Talking to Undor before talking to Ignisia
+1	line	Player	Hello.
+1	line	Undor	Well hello there [laddie/lassie].
+1	line	Player	I've been sent to help you.
+1	line	Undor	I just need to finish this little job. I'll be with you in a minute. While you're waiting, why not talk to that fiery lass? She'll fill you in on the situation here.
+1	action	end
+0	section	Talking to Undor after talking to Ignisia
+1	line	Undor	Hello there [laddie/lass].
+1	select	Select an Option
+1	option	Tell me about the Wintertodt.
+1	option	Tell me about the Doors of Dinh.
+1	option	Tell me about yourself.
+1	option	I've been sent to help you.
+2	line	Player	I've been sent to help you.
+2	line	Undor	Have you now [laddie/lassie]? I was wondering when they'd send someone.
+2	line	Player	Well here I am. What do you need?
+2	line	Undor	They all kept saying that the Doors were failing and I kept telling them that was rubbish. Did they listen? Of course they didn't.
+2	line	Player	So the doors aren't failing?
+2	line	Undor	Of course not! They were made by Dinh himself, the finest smith this world has ever seen. His work doesn't just fail!
+2	line	Player	But if the Doors aren't failing, what's the issue?
+2	line	Undor	Sabotage!
+2	line	Player	Sabotage? That doesn't sound good.
+2	line	Undor	You're right with that one [laddie/lassie]. Someone or something has made a small hole in the Doors.
+2	line	Undor	It's not much, but it's enough for that Wintertodt to be able to draw some power into the prison. Probably why them fiery lot have had so much trouble recently.
+2	line	Player	So what do we do?
+2	line	Undor	Repair the damage of course [laddie/lassie]. Now I should be able to fix the issue no problem. The only thing I'm missing is the right tools. That's where you come in.
+2	line	Player	What tools do you need?
+2	line	Undor	I require a hammer!
+2	line	Player	A hammer? Are you seriously telling me that you don't own a hammer?
+2	line	Undor	What does it look like I'm holding you spoon?! I don't just need any hammer. I need the legendary hammer used by Dinh himself! It's the only tool capable of working this metal.
+2	line	Player	Ahh, I see. So where do I find this hammer?
+2	line	Undor	Back in his prime, Dinh built a great tower. It was known as Dinh's Redoubt and it's where he created all of his finest inventions.
+2	line	Undor	After Dinh died, some poncey mage thought they'd go and defile his tower. The place has been off limits ever since.
+2	line	Undor	Now I don't know for sure, but I reckon that Dinh's Hammer might still be there.
+2	line	Player	Well there's only one way to find out. Where do I find this tower?
+2	line	Undor	The Forsaken Tower, as it's now known, can be found west of Lovakengj.
+2	line	Player	Great, I'll be back once I've found that hammer.
+2	action	end
+1	option	Goodbye.
+0	section	Talking to Undor again
+1	line	Undor	Hello there [laddie/lassie].
+1	option	Tell me about the Wintertodt.
+1	option	Tell me about the Doors of Dinh.
+1	option	Tell me about yourself.
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Undor	Have you got Dinh's Hammer yet [laddie/lassie]?
+2	line	Player	Not yet. Where should I be looking?
+2	line	Undor	I reckon it's somewhere in Dinh's Redoubt, or The Forsaken Tower, as it's now known. You'll find it west of Lovakengj.
+2	action	end
+1	option	Goodbye.
+0	section	The Forsaken Tower
+0	section	Inspecting the display case
+1	box	The display case is sealed. It contains an old ornate hammer made of some strange metal. There's a strange panel beneath the display case with some symbols on it.
+1	action	end
+0	section	Finding the generator crank
+1	box	There is an old generator crank in the crate. You take it.
+1	action	end
+0	section	Inspecting the steam generator
+1	box	It's an old steam generator. There's some fuel already in it but it needs cranking up to start it. However, the crank is missing.
+1	box	You have a crank that can start the generator.
+1	option	Start the generator.
+2	box	You use the crank to start up the generator.
+2	action	end
+1	option	Leave it alone.
+2	action	end
+0	section	Inspecting the power grid
+1	box	It's an old power grid. It's receiving power, but it is not aligned.
+1	select	Align the power grid?
+1	option	Yes.
+2	box	You successfully align the power grid.
+2	action	end
+1	option	No.
+2	action	end
+0	section	Searching the cupboard
+1	box	There's some coolant jugs in the cupboard.
+1	option	Take a 5-gallon jug.
+2	box	You take a 5-gallon jug from the cupboard.
+2	action	end
+1	option	Take an 8-gallon jug.
+2	box	You take an 8-gallon jug from the cupboard.
+2	action	end
+1	option	Take both.
+2	box	You take a 5-gallon jug and an 8-gallon jug from the cupboard.
+2	action	end
+1	option	Leave them.
+2	action	end
+0	section	Inspecting the refinery
+1	box	It's an old chemical refinery. It still seems to be in working order.
+1	select	Activate the refinery?
+1	option	Yes.
+2	box	You attempt to activate the refinery but nothing happens. A warning on the control panel reads 'Foreign objects detected, refinery must be cleansed.
+2	select	Cleanse the refinery?
+2	option	Yes.
+3	box	You pour the fluid into the refinery. The warning on the control panel disappears.
+3	action	end
+2	option	No.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Taking Dinh's hammer
+1	box	The display case contains an old ornate hammer made of some strange metal. You take it.
+1	action	end
+0	section	Finishing up
+0	section	Returning to Undor
+1	line	Undor	Hello there [laddie/lassie].
+1	option	Tell me about the Wintertodt.
+1	option	Tell me about the Doors of Dinh.
+1	option	Tell me about yourself.
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Undor	Have you got Dinh's Hammer yet [laddie/lassie]?
+2	line	Player	I have!
+2	line	Undor	Well hand it over then.
+2	select	Give Dinh's Hammer to Undor?
+2	option	Yes.
+3	box	You give Dinh's Hammer to Undor.
+3	line	Undor	Look at it! Such a work of art. Dinh never fails to impress. Now that I have this, it shouldn't take me long to fix the Doors.
+3	line	Player	Does this mean the Wintertodt won't be a threat anymore?
+3	line	Undor	That should be the case in the long run. I suspect it will take a long time though. The Doors were damaged for a while and the Wintertodt will have gained a lot of power.
+3	line	Undor	I reckon that magic lot will have to do their fiery tricks for a bit longer before everything is back to normal.
+3	line	Undor	Anyway, I'll get to work fixing the Doors. You should head back to Lady Lovakengj and let her know that the problem has been solved.
+3	action	end
+2	option	No.
+3	line	Player	No.
+3	line	Undor	Why are you wasting my time?!
+3	action	end
+1	option	Goodbye.
+0	section	Talking to Undor again
+1	line	Undor	Hello there [laddie/lassie].
+1	option	Tell me about the Wintertodt.
+1	option	Tell me about the Doors of Dinh.
+1	option	Tell me about yourself.
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Undor	Now that I have Dinh's Hammer, it shouldn't take me long to fix the Doors. You should head back to Lady Lovakengj and let her know.
+2	action	end
+1	option	Goodbye.
+0	section	Returning to Lady Lovakengj
+1	line	Lady Vulcana Lovakengj	The human seems a bit lost Councillor. Could you help them please.
+1	line	Player	But I've done what you asked!
+1	line	Lady Vulcana Lovakengj	Oh. What did I ask?
+1	line	Councillor Unkar	We asked them to go and see what help Undor needed at the Doors of Dinh.
+1	line	Lady Vulcana Lovakengj	That we did Councillor. Quite right. And what was it that Undor needed?
+1	line	Player	Undor had found some damage caused to the Doors of Dinh. He suspected someone had sabotaged them. He asked me to fetch him Dinh's Hammer so that he could fix the Doors.
+1	line	Lady Vulcana Lovakengj	And?
+1	line	Player	I found the hammer and gave it to Undor. He should be fixing the Doors as we speak.
+1	line	Councillor Unkar	Well this is excellent news. With the Doors fixed, the Wintertodt poses a far smaller threat to Kourend. Well done.
+1	line	Lady Vulcana Lovakengj	Yes, yes, wonderful stuff. I think I'll have a sherry to celebrate.
+1	line	Lady Vulcana Lovakengj	Jorra! Bring me a sherry.
+1	line	Jorra	Yes Lady Lovakengj.
+1	line	Lady Vulcana Lovakengj	...
+1	line	Lady Vulcana Lovakengj	Councillor, why is the human still here?
+1	line	Councillor Unkar	I think they want a reward, Lady Lovakengj.
+1	line	Lady Vulcana Lovakengj	A reward?
+1	line	Councillor Unkar	Yes, Lady Lovakengj.
+1	line	Lady Vulcana Lovakengj	Oh.
+1	line	Lady Vulcana Lovakengj	Well here you go, have this then.
+1	line	Lady Vulcana Lovakengj	Oh. The human is still here.
+1	action	(Non-quest dialogue.)

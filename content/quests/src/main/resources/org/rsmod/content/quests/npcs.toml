@@ -3076,3 +3076,24 @@ coords = '1_24_59_40_44'
 [[spawn]]
 npc = 'trobin_arceuus'
 coords = '1_24_59_40_44'
+# The Forsaken Tower: the Lovakengj Assembly (multinpc bases; Vulcana and Unkar share the Wiki pin
+# 1483,3748, so Unkar stands a tile east) and the Wintertodt Camp (Undor's pin is on his anvil).
+[[spawn]]
+npc = 'vulcana_lovakengj'
+coords = '0_23_58_11_36'
+
+[[spawn]]
+npc = 'councillor_unkar'
+coords = '0_23_58_12_36'
+
+[[spawn]]
+npc = 'lovakengj_assistant'
+coords = '0_23_58_14_37'
+
+[[spawn]]
+npc = 'wint_master_smith'
+coords = '0_25_61_25_38'
+
+[[spawn]]
+npc = 'wint_master_pyromancer'
+coords = '0_25_61_34_45'
