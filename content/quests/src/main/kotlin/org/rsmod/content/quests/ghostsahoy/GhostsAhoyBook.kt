@@ -445,7 +445,8 @@ constructor(
         val COLOURS = listOf("white", "red", "blue", "yellow", "orange", "green", "purple")
 
         val OFFICE_CHEST = CoordGrid(3619, 3545, 1)
-        val ISLAND_CHEST = CoordGrid(3606, 3564, 1)
+        /** The map holds the rock island's chest on level 0 (it was keyed on level 1: no scrap). */
+        val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
         val LOBSTER_CHEST = CoordGrid(3618, 3542, 0)
         val ROCKS_SIDE = CoordGrid(3605, 3549, 1)
         val DECK_SIDE = CoordGrid(3605, 3545, 1)

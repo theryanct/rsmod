@@ -432,7 +432,7 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Getting a bloated toad")
-        invReplace(inv, charged, 1, BcObjs.bellowsAfter.getValue(charged))
+        invReplace(inv, charged, 1, BcObjs.bellowsAfter(charged))
         npcRepo.del(toad, TOAD_RESPAWN)
         mes("You manage to catch the toad and inflate it with the swamp gas.")
         invAdd(inv, BcObjs.bloated_toad)
@@ -669,8 +669,17 @@ internal object BcObjs : ObjReferences() {
     private val bellows1 = find("filled_ogre_bellow1")
     val bellows = listOf(empty_bellows, bellows1, bellows2, full_bellows)
     val chargedBellows = listOf(bellows1, bellows2, full_bellows)
-    val bellowsAfter: Map<ObjType, ObjType> =
-        mapOf(full_bellows to bellows2, bellows2 to bellows1, bellows1 to empty_bellows)
+    /**
+     * The bellows one charge emptier. Not a map built at load: ObjType refs hash by their
+     * resolved id, so a map filled before the refs resolve misses every key (the inflate threw
+     * NoSuchElementException and no toad was caught).
+     */
+    fun bellowsAfter(charged: ObjType): ObjType =
+        when {
+            charged == full_bellows -> bellows2
+            charged == bellows2 -> bellows1
+            else -> empty_bellows
+        }
     val ogreBows = listOf(ogre_bow, find("zogre_bow"))
     val coins = find("coins")
     val chisel = find("chisel")

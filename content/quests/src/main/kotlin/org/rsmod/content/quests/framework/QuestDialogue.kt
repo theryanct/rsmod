@@ -99,6 +99,7 @@ public class QuestDialogue private constructor(private val sections: Map<String,
                 if (parent != null) parent.children += node else list += node
                 stack.addLast(depth to node)
             }
+            for (nodes in sections.values) hoistSelectOptions(nodes)
             for (nodes in sections.values) foldStrays(nodes)
             val dialogue = QuestDialogue(sections)
             fun own(nodes: List<Node>) {
@@ -109,6 +110,25 @@ public class QuestDialogue private constructor(private val sections: Map<String,
             }
             for (nodes in sections.values) own(nodes)
             return dialogue
+        }
+
+        /**
+         * Some Wiki transcripts indent a menu's options one level under its `tselect` (The
+         * Fremennik Trials: Brundt's "Start The Fremennik Trials quest?"). Parsed as the select's
+         * children, those options were never offered and the menu was skipped. They are moved up
+         * to follow the select, as the usual same-depth layout has them.
+         */
+        private fun hoistSelectOptions(nodes: MutableList<Node>) {
+            var i = 0
+            while (i < nodes.size) {
+                val node = nodes[i]
+                if (node is Node.Select && node.children.isNotEmpty() && node.children.all { it is Node.Option }) {
+                    nodes.addAll(i + 1, node.children)
+                    node.children.clear()
+                }
+                i++
+            }
+            for (node in nodes) hoistSelectOptions(node.children)
         }
 
         /**

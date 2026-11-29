@@ -112,7 +112,7 @@ constructor(
                 }
             }
         }
-        for (mage in TeNpcs.mages) {
+        for (mage in TeNpcs.mages + TeNpcs.varrock_mage + TeNpcs.varrock_mage_base) {
             onOpNpcU(mage, TeObjs.amulet) { talkMage(it.npc) }
             onOpNpcU(mage, TeObjs.tea) { talkMage(it.npc) }
         }
@@ -473,6 +473,13 @@ internal object TeNpcs : NpcReferences() {
     val persten_alkharid = find("tote_persten_alkharid_child")
     val persten_tower = find("tote_persten_tower_child")
     val mages = listOf(find("rcu_zammy_mage1a"), find("rcu_zammy_mage1b"))
+    /**
+     * The Varrock mage (`rcu_zammy_mage1_edge` base shows this): the Wiki's amulet and tea are used
+     * on him. His Talk-to is Enter the Abyss's forwardBase to [mages]; only the item uses bind here.
+     */
+    val varrock_mage = find("rcu_zammy_mage1_edgeb")
+    /** The spawned base of [varrock_mage] (item uses are bound on both ids). */
+    val varrock_mage_base = find("rcu_zammy_mage1_edge")
     val tea_seller = find("tea_seller")
     val dark_mage = find("rcu_zammy_mage2")
     val sedridors = listOf(find("head_wizard_1op"), find("head_wizard_2op"))
