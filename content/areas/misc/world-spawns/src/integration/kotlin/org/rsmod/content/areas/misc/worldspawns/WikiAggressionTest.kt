@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.hit.plugin.hit_queues
@@ -40,7 +42,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class WikiAggressionTest {
     @Test
     fun GameTestState.`level 64 wolf walks up to a level 40 player and hits`() =
-        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
+        runGameTest(*COMBAT_SCRIPTS) {
             val wolf = aggressiveType("wolf")
             assertTrue(wolf.vislevel * 2 >= 40, "wolf level ${wolf.vislevel}")
             val npc = huntSetup(wolf, CoordGrid(2465, 3272), gap = 3, playerLevel = 40)
@@ -51,7 +53,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 92 greater demon walks up to a level 45 player and hits`() =
-        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
+        runGameTest(*COMBAT_SCRIPTS) {
             val demon = aggressiveType("greater_demon")
             assertTrue(demon.vislevel in 80..120, "greater demon level ${demon.vislevel}")
             val npc = huntSetup(demon, CoordGrid(2445, 3272), gap = 3, playerLevel = 45)
@@ -60,7 +62,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 25 wolf hits a player at exactly twice its level`() =
-        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
+        runGameTest(*COMBAT_SCRIPTS) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
             val npc =
@@ -70,7 +72,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`level 25 wolf ignores a player over twice its level`() =
-        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
+        runGameTest(*COMBAT_SCRIPTS) {
             val wolf = aggressiveType("pack_wolf_whiter")
             assertTrue(wolf.vislevel in 1..62, "pack wolf level ${wolf.vislevel}")
             // One over 2x: left alone (no tolerance timer; the 2x rule alone).
@@ -84,7 +86,7 @@ class WikiAggressionTest {
 
     @Test
     fun GameTestState.`aggressive dark wizard casts at a level 30 player from range`() =
-        runGameTest(NVP_COMBAT, PlayerHitScript::class, HitRecorder::class) {
+        runGameTest(*COMBAT_SCRIPTS) {
             val wizard = aggressiveType("bearded_dark_wizard")
             assertTrue(wizard.vislevel * 2 >= 30, "dark wizard level ${wizard.vislevel}")
             assertTrue(wizard.attackRange > 1, "dark wizard attack range ${wizard.attackRange}")
@@ -179,6 +181,16 @@ class WikiAggressionTest {
         val NVP_COMBAT =
             Class.forName("org.rsmod.api.combat.scripts.NvPCombatScript").kotlin
                 as kotlin.reflect.KClass<out PluginScript>
+
+        /** NvP combat (+ the weapon style/type tables its accuracy rolls read), hits, recorder. */
+        val COMBAT_SCRIPTS =
+            arrayOf(
+                NVP_COMBAT,
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                PlayerHitScript::class,
+                HitRecorder::class,
+            )
 
         val hits = mutableListOf<NpcAttackHitEvent>()
         val wanderBefore = HashMap<Int, Int>()
