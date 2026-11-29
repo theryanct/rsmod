@@ -82,7 +82,7 @@ class ThroneOfMiscellaniaPlaythroughTest {
                 give("gold_ring")
                 useOnNpc("gold_ring", "misc_prince_brand", closeAt = CloseAt.AfterPages(0))
                 expectCarrying("gold_ring")
-                useOnNpc("gold_ring", "misc_prince_brand", options = listOf("Yes", "Yes"))
+                useOnNpc("gold_ring", "misc_prince_brand", options = listOf("Yes"))
                 expectNotCarrying("gold_ring")
                 toGoodAnthem()
                 // Sigrid's treaty for the good anthem: closed after one page, then talked to again.
@@ -173,7 +173,7 @@ class ThroneOfMiscellaniaPlaythroughTest {
         // Blow Kiss (emote button), then the ring: he agrees to marry you.
         setVarbit("misc_s3_emote", 1)
         give("gold_ring")
-        useOnNpc("gold_ring", "misc_prince_brand", options = listOf("Yes", "Yes"))
+        useOnNpc("gold_ring", "misc_prince_brand", options = listOf("Yes"))
         expectNotCarrying("gold_ring")
         // Trusted: "How fares the kingdom?" / engaged: "Have you convinced my father yet?"
         talk("misc_prince_brand", options = listOf("Not yet, dear"))

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
@@ -24,8 +25,9 @@ import org.rsmod.map.CoordGrid
  *
  * - The runner keeps one npc per sym name and teleports the player next to it, but Daero and
  *   Waydar each stand in two places (above ground and in the hangar / Crash Island). The first
- *   copy is removed with `kill` (NpcDeathScript; the quest's kill handler ignores them) so the
- *   next talk spawns the second at its own world spawn.
+ *   copy is removed with `kill` (NpcHitScript applies the hit, NpcDeathScript removes the npc;
+ *   the quest's kill handler ignores them) so the next talk spawns the second at its own world
+ *   spawn.
  * - The sliding puzzle is taken as solved by the quest (one Operate), the bananas are given
  *   (gathering isn't tested), and fights aren't simulated (`npcKilled`).
  * - The quest code wants Awowogei's request before the minder hands over a monkey, so the zoo
@@ -38,7 +40,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i playthrough`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -58,7 +60,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the banana hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -86,7 +88,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
                 requirements()
                 start()
                 toAtoll()

@@ -335,7 +335,7 @@ class UndergroundPassPlaythroughTest {
         /** World spawns (npcs.toml: `kinglathas`, `caveguide1`-`5`, the pass npcs). */
         val LATHAS = coords("1_40_51_18_30")
         val KOFTIK_OUTSIDE = coords("0_38_51_4_51")
-        val KOFTIK_BRIDGE = coords("0_38_151_17_51")
+        val KOFTIK_BRIDGE = coords("0_38_151_17_52")
         val KOFTIK_GRID = coords("0_38_151_52_14")
         val KOFTIK_MAZE = coords("0_37_150_54_7")
         val KOFTIK_LAIR = coords("1_33_73_59_53")
