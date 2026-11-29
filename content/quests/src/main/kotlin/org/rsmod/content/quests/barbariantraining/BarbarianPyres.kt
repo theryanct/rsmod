@@ -3,6 +3,7 @@ package org.rsmod.content.quests.barbariantraining
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -16,6 +17,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -64,6 +66,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val gameRandom: GameRandom,
 ) : PluginScript() {
     /** Pyre sites in use (one boat at a time per site). */
     private val busy = HashSet<CoordGrid>()
@@ -79,6 +82,19 @@ constructor(
         for (bones in listOf(PyreObjs.chewed_bones, PyreObjs.mangled_bones)) {
             onOpLocU(PyreLocs.site, bones) { construct(it.loc, null) }
         }
+        onEvent<NpcKilledEvent> { ferociousKilled(this) }
+    }
+
+    /**
+     * The ferocious spirit is pyre-spawned (not in the spawn files the drop-table generator reads),
+     * so its Wiki drop table is rolled here: one main-table roll onto the floor for the killer.
+     */
+    private fun ferociousKilled(event: NpcKilledEvent) {
+        if (event.npc.type.id != PyreNpcs.ferocious.id) return
+        ferocious.remove(event.hero.uid.packed)
+        val drop = FerociousDrops.roll(gameRandom) ?: return
+        val count = gameRandom.of(drop.min, drop.max)
+        objRepo.add(drop.obj, event.npc.coords, FLOOR_TICKS, event.hero, count)
     }
 
     private suspend fun ProtectedAccess.construct(site: BoundLocInfo, used: PyreLogs.Log?) {
@@ -230,6 +246,7 @@ constructor(
         const val FEROCIOUS_TICKS = 300
         /** Wiki (Mod Ash): at most 200 stored bonus bones. */
         const val MAX_BONUS_BONES = 200
+        const val FLOOR_TICKS = 200
     }
 }
 
@@ -304,6 +321,55 @@ internal object PyreRewards : ObjReferences() {
 
     private const val HELM_RATE = 256
     private const val TABLE_WEIGHT = 128
+}
+
+/**
+ * Wiki "Ferocious barbarian spirit" drops (128ths). Not rolled (authored gap): its herb and gem
+ * drop-table slots (18/128 with nothing) and the elite clue step's casket.
+ */
+internal object FerociousDrops : ObjReferences() {
+    private val table: List<PyreRewards.Reward> =
+        listOf(
+            PyreRewards.Reward(find("mithril_mace"), 1, 1, 5),
+            PyreRewards.Reward(find("adamant_mace"), 1, 1, 4),
+            PyreRewards.Reward(find("rune_mace"), 1, 1, 1),
+            PyreRewards.Reward(find("brut_mithril_spear"), 1, 1, 2),
+            PyreRewards.Reward(find("adamant_knife"), 20, 20, 4),
+            PyreRewards.Reward(find("adamant_dart_p"), 20, 20, 4),
+            PyreRewards.Reward(find("rune_arrow"), 10, 10, 4),
+            PyreRewards.Reward(find("xbows_crossbow_bolts_runite"), 10, 10, 4),
+            PyreRewards.Reward(find("deathrune"), 5, 9, 8),
+            PyreRewards.Reward(find("ranarr_seed"), 1, 1, 5),
+            PyreRewards.Reward(find("brutal_1doseprayerrestore"), 1, 1, 16),
+            PyreRewards.Reward(find("brutal_2doseprayerrestore"), 1, 1, 8),
+            PyreRewards.Reward(find("brutal_1dose2strength"), 1, 1, 2),
+            PyreRewards.Reward(find("brutal_2dose2strength"), 1, 1, 2),
+            PyreRewards.Reward(find("brutal_1dose2attack"), 1, 1, 2),
+            PyreRewards.Reward(find("brutal_2dose2attack"), 1, 1, 3),
+            PyreRewards.Reward(find("brutal_1dose2defense"), 1, 1, 2),
+            PyreRewards.Reward(find("brutal_2dose2defense"), 1, 1, 3),
+            PyreRewards.Reward(find("brutal_1dose1antidragon"), 1, 1, 4),
+            PyreRewards.Reward(find("brutal_2dose1antidragon"), 1, 1, 4),
+            PyreRewards.Reward(find("brutal_2dose2antipoison"), 1, 1, 1),
+            PyreRewards.Reward(find("brutal_2dosefisherspotion"), 1, 1, 1),
+            PyreRewards.Reward(find("yew_logs"), 3, 3, 2),
+            PyreRewards.Reward(find("cert_steel_bar"), 2, 2, 2),
+            PyreRewards.Reward(find("cert_mithril_bar"), 2, 2, 2),
+            PyreRewards.Reward(find("cert_adamantite_bar"), 1, 1, 1),
+            PyreRewards.Reward(find("cert_runite_bar"), 1, 1, 1),
+            PyreRewards.Reward(find("cert_big_bones"), 10, 10, 7),
+            PyreRewards.Reward(find("shark"), 3, 3, 6),
+        )
+
+    /** One roll; `null` for the empty remainder. */
+    fun roll(random: GameRandom): PyreRewards.Reward? {
+        var pick = random.of(0, 127)
+        for (drop in table) {
+            pick -= drop.weight
+            if (pick < 0) return drop
+        }
+        return null
+    }
 }
 
 internal object PyreObjs : ObjReferences() {

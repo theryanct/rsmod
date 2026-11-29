@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.barbariantraining.BarbarianCavern
 import org.rsmod.content.quests.barbariantraining.BarbarianPyres
 import org.rsmod.content.quests.barbariantraining.BarbarianTraining
 import org.rsmod.content.quests.barbariantraining.BarbarianTraining.Companion.BARBARIAN_TRAINING
@@ -207,12 +208,27 @@ class BarbarianTrainingPlaythroughTest {
             }
         )
 
+    /** A cavern skeleton can be rummaged (the outcome is random; the run must settle). */
+    @Test
+    fun GameTestState.`rummage a cavern skeleton`() =
+        runPlaythrough(
+            playthrough(BARBARIAN_TRAINING, *SCRIPTS) {
+                setLevel("hitpoints", 99)
+                locOp("brut_skel_floor1", "Rummage", near = SKELETON, radius = 3)
+                expectState(0)
+            }
+        )
+
     private companion object {
+        /** Wiki "Skeleton (Ancient Cavern)": 1757,5353. */
+        val SKELETON = CoordGrid(1757, 5353, 0)
+
         val SCRIPTS =
             arrayOf(
                 BarbarianTraining::class,
                 BarbarianPyres::class,
                 BarbarianWhirlpool::class,
+                BarbarianCavern::class,
                 Firemaking::class,
                 BoneBurying::class,
             )
