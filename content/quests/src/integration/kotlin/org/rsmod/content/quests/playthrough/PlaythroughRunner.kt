@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import java.lang.AssertionError
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
@@ -7,11 +8,13 @@ import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -92,6 +95,10 @@ class PlaythroughRunner(
         when (step) {
             is PlaythroughStep.Give -> give(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
+            is PlaythroughStep.Interrupt -> interrupt(step)
+            is PlaythroughStep.SetVarbit -> setVarbit(step)
+            is PlaythroughStep.ForceState -> forceState(step.state)
+            is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
@@ -101,6 +108,8 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
+            is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
+            is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
         }
     }
 
@@ -112,6 +121,31 @@ class PlaythroughRunner(
         launch { invAdd(inv, type, step.count) }
         val held = player.inv.count(type)
         if (held < step.count) fail("could not add ${step.count} x ${step.obj} (holding $held)")
+    }
+
+    private fun setVarbit(step: PlaythroughStep.SetVarbit) {
+        val id = PlaythroughNames.varbit(step.varbit)
+        val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
+        VarPlayerIntMapSetter.set(player, type, step.value)
+        val actual = player.vars[type]
+        if (actual != step.value) {
+            fail("varbit ${step.varbit} reads $actual after setting it to ${step.value}")
+        }
+    }
+
+    private fun setLevel(step: PlaythroughStep.SetLevel) {
+        val id = PlaythroughNames.stat(step.stat)
+        val type = deps.statTypes.types[id] ?: fail("no stat type '${step.stat}'")
+        with(scope) {
+            player.setBaseLevel(type, step.level)
+            player.setCurrentLevel(type, step.level)
+        }
+    }
+
+    private fun forceState(state: Int) {
+        closeIdleModal()
+        player.setQuestState(quest, state)
+        if (state() != state) fail("the quest state reads ${state()} after forcing $state")
     }
 
     private fun expectState(expected: Int) {
@@ -143,19 +177,45 @@ class PlaythroughRunner(
         }
     }
 
+    private fun expectVarbit(step: PlaythroughStep.ExpectVarbit) {
+        val id = PlaythroughNames.varbit(step.varbit)
+        val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
+        val actual = player.vars[type]
+        if (actual != step.value) {
+            fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
+        }
+    }
+
+    private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
+        val held = player.inv.count(objType(step.obj))
+        if (held > 0) fail("expected not to carry ${step.obj}, carrying $held; ${invSummary()}")
+    }
+
     /* Actions */
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val npc = npcFor(step.npc, step.at)
+        val diagnosis = clickNpc(npc, step.op)
+        drive(step.options, step.expectDialogue) { diagnosis }
+    }
+
+    private fun interrupt(step: PlaythroughStep.Interrupt) {
+        val npc = npcFor(step.npc, step.at)
+        val diagnosis = clickNpc(npc, step.op)
+        drive(step.options, expectDialogue = true, closeAfter = step.closeAfter) { diagnosis }
+    }
+
+    /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
+    private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
-        val slot = shown.op.indexOfFirst { it.equals(step.op, ignoreCase = true) } + 1
+        val slot = shown.op.indexOfFirst { it.equals(op, ignoreCase = true) } + 1
         if (slot !in 1..5) {
             fail(
-                "${describe(npc)} has no '${step.op}' op (ops=${shown.op.toList()}); " +
+                "${describe(npc)} has no '$op' op (ops=${shown.op.toList()}); " +
                     "the click is not offered"
             )
         }
-        val diagnosis = npcDiagnosis(npc, slot, step.op)
+        val diagnosis = npcDiagnosis(npc, slot, op)
         beginAction()
         with(scope) {
             when (slot) {
@@ -166,7 +226,7 @@ class PlaythroughRunner(
                 else -> player.opNpc5(npc)
             }
         }
-        drive(step.options, step.expectDialogue) { diagnosis }
+        return diagnosis
     }
 
     private fun locOp(step: PlaythroughStep.LocOp) {
@@ -267,6 +327,8 @@ class PlaythroughRunner(
     private fun kill(step: PlaythroughStep.Kill) {
         val npc = npcFor(step.npc, step.at)
         beginAction()
+        // Credit the player as the combat manager does, so the death has a hero (NpcKilledEvent).
+        npc.heroPoints(player, KILL_DAMAGE)
         with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }
         repeat(KILL_TICKS) {
             scope.advance()
@@ -286,8 +348,15 @@ class PlaythroughRunner(
     /**
      * Advances one tick at a time (outgoing messages only live for one tick), continuing each
      * dialogue page and answering each menu with the next of [options], until the player is idle.
+     * With [closeAfter], the dialogue is closed (as the client's close button does) once that many
+     * pages have been answered; it must not reopen, and the player must settle.
      */
-    private fun drive(options: List<String>, expectDialogue: Boolean, diagnosis: () -> String) {
+    private fun drive(
+        options: List<String>,
+        expectDialogue: Boolean,
+        closeAfter: Int? = null,
+        diagnosis: () -> String,
+    ) {
         val pending = ArrayDeque(options)
         val seen = ArrayList<String>()
         var sawDialogue = false
@@ -295,6 +364,8 @@ class PlaythroughRunner(
         var idleTicks = 0
         var stuckTicks = 0
         var settled = false
+        var pages = 0
+        var closed = false
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
@@ -319,6 +390,18 @@ class PlaythroughRunner(
             }
             idleTicks = 0
             sawDialogue = true
+            if (closed) {
+                fail(
+                    "dialogue '${dialogue.name}' reopened after the close; last lines: " +
+                        "${seen.takeLast(LINES_SHOWN)}"
+                )
+            }
+            if (closeAfter != null && pages >= closeAfter) {
+                log("step $stepIndex close", "closed '${dialogue.name}' after $pages page(s)")
+                with(scope) { player.ifClose() }
+                closed = true
+                continue
+            }
             stuckTicks = if (texts.isNotEmpty() || menu != null) 0 else stuckTicks + 1
             if (stuckTicks > STUCK_TICKS) {
                 fail(
@@ -326,6 +409,7 @@ class PlaythroughRunner(
                         "last lines: ${seen.takeLast(LINES_SHOWN)}"
                 )
             }
+            pages++
             if (!dialogue.menu) {
                 resume(dialogue.button, dialogue.sub)
                 continue
@@ -356,7 +440,13 @@ class PlaythroughRunner(
                 "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}"
             )
         }
-        if (pending.isNotEmpty()) {
+        if (closeAfter != null && !closed) {
+            fail(
+                "the dialogue ended after $pages page(s), before the close after $closeAfter; " +
+                    "lines seen: ${seen.takeLast(LINES_SHOWN)}"
+            )
+        }
+        if (pending.isNotEmpty() && !closed) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
         }
     }

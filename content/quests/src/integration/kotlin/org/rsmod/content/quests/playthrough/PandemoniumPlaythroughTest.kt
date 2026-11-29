@@ -1,0 +1,93 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.pandemonium.Pandemonium
+import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
+
+/**
+ * Pandemonium, one step per OSRS Wiki Quick guide step, from Will and Anne to Junior Jim's
+ * captain's log. The spawns are the multinpc parents in `npcs.toml`; the quest binds their
+ * Talk-to children.
+ *
+ * Will and Anne's ship is a heading menu here: six legs south (25 tiles each) reach the wreck from
+ * Port Sarim. Wind gusts are random but only relabel the menu's last option, so the headings stay
+ * the same. Not driven: the cargo courier (raft voyages and the ledger tables belong to the Sailing
+ * module's `PortTasks`, not loaded here) and Steve's Old Grog finale after it.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class PandemoniumPlaythroughTest {
+    @Test
+    fun GameTestState.`pandemonium playthrough`() =
+        runPlaythrough(
+            playthrough(PANDEMONIUM, Pandemonium::class) {
+                // Salvaging: Will (or Anne) on the Port Sarim docks. One conversation covers the
+                // job, the voyage south, the salvaging hook, the swim ashore and Steve's greeting.
+                talk(
+                    "sailing_intro_will_sarim",
+                    at = WILL,
+                    options =
+                        listOf("Yes.", "I guess I'm ready...") +
+                            List(LEGS_SOUTH) { "Head south." } +
+                            "Deploy the salvaging hook.",
+                )
+                expectState(18)
+                expectCarrying("sailing_intro_cup")
+                // Facilities: Ribs, then Steve about Will and Anne.
+                talk("sailing_intro_ribs", at = RIBS, options = listOf("No, tell me about him."))
+                expectState(20)
+                talk(
+                    "steve_beanie",
+                    at = STEVE,
+                    options =
+                        listOf(
+                            "About Will and Anne...",
+                            "Do you have any idea where Will and Anne might have gone?",
+                        ),
+                )
+                expectState(24)
+                // Interruption: close Junior Jim's chat before the cup changes hands. The cup stays
+                // and the re-talk trades it.
+                talkAndClose("junior_jim", closeAfter = 3, at = JIM)
+                expectState(24)
+                expectCarrying("sailing_intro_cup")
+                talk("junior_jim")
+                expectState(28)
+                expectNotCarrying("sailing_intro_cup")
+                // The shipyard: a hammer and a saw (given: the crates' op labels aren't known
+                // here), then build the cargo hold from the gangplank.
+                give("hammer")
+                give("poh_saw")
+                talk("junior_jim_shipyard", at = JIM_SHIPYARD)
+                expectState(28)
+                locOp("sailing_gangplank_shipyard", "Board", near = JIM_SHIPYARD, radius = 16)
+                expectState(30)
+                // Jim takes you back to the Pandemonium and hands over the captain's log.
+                talk("junior_jim_shipyard")
+                expectState(34)
+                expectCarrying("sailing_log_initial")
+            }
+        )
+
+    /** Declining Will's start prompt leaves the quest unstarted. */
+    @Test
+    fun GameTestState.`pandemonium declined start`() =
+        runPlaythrough(
+            playthrough(PANDEMONIUM, Pandemonium::class) {
+                talk("sailing_intro_will_sarim", at = WILL, options = listOf("No."))
+                expectState(0)
+            }
+        )
+
+    private companion object {
+        val WILL = coords("0_47_50_16_8")
+        val RIBS = coords("0_47_46_43_30")
+        val STEVE = coords("0_47_46_42_22")
+        val JIM = coords("0_47_46_50_35")
+        val JIM_SHIPYARD = coords("0_32_42_37_33")
+        /** Port Sarim (3046,3180) to the wreck (3031,3035): 6 x 25 tiles south arrive within 15. */
+        const val LEGS_SOUTH = 6
+    }
+}

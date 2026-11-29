@@ -71,8 +71,14 @@ through.
 | `heldOp(obj, op, options, expectDialogue = false)` | An inventory op; `"A\|B"` tries each label. |
 | `wear(obj)` | `heldOp(obj, "Wear\|Wield\|Equip")`. |
 | `kill(npc, at)` | Spawns the npc and kills it with one hit (see the limits below). |
+| `talkAndClose(npc, closeAfter, options, at)` | Talk-to, answer `closeAfter` pages, then close the dialogue as the client's close button does (`CloseModal` -> `ifClose`). The player must settle and no dialogue may reopen: the interruption case. |
+| `setLevel(stat, level)` | Sets a stat's base and current level, for a quest's level requirement. |
+| `forceState(state)` | Sets the quest state, only past a random roll the runner can't drive (comment which). |
+| `setVarbit(varbit, value)` | Sets a varbit a skill tracks for the quest (e.g. catches), like `give` for items. |
 | `expectState(n)` / `expectComplete()` | Asserts the quest varp/varbit. |
 | `expectCarrying(obj, count = 1)` | Asserts the inventory holds at least `count`. |
+| `expectVarbit(varbit, value)` | Asserts a varbit (a quest's sub-state, e.g. a tutorial stage). |
+| `expectNotCarrying(obj)` | Asserts the inventory holds none (a hand-in took it). |
 
 Targets:
 - **npc**: spawned once at `at` (or next to the staging tile if `at` is null) and reused by later

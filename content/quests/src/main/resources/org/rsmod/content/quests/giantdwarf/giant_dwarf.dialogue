@@ -199,7 +199,7 @@
 3	action	end
 2	cond	If the player has spoken to Hugi but did not retrieve the book:
 3	line	Player	No, I don't have them yet, but I can get them for you. The librarian has a book.
-2	line	Vermundi	A book, how wonderful!
+3	line	Vermundi	A book, how wonderful!
 3	action	end
 2	cond	If the player has the book on costumes:
 3	line	Player	Yes, I have a book right here, have a look at it!
