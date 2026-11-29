@@ -7,6 +7,10 @@ import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.inv.HeldUOpScript
+import org.rsmod.api.inv.LocUOpScript
+import org.rsmod.api.inv.NpcUOpScript
+import org.rsmod.api.inv.PlayerUOpScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
@@ -37,10 +41,16 @@ class PlaythroughFailure(message: String) : AssertionError(message)
  * Plays [playthrough] in a fresh test scope that loads only its scripts (through the real event
  * bus, packet handlers and interaction processor).
  */
+private val INV_U_BRIDGES =
+    listOf(NpcUOpScript::class, LocUOpScript::class, PlayerUOpScript::class, HeldUOpScript::class)
+
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     resetQuestTalk()
     val mapLocs = realMapLocs()
-    runInjectedGameTest(PlaythroughDeps::class, null, *playthrough.scripts.toTypedArray()) { deps ->
+    // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
+    // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
+    val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
+    runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughRunner(this, deps, mapLocs, playthrough).run()
     }
 }
