@@ -50,6 +50,8 @@ object PlaythroughNames {
 
     fun npc(name: String): Int = mapping.npcs[name] ?: error("No npc sym named '$name'.")
 
+    fun npcOrNull(name: String): Int? = mapping.npcs[name]
+
     fun loc(name: String): Int = mapping.locs[name] ?: error("No loc sym named '$name'.")
 
     fun obj(name: String): Int = mapping.objs[name] ?: error("No obj sym named '$name'.")

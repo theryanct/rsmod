@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Holds references to instances that must be treated as read-only during testing.
@@ -22,4 +23,6 @@ constructor(
     public val zoneUpdateMap: ZoneUpdateMap,
     public val locRegistry: LocRegistry,
     public val objRegistry: ObjRegistry,
+    /** The booted server's collision (real map), for tile checks. */
+    public val collision: CollisionFlagMap,
 )
