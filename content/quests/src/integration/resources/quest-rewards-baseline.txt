@@ -1,0 +1,2 @@
+# QuestRewardsCompletionTest known failures (other owners). Only shrinks: remove a quest once it passes.
+# Format: Quest name # PENDING <owner>: why (see .data/integ/quest-rewards.tsv in integ-report)

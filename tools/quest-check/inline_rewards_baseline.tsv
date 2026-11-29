@@ -13,7 +13,6 @@ Black Knights' Fortress	world	blackknights/BlackKnightsFortress.kt:151 invAddOrD
 Client of Kourend	world	clientofkourend/ClientOfKourend.kt:281 invAddOrDrop
 Clock Tower	world	clocktower/ClockTower.kt:133 invAddOrDrop
 Cold War	skilling	coldwar/ColdWar.kt:497 statAdvance
-Cook's Assistant	world	cooksassistant/CooksAssistant.kt:79 statAdvance
 Crab Quest	skilling	crabquest/CrabQuest.kt:384 invAddOrDrop
 Creature of Fenkenstrain	ui	fenkenstrain/CreatureOfFenkenstrain.kt:332 give() -> invAddOrDrop
 Daddy's Home	world	daddyshome/DaddysHome.kt:127 invAddOrDrop
