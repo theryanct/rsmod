@@ -143,8 +143,8 @@ constructor(
         onLocOpLabel(locTypes, TotrLocs.skeleton, "Investigate") { investigateSkeleton() }
         onLocOpLabel(locTypes, TotrLocs.portal, "Enter") { leavePrison() }
         onHeldOpLabel(objTypes, TotrObjs.dusty_note, "Read") {
-            // wiki: Transcript:Dusty note
             startDialogue {
+                // wiki: Transcript:Dusty note
                 mesbox(
                     "Of all the traps in the Tower of Magic, this one has got to be the strangest. It's used " +
                         "to keep the cell gates locked, but it's like no lock I've ever seen. The crystals are the " +
