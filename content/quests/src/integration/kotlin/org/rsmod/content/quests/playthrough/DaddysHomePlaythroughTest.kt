@@ -128,7 +128,8 @@ class DaddysHomePlaythroughTest {
         give("cloth", 5)
         locOp("daddyshome_crates", "Search", near = YARLO, radius = HOUSE_RADIUS)
         expectCarrying("daddyshome_waxwood_logs", 3)
-        talk("poh_sawmill_opp", at = SAWMILL)
+        // He stands behind the hut counter: talked to across it (ap), from the counter tile.
+        talk("poh_sawmill_opp", at = SAWMILL, from = CoordGrid(3302, 3491, 0))
         expectNotCarrying("daddyshome_waxwood_logs")
         expectCarrying("daddyshome_waxwood_plank", 3)
         for (piece in NEW_FURNITURE) locOp(piece, "Build", near = YARLO, radius = HOUSE_RADIUS)
