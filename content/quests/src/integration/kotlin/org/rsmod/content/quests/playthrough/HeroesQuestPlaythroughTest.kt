@@ -60,6 +60,8 @@ class HeroesQuestPlaythroughTest {
                 talk(
                     "trobert",
                     at = TROBERT,
+                    // Inside Grubor's house (through the password door): stand beside him.
+                    from = CoordGrid(2809, 3173, 0),
                     options =
                         listOf("So can you help me get Scarface Pete's candlesticks?", "I volunteer to undertake that mission!"),
                 )
