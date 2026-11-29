@@ -75,7 +75,8 @@ class AgilityCrossingTest {
             val now = player.coords
             val bas = player.bas
             val step = maxOf(kotlin.math.abs(now.x - previous.x), kotlin.math.abs(now.z - previous.z))
-            log.append("AGILITY $label tick $tick $now step=$step bas=${bas?.internalName}\n")
+            val messages = client.filterIsInstance<MessageGame>().map { it.message }
+            log.append("AGILITY $label tick $tick $now step=$step bas=${bas?.internalName} mes=$messages\n")
             if (bas == AgilityBas.logbalance || onObstacle(now)) {
                 check(step <= 1) { "$label: moved $step tiles in one tick (exactmove/telejump).\n$log" }
             }
