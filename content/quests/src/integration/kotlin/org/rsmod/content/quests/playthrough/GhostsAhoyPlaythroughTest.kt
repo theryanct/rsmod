@@ -218,7 +218,8 @@ class GhostsAhoyPlaythroughTest {
         )
         expectCarrying("ahoy_petition")
         // One villager, wearing the slimy bedsheet (signs, asks a bribe or refuses at random).
-        talk("ahoy_ghost_villager", at = VILLAGER)
+        // (talkVillager returns before any dialogue when the player has no uuid.)
+        npcOp("ahoy_ghost_villager", "Talk-to", at = VILLAGER, expectDialogue = false)
         // TODO: the villagers' answers are random rolls: set the ten signatures.
         setVarbit("ahoy_signaturecounter", 10)
         talk("ahoy_necrovarus")

@@ -111,7 +111,9 @@ class ElementalWorkshopIPlaythroughTest {
         expectCarrying("elemental_workshop_key")
         expectCarrying("elemental_workshop_shield_book_slashed")
         expectNotCarrying("elemental_workshop_shield_book")
-        // Getting started 4: the key on the odd looking wall in the anvil house.
+        // Getting started 4: the key on the odd looking wall in the anvil house, from the south
+        // (ElementalWorkshopI.unlockWall picks the far side by the player's z).
+        standAt(OUTSIDE_WALL)
         useOnLoc("elemental_workshop_key", "elemental_workshop_oddwall_l", near = WALL, radius = 3)
         expectNear(INSIDE_WALL)
         // Getting started 5: down the stairs.
@@ -182,6 +184,7 @@ class ElementalWorkshopIPlaythroughTest {
         val BOOKCASE = CoordGrid(2716, 3481, 0)
         /** The odd looking wall in the anvil house (code: 2709-2710, 3495; Wiki pin 2710,3496). */
         val WALL = CoordGrid(2710, 3495, 0)
+        val OUTSIDE_WALL = CoordGrid(2710, 3494, 0)
         val INSIDE_WALL = CoordGrid(2709, 3496, 0)
         val STAIRS_TOP = CoordGrid(2711, 3498, 0)
         /** The water wheel (Wiki map); the controls are at x 2726 (east) and 2713 (west). */

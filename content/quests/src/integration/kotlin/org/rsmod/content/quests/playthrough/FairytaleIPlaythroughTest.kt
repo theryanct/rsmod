@@ -121,6 +121,8 @@ class FairytaleIPlaythroughTest {
         // Battle the Tanglefoot 2-3: squeeze through the gap west of the Cosmic Altar (from the
         // east side) and defeat the Tanglefoot with the magic secateurs wielded.
         wear("fairy_enchanted_secateurs")
+        // FairytaleI.squeezeGap picks the side by the player's x: start east of the gap.
+        standAt(GROVE_OUTSIDE)
         locOp("fairy_wall_tangle_door_open", "Squeeze-through", near = GAP, radius = 4)
         expectNear(GROVE_INSIDE)
         // The fight isn't under test (only magic secateurs hurt it): its kill event.
@@ -142,6 +144,7 @@ class FairytaleIPlaythroughTest {
         val GRAVE_SIDE = CoordGrid(3107, 3382, 0)
         /** The gap between FairytaleI's GROVE_OUTSIDE (2401,4380) and GROVE_INSIDE (2396,4379). */
         val GAP = CoordGrid(2399, 4380, 0)
+        val GROVE_OUTSIDE = CoordGrid(2401, 4380, 0)
         val GROVE_INSIDE = CoordGrid(2396, 4379, 0)
         /** FairytaleI.TANGLEFOOT_SPOT, at the end of the shady grove. */
         val TANGLEFOOT = CoordGrid(2375, 4392, 0)
