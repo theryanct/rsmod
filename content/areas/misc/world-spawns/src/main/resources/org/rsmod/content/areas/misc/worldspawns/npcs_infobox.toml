@@ -478,12 +478,12 @@ coords = '0_47_50_39_58'
 # Jack Seagull
 [[spawn]]
 npc = 'sarim_pub_drinker_1'
-coords = '0_47_50_42_57'
+coords = '0_47_50_41_56'
 
 # Ahab
 [[spawn]]
 npc = 'sarim_pub_sitting_patron'
-coords = '0_47_50_42_57'
+coords = '0_47_50_41_56'
 
 # Dog (NPC)
 [[spawn]]
@@ -533,7 +533,7 @@ coords = '0_47_53_25_44'
 # Engineer
 [[spawn]]
 npc = 'fai_dwarf_worker_hammer'
-coords = '0_47_53_2_50'
+coords = '0_47_53_0_48'
 
 # Squirrel
 [[spawn]]
@@ -1063,7 +1063,7 @@ coords = '0_51_50_16_12'
 # Ollie the Camel
 [[spawn]]
 npc = 'ollie_the_camel'
-coords = '0_51_50_17_12'
+coords = '0_51_50_14_10'
 
 # Alice the Camel
 [[spawn]]
@@ -1283,12 +1283,12 @@ coords = '1_45_51_53_21'
 # Workman
 [[spawn]]
 npc = 'falador_workman_fat'
-coords = '1_46_52_30_44'
+coords = '1_46_52_29_43'
 
 # Apprentice workman
 [[spawn]]
 npc = 'falador_workman_young'
-coords = '1_46_52_30_44'
+coords = '1_46_52_29_43'
 
 # Ambassador Spanfipple
 [[spawn]]
