@@ -105,6 +105,23 @@ class AgilityCourseRunnerTest {
         }
     }
 
+    /**
+     * Agility Pyramid: every pyramid.tsv obstacle in file order (one op per obstacle, on the hotspot
+     * nearest the player) and the steps up between levels, by the real route from the ground stairs
+     * to the top floor. The rolling / moving blocks are not built (Pyramid.kt).
+     */
+    @Test
+    fun GameTestState.`agility pyramid climb`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        val names = com.google.inject.Guice.createInjector(org.rsmod.server.shared.module.SymbolModule)
+            .getInstance(org.rsmod.api.type.symbols.name.NameMapping::class.java)
+        runGameTest(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
+            PyramidRun(this, map, mapLocs, types) { names.locs[it] }.climb()
+        }
+    }
+
     private fun GameTestState.runCourse(key: String) {
         val mapLocs = realMapLocs()
         val map = collision
@@ -454,4 +471,138 @@ private object AgilityMapLocs {
 
     /** Non-agility locs a course runner uses (loc.sym ids). */
     private val LADDER_IDS = mapOf("barbarian_laddertop_norim" to 42487)
+}
+
+/** The Agility Pyramid climb through the real op path (see the test's doc). */
+private class PyramidRun(
+    private val scope: GameTestScope,
+    private val map: CollisionFlagMap,
+    private val mapLocs: LocRegistry,
+    private val locType: (Int) -> UnpackedLocType?,
+    private val locId: (String) -> Int?,
+) {
+    private val player: Player
+        get() = scope.player
+
+    private val events = ArrayList<AgilityTrace.Event>()
+    private val log = StringBuilder()
+    private val placed = HashSet<CoordGrid>()
+    private val rows = AgilityCourseData.rows("pyramid/pyramid.tsv")
+
+    fun climb() {
+        val me = player
+        AgilityTrace.listener = { p, e -> if (p === me) events += e }
+        try {
+            with(scope) { player.stats[stats.agility] = 99 }
+            val first = rows.first { it[0] == "stairs" }
+            val tile = checkNotNull(AgilityCourseData.tile(first[2])).resolve(CoordGrid.NULL)
+            with(scope) { player.teleport(walkableNear(tile.translate(0, -1))) }
+            scope.advance()
+            val xp = player.statMap.getFineXP(stats.agility)
+            var obstaclesDone = 0
+            var lastGroup: List<String>? = null
+            for (row in rows) {
+                when (row[0]) {
+                    "stairs" -> {
+                        if (row[1] != "agility_pyramid_steps1") continue
+                        val at = checkNotNull(AgilityCourseData.tile(row[2])).resolve(CoordGrid.NULL)
+                        if (at.level != player.coords.level || at.chebyshevDistance(player.coords) > 15) continue
+                        val dest = checkNotNull(AgilityCourseData.tile(row[3])).resolve(CoordGrid.NULL)
+                        op(row[1], at)
+                        waitFor("stairs ${row[2]}") { player.coords == dest && isIdle() }
+                    }
+                    "obstacle" -> {
+                        val group = listOf(row[4], row[6], row[7])
+                        if (group == lastGroup) continue
+                        lastGroup = group
+                        val at = checkNotNull(AgilityCourseData.tile(row[2])).resolve(CoordGrid.NULL)
+                        val a = checkNotNull(AgilityCourseData.tile(row[6]))
+                        val b = checkNotNull(AgilityCourseData.tile(row[7]))
+                        events.clear()
+                        op(row[1], at)
+                        waitFor("${row[1]} ${row[2]}") {
+                            events.any { it is AgilityTrace.Event.Land } && isIdle() &&
+                                (a.matches(player.coords) || b.matches(player.coords))
+                        }
+                        val anim = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
+                        check(anim == row[4]) { "PYRAMID ${row[1]} ${row[2]}: anim $anim, expected ${row[4]}.
+$log" }
+                        scope.advance()
+                        check(player.bas == null) { "PYRAMID ${row[2]}: bas ${player.bas?.internalName}.
+$log" }
+                        val flags = AgilityCourseData.blockedFlags(map, player.coords)
+                        check(flags == null) { "PYRAMID ${row[2]}: landed on ${player.coords} ($flags).
+$log" }
+                        obstaclesDone++
+                    }
+                }
+            }
+            val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
+            say("PASS pyramid: $obstaclesDone obstacles, ${gained} xp, at ${player.coords}")
+            check(obstaclesDone > 10) { "PYRAMID: only $obstaclesDone obstacles crossed.
+$log" }
+            print(log)
+        } catch (t: Throwable) {
+            print(log)
+            throw t
+        } finally {
+            AgilityTrace.listener = null
+        }
+    }
+
+    private fun waitFor(label: String, done: () -> Boolean) {
+        val from = player.coords
+        val messages = ArrayList<String>()
+        for (tick in 1..60) {
+            scope.advance()
+            messages += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            val bad = messages.firstOrNull { m -> PYRAMID_REFUSALS.any { m.startsWith(it) } }
+            check(bad == null) { "PYRAMID $label: '$bad' ($from -> ${player.coords}).
+$log" }
+            if (done()) {
+                say("$label: $from -> ${player.coords} in $tick ticks events=$events")
+                return
+            }
+        }
+        error("PYRAMID $label: not done after 60 ticks ($from -> ${player.coords}, events=$events, $messages).
+$log")
+    }
+
+    private fun op(name: String, at: CoordGrid) {
+        val id = checkNotNull(locId(name)) { "No loc sym $name" }
+        val zone = org.rsmod.map.zone.ZoneKey.from(at)
+        val real =
+            mapLocs.findAll(zone).firstOrNull { it.id == id && it.coords == at }
+                ?: error("PYRAMID: no $name at $at in the map.
+$log")
+        val type = checkNotNull(locType(real.id))
+        val bound =
+            if (placed.add(real.coords)) scope.placeMapLoc(real.coords, type, real.shape, real.angle)
+            else BoundLocInfo(real, type)
+        val slot = type.op.indexOfFirst { it != null && !it.equals("Examine", ignoreCase = true) } + 1
+        with(scope) {
+            when (slot) {
+                1 -> player.opLoc1(bound)
+                2 -> player.opLoc2(bound)
+                else -> player.opLoc3(bound)
+            }
+        }
+    }
+
+    private fun walkableNear(tile: CoordGrid): CoordGrid =
+        (0..3).asSequence()
+            .flatMap { r -> (-r..r).asSequence().flatMap { dx -> (-r..r).asSequence().map { dz -> tile.translate(dx, dz) } } }
+            .firstOrNull { AgilityCourseData.blockedFlags(map, it) == null } ?: tile
+
+    private fun isIdle(): Boolean = player.interaction == null && !player.isDelayed
+
+    private fun say(line: String) {
+        log.append("PYRAMID $line
+")
+    }
+
+    private companion object {
+        val PYRAMID_REFUSALS =
+            listOf("I can't reach that", "Nothing interesting happens", "You can't do that from here", "Invalid teleport")
+    }
 }

@@ -134,7 +134,7 @@ constructor(
             mes("You can't do that from here.")
             return
         }
-        move(obstacle.anim, obstacle.ticks, resolve(obstacle.end), obstacle.climb, start?.let(::resolve))
+        move(obstacle.anim, obstacle.ticks, resolve(obstacle.end), obstacle.climb, start?.let { resolve(it) })
         statAdvance(stats.agility, obstacle.xp * xpMods.get(player, stats.agility))
         trackLap(obstacle)
     }
