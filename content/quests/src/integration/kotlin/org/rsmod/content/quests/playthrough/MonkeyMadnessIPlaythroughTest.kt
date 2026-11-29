@@ -267,7 +267,7 @@ class MonkeyMadnessIPlaythroughTest {
 
     /** Quick guide "An audience with King Awowogei". */
     private fun PlaythroughBuilder.audience() {
-        wear("mm_monkey_greegree_for_normal_monkey")
+        heldOp("mm_monkey_greegree_for_normal_monkey", "Hold") // Greegrees are held, not worn.
         // Garkor sees a Karamjan monkey; the Elder Guard; Kruk escorts you to the throne.
         talk("mm_garkor")
         expectState(STATE_DISGUISED)
