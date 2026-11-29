@@ -3,6 +3,7 @@ package org.rsmod.content.skills.agility.brimhaven
 import jakarta.inject.Inject
 import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.hit.queueHit
@@ -15,6 +16,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -96,8 +98,15 @@ constructor(
 
     override fun ScriptContext.startup() {
         val bound = HashSet<Int>()
-        for (type in BrimhavenLocs.byName.values) {
-            if (bound.add(type.id)) bindLoc(type) { placed(it) }
+        for ((name, type) in BrimhavenLocs.byName) {
+            if (!bound.add(type.id)) continue
+            bindLoc(type) { placed(it) }
+            // Hand holds and rope swings hang over the pit: no walkable tile touches them, so the
+            // op route says "I can't reach that!" (AgilityShortcutRunnerTest, CI 46294085365).
+            // Like OSRS's ap range they also answer from AP_REACH tiles away on the platform.
+            if (name in AP_LOCS && !eventBus.isClaimed(LocEvents.Ap1::class.java, type.id)) {
+                onApLoc1(type) { if (isWithinApRange(it.loc, AP_REACH)) placed(it.loc) }
+            }
         }
         bindLoc(BrimhavenLocs.ladder_down) { enter() }
         bindLoc(BrimhavenLocs.ladder_up) { exit() }
@@ -515,6 +524,8 @@ constructor(
     }
 
     private companion object {
+        val AP_LOCS = setOf("agilityarena_handholds", "agilityarena_ropeswing")
+        const val AP_REACH = 2
         const val FAIL_ROLL = 10_000
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }

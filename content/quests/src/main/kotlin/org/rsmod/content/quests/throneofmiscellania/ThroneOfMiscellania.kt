@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.fremenniktrials.fremennikName
@@ -174,15 +175,24 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             default(npcTypes, TomNpcs.vargas) { talkVargas(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            for (handIn in listOf(TomObjs.giant_pen, TomObjs.treaty)) {
+                onOpNpcU(TomNpcs.vargas, handIn) { questTalk(it.npc, TomNpcs.vargas) }
+            }
             default(npcTypes, TomNpcs.brand) { talkHeir(it, astrid = false) }
             default(npcTypes, TomNpcs.astrid) { talkHeir(it, astrid = true) }
             default(npcTypes, TomNpcs.sigrid) { talkSigrid(it) }
+            onOpNpcU(TomNpcs.sigrid, TomObjs.good_anthem) { questTalk(it.npc, TomNpcs.sigrid) }
             default(npcTypes, TomNpcs.derrik) { talkDerrik(it) }
+            onOpNpcU(TomNpcs.derrik, TomObjs.iron_bar) { questTalk(it.npc, TomNpcs.derrik) }
             default(npcTypes, TomNpcs.guard) { talkGuard(it) }
             default(npcTypes, TomNpcs.flower_girl) { talkFlowerGirl(it) }
             // `misc_advisor_ghrim` is an op-less multinpc (misc_quest: `_1op`, `_2ops` at 100).
             forwardBase(npcTypes, TomNpcs.ghrim, TomNpcs.ghrim_vis)
             default(npcTypes, TomNpcs.ghrim_vis) { talkGhrim(it) }
+            onOpNpcU(TomNpcs.ghrim_vis, TomObjs.awful_anthem) {
+                questTalk(it.npc, TomNpcs.ghrim_vis)
+            }
         }
 
         for (heir in listOf(TomNpcs.brand, TomNpcs.astrid)) {

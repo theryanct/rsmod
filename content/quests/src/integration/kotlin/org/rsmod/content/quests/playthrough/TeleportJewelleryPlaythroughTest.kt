@@ -80,9 +80,11 @@ class TeleportJewelleryPlaythroughTest {
         runPlaythrough(
             playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
                 give("necklace_of_minigames_8")
-                heldSubOp("necklace_of_minigames_8", "Rub", "Burthorpe")
+                // The 1st entry is packet subop=0.
+                heldSubOp("necklace_of_minigames_8", "Rub", "Burthorpe", raw = 0)
                 expectCarrying("necklace_of_minigames_7")
                 expectNotCarrying("necklace_of_minigames_8")
+                expectNear(CoordGrid(2899, 3553), radius = 4)
             }
         )
 
@@ -94,6 +96,23 @@ class TeleportJewelleryPlaythroughTest {
                 heldSubOp("amulet_of_glory_6", "Rub", "Edgeville")
                 expectCarrying("amulet_of_glory_5")
                 expectNear(CoordGrid(3087, 3496), radius = 3)
+            }
+        )
+
+    /**
+     * Regression (Ryan 2026-11-29 12:46, live): Rub > Barbarian Outpost (the 2nd sub-menu entry,
+     * packet subop=1) teleported to Burthorpe because the index was read 1-based. The second
+     * entry must land at the Barbarian Outpost, not the first entry's Burthorpe.
+     */
+    @Test
+    fun GameTestState.`inventory rub sub-menu second entry is barbarian outpost not burthorpe`() =
+        runPlaythrough(
+            playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
+                give("necklace_of_minigames_8")
+                // Exactly what Ryan's client sent for the 2nd entry: subop=1.
+                heldSubOp("necklace_of_minigames_8", "Rub", "Barbarian Outpost", raw = 1)
+                expectCarrying("necklace_of_minigames_7")
+                expectNear(CoordGrid(2520, 3571), radius = 4)
             }
         )
 }

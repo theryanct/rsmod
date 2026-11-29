@@ -45,4 +45,6 @@ object HunterSeqs : SeqReferences() {
 
 object HunterQueues : QueueReferences() {
     val snare_check = find("hunter_snare_check")
+    /** Wasp swarm catching repeat (weak: a walk or click stops it). */
+    val wasp_catch = find("hunter_wasp_catch")
 }

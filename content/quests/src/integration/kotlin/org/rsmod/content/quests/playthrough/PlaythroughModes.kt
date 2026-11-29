@@ -58,6 +58,15 @@ object PlaythroughMode {
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
+    /** Strict mode: which script set the last run's test world had ("all N live scripts" / FALLBACK). */
+    var strictScope: String = "-"
+
+    /** Strict mode: set once the test world was built (a later failure isn't a scope failure). */
+    var strictScopeBuilt: Boolean = false
+
+    /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
+    val strictTeleportsUsed: ArrayList<String> = ArrayList()
+
     fun reset() {
         interrupt = false
         lenientOptions = false
@@ -70,6 +79,9 @@ object PlaythroughMode {
         strictTransports = 0
         strictFailStep = null
         strictWarns.clear()
+        strictTeleportsUsed.clear()
+        strictScope = "-"
+        strictScopeBuilt = false
     }
 }
 

@@ -18,10 +18,12 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.cooking.configs.CookingData
+import org.rsmod.content.skills.cooking.configs.CookingQueues
 import org.rsmod.content.skills.cooking.configs.CookingTimers
 import org.rsmod.content.skills.cooking.configs.DeliberateBurnObjs
 import org.rsmod.content.skills.cooking.configs.cooking_locs
@@ -41,6 +43,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 // stews, unfermented wine), 3+ ingredient recipes on a base item (cake) and wine fermentation.
 // Poison karambwan: Tai Bwo Wannai Trio swaps the karambwan product via CookingOverrides.
 // Not yet: Hosidius +10% (diary), gnome cooking, brewing, fermenting in the bank.
+// Make-X repeats run on a weak queue (like Smelting) so a walk or any click stops them; a delay()
+// loop dropped those clicks until the whole batch was done.
 class Cooking
 @Inject
 constructor(
@@ -57,6 +61,13 @@ constructor(
         bindCombinations()
         bindMulti()
         onPlayerTimer(CookingTimers.wine_ferment) { ferment() }
+        onPlayerQueueWithArgs<CookJob>(CookingQueues.repeat) {
+            when (val job = it.args) {
+                is CookJob.Heat -> cookOne(job)
+                is CookJob.Combine -> combineNext(job)
+                is CookJob.Multi -> multiNext(job)
+            }
+        }
     }
 
     private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
@@ -216,7 +227,7 @@ constructor(
         val burnt = recipe.burnt?.let(::obj)
         // OSRS skillmulti "How many would you like to cook?" when there is more than one to cook.
         val held = invTotal(inv, raw)
-        var remaining =
+        val remaining =
             if (quantity != null) {
                 quantity
             } else if (held > 1) {
@@ -232,34 +243,45 @@ constructor(
                 1
             }
         // One item every 4 ticks until the chosen amount is done, the raw food runs out, the fire
-        // burns out, or the player does something else (which cancels this script).
-        while (remaining > 0 && raw in inv) {
-            remaining--
-            if (locRepo.findExact(loc.coords, locType) == null) {
-                return
-            }
-            faceSquare(loc.coords)
-            anim(if (heat == HeatSource.Range) cooking_seqs.human_cooking else cooking_seqs.human_firecooking)
-            delay(COOK_TICKS)
-            if (raw !in inv) {
-                return
-            }
-            val curve = curveFor(recipe, if (heat == HeatSource.Range) bonus else RangeBonus.None)
-            val success = burnt == null || statRandom(stats.cooking, curve.low, curve.high, invisibleLvls)
-            if (invDel(inv, raw, count = 1).failure) {
-                return
-            }
-            val name = objTypes[cooked].name.lowercase()
-            if (success) {
-                invAdd(inv, cooked)
-                statAdvance(stats.cooking, xp * xpMods.get(player, stats.cooking))
-                spam("You successfully cook the $name.")
-            } else {
-                invAdd(inv, burnt!!)
-                spam("You accidentally burn the $name.")
-            }
-            recipe.returns?.let { invAdd(inv, obj(it)) }
+        // burns out, or the player does something else (which clears the weak queue).
+        cookNext(CookJob.Heat(loc, locType, heat, recipe, bonus, raw, cooked, xp, burnt, remaining))
+    }
+
+    /** Starts the next item: anim now, the roll [COOK_TICKS] later ([cookOne]). */
+    private fun ProtectedAccess.cookNext(job: CookJob.Heat) {
+        if (job.remaining <= 0 || job.raw !in inv) {
+            return
         }
+        if (locRepo.findExact(job.loc.coords, job.locType) == null) {
+            return
+        }
+        faceSquare(job.loc.coords)
+        anim(if (job.heat == HeatSource.Range) cooking_seqs.human_cooking else cooking_seqs.human_firecooking)
+        weakQueue(CookingQueues.repeat, COOK_TICKS, job.copy(remaining = job.remaining - 1))
+    }
+
+    private fun ProtectedAccess.cookOne(job: CookJob.Heat) {
+        val raw = job.raw
+        if (raw !in inv) {
+            return
+        }
+        val recipe = job.recipe
+        val curve = curveFor(recipe, if (job.heat == HeatSource.Range) job.bonus else RangeBonus.None)
+        val success = job.burnt == null || statRandom(stats.cooking, curve.low, curve.high, invisibleLvls)
+        if (invDel(inv, raw, count = 1).failure) {
+            return
+        }
+        val name = objTypes[job.cooked].name.lowercase()
+        if (success) {
+            invAdd(inv, job.cooked)
+            statAdvance(stats.cooking, job.xp * xpMods.get(player, stats.cooking))
+            spam("You successfully cook the $name.")
+        } else {
+            invAdd(inv, job.burnt!!)
+            spam("You accidentally burn the $name.")
+        }
+        recipe.returns?.let { invAdd(inv, obj(it)) }
+        cookNext(job)
     }
 
     private fun ProtectedAccess.curveFor(
@@ -301,12 +323,15 @@ constructor(
                     },
                 maxQuantity = maxOf(1, sets),
             )
-        val combo = combos[choice.index]
-        repeat(choice.quantity) {
-            if (!combine(combo)) {
-                return
-            }
-            delay(COMBINE_TICKS)
+        combineNext(CookJob.Combine(combos[choice.index], choice.quantity))
+    }
+
+    private fun ProtectedAccess.combineNext(job: CookJob.Combine) {
+        if (job.remaining <= 0 || !combine(job.combo)) {
+            return
+        }
+        if (job.remaining > 1) {
+            weakQueue(CookingQueues.repeat, COMBINE_TICKS, CookJob.Combine(job.combo, job.remaining - 1))
         }
     }
 
@@ -381,11 +406,15 @@ constructor(
             } else {
                 1
             }
-        repeat(quantity) {
-            if (!multi(recipe, inputs)) {
-                return
-            }
-            delay(COMBINE_TICKS)
+        multiNext(CookJob.Multi(recipe, inputs, quantity))
+    }
+
+    private fun ProtectedAccess.multiNext(job: CookJob.Multi) {
+        if (job.remaining <= 0 || !multi(job.recipe, job.inputs)) {
+            return
+        }
+        if (job.remaining > 1) {
+            weakQueue(CookingQueues.repeat, COMBINE_TICKS, CookJob.Multi(job.recipe, job.inputs, job.remaining - 1))
         }
     }
 
@@ -440,6 +469,25 @@ constructor(
     }
 
     private fun obj(name: String): ObjType = cooking_objs.byName.getValue(name)
+
+    private sealed class CookJob {
+        data class Heat(
+            val loc: BoundLocInfo,
+            val locType: UnpackedLocType,
+            val heat: HeatSource,
+            val recipe: CookingData.Heat,
+            val bonus: RangeBonus,
+            val raw: ObjType,
+            val cooked: ObjType,
+            val xp: Double,
+            val burnt: ObjType?,
+            val remaining: Int,
+        ) : CookJob()
+
+        class Combine(val combo: CookingData.Combine, val remaining: Int) : CookJob()
+
+        class Multi(val recipe: CookingData.Multi, val inputs: List<ObjType>, val remaining: Int) : CookJob()
+    }
 
     private enum class RangeBonus {
         None,

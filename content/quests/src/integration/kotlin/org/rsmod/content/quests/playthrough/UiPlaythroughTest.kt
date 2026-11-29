@@ -639,7 +639,7 @@ class UiPlaythroughTest {
         // interesting happens" (WotW's knife on Lan).
         val realCollision = realCollision()
         val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
-        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        runInjectedGameTest(PlaythroughDeps::class, strictChildModule(), *scripts) { deps ->
             setup()
             PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
         }

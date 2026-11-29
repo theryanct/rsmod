@@ -32,7 +32,17 @@ class Playthrough(
      * target (logged).
      */
     val strictStart: CoordGrid? = null,
+    /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
+    val strictTeleports: List<StrictTeleportArea> = emptyList(),
 )
+
+/**
+ * A quest-only area (an instance, a cutscene map) strict mode may not walk into or out of: a walk
+ * that starts or ends inside the box and finds no route teleports instead, logged with [reason].
+ */
+class StrictTeleportArea(val x: IntRange, val z: IntRange, val level: Int?, val reason: String) {
+    fun covers(c: CoordGrid): Boolean = (level == null || c.level == level) && c.x in x && c.z in z
+}
 
 /**
  * A login relocation the quest does on purpose (declared with
@@ -53,6 +63,7 @@ fun playthrough(
     val builder = PlaythroughBuilder().apply(block)
     return Playthrough(
         quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
+        builder.strictTeleports.toList(),
     )
 }
 
@@ -245,7 +256,13 @@ sealed class PlaythroughStep {
     }
 
     /** Picks [subop] in the inventory right-click sub-menu of [op] on [obj] (rev 243 IF_SUBOP). */
-    class HeldSubOp(val obj: String, val op: String, val subop: String) : PlaythroughStep() {
+    class HeldSubOp(
+        val obj: String,
+        val op: String,
+        val subop: String,
+        /** Send exactly this packet subop value (pins the client's index base). */
+        val raw: Int? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "$op > $subop on $obj (inventory sub-menu)"
     }
@@ -448,6 +465,12 @@ sealed class PlaythroughStep {
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
     class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
 
+    /**
+     * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
+     * the playthrough quest's state is put back afterwards.
+     */
+    class Probe(override val desc: String, val block: PlaythroughProbe.() -> Unit) : PlaythroughStep()
+
     /** Turns the player's QuestGates feature toggle on or off (it gates quest-point checks). */
     class QuestGates(val on: Boolean) : PlaythroughStep() {
         override val desc: String
@@ -531,6 +554,17 @@ class PlaythroughBuilder {
 
     /** Strict mode: the start tile (see [Playthrough.strictStart]). */
     var strictStart: CoordGrid? = null
+
+    internal val strictTeleports = mutableListOf<StrictTeleportArea>()
+
+    /**
+     * Strict mode: the box [x] x [z] (on [level], any if null) is a quest-only area (an instance, a
+     * cutscene map) the quest itself teleports into or out of. A walk that starts or ends in it and
+     * finds no route teleports, logged with [reason] and listed in the strict report.
+     */
+    fun strictTeleportArea(x: IntRange, z: IntRange, reason: String, level: Int? = null) {
+        strictTeleports += StrictTeleportArea(x, z, level, reason)
+    }
 
     /**
      * Declares (for the whole playthrough, not a step) that logging in inside the box [x] x [z]
@@ -695,10 +729,10 @@ class PlaythroughBuilder {
 
     /**
      * Right-click [op] > [subop] on [obj] in the inventory: sends the real rev 243 IF_SUBOP packet
-     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list, as HeldOpScript reads it).
+     * through IfSubOpHandler (sub-op index 0-based into the obj's isubop list, as the 243 client sends it).
      */
-    fun heldSubOp(obj: String, op: String, subop: String) {
-        steps += PlaythroughStep.HeldSubOp(obj, op, subop)
+    fun heldSubOp(obj: String, op: String, subop: String, raw: Int? = null) {
+        steps += PlaythroughStep.HeldSubOp(obj, op, subop, raw)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
@@ -926,4 +960,34 @@ enum class Side {
     East,
     North,
     South,
+}
+
+/** What a [PlaythroughStep.Probe] can do with the runner (one booted scope, many cases). */
+interface PlaythroughProbe {
+    /** Closes any dialogue/modal, empties the inventory and lets the player settle. */
+    fun reset()
+
+    /** Sets any quest's state (varp or varbit) directly. */
+    fun setState(quest: QuestDef, state: Int)
+
+    fun stateOf(quest: QuestDef): Int
+
+    /** Every released stat at its max level (or 99), so level checks don't gate a conversation. */
+    fun maxStats()
+
+    /** Runs a requirement setup step (setLevel, completeOtherQuest, setQuestPoints, ...). */
+    fun runSetup(step: PlaythroughStep)
+
+    /**
+     * Clicks Talk-to on [npc] (spawned once) and closes the chat at its first menu; returns what
+     * QuestTalk's dispatch did, or null when nothing was dispatched (no Talk-to op shown, or the
+     * click didn't reach QuestTalk).
+     */
+    fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch?
+
+    /**
+     * Walks up to [maxPaths] option paths of [npc]'s conversation (each after [restore]); true
+     * when one of them moved [quest]'s state off the state [restore] set.
+     */
+    fun anyPathMoves(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): Boolean
 }

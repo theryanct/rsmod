@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -23,6 +24,7 @@ import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -63,6 +65,8 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, TtNpcs.kangai, TRIBAL_TOTEM, wants = { state < COMPLETE }) { talkKangai(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(TtNpcs.kangai, TtObjs.totem) { questTalk(it.npc, TtNpcs.kangai) }
             register(npcTypes, TtNpcs.horacio, TRIBAL_TOTEM, wants = { state in STARTED until COMPLETE }) {
                 runQuestSection(it, dialogue, "Talking to Horacio")
             }

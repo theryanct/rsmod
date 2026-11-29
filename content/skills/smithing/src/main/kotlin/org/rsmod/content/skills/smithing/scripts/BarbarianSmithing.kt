@@ -12,10 +12,12 @@ import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.skills.smithing.configs.SmithingQueues
 import org.rsmod.content.skills.smithing.configs.smithing_objs
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -51,6 +53,7 @@ constructor(
             bound++
         }
         logger.info { "Smithing: bound $bound barbarian anvil locs." }
+        onPlayerQueueWithArgs<BarbJob>(SmithingQueues.barbarian) { smithNext(it.args) }
     }
 
     private fun ProtectedAccess.knowsSpears(): Boolean =
@@ -101,14 +104,19 @@ constructor(
                 products = products.map { SkillMultiProduct(it, objTypes[it].name, available) },
                 maxQuantity = maxMakes(metal).coerceAtLeast(1),
             )
-        val product = products[choice.index]
-        var remaining = choice.quantity
-        while (remaining > 0) {
-            if (!smith(metal, product)) return
-            remaining--
-            if (remaining > 0 && maxMakes(metal) > 0) delay(SMITH_TICKS) else return
+        smithNext(BarbJob(metal, products[choice.index], choice.quantity))
+    }
+
+    /** Make-X: one item, the next [SMITH_TICKS] later on a weak queue (a walk or click stops it). */
+    private fun ProtectedAccess.smithNext(job: BarbJob) {
+        if (job.remaining <= 0 || !smith(job.metal, job.product)) return
+        val remaining = job.remaining - 1
+        if (remaining > 0 && maxMakes(job.metal) > 0) {
+            weakQueue(SmithingQueues.barbarian, SMITH_TICKS, BarbJob(job.metal, job.product, remaining))
         }
     }
+
+    private class BarbJob(val metal: Metal, val product: ObjType, val remaining: Int)
 
     private fun ProtectedAccess.has(metal: Metal): Boolean = maxMakes(metal) > 0
 

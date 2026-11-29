@@ -9,6 +9,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -54,6 +55,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     override fun ScriptContext.startup() {
         // The guard is a multinpc with no ops of its own, so its Talk-to is bound directly.
         onOpNpc1(BarNpcs.guard) { talkGuard(it.npc) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(BarNpcs.guard, BarObjs.card) { talkGuard(it.npc) }
         onOpHeld1(BarObjs.card) { readCard() }
         with(QuestTalk) {
             for (bar in BARS) {

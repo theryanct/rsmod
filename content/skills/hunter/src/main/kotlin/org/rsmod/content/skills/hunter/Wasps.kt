@@ -14,12 +14,14 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.skills.hunter.HunterData.Creature
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.varbit.VarBitType
@@ -41,6 +43,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the swarm doesn't give the Wiki's double catch when it stops moving; catching stops
  * when the swarm wanders more than [REACH] tiles away (click it again).
+ *
+ * The repeat is a weak queue, so a walk or any click stops catching (a `delay()` loop dropped those
+ * clicks until the swarm enraged).
  */
 class Wasps
 @Inject
@@ -68,6 +73,7 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
             bindOp(furious, "Spray") { spray(it) }
             onOpNpcU(furious, BawObjs.insect_repellent) { spray(it.npc) }
         }
+        onPlayerQueueWithArgs<WaspJob>(HunterQueues.wasp_catch) { sting(it.args) }
     }
 
     private fun ScriptContext.bindOp(
@@ -100,33 +106,43 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
             return
         }
         val sting = HunterObjs.byName.getValue(creature.loot.first().obj)
-        val key = player.uid.packed
-        while (true) {
-            if (player.vars[state] != CALM) return
-            if (player.coords.chebyshevDistance(npc.coords) > REACH) return
-            if (invTotal(inv, sting) == 0 && inv.freeSpace() == 0) {
-                mes("You need more inventory space to catch these wasps.")
-                return
-            }
-            val count = catches.getOrDefault(key, 0)
-            if (count % SWING_EVERY == 0) anim(HunterSeqs.net_swing)
-            delay(1)
-            if (player.vars[state] != CALM) return
-            invAdd(inv, sting, 1)
-            val xp = if (count % 2 == 0) floor(creature.xp) else ceil(creature.xp)
-            statAdvance(stats.hunter, xp * xpMods.get(player, stats.hunter))
-            catches[key] = count + 1
-            with(BawProgress) { waspCaught() }
-            val limit = enrageAt.getOrPut(key) { random.of(ENRAGE_MIN, ENRAGE_MAX) }
-            if (count + 1 >= limit) {
-                VarPlayerIntMapSetter.set(player, state, FURIOUS)
-                catches.remove(key)
-                enrageAt.remove(key)
-                mes("The wasps become enraged with you!")
-                return
-            }
-        }
+        swing(WaspJob(npc, creature, state, sting))
     }
+
+    /** Starts a catch; the sting lands next tick ([sting]). */
+    private fun ProtectedAccess.swing(job: WaspJob) {
+        if (player.vars[job.state] != CALM) return
+        if (player.coords.chebyshevDistance(job.npc.coords) > REACH) return
+        if (invTotal(inv, job.sting) == 0 && inv.freeSpace() == 0) {
+            mes("You need more inventory space to catch these wasps.")
+            return
+        }
+        val count = catches.getOrDefault(player.uid.packed, 0)
+        if (count % SWING_EVERY == 0) anim(HunterSeqs.net_swing)
+        weakQueue(HunterQueues.wasp_catch, 1, job)
+    }
+
+    private suspend fun ProtectedAccess.sting(job: WaspJob) {
+        if (player.vars[job.state] != CALM) return
+        val key = player.uid.packed
+        val count = catches.getOrDefault(key, 0)
+        invAdd(inv, job.sting, 1)
+        val xp = if (count % 2 == 0) floor(job.creature.xp) else ceil(job.creature.xp)
+        statAdvance(stats.hunter, xp * xpMods.get(player, stats.hunter))
+        catches[key] = count + 1
+        with(BawProgress) { waspCaught() }
+        val limit = enrageAt.getOrPut(key) { random.of(ENRAGE_MIN, ENRAGE_MAX) }
+        if (count + 1 >= limit) {
+            VarPlayerIntMapSetter.set(player, job.state, FURIOUS)
+            catches.remove(key)
+            enrageAt.remove(key)
+            mes("The wasps become enraged with you!")
+            return
+        }
+        swing(job)
+    }
+
+    private class WaspJob(val npc: Npc, val creature: Creature, val state: VarBitType, val sting: ObjType)
 
     private fun ProtectedAccess.spray(npc: Npc) {
         val state = stateByMulti[npc.id] ?: return

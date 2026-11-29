@@ -16,10 +16,12 @@ import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -132,6 +134,7 @@ constructor(
         onOpHeldLabel(objTypes, VtObjs.vale_offerings, "Hasty-rummage") { rummage(HASTY_ROLLS) }
         onOpHeldLabel(objTypes, VtObjs.vale_offerings, "Inspect") { inspectOfferings() }
         onPlayerSoftTimer(VtTimers.visit) { visit(player) }
+        onPlayerQueueWithArgs<DecorateJob>(VtQueues.decorate) { decorateOne(it.args) }
         onPlayerLogin { if (activeSites(player) > 0) player.softTimer(VtTimers.visit, VISIT_TICKS) }
     }
 
@@ -275,32 +278,45 @@ constructor(
 
     /* Decorate: four fletched items of the totem's wood, first held type first. */
 
-    private suspend fun ProtectedAccess.decorate(loc: BoundLocInfo) {
+    private fun ProtectedAccess.decorate(loc: BoundLocInfo) {
         val site = siteOf(loc) ?: return
         val wood = player.wood(site) ?: return
-        var preferred: ObjType? = null
-        while (player.bit(site.decorations) < MAX_DECORATIONS) {
-            val usable = wood.decorations.filter { player.fletchingLvl >= it.second }.map { it.first }
-            val item =
-                preferred?.takeIf { invTotal(inv, it) > 0 }
-                    ?: inv.objs.firstNotNullOfOrNull { o -> usable.firstOrNull { it.id == o?.id } }
-            if (item == null) {
-                if (preferred == null) {
-                    val names = wood.decorations.joinToString(", ") { objTypes[it.first].name.lowercase() }
-                    mes("You need a ${wood.name.lowercase()} decoration you can use to decorate this totem: $names.") // Authored.
-                }
-                return
-            }
-            preferred = item
-            anim(VtSeqs.fletching)
-            delay(2)
-            if (player.wood(site) != wood || player.bit(site.decorations) >= MAX_DECORATIONS) return
-            if (invDel(inv, item, 1).failure) return
-            player.setBit(site.decorations, player.bit(site.decorations) + 1)
-            val wrong = player.wrongCarvings(site)
-            fletchXp(wood.decorationXp * (1.0 - WRONG_PENALTY * wrong))
-        }
+        decorateNext(site, wood, preferred = null)
     }
+
+    /**
+     * Starts the next decoration (anim now, placed 2 ticks later by [decorateOne]) until the totem
+     * has [MAX_DECORATIONS]. A weak queue, so a walk or any click stops it.
+     */
+    private fun ProtectedAccess.decorateNext(site: Site, wood: Wood, preferred: ObjType?) {
+        if (player.bit(site.decorations) >= MAX_DECORATIONS) return
+        val usable = wood.decorations.filter { player.fletchingLvl >= it.second }.map { it.first }
+        val item =
+            preferred?.takeIf { invTotal(inv, it) > 0 }
+                ?: inv.objs.firstNotNullOfOrNull { o -> usable.firstOrNull { it.id == o?.id } }
+        if (item == null) {
+            if (preferred == null) {
+                val names = wood.decorations.joinToString(", ") { objTypes[it.first].name.lowercase() }
+                mes("You need a ${wood.name.lowercase()} decoration you can use to decorate this totem: $names.") // Authored.
+            }
+            return
+        }
+        anim(VtSeqs.fletching)
+        weakQueue(VtQueues.decorate, 2, DecorateJob(site, wood, item))
+    }
+
+    private fun ProtectedAccess.decorateOne(job: DecorateJob) {
+        val site = job.site
+        val wood = job.wood
+        if (player.wood(site) != wood || player.bit(site.decorations) >= MAX_DECORATIONS) return
+        if (invDel(inv, job.item, 1).failure) return
+        player.setBit(site.decorations, player.bit(site.decorations) + 1)
+        val wrong = player.wrongCarvings(site)
+        fletchXp(wood.decorationXp * (1.0 - WRONG_PENALTY * wrong))
+        decorateNext(site, wood, preferred = job.item)
+    }
+
+    private class DecorateJob(val site: Site, val wood: Wood, val item: ObjType)
 
     /* Ents: every 80 ticks each finished totem gets one visit. */
 
@@ -585,6 +601,10 @@ internal object VtVarps : VarpReferences() {
 
 internal object VtSeqs : SeqReferences() {
     val fletching = find("human_fletching")
+}
+
+internal object VtQueues : QueueReferences() {
+    val decorate = find("fletching_vt_decorate")
 }
 
 internal object VtTimers : TimerReferences() {

@@ -189,7 +189,7 @@ class LostTribePlaythroughTest {
         val mapLocs = realMapLocs()
         val realCollision = realCollision()
         val scripts = ((playthrough.scripts + BRIDGES) + strictLocScripts()).toSet().toTypedArray()
-        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        runInjectedGameTest(PlaythroughDeps::class, strictChildModule(), *scripts) { deps ->
             PlaythroughTypes.varBits = deps.varBitTypes
             repeat(SEEDED_ROLLS) { random.next = 0 }
             try {

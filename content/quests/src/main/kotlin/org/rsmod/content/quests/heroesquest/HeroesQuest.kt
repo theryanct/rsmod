@@ -11,6 +11,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
@@ -102,11 +104,17 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, HqNpcs.achietties, "Talk-to") { talkAchietties(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        for (handIn in listOf(HqObjs.hot_feather, HqObjs.lava_eel, HqObjs.armband)) {
+            onOpNpcU(HqNpcs.achietties, handIn) { talkAchietties(it.npc) }
+        }
         for (door in HqLocs.guild_doors) onLocOpLabel(locTypes, door, "Open") { guildDoor(it) }
 
         with(QuestTalk) {
             register(npcTypes, HqNpcs.straven, HEROES_QUEST, wants = { wantsStraven() }) { talkStraven(it) }
+            onOpNpcU(HqNpcs.straven, HqObjs.candlestick) { questTalk(it.npc, HqNpcs.straven) }
             register(npcTypes, HqNpcs.katrine, HEROES_QUEST, wants = { wantsKatrine() }) { talkKatrine(it) }
+            onOpNpcU(HqNpcs.katrine, HqObjs.candlestick) { questTalk(it.npc, HqNpcs.katrine) }
             default(npcTypes, HqNpcs.alfonse) { talkAlfonse(it) }
             default(npcTypes, HqNpcs.charlie) { talkCharlie(it) }
             default(npcTypes, HqNpcs.gerrant) { talkGerrant(it) }
@@ -125,6 +133,7 @@ constructor(
         onNpcOpLabel(npcTypes, HqNpcs.garv, "Talk-to") { garv(it, null) }
         onLocOpLabel(locTypes, HqLocs.garv_door, "Open") { garv(null, it) }
         onNpcOpLabel(npcTypes, HqNpcs.grip, "Talk-to") { talkGrip(it) }
+        onOpNpcU(HqNpcs.grip, HqObjs.id_papers) { talkGrip(it.npc) }
         onLocOpLabel(locTypes, HqLocs.grip_cabinet, "Open") { gripCabinet() }
         onLocOpLabel(locTypes, HqLocs.treasure_door, "Open") { treasureDoor(it) }
         onOpLocU(HqLocs.treasure_door, HqObjs.grip_keys) { treasureDoor(it.loc) }

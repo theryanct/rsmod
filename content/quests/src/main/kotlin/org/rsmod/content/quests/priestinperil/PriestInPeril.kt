@@ -10,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -18,6 +19,8 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -26,6 +29,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -71,9 +75,17 @@ constructor(
     override fun ScriptContext.startup() {
         // A quest entry, not only the default: the default runs only when no quest wants Roald,
         // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
+        // Wanted only where Roald moves the quest (the start, the dead-dog report): five other
+        // quests register Roald and the menu lists four.
         with(QuestTalk) {
-            register(npcTypes, PipNpcs.roald, PRIEST_IN_PERIL, wants = { state < COMPLETE }) { talkRoald(it) }
-            default(npcTypes, PipNpcs.roald) { talkRoald(it) }
+            default(
+                npcTypes,
+                PipNpcs.roald,
+                PRIEST_IN_PERIL,
+                wants = { state == 0 || state == DOG_DEAD || state == TOLD_MONKS },
+            ) {
+                talkRoald(it)
+            }
         }
         for (door in PipLocs.temple_doors) {
             onLocOpLabel(locTypes, door, "Open") { templeDoor(it) }
@@ -104,12 +116,22 @@ constructor(
             register(npcTypes, PipNpcs.drezel, PRIEST_IN_PERIL, wants = { state < COMPLETE }) {
                 talkDrezel(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(PipNpcs.drezel, PipObjs.murky_water) { questTalk(it.npc, PipNpcs.drezel) }
             default(npcTypes, PipNpcs.drezel) { talkDrezel(it) }
+            // Drezel is locked in his cell: talked to through the bars (the gate is shut until the
+            // iron key opens it, so no tile beside him is reachable: Ryan was stuck at SENT_BACK).
+            overBarrierBase(npcTypes, PipNpcs.drezel_cell, PipNpcs.drezel)
+            // The mausoleum spawn is the op-less ..2 base too: unbound, "Repairing the barrier" and
+            // the essence hand-in never opened (PriestInPerilPlaythroughTest).
+            forwardBase(npcTypes, PipNpcs.drezel_mausoleum, PipNpcs.drezel)
         }
         onLocOpLabel(locTypes, PipLocs.cell_gate, "Open") { cellGate(it) }
         onOpLocU(PipLocs.cell_gate, PipObjs.golden_key) {
             runQuestSection(null, dialogue, "Using the golden key on the lock")
         }
+        // Using the iron key on the gate unlocks it, as Open with the key does (Ryan, live: NOTHING).
+        onOpLocU(PipLocs.cell_gate, PipObjs.iron_key) { cellGate(it.loc) }
         onLocOpLabel(locTypes, PipLocs.coffin, "Open") {
             val section =
                 if (state >= SEALED) "Attempting to open the coffin again" else COFFIN_OPEN
@@ -260,14 +282,22 @@ constructor(
                 state == MET_DREZEL && murky -> DREZEL_MURKY
                 state == MET_DREZEL && carries(PipObjs.golden_key) -> DREZEL_GOLDEN_KEY
                 state == MET_DREZEL -> "Talking to Drezel again"
-                state == UNLOCKED && murky -> DREZEL_IRON_KEY
                 state == UNLOCKED && carries(PipObjs.blessed_water) -> DREZEL_BLESSED
-                state == UNLOCKED -> "Talking to Drezel again"
+                state == UNLOCKED -> DREZEL_FREED
+                state == SEALED -> "After Drezel is freed and the vampyre is sealed"
                 else -> "Talking to Drezel again (2)"
             }
         if (section == null) {
             // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(sad, "Please... help...") }
+            return
+        }
+        if (section == DREZEL_FREED) {
+            // Once the gate is open only the transcript's tail applies (murky water: he blesses
+            // it; none: fetch some). The whole section put its "try it on the gate" menu first,
+            // whose two options both end the chat: the blessing was unreachable.
+            val tail = dialogue.section(DREZEL_IRON_KEY).dropWhile { it !is Node.Cond }
+            startDialogue(npc) { QuestDialogueRunner(hooks).run(this, tail) }
             return
         }
         runQuestSection(npc, dialogue, section, hooks)
@@ -281,6 +311,12 @@ constructor(
         if (state >= UNLOCKED) {
             passThroughWall(gate)
             return
+        }
+        if (carries(PipObjs.iron_key) && state == SENT_BACK) {
+            // The key came before the talk (Ryan's order): Drezel introduces himself through the
+            // bars first, then the key turns.
+            runQuestSection(null, dialogue, "Meeting Drezel", speakers = speakers)
+            setState(MET_DREZEL)
         }
         if (carries(PipObjs.iron_key) && state == MET_DREZEL) {
             mes("You use the key to unlock the cell gate.")
@@ -359,6 +395,11 @@ constructor(
         )
 
     private suspend fun ProtectedAccess.deliverEssence(npc: Npc) {
+        if (player.vars[PipVarps.essence] >= ESSENCE_NEEDED) {
+            // All 50 handed over but the chat was closed before the reward: finish it now.
+            finishEssence(npc)
+            return
+        }
         val have = PipObjs.essences.sumOf { invTotal(inv, it) }
         if (have == 0) {
             val noted = PipObjs.noted_essences.any { carries(it) }
@@ -379,6 +420,10 @@ constructor(
             runQuestSection(npc, dialogue, "Bringing Drezel essence", essenceLeft())
             return
         }
+        finishEssence(npc)
+    }
+
+    private suspend fun ProtectedAccess.finishEssence(npc: Npc) {
         runQuestSection(npc, dialogue, "Giving Drezel the last of the essence")
         invAddOrDrop(objRepo, PipObjs.wolfbane)
         statAdvance(stats.prayer, REWARD_XP * xpMods.get(player, stats.prayer))
@@ -439,6 +484,8 @@ constructor(
             "Talking to Drezel with murky water before unlocking the cell"
         private const val DREZEL_IRON_KEY = "Talking to Drezel with the iron key"
         private const val DREZEL_BLESSED = "Talking to Drezel with blessed water"
+        /** Marker: the tail of [DREZEL_IRON_KEY] once the cell is open. */
+        private const val DREZEL_FREED = "Drezel freed"
         private const val DREZEL_ESSENCE_WAIT = "Talking to Drezel again (3)"
         private const val BARRIER_EARLY =
             "Attempting to pass the holy barrier before securing the barrier"
@@ -462,6 +509,8 @@ internal object PipNpcs : NpcReferences() {
 
     /* Child of the priestperiltrappedmonk (cell, from 4) and ..2 (mausoleum, from 8) multis. */
     val drezel = find("priestperiltrappedmonk_vis")
+    val drezel_cell = find("priestperiltrappedmonk")
+    val drezel_mausoleum = find("priestperiltrappedmonk2")
     val guardians = listOf(find("priestperilguarddog"), find("priestperil_guardian_model"))
 
     /* The hooded level 30 monk (priestperilevilmonk3 multi) drops the golden key. */

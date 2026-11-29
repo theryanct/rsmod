@@ -7,10 +7,12 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.skills.prayer.configs.BoneXp
 import org.rsmod.game.type.loc.LocType
@@ -28,6 +30,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   server Prayer rate applies in `statAdvance`), per pair carried; each worship earns 5
  *   ecto-tokens, collected from a ghost disciple while wearing a ghostspeak amulet.
  *
+ * Each repeat (grind, fill, worship) runs on a weak queue, so a walk or any other click stops it
+ * (a `delay()` loop dropped those clicks until everything was used up).
+ *
  * Server varp `ecto_tokens_owed` (65784) holds the uncollected tokens. Port Phasmatys's barrier,
  * trapdoor and stairs are in the quests module (content/quests/.../phasmatys/PortPhasmatys.kt).
  */
@@ -44,65 +49,91 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         }
         onOpLoc1(EctoLocs.ectofuntus) { worship() }
         onOpNpc1(EctoNpcs.disciple) { collectTokens() }
+        onPlayerQueueWithArgs<EctoJob>(EctoQueues.repeat) {
+            when (val job = it.args) {
+                is EctoJob.Wind -> wind(job)
+                is EctoJob.Fill -> fillPot(job)
+                is EctoJob.Slime -> fillSlime(job.filled)
+                is EctoJob.Worship -> worship(job.worshipped)
+            }
+        }
     }
 
     /** Bones carried that have a bonemeal, in inventory order. */
     private fun ProtectedAccess.nextBone(): Pair<ObjType, ObjType>? =
         EctoObjs.meals.firstOrNull { (bone, _) -> invTotal(inv, bone) > 0 }
 
-    private suspend fun ProtectedAccess.grindAll() {
-        var made = 0
-        while (true) {
-            val (bone, meal) = nextBone() ?: break
-            if (invTotal(inv, EctoObjs.pot) == 0) {
-                if (made == 0) mes("You need an empty pot to collect the bonemeal.")
-                break
-            }
-            invDel(inv, bone)
-            mes("You put some ${objTypes[bone].name.lowercase()} in the hopper.")
-            delay(GRIND_TICKS)
-            mes("You wind the handle and the bones are ground into the bin.")
-            delay(GRIND_TICKS)
-            invDel(inv, EctoObjs.pot)
-            invAdd(inv, meal)
-            mes("You fill a pot with bonemeal.")
-            made++
-        }
-        if (made == 0 && nextBone() == null) mes("You need some bones to grind.")
-    }
-
-    private suspend fun ProtectedAccess.fillSlime() {
-        var filled = 0
-        while (invTotal(inv, EctoObjs.bucket) > 0) {
-            invDel(inv, EctoObjs.bucket)
-            invAdd(inv, EctoObjs.slime)
-            filled++
-            delay(1)
-        }
-        if (filled > 0) mes("You fill the bucket${if (filled > 1) "s" else ""} with slime.")
-    }
-
-    private suspend fun ProtectedAccess.worship() {
-        var worshipped = 0
-        while (invTotal(inv, EctoObjs.slime) > 0) {
-            val (bone, meal) =
-                EctoObjs.meals.firstOrNull { (_, meal) -> invTotal(inv, meal) > 0 } ?: break
-            val xp = BoneXp.buryXp(objTypes[bone]) ?: break
-            invDel(inv, meal)
-            invDel(inv, EctoObjs.slime)
-            invAdd(inv, EctoObjs.pot)
-            invAdd(inv, EctoObjs.bucket)
-            statAdvance(stats.prayer, xp * WORSHIP_MULTIPLIER)
-            worshipped++
-            delay(WORSHIP_TICKS)
-        }
-        if (worshipped == 0) {
-            mes("You need a bucket of slime and some bonemeal to worship the Ectofuntus.")
+    private fun ProtectedAccess.grindAll() {
+        if (nextBone() == null) {
+            mes("You need some bones to grind.")
             return
         }
-        val owed = player.vars[EctoVarps.tokens_owed] + worshipped * TOKENS_PER_WORSHIP
+        if (invTotal(inv, EctoObjs.pot) == 0) {
+            mes("You need an empty pot to collect the bonemeal.")
+            return
+        }
+        loadHopper()
+    }
+
+    /** Loads the next bone; it is used up when its bonemeal fills a pot ([fillPot]). */
+    private fun ProtectedAccess.loadHopper() {
+        val (bone, meal) = nextBone() ?: return
+        if (invTotal(inv, EctoObjs.pot) == 0) return
+        mes("You put some ${objTypes[bone].name.lowercase()} in the hopper.")
+        weakQueue(EctoQueues.repeat, GRIND_TICKS, EctoJob.Wind(bone, meal))
+    }
+
+    private fun ProtectedAccess.wind(job: EctoJob.Wind) {
+        mes("You wind the handle and the bones are ground into the bin.")
+        weakQueue(EctoQueues.repeat, GRIND_TICKS, EctoJob.Fill(job.bone, job.meal))
+    }
+
+    private fun ProtectedAccess.fillPot(job: EctoJob.Fill) {
+        if (invTotal(inv, job.bone) == 0 || invTotal(inv, EctoObjs.pot) == 0) return
+        invDel(inv, job.bone)
+        invDel(inv, EctoObjs.pot)
+        invAdd(inv, job.meal)
+        mes("You fill a pot with bonemeal.")
+        loadHopper()
+    }
+
+    /** One bucket per tick. */
+    private fun ProtectedAccess.fillSlime(filled: Int = 0) {
+        if (invTotal(inv, EctoObjs.bucket) == 0) return
+        invDel(inv, EctoObjs.bucket)
+        invAdd(inv, EctoObjs.slime)
+        val total = filled + 1
+        if (invTotal(inv, EctoObjs.bucket) > 0) {
+            weakQueue(EctoQueues.repeat, 1, EctoJob.Slime(total))
+        } else {
+            mes("You fill the bucket${if (total > 1) "s" else ""} with slime.")
+        }
+    }
+
+    /** One worship (bonemeal + slime) every [WORSHIP_TICKS] ticks; tokens are owed per worship. */
+    private fun ProtectedAccess.worship(worshipped: Int = 0) {
+        val (bone, meal) =
+            EctoObjs.meals.firstOrNull { (_, meal) -> invTotal(inv, meal) > 0 }
+                ?.takeIf { invTotal(inv, EctoObjs.slime) > 0 }
+                ?: return worshipMissing(worshipped)
+        val xp = BoneXp.buryXp(objTypes[bone]) ?: return worshipMissing(worshipped)
+        invDel(inv, meal)
+        invDel(inv, EctoObjs.slime)
+        invAdd(inv, EctoObjs.pot)
+        invAdd(inv, EctoObjs.bucket)
+        statAdvance(stats.prayer, xp * WORSHIP_MULTIPLIER)
+        val owed = player.vars[EctoVarps.tokens_owed] + TOKENS_PER_WORSHIP
         VarPlayerIntMapSetter.set(player, EctoVarps.tokens_owed, owed)
-        mes("You pray to the Ectofuntus. You can collect your ecto-tokens from a ghost disciple.")
+        if (worshipped == 0) {
+            mes("You pray to the Ectofuntus. You can collect your ecto-tokens from a ghost disciple.")
+        }
+        weakQueue(EctoQueues.repeat, WORSHIP_TICKS, EctoJob.Worship(worshipped + 1))
+    }
+
+    private fun ProtectedAccess.worshipMissing(worshipped: Int) {
+        if (worshipped == 0) {
+            mes("You need a bucket of slime and some bonemeal to worship the Ectofuntus.")
+        }
     }
 
     private suspend fun ProtectedAccess.collectTokens() {
@@ -122,12 +153,26 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         mes("The ghost disciple gives you $owed ecto-tokens.")
     }
 
+    private sealed class EctoJob {
+        class Wind(val bone: ObjType, val meal: ObjType) : EctoJob()
+
+        class Fill(val bone: ObjType, val meal: ObjType) : EctoJob()
+
+        class Slime(val filled: Int) : EctoJob()
+
+        class Worship(val worshipped: Int) : EctoJob()
+    }
+
     private companion object {
         const val WORSHIP_MULTIPLIER = 4.0
         const val TOKENS_PER_WORSHIP = 5
         const val GRIND_TICKS = 2
         const val WORSHIP_TICKS = 3
     }
+}
+
+internal object EctoQueues : QueueReferences() {
+    val repeat = find("prayer_ectofuntus")
 }
 
 internal object EctoLocs : LocReferences() {
