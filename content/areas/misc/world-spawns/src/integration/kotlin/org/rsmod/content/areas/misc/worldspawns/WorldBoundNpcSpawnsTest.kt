@@ -27,7 +27,9 @@ import org.rsmod.server.shared.module.SymbolModule
  *
  * Cache-scan binders (GENERIC tier, or a script binding more than [BULK] types: bankers,
  * pickpocket, fishing spots) are reported but never fail. Script-spawned npcs (quest temps,
- * cutscenes, followers) and npcs another session still owes go in [ALLOWLIST] with a reason.
+ * cutscenes, followers) go in [ALLOWLIST] with a reason. Unspawned npcs bound by quest, skilling
+ * or ui scripts are reported as `PENDING <session>` (quest sessions from quest_owners.tsv); only
+ * world-owned (areas, minigames, travel, other) ones fail.
  * Full report: `.data/integ/world-bound-npcs.tsv` (uploaded in integ-report).
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -73,6 +75,8 @@ class WorldBoundNpcSpawnsTest {
         var hits = 0
         var bulk = 0
         var listed = 0
+        val pending = java.util.TreeMap<String, Int>()
+        val questOwners = readQuestOwners()
         val hitLines = ArrayList<String>()
         for ((id, events) in bound.toSortedMap()) {
             if (id in showable) continue
@@ -80,12 +84,17 @@ class WorldBoundNpcSpawnsTest {
             val type = cacheTypes.npcs[id]
             val owners = events.values.toSet()
             val bulkOwner = owners.all { isBulk(it, typesPerOwner) }
-            val bucket = owners.map(::bucket).distinct().sorted().joinToString(",")
+            val buckets = owners.map { bucket(it, questOwners) }.distinct().sorted()
+            val bucket = buckets.joinToString(",")
+            // Quest, skilling and ui npcs are owed by those sessions: reported as PENDING, never
+            // failed here (world-owned ones fail; world spawns them at their Wiki tiles).
+            val session = buckets.firstOrNull { it != "world" }?.substringAfterLast('/')
             val reason = allowed[name] ?: if (name in scriptSpawned) "script-spawned (tools/wiki-spawns/runtime_spawned_npcs.txt)" else null
             val status =
                 when {
                     reason != null -> "allowlisted".also { listed++ }
                     bulkOwner -> "bulk".also { bulk++ }
+                    session != null -> "PENDING $session".also { pending.merge(session, 1, Int::plus) }
                     else -> "UNSPAWNED".also { hits++ }
                 }
             val evs = events.keys.joinToString(",")
@@ -96,6 +105,7 @@ class WorldBoundNpcSpawnsTest {
         val stale = allowed.keys.filter { n -> names.npcs[n]?.let { it in showable || it !in bound } ?: true }
         val summary =
             "WORLD-BOUND-NPCS unspawned=$hits allowlisted=$listed bulk=$bulk bound=${bound.size} " +
+                "pending=${pending.values.sum()} ${pending.entries.joinToString(" ") { "pending_${it.key}=${it.value}" }} " +
                 "stale_allowlist=${stale.size}"
         writeReport(summary, rows, failedScripts, stale)
         println(summary + "\n" + hitLines.joinToString("\n"))
@@ -111,10 +121,21 @@ class WorldBoundNpcSpawnsTest {
             (typesPerOwner[owner]?.size ?: 0) > BULK
     }
 
-    /** Owner session for the report: quest, skilling, ui or world. */
-    private fun bucket(owner: String): String =
+    /**
+     * Owner session for the report: `quest:<package>/<session>` (session from
+     * tools/quest-check/quest_owners.tsv, matched on the normalized quest name; unlisted quests are
+     * world's, as that file says), skilling, ui or world.
+     */
+    private fun bucket(owner: String, questOwners: Map<String, String>): String =
         when {
-            owner.startsWith("org.rsmod.content.quests") -> "quest:" + owner.removePrefix("org.rsmod.content.quests.").substringBefore('.')
+            owner.startsWith("org.rsmod.content.quests") -> {
+                val pkg = owner.removePrefix("org.rsmod.content.quests.").substringBefore('.')
+                val session =
+                    questOwners[pkg]
+                        ?: questOwners.entries.firstOrNull { (k, _) -> pkg.length >= 5 && (k.startsWith(pkg) || pkg.startsWith(k)) }?.value
+                        ?: "world"
+                "quest:$pkg/$session"
+            }
             owner.startsWith("org.rsmod.content.skills") -> "skilling"
             owner.startsWith("org.rsmod.content.interfaces") -> "ui"
             else -> "world"
@@ -164,6 +185,18 @@ class WorldBoundNpcSpawnsTest {
             .map { it.split('\t') }
             .associate { it[0].trim() to it.getOrElse(1) { "" }.trim() }
 
+    /** quest_owners.tsv as normalized quest name (letters/digits, no "the"/"a" prefix) -> session. */
+    private fun readQuestOwners(): Map<String, String> =
+        File(repoRoot, QUEST_OWNERS).takeIf { it.isFile }?.readLines().orEmpty()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+            .filter { it.size >= 2 }
+            .associate { cols ->
+                val key = cols[0].lowercase().replace(Regex("""^\((minigame)\)\s*"""), "")
+                    .replace(Regex("""^(the|a)\s+"""), "").replace(Regex("[^a-z0-9]"), "")
+                key to cols[1].trim()
+            }
+
     private fun readList(path: String): Set<String> =
         File(repoRoot, path).takeIf { it.isFile }?.readLines().orEmpty()
             .map { it.trim() }
@@ -173,6 +206,7 @@ class WorldBoundNpcSpawnsTest {
     private companion object {
         const val BULK = 40
         const val ALLOWLIST = "content/areas/misc/world-spawns/src/integration/resources/world-bound-npc-allowlist.tsv"
+        const val QUEST_OWNERS = "tools/quest-check/quest_owners.tsv"
         const val RUNTIME_SPAWNED = "tools/wiki-spawns/runtime_spawned_npcs.txt"
         val NPC = Regex("""^npc\s*=\s*'([^']+)'""")
         val COORDS = Regex("""^coords\s*=\s*'[^']+'""")

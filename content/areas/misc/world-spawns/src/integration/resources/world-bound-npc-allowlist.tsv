@@ -1,2 +1,43 @@
 # Op-bound npcs with no world [[spawn]] that are fine (WorldBoundNpcSpawnsTest).
 # npc<TAB>reason. Script-spawned (quest temps, cutscenes, followers): say where. PENDING <owner>: still to spawn.
+ii_impling_type_1	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_1_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_2	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_2_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_3	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_3_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_4	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_4_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_5	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_5_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_6	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_6_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_7	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_7_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_8	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_8_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_9	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_9_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_10	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_10_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_11	script-spawned: Implings.kt spawns world/Puro-Puro implings
+ii_impling_type_11_maze	script-spawned: Implings.kt spawns world/Puro-Puro implings
+hunting_falcon_onspeedy	script-spawned: Falconry.kt (the falcon on a caught kebbit)
+hunting_falcon_onspeedy2	script-spawned: Falconry.kt (the falcon on a caught kebbit)
+hunting_falcon_onsilent	script-spawned: Falconry.kt (the falcon on a caught kebbit)
+superior_gargoyle	script-spawned: slayer superior, spawns on a task kill
+tempoross_fire_hitbox	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_harpoonfish_fishingspot_north	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_harpoonfish_fishingspot_south	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_harpoonfish_fishingspot_special	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_p2_fishingspot	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_npc_crate_ammunition_1	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_npc_crate_ammunition_2	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_npc_crate_ammunition_3	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_npc_crate_ammunition_4	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_instance_host_e	script-spawned: Tempoross instance (Tempoross.kt)
+tempoross_instance_host_w	script-spawned: Tempoross instance (Tempoross.kt)
+chompybird_dead	script-spawned: Big Chompy Bird Hunting, the killed chompy
+magictraining_guard_maze_incomplete	script-spawned: MTA Telekinetic maze guardian (MtaTelekineticScript)
+magictraining_guard_maze_complete	script-spawned: MTA Telekinetic maze guardian, freed form
+hundred_osman	quest variant of osman (spawned); SorceressGarden binds both as one list

@@ -23,3 +23,8 @@ coords = '0_39_55_38_54'
 [[spawn]]
 npc = 'br_reward_shopkeeper'
 coords = '0_49_56_6_51'
+
+# Lassin (Lovakengj minecart, Northern Tundras; LovakengjMinecarts binds Travel). Wiki x=1648 y=3929.
+[[spawn]]
+npc = 'lovakengj_minecart_northern_tundras'
+coords = '0_25_61_48_25'
