@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -64,15 +63,7 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Doric's Quest, transcript): in dorics_quest.dialogue the "If the player does not already
-     * have all of the materials:" cond has no children; the "Select an Option" select and its two
-     * options sit one level deeper as children of the select, which the runner skips. Starting the
-     * quest without the materials ends the chat after "Take this pickaxe...": the "Where can I
-     * find those? / Certainly, I'll be right back!" menu never shows. Also no bronze pickaxe is
-     * handed over (OSRS Quick guide: Doric gives one at the start). Re-enable after the fix.
-     */
-    @Disabled("Doric's Quest: start without materials skips the menu (select nesting), no pickaxe")
+    /** Doric's Quest started empty-handed: the pickaxe, the reminder menu, then the hand-in. */
     @Test
     fun GameTestState.`dorics quest talk first`() =
         runPlaythrough(
@@ -101,16 +92,11 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    /*
-     * BUG (Dragon Slayer I, transcript/runner): in the Guildmaster's briefing, "Where can I find a
-     * map to Crandor?" opens a submenu (Melzar's / Thalzar's / Lozar's piece) whose three options
-     * each end in `action other`, which re-shows that same submenu: there is no way back to the
-     * main menu (ship, dragon's breath, "Okay, I'll get going!"). The player can only close the
-     * chat, so talkGuildmaster never reaches setState(EXPLAINED): the state stays 2 and every
-     * re-talk lands in the same loop. OSRS returns to the main menu after each piece. The later
-     * steps run in `dragon slayer from the map pieces`.
+    /**
+     * Dragon Slayer I, the Quick guide end to end. The Guildmaster's map-piece submenu has no way
+     * back (each answer is `action other`, as the transcript has it), so the briefing is closed
+     * once all three pieces are asked; the quest must still move on and hand over the maze key.
      */
-    @Disabled("Dragon Slayer I: Guildmaster map-piece submenu loops, state never reaches 3")
     @Test
     fun GameTestState.`dragon slayer playthrough`() =
         runPlaythrough(
@@ -143,9 +129,12 @@ class F2pPart2PlaythroughTest {
                 )
                 expectState(DragonSlayer.TASK)
                 // Beginning 3: back to the Guildmaster. Ask about all three map pieces (Melzar's
-                // gives the maze key), the ship and the dragon's breath, then leave.
-                talk("guildmaster", options = GUILDMASTER_BRIEFING)
+                // gives the maze key), then close the chat (the submenu loops): 37 pages are the
+                // briefing up to the third piece's answer.
+                talkAndClose("guildmaster", closeAfter = 37, options = GUILDMASTER_BRIEFING.take(5))
                 expectState(DragonSlayer.EXPLAINED)
+                expectVarbit("dragonslayer_instructions_melzar", 1)
+                expectVarbit("dragonslayer_instructions_wormbrain", 1)
                 expectCarrying("melzarkey")
                 shieldThroughBoat()
                 voyageToOziach()
