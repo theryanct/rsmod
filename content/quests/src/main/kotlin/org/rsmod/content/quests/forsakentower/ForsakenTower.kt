@@ -7,7 +7,6 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFiremakingLvl
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
@@ -86,7 +85,7 @@ constructor(
         for (undor in listOf(TftNpcs.undor, TftNpcs.undor_normal)) {
             onOpNpcU(undor, TftObjs.hammer) { hammerOnUndor(it.npc) }
         }
-        onOpHeldU(TftObjs.memoir_page, TftObjs.memoirs) { addPage() }
+        // Adding the page to the book is KharedstsMemoirs' (one owner for all five pages).
         onHeldOpLabel(objTypes, TftObjs.hammer, "Inspect") {
             mes("An old ornate hammer made of some strange metal. Dinh's own.") // Authored (not Wiki).
         }
@@ -145,7 +144,7 @@ constructor(
             runNpc(npc, TftDialogue.vulcana, "If the player does not have the requirements to start The Forsaken Tower")
             return
         }
-        if (player.vars[TftVarBits.reward] == 0 && !owns(TftObjs.memoir_page)) {
+        if (player.vars[TftVarBits.memoir_page_added] == 0 && !owns(TftObjs.memoir_page)) {
             // The page is handed over with her line ("Here you go."), before the menu.
             invAddOrDrop(objRepo, TftObjs.memoir_page)
             runNpc(npc, TftDialogue.vulcana, "If the player lost the memoir page before using it on the memoir")
@@ -285,12 +284,6 @@ constructor(
         invAddOrDrop(objRepo, TftObjs.memoir_page)
     }
 
-    private fun ProtectedAccess.addPage() {
-        if (player.vars[TftVarBits.reward] != 0) return
-        invDel(inv, TftObjs.memoir_page)
-        player.setSub(TftVarBits.reward, 1)
-        mes("You add the page to Kharedst's memoirs.") // Authored (not Wiki).
-    }
 
     private fun ProtectedAccess.owns(obj: ObjType): Boolean =
         invTotal(inv, obj) > 0 || player.invMap[invs.bank]?.let { obj in it } == true

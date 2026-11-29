@@ -191,6 +191,8 @@ internal object TftVarBits : VarBitReferences() {
     val altar = find("lovaquest_altar")
     /** The memoir page was added to Kharedst's memoirs. */
     val reward = find("lovaquest_reward")
+    /** Kharedst's memoirs' own Lovakengj page bit (set by KharedstsMemoirs when the page is added). */
+    val memoir_page_added = find("lovakengj_page")
     val grid_shuffle = find("lovaquest_power_grid_shuffle")
     val found_hammer = find("lovaquest_foundhammer")
     val found_crank = find("lovaquest_foundcrank")
