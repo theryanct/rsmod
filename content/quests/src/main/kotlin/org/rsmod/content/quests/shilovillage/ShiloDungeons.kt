@@ -441,6 +441,11 @@ constructor(
     /* Cairn Isle and the Tomb of Bervirius */
 
     private suspend fun ProtectedAccess.climbCairnRocks() {
+        // Wiki (Cairn Isle, Shilo Village / Tai Bwo Wannai Trio): the rock slide needs 15 Agility.
+        if (stat(stats.agility) < CAIRN_ROCKS_AGILITY) {
+            mes("You need an Agility level of $CAIRN_ROCKS_AGILITY to climb these rocks.") // Authored.
+            return
+        }
         // Authored (not Wiki odds): Wiki "You may fall and take damage, keep trying".
         if (slips(CAIRN_ROCK_ODDS)) {
             mes("You slip and fall from the rocks!") // Authored.
@@ -766,6 +771,7 @@ constructor(
         const val WATERFALL_ODDS = 3
         const val HANDHOLD_ODDS = 3
         const val CAIRN_ROCK_ODDS = 4
+        const val CAIRN_ROCKS_AGILITY = 15
 
         const val POMMEL_BOX =
             "You find a rusty sword with an ivory pommel. You take the Ivory pommel and place it in your inventory."

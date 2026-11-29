@@ -1017,7 +1017,7 @@ constructor(
                         "Trying to pick up a second cat:" to { holding },
                     )
             )
-        runQuestSection(null, dialogue, "The Witch's cat", hooks)
+        runQuestSection(null, dialogue, "The Witch's cat", hooks, speakers)
     }
 
     private suspend fun ProtectedAccess.talkCat(npc: Npc) {
@@ -1206,13 +1206,13 @@ constructor(
         val here = player.coords
         // The far copy (by the Well of Voyage used in Regicide) only leads back out.
         if (here.x < REGICIDE_TEMPLE_MAX_X) {
-            runQuestSection(null, dialogue, "Entering Iban's Temple", templeHooks(leaving = true))
+            runQuestSection(null, dialogue, "Entering Iban's Temple", templeHooks(leaving = true), speakers)
             telejump(TEMPLE_OUTSIDE)
             return
         }
         val inside = here.x < TEMPLE_DOOR_X
         if (inside) {
-            runQuestSection(null, dialogue, "Entering Iban's Temple", templeHooks(leaving = true))
+            runQuestSection(null, dialogue, "Entering Iban's Temple", templeHooks(leaving = true), speakers)
             telejump(TEMPLE_OUTSIDE)
             return
         }
