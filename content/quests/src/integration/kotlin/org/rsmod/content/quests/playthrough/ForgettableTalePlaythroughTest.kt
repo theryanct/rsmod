@@ -30,7 +30,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale playthrough`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 prereqs()
                 setLevel("cooking", 21)
                 setLevel("farming", 16)
@@ -179,7 +179,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale rind's letter`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 prereqs()
                 forceState(30)
                 talk("dwarf_city_gardener_dwarf", at = RIND, options = listOf("Alright, I'll deliver that letter for you."))
@@ -196,7 +196,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale lost items`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 prereqs()
                 forceState(20)
                 setVarbit("forget_beer_given", 1)
@@ -215,7 +215,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale needs fishing contest`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 completeOtherQuest(GIANT_DWARF)
                 talk("dwarf_city_black_guard_leader", at = VELDABAN)
                 expectState(0)
@@ -226,7 +226,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale needs the giant dwarf`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS, GiantDwarf::class) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS, GiantDwarf::class) {
                 completeOtherQuest(FISHING_CONTEST)
                 setVarbit("giantdwarf_quest", 10)
                 talk("dwarf_city_black_guard_leader", at = VELDABAN)
@@ -238,7 +238,7 @@ class ForgettableTalePlaythroughTest {
     @Test
     fun GameTestState.`forgettable tale declined start`() =
         runPlaythrough(
-            playthrough(FT, *SCRIPTS) {
+            playthrough(FORGETTABLE_TALE, *SCRIPTS) {
                 prereqs()
                 talk("dwarf_city_black_guard_leader", at = VELDABAN, options = listOf("Some other time, perhaps."))
                 expectState(0)
@@ -320,7 +320,7 @@ class ForgettableTalePlaythroughTest {
     }
 
     private companion object {
-        val FT = BuiltQuests.all.single { it.name == "Forgettable Tale..." }
+        val FORGETTABLE_TALE = BuiltQuests.all.single { it.name == "Forgettable Tale..." }
         val GIANT_DWARF = BuiltQuests.all.single { it.name == "The Giant Dwarf" }
         val FISHING_CONTEST = BuiltQuests.all.single { it.name == "Fishing Contest" }
 
