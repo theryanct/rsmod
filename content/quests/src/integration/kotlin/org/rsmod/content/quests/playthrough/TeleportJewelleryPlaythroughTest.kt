@@ -69,4 +69,31 @@ class TeleportJewelleryPlaythroughTest {
                 expectNotCarrying("necklace_of_minigames_8")
             }
         )
+
+    /**
+     * Regression (Ryan 2026-11-29 10:08, live b95): inventory Rub > Burthorpe on a games necklace
+     * logged nothing: rev 243 sends that pick as IF_SUBOP, which had no handler. This sends the
+     * real packet; the pick teleports straight there and uses a charge.
+     */
+    @Test
+    fun GameTestState.`inventory rub sub-menu burthorpe teleports via the subop packet`() =
+        runPlaythrough(
+            playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
+                give("necklace_of_minigames_8")
+                heldSubOp("necklace_of_minigames_8", "Rub", "Burthorpe")
+                expectCarrying("necklace_of_minigames_7")
+                expectNotCarrying("necklace_of_minigames_8")
+            }
+        )
+
+    @Test
+    fun GameTestState.`inventory rub sub-menu edgeville on a glory teleports there`() =
+        runPlaythrough(
+            playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, TeleportJewelleryScript::class) {
+                give("amulet_of_glory_6")
+                heldSubOp("amulet_of_glory_6", "Rub", "Edgeville")
+                expectCarrying("amulet_of_glory_5")
+                expectNear(CoordGrid(3087, 3496), radius = 3)
+            }
+        )
 }

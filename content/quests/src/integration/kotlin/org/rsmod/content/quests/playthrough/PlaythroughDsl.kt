@@ -221,6 +221,12 @@ sealed class PlaythroughStep {
             get() = "use $obj on $target"
     }
 
+    /** Picks [subop] in the inventory right-click sub-menu of [op] on [obj] (rev 243 IF_SUBOP). */
+    class HeldSubOp(val obj: String, val op: String, val subop: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op > $subop on $obj (inventory sub-menu)"
+    }
+
     /** Clicks the inventory op labelled [op] on [obj]; `"Wear|Wield"` tries each label. */
     class HeldOp(
         val obj: String,
@@ -603,6 +609,14 @@ class PlaythroughBuilder {
         click: Boolean = false,
     ) {
         steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
+    }
+
+    /**
+     * Right-click [op] > [subop] on [obj] in the inventory: sends the real rev 243 IF_SUBOP packet
+     * through IfSubOpHandler (sub-op index 1-based into the obj's isubop list).
+     */
+    fun heldSubOp(obj: String, op: String, subop: String) {
+        steps += PlaythroughStep.HeldSubOp(obj, op, subop)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */

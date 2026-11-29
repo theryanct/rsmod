@@ -4,6 +4,7 @@ import com.google.inject.Guice
 import jakarta.inject.Inject
 import java.lang.reflect.Modifier
 import org.rsmod.api.net.rsprot.handlers.If3ButtonHandler
+import org.rsmod.api.net.rsprot.handlers.IfSubOpHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.interact.LocInteractions
@@ -14,6 +15,8 @@ import org.rsmod.api.player.interact.NpcTInteractions
 import org.rsmod.api.player.interact.NpcUInteractions
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.content.quests.framework.QuestDef
@@ -21,8 +24,6 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
-import org.rsmod.api.registry.obj.ObjRegistry
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -40,6 +41,7 @@ class PlaythroughDeps
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val if3Button: If3ButtonHandler,
+    val ifSubOp: IfSubOpHandler,
     val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
     val npcInteractions: NpcInteractions,
     val npcTInteractions: NpcTInteractions,

@@ -54,6 +54,21 @@ public data class IfOverlayButton(
     override val id: Long = component.packed.toLong()
 }
 
+/**
+ * A right-click sub-menu pick on an overlay component (rev 243 IF_SUBOP, e.g. inventory
+ * Rub > Burthorpe): [op] is the parent op, [subop] the raw sub-menu index the client sent.
+ */
+public data class IfOverlaySubOp(
+    val player: Player,
+    val component: ComponentType,
+    val comsub: Int,
+    val obj: UnpackedObjType?,
+    val op: IfButtonOp,
+    val subop: Int,
+) : KeyedEvent {
+    override val id: Long = component.packed.toLong()
+}
+
 public class IfModalButtonT(
     public val selectedSlot: Int,
     public val selectedObj: UnpackedObjType?,
