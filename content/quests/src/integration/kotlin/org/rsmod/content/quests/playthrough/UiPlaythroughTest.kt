@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -130,7 +129,6 @@ class UiPlaythroughTest {
      * Interruption case: start a run, quit through the room's entrance portal (back to Falador,
      * progress cleared), then talk to Sir Tiffy again.
      */
-    @Disabled("Recruitment Drive: Sir Tiffy's 'after attempting the tests once' menu loops")
     @Test
     fun GameTestState.`recruitment drive quit a run then talk to tiffy again`() =
         runPlaythroughWith(
@@ -210,6 +208,7 @@ class UiPlaythroughTest {
         )
 
     /*
+     * Fixed (fix/dialogue-menus, dialogue-above-loops); kept as the regression record.
      * BUGS (The Writing's on the Wall, transcript/runner), both on the Quick guide's route:
      * 1. "Inspecting Jack's body": the "Take the letter?" branch's `action other` sits under the
      *    box inside the inner Yes./No. menu, so after "Yes." the runner re-shows "Take the
@@ -224,7 +223,6 @@ class UiPlaythroughTest {
      * script stops at Hosidius before the window: Bernard's house needs the real window / door
      * geometry (passThroughWall, the inside-the-house coords check), which only the real map has.
      */
-    @Disabled("Writing's on the Wall: Jack's letter menu re-opens; Betty's all-evidence menu loops")
     @Test
     fun GameTestState.`writings on the wall quick guide route`() =
         runPlaythroughWith(
@@ -292,7 +290,12 @@ class UiPlaythroughTest {
                     "kw_butcher_lan",
                     at = LAN,
                     options =
-                        listOf("What do you know about the victim?", "Actually, I'll be back later."),
+                        // With the knife Lan has six options: the exit is on the "More..." page.
+                        listOf(
+                            "What do you know about the victim?",
+                            "More...",
+                            "Actually, I'll be back later.",
+                        ),
                 )
                 expectState(WritingsOnTheWall.DETECTIVE)
                 expectCarrying("wotw_knife_lands_end")
@@ -327,8 +330,7 @@ class UiPlaythroughTest {
                     "What do you know about the victim?",
                     "Did you see or hear anything around the time of the murder?",
                     "Do you know why someone would want the victim dead?",
-                    // His menu has six options; only the first five are shown, so "That's all
-                    // for now." is never offered and this is the way out.
+                    // No knife yet: the knife line is hidden, so the five fit on one page.
                     "Actually, I'll be back later.",
                 ),
         )
@@ -449,7 +451,6 @@ class UiPlaythroughTest {
      * "Yes." starts it as in the first conversation). Fix the section (or let a bare `above`
      * resolve through "Talking to Talia"), then re-enable.
      */
-    @Disabled("A Ruff Situation: Talia's start menu loops after declining once")
     @Test
     fun GameTestState.`a ruff situation decline talia then start`() =
         runPlaythroughWith(

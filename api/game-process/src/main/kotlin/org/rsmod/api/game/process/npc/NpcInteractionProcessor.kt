@@ -274,6 +274,8 @@ constructor(
     }
 
     private fun Npc.isUnderTarget(interaction: InteractionNpc): Boolean {
+        // A target on another level (it climbed away) can't be under us; isValid then cancels.
+        if (level != interaction.target.level) return false
         return boundValidator.collides(avatar, interaction.target.avatar)
     }
 
@@ -347,6 +349,8 @@ constructor(
     }
 
     private fun Npc.isUnderTarget(interaction: InteractionPlayer): Boolean {
+        // A target on another level (it climbed away) can't be under us; isValid then cancels.
+        if (level != interaction.target.level) return false
         return boundValidator.collides(avatar, interaction.target.avatar)
     }
 

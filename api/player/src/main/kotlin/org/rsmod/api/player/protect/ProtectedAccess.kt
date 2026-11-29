@@ -60,6 +60,7 @@ import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.ClientScripts.chatDefaultRestoreInput
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode14
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode7
@@ -3067,6 +3068,10 @@ public class ProtectedAccess(
                     "received=${input.component.internalName ?: input}, " +
                     "expected=${expectedComponent.internalName ?: expectedComponent}"
             }
+            GameplayLog.refused(player) {
+                "protected-access-lost component=${input.component.internalName} " +
+                    "expected=${expectedComponent.internalName}"
+            }
             throw ProtectedAccessLostException()
         }
         resumeWithModalProtectedAccess(null, expectedModal, components.chatbox_chatmodal)
@@ -3089,6 +3094,7 @@ public class ProtectedAccess(
     ): T {
         if (player.isDelayed) {
             logger.debug { "Protected-access was lost due to delay: player=$player" }
+            GameplayLog.refused(player) { "protected-access-lost delayed" }
             throw ProtectedAccessLostException()
         }
 
@@ -3097,6 +3103,7 @@ public class ProtectedAccess(
                 "Protected-access was lost due to coroutine mismatch: " +
                     "player=$player, scopeCoroutine=$coroutine"
             }
+            GameplayLog.refused(player) { "protected-access-lost coroutine-mismatch" }
             throw ProtectedAccessLostException()
         }
 
@@ -3107,6 +3114,9 @@ public class ProtectedAccess(
                     "player=$player, " +
                     "received=$currentModal, " +
                     "expected=$expectedModal"
+            }
+            GameplayLog.refused(player) {
+                "protected-access-lost modal=$currentModal expected=$expectedModal"
             }
             throw ProtectedAccessLostException()
         }

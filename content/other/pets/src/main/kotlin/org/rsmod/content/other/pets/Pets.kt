@@ -34,23 +34,29 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Pets (OSRS Wiki "Pet"; data in `pets.tsv` from tools/pets/pets.py):
+ * Pets (OSRS Wiki "Pet"; rolled pets in `pets.tsv` from tools/pets/pets.py):
  * - Followers: "Drop" a pet item to let it out (one at a time); it follows its owner (the npc
  *   PlayerFollow mode, which also teleports it along). "Pick-up" puts it back in the inventory.
  *   The active pet is saved and comes back at login; it leaves at logout.
+ * - Every pet item the cache has (`pet_forms.tsv`: the enum 985 pets, their obj param 446 form
+ *   enums such as rock golem ores or rift guardian runes, and the kittens/cats) is its own follower
+ *   form: Drop lets out that form's npc and Pick-up returns that form's item. "Metamorphosis" on a
+ *   follower whose npc has the op cycles to the next metamorph form of its family (file order).
  * - Skilling pets roll on every xp gain in their skill ([StatAdvanced]): 1/(base - 25 x level)
  *   per typical action (base level, capped at 99), scaled by the xp of the gain.
  * - Boss pets roll on the hero's kill of the boss ([NpcKilledEvent]) at the Wiki rate.
  * - Getting one: no pet out -> "You have a funny feeling like you're being followed." (it
  *   follows); else into the inventory ("...something weird sneaking into your backpack."); a pet
- *   you already own (out, carried or banked) gives "...you would have been followed..." instead.
- *   Lost pets can simply be obtained again (no insurance). Every pet obtained is recorded in the
- *   collection log ([CollectionLogObtained]).
- * Not included: metamorphosis, Probita, the 200M xp bonus, per-activity skilling rates.
+ *   you already own (any form out, carried, banked or worn) gives "...you would have been
+ *   followed..." instead. Lost pets can simply be obtained again (no insurance). Every pet
+ *   obtained is recorded in the collection log ([CollectionLogObtained]).
+ * Not included: metamorphosis unlock items, Probita, the 200M xp bonus, per-activity skilling
+ * rates, kitten growth/feeding.
  */
 class Pets
 @Inject
@@ -63,26 +69,23 @@ constructor(
     /** Active follower per player uid. */
     private val followers = HashMap<Int, Npc>()
 
-    private val petsByItem by lazy { PetData.pets.associateBy { PetObjs.byName.getValue(it.item).id } }
-    private val petsByFollower by lazy { PetData.pets.associateBy { PetNpcs.byName.getValue(it.npc).id } }
+    private val formsByItem by lazy { PetForms.forms.associateBy { PetFormObjs.byName.getValue(it.item).id } }
+    private val formsByNpc by lazy { PetForms.forms.associateBy { PetFormNpcs.byName.getValue(it.npc).id } }
     private val bossPets by lazy {
         PetData.pets.filter { it.boss }.flatMap { pet -> pet.bosses.map { PetNpcs.byName.getValue(it).id to pet } }.toMap()
     }
 
     override fun ScriptContext.startup() {
-        for (pet in PetData.pets) {
-            val item = PetObjs.byName.getValue(pet.item)
-            if (!isHeldOpBound(item, 5)) onOpHeld5(item) { letOut(pet, item) }
-            val follower = PetNpcs.byName.getValue(pet.npc)
-            val op = npcTypes[follower].op.indexOfFirst { it.equals("Pick-up", ignoreCase = true) } + 1
-            if (op > 0 && !isNpcOpBound(follower, op)) {
-                when (op) {
-                    1 -> onOpNpc1(follower) { pickUp(it.npc) }
-                    2 -> onOpNpc2(follower) { pickUp(it.npc) }
-                    3 -> onOpNpc3(follower) { pickUp(it.npc) }
-                    4 -> onOpNpc4(follower) { pickUp(it.npc) }
-                    5 -> onOpNpc5(follower) { pickUp(it.npc) }
-                }
+        for (form in PetForms.forms) {
+            val item = PetFormObjs.byName.getValue(form.item)
+            if (!isHeldOpBound(item, 5)) onOpHeld5(item) { letOut(form, item) }
+            val follower = PetFormNpcs.byName.getValue(form.npc)
+            val ops = npcTypes[follower].op
+            val pickUpOp = ops.indexOfFirst { it.equals("Pick-up", ignoreCase = true) } + 1
+            bindNpcOp(follower, pickUpOp) { pickUp(it) }
+            if (form.metamorph) {
+                val morphOp = ops.indexOfFirst { it?.startsWith("Metamorph", ignoreCase = true) == true } + 1
+                bindNpcOp(follower, morphOp) { metamorph(it) }
             }
         }
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
@@ -90,6 +93,22 @@ constructor(
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
         onPlayerLogin { restoreFollower(player) }
         onPlayerLogout { removeFollower(player) }
+    }
+
+    /** Binds [action] to npc op [op] of [follower] unless another script (a quest) already has. */
+    private fun ScriptContext.bindNpcOp(
+        follower: NpcType,
+        op: Int,
+        action: suspend ProtectedAccess.(Npc) -> Unit,
+    ) {
+        if (op !in 1..5 || isNpcOpBound(follower, op)) return
+        when (op) {
+            1 -> onOpNpc1(follower) { action(it.npc) }
+            2 -> onOpNpc2(follower) { action(it.npc) }
+            3 -> onOpNpc3(follower) { action(it.npc) }
+            4 -> onOpNpc4(follower) { action(it.npc) }
+            else -> onOpNpc5(follower) { action(it.npc) }
+        }
     }
 
     /* Rolls */
@@ -114,15 +133,16 @@ constructor(
     private fun ProtectedAccess.award(key: String) {
         val pet = PetData.byKey[key] ?: return
         val item = PetObjs.byName.getValue(pet.item)
+        val form = formsByItem[item.id] ?: return
         markObtained(player, pet)
         eventBus.publish(CollectionLogObtained(player, item.id, 1))
-        if (owns(pet, item)) {
+        if (owns(form)) {
             mes("You have a funny feeling like you would have been followed...")
             return
         }
         if (followers[player.uid.packed] == null) {
-            spawnFollower(player, pet)
-            setActive(player, pet)
+            spawnFollower(player, form, player.coords)
+            setActive(player, form)
             mes("You have a funny feeling like you're being followed.")
         } else if (!inv.isFull()) {
             invAdd(inv, item)
@@ -132,9 +152,15 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.owns(pet: PetData.Pet, item: ObjType): Boolean {
-        val out = followers[player.uid.packed]?.let { petsByFollower[it.id] } == pet
-        return out || invTotal(inv, item) > 0 || invTotal(bank, item) > 0 || item in player.worn
+    /** Any form of [form]'s family out, carried, banked or worn. */
+    private fun ProtectedAccess.owns(form: PetForms.Form): Boolean {
+        val out = followers[player.uid.packed]?.let { formsByNpc[it.id] }
+        if (out != null && out.family == form.family) return true
+        for (other in PetForms.byFamily.getValue(form.family)) {
+            val item = PetFormObjs.byName.getValue(other.item)
+            if (invTotal(inv, item) > 0 || invTotal(bank, item) > 0 || item in player.worn) return true
+        }
+        return false
     }
 
     private fun markObtained(player: Player, pet: PetData.Pet) {
@@ -146,14 +172,14 @@ constructor(
 
     /* Followers */
 
-    private fun ProtectedAccess.letOut(pet: PetData.Pet, item: ObjType) {
+    private fun ProtectedAccess.letOut(form: PetForms.Form, item: ObjType) {
         if (followers[player.uid.packed] != null) {
             mes("You already have a follower.")
             return
         }
         invDel(inv, item, 1)
-        spawnFollower(player, pet)
-        setActive(player, pet)
+        spawnFollower(player, form, player.coords)
+        setActive(player, form)
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
@@ -162,20 +188,37 @@ constructor(
             mes("This is not your pet.")
             return
         }
-        val pet = petsByFollower[npc.id] ?: return
+        val form = formsByNpc[npc.id] ?: return
         if (inv.isFull()) {
             mes("You don't have enough inventory space.")
             return
         }
         removeFollower(player)
         setActive(player, null)
-        invAdd(inv, PetObjs.byName.getValue(pet.item))
+        invAdd(inv, PetFormObjs.byName.getValue(form.item))
         mes("You pick up your pet.")
     }
 
-    private fun spawnFollower(player: Player, pet: PetData.Pet) {
-        val type = npcTypes[PetNpcs.byName.getValue(pet.npc)]
-        val npc = Npc(type, player.coords)
+    /** Swaps the follower for the next metamorph form of its family, wrapping round. */
+    private fun ProtectedAccess.metamorph(npc: Npc) {
+        if (followers[player.uid.packed] !== npc) {
+            mes("This is not your pet.")
+            return
+        }
+        val form = formsByNpc[npc.id] ?: return
+        val cycle = PetForms.byFamily.getValue(form.family).filter { it.metamorph }
+        val index = cycle.indexOf(form)
+        if (cycle.size < 2 || index < 0) return
+        val next = cycle[(index + 1) % cycle.size]
+        val at = npc.coords
+        removeFollower(player)
+        spawnFollower(player, next, at)
+        setActive(player, next)
+    }
+
+    private fun spawnFollower(player: Player, form: PetForms.Form, at: CoordGrid) {
+        val type = npcTypes[PetFormNpcs.byName.getValue(form.npc)]
+        val npc = Npc(type, at)
         npcRepo.add(npc, FOLLOWER_LIFETIME)
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
@@ -188,15 +231,25 @@ constructor(
         npcRepo.del(npc, Int.MAX_VALUE)
     }
 
+    /** The saved form ([PetVarps.activeForm]), else a save from before forms ([PetVarps.active]). */
     private fun restoreFollower(player: Player) {
-        val index = player.vars[PetVarps.active] - 1
-        val pet = PetData.pets.getOrNull(index) ?: return
-        if (followers[player.uid.packed] == null) spawnFollower(player, pet)
+        if (followers[player.uid.packed] != null) return
+        val saved = PetForms.forms.getOrNull(player.vars[PetVarps.activeForm] - 1)
+        val legacy =
+            PetData.pets.getOrNull(player.vars[PetVarps.active] - 1)?.let {
+                formsByItem[PetObjs.byName.getValue(it.item).id]
+            }
+        val form = saved ?: legacy ?: return
+        spawnFollower(player, form, player.coords)
     }
 
-    private fun setActive(player: Player, pet: PetData.Pet?) {
-        val value = if (pet == null) 0 else PetData.pets.indexOf(pet) + 1
-        VarPlayerIntMapSetter.set(player, PetVarps.active, value)
+    /** Every path that lets out, changes or puts away a follower saves through here. */
+    private fun setActive(player: Player, form: PetForms.Form?) {
+        val formValue = if (form == null) 0 else PetForms.forms.indexOf(form) + 1
+        val pet = form?.let { PetData.byItem[it.item] ?: PetData.byItem[it.family] }
+        val petValue = if (pet == null) 0 else PetData.pets.indexOf(pet) + 1
+        VarPlayerIntMapSetter.set(player, PetVarps.activeForm, formValue)
+        VarPlayerIntMapSetter.set(player, PetVarps.active, petValue)
     }
 
     private companion object {
@@ -238,8 +291,38 @@ internal object PetData {
 
     val byKey: Map<String, Pet> by lazy { pets.associateBy { it.key } }
 
+    /** Rolled pet by its item's internal name. */
+    val byItem: Map<String, Pet> by lazy { pets.associateBy { it.item } }
+
     /** Skilling pet by stat internal name (e.g. "fishing"). */
     val skillPets: Map<String, Pet> by lazy { pets.filter { !it.boss }.associateBy { it.stat!! } }
+}
+
+/** Every pet item form and its follower npc (`pet_forms.tsv`, generated from the cache). */
+internal object PetForms {
+    class Form(val item: String, val npc: String, val family: String, val metamorph: Boolean)
+
+    /** pet_forms.tsv order is the saved index ([PetVarps.activeForm]): append only. */
+    val forms: List<Form> by lazy {
+        val input =
+            PetForms::class.java.getResourceAsStream("pet_forms.tsv")
+                ?: error("Pets resource not found: pet_forms.tsv")
+        input.bufferedReader().use { it.readLines() }
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+            .map { p -> Form(p[0], p[1], p[2], p[3] == "1") }
+    }
+
+    /** Forms by family (the family's first form's item), in file order. */
+    val byFamily: Map<String, List<Form>> by lazy { forms.groupBy { it.family } }
+}
+
+internal object PetFormObjs : ObjReferences() {
+    val byName: Map<String, ObjType> = PetForms.forms.map { it.item }.distinct().associateWith { find(it) }
+}
+
+internal object PetFormNpcs : NpcReferences() {
+    val byName: Map<String, NpcType> = PetForms.forms.map { it.npc }.distinct().associateWith { find(it) }
 }
 
 internal object PetObjs : ObjReferences() {
@@ -256,18 +339,21 @@ internal object PetQueues : QueueReferences() {
     val award = find("pets_award")
 }
 
-/** Saved per character (skilling symbol range 65674-65676). */
+/** Saved per character (skilling symbol range 65674-65676, 65679). */
 internal object PetVarpBuilds : VarpBuilder() {
     init {
         build("pets_active")
         build("pets_obtained_1")
         build("pets_obtained_2")
+        build("pets_active_form")
     }
 }
 
 internal object PetVarps : VarpReferences() {
     /** Index + 1 in [PetData.pets] of the pet following the player (0 = none). */
     val active = find("pets_active")
+    /** Index + 1 in [PetForms.forms] of the follower's form (0 = none); preferred over [active]. */
+    val activeForm = find("pets_active_form")
     /** 31 obtained flags per varp, in [PetData.pets] order. */
     val obtained = listOf(find("pets_obtained_1"), find("pets_obtained_2"))
 }

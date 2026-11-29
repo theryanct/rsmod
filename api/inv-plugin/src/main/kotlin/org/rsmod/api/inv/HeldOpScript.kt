@@ -3,6 +3,7 @@ package org.rsmod.api.inv
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.interact.HeldInteractions
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
@@ -15,6 +16,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.HeldOp
 import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -24,6 +26,7 @@ private constructor(
     private val eventBus: EventBus,
     private val interactions: HeldInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onIfOverlayButton(components.inv_items) { opHeldButton() }
@@ -40,6 +43,15 @@ private constructor(
     }
 
     private fun Player.opHeld(invSlot: Int, op: HeldOp) {
+        // Every inventory op with the label the server resolves it to (Ryan: inventory Rub on
+        // teleport jewellery "does nothing" while worn ops work; this shows where the click goes).
+        GameplayLog.held(this) {
+            val obj = inv[invSlot]
+            val type = obj?.let { objTypes[it] }
+            val label = type?.iop?.getOrNull(op.slot - 1)
+            "slot=$invSlot op=${op.slot} obj=${type?.internalName ?: obj?.id} label=$label " +
+                "busy=$isAccessProtected"
+        }
         ifClose(eventBus)
         if (isAccessProtected) {
             resendSlot(inv, 0)

@@ -11,11 +11,19 @@ mkdir -p .data/logs .data/saves  # the -Xlog:gc file target must exist
 # Only when the checker exists in this tree (no 180 s wait before it lands).
 git grep -q "rsmod.questcheck" -- api content server 2>/dev/null || QUESTCHECK=0
 if [ "${QUESTCHECK:-0}" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.questcheck=true"; fi
+# Lazy Js5Store self-check (eager vs lazy bytes for every group) when the code supports it.
+JS5VERIFY=0; git grep -q "rsmod.js5.verify" -- api 2>/dev/null && JS5VERIFY=1
+if [ "$JS5VERIFY" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.js5.verify=true"; fi
 ./server/app/build/install/app/bin/app >"$log" 2>&1 &
 pid=$!
 for ((t = 0; t < timeout; t += 3)); do
   if grep -q 'Bound to ports' "$log"; then
     echo "BOOT OK after ${t}s: $(grep -oE 'Loaded [0-9]+ scripts' "$log" | head -1)"
+    if [ "$JS5VERIFY" = 1 ] && ! grep -qE 'js5verify: [0-9]+ groups, 0 mismatches' "$log"; then
+      echo "JS5VERIFY FAILED: $(grep -m1 -oE 'js5verify: .*' "$log" || echo 'no summary line (Js5Store not built at boot?)')"
+      kill "$pid" 2>/dev/null; exit 1
+    fi
+    grep -m1 -oE 'js5verify: .*' "$log" || true
     if [ "${QUESTCHECK:-0}" = 1 ]; then
       for ((q = 0; q < ${QUESTCHECK_TIMEOUT:-180}; q += 3)); do
         grep -q 'questcheck:' "$log" && break
@@ -25,6 +33,11 @@ for ((t = 0; t < timeout; t += 3)); do
       grep -m1 -oE 'questcheck: .*' "$log" || echo "questcheck: no summary line (checker not present or timed out)"
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    # Boot audits that must fail CI (binders that found nothing to bind).
+    if grep -q 'BOOTCHECK ERROR' "$log"; then
+      echo "BOOT CHECK FAILED:"; grep -m20 'BOOTCHECK ERROR' "$log"
+      exit 1
+    fi
     exit 0
   fi
   if grep -qE 'Exception in thread|already registered|verifyTypeResolver|could not be resolved' "$log" \
