@@ -157,11 +157,9 @@ class MyArmsBigAdventurePlaythroughTest {
         expectState(BRIMHAVEN)
         talk("myarm_multi_brimhaven", at = BRIMHAVEN_ARM)
         expectState(MURCAILY)
-        talk(
-            "tbwcu_murcaily_multinpc",
-            at = MURCAILY_SPAWN,
-            options = listOf("A troll called My Arm wants a favour..."),
-        )
+        // His menu's other options have no transcript, so "A troll called My Arm wants a
+        // favour..." is a lone option and runs without a menu.
+        talk("tbwcu_murcaily_multinpc", at = MURCAILY_SPAWN)
         expectState(ARDOUGNE)
         expectCarrying("myarm_hardytubers")
     }

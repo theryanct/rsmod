@@ -159,9 +159,9 @@ class IcthlarinsLittleHelperPlaythroughTest {
     private fun PlaythroughBuilder.preparations() {
         talk("ics_little_hipriest_town", at = HIGH_PRIEST, options = listOf(PRIEST_BYE))
         expectState(PREPARATIONS)
-        // Salt: salt lake water on the suntrap east of the embalmer.
+        // Salt: salt lake water on the suntrap north-east of the embalmer.
         give("ics_little_saltwaterbucket")
-        useOnLoc("ics_little_saltwaterbucket", "icthalarins_suntrap_centre", near = EMBALMER, radius = 12)
+        useOnLoc("ics_little_saltwaterbucket", "icthalarins_suntrap_centre", near = SUNTRAP, radius = 2)
         expectCarrying("ics_little_pileofsalt")
         expectNotCarrying("ics_little_saltwaterbucket")
         give("ics_little_sap_bucket")
@@ -242,6 +242,8 @@ class IcthlarinsLittleHelperPlaythroughTest {
 
         /** The quest's wake-up tile and the pyramid door (Wiki map: Klenter's Pyramid 3295,2773). */
         val PYRAMID_OUTSIDE = CoordGrid(3294, 2781, 0)
+        /** The suntrap's centre (real map loc, north-east of the embalmer). */
+        val SUNTRAP = CoordGrid(3305, 2756, 0)
         val PYRAMID_DOOR = CoordGrid(3294, 2780, 0)
         /** Inside, by the entrance ladder (the quest's telejump tile). */
         val PYRAMID_INSIDE = CoordGrid(3277, 9173, 0)
