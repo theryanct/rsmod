@@ -3,7 +3,6 @@ package org.rsmod.content.skills.agility.brimhaven
 import jakarta.inject.Inject
 import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
-import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -27,7 +26,7 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
-import org.rsmod.content.skills.agility.AgilityBas
+import org.rsmod.content.skills.agility.agilityCross
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -37,6 +36,7 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -66,6 +66,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val seqTypes: SeqTypeList,
     private val gameRandom: GameRandom,
 ) : PluginScript() {
     private class Arena {
@@ -388,30 +389,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.move(animName: String, ticks: Int, end: CoordGrid) {
-        anim(BrimhavenSeqs.byName.getValue(animName))
-        val from = player.coords
-        val crossingBas = AgilityBas.byAnim[animName]
-        val previousBas = player.bas
-        if (crossingBas != null) player.bas = crossingBas
-        try {
-            exactMove(from, end, 0, ticks * CLIENT_CYCLES_PER_TICK, direction(from, end))
-            delay(ticks)
-        } finally {
-            if (crossingBas != null) player.bas = previousBas
-        }
+        agilityCross(collision, seqTypes, BrimhavenSeqs.byName.getValue(animName), animName, ticks, end)
     }
 
     private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
-
-    private fun direction(from: CoordGrid, to: CoordGrid): Int {
-        val dx = to.x - from.x
-        val dz = to.z - from.z
-        return if (abs(dz) >= abs(dx)) {
-            if (dz > 0) Constants.em_face_north else Constants.em_face_south
-        } else {
-            if (dx > 0) Constants.em_face_east else Constants.em_face_west
-        }
-    }
 
     /* Pirate Jackie the Fruit */
 
@@ -524,7 +505,6 @@ constructor(
     }
 
     private companion object {
-        const val CLIENT_CYCLES_PER_TICK = 30
         const val FAIL_ROLL = 10_000
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }

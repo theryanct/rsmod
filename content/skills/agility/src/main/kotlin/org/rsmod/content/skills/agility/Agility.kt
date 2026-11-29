@@ -3,7 +3,6 @@ package org.rsmod.content.skills.agility
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.math.abs
-import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
@@ -20,14 +19,17 @@ import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Agility courses and shortcuts (data: `agility.tsv`).
- * - Each obstacle checks the level, plays its anim and either walks the player across (exact
- *   move, e.g. log balances, tightropes, pipes) or climbs/jumps after a delay (plane changes).
+ * - Each obstacle checks the level and either moves the player across ([agilityCross]: walked
+ *   under a crossing BAS for log balances, tightropes, pipes; an exact move for jumps) or plays its
+ *   anim and climbs/jumps after a delay (plane changes).
  * - Obstacles done in order are tracked per player; finishing the last one after a full lap gives
  *   the course's lap bonus and, on rooftop-style courses, a chance of a mark of grace spawning on
  *   the course for the player.
@@ -41,6 +43,8 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val collision: CollisionFlagMap,
+    private val seqTypes: SeqTypeList,
 ) : PluginScript() {
     /** Player -> (course key, last obstacle step completed in order). */
     private val progress = WeakHashMap<Player, Pair<String, Int>>()
@@ -137,26 +141,14 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.move(anim: String, ticks: Int, end: CoordGrid, climb: Boolean) {
-        anim(AgilitySeqs.byName.getValue(anim))
+        val seq = AgilitySeqs.byName.getValue(anim)
         if (climb) {
+            anim(seq)
             delay(ticks)
             telejump(end)
             return
         }
-        val from = player.coords
-        val crossingBas = AgilityBas.byAnim[anim]
-        val previousBas = player.bas
-        if (crossingBas != null) {
-            player.bas = crossingBas
-        }
-        try {
-            exactMove(from, end, 0, ticks * CLIENT_CYCLES_PER_TICK, direction(from, end))
-            delay(ticks)
-        } finally {
-            if (crossingBas != null) {
-                player.bas = previousBas
-            }
-        }
+        agilityCross(collision, seqTypes, seq, anim, ticks, end)
     }
 
     private fun ProtectedAccess.isNear(target: Target): Boolean {
@@ -172,18 +164,7 @@ constructor(
 
     private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
 
-    private fun direction(from: CoordGrid, to: CoordGrid): Int {
-        val dx = to.x - from.x
-        val dz = to.z - from.z
-        return if (abs(dz) >= abs(dx)) {
-            if (dz > 0) Constants.em_face_north else Constants.em_face_south
-        } else {
-            if (dx > 0) Constants.em_face_east else Constants.em_face_west
-        }
-    }
-
     private companion object {
-        const val CLIENT_CYCLES_PER_TICK = 30
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
     }
