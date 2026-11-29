@@ -14,6 +14,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -204,6 +205,9 @@ class PetFollowersTest {
             relog()
             advance(ticks = 3)
             val cat = nearbyNpcs(player.coords).single { it.id == BROWN_CAT_NPC && it.isSlotAssigned }
+            // follower_npc is a client slot pointer: never saved, set again by the restore.
+            assertTrue(!VarpSaveRules.isSaved(FollowerVarps.follower_npc)) { "follower_npc would be saved" }
+            assertEquals(cat.slotId, player.vars[FollowerVarps.follower_npc])
             player.clearInv()
             client.clear()
             player.opNpc1(cat)

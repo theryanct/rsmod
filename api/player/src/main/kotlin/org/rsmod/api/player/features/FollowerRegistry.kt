@@ -98,6 +98,15 @@ public class FollowerRegistry @Inject constructor() {
         return npc
     }
 
+    /**
+     * Sets varp `follower_npc` from what is registered now (login: it is never saved, see
+     * VarpSaveRules; owners that restore a follower at login set it again by registering).
+     */
+    @Synchronized
+    public fun resync(player: Player) {
+        syncVarp(player, entries[player])
+    }
+
     private fun syncVarp(player: Player, list: List<Entry>?) {
         val npc = list?.lastOrNull { it.inWorld && it.npc.type.follower }?.npc
         val value = npc?.slotId ?: NO_FOLLOWER

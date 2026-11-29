@@ -15,6 +15,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -97,6 +98,9 @@ constructor(
         onOpNpc1(MbaNpcs.outlaw_graveyard) { fight(WARRIOR, it.npc) }
         onEvent<NpcKilledEvent> { outlawKilled(this) }
         onPlayerLogout { removeFollower(player) }
+        // Still following at logout: he is with the player again at login, like a pet (authored;
+        // the Wiki doesn't cover a relog). The quest state, not the npc, is what was saved.
+        onPlayerLogin { if (player.questState(MUDFOOT) == FOLLOWING) spawnFollower(player) }
     }
 
     /**
