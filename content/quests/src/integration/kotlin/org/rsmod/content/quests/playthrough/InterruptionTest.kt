@@ -59,6 +59,8 @@ class InterruptionTest {
 
     @Test fun GameTestState.`the garden of death`() = sweep(GardenOfDeathPlaythroughTest::class)
 
+    @Test fun GameTestState.`the forsaken tower`() = sweep(ForsakenTowerPlaythroughTest::class)
+
     @Test fun GameTestState.`the giant dwarf`() = sweep(GiantDwarfPlaythroughTest::class)
     @Test fun GameTestState.`the queen of thieves`() = sweep(QueenOfThievesPlaythroughTest::class)
     @Test fun GameTestState.`the tourist trap`() = sweep(TouristTrapPlaythroughTest::class)

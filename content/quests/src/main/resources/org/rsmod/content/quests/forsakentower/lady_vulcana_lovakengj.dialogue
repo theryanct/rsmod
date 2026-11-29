@@ -1,0 +1,55 @@
+# Generated from the OSRS Wiki page "Transcript:Lady Vulcana Lovakengj" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before The Forsaken Tower
+0	section	If the player does not have the requirements to start The Forsaken Tower
+1	line	Councillor Unkar	...and he says that it's of the greatest urgency.
+1	line	Lady Vulcana Lovakengj	Greatest urgency? I don't like urgency. This is quite simply not on.
+1	line	Player	Hiya!
+1	line	Lady Vulcana Lovakengj	Who is this human, Councillor Unkar? What are they doing here?
+1	line	Councillor Unkar	I'm afraid I don't know.
+1	line	Lady Vulcana Lovakengj	Oh. Could you make them go away?
+1	line	Councillor Unkar	Sorry human. We're currently engaging in important official business. You'll need to come back another time.
+1	action	end
+0	section	After The Forsaken Tower
+1	line	Lady Vulcana Lovakengj	Oh look, it's the human. Hello human.
+1	option	Tell me about yourself.
+2	line	Player	Tell me about yourself.
+2	line	Lady Vulcana Lovakengj	Myself? Oh.
+2	line	Lady Vulcana Lovakengj	Well I'm Vulcana Lovakengj, the head of Lovakengj House. I rule the city of Lovakengj.
+2	line	Player	Cool.
+2	line	Player	...
+2	line	Player	Anything else?
+2	line	Lady Vulcana Lovakengj	Oh... No I don't think so.
+2	line	Player	Huh, fair enough.
+2	action	other
+1	option	Tell me about Lovakengj.
+2	line	Player	Tell me about Lovakengj.
+2	line	Lady Vulcana Lovakengj	Lovakengj?
+2	line	Lady Vulcana Lovakengj	Yes! I know a lot about Lovakengj!
+2	line	Lady Vulcana Lovakengj	Lovakengj is a city of dwarves. It's the only non-human city in Kourend.
+2	line	Lady Vulcana Lovakengj	Lovakengj is very important you know. The resources mined here are used throughout the kingdom. Weapons, armour, tools, buildings...
+2	line	Lady Vulcana Lovakengj	All sorts of things come out of Lovakengj.
+2	action	other
+1	option	Tell me about your plans.
+2	line	Player	Tell me about your plans.
+2	line	Lady Vulcana Lovakengj	My plans? Hmm let me see now...
+2	line	Lady Vulcana Lovakengj	Ah, I know. I'll have a sherry.
+2	line	Lady Vulcana Lovakengj	Jorra! Bring me a sherry.
+2	line	Jorra	Yes Lady Lovakengj.
+2	action	other
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Lady Vulcana Lovakengj	Goodbye human.
+2	action	end
+0	section	If the player lost the memoir page before using it on the memoir
+1	line	Lady Vulcana Lovakengj	Oh look, it's the human. Hello human.
+1	line	Lady Vulcana Lovakengj	Apparently you need a reward or something? Here you go.
+1	select	Select an option
+1	option	Tell me about yourself.
+2	action	above
+1	option	Tell me about Lovakengj.
+2	action	above
+1	option	Tell me about your plans.
+2	action	above
+1	option	Goodbye.
+2	action	above

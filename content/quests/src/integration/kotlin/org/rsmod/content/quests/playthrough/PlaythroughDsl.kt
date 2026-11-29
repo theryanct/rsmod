@@ -326,10 +326,13 @@ sealed class PlaythroughStep {
             get() = "$npc killed"
     }
 
-    /** Clicks button [component] (`interface:component` sym name) on the open modal interface. */
-    class IfButton(val component: String) : PlaythroughStep() {
+    /**
+     * Clicks button [component] (`interface:component` sym name) on the open modal interface;
+     * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
+     */
+    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1) : PlaythroughStep() {
         override val desc: String
-            get() = "click $component"
+            get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
     }
 
     /** Takes worn [obj] off into the inventory. */
@@ -685,8 +688,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcKilled(npc, at)
     }
 
-    fun ifButton(component: String) {
-        steps += PlaythroughStep.IfButton(component)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1) {
+        steps += PlaythroughStep.IfButton(component, sub, op)
     }
 
     fun unequip(obj: String) {

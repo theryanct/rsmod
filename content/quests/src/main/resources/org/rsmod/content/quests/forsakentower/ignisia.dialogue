@@ -1,0 +1,78 @@
+# Generated from the OSRS Wiki page "Transcript:Ignisia" by tools/quests/transcript_to_dialogue.py
+0	section	First time talking to her
+1	line	Ignisia	Welcome, [brother/sister/my child].
+1	line	Player	Er... Are we related?
+1	line	Ignisia	We are all related, [brother/sister/my child], for we are all children of the flame.
+1	line	Player	Okayyy...
+1	line	Player	So what is this place?
+1	line	Ignisia	You stand before the Doors of Dinh. Behind them lies the prison of the Wintertodt.
+1	line	Player	What's a Wintertodt?
+1	line	Ignisia	We do not know what it is. All we know is that it threatens to snuff out every flame in this land and plunge the world into eternal darkness.
+1	line	Player	Oh dear... We should probably do something about that.
+1	line	Ignisia	That is why we are here, [brother/sister/my child]. Ever since the Wintertodt was imprisoned, members of the Order of the Sacred Flame, or Pyromancers as we're often known, have stood vigil over this place.
+1	line	Ignisia	But alas, despite our best efforts, the Wintertodt is growing in power again.
+1	line	Player	Well that's just no good. Is there anything I can do to help?
+1	line	Ignisia	Our order searches tirelessly for a way to defeat the Wintertodt. Until we discover it, the Wintertodt must be held at bay.
+1	cond	If the player does not have at least 50 Firemaking:
+2	line	Ignisia	However, I fear your abilities are not great enough to withstand the cold of the Wintertodt. Learn the ways of the sacred flame and then return to me.
+2	box	You require at least 50 Firemaking to take on the Wintertodt.
+2	action	continue
+1	cond	If the player has at least 50 Firemaking:
+2	line	Ignisia	Pass through the Doors of Dinh to the prison within. You will find the finest of our order channeling the power of the sacred flame into the Wintertodt.
+2	line	Ignisia	Help them keep the holy fires lit so that they can keep the Wintertodt subdued.
+2	line	Player	How can I do that?
+2	line	Ignisia	You will find the roots of the great Bruma tree have crept into the prison. Chop the roots and use them to keep the sacred flame alive.
+2	line	Player	Anything else?
+2	line	Ignisia	You can use the herbs of the Bruma tree to make Rejuvenation potions. Give these to any of our order who fall to the cold of the Wintertodt before they succumb to the darkness.
+2	action	continue
+1	line	Ignisia	How else may I be of assistance?
+1	option	Tell me about the Wintertodt.
+2	line	Player	Tell me about the Wintertodt.
+2	line	Ignisia	Do you feel the winds of winter as they lick across the land? This is the power of the Wintertodt. We know not what it is nor from where it came. Only that it wields the power of Winter itself.
+2	line	Ignisia	The ground on which we stand was once full of light, full of life. But then the Wintertodt came. Now the fires of these lands burn no more.
+2	line	Ignisia	How else may I be of assistance?
+2	action	other
+1	option	Tell me about the Pyromancers.
+2	line	Player	Tell me about the Pyromancers.
+2	line	Ignisia	We are the Order of the Sacred Flame, formed over a thousand years ago when the Wintertodt first threatened Great Kourend.
+2	line	Ignisia	We fought against the Wintertodt until we managed to lure it behind Dinh's great Doors. Our task did not end there though, for we always knew that the Wintertodt would rise again.
+2	line	Ignisia	How else may I be of assistance?
+2	action	other
+1	option	Tell me about yourself.
+2	line	Player	Tell me about yourself.
+2	line	Ignisia	I am Ignisia, Grand Master of the Order of the Sacred Flame. I have served our Order faithfully since I passed the Trials of Fire before the Ascent of Arceuus.
+2	line	Ignisia	How else may I be of assistance?
+2	action	other
+1	option	What can I do to help?
+2	line	Player	What can I do to help?
+2	cond	If the player does not have at least 50 Firemaking:
+3	line	Ignisia	You are not currently strong enough to face the Wintertodt. Learn the ways of the sacred flame and then return here.
+3	box	You require at least 50 Firemaking to take on the Wintertodt.
+3	action	continue
+2	cond	If the player has at least 50 Firemaking:
+3	cond	If the player has not completed The Forsaken Tower:
+4	line	Ignisia	We must hold back the Wintertodt until we can find a way to defeat it. Head into the prison and keep the holy fires lit so that our order may keep the evil at bay.
+4	action	continue
+3	cond	If the player has completed The Forsaken Tower:
+4	line	Ignisia	The Wintertodt is no longer growing in strength but it still needs to be held back. Head into the prison and keep the holy fires lit so that our order may keep the evil at bay.
+4	action	continue
+3	line	Player	How can I do that?
+3	line	Ignisia	You will find the roots of the great Bruma tree have crept into the prison. Chop the roots and use them to keep the sacred flame alive.
+3	line	Player	Anything else?
+3	line	Ignisia	You can use the herbs of the Bruma tree to make Rejuvenation potions. Give these to any of our order who fall to the cold of the Wintertodt before they succumb to the darkness.
+3	action	continue
+2	line	Ignisia	How else may I be of assistance?
+2	action	other
+1	option	I'm fine thanks.
+2	line	Player	I'm fine thanks.
+2	line	Ignisia	May the sacred flame guide you, [brother/sister/my child].
+2	action	end
+0	section	Standard dialogue
+1	line	Ignisia	Welcome back, [brother/sister/my child]. How may I be of assistance?
+1	action	above
+0	section	When attempting to plant Mithril seeds nearby
+1	line	Ignisia	I get hayfever. Please take those flowers away.
+1	action	end
+0	section	When attempting to set a trap nearby
+1	line	Ignisia	I would not appreciate your traps near the bank. Please take them away.
+1	action	end
