@@ -181,7 +181,9 @@ public object ClientScripts {
             count,
             desc,
             if (market) 1 else 0,
-            marketPrice,
+            // Rev 243's examine_item takes the price as a long (6 ints + 1 string + 1 long). An
+            // Int here is a 7th int arg: client error "6003 -1 AIOOBE" (Index 6 out of bounds).
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,
