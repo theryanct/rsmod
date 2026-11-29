@@ -114,6 +114,16 @@ sealed class PlaythroughStep {
         val resumeNpc: Pair<String, CoordGrid?>? = null,
         /** [resumeNpc] takes over only from this quest state on (null: once the state moves). */
         val resumeFromState: Int? = null,
+        /**
+         * Stand here and click without approaching (like [LocOp.from]): talking across bars or a
+         * counter, where the approach would pick a tile the player can't walk to.
+         */
+        val from: CoordGrid? = null,
+        /**
+         * The quest spawns this npc itself (a cutscene, a summoned boss): skip the world-spawn
+         * check and spawn it at [at] (or next to the player) as before.
+         */
+        val scripted: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc${closeAt.suffix()}"
@@ -156,6 +166,11 @@ sealed class PlaythroughStep {
         val options: List<String>,
         val expectDialogue: Boolean,
         val closeAt: CloseAt? = null,
+        /**
+         * The quest spawns this npc itself (a cutscene, a summoned boss): skip the world-spawn
+         * check and spawn it at [at] (or next to the player) as before.
+         */
+        val scripted: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $npc${closeAt.suffix()}"
@@ -248,6 +263,7 @@ sealed class PlaythroughStep {
         val at: CoordGrid?,
         val options: List<String>,
         val closeAfter: Int,
+        val scripted: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc, close after $closeAfter page(s)"
@@ -310,7 +326,7 @@ sealed class PlaythroughStep {
     }
 
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
-    class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
+    class Kill(val npc: String, val at: CoordGrid?, val scripted: Boolean = false) : PlaythroughStep() {
         override val desc: String
             get() = "kill $npc"
     }
@@ -319,7 +335,7 @@ sealed class PlaythroughStep {
      * Spawns [npc] and publishes its `NpcKilledEvent` with the player as the hero (combat is not
      * under test), then drives any dialogue the quest opens for the kill.
      */
-    class NpcKilled(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
+    class NpcKilled(val npc: String, val at: CoordGrid?, val scripted: Boolean = false) : PlaythroughStep() {
         override val desc: String
             get() = "$npc killed"
     }
@@ -477,8 +493,12 @@ class PlaythroughBuilder {
     }
 
     /**
-     * "Talk-to" [npc]: spawned at [at] (its world spawn), or next to the player if null. With
-     * [closeAt], the dialogue is closed part-way once every option is picked.
+     * "Talk-to" [npc] at its real world spawn: the toml `[[spawn]]` of [npc], or of a multinpc base
+     * showing it, within 12 tiles of [at] (anywhere if null; the one nearest the player). No such
+     * spawn fails the step, as the client would never show that npc there. [scripted]: the quest
+     * spawns it (spawned at [at] or next to the player, unchecked). [from]: click from that tile
+     * without approaching. With [closeAt], the dialogue is closed part-way once every option is
+     * picked.
      */
     fun talk(
         npc: String,
@@ -488,10 +508,13 @@ class PlaythroughBuilder {
         resume: List<String> = emptyList(),
         resumeNpc: Pair<String, CoordGrid?>? = null,
         resumeFromState: Int? = null,
+        from: CoordGrid? = null,
+        scripted: Boolean = false,
     ) {
         steps +=
             PlaythroughStep.NpcOp(
                 npc, "Talk-to", at, options, true, closeAt, resume, resumeNpc, resumeFromState,
+                from = from, scripted = scripted,
             )
     }
 
@@ -503,8 +526,13 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = true,
         closeAt: CloseAt? = null,
         resume: List<String> = emptyList(),
+        from: CoordGrid? = null,
+        scripted: Boolean = false,
     ) {
-        steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue, closeAt, resume)
+        steps +=
+            PlaythroughStep.NpcOp(
+                npc, op, at, options, expectDialogue, closeAt, resume, from = from, scripted = scripted,
+            )
     }
 
     fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
@@ -543,8 +571,9 @@ class PlaythroughBuilder {
         at: CoordGrid? = null,
         expectDialogue: Boolean = true,
         closeAt: CloseAt? = null,
+        scripted: Boolean = false,
     ) {
-        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue, closeAt)
+        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue, closeAt, scripted)
     }
 
     fun useOnLoc(
@@ -616,8 +645,9 @@ class PlaythroughBuilder {
         closeAfter: Int,
         options: List<String> = emptyList(),
         at: CoordGrid? = null,
+        scripted: Boolean = false,
     ) {
-        steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter)
+        steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter, scripted)
     }
 
     /** Moves the player to [coords] (travel is not under test), e.g. a dig spot. */
@@ -673,13 +703,14 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ExpectStarted
     }
 
-    fun kill(npc: String, at: CoordGrid? = null) {
-        steps += PlaythroughStep.Kill(npc, at)
+    /** Kills [npc] at its world spawn ([scripted]: one the quest spawns, see [talk]). */
+    fun kill(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
+        steps += PlaythroughStep.Kill(npc, at, scripted)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
-    fun npcKilled(npc: String, at: CoordGrid? = null) {
-        steps += PlaythroughStep.NpcKilled(npc, at)
+    fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
+        steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
     fun ifButton(component: String) {

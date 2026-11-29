@@ -82,7 +82,7 @@ class ChildrenOfTheSunPlaythroughTest {
 
     /** "Mark" on square guard [number] (1-10). */
     private fun PlaythroughBuilder.mark(number: Int) {
-        npcOp("vmq1_guard_$number", "Mark", at = GUARDS.getValue(number))
+        npcOp("vmq1_guard_$number", "Mark", at = GUARDS.getValue(number), scripted = true)
     }
 
     private companion object {

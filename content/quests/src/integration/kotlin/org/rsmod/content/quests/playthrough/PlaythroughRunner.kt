@@ -49,6 +49,9 @@ import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.varp.VarpLifetime
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.routefinder.reach.ReachStrategy
 
@@ -90,6 +93,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     }
     resetQuestTalk()
     val mapLocs = realMapLocs()
+    val realCollision = realCollision()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
@@ -97,7 +101,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         PlaythroughTypes.varBits = deps.varBitTypes
         setup()
         try {
-            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+            PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
         } finally {
             characterDatabase.close()
         }
@@ -121,12 +125,17 @@ class PlaythroughRunner(
     private val deps: PlaythroughDeps,
     private val mapLocs: LocRegistry?,
     private val playthrough: Playthrough,
+    /** The real map's collision ([realCollision]); null: approach tiles are not checked against it. */
+    private val realCollision: CollisionFlagMap? = null,
 ) {
     private val quest = playthrough.quest
     private val player: Player
         get() = scope.player
 
     private val spawned = HashMap<String, Npc>()
+
+    /** World-spawned npcs by (base type id, spawn tile): two children of one base share it. */
+    private val worldSpawned = HashMap<Pair<Int, CoordGrid>, Npc>()
 
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
@@ -736,14 +745,19 @@ class PlaythroughRunner(
         val resume = step.resumeNpc
         val from = step.resumeFromState
         val handOver = redoMoved && resume != null && (from == null || state() >= from)
-        var npc = if (handOver) npcFor(resume!!.first, resume.second) else npcFor(step.npc, step.at)
+        var npc =
+            if (handOver) {
+                npcFor(resume!!.first, resume.second, scripted = step.scripted)
+            } else {
+                npcFor(step.npc, step.at, scripted = step.scripted, from = step.from)
+            }
         val diagnosis =
             try {
                 clickNpc(npc, step.op)
             } catch (e: RedoUnavailable) {
                 // The npc changed form part-way (its op is gone): whoever carries on instead.
                 if (resume == null) throw e
-                npc = npcFor(resume.first, resume.second)
+                npc = npcFor(resume.first, resume.second, scripted = step.scripted)
                 clickNpc(npc, "Talk-to")
             }
         val options = if (lenientRedo) step.options + step.resume else step.options
@@ -784,7 +798,7 @@ class PlaythroughRunner(
     }
 
     private fun interrupt(step: PlaythroughStep.Interrupt) {
-        val npc = npcFor(step.npc, step.at)
+        val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         val diagnosis = clickNpc(npc, step.op)
         drive(step.options, expectDialogue = true, closeAfter = step.closeAfter) { diagnosis }
     }
@@ -880,7 +894,7 @@ class PlaythroughRunner(
     }
 
     private fun useOnNpc(step: PlaythroughStep.UseOnNpc) {
-        val npc = npcFor(step.npc, step.at)
+        val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         // Done again after an interruption with the item already used up (a serum dose): the
         // npc it worked on is talked to instead.
         val held = player.inv.count(objType(step.obj))
@@ -1004,7 +1018,7 @@ class PlaythroughRunner(
     }
 
     private fun kill(step: PlaythroughStep.Kill) {
-        val npc = npcFor(step.npc, step.at)
+        val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         beginAction()
         // Credit the player as the combat manager does, so the death has a hero (NpcKilledEvent).
         npc.heroPoints(player, KILL_DAMAGE)
@@ -1023,7 +1037,7 @@ class PlaythroughRunner(
     }
 
     private fun npcKilled(step: PlaythroughStep.NpcKilled) {
-        val npc = npcFor(step.npc, step.at)
+        val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         beginAction()
         scope.eventBus.publish(NpcKilledEvent(npc, player))
         drive(emptyList(), expectDialogue = false) { "kill of ${describe(npc)}" }
@@ -1382,7 +1396,8 @@ class PlaythroughRunner(
             val taken = ArrayList<Int>()
             val usedHere = HashSet<String>()
             try {
-                val npc = npcFor(name, null)
+                // Lenient: a quest npc with no world spawn (the quest spawns it) is staged.
+                val npc = npcFor(name, null, lenient = true)
                 // Op-less at this stage (a multinpc's hidden form): nothing to walk.
                 val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
                 if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) continue
@@ -1486,7 +1501,7 @@ class PlaythroughRunner(
     ): List<String> {
         val childIds = npcs.mapNotNull { PlaythroughNames.npcOrNull(it) }.toSet()
         val bases =
-            spawnedNpcNames()
+            WorldNpcSpawns.byNpc.keys
                 .mapNotNull { name -> PlaythroughNames.npcOrNull(name)?.let { scope.npcTypes.types[it] } }
                 .filter { type -> type.multiNpc.any { (it.toInt() and 0xFFFF) in childIds } }
                 .distinctBy { it.id }
@@ -1509,33 +1524,144 @@ class PlaythroughRunner(
         return out
     }
 
-    private fun spawnedNpcNames(): Set<String> {
-        val root =
-            generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
-                .firstOrNull { java.io.File(it, "content/quests").isDirectory } ?: return emptySet()
-        val npc = Regex("""^npc\s*=\s*'([^']+)'""")
-        return java.io.File(root, "content")
-            .walkTopDown()
-            .filter { it.isFile && it.extension == "toml" && "/build/" !in it.invariantSeparatorsPath }
-            .flatMap { f -> f.readLines().mapNotNull { npc.find(it)?.groupValues?.get(1) } }
-            .toSet()
-    }
-
     /* Targets */
 
-    private fun npcFor(name: String, at: CoordGrid?): Npc {
-        val existing = spawned[name]
-        if (existing != null && deps.npcList[existing.slotId] === existing) {
-            approachNpc(existing)
-            return existing
+    /**
+     * The [name] npc, approached (or, with [from], clicked from that tile). Spawned where the world
+     * spawns it, as [locFor] copies the real map's loc: the toml spawn of [name], or of a multinpc
+     * base whose variants include it, within [NPC_SPAWN_RADIUS] of [at] (anywhere if null: the
+     * one nearest the player). The BASE is spawned there, so the op resolves through the multinpc
+     * exactly as for a client. No such spawn fails the step (the runner used to spawn whatever type
+     * the test named at `at`, so a test could talk to an npc the client never shows there).
+     * [scripted]: the quest spawns it; staged at [at] / next to the player, unchecked. [lenient]
+     * (dialogue walks): staged with a WARN instead of failing.
+     */
+    private fun npcFor(
+        name: String,
+        at: CoordGrid?,
+        scripted: Boolean = false,
+        from: CoordGrid? = null,
+        lenient: Boolean = false,
+    ): Npc {
+        val existing = spawned[name]?.takeIf { deps.npcList[it.slotId] === it }
+        val npc = existing ?: spawnFor(name, at, scripted, lenient).also { spawned[name] = it }
+        if (from != null) {
+            copyRealWalls(npc.coords, npc.size, from)
+            standFrom(from, describe(npc))
+        } else {
+            approachNpc(npc)
         }
+        return npc
+    }
+
+    /**
+     * Copies the real map's walls (bars, railings, fences) between [at] (a [size] footprint) and
+     * [from] into the test world, which has none, so a click from [from] meets the same edge as a
+     * live client (TGV's Tracker gnome 2: only an ap trigger reaches him across the railing).
+     */
+    private fun copyRealWalls(at: CoordGrid, size: Int, from: CoordGrid) {
+        val registry = mapLocs ?: return
+        val minX = minOf(at.x, from.x) - 1
+        val maxX = maxOf(at.x + size - 1, from.x) + 1
+        val minZ = minOf(at.z, from.z) - 1
+        val maxZ = maxOf(at.z + size - 1, from.z) + 1
+        val zones = zonesAround(at, maxOf(maxX - minX, maxZ - minZ))
+        val placed = zones.flatMap { scope.findLocs(it) }.map { it.coords to it.shapeId }.toHashSet()
+        zones
+            .flatMap { registry.findAll(ZoneKey.from(it)) }
+            .filter { it.coords.level == at.level && it.shapeId in WALL_SHAPES }
+            .filter { it.coords.x in minX..maxX && it.coords.z in minZ..maxZ }
+            .filter { placed.add(it.coords to it.shapeId) }
+            .forEach { scope.placeMapLoc(it.coords, locType(it.id), it.shape, it.angle) }
+    }
+
+    private fun spawnFor(name: String, at: CoordGrid?, scripted: Boolean, lenient: Boolean): Npc {
         val type = scope.npcTypes.types[PlaythroughNames.npc(name)] ?: fail("no npc type '$name'")
+        val real = if (scripted) null else worldSpawnFor(name, type.id, at, lenient)
+        if (real != null) {
+            val (base, coords) = real
+            val key = base.id to coords
+            worldSpawned[key]?.takeIf { deps.npcList[it.slotId] === it }?.let { return it }
+            if (base.id != type.id) {
+                log("step $stepIndex", "'$name' is shown by the world-spawned base ${base.internalName} at $coords")
+            }
+            scope.allocZoneCollision(coords)
+            return scope.spawnNpc(coords, base).also { worldSpawned[key] = it }
+        }
         val coords = at ?: STAGING.translateX(2)
         scope.allocZoneCollision(coords)
-        val npc = scope.spawnNpc(coords, type)
-        spawned[name] = npc
-        approachNpc(npc)
-        return npc
+        return scope.spawnNpc(coords, type)
+    }
+
+    /** Every world spawn (toml) with its type. */
+    private val worldSpawnTypes: List<Pair<UnpackedNpcType, CoordGrid>> by lazy {
+        WorldNpcSpawns.all.mapNotNull { spawn ->
+            val id = PlaythroughNames.npcOrNull(spawn.npc) ?: return@mapNotNull null
+            scope.npcTypes.types[id]?.let { it to spawn.coords }
+        }
+    }
+
+    private val showingCache = HashMap<Int, List<Pair<UnpackedNpcType, CoordGrid>>>()
+
+    /** World spawns of [id] itself or of a multinpc base that can show it. */
+    private fun spawnsShowing(id: Int): List<Pair<UnpackedNpcType, CoordGrid>> =
+        showingCache.getOrPut(id) {
+            worldSpawnTypes.filter { (type, _) ->
+                type.id == id ||
+                    type.multiNpcDefault == id ||
+                    type.multiNpc.any { (it.toInt() and 0xFFFF) == id }
+            }
+        }
+
+    private fun worldSpawnFor(
+        name: String,
+        id: Int,
+        at: CoordGrid?,
+        lenient: Boolean,
+    ): Pair<UnpackedNpcType, CoordGrid>? {
+        val showing = spawnsShowing(id)
+        val centre = at ?: player.coords
+        fun distance(coords: CoordGrid): Int =
+            (if (coords.level != centre.level) DIFFERENT_LEVEL else 0) + coords.chebyshevDistance(centre)
+        val pick =
+            if (at != null) {
+                showing
+                    .filter { (_, c) -> c.level == at.level && c.chebyshevDistance(at) <= NPC_SPAWN_RADIUS }
+                    .minByOrNull { (_, c) -> c.chebyshevDistance(at) }
+            } else {
+                showing.minByOrNull { (_, c) -> distance(c) }
+            }
+        if (pick != null) return pick
+        val nearest = showing.minByOrNull { (_, c) -> distance(c) }
+        val where = if (at != null) "near $at (within $NPC_SPAWN_RADIUS, same level)" else "anywhere"
+        val hint =
+            if (nearest != null) {
+                "nearest real spawn of $name (or of a base showing it) is " +
+                    "${nearest.first.internalName} at ${nearest.second}"
+            } else {
+                "there is no toml spawn of $name or of a multinpc base showing it"
+            }
+        if (lenient) {
+            log("step $stepIndex WARN", "npc '$name' is not world-spawned $where; $hint; staging it")
+            return null
+        }
+        fail(
+            "npc '$name' is not world-spawned $where; $hint " +
+                "(fix `at` or the spawn, or scripted = true if the quest spawns it)"
+        )
+    }
+
+    /** Stands on [from] (a step's `from`: talking across bars or a counter) without approaching. */
+    private fun standFrom(from: CoordGrid, target: String) {
+        val real = realCollision
+        if (real != null && real.isZoneAllocated(from.x, from.z, from.level) && !walkable(real, from)) {
+            fail("from $from (to reach $target) is not a walkable tile in the real map")
+        }
+        scope.allocZoneCollision(from)
+        closeIdleModal()
+        with(scope) { player.teleport(from) }
+        scope.advance()
+        if (player.coords != from) fail("could not stand at $from to reach $target")
     }
 
     /**
@@ -1715,23 +1841,34 @@ class PlaythroughRunner(
                 Side.South -> tile.z < target.z
                 Side.North -> tile.z >= target.z + length
             }
-        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).filter(::onSide).toList()
+        val candidates = own + ring.filterNot(::corner).filter(::onSide).toList()
+        val walkable = candidates.filter(::isWalkable)
+        fun reaches(flags: CollisionFlagMap, tile: CoordGrid): Boolean =
+            ReachStrategy.reached(
+                flags = flags,
+                level = target.level,
+                srcX = tile.x,
+                srcZ = tile.z,
+                destX = target.x,
+                destZ = target.z,
+                destWidth = width,
+                destLength = length,
+                srcSize = 1,
+                locAngle = angle,
+                locShape = shape,
+                blockAccessFlags = blockAccess,
+            )
+        val testReach = walkable.filter { reaches(deps.collision, it) }
+        // The test world holds only the locs a step placed, so a tile inside a cell passed the
+        // reach check (TGV's Tracker gnome 2 behind the jail railing: the runner talked from inside
+        // the cell, live players got "I can't reach that!"). In the real map the tile must also be
+        // walk-connected to the open side, not walled in with the target.
+        val connected = connectedReachTiles(target, width, length, candidates, ::reaches)
         val reachDest =
-            walkable.firstOrNull { tile ->
-                ReachStrategy.reached(
-                    flags = deps.collision,
-                    level = target.level,
-                    srcX = tile.x,
-                    srcZ = tile.z,
-                    destX = target.x,
-                    destZ = target.z,
-                    destWidth = width,
-                    destLength = length,
-                    srcSize = 1,
-                    locAngle = angle,
-                    locShape = shape,
-                    blockAccessFlags = blockAccess,
-                )
+            if (connected != null) {
+                testReach.firstOrNull { it in connected } ?: connected.firstOrNull { it in walkable }
+            } else {
+                testReach.firstOrNull()
             }
         if (reachDest == null) {
             log(
@@ -1744,6 +1881,98 @@ class PlaythroughRunner(
         with(scope) { player.teleport(dest) }
         scope.advance()
     }
+
+    /**
+     * Of [candidates], the tiles that pass [reaches] in the real map AND are walk-connected to the
+     * open side; null when the real map can't tell (no real collision there, no tile passes its
+     * reach check, every tile is walled in: a cellar reached by a ladder, or a counter between).
+     * Fails when the only tiles that reach the target are walled in with it while an open tile
+     * right beside it can't reach it (a wall edge between: jail bars).
+     */
+    private fun connectedReachTiles(
+        target: CoordGrid,
+        width: Int,
+        length: Int,
+        candidates: List<CoordGrid>,
+        reaches: (CollisionFlagMap, CoordGrid) -> Boolean,
+    ): List<CoordGrid>? {
+        val real = realCollision ?: return null
+        if (!real.isZoneAllocated(target.x, target.z, target.level)) return null
+        val tiles =
+            candidates.distinct().filter { real.isZoneAllocated(it.x, it.z, it.level) && walkable(real, it) }
+        val reachReal = tiles.filter { reaches(real, it) }
+        if (reachReal.isEmpty()) return null
+        val doors = doorTiles(target)
+        val open = tiles.filter { escapes(real, it, target, width, length, doors) }
+        val good = reachReal.filter { it in open }
+        if (good.isNotEmpty()) return good
+        // Only a wall edge between the open side and the target (bars, a railing) is failed: an
+        // open tile right beside it that can't reach it. A counter between (the open tiles 2 away,
+        // shopkeepers, bartenders) keeps the old pick.
+        fun besideTarget(c: CoordGrid): Boolean =
+            c.x in target.x - 1..target.x + width && c.z in target.z - 1..target.z + length
+        if (open.none(::besideTarget)) return null
+        fail(
+            "no walk-connected tile reaches $target: $reachReal pass the reach check but are walled " +
+                "in with it, and the open side ${open.take(LINES_SHOWN)} can't reach it in the real " +
+                "map (click across with `from = <tile>` if the content binds an ap trigger there, " +
+                "else fix the spawn)"
+        )
+    }
+
+    /**
+     * Whether [start] walks (cardinal steps on the real collision; doors and gates count as open)
+     * out to [ESCAPE_RADIUS] of the target or over [ESCAPE_TILES] tiles, without crossing it.
+     */
+    private fun escapes(
+        real: CollisionFlagMap,
+        start: CoordGrid,
+        target: CoordGrid,
+        width: Int,
+        length: Int,
+        doors: Set<CoordGrid>,
+    ): Boolean {
+        val steps = realSteps ?: return true
+        fun onTarget(c: CoordGrid): Boolean =
+            c.x in target.x until target.x + width && c.z in target.z until target.z + length
+        val seen = hashSetOf(start)
+        val queue = ArrayDeque(listOf(start))
+        while (queue.isNotEmpty()) {
+            val at = queue.removeFirst()
+            if (at.chebyshevDistance(target) >= ESCAPE_RADIUS || seen.size >= ESCAPE_TILES) return true
+            for ((dx, dz) in CARDINALS) {
+                val next = at.translate(dx, dz)
+                if (next in seen || onTarget(next)) continue
+                if (!real.isZoneAllocated(next.x, next.z, next.level)) continue
+                val free =
+                    steps.canTravel(at.level, at.x, at.z, dx, dz) ||
+                        ((at in doors || next in doors) && walkable(real, next))
+                if (!free) continue
+                seen += next
+                queue += next
+            }
+        }
+        return false
+    }
+
+    private val realSteps: StepValidator? by lazy { realCollision?.let(::StepValidator) }
+
+    /** Tiles at and beside the real map's doors and gates (wall locs with an open/pass op). */
+    private fun doorTiles(target: CoordGrid): Set<CoordGrid> {
+        val registry = mapLocs ?: return emptySet()
+        return zonesAround(target, ESCAPE_RADIUS + 1)
+            .flatMap { registry.findAll(ZoneKey.from(it)) }
+            .filter { it.shapeId in WALL_SHAPES }
+            .filter { loc ->
+                val type = scope.locTypes.types[loc.id] ?: return@filter false
+                type.op.any { op -> op != null && DOOR_OPS.any { op.startsWith(it, ignoreCase = true) } }
+            }
+            .flatMap { loc -> listOf(loc.coords) + CARDINALS.map { (dx, dz) -> loc.coords.translate(dx, dz) } }
+            .toSet()
+    }
+
+    private fun walkable(flags: CollisionFlagMap, coords: CoordGrid): Boolean =
+        (flags[coords.x, coords.z, coords.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
 
     private fun isWalkable(coords: CoordGrid): Boolean {
         val collision = deps.collision
@@ -1861,6 +2090,17 @@ class PlaythroughRunner(
         const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
+        /** How far from a step's `at` the npc's real world spawn may be. */
+        const val NPC_SPAWN_RADIUS = 12
+        /** Ranks a spawn on another level behind every same-level one. */
+        const val DIFFERENT_LEVEL = 100_000
+        /** A ring tile that walks this far from the target (or over [ESCAPE_TILES]) isn't walled in. */
+        const val ESCAPE_RADIUS = 10
+        const val ESCAPE_TILES = 120
+        val CARDINALS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
+        /** Wall shapes (straight, corner, L, diagonal): where a door or gate sits. */
+        val WALL_SHAPES = setOf(0, 1, 2, 3, 9)
+        val DOOR_OPS = listOf("Open", "Pass", "Go-through", "Walk-through", "Squeeze", "Climb-over", "Enter")
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6

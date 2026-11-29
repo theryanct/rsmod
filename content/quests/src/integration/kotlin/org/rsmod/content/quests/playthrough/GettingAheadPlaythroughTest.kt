@@ -43,7 +43,7 @@ class GettingAheadPlaythroughTest {
                 expectNotCarrying("pot_flour")
                 expectCarrying("pot_empty")
                 // The Headless Beast in the cave at the Kebos Lowlands mine (kill event only).
-                npcKilled("ga_beast", at = BEAST)
+                npcKilled("ga_beast", at = BEAST, scripted = true)
                 expectState(GettingAhead.KILLED)
                 // Gordon won't pay for a beast with no head.
                 talk("ga_gordon")

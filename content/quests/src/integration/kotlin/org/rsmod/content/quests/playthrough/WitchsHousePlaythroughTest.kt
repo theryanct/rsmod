@@ -94,7 +94,7 @@ class WitchsHousePlaythroughTest {
         useOnLoc("cheese", "witchmousehole", near = MOUSE, radius = 5)
         expectNotCarrying("cheese")
         // 9: the magnet on the mouse. The runner spawns its own witchrat (not the script's).
-        useOnNpc("magnet", "witchrat", at = MOUSE)
+        useOnNpc("magnet", "witchrat", at = MOUSE, scripted = true)
         expectState(WitchsHouse.DOOR_UNLOCKED)
         expectNotCarrying("magnet")
         // Retrieving the ball 1-2: through the garden door to the fountain (Nora's patrol isn't
@@ -105,11 +105,11 @@ class WitchsHousePlaythroughTest {
         // 3: the key on the shed door (the experiment's first form spawns inside).
         useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
         // 4: the experiment's four forms (each death brings the next).
-        kill("shapeshifterglob", at = EXPERIMENT)
-        kill("shapeshifterspider", at = EXPERIMENT)
-        kill("shapeshifterbear", at = EXPERIMENT)
+        kill("shapeshifterglob", at = EXPERIMENT, scripted = true)
+        kill("shapeshifterspider", at = EXPERIMENT, scripted = true)
+        kill("shapeshifterbear", at = EXPERIMENT, scripted = true)
         expectState(WitchsHouse.DOOR_UNLOCKED)
-        kill("shapeshifterwolf", at = EXPERIMENT)
+        kill("shapeshifterwolf", at = EXPERIMENT, scripted = true)
         expectState(WitchsHouse.DEFEATED)
         // Finishing up 1: take the ball.
         pickUp("ball", near = BALL, radius = 3)

@@ -54,7 +54,7 @@ class IdesOfMilkPlaythroughTest {
                 expectState(IdesOfMilk.BULL_TASK)
                 // Quick guide 9: release and defeat Brutus (released from Gillie's chat here).
                 talk("gillie_the_milkmaid", options = listOf("Yes."))
-                npcKilled("cowboss", at = BULL)
+                npcKilled("cowboss", at = BULL, scripted = true)
                 expectState(IdesOfMilk.BULL_KILLED)
                 // Quick guide 10: Gillie about the bull.
                 talk("gillie_the_milkmaid")

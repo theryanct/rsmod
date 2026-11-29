@@ -37,7 +37,7 @@ class VampyreSlayerPlaythroughTest {
                 // Quick guide 5-7: the basement coffin, then the Count with stake and hammer.
                 give("hammer")
                 locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
-                kill("count_draynor", at = COUNT)
+                kill("count_draynor", at = COUNT, scripted = true)
                 expectComplete()
                 expectNotCarrying("stake")
                 expectCarrying("hammer")

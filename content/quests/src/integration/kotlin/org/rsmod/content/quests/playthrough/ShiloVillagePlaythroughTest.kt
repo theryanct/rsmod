@@ -284,11 +284,11 @@ class ShiloVillagePlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(10)
-                npcKilled("zq_mainzombie1", at = NAZ_SPAWN)
+                npcKilled("zq_mainzombie1", at = NAZ_SPAWN, scripted = true)
                 expectState(11)
-                npcKilled("zq_mainzombie2", at = NAZ_SPAWN)
+                npcKilled("zq_mainzombie2", at = NAZ_SPAWN, scripted = true)
                 expectState(12)
-                npcKilled("zq_mainzombie3", at = NAZ_SPAWN)
+                npcKilled("zq_mainzombie3", at = NAZ_SPAWN, scripted = true)
                 expectState(13)
                 // Rashiliyia's corpse (straight to the inventory as the ghost falls).
                 expectCarrying("zqcorpse")
