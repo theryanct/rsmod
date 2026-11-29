@@ -25,7 +25,18 @@ class Playthrough(
     val quest: QuestDef,
     val scripts: List<KClass<out PluginScript>>,
     val steps: List<PlaythroughStep>,
+    val loginRelocations: List<LoginRelocation> = emptyList(),
 )
+
+/**
+ * A login relocation the quest does on purpose (declared with
+ * [PlaythroughBuilder.expectLoginRelocation]): a player saved inside the box ([x], [z], and
+ * [level] if set) logs back in at exactly [to]. The relog check accepts that one coords change and
+ * still checks everything else (varps, invs, stats).
+ */
+class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to: CoordGrid, val reason: String) {
+    fun covers(coords: CoordGrid): Boolean = (level == null || coords.level == level) && coords.x in x && coords.z in z
+}
 
 fun playthrough(
     quest: QuestDef,
@@ -34,7 +45,7 @@ fun playthrough(
 ): Playthrough {
     require(scripts.isNotEmpty()) { "${quest.name}: pass the quest's PluginScript class(es)." }
     val builder = PlaythroughBuilder().apply(block)
-    return Playthrough(quest, scripts.toList(), builder.steps.toList())
+    return Playthrough(quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList())
 }
 
 /** Parses the `level_mx_mz_lx_lz` coords format used by the `npcs.toml` spawn files. */
@@ -414,6 +425,20 @@ sealed class PlaythroughStep {
 @PlaythroughDslMarker
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
+    internal val loginRelocations = mutableListOf<LoginRelocation>()
+
+    /**
+     * Declares (for the whole playthrough, not a step) that logging in inside the box [x] x [z]
+     * (on [level], or any level if null) moves the player to [to] by design, e.g. Forgettable
+     * Tale's mines (Wiki: "you will be transported out in the city"). Every relog, explicit or
+     * automatic, then accepts exactly that coords change (logged with [reason]); any other coords
+     * change, and every other lost-on-relog check, still fails. After an automatic relog the
+     * runner puts the player back where they were so the scripted route goes on; an explicit
+     * [relog] leaves them at [to].
+     */
+    fun expectLoginRelocation(x: IntRange, z: IntRange, to: CoordGrid, reason: String, level: Int? = null) {
+        loginRelocations += LoginRelocation(x, z, level, to, reason)
+    }
 
     fun placeLoc(loc: String, at: CoordGrid) {
         steps += PlaythroughStep.PlaceLoc(loc, at)

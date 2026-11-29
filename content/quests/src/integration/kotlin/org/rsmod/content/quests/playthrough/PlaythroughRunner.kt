@@ -191,7 +191,7 @@ class PlaythroughRunner(
         }
         log("step $stepIndex auto-relog", "state $state")
         try {
-            relog()
+            relog(auto = true)
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
         }
@@ -593,7 +593,12 @@ class PlaythroughRunner(
 
     /* Relog */
 
-    private fun relog() {
+    /**
+     * Saves and reloads the player and fails on anything lost. A coords change is accepted only
+     * when it is a declared [LoginRelocation]; after an [auto] relog the player is then put back
+     * at the saved coords so the playthrough's route continues.
+     */
+    private fun relog(auto: Boolean = false) {
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
             fail("can't relog: the player is busy (interaction or modal open)")
@@ -617,7 +622,11 @@ class PlaythroughRunner(
             val now = after.stats[stat]
             if (now != value) lost += "stat $stat $value -> $now"
         }
-        if (after.coords != before.coords) lost += "coords ${before.coords} -> ${after.coords}"
+        val relocation =
+            playthrough.loginRelocations.firstOrNull { it.covers(before.coords) && after.coords == it.to }
+        if (after.coords != before.coords && relocation == null) {
+            lost += "coords ${before.coords} -> ${after.coords}"
+        }
         // String varps are not persisted at all yet (no table; V12 reserved for devops): any
         // quest that starts using one fails here until persistence is built.
         for ((varp, value) in before.strVars) {
@@ -625,6 +634,15 @@ class PlaythroughRunner(
             if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
         }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+        if (relocation != null && after.coords != before.coords) {
+            log("step $stepIndex relog", "expected login relocation ${before.coords} -> ${after.coords} (${relocation.reason})")
+            if (auto) {
+                scope.allocZoneCollision(before.coords)
+                with(scope) { player.teleport(before.coords) }
+                scope.advance()
+                if (player.coords != before.coords) fail("couldn't return to ${before.coords} after the relocation")
+            }
+        }
 
         val dropped = before.tempVarps.filterValues { it != 0 }.keys.map(::varpName)
         val tempInvs = before.tempInvs.filterValues { it.isNotEmpty() }.keys
