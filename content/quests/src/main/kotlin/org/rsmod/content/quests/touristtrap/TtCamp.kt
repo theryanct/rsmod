@@ -435,7 +435,6 @@ constructor(
                 this,
                 conditions =
                     mapOf("Going in, to the deeper mine:" to { goingIn }, "Coming back out:" to { !goingIn }),
-                boxes = mapOf("There is no gate." to { true }),
             )
         ttSection(dialogue, null, "Walk through Mine cave", hooks)
         jump(if (goingIn) CAVE_EAST else CAVE_WEST)

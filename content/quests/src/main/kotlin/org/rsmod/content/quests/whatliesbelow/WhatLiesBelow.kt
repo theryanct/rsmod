@@ -388,7 +388,7 @@ constructor(
             SimpleQuestHooks(
                 options = mapOf("Yes, give me the experience." to { accepted = true }),
                 // The Wiki's reward-scroll template; the scroll itself follows.
-                boxes = mapOf("What Lies Below}}" to { true }),
+                boxes = mapOf("Congratulations, you've completed a quest:What Lies Below" to { true }),
             )
         section(npc, "Talking to Rat Burgiss (2)", hooks)
         if (!accepted || done) return

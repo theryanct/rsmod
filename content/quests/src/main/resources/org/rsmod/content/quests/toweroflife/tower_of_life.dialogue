@@ -369,7 +369,7 @@
 2	box	You built the machine! It still needs calibrating, though.
 2	box	The pressure seems to be affected by holes in the pipes. Perhaps you can block them up with the balls.
 2	action	
-2	cond	Pipe [1-4]: The leak is blocked!
+2	cond	(When blocking the leaks)
 2	cond	After filling all 4 pipes with water:
 3	box	The machine is working!
 3	cond	If this was the last part of the tower to fix:
@@ -413,7 +413,7 @@
 2	box	You built the cage!
 2	box	Some of the bars need to be completed - you need to get the sizes correct, though.
 2	action	
-2	cond	You fix the part of the cage!
+2	cond	(Fixing any part of the cage)
 2	cond	After fully fixing the cage:
 3	box	The cage is complete!
 3	cond	If this was the last part of the tower to fix:

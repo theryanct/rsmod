@@ -370,7 +370,7 @@
 2	action	
 2	action	continues
 1	action	
-1	line	Fake man	What am I doing here? Ow! Where's the rest of the Guard? Agh! I won't tell you anything!Drops to ground with full inventory
+1	line	Fake man	What am I doing here? Ow! Where's the rest of the Guard? Agh! I won't tell you anything!
 1	select	Select an Option
 1	option	Why do you live so close to the trolls?
 2	action	above
@@ -431,7 +431,7 @@
 0	section	Being caught by a goutweed guard troll
 1	line	Guard	!
 0	section	Searching the goutweed crate
-1	box	Drops to floor if full inventory
+1	box	You've found some goutweed!
 1	line	Guard	Hm?
 1	action	end
 0	section	Talking to Eadgar after getting access to the storeroom

@@ -269,7 +269,7 @@
 2	line	Player	I've lost the IOU you gave me.
 2	line	Harold	Oh dear.
 1	cond	If the player has not yet read the IOU:
-2	box	Drops to floor with full inventory.
+2	box	Tenzing has given you a map of the secret way!
 2	action	end
 1	cond	If the player has read the IOU:
 2	box	Harold has given you the IOU, which you know is the combination.
@@ -535,7 +535,7 @@
 1	line	Tenzing	Have you brought me the items I asked for?
 1	line	Player	I've lost the climbing boots.
 1	line	Tenzing	These are expensive, do not lose another pair!
-1	box	Drops to floor with no inventory space.
+1	box	Tenzing has given you some climbing boots.
 1	action	end
 0	section	Talking to Tenzing while holding climbing or spiked boots
 1	line	Player	Hello!
@@ -576,7 +576,7 @@
 1	line	Tenzing	Hello again traveller. What can I do for you?
 1	line	Player	I've lost the secret way map.
 1	line	Tenzing	Never mind. I'll quickly draw you another one.
-1	box	Drops to floor with full inventory.
+1	box	Tenzing has given you a map of the secret way!
 1	action	end
 0	section	Talking to Tenzing while holding the map
 1	line	Player	Hello Tenzing!

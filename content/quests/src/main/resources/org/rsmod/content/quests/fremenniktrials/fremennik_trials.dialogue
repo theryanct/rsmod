@@ -1874,13 +1874,13 @@
 2	action	
 2	action	end
 1	cond	If the player shakes the vase:
-2	box	The v should be lowercase}}. From the sound of it there is something metallic inside, but the neck of the vase is too narrow for it to come out.
+2	box	You shake the strangely shaped Vase. From the sound of it there is something metallic inside, but the neck of the vase is too narrow for it to come out.
 2	action	end
 1	cond	If the player uses the vase on the tap:
 2	action	
 2	action	end
 1	cond	If the player shakes the vase whilst filled with water:
-2	box	The v should be lowercase}}. The water inside it sloshes around a little. Some spills out of the neck of the vase.
+2	box	You shake the strangely shaped Vase. The water inside it sloshes around a little. Some spills out of the neck of the vase.
 2	action	end
 1	cond	If the player uses the filled vase on the drain:
 2	action	

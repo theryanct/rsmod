@@ -90,9 +90,9 @@
 2	line	My Arm	Well, I seen worse. Most humans come through here, dey got names with like all numbers and things wot aren't even words! I met some [man/woman] earlier wot called [himself/herself] [other player's name].
 1	cond	If My Arm has not recently spoken to another player:
 2	line	My Arm	Well, I seen worse. Most humans come through here, dey got names with like all numbers and things wot aren't even words!
-1	line	Player	Okay, okay, I'm sorry! #800000|(snicker)
+1	line	Player	Okay, okay, I'm sorry! (snicker)
 1	line	My Arm	If you happy 'bout my name now, I tell you 'bout dis farming job.
-1	line	Player	Alright, My Arm #800000|(snicker snicker), tell me about it.
+1	line	Player	Alright, My Arm (snicker snicker), tell me about it.
 1	line	My Arm	Okieday. Now, I heard 'bout dese gouty thingies before. Da cooks up on Death Plateau were saying dey cooked a man wot had a lump in his pocket dat tasted like goutweed, but wasn't goutweed.
 1	line	My Arm	My Arm is thinking this is da thingy we need.
 1	line	Player	So what do we do about it?

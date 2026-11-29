@@ -260,7 +260,7 @@
 0	section	At the shipwrecked boat
 0	section	uk=1
 1	cond	If the player searches the already opened chests:
-1	cond	If the player searches the second-to-the-last chest on the bottom right on the {{FloorNumber
+1	cond	If the player searches the second-to-the-last chest on the bottom right on the 1st floor:
 2	action	A giant lobster appears!
 2	action	end
 1	cond	If the player searches the guarded chest:
@@ -283,7 +283,7 @@
 1	cond	If the player talks to the dead pirate captain:
 2	box	The pirate captain ignores you and continues to stare lifelessly at nothing, as he has clearly been dead for some time.
 2	action	end
-1	cond	chest key]] on the chest:
+1	cond	If the player uses the chest key on the chest:
 2	box	You unlock the chest.
 2	action	end
 1	cond	If the player opens the chest:
