@@ -120,6 +120,16 @@ internal fun GameTestState.realMapLocs(): LocRegistry? {
     return registry
 }
 
+/**
+ * The booted server's collision (the real map; a test scope starts with none but what it places).
+ * Read-only: the runner checks approach tiles against it (walls, bars, walled-in pockets).
+ */
+internal fun GameTestState.realCollision(): CollisionFlagMap? {
+    var flags: CollisionFlagMap? = null
+    runAdvancedGameTest { advanced -> flags = advanced.readOnly.collision }
+    return flags
+}
+
 /** The running playthrough's type lists (set by [runPlaythrough]), for [miniquest]'s varbit. */
 internal object PlaythroughTypes {
     lateinit var varBits: VarBitTypeList

@@ -214,7 +214,7 @@ class F2pPart2PlaythroughTest {
                 // inside with the Ancient Guardian awake.
                 talk("bim_willow", options = listOf("Yes."))
                 expectState(BelowIceMountain.RUINS_OPEN)
-                kill("bim_golem_boss", at = CoordGrid(2952, 5774, 0))
+                kill("bim_golem_boss", at = CoordGrid(2952, 5774, 0), scripted = true)
                 expectState(BelowIceMountain.GUARDIAN_DEAD)
                 // Willow's bag holds the reward.
                 locOp(

@@ -422,7 +422,7 @@ class OneSmallFavourPlaythroughTest {
             heldOp("favour_animate_rock", "Read", expectDialogue = true)
             expectState(OneSmallFavour.SLAGILITH)
             // Kill Slagilith (by the sculpture, so the next read is in range).
-            npcKilled("slagilith", at = BY_SCULPTURE.translateX(1))
+            npcKilled("slagilith", at = BY_SCULPTURE.translateX(1), scripted = true)
             expectState(OneSmallFavour.SLAGILITH_DEAD)
             // Read the scroll again to free Petra.
             standAt(BY_SCULPTURE)

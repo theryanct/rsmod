@@ -48,6 +48,7 @@ class LostCityPlaythroughTest {
                     "zanarisleprechaun",
                     at = SHAMUS,
                     options = listOf("How does it fit in a shed then?"),
+                    scripted = true,
                 )
                 expectState(LostCity.MET_SHAMUS)
                 // Quick guide 4-5: a Monk of Entrana at Port Sarim (no weapons or armour carried).
@@ -59,7 +60,7 @@ class LostCityPlaythroughTest {
                 // Quick guide 8: chopping the tree summons the Tree Spirit.
                 locOp("dramentree", "Chop down", near = DRAMEN_TREE, expectDialogue = true)
                 // Quick guide 9: kill the Tree Spirit.
-                kill("tree_spirit", at = SPIRIT)
+                kill("tree_spirit", at = SPIRIT, scripted = true)
                 expectState(LostCity.SPIRIT_DEAD)
                 // Quick guide 10: a branch, then the knife makes the staff.
                 locOp("dramentree", "Chop down", near = DRAMEN_TREE)

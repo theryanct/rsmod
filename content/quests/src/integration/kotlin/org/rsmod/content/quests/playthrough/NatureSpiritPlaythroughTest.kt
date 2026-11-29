@@ -58,7 +58,7 @@ class NatureSpiritPlaythroughTest {
                 expectCarrying("mirror")
                 // Quick guide 5: the mirror on Filliman. He stands north of the orange stone, so
                 // the runner puts the player on it (needed for the puzzle step).
-                useOnNpc("mirror", "filliman_tarlock_spirit", at = FILLIMAN)
+                useOnNpc("mirror", "filliman_tarlock_spirit", at = FILLIMAN, scripted = true)
                 expectState(NatureSpirit.MIRROR)
                 expectNotCarrying("mirror")
                 // Quick guide 6: the journal from the grotto tree, then to Filliman.
@@ -68,6 +68,7 @@ class NatureSpiritPlaythroughTest {
                     "filliman_journal",
                     "filliman_tarlock_spirit",
                     options = listOf("How can I help?"),
+                    scripted = true,
                 )
                 expectState(NatureSpirit.HELP)
                 expectCarrying("bloom_spell")
@@ -78,7 +79,7 @@ class NatureSpiritPlaythroughTest {
                 give("mortmyremushroom")
                 give("used_bloom_spell")
                 // Quick guide 10: show Filliman the fungus.
-                talk("filliman_tarlock_spirit", options = listOf("Ok, thanks."))
+                talk("filliman_tarlock_spirit", options = listOf("Ok, thanks."), scripted = true)
                 expectState(NatureSpirit.PUZZLE)
                 // Quick guide 11-12: the fungus on the brown stone, the used spell on the grey.
                 useOnLoc("mortmyremushroom", "stonedisc_ds_nature", near = FAITH_STONE, radius = 4)
@@ -86,7 +87,7 @@ class NatureSpiritPlaythroughTest {
                 useOnLoc("used_bloom_spell", "stonedisc_ds_spirit", near = FAITH_STONE, radius = 4)
                 expectNotCarrying("used_bloom_spell")
                 // Quick guide 13: on the orange stone, tell Filliman.
-                talk("filliman_tarlock_spirit")
+                talk("filliman_tarlock_spirit", scripted = true)
                 expectState(NatureSpirit.GROVE)
                 // Quick guide 14: into the grotto, search the grotto.
                 locOp("grotto_door_druidicspirit", "Enter", near = OUTSIDE_GROTTO, radius = 6)

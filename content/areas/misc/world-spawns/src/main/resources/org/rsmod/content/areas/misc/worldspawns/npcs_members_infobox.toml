@@ -5227,10 +5227,10 @@ coords = '0_39_48_55_28'
 npc = 'handsand_guard_captain'
 coords = '0_39_48_56_8'
 
-# Local Gnome
+# Local Gnome (Wiki map: 2542,3170 r=4, around King Bolren; 2 tiles south, a free tile, so it doesn't stack on his)
 [[spawn]]
 npc = 'chantergnome'
-coords = '0_39_49_46_34'
+coords = '0_39_49_46_32'
 
 # Lieutenant Schepbur
 [[spawn]]
