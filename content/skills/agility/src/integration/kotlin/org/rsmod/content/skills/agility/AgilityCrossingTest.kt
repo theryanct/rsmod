@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.agility
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
