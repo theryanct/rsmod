@@ -398,18 +398,27 @@ class PlaythroughRunner(
     }
 
     /** The nearest tile to [target] (not on it) that is walkable in the real map. */
+    /**
+     * The nearest walkable tile around [target] from which the target is reached on foot without
+     * a door (StrictWalker.reachesOnFoot). The first walkable ring tile used to win, even boxed in
+     * by furniture (Gertrude: a 1-tile pocket between her table, chair and stool) or across a
+     * locked door (Achietties: inside the Heroes' Guild). Falls back to the first walkable tile.
+     */
     private fun nearestWalkable(target: CoordGrid): CoordGrid {
         val real = realCollision ?: return target
+        var fallback: CoordGrid? = null
         for (r in 1..STRICT_START_RADIUS) {
             for (dx in -r..r) {
                 for (dz in -r..r) {
                     if (maxOf(abs(dx), abs(dz)) != r) continue
                     val c = target.translate(dx, dz)
-                    if (real.isZoneAllocated(c.x, c.z, c.level) && walkable(real, c)) return c
+                    if (!real.isZoneAllocated(c.x, c.z, c.level) || !walkable(real, c)) continue
+                    if (fallback == null) fallback = c
+                    if (walker?.reachesOnFoot(c, target) != false) return c
                 }
             }
         }
-        return target
+        return fallback ?: target
     }
 
     /**
