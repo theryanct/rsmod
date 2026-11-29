@@ -98,6 +98,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Interrupt -> interrupt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
+            is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
@@ -128,6 +129,15 @@ class PlaythroughRunner(
         val actual = player.vars[type]
         if (actual != step.value) {
             fail("varbit ${step.varbit} reads $actual after setting it to ${step.value}")
+        }
+    }
+
+    private fun setLevel(step: PlaythroughStep.SetLevel) {
+        val id = PlaythroughNames.stat(step.stat)
+        val type = deps.statTypes.types[id] ?: fail("no stat type '${step.stat}'")
+        with(scope) {
+            player.setBaseLevel(type, step.level)
+            player.setCurrentLevel(type, step.level)
         }
     }
 

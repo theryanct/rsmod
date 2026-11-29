@@ -147,6 +147,12 @@ sealed class PlaythroughStep {
             get() = "set varbit $varbit = $value"
     }
 
+    /** Sets [stat]'s base and current level (quest requirements; training is not under test). */
+    class SetLevel(val stat: String, val level: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set $stat level $level"
+    }
+
     /**
      * Sets the quest state directly: only past a random roll the runner can't drive (a lockpick
      * that fails 1 time in 3). Say which roll in a comment.
@@ -284,6 +290,11 @@ class PlaythroughBuilder {
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
     fun setVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.SetVarbit(varbit, value)
+    }
+
+    /** Meets a level requirement: sets [stat] (a stat sym name, e.g. "smithing") to [level]. */
+    fun setLevel(stat: String, level: Int) {
+        steps += PlaythroughStep.SetLevel(stat, level)
     }
 
     /** Skips a random roll by setting the quest state (comment which roll). */

@@ -72,6 +72,7 @@ through.
 | `wear(obj)` | `heldOp(obj, "Wear\|Wield\|Equip")`. |
 | `kill(npc, at)` | Spawns the npc and kills it with one hit (see the limits below). |
 | `talkAndClose(npc, closeAfter, options, at)` | Talk-to, answer `closeAfter` pages, then close the dialogue as the client's close button does (`CloseModal` -> `ifClose`). The player must settle and no dialogue may reopen: the interruption case. |
+| `setLevel(stat, level)` | Sets a stat's base and current level, for a quest's level requirement. |
 | `forceState(state)` | Sets the quest state, only past a random roll the runner can't drive (comment which). |
 | `setVarbit(varbit, value)` | Sets a varbit a skill tracks for the quest (e.g. catches), like `give` for items. |
 | `expectState(n)` / `expectComplete()` | Asserts the quest varp/varbit. |
