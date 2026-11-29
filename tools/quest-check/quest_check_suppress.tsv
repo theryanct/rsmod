@@ -1,6 +1,13 @@
 # QuestCheck suppressions: check<TAB>subject<TAB>note (subject exactly as in quest-check.tsv).
 speaker	Mysterious Voice	Priest in Peril: a voice behind the door, no npc (world: intentional mesbox)
 speaker	Mysterious Voice 2	Priest in Peril: as above
+7-placeholder	ghosts_ahoy.dialogue:[s]	GhostsAhoyRobes writes the signature/ecto-token lines in code
+7-placeholder	ghosts_ahoy.dialogue:[1-3]	GhostsAhoyRobes rolls the cost in code
+7-placeholder	mudfoots_big_adventure.dialogue:[number]	section not run (Harlan cooldown not modelled)
+7-placeholder	daddys_home.dialogue:[city]	only under 'already has a house' (false here)
+7-placeholder	below_ice_mountain.dialogue:[times done]	'Subsequent training sessions' not run
+7-placeholder	my_arms_big_adventure.dialogue:[0-59]	favour check skipped (Tai Bwo Wannai cleanup not built)
+7-placeholder	my_arms_big_adventure.dialogue:[other player's name]	single-player server: no other player to name (left as is)
 6-variants	enakhras_lament.dialogue:88	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
 6-variants	enakhras_lament.dialogue:138	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
 6-variants	enakhras_lament.dialogue:167	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
