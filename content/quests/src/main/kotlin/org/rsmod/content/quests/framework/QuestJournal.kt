@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -84,6 +85,7 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
         for ((index, component) in JournalComponents.lines.withIndex()) {
             ifSetText(component, lines.getOrElse(index) { "" })
         }
+        JournalComponents.resizeScroll(player)
     }
 
     private fun ProtectedAccess.pages(quest: QuestDef, book: JournalBook): List<String> {
@@ -309,6 +311,25 @@ internal object JournalComponents : ComponentReferences() {
     val title = find("questjournal:title")
     /** The journal's text lines (qj1-qj206). */
     val lines = (1..LINES).map { find("questjournal:qj$it") }
+    private val universe = find("questjournal:universe")
+    private val inner = find("questjournal:inner")
+    private val container = find("questjournal:container")
+    private val scroll = find("questjournal:scroll")
+    private val scrollbar = find("questjournal:scrollbar")
+    private val textlayer = find("questjournal:textlayer")
+
+    /** Re-sizes the scroll layer once the lines are in (see [ClientScripts.questJournalSize]). */
+    fun resizeScroll(player: Player) {
+        ClientScripts.questJournalSize(
+            player,
+            universe.packed,
+            inner.packed,
+            container.packed,
+            scroll.packed,
+            scrollbar.packed,
+            textlayer.packed,
+        )
+    }
 
     private const val LINES = 206
 }
