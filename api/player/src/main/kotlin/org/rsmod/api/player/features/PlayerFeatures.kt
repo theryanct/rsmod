@@ -72,6 +72,14 @@ public enum class Feature(
         defaultOn = true,
         slot = 11,
         declaredCategory = FeatureCategory.Loot,
+    ),
+    /** OSRS aggression: monsters the Wiki marks aggressive attack players up to 2x their level. */
+    MonsterAggression(
+        "aggression",
+        "Monster aggression",
+        defaultOn = true,
+        slot = 12,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

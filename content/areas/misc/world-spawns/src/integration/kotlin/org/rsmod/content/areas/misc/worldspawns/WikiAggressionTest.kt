@@ -16,6 +16,8 @@ import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.hit.plugin.hit_queues
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.testing.GameTestState
@@ -86,6 +88,20 @@ class WikiAggressionTest {
             advance(ticks = HUNT_TICKS)
             assertTrue(hits.isEmpty(), "hit a player over 2x its level: $hits")
             assertEquals(null, npc.interaction, "targeted a player over 2x its level")
+            restoreWander()
+        }
+
+    @Test
+    fun GameTestState.`monster aggression toggled off leaves the player alone`() =
+        runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
+            val wolf = aggressiveType("wolf")
+            // ::features "Monster aggression" (default on): off = no monster picks this player.
+            player.setFeature(Feature.MonsterAggression, false)
+            val npc = huntSetup(wolf, CoordGrid(2465, 3272), distance = 5, playerLevel = 40)
+            advance(ticks = HUNT_TICKS)
+            assertTrue(hits.isEmpty(), "hit a player with monster aggression off: $hits")
+            assertEquals(null, npc.interaction, "targeted a player with monster aggression off")
+            player.setFeature(Feature.MonsterAggression, true)
             restoreWander()
         }
 
