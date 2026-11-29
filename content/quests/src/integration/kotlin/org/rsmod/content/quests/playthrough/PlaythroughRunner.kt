@@ -459,6 +459,13 @@ class PlaythroughRunner(
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // The server drops a click on a button with no static or server-set events (Dwarf
+        // Cannon's toolkit): fail here instead of "state unchanged" later.
+        val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
+        val op1 = org.rsmod.game.type.interf.IfEvent.Op1
+        if (!comp.hasEvent(op1) && !player.ui.hasEvent(comp, 0, op1)) {
+            fail("${step.component} has no click events (needs ifSetEvents when the modal opens)")
+        }
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =

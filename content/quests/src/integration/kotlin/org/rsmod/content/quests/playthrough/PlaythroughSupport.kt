@@ -37,6 +37,7 @@ class PlaythroughDeps
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val if3Button: If3ButtonHandler,
+    val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
     val npcInteractions: NpcInteractions,
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,
