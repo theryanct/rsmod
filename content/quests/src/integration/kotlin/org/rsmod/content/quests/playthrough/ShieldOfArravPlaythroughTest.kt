@@ -118,7 +118,7 @@ class ShieldOfArravPlaythroughTest {
                 pickUp("phoenix_crossbow", near = WEAPONSMASTER, radius = 3)
                 pickUp("phoenix_crossbow", near = WEAPONSMASTER, radius = 3)
                 expectCarrying("phoenix_crossbow", 2)
-                expectJournal("Phoenix Crossbows")
+                expectJournal("I was able to obtain these Crossbows")
                 // The crossbows to Katrine: welcome to the gang.
                 talk("katrine", at = KATRINE)
                 expectNotCarrying("phoenix_crossbow")

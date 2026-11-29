@@ -95,6 +95,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
+        PlaythroughTypes.varps = deps.varpTypes
         setup()
         try {
             PlaythroughRunner(this, deps, mapLocs, playthrough).run()
