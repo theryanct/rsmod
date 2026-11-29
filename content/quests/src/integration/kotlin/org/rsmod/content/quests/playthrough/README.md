@@ -12,6 +12,7 @@ Files:
   access to the real map locs).
 - `F2pPlaythroughTest.kt`: Cook's Assistant, Sheep Shearer, The Restless Ghost, Rune Mysteries and
   Imp Catcher.
+- `RelogPlaythroughTest.kt`: interruption tests that log out and back in mid-quest (`relog()`).
 
 ## Running
 
@@ -75,6 +76,7 @@ through.
 | `setLevel(stat, level)` | Sets a stat's base and current level, for a quest's level requirement. |
 | `forceState(state)` | Sets the quest state, only past a random roll the runner can't drive (comment which). |
 | `setVarbit(varbit, value)` | Sets a varbit a skill tracks for the quest (e.g. catches), like `give` for items. |
+| `relog()` | Logs out and back in through the real save/load pipelines (see below); later steps play on the reloaded player. |
 | `expectState(n)` / `expectComplete()` | Asserts the quest varp/varbit. |
 | `expectCarrying(obj, count = 1)` | Asserts the inventory holds at least `count`. |
 | `expectVarbit(varbit, value)` | Asserts a varbit (a quest's sub-state, e.g. a tutorial stage). |
@@ -96,6 +98,38 @@ A step fails with a `PlaythroughFailure` that names the quest, the step number a
 - `state unchanged (n) by the last action; expected m`.
 - The npc or loc has no such op, the player isn't carrying the item, the step never settled, or a
   dialogue ignored the resume.
+
+## Relog (interruption tests)
+
+`relog()` saves the player to a real SQLite db and loads a fresh player from it, as a logout and a
+login do:
+
+- The db is a temp file per playthrough (`TestCharacterDatabase` in `api/testing`). The production
+  Flyway migrations run on it, and the account and character rows are created through
+  `CharacterAccountRepository`.
+- Save follows `AccountSavingService`: `CharacterAccountRepository.save` (coords, `Perm` varps, run
+  energy), then every bound `CharacterDataStage.Pipeline.save`.
+- Load follows `AccountLoaderService` + `AccountLoadResponseHook.createPlayer`: the repository,
+  every `Pipeline.append`, then each segment's `Applier` on a new `Player`. The test scope then
+  runs `InvMapInit` and registers the player in the same slot at the saved coords.
+- The pipelines are the real `CharacterModule` set binding: inventories, stats, social, GE, GE
+  history and collection log.
+- The step fails, naming what changed, when a `Perm` varp, a `Perm` inv (inv, worn, bank), a stat or
+  the coords differ after the reload. It logs the `Temp` varps and invs it dropped, which a real
+  logout drops too.
+
+```kotlin
+talk("cook", at = coords("0_50_50_8_15"), options = listOf("What's wrong?", "Yes."))
+give("egg")
+relog()
+expectState(1)
+expectCarrying("egg")
+```
+
+What a relog loses, as on the live server: `Temp` varps (and varbits on them), `Temp` invs, string
+varps (`strVars` are never saved), open dialogues/modals, queues, timers and the interaction. A
+quest whose progress lives in any of these restarts that part after a relog. That's a bug a relog
+test should catch.
 
 ## How it drives the game
 
