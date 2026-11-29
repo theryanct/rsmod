@@ -83,8 +83,15 @@ constructor(
             )
         when (state) {
             0 -> runQuestSection(npc, dialogue, FIRST_TALK, hooks)
-            in STARTED until COMPLETE ->
-                runQuestSection(npc, dialogue, "Talking to the Generals again", hooks)
+            in STARTED until COMPLETE -> {
+                // Talk-to while carrying this stage's armour shows it (as using it on them does).
+                val wanted = stageArmour()
+                if (wanted != null && wanted in inv) {
+                    showArmour(npc, wanted.id)
+                } else {
+                    runQuestSection(npc, dialogue, "Talking to the Generals again", hooks)
+                }
+            }
             else ->
                 startDialogue(npc) {
                     chatNpc(happy, "Brown armour best armour! Thank you human.")
@@ -133,6 +140,14 @@ constructor(
             player.setQuestState(GOBLIN_DIPLOMACY, next)
         }
     }
+
+    private fun ProtectedAccess.stageArmour(): ObjType? =
+        when (state) {
+            STARTED -> GoblinDiplomacyObjs.armour_orange
+            ORANGE -> GoblinDiplomacyObjs.armour_blue
+            BLUE -> GoblinDiplomacyObjs.goblin_armour
+            else -> null
+        }
 
     private fun objTypeOf(id: Int): ObjType? =
         GoblinDiplomacyObjs.armours.firstOrNull { it.id == id }
