@@ -75,7 +75,7 @@ class ForgettableTalePlaythroughTest {
                 expectState(30)
                 give("rake")
                 give("dibber")
-                locOpUntil("kelda_hop_patch_weeds_3", "Rake", near = PATCH, obj = "weeds", count = 3)
+                locOp("kelda_hop_patch_weeds_3", "Rake", near = PATCH)
                 expectVarbit("forget_farming", 3)
                 useOnLoc("kelda_hop_seed", "farming_hops_patch_keldagrim", near = PATCH)
                 expectCarrying("kelda_hop_seed", 4)
