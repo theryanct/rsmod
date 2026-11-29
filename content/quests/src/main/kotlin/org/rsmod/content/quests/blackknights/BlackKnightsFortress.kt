@@ -122,6 +122,7 @@ constructor(
             0 -> {
                 if (player.isFeatureOn(Feature.QuestGates) && player.questPoints < REQUIRED_QP) {
                     startDialogue(npc) {
+                        // authored: QuestGates requirement line, not in the Wiki
                         chatNpc(
                             neutral,
                             "I am the leader of the White Knights of Falador. I'm afraid I only " +
@@ -143,6 +144,7 @@ constructor(
             }
             else ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "Thank you again for dealing with the Black Knights.")
                 }
         }

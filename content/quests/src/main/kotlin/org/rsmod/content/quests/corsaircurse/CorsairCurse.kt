@@ -204,6 +204,7 @@ constructor(
         val toldEveryone =
             crew(CorsairVarBits.navigator) == 1 && crew(CorsairVarBits.thief) >= FRANCOIS
         when {
+            // authored: fallback line, the Wiki transcript has none
             state < SAILED -> startDialogue(npc) { chatNpc(sad, "Leave me be... I'm cursed.") }
             state == SAILED -> {
                 runQuestSection(npc, dialogue, "Talking to Ithoi", hooks)

@@ -482,6 +482,7 @@ constructor(
             else -> {
                 var gave = false
                 val handIn: suspend Dialogue.() -> Unit = {
+                    // Authored lines (checker): verbatim Wiki boxes; the .dialogue predates them
                     if (!flag(GOT_SAP) && carries(IlhObjs.sap)) {
                         mesbox("You hand a bucket of sap to the embalmer.")
                         invDel(inv, IlhObjs.sap)

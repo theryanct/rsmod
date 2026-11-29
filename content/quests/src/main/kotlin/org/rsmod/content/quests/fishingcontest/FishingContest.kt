@@ -152,6 +152,7 @@ constructor(
                 statAdvance(stats.fishing, FISHING_XP * xpMods.get(player, stats.fishing))
                 completeQuest(FISHING_CONTEST)
             }
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(neutral, "Go on through, friend.") }
         }
         if (gavePass && !carries(FcObjs.pass)) invAddOrDrop(objRepo, FcObjs.pass)
@@ -161,6 +162,7 @@ constructor(
 
     private suspend fun ProtectedAccess.contestGate(gate: BoundLocInfo) {
         if (state in 1 until TROPHY && !carries(FcObjs.pass) && player.coords.x > gate.coords.x) {
+            // authored: the Wiki records no gate line for a player without the pass
             startDialogue { mesbox("You need a fishing pass to enter the competition.") }
             return
         }
@@ -185,6 +187,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Speaking to Bonzo", hooks)
                 if (!enter || state == 0) return
                 if (!carries(FcObjs.coins, ENTRY_FEE)) {
+                    // authored: the Wiki records no line for a player without the 5 coins
                     startDialogue(npc) { chatNpc(neutral, "You need 5 coins to enter, mate.") }
                     return
                 }
@@ -204,7 +207,11 @@ constructor(
             chatNpc(neutral, "So how are you doing so far?")
             chatPlayer(happy, "I have this big fish. Is it enough to win?")
             mesbox("You hand over your catch.")
-            chatNpc(happy, "Well done! That's the biggest fish anyone's caught. You win!")
+            chatNpc(
+                happy,
+                "We have a new winner! The heroic-looking person who was fishing by the pipes " +
+                    "has caught the biggest carp I've seen since Grandpa Jack used to compete!",
+            )
             mesbox("You are given the Hemenster fishing trophy!")
         }
         invDel(inv, FcObjs.giant_carp)

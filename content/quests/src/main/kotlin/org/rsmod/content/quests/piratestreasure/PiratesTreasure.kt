@@ -181,7 +181,8 @@ constructor(
                 else -> null
             }
         if (section == null) {
-            startDialogue(npc) { chatNpc(happy, "Arr, Matey! Found Hector's treasure yet?") }
+            // wiki: Transcript:Redbeard Frank standard greeting
+            startDialogue(npc) { chatNpc(happy, "Arr, Matey!") }
             return
         }
         runQuestSection(npc, dialogue, section, hooks)
@@ -395,6 +396,7 @@ constructor(
 
     private suspend fun ProtectedAccess.readMessage() {
         startDialogue {
+            // authored: the message scroll interface text, which the transcript does not record
             mesbox(
                 "Visit the city of the White Knights. In the park, Saradomin points to the X " +
                     "which marks the spot.",
@@ -437,8 +439,12 @@ constructor(
     private suspend fun ProtectedAccess.talkSeaman(npc: Npc) {
         var go = false
         startDialogue(npc) {
-            chatNpc(neutral, "Do you want to go on a trip to Karamja?")
-            chatNpc(neutral, "The trip will cost you $FARE coins.")
+            // wiki: Transcript:Seaman Lorris standard dialogue
+            chatNpc(
+                neutral,
+                "Hello there. Do you want to go on a trip to Karamja? We can take you to Musa " +
+                    "Point for only $FARE coins.",
+            )
             go = choice2("Yes please.", true, "No, thank you.", false)
             chatPlayer(neutral, if (go) "Yes please." else "No, thank you.")
         }

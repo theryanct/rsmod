@@ -1,0 +1,31 @@
+# Generated from the OSRS Wiki page "Transcript:Border Guard" by tools/quests/transcript_to_dialogue.py
+0	section	Before completing Prince Ali Rescue quest
+1	line	Player	Can I come through this gate?
+1	line	Guard	You must pay a toll of 10 gold coins to pass.
+1	option	No thank you, I'll walk around.
+2	line	Player	No, thank you. I'll walk around.
+2	line	Guard	Ok suit yourself.
+2	action	end
+1	option	Who does my money go to?
+2	line	Player	Who does my money go to?
+2	line	Guard	The money goes to the city of Al-Kharid.
+2	action	end
+1	option	Yes, ok.
+2	line	Player	Yes, ok.
+2	cond	If the player has 10gp:
+3	box	You pay the guard.
+3	action	(The player goes through the gate and 10gp are subtracted from their inventory)
+3	action	end
+2	cond	If the player does not have 10gp:
+3	line	Player	Oh dear, I don't actually seem to have enough money.
+3	action	end
+0	section	After completing Prince Ali Rescue quest
+1	line	Player	Can I come through this gate?
+1	line	Guard	You may pass for free, you are a friend of Al-Kharid.
+1	action	(The player goes through the gate, but no money is subtracted from their inventory)
+1	action	end
+0	section	During Leagues without having the required areas unlocked
+1	line	Player	Can I come through this gate?
+1	line	Border Guard	You cannot pass as you haven't unlocked access to both the Misthalin and Kharidian Desert areas in this League.
+1	box	You cannot pass as you haven't unlocked access to both the Misthalin and Kharidian Desert areas in this League.
+1	action	end

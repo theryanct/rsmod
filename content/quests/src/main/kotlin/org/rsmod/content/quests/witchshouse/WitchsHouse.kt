@@ -114,6 +114,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Getting started", hooks)
             }
             state == COMPLETE ->
+                // authored: fallback line, the Wiki transcript has none
                 startDialogue(npc) { chatNpc(happy, "Thanks again for getting my ball back!") }
             state == DEFEATED && carries(WhObjs.ball) -> {
                 val hooks =

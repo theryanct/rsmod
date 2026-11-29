@@ -393,7 +393,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.readManual() {
-        // Authored (not Wiki): the manual's text isn't in the transcript.
+        // Authored lines (not Wiki): the manual's text isn't in the transcript.
         startDialogue {
             mesbox(
                 "You read the section on preparing mountain soil: mix three buckets of camel dung and seven buckets of " +
@@ -581,6 +581,7 @@ constructor(
 
     private suspend fun ProtectedAccess.pickGoutweed() {
         if (state >= COMPLETE) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue { chatPlayer(neutral, "This is My Arm's problem now.") }
             return
         }

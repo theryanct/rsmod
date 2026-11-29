@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.belowicemountain
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -162,6 +163,7 @@ constructor(
                 val gated = player.isFeatureOn(Feature.QuestGates)
                 if (gated && player.questPoints < REQUIRED_QP) {
                     startDialogue(npc) {
+                        // authored: the optional quest-point gate (not on the Wiki)
                         chatNpc(
                             neutral,
                             "Come back when you've made more of a name for yourself. You'll " +
@@ -182,6 +184,7 @@ constructor(
             state == STARTED -> runQuestSection(npc, dialogue, "Talking to Willow again", hooks)
             state < COMPLETE ->
                 startDialogue(npc) {
+                    // authored: Willow while the golem is undealt with (not on the Wiki)
                     chatNpc(angry, "What are you still doing out here? Deal with that thing!")
                 }
             else -> runQuestSection(npc, dialogue, "Willow", speakers = speakers)
@@ -215,7 +218,13 @@ constructor(
             player.isQuestComplete(BELOW_ICE_MOUNTAIN) ->
                 runQuestSection(npc, dialogue, "Checkal", speakers = speakers)
             state == 0 ->
-                startDialogue(npc) { chatNpc(neutral, "Can't talk now, I'm working out.") }
+                startDialogue(npc) {
+                    val sir =
+                        if (player.appearance.bodyType == constants.bodytype_a) "sir" else "miss"
+                    mesbox("Checkal stares at you intensely.")
+                    chatNpc(neutral, "You best not be here to start any trouble $sir.")
+                    chatPlayer(neutral, "Wouldn't dream of it.")
+                }
             recruit(checkal) == 0 -> {
                 runQuestSection(npc, dialogue, "Talking to Checkal", hooks)
                 setRecruit(checkal, SENT)
@@ -230,7 +239,13 @@ constructor(
     private suspend fun ProtectedAccess.talkAtlas(npc: Npc) {
         val checkal = BimVarBits.checkal
         if (state == 0 || recruit(checkal) != SENT) {
-            startDialogue(npc) { chatNpc(neutral, "What do you want, little one?") }
+            startDialogue(npc) {
+                val man = if (player.appearance.bodyType == constants.bodytype_a) "man" else "woman"
+                chatNpc(neutral, "What do you want, little $man?")
+                chatPlayer(neutral, "Nothing. Just though I'd try to strike up a conversation.")
+                chatNpc(neutral, "Not now little one, I'm busy.")
+                chatPlayer(neutral, "Okay then.")
+            }
             return
         }
         val hooks =
@@ -336,7 +351,10 @@ constructor(
             player.isQuestComplete(BELOW_ICE_MOUNTAIN) ->
                 runQuestSection(npc, dialogue, "Marley", speakers = speakers)
             state == 0 ->
-                startDialogue(npc) { chatNpc(neutral, "Spare a coin for a hungry man?") }
+                startDialogue(npc) {
+                    chatPlayer(neutral, "Hello there!")
+                    mesbox("He doesn't seem too interested in talking to you.")
+                }
             recruit(marley) >= RECRUITED ->
                 runQuestSection(npc, dialogue, "Talking to Marley at Ice Mountain")
             carries(BimObjs.sandwich) ->
@@ -359,7 +377,7 @@ constructor(
                 else -> "Talking to the cook again"
             }
         if (section == null) {
-            startDialogue(npc) { chatNpc(neutral, "What do you want? I'm busy.") }
+            startDialogue(npc) { chatNpc(neutral, "What do you want? I'm busy!") }
             return
         }
         runQuestSection(npc, dialogue, section)

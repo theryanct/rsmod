@@ -170,6 +170,7 @@ constructor(
             }
         if (section == null) {
             startDialogue(npc) {
+                // authored: fallback line, the Wiki transcript has none
                 chatNpc(happy, "Welcome back, friend of the gnomes.")
             }
             return
@@ -193,7 +194,10 @@ constructor(
 
     private suspend fun ProtectedAccess.talkElkoy(npc: Npc) {
         if (state == 0) {
-            startDialogue(npc) { chatNpc(neutral, "Hello there, welcome to the gnome maze.") }
+            startDialogue(npc) {
+                // wiki: Transcript:Elkoy standard dialogue
+                chatNpc(neutral, "Hello, welcome to our maze. I'm Elkoy the tree gnome.")
+            }
             return
         }
         val inside = inVillage()
@@ -242,6 +246,7 @@ constructor(
                 else -> "Talking to Remsai"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Hello traveller.") }
             return
         }
@@ -295,6 +300,7 @@ constructor(
                 else -> "Talking to Commander Montai"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "This is no place for sightseers, traveller.") }
             return
         }

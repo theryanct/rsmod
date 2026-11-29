@@ -115,6 +115,7 @@ constructor(
             2 -> runQuestSection(npc, dialogue, "Returning to Morgan", hooks)
             else ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "Thank you for slaying Count Draynor, brave adventurer!")
                 }
         }

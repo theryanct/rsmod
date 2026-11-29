@@ -1,0 +1,65 @@
+# Generated from the OSRS Wiki page "Transcript:Ghost captain" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue - Port Phasmatys
+0	section	Before unlocking permanent access
+1	line	Ghost captain	Would you like to visit Dragontooth Island? It is a most pleasant island in the sea between Morytania and the lands of the east. It'll cost you 25 ectotokens for the return trip.
+1	select	Select an option
+1	option	Okay, here's 25 ectotokens. Let's go.
+2	line	Player	Okay, here's 25 ectotokens. Let's go.
+2	box	After a long boat trip you arrive at Dragontooth Island.
+2	action	end
+1	option	If I pay 500 ectotokens, can I get unlimited trips?
+2	line	Player	If I pay 500 ectotokens, can I get unlimited trips?
+2	cond	If the player has 500 ectotokens:
+3	line	Ghost captain	Yes, that seems fair. Okay, hand them over and we can set off.
+3	box	After a long boat trip you arrive at Dragontooth Island.
+3	action	end
+2	cond	If the player does not have 500 ectotokens:
+3	line	Ghost captain	Yes, I'd accept that deal. But as you don't have enough ectotokens for that, would you like to pay 25 ectotokens for a trip now?
+3	select	Select an option
+3	option	Okay, here's 25 ectotokens. Let's go.
+4	action	above
+3	option	Not now, thanks.
+4	action	below
+1	option	Not now, thanks.
+2	line	Player	Not now, thanks.
+2	action	end
+0	section	After unlocking permanent access
+1	line	Ghost captain	Would you like to visit Dragontooth Island? It is a most pleasant island in the sea between Morytania and the lands of the east.
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Standard dialogue - Dragontooth Island
+1	option	Can you take me back to Phasmatys, now?
+2	line	Player	Can you take me back to Phasmatys, now?
+2	cond	If the player is not wearing a ghostspeak amulet:
+3	box	The ghost sailor wails at you incomprehensibly, and points at the boat, nodding his ghostly head.
+3	action	end
+2	cond	If the player is wearing a ghostspeak amulet:
+3	line	Ghost captain	Yes, climb in.
+3	action	end
+1	option	There isn't much on this island, is there?
+2	line	Player	There isn't much on this island, is there?
+2	cond	If the player is not wearing a ghostspeak amulet:
+3	line	Ghost captain	Woooo wooo wooooo woooo
+3	action	other
+2	cond	If the player is wearing a ghostspeak amulet:
+3	line	Ghost captain	Beautiful isn't it?
+3	line	Player	But it cost me a lot of ectotokens to get here!
+3	line	Ghost captain	Worth every token, if you ask me.
+3	action	other
+1	option	Actually, I don't want anything.
+2	line	Player	Actually, I don't want anything.
+2	cond	If the player is not wearing a ghostspeak amulet:
+3	line	Ghost captain	Woooo wooo wooooo woooo
+3	action	continue
+2	action	end
+0	section	Right-click 'Travel' option
+1	cond	If the player is not wearing a ghostspeak amulet:
+2	line	Ghost captain	Woooo wooo wooooo woooo
+2	action	end
+1	cond	If the player is wearing a ghostspeak amulet, has not unlocked permanent access, and does not have 25 ectotokens:
+2	line	Ghost captain	A return trip to Dragontooth Island costs 25 ectotokens.
+2	action	end

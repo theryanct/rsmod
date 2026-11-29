@@ -10,10 +10,12 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.princeali.PrinceAliRescue
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -30,6 +32,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     private val dialogue by lazy {
         QuestDialogue.load(PrinceAliRescue::class.java, "prince_ali_rescue")
     }
+
+    /** Aggie's own Wiki transcript (her dye menu). */
+    private val dyeDialogue by lazy { QuestDialogue.load(Aggie::class.java, "aggie") }
 
     override fun ScriptContext.startup() {
         for (aggie in AggieNpcs.variants) {
@@ -79,37 +84,31 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         }
     }
 
+    /** Aggie's dye talk (Wiki Transcript:Aggie): ask about a colour, then have her make it. */
     private suspend fun ProtectedAccess.dyes(npc: Npc) {
-        var pick = 0
-        startDialogue(npc) {
-            chatNpc(happy, "What can I help you with, dearie?")
-            pick =
-                choice4(
-                    "Can you make red dye for me? (3 redberries, 5 coins)",
-                    1,
-                    "Can you make yellow dye for me? (2 onions, 5 coins)",
-                    2,
-                    "Can you make blue dye for me? (2 woad leaves, 5 coins)",
-                    3,
-                    "Never mind.",
-                    0,
-                )
+        fun has(input: ObjType, count: Int) = carries(input, count) && carries(AggieObjs.coins, DYE_PRICE)
+        fun make(input: ObjType, count: Int, dye: ObjType) {
+            if (!has(input, count)) return
+            invDel(inv, input, count)
+            invDel(inv, AggieObjs.coins, DYE_PRICE)
+            invAddOrDrop(objRepo, dye)
         }
-        val (input, count, dye) =
-            when (pick) {
-                1 -> Triple(AggieObjs.redberries, 3, AggieObjs.red_dye)
-                2 -> Triple(AggieObjs.onion, 2, AggieObjs.yellow_dye)
-                3 -> Triple(AggieObjs.woad_leaf, 2, AggieObjs.blue_dye)
-                else -> return
-            }
-        if (!carries(input, count) || !carries(AggieObjs.coins, DYE_PRICE)) {
-            startDialogue(npc) { chatNpc(neutral, "You don't have what I need for that, dearie.") }
-            return
-        }
-        invDel(inv, input, count)
-        invDel(inv, AggieObjs.coins, DYE_PRICE)
-        invAdd(inv, dye)
-        startDialogue(npc) { chatNpc(happy, "There you go, dearie.") }
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player doesn't have redberries:" to { !has(AggieObjs.redberries, 3) },
+                        "If the player doesn't have enough onions:" to { !has(AggieObjs.onion, 2) },
+                        "If the player doesn't have woad leaves:" to { !has(AggieObjs.woad_leaf, 2) },
+                    ),
+                actions =
+                    mapOf(
+                        "The player receives red dye." to { make(AggieObjs.redberries, 3, AggieObjs.red_dye) },
+                        "The player receives yellow dye." to { make(AggieObjs.onion, 2, AggieObjs.yellow_dye) },
+                        "The player receives blue dye." to { make(AggieObjs.woad_leaf, 2, AggieObjs.blue_dye) },
+                    ),
+            )
+        runQuestBranch(npc, dyeDialogue, "Standard dialogue", "Can you make dyes for me please?", hooks)
     }
 
     private companion object {
