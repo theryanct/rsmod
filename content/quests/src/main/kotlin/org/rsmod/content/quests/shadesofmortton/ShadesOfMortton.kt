@@ -740,7 +740,7 @@ constructor(
 
         /** A use pair another script already binds, in either order. */
         internal fun pairBound(bus: EventBus, a: ObjType, b: ObjType): Boolean =
-            bus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id)) ||
-                bus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))
+            bus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id)) ||
+                bus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))
     }
 }

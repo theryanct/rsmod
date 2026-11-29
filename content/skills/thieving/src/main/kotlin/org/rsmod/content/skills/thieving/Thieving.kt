@@ -152,7 +152,7 @@ constructor(
                 4 -> NpcEvents.Op4::class.java
                 else -> NpcEvents.Op5::class.java
             }
-        if (eventBus.contains(bound, type.id)) return false
+        if (eventBus.isClaimed(bound, type.id)) return false
         when (op) {
             1 -> if (!isNpcOpBound(type, 1)) onOpNpc1(type) { pickpocket(it.npc, pickpocket, op, type.name) }
             2 -> if (!isNpcOpBound(type, 2)) onOpNpc2(type) { pickpocket(it.npc, pickpocket, op, type.name) }

@@ -63,6 +63,7 @@ jobs:
             .data/quest-check/*.tsv
             .data/quest-check/*.txt
             .data/logs/quest-check.tsv
+            .data/logs/handler-tiers.tsv
           retention-days: 7
           if-no-files-found: ignore
 

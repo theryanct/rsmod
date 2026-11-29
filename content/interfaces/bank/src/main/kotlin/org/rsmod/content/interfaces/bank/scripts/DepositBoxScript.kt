@@ -101,7 +101,7 @@ constructor(
                 5 -> LocEvents.Op5::class.java
                 else -> return false
             }
-        if (eventBus.contains(event, type.id)) {
+        if (eventBus.isClaimed(event, type.id)) {
             return false
         }
         when (op) {

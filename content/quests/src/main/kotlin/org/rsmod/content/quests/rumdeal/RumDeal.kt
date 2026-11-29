@@ -161,12 +161,12 @@ constructor(
     }
 
     private fun ScriptContext.locU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action(it.loc) }
     }
 
     private fun ScriptContext.npcU(npc: NpcType, obj: ObjType, action: suspend ProtectedAccess.(Npc) -> Unit) {
-        if (eventBus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
+        if (eventBus.isClaimed(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
         onOpNpcU(npc, obj) { action(it.npc) }
     }
 

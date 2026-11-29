@@ -98,8 +98,8 @@ constructor(
         action: suspend ProtectedAccess.(HeldUEvents.Type) -> Unit,
     ) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(first.id, second.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(second.id, first.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(first.id, second.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(second.id, first.id))) return
         onOpHeldU(first, second, action)
     }
 
@@ -153,7 +153,7 @@ constructor(
         onLocOpLabel(locTypes, GaLocs.workbench, "Search") { searchWorkbench() }
         onLocOpLabel(locTypes, GaLocs.rocks_pickaxe, "Take-pickaxe") { takePickaxe() }
         onLocOpLabel(locTypes, GaLocs.flour_barrel, "Take-from") { takeFlour() }
-        if (!eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(GaLocs.sink.id, GaObjs.bucket_empty.id))) {
+        if (!eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(GaLocs.sink.id, GaObjs.bucket_empty.id))) {
             onOpLocU(GaLocs.sink, GaObjs.bucket_empty) { fillBucket() }
         }
         // Soft clay (bucket of water on clay) is Crafting's recipe; binding it here crashed boot.
