@@ -179,6 +179,8 @@ internal object GotqObjs : ObjReferences() {
     val trowel = find("gardening_trowel")
     val watering_cans = (0..8).map { find("watering_can_$it") }
     val marigold = find("marigold")
+    /** Noted gathering (a player toggle) notes harvested marigolds. */
+    val marigold_noted = find("cert_marigold")
     val compost_potion = find("supercompost_potion_4")
     val apple_seed = find("apple_tree_seed")
     val acorn = find("acorn")

@@ -91,12 +91,13 @@ class GardenOfTranquillityPlaythroughTest {
                 useOnLoc("marigold_seed", "farming_flower_patch_1", near = ELSTAN_PATCH)
                 expectVarbit("garden_elstan_varbit", 2)
                 grow(25)
+                // Harvested (noted if the player has noted gathering on: Elstan takes either).
                 locOp("farming_flower_patch_1", "Pick", near = ELSTAN_PATCH)
-                expectCarrying("marigold")
                 talkAndClose("elstan", closeAfter = 1, options = listOf(ELSTAN_HANDIN))
-                expectCarrying("marigold")
+                expectVarbit("garden_elstan_varbit", 2)
+                expectNotCarrying("garden_delphinium_seed")
                 talk("elstan", options = listOf(ELSTAN_HANDIN))
-                expectNotCarrying("marigold")
+                expectVarbit("garden_elstan_varbit", 3)
                 expectCarrying("garden_delphinium_seed", 4)
                 relog()
 

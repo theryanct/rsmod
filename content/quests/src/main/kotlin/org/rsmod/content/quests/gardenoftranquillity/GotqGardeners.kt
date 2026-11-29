@@ -182,14 +182,19 @@ constructor(
     }
 
     private fun ProtectedAccess.elstanReady(): Boolean =
-        player.vars[GotqVarBits.elstan] == GotqSub.PLANTED && holds(GotqObjs.marigold)
+        player.vars[GotqVarBits.elstan] == GotqSub.PLANTED && marigolds() != null
+
+    /** The marigolds to hand over: plain, or noted (noted gathering). */
+    private fun ProtectedAccess.marigolds(): org.rsmod.game.type.obj.ObjType? =
+        listOf(GotqObjs.marigold, GotqObjs.marigold_noted).firstOrNull { holds(it) }
 
     private suspend fun ProtectedAccess.talkElstan(npc: Npc) {
         val access = this
         val v = player.vars[GotqVarBits.elstan]
         val giveSeeds: suspend Dialogue.() -> Boolean = {
-            if (access.player.vars[GotqVarBits.elstan] == GotqSub.PLANTED && access.holds(GotqObjs.marigold)) {
-                access.invDel(access.inv, GotqObjs.marigold)
+            val marigold = access.marigolds()
+            if (access.player.vars[GotqVarBits.elstan] == GotqSub.PLANTED && marigold != null) {
+                access.invDel(access.inv, marigold)
                 access.player.setSub(GotqVarBits.elstan, GotqSub.ELSTAN_GIVEN)
             }
             access.give(GotqObjs.seed_delphinium, DELPHINIUM_SEEDS)
