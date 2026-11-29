@@ -47,8 +47,9 @@ class NoopDetectorTest {
     }
 
     private companion object {
+        // Unique ids: every test script in this module is loaded together (id 0 is taken).
         private val emptyCrate =
-            locTypeFactory.create {
+            locTypeFactory.create(id = 64_901) {
                 name = "Empty crate"
                 op[0] = "Search"
                 width = 1
@@ -56,7 +57,7 @@ class NoopDetectorTest {
             }
 
         private val signpost =
-            locTypeFactory.create {
+            locTypeFactory.create(id = 64_902) {
                 name = "Talky signpost"
                 op[0] = "Read"
                 width = 1
