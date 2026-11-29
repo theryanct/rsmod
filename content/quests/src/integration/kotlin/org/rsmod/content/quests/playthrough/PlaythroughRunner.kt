@@ -1477,7 +1477,7 @@ class PlaythroughRunner(
             override fun maxStats() {
                 for (type in deps.statTypes.types.values) {
                     if (type.unreleased) continue
-                    val level = type.internalMaxLevel ?: MAX_STAT_LEVEL
+                    val level = runCatching { type.maxLevel }.getOrDefault(MAX_STAT_LEVEL)
                     with(scope) {
                         player.setBaseLevel(type, level)
                         player.setCurrentLevel(type, level)
