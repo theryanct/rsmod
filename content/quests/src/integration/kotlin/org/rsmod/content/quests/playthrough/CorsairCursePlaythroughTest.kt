@@ -132,7 +132,8 @@ class CorsairCursePlaythroughTest {
     /** Quick guide 3.2-3.12: the dinner, Ithoi's confession, the driftwood, the kill and Tock. */
     private fun PlaythroughBuilder.confessionAndKill() {
         // Quick guide 3.2: Gnocchi says Ithoi cooked.
-        talk("corscurs_cook_sick", options = listOf("I hear it happened straight after dinner."))
+        // The dinner line is his only option at this stage: auto-picked.
+        talk("corscurs_cook_sick")
         expectVarbit("corscurs_navigator", 1)
         // Quick guide 3.3: Arsen tells you about Francois.
         talk(
