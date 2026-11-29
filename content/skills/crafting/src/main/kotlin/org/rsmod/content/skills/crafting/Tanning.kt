@@ -133,7 +133,7 @@ internal object TanningData {
     }
 }
 
-internal object TanningObjs : ObjReferences() {
+object TanningObjs : ObjReferences() {
     val coins = find("coins")
     val cow_hide = find("cow_hide")
     val leather = find("leather")
@@ -178,11 +178,11 @@ internal object TanningVarBits : VarBitReferences() {
         )
 }
 
-internal object TanningInterfaces : InterfaceReferences() {
+object TanningInterfaces : InterfaceReferences() {
     val tanner = find("tanner")
 }
 
-internal object TanningComponents : ComponentReferences() {
+object TanningComponents : ComponentReferences() {
     class SlotComponents(
         val model: ComponentType,
         val text: ComponentType,
