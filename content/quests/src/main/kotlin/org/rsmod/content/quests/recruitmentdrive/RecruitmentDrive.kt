@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
@@ -171,6 +172,8 @@ constructor(
         }
         for (crate in RdLocs.crates) {
             bindLoc(crate, "Search") { searchCrate() }
+            // Reach sweep SEE-NOT-REACH (rd_large_crates 2477,4943): searchable across the stack.
+            onLocApLabel(locTypes, crate, "Search") { searchCrate() }
         }
         bindLoc(RdLocs.chest, "Open") { searchFor(RdObjs.wire) }
         bindLoc(RdLocs.stone_door_basic, "Study") { studyStoneDoor() }
