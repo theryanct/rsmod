@@ -72,6 +72,45 @@ class OlafsQuestPlaythroughTest {
         )
 
     /**
+     * Dialogue branches the playthrough skips: "No." at the start, Olaf asked about the presents
+     * before and after Ingrid's, and feeding him before he hands over the map (he takes one piece:
+     * the bread, the first food carried).
+     */
+    @Test
+    fun GameTestState.`olafs quest dialogue branches`() =
+        runPlaythrough(
+            playthrough(OLAFS_QUEST, OlafsQuest::class) {
+                completeOtherQuest(FREMENNIK_TRIALS)
+                talk("olaf_camp", at = OLAF, options = listOf("No."))
+                expectState(0)
+                start()
+                chopLogs()
+                talk("olaf_camp")
+                expectState(OlafsQuest.CARVINGS)
+                talk("olaf_camp")
+                expectState(OlafsQuest.CARVINGS)
+                talk("olaf_ingrid", at = INGRID)
+                talk("olaf_camp", at = OLAF)
+                expectState(OlafsQuest.CARVINGS)
+                expectCarrying("olaf_woodcarvingb")
+                talk("olaf_volf_multi", at = VOLF)
+                talk("olaf_camp", at = OLAF)
+                expectState(OlafsQuest.PLANKS)
+                lightFire()
+                talk(
+                    "olaf_camp",
+                    options = listOf("Alright, here, have some food. Now give me the map."),
+                )
+                expectState(OlafsQuest.MAP)
+                expectCarrying("olaf_treasuremap")
+                expectNotCarrying("bread")
+                expectCarrying("shark")
+                talk("olaf_camp")
+                expectState(OlafsQuest.MAP)
+            }
+        )
+
+    /**
      * Requirements: Olaf turns you away before The Fremennik Trials; the windswept tree needs 50
      * Woodcutting and the fire 40 Firemaking.
      */
