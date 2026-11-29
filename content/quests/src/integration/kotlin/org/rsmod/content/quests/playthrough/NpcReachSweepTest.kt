@@ -24,7 +24,7 @@ import org.rsmod.server.shared.module.SymbolModule
  * him through the bars; fixed with an ap trigger + isWithinApRange). The npc twin of
  * QuestLocReachSweepTest.
  *
- * Every world npc spawn (`[[spawn]]` npc/coords in `content/<module>/src/main/resources/<pkg>/*.toml`,
+ * Every world npc spawn (`[[spawn]]` npc/coords in the `.toml` files under `content/<module>/src/main/resources`,
  * the files MapNpcSpawnBuilder packs) whose type, or a multinpc variant of it, has an op bound by
  * a quest script (EventBus owner under `org.rsmod.content.quests`) is checked for walk reach:
  * player steps (StepValidator, size 1, wall/edge flags included) flood out from the npc's own
