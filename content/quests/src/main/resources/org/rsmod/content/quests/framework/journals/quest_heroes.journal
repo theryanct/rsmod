@@ -32,5 +32,14 @@ line	If the player is part of the Phoenix Gang
 line	#0000800|A <col=800000>Master Thieves Armband</col> - I worked with the <col=800000>Phoenix Gang</col> when I was searching for the <col=800000>Shield of Arrav</col>. I should visit their hideout, maybe they can help me.
 line	If the player is part of the Black Arm Gang
 line	#0000800|A <col=800000>Master Thieves Armband</col> - I worked with the <col=800000>Black Arm Gang</col> when I was searching for the <col=800000>Shield of Arrav</col>. I should visit their hideout, maybe they can help me.
-step	2	-	Master Thieves' armband
-step	3	-	Cooked lava eel
+step	2	-	Master Thieves' armband / Talking to Straven
+line	<str>I spoke to Straven about the Master Thieves Armband.</str>
+step	3	-	Master Thieves' armband / Talking to Alfonse
+line	<str>Then I told Alfonse the password 'Gherkin'.</str>
+step	4	-	Master Thieves' armband / Talking to Charlie
+line	<str>Charlie told me about a secret door into Scarface Pete's hideout, but he couldn't find a way of getting through it.</str>
+line	<col=000080>Maybe <col=800000>another player</col> can help me get through this <col=800000>door</col>?</col>
+step	5	-	Cooked lava eel / After catching a lava eel
+line	<col=000080>I now have a <col=800000>raw lava eel</col>, but I need to <col=800000>cook</col> it</col>
+step	6	-	Cooked lava eel / After cooking a lava eel
+line	<str>A cooked lava eel - I now have one on me!</str>

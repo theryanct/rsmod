@@ -123,6 +123,7 @@ internal fun GameTestState.realMapLocs(): LocRegistry? {
 /** The running playthrough's type lists (set by [runPlaythrough]), for [miniquest]'s varbit. */
 internal object PlaythroughTypes {
     lateinit var varBits: VarBitTypeList
+    lateinit var varps: VarpTypeList
 }
 
 /**

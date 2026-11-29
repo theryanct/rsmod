@@ -15,12 +15,27 @@ req	Alfred Grimhand's Barcrawl
 req	Level 35 Agility
 before	<col=000080>Recommendations:</col>
 req	Combat Level 50
-step	1	-	Getting into the lighthouse
+step	1	1	Getting into the lighthouse
 line	<col=000080>Larrissa is very worried about her boyfriend Jossik.</col>
 line	<col=000080>I need to <col=800000>repair the bridge</col> leading to Rellekka.</col>
 line	<col=000080>I also need to get the <col=800000>lighthouse key</col> from her cousin <col=800000>Gunnjorn</col>.</col>
-step	2	-	In the lighthouse
-step	3	-	After the quest
+step	2	3	In the lighthouse / Fueling the lamp
+line	<str>I repaired the bridge leading to Rellekka and got a key from Gunnjorn so I could enter the lighthouse.</str>
+line	<col=000080>Now I need to find some way of <col=800000>fixing</col> the <col=800000>lighthouse lamp</col>.</col>
+step	3	4	In the lighthouse / Fixing the lamp
+line	<str>I repaired the bridge leading to Rellekka and got a key from Gunnjorn so I could enter the lighthouse.</str>
+line	<str>I have re-tarred the lighthouse torch.</str>
+line	<str>I have relit the lighthouse torch.</str>
+step	4	4	In the lighthouse / Searching the lighthouse
+line	<str>I repaired the bridge leading to Rellekka and got a key from Gunnjorn so I could enter the lighthouse.</str>
+line	<str>I managed to repair the lighthouse light with some molten glass, some swamp tar and a tinderbox.</str>
+line	<col=000080>I must <col=800000>search this place</col> and find out what has happened to Larrissa's Boyfriend <col=800000>Jossik</col>!</col>
+step	5	6	In the lighthouse / Fighting the Dagannoth Mother
+line	<str>I repaired the bridge leading to Rellekka and got a key from Gunnjorn so I could enter the lighthouse.</str>
+line	<str>I managed to repair the lighthouse light with some molten glass, some swamp tar and a tinderbox.</str>
+line	<str>I found Jossik in an underground cavern, behind a strange wall where he had been attacked by some sea creatures.</str>
+line	<col=000080>I must defeat these sea monsters to save him!</col>
+step	6	9	After the quest
 line	<str>I repaired the bridge leading to Rellekka and got a key from Gunnjorn so I could enter the lighthouse.</str>
 line	<str>I managed to repair the lighthouse light with some molten glass, some swamp tar and a tinderbox.</str>
 line	<str>I found Jossik in an underground cavern, behind a strange wall where he had been attacked by some sea creatures.</str>

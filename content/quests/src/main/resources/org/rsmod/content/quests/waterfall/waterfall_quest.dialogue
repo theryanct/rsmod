@@ -130,7 +130,7 @@
 1	line	Player	Hello again Almera.
 1	line	Almera	Well hello again brave adventurer, are you enjoying the tranquil scenery of these parts?
 1	line	Player	Yes, very relaxing.
-1	line	Almera	Well I'm glad to hear itMissing period The authorities wanted to dig up this whole area for a mine, but the few locals who lived here wouldn't budge and they gave up.
+1	line	Almera	Well I'm glad to hear it The authorities wanted to dig up this whole area for a mine, but the few locals who lived here wouldn't budge and they gave up.
 1	line	Player	Good for you.
 1	line	Almera	Good for all of us!
 1	action	end
@@ -203,7 +203,7 @@
 1	line	Player	Hello Almera.
 1	line	Almera	Hello adventurer, how's your treasure hunt going?
 1	line	Player	Oh, I'm just sight seeing.
-1	line	Almera	No adventurer stays here this long just to sight see. But your business is yours alone, if you need to use the raft go ahead. But please try not crash it this time!Missing "to"
+1	line	Almera	No adventurer stays here this long just to sight see. But your business is yours alone, if you need to use the raft go ahead. But please try not crash it this time!
 1	line	Player	Thanks Almera.
 1	action	end
 0	section	Talking to Hudon after visiting Glarial's tomb
