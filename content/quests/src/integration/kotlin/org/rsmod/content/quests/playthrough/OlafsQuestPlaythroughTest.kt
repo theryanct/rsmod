@@ -14,12 +14,12 @@ import org.rsmod.map.CoordGrid
  * Olaf's Quest, one step per OSRS Wiki Quick guide step: Olaf, the windswept tree, Ingrid and Volf
  * in Rellekka, the damp planks on the embers, Sven's map, the dig into the Brine Rat Cavern, the
  * skeleton's key, the picture wall's levers (right, up, left, down, then the bottom one), the
- * rotten walkway's barrels, the gate's lock, Ulfric and Sven's chest. Loc coords are the real
- * map's (the runner takes the closest loc of that name).
+ * rotten walkway's barrels, the gate's lock, Ulfric and Sven's chest. Loc coords are the real map's
+ * (the runner takes the closest loc of that name).
  *
- * The skeleton's key shape is random, so the test hands the player the square key for the lock
- * (the kill itself still runs through the quest's kill handler). Agility 99 makes every walkway
- * tile safe (Wiki: 117.6% at 99); fights aren't simulated (`npcKilled`).
+ * The skeleton's key shape is random, so the test hands the player the square key for the lock (the
+ * kill itself still runs through the quest's kill handler). Agility 99 makes every walkway tile
+ * safe (Wiki: 117.6% at 99); fights aren't simulated (`npcKilled`).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -184,9 +184,19 @@ class OlafsQuestPlaythroughTest {
         give("olaf2_walkway_repair_barrel_inv", 2)
         give("rope", 6)
         setLevel("agility", 99)
-        useOnLoc("olaf2_walkway_repair_barrel_inv", "olaf2_invis_hotspot_barrel1", GAP_1, radius = 1)
+        useOnLoc(
+            "olaf2_walkway_repair_barrel_inv",
+            "olaf2_invis_hotspot_barrel1",
+            GAP_1,
+            radius = 1,
+        )
         expectVarbit("olaf2_walkway_1", 1)
-        useOnLoc("olaf2_walkway_repair_barrel_inv", "olaf2_invis_hotspot_barrel2", GAP_2, radius = 1)
+        useOnLoc(
+            "olaf2_walkway_repair_barrel_inv",
+            "olaf2_invis_hotspot_barrel2",
+            GAP_2,
+            radius = 1,
+        )
         expectVarbit("olaf2_walkway_2", 1)
         expectNotCarrying("rope")
         // Quick guide 17: the gate's lock; the square lock fits the square key.

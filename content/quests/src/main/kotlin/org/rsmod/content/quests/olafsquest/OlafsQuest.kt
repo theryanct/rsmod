@@ -67,8 +67,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * placed in gap 1 / 2), `olaf2_walkway_var` (walkway falls), `olaf2_killed_ulfric`,
  * `olaf2_treasure`, `olaf2_read_note`.
  *
- * The Brine Rat Cavern: dig beside the windswept tree; skeleton fremenniks always drop a gate key of
- * a random shape; the picture wall's lever puzzle (olaf2_skull_puzzle); the rotten walkway (a
+ * The Brine Rat Cavern: dig beside the windswept tree; skeleton fremenniks always drop a gate key
+ * of a random shape; the picture wall's lever puzzle (olaf2_skull_puzzle); the rotten walkway (a
  * barrel and three ropes per gap, then an Agility roll per tile walked); the rusty gate's lock
  * (olaf2_lock_gate: pick the lock matching the key); Sven's chest raises Ulfric (level 100); after
  * killing him the chest holds the treasure.
@@ -77,8 +77,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - The picture wall disks are rotated server-side (if_setangle on the four skull models, 90
  *   degrees per pull); the solution's start offsets come from the Wiki lever order (right, up,
  *   left, down). The cache has no clientscript for this interface.
- * - The lock buttons have no lock models in the cache interface, so each shows the key that fits
- *   it (if_setobj); the player's key is shown in the key slot.
+ * - The lock buttons have no lock models in the cache interface, so each shows the key that fits it
+ *   (if_setobj); the player's key is shown in the key slot.
  * - The walkway is walked by script: placing a barrel walks you over that gap, opening the gate
  *   walks you to the far end; each of those tiles rolls the Wiki chance (Agility x 0.86 + 32.47 +
  *   2.4 per earlier fall, in percent). Tiles walked freely don't roll.
@@ -183,10 +183,11 @@ constructor(
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
-                                "Olaf carves furiously." to {
-                                    handOutCarvings()
-                                    false
-                                }
+                                "Olaf carves furiously." to
+                                    {
+                                        handOutCarvings()
+                                        false
+                                    }
                             )
                     )
                 runQuestSection(npc, dialogue, "Talking to Olaf with the windswept logs", hooks)
@@ -199,7 +200,11 @@ constructor(
                 runQuestSection(npc, dialogue, PRESENTS_DELIVERED, hooks)
             }
             state == PLANKS -> {
-                runQuestSection(npc, dialogue, "Talking to Olaf again if the fire has not lighten up")
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Olaf again if the fire has not lighten up",
+                )
                 if (!carries(OlafObjs.planks)) {
                     invAddOrDrop(objRepo, OlafObjs.planks)
                     // authored: no Wiki line for re-giving lost damp planks.
@@ -212,7 +217,12 @@ constructor(
                     SimpleQuestHooks(actions = mapOf("" to { invAddOrDrop(objRepo, OlafObjs.map) }))
                 runQuestSection(npc, dialogue, "Reclaiming back the map if lost", hooks)
             }
-            else -> runQuestSection(npc, dialogue, "Talking to Olaf again after getting Sven's last map")
+            else ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Olaf again after getting Sven's last map",
+                )
         }
     }
 
@@ -242,8 +252,7 @@ constructor(
                     )
             )
         val nodes = dialogue.section("Talking to Olaf again")
-        val firstVolf =
-            nodes.indexOfFirst { it is Node.Cond && it.text.startsWith("If Volf's") }
+        val firstVolf = nodes.indexOfFirst { it is Node.Cond && it.text.startsWith("If Volf's") }
         startDialogue(npc) {
             QuestDialogueRunner(hooks).run(this, nodes.subList(0, firstVolf))
             QuestDialogueRunner(hooks).run(this, nodes.subList(firstVolf, nodes.size))
@@ -286,8 +295,10 @@ constructor(
     }
 
     /** Olaf's map chat: food only offered when carried; `below` runs the shared ending. */
-    private inner class MapHooks(private val access: ProtectedAccess, private val rest: List<Node>) :
-        QuestDialogueHooks {
+    private inner class MapHooks(
+        private val access: ProtectedAccess,
+        private val rest: List<Node>,
+    ) : QuestDialogueHooks {
         override fun visible(label: String): Boolean = label != FOOD || access.hasFood()
 
         override suspend fun Dialogue.onOption(label: String) {
@@ -326,9 +337,10 @@ constructor(
             SimpleQuestHooks(
                 actions =
                     mapOf(
-                        "" to {
-                            deliver(OlafObjs.carving_ingrid, OlafObjs.bread, OlafVarBits.ingrid)
-                        }
+                        "" to
+                            {
+                                deliver(OlafObjs.carving_ingrid, OlafObjs.bread, OlafVarBits.ingrid)
+                            }
                     )
             )
         runQuestSection(npc, dialogue, "Ingrid's present", hooks)
@@ -392,8 +404,10 @@ constructor(
             return
         }
         when {
-            !carries(OlafObjs.planks) -> mes("You need some damp planks to rebuild the fire.") // authored
-            !player.hasTool(OlafObjs.tinderbox) -> mes("You need a tinderbox to light the fire.") // authored
+            !carries(OlafObjs.planks) ->
+                mes("You need some damp planks to rebuild the fire.") // authored
+            !player.hasTool(OlafObjs.tinderbox) ->
+                mes("You need a tinderbox to light the fire.") // authored
             stat(stats.firemaking) < FIREMAKING_LEVEL ->
                 // authored (not Wiki).
                 mes("You need a Firemaking level of $FIREMAKING_LEVEL to light this fire.")
@@ -459,10 +473,7 @@ constructor(
         )
     }
 
-    private fun ProtectedAccess.pullLever(
-        lever: ComponentType,
-        disks: List<Int>,
-    ) {
+    private fun ProtectedAccess.pullLever(lever: ComponentType, disks: List<Int>) {
         if (player.flag(OlafVarBits.puzzle_done)) return
         ifSetAnim(lever, OlafSeqs.skull_lever)
         for (disk in disks) {
@@ -666,7 +677,9 @@ constructor(
 
     /* Journal */
 
-    /** The journal snapshot (1-based Quick guide step) for the cavern part, where state stays 60. */
+    /**
+     * The journal snapshot (1-based Quick guide step) for the cavern part, where state stays 60.
+     */
     private fun journalStep(player: Player): Int? {
         val state = player.questState(OLAFS_QUEST)
         fun carries(obj: ObjType): Boolean = player.inv.count(obj) > 0
@@ -741,7 +754,7 @@ constructor(
             )
         }
 
-        /* The walkway (z 10168, x 2720-2731; gaps at 2722 and 2724, the gate on 2725's east edge). */
+        /* The walkway: z 10168, x 2720-2731; gaps at 2722 and 2724, the gate on 2725 east edge. */
         private const val BRIDGE_Z = 10168
         private const val BRIDGE_WEST_X = 2720
         private const val BRIDGE_EAST_X = 2731
@@ -782,11 +795,7 @@ constructor(
 
         /** Transcript:Parchment (Olaf's Quest). */
         private const val PARCHMENT_TEXT =
-            "Alas, we are lost. Our ship has been smashed against the rocks and we are " +
-                "floundering. Sven has ordered us to make for the hidden caves, but I do not " +
-                "think we will make it alive. The other ships have already gone down, along " +
-                "with the greater share of that cursed treasure. I commend my soul to the " +
-                "gods. -Ulfric Longbeard"
+            "Alas, we are lost. Our ship has been smashed against the rocks and we are floundering. Sven has ordered us to make for the hidden caves, but I do not think we will make it alive. The other ships have already gone down, along with the greater share of that cursed treasure. I commend my soul to the gods. -Ulfric Longbeard"
 
         val OLAFS_QUEST =
             QuestDef(
