@@ -5804,11 +5804,6 @@ coords = '0_40_52_15_30'
 npc = '0_40_52_freshfish'
 coords = '0_40_52_1_46'
 
-# Blue Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_3_enclosure'
-coords = '0_40_52_1_62'
-
 # Farmer Brumty
 [[spawn]]
 npc = 'farmer_brumty'
@@ -5820,17 +5815,17 @@ coords = '0_40_52_33_32'
 # Red Sheep
 [[spawn]]
 npc = 'plaguesheep_1'
-coords = '0_40_52_49_16'
+coords = '0_40_52_48_18'
 
 # Yellow Sheep
 [[spawn]]
 npc = 'plaguesheep_4'
-coords = '0_40_52_50_63'
+coords = '0_40_52_49_61'
 
 # Green Sheep
 [[spawn]]
 npc = 'plaguesheep_2'
-coords = '0_40_52_61_39'
+coords = '0_40_52_60_40'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]

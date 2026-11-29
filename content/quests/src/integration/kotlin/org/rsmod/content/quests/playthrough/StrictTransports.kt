@@ -1,0 +1,250 @@
+package org.rsmod.content.quests.playthrough
+
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * One way the strict walker can move other than walking: stand on [origin], use the real op, land
+ * near [dest]. [cost] is in ticks, for the planner.
+ */
+internal sealed class TransportEdge {
+    abstract val origin: CoordGrid
+    abstract val dest: CoordGrid
+    abstract val cost: Int
+    abstract val desc: String
+
+    /** A loc op (ladder, stairs, cave, shortcut...) from `loc_transports.tsv`. */
+    class Loc(
+        override val origin: CoordGrid,
+        override val dest: CoordGrid,
+        val locId: Int,
+        val op: String,
+        val skills: List<Pair<Int, String>>,
+        override val cost: Int,
+        val name: String,
+    ) : TransportEdge() {
+        override val desc: String
+            get() = "$name ($locId) '$op' $origin -> $dest"
+    }
+
+    /**
+     * An npc's travel op (a boat, a charter): [npc] is the world-spawned type at [origin], [op] its
+     * shown op label, menus pick from [prefer] in order, [fare] coins are needed.
+     */
+    class Npc(
+        override val origin: CoordGrid,
+        override val dest: CoordGrid,
+        val npc: String,
+        val op: String,
+        val prefer: List<String>,
+        val fare: Int,
+        override val cost: Int,
+        val name: String,
+    ) : TransportEdge() {
+        override val desc: String
+            get() = "$name ($npc) '$op' $origin -> $dest"
+    }
+}
+
+/**
+ * A teleport usable from anywhere (a long leg): a standard-spellbook spell cast through the magic
+ * tab button ([component], [runes] + [magic] granted if missing) or a jewellery Rub with its
+ * destination menu pick ([obj] granted if missing, [label] picked). [origin] is unused.
+ */
+internal class TeleportEdge(
+    override val dest: CoordGrid,
+    val component: String?,
+    val runes: Map<String, Int>,
+    val magic: Int,
+    val obj: String?,
+    val label: String?,
+    override val cost: Int,
+    val name: String,
+) : TransportEdge() {
+    override val origin: CoordGrid
+        get() = dest
+
+    override val desc: String
+        get() = "$name -> $dest"
+}
+
+/**
+ * The server's real transport data for the strict planner:
+ * - every row of generic-locs' `loc_transports.tsv` (what TransportFallback moves you by; doors
+ *   are left to the walker's door handling);
+ * - npc travel the server implements: the Port Sarim <-> Karamja boats (Pirate's Treasure's
+ *   seamen / customs officer, "Travel", 30 coins), the Port Sarim <-> Entrana monks (Lost City,
+ *   "Take-boat"), and the charter ships (content/travel/charter, "Charter" on the Trader
+ *   crewmembers, `charter.tsv` fares).
+ */
+internal class TransportGraph(private val real: CollisionFlagMap) {
+    val edges: List<TransportEdge> by lazy { locEdges() + npcEdges() }
+
+    /** Teleports usable from anywhere: standard spellbook spells and teleport jewellery. */
+    val teleports: List<TeleportEdge> by lazy { spellEdges() + jewelleryEdges() }
+
+    private fun spellEdges(): List<TeleportEdge> =
+        SPELLS.map { (name, dest, runes, magic) ->
+            TeleportEdge(dest, "magic_spellbook:${name}_teleport", runes, magic, null, null, TELEPORT_COST, "${name.replaceFirstChar { it.uppercase() }} Teleport")
+        }
+
+    /**
+     * teleport-jewellery's `jewellery.tsv`: the highest-charge item of each family the walker uses,
+     * every destination with no quest/unlock note.
+     */
+    private fun jewelleryEdges(): List<TeleportEdge> {
+        val rows = resourceRows(JEWELLERY)
+        val out = ArrayList<TeleportEdge>()
+        for (family in JEWELLERY_FAMILIES) {
+            val item =
+                rows.filter { it.size >= 4 && it[0] == "ITEM" && it[1] == family }
+                    .maxByOrNull { it[3].toIntOrNull() ?: 0 }
+                    ?.takeIf { (it[3].toIntOrNull() ?: 0) > 0 } ?: continue
+            for (d in rows.filter { it.size >= 7 && it[0] == "DEST" && it[1] == family }) {
+                val notes = d.getOrNull(8).orEmpty().lowercase()
+                if ("require" in notes || "unlocked" in notes || "unverified" in notes) continue
+                val x = d[4].toIntOrNull() ?: continue
+                val z = d[5].toIntOrNull() ?: continue
+                val level = d[6].toIntOrNull() ?: 0
+                out += TeleportEdge(CoordGrid(x, z, level), null, emptyMap(), 0, item[2], d[3], TELEPORT_COST, "${item[5]} Rub > ${d[3]}")
+            }
+        }
+        return out
+    }
+
+    /** Edges by origin tile key ([key]). */
+    val byOrigin: Map<Int, List<TransportEdge>> by lazy { edges.groupBy { key(it.origin) } }
+
+    private fun locEdges(): List<TransportEdge> {
+        val out = ArrayList<TransportEdge>()
+        for (p in resourceRows(LOC_TRANSPORTS)) {
+            if (p.size < 9) continue
+            val id = p[0].toIntOrNull() ?: continue
+            val op = p[1]
+            if (op.equals("Open", ignoreCase = true) || op.equals("Close", ignoreCase = true)) continue
+            val n = p.subList(2, 8).map { it.toIntOrNull() }
+            if (n.any { it == null }) continue
+            val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
+            val dest = CoordGrid(n[3]!!, n[4]!!, n[5]!!)
+            if (origin == dest) continue
+            val skills = SKILL.findAll(p[8]).map { it.groupValues[1].toInt() to it.groupValues[2].lowercase() }.toList()
+            val ticks = p.getOrNull(9)?.toIntOrNull() ?: 1
+            out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, p.getOrNull(10) ?: "loc")
+        }
+        return out
+    }
+
+    private fun npcEdges(): List<TransportEdge> {
+        val out = ArrayList<TransportEdge>()
+        fun spawns(prefix: String) = WorldNpcSpawns.all.filter { it.npc == prefix }
+        for (name in KARAMJA_SEAMEN) {
+            for (s in spawns(name)) out += npcEdge(s, TO_KARAMJA, "Travel", emptyList(), BOAT_FARE, "Karamja boat")
+        }
+        for (s in spawns("customs_officer")) out += npcEdge(s, TO_PORT_SARIM_KARAMJA, "Travel", emptyList(), BOAT_FARE, "Port Sarim boat")
+        for (name in ENTRANA_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_ENTRANA, "Take-boat", emptyList(), 0, "Entrana boat")
+        for (name in SARIM_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_PORT_SARIM_ENTRANA, "Take-boat", emptyList(), 0, "Entrana return boat")
+        out += charterEdges()
+        return out
+    }
+
+    private fun npcEdge(
+        s: WorldNpcSpawns.Spawn,
+        dest: CoordGrid,
+        op: String,
+        prefer: List<String>,
+        fare: Int,
+        name: String,
+    ): TransportEdge.Npc = TransportEdge.Npc(s.coords, dest, s.npc, op, prefer, fare, SAIL_COST, name)
+
+    private class Port(val key: String, val name: String, val x: Int, val z: Int)
+
+    private fun charterEdges(): List<TransportEdge> {
+        val rows = resourceRows(CHARTER)
+        val ports = rows.filter { it.size >= 5 && it[0] == "dest" }.map { Port(it[1], it[2], it[3].toInt(), it[4].toInt()) }
+        val byKey = ports.associateBy { it.key }
+        val fares = rows.filter { it.size >= 4 && it[0] == "fare" }
+        val out = ArrayList<TransportEdge>()
+        val crew = WorldNpcSpawns.all.filter { it.npc.startsWith(CHARTER_CREW) }
+        for (s in crew) {
+            val port =
+                ports.minByOrNull { maxOf(kotlin.math.abs(it.x - s.coords.x), kotlin.math.abs(it.z - s.coords.z)) }
+                    ?.takeIf { maxOf(kotlin.math.abs(it.x - s.coords.x), kotlin.math.abs(it.z - s.coords.z)) <= PORT_RADIUS }
+                    ?: continue
+            for (f in fares.filter { it[1] == port.key }) {
+                val to = byKey[f[2]] ?: continue
+                val coins = f[3].toIntOrNull() ?: continue
+                val dest = nearestWalkable(CoordGrid(to.x, to.z, 0))
+                out += TransportEdge.Npc(
+                    s.coords, dest, s.npc, "Charter", listOf(to.name, "More destinations"), coins, SAIL_COST,
+                    "charter ${port.name} -> ${to.name}",
+                )
+            }
+        }
+        return out
+    }
+
+    /** As the charter script lands you: the walkable tile nearest the Wiki pin (radius 5). */
+    private fun nearestWalkable(pin: CoordGrid): CoordGrid {
+        for (r in 0..5) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                    val t = pin.translate(dx, dz)
+                    if (!real.isZoneAllocated(t.x, t.z, t.level)) continue
+                    if ((real[t.x, t.z, t.level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC)) == 0) return t
+                }
+            }
+        }
+        return pin
+    }
+
+    private fun resourceRows(path: String): List<List<String>> {
+        val loader = Thread.currentThread().contextClassLoader ?: TransportGraph::class.java.classLoader
+        val stream = loader.getResourceAsStream(path) ?: return emptyList()
+        return stream.bufferedReader().use { it.readLines() }
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+    }
+
+    companion object {
+        fun key(c: CoordGrid): Int = key(c.x, c.z, c.level)
+
+        fun key(x: Int, z: Int, level: Int): Int = (level shl 28) or (x shl 14) or z
+
+        const val JEWELLERY = "org/rsmod/content/other/teleportjewellery/jewellery.tsv"
+        const val TELEPORT_COST = 12
+        val JEWELLERY_FAMILIES = listOf("games_necklace", "ring_of_dueling", "amulet_of_glory", "skills_necklace", "combat_bracelet")
+
+        private data class Spell(val name: String, val dest: CoordGrid, val runes: Map<String, Int>, val magic: Int)
+
+        /** Wiki runes and levels; landing tiles as MagicUtilityScript binds them. */
+        private val SPELLS =
+            listOf(
+                Spell("varrock", CoordGrid(3213, 3424, 0), mapOf("lawrune" to 1, "airrune" to 3, "firerune" to 1), 25),
+                Spell("lumbridge", CoordGrid(3222, 3218, 0), mapOf("lawrune" to 1, "airrune" to 3, "earthrune" to 1), 31),
+                Spell("falador", CoordGrid(2964, 3378, 0), mapOf("lawrune" to 1, "airrune" to 3, "waterrune" to 1), 37),
+                Spell("camelot", CoordGrid(2757, 3479, 0), mapOf("lawrune" to 1, "airrune" to 5), 45),
+                Spell("ardougne", CoordGrid(2662, 3305, 0), mapOf("lawrune" to 2, "waterrune" to 2), 51),
+                Spell("watchtower", CoordGrid(2546, 3114, 2), mapOf("lawrune" to 2, "earthrune" to 2), 58),
+                Spell("trollheim", CoordGrid(2890, 3678, 0), mapOf("lawrune" to 2, "firerune" to 2), 61),
+            )
+
+        const val LOC_TRANSPORTS = "org/rsmod/content/generic/locs/transports/loc_transports.tsv"
+        const val CHARTER = "org/rsmod/content/travel/charter/charter.tsv"
+        const val CHARTER_CREW = "sailing_transport_trader_stan_crew_"
+        const val PORT_RADIUS = 32
+        const val OP_COST = 2
+        const val SAIL_COST = 20
+        const val BOAT_FARE = 30
+        val SKILL = Regex("""(\d+)\s+([A-Za-z]+)""")
+        val KARAMJA_SEAMEN = listOf("seaman_lorris", "seaman_thresnor", "captain_tobias")
+        val ENTRANA_MONKS = listOf("shipmonk", "shipmonk1_b", "shipmonk1_c")
+        val SARIM_MONKS = listOf("shipmonk2", "shipmonk2_b", "shipmonk2_c")
+        /** PiratesTreasure's TO_KARAMJA / TO_PORT_SARIM, LostCity's TO_ENTRANA / TO_PORT_SARIM. */
+        val TO_KARAMJA = CoordGrid(2953, 3147, 0)
+        val TO_PORT_SARIM_KARAMJA = CoordGrid(3029, 3217, 0)
+        val TO_ENTRANA = CoordGrid(2834, 3335, 0)
+        val TO_PORT_SARIM_ENTRANA = CoordGrid(3048, 3234, 0)
+    }
+}

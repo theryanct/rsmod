@@ -23,9 +23,9 @@ import org.rsmod.map.CoordGrid
  * Random rolls fixed with varbits: the key chest (`observatory_chestchoice`, 1 = the keep chest at
  * 2310,9374) and the star sign (`observatory_starsign`, 1 = Aquarius), as `give` does for items.
  *
- * TODO: the trek through the dungeon to the south stairs and the "Entering the observatory"
- *   cutscene aren't driven (the script has no handler for them; the runner teleports to the
- *   telescope-room professor).
+ * The telescope trip is driven: back down the north stairs, up the dungeon's south stairs into the
+ * Observatory, up to the telescope room (the professor's multinpc upstairs), View on the telescope
+ * multiloc. The "Entering the observatory" cutscene is left out (see the quest doc).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -76,6 +76,48 @@ class ObservatoryQuestPlaythroughTest {
                 talk("observatory_professor_multi", options = QUEST_TALK)
                 expectState(ObservatoryQuest.BAR)
                 expectNotCarrying("woodplank")
+            }
+        )
+
+    /**
+     * Ryan's live save (2026-11-29): state 4 (MOULD) with the lens already made from his own molten
+     * glass, never having handed in the mould. Talking to the professor takes the lens (and mould)
+     * as the lens hand-in; then the telescope trip and the sign. Using the lens on the telescope
+     * and View on it must answer (both did nothing live: the telescope is a multiloc).
+     */
+    @Test
+    fun GameTestState.`observatory quest from the live save at state 4 with the lens`() =
+        runPlaythrough(
+            playthrough(OBSERVATORY_QUEST, ObservatoryQuest::class) {
+                talk("observatory_professor_multi", at = PROFESSOR, options = START)
+                forceState(ObservatoryQuest.MOULD)
+                give("lens")
+                give("lens_mould")
+                talk("observatory_professor_multi", options = QUEST_TALK)
+                expectState(ObservatoryQuest.TELESCOPE)
+                expectNotCarrying("lens")
+                expectNotCarrying("lens_mould")
+                telescopeTrip()
+            }
+        )
+
+    /** Making the lens at state 4 (own molten glass, mould not handed in) moves the quest on to 5. */
+    @Test
+    fun GameTestState.`observatory quest lens made before the mould hand-in`() =
+        runPlaythrough(
+            playthrough(OBSERVATORY_QUEST, ObservatoryQuest::class) {
+                talk("observatory_professor_multi", at = PROFESSOR, options = START)
+                forceState(ObservatoryQuest.MOULD)
+                give("lens_mould")
+                give("molten_glass")
+                setLevel("crafting", 10)
+                useOnHeld("molten_glass", "lens_mould", expectDialogue = true)
+                expectCarrying("lens")
+                expectState(ObservatoryQuest.LENS)
+                talk("observatory_professor_multi", options = QUEST_TALK)
+                expectState(ObservatoryQuest.TELESCOPE)
+                expectNotCarrying("lens")
+                telescopeTrip()
             }
         )
 
@@ -138,27 +180,59 @@ class ObservatoryQuestPlaythroughTest {
         talk("observatory_professor_multi", options = QUEST_TALK)
         expectState(ObservatoryQuest.TELESCOPE)
         expectNotCarrying("lens")
+        expectNotCarrying("lens_mould")
+        telescopeTrip()
+    }
+
+    /**
+     * Quick guide 11-14 from state 6: down the north stairs, up the south stairs into the
+     * Observatory, up to the telescope room, talk, View the telescope, name the sign.
+     */
+    private fun PlaythroughBuilder.telescopeTrip() {
         // The star sign is rolled at the hand-in (see the class doc).
         setVarbit("observatory_starsign", 1)
-        // Upstairs in the Observatory: view the telescope, then name the sign.
+        locOp("qip_obs_vstairs2", "Climb-down", near = STAIRS_DOWN, radius = 3)
+        expectNear(DUNGEON_NORTH)
+        locOp("qip_obs_stairs1_dungeon", "Climb up", near = DUNGEON_SOUTH_STAIRS, radius = 3)
+        expectNear(GROUNDS_SOUTH)
+        locOp("qip_obs_stairs1", "Climb-up", near = DOME_STAIRS, radius = 2)
+        expectNear(DOME_TOP)
+        // Before viewing: he asks you to look through the telescope.
         talk("observatory_professor_multi2", at = PROFESSOR_SCOPE, options = QUEST_TALK)
+        expectVarbit("observatory_scopelooked", 0)
+        // View on the multiloc (its child qip_obs_tele_gear_upper is what the client shows).
+        locOp("qip_obs_tele_gear_upper", "View", near = TELESCOPE, radius = 3)
         expectVarbit("observatory_scopelooked", 1)
         expectState(ObservatoryQuest.TELESCOPE)
-        talk("observatory_professor_multi2", options = QUEST_TALK + "Aquarius")
+        talk("observatory_professor_multi2", at = PROFESSOR_SCOPE, options = QUEST_TALK + "Aquarius")
         expectComplete()
         expectCarrying("waterrune", 25)
+        // And back down the telescope room's stairs.
+        locOp("qip_obs_stairs2_down", "Climb-down", near = DOME_DOWN_STAIRS, radius = 2)
+        expectNear(DOME_FLOOR)
     }
 
     private companion object {
         /** World spawns (npcs_members_infobox.toml, quests npcs.toml). */
         val PROFESSOR = coords("0_38_49_9_51")
-        val PROFESSOR_SCOPE = coords("0_38_49_12_54")
+        /** The telescope-room professor, upstairs in the dome (quests npcs.toml). */
+        val PROFESSOR_SCOPE = coords("1_38_49_10_28")
         val ASSISTANT = coords("0_38_49_11_53")
         val SLEEPING_GUARD = coords("0_36_146_23_51")
 
         /** The grounds' north stairs down and where they land (ObservatoryQuest). */
         val STAIRS_DOWN = CoordGrid(2458, 3186, 0)
         val DUNGEON_NORTH = CoordGrid(2355, 9394, 0)
+        /** The dungeon's south stairs up into the Observatory, and where they land. */
+        val DUNGEON_SOUTH_STAIRS = CoordGrid(2335, 9351, 0)
+        val GROUNDS_SOUTH = CoordGrid(2437, 3164, 0)
+        /** The Observatory's stairs up (2444,3159), the telescope room's down (2443,3159,1). */
+        val DOME_STAIRS = CoordGrid(2444, 3159, 0)
+        val DOME_TOP = CoordGrid(2442, 3160, 1)
+        val DOME_DOWN_STAIRS = CoordGrid(2443, 3159, 1)
+        val DOME_FLOOR = CoordGrid(2444, 3161, 0)
+        /** The telescope multiloc (qip_obs_tele_gear_upper_multi). */
+        val TELESCOPE = CoordGrid(2440, 3159, 1)
         /** The first keep chest (observatory_chestchoice 1). */
         val KEY_CHEST = CoordGrid(2310, 9374, 0)
         /** The kitchen gate, by the sleeping guard (2326-2327,9393). */

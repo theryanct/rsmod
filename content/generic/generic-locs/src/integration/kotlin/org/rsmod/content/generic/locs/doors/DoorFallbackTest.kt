@@ -76,6 +76,53 @@ class DoorFallbackTest {
             swingLeaf(rightShut, rightType, base.translate(1, -1), LocAngle.East)
         }
 
+    /**
+     * Ryan (2026-11-29): "Open" on a desert curtain (`desertdoorclosed`, Al Kharid / Shantay Pass /
+     * Pollnivneach) swung it like a door. Curtains swap to their partner IN PLACE: Open -> the open
+     * variant on the SAME tile with the SAME angle and shape; Close -> back. Also covers the
+     * Kourend tent doors, whose `_l` leaf pairs by "_open" after "door"
+     * (`mdaughter_tent_door_openl` <-> `mdaughter_tent_doorl`).
+     */
+    @Test
+    fun GameTestState.`curtains swap in place without turning`() =
+        runGameTest(DoorFallback::class) {
+            val closed = findLocTypes { it.internalName == "desertdoorclosed" }.first()
+            val open = findLocTypes { it.internalName == "desertdooropen" }.first()
+            val base = CoordGrid(0, 50, 53, 24, 35)
+            val curtain = placeMapLoc(base, closed, LocShape.WallStraight, LocAngle.South)
+            val opened = swapCurtain(curtain, closed, open)
+            swapCurtain(opened, open, closed)
+
+            val tentOpen = findLocTypes { it.internalName == "mdaughter_tent_door_openl" }.first()
+            val tentShut = findLocTypes { it.internalName == "mdaughter_tent_doorl" }.first()
+            val tile = base.translateX(4)
+            val tent = placeMapLoc(tile, tentOpen, LocShape.WallStraight, LocAngle.East)
+            val shut = swapCurtain(tent, tentOpen, tentShut)
+            swapCurtain(shut, tentShut, tentOpen)
+        }
+
+    /** Clicks [curtain] and asserts it became [into] on the same tile, angle and shape. */
+    private fun GameTestScope.swapCurtain(
+        curtain: BoundLocInfo,
+        from: UnpackedLocType,
+        into: UnpackedLocType,
+    ): BoundLocInfo {
+        player.teleport(curtain.coords)
+        player.opLoc1(curtain)
+        var ticks = 0
+        while (locExists(curtain) && ticks < 5) {
+            advance(ticks = 1)
+            ticks++
+        }
+        assertFalse(locExists(curtain), "${from.internalName} at ${curtain.coords} did not swap")
+        val swapped =
+            findLocs(curtain.coords).firstOrNull { it.coords == curtain.coords && it.id == into.id }
+        assertNotNull(swapped, "${into.internalName} not in place at ${curtain.coords}")
+        assertEquals(curtain.angle, swapped!!.angle, "${into.internalName} turned")
+        assertEquals(curtain.shape, swapped.shape, "${into.internalName} changed shape")
+        return BoundLocInfo(swapped, into)
+    }
+
     /** Clicks [leaf], waits for it to swing and asserts the new leaf's coords and angle. */
     private fun GameTestScope.swingLeaf(
         leaf: BoundLocInfo,

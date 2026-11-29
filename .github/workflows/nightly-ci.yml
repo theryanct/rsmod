@@ -79,6 +79,26 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
+      # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. REPORT-ONLY: runs after the
+      # integration report + JUnit upload so it never counts toward the pass/fail gate.
+      - name: Strict quest report (report only, never fails)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          STRICT_QUESTS: '1'
+        run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
+
+      - name: Upload strict quest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strict-quest-report-${{ github.sha }}
+          path: build/reports/strict-quest-report*
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Create Test Summary
         uses: test-summary/action@v2
         with:

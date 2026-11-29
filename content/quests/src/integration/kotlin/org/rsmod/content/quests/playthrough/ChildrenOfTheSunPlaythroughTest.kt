@@ -73,6 +73,41 @@ class ChildrenOfTheSunPlaythroughTest {
             }
         )
 
+    /**
+     * Ryan's save (b-cots): stuck at 8 with no tail running (lost on logout/restart). Open on the
+     * hideout door plays the overheard meeting and sets 10; Tobyn then takes the report.
+     */
+    @Test
+    fun GameTestState.`children of the sun hideout door at state 8 without a tail`() =
+        runPlaythrough(
+            playthrough(CHILDREN_OF_THE_SUN, ChildrenOfTheSun::class) {
+                forceState(ChildrenOfTheSun.TAILING)
+                locOp("vmq1_bandit_door", "Open", near = HIDEOUT_DOOR, expectDialogue = true)
+                expectState(ChildrenOfTheSun.OVERHEARD)
+                talk("vmq1_guard_sergeant", at = SERGEANT)
+                expectState(ChildrenOfTheSun.MARKING)
+            }
+        )
+
+    /**
+     * Ryan's real path: Noah starts the tail, a logout drops it (state stays 8, the cots_tail
+     * timer may still be set), then the door overhears and nothing flips the state back.
+     */
+    @Test
+    fun GameTestState.`children of the sun hideout door after the tail was lost`() =
+        runPlaythrough(
+            playthrough(CHILDREN_OF_THE_SUN, ChildrenOfTheSun::class) {
+                talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))
+                expectState(ChildrenOfTheSun.TAILING)
+                relog()
+                expectState(ChildrenOfTheSun.TAILING)
+                locOp("vmq1_bandit_door", "Open", near = HIDEOUT_DOOR, expectDialogue = true)
+                expectState(ChildrenOfTheSun.OVERHEARD)
+                idle(5)
+                expectState(ChildrenOfTheSun.OVERHEARD)
+            }
+        )
+
     /** Quick guide 1-3: Noah or Alina in Varrock Square, then the tail (see the class doc). */
     private fun PlaythroughBuilder.startAndOverhear() {
         talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))
@@ -90,6 +125,9 @@ class ChildrenOfTheSunPlaythroughTest {
         val SERGEANT = coords("0_50_53_11_45")
         val SERGEANT_ROOF = coords("2_50_54_9_14")
         val ITZLA = coords("2_50_54_9_16")
+
+        /** vmq1_bandit_door 3259,3400 (maplocs.py), the hideout south of Aubury's. */
+        val HIDEOUT_DOOR = coords("0_50_53_59_8")
 
         /** Hands on hips, mace, leaning, no helmet (the quest's bandits). */
         val BANDITS = listOf(1, 3, 4, 8)

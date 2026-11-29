@@ -53,8 +53,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   it: 2 QP, 2,250 Crafting xp and the sign's reward.
  * - Assistant chat is the Wiki's per-stage sections; his random "Dialogue N" lines are a menu here.
  *
- * Simplified: the telescope view is a message, the stairs between the grounds and the dungeon are
- * telejumps, and the keep chests' spiders/antipoison are left out (the others are just empty).
+ * Simplified: the telescope view is a message, the stairs between the grounds and the dungeon (and
+ * the Observatory's own) are telejumps, the "Entering the observatory" cutscene is left out, and the keep chests' spiders/antipoison are left out (the others are just empty).
  */
 class ObservatoryQuest
 @Inject
@@ -79,6 +79,7 @@ constructor(
             onOpNpcU(ObNpcs.professor, ObObjs.lens) { questTalk(it.npc, ObNpcs.professor) }
             onOpNpcU(ObNpcs.professor, ObObjs.molten_glass) { questTalk(it.npc, ObNpcs.professor) }
             onOpNpcU(ObNpcs.professor, ObObjs.plank) { questTalk(it.npc, ObNpcs.professor) }
+            onOpNpcU(ObNpcs.professor, ObObjs.mould) { questTalk(it.npc, ObNpcs.professor) }
             register(npcTypes, ObNpcs.assistant, OBSERVATORY_QUEST, wants = { state in STARTED until COMPLETE }) {
                 talkAssistant(it)
             }
@@ -94,8 +95,16 @@ constructor(
         onLocOpLabel(locTypes, ObLocs.stairs_down_north, "Climb-down") { telejump(DUNGEON_NORTH) }
         onLocOpLabel(locTypes, ObLocs.stairs_down_south, "Climb-down") { telejump(DUNGEON_SOUTH) }
         onLocOpLabel(locTypes, ObLocs.stairs_up_dungeon, "Climb up") { climbOut(it) }
+        // The Observatory's stairs between the ground floor and the telescope room.
+        onLocOpLabel(locTypes, ObLocs.dome_stairs_up, "Climb-up") { telejump(DOME_TOP) }
+        onLocOpLabel(locTypes, ObLocs.dome_stairs_down, "Climb-down") { telejump(DOME_FLOOR) }
         onOpHeldU(ObObjs.molten_glass, ObObjs.mould) { makeLens() }
-        onOpLocU(ObLocs.telescope, ObObjs.lens) { mes("The professor will need to fit that.") }
+        // The telescope is a multiloc (qip_obs_tele_gear_upper_multi, by observatory_cutscene_seen):
+        // ops arrive on the shown child, so bind the children and the base (Ryan: View did nothing).
+        for (scope in ObLocs.telescopes) {
+            onLocOpLabel(locTypes, scope, "View") { viewTelescope() }
+            onOpLocU(scope, ObObjs.lens) { mes("The professor will need to fit that.") }
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -121,7 +130,12 @@ constructor(
             BAR -> deliver(npc, ObObjs.bronze_bar, 1, "Returning with a bronze bar", "Returning without a bronze bar", GLASS)
             GLASS -> deliver(npc, ObObjs.molten_glass, 1, "Returning with molten glass", "Returning without molten glass", MOULD)
             MOULD ->
-                if (carries(ObObjs.mould)) {
+                if (carries(ObObjs.lens)) {
+                    // The lens made from his own molten glass before the mould hand-in (Ryan's
+                    // save): the mould stage is done, so this is the lens hand-in.
+                    setState(LENS)
+                    handInLens(npc)
+                } else if (carries(ObObjs.mould)) {
                     // He gives the molten glass back (to make the lens); with a full inventory he
                     // keeps it and the stage stays. Saved with the glass if the chat is closed.
                     var given = false
@@ -149,15 +163,21 @@ constructor(
                 }
             LENS ->
                 if (carries(ObObjs.lens)) {
-                    runQuestSection(npc, dialogue, "Returning with the observatory lens")
-                    invDel(inv, ObObjs.lens)
-                    setBit(ObVarBits.starsign, random.of(1, SIGNS.size))
-                    setState(TELESCOPE)
+                    handInLens(npc)
                 } else {
                     runQuestSection(npc, dialogue, "Returning without the observatory lens")
                 }
             TELESCOPE -> telescope(npc)
         }
+    }
+
+    /** Wiki: "Yes, here it is. You may as well take this mould too." He takes both. */
+    private suspend fun ProtectedAccess.handInLens(npc: Npc) {
+        runQuestSection(npc, dialogue, "Returning with the observatory lens")
+        invDel(inv, ObObjs.lens)
+        if (carries(ObObjs.mould)) invDel(inv, ObObjs.mould)
+        setBit(ObVarBits.starsign, random.of(1, SIGNS.size))
+        setState(TELESCOPE)
     }
 
     private suspend fun ProtectedAccess.deliver(
@@ -182,10 +202,8 @@ constructor(
     private suspend fun ProtectedAccess.telescope(npc: Npc) {
         val sign = player.vars[ObVarBits.starsign].coerceIn(1, SIGNS.size)
         if (player.vars[ObVarBits.scope_looked] == 0) {
+            // Wiki: "Please, take a look through the telescope and tell me what you see."
             runQuestSection(npc, dialogue, "Talking to the professor")
-            // Authored line (not Wiki): the telescope's view is an interface in OSRS.
-            mes("You look through the telescope and see the constellation of ${SIGNS[sign - 1]}.")
-            setBit(ObVarBits.scope_looked, 1)
             return
         }
         var named = ""
@@ -225,6 +243,16 @@ constructor(
             "Aries" -> statAdvance(stats.attack, 875.0 * xpMods.get(player, stats.attack))
             "Pisces" -> invAddOrDrop(objRepo, ObObjs.tuna, 3)
         }
+    }
+
+    /** View on the telescope (Wiki "Viewing the telescope"); the sign is what the professor asks. */
+    private fun ProtectedAccess.viewTelescope() {
+        mes("You look through the telescope.")
+        if (state < TELESCOPE) return
+        val sign = player.vars[ObVarBits.starsign].coerceIn(1, SIGNS.size)
+        // Authored line (not Wiki): the telescope's view is an interface in OSRS.
+        mes("You see the constellation of ${SIGNS[sign - 1]}.")
+        if (state == TELESCOPE) setBit(ObVarBits.scope_looked, 1)
     }
 
     /* The assistant */
@@ -329,6 +357,8 @@ constructor(
         }
         invDel(inv, ObObjs.molten_glass)
         invAdd(inv, ObObjs.lens)
+        // Made before the mould hand-in (own molten glass): that hand-in is then moot.
+        if (state == MOULD) setState(LENS)
         runQuestSection(null, dialogue, "Making the observatory lens")
     }
 
@@ -370,6 +400,9 @@ constructor(
         private val DUNGEON_SOUTH = CoordGrid(2335, 9350, 0)
         private val GROUNDS_NORTH = CoordGrid(2457, 3186, 0)
         private val GROUNDS_SOUTH = CoordGrid(2437, 3164, 0)
+        /** By the Observatory's stairs (2444,3159) and the telescope room's down stairs (2443,3159,1). */
+        private val DOME_FLOOR = CoordGrid(2444, 3161, 0)
+        private val DOME_TOP = CoordGrid(2442, 3160, 1)
 
         val OBSERVATORY_QUEST =
             QuestDef(
@@ -403,7 +436,15 @@ internal object ObLocs : LocReferences() {
     val stairs_down_north = find("qip_obs_vstairs2")
     val stairs_down_south = find("qip_obs_stairs_to_dungeon2")
     val stairs_up_dungeon = find("qip_obs_stairs1_dungeon")
-    val telescope = find("observatory_telescope")
+    val dome_stairs_up = find("qip_obs_stairs1")
+    val dome_stairs_down = find("qip_obs_stairs2_down")
+    /** The telescope-room telescope: the multiloc base and its two children. */
+    val telescopes =
+        listOf(
+            find("qip_obs_tele_gear_upper_multi"),
+            find("qip_obs_tele_gear_upper"),
+            find("qip_obs_tele_gear_upper2"),
+        )
 }
 
 internal object ObObjs : ObjReferences() {
