@@ -349,8 +349,8 @@ class ForgettableTalePlaythroughTest {
         val CONDUCTOR = coords("0_45_159_39_4")
         val DIRECTOR = coords("1_44_159_54_20")
 
-        /** Cache map: the Kelda Hops Patch (2853-2856,10203-10206), the Laughing Miner vat. */
-        val PATCH = coords("0_44_159_38_28")
+        /** Cache map: west of the Kelda Hops Patch (2853-2856,10203-10206; edge tiles are reachable), the Laughing Miner vat. */
+        val PATCH = coords("0_44_159_36_28")
         val VAT = coords("1_45_159_37_18")
         /** The cart ForgettableTaleMines places on the tunnel track (2926,10159). */
         val CART = coords("0_45_158_46_47")
