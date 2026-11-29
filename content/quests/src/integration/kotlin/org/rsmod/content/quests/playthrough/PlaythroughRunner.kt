@@ -136,6 +136,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Interrupt -> interrupt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
+            is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
             is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
@@ -192,6 +193,13 @@ class PlaythroughRunner(
         closeIdleModal()
         player.setQuestState(quest, state)
         if (state() != state) fail("the quest state reads ${state()} after forcing $state")
+    }
+
+    private fun completeOtherQuest(step: PlaythroughStep.CompleteOtherQuest) {
+        val other = step.other
+        if (other == quest) fail("completeOtherQuest is for requirements, not ${quest.name} itself")
+        player.setQuestState(other, other.complete)
+        if (!player.isQuestComplete(other)) fail("${other.name} doesn't read complete after setting it")
     }
 
     private fun expectState(expected: Int) {

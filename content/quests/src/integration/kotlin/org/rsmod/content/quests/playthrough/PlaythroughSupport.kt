@@ -17,6 +17,7 @@ import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.api.registry.obj.ObjRegistry
@@ -85,7 +86,13 @@ object PlaythroughNames {
  * via reflection: no change to the quest framework.)
  */
 internal fun resetQuestTalk() {
-    for (field in QuestTalk::class.java.declaredFields) {
+    // ShopGates (a quest's shop unlock, e.g. Zogre's Uglug Nar) is the same kind of global
+    // registry: a second startup() throws "two gates for npc".
+    for (registry in listOf(QuestTalk::class.java, ShopGates::class.java)) clearStatics(registry)
+}
+
+private fun clearStatics(type: Class<*>) {
+    for (field in type.declaredFields) {
         if (!Modifier.isStatic(field.modifiers) || field.name == "INSTANCE") continue
         field.isAccessible = true
         when (val value = field.get(null)) {

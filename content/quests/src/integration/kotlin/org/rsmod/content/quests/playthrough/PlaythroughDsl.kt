@@ -241,6 +241,15 @@ sealed class PlaythroughStep {
             get() = "force state $state"
     }
 
+    /**
+     * Marks another quest complete: a requirement the playthrough doesn't play (a varp quest
+     * [SetVarbit] can't reach, e.g. Priest in Peril before Rum Deal).
+     */
+    class CompleteOtherQuest(val other: QuestDef) : PlaythroughStep() {
+        override val desc: String
+            get() = "requirement: ${other.name} complete"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
         override val desc: String
@@ -462,6 +471,11 @@ class PlaythroughBuilder {
     /** Skips a random roll by setting the quest state (comment which roll). */
     fun forceState(state: Int) {
         steps += PlaythroughStep.ForceState(state)
+    }
+
+    /** Meets a quest requirement: marks [other] complete (it is not played). */
+    fun completeOtherQuest(other: QuestDef) {
+        steps += PlaythroughStep.CompleteOtherQuest(other)
     }
 
     fun kill(npc: String, at: CoordGrid? = null) {
