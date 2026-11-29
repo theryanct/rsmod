@@ -30,7 +30,7 @@ class DialogueTreeWalkTest {
         val report = ArrayList<String>()
         var failed = 0
         for (quest in quests) {
-            val scripts = scriptsOf(quest)
+            val scripts = questScripts(quest)
             if (scripts.isEmpty()) {
                 report += "${quest.name}\tSKIP\tno PluginScript at ${quest.definedIn}"
                 continue
@@ -77,37 +77,6 @@ class DialogueTreeWalkTest {
         }
     }
 
-    /** Every concrete PluginScript in the quest's package ([QuestDef.definedIn]). */
-    @Suppress("UNCHECKED_CAST")
-    private fun scriptsOf(quest: QuestDef): List<KClass<out PluginScript>> {
-        val pkg = quest.definedIn
-        val path = pkg.replace('.', '/')
-        val loader = Thread.currentThread().contextClassLoader ?: javaClass.classLoader
-        val names = LinkedHashSet<String>()
-        for (url in loader.getResources(path).toList()) {
-            when (url.protocol) {
-                "file" ->
-                    File(url.toURI()).listFiles()?.forEach { f ->
-                        if (f.isFile && f.name.endsWith(".class")) names += f.name.removeSuffix(".class")
-                    }
-                "jar" -> {
-                    val jar = (url.openConnection() as java.net.JarURLConnection).jarFile
-                    for (entry in jar.entries()) {
-                        val n = entry.name
-                        if (n.startsWith("$path/") && n.endsWith(".class") && '/' !in n.removePrefix("$path/")) {
-                            names += n.removePrefix("$path/").removeSuffix(".class")
-                        }
-                    }
-                }
-            }
-        }
-        return names
-            .filter { '$' !in it }
-            .mapNotNull { runCatching { Class.forName("$pkg.$it", false, loader) }.getOrNull() }
-            .filter { PluginScript::class.java.isAssignableFrom(it) && !java.lang.reflect.Modifier.isAbstract(it.modifiers) }
-            .map { (it as Class<out PluginScript>).kotlin }
-    }
-
     private companion object {
         const val BASELINE = "content/quests/src/integration/resources/dialogue-walk-baseline.txt"
 
@@ -118,4 +87,35 @@ class DialogueTreeWalkTest {
         /** Paths per npc per state (each (menu, option) pair is explored once per state). */
         const val MAX_PATHS = 25
     }
+}
+
+/** Every concrete PluginScript in the quest's package ([QuestDef.definedIn]). */
+@Suppress("UNCHECKED_CAST")
+internal fun questScripts(quest: QuestDef): List<KClass<out PluginScript>> {
+    val pkg = quest.definedIn
+    val path = pkg.replace('.', '/')
+    val loader = Thread.currentThread().contextClassLoader ?: DialogueTreeWalkTest::class.java.classLoader
+    val names = LinkedHashSet<String>()
+    for (url in loader.getResources(path).toList()) {
+        when (url.protocol) {
+            "file" ->
+                File(url.toURI()).listFiles()?.forEach { f ->
+                    if (f.isFile && f.name.endsWith(".class")) names += f.name.removeSuffix(".class")
+                }
+            "jar" -> {
+                val jar = (url.openConnection() as java.net.JarURLConnection).jarFile
+                for (entry in jar.entries()) {
+                    val n = entry.name
+                    if (n.startsWith("$path/") && n.endsWith(".class") && '/' !in n.removePrefix("$path/")) {
+                        names += n.removePrefix("$path/").removeSuffix(".class")
+                    }
+                }
+            }
+        }
+    }
+    return names
+        .filter { '$' !in it }
+        .mapNotNull { runCatching { Class.forName("$pkg.$it", false, loader) }.getOrNull() }
+        .filter { PluginScript::class.java.isAssignableFrom(it) && !java.lang.reflect.Modifier.isAbstract(it.modifiers) }
+        .map { (it as Class<out PluginScript>).kotlin }
 }

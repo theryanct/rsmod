@@ -1,6 +1,11 @@
 """OSRS Wiki quest journal transcripts -> quest journal resources (one file per quest).
 
-Usage: python -I tools/quests/journals_from_wiki.py [--offline]
+Usage: python -I tools/quests/journals_from_wiki.py [--offline] [--only=<dbrow>,...] [--variants=<dbrow>,...]
+
+--only: regenerate just those rows. --variants: for those rows, each "===If the player ...==="
+variant of a snapshot becomes its own step ("<snapshot> / <variant>"), for quests whose snapshots
+are only variants (Shield of Arrav's two gangs); the quest then picks the step with
+JournalStages. Without it the variants are dropped, which leaves such snapshots empty.
 
 For every quest in content/quests/.../framework/quest_ids.txt that has a Wiki journal transcript
 ("Transcript:<Quest>/Journal"), fetch it (cached in ~/code/wiki-cache/journals/<Quest>.wiki;
@@ -69,6 +74,9 @@ def colour(s):
 
 
 def clean(s):
+    # Editor notes ({{sic|...}}) inside a {{Colour}} stopped it converting, so the whole coloured
+    # line was then dropped as an unknown template (Shield of Arrav's crossbow snapshot).
+    s = re.sub(r"\{\{sic(\|[^{}]*)?\}\}", "", s, flags=re.IGNORECASE)
     s = colour(s)
     s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s)
     s = re.sub(r"\{\{[^{}|]*\|([^{}]*)\}\}", r"\1", s)
@@ -86,10 +94,22 @@ def plain(s):
     return re.sub(r"<[^>]+>", "", s).strip()
 
 
-def parse(text):
+def opt(name):
+    for a in sys.argv[1:]:
+        if a.startswith(f"--{name}="):
+            return set(x for x in a.split("=", 1)[1].split(",") if x)
+    return None
+
+
+ONLY = opt("only")
+VARIANTS = opt("variants") or set()
+
+
+def parse(text, variants=False):
     """-> (before lines [(kind, text)], steps [(title, [lines])], done lines)."""
     sections = []
     title, body, skip = None, [], False
+    main_title = None
     for raw in text.splitlines():
         line = raw.rstrip()
         h = re.match(r"^(=+)\s*(.*?)\s*=+$", line)
@@ -98,6 +118,13 @@ def parse(text):
                 if title is not None:
                     sections.append((title, body))
                 title, body, skip = h.group(2), [], False
+                main_title = title
+            elif variants and main_title is not None:
+                # A heading with nothing under it (a "==" snapshot or "===" group holding only
+                # deeper variants) is not a step.
+                if title is not None and any(x.strip() for x in body):
+                    sections.append((title, body))
+                title, body, skip = f"{main_title} / {h.group(2)}", [], False
             else:
                 # "===If the player ...===" variants of a snapshot: keep the main one only.
                 skip = True
@@ -110,7 +137,7 @@ def parse(text):
 
     before, steps, done = [], [], []
     for title, body in sections:
-        low = title.lower()
+        low = title.split(" / ")[0].lower()
         if "missing" in low:
             continue
         kind = "before" if ("before" in low and "start" in low) else (
@@ -141,12 +168,22 @@ def parse(text):
                     lines.append(("before", text_))
             else:
                 lines.append(text_)
+        if variants and kind != "before":
+            # "(Only appears if the player spoke to X as well):" and "(Alternative to above ...)"
+            # notes start the other gang's lines: a single-gang variant stops there.
+            cut = next((i for i, t in enumerate(lines)
+                        if re.match(r"^\((Only appears|Alternative)", plain(t))), None)
+            if cut is not None:
+                lines = lines[:cut]
         while lines and lines[-1] == "":
             lines.pop()
         if kind == "before":
             before = [x if x != "" else ("before", "") for x in lines]
         elif kind == "done":
             done = lines
+            if " / " in title:
+                # A completion variant (--variants): also a step, for JournalStages.registerDone.
+                steps.append((title, lines))
         else:
             steps.append((title, lines))
     return before, steps, done
@@ -289,12 +326,14 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     missing, written, guides = [], 0, 0
     for qid, row, name in (x[:3] for x in ids if len(x) >= 3):
+        if ONLY is not None and row not in ONLY:
+            continue
         existing = os.path.join(OUT, row + ".journal")
         if os.path.exists(existing) and not open(existing, encoding="utf-8").readline().startswith("# Generated"):
             continue  # hand-written: keep it, it isn't missing
         page = f"Transcript:{name}/Journal"
         text = fetch(page) if page in known else None
-        parsed = parse(text) if text else None
+        parsed = parse(text, row in VARIANTS) if text else None
         source = page
         if not parsed or (not parsed[1] and not parsed[2]):
             parsed = from_quick_guide(name)
@@ -325,6 +364,9 @@ def main():
             for t in done:
                 f.write(f"done\t{t}\n")
         written += 1
+    if ONLY is not None:
+        print(f"journals: {written} written (--only)")
+        return
     with open(os.path.join(OUT, "_missing.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# Quests with neither a Wiki journal transcript nor a quick guide (the server shows a summary).\n")
         f.write("\n".join(missing) + "\n")

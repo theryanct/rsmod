@@ -67,18 +67,10 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
         GameplayLog.input(player) { "questjournal id=$questId row=${entry?.row}" }
         if (entry == null) return
         val quest = BuiltQuests.all.firstOrNull { it.listRow == entry.row }
-        val book = JournalBook.forRow(entry.row)
-        val text =
-            when {
-                quest == null -> book?.let { notStarted(it) } ?: listOf("", "Not yet available on this server.")
-                book == null -> {
-                    if (loggedMissing.add(entry.row)) {
-                        logger.info { "Quest journal: no Wiki journal for ${entry.row} (${entry.title})." }
-                    }
-                    summary(quest)
-                }
-                else -> pages(quest, book)
-            }
+        if (quest != null && !QuestJournalText.hasJournal(entry.row) && loggedMissing.add(entry.row)) {
+            logger.info { "Quest journal: no Wiki journal for ${entry.row} (${entry.title})." }
+        }
+        val text = QuestJournalText.render(player, entry.row, statTypes)
         val lines = text.flatMap { wrap(it.replace("{player}", player.displayName)) }
         ifOpenMainModal(JournalInterfaces.questjournal)
         ifSetText(JournalComponents.title, entry.title)
@@ -86,73 +78,6 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
             ifSetText(component, lines.getOrElse(index) { "" })
         }
         JournalComponents.resizeScroll(player)
-    }
-
-    private fun ProtectedAccess.pages(quest: QuestDef, book: JournalBook): List<String> {
-        val state = player.questState(quest)
-        return when {
-            state <= 0 -> notStarted(book)
-            state >= quest.complete -> {
-                val done = book.done.ifEmpty { listOf("<col=ff0000>QUEST COMPLETE!</col>") }
-                done + listOf("", "<col=000080>Rewards:</col>") + quest.rewards.map { "<col=800000>$it</col>" }
-            }
-            else -> {
-                val custom = JournalStages.snapshotFor(quest, player)
-                val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
-                step?.lines ?: summary(quest)
-            }
-        }
-    }
-
-    private fun ProtectedAccess.notStarted(book: JournalBook): List<String> =
-        book.before.map { line ->
-            when (line) {
-                is JournalBook.Before.Text -> line.text
-                is JournalBook.Before.Requirement ->
-                    when (meets(line.text)) {
-                        true -> "<str>${line.text}</str>"
-                        false -> "<col=800000>${line.text}</col>"
-                        // Not a skill/quest/points line (e.g. "Ability to defeat a level 70 monster").
-                        null -> "<col=000080>${line.text}</col>"
-                    }
-            }
-        }
-
-    /**
-     * A Wiki requirement line ("Level 20 Crafting", "32 Quest Points", a quest name...) met?
-     * `null` when it isn't one the server can check.
-     */
-    private fun ProtectedAccess.meets(text: String): Boolean? {
-        val t = text.trim().removeSuffix(".")
-        Regex("""^(?:Level )?(\d+) ([A-Za-z]+)(?: \(boostable\))?$""").find(t)?.let { m ->
-            val level = m.groupValues[1].toInt()
-            val name = m.groupValues[2]
-            if (name.equals("Quest", true)) return player.questPoints >= level
-            val stat = statTypes.values.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
-            if (stat != null) return player.statBase(stat) >= level
-        }
-        Regex("""^(\d+) Quest Points?$""", RegexOption.IGNORE_CASE).find(t)?.let {
-            return player.questPoints >= it.groupValues[1].toInt()
-        }
-        Regex("""^Combat Level (\d+)$""", RegexOption.IGNORE_CASE).find(t)?.let {
-            return player.combatLevel >= it.groupValues[1].toInt()
-        }
-        val name = t.removePrefix("Completion of ").trim()
-        val quest = BuiltQuests.all.firstOrNull { it.name.equals(name, true) }
-        if (quest != null) return player.isQuestComplete(quest)
-        // An unbuilt quest can't be done yet; anything else isn't checkable.
-        return if (QuestIds.byId.values.any { it.title.equals(name, true) }) false else null
-    }
-
-    private fun ProtectedAccess.summary(quest: QuestDef): List<String> {
-        val state = player.questState(quest)
-        return when {
-            state <= 0 -> listOf("", "<col=000080>I haven't started this quest yet.</col>")
-            state >= quest.complete ->
-                listOf("", "<col=ff0000>QUEST COMPLETE!</col>", "", "<col=000080>Rewards:</col>") +
-                    quest.rewards.map { "<col=800000>$it</col>" }
-            else -> listOf("", "<col=000080>I have started this quest.</col>")
-        }
     }
 
     private companion object {
@@ -207,12 +132,128 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
 }
 
 /**
+ * The quest journal's text, as the modal shows it before line wrapping (and `{player}`), for one
+ * quest list row: the Wiki journal at the player's progress, or the built quest's summary. Shared
+ * by [QuestJournal] and the integration check QuestJournalCoverageTest, so the check renders
+ * exactly what the modal would.
+ */
+public object QuestJournalText {
+    public fun hasJournal(row: String): Boolean = JournalBook.forRow(row) != null
+
+    /** [statTypes] null: skill requirement lines aren't judged (shown as not checkable). */
+    public fun render(player: Player, row: String, statTypes: StatTypeList? = null): List<String> {
+        val quest = BuiltQuests.all.firstOrNull { it.listRow == row }
+        val book = JournalBook.forRow(row)
+        return with(player) {
+            when {
+                quest == null -> book?.let { notStarted(it, statTypes) } ?: listOf("", "Not yet available on this server.")
+                book == null -> summary(quest)
+                else -> pages(quest, book, statTypes)
+            }
+        }
+    }
+
+    /**
+     * What a journal file is missing whatever the state: snapshots without a line (they render
+     * an empty journal) and an empty not-started text.
+     */
+    public fun emptyParts(row: String): List<String> {
+        val book = JournalBook.forRow(row) ?: return emptyList()
+        val out = ArrayList<String>()
+        if (book.before.none { it.visible() }) out += "no not-started text"
+        for ((index, step) in book.steps.withIndex()) {
+            if (step.lines.none { visible(it) }) out += "step ${index + 1} has no lines"
+        }
+        return out
+    }
+
+    /** Text with something to read once the colour/strike tags are gone. */
+    public fun visible(line: String): Boolean = line.replace(Regex("<[^>]+>"), "").isNotBlank()
+
+    private fun JournalBook.Before.visible(): Boolean =
+        when (this) {
+            is JournalBook.Before.Text -> visible(text)
+            is JournalBook.Before.Requirement -> visible(text)
+        }
+
+    private fun Player.pages(quest: QuestDef, book: JournalBook, statTypes: StatTypeList?): List<String> {
+        val state = questState(quest)
+        return when {
+            state <= 0 -> notStarted(book, statTypes)
+            state >= quest.complete -> {
+                // A quest with per-route endings (Shield of Arrav's gangs) picks its own.
+                val own = JournalStages.doneFor(quest, this)?.let { book.steps.getOrNull(it - 1) }?.lines
+                val done = own ?: book.done.ifEmpty { listOf("<col=ff0000>QUEST COMPLETE!</col>") }
+                done + listOf("", "<col=000080>Rewards:</col>") + quest.rewards.map { "<col=800000>$it</col>" }
+            }
+            else -> {
+                val custom = JournalStages.snapshotFor(quest, this)
+                val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
+                step?.lines ?: summary(quest)
+            }
+        }
+    }
+
+    private fun Player.notStarted(book: JournalBook, statTypes: StatTypeList?): List<String> =
+        book.before.map { line ->
+            when (line) {
+                is JournalBook.Before.Text -> line.text
+                is JournalBook.Before.Requirement ->
+                    when (meets(line.text, statTypes)) {
+                        true -> "<str>${line.text}</str>"
+                        false -> "<col=800000>${line.text}</col>"
+                        // Not a skill/quest/points line (e.g. "Ability to defeat a level 70 monster").
+                        null -> "<col=000080>${line.text}</col>"
+                    }
+            }
+        }
+
+    /**
+     * A Wiki requirement line ("Level 20 Crafting", "32 Quest Points", a quest name...) met?
+     * `null` when it isn't one the server can check.
+     */
+    private fun Player.meets(text: String, statTypes: StatTypeList?): Boolean? {
+        val t = text.trim().removeSuffix(".")
+        Regex("""^(?:Level )?(\d+) ([A-Za-z]+)(?: \(boostable\))?$""").find(t)?.let { m ->
+            val level = m.groupValues[1].toInt()
+            val name = m.groupValues[2]
+            if (name.equals("Quest", true)) return questPoints >= level
+            val stat = statTypes?.values?.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+            if (stat != null) return statBase(stat) >= level
+        }
+        Regex("""^(\d+) Quest Points?$""", RegexOption.IGNORE_CASE).find(t)?.let {
+            return questPoints >= it.groupValues[1].toInt()
+        }
+        Regex("""^Combat Level (\d+)$""", RegexOption.IGNORE_CASE).find(t)?.let {
+            return combatLevel >= it.groupValues[1].toInt()
+        }
+        val name = t.removePrefix("Completion of ").trim()
+        val quest = BuiltQuests.all.firstOrNull { it.name.equals(name, true) }
+        if (quest != null) return isQuestComplete(quest)
+        // An unbuilt quest can't be done yet; anything else isn't checkable.
+        return if (QuestIds.byId.values.any { it.title.equals(name, true) }) false else null
+    }
+
+    private fun Player.summary(quest: QuestDef): List<String> {
+        val state = questState(quest)
+        return when {
+            state <= 0 -> listOf("", "<col=000080>I haven't started this quest yet.</col>")
+            state >= quest.complete ->
+                listOf("", "<col=ff0000>QUEST COMPLETE!</col>", "", "<col=000080>Rewards:</col>") +
+                    quest.rewards.map { "<col=800000>$it</col>" }
+            else -> listOf("", "<col=000080>I have started this quest.</col>")
+        }
+    }
+}
+
+/**
  * Per-quest journal progress for quests whose progress isn't (only) the quest var, e.g. The
  * Fremennik Trials' trials in server varps: register from the quest's startup with the snapshot
  * (1-based `step` number in its journal file) to show, or `null` to fall back to the stage.
  */
 public object JournalStages {
     private val hooks = HashMap<String, (Player) -> Int?>()
+    private val doneHooks = HashMap<String, (Player) -> Int?>()
 
     /**
      * The latest registration wins: a quest script's `startup()` runs again on every test scope
@@ -222,7 +263,17 @@ public object JournalStages {
         hooks[quest.listRow] = snapshot
     }
 
+    /**
+     * The completed page for quests with per-route endings: the 1-based `step` whose lines replace
+     * the file's `done` text (the rewards are still added), or `null` for the `done` text.
+     */
+    public fun registerDone(quest: QuestDef, snapshot: (Player) -> Int?) {
+        doneHooks[quest.listRow] = snapshot
+    }
+
     internal fun snapshotFor(quest: QuestDef, player: Player): Int? = hooks[quest.listRow]?.invoke(player)
+
+    internal fun doneFor(quest: QuestDef, player: Player): Int? = doneHooks[quest.listRow]?.invoke(player)
 }
 
 /** One quest's Wiki journal, from resources `journals/<dbrow>.journal`. */
