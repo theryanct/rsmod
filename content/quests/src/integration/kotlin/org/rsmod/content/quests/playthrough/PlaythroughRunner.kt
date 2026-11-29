@@ -77,6 +77,9 @@ class PlaythroughRunner(
     fun run() {
         with(scope) {
             player.clearAllInvs()
+            // A real login sets this; player-owned ground objs need it (Recruitment Drive,
+            // Tourist Trap: "`observerUUID` not set").
+            if (player.observerUUID == null) player.observerUUID = TEST_OBSERVER
             player.teleport(STAGING)
         }
         scope.advance()
@@ -321,6 +324,10 @@ class PlaythroughRunner(
                 4 -> opHeld4(slot)
                 else -> opHeld5(slot)
             }
+        }
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
         }
         drive(step.options, step.expectDialogue) { "held op $op on ${step.obj}" }
     }
@@ -710,5 +717,6 @@ class PlaythroughRunner(
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
         const val PAUSE_TICKS = 3
+        const val TEST_OBSERVER = 1L
     }
 }
