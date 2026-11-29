@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
@@ -85,6 +86,9 @@ constructor(
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, WfNpcs.almera, "Talk-to") { talkAlmera(it) }
         onNpcOpLabel(npcTypes, WfNpcs.hudon, "Talk-to") { talkHudon(it) }
+        // Hudon's island tile has no walkable neighbour in our collision; he is in sight from 2
+        // tiles of the raft's landing side (NpcReachSweepTest).
+        onNpcApLabel(npcTypes, WfNpcs.hudon, "Talk-to") { talkHudon(it) }
         onNpcOpLabel(npcTypes, WfNpcs.gerald, "Talk-to") { talkGerald(it) }
         onNpcOpLabel(npcTypes, WfNpcs.hadley, "Talk-to") { talkHadley(it) }
         onNpcOpLabel(npcTypes, WfNpcs.golrie, "Talk-to") { talkGolrie(it) }
