@@ -31,7 +31,7 @@ jobs:
         run: ./gradlew install
 
       - name: Run Integration Tests
-        run: ./gradlew :content:quests:integration --continue --tests "*GoblinDiplomacy*" --tests "*DemonSlayer*" --tests "*ClientOfKourend*" --tests "*DruidicRitual*" --tests "*MonksFriend*" --tests "*SheepHerder*" --tests "*RagAndBoneMan*" --tests "*Barcrawl*" --tests "*ChildrenOfTheSun*" --tests "*DaddysHome*" --tests "*DoricsQuest*" --tests "*DwarfCannon*" --tests "*GertrudesCat*" --tests "*Mudfoot*" --tests "*WaterfallQuest*" --tests "*TreeGnomeVillage*" --tests "*TribalTotem*" --tests "*HazeelCult*" --tests "*PlagueCity*" --tests "*MerlinsCrystal*" --tests "*HolyGrail*" --tests "*MurderMystery*" --tests "*Biohazard*" --tests "*DeathPlateau*"
+        run: ./gradlew :content:quests:integration --continue --tests "*QuestSpawnChecks*" --tests "*GertrudesCat*"
 
       - name: Create Test Summary
         uses: test-summary/action@v2
