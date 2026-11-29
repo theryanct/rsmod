@@ -39,7 +39,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   `brut_fishing_s` (barehanded harpoon fishing).
  * - Firemaking: `brut_fire` (oak logs lit with a bow, Firemaking.kt), then `brut_craft_ship` (a
  *   pyre ship with chewed bones, [BarbarianPyres]; the whirlpool into the Ancient Cavern opens at
- *   1, [BarbarianWhirlpool]).
+ *   1, [BarbarianWhirlpool]; the cavern's skeletons give mangled bones and pages, [BarbarianCavern]).
  * - Farming: `brut_farming_planting` (a seed planted without a dibber) and `brut_farming_smashing`
  *   (a sapling's pot smashed), Farming.kt; `brut_smash_pots_automatically` is the pot toggle.
  * - Smithing (after both fishing lessons, and Tai Bwo Wannai Trio): `brut_smith_spear` then

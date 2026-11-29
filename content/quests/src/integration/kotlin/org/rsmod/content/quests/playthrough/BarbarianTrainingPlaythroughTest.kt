@@ -39,8 +39,8 @@ class BarbarianTrainingPlaythroughTest {
                 locOp("brut_barbarian_bed", "Search", near = OTTO_AT, radius = 10)
                 expectCarrying("brut_fishing_rod")
                 setVarbit("brut_fishing_r", 2)
-                // Interruption: close the report after its first page; the lesson is kept.
-                talkAndClose(OTTO, closeAfter = 1, options = listOf("I've fished with a barbarian rod!"))
+                // Interruption: close the report on its first page (greeting and menu count as pages).
+                talkAndClose(OTTO, closeAfter = 2, options = listOf("I've fished with a barbarian rod!"))
                 expectVarbit("brut_fishing_r", 3)
                 expectState(2)
                 // Barehanded fishing (6-8).
@@ -82,7 +82,7 @@ class BarbarianTrainingPlaythroughTest {
                 expectVarbit("brut_craft_ship", 2)
                 expectNotCarrying("brut_barbarian_bones")
                 expectNotCarrying("logs")
-                talkAndClose(OTTO, closeAfter = 1, options = listOf(TRAINING, "I've created a pyre ship!"))
+                talkAndClose(OTTO, closeAfter = 3, options = listOf(TRAINING, "I've created a pyre ship!"))
                 expectVarbit("brut_craft_ship", 3)
                 expectState(5)
                 // After the pyre lesson Otto has a book for the caverns.
@@ -123,7 +123,7 @@ class BarbarianTrainingPlaythroughTest {
                 expectVarbit("brut_herb_potion", 1)
                 give("brutal_2dose1attack")
                 // Interruption: close at the hand-in; the mix and the lesson change hands together.
-                talkAndClose(OTTO, closeAfter = 1, options = listOf(TRAINING, "I've made a barbarian potion!"))
+                talkAndClose(OTTO, closeAfter = 3, options = listOf(TRAINING, "I've made a barbarian potion!"))
                 expectNotCarrying("brutal_2dose1attack")
                 expectVarbit("brut_herb_potion", 2)
                 expectState(9)
