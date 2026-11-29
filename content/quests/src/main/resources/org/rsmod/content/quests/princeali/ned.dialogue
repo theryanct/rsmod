@@ -1,0 +1,94 @@
+# Generated from the OSRS Wiki page "Transcript:Ned" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before completing any quests
+1	line	Ned	Why, hello there, [lad/lass]. Me friends call me Ned. I was a man of the sea, but it's past me now. Could I be making or selling you some rope?
+1	option	Yes, I would like some rope.
+2	action	
+1	option	No thanks Ned, I don't need any.
+2	action	end
+0	section	After completion of Dragon Slayer I
+1	line	Ned	Hello again, [lad/lass]. Something I can help you with? Want to buy some rope perhaps?
+1	option	How did you get back from Crandor?
+2	line	Player	How did you get back from Crandor?
+2	line	Ned	I got towed back by a passing friendly whale.
+2	line	Ned	Anyway, would you like me to make some rope while you're here?
+2	option	Can you take me to Crandor again?
+3	line	Player	Can you take me back to Crandor again?
+3	line	Ned	Aye, that I could. I'll meet you at the Port Sarim docks again. I'll try to steer a little better this time!
+3	action	end
+2	option	Yes, I would like some rope.
+3	action	below
+2	option	No thanks Ned, I don't need any.
+3	action	below
+1	option	Yes, I would like some rope.
+2	line	Player	Yes, I would like some rope.
+2	line	Ned	Well, I can sell you some rope for 15 coins. Or I can be making you some if you gets me 4 balls of wool. I strands them together I does, makes em strong.
+2	line	Player	You make rope from wool?
+2	line	Ned	Of course you can!
+2	line	Player	I thought you needed hemp or jute.
+2	line	Ned	Do you want some rope or not?
+2	option	Okay, please sell me some rope.
+3	cond	If the player doesn't have 15 coins:
+4	box	You don't have enough coins to buy any rope!
+4	cond	If the player has completed the The Fremennik Isles quest:
+5	action	continues
+4	cond	If the player has not completed the The Fremennik Isles quest:
+5	action	end
+3	cond	If the player has 15 coins:
+4	line	Player	Okay, please sell me some rope.
+4	line	Ned	There you go, finest rope in Gielinor.
+4	box	You hand Ned 15 coins. Ned gives you a coil of rope.
+4	cond	If the player has completed the The Fremennik Isles quest:
+5	action	continues
+4	cond	If the player has not completed the The Fremennik Isles quest:
+5	action	end
+3	line	Player	Thanks. Hmmm, do you know something? This rope has a funny smell.
+3	line	Ned	Really?
+3	line	Player	Yes, It reminds me of...yaks. I was travelling in the Fremennik Isles recently and, do you know what? They made rope out of yak's hair.
+3	line	Ned	What a coincidence?
+3	line	Player	There was a lady over there who sold wool, she said she traded rope for the wool.
+3	line	Ned	Who would have thought it?
+3	line	Player	I don't think you make rope at all. I think you trade balls of wool for rope.
+3	line	Ned	Oh, I confess. You have found the truth. I used to make the rope myself, but my fingers aren't as nimble as they used to be and so many people wanted my rope. Demand was so high I had to find another
+3	line	Ned	source. But I couldn't tell anyone since Ned's Handmade Rope (100% Wool) is a high profile brand now.
+3	line	Player	Yes, well, the wool is still pretty good, though yak hair makes fine rope. I don't suppose any harm will come of it.
+3	cond	If the player has inventory space:
+4	line	Ned	Thanks. Here take this, a free sample! Please, don't tell anyone.
+3	line	Player	Well, it's always good to keep on the good side of a sailor. Your secret is safe with me.
+3	cond	If the player has inventory space:
+4	action	
+3	line	Ned	Oh, if you're in the Isles again, tell Jofridr that her Neddie will be there soon.
+3	line	Player	I will do that!
+3	action	end
+2	option	I have some balls of wool. Could you make me some rope?
+3	line	Player	I have some balls of wool. Could you make me some rope?
+3	line	Ned	Sure I can.
+3	box	You hand over 4 balls of wool. Ned gives you a coil of rope.
+3	action	end
+2	option	That's a little more than I want to pay.
+3	line	Player	That's a little more than I want to pay.
+3	line	Ned	Well, if you ever need rope that's the price. Sorry. An old sailor needs money for a little drop o' rum.
+3	action	end
+2	option	I will go and get some wool.
+3	line	Player	I will go and get some wool.
+3	line	Ned	Aye, you do that. Remember, it takes 4 balls of wool to make strong rope.
+3	action	end
+1	option	No thanks Ned, I don't need any.
+2	line	Player	No thanks Ned, I don't need any.
+2	line	Ned	Well, old Neddy is always here if you do. Tell your friends. I can always be using the business.
+2	action	end
+0	section	Treasure Trails
+0	section	Easy
+1	line	Ned	Well done!
+1	cond	When given another clue scroll:
+2	box	You've been given another clue!
+2	action	end
+1	cond	When given a reward casket:
+2	box	You've obtained a casket!
+2	action	end
+0	section	Crack the Clue III
+1	line	Ned	Good work! I have new information to share with you. Listen carefully, now!
+1	line	Ned	A place 65 steps forward and 17 to the right needs an inspection. The weather vane up high will guide you in the right direction.
+1	line	Ned	Under the ground lies the next clue you seek. Getting it out requires a little technique.
+1	box	You've found a new special clue! However, a magical force prevents you from putting this item in your inventory!
+1	action	Interface showing the next clue opens.

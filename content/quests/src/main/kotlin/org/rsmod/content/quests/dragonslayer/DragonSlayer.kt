@@ -223,6 +223,7 @@ constructor(
             state == 0 -> {
                 if (player.isFeatureOn(Feature.QuestGates) && player.questPoints < REQUIRED_QP) {
                     startDialogue(npc) {
+                        // authored: QuestGates requirement line, not in the Wiki
                         chatNpc(neutral, "Only champions with $REQUIRED_QP quest points come here.")
                     }
                     return
@@ -243,6 +244,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to the Guildmaster after slaying Elvarg")
                 finish()
             }
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(happy, "Greetings, champion.") }
         }
         if (mazeKey && !carries(Ds1Objs.maze_key)) invAddOrDrop(objRepo, Ds1Objs.maze_key)

@@ -170,6 +170,7 @@ constructor(
         }
         onOpLocU(FeudLocs.beer_table, FeudObjs.poison) { poisonDrink() }
         onOpLocU(FeudLocs.beer_table, FeudObjs.hot_sauce) {
+            // authored: refusal line, the Wiki transcript has none
             startDialogue { chatPlayer(neutral, "You know what? This is childish. I'm not doing it.") }
         }
         onOpLocU(FeudLocs.beer_table) { itemOnDrink() }

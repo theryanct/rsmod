@@ -275,6 +275,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkGossip(npc: Npc) {
         if (state != STARTED) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Heard the latest about the Sinclairs?") }
             return
         }

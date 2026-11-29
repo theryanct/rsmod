@@ -187,7 +187,9 @@ constructor(
                 startDialogue(npc) {
                     chatNpc(
                         sad,
-                        "Please, find Lollk. The goblins must have taken him to their cave.",
+                        "The goblins must have taken him. Please traveler, seek out the goblins' " +
+                            "hideout and return the lad to us. They always attack from the " +
+                            "South-east, so they must be based down there.",
                     )
                 }
             LOLLK_FOUND -> {
@@ -276,6 +278,7 @@ constructor(
             }
             else ->
                 startDialogue(npc) {
+                    // authored: post-quest greeting, the Wiki transcript has none
                     chatNpc(
                         happy,
                         "Hello trooper! Thanks to you, the goblins don't stand a chance.",
@@ -439,7 +442,7 @@ constructor(
     private suspend fun ProtectedAccess.talkNulodion(npc: Npc) {
         when {
             state < SENT_TO_NULODION ->
-                startDialogue(npc) { chatNpc(neutral, "Can I help you? I'm rather busy.") }
+                startDialogue(npc) { chatNpc(neutral, "Can I help you?") }
             state == SENT_TO_NULODION -> {
                 if (inv.freeSpace() < 2) {
                     val hooks =
@@ -475,6 +478,7 @@ constructor(
 
     private suspend fun ProtectedAccess.nulodionAfter(npc: Npc) {
         val lost = player.vars[DcVarps.cannon_state] and CANNON_LOST != 0
+        // Authored lines: custom cannon shop (not in the quest transcript)
         startDialogue(npc) {
             chatNpc(happy, "Hello again, adventurer. Here to buy a cannon?")
             val choice =
@@ -499,6 +503,7 @@ constructor(
     }
 
     private suspend fun Dialogue.buySet() {
+        // Authored lines: custom cannon shop (not in the quest transcript)
         chatNpc(
             neutral,
             "The full set is 750,000 coins: base, stand, barrels, furnace, mould and manual.",
@@ -523,6 +528,7 @@ constructor(
     }
 
     private suspend fun Dialogue.replaceCannon() {
+        // Authored lines: custom cannon shop (not in the quest transcript)
         with(access) {
             val need = DcObjs.cannon_parts.size
             if (inv.freeSpace() < need) {

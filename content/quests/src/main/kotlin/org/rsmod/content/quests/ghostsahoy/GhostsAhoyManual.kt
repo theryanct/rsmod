@@ -31,7 +31,10 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
         val bow = bit(GaVarBits.bow)
         when {
             gaState() < GhostsAhoy.REMEMBERED ->
-                startDialogue(npc) { chatNpc(happy, "Ak-Haranu trader from far east. You want trade?") }
+                startDialogue(npc) {
+                    // authored: the Wiki records no Ak-Haranu dialogue before the quest needs him
+                    chatNpc(happy, "Ak-Haranu trader from far east. You want trade?")
+                }
             bow == 0 -> {
                 var agree = false
                 val hooks =
@@ -76,7 +79,10 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
                 setBit(GaVarBits.bow, BOW_TRADED)
             }
             bow == BOW_SIGNED ->
-                startDialogue(npc) { chatNpc(neutral, "You have bow signed by Master Bowman? Bring it, please.") }
+                startDialogue(npc) {
+                    // authored: reminder while the signed bow isn't carried (not on the Wiki)
+                    chatNpc(neutral, "You have bow signed by Master Bowman? Bring it, please.")
+                }
             else -> {
                 val lost =
                     !carries(GaObjs.manual) && bit(GaVarBits.given_manual) == 0
@@ -117,7 +123,10 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
             bit(GaVarBits.bow) == BOW_SIGNED &&
                 !carries(GaObjs.longbow_signed) &&
                 carries(GaObjs.longbow) -> {
-                startDialogue(npc) { chatNpc(neutral, "Lost it already? Fine, give it here.") }
+                startDialogue(npc) {
+                    // authored: re-signing a replacement bow (not on the Wiki)
+                    chatNpc(neutral, "Lost it already? Fine, give it here.")
+                }
                 invReplace(inv, GaObjs.longbow, 1, GaObjs.longbow_signed)
                 mesbox("Robin signs the oak longbow for you.")
             }
@@ -244,6 +253,7 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
     }
 
     /** One game; true if the player wins. Robin draws until he's ahead or deems it too risky. */
+    // Authored lines: Runedraw prompts and results (the Wiki doesn't transcribe the game).
     private suspend fun Dialogue.play(): Boolean {
         val seed = access.random.of(0, Int.MAX_VALUE - 1).toLong()
         val bag = (0..9).shuffled(java.util.Random(seed)).toMutableList()
