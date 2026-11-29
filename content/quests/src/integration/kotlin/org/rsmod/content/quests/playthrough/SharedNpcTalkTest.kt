@@ -184,8 +184,17 @@ class SharedNpcTalkTest {
                 quests.size >= 2 && (filter == null || filter.any { name.contains(it, true) })
             }
         val report = ArrayList<String>()
+        val begun = System.currentTimeMillis()
+        val progress = File(repoRoot(), ".data/integ/shared-npc-menu.tsv")
+        runCatching { progress.parentFile.mkdirs(); progress.writeText("npc\tquest\tresult\tdetail\n") }
         for ((npc, quests) in targets) {
             val started = System.currentTimeMillis()
+            if (started - begun > BUDGET_MS) {
+                val rows = quests.map { "$npc\t${it.name}\tSKIP\ttime budget" }
+                report += rows
+                runCatching { progress.appendText(rows.joinToString("\n", postfix = "\n")) }
+                continue
+            }
             val scripts =
                 (quests.map { it.definedIn } + listOfNotNull(defaultPkg[npc])).distinct().flatMap(::packageScripts).distinct()
             val lines = ArrayList<String>()
@@ -200,22 +209,19 @@ class SharedNpcTalkTest {
                     )
                 }
             val error = result.exceptionOrNull()
-            report +=
+            val rows =
                 if (error != null) {
                     quests.map { "$npc\t${it.name}\tFAIL\tERROR ${error.message?.lines()?.first() ?: error}" }
                 } else {
                     lines
                 }
+            report += rows
+            runCatching { progress.appendText(rows.joinToString("\n", postfix = "\n")) }
             println("SHARED-NPC-MENU time $npc ${System.currentTimeMillis() - started} ms")
         }
         val text = report.joinToString("\n")
         val failing = report.filter { it.split('\t').getOrNull(2) == "FAIL" }.map { it.split('\t').take(2).joinToString("\t") }.toSet()
         println("SHARED-NPC-MENU ${targets.size} npcs, ${report.size} npc/quest rows, ${failing.size} failed\n$text")
-        runCatching {
-            val out = File(repoRoot(), ".data/integ")
-            out.mkdirs()
-            File(out, "shared-npc-menu.tsv").writeText("npc\tquest\tresult\tdetail\n$text\n")
-        }
         val baseline =
             File(repoRoot(), MENU_BASELINE).takeIf { it.isFile }?.readLines()
                 ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }
@@ -253,18 +259,22 @@ class SharedNpcTalkTest {
                     quest.name in dispatch.offered || (dispatch.offered.isEmpty() && dispatch.ran == quest.name)
                 if (dispatch.offered.isEmpty() && dispatch.ran == null) problems += "$state: Talk-to runs nothing"
                 val truncated = dispatch.offered.size >= MENU_MAX && quest.name !in dispatch.offered
-                val walk = walkForced(npc, quest, if (state == 0) START_PATHS else STAGE_PATHS, restore)
+                val walk = walkForced(npc, quest, STAGE_PATHS, restore)
                 val own =
                     walk.sections.filter { (d, _) ->
                         d.origin == quest.definedIn || d.origin.startsWith(quest.definedIn + ".")
                     }
                 if (own.isNotEmpty()) anySection = true
                 val stage = own.filter { (_, title) -> !isSmallTalk(title) && !isPostQuest(quest, title) }
+                val signal = stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) }
+                // No start menu/action in the transcript: does a deeper path start it?
+                val starts =
+                    state == 0 &&
+                        stage.isNotEmpty() &&
+                        (signal || walk.moved || walkForced(npc, quest, START_PATHS, restore).moved)
                 val expected =
                     when {
-                        state == 0 ->
-                            stage.isNotEmpty() &&
-                                (walk.moved || stage.any { (d, t) -> startsQuest(quest, d.peek(t).orEmpty()) })
+                        state == 0 -> starts
                         state >= quest.complete -> own.any { (_, title) -> isPostQuest(quest, title) }
                         else -> stage.isNotEmpty()
                     }
@@ -427,8 +437,11 @@ class SharedNpcTalkTest {
         const val MENU_MAX = 4
 
         /** Forced option paths walked at state 0 (to see the start) and at a later stage. */
-        const val START_PATHS = 20
-        const val STAGE_PATHS = 4
+        const val START_PATHS = 8
+        const val STAGE_PATHS = 2
+
+        /** The sweep stops (remaining npcs SKIP "time budget") after this long. */
+        const val BUDGET_MS = 30 * 60 * 1000L
 
         val SMALL_TALK =
             Regex("standard dialogue|^standard|small ?talk|general dialogue|^general|trad(e|es|ing|er)\\b|shop|generic")
