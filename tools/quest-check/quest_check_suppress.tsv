@@ -1,3 +1,11 @@
 # QuestCheck suppressions: check<TAB>subject<TAB>note (subject exactly as in quest-check.tsv).
 speaker	Mysterious Voice	Priest in Peril: a voice behind the door, no npc (world: intentional mesbox)
 speaker	Mysterious Voice 2	Priest in Peril: as above
+7-placeholder	enakhras_lament.dialogue:[1-32]	Lazim hand-in is driven in EnakhrasLament.handIn (real kg); the transcript sections are never run
+7-placeholder	enakhras_lament.dialogue:[1-20]	as above (body hand-in)
+7-placeholder	between_a_rock.dialogue:[number]	Dondakan boots haggling ends before the price prompt (documented in BetweenARock.kt); those conds are unhooked
+7-placeholder	juna.dialogue:[experience due]	the QP/100k-xp gate conds are unhooked (weekly gate only), lines never shown
+7-placeholder	juna.dialogue:[2-27]	multiple Staff of Balance branch not built, unreachable
+7-placeholder	birds_and_wasps.dialogue:[quantity]	Crafting the darts section is not run; dart making is in code
+7-placeholder	garden_of_death.dialogue:[correct translation]	GardenOfDeath.kt builds the translation box itself
+7-placeholder	garden_of_death.dialogue:[the word]	as above
