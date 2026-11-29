@@ -208,7 +208,9 @@ private fun Player.modifyAndStrongQueueHit(
 ): Hit {
     modifier.modify(builder, this)
     val hit = builder.build()
-    strongQueue(hit_queues.standard, delay, hit)
+    // Queues need >= 1 cycle; 23 content callers pass 0 ("hit now") and threw (Dwarf Cannon's
+    // failed railing repair, Mort Myre, Scorpion Catcher stings, ...).
+    strongQueue(hit_queues.standard, delay.coerceAtLeast(1), hit)
     return hit
 }
 
@@ -219,7 +221,7 @@ private fun Player.modifyAndQueueHit(
 ): Hit {
     modifier.modify(builder, this)
     val hit = builder.build()
-    queue(hit_queues.standard, delay, hit)
+    queue(hit_queues.standard, delay.coerceAtLeast(1), hit)
     return hit
 }
 
@@ -453,7 +455,7 @@ private fun Player.strongQueueImpactHit(
     modifier: PlayerHitModifier,
 ) {
     val deferred = DeferredPlayerHit(builder, modifier)
-    strongQueue(hit_queues.impact, delay, deferred)
+    strongQueue(hit_queues.impact, delay.coerceAtLeast(1), deferred)
 }
 
 private fun Player.queueImpactHit(delay: Int, builder: HitBuilder, modifier: PlayerHitModifier) {
