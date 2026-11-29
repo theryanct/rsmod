@@ -52,6 +52,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MageArena::class.java, "mage_arena_1") }
@@ -133,7 +134,7 @@ constructor(
     private fun spawnForm(player: Player, form: Int) {
         val type = MaNpcs.forms[form - FIRST_FORM]
         val npc =
-            TempSpawns.spawn(
+            spawns.spawn(
                 player,
                 FORM_KEY,
                 type,

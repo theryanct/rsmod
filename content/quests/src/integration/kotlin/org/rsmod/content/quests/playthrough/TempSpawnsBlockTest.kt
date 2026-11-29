@@ -1,6 +1,9 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -9,6 +12,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.map.CoordGrid
@@ -19,11 +23,13 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TempSpawnsBlockTest {
+    class Deps @Inject constructor(val spawns: TempSpawns)
+
     /** Kolodion's five forms through the block: each kill spawns the next; the last defeats him. */
     @Test
     fun GameTestState.`kolodion's forms are personal temp spawns killed in turn`() =
         runPlaythrough(
-            playthrough(MAGE_ARENA_I, MageArena::class, TempSpawns::class) {
+            playthrough(MAGE_ARENA_I, MageArena::class, TempSpawnsScript::class) {
                 setLevel("magic", 60)
                 talk(
                     "arenamage1",
@@ -39,34 +45,50 @@ class TempSpawnsBlockTest {
     @Test
     fun GameTestState.`spawn is idempotent per key and despawn cleans up`() {
         resetQuestTalk()
-        TempSpawns.resetForTests()
-        runInjectedGameTest(PlaythroughDeps::class, null, TempSpawns::class) {
+        runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
             val type = npcTypes.values.first { it.internalName == "kolhuman" }
             val at = player.coords.translateX(2)
-            val first = TempSpawns.spawn(player, "test", type, at, lifetime = 100)
-            val again = TempSpawns.spawn(player, "test", type, at, lifetime = 100)
+            val first = deps.spawns.spawn(player, "test", type, at, lifetime = 100)
+            val again = deps.spawns.spawn(player, "test", type, at, lifetime = 100)
             assertSame(first, again, "a second spawn under the same key returns the live one")
             assertTrue(first.isSlotAssigned)
-            TempSpawns.despawn(player, "test")
-            TempSpawns.despawn(player, "test") // idempotent
+            deps.spawns.despawn(player, "test")
+            deps.spawns.despawn(player, "test") // idempotent
             advance()
             assertFalse(first.isSlotAssigned, "despawned")
-            assertNull(TempSpawns.active(player, "test"))
+            assertNull(deps.spawns.active(player, "test"))
         }
     }
 
     @Test
     fun GameTestState.`lifetime running out calls onGone once`() {
         resetQuestTalk()
-        TempSpawns.resetForTests()
-        runInjectedGameTest(PlaythroughDeps::class, null, TempSpawns::class) {
+        runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
             val type = npcTypes.values.first { it.internalName == "kolhuman" }
             var gone = 0
-            TempSpawns.spawn(player, "t", type, player.coords.translateX(2), 2, onGone = { gone++ })
+            val at = player.coords.translateX(2)
+            deps.spawns.spawn(player, "t", type, at, lifetime = 2, onGone = { gone++ })
             advance(ticks = 5)
-            assertNull(TempSpawns.active(player, "t"))
-            assertNull(TempSpawns.active(player, "t"))
-            assertTrue(gone == 1, "onGone ran $gone times")
+            assertNull(deps.spawns.active(player, "t"))
+            assertNull(deps.spawns.active(player, "t"))
+            assertEquals(1, gone, "onGone runs once")
+        }
+    }
+
+    /** world review: the owner's logout despawns it, and the relogged owner (new uid) can respawn. */
+    @Test
+    fun GameTestState.`relog despawns the owner's spawn and allows a new one`() {
+        resetQuestTalk()
+        runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
+            val type = npcTypes.values.first { it.internalName == "kolhuman" }
+            val at = player.coords.translateX(2)
+            val before = deps.spawns.spawn(player, "r", type, at, lifetime = 500)
+            val loaded = relog()
+            advance()
+            assertFalse(before.isSlotAssigned, "the owner's logout despawned it")
+            val after = deps.spawns.spawn(loaded, "r", type, at, lifetime = 500)
+            assertNotSame(before, after, "the relogged owner gets a fresh spawn")
+            assertTrue(after.isSlotAssigned)
         }
     }
 
