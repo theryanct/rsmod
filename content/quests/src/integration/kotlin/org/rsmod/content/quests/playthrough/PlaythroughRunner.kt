@@ -14,6 +14,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -96,6 +97,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
+            is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
@@ -127,6 +129,12 @@ class PlaythroughRunner(
         if (actual != step.value) {
             fail("varbit ${step.varbit} reads $actual after setting it to ${step.value}")
         }
+    }
+
+    private fun forceState(state: Int) {
+        closeIdleModal()
+        player.setQuestState(quest, state)
+        if (state() != state) fail("the quest state reads ${state()} after forcing $state")
     }
 
     private fun expectState(expected: Int) {

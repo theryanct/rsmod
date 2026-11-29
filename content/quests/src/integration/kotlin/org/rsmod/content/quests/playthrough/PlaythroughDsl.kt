@@ -147,6 +147,15 @@ sealed class PlaythroughStep {
             get() = "set varbit $varbit = $value"
     }
 
+    /**
+     * Sets the quest state directly: only past a random roll the runner can't drive (a lockpick
+     * that fails 1 time in 3). Say which roll in a comment.
+     */
+    class ForceState(val state: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "force state $state"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
         override val desc: String
@@ -275,6 +284,11 @@ class PlaythroughBuilder {
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
     fun setVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.SetVarbit(varbit, value)
+    }
+
+    /** Skips a random roll by setting the quest state (comment which roll). */
+    fun forceState(state: Int) {
+        steps += PlaythroughStep.ForceState(state)
     }
 
     fun kill(npc: String, at: CoordGrid? = null) {
