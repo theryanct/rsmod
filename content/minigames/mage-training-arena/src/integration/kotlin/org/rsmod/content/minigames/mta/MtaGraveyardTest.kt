@@ -11,6 +11,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.minigames.mta.MtaGraveyardScript
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
@@ -35,7 +36,9 @@ class MtaGraveyardTest {
             assertTrue(type >= 0) { "Grab gave no room bones: ${player.inv.objs.filterNotNull()}" }
             assertEquals(1, bones.sumOf { player.inv.count(it) })
 
-            castBonesToBananas()
+            val button =
+                cacheTypes.components.values.first { it.internalName == "magic_spellbook:bones_bananas" }
+            castBonesToBananas(button)
             val banana = obj("banana")
             // The room's bone types are worth 1..4 fruit each.
             assertEquals(type + 1, player.inv.count(banana))
@@ -44,13 +47,14 @@ class MtaGraveyardTest {
             // Exactly 16 portions = exactly one point (no random remainder).
             addObjs(banana, POINT_PORTIONS - (type + 1))
             player.setMinigamePointMultiplier(MULTIPLIER)
-            val before = player.vars[pointsVarbit()]
+            val pointsVarbit = cacheTypes.varbits.getValue(POINTS_GRAVE_VARBIT)
+            val before = player.vars[pointsVarbit]
             player.opLoc1(chute)
             advance(ticks = 3)
             assertEquals(0, player.inv.count(banana))
-            println("MTA GRAVE: bone type ${type + 1}, points $before -> ${player.vars[pointsVarbit()]}")
+            println("MTA GRAVE: bone type ${type + 1}, points $before -> ${player.vars[pointsVarbit]}")
             // 1 base point x the 5x multiplier: proves the credit goes through minigamePoints.
-            assertEquals(before + MULTIPLIER, player.vars[pointsVarbit()])
+            assertEquals(before + MULTIPLIER, player.vars[pointsVarbit])
         }
 
     @Test
@@ -97,14 +101,12 @@ class MtaGraveyardTest {
         advance(ticks = 1)
     }
 
-    private fun GameTestScope.castBonesToBananas() {
+    private fun GameTestScope.castBonesToBananas(button: ComponentType) {
         player.setBaseLevel(stats.magic, 99)
         player.setCurrentLevel(stats.magic, 99)
         addObjs(obj("waterrune"), 2)
         addObjs(obj("earthrune"), 2)
         addObjs(obj("naturerune"), 1)
-        val button =
-            cacheTypes.components.values.first { it.internalName == "magic_spellbook:bones_bananas" }
         // The spellbook button's own event (the client-side tab plumbing isn't under test here).
         eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
         advance(ticks = 3)
@@ -125,8 +127,6 @@ class MtaGraveyardTest {
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
     private fun GameTestScope.loc(name: String) = findLocTypes { it.internalName == name }.first()
-
-    private fun GameTestScope.pointsVarbit() = cacheTypes.varbits.getValue(POINTS_GRAVE_VARBIT)
 
     private companion object {
         /** In the Creature Graveyard (level 1). */
