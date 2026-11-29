@@ -15,6 +15,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -68,6 +69,8 @@ constructor(
         }
 
         onNpcOpLabel(npcTypes, GaNpcs.old_man, "Talk-to") { talkOldMan(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(GaNpcs.old_man, GaObjs.toy_boat_repaired) { talkOldMan(it.npc) }
         onLocOpLabel(locTypes, GaLocs.captain_skull, "Talk-To") {
             mesbox(
                 "The pirate captain ignores you and continues to stare lifelessly at nothing, " +
@@ -95,8 +98,10 @@ constructor(
         QuestDigSpots.register { digBook() }
 
         onNpcOpLabel(npcTypes, GaNpcs.captain_dock, "Talk-to") { talkCaptain(it, toIsland = true) }
+        onOpNpcU(GaNpcs.captain_dock, GaObjs.ecto_token) { talkCaptain(it.npc, toIsland = true) }
         onNpcOpLabel(npcTypes, GaNpcs.captain_dock, "Travel") { talkCaptain(it, toIsland = true) }
         onNpcOpLabel(npcTypes, GaNpcs.captain_island, "Talk-to") { talkCaptain(it, toIsland = false) }
+        onOpNpcU(GaNpcs.captain_island, GaObjs.ecto_token) { talkCaptain(it.npc, toIsland = false) }
     }
 
     /* The flag colours, in ahoy_progress */

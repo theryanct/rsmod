@@ -15,6 +15,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
@@ -106,14 +108,21 @@ constructor(
             register(npcTypes, FtNpcs.godfather, FAIRYTALE_I, wants = { state in GODFATHER until COMPLETE }) {
                 talkGodfather(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(FtNpcs.godfather, FtObjs.queen_secateurs) {
+                questTalk(it.npc, FtNpcs.godfather)
+            }
             // The world spawns the op-less `fairy_godfather_multi` base; clicks arrive on its id.
             forwardBase(npcTypes, FtNpcs.godfather_multi, FtNpcs.godfather)
             register(npcTypes, FtNpcs.nuff, FAIRYTALE_I, wants = { wantsNuff() }) { talkNuff(it) }
             register(npcTypes, FtNpcs.zandar, FAIRYTALE_I, wants = { state == LIST }) { talkZandar(it) }
+            onOpNpcU(FtNpcs.zandar, FtObjs.symptoms) { questTalk(it.npc, FtNpcs.zandar) }
             register(npcTypes, FtNpcs.malignius, FAIRYTALE_I, wants = { state >= ZANDAR }) {
                 talkMalignius(it)
             }
+            onOpNpcU(FtNpcs.malignius, FtObjs.skull) { questTalk(it.npc, FtNpcs.malignius) }
             register(npcTypes, FtNpcs.spirit, FAIRYTALE_I, wants = { wantsSpirit() }) { talkSpirit(it) }
+            onOpNpcU(FtNpcs.spirit, FtObjs.secateurs) { questTalk(it.npc, FtNpcs.spirit) }
             register(npcTypes, FtNpcs.gatekeeper, FAIRYTALE_I, wants = { state in STARTED until COMPLETE }) {
                 runQuestSection(it, dialogue, "Shady grove", SimpleQuestHooks(), speakers)
             }

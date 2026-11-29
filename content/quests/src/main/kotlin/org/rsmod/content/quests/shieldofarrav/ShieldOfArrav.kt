@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -103,10 +104,15 @@ constructor(
         with(QuestTalk) {
             // Straven and Katrine are shared (QuestTalk): Heroes' Quest's armband talk.
             default(npcTypes, ArravNpcs.straven) { talkStraven(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(ArravNpcs.straven, ArravObjs.intel_report) {
+                questTalk(it.npc, ArravNpcs.straven)
+            }
             default(npcTypes, ArravNpcs.katrine) { talkKatrine(it) }
             register(npcTypes, ArravNpcs.king, SHIELD_OF_ARRAV, wants = { wantsKing() }) {
                 talkKing(it)
             }
+            onOpNpcU(ArravNpcs.king, ArravObjs.certificate) { questTalk(it.npc, ArravNpcs.king) }
             // The curator is shared (QuestTalk): The Golem talks to him too.
             register(npcTypes, ArravNpcs.curator, SHIELD_OF_ARRAV, wants = { wantsCurator() }) {
                 talkCurator(it)

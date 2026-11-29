@@ -10,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -104,6 +106,8 @@ constructor(
             register(npcTypes, PipNpcs.drezel, PRIEST_IN_PERIL, wants = { state < COMPLETE }) {
                 talkDrezel(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(PipNpcs.drezel, PipObjs.murky_water) { questTalk(it.npc, PipNpcs.drezel) }
             default(npcTypes, PipNpcs.drezel) { talkDrezel(it) }
         }
         onLocOpLabel(locTypes, PipLocs.cell_gate, "Open") { cellGate(it) }

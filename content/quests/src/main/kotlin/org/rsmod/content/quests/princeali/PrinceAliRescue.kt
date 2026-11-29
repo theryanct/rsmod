@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -59,14 +60,24 @@ constructor(
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, PrinceNpcs.hassan, "Talk-to") { talkHassan(it) }
         onNpcOpLabel(npcTypes, PrinceNpcs.osman, "Talk-to") { talkOsman(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        for (handIn in listOf(PrinceObjs.bronze_bar, PrinceObjs.key_print)) {
+            onOpNpcU(PrinceNpcs.osman, handIn) { talkOsman(it.npc) }
+        }
         onNpcOpLabel(npcTypes, PrinceNpcs.leela, "Talk-to") { talkLeela(it) }
         with(QuestTalk) { default(npcTypes, PrinceNpcs.ned) { talkNed(it) } }
+        onOpNpcU(PrinceNpcs.ned, PrinceObjs.wool) { questTalk(it.npc, PrinceNpcs.ned) }
         onNpcOpLabel(npcTypes, PrinceNpcs.keli, "Talk-to") { talkKeli(it, usedRope = false) }
+        onOpNpcU(PrinceNpcs.keli, PrinceObjs.soft_clay) { talkKeli(it.npc, usedRope = false) }
         onOpNpcU(PrinceNpcs.keli, PrinceObjs.rope) { talkKeli(it.npc, usedRope = true) }
         onNpcOpLabel(npcTypes, PrinceNpcs.joe, "Talk-to") { talkJoe(it) }
         onOpNpcU(PrinceNpcs.joe, PrinceObjs.beer) { talkJoe(it.npc) }
         for (prince in PrinceNpcs.princes) {
             onNpcOpLabel(npcTypes, prince, "Talk-to") { talkPrince(it) }
+            onOpNpcU(prince, PrinceObjs.blonde_wig) { talkPrince(it.npc) }
+            onOpNpcU(prince, PrinceObjs.skirt) { talkPrince(it.npc) }
+            onOpNpcU(prince, PrinceObjs.key) { talkPrince(it.npc) }
+            onOpNpcU(prince, PrinceObjs.skin_paste) { talkPrince(it.npc) }
         }
         onLocOpLabel(locTypes, PrinceLocs.cell_door, "Open") { cellDoor(it) }
         onOpLocU(PrinceLocs.cell_door, PrinceObjs.key) { cellDoor(it.loc) }

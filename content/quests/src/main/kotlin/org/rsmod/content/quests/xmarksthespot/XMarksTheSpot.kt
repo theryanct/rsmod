@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -70,6 +72,10 @@ constructor(
         // and op events carry the base id, so their Talk-to is forwarded to `veos_visible`.
         with(QuestTalk) {
             for (veos in XMarksNpcs.veos) default(npcTypes, veos) { talkVeos(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            for (veos in XMarksNpcs.veos) {
+                onOpNpcU(veos, XMarksObjs.casket) { questTalk(it.npc, veos) }
+            }
             forwardBase(npcTypes, XMarksNpcs.veos_lumbridge, XMarksNpcs.veos.first())
             forwardBase(npcTypes, XMarksNpcs.veos_sarim, XMarksNpcs.veos.first())
         }

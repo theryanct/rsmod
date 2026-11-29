@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -71,6 +73,8 @@ constructor(
         with(QuestTalk) {
             for (holgart in SsNpcs.holgart_land) {
                 default(npcTypes, holgart) { talkHolgartLand(it) }
+                // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+                onOpNpcU(holgart, SsObjs.swamp_paste) { questTalk(it.npc, holgart) }
             }
             default(npcTypes, SsNpcs.bailey) { talkBailey(it) }
         }
