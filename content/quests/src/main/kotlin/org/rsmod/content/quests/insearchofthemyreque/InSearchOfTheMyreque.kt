@@ -245,7 +245,7 @@ constructor(
             chatNpc(
                 neutral,
                 "Okay, I's got an idea. Say I asks you a few questions and you answer them all " +
-                    "correct and so on... Well that'd make me trust you's. How's dat?",
+                    "correct and so on... Well that'd make me trust you's. How's dat sound?",
             )
             chatPlayer(neutral, "Sounds fine to me... Go ahead, shoot!")
             for ((i, q) in picked.withIndex()) {
