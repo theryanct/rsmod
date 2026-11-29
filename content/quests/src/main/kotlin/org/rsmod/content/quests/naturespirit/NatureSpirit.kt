@@ -131,7 +131,12 @@ constructor(
         onNpcOpLabel(npcTypes, NsNpcs.filliman, "Talk-to") { talkFilliman(it) }
         onOpNpcU(NsNpcs.filliman, NsObjs.mirror) { useMirror(it.npc) }
         onOpNpcU(NsNpcs.filliman, NsObjs.journal) { useJournal(it.npc) }
-        with(QuestTalk) { default(npcTypes, NsNpcs.spirit) { talkSpirit(it) } }
+        // Tagged: the sickle blessing and the finish stay offered while Fairytale I wants him.
+        with(QuestTalk) {
+            default(npcTypes, NsNpcs.spirit, NATURE_SPIRIT, wants = { state in TRANSFORMED..KILLED_ALL }) {
+                talkSpirit(it)
+            }
+        }
 
         onOpHeld1(NsObjs.bloom_spell) { castBloom(fromSickle = false) }
         onOpHeld1(NsObjs.sickle_blessed) { castBloom(fromSickle = true) }

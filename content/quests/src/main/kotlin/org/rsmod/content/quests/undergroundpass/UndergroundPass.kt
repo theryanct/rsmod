@@ -109,7 +109,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            default(npcTypes, UpNpcs.lathas_vis) { talkLathas(it) }
+            // Tagged: the start and the finish stay offered while Biohazard / Making History want him.
+            default(npcTypes, UpNpcs.lathas_vis, UNDERGROUND_PASS, wants = { state == 0 || state == IBAN_DEAD }) {
+                talkLathas(it)
+            }
             forwardBase(npcTypes, UpNpcs.lathas, UpNpcs.lathas_vis)
         }
 

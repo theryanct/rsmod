@@ -60,7 +60,12 @@ constructor(
         onNpcOpLabel(npcTypes, PrinceNpcs.hassan, "Talk-to") { talkHassan(it) }
         onNpcOpLabel(npcTypes, PrinceNpcs.osman, "Talk-to") { talkOsman(it) }
         onNpcOpLabel(npcTypes, PrinceNpcs.leela, "Talk-to") { talkLeela(it) }
-        with(QuestTalk) { default(npcTypes, PrinceNpcs.ned) { talkNed(it) } }
+        // Tagged: while Dragon Slayer wants Ned (the boat), his wig stays offered for the rescue.
+        with(QuestTalk) {
+            default(npcTypes, PrinceNpcs.ned, PRINCE_ALI_RESCUE, wants = { state in STARTED until ESCAPED }) {
+                talkNed(it)
+            }
+        }
         onNpcOpLabel(npcTypes, PrinceNpcs.keli, "Talk-to") { talkKeli(it, usedRope = false) }
         onOpNpcU(PrinceNpcs.keli, PrinceObjs.rope) { talkKeli(it.npc, usedRope = true) }
         onNpcOpLabel(npcTypes, PrinceNpcs.joe, "Talk-to") { talkJoe(it) }

@@ -101,7 +101,10 @@ constructor(
             }
             default(npcTypes, FtNpcs.martin) { talkMartinAfter(it) }
             for ((index, gardener) in FtNpcs.gardeners.withIndex()) {
-                default(npcTypes, gardener) { talkGardener(it, index) }
+                // Tagged: asking the gardeners stays offered while Creature of Fenkenstrain wants one.
+                default(npcTypes, gardener, FAIRYTALE_I, wants = { state == STARTED }) {
+                    talkGardener(it, index)
+                }
             }
             register(npcTypes, FtNpcs.godfather, FAIRYTALE_I, wants = { state in GODFATHER until COMPLETE }) {
                 talkGodfather(it)

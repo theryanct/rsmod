@@ -31,7 +31,17 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
 
     override fun ScriptContext.startup() {
         for (reldo in ReldoNpcs.variants) {
-            with(QuestTalk) { default(npcTypes, reldo) { talk(it) } }
+            with(QuestTalk) {
+                // Quest entries too: while The Lost Tribe or The Giant Dwarf want Reldo, the
+                // default (Knight's Sword, then Arrav) never ran, hiding both quests' steps.
+                register(npcTypes, reldo, KNIGHTS_SWORD, wants = { player.questState(KNIGHTS_SWORD) == 1 }) {
+                    imcandoDwarves(it)
+                }
+                register(npcTypes, reldo, SHIELD_OF_ARRAV, wants = { player.questState(SHIELD_OF_ARRAV) < 2 }) {
+                    shieldOfArrav(it)
+                }
+                default(npcTypes, reldo) { talk(it) }
+            }
         }
         // The world spawns the op-less multinpc base: its clicks arrive on the base id.
         with(QuestTalk) { forwardBase(npcTypes, ReldoNpcs.base, ReldoNpcs.variants.first()) }
