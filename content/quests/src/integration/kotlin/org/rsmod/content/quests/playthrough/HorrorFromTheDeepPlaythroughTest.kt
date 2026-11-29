@@ -40,12 +40,13 @@ class HorrorFromTheDeepPlaythroughTest {
                 talk("horror_lighthousekeeeper_injured", at = JOSSIK_CAVE)
                 expectState(HorrorFromTheDeep.JOSSIK_FOUND)
                 // A server restart mid-fight (the dagannoth is gone): talking to Jossik again
-                // sends a new one, and killing that one counts.
+                // sends a new one (fights aren't simulated: the kill is still npcKilled).
                 relogHere()
                 expectState(HorrorFromTheDeep.JOSSIK_FOUND)
                 expectNpc("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8, present = false)
                 talk("horror_lighthousekeeeper_injured", at = JOSSIK_CAVE)
-                killSpawned("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8)
+                expectNpc("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8)
+                npcKilled("horror_dagannoth_jr4", at = MONSTER)
                 expectState(HorrorFromTheDeep.BABY_DEAD)
                 npcKilled("horror_dagganoth_air", at = MONSTER)
                 expectComplete()

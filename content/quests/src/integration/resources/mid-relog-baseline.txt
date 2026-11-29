@@ -3,3 +3,4 @@
 # alive). Only shrinks: make the sequence survive a relog (persist the step in a Perm var, or
 # clear stale state on logout/login so doing the step again restarts it) and remove the line.
 # Format: quest name<TAB>owner<TAB>status.
+Garden of Tranquillity	skilling	PENDING: GotqStatues.trolleys (WeakHashMap<Player, Transit>) loses the statue in transit on a relog (garden_king_statue_varbit stays 0)

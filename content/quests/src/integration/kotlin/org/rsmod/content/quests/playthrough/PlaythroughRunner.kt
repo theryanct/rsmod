@@ -201,7 +201,10 @@ class PlaythroughRunner(
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
                 autoRelog(after)
             }
-            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere && step.isAction()) {
+            // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
+            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
+                step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
+            ) {
                 autoMidRelog(step)
             }
         }
