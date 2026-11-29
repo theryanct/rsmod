@@ -448,6 +448,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
             is PlaythroughStep.WalkTalk -> walkTalk(step)
+            is PlaythroughStep.Probe -> probe(step)
             is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
@@ -1357,6 +1358,120 @@ class PlaythroughRunner(
         }
     }
 
+    /* Probe (SharedNpcTalkTest) */
+
+    private fun probe(step: PlaythroughStep.Probe) {
+        val before = state()
+        try {
+            step.block(probeAccess)
+        } finally {
+            probeAccess.reset()
+            player.setQuestState(quest, before)
+        }
+    }
+
+    private val probeAccess =
+        object : PlaythroughProbe {
+            override fun reset() {
+                closeIdleModal()
+                with(scope) { player.ifClose() }
+                with(scope) { player.clearInv() }
+                settleAfterClose()
+            }
+
+            override fun setState(quest: org.rsmod.content.quests.framework.QuestDef, state: Int) {
+                player.setQuestState(quest, state)
+            }
+
+            override fun stateOf(quest: org.rsmod.content.quests.framework.QuestDef): Int =
+                player.questState(quest)
+
+            override fun maxStats() {
+                for (type in deps.statTypes.types.values) {
+                    if (type.unreleased) continue
+                    val level = type.internalMaxLevel ?: MAX_STAT_LEVEL
+                    with(scope) {
+                        player.setBaseLevel(type, level)
+                        player.setCurrentLevel(type, level)
+                    }
+                }
+            }
+
+            override fun runSetup(step: PlaythroughStep) = execute(step)
+
+            override fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch? {
+                val target = npcFor(npc, null)
+                val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
+                if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return null
+                org.rsmod.content.quests.framework.QuestTalk.clearLastDispatch()
+                clickNpc(target, "Talk-to")
+                try {
+                    drive(emptyList(), expectDialogue = false, chooser = { -1 }) { "probe $npc" }
+                } catch (e: PlaythroughFailure) {
+                    // The dispatch is already recorded; a chat that misbehaves after the close is
+                    // DialogueTreeWalkTest's to report.
+                    log("probe", "talk to $npc: ${e.message?.lines()?.first()}")
+                }
+                return org.rsmod.content.quests.framework.QuestTalk.lastDispatch
+            }
+
+            override fun anyPathMoves(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): Boolean {
+                val queue = ArrayDeque<List<Int>>()
+                queue += emptyList<Int>()
+                val explored = HashSet<String>()
+                var paths = 0
+                while (queue.isNotEmpty() && paths < maxPaths) {
+                    val prefix = queue.removeFirst()
+                    paths++
+                    reset()
+                    restore()
+                    val start = player.questState(quest)
+                    val menus = ArrayList<List<String>>()
+                    val taken = ArrayList<Int>()
+                    val usedHere = HashSet<String>()
+                    try {
+                        val target = npcFor(npc, null)
+                        val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
+                        if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return false
+                        clickNpc(target, "Talk-to")
+                        drive(emptyList(), expectDialogue = false, chooser = { labels ->
+                            val depth = menus.size
+                            val sig = labels.joinToString("|")
+                            val pick =
+                                if (depth < prefix.size) {
+                                    prefix[depth].coerceAtMost(labels.lastIndex)
+                                } else {
+                                    labels.indices.firstOrNull { "$sig#$it" !in usedHere } ?: -1
+                                }
+                            if (pick >= 0) {
+                                usedHere += "$sig#$pick"
+                                explored += "$sig#$pick"
+                                menus += labels
+                                taken += pick
+                            }
+                            pick
+                        }) { "probe walk $npc" }
+                    } catch (e: PlaythroughFailure) {
+                        // A broken branch is DialogueTreeWalkTest's to report; try the next path.
+                    }
+                    if (player.questState(quest) != start) return true
+                    for (depth in prefix.size until menus.size) {
+                        val sig = menus[depth].joinToString("|")
+                        for (alt in menus[depth].indices) {
+                            if (!explored.add("$sig#$alt")) continue
+                            queue += taken.take(depth) + alt
+                        }
+                    }
+                }
+                return false
+            }
+        }
+
     /* Dialogue tree walk */
 
     private fun walkTalk(step: PlaythroughStep.WalkTalk) {
@@ -1889,5 +2004,6 @@ class PlaythroughRunner(
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
         const val PICKUP_DURATION = 500
+        const val MAX_STAT_LEVEL = 99
     }
 }

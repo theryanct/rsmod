@@ -1,15 +1,12 @@
 package org.rsmod.content.quests.playthrough
 
 import java.io.File
-import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
-import org.rsmod.content.quests.framework.QuestDef
-import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Quest definition of done #4 for every built quest: at each quest state, every option branch of
@@ -30,7 +27,7 @@ class DialogueTreeWalkTest {
         val report = ArrayList<String>()
         var failed = 0
         for (quest in quests) {
-            val scripts = scriptsOf(quest)
+            val scripts = packageScripts(quest.definedIn)
             if (scripts.isEmpty()) {
                 report += "${quest.name}\tSKIP\tno PluginScript at ${quest.definedIn}"
                 continue
@@ -75,37 +72,6 @@ class DialogueTreeWalkTest {
         check(newFailures.isEmpty() && fixed.isEmpty()) {
             "Dialogue walk: new failures $newFailures; fixed (remove from $BASELINE) $fixed\n$text"
         }
-    }
-
-    /** Every concrete PluginScript in the quest's package ([QuestDef.definedIn]). */
-    @Suppress("UNCHECKED_CAST")
-    private fun scriptsOf(quest: QuestDef): List<KClass<out PluginScript>> {
-        val pkg = quest.definedIn
-        val path = pkg.replace('.', '/')
-        val loader = Thread.currentThread().contextClassLoader ?: javaClass.classLoader
-        val names = LinkedHashSet<String>()
-        for (url in loader.getResources(path).toList()) {
-            when (url.protocol) {
-                "file" ->
-                    File(url.toURI()).listFiles()?.forEach { f ->
-                        if (f.isFile && f.name.endsWith(".class")) names += f.name.removeSuffix(".class")
-                    }
-                "jar" -> {
-                    val jar = (url.openConnection() as java.net.JarURLConnection).jarFile
-                    for (entry in jar.entries()) {
-                        val n = entry.name
-                        if (n.startsWith("$path/") && n.endsWith(".class") && '/' !in n.removePrefix("$path/")) {
-                            names += n.removePrefix("$path/").removeSuffix(".class")
-                        }
-                    }
-                }
-            }
-        }
-        return names
-            .filter { '$' !in it }
-            .mapNotNull { runCatching { Class.forName("$pkg.$it", false, loader) }.getOrNull() }
-            .filter { PluginScript::class.java.isAssignableFrom(it) && !java.lang.reflect.Modifier.isAbstract(it.modifiers) }
-            .map { (it as Class<out PluginScript>).kotlin }
     }
 
     private companion object {
