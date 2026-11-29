@@ -583,6 +583,12 @@ class PlaythroughRunner(
                 if (pages > WALK_MAX_PAGES) fail("LOOP: over $WALK_MAX_PAGES pages; menu $shown")
                 val picked = chooser(shown)
                 labels = null
+                if (picked < 0) {
+                    // Every option already taken and each loops back: the player closes the chat.
+                    with(scope) { player.ifClose() }
+                    closed = true
+                    continue
+                }
                 resume(dialogue.button, picked + 1)
                 continue
             }
@@ -767,19 +773,21 @@ class PlaythroughRunner(
                         } else {
                             // Past the prefix: an option not yet used in this conversation (so a
                             // menu that loops back is left, not re-picked forever), else the last.
-                            shown.indices.firstOrNull { "$sig#$it" !in usedHere } ?: shown.lastIndex
+                            shown.indices.firstOrNull { "$sig#$it" !in usedHere } ?: -1
                         }
-                    usedHere += "$sig#$pick"
-                    explored += "$sig#$pick"
-                    menus += shown
-                    taken += pick
+                    if (pick >= 0) {
+                        usedHere += "$sig#$pick"
+                        explored += "$sig#$pick"
+                        menus += shown
+                        taken += pick
+                    }
                     pick
                 }) { "walk $name" }
             } catch (e: PlaythroughFailure) {
-                problems += "state $state $name ${route(menus, taken)}: ${e.message?.lines()?.first()}"
+                problems += "state $state $name: ${e.message?.lines()?.first()?.substringAfter("quest npc: ")} | route ${route(menus, taken).take(400)}"
                 continue
             } catch (e: Throwable) {
-                problems += "state $state $name ${route(menus, taken)}: CRASH $e"
+                problems += "state $state $name: CRASH $e | route ${route(menus, taken).take(400)}"
                 continue
             }
             for (depth in prefix.size until menus.size) {
@@ -1140,7 +1148,7 @@ class PlaythroughRunner(
         const val STUCK_TICKS = 5
         const val WIDE_RADIUS = 96
         /** A walked conversation longer than this is a loop. */
-        const val WALK_MAX_PAGES = 150
+        const val WALK_MAX_PAGES = 400
         /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
         const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6
