@@ -82,7 +82,7 @@ class PrinceAliRescuePlaythroughTest {
                 listOf(
                     "Could you make other things apart from rope?",
                     "How about some sort of wig?",
-                    "I have them here. Please make me a wig.",
+                    // "I have them here. Please make me a wig." is the only option: auto-picked.
                 ),
         )
         expectNotCarrying("ball_of_wool")
