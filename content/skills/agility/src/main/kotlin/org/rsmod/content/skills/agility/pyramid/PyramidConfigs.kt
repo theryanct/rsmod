@@ -4,6 +4,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.seq.SeqType
@@ -131,6 +132,95 @@ internal object PyramidTuning {
 
     /** The bottom doorway (3364-3365, 2830), on its south side. */
     val BOTTOM = CoordGrid(3364, 2829, 0)
+
+    /** Stone block (Wiki "Stone block (Agility Pyramid)"): 12 xp; a fall costs 6, going backwards 1. */
+    const val TILT_XP = 12.0
+    const val TILT_FAIL_DAMAGE = 6
+    const val TILT_BACKWARDS_DAMAGE = 1
+    /** The throw over a stone block (authored: two tiles over two ticks). */
+    const val TILT_THROW_TICKS = 2
+
+    /** Pyramid block (Wiki): a 15-tick cycle, obstructing for 5 of them; a push costs 8. */
+    const val BLOCK_CYCLE = 15
+    const val BLOCK_OBSTRUCT = 5
+    const val BLOCK_DAMAGE = 8
+
+    /** Hazard ticks run while the player is inside these boxes (main pyramid levels 1-3, upper area). */
+    fun inPyramid(c: CoordGrid): Boolean =
+        (c.level >= 1 && c.x in 3350..3380 && c.z in 2828..2856) ||
+            (c.level >= 2 && c.x in 3030..3060 && c.z in 4683..4710)
+}
+
+internal enum class PyramidDir(val dx: Int, val dz: Int) {
+    North(0, 1),
+    South(0, -1),
+    East(1, 0),
+    West(-1, 0),
+}
+
+/**
+ * A stone block (`agility_pyramid_tilting_floor_multi_<index>`, varbit `agility_pyramid_tilt_<index>`).
+ * The loc sits one level below the walkway it shows on; on the walkway its 2x2 footprint is split by
+ * an `inviswall_serverside` line, so walking the course runs onto the near half ([forward] side) and
+ * stops at the wall: the block then rolls and throws the player over (or drops them a level). A
+ * player who steps onto the far half (walking the course backwards) always falls (Wiki).
+ */
+internal class TiltingFloor(val index: Int, val origin: CoordGrid, val forward: PyramidDir) {
+    fun contains(c: CoordGrid): Boolean =
+        c.level == origin.level && c.x in origin.x..origin.x + 1 && c.z in origin.z..origin.z + 1
+
+    fun isNearHalf(c: CoordGrid): Boolean =
+        when (forward) {
+            PyramidDir.North -> c.z == origin.z
+            PyramidDir.South -> c.z == origin.z + 1
+            PyramidDir.East -> c.x == origin.x
+            PyramidDir.West -> c.x == origin.x + 1
+        }
+
+    /** Two tiles on from the near half: the first tile past the block. */
+    fun landing(c: CoordGrid): CoordGrid = c.translate(2 * forward.dx, 2 * forward.dz)
+}
+
+/**
+ * A moving pyramid block (npc `agility_pyramid_penny_waterfall_npc_<name>`, spawned by world-spawns
+ * inside the pyramid wall): every [PyramidTuning.BLOCK_CYCLE] ticks it slides out over the 2x2
+ * walkway [zone] in front of it for [PyramidTuning.BLOCK_OBSTRUCT] ticks and pushes anyone there off
+ * the level. [offset] keeps the two blocks out of step (Wiki: not synchronised).
+ */
+internal class PyramidBlock(val npcTile: CoordGrid, val zone: CoordGrid, val offset: Int, val north: Boolean) {
+    fun inZone(c: CoordGrid): Boolean =
+        c.level == zone.level && c.x in zone.x..zone.x + 1 && c.z in zone.z..zone.z + 1
+
+    fun phase(cycle: Int): Int = Math.floorMod(cycle + offset, PyramidTuning.BLOCK_CYCLE)
+
+    fun obstructing(cycle: Int): Boolean = phase(cycle) < PyramidTuning.BLOCK_OBSTRUCT
+}
+
+internal object PyramidHazards {
+    /** Positions from the cache map (squares 52_44, 47_73); forward = the course direction. */
+    val floors =
+        listOf(
+            TiltingFloor(1, CoordGrid(3354, 2841, 1), PyramidDir.North),
+            TiltingFloor(2, CoordGrid(3368, 2849, 2), PyramidDir.East),
+            TiltingFloor(3, CoordGrid(3374, 2835, 1), PyramidDir.South),
+            TiltingFloor(4, CoordGrid(3048, 4699, 2), PyramidDir.South),
+            TiltingFloor(5, CoordGrid(3044, 4699, 3), PyramidDir.East),
+        )
+
+    /** East block (level 1, slides east over x 3374-3375) and north block (level 3, slides north). */
+    val blocks =
+        listOf(
+            PyramidBlock(CoordGrid(3372, 2847, 1), CoordGrid(3374, 2847, 1), offset = 0, north = false),
+            PyramidBlock(CoordGrid(3366, 2845, 3), CoordGrid(3366, 2847, 3), offset = 7, north = true),
+        )
+}
+
+/**
+ * Test hook: the full-climb runner freezes the moving blocks (they are timing hazards with their
+ * own test); the live game never sets it.
+ */
+object PyramidBlockClock {
+    @Volatile var frozen: Boolean = false
 }
 
 internal object PyramidLocs : LocReferences() {
@@ -150,6 +240,9 @@ internal object PyramidSeqs : SeqReferences() {
     val jump_fall = find("agility_pyramid_gap_jump_fall")
     val ledge_fall = find("agility_pyramid_ledge_fall_left")
     val stumble = find("human_walk_logbalance_stumble")
+    val tilt_fall = find("agility_pyramid_tilt_fall")
+    val block_push_1 = find("agility_pyramid_block_push_1")
+    val block_push_2 = find("agility_pyramid_block_push_2")
 }
 
 internal object PyramidObjs : ObjReferences() {
@@ -159,9 +252,21 @@ internal object PyramidObjs : ObjReferences() {
 
 internal object PyramidNpcs : NpcReferences() {
     val simon = find("agility_pyramid_simon")
+    val block_north = find("agility_pyramid_penny_waterfall_npc_north")
+    val block_east = find("agility_pyramid_penny_waterfall_npc_east")
 }
 
 internal object PyramidVarBits : VarBitReferences() {
     /** Drives `agility_pyramid_top_multiloc` (the capstone at 3044, 4697, 3). */
     val top = find("agility_pyramid_top")
+    val tilt_1 = find("agility_pyramid_tilt_1")
+    val tilt_2 = find("agility_pyramid_tilt_2")
+    val tilt_3 = find("agility_pyramid_tilt_3")
+    val tilt_4 = find("agility_pyramid_tilt_4")
+    val tilt_5 = find("agility_pyramid_tilt_5")
+}
+
+internal object PyramidTimers : TimerReferences() {
+    /** Custom timer (65509, skilling range): stone blocks and moving blocks, every tick on the pyramid. */
+    val tick = find("agility_pyramid_tick")
 }

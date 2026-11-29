@@ -2,11 +2,14 @@ package org.rsmod.content.skills.agility.pyramid
 
 import jakarta.inject.Inject
 import kotlin.math.abs
+import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.baseAgilityLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
@@ -14,15 +17,22 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.agility.AgilityTrace
 import org.rsmod.content.skills.agility.agilityCross
 import org.rsmod.content.skills.agility.agilityLand
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.seq.SeqType
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -37,7 +47,13 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - The climbing rocks at the top give the pyramid top and the completion bonus (300 + 8 per
  *   level, max 1,000) once per lap; the doorway returns to the base and resets the top.
  * - Simon Templeton buys pyramid tops for 10,000 coins each.
- * Not yet: the rolling stone blocks and moving pyramid blocks (walk-on hazards), desert heat.
+ * - Stone blocks ([TiltingFloor], Wiki 12 xp): walking the course onto one rolls it; the player is
+ *   thrown over (fail rules as the ledges) or drops a level for 6. Walking onto one backwards always
+ *   drops the player, for 1.
+ * - Moving pyramid blocks ([PyramidBlock], Wiki): a 15-tick cycle, sliding over the walkway for 5
+ *   ticks; anyone there is pushed down a level for 8. No Agility level avoids them.
+ * Both run off a per-tick soft timer while the player is on the pyramid ([PyramidTimers.tick]).
+ * Not yet: desert heat; walking into an extended block does not pause the walk (Wiki: it does).
  */
 class Pyramid
 @Inject
@@ -46,7 +62,13 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val launcher: ProtectedAccessLauncher,
+    private val npcRepo: NpcRepository,
+    private val clock: MapClock,
 ) : PluginScript() {
+    /** Last map cycle each moving block was animated (dedupes several players on one level). */
+    private val blockAnimated = IntArray(PyramidHazards.blocks.size) { -1 }
+
     private val obstacles by lazy {
         PyramidData.obstacles.associateBy { PyramidLocs.byName.getValue(it.loc).id to it.tile }
     }
@@ -64,7 +86,116 @@ constructor(
         bindLoc(PyramidLocs.door) { leave() }
         bindLoc(PyramidLocs.door_mirror) { leave() }
         if (!isNpcOpBound(PyramidNpcs.simon, 1)) onOpNpc1(PyramidNpcs.simon) { simon(it.npc) }
+        // The blocks slide out of the wall from their spawn tile; the Wiki wander square (r=3) would
+        // walk them along the walkway.
+        NpcWanderRules.holdInPlace(PyramidNpcs.block_north.id)
+        NpcWanderRules.holdInPlace(PyramidNpcs.block_east.id)
+        onPlayerSoftTimer(PyramidTimers.tick) { tick(player) }
+        onPlayerLogin { if (PyramidTuning.inPyramid(player.coords)) startHazards(player) }
     }
+
+    private fun startHazards(player: Player) {
+        player.softTimer(PyramidTimers.tick, 1)
+    }
+
+    /* Walk-on hazards (per tick while on the pyramid) */
+
+    private fun tick(player: Player) {
+        val here = player.coords
+        if (!PyramidTuning.inPyramid(here)) {
+            player.clearSoftTimer(PyramidTimers.tick)
+            return
+        }
+        val cycle = clock.cycle
+        animateBlocks(here, cycle)
+        if (player.isDelayed || player.isAccessProtected) return
+        val floor = PyramidHazards.floors.firstOrNull { it.contains(here) }
+        if (floor != null) {
+            val forward = floor.isNearHalf(here)
+            launcher.launch(player) { tilt(floor, forward) }
+            return
+        }
+        if (PyramidBlockClock.frozen) return
+        val block = PyramidHazards.blocks.firstOrNull { it.inZone(here) && it.obstructing(cycle) } ?: return
+        launcher.launch(player) { pushed(block) }
+    }
+
+    private fun animateBlocks(here: CoordGrid, cycle: Int) {
+        if (PyramidBlockClock.frozen) return
+        for ((i, block) in PyramidHazards.blocks.withIndex()) {
+            if (block.npcTile.level != here.level || block.npcTile.chebyshevDistance(here) > BLOCK_VIEW) continue
+            if (block.phase(cycle) != 0 || blockAnimated[i] == cycle) continue
+            blockAnimated[i] = cycle
+            val type = if (block.north) PyramidNpcs.block_north else PyramidNpcs.block_east
+            val seq = if (block.north) PyramidSeqs.block_push_1 else PyramidSeqs.block_push_2
+            npcRepo.findAll(block.npcTile).filter { it.type.isType(type) }.forEach { it.anim(seq) }
+        }
+    }
+
+    private suspend fun ProtectedAccess.tilt(floor: TiltingFloor, forward: Boolean) {
+        val varbit = tiltVarBit(floor.index)
+        VarPlayerIntMapSetter.set(player, varbit, 1)
+        try {
+            if (!forward) {
+                fallOff(PyramidSeqs.tilt_fall, TILT_FALL_ANIM, PyramidTuning.TILT_BACKWARDS_DAMAGE, TILT_FALL_MES)
+                return
+            }
+            if (fails(FailClass.Cross)) {
+                fallOff(PyramidSeqs.tilt_fall, TILT_FALL_ANIM, PyramidTuning.TILT_FAIL_DAMAGE, TILT_FALL_MES)
+                return
+            }
+            val from = player.coords
+            val end = land(floor.landing(from))
+            AgilityTrace.report(player, AgilityTrace.Event.Anim(TILT_ANIM))
+            try {
+                val cycles = PyramidTuning.TILT_THROW_TICKS * CLIENT_CYCLES_PER_TICK
+                AgilityTrace.report(player, AgilityTrace.Event.ExactMove(from, end, cycles))
+                exactMove(from, end, 0, cycles, faceDirection(floor.forward))
+                delay(PyramidTuning.TILT_THROW_TICKS)
+            } finally {
+                agilityLand(end)
+            }
+            statAdvance(stats.agility, PyramidTuning.TILT_XP * xpMods.get(player, stats.agility))
+        } finally {
+            VarPlayerIntMapSetter.set(player, varbit, 0)
+        }
+    }
+
+    private suspend fun ProtectedAccess.pushed(block: PyramidBlock) {
+        val seq = if (block.north) PyramidSeqs.block_push_1 else PyramidSeqs.block_push_2
+        val name = if (block.north) "agility_pyramid_block_push_1" else "agility_pyramid_block_push_2"
+        fallOff(seq, name, PyramidTuning.BLOCK_DAMAGE, "The pyramid block pushes you off the level!")
+    }
+
+    /** Anim, then down a level and outwards ([fallTile]), then the hit. */
+    private suspend fun ProtectedAccess.fallOff(seq: SeqType, name: String, damage: Int, message: String) {
+        AgilityTrace.report(player, AgilityTrace.Event.Anim(name))
+        try {
+            anim(seq)
+            delay(2)
+        } finally {
+            agilityLand(fallTile(player.coords))
+        }
+        queueHit(1, HitType.Typeless, damage)
+        mes(message)
+    }
+
+    private fun tiltVarBit(index: Int): VarBitType =
+        when (index) {
+            1 -> PyramidVarBits.tilt_1
+            2 -> PyramidVarBits.tilt_2
+            3 -> PyramidVarBits.tilt_3
+            4 -> PyramidVarBits.tilt_4
+            else -> PyramidVarBits.tilt_5
+        }
+
+    private fun faceDirection(dir: PyramidDir): Int =
+        when (dir) {
+            PyramidDir.North -> Constants.em_face_north
+            PyramidDir.South -> Constants.em_face_south
+            PyramidDir.East -> Constants.em_face_east
+            PyramidDir.West -> Constants.em_face_west
+        }
 
     /** Binds the loc's first non-Examine op, unless another script owns it. */
     private fun ScriptContext.bindLoc(type: LocType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -78,6 +209,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placed(loc: BoundLocInfo) {
+        startHazards(player)
         val key = loc.id to loc.coords
         val step = stairs[key]
         if (step != null) {
@@ -243,5 +375,12 @@ constructor(
         const val NEAR_DISTANCE = 3
         const val FAIL_ROLL = 10_000
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+        const val CLIENT_CYCLES_PER_TICK = 30
+        /** Blocks animate for players on their level within this many tiles. */
+        const val BLOCK_VIEW = 16
+        /** Trace name of a stone block throw (the loc's own tilt anim; the player has none). */
+        const val TILT_ANIM = "agility_pyramid_tilting_floor"
+        const val TILT_FALL_ANIM = "agility_pyramid_tilt_fall"
+        const val TILT_FALL_MES = "The stone block rolls under you and you fall to the level below."
     }
 }
