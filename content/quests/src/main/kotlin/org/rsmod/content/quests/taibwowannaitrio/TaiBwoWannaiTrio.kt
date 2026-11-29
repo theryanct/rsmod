@@ -45,7 +45,6 @@ import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -121,8 +120,7 @@ constructor(
         bindNpcItems()
         bindCrafting()
         bindHeat()
-        // Guarded (bounced at boot, batch 61: another script already binds zqclimbingrocks op1).
-        bindLocLabel(TbwtLocs.rock_slide, "Climb") { climbRocks(it) }
+        // The Cairn Isle rock slide (zqclimbingrocks) is Shilo Village's ShiloDungeons climb.
         bindLocLabel(TbwtLocs.bamboo_door, "Open") { openHut(it) }
         OpInterceptors.register(KarambwanSpots())
         CookingOverrides.register { player, raw ->
@@ -1012,18 +1010,6 @@ constructor(
 
     /* Locs */
 
-    private fun ProtectedAccess.climbRocks(loc: BoundLocInfo) {
-        if (stat(stats.agility) < AGILITY_ROCKS) {
-            mes("You need an Agility level of $AGILITY_ROCKS to climb these rocks.") // Authored (not Wiki).
-            return
-        }
-        // The slide spans x 2792-2794 (Cairn Isle to the west); land on the far side (Ryan-test).
-        val east = player.coords.x >= ROCKS_EAST_FACE
-        val dest = CoordGrid(if (east) ROCKS_WEST_LANDING else ROCKS_EAST_LANDING, loc.coords.z, 0)
-        mes("You climb across the rocks.") // Authored (not Wiki).
-        telejump(dest)
-    }
-
     private suspend fun ProtectedAccess.openHut(door: BoundLocInfo) {
         if (!player.isQuestComplete(TAI_BWO_WANNAI_TRIO)) {
             section(null, "Attempting to enter any of the brother's huts in Tai Bwo Wannai Village")
@@ -1100,12 +1086,6 @@ constructor(
         private const val POISON_KARAMBWAN_XP = 80.0
         private const val FIREMAKING_BONES = 30
         private const val COOKING_MARINATE = 30
-        private const val AGILITY_ROCKS = 15
-
-        /** Authored tiles (Ryan-test): the rock slide's faces at x 2792 / 2794. */
-        private const val ROCKS_EAST_FACE = 2794
-        private const val ROCKS_WEST_LANDING = 2791
-        private const val ROCKS_EAST_LANDING = 2795
 
         private const val HUNT_ACTION = "Tamayu attempts to defeat the Shaikahan with his bronze spear..."
         private val TELL_MORE_PREFIX = "A source of indescribable evil."
@@ -1169,8 +1149,6 @@ internal object TbwtNpcs : NpcReferences() {
 }
 
 internal object TbwtLocs : LocReferences() {
-    /** Cairn Isle rock slide (2792 / 2794, 2978-2980). */
-    val rock_slide = find("zqclimbingrocks")
     val bamboo_door = find("tbwt_bamboo_door")
 }
 
