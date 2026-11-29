@@ -10,31 +10,49 @@ internal object WoodcuttingAxes : ObjEditor() {
     init {
         edit(objs.bronze_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_bronze_axe
         }
 
         edit(objs.iron_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_iron_axe
         }
 
         edit(objs.steel_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_steel_axe
         }
 
         edit(objs.black_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_black_axe
         }
 
         edit(objs.mithril_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_mithril_axe
         }
 
         edit(objs.adamant_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_adamant_axe
         }
 
@@ -46,6 +64,9 @@ internal object WoodcuttingAxes : ObjEditor() {
 
         edit(objs.rune_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_rune_axe
         }
 
@@ -56,6 +77,9 @@ internal object WoodcuttingAxes : ObjEditor() {
 
         edit(objs.dragon_axe) {
             contentGroup = content.woodcutting_axe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.skill_anim] = seqs.human_woodcutting_dragon_axe
         }
 

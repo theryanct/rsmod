@@ -136,6 +136,9 @@ internal object MiningPickaxes : ObjEditor() {
     private fun pickaxe(type: ObjType, level: Int, anim: SeqType, ticks: Int) {
         edit(type) {
             contentGroup = mining_content.pickaxe
+            // Full cache iop list plus the tool belt's "Belt" (ui ToolBeltScript binds it).
+            iop2 = "Wield"
+            iop3 = "Belt"
             param[params.levelrequire] = level
             param[params.skill_anim] = anim
             param[mining_params.pickaxe_ticks] = ticks
