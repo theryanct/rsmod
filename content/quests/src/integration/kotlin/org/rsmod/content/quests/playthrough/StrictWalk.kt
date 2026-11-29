@@ -314,9 +314,12 @@ internal class StrictWalker(
         }
         settle()
         val after = player.coords
-        val moved = after.level != before.level || after.chebyshevDistance(before) > 2
+        // Short transports (stiles, fences, levers) move one or two tiles: arriving at the edge's
+        // destination counts, as does any level change or a longer move.
+        val arrived = after != before && after.level == edge.dest.level && after.chebyshevDistance(edge.dest) <= 2
+        val moved = arrived || after.level != before.level || after.chebyshevDistance(before) > 2
         if (!moved) {
-            fail("[TRANSPORT_BROKEN] ${edge.desc}: the real op did nothing (player still at $after)")
+            fail("[TRANSPORT_BROKEN] ${edge.desc}: the real op did nothing (player at $before before, $after after)")
         }
         if (after.level != edge.dest.level || after.chebyshevDistance(edge.dest) > EDGE_RADIUS) {
             log("WARN transport ${edge.desc} landed at $after, not near ${edge.dest}")
