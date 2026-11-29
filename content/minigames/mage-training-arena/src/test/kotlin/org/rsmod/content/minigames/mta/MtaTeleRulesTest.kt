@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.content.minigames.mta.MtaTeleDir
+import org.rsmod.content.minigames.mta.MtaTeleRules
 import org.rsmod.map.CoordGrid
 
 /** The Telekinetic Theatre's maze table against the Wiki (cast counts, pads, the reward rule). */
 class MtaTeleRulesTest {
     @Test
-    fun `every start solves in the Wiki's casts`() {
+    fun `every start solves in the wiki cast counts`() {
         val casts = MtaTeleRules.MAZES.map { MtaTeleRules.fewestCasts(it) }
         // Mage Training Arena/Telekinetic Theatre: "Solutions" lists 7, 7, 7, 8, 8, 8, 9, 9, 10, 10.
         assertEquals(listOf(7, 7, 7, 8, 8, 8, 9, 9, 10, 10), casts.map { it ?: -1 }.sorted())

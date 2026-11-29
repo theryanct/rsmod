@@ -22,6 +22,7 @@ import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.minigames.mta.MtaTelekineticScript
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
