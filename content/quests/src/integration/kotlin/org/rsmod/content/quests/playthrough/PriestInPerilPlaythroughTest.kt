@@ -159,6 +159,8 @@ class PriestInPerilPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectHeard("It is taking all of my willpower to hold that barrier in place.")
+                // Still on the mausoleum side.
+                expectNear(BARRIER_NORTH, radius = 1, walkable = true)
                 give("cert_blankrune", 50)
                 talk("priestperiltrappedmonk2", at = DREZEL_MAUSOLEUM)
                 expectHeard("How is that supposed to help me?")
@@ -254,7 +256,22 @@ class PriestInPerilPlaythroughTest {
         expectComplete()
         expectNotCarrying("blankrune_high")
         expectCarrying("dagger_wolfbane")
+        crossBarrier()
+    }
+
+    /**
+     * Into Morytania and back (Ryan, live: Pass-through did nothing after the quest): the holy
+     * barrier comes out by the Salve bridge, the east trapdoor leads back down to the corridor
+     * north of the barrier. Both landings are checked against the real map's collision.
+     */
+    private fun PlaythroughBuilder.crossBarrier() {
         locOp("pip_underground_wall_side_withportal", "Pass-through", near = BARRIER, radius = 2)
+        expectNear(BARRIER_EXIT, radius = 0, walkable = true)
+        locOp("pipeastsidetrapdoor", "Open", near = EAST_TRAPDOOR, radius = 1)
+        locOp("pipeastsidetrapdoor_open", "Climb-down", near = EAST_TRAPDOOR, radius = 1)
+        expectNear(BARRIER_NORTH, radius = 0, walkable = true)
+        locOp("pip_underground_wall_side_withportal", "Pass-through", near = BARRIER, radius = 2)
+        expectNear(BARRIER_EXIT, radius = 0, walkable = true)
     }
 
     private companion object {
@@ -280,5 +297,10 @@ class PriestInPerilPlaythroughTest {
         val DREZEL_GATE = CoordGrid(3431, 9897, 0)
         val DREZEL_MAUSOLEUM = coords("0_53_154_48_39")
         val BARRIER = CoordGrid(3440, 9886, 0)
+        /** The mausoleum corridor tile north of the barrier, where the east trapdoor lands. */
+        val BARRIER_NORTH = CoordGrid(3440, 9887, 0)
+        /** Where the barrier comes out: by the east trapdoor, at the west end of the Salve bridge. */
+        val BARRIER_EXIT = CoordGrid(3423, 3485, 0)
+        val EAST_TRAPDOOR = CoordGrid(3422, 3485, 0)
     }
 }

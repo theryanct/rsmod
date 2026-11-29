@@ -636,6 +636,10 @@ class PlaythroughRunner(
                 at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
                 at.z in step.coords.z - step.radius..step.coords.z + step.radius
         if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
+        if (!step.walkable) return
+        val real = realCollision ?: fail("no real collision loaded to check $at is walkable")
+        if (!real.isZoneAllocated(at.x, at.z, at.level)) fail("the real map has no collision at $at")
+        if (!walkable(real, at)) fail("landed on $at, which the real map blocks (wall or loc)")
     }
 
     /* Relog */
