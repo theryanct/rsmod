@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.content.travel.ships)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)

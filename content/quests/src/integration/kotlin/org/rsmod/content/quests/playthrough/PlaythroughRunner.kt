@@ -1,17 +1,20 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -97,10 +100,18 @@ class PlaythroughRunner(
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
             is PlaythroughStep.HeldOp -> heldOp(step)
+            is PlaythroughStep.UseOnEachLoc -> useOnEachLoc(step)
+            is PlaythroughStep.LocOpUntil -> locOpUntil(step)
             is PlaythroughStep.Kill -> kill(step)
+            is PlaythroughStep.NpcKilled -> npcKilled(step)
+            is PlaythroughStep.IfButton -> ifButton(step)
+            is PlaythroughStep.Unequip -> unequip(step)
+            is PlaythroughStep.SetQuestState -> player.setQuestState(step.quest, step.state)
+            is PlaythroughStep.SetLevel -> setLevel(step)
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
+            is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
         }
     }
 
@@ -143,12 +154,25 @@ class PlaythroughRunner(
         }
     }
 
+    private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
+        val type = objType(step.obj)
+        val held = player.inv.count(type)
+        if (held > 0) fail("expected no ${step.obj}, carrying $held; ${invSummary()}")
+    }
+
+    private fun setLevel(step: PlaythroughStep.SetLevel) {
+        with(scope) {
+            player.setBaseLevel(step.stat, step.level)
+            player.setCurrentLevel(step.stat, step.level)
+        }
+    }
+
     /* Actions */
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val npc = npcFor(step.npc, step.at)
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
-        val slot = shown.op.indexOfFirst { it.equals(step.op, ignoreCase = true) } + 1
+        val slot = opSlot(shown.op.toList(), step.op)
         if (slot !in 1..5) {
             fail(
                 "${describe(npc)} has no '${step.op}' op (ops=${shown.op.toList()}); " +
@@ -166,7 +190,7 @@ class PlaythroughRunner(
                 else -> player.opNpc5(npc)
             }
         }
-        drive(step.options, step.expectDialogue) { diagnosis }
+        drive(step.options, step.expectDialogue, step.interrupt) { diagnosis }
     }
 
     private fun locOp(step: PlaythroughStep.LocOp) {
@@ -174,7 +198,7 @@ class PlaythroughRunner(
         val type = scope.locTypes[loc]
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
         val shownType = if (shown != null) scope.locTypes[shown] else type
-        val slot = shownType.op.indexOfFirst { it.equals(step.op, ignoreCase = true) } + 1
+        val slot = opSlot(shownType.op.toList(), step.op)
         if (slot !in 1..5) {
             fail(
                 "loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no " +
@@ -206,14 +230,38 @@ class PlaythroughRunner(
             deps.npcTInteractions.hasOpTrigger(player, npc, components.inv_items, slot, type)
         beginAction()
         deps.npcTInteractions.interact(player, npc, components.inv_items, slot, type)
-        drive(step.options, step.expectDialogue) {
+        drive(step.options, step.expectDialogue, step.interrupt) {
             "${describe(npc)}: OpU trigger for ${step.obj} bound=$hasTrigger"
         }
     }
 
     private fun useOnLoc(step: PlaythroughStep.UseOnLoc) {
         val loc = locFor(step.loc, step.near, step.radius)
-        val (objType, slot) = heldSlot(step.obj)
+        useOn(loc, step.obj, step.options, step.expectDialogue, step.interrupt)
+    }
+
+    private fun useOnEachLoc(step: PlaythroughStep.UseOnEachLoc) {
+        val locs = allLocsFor(step.loc, step.near, step.radius)
+        if (locs.size < step.expected) {
+            fail(
+                "found ${locs.size} '${step.loc}' within ${step.radius} of ${step.near}, " +
+                    "expected at least ${step.expected}"
+            )
+        }
+        for (loc in locs) {
+            log("step $stepIndex each", "use ${step.obj} on ${step.loc} at ${loc.coords}")
+            useOn(loc, step.obj, emptyList(), expectDialogue = false, interrupt = null)
+        }
+    }
+
+    private fun useOn(
+        loc: BoundLocInfo,
+        obj: String,
+        options: List<String>,
+        expectDialogue: Boolean,
+        interrupt: Interrupt?,
+    ) {
+        val (objType, slot) = heldSlot(obj)
         val type = scope.locTypes[loc]
         val hasTrigger =
             deps.locTInteractions.hasOpTrigger(
@@ -227,9 +275,34 @@ class PlaythroughRunner(
         approach(loc.coords, loc.width, loc.length)
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
-        drive(step.options, step.expectDialogue) {
+        drive(options, expectDialogue, interrupt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: OpU trigger for " +
-                "${step.obj} bound=$hasTrigger"
+                "$obj bound=$hasTrigger"
+        }
+    }
+
+    private fun locOpUntil(step: PlaythroughStep.LocOpUntil) {
+        val type = objType(step.obj)
+        val attempt =
+            PlaythroughStep.LocOp(
+                step.loc,
+                step.op,
+                step.near,
+                step.radius,
+                emptyList(),
+                expectDialogue = false,
+            )
+        for (tries in 1..step.attempts) {
+            if (player.inv.count(type) == step.count) return
+            log("step $stepIndex attempt", "$tries")
+            locOp(attempt)
+        }
+        val held = player.inv.count(type)
+        if (held != step.count) {
+            fail(
+                "still carrying $held x ${step.obj} (want ${step.count}) after " +
+                    "${step.attempts} attempts; ${invSummary()}"
+            )
         }
     }
 
@@ -281,16 +354,60 @@ class PlaythroughRunner(
         )
     }
 
+    private fun npcKilled(step: PlaythroughStep.NpcKilled) {
+        val npc = npcFor(step.npc, step.at)
+        beginAction()
+        scope.eventBus.publish(NpcKilledEvent(npc, player))
+        drive(emptyList(), expectDialogue = false, interrupt = null) { "kill of ${describe(npc)}" }
+    }
+
+    /** An interface click, as the client sends it; the open modal is left open for it. */
+    private fun ifButton(step: PlaythroughStep.IfButton) {
+        val packed = PlaythroughNames.component(step.component)
+        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        val message =
+            If3Button(
+                CombinedId(packed ushr 16, packed and 0xFFFF),
+                -1,
+                obj = -1,
+                op = 1,
+            )
+        scope.client.queue(deps.if3Button, message)
+        drive(emptyList(), expectDialogue = false, interrupt = null) { "click ${step.component}" }
+    }
+
+    private fun unequip(step: PlaythroughStep.Unequip) {
+        val type = objType(step.obj)
+        val slot =
+            player.worn.indices.firstOrNull { player.worn[it]?.id == type.id }
+                ?: fail("not wearing ${step.obj}")
+        closeIdleModal()
+        launch { wornUnequip(slot) }
+        scope.advance()
+        if (player.inv.count(type) == 0) fail("${step.obj} did not come off; ${invSummary()}")
+    }
+
     /* Dialogue driver */
 
     /**
      * Advances one tick at a time (outgoing messages only live for one tick), continuing each
      * dialogue page and answering each menu with the next of [options], until the player is idle.
+     * With [interrupt], the dialogue is closed (as a client close does) once every option is
+     * picked: after that many more pages, or at the first box.
      */
-    private fun drive(options: List<String>, expectDialogue: Boolean, diagnosis: () -> String) {
+    private fun drive(
+        options: List<String>,
+        expectDialogue: Boolean,
+        interrupt: Interrupt? = null,
+        diagnosis: () -> String,
+    ) {
         val pending = ArrayDeque(options)
         val seen = ArrayList<String>()
         var sawDialogue = false
+        var pagesAfterOptions = 0
+        var interrupted = false
         var labels: List<String>? = null
         var idleTicks = 0
         var stuckTicks = 0
@@ -326,7 +443,22 @@ class PlaythroughRunner(
                         "last lines: ${seen.takeLast(LINES_SHOWN)}"
                 )
             }
+            if (interrupt != null && !interrupted && pending.isEmpty()) {
+                val close =
+                    when (interrupt) {
+                        is Interrupt.AfterPages -> pagesAfterOptions >= interrupt.pages
+                        is Interrupt.AtBox -> dialogue.name in BOX_DIALOGUES
+                    }
+                if (close) {
+                    log("step $stepIndex interrupt", "closing '${dialogue.name}'")
+                    with(scope) { player.ifClose() }
+                    interrupted = true
+                    stuckTicks = 0
+                    continue
+                }
+            }
             if (!dialogue.menu) {
+                if (pending.isEmpty()) pagesAfterOptions++
                 resume(dialogue.button, dialogue.sub)
                 continue
             }
@@ -358,6 +490,12 @@ class PlaythroughRunner(
         }
         if (pending.isNotEmpty()) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
+        }
+        if (interrupt != null && !interrupted) {
+            fail(
+                "the dialogue ended before it could be closed (${interrupt.desc}, " +
+                    "$pagesAfterOptions page(s) after the options)"
+            )
         }
     }
 
@@ -462,6 +600,38 @@ class PlaythroughRunner(
         )
         return scope.placeMapLoc(near, locType(id))
     }
+
+    /**
+     * Every [name] loc within [radius] of [near], closest first: the test world's, then the real
+     * map's (copied into the test world). None is placed when the map has none.
+     */
+    private fun allLocsFor(name: String, near: CoordGrid, radius: Int): List<BoundLocInfo> {
+        val id = PlaythroughNames.loc(name)
+        val zones = zonesAround(near, radius).toList()
+        val local = within(near, radius, id, zones.asSequence().flatMap { scope.findLocs(it) })
+        val found = local.map { BoundLocInfo(it, scope.locTypes[it]) }.toMutableList()
+        val taken = local.map { it.coords }.toHashSet()
+        val registry = mapLocs
+        if (registry != null) {
+            val inMap = zones.asSequence().flatMap { registry.findAll(ZoneKey.from(it)) }
+            for (loc in within(near, radius, id, inMap)) {
+                if (!taken.add(loc.coords)) continue
+                found += scope.placeMapLoc(loc.coords, locType(loc.id), loc.shape, loc.angle)
+            }
+        }
+        return found.sortedBy { it.coords.chebyshevDistance(near) }
+    }
+
+    private fun within(
+        near: CoordGrid,
+        radius: Int,
+        id: Int,
+        locs: Sequence<LocInfo>,
+    ): List<LocInfo> =
+        locs
+            .filter { it.coords.level == near.level && it.coords.chebyshevDistance(near) <= radius }
+            .filter { matches(it.id, id) }
+            .toList()
 
     private fun closest(
         near: CoordGrid,
@@ -575,6 +745,15 @@ class PlaythroughRunner(
     private fun locType(id: Int): UnpackedLocType =
         scope.locTypes.types[id] ?: fail("no loc type $id")
 
+    /** The 1-based op slot labelled [label] (`"A|B"`: the first label present), or 0. */
+    private fun opSlot(ops: List<String?>, label: String): Int {
+        for (alternative in label.split('|')) {
+            val index = ops.indexOfFirst { it.equals(alternative, ignoreCase = true) }
+            if (index >= 0) return index + 1
+        }
+        return 0
+    }
+
     private fun interactionOp(slot: Int): InteractionOp =
         when (slot) {
             1 -> InteractionOp.Op1
@@ -605,6 +784,7 @@ class PlaythroughRunner(
         val STAGING = CoordGrid(0, 50, 50, 34, 31)
 
         const val CHATBOX_MULTI_SCRIPT = 58
+        val BOX_DIALOGUES = setOf("messagebox", "objectbox", "objectbox_double")
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5

@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -44,6 +45,29 @@ fun coords(text: String): CoordGrid {
     return CoordGrid(parts[0], parts[1], parts[2], parts[3], parts[4])
 }
 
+/**
+ * Closes a step's dialogue part-way (as a client close or walking off does: the script's dialogue
+ * is cancelled), once every option the step lists has been picked. For "close at a hand-in, then
+ * talk again" checks: the item must not be lost and the quest must not stall.
+ */
+sealed class Interrupt {
+    abstract val desc: String
+
+    /** Closes after [pages] more pages (0: on the first page after the last listed option). */
+    class AfterPages(val pages: Int) : Interrupt() {
+        override val desc: String
+            get() = "closing after $pages page(s)"
+    }
+
+    /** Closes on the first message / object box (item hand-ins are boxes). */
+    object AtBox : Interrupt() {
+        override val desc: String
+            get() = "closing at the box"
+    }
+}
+
+private fun Interrupt?.suffix(): String = if (this == null) "" else " (${this.desc})"
+
 sealed class PlaythroughStep {
     abstract val desc: String
 
@@ -53,19 +77,23 @@ sealed class PlaythroughStep {
             get() = "give $count x $obj"
     }
 
-    /** Clicks the npc op labelled [op] (e.g. "Talk-to") on [npc]. */
+    /** Clicks the npc op labelled [op] (e.g. "Talk-to"; `"A|B"` tries each label) on [npc]. */
     class NpcOp(
         val npc: String,
         val op: String,
         val at: CoordGrid?,
         val options: List<String>,
         val expectDialogue: Boolean,
+        val interrupt: Interrupt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $npc"
+            get() = "$op $npc${interrupt.suffix()}"
     }
 
-    /** Clicks the loc op labelled [op] on the [loc] found within [radius] tiles of [near]. */
+    /**
+     * Clicks the loc op labelled [op] (`"A|B"` tries each label) on the [loc] found within [radius]
+     * tiles of [near].
+     */
     class LocOp(
         val loc: String,
         val op: String,
@@ -85,9 +113,10 @@ sealed class PlaythroughStep {
         val at: CoordGrid?,
         val options: List<String>,
         val expectDialogue: Boolean,
+        val interrupt: Interrupt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "use $obj on $npc"
+            get() = "use $obj on $npc${interrupt.suffix()}"
     }
 
     /** Uses inventory [obj] on the [loc] found within [radius] tiles of [near]. */
@@ -98,9 +127,43 @@ sealed class PlaythroughStep {
         val radius: Int,
         val options: List<String>,
         val expectDialogue: Boolean,
+        val interrupt: Interrupt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "use $obj on $loc"
+            get() = "use $obj on $loc${interrupt.suffix()}"
+    }
+
+    /**
+     * Uses inventory [obj] on every [loc] within [radius] of [near] (closest first), e.g. a rune on
+     * each of a room's pillars; fails if fewer than [expected] are found.
+     */
+    class UseOnEachLoc(
+        val obj: String,
+        val loc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val expected: Int,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "use $obj on each $loc"
+    }
+
+    /**
+     * Repeats a loc op (at most [attempts] times) until the inventory holds exactly [count] of
+     * [obj]: for searches and repairs that succeed at random (Gertrude's kitten crates, Dwarf
+     * Cannon's railings).
+     */
+    class LocOpUntil(
+        val loc: String,
+        val op: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val obj: String,
+        val count: Int,
+        val attempts: Int,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $loc until carrying $count x $obj"
     }
 
     /** Uses inventory [obj] on inventory [target]. */
@@ -131,6 +194,39 @@ sealed class PlaythroughStep {
             get() = "kill $npc"
     }
 
+    /**
+     * Spawns [npc] and publishes its `NpcKilledEvent` with the player as the hero (combat is not
+     * under test), then drives any dialogue the quest opens for the kill.
+     */
+    class NpcKilled(val npc: String, val at: CoordGrid?) : PlaythroughStep() {
+        override val desc: String
+            get() = "$npc killed"
+    }
+
+    /** Clicks button [component] (`interface:component` sym name) on the open modal interface. */
+    class IfButton(val component: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "click $component"
+    }
+
+    /** Takes worn [obj] off into the inventory. */
+    class Unequip(val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "unequip $obj"
+    }
+
+    /** Setup: sets [quest]'s varp/varbit (a prerequisite, or a stage the runner can't drive). */
+    class SetQuestState(val quest: QuestDef, val state: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set ${quest.name} state $state"
+    }
+
+    /** Setup: sets [stat]'s base and current level (a stat prerequisite). */
+    class SetLevel(val stat: StatType, val level: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set a stat to level $level"
+    }
+
     class ExpectState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
@@ -144,6 +240,11 @@ sealed class PlaythroughStep {
     class ExpectCarrying(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect carrying $count x $obj"
+    }
+
+    class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect not carrying $obj"
     }
 }
 
@@ -162,9 +263,17 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Give(obj, count)
     }
 
-    /** "Talk-to" [npc]: spawned at [at] (its world spawn), or next to the player if null. */
-    fun talk(npc: String, options: List<String> = emptyList(), at: CoordGrid? = null) {
-        npcOp(npc, "Talk-to", options, at, expectDialogue = true)
+    /**
+     * "Talk-to" [npc]: spawned at [at] (its world spawn), or next to the player if null. With
+     * [interrupt], the dialogue is closed part-way once every option is picked.
+     */
+    fun talk(
+        npc: String,
+        options: List<String> = emptyList(),
+        at: CoordGrid? = null,
+        interrupt: Interrupt? = null,
+    ) {
+        npcOp(npc, "Talk-to", options, at, expectDialogue = true, interrupt = interrupt)
     }
 
     fun npcOp(
@@ -173,8 +282,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         at: CoordGrid? = null,
         expectDialogue: Boolean = true,
+        interrupt: Interrupt? = null,
     ) {
-        steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue)
+        steps += PlaythroughStep.NpcOp(npc, op, at, options, expectDialogue, interrupt)
     }
 
     fun locOp(
@@ -194,8 +304,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         at: CoordGrid? = null,
         expectDialogue: Boolean = true,
+        interrupt: Interrupt? = null,
     ) {
-        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue)
+        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue, interrupt)
     }
 
     fun useOnLoc(
@@ -205,8 +316,32 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
+        interrupt: Interrupt? = null,
     ) {
-        steps += PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue)
+        steps +=
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, interrupt)
+    }
+
+    fun useOnEachLoc(
+        obj: String,
+        loc: String,
+        near: CoordGrid,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        expected: Int = 1,
+    ) {
+        steps += PlaythroughStep.UseOnEachLoc(obj, loc, near, radius, expected)
+    }
+
+    fun locOpUntil(
+        loc: String,
+        op: String,
+        near: CoordGrid,
+        obj: String,
+        count: Int,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        attempts: Int = DEFAULT_ATTEMPTS,
+    ) {
+        steps += PlaythroughStep.LocOpUntil(loc, op, near, radius, obj, count, attempts)
     }
 
     fun useOnHeld(
@@ -236,6 +371,30 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Kill(npc, at)
     }
 
+    fun npcKilled(npc: String, at: CoordGrid? = null) {
+        steps += PlaythroughStep.NpcKilled(npc, at)
+    }
+
+    fun ifButton(component: String) {
+        steps += PlaythroughStep.IfButton(component)
+    }
+
+    fun unequip(obj: String) {
+        steps += PlaythroughStep.Unequip(obj)
+    }
+
+    fun setQuestState(quest: QuestDef, state: Int) {
+        steps += PlaythroughStep.SetQuestState(quest, state)
+    }
+
+    fun setQuestComplete(quest: QuestDef) {
+        steps += PlaythroughStep.SetQuestState(quest, quest.complete)
+    }
+
+    fun setLevel(stat: StatType, level: Int) {
+        steps += PlaythroughStep.SetLevel(stat, level)
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -248,7 +407,13 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ExpectCarrying(obj, count)
     }
 
+    /** Asserts the inventory holds none of [obj] (taken by a hand-in, used up, ...). */
+    fun expectNotCarrying(obj: String) {
+        steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
     private companion object {
         const val DEFAULT_LOC_RADIUS = 8
+        const val DEFAULT_ATTEMPTS = 30
     }
 }
