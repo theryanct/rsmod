@@ -16,9 +16,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The cache is the client cache: hunt mode / hunt range are server-only opcodes, so every npc type
  * loads with `huntMode = null` and the player hunt never runs (Ryan, ~40s combat, walked past
  * level-64 wolves south of Ardougne). Each row becomes a runtime [NpcHuntRules] override:
- * melee -> `cowardly`, ranged/magic -> `ranged`. Both hunt modes skip a player whose combat level
- * is over twice the npc's (outside the Wilderness), the OSRS rule; the aggression tolerance timer
- * is intentionally not modelled. Types with a hand-set hunt mode (an NpcEditor) keep theirs.
+ * melee -> `constant_melee`, ranged/magic -> `constant_ranged`. Both skip a player whose combat
+ * level is over twice the npc's (outside the Wilderness), the OSRS rule, and keep hunting after a
+ * fight (the `cowardly`/`ranged` modes stop for good after their first target: hunt is only reset
+ * on respawn). The aggression tolerance timer is intentionally not modelled. Types with a hand-set
+ * hunt mode (an NpcEditor) keep theirs.
  */
 class WikiAggression @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private val logger = InlineLogger()
@@ -50,8 +52,8 @@ class WikiAggression @Inject constructor(private val npcTypes: NpcTypeList) : Pl
         /** Registers the table's hunt overrides for [types]; returns (applied, skipped). */
         public fun apply(types: Collection<UnpackedNpcType>): Pair<Int, Int> {
             val byName = types.associateBy { it.internalName }
-            val melee = huntmodes.cowardly.id
-            val ranged = huntmodes.ranged.id
+            val melee = huntmodes.constant_melee.id
+            val ranged = huntmodes.constant_ranged.id
             var applied = 0
             var skipped = 0
             for ((name, style) in load()) {
