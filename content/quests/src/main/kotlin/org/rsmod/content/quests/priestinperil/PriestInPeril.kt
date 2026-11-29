@@ -71,9 +71,17 @@ constructor(
     override fun ScriptContext.startup() {
         // A quest entry, not only the default: the default runs only when no quest wants Roald,
         // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
+        // Wanted only where Roald moves the quest (the start, the dead-dog report): five other
+        // quests register Roald and the menu lists four.
         with(QuestTalk) {
-            register(npcTypes, PipNpcs.roald, PRIEST_IN_PERIL, wants = { state < COMPLETE }) { talkRoald(it) }
-            default(npcTypes, PipNpcs.roald) { talkRoald(it) }
+            default(
+                npcTypes,
+                PipNpcs.roald,
+                PRIEST_IN_PERIL,
+                wants = { state == 0 || state == DOG_DEAD || state == TOLD_MONKS },
+            ) {
+                talkRoald(it)
+            }
         }
         for (door in PipLocs.temple_doors) {
             onLocOpLabel(locTypes, door, "Open") { templeDoor(it) }

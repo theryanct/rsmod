@@ -102,9 +102,17 @@ constructor(
             default(npcTypes, ErNpcs.eadgar) {
                 runQuestSection(it, dialogue, "Talking to Eadgar after finishing the quest")
             }
-            default(npcTypes, ErNpcs.burntmeat) { talkBurntmeat(it) }
+            // Tagged: Burntmeat's steps stay offered while My Arm's Big Adventure wants him.
+            default(
+                npcTypes,
+                ErNpcs.burntmeat,
+                EADGARS_RUSE,
+                wants = { state == STARTED || (state == FAKE_MAN && carries(ErObjs.fake_man)) },
+            ) {
+                talkBurntmeat(it)
+            }
             default(npcTypes, ErNpcs.tegid) { talkTegid(it) }
-            default(npcTypes, ErNpcs.pete) { talkPete(it) }
+default(npcTypes, ErNpcs.pete) { talkPete(it) }
         }
 
         onLocOpLabel(locTypes, ErLocs.cave_entrance, "Enter") { telejump(CAVE_INSIDE) }

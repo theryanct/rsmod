@@ -69,7 +69,12 @@ constructor(
         // Veos's Talk-to is shared with Client of Kourend (QuestTalk). His spawned bases have no ops
         // and op events carry the base id, so their Talk-to is forwarded to `veos_visible`.
         with(QuestTalk) {
-            for (veos in XMarksNpcs.veos) default(npcTypes, veos) { talkVeos(it) }
+            // Tagged: the start, clues and casket stay offered while Client of Kourend wants Veos.
+            for (veos in XMarksNpcs.veos) {
+                default(npcTypes, veos, X_MARKS_THE_SPOT, wants = { state < X_MARKS_THE_SPOT.complete }) {
+                    talkVeos(it)
+                }
+            }
             forwardBase(npcTypes, XMarksNpcs.veos_lumbridge, XMarksNpcs.veos.first())
             forwardBase(npcTypes, XMarksNpcs.veos_sarim, XMarksNpcs.veos.first())
         }

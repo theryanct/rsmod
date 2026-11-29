@@ -59,7 +59,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            default(npcTypes, RbNpcs.odd_old_man) { talkOldMan(it) }
+            // Tagged: the start and bone hand-ins stay offered while Rag and Bone Man II wants him.
+            default(npcTypes, RbNpcs.odd_old_man, RAG_AND_BONE_MAN_I, wants = { state < COMPLETE }) {
+                talkOldMan(it)
+            }
             default(npcTypes, RbNpcs.fortunato) { talkFortunato(it) }
         }
         onEvent<NpcKilledEvent> { npcKilled(this) }
