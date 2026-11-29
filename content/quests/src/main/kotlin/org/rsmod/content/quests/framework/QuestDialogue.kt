@@ -367,15 +367,22 @@ public class QuestDialogueRunner(
         return options[index]
     }
 
-    /** `{player}` -> name; "[lad/lass]" -> first word for body type A, second for B. */
+    /**
+     * `{player}` -> name; "[lad/lass]" -> first word for body type A, second for B (with a third
+     * "/" option, the first two are used whatever they say); "[Good stuff, old boy|Good lass]" (Wiki pipe pair, any text) -> the
+     * same split on "|".
+     */
     private fun Dialogue.personalise(text: String): String {
         val first = player.appearance.bodyType == constants.bodytype_a
         return text
             .replace("{player}", player.displayName)
+            .replace(PIPE_PAIR) { if (first) it.groupValues[1] else it.groupValues[2] }
             .replace(GENDERED) {
-                val (a, b) = it.destructured
+                val (a, b, c) = it.destructured
                 when {
-                    (a.lowercase() to b.lowercase()) !in GENDER_PAIRS -> it.value
+                    // A three-way "[Thank you sir/Thank you m'lady/Thank you]" is always the
+                    // Wiki's male/female/neutral form (Ernest the Chicken).
+                    c.isEmpty() && (a.lowercase() to b.lowercase()) !in GENDER_PAIRS -> it.value
                     first -> a
                     else -> b
                 }
@@ -431,4 +438,7 @@ private fun speakerName(speaker: String): String =
 private val SPEAKER_NUMBER = Regex(""" \(\d+\)$""")
 
 /* "[lad/lass]", also "[lad/lass/kid]" (the third, neutral option is dropped). */
-private val GENDERED = Regex("""\[([A-Za-z' ]+)/([A-Za-z' ]+)(?:/[A-Za-z' ]+)?]""")
+/** "[A|B]": a Wiki body-type pair written with a pipe (Slug Menace's Sir Tiffy). */
+private val PIPE_PAIR = Regex("""\[([^\]|/]+)\|([^\]|/]+)]""")
+
+private val GENDERED = Regex("""\[([A-Za-z' ]+)/([A-Za-z' ]+)(?:/([A-Za-z' ]+))?]""")

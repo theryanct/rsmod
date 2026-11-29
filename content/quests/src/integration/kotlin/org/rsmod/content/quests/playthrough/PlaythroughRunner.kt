@@ -80,6 +80,9 @@ class PlaythroughRunner(
     fun run() {
         with(scope) {
             player.clearAllInvs()
+            // A real login sets this; player-owned ground objs need it (Recruitment Drive,
+            // Tourist Trap: "`observerUUID` not set").
+            if (player.observerUUID == null) player.observerUUID = TEST_OBSERVER
             player.teleport(STAGING)
         }
         scope.advance()
@@ -384,6 +387,10 @@ class PlaythroughRunner(
                 4 -> opHeld4(slot)
                 else -> opHeld5(slot)
             }
+        }
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
         }
         drive(step.options, step.expectDialogue) { "held op $op on ${step.obj}" }
     }
@@ -775,7 +782,14 @@ class PlaythroughRunner(
             }
         // A walkable tile across a wall can't use the target ("I can't reach that!": Jorral,
         // Gertrude, the trip hammer): prefer a tile the engine's own reach check accepts.
-        val walkable = ring.filter(::isWalkable).toList()
+        // Never a corner: npcs and most locs can't be used diagonally (Gertrude's CANT-REACH from
+        // (14,16) to (15,17)), and a corner can still pass a rectangle reach check.
+        fun corner(tile: CoordGrid): Boolean {
+            val dx = tile.x - target.x
+            val dz = tile.z - target.z
+            return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
+        }
+        val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
         val dest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
@@ -897,5 +911,6 @@ class PlaythroughRunner(
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
         const val PAUSE_TICKS = 3
+        const val TEST_OBSERVER = 1L
     }
 }

@@ -21,7 +21,7 @@ class XpLampPlaythroughTest {
         runPlaythrough(
             playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, XpLampScript::class) {
                 give("cluequest_lamp")
-                heldOp("cluequest_lamp", "Rub")
+                heldOp("cluequest_lamp", "Rub", settle = false)
                 pauseButton("xpreward:universe", FISHING_SUB)
                 expectNotCarrying("cluequest_lamp")
             }

@@ -19,3 +19,5 @@ speaker	Mysterious Voice 2	Priest in Peril: as above
 7-placeholder	birds_and_wasps.dialogue:[quantity]	Crafting the darts section is not run; dart making is in code
 7-placeholder	garden_of_death.dialogue:[correct translation]	GardenOfDeath.kt builds the translation box itself
 7-placeholder	garden_of_death.dialogue:[the word]	as above
+7-placeholder	creature_of_fenkenstrain.dialogue:[direction]	the Gardener Ghost doesn't follow the player (documented simplification in CreatureOfFenkenstrain), so that section never runs
+7-placeholder	tai_bwo_wannai_trio.dialogue:[other player name]	Lubufu's "Unknown condition" branch (other players he met) is unhooked; never shown on a solo server
