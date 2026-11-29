@@ -198,7 +198,7 @@ class CallFollowerTest {
     }
 
     private fun GameTestScope.dropPet(obj: Int, expectedNpc: Int): Npc {
-        val type = cacheTypes.objs.getValue(obj)
+        val type = objTypes.getValue(obj)
         val before = npcsNear().toSet()
         player.inv[0] = InvObj(type)
         player.withProtectedAccess { opHeld5(0) }
