@@ -22,6 +22,7 @@ dependencies {
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
     integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)

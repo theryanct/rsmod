@@ -7,6 +7,14 @@ import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.inv.HeldUOpScript
+import org.rsmod.api.inv.LocUOpScript
+import org.rsmod.api.inv.NpcUOpScript
+import org.rsmod.api.inv.PlayerUOpScript
+import org.rsmod.api.player.events.interact.LocUDefaultEvents
+import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.NpcUDefaultEvents
+import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
@@ -15,6 +23,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -37,10 +46,16 @@ class PlaythroughFailure(message: String) : AssertionError(message)
  * Plays [playthrough] in a fresh test scope that loads only its scripts (through the real event
  * bus, packet handlers and interaction processor).
  */
+private val INV_U_BRIDGES =
+    listOf(NpcUOpScript::class, LocUOpScript::class, PlayerUOpScript::class, HeldUOpScript::class)
+
 fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     resetQuestTalk()
     val mapLocs = realMapLocs()
-    runInjectedGameTest(PlaythroughDeps::class, null, *playthrough.scripts.toTypedArray()) { deps ->
+    // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
+    // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
+    val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
+    runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughRunner(this, deps, mapLocs, playthrough).run()
     }
 }
@@ -265,11 +280,36 @@ class PlaythroughRunner(
         }
     }
 
+    /**
+     * Whether an OpU script for [obj] is bound to [npc] (its shown type or multinpc variant) by
+     * type or as a type default. Not the inv_items T op: the inv-plugin bridge binds that for
+     * every target, so it would always read true.
+     */
+    private fun npcUBound(npc: Npc, obj: UnpackedObjType): Boolean {
+        val bus = scope.eventBus
+        val multi = deps.npcUInteractions.multiNpc(npc.visType, player.vars)
+        val types = listOfNotNull(npc.visType, multi)
+        return types.any {
+            bus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(it.id, obj.id)) ||
+                bus.contains(NpcUDefaultEvents.OpType::class.java, it.id.toLong())
+        }
+    }
+
+    /** As [npcUBound], for a loc and its multiloc variant. */
+    private fun locUBound(loc: BoundLocInfo, type: UnpackedLocType, obj: UnpackedObjType): Boolean {
+        val bus = scope.eventBus
+        val multi =
+            deps.locUInteractions.multiLoc(loc, type, player.vars)?.let { scope.locTypes[it] }
+        return listOfNotNull(type, multi).any {
+            bus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(it.id, obj.id)) ||
+                bus.contains(LocUDefaultEvents.OpType::class.java, it.id.toLong())
+        }
+    }
+
     private fun useOnNpc(step: PlaythroughStep.UseOnNpc) {
         val npc = npcFor(step.npc, step.at)
         val (type, slot) = heldSlot(step.obj)
-        val hasTrigger =
-            deps.npcTInteractions.hasOpTrigger(player, npc, components.inv_items, slot, type)
+        val hasTrigger = npcUBound(npc, type)
         beginAction()
         deps.npcTInteractions.interact(player, npc, components.inv_items, slot, type)
         drive(step.options, step.expectDialogue) {
@@ -281,15 +321,7 @@ class PlaythroughRunner(
         val loc = locFor(step.loc, step.near, step.radius)
         val (objType, slot) = heldSlot(step.obj)
         val type = scope.locTypes[loc]
-        val hasTrigger =
-            deps.locTInteractions.hasOpTrigger(
-                player,
-                loc,
-                type,
-                objType,
-                components.inv_items,
-                slot,
-            )
+        val hasTrigger = locUBound(loc, type, objType)
         approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         beginAction()
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)

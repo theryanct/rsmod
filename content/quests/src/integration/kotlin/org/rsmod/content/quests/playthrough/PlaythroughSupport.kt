@@ -7,8 +7,10 @@ import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.LocTInteractions
+import org.rsmod.api.player.interact.LocUInteractions
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.interact.NpcTInteractions
+import org.rsmod.api.player.interact.NpcUInteractions
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -36,6 +38,8 @@ constructor(
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,
     val locTInteractions: LocTInteractions,
+    val locUInteractions: LocUInteractions,
+    val npcUInteractions: NpcUInteractions,
     val heldUInteractions: HeldUInteractions,
     val protectedAccess: ProtectedAccessLauncher,
     val npcList: NpcList,
