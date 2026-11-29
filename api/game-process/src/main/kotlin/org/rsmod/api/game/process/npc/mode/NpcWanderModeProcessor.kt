@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.random.CoreRandom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 public class NpcWanderModeProcessor
@@ -13,6 +14,13 @@ constructor(@CoreRandom private val random: GameRandom, private val collision: C
         get() = wanderIdleCycles >= RESPAWN_IDLE_REQUIREMENT
 
     public fun process(npc: Npc) {
+        // Stationary types (fishing spots) never walk: snap back to the spawn tile if displaced.
+        if (NpcWanderRules.isStationary(npc.type.id)) {
+            if (npc.coords != npc.spawnCoords) {
+                npc.respawn()
+            }
+            return
+        }
         val wanderRange = npc.wanderRange
         if (wanderRange > 0) {
             npc.updateIdleCycles()
