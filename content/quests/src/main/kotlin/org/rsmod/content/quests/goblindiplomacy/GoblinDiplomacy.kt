@@ -51,7 +51,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (general in GoblinDiplomacyNpcs.generals) {
-            with(QuestTalk) { default(npcTypes, general) { talkGeneral(it) } }
+            // Tagged: the armour steps stay offered while The Lost Tribe wants a general.
+            with(QuestTalk) {
+                default(npcTypes, general, GOBLIN_DIPLOMACY, wants = { state < COMPLETE }) { talkGeneral(it) }
+            }
             for (armour in GoblinDiplomacyObjs.armours) {
                 onOpNpcU(general, armour) { showArmour(it.npc, it.objType.id) }
             }

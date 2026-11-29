@@ -10,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -71,9 +73,17 @@ constructor(
     override fun ScriptContext.startup() {
         // A quest entry, not only the default: the default runs only when no quest wants Roald,
         // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
+        // Wanted only where Roald moves the quest (the start, the dead-dog report): five other
+        // quests register Roald and the menu lists four.
         with(QuestTalk) {
-            register(npcTypes, PipNpcs.roald, PRIEST_IN_PERIL, wants = { state < COMPLETE }) { talkRoald(it) }
-            default(npcTypes, PipNpcs.roald) { talkRoald(it) }
+            default(
+                npcTypes,
+                PipNpcs.roald,
+                PRIEST_IN_PERIL,
+                wants = { state == 0 || state == DOG_DEAD || state == TOLD_MONKS },
+            ) {
+                talkRoald(it)
+            }
         }
         for (door in PipLocs.temple_doors) {
             onLocOpLabel(locTypes, door, "Open") { templeDoor(it) }
@@ -104,6 +114,8 @@ constructor(
             register(npcTypes, PipNpcs.drezel, PRIEST_IN_PERIL, wants = { state < COMPLETE }) {
                 talkDrezel(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(PipNpcs.drezel, PipObjs.murky_water) { questTalk(it.npc, PipNpcs.drezel) }
             default(npcTypes, PipNpcs.drezel) { talkDrezel(it) }
         }
         onLocOpLabel(locTypes, PipLocs.cell_gate, "Open") { cellGate(it) }

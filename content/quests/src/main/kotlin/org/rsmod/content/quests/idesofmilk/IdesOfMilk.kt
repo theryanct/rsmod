@@ -11,6 +11,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -75,6 +77,8 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, IomNpcs.cassius, IDES_OF_MILK, wants = { true }) { talkCassius(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(IomNpcs.cassius, IomObjs.book) { questTalk(it.npc, IomNpcs.cassius) }
             register(npcTypes, IomNpcs.gillie, IDES_OF_MILK, wants = { state >= STARTED }) { talkGillie(it) }
             register(npcTypes, IomNpcs.seth, IDES_OF_MILK, wants = { state in STARTED until BOOK_GIVEN }) {
                 talkSeth(it)

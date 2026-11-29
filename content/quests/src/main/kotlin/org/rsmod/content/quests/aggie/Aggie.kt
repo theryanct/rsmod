@@ -3,6 +3,7 @@ package org.rsmod.content.quests.aggie
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -10,6 +11,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.princeali.PrinceAliRescue
@@ -40,6 +42,13 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         for (aggie in AggieNpcs.variants) {
             // QuestTalk default, so quests (One Small Favour) can add a branch.
             with(QuestTalk) { default(npcTypes, aggie) { talk(it) } }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(aggie, AggieObjs.ashes) { questTalk(it.npc, aggie) }
+            onOpNpcU(aggie, AggieObjs.bucket_water) { questTalk(it.npc, aggie) }
+            onOpNpcU(aggie, AggieObjs.onion) { questTalk(it.npc, aggie) }
+            onOpNpcU(aggie, AggieObjs.pot_flour) { questTalk(it.npc, aggie) }
+            onOpNpcU(aggie, AggieObjs.redberries) { questTalk(it.npc, aggie) }
+            onOpNpcU(aggie, AggieObjs.woad_leaf) { questTalk(it.npc, aggie) }
             onNpcOpLabel(npcTypes, aggie, "Dyes") { dyes(it) }
         }
     }

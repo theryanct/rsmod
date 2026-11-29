@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -24,7 +25,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, GaNpcs.akharanu, "Talk-to") { talkAkharanu(it) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(GaNpcs.akharanu, GaObjs.longbow_signed) { talkAkharanu(it.npc) }
         onNpcOpLabel(npcTypes, GaNpcs.robin, "Talk-to") { talkRobin(it) }
+        for (handIn in listOf(GaObjs.bedsheet, GaObjs.longbow)) {
+            onOpNpcU(GaNpcs.robin, handIn) { talkRobin(it.npc) }
+        }
     }
 
     private suspend fun ProtectedAccess.talkAkharanu(npc: Npc) {

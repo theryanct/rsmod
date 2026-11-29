@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -101,12 +102,22 @@ constructor(
         }
         // King Roald's Talk-to is shared (QuestTalk): Arrav's while the certificate is pending.
         with(QuestTalk) {
-            // Straven and Katrine are shared (QuestTalk): Heroes' Quest's armband talk.
-            default(npcTypes, ArravNpcs.straven) { talkStraven(it) }
-            default(npcTypes, ArravNpcs.katrine) { talkKatrine(it) }
+            // Straven and Katrine are shared (QuestTalk): Heroes' Quest's armband talk. Tagged
+            // with Arrav while they carry its steps, so a wanting quest can't hide them.
+            default(npcTypes, ArravNpcs.straven, SHIELD_OF_ARRAV, wants = { wantsStraven() }) {
+                talkStraven(it)
+            }
+            default(npcTypes, ArravNpcs.katrine, SHIELD_OF_ARRAV, wants = { wantsKatrine() }) {
+                talkKatrine(it)
+            }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(ArravNpcs.straven, ArravObjs.intel_report) {
+                questTalk(it.npc, ArravNpcs.straven)
+            }
             register(npcTypes, ArravNpcs.king, SHIELD_OF_ARRAV, wants = { wantsKing() }) {
                 talkKing(it)
             }
+            onOpNpcU(ArravNpcs.king, ArravObjs.certificate) { questTalk(it.npc, ArravNpcs.king) }
             // The curator is shared (QuestTalk): The Golem talks to him too.
             register(npcTypes, ArravNpcs.curator, SHIELD_OF_ARRAV, wants = { wantsCurator() }) {
                 talkCurator(it)
@@ -135,6 +146,17 @@ constructor(
     private fun ProtectedAccess.isPhoenix(): Boolean = phoenix >= PHOENIX_JOINED
 
     private fun ProtectedAccess.isBlackArm(): Boolean = blackArm >= BLACKARM_JOINED
+
+    private fun ProtectedAccess.arravOpen(): Boolean =
+        player.questState(SHIELD_OF_ARRAV) < SHIELD_OF_ARRAV.complete
+
+    /** Straven's Arrav steps: the Phoenix task, a lost key, or selling his half to a Black Arm. */
+    private fun ProtectedAccess.wantsStraven(): Boolean =
+        arravOpen() && (phoenix >= BARAEK_TOLD || isBlackArm())
+
+    /** Katrine's Arrav steps: the crossbow task, or selling her half to a Phoenix. */
+    private fun ProtectedAccess.wantsKatrine(): Boolean =
+        arravOpen() && (blackArm in CHARLIE_TOLD..KATRINE_TASK || isPhoenix())
 
     private fun ProtectedAccess.flag(bit: Int): Boolean =
         player.vars[ArravVarps.progress] and bit != 0

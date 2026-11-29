@@ -439,6 +439,12 @@ sealed class PlaythroughStep {
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
     class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
 
+    /**
+     * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
+     * the playthrough quest's state is put back afterwards.
+     */
+    class Probe(override val desc: String, val block: PlaythroughProbe.() -> Unit) : PlaythroughStep()
+
     /** Turns the player's QuestGates feature toggle on or off (it gates quest-point checks). */
     class QuestGates(val on: Boolean) : PlaythroughStep() {
         override val desc: String
@@ -894,4 +900,34 @@ enum class Side {
     East,
     North,
     South,
+}
+
+/** What a [PlaythroughStep.Probe] can do with the runner (one booted scope, many cases). */
+interface PlaythroughProbe {
+    /** Closes any dialogue/modal, empties the inventory and lets the player settle. */
+    fun reset()
+
+    /** Sets any quest's state (varp or varbit) directly. */
+    fun setState(quest: QuestDef, state: Int)
+
+    fun stateOf(quest: QuestDef): Int
+
+    /** Every released stat at its max level (or 99), so level checks don't gate a conversation. */
+    fun maxStats()
+
+    /** Runs a requirement setup step (setLevel, completeOtherQuest, setQuestPoints, ...). */
+    fun runSetup(step: PlaythroughStep)
+
+    /**
+     * Clicks Talk-to on [npc] (spawned once) and closes the chat at its first menu; returns what
+     * QuestTalk's dispatch did, or null when nothing was dispatched (no Talk-to op shown, or the
+     * click didn't reach QuestTalk).
+     */
+    fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch?
+
+    /**
+     * Walks up to [maxPaths] option paths of [npc]'s conversation (each after [restore]); true
+     * when one of them moved [quest]'s state off the state [restore] set.
+     */
+    fun anyPathMoves(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): Boolean
 }

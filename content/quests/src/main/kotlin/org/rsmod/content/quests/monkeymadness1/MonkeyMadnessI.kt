@@ -164,6 +164,8 @@ constructor(
 
         // Op-less multinpc bases: op1 is the children's Talk-to, op3 their Travel.
         onOpNpc1(MmNpcs.daero) { talkDaero(it.npc) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(MmNpcs.daero, MmObjs.orders) { talkDaero(it.npc) }
         onOpNpc3(MmNpcs.daero) { travelDaero() }
         onOpNpc1(MmNpcs.waydar) { talkWaydar(it.npc) }
         onOpNpc3(MmNpcs.waydar) { travelWaydar() }

@@ -12,6 +12,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -29,6 +30,7 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -81,6 +83,8 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, BioNpcs.elena, BIOHAZARD, wants = { wantsElena() }) { talkElena(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(BioNpcs.elena, BioObjs.distillator) { questTalk(it.npc, BioNpcs.elena) }
             register(npcTypes, BioNpcs.jerico, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
                 talkJerico(it)
             }
@@ -120,6 +124,11 @@ constructor(
                 runQuestSection(it, dialogue, section)
             }
             register(npcTypes, BioNpcs.guidor, BIOHAZARD, wants = { state >= SAMPLES }) { talkGuidor(it) }
+            onOpNpcU(BioNpcs.guidor, BioObjs.ethenea) { questTalk(it.npc, BioNpcs.guidor) }
+            onOpNpcU(BioNpcs.guidor, BioObjs.honey) { questTalk(it.npc, BioNpcs.guidor) }
+            onOpNpcU(BioNpcs.guidor, BioObjs.sample) { questTalk(it.npc, BioNpcs.guidor) }
+            onOpNpcU(BioNpcs.guidor, BioObjs.broline) { questTalk(it.npc, BioNpcs.guidor) }
+            onOpNpcU(BioNpcs.guidor, BioObjs.touch_paper) { questTalk(it.npc, BioNpcs.guidor) }
             register(npcTypes, BioNpcs.lathas, BIOHAZARD, wants = { state == ELENA_TOLD }) { talkLathas(it) }
         }
         onLocOpLabel(locTypes, BioLocs.jerico_cupboard, "Open") { searchJericoCupboard() }

@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -69,6 +70,10 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, DpNpcs.denulth, DEATH_PLATEAU, wants = { state < COMPLETE }) { talkDenulth(it) }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            for (handIn in listOf(DpObjs.combination, DpObjs.iou, DpObjs.map)) {
+                onOpNpcU(DpNpcs.denulth, handIn) { questTalk(it.npc, DpNpcs.denulth) }
+            }
             register(npcTypes, DpNpcs.eohric, DEATH_PLATEAU, wants = { state in STARTED until COMPLETE }) {
                 talkEohric(it)
             }
@@ -82,11 +87,18 @@ constructor(
             register(npcTypes, DpNpcs.tenzing, DEATH_PLATEAU, wants = { state >= SABA && state < COMPLETE }) {
                 talkTenzing(it)
             }
+            for (handIn in listOf(DpObjs.bread, DpObjs.spiked_boots, DpObjs.trout)) {
+                onOpNpcU(DpNpcs.tenzing, handIn) { questTalk(it.npc, DpNpcs.tenzing) }
+            }
             register(npcTypes, DpNpcs.dunstan, DEATH_PLATEAU, wants = { state >= SABA && state < COMPLETE }) {
                 talkDunstan(it)
             }
+            for (handIn in listOf(DpObjs.climbing_boots, DpObjs.certificate, DpObjs.iron_bar)) {
+                onOpNpcU(DpNpcs.dunstan, handIn) { questTalk(it.npc, DpNpcs.dunstan) }
+            }
         }
         onOpNpcU(DpNpcs.harold, DpObjs.ale) { talkHarold(it.npc) }
+        for (cocktail in DpObjs.blurberries) onOpNpcU(DpNpcs.harold, cocktail) { talkHarold(it.npc) }
         onLocOpLabel(locTypes, DpLocs.harold_door, "Open") { haroldDoor(it) }
         onHeldOpLabel(objTypes, DpObjs.iou, "Read") { readIou() }
         for ((index, ball) in DpObjs.balls.withIndex()) {

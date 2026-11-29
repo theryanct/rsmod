@@ -64,7 +64,17 @@ constructor(
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, KnightsSwordNpcs.squire, "Talk-to") { talkSquire(it) }
         // Thurgo's Talk-to goes through QuestTalk so The Giant Dwarf can add its axe branch.
-        with(QuestTalk) { default(npcTypes, KnightsSwordNpcs.thurgo) { talkThurgo(it) } }
+        // Tagged: while The Giant Dwarf wants Thurgo, his pie / portrait / sword steps stay offered.
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                KnightsSwordNpcs.thurgo,
+                KNIGHTS_SWORD,
+                wants = { state == 2 || state in 4..5 || (state == 6 && !hasSword()) },
+            ) {
+                talkThurgo(it)
+            }
+        }
         // Using the quest items on them is the same as talking (Ryan, b81: Portrait on Thurgo did
         // nothing). The pie, the portrait and the ore/bars are what Thurgo's talk checks for.
         for (obj in KnightsSwordObjs.forThurgo) {

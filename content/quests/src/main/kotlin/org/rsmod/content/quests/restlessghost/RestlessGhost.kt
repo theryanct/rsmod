@@ -59,7 +59,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        with(QuestTalk) { default(npcTypes, RestlessGhostNpcs.aereck) { talkAereck(it) } }
+        // Tagged: the start stays offered while The Lost Tribe wants Father Aereck.
+        with(QuestTalk) {
+            default(npcTypes, RestlessGhostNpcs.aereck, RESTLESS_GHOST, wants = { state == 0 }) { talkAereck(it) }
+        }
         onNpcOpLabel(npcTypes, RestlessGhostNpcs.urhney, "Talk-to") { talkUrhney(it) }
         onNpcOpLabel(npcTypes, RestlessGhostNpcs.ghost, "Talk-to") { talkGhost(it) }
         onLocOpLabel(locTypes, RestlessGhostLocs.coffin_shut, "Open") { openCoffin(it) }

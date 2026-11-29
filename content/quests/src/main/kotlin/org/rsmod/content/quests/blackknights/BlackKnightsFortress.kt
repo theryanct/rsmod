@@ -71,8 +71,18 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        // Sir Amik's Talk-to is shared (Recruitment Drive registers with QuestTalk); this is his default.
-        with(QuestTalk) { default(npcTypes, BkfNpcs.amik) { talkAmik(it) } }
+        // Sir Amik's Talk-to is shared (Recruitment Drive and Wanted! register with QuestTalk); this
+        // is his default, and the quest's entry until it is done (every stage before is his).
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                BkfNpcs.amik,
+                BLACK_KNIGHTS_FORTRESS,
+                wants = { state < BLACK_KNIGHTS_FORTRESS.complete },
+            ) {
+                talkAmik(it)
+            }
+        }
         for (guard in BkfNpcs.guards) {
             onNpcOpLabel(npcTypes, guard, "Talk-to") { talkGuard(it) }
         }

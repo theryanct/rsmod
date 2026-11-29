@@ -12,6 +12,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -29,6 +30,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -72,6 +74,11 @@ constructor(
             register(npcTypes, ObNpcs.professor, OBSERVATORY_QUEST, wants = { state < COMPLETE }) {
                 talkProfessor(it)
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(ObNpcs.professor, ObObjs.bronze_bar) { questTalk(it.npc, ObNpcs.professor) }
+            onOpNpcU(ObNpcs.professor, ObObjs.lens) { questTalk(it.npc, ObNpcs.professor) }
+            onOpNpcU(ObNpcs.professor, ObObjs.molten_glass) { questTalk(it.npc, ObNpcs.professor) }
+            onOpNpcU(ObNpcs.professor, ObObjs.plank) { questTalk(it.npc, ObNpcs.professor) }
             register(npcTypes, ObNpcs.assistant, OBSERVATORY_QUEST, wants = { state in STARTED until COMPLETE }) {
                 talkAssistant(it)
             }

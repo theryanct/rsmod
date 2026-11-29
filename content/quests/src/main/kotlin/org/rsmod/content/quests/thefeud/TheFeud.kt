@@ -129,15 +129,22 @@ constructor(
         onOpNpcU(FeudNpcs.drunken_ali) { talk(it.npc, "Using an item other than a beer on him") }
         onOpNpc1(FeudNpcs.camel_man) { talkCamelMan(it.npc) }
         onOpNpc1(FeudNpcs.operator) { talkOperator(it.npc) }
+        // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+        onOpNpcU(FeudNpcs.operator, FeudObjs.jewels) { talkOperator(it.npc) }
         onOpNpc1(FeudNpcs.mayor) { talkMayor(it.npc) }
         onOpNpc1(FeudNpcs.hag) { talkHag(it.npc) }
+        for (handIn in listOf(FeudObjs.basket_full, FeudObjs.dung)) {
+            onOpNpcU(FeudNpcs.hag, handIn) { talkHag(it.npc) }
+        }
         onOpNpc1(FeudNpcs.snake_charmer) { talkSnakeCharmer(it.npc) }
         onOpNpc1(FeudNpcs.kebab_seller) { talkKebabSeller(it.npc) }
         onOpNpc1(FeudNpcs.menaphite_leader) { talkMenaphiteLeader(it.npc) }
         onOpNpc1(FeudNpcs.bandit_leader) { talkBanditLeader(it.npc) }
 
         for (thug in FeudNpcs.thugs) bindTalk(thug) { talkThug(it) }
+        for (thug in FeudNpcs.thugs) onOpNpcU(thug, FeudObjs.receipt) { talkThug(it.npc) }
         for (bandit in FeudNpcs.bandits) bindTalk(bandit) { talkBandit(it) }
+        for (bandit in FeudNpcs.bandits) onOpNpcU(bandit, FeudObjs.receipt) { talkBandit(it.npc) }
         bindTalk(FeudNpcs.coward) { talkCoward(it) }
         bindTalk(FeudNpcs.urchin) { talkUrchin(it) }
         for (villager in FeudNpcs.villagers) bindTalk(villager) { talkVillager(it) }

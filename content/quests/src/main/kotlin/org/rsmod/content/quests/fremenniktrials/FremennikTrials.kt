@@ -10,6 +10,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -92,6 +94,8 @@ constructor(
             register(npcTypes, FtNpcs.sigmund, FREMENNIK_TRIALS, wants = { !player.ftComplete }) {
                 if (!player.ftStarted) notStarted(it) else with(sigmund) { talkSigmund(it) }
             }
+            // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
+            onOpNpcU(FtNpcs.sigmund, FtObjs.flower) { questTalk(it.npc, FtNpcs.sigmund) }
             default(npcTypes, FtNpcs.sigmund) { runQuestSection(it, ft.dialogue, "Subsequent dialogue with Sigmund") }
 
             // The rest of Sigmund's chain, outside the council.
