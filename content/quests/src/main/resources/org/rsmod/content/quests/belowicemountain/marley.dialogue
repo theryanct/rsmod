@@ -1,0 +1,12 @@
+# Generated from the OSRS Wiki page "Transcript:Marley" by tools/quests/transcript_to_dialogue.py
+0	section	Before starting Below Ice Mountain
+1	line	Player	Hello there!
+1	box	He doesn't seem too interested in talking to you.
+1	action	end
+0	section	After completing Below Ice Mountain in Nardah
+1	line	Player	Wow, the desert really suits you Marley.
+1	line	Marley	{player} my old pal! How are you doing?
+1	line	Player	Better now I don't have to deal with you. Enjoying life in the desert?
+1	line	Marley	Not really. I'm not suited to such harsh climates. No steak sandwiches here either...
+1	line	Player	Oh what a shame! Poor Marley's going to starve as he doesn't have anyone to make his sandwiches... So sad.
+1	action	end

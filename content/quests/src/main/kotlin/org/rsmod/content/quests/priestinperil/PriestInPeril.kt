@@ -261,6 +261,7 @@ constructor(
                 else -> "Talking to Drezel again (2)"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(sad, "Please... help...") }
             return
         }
@@ -338,6 +339,7 @@ constructor(
             }
             BARRIER -> deliverEssence(npc)
             COMPLETE -> runQuestSection(npc, dialogue, "Talking to Drezel again (4)")
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(neutral, "I must hold this barrier.") }
         }
     }

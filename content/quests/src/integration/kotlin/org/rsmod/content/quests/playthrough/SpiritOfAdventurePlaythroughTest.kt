@@ -13,7 +13,7 @@ import org.rsmod.content.quests.spiritofadventure.SpiritOfAdventure
  * the state is the cache varbit `spiritofadventure` (6: Bernard at the summit, the end).
  *
  * Not driven: lighting the fire (Firemaking isn't loaded): the `fire` loc is placed beside Bernard
- * by using the logs on it, as the lit fire would stand.
+ * by the placeLoc step, as the lit fire would stand.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SpiritOfAdventurePlaythroughTest {
@@ -40,7 +40,8 @@ class SpiritOfAdventurePlaythroughTest {
                 expectState(2)
                 give("logs")
                 give("tinderbox")
-                useOnLoc("logs", "fire", near = FIRE, radius = 1)
+                // The fire the player would light (Firemaking isn't loaded in this test).
+                placeLoc("fire", at = FIRE)
                 talk("spiritofadventure_bernard")
                 expectState(3)
                 // Arranging a Meetup: Bernina heads up the mountain.

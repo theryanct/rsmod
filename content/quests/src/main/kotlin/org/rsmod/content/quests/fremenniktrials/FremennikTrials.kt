@@ -199,16 +199,16 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.notStarted(npc: Npc) {
-        // Authored line (not Wiki): council members won't deal with an outerlander before Brundt.
         startDialogue(npc) {
+            // Authored line (not Wiki): council members won't deal with an outerlander before Brundt.
             chatNpc(neutral, "I have no business with outerlanders. Speak to our chieftain, Brundt, if you seek something of the Fremennik.")
         }
     }
 
     private suspend fun ProtectedAccess.otherOuterlander(npc: Npc) {
-        // Authored line (not Wiki): Yrsa and the sailor have no part in the vote.
         startDialogue(npc) {
             chatPlayer(neutral, "Are you a member of the council of elders?")
+            // Authored line (not Wiki): Yrsa and the sailor have no part in the vote.
             chatNpc(neutral, "I am not, outerlander. Seek out the council members if it is votes you are after.")
         }
     }
@@ -217,8 +217,8 @@ constructor(
         val section =
             when (trial) {
                 null -> {
-                    // Authored line (not Wiki): Brundt greets you by your Fremennik name.
                     startDialogue(npc) {
+                        // Authored line (not Wiki): Brundt greets you by your Fremennik name.
                         chatNpc(happy, "Welcome back, ${player.fremennikName}! It is always good to see a fellow Fremennik in the longhall.")
                     }
                     return

@@ -106,6 +106,7 @@ constructor(
                 runQuestSection(npc, dialogue, section, hooks)
             }
             2 -> runQuestSection(npc, dialogue, BEFORE_DRINKING, hooks)
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(happy, "How's your magic coming along?") }
         }
         if (gave) {

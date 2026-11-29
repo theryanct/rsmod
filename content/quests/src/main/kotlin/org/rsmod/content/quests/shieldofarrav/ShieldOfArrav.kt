@@ -102,7 +102,7 @@ constructor(
                 talkCurator(it)
             }
             default(npcTypes, ArravNpcs.curator) {
-                startDialogue(it) { chatNpc(neutral, "Welcome to the Varrock Museum.") }
+                startDialogue(it) { chatNpc(neutral, "Welcome to the museum of Varrock.") }
             }
         }
         onEvent<NpcKilledEvent> { npcKilled(this) }
@@ -198,6 +198,7 @@ constructor(
                     ),
             )
         if (phoenix < RELDO_TOLD) {
+            // authored: pre-quest fallback, the Wiki transcript has no line for it
             startDialogue(npc) { chatNpc(neutral, "Can I interest you in some furs?") }
             return
         }
@@ -367,6 +368,7 @@ constructor(
     /** Solo workaround: Charlie lifted a copy of the Phoenix weapon store key. */
     private suspend fun ProtectedAccess.sellKeyCopy(npc: Npc) {
         if (carries(ArravObjs.weapon_key)) return
+        // Authored lines: solo workaround (not in OSRS), so the Wiki has no text for it
         var buy = false
         startDialogue(npc) {
             chatNpc(
@@ -431,6 +433,7 @@ constructor(
             }
             blackArm == CHARLIE_TOLD ->
                 runQuestSection(npc, dialogue, "Talking to Katrine", hooks)
+            // authored: pre-quest fallback, the Wiki transcript has no line for it
             else -> startDialogue(npc) { chatNpc(neutral, "What do you want?") }
         }
     }
@@ -441,6 +444,7 @@ constructor(
      */
     private suspend fun ProtectedAccess.sellOtherHalf(npc: Npc, half: ObjType, who: String) {
         val own = ownHalf() ?: return
+        // Authored lines: solo workaround (not in OSRS), so the Wiki has no text for it
         if (!carries(own) || carries(half) || flag(HALF_BOUGHT)) {
             startDialogue(npc) { chatNpc(angry, "Get lost before I lose my temper.") }
             return
@@ -537,7 +541,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkKing(npc: Npc) {
         if (player.questState(SHIELD_OF_ARRAV) != 1) {
-            startDialogue(npc) { chatNpc(neutral, "Greetings, adventurer.") }
+            startDialogue(npc) { chatNpc(neutral, "Yes, citizen. Do you need something?") }
             return
         }
         val hooks =
@@ -605,6 +609,7 @@ constructor(
         private const val CHEST_TICKS = 100
         private const val DROP_TICKS = 200
 
+        // authored: summary of the book interface, which the transcript does not record
         private const val BOOK_TEXT =
             "The Shield of Arrav, by A R Wright. The book tells of the great shield of the hero " +
                 "Arrav, once kept in the Varrock museum, and how it was stolen and split between " +

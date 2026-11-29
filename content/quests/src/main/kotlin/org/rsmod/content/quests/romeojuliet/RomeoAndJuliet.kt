@@ -206,6 +206,7 @@ constructor(
                 else -> null
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Romeo... where are you?") }
             return
         }
@@ -276,6 +277,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Father Lawrence (2)", hooks)
             state == LAWRENCE -> runQuestSection(npc, dialogue, LAWRENCE_AGAIN, hooks)
             else ->
+                // authored: fallback line, the Wiki transcript has none
                 startDialogue(npc) { chatNpc(neutral, "Saradomin be with you, my child.") }
         }
     }

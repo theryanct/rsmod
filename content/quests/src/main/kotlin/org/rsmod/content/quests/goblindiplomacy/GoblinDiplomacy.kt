@@ -94,6 +94,7 @@ constructor(
             }
             else ->
                 startDialogue(npc) {
+                    // authored: fallback line, the Wiki transcript has none
                     chatNpc(happy, "Brown armour best armour! Thank you human.")
                 }
         }

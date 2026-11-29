@@ -70,7 +70,13 @@ public class GameTestState {
         vararg scripts: KClass<out PluginScript>,
         scope: GameTestScope = GameTestScope.Builder(this, scripts.toSet()).build(),
         testBody: GameTestScope.() -> Unit,
-    ): Unit = testBody(scope)
+    ) {
+        try {
+            testBody(scope)
+        } finally {
+            scope.characterDatabase.close()
+        }
+    }
 
     @Suppress("konsist.test see tag references are formatted correctly")
     /**
@@ -138,7 +144,11 @@ public class GameTestState {
         val injector = GameTestScope.Builder(this, scripts.toSet()).buildInjector(childModule)
         val scope = injector.getInstance(GameTestScope::class.java)
         val injectedDependency = injector.getInstance(dependency.java)
-        testBody(scope, injectedDependency)
+        try {
+            testBody(scope, injectedDependency)
+        } finally {
+            scope.characterDatabase.close()
+        }
     }
 
     /**

@@ -400,6 +400,7 @@ constructor(
 
     private suspend fun ProtectedAccess.pickNote(): String? {
         var note = ""
+        // Authored lines: piano keys as menus (the OSRS piano is an interface).
         startDialogue {
             note = choice5("A", "A", "B", "B", "C", "C", "D", "D", "More...", "", title = "Play")
             if (note.isEmpty()) {
@@ -459,6 +460,7 @@ constructor(
 
     private suspend fun ProtectedAccess.pickGem(): String? {
         var gem = ""
+        // Authored lines: the gem switches as menus (OSRS uses an interface, not dialogue).
         startDialogue {
             gem =
                 choice5(

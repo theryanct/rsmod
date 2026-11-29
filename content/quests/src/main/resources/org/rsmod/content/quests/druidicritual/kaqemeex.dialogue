@@ -1,0 +1,115 @@
+# Generated from the OSRS Wiki page "Transcript:Kaqemeex" by tools/quests/transcript_to_dialogue.py
+0	section	Before Druidic Ritual
+1	line	Player	Hello there.
+1	line	Kaqemeex	What brings you to our holy monument?
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Kaqemeex	We are the druids of Guthix. We worship our god at our famous stone circles. You will find them located throughout these lands.
+2	select	Select an Option
+2	option	What about the stone circle full of dark wizards?
+3	line	Player	What about the stone circle full of dark wizards?
+3	line	Kaqemeex	That used to be OUR stone circle. Unfortunately, many many years ago, dark wizards cast a wicked spell upon it so that they could corrupt its power for their own evil ends.
+3	line	Kaqemeex	When they cursed the rocks for their rituals they made them useless to us and our magics. We require a brave adventurer to go on a quest for us to help purify the circle of Varrock.
+3	select	Start the Druidic Ritual quest?
+3	option	Yes.
+4	action	below
+3	option	No.
+4	action	below
+2	option	So what's so good about Guthix?
+3	line	Player	So what's so good about Guthix?
+3	line	Kaqemeex	Guthix is the oldest and most powerful god in Gielinor. His existence is vital to this world. He is the god of balance, and nature; he is also a very part of this world.
+3	line	Kaqemeex	He exists in the trees, and the flowers, the water and the rocks. He is everywhere. His purpose is to ensure balance in everything in this world, and as such we worship him.
+3	line	Player	He sounds kind of boring...
+3	line	Kaqemeex	Some day when your mind achieves enlightenment you will see the true beauty of his power.
+3	action	end
+2	option	Well, I'll be on my way now.
+3	line	Player	Well, I'll be on my way now.
+3	line	Kaqemeex	Goodbye adventurer. I feel we shall meet again.
+1	option	I'm in search of a quest.
+2	line	Player	I'm in search of a quest.
+2	line	Kaqemeex	Hmm. I think I may have a worthwhile quest for you actually. I don't know if you are familiar with the stone circle south of Varrock or not, but...
+2	line	Kaqemeex	That used to be OUR stone circle. Unfortunately, many many years ago, dark wizards cast a wicked spell upon it so that they could corrupt its power for their own evil ends.
+2	line	Kaqemeex	When they cursed the rocks for their rituals they made them useless to us and our magics. We require a brave adventurer to go on a quest for us to help purify the circle of Varrock.
+2	select	Start the Druidic Ritual quest?
+2	option	Yes.
+3	line	Player	Okay, I will try and help.
+3	line	Kaqemeex	Excellent. Go to the village south of this place and speak to my fellow druid, Sanfew, who is working on the purification ritual. He knows what is required to complete it.
+3	line	Player	Will do.
+3	action	end
+2	option	No.
+3	line	Player	No, that doesn't sound very interesting.
+3	line	Kaqemeex	I will not try and change your mind adventurer. Some day when you have matured you may reconsider your position. We will wait until then.
+3	action	end
+1	option	Did you build this?
+2	line	Player	Did you build this?
+2	line	Kaqemeex	What, personally? No, of course I didn't. However, our forefathers did. The first Druids of Guthix built many stone circles across these lands over eight hundred years ago.
+2	line	Kaqemeex	Unfortunately we only know of two remaining, and of those only one is usable by us anymore.
+2	select	Select an Option
+2	option	What about the stone circle full of dark wizards?
+3	action	above
+2	option	I'm in search of a quest
+3	action	above
+2	option	Well, I'll be on my way now.
+3	action	above
+0	section	After Druidic Ritual
+1	line	Player	Hello there.
+1	line	Kaqemeex	Hello again. How is the Herblore going?
+1	option	Very well, thank you.
+2	line	Player	Very well, thank you.
+2	line	Kaqemeex	That is good to hear.
+2	action	end
+1	option	I need more practice at it...
+2	line	Player	I need more practice at it...
+2	line	Kaqemeex	Persistence is key to success.
+2	action	end
+1	option	Can you explain the fundamentals again?
+2	line	Player	Can you explain the fundamentals again?
+2	line	Kaqemeex	Indeed I will...
+2	line	Kaqemeex	Herblore is the skill of working with herbs and other ingredients, to make useful potions and poison.
+2	line	Kaqemeex	First you will need a vial, which can be found or made with the crafting skill.
+2	line	Kaqemeex	Then you must gather the herbs needed to make the potion you want.
+2	line	Kaqemeex	You must fill your vial with water and add the ingredients you need. There are normally 2 ingredients to each type of potion.
+2	line	Kaqemeex	Bear in mind, you must first clean each herb before you can use it.
+2	line	Kaqemeex	You may also have to grind some ingredients before you can use them. You will need a pestle and mortar in order to do this.
+2	line	Kaqemeex	Herbs can be found on the ground, and are also dropped by some monsters when you kill them.
+2	line	Kaqemeex	Let's try an example Attack potion: The first ingredient is Guam leaf; the next is Eye of Newt.
+2	line	Kaqemeex	Mix these in your water-filled vial, and you will produce an Attack potion. Drink this potion to increase your Attack level.
+2	line	Kaqemeex	Different potions also require different Herblore levels before you can make them.
+2	line	Kaqemeex	Good luck with your Herblore practices, and a good day to you.
+2	line	Player	Thanks for your help.
+2	action	end
+1	option	What must I do to wear a Herblore skillcape?
+2	line	Player	What must I do to wear a Herblore skillcape?
+2	line	Kaqemeex	To earn the right to wear any skillcape you need to have mastered that skill to the highest level possible and it is no different for Herblore.
+2	line	Kaqemeex	With the cape equipped the Nardah Herbalist will create unfinished potions for you and you may search the cape for a pestle and mortar. When you have achieved a level of 99, come back and talk to me again.
+2	action	end
+1	option	May I buy a Herblore skillcape, please
+2	line	Player	May I buy a Herblore skillcape, please?
+3	cond	If the player has enough money and two free inventory spaces:
+4	line	Kaqemeex	Most certainly; the Nardah Herbalist will recognize this cape and create unfinished potions for you and it may be searched for a pestle and mortar.
+4	line	Kaqemeex	It has been a pleasure to watch you grow as a herbalist. I am privileged to have been instrumental in your learning, but I must ask for a donation of 99,000 coins to cover the expense of the cape.
+4	option	I'm afraid that's too much money for me.
+5	line	Player	I'm afraid that's too much money for me.
+5	line	Kaqemeex	Not at all; there are many other adventurers who would love the opportunity to purchase such a prestigious item. You can find me here if you change your mind.
+5	action	end
+4	option	Okay, here's 99,000 coins.
+5	line	Player	Okay, here's 99,000 coins.
+5	action	
+5	line	Kaqemeex	Good luck to you, {player}.
+5	action	end
+3	cond	If the player does not have enough money:
+4	line	Kaqemeex	Most certainly, but I must ask for a donation of 99,000 coins to cover the expense of the cape.
+4	action	end
+3	cond	If the player does not have two free inventory spaces:
+4	line	Kaqemeex	Unfortunately all Skillcapes are only available with a free hood; it's part of a skill promotion deal - buy one get one free, you know. So you'll need to free up some inventory space before I can sell you one.
+4	action	end
+1	option	Can I get a hood for my skillcape, please?
+2	line	Player	Can I get a hood for my skillcape, please?
+2	cond	If the player has at least one free inventory space:
+3	line	Kaqemeex	Most certainly, and free of charge!
+3	box	Kaqemeex hands you another hood for your skillcape.
+3	action	end
+2	cond	If the player does not have a free inventory space:
+3	line	Kaqemeex	You don't appear to have enough space in your inventory, come back and see me when you do.
+3	action	end

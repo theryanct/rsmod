@@ -124,6 +124,7 @@ constructor(
                 else -> "After placing three cogs"
             }
         if (section == null) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(happy, "Thank you again for fixing the clock!") }
             return
         }

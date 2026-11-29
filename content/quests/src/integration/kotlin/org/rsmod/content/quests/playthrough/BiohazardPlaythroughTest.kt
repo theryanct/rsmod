@@ -1,0 +1,173 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.biohazard.Biohazard
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.map.CoordGrid
+
+/**
+ * Biohazard, one step per Quick guide step.
+ *
+ * Not covered: Elena's start dialogue. It needs Plague City complete, and that quest's `elenaquest`
+ * varp has no varbit to set, so the quest starts at state 1 (`forceState`). Also not covered: the
+ * pigeon cage behind Jerico's house (the pigeons are given), the rope ladder back (Kilron), the
+ * HQ's doors, the mourners' fight itself (`kill` deals one hit), the south-east Varrock gate guard
+ * who takes carried vials, Guidor's bedroom door, Julie, and the wrong-vial branches of the errand
+ * boys.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BiohazardPlaythroughTest {
+    @Test
+    fun GameTestState.`biohazard playthrough`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, NpcHitScript::class, NpcDeathScript::class) {
+                val elena = coords("0_40_52_10_5") // 2570,3333
+                val omart = coords("0_40_51_0_2") // 2560,3266
+                // Requirement: Plague City (Elena is home); see the KDoc for the start.
+                setVarbit("plaguecity_elena_at_home", 1)
+                forceState(Biohazard.STARTED)
+                // Quick guide 2: Jerico, north of the Ardougne church.
+                talk("jerico", at = coords("0_40_51_55_61")) // 2615,3325
+                expectState(Biohazard.JERICO)
+                // 3: bird feed from Jerico's cupboard.
+                locOp(
+                    "jericoscupboardshut",
+                    "Open",
+                    near = CoordGrid(2611, 3326, 0),
+                    radius = 0,
+                    expectDialogue = true,
+                )
+                expectCarrying("birdfeed")
+                // 4: Omart, by the wall south of Ardougne.
+                talk("omart", at = omart)
+                expectState(Biohazard.OMART)
+                // 5: feed thrown at the watchtower fence, then the pigeons released. The door
+                // beside the watchtower (2565,3272) only puts the player within reach of it.
+                give("pigeons")
+                locOp("poshdoor", "Open", near = CoordGrid(2565, 3272, 0), radius = 0)
+                heldOp("birdfeed", "Throw", expectDialogue = true)
+                expectNotCarrying("birdfeed")
+                heldOp("pigeons", "Open", expectDialogue = true)
+                expectState(Biohazard.DISTRACTED)
+                expectCarrying("pigeoncage")
+                // 6: gas mask on, Omart's rope ladder over the wall.
+                give("gasmask")
+                wear("gasmask")
+                talk("omart", at = omart, options = listOf("Okay, lets do it."))
+                expectState(Biohazard.OVER_WALL)
+                // 7: a rotten apple in the mourners' stew.
+                give("rottenapples")
+                useOnLoc(
+                    "rottenapples",
+                    "mournercauldron",
+                    near = CoordGrid(2543, 3332, 0),
+                    radius = 1,
+                    expectDialogue = true,
+                )
+                expectState(Biohazard.STEW)
+                // 8: a medical gown from Nurse Sarah's cupboard; worn, the mourner lets you in.
+                locOp(
+                    "bionursescupboardshut",
+                    "Open",
+                    near = CoordGrid(2517, 3276, 0),
+                    radius = 0,
+                    expectDialogue = true,
+                )
+                expectCarrying("doctor_gown")
+                wear("doctor_gown")
+                talk("mourner_armed_guard", at = coords("0_39_52_55_2")) // 2551,3330
+                expectState(Biohazard.GOWN)
+                // 9: the sickest mourner upstairs attacks; he drops the gate key.
+                val sick = coords("1_39_51_53_59") // 2549,3323,1
+                talk(
+                    "mournerstew3",
+                    at = sick,
+                    options = listOf("Just hold your breath and count to ten."),
+                )
+                kill("mournerstew3", at = sick)
+                expectCarrying("mournerkeytw")
+                // 10: through the gate; the distillator in the crate.
+                locOp("mournerquaters_gatel", "Open", near = CoordGrid(2551, 3326, 1), radius = 0)
+                locOp(
+                    "mournercrateup",
+                    "Search",
+                    near = CoordGrid(2554, 3327, 1),
+                    radius = 0,
+                    expectDialogue = true,
+                )
+                expectState(Biohazard.DISTILLATOR)
+                expectCarrying("distillator")
+                // 11: back to Elena: the plague sample and three vials.
+                talk("elena2", at = elena)
+                expectState(Biohazard.SAMPLES)
+                expectNotCarrying("distillator")
+                for (obj in
+                    listOf("plaguesample", "ethenea", "liquid_honey", "sulphuric_broline")) {
+                    expectCarrying(obj)
+                }
+                // 12: the Chemist in Rimmington: touch paper.
+                talk(
+                    "chemist",
+                    at = coords("0_45_50_52_10"),
+                    options = listOf("Your quest."),
+                ) // 2932,3210
+                expectCarrying("touch_paper")
+                // 13: each errand boy gets the vial he has no reason to steal.
+                val rimmington = coords("0_45_50_48_20") // 2928,3220
+                val handOuts =
+                    listOf(
+                        Triple(
+                            "gambler1",
+                            "liquid_honey",
+                            "You give him the vial of liquid honey...",
+                        ),
+                        Triple("artist1", "ethenea", "You give him the vial of ethenea..."),
+                        Triple(
+                            "drunk1",
+                            "sulphuric_broline",
+                            "You give him the vial of sulphuric broline...",
+                        ),
+                    )
+                for ((index, handOut) in handOuts.withIndex()) {
+                    val (boy, vial, option) = handOut
+                    talk(boy, at = rimmington.translateX(index), options = listOf(option))
+                    expectNotCarrying(vial)
+                }
+                // 14: they hand them back at the Dancing Donkey in south-east Varrock.
+                talk("gambler2", at = coords("0_51_52_7_60")) // 3271,3388
+                expectCarrying("liquid_honey")
+                talk("artist2", at = coords("0_51_52_8_61")) // 3272,3389
+                expectCarrying("ethenea")
+                talk("drunk2", at = coords("0_51_52_4_61")) // 3268,3389
+                expectCarrying("sulphuric_broline")
+                expectState(Biohazard.VIALS)
+                // 15: Guidor, dressed as a priest.
+                give("priest_gown")
+                give("priest_robe")
+                wear("priest_gown")
+                wear("priest_robe")
+                talk(
+                    "guidor",
+                    at = coords("0_51_52_20_55"), // 3284,3383
+                    options = listOf("I've come to ask your assistance in stopping a plague."),
+                )
+                expectState(Biohazard.GUIDOR)
+                expectNotCarrying("plaguesample")
+                expectNotCarrying("touch_paper")
+                // 16: Elena, then King Lathas in East Ardougne castle.
+                talk("elena2", at = elena)
+                expectState(Biohazard.ELENA_TOLD)
+                talk(
+                    "kinglathas",
+                    at = coords("1_40_51_18_30"), // 2578,3294,1
+                    options = listOf("I don't think so."),
+                )
+                expectComplete()
+            }
+        )
+}

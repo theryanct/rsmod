@@ -47,7 +47,13 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         val name = npcTypes[guard].name
         if (player.isQuestComplete(PRINCE_ALI_RESCUE)) {
             startDialogue {
-                chatNpcSpecific(name, guard, happy, "You may pass for free, friend of Al Kharid.")
+                chatPlayer(quiz, "Can I come through this gate?")
+                chatNpcSpecific(
+                    name,
+                    guard,
+                    happy,
+                    "You may pass for free, you are a friend of Al-Kharid.",
+                )
             }
             if (gate != null) passThroughWall(gate) else crossGate()
             return
@@ -55,10 +61,12 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         var pay = false
         startDialogue {
             chatPlayer(quiz, "Can I come through this gate?")
-            chatNpcSpecific(name, guard, neutral, "You must pay a toll of $TOLL gold coins.")
-            pay = choice2("Okay, I'll pay.", true, "No thank you, I'll walk around.", false)
-            if (!pay) {
-                chatPlayer(neutral, "No thank you, I'll walk around.")
+            chatNpcSpecific(name, guard, neutral, "You must pay a toll of $TOLL gold coins to pass.")
+            pay = choice2("Yes, ok.", true, "No thank you, I'll walk around.", false)
+            if (pay) {
+                chatPlayer(neutral, "Yes, ok.")
+            } else {
+                chatPlayer(neutral, "No, thank you. I'll walk around.")
                 chatNpcSpecific(name, guard, neutral, "Ok suit yourself.")
             }
         }
