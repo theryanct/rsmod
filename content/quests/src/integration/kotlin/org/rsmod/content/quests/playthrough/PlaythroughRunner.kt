@@ -75,7 +75,12 @@ private val INV_U_BRIDGES =
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
-fun GameTestState.runPlaythrough(playthrough: Playthrough) {
+/**
+ * Plays [playthrough]. [setup] runs on the test scope before the first step, e.g. to queue
+ * `random` values that steer a quest's rolls (the scope's VariableGameRandom hands them out in
+ * order, then falls back to its seeded default).
+ */
+fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.() -> Unit = {}) {
     PlaythroughMode.capture?.let {
         it += playthrough
         return
@@ -87,6 +92,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
+        setup()
         try {
             PlaythroughRunner(this, deps, mapLocs, playthrough).run()
         } finally {

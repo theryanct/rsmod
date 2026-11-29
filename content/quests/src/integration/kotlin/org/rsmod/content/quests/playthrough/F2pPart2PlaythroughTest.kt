@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -104,7 +103,6 @@ class F2pPart2PlaythroughTest {
      * head"; the transcript's message is "You cut off Elvarg's head as proof of your victory!".
      * Re-enable once the head goes straight into the inventory.
      */
-    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer playthrough`() =
         runPlaythrough(
@@ -120,7 +118,6 @@ class F2pPart2PlaythroughTest {
      * shield, the map pieces, the boat and Ned. Runs the later steps even while the full route
      * stops earlier.
      */
-    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer from the map pieces`() =
         runPlaythrough(
@@ -140,7 +137,6 @@ class F2pPart2PlaythroughTest {
             }
         )
 
-    @Disabled("bug: Elvarg's head drops to the floor, not the inventory (DragonSlayer.kt:402)")
     @Test
     fun GameTestState.`dragon slayer from crandor`() =
         runPlaythrough(

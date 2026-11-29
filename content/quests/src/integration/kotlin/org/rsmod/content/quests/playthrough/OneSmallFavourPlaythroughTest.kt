@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -26,12 +25,7 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class OneSmallFavourPlaythroughTest {
-    /*
-     * BUG (world spawns, npcs_members_infobox.toml): Captain Bleemadge (`pilot_white_wolf`) spawns
-     * at 2849,3500, the Wiki infobox map's centre, inside the gnome glider loc (2848,3499): "I
-     * can't reach that!". The Tassie and hand-back segments put him west of the glider.
-     */
-    @Disabled("bug: Captain Bleemadge's world spawn (2849,3500) is inside the glider; unreachable")
+    /* Captain Bleemadge at his world spawn (npcs_members_infobox.toml), beside the glider. */
     @Test
     fun GameTestState.`one small favour playthrough`() =
         runPlaythrough(
@@ -44,7 +38,6 @@ class OneSmallFavourPlaythroughTest {
             }
         )
 
-    @Disabled("bug: Brian always says \"You don't have any blunt axes on you!\" (mis-indented cond; fixed on fix/skilling-quest-runner-finds-2)")
     @Test
     fun GameTestState.`one small favour to the apothecary`() =
         runPlaythrough(playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) { startToApothecary() })
@@ -126,8 +119,8 @@ class OneSmallFavourPlaythroughTest {
         val HAMMERSPIKE = coords("0_46_153_21_19")
         val SANFEW = coords("1_45_53_17_34")
         /** Captain Bleemadge: the `pilot_white_wolf` multinpc base. */
-        val BLEEMADGE = coords("0_44_54_33_44")
-        /** West of the glider: his world spawn above is inside it (see the disabled full route). */
+        val BLEEMADGE = coords("0_44_54_31_42")
+        /** West of the glider (the segments' spot from before his world spawn moved there). */
         val BLEEMADGE_BESIDE = coords("0_44_54_31_44")
         val ARHEIN = coords("0_43_53_51_40")
         val FARSIGHT = coords("0_42_54_14_17")

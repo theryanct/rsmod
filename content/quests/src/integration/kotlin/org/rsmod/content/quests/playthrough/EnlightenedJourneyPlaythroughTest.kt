@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -20,7 +19,6 @@ import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class EnlightenedJourneyPlaythroughTest {
-    @Disabled("bug: the last item handed in reshows the item menu, not \"That's the last of it!\" (fixed on fix/skilling-quest-runner-finds-2)")
     @Test
     fun GameTestState.`enlightened journey playthrough`() =
         runPlaythrough(
