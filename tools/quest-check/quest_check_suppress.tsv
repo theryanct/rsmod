@@ -8,3 +8,6 @@ speaker	Mysterious Voice 2	Priest in Peril: as above
 7-placeholder	below_ice_mountain.dialogue:[times done]	'Subsequent training sessions' not run
 7-placeholder	my_arms_big_adventure.dialogue:[0-59]	favour check skipped (Tai Bwo Wannai cleanup not built)
 7-placeholder	my_arms_big_adventure.dialogue:[other player's name]	single-player server: no other player to name (left as is)
+6-variants	enakhras_lament.dialogue:88	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
+6-variants	enakhras_lament.dialogue:138	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
+6-variants	enakhras_lament.dialogue:167	ElShared.pickVariants resolves the Dialogue N run before the runner (skilling)
