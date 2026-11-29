@@ -53,7 +53,7 @@
 2	action	end
 1	option	Could you replace some items for me?
 2	cond	If the bomber cap has not been lost:
-1	line	Auguste	You still seem to have your cap.
+3	line	Auguste	You still seem to have your cap.
 3	action	continues
 2	cond	If the bomber cap has been lost but there is no free inventory space:
 3	line	Auguste	You don't have enough free space for your cap.
