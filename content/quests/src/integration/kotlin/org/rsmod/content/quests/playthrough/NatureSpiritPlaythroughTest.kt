@@ -48,7 +48,7 @@ class NatureSpiritPlaythroughTest {
                     "Enter",
                     near = OUTSIDE_GROTTO,
                     radius = 6,
-                    options = listOf("How long have you been a ghost?", "Ok, thanks."),
+                    options = listOf("How long have you been a ghost?"),
                     expectDialogue = true,
                 )
                 expectState(NatureSpirit.MET)
