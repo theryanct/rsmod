@@ -118,10 +118,10 @@
 3	option	Yes please.
 4	line	Player	Yes please.
 4	box	Yarlo gives you a [hammer/saw.]
-4	action	other
+4	action	continues
 3	option	No thanks.
 4	line	Player	No thanks.
-4	action	other
+4	action	continues
 1	option	Tell me about the waxwood for the bed.
 2	line	Player	Tell me about the waxwood for the bed.
 2	line	Old Man Yarlo	This town's quite damp, and I don't want the moisture rising up the bed into my blankets. But I've found some wood that resists water.
