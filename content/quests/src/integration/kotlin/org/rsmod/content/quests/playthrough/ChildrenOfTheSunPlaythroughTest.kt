@@ -108,6 +108,35 @@ class ChildrenOfTheSunPlaythroughTest {
             }
         )
 
+    /**
+     * Ryan (b-cots): at 10 the guards carry no Mark (vmq1_guard_N 0 = hidden in the cache).
+     * Tobyn's briefing sets every guard to 1 (Mark); each real Mark op sets 2, Unmark back to 1,
+     * then the hand-in sets all to 3 and moves to the roof.
+     */
+    @Test
+    fun GameTestState.`children of the sun mark and unmark set the guard varbits`() =
+        runPlaythrough(
+            playthrough(CHILDREN_OF_THE_SUN, ChildrenOfTheSun::class) {
+                startAndOverhear()
+                for (number in 1..10) expectVarbit("vmq1_guard_$number", 0)
+                talk("vmq1_guard_sergeant", at = SERGEANT)
+                expectState(ChildrenOfTheSun.MARKING)
+                for (number in 1..10) expectVarbit("vmq1_guard_$number", 1)
+                mark(5)
+                expectVarbit("vmq1_guard_5", 2)
+                npcOp("vmq1_guard_5", "Unmark", at = GUARDS.getValue(5))
+                expectVarbit("vmq1_guard_5", 1)
+                for (guard in BANDITS) {
+                    mark(guard)
+                    expectVarbit("vmq1_guard_$guard", 2)
+                }
+                for (number in (1..10) - BANDITS.toSet()) expectVarbit("vmq1_guard_$number", 1)
+                talk("vmq1_guard_sergeant")
+                expectState(ChildrenOfTheSun.ROOF)
+                for (number in 1..10) expectVarbit("vmq1_guard_$number", 3)
+            }
+        )
+
     /** Quick guide 1-3: Noah or Alina in Varrock Square, then the tail (see the class doc). */
     private fun PlaythroughBuilder.startAndOverhear() {
         talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))

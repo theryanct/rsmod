@@ -329,7 +329,16 @@ constructor(
         telejump(ROOF_CELL)
     }
 
+    /**
+     * Mark/Unmark only exist at 12: the cache hides the ten guards (multinpc "none") while their
+     * `vmq1_guard_N` is 0, and Tobyn's briefing (10 -> 12) sets them all to 1 (Mark). A click that
+     * still arrives outside 12 (a stale client view) answers instead of doing nothing.
+     */
     private suspend fun ProtectedAccess.markGuard(index: Int) {
+        if (state < MARKING) {
+            mes("You should speak to Sergeant Tobyn first.") // Authored (not Wiki).
+            return
+        }
         if (state != MARKING) return
         val varbit = CotsVarBits.guards[index]
         if (player.vars[varbit] == MARKED) {
