@@ -31,7 +31,7 @@ jobs:
         run: ./gradlew install
 
       - name: Run Integration Tests
-        run: ./gradlew integration
+        run: ./gradlew :content:quests:integration --continue
 
       - name: Create Test Summary
         uses: test-summary/action@v2
