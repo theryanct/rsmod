@@ -8,8 +8,13 @@ application {
     applicationDefaultJvmArgs =
         listOf(
             "-XX:AutoBoxCacheMax=65535",
-            "-Xms1g",
+            // Low Xms + periodic GC so G1 hands unused heap back to Windows (Ryan's client needs RAM);
+            // G1 never uncommits below Xms. Live set is ~1 GB (histogram 2026-11-28).
+            "-Xms512m",
             "-Xmx2g",
+            "-XX:G1PeriodicGCInterval=60000",
+            "-XX:MinHeapFreeRatio=10",
+            "-XX:MaxHeapFreeRatio=30",
             // GC + safepoint pauses, rotated; relative to the run workingDir (repo root).
             "-Xlog:gc*,safepoint:file=.data/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
         )
