@@ -139,10 +139,14 @@ constructor(
             startDialogue(npc) { chatNpc(happy, "Thank you so much for the sword!") }
             return
         }
-        runQuestSection(npc, dialogue, section, hooks)
-        if (handedIn) {
-            statAdvance(stats.smithing, 12725.0 * xpMods.get(player, stats.smithing))
-            completeQuest(KNIGHTS_SWORD)
+        // The sword leaves at the hand-in box: finish in `finally` so closing there can't lose it.
+        try {
+            runQuestSection(npc, dialogue, section, hooks)
+        } finally {
+            if (handedIn) {
+                statAdvance(stats.smithing, 12725.0 * xpMods.get(player, stats.smithing))
+                completeQuest(KNIGHTS_SWORD)
+            }
         }
     }
 
@@ -237,9 +241,11 @@ constructor(
                     if (label == THURGO_CAPE_OPTION) skillcapeTalk(stats.smithing) else with(hooks) { onOption(label) }
                 }
             }
-        runQuestSection(npc, dialogue, section, withCape)
-        if (made) {
-            player.setQuestState(KNIGHTS_SWORD, 6)
+        // The materials leave at the smithing box: advance in `finally` (closing there stalled it).
+        try {
+            runQuestSection(npc, dialogue, section, withCape)
+        } finally {
+            if (made) player.setQuestState(KNIGHTS_SWORD, 6)
         }
     }
 
