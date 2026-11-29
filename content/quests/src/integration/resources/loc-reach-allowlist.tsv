@@ -3,3 +3,31 @@
 # map loc name<TAB>x,z,level (or * for every instance)<TAB>reason
 elemental_piping_blue_broken_multi	1953,5168,3	EW2 broken piping behind elem2_rail_open (blockrange=no): repaired via an ap trigger
 elem2_wind_pin_low_multi	1959,5157,2	EW2 low fan pin: no neighbour passes the wall-deco reach check; repaired via an ap trigger
+swampbubbles	*	Big Chompy: the Feldip swamp bubbles (2595-2601,2963-2967) reach fine; the seen-not-reached copies are other swamps' scenery (Mort Myre, etc.)
+tree	*	Icthlarin's Little Helper sap: any regular tree works (thousands reachable); the flagged ones are boxed-in scenery trees
+tree2	*	Icthlarin's Little Helper sap: any regular tree works (thousands reachable); the flagged ones are boxed-in scenery trees
+icthalarins_waters_edge	3282,2862,0	ILH salt water: diagonal lake-edge tile; ~35 other edge tiles of the same lake reach
+icthalarins_waters_edge	3284,2859,0	ILH salt water: diagonal lake-edge tile; ~35 other edge tiles of the same lake reach
+gertrudeempty_crate	3316,3517,0	Gertrude's Cat: stacked crate pile; the kitten can be in any of ~25 reachable yard crates
+gertrudeempty_crate	3317,3517,0	Gertrude's Cat: stacked crate pile; the kitten can be in any of ~25 reachable yard crates
+gertrudeempty_crate	3318,3516,0	Gertrude's Cat: stacked crate pile; the kitten can be in any of ~25 reachable yard crates
+gertrudeempty_crate	4020,4989,0	Gertrude's Cat: instanced copy of the yard pile (not the quest's yard)
+gertrudeempty_crate	4021,4989,0	Gertrude's Cat: instanced copy of the yard pile (not the quest's yard)
+gertrudeempty_crate	4022,4988,0	Gertrude's Cat: instanced copy of the yard pile (not the quest's yard)
+gertrudeempty_barrel	3299,3514,0	Gertrude's Cat: yard barrels are flavour only ("The barrel is empty.")
+gertrudeempty_barrel	3309,3513,0	Gertrude's Cat: yard barrels are flavour only ("The barrel is empty.")
+gertrudeempty_barrel	4003,4986,0	Gertrude's Cat: instanced copy of the yard (flavour barrel)
+gertrudeempty_barrel	4013,4985,0	Gertrude's Cat: instanced copy of the yard (flavour barrel)
+carnilleanbookcase_push	*	Hazeel Cult: the quest wall is the carnilleanbookcase multiloc at 2572,3270,1 (reaches); the _push placements at 1227-1231,3298-3301 are reused corner walls in Varlamore
+dragonslayer_spookywardrobe	2921,3253,2	Dragon Slayer: Melzar's maze wardrobe, flavour text only (~45 others reach)
+dragonslayer_spookywardrobe	2921,3254,2	Dragon Slayer: Melzar's maze wardrobe, flavour text only (~45 others reach)
+dragonslayer_spookywardrobe	2926,3246,0	Dragon Slayer: Melzar's maze wardrobe, flavour text only (~45 others reach)
+dragonslayer_spookywardrobe	2926,3250,0	Dragon Slayer: Melzar's maze wardrobe, flavour text only (~45 others reach)
+log_druidicspirit	1995,5031,0	Nature Spirit: not Mort Myre (decorative copy); ~1000 swamp logs/branches reach
+log_druidicspirit	3510,3330,0	Nature Spirit: one Mort Myre log among ~1000 reachable logs/branches
+branch_druidicspirit	2347,5039,0	Nature Spirit: not Mort Myre (decorative copy); ~1000 swamp logs/branches reach
+garlicpipe	2637,3446,0	Fishing Contest: garlic used from an adjacent tile via an ap trigger (onApLocT + isWithinApRange)
+garlicpipe	2638,3446,0	Fishing Contest: garlic used from an adjacent tile via an ap trigger (onApLocT + isWithinApRange)
+upass_mud	2546,2862,0	Underground Pass: spade used from an adjacent tile via an ap trigger (onApLocT + isWithinApRange); 2545,2863 reaches
+olaf_windswept_tree	3782,3736,0	Olaf's Quest: instanced copy; the quest's tree is 2748,3734 (reaches)
+witchgrill	2920,9685,0	Black Knights' Fortress: decorative grill in a dungeon; the quest's grill is 3026,3507 (reaches)
