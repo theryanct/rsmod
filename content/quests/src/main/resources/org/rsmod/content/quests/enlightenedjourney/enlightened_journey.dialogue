@@ -167,7 +167,7 @@
 1	line	Auguste	Do you have the other two sheets of papyrus and a full sack of potatoes?
 1	select	Select an Option
 1	option	Yes, I have them here.
-1	line	Player	Yes, I have them here.
+2	line	Player	Yes, I have them here.
 2	cond	If the player has them:
 3	line	Auguste	Commendable. If I may have those, I will construct this experiment.
 3	line	Moe	Destroy the floating thing!
