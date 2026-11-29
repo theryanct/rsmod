@@ -4,8 +4,10 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.FeatureMenu
+import org.rsmod.api.player.features.syncFeatureClientVars
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -22,6 +24,8 @@ constructor(
     private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        // Client-drawn toggles (spellbook with infinite runes) after the save's varps load.
+        onPlayerLogin { player.syncFeatureClientVars() }
         onCommand("features", "Open the feature toggle menu", ::features)
         onCommand("toggle", "Toggle a feature on/off", ::toggle) {
             invalidArgs = "Use as ::toggle feature (${Feature.entries.joinToString { it.key }})"

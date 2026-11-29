@@ -2,6 +2,7 @@ package org.rsmod.api.player.features
 
 import kotlin.math.roundToInt
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
@@ -124,6 +125,20 @@ public fun Player.setFeature(feature: Feature, on: Boolean) {
     val cleared = vars[FeatureVarps.flags] and (0b11 shl shift).inv()
     val state = if (on) STATE_ON else STATE_OFF
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, cleared or (state shl shift))
+    syncFeatureClientVars()
+}
+
+/**
+ * Mirrors toggles the client draws itself. Infinite runes: the spellbook's `magic_runecount` proc
+ * (cs2 19) counts runes as free while `fountain_of_rune_active` is set (Jagex's Fountain of Rune
+ * flag), so unlocked spells look castable; level and quest locks are separate checks and stay dim.
+ * Call on login and after any toggle change.
+ */
+public fun Player.syncFeatureClientVars() {
+    val freeRunes = if (isFeatureOn(Feature.InfiniteRunes)) 1 else 0
+    if (vars[varbits.fountain_of_rune_active] != freeRunes) {
+        VarPlayerIntMapSetter.set(this, varbits.fountain_of_rune_active, freeRunes)
+    }
 }
 
 private fun Player.featureState(feature: Feature): Int =
@@ -169,6 +184,7 @@ public fun Player.resetAllFeatures() {
         FeatureVarps.skillXpAt(index)?.let { VarPlayerIntMapSetter.set(this, it, 0) }
     }
     VarPlayerIntMapSetter.set(this, FeatureVarps.slayerPoints, 0)
+    syncFeatureClientVars()
 }
 
 private const val STATE_ON = 1
