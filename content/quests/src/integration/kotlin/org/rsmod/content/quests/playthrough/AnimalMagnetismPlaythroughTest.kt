@@ -218,7 +218,8 @@ class AnimalMagnetismPlaythroughTest {
         const val QUEST = "I'm here about a quest."
 
         val AVA_SPAWN = coords("0_48_52_22_29")
-        val WITCH_SPAWN = coords("0_48_52_24_38")
+        /** Wiki map 3101,3370: the manor's north-west room. */
+        val WITCH_SPAWN = coords("0_48_52_29_42")
         val ALICE_SPAWN = coords("0_56_55_44_6")
         val MALCOLM_SPAWN = coords("0_56_55_45_8")
         val CRONE_SPAWN = coords("0_54_55_7_38")
