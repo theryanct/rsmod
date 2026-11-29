@@ -313,6 +313,7 @@ constructor(
             dialogue,
             "Taking the phoenix feather",
             SimpleQuestHooks(conditions = mapOf("If the player succeeds:" to { success }, "If the player fails:" to { !success })),
+            speakers = mapOf("Desert Phoenix" to GolemNpcs.phoenix),
         )
         if (success) invAdd(inv, GolemObjs.feather, 1)
     }
