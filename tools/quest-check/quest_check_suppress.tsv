@@ -1,3 +1,5 @@
 # QuestCheck suppressions: check<TAB>subject<TAB>note (subject exactly as in quest-check.tsv).
 speaker	Mysterious Voice	Priest in Peril: a voice behind the door, no npc (world: intentional mesbox)
 speaker	Mysterious Voice 2	Priest in Peril: as above
+7-placeholder	creature_of_fenkenstrain.dialogue:[direction]	the Gardener Ghost doesn't follow the player (documented simplification in CreatureOfFenkenstrain), so that section never runs
+7-placeholder	tai_bwo_wannai_trio.dialogue:[other player name]	Lubufu's "Unknown condition" branch (other players he met) is unhooked; never shown on a solo server
