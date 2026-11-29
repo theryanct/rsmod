@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -513,7 +514,8 @@ constructor(
 
     private suspend fun ProtectedAccess.guidorDoor(door: BoundLocInfo) {
         val dressed = wearing(BioObjs.priest_top) && wearing(BioObjs.priest_bottom)
-        if (state >= SAMPLES && !dressed && player.coords.z < door.coords.z) {
+        val outside = !sameSideOfWall(door, player.coords, GUIDOR_BED)
+        if (state >= SAMPLES && !dressed && outside) {
             val section =
                 if (hasFlag(CHEMIST_MET)) "Entering Guidor's room after talking to the Chemist"
                 else "Entering Guidor's room before talking to the Chemist"
@@ -573,6 +575,8 @@ constructor(
         private val VIAL_OBJS: Map<Int, () -> ObjType> =
             mapOf(ETHENEA to { BioObjs.ethenea }, HONEY to { BioObjs.honey }, BROLINE to { BioObjs.broline })
 
+        /** Guidor in bed (his spawn): the inside of his room. */
+        private val GUIDOR_BED = CoordGrid(3284, 3383, 0)
         /** The watchtower north of Omart, and either side of the wall at Omart's ladder. */
         private val WATCHTOWER = CoordGrid(2562, 3271, 0)
         private val WEST_OF_WALL = CoordGrid(2556, 3266, 0)

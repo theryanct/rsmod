@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -161,7 +162,7 @@ constructor(
     /* Inside the mansion */
 
     private suspend fun ProtectedAccess.comboDoor(door: BoundLocInfo) {
-        val inside = player.coords.x < door.coords.x
+        val inside = !sameSideOfWall(door, player.coords, MANSION_CRATE)
         if (inside || state > MANSION) {
             passThroughWall(door)
             return
