@@ -24,9 +24,12 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
+import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -103,13 +106,20 @@ constructor(
             val spell = spells.getObjSpell(type) ?: continue
             val button = spell.component
             if (eventBus.keyed[IfOverlayButton::class.java, button.packed] != null) continue
-            onIfOverlayButton(button) { launch(player) { castTeleport(type, dest, spell.spellbook) } }
+            onIfOverlayButton(button) {
+                if (op != IfButtonOp.Op1) {
+                    player.refuseAltDestination(button)
+                    return@onIfOverlayButton
+                }
+                launch(player) { castTeleport(type, dest, spell.spellbook) }
+            }
             bound++
         }
         logger.info { "MagicUtility: bound $bound more teleport spells." }
     }
 
     private suspend fun ProtectedAccess.telegrab(obj: Obj) {
+        if (vetoed(obj)) return
         if (player.coords.chebyshevDistance(obj.coords) > TELEGRAB_RANGE ||
             player.level != obj.coords.level ||
             !lineOfSight(player.coords, obj.coords)
@@ -144,13 +154,36 @@ constructor(
         val take = player.invAdd(inv, obj.type, obj.count, autoCommit = false)
         if (take.success) {
             take.commitAll()
+            afterTaken(obj)
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }
     }
 
     private fun ScriptContext.teleport(button: ComponentType, spellObj: ObjType, dest: CoordGrid) {
-        onIfOverlayButton(button) { launch(player) { castTeleport(spellObj, dest) } }
+        onIfOverlayButton(button) {
+            if (op != IfButtonOp.Op1) {
+                player.refuseAltDestination(button)
+                return@onIfOverlayButton
+            }
+            launch(player) { castTeleport(spellObj, dest) }
+        }
+    }
+
+    /**
+     * Ryan (batch 66): the spells' alternate destination ops (Varrock -> Grand Exchange, Camelot ->
+     * Seers' Village, Watchtower -> Yanille, ...) cast the normal teleport. In OSRS each needs an
+     * achievement diary (then Toby's toggle); diaries aren't built, so they stay locked.
+     */
+    private fun Player.refuseAltDestination(button: ComponentType) {
+        val diary =
+            when {
+                button.isType(MagicUtilityComponents.varrock_teleport) -> "the medium Varrock Diary"
+                button.isType(MagicUtilityComponents.camelot_teleport) -> "the hard Kandarin Diary"
+                button.isType(MagicUtilityComponents.watchtower_teleport) -> "the hard Ardougne Diary"
+                else -> "an Achievement Diary"
+            }
+        mes("You need to complete $diary to use this teleport destination.")
     }
 
     /** Spell used on an inventory item (selected spell button -> target inventory slot). */
@@ -206,6 +239,10 @@ constructor(
         soundSynth(MagicUtilitySynths.teleport)
         delay(if (book == Spellbook.Ancients) 4 else 3)
         telejump(dest)
+        // Ryan (batch 66): without this the cast seq's last frame (the player sunk into the
+        // ground) kept him invisible after Varrock Teleport. The home teleport resets too.
+        resetAnim()
+        spotanim(null)
         magicXp(spell)
     }
 

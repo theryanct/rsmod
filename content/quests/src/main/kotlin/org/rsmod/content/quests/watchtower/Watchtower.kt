@@ -155,8 +155,11 @@ constructor(
             }
             register(npcTypes, WtNpcs.mad_skavid, WATCHTOWER, wants = { true }) { talkMadSkavid(it) }
             register(npcTypes, WtNpcs.enclave_guard, WATCHTOWER, wants = { true }) { talkEnclaveGuard(it) }
-            for (shaman in WtNpcs.shamans) {
+            for ((index, shaman) in WtNpcs.shamans.withIndex()) {
                 register(npcTypes, shaman, WATCHTOWER, wants = { true }) { touchShaman(it, attack = false) }
+                // npcs.toml spawns the op-less multinpc base; op events key on the base id
+                // (skilling review: Talk-to/Attack never fired).
+                forwardBase(npcTypes, WtNpcs.shaman_bases[index], shaman)
             }
         }
 
@@ -223,7 +226,7 @@ constructor(
         onLocOpLabel(locTypes, WtLocs.shaman_entrance, "Enter") { tryEnclave() }
         onLocOpLabel(locTypes, WtLocs.enclave_exit, "Enter") { telejump(ENCLAVE_EXIT) }
         for ((index, shaman) in WtNpcs.shamans.withIndex()) {
-            onOpNpc2(shaman) { touchShaman(it.npc, attack = true) }
+            onOpNpc2(WtNpcs.shaman_bases[index]) { touchShaman(it.npc, attack = true) }
             onOpNpcU(shaman, WtObjs.magic_ogre_potion) { killShaman(index) }
         }
         onHeldOpLabel(objTypes, WtObjs.shaman_robe, "Search") { searchRobe() }
@@ -1395,6 +1398,8 @@ internal object WtNpcs : NpcReferences() {
     val enclave_guard = find("enclave_guard")
     /** Chathead for the shamans' lines away from a shaman. */
     val shaman_chat = find("ogre_shaman")
+    /** The spawned multinpc bases (no ops); clicks arrive keyed by these. */
+    val shaman_bases = (1..6).map { find("qip_watchtower_ogre_shaman_0$it") }
     /** Child 0 of qip_watchtower_ogre_shaman_01-06 (watchtower_shaman_1-6). */
     val shamans =
         listOf(

@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.dbtables
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.music.MusicPlayMode
 import org.rsmod.api.player.music.MusicPlayer
+import org.rsmod.api.player.music.MusicUnlocks
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.enumVarp
 import org.rsmod.api.script.onArea
@@ -23,11 +24,16 @@ constructor(private val dbTables: DbTableResolver, private val musicPlayer: Musi
     private var Player.playMode by enumVarp<MusicPlayMode>(varps.musicplay)
 
     override fun ScriptContext.startup() {
+        MusicUnlocks.install(musicPlayer)
         val scriptAreas = loadScriptAreas()
         for (area in scriptAreas) {
             onArea(area) { playAreaMusic(area) }
         }
-        onPlayerLogin { player.setDefaultModes() }
+        onPlayerLogin {
+            player.setDefaultModes()
+            // Replay the track from before logout (the area triggers only fire on entering one).
+            musicPlayer.resume(player)
+        }
     }
 
     private fun ProtectedAccess.playAreaMusic(area: AreaType) {

@@ -48,6 +48,7 @@ public object QuestTalk {
     ) {
         bindOnce(npcTypes, npc)
         handlers.getValue(npc.id) += Handler(quest, wants, talk)
+        QuestAudit.record(QuestAudit.Kind.Npc, npc, "QuestTalk.register", quest)
     }
 
     public fun ScriptContext.default(
@@ -58,6 +59,7 @@ public object QuestTalk {
         bindOnce(npcTypes, npc)
         check(npc.id !in defaults) { "QuestTalk: two default conversations for npc ${npc.id}" }
         defaults[npc.id] = talk
+        QuestAudit.record(QuestAudit.Kind.Npc, npc, "QuestTalk.default")
     }
 
     /**
@@ -79,6 +81,7 @@ public object QuestTalk {
     public fun ScriptContext.forwardBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType) {
         if (!forwarded.add(base.id)) return
         bindOnce(npcTypes, vis)
+        QuestAudit.record(QuestAudit.Kind.Npc, base, "QuestTalk.forwardBase -> ${vis.internalName}")
         val action: suspend ProtectedAccess.(Npc) -> Unit = { target -> dispatch(target, vis.id) }
         when (npcTypes[vis].op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) } + 1) {
             1 -> onOpNpc1(base) { action(it.npc) }

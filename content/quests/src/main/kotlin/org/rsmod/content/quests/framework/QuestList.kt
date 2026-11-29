@@ -44,6 +44,7 @@ import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.gettingahead.GettingAhead.Companion.GETTING_AHEAD
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.handinthesand.HandInTheSand.Companion.HAND_IN_THE_SAND
@@ -65,6 +66,7 @@ import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HIS
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.misthalinmystery.MisthalinMystery.Companion.MISTHALIN_MYSTERY
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure.Companion.MUDFOOT
@@ -172,6 +174,7 @@ public object BuiltQuests {
             GERTRUDES_CAT,
             GETTING_AHEAD,
             GHOSTS_AHOY,
+            GIANT_DWARF,
             GOBLIN_DIPLOMACY,
             GRAND_TREE,
             HAND_IN_THE_SAND,
@@ -193,6 +196,7 @@ public object BuiltQuests {
             LOST_TRIBE,
             MAKING_HISTORY,
             MISTHALIN_MYSTERY,
+            MONKEY_MADNESS_I,
             MONKS_FRIEND,
             MOUNTAIN_DAUGHTER,
             MUDFOOT,

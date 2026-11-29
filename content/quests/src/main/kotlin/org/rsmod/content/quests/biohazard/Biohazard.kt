@@ -507,7 +507,7 @@ constructor(
                         "He takes the vial of sulphuric broline from you." to { invDel(inv, BioObjs.broline); false },
                     ),
             )
-        if (state in SAMPLES until COMPLETE) runQuestSection(null, dialogue, "Entering south-east Varrock", hooks)
+        if (state in SAMPLES until COMPLETE) runQuestSection(null, dialogue, "Entering south-east Varrock", hooks, speakers = mapOf("Guard" to BioNpcs.gate_guard))
         passThroughWall(gate)
     }
 
@@ -594,6 +594,8 @@ constructor(
 // Every cache ref Biohazard uses (re-check after cache updates).
 
 internal object BioNpcs : NpcReferences() {
+    /** The Varrock gate guard's chathead for the gate dialogue. */
+    val gate_guard = find("guard1")
     val elena = find("elena2_vis")
     val jerico = find("jerico")
     val omart = find("omart_vis")

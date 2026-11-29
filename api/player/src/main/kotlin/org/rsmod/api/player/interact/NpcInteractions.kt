@@ -58,7 +58,7 @@ constructor(
             }
         }
 
-        val typeEvent = npc.toOp(op)
+        val typeEvent = npc.toOp(op, type.id)
         if (eventBus.contains(typeEvent::class.java, type.id)) {
             return typeEvent
         }
@@ -98,7 +98,7 @@ constructor(
             }
         }
 
-        val typeEvent = npc.toAp(op)
+        val typeEvent = npc.toAp(op, type.id)
         if (eventBus.contains(typeEvent::class.java, type.id)) {
             return typeEvent
         }
@@ -141,13 +141,13 @@ constructor(
         }
     }
 
-    private fun Npc.toOp(op: InteractionOp): NpcEvents.Op =
+    private fun Npc.toOp(op: InteractionOp, typeId: Int): NpcEvents.Op =
         when (op) {
-            InteractionOp.Op1 -> NpcEvents.Op1(this)
-            InteractionOp.Op2 -> NpcEvents.Op2(this)
-            InteractionOp.Op3 -> NpcEvents.Op3(this)
-            InteractionOp.Op4 -> NpcEvents.Op4(this)
-            InteractionOp.Op5 -> NpcEvents.Op5(this)
+            InteractionOp.Op1 -> NpcEvents.Op1(this, typeId)
+            InteractionOp.Op2 -> NpcEvents.Op2(this, typeId)
+            InteractionOp.Op3 -> NpcEvents.Op3(this, typeId)
+            InteractionOp.Op4 -> NpcEvents.Op4(this, typeId)
+            InteractionOp.Op5 -> NpcEvents.Op5(this, typeId)
         }
 
     private fun Npc.toContentOp(contentGroup: Int, op: InteractionOp): NpcContentEvents.Op =
@@ -177,13 +177,13 @@ constructor(
             InteractionOp.Op5 -> NpcDefaultEvents.Op5(this)
         }
 
-    private fun Npc.toAp(op: InteractionOp): NpcEvents.Ap =
+    private fun Npc.toAp(op: InteractionOp, typeId: Int): NpcEvents.Ap =
         when (op) {
-            InteractionOp.Op1 -> NpcEvents.Ap1(this)
-            InteractionOp.Op2 -> NpcEvents.Ap2(this)
-            InteractionOp.Op3 -> NpcEvents.Ap3(this)
-            InteractionOp.Op4 -> NpcEvents.Ap4(this)
-            InteractionOp.Op5 -> NpcEvents.Ap5(this)
+            InteractionOp.Op1 -> NpcEvents.Ap1(this, typeId)
+            InteractionOp.Op2 -> NpcEvents.Ap2(this, typeId)
+            InteractionOp.Op3 -> NpcEvents.Ap3(this, typeId)
+            InteractionOp.Op4 -> NpcEvents.Ap4(this, typeId)
+            InteractionOp.Op5 -> NpcEvents.Ap5(this, typeId)
         }
 
     private fun Npc.toContentAp(contentGroup: Int, op: InteractionOp): NpcContentEvents.Ap =
