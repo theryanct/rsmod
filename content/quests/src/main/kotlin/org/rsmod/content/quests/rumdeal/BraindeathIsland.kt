@@ -204,7 +204,7 @@ constructor(
                     "If the player does not have a tinderbox:" to { !tinderbox },
                     "If the player has a tinderbox:" to { tinderbox },
                 ),
-            actions = mapOf(LUKE_COMBO to { mesbox("One 500 hit combo later...") }),
+            actions = mapOf(LUKE_COMBO to { mesbox("One 500 hit combo later...") }), // wiki: 50% Luke (the cutscene's on-screen message)
         )
     }
 

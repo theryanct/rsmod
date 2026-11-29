@@ -289,6 +289,7 @@
 1	box	You are now allowed to light the holy fire altar.
 0	section	Attempting to repair the temple without the required materials
 1	box	~ Repairing the temple ~ To repair the temple you need to increase your material resource pool by bringing limestone bricks, timber beams (or wooden planks) and swamp paste, either in your inventory or in a Flamtaer bag.
+1	box	~ Resources needed ~ Timber beams Limestone bricks Swamp paste
 0	section	Returning to Ulsquire before making sacred oil
 1	line	Ulsquire Shauncy	Ah, hello again, what can I do for you now?
 1	line	Player	Hello there, I've started repairing the temple.

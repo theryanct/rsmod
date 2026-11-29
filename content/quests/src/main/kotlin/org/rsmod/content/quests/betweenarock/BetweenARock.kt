@@ -470,7 +470,6 @@ constructor(
 
     private suspend fun ProtectedAccess.roladPages(npc: Npc) {
         val held = pagesHeld()
-        var handed = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -488,12 +487,12 @@ constructor(
                                 if (count > 0) invDel(inv, page, count)
                             }
                             give(RockObjs.book)
-                            handed = true
+                            // Saved with the hand-in (closing the chat after it lost the state).
+                            setState(BOOK)
                         }
                     ),
             )
         section(npc, "Talking to Rolad again", hooks)
-        if (handed) setState(BOOK)
     }
 
     /* Khorvak */

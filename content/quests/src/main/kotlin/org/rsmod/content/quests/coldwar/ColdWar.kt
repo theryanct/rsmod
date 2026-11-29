@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -378,9 +379,9 @@ constructor(
                 0, 1 -> {
                     chatPlayer(neutral, if (pick == 0) "Yes, I have them with me." else "What do I need to get?")
                     when {
-                        !carries(CwObjs.oak_plank, PLANKS) -> mesbox("You do not have enough oak planks.")
-                        !carries(CwObjs.nails, PLANKS) -> mesbox("You do not have enough nails.")
-                        !carries(CwObjs.hammer) -> mesbox("You need a hammer.")
+                        !carries(CwObjs.oak_plank, PLANKS) -> mesbox("You do not have enough oak planks.") // wiki: Cold War (plain text; the converter drops it)
+                        !carries(CwObjs.nails, PLANKS) -> mesbox("You do not have enough nails.") // wiki: Cold War (plain text; the converter drops it)
+                        !carries(CwObjs.hammer) -> mesbox("You need a hammer.") // wiki: Cold War (plain text; the converter drops it)
                         !carries(CwObjs.spade) -> mesbox("You need a spade.") // Authored (not Wiki).
                         else -> {
                             chatNpc(neutral, "You have all the materials. Off to the iceberg!")
@@ -568,12 +569,19 @@ constructor(
         player.mes("The spell wears off as you climb out of the suit, growing back to normal size.")
     }
 
+    /**
+     * `peng_transmog` lives in the saved `peng_var2`, so the suit survives a logout: put the player
+     * back in it (the transmog, the penguin emote tab and the range timer aren't saved). Only the
+     * greeting in progress is lost. Gameframe's default overlays open on Initialize, before Login.
+     */
     private fun loginReset(player: Player) {
         syncVars(player)
         if (player.vars[CwVarBits.transmog] == 1) {
-            VarPlayerIntMapSetter.set(player, CwVarBits.transmog, 0)
             VarPlayerIntMapSetter.set(player, CwVarBits.emote_check, 0)
-            player.transmog = null
+            player.transmog = npcTypes[CwNpcs.suit_transmog]
+            player.ifOpenOverlay(CwInterfaces.peng_emote, components.toplevel_target_side12, events)
+            player.softTimer(CwTimers.suit, SUIT_CHECK_TICKS)
+            return
         }
         // Without the suit the base is no place to be (the Ice Lord pen and its way out excepted).
         if (player.coords.inBox(BASE_AREA) && !player.coords.inBox(PEN_AREA)) player.coords = ICE_ARRIVAL
@@ -914,8 +922,9 @@ constructor(
         invDel(inv, CwObjs.feather, FEATHERS)
         give(CwObjs.id_card)
         give(CwObjs.report_fake)
-        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
+        // Saved with the trade, before his last line (a closed chat kept the items, not the state).
         setState(HAVE_ID)
+        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") } // wiki: Cold War (plain text; the converter drops it)
     }
 
     private suspend fun ProtectedAccess.avalanche() {
@@ -1047,7 +1056,9 @@ constructor(
     /** The war room: Pescaling Pax's anti-magic catches you; the suit is confiscated. */
     private suspend fun ProtectedAccess.warRoom() {
         val nodes = dialogue.section("Entering the secret room")
-        val finished =
+        // Once in, you're caught however the scene ends: closing its chat (the cutscene is
+        // cancelled) left the player in the war room, suit on or off, with the panel refusing.
+        commitOnClose({ caught() }) {
             cutscenes.play(this, template = null, returnTo = player.coords) {
                 teleport(WAR_ROOM_PLAYER)
                 val pax = spawn(CwNpcs.pax, WAR_ROOM_PAX)
@@ -1068,7 +1079,11 @@ constructor(
                 fadeOut()
                 delay(2)
             }
-        if (!finished) return
+        }
+    }
+
+    private fun ProtectedAccess.caught() {
+        if (state != DISTRACTED) return
         if (suited) unsuitPlayer(player)
         val suits = invTotal(inv, CwObjs.suit)
         if (suits > 0) invDel(inv, CwObjs.suit, suits)
@@ -1234,11 +1249,11 @@ constructor(
                 BASE_AREA,
             )
 
-        private const val REPORT_ZOO =
+        private const val REPORT_ZOO = // wiki: Mission report (Ardougne)
             "Codename: Pop<br>Day 420: A strange penguin has arrived at the enclosure. He looks like he's been in " +
                 "some sort of horrible accident. But he has revealed to me that he can fly! Further investigation " +
                 "is suggested."
-        private const val REPORT_LUMBRIDGE =
+        private const val REPORT_LUMBRIDGE = // wiki: Mission report (Lumbridge)
             "Codenames: Paxton and Philbert<br>Day 350: Our nemesis, the farmer, has again foiled our plans. These " +
                 "blasted humans keep attempting to steal our disguise. Perhaps they wish to infiltrate the sheep as " +
                 "well? We must look into this further."

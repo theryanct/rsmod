@@ -172,7 +172,7 @@ constructor(
                 ttSection(dialogue, it, "Talking to the guard outside the prison mine")
             }
             for (guard in TtNpcs.guards) {
-                // The Wiki's standard guard line.
+                // wiki: Guard (Desert Mining Camp), the standard guard line.
                 default(npcTypes, guard) { startDialogue(it) { chatNpc(neutral, "What are you looking at?") } }
             }
             for (slave in TtNpcs.slaves) default(npcTypes, slave) { slaveOverhead(it) }
@@ -372,16 +372,24 @@ constructor(
                         if (state == SLAVE_CHAINS) setState(SLAVE_UNLOCKED)
                         false
                     },
-                    "The slave gives you his dirty, flea infested robe." to { swap(TtObjs.desert_robe, TtObjs.slave_robe) },
-                    "The slave gives you his muddy, sweat soaked shirt." to { swap(TtObjs.desert_shirt, TtObjs.slave_shirt) },
-                    "The slave gives you a smelly pair of decomposing boots." to {
-                        val shown = swap(TtObjs.desert_boots, TtObjs.slave_boots)
-                        if (state < ROBES) setState(ROBES)
-                        player.setTtVarBit(TtVarBits.mine_slave, 1)
-                        shown
-                    },
+                    // The whole trade (and the state) at the first box: closing the chat between
+                    // the three boxes would leave the player short of desert clothes, so the
+                    // slave could never be traded with again.
+                    "The slave gives you his dirty, flea infested robe." to { tradeClothes() },
+                    "The slave gives you his muddy, sweat soaked shirt." to { false },
+                    "The slave gives you a smelly pair of decomposing boots." to { false },
                 ),
         )
+    }
+
+    /** All three desert pieces for the slave's clothes; `false` so the box still shows. */
+    private fun ProtectedAccess.tradeClothes(): Boolean {
+        swap(TtObjs.desert_robe, TtObjs.slave_robe)
+        swap(TtObjs.desert_shirt, TtObjs.slave_shirt)
+        swap(TtObjs.desert_boots, TtObjs.slave_boots)
+        if (state < ROBES) setState(ROBES)
+        player.setTtVarBit(TtVarBits.mine_slave, 1)
+        return false
     }
 
     /** Desert clothes (carried or worn) for a slave piece; `false` so the box still shows. */

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.enlightenedjourney
 
 import jakarta.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -24,6 +25,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -512,9 +514,13 @@ constructor(
         }
         invDel(inv, EjObjs.willow_branch, BRANCHES)
         setBit(EjVarBits.basket, 1)
-        runQuestSection(null, dialogue, "Making the basket frame", speakers = speakers)
-        setBit(EjVarBits.basket, 2)
-        setState(BASKET)
+        // The 12 branches are gone: the basket is made even if the chat is closed.
+        commitOnClose({
+            setBit(EjVarBits.basket, 2)
+            setState(BASKET)
+        }) {
+            runQuestSection(null, dialogue, "Making the basket frame", speakers = speakers)
+        }
     }
 
     private suspend fun ProtectedAccess.getReady(npc: Npc) {
@@ -556,7 +562,14 @@ constructor(
             with(balloons) {
                 if (!weightOk()) return
                 invDel(inv, EjObjs.logs, QUEST_LOGS)
-                flight(Balloons.Station.TAVERLEY, quest = true)
+                try {
+                    flight(Balloons.Station.TAVERLEY, quest = true)
+                } catch (e: CancellationException) {
+                    // The flight's chat was closed (not a crash): the logs come back for another
+                    // go; they were lost with the quest stuck before.
+                    invAdd(inv, EjObjs.logs, QUEST_LOGS) // Their slots were just freed.
+                    throw e
+                }
             }
         if (!landed) return
         setBit(EjVarBits.piccard, 1)

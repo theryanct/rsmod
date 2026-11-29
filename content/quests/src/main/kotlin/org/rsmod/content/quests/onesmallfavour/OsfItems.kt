@@ -199,6 +199,8 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
         }
         var page = 0
         var picked = -1
+        // Authored (not Wiki): the key ring's menu title isn't transcribed.
+        val ringTitle = "Steel key ring"
         startDialogue {
             while (picked == -1) {
                 val shown = held.drop(page * KEYS_PER_PAGE).take(KEYS_PER_PAGE)
@@ -207,10 +209,10 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
                 val all = if (more) labels + "More keys..." else labels + "Nothing."
                 val choice =
                     when (all.size) {
-                        2 -> choice2(all[0], 0, all[1], 1, title = "Steel key ring")
-                        3 -> choice3(all[0], 0, all[1], 1, all[2], 2, title = "Steel key ring")
-                        4 -> choice4(all[0], 0, all[1], 1, all[2], 2, all[3], 3, title = "Steel key ring")
-                        else -> choice5(all[0], 0, all[1], 1, all[2], 2, all[3], 3, all[4], 4, title = "Steel key ring")
+                        2 -> choice2(all[0], 0, all[1], 1, title = ringTitle)
+                        3 -> choice3(all[0], 0, all[1], 1, all[2], 2, title = ringTitle)
+                        4 -> choice4(all[0], 0, all[1], 1, all[2], 2, all[3], 3, title = ringTitle)
+                        else -> choice5(all[0], 0, all[1], 1, all[2], 2, all[3], 3, all[4], 4, title = ringTitle)
                     }
                 when {
                     choice < shown.size -> picked = shown[choice]

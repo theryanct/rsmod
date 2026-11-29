@@ -40,6 +40,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -692,6 +693,7 @@ constructor(
         if (!coffinAllowed()) return
         if (!carries(ZfeObjs.coffin_key)) {
             startDialogue {
+                // wiki: Ogre Coffin
                 mesbox(
                     "The lid to the coffin feels very solid, it won't budge. However, you can see a very " +
                         "crude lock mechanism, maybe a key will open it?"
@@ -722,9 +724,10 @@ constructor(
         if (!hasFlag(SIGN_READ)) {
             var go = false
             startDialogue {
-                mesbox("You see a sign nearby which catches your attention.")
+                mesbox("You see a sign nearby which catches your attention.") // wiki: Ogre Coffin
                 mesbox(SIGN)
                 go =
+                    // wiki: Ogre Coffin
                     choice2(
                         "Yes, I'll continue picking the lock.",
                         true,
@@ -782,7 +785,7 @@ constructor(
             if (invAdd(inv, loot, random.of(range.first, range.last)).failure) {
                 mes("You have no more inventory space for the items you found.")
             } else {
-                startDialogue { mesbox("You find something...") }
+                startDialogue { mesbox("You find something...") } // wiki: Ogre Coffin
             }
         }
         if (!found) mes("You find nothing of interest.") // Authored (not Wiki).
@@ -819,7 +822,7 @@ constructor(
         when {
             state >= ANSWERED && bit(ZfeVarBits.prismsold) == 0 -> {
                 startDialogue(npc) {
-                    // Authored (not Wiki): the reward he promised for the prism.
+                    // Authored lines (not Wiki): the reward he promised for the prism.
                     chatPlayer(neutral, "You asked me to bring you this black prism once the problems at Jiggig were resolved.")
                     chatNpc(happy, "Ah yes, splendid! It'll be quite safe with us. Here, take this for your trouble.")
                 }
@@ -1016,11 +1019,16 @@ constructor(
                         "How do I get rid of the disease?" to ask(Q_DISEASE),
                     ),
             )
-        runNodes(null, nodes, hooks, sithikSpeakers())
-        if (hasFlag(Q_SPELL) && hasFlag(Q_ARROWS) && hasFlag(Q_DISEASE)) {
-            setBit(ZfeVarBits.transformed, 2)
-            setState(ANSWERED)
-            mes("Sithik slowly turns back into his human form.") // Authored (not Wiki).
+        // All three answered is saved even if the chat is then closed (the re-talk's menu only
+        // repeats the questions, so the quest stalled at OGRE).
+        commitOnClose({
+            if (state == OGRE && hasFlag(Q_SPELL) && hasFlag(Q_ARROWS) && hasFlag(Q_DISEASE)) {
+                setBit(ZfeVarBits.transformed, 2)
+                setState(ANSWERED)
+                mes("Sithik slowly turns back into his human form.") // Authored (not Wiki).
+            }
+        }) {
+            runNodes(null, nodes, hooks, sithikSpeakers())
         }
     }
 
@@ -1154,6 +1162,7 @@ constructor(
         private const val COFFIN_OPEN_TICKS = 3
         private const val BONES_TOTAL = 128
         private const val LOOT_TOTAL = 12800
+        // wiki: Ogre Coffin (also the Jiggig signpost)
         private const val SIGN =
             "<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous<br>" +
                 "gonna get bashed and shoved down da under-earth wiv da zogries,<br>" +

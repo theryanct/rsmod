@@ -123,6 +123,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.ZOO_TEST)
+                setVarbit("peng_multi_hide", 3)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_zoo", "Tuxedo-time", at = LARRY_ZOO)
                 expectVarbit("peng_transmog", 1)
@@ -150,6 +151,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.LUMBRIDGE)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_larry", 1)
                 give("peng_suit_unwound")
                 give("peng_report_1")
@@ -194,6 +196,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.PHRASE)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_larry", 1)
                 give("peng_suit_unwound")
                 npcOp("peng_multi_larry_lumb", "Tuxedo-time", at = LARRY_LUMBRIDGE)
@@ -231,6 +234,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.AT_OUTPOST)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
                 give("peng_report_1")
@@ -269,6 +273,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.DEBRIEFED)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
@@ -291,6 +296,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.FIND_ROOM)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
@@ -326,6 +332,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.DISTRACTED)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 2)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
@@ -344,6 +351,7 @@ class ColdWarPlaythroughTest {
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
                 forceState(ColdWar.CAUGHT)
+                setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 // Kill an icicle-wielding Ice Lord (combat isn't under test: its kill event).
                 npcKilled("peng_icelord_warrior04", at = ICELORD)
