@@ -933,7 +933,9 @@ class PlaythroughRunner(
             val dz = tile.z - target.z
             return (dx < 0 || dx >= width) && (dz < 0 || dz >= length)
         }
-        val walkable = ring.filterNot(::corner).filter(::isWalkable).toList()
+        // Wall decorations (shapes 4-8: candles, signs) are used from their own tile.
+        val own = if (shape in 4..8 && isWalkable(target)) listOf(target) else emptyList()
+        val walkable = own + ring.filterNot(::corner).filter(::isWalkable).toList()
         val reachDest =
             walkable.firstOrNull { tile ->
                 ReachStrategy.reached(
