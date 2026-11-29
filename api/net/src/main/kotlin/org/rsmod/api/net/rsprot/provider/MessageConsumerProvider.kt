@@ -57,6 +57,7 @@ import org.rsmod.api.net.rsprot.handlers.ClientCheatHandler
 import org.rsmod.api.net.rsprot.handlers.CloseModalHandler
 import org.rsmod.api.net.rsprot.handlers.FriendListAddHandler
 import org.rsmod.api.net.rsprot.handlers.FriendListDelHandler
+import org.rsmod.api.net.rsprot.handlers.If1ButtonHandler
 import org.rsmod.api.net.rsprot.handlers.If3ButtonHandler
 import org.rsmod.api.net.rsprot.handlers.IfButtonDHandler
 import org.rsmod.api.net.rsprot.handlers.IfButtonTHandler
@@ -112,6 +113,7 @@ constructor(
     private val opPlayerT: OpPlayerTHandler,
     private val messagePublic: MessagePublicHandler,
     private val if3Button: If3ButtonHandler,
+    private val if1Button: If1ButtonHandler,
     private val ifSubOp: IfSubOpHandler,
     private val closeModal: CloseModalHandler,
     private val resumePauseButton: ResumePauseButtonHandler,
@@ -150,6 +152,7 @@ constructor(
         builder.addListener(OpPlayerT::class.java, opPlayerT)
         builder.addListener(MessagePublic::class.java, messagePublic)
         builder.addListener(If3Button::class.java, if3Button)
+        builder.addListener(If1Button::class.java, if1Button)
         builder.addListener(IfSubOp::class.java, ifSubOp)
         builder.addListener(CloseModal::class.java, closeModal)
         builder.addListener(ResumePauseButton::class.java, resumePauseButton)
@@ -169,7 +172,6 @@ constructor(
         builder.addListener(IgnoreListDel::class.java, ignoreListDel)
         builder.addListener(MessagePrivate::class.java, messagePrivate)
         // Decoded but not handled yet: log as UNHANDLED rather than dropping silently.
-        builder.addListener(If1Button::class.java, UnhandledMessageHandler())
         builder.addListener(IfScriptTrigger::class.java, UnhandledMessageHandler())
         builder.addListener(OpLocV2::class.java, UnhandledMessageHandler())
         builder.addListener(OpNpcV2::class.java, UnhandledMessageHandler())
