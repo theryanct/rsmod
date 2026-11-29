@@ -183,6 +183,11 @@ sealed class PlaythroughStep {
             get() = "expect carrying $count x $obj"
     }
 
+    class ExpectVarbit(val varbit: String, val value: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect varbit $varbit = $value"
+    }
+
     class ExpectNotCarrying(val obj: String) : PlaythroughStep() {
         override val desc: String
             get() = "expect not carrying $obj"
@@ -316,6 +321,11 @@ class PlaythroughBuilder {
 
     fun expectCarrying(obj: String, count: Int = 1) {
         steps += PlaythroughStep.ExpectCarrying(obj, count)
+    }
+
+    /** Asserts a quest sub-state kept in its own varbit (e.g. a tutorial or a step's flag). */
+    fun expectVarbit(varbit: String, value: Int) {
+        steps += PlaythroughStep.ExpectVarbit(varbit, value)
     }
 
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */

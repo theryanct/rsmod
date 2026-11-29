@@ -109,6 +109,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
+            is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
         }
     }
 
@@ -173,6 +174,15 @@ class PlaythroughRunner(
         val held = player.inv.count(type)
         if (held < step.count) {
             fail("expected to carry ${step.count} x ${step.obj}, carrying $held; ${invSummary()}")
+        }
+    }
+
+    private fun expectVarbit(step: PlaythroughStep.ExpectVarbit) {
+        val id = PlaythroughNames.varbit(step.varbit)
+        val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
+        val actual = player.vars[type]
+        if (actual != step.value) {
+            fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
         }
     }
 
@@ -317,6 +327,8 @@ class PlaythroughRunner(
     private fun kill(step: PlaythroughStep.Kill) {
         val npc = npcFor(step.npc, step.at)
         beginAction()
+        // Credit the player as the combat manager does, so the death has a hero (NpcKilledEvent).
+        npc.heroPoints(player, KILL_DAMAGE)
         with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }
         repeat(KILL_TICKS) {
             scope.advance()

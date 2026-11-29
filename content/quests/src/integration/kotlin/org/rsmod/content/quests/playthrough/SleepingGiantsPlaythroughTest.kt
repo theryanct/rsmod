@@ -69,6 +69,9 @@ class SleepingGiantsPlaythroughTest {
                 expectNotCarrying("nails")
                 expectCarrying("hammer")
                 expectCarrying("chisel")
+                expectVarbit("sleeping_giants_repair_hammer", 1)
+                expectVarbit("sleeping_giants_repair_grind", 1)
+                expectVarbit("sleeping_giants_repair_polish", 1)
                 // Speak to Kovac twice.
                 talk("giants_foundry_kovac_multi", at = KOVAC_INSIDE)
                 expectState(20)
@@ -76,8 +79,10 @@ class SleepingGiantsPlaythroughTest {
                 // gives the briefing in full (the crate below only opens after it).
                 talkAndClose("giants_foundry_kovac_multi", closeAfter = 2)
                 expectState(20)
+                expectVarbit("sleeping_giants_tutorial", 0)
                 talk("giants_foundry_kovac_multi")
                 expectState(20)
+                expectVarbit("sleeping_giants_tutorial", 1)
                 // Search the crate for the metal.
                 locOp(
                     "giants_foundry_supply_box",
@@ -92,6 +97,7 @@ class SleepingGiantsPlaythroughTest {
                 expectCarrying("bronze_battleaxe", 2)
                 expectCarrying("iron_bar", 4)
                 expectCarrying("iron_battleaxe", 2)
+                expectVarbit("sleeping_giants_tutorial", 15)
                 // Deposit it all in the crucible.
                 locOp(
                     "giants_foundry_crucible_empty",
@@ -104,8 +110,10 @@ class SleepingGiantsPlaythroughTest {
                 expectNotCarrying("bronze_battleaxe")
                 expectNotCarrying("iron_bar")
                 expectNotCarrying("iron_battleaxe")
+                expectVarbit("giants_foundry_crucible_state", 2)
                 // Make-A-Sword: Kovac explains the moulds; set them at the jig; he checks them.
                 talk("giants_foundry_kovac_multi")
+                expectVarbit("sleeping_giants_tutorial", 16)
                 locOp(
                     "giants_foundry_jig_empty",
                     "Setup",
@@ -119,7 +127,9 @@ class SleepingGiantsPlaythroughTest {
                         ),
                     expectDialogue = true,
                 )
+                expectVarbit("sleeping_giants_tutorial", 17)
                 talk("giants_foundry_kovac_multi")
+                expectVarbit("sleeping_giants_tutorial", 18)
                 // Pour the metal, then a bucket from the pile, filled at the waterfall, cools it.
                 locOp(
                     "giants_foundry_crucible_full",
@@ -133,6 +143,7 @@ class SleepingGiantsPlaythroughTest {
                     near = KOVAC_INSIDE,
                     radius = FOUNDRY,
                 )
+                expectVarbit("sleeping_giants_tutorial", 19)
                 expectCarrying("bucket_empty")
                 useOnLoc(
                     "bucket_empty",
@@ -149,6 +160,7 @@ class SleepingGiantsPlaythroughTest {
                 )
                 expectNotCarrying("bucket_water")
                 expectCarrying("bucket_empty")
+                expectVarbit("sleeping_giants_tutorial", 20)
                 // Hands free (nothing is worn here): pick up the preform; Kovac explains the rest.
                 locOp(
                     "giants_foundry_jig_mould_cooled",
@@ -156,7 +168,9 @@ class SleepingGiantsPlaythroughTest {
                     near = KOVAC_INSIDE,
                     radius = FOUNDRY,
                 )
+                expectVarbit("sleeping_giants_tutorial", 21)
                 talk("giants_foundry_kovac_multi")
+                expectVarbit("sleeping_giants_tutorial", 22)
                 expectState(20)
             }
         )

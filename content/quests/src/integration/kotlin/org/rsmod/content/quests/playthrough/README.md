@@ -77,6 +77,7 @@ through.
 | `setVarbit(varbit, value)` | Sets a varbit a skill tracks for the quest (e.g. catches), like `give` for items. |
 | `expectState(n)` / `expectComplete()` | Asserts the quest varp/varbit. |
 | `expectCarrying(obj, count = 1)` | Asserts the inventory holds at least `count`. |
+| `expectVarbit(varbit, value)` | Asserts a varbit (a quest's sub-state, e.g. a tutorial stage). |
 | `expectNotCarrying(obj)` | Asserts the inventory holds none (a hand-in took it). |
 
 Targets:
