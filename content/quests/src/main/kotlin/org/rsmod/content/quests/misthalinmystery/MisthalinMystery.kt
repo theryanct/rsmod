@@ -116,7 +116,7 @@ constructor(
             onLocOpLabel(locTypes, door, "Open") { keyedDoor(it, key) }
         }
         onLocOpLabel(locTypes, MistLocs.door_redtopaz, "Open") { redTopazDoor() }
-        onLocOpLabel(locTypes, MistLocs.door_diamond, "Open") { kitchenDoor() }
+        onLocOpLabel(locTypes, MistLocs.door_diamond, "Open") { kitchenDoor(it) }
         for (door in MistLocs.locked_doors) {
             onLocOpLabel(locTypes, door, "Open") { mes("The door is securely locked.") }
         }
@@ -289,11 +289,21 @@ constructor(
         mes("The door is securely locked.")
     }
 
-    private suspend fun ProtectedAccess.kitchenDoor() {
+    /**
+     * The diamond (kitchen) door: Mandy's scene, then through into the kitchen (her note lies
+     * just inside the door). It used to stay locked after the scene, so the note could never be
+     * reached ("I can't reach that!").
+     */
+    private suspend fun ProtectedAccess.kitchenDoor(door: BoundLocInfo) {
         if (state == PIANO_OPEN && carries(MistObjs.emerald_key)) {
             if (murderScene(MistNpcs.mandy, MANDY_SPOT, "Mandy in the kitchen")) {
                 setState(MANDY_DEAD)
+                passThroughWall(door)
             }
+            return
+        }
+        if (state >= MANDY_DEAD) {
+            passThroughWall(door)
             return
         }
         mes("The door is securely locked.")
