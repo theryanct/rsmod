@@ -150,7 +150,7 @@ class GertrudesCatPlaythroughTest {
         val GERTRUDE = coords("0_49_53_15_17")
         val SHILOP = coords("0_50_53_20_43")
         val WILOUGH = coords("0_50_53_21_42")
-        val FLUFFS = coords("1_51_54_46_50")
+        val FLUFFS = coords("1_51_54_46_52")
         /** The Lumber Yard's ground floor, under Fluffs. */
         val YARD = coords("0_51_54_46_50")
         /** The lumber mill's ladder up to Fluffs (3310, 3509, 0). */
