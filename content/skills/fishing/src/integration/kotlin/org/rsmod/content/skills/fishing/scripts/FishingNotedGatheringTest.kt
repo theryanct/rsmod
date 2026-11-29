@@ -52,7 +52,7 @@ class FishingNotedGatheringTest {
             assertMessageSent("You can't carry any more fish.")
         }
 
-    /** A spawned Net/Bait sea spot and the op slot of its "Net" option. */
+    /** A spawned small-net sea spot and the op slot of its "Net" option. */
     private class Spot(val npc: Npc, val op: Int)
 
     private fun GameTestScope.smallNet(): UnpackedObjType = firstObjType { it.internalName == "net" }
@@ -66,10 +66,16 @@ class FishingNotedGatheringTest {
                 val ops = type.op.mapNotNull { it?.trim()?.lowercase() }.toSet()
                 val internal = type.internalName.orEmpty()
                 type.name.equals("Fishing spot", ignoreCase = true) &&
-                    ops == setOf("net", "bait") &&
+                    ("net" in ops || "small net" in ops) &&
+                    "harpoon" !in ops &&
+                    "big net" !in ops &&
                     EXCLUDED.none { internal.contains(it) }
             }
-        val op = type.op.indexOfFirst { it?.trim().equals("net", ignoreCase = true) } + 1
+        val op =
+            type.op.indexOfFirst {
+                val label = it?.trim()?.lowercase()
+                label == "net" || label == "small net"
+            } + 1
         assertTrue(op in 1..4) { "${type.internalName}: net op slot $op" }
         val npc = spawnNpc(CoordGrid(0, 50, 50, 34, 31), type)
         player.teleport(npc.coords.translateX(-1))
