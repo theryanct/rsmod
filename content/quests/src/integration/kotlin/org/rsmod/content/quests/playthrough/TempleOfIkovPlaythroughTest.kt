@@ -56,7 +56,7 @@ class TempleOfIkovPlaythroughTest {
                 // Killing the Fire Warrior: the trap lever (42 Thieving), then the warrior.
                 locOp("ikov_traplever", "Search for traps", near = TRAP_LEVER, expectDialogue = true)
                 locOp("ikov_traplever", "Pull", near = TRAP_LEVER)
-                npcKilled("ikov_firewarrior", at = WARRIOR)
+                npcKilled("ikov_firewarrior", at = WARRIOR, scripted = true)
                 expectState(3)
                 // Winelda takes 20 limpwurt roots and teleports you over the lava.
                 give("limpwurt_root", 20)

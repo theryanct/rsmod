@@ -75,7 +75,7 @@ class FightArenaPlaythroughTest {
                 expectState(FightArena.SCORPION_DOWN)
                 kill("arena_bouncer", at = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
-                kill("general_khazard", at = OPPONENT)
+                kill("general_khazard", at = OPPONENT, scripted = true)
                 expectState(FightArena.KHAZARD_DOWN)
                 // Return to Lady Servil.
                 talk("lady_servil")

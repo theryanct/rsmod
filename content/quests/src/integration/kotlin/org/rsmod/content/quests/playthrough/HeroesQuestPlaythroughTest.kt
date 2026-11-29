@@ -55,11 +55,13 @@ class HeroesQuestPlaythroughTest {
                 start()
                 setVarp("blackarmgang", BLACK_ARM_COMPLETE)
                 talk("katrine", at = KATRINE, options = listOf("Is there any way I can get the rank of master thief?"))
-                talk("grubor", at = GRUBOR, options = listOf("Four leaved clover."))
-                locOp("grubordoor", "Open", near = GRUBOR_DOOR, radius = 1)
+                // Grubor answers through his door (OSRS): the password at the door lets you in.
+                locOp("grubordoor", "Open", near = GRUBOR_DOOR, radius = 1, options = listOf("Four leaved clover."))
                 talk(
                     "trobert",
                     at = TROBERT,
+                    // Inside Grubor's house (through the password door): stand beside him.
+                    from = CoordGrid(2809, 3173, 0),
                     options =
                         listOf("So can you help me get Scarface Pete's candlesticks?", "I volunteer to undertake that mission!"),
                 )

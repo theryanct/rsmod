@@ -301,6 +301,7 @@ class EaglesPeakPlaythroughTest {
                     "Threaten",
                     at = KEBBIT,
                     options = listOf("Taunt the kebbit."),
+                    scripted = true,
                 )
                 expectVarbit("eaglepeak_puzzle2_tracking", 5)
                 pickUp("eaglepeak_crystal_feather2", near = KEBBIT, radius = 4)
