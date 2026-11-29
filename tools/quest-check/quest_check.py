@@ -122,7 +122,7 @@ def main():
     suppress = {(r[0].strip(), r[1].strip()) for r in suppress_rows}
     # `speaker<TAB>Name` rows: npc-less narrator voices the runner shows as a mesbox (world).
     narrators = {r[1].strip() for r in suppress_rows if r[0].strip() == "speaker"}
-    findings, teleports = [], []
+    findings, teleports, spawned = [], [], set()
 
     for pkg in sorted(os.listdir(KT)):
         pdir = os.path.join(KT, pkg)
@@ -157,6 +157,17 @@ def main():
                 return
             line = text.count("\n", 0, pos) + 1
             findings.append((primary, owner, check, level, subject, detail, f"{pkg}/{fname}:{line}"))
+
+        # Npc refs the quest code spawns itself (Npc(npcTypes[Refs.field], ...)): the boot check
+        # treats a bound-but-unspawned npc in this list as quest-spawned (INFO), not missing.
+        fields = {}
+        for text in files.values():
+            for m in re.finditer(r'val\s+([a-z_][a-z0-9_]*)\s*=\s*find\("([^"]+)"\)', text):
+                fields[m.group(1)] = m.group(2)
+        for text in files.values():
+            for m in re.finditer(r'Npc\(\s*npcTypes\[\s*[A-Za-z_]+\.([a-z_][a-z0-9_]*)\s*\]', text):
+                if m.group(1) in fields:
+                    spawned.add(fields[m.group(1)])
 
         for fname, text in files.items():
             # Check 4: direct writes of the complete value.
@@ -238,9 +249,11 @@ def main():
         f.write("quest\tx\tz\tlevel\tlocation\n")
         for row in teleports:
             f.write("\t".join(map(str, row)) + "\n")
+    with open(os.path.join(OUT, "spawned_npcs.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(sorted(spawned)) + "\n")
     errors = sum(1 for r in findings if r[3] == "ERROR")
     warns = sum(1 for r in findings if r[3] == "WARN")
-    print(f"questcheck-static: {errors} errors, {warns} warns ({len(teleports)} coords for the boot check)")
+    print(f"questcheck-static: {errors} errors, {warns} warns ({len(teleports)} coords, {len(spawned)} quest-spawned npcs for the boot check)")
 
 
 if __name__ == "__main__":
