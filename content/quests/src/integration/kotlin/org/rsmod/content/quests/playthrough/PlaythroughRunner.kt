@@ -754,6 +754,9 @@ class PlaythroughRunner(
             val usedHere = HashSet<String>()
             try {
                 val npc = npcFor(name, null)
+                // Op-less at this stage (a multinpc's hidden form): nothing to walk.
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) continue
                 clickNpc(npc, "Talk-to")
                 drive(emptyList(), expectDialogue = false, chooser = { shown ->
                     val depth = menus.size

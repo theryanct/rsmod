@@ -5,6 +5,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
@@ -16,6 +17,9 @@ import org.rsmod.plugin.scripts.PluginScript
  * dead end fails. `-Dwalk.quests=` or env WALK_QUESTS="Dragon Slayer,Doric" limits the run (name substrings).
  * Report: build/dialogue-walk.txt (also printed as DIALOGUE-WALK lines).
  */
+// Isolated: QuestTalk/ShopGates are JVM-global registries; a playthrough test booting the same
+// quest concurrently collided ("ShopGates: two gates for npc").
+@Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class DialogueTreeWalkTest {
     @Test
