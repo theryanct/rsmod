@@ -24,16 +24,19 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * XP lamps and books: their "Rub" / "Read" op opens the real skill picker (`xpreward`, interface
- * 240). Its onload (cs2 `xpreward_init`) draws the skills; the picked skill is varp `if1` (cs2
- * `xpreward_update` reads it through enum 681, keys 1..23 -> stats, see [LampComponents], and
- * redraws on its var-transmit), so a skill click sets `if1` to its key and Confirm grants the xp.
+ * 240). Its cs2 (`xpreward_select` / proc 3809) greys a skill out unless varp `if2` has its bit
+ * (enum 81: stat -> bit 1..24) and the player's base level is at least varp `if1`; it tracks the
+ * highlighted skill itself. So opening sets `if1` = the lamp's minimum level and `if2` = its
+ * allowed-skill mask (Ryan: every skill showed "not available"); the server remembers the last
+ * skill clicked and Confirm grants the xp.
  *
  * Lamp XP (OSRS Wiki): genie lamp 10 x the skill's level, book of knowledge 15 x level, X Marks the
  * Spot's antique lamp a flat 300. Add more lamps to [LAMPS]. The xp ignores personal xp rates.
  */
 class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
-    /** The lamp each player is choosing a skill for. */
+    /** The lamp each player is choosing a skill for, and the skill key they last clicked. */
     private val pending = HashMap<Int, Lamp>()
+    private val selected = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
         for (lamp in LAMPS) {
@@ -66,7 +69,9 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
 
     private fun ProtectedAccess.open(lamp: Lamp) {
         pending[player.uid.packed] = lamp
-        VarPlayerIntMapSetter.set(player, LampVarps.if1, 0)
+        selected.remove(player.uid.packed)
+        VarPlayerIntMapSetter.set(player, LampVarps.if1, lamp.minLevel)
+        VarPlayerIntMapSetter.set(player, LampVarps.if2, lamp.mask)
         ifOpenMainModal(LampInterfaces.xpreward)
         for (skill in LampComponents.skills) {
             ifSetEvents(skill.button, -1..-1, IfEvent.Op1)
@@ -75,16 +80,25 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
     }
 
     private fun ProtectedAccess.select(key: Int) {
-        VarPlayerIntMapSetter.set(player, LampVarps.if1, key)
+        selected[player.uid.packed] = key
     }
 
     private fun ProtectedAccess.confirm() {
         val lamp = pending[player.uid.packed] ?: return
-        val key = player.vars[LampVarps.if1]
-        val skill = LampComponents.skills.firstOrNull { it.key == key } ?: return
+        val key = selected[player.uid.packed]
+        val skill = LampComponents.skills.firstOrNull { it.key == key }
+        if (skill == null) {
+            mes("You need to choose which skill you wish to be advanced.")
+            return
+        }
         val stat = skill.stat
+        if (lamp.mask and (1 shl skill.key) == 0) { // enum 81 bit == enum 681 key
+            mes("This skill is not available.")
+            return
+        }
         ifClose()
         pending.remove(player.uid.packed)
+        selected.remove(player.uid.packed)
         if (invTotal(inv, lamp.obj) == 0) return
         val level = statBase(stat)
         if (level < lamp.minLevel) {
@@ -98,19 +112,32 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
         mes("You gain $amount ${skill.label} experience.")
     }
 
-    /** A lamp / book: its obj and xp for the chosen skill at base [level]. */
-    private class Lamp(val obj: ObjType, val minLevel: Int = 1, val xp: (level: Int) -> Double)
+    /**
+     * A lamp / book: its obj, the minimum base level, the allowed skills (bits of enum 81, the
+     * mask the client reads from `if2`) and xp for the chosen skill at base [level].
+     */
+    private class Lamp(
+        val obj: ObjType,
+        val minLevel: Int = 1,
+        val mask: Int = ALL_SKILLS,
+        val xp: (level: Int) -> Double,
+    )
 
     private companion object {
+        /** Bits 1..24 (enum 81): every skill. */
+        const val ALL_SKILLS = 0x1FFFFFE
+        /** Attack, Strength, Ranged, Magic, Defence, Hitpoints (enum 81 bits 1-6). */
+        const val COMBAT_SKILLS = 0x7E
+
         val LAMPS =
             listOf(
                 Lamp(LampObjs.genie_lamp) { level -> 10.0 * level },
                 Lamp(LampObjs.book_of_knowledge) { level -> 15.0 * level },
                 Lamp(LampObjs.cluequest_lamp) { 300.0 },
                 // Mudfoot's Big Adventure: 500 XP each (OSRS limits it to combat skills).
-                Lamp(LampObjs.mba_lamp) { 500.0 },
+                Lamp(LampObjs.mba_lamp, mask = COMBAT_SKILLS) { 500.0 },
                 // The Ides of Milk (Gillie Groats): 1,000 XP (OSRS limits it to combat skills).
-                Lamp(LampObjs.cowboss_lamp) { 1_000.0 },
+                Lamp(LampObjs.cowboss_lamp, mask = COMBAT_SKILLS) { 1_000.0 },
                 // Client of Kourend (two from Veos): 500 XP each in any skill.
                 Lamp(LampObjs.veos_lamp) { 500.0 },
                 // One Small Favour (two from Yanni): 10,000 XP in a skill of level 30 or more.
@@ -173,6 +200,7 @@ internal object LampObjs : ObjReferences() {
 }
 
 internal object LampVarps : VarpReferences() {
-    /** Generic interface varp; `xpreward` keeps the selected skill key (enum 681) here. */
+    /** Generic interface varps: `xpreward` reads the minimum level from if1, the skill mask from if2. */
     val if1 = find("if1")
+    val if2 = find("if2")
 }
