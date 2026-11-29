@@ -74,13 +74,13 @@ class ForsakenTowerPlaythroughTest {
                 fill() // 5-0
                 useOnHeld("lovaquest_jug_small", "lovaquest_jug_large") // 0-5
                 fill() // 5-5
-                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large", options = listOf(POUR_SMALL)) // 2-8
+                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large") // 2-8
                 heldOp("lovaquest_jug_large", "Check", options = listOf("Empty the jug.")) // 2-0
                 useOnHeld("lovaquest_jug_small", "lovaquest_jug_large") // 0-2
                 fill() // 5-2
-                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large", options = listOf(POUR_SMALL)) // 0-7
+                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large") // 0-7
                 fill() // 5-7
-                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large", options = listOf(POUR_SMALL)) // 4-8
+                useOnHeld("lovaquest_jug_small", "lovaquest_jug_large") // 4-8
                 useOnLoc("lovaquest_jug_small", "lovaquest_tower_coolant_furnace", near = COOLANT_FURNACE)
                 expectVarbit("lovaquest_furnace", 3)
                 locOp("lovaquest_tower_furnace", "Light", near = FURNACE)
@@ -153,7 +153,6 @@ class ForsakenTowerPlaythroughTest {
 
         const val LEFT_SLOT = 7
         const val CLEANSING_POSITION = 3
-        const val POUR_SMALL = "Pour the 5-gallon jug into the 8-gallon jug."
 
         /** Wiki: W-E, W-C, E-C, W-E, C-W, C-E, W-E, W-C, E-C, E-W, C-W, E-C, W-E, W-C, E-C. */
         val HANOI =
