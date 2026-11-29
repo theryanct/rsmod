@@ -328,18 +328,30 @@ public class QuestDialogueRunner(
                 // Re-show the menu (also for an option whose only child is `above`: skilling's
                 // review found those ended the chat). With a single option there's no choice to
                 // wait on, so that would spin: carry on instead.
-                // A nested confirm (Jack's body "Take the letter?" Yes -> other / No -> end):
+                // A nested Yes/No confirm (Jack's body "Take the letter?" Yes -> other / No -> end):
                 // re-showing it offers nothing new, so go back to the menu around it.
                 Flow.Repeat ->
                     when {
-                        nested && options.all { it === picked || it.endsOnly() } ->
-                            return Flow.Repeat
+                        nested && isYesNoConfirm(options, picked) -> return Flow.Repeat
                         options.size > 1 -> continue
                         else -> return Flow.Continue
                     }
                 Flow.Continue -> return Flow.Continue
             }
         }
+    }
+
+    /**
+     * A nested Yes/No prompt whose "Yes" loops back (`other`) and whose "No" just ends. Kept that
+     * narrow on purpose: 160+ other nested menus have the [question -> other, leave -> end] shape
+     * and there re-showing the inner menu is the literal reading (quest-wide scan, 2026-11-29).
+     */
+    private fun isYesNoConfirm(options: List<Node.Option>, picked: Node.Option): Boolean {
+        if (options.size != 2) return false
+        val other = options.first { it !== picked }
+        return picked.label.startsWith("Yes", ignoreCase = true) &&
+            other.label.startsWith("No", ignoreCase = true) &&
+            other.endsOnly()
     }
 
     private fun Node.Option.endsOnly(): Boolean =
