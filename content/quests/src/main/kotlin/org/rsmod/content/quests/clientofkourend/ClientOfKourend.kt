@@ -173,8 +173,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.offerQuest(npc: Npc) {
+        var travel = false
         val hooks =
             SimpleQuestHooks(
+                options = mapOf(TRAVEL_OPTION to { travel = true }),
                 boxes =
                     mapOf(
                         "Veos hands you an enchanted scroll." to {
@@ -185,6 +187,7 @@ constructor(
                     )
             )
         runQuestSection(npc, dialogue, "Starting off", hooks)
+        if (travel) with(VeosTravel) { askAndSail() }
     }
 
     private fun ProtectedAccess.lostScrollHooks(): SimpleQuestHooks {
@@ -357,6 +360,8 @@ constructor(
 
         /** `veos_pisc_vis` 2: the Piscarilius multinpc shows `veos_vis`. */
         private const val PISC_SHOWN = 2
+        /** The transcript's empty travel option: Veos's boat (VeosTravel). */
+        private const val TRAVEL_OPTION = "Can you take me somewhere?"
         private const val REWARD_LAMPS = 2
         private const val ALTAR_RADIUS = 10
 
