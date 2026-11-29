@@ -153,9 +153,10 @@ class SharedNpcTalkTest {
      *   also start Q (a "Start the ... quest?" menu / "... is started." action in it, or a path
      *   that moves Q's state); at complete the section must be Q's post-quest one
      *   ("Post-quest", "... after the quest", "After completing <Q>").
-     * Offered without expected fails (over-match). Not offered fails only for a start npc at 0
-     * (its section has the start menu/action); other under-matches are noted ("maybe hidden"),
-     * since a forced handler's fallback branch plays some section at any state. A Talk-to that
+     * Offered without expected fails (over-match). Not offered fails for a start npc at 0 (its
+     * section has the start menu/action) and, in progress, when the forced section is
+     * state-specific (HIDDEN, see [hiddenInProgress]); a hidden state whose only section is the
+     * handler's generic fallback is noted ("maybe hidden"). A Talk-to that
      * runs nothing (no entry wanted, no QuestTalk default anywhere) fails too. A quest whose conversation opens no transcript section at
      * any state is SKIP (hand-written: audited by reading). A 4-entry menu that drops Q is noted.
      *
@@ -250,6 +251,9 @@ class SharedNpcTalkTest {
             val problems = ArrayList<String>()
             val notes = ArrayList<String>()
             var anySection = false
+            // Every state's forced non-small-talk sections, and the in-progress states Q is hidden at.
+            val stageAt = LinkedHashMap<Int, Set<String>>()
+            val hiddenAt = ArrayList<Int>()
             for (state in states) {
                 val restore = { setState(quest, state); restOn.forEach { setState(it, it.complete) } }
                 reset()
@@ -289,6 +293,7 @@ class SharedNpcTalkTest {
                         state >= quest.complete -> post.isNotEmpty()
                         else -> stage.isNotEmpty()
                     }
+                stageAt[state] = stage.map { it.second }.toSet()
                 val seen = own.map { it.second }.distinct().take(3).joinToString(" | ").ifEmpty { "no section" }
                 when {
                     offered == expected -> {}
@@ -303,8 +308,13 @@ class SharedNpcTalkTest {
                     // One Small Favour state), nor a moved state (the Goblin Generals' handler sets
                     // Lost Tribe's state whatever it was).
                     signal -> problems += "$state: hidden, has '$seen'"
+                    state in 1 until quest.complete -> hiddenAt += state
                     else -> notes += "$state: maybe hidden ('$seen')"
                 }
+            }
+            problems += hiddenInProgress(stageAt, hiddenAt, quest)
+            for (state in hiddenAt) {
+                if (problems.none { it.startsWith("$state: HIDDEN") }) notes += "$state: maybe hidden (fallback section only)"
             }
             val tag = "$npc\t${quest.name}"
             rows +=
@@ -316,6 +326,26 @@ class SharedNpcTalkTest {
                 }
         }
         return rows
+    }
+
+    /**
+     * The in-progress states Q is HIDDEN at (the Priest in Peril class: it blocks progress): not
+     * offered while its forced conversation opens a state-specific section there. A section is
+     * state-specific when the forced conversation doesn't also open it at 0 or at complete (states
+     * clearly unrelated to a stage) and opens it at no more than a quarter of the in-progress
+     * states (min 2): a handler's generic fallback branch plays the same section at most states
+     * (Arhein's "After submitting the weather report"; the Goblin Generals' section).
+     */
+    private fun hiddenInProgress(stageAt: Map<Int, Set<String>>, hiddenAt: List<Int>, quest: QuestDef): List<String> {
+        val progress = stageAt.keys.filter { it in 1 until quest.complete }
+        val limit = maxOf(2, progress.size / 4)
+        val unrelated = stageAt[0].orEmpty() + stageAt[quest.complete].orEmpty()
+        val count = HashMap<String, Int>()
+        for (state in progress) for (title in stageAt[state].orEmpty()) count.merge(title, 1, Int::plus)
+        return hiddenAt.mapNotNull { state ->
+            val specific = stageAt[state].orEmpty().filter { it !in unrelated && count.getValue(it) <= limit }
+            if (specific.isEmpty()) null else "$state: HIDDEN in progress, has '${specific.take(2).joinToString(" | ")}'"
+        }
     }
 
     /**
