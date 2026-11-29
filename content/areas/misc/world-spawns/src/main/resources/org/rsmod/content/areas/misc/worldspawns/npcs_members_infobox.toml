@@ -9298,7 +9298,7 @@ coords = '0_50_52_35_55'
 
 # Mage of Zamorak
 [[spawn]]
-npc = 'rcu_zammy_mage1'
+npc = 'rcu_zammy_mage1_edge'
 coords = '0_50_52_59_58'
 
 
