@@ -5,20 +5,10 @@ on:
     # Schedule the workflow to run every day at 2:00 AM UTC
     - cron: '0 2 * * *'
   workflow_dispatch:
-  # Every merge to main: run ALL integration tests (quest playthroughs, quest spawn checks, ...) and
-  # publish a text pass/fail report (no cache data; this repo is public).
-  push:
-    branches:
-      - main
-
-concurrency:
-  group: integration-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   integration-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     permissions:
       contents: read
 
@@ -41,32 +31,7 @@ jobs:
         run: ./gradlew install
 
       - name: Run Integration Tests
-        id: integ
-        continue-on-error: true
-        run: ./gradlew integration --continue --console=plain
-
-      # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
-      - name: Integration report
-        if: always()
-        run: python3 tools/ci/integ_summary.py
-
-      # Quest Definition of Done table (report-only): playthrough + relog test + transcript diff +
-      # static QuestCheck per QuestList quest -> .data/integ/quest-dod.tsv + step summary.
-      - name: Quest DoD report
-        if: always()
-        run: |
-          python3 -I tools/quest-check/quest_check.py > /dev/null || true
-          python3 -I tools/quest-check/transcript_diff.py --out .data/integ/transcript.tsv > /dev/null || true
-          python3 -I tools/ci/quest_dod.py
-
-      - name: Upload integration report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: integ-report-${{ github.sha }}
-          path: .data/integ/*
-          retention-days: 14
-          if-no-files-found: warn
+        run: ./gradlew :content:quests:integration --continue --tests "*QuestLocReachSweep*"
 
       - name: Create Test Summary
         uses: test-summary/action@v2
@@ -87,6 +52,9 @@ jobs:
           echo "### Integration Test Summary" >> $GITHUB_STEP_SUMMARY
           cat integration-test-summary.md >> $GITHUB_STEP_SUMMARY
 
-      - name: Fail if any integration test failed
-        if: steps.integ.outcome == 'failure'
-        run: exit 1
+      - name: Upload test results (throwaway ci branch)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quest-test-results
+          path: '**/test-results/integration/TEST-*.xml'
