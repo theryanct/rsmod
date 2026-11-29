@@ -19,9 +19,8 @@ class DoricsQuestPlaythroughTest {
     fun GameTestState.`dorics quest playthrough`() =
         runPlaythrough(
             playthrough(DORICS_QUEST, DoricsQuest::class) {
-                // Quick guide 1: Doric. (His "Where can I find those?" menu after "Yes." and the
-                // empty-handed re-talk are the disabled tests below.)
-                talk("doric", at = DORIC, options = listOf("I wanted to use your anvils.", "Yes."))
+                // Quick guide 1: Doric (empty-handed, his list ends in a menu: leave it).
+                talk("doric", at = DORIC, options = START_EMPTY_HANDED)
                 expectState(DoricsQuest.STARTED)
                 // Quick guide 2-3: mine the ores and hand them in.
                 giveMaterials()
@@ -45,7 +44,7 @@ class DoricsQuestPlaythroughTest {
     fun GameTestState.`dorics quest talk again without the materials`() =
         runPlaythrough(
             playthrough(DORICS_QUEST, DoricsQuest::class) {
-                talk("doric", at = DORIC, options = listOf("I wanted to use your anvils.", "Yes."))
+                talk("doric", at = DORIC, options = START_EMPTY_HANDED)
                 talk("doric", options = listOf("Certainly, I'll be right back!"))
                 expectState(DoricsQuest.STARTED)
             }
@@ -101,7 +100,7 @@ class DoricsQuestPlaythroughTest {
     fun GameTestState.`dorics quest close the hand-in then talk again`() =
         runPlaythrough(
             playthrough(DORICS_QUEST, DoricsQuest::class) {
-                talk("doric", at = DORIC, options = listOf("I wanted to use your anvils.", "Yes."))
+                talk("doric", at = DORIC, options = START_EMPTY_HANDED)
                 giveMaterials()
                 talk("doric", closeAt = CloseAt.Box)
                 talk("doric")
@@ -125,5 +124,7 @@ class DoricsQuestPlaythroughTest {
 
     private companion object {
         val DORIC = coords("0_46_53_8_60")
+        const val RIGHT_BACK = "Certainly, I'll be right back!"
+        val START_EMPTY_HANDED = listOf("I wanted to use your anvils.", "Yes.", RIGHT_BACK)
     }
 }
