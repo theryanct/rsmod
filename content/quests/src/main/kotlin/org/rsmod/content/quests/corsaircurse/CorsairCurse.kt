@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
@@ -130,7 +131,8 @@ constructor(
 
     /** Tock's ferry (content/travel/ships; free, quest-gated). */
     private suspend fun ProtectedAccess.sail() {
-        val dest = if (atCove()) RIMMINGTON_LANDING else COVE_LANDING
+        // The pins sit on the ships (COVE_LANDING is a hull tile, so sailTo refused the trip).
+        val dest = collision.nearestWalkable(if (atCove()) RIMMINGTON_LANDING else COVE_LANDING)
         sailTo(dest, fare = 0, message = "The ship sails...", collision = collision, fade = false) {
             state >= SAILED
         }

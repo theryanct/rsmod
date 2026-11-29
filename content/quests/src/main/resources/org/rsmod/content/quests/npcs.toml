@@ -819,7 +819,8 @@ coords = '0_44_52_17_7'
 # (Ava, anma_assistant, is spawned on the same tile by generic-shops' npcs.toml with her shop.)
 [[spawn]]
 npc = 'anma_witch_multi'
-coords = '0_48_52_24_38'
+# Wiki map 3101,3370 (inside the manor's north-west room; 3096,3366 was outside the wall).
+coords = '0_48_52_29_42'
 
 [[spawn]]
 npc = 'anma_ghost_farmer_multi'

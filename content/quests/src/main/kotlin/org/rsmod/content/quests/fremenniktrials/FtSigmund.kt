@@ -188,6 +188,8 @@ internal class FtSigmund(private val ft: FtContext) {
             put(FtNpcs.manni.id, Link.Manni)
             put(FtNpcs.thora.id, Link.Thora)
             for (askeladden in FtNpcs.askeladdens) put(askeladden.id, Link.Askeladden)
+            // The chain sees the spawned base (viking_askelapen), not the shown child.
+            put(FtNpcs.askeladden_base.id, Link.Askeladden)
         }
     }
 

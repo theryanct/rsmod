@@ -44,7 +44,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   all six empowers them; 60 the Dark Mage's abyssal incantation.
  * - 62 Persten copies it and teleports you (once) to the Wizards' Tower; 70 Sedridor takes the
  *   incantation; Traiborn sends you to his apprentices' three riddles (cache varbits
- *   tote_spoken_to_*); 80 the answer is 11; 85 Sedridor agrees to the incantation; 90 the portal
+ *   tote_spoken_to_*); 80 the answer is 11; 85 Sedridor agrees to the incantation; 100 the portal
  *   opens in the basement; through it, the Temple of the Eye: the cutscenes and the Guardians of
  *   the Rift tutorial are played as dialogue (ui owns the GotR mechanics); 130 complete: 1 QP,
  *   5,000 Runecraft xp, a medium pouch.
@@ -411,7 +411,8 @@ constructor(
         const val SEDRIDOR = 70
         const val RIDDLE = 80
         const val READY = 85
-        const val PORTAL = 90
+        /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
+        const val PORTAL = 100
         const val COMPLETE = 130
 
         private const val ENERGY_VISIBLE = 1
