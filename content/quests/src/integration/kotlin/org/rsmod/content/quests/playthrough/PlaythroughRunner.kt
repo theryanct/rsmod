@@ -750,10 +750,14 @@ class PlaythroughRunner(
                     }
                     .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
             }
+        // A real one nearby means the step's coords are wrong: placing a stand-in there hid that
+        // (Waterfall's chest and crate "worked" but never gave their items).
+        if (nearest != null) {
+            fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $radius of $near; placing it there " +
-                "(nearest real: ${nearest?.coords ?: "none within $WIDE_RADIUS"})",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
         )
         return scope.placeMapLoc(near, locType(id))
     }

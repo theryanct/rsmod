@@ -91,7 +91,7 @@ class WaterfallQuestPlaythroughTest {
         locOp("waterfall_ledge_door", "Open", near = LEDGE)
         expectState(WaterfallQuest.DUNGEON_IN)
         // Quick guide 10: the key from the dungeon's crate opens Baxtorian's door.
-        locOp("baxtorian_crate_waterfall_quest", "Search", near = DUNGEON, radius = 24)
+        locOp("baxtorian_crate_waterfall_quest", "Search", near = CRATE, radius = 3)
         expectCarrying("baxtorian_key_waterfall_quest")
         locOp("baxtorian_door_2_waterfall_quest", "Open", near = STATUE, radius = 24)
         // Quick guide 11: an air, water and earth rune on each of the six pillars.
@@ -137,6 +137,8 @@ class WaterfallQuestPlaythroughTest {
         val TOMB = CoordGrid(2556, 9843, 0)
         /** Glarial's west chest (Wiki map of Glarial's Tomb): 26 tiles west of the ladder. */
         val CHEST = CoordGrid(2530, 9844, 0)
+        /** The crate holding Baxtorian's key (real map; the runner's nearest-loc hint). */
+        val CRATE = CoordGrid(2589, 9888, 0)
         val DUNGEON = CoordGrid(2575, 9860, 0)
         /** The Statue of Glarial, in the chalice room (OSRS Wiki map). */
         val STATUE = CoordGrid(2565, 9916, 0)
