@@ -152,6 +152,9 @@ class PlaythroughRunner(
             is PlaythroughStep.LocOp -> locOp(step)
             is PlaythroughStep.UseOnNpc -> useOnNpc(step)
             is PlaythroughStep.UseOnLoc -> useOnLoc(step)
+            is PlaythroughStep.PlaceLoc -> {
+                scope.placeMapLoc(step.at, locType(PlaythroughNames.loc(step.loc)))
+            }
             is PlaythroughStep.UseOnEachLoc -> useOnEachLoc(step)
             is PlaythroughStep.LocOpUntil -> locOpUntil(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
