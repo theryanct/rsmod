@@ -97,7 +97,9 @@ internal object InternalPlayerHeadbars {
         )
     }
 
+    // Never empty while alive: see org.rsmod.api.npc.headbar.headbarFill.
     private fun calculateFill(segments: Int, currHp: Int, maxHp: Int): Int {
-        return (currHp * segments) / maxHp
+        val fill = (currHp * segments) / maxHp
+        return if (currHp > 0 && fill == 0) 1 else fill
     }
 }
