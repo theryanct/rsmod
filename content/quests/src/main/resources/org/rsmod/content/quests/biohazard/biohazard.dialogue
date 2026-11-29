@@ -471,7 +471,7 @@
 1	line	Player	What?
 1	line	Chancy	I know that I probably shouldn't have sold it... but some friends and I were having a little wager, the odds were just too good!
 1	line	Player	You sold my vial and gambled with the money?!
-1	line	Chancy	Actually yes... but praise be to SaradomingSaradomin because I won! So all's well that ends well right?
+1	line	Chancy	Actually yes... but praise be to Saradoming because I won! So all's well that ends well right?
 1	select	Select an Option
 1	option	No! Nothing could be further from the truth!
 2	line	Player	No! Nothing could be further from the truth!

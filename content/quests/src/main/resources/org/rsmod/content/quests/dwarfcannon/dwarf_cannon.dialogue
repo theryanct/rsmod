@@ -84,7 +84,7 @@
 1	line	Captain Lawgof	Excellent! I have two men there, the dwarf-in-charge is called Gilob, find him and tell him that I'll send him a relief guard just as soon as we mop up these remaining goblins.
 1	action	end
 0	section	Talking to Captain Lawgof again without visiting the watchtower
-1	line	Player	HelloNo period
+1	line	Player	Hello
 1	line	Captain Lawgof	Hello, any news from the watchman?
 1	line	Player	Not yet.
 1	line	Captain Lawgof	Well, as quick as you can then.

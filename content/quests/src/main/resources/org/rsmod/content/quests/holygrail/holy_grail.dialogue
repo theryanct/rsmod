@@ -184,7 +184,7 @@
 3	line	Galahad	Half a moment, your cup of tea is ready.
 3	box	Sir Galahad gives you a cup of tea.
 3	action	
-3	line	Galahad	If you do come across any particularilySpelled particularly difficult obstacles on your quest, do not hesitate to ask my advice.
+3	line	Galahad	If you do come across any particularily difficult obstacles on your quest, do not hesitate to ask my advice.
 3	line	Galahad	I know more about the realm of the Grail than many, and I have a feeling you may need to come back and speak to me anyway...
 1	option	Do you get lonely here on your own?
 1	cond	If the player talked to the High Priest of Entrana first:
@@ -337,7 +337,7 @@
 2	line	Sir Percival	It's a little embarrassing really.
 2	line	Sir Percival	After going on a long and challenging quest to retrieve the boots of Arkaneeses, defeating many powerful enemies on the way, I fell into a goblin trap!
 2	line	Sir Percival	I've been kept as a slave here for the last 3 months!
-2	line	Sir Percival	A day or so ago, they decided it was a fun game to put me in this sack:Supposed to be a semicolon then they forgot about me!
+2	line	Sir Percival	A day or so ago, they decided it was a fun game to put me in this sack: then they forgot about me!
 2	line	Sir Percival	I'm now very hungry, and my bones feel very stiff.
 2	action	inital
 1	option	Come with me, I shall make you a king.
