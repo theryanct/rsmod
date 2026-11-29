@@ -803,12 +803,21 @@ class PlaythroughRunner(
         if (types.isNotEmpty()) launch { for ((type, count) in types) invAdd(inv, type, count) }
     }
 
-    /** Npcs this quest binds through QuestTalk (QuestAudit), by sym name. */
-    private fun questNpcs(): List<String> =
-        org.rsmod.content.quests.framework.QuestAudit.binds()
-            .filter { it.kind == org.rsmod.content.quests.framework.QuestAudit.Kind.Npc && it.quest == quest.name }
+    /**
+     * Npcs this quest talks through (QuestAudit): QuestTalk binds for the quest, plus Talk-to ops
+     * bound from the quest's own package (quests that bind Talk-to directly, e.g. Waterfall).
+     */
+    private fun questNpcs(): List<String> {
+        val pkg = quest.definedIn + "."
+        return org.rsmod.content.quests.framework.QuestAudit.binds()
+            .filter { it.kind == org.rsmod.content.quests.framework.QuestAudit.Kind.Npc }
+            .filter { bind ->
+                bind.quest == quest.name ||
+                    (bind.site.startsWith(pkg) && bind.use.contains("Talk-to", ignoreCase = true))
+            }
             .mapNotNull { it.name }
             .distinct()
+    }
 
     /**
      * 0, every `const val` Int in 1..complete that the quest's plugin classes declare (their state
