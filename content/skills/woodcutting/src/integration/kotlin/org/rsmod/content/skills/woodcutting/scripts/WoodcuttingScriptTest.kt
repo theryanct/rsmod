@@ -21,7 +21,10 @@ class WoodcuttingScriptTest {
     @Test
     fun GameTestState.`validate axe requirement`() =
         runGameTest(Woodcutting::class) {
-            val type = findLocType(content.tree) { it.treeLevelReq == 1 }
+            // A chance-depleting level-1 tree (not one on a despawn timer).
+            val type = findLocType(content.tree) {
+                it.treeLevelReq == 1 && !it.hasParam(params.despawn_time) && it.hasParam(params.deplete_chance)
+            }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             player.teleport(tree.coords.translateX(-1))
             player.clearInv()
@@ -69,7 +72,10 @@ class WoodcuttingScriptTest {
         runGameTest(Woodcutting::class) {
             // Noted gathering defaults ON; these tests check unnoted logs.
             player.setFeature(Feature.NotedGathering, false)
-            val type = findLocType(content.tree) { it.treeLevelReq == 1 }
+            // A chance-depleting level-1 tree (not one on a despawn timer).
+            val type = findLocType(content.tree) {
+                it.treeLevelReq == 1 && !it.hasParam(params.despawn_time) && it.hasParam(params.deplete_chance)
+            }
             val tree = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
             val logs = type.treeLogs
             player.teleport(tree.coords.translateX(-1))
