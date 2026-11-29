@@ -36,7 +36,7 @@ class DeathPlateauPlaythroughTest {
                 // 2: Eohric, the castle's head servant.
                 talk(
                     "death_headservant",
-                    at = coords("1_45_55_19_44"), // 2899,3564,1
+                    at = coords("1_45_55_20_45"), // 2900,3565,1 (moved off the loc: fix/spawns-unreachable)
                     options = listOf("I'm looking for the guard that was on last night."),
                 )
                 expectState(DeathPlateau.EOHRIC)
