@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.features.FollowerRegistry
+import org.rsmod.api.player.features.FollowerVarps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -176,10 +178,15 @@ class PetFollowersTest {
             dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
             advance(ticks = KittenCare.TICK * KittenCare.GROWTH_FIRES + 5)
             val cat = nearbyNpcs(player.coords).single { it.id == BROWN_CAT_NPC && it.isSlotAssigned }
+            // The client only gives its own follower's ops priority (left-click Pick-up on cats).
+            val varp = FollowerVarps.follower_npc
+            println("PET FOLLOWER VARP ${varp.id} transmit ${varp.transmit}: ${player.vars[varp]} cat slot ${cat.slotId}")
+            assertEquals(cat.slotId, player.vars[varp])
             player.clearInv()
             client.clear()
             player.opNpc1(cat)
             advance(ticks = 4)
+            assertEquals(FollowerRegistry.NO_FOLLOWER, player.vars[varp])
             val item = PetFormObjs.byName.getValue("growncatobject_brown")
             assertTrue(player.inv.count { it?.id == item.id } == 1) {
                 "Grown cat not picked up: inv ${player.inv.filterNotNull().map { it.id }}, cat out " +

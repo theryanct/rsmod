@@ -3,8 +3,11 @@ package org.rsmod.api.player.features
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.varp.VarpType
 
 /**
  * Every follower npc a player has out (pets, kittens/cats, dogs, quest companions, Mudfoot,
@@ -17,6 +20,10 @@ import org.rsmod.game.entity.Player
  * kept only when its owner gave a respawn, which [respawn] uses to bring it back; every accessor
  * drops the others ([Entry.isStale]). Owners unregister on put-away / logout; [clear] also runs
  * at logout (EquipmentTabScript) so nothing outlives the session.
+ *
+ * It also keeps varp `follower_npc` (447) on the npc slot of the player's newest follower that the
+ * cache flags as one (pets, cats, dogs), -1 for none: the client treats every other follower as
+ * someone else's and moves its ops below "Walk here" (a cat's left-click Pick-up became a walk).
  */
 @Singleton
 public class FollowerRegistry @Inject constructor() {
@@ -43,12 +50,14 @@ public class FollowerRegistry @Inject constructor() {
         val list = entries.getOrPut(player) { mutableListOf() }
         list.removeAll { it.npc === npc || it.isStale }
         list += Entry(npc, respawn)
+        syncVarp(player, list)
     }
 
     /** Drops every follower of [player] (logout: each owner puts its npc away too). */
     @Synchronized
     public fun clear(player: Player) {
         entries.remove(player)
+        syncVarp(player, null)
     }
 
     /** Removes [npc] only (another follower of [player] stays registered). */
@@ -57,13 +66,14 @@ public class FollowerRegistry @Inject constructor() {
         val list = entries[player] ?: return
         list.removeAll { it.npc === npc }
         if (list.isEmpty()) entries.remove(player)
+        syncVarp(player, list)
     }
 
     /** [player]'s followers, oldest first; npcs gone from the world with no respawn are dropped. */
     @Synchronized
     public fun followers(player: Player): List<Entry> {
         val list = entries[player] ?: return emptyList()
-        list.removeAll { it.isStale }
+        if (list.removeAll { it.isStale }) syncVarp(player, list)
         if (list.isEmpty()) entries.remove(player)
         return list.toList()
     }
@@ -87,4 +97,21 @@ public class FollowerRegistry @Inject constructor() {
         }
         return npc
     }
+
+    private fun syncVarp(player: Player, list: List<Entry>?) {
+        val npc = list?.lastOrNull { it.inWorld && it.npc.type.follower }?.npc
+        val value = npc?.slotId ?: NO_FOLLOWER
+        if (player.vars[FollowerVarps.follower_npc] != value) {
+            VarPlayerIntMapSetter.set(player, FollowerVarps.follower_npc, value)
+        }
+    }
+
+    public companion object {
+        public const val NO_FOLLOWER: Int = -1
+    }
+}
+
+public object FollowerVarps : VarpReferences() {
+    /** The player's own follower npc's slot (the client's "your follower"), -1 for none. */
+    public val follower_npc: VarpType = find("follower_npc")
 }
