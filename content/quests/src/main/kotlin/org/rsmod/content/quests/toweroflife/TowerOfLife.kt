@@ -1049,7 +1049,6 @@ internal object TolObjs : ObjReferences() {
     val trousers = find("tol_player_construction_trousers")
     val boots = find("tol_player_construction_boots")
     val outfit = listOf(hard_hat, shirt, trousers, boots)
-    val outfit = listOf(hard_hat, shirt, trousers, boots)
     val wheel = find("tol_wheel")
     val metal_sheet = find("tol_metal_sheet")
     val ball = find("tol_pressure_ball")
