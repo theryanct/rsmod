@@ -1007,6 +1007,11 @@ class PlaythroughRunner(
         if (subIndex < 0) fail("${step.obj} ${step.op} has no '${step.subop}' (subops=${subs?.toList()})")
         val packed = PlaythroughNames.component("inventory:items")
         beginAction()
+        // The live gameframe keeps the inventory open in side3; the handler only dispatches
+        // clicks on open overlays, and the headless player has none until we open it.
+        if (!player.ui.containsOverlay(interfaces.inventory)) {
+            with(scope) { player.ifOpenOverlay(interfaces.inventory, components.toplevel_target_side3) }
+        }
         val message =
             IfSubOp(
                 combinedId = CombinedId(packed ushr 16, packed and 0xFFFF),
