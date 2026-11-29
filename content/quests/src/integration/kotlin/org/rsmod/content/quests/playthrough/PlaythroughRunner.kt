@@ -1397,7 +1397,8 @@ class PlaythroughRunner(
             val usedHere = HashSet<String>()
             try {
                 // Lenient: a quest npc with no world spawn (the quest spawns it) is staged.
-                val npc = npcFor(name, null, lenient = true)
+                lenientReach = true
+                val npc = try { npcFor(name, null, lenient = true) } finally { lenientReach = false }
                 // Op-less at this stage (a multinpc's hidden form): nothing to walk.
                 val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
                 if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) continue
@@ -1641,7 +1642,9 @@ class PlaythroughRunner(
             } else {
                 "there is no toml spawn of $name or of a multinpc base showing it"
             }
-        if (lenient) {
+        // No world spawn of it anywhere: the quest spawns it (a boss, a summoned npc), staged as
+        // before. Only a type the world does spawn, but elsewhere, is a wrong `at` / spawn.
+        if (lenient || nearest == null) {
             log("step $stepIndex WARN", "npc '$name' is not world-spawned $where; $hint; staging it")
             return null
         }
@@ -1671,7 +1674,10 @@ class PlaythroughRunner(
      * sawmill operator, Eohric, tracker2 and Jorral (all indoors behind a wall line).
      */
     private fun approachNpc(npc: Npc) =
-        approach(npc.coords, npc.size, npc.size, shape = NPC_REACH_SHAPE)
+        approach(npc.coords, npc.size, npc.size, shape = NPC_REACH_SHAPE, npcTarget = true)
+
+    /** Dialogue walks: a walled-in npc is a WARN (the walk tests dialogue, not reach). */
+    private var lenientReach = false
 
     /**
      * Finds the [name] loc within [radius] of [near]: first in the test world (placed earlier or
@@ -1808,6 +1814,7 @@ class PlaythroughRunner(
         shape: Int = -1,
         blockAccess: Int = 0,
         side: Side? = null,
+        npcTarget: Boolean = false,
     ) {
         val ring =
             (1..2).asSequence().flatMap { gap ->
@@ -1863,7 +1870,7 @@ class PlaythroughRunner(
         // reach check (TGV's Tracker gnome 2 behind the jail railing: the runner talked from inside
         // the cell, live players got "I can't reach that!"). In the real map the tile must also be
         // walk-connected to the open side, not walled in with the target.
-        val connected = connectedReachTiles(target, width, length, candidates, ::reaches)
+        val connected = connectedReachTiles(target, width, length, candidates, npcTarget, ::reaches)
         val reachDest =
             if (connected != null) {
                 testReach.firstOrNull { it in connected } ?: connected.firstOrNull { it in walkable }
@@ -1894,6 +1901,7 @@ class PlaythroughRunner(
         width: Int,
         length: Int,
         candidates: List<CoordGrid>,
+        npcTarget: Boolean,
         reaches: (CollisionFlagMap, CoordGrid) -> Boolean,
     ): List<CoordGrid>? {
         val real = realCollision ?: return null
@@ -1912,6 +1920,16 @@ class PlaythroughRunner(
         fun besideTarget(c: CoordGrid): Boolean =
             c.x in target.x - 1..target.x + width && c.z in target.z - 1..target.z + length
         if (open.none(::besideTarget)) return null
+        // Locs (a bookcase on a wall, upstairs rooms reached by stairs or a ladder) and upper
+        // floors read as walled in too often: prefer the open tile, never fail. The failure is
+        // for a level-0 npc (jail bars, a pocket the spawn put him in).
+        if (!npcTarget || target.level != 0 || lenientReach) {
+            log(
+                "step $stepIndex WARN",
+                "the tiles that reach $target ($reachReal) look walled in with it in the real map",
+            )
+            return null
+        }
         fail(
             "no walk-connected tile reaches $target: $reachReal pass the reach check but are walled " +
                 "in with it, and the open side ${open.take(LINES_SHOWN)} can't reach it in the real " +
@@ -1957,15 +1975,16 @@ class PlaythroughRunner(
 
     private val realSteps: StepValidator? by lazy { realCollision?.let(::StepValidator) }
 
-    /** Tiles at and beside the real map's doors and gates (wall locs with an open/pass op). */
+    /** Tiles at and beside the real map's doors and gates (wall locs with any op). */
     private fun doorTiles(target: CoordGrid): Set<CoordGrid> {
         val registry = mapLocs ?: return emptySet()
         return zonesAround(target, ESCAPE_RADIUS + 1)
             .flatMap { registry.findAll(ZoneKey.from(it)) }
             .filter { it.shapeId in WALL_SHAPES }
             .filter { loc ->
+                // Any op on a wall loc (Open, Knock-at, Pick-lock...): a door or gate.
                 val type = scope.locTypes.types[loc.id] ?: return@filter false
-                type.op.any { op -> op != null && DOOR_OPS.any { op.startsWith(it, ignoreCase = true) } }
+                type.op.any { !it.isNullOrBlank() }
             }
             .flatMap { loc -> listOf(loc.coords) + CARDINALS.map { (dx, dz) -> loc.coords.translate(dx, dz) } }
             .toSet()
@@ -2100,11 +2119,6 @@ class PlaythroughRunner(
         val CARDINALS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
         /** Wall shapes (straight, corner, L, diagonal): where a door or gate sits. */
         val WALL_SHAPES = setOf(0, 1, 2, 3, 9)
-        val DOOR_OPS =
-            listOf(
-                "Open", "Pass", "Go-through", "Walk-through", "Squeeze", "Climb-over", "Climb-through",
-                "Enter", "Pick-lock", "Unlock", "Push", "Knock",
-            )
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
