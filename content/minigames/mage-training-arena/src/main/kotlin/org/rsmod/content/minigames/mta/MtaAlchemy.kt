@@ -8,6 +8,7 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
@@ -381,7 +382,7 @@ internal object MtaAlchemy {
             if (player.invDel(player.inv, MtaAlchemyObjs.coins, coins).failure) {
                 return false
             }
-            val points = pointsFor(coins, roll)
+            val points = player.minigamePoints(pointsFor(coins, roll))
             MtaPoints.add(player, MtaRoom.Alchemist, points)
             player.statAdvance(stats.magic, coins * XP_PER_COIN)
             payReward(player, bank, coins / COINS_PER_REWARD)
