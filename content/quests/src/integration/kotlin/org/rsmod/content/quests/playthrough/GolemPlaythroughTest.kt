@@ -1,0 +1,199 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.golem.TheGolem
+import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
+
+/**
+ * The Golem, one step per OSRS Wiki Quick guide step: the letter and the broken golem in Uzer, four
+ * soft clay, Elissa at the Digsite, Varmen's notes in the Exam Centre, Curator Haig and the museum
+ * display case, the statuette in the empty alcove under Uzer and the statues turned, the portal and
+ * back, black dye, the phoenix quill, the program and the golem's head.
+ *
+ * Random rolls the runner can't drive: the curator's pickpocket (the display cabinet key) and the
+ * Desert Phoenix's feather are handed over with `give`. The world spawns the `golem_golem`
+ * multinpc base; the quest's state npcs are its variants.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class GolemPlaythroughTest {
+    @Test
+    fun GameTestState.`the golem playthrough`() =
+        runPlaythrough(
+            playthrough(THE_GOLEM, TheGolem::class) {
+                startAndRepair()
+                statuette()
+                // Interruption: log out and back in with the statuette in the alcove: the quest
+                // state, the alcove and the held items survive.
+                relog()
+                expectState(NOTES)
+                expectVarbit("golem_statuettestatusd", STATUE_D_RIGHT)
+                expectCarrying("golem_golemkey")
+                expectCarrying("golem_mushroom")
+                portal()
+                program()
+                // Quick guide: the strange implement opens the head, then the program goes in.
+                useOnNpc("golem_golemkey", "golem_golem", expectDialogue = false)
+                expectVarbit("golem_head_open", 1)
+                useOnNpc("golem_program", "golem_golem")
+                expectComplete()
+                expectNotCarrying("golem_program")
+                expectVarbit("golem_head_open", 0)
+            }
+        )
+
+    /**
+     * Interruption (the fixed close-at-hand-in bug): the program leaves the inventory when it goes
+     * into the golem's head, so closing the golem's "New instructions..." chat on its first page
+     * must still finish the quest (OSRS: the quest completes).
+     */
+    @Test
+    fun GameTestState.`the golem close the program dialogue mid hand-in`() =
+        runPlaythrough(
+            playthrough(THE_GOLEM, TheGolem::class) {
+                startAndRepair()
+                statuette()
+                portal()
+                program()
+                useOnNpc("golem_golemkey", "golem_golem", expectDialogue = false)
+                expectVarbit("golem_head_open", 1)
+                useOnNpc("golem_program", "golem_golem", closeAt = CloseAt.AfterPages(0))
+                expectComplete()
+                expectNotCarrying("golem_program")
+                expectVarbit("golem_head_open", 0)
+            }
+        )
+
+    /** Quick guide "Starting the quest": the letter, the golem, four soft clay. */
+    private fun PlaythroughBuilder.startAndRepair() {
+        setLevel("crafting", 20)
+        setLevel("thieving", 25)
+        pickUp("golem_letter", near = LETTER)
+        expectCarrying("golem_letter")
+        talk("golem_golem", at = GOLEM, options = listOf("Yes"))
+        expectState(STARTED)
+        give("softclay", 4)
+        repeat(4) { useOnNpc("softclay", "golem_golem") }
+        expectState(REPAIRED)
+        expectNotCarrying("softclay")
+        expectVarbit("golem_clay", 4)
+    }
+
+    /**
+     * Quick guide "The statuette": the black mushroom, the strange implement, the golem again,
+     * Elissa, Varmen's notes, Curator Haig and the display case.
+     */
+    private fun PlaythroughBuilder.statuette() {
+        locOp("golem_black_mushrooms", "Pick", near = GOLEM, radius = 24, expectDialogue = true)
+        expectCarrying("golem_mushroom")
+        locOp("golem_insidestairs_top", "Climb-down", near = GOLEM, radius = 24)
+        pickUp("golem_golemkey", near = IMPLEMENT)
+        expectCarrying("golem_golemkey")
+        talk("golem_golem", options = listOf("How do I open the portal?"))
+        expectState(REPAIRED)
+        talk(
+            "golem_elissa",
+            at = ELISSA,
+            options = listOf("I found a letter in the desert with your name on."),
+        )
+        expectState(ELISSA_TOLD)
+        locOp("golem_bookcase", "Search", near = EXAM_CENTRE, radius = 24)
+        expectCarrying("golem_notes")
+        heldOp("golem_notes", "Read")
+        expectState(NOTES)
+        talk(
+            "curator",
+            at = CURATOR,
+            options =
+                listOf(
+                    "I'm looking for a statuette recovered from the city of Uzer.",
+                    "I want to open a portal to the lair of an elder-demon.",
+                ),
+        )
+        expectState(NOTES)
+        // Pickpocketing the curator is a Thieving roll: hand over the display cabinet key.
+        give("golem_statuettekey")
+        useOnLoc(
+            "golem_statuettekey",
+            "vm_timeline_map_of_runescape",
+            near = MUSEUM_UPSTAIRS,
+            radius = 24,
+            expectDialogue = true,
+        )
+        expectCarrying("golem_statuette")
+        expectNotCarrying("golem_statuettekey")
+        expectVarbit("golem_retrieved_statuette", 1)
+        // Quick guide "The portal": back under Uzer, the statuette into the empty alcove.
+        locOp("golem_insidestairs_top", "Climb-down", near = GOLEM, radius = 24)
+        useOnLoc("golem_statuette", "golem_statuetted", near = ALCOVES, radius = 24)
+        expectNotCarrying("golem_statuette")
+        expectVarbit("golem_statuettestatusd", STATUE_D_RIGHT)
+    }
+
+    /** Quick guide "The portal": turn the four statues, through the doors and back. */
+    private fun PlaythroughBuilder.portal() {
+        for (statue in listOf("a", "b", "c")) {
+            locOp("golem_statuette$statue", "Turn", near = ALCOVES, radius = 24)
+            expectVarbit("golem_statuettestatus$statue", STATUE_LEFT)
+            expectState(NOTES)
+        }
+        locOp("golem_statuetted", "Turn", near = ALCOVES, radius = 24)
+        expectVarbit("golem_statuettestatusd", STATUE_LEFT)
+        expectState(PORTAL_OPEN)
+        locOp("golem_demon_door", "Enter", near = ALCOVES, radius = 32)
+        expectState(THRONE_SEEN)
+        locOp("golem_demon_portal", "Enter", near = THRONE_ROOM, radius = 32)
+        locOp("golem_insidestairs_base", "Climb-up", near = ALCOVES, radius = 32)
+        // Quick guide "The golem": the golem won't believe the demon is dead.
+        talk("golem_golem")
+        expectState(NEEDS_PROGRAM)
+    }
+
+    /** Quick guide "The golem": black dye, the phoenix quill, the golem, the program. */
+    private fun PlaythroughBuilder.program() {
+        give("vial_empty")
+        give("pestle_and_mortar")
+        useOnHeld("pestle_and_mortar", "golem_mushroom", expectDialogue = true)
+        expectCarrying("golem_ink")
+        expectNotCarrying("golem_mushroom")
+        // Stealing the Desert Phoenix's feather is a Thieving roll: hand it over.
+        give("golem_phoenixfeather")
+        useOnHeld("golem_phoenixfeather", "golem_ink", expectDialogue = true)
+        expectCarrying("golem_pen")
+        talk("golem_golem")
+        expectState(NEEDS_PROGRAM)
+        give("papyrus")
+        useOnHeld("golem_pen", "papyrus", expectDialogue = true)
+        expectCarrying("golem_program")
+    }
+
+    private companion object {
+        const val STARTED = 1
+        const val REPAIRED = 2
+        const val ELISSA_TOLD = 3
+        const val NOTES = 4
+        const val PORTAL_OPEN = 5
+        const val THRONE_SEEN = 6
+        const val NEEDS_PROGRAM = 7
+
+        /** golem_statuettestatusd: the placed statuette faces right (2). */
+        const val STATUE_D_RIGHT = 2
+
+        /** Every statue facing left (1): the door's pattern (authored, see TheGolem). */
+        const val STATUE_LEFT = 1
+
+        val GOLEM = coords("0_54_48_32_18")
+        val LETTER = coords("0_54_48_23_20")
+        val IMPLEMENT = coords("0_42_76_25_49")
+        val ALCOVES = coords("0_42_76_34_21")
+        val THRONE_ROOM = coords("2_42_76_31_21")
+        val ELISSA = coords("0_52_53_46_42")
+        val EXAM_CENTRE = coords("0_52_52_40_25")
+        val CURATOR = coords("0_50_53_56_56")
+        val MUSEUM_UPSTAIRS = coords("1_50_53_58_52")
+    }
+}
