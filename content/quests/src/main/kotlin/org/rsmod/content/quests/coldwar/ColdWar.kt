@@ -568,12 +568,19 @@ constructor(
         player.mes("The spell wears off as you climb out of the suit, growing back to normal size.")
     }
 
+    /**
+     * `peng_transmog` lives in the saved `peng_var2`, so the suit survives a logout: put the player
+     * back in it (the transmog, the penguin emote tab and the range timer aren't saved). Only the
+     * greeting in progress is lost. Gameframe's default overlays open on Initialize, before Login.
+     */
     private fun loginReset(player: Player) {
         syncVars(player)
         if (player.vars[CwVarBits.transmog] == 1) {
-            VarPlayerIntMapSetter.set(player, CwVarBits.transmog, 0)
             VarPlayerIntMapSetter.set(player, CwVarBits.emote_check, 0)
-            player.transmog = null
+            player.transmog = npcTypes[CwNpcs.suit_transmog]
+            player.ifOpenOverlay(CwInterfaces.peng_emote, components.toplevel_target_side12, events)
+            player.softTimer(CwTimers.suit, SUIT_CHECK_TICKS)
+            return
         }
         // Without the suit the base is no place to be (the Ice Lord pen and its way out excepted).
         if (player.coords.inBox(BASE_AREA) && !player.coords.inBox(PEN_AREA)) player.coords = ICE_ARRIVAL
