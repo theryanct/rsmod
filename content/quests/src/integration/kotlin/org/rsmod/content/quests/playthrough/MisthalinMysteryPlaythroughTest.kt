@@ -22,6 +22,7 @@ class MisthalinMysteryPlaythroughTest {
     fun GameTestState.`misthalin mystery playthrough`() =
         runPlaythrough(
             playthrough(MISTHALIN_MYSTERY, MisthalinMystery::class) {
+                strictTeleportArea(1600..1663, 4800..4863, "Misthalin Mystery island: instanced, reached by Abigale's boat")
                 gettingStarted()
                 riddleOne()
                 riddleTwo()
