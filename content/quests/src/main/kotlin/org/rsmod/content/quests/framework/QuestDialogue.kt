@@ -154,8 +154,19 @@ public interface QuestDialogueHooks {
      */
     public suspend fun Dialogue.onBox(text: String): Boolean = false
 
-    /** Transcript actions other than end / above / other (e.g. "continues"). */
+    /**
+     * Every transcript action except end / initial: "continues" etc., and also the flow tags
+     * above / below / other / previous (which then re-show the enclosing menu, unless
+     * [takesOver] says the hook replaces that flow).
+     */
     public suspend fun Dialogue.onAction(tag: String) {}
+
+    /**
+     * Whether [onAction] replaces the flow of tag above / below / other / previous (it runs the
+     * follow-up itself, e.g. "below" continues in another Wiki section): the conversation ends
+     * after the hook instead of re-showing the menu.
+     */
+    public fun takesOver(tag: String): Boolean = false
 
     /** Fills Wiki placeholders such as "[1-19]" in a line or box before it is shown. */
     public fun rewrite(text: String): String = text
@@ -248,7 +259,12 @@ public class QuestDialogueRunner(
                         "above",
                         "below",
                         "other",
-                        "previous" -> return Flow.Repeat
+                        "previous" -> {
+                            // These never reached the hooks (Haunted Mine, Troll Romance and
+                            // Wanted's "below" hooks were dead).
+                            with(hooks) { onAction(node.tag) }
+                            return if (hooks.takesOver(node.tag)) Flow.End else Flow.Repeat
+                        }
                         "initial" -> return Flow.Initial
                         else ->
                             if (CONDITION_TEXT.containsMatchIn(node.tag)) {

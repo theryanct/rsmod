@@ -1085,6 +1085,8 @@ constructor(
             }
         }
 
+        override fun takesOver(tag: String): Boolean = tag == "below" || base.takesOver(tag)
+
         override fun rewrite(text: String): String = base.rewrite(text)
     }
 
