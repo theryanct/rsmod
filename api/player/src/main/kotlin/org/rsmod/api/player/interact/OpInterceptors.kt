@@ -22,9 +22,9 @@ import org.rsmod.map.CoordGrid
  * counters); loc claims suppress the ap trigger and run once adjacent.
  *
  * Precedence: each interceptor has a [HandlerTier] (inferred from its package like script
- * bindings). A claim runs only if nothing is bound for the op or the bound handler's tier is not
- * higher than the interceptor's (so a generic door fallback never beats a quest/skill binding).
- * When several interceptors claim, the highest tier wins (first registered among equals).
+ * bindings). A GENERIC interceptor (fallback) runs only if nothing is bound for the op; other
+ * interceptors win over bound handlers while they claim (see [claimWins]). When several
+ * interceptors claim, the highest tier wins (first registered among equals).
  */
 public object OpInterceptors {
     public interface NpcOp {
@@ -108,10 +108,12 @@ public object OpInterceptors {
 
     /**
      * True if a claim at [claimTier] should run instead of a bound handler at [boundTier] (null =
-     * nothing bound).
+     * nothing bound). Generic fallbacks (doors, ladders, take, containers, transports) only run
+     * when nothing is bound. Other interceptors are per-player, state-gated claims (a clue step,
+     * a quest stage) and keep priority over static bindings while they claim.
      */
     public fun claimWins(claimTier: HandlerTier, boundTier: HandlerTier?): Boolean =
-        boundTier == null || claimTier >= boundTier
+        boundTier == null || claimTier != HandlerTier.GENERIC
 
     /** `::unboundops`: the name of the first interceptor that may claim this npc op, or null. */
     public fun auditNpc(type: UnpackedNpcType, coords: CoordGrid, op: Int): String? =
