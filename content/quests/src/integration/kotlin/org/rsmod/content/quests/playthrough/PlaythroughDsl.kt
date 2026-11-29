@@ -119,7 +119,7 @@ sealed class PlaythroughStep {
         val radius: Int,
         val options: List<String>,
         val expectDialogue: Boolean,
-        val from: Side? = null,
+        val side: Side? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc"
@@ -415,9 +415,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
-        from: Side? = null,
+        side: Side? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, from)
+        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, side = side)
     }
 
     fun useOnNpc(
