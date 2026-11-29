@@ -95,7 +95,8 @@ class SeaSlugPlaythroughTest {
         talk("kennith")
         expectState(SeaSlug.TORCH)
         // 6: kick the badly repaired wall.
-        locOp("seaslug_wall_closed", "Kick", near = WALL, radius = 4)
+        // The wall is on the platform's upper level (real map L2).
+        locOp("seaslug_wall_closed", "Kick", near = CoordGrid(WALL.x, WALL.z, 2), radius = 4)
         expectState(SeaSlug.WALL_BROKEN)
         // 7: Kennith again.
         talk("kennith")
