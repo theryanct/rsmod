@@ -291,7 +291,7 @@ constructor(
         if (!flag(IomVarBits.seth_info)) {
             val hooks =
                 SimpleQuestHooks(
-                    conditions = mapOf("ironman]]:" to { false }, "If the player is not an ironman:" to { true })
+                    conditions = mapOf("If the player is an ironman:" to { false }, "If the player is not an ironman:" to { true })
                 )
             runQuestSection(npc, dialogue, "Talking to Seth", hooks)
             setFlag(IomVarBits.seth_info)

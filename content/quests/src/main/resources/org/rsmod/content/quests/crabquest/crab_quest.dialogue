@@ -273,10 +273,10 @@
 1	line	Player	Got it!
 1	action	end
 0	section	Investigating a tree, plant, or bush while the crab is out
-1	box	says tree even when searching a plant or bush}} is currently wandering around.
+1	box	The crab that was in this tree is currently wandering around.
 1	action	end
 0	section	Investigating a tree, plant, or bush after the crab goes to practice
-1	box	says tree even when searching a plant or bush}} has left to practise.
+1	box	The crab that was in this tree has left to practise.
 1	action	end
 0	section	Investigating the magic tree
 1	box	No crab is coming out of the tree. Maybe they are too scared?

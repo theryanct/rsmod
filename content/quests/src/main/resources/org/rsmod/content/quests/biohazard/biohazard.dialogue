@@ -219,7 +219,7 @@
 2	line	Mourner	You're no doctor!
 2	action	(Mourner attacks the player.)
 0	section	When the sickest Mourner dies
-1	box	Key drops to ground with full inventory.
+1	box	The mourner drops a key as he dies.
 1	action	end
 0	section	Talking to sickest Mourner again while holding the key
 1	line	Player	Hello there.
@@ -344,7 +344,7 @@
 2	cond	If the player does not have the touch paper:
 3	line	Player	Yes please.
 3	line	Chemist	Okay, here you go.
-3	box	Touch paper falls to ground with full inventory.
+3	box	The chemist gives you some touch paper.
 3	line	Chemist	Don't forget to talk to my errand boys outside if you need help getting things to Guidor. I must warn you though, they do have a habit of stealing things.
 3	action	continues
 2	line	Player	Well that's no good. What if they take my stuff?

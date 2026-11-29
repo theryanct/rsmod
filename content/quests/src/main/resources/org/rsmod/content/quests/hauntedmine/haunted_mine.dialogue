@@ -277,7 +277,7 @@
 1	box	This door appears to be locked.
 0	section	Attempting to take the innocent-looking key
 1	line	Player	What the... ?
-1	box	Poor puny mortal. I'm going to have fun with you.}}
+1	box	You hear a disembodied voice laughing at you....Poor puny mortal. I'm going to have fun with you.
 1	action	end
 0	section	Trying to take the key while Treus Dayth is present
 1	box	I should deal with that ghost before trying to take the key again.

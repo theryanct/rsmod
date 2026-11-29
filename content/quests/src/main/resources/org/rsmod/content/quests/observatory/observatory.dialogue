@@ -568,7 +568,7 @@
 1	line	Observatory assistant	Well, since the bridge was ruined, you will have to travel through the dungeon under the goblins' settlement.
 1	action	end
 0	section	Entering the observatory
-1	box	~ The Observatory ~}} The great eye into the heavens.
+1	box	~ The Observatory ~ The great eye into the heavens.
 1	line	Player	Hi, professor!
 1	line	Observatory professor	Oh, hi there.
 1	line	Observatory professor	I'm just adding the finishing touches.

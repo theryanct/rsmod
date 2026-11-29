@@ -1150,7 +1150,7 @@
 1	select	Select an Option
 1	option	I am looking for a pineapple.
 2	line	Player	I am looking for a pineapple.
-2	line	Al Shabim	Here is another pineapple, try not to lose this one. Drops to ground with full inventory
+2	line	Al Shabim	Here is another pineapple, try not to lose this one.
 2	action	end
 1	option	What is this place?
 0	section	Talking to Al Shabim with the pineapple in bank or inventory
@@ -1191,7 +1191,7 @@
 1	action	end
 0	section	The deeper mine
 0	section	Walk through Mine cave
-1	box	There is no gate.
+1	box	The guards search you thoroughly as you go through the gates.
 1	cond	Going in, to the deeper mine:
 2	box	You walk into the dark of the cavern...
 2	box	And emerge in a different part of this huge underground complex.

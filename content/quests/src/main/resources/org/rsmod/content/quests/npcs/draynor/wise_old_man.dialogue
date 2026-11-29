@@ -943,45 +943,45 @@
 4	box	The Wise Old Man blesses you. You gain some Prayer xp.
 4	action	end
 3	cond	If the reward is coins:
-4	box	The Wise Old Man gives you some coins.}}
+4	box	The Wise Old Man gives you some coins.
 4	action	coins]]
 4	line	Wise Old Man	Thank you, thank you! Please take this money as a sign of my gratitude.
 4	action	end
 3	cond	If the reward is seeds:
-4	box	The Wise Old Man gives you some seeds.}}
+4	box	The Wise Old Man gives you some seeds.
 4	action	seeds]]
 4	line	Wise Old Man	Thank you, thank you! Please take these seeds as a sign of my gratitude.
 4	action	end
 3	cond	If the reward is herbs:
-4	box	The Wise Old Man gives you some backnotes that can be exchanged for herbs.}}
+4	box	The Wise Old Man gives you some backnotes that can be exchanged for herbs.
 4	action	herbs]]
 4	line	Wise Old Man	Thank you, thank you! Please take these herbs as a sign of my gratitude.
 4	action	end
 3	cond	If the reward is runes:
-4	box	The Wise Old Man gives you some runes.}}
+4	box	The Wise Old Man gives you some runes.
 4	action	runes]]
 4	line	Wise Old Man	Thank you, thank you! Please take these runes as a sign of my gratitude.
 4	action	end
 3	cond	If the reward is gems:
 4	line	Wise Old Man	Thank you, thank you! Please take this gem as a sign of my gratitude.
 4	option	Emeralds
-5	box	The Wise Old Man gives you an Uncut emerald!}}
+5	box	The Wise Old Man gives you an Uncut emerald!
 5	action	
 5	action	end
 4	option	Diamonds
-5	box	The Wise Old Man gives you an Uncut diamond!}}
+5	box	The Wise Old Man gives you an Uncut diamond!
 5	action	
 5	action	end
 4	option	Rubies
-5	box	The Wise Old Man gives you an Uncut ruby!}}
+5	box	The Wise Old Man gives you an Uncut ruby!
 5	action	
 5	action	end
 4	option	Sapphires
-5	box	The Wise Old Man gives you an Uncut sapphire.}}
+5	box	The Wise Old Man gives you an Uncut sapphire.
 5	action	
 5	action	end
 4	option	Red topaz
-5	box	The Wise Old Man gives you an Uncut red topaz.}}
+5	box	The Wise Old Man gives you an Uncut red topaz.
 5	action	
 5	action	end
 1	cond	If the player has a noted version of the item required:
@@ -995,7 +995,7 @@
 2	line	Wise Old Man	I'd give you a reward, but you don't seem to have any space for it. Come back when you do.
 2	action	end
 0	section	Delivering the Wise Old Man's Letters
-1	cond	letter]]:
+1	cond	If the player has no inventory space for a letter:
 2	line	Wise Old Man	If you come back with at least one inventory space, I'll give you another copy.
 2	action	initial
 1	cond	If the player has inventory space for a letter:
