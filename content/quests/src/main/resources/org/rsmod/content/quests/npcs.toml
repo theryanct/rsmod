@@ -2435,7 +2435,7 @@ npc = 'tourtrap_qip_desert_mining_guard_6'
 coords = '0_51_47_27_27'
 
 [[spawn]]
-npc = 'tourtrap_qip_desert_mining_guard_1'
+npc = 'tourtrap_qip_rowdy_desert_mining_guard_1'
 coords = '0_51_47_32_10'
 
 [[spawn]]
@@ -2752,6 +2752,12 @@ coords = '0_42_54_14_17'
 npc = 'favour_johanhus_ulsbrecht'
 coords = '0_49_150_36_20'
 
+# One Small Favour: the female Jungle forester on the Kharazi Jungle border (Wiki map pin 2886,2936;
+# the male is the world spawn).
+[[spawn]]
+npc = 'jungleforester_f'
+coords = '0_45_45_6_56'
+
 # Monkey Madness I: Daero and Waydar in the Underground Military Glider Hangar (near the Wiki's
 # hangar pin 2392,9888; exact spots unconfirmed), Lumdo on the Ape Atoll beach, and Zooknock,
 # Waymottin and Bunkwicket at the end of the Ape Atoll dungeon (Wiki maps). All multinpc bases.
@@ -2784,3 +2790,9 @@ coords = '0_43_142_51_60'
 [[spawn]]
 npc = 'fenk_gardener_multi_2'
 coords = '0_55_55_29_43'
+
+# Getting Ahead: the Sergeant by the bridge at Gordon's farm (Wiki map pin 1254,3683; the Farming
+# Guild one is the world spawn `farming_guild_guard_2`).
+[[spawn]]
+npc = 'ga_sergeant'
+coords = '0_19_57_38_35'

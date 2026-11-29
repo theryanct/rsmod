@@ -73,7 +73,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the Headless Beast is plain NPC melee (no falling-rock special); the completion
  * cutscene is skipped; tanning is a chat menu (tans every hide of the picked kind) rather than the
- * tanning interface; the Sergeant isn't spawned (no Wiki position), his dialogue is bound in case.
+ * tanning interface; the Sergeant stands by the bridge at Gordon's farm (quest npcs.toml).
  */
 class GettingAhead
 @Inject
