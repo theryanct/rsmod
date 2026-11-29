@@ -165,9 +165,11 @@
 1	line	Player	Don't mention it... Is there anything else you need?
 1	line	Mysterious Voice 2	I think it's safe to say that you've done more than enough, adventurer.
 1	line	Player	Okay... I guess I'd better go and let the King know.
+1	action	end
 0	section	Talking to the monks again
 1	line	Mysterious Voice 2	Is that you, adventurer? Once again, thank you so much for dealing with that dog. It's really... quite something.
 1	line	Player	Don't mention it... Now, I guess I'd better report back to the King.
+1	action	end
 0	section	Talking to King Roald about the now dead dog
 1	line	Player	Greetings, your majesty.
 1	line	King Roald	Yes, citizen. Do you need something?

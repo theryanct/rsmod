@@ -868,7 +868,7 @@ constructor(
         private val PRINCE_SPAWN = CoordGrid(2349, 5097, 0)
 
         /** Sea Slug's Fishing Platform landing. */
-        private val PLATFORM = CoordGrid(2782, 3284, 1)
+        private val PLATFORM = CoordGrid(2782, 3284, 0)
 
         /** Beside Sir Tiffy's bench in Falador Park (Recruitment Drive's PARK). */
         private val PARK = CoordGrid(2997, 3375, 0)

@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.grantQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -124,6 +125,7 @@ constructor(
     private suspend fun ProtectedAccess.talkHarlow(npc: Npc) {
         val stake = VampyreObjs.stake
         var gaveStake = false
+        var gaveBeer = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -135,6 +137,7 @@ constructor(
                     mapOf(
                         "You give a beer to Dr Harlow." to {
                             invDel(inv, VampyreObjs.beer)
+                            gaveBeer = true
                             false
                         },
                         "Dr Harlow hands you a stake." to {
@@ -143,16 +146,24 @@ constructor(
                         },
                     ),
             )
-        when {
-            state == 1 && carries(VampyreObjs.beer) ->
-                runQuestSection(npc, dialogue, "Talking to him again", hooks)
-            state == 1 -> runQuestSection(npc, dialogue, "Dr Harlow", hooks)
-            state == 2 -> runQuestSection(npc, dialogue, AFTER_STAKE, hooks)
-            else -> startDialogue(npc) { chatNpc(neutral, "Buy me a drink pleassh...") }
-        }
-        if (gaveStake) {
-            invAddOrDrop(objRepo, stake)
-            if (state == 1) player.setQuestState(VAMPYRE_SLAYER, 2)
+        // The beer leaves at its box: closing the chat before the stake box must still give the
+        // stake (it used to lose the beer and give nothing).
+        val startState = state
+        commitOnClose(
+            commit = {
+                if (gaveStake || (gaveBeer && startState == 1)) {
+                    invAddOrDrop(objRepo, stake)
+                    if (state == 1) player.setQuestState(VAMPYRE_SLAYER, 2)
+                }
+            }
+        ) {
+            when {
+                state == 1 && carries(VampyreObjs.beer) ->
+                    runQuestSection(npc, dialogue, "Talking to him again", hooks)
+                state == 1 -> runQuestSection(npc, dialogue, "Dr Harlow", hooks)
+                state == 2 -> runQuestSection(npc, dialogue, AFTER_STAKE, hooks)
+                else -> startDialogue(npc) { chatNpc(neutral, "Buy me a drink pleassh...") }
+            }
         }
     }
 

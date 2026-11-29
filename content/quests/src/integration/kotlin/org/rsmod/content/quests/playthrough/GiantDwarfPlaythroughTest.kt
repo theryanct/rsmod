@@ -27,6 +27,8 @@ class GiantDwarfPlaythroughTest {
                     "dwarf_city_boatman_mines",
                     at = BOATMAN,
                     options = listOf("That's a deal!", "Yes.", "Yes, I will do this."),
+                    // A chat closed after the crash: Veldaban (whom the crash lands you by).
+                    resumeNpc = "dwarf_city_black_guard_leader" to coords("0_44_159_12_40"),
                 )
                 expectState(10)
                 // Blasidar the sculptor.

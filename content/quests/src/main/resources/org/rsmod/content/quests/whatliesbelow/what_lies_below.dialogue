@@ -930,6 +930,7 @@
 2	line	Player	Okay, I will.
 2	line	Zaff	Sadly, however, after this I will not be able to discuss these matters with you again. They are secret and we must be vigilant. The VPSG will prevail!
 2	line	Player	Of course. I understand. Goodbye!
+2	action	end
 0	section	Talking to Rat Burgiss
 1	line	Rat Burgiss	Well, {player}, how did it go?
 1	line	Player	You should have been there! There was this...and Surok was like...and I was...and then the King...and, and...uh...ahem! The mission was accomplished and the king has been saved.

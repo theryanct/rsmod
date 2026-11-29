@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -176,9 +177,13 @@ constructor(
     private suspend fun ProtectedAccess.skullInCoffin() {
         if (state != HAS_SKULL || !carries(RestlessGhostObjs.skull)) return
         invDel(inv, RestlessGhostObjs.skull)
-        runQuestSection(null, dialogue, "Putting the skull in the coffin", speakers = mapOf("Restless ghost" to RestlessGhostNpcs.ghost))
-        statAdvance(stats.prayer, 1125.0 * xpMods.get(player, stats.prayer))
-        completeQuest(RESTLESS_GHOST)
+        // The skull is in the coffin: a closed chat still completes the quest.
+        commitOnClose({
+            statAdvance(stats.prayer, 1125.0 * xpMods.get(player, stats.prayer))
+            completeQuest(RESTLESS_GHOST)
+        }) {
+            runQuestSection(null, dialogue, "Putting the skull in the coffin", speakers = mapOf("Restless ghost" to RestlessGhostNpcs.ghost))
+        }
     }
 
     private suspend fun ProtectedAccess.searchAltar() {

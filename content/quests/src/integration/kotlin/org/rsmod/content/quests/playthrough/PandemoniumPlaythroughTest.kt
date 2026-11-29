@@ -32,6 +32,9 @@ class PandemoniumPlaythroughTest {
                         listOf("Yes.", "I guess I'm ready...") +
                             List(LEGS_SOUTH) { "Head south." } +
                             "Deploy the salvaging hook.",
+                    // A chat closed after the swim ashore: Steve carries on (before it, Will does).
+                    resumeNpc = "steve_beanie" to STEVE,
+                    resumeFromState = Pandemonium.WASHED_UP,
                 )
                 expectState(18)
                 expectCarrying("sailing_intro_cup")
@@ -68,6 +71,28 @@ class PandemoniumPlaythroughTest {
                 talk("junior_jim_shipyard")
                 expectState(34)
                 expectCarrying("sailing_log_initial")
+            }
+        )
+
+    /**
+     * Regression (DoD item 2): the interview closed right after "Yes." (state 2); talking to Will
+     * again carries it on to the voyage.
+     */
+    @Test
+    fun GameTestState.`pandemonium interview closed after yes`() =
+        runPlaythrough(
+            playthrough(PANDEMONIUM, Pandemonium::class) {
+                talk("sailing_intro_will_sarim", at = WILL, options = listOf("Yes."), closeAt = CloseAt.AfterPages(0))
+                expectState(2)
+                talk(
+                    "sailing_intro_will_sarim",
+                    options =
+                        listOf("I guess I'm ready...") + List(LEGS_SOUTH) { "Head south." } + "Deploy the salvaging hook.",
+                    resumeNpc = "steve_beanie" to STEVE,
+                    resumeFromState = Pandemonium.WASHED_UP,
+                )
+                expectState(18)
+                expectCarrying("sailing_intro_cup")
             }
         )
 

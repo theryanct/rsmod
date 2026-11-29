@@ -5,6 +5,7 @@
 2	line	Player	What are you doing?
 2	line	Auguste	Ah, it's a secret I'm afraid.
 2	box	You do not meet all of the requirements to start the Enlightened Journey quest.
+2	action	end
 1	line	Auguste	Greetings! Would you like to be my number one accomplice? I mean, assistant?
 1	line	Player	Who are you?
 1	line	Auguste	I am Auguste. I am going to be the first balloonist in all of Gielinor!
@@ -143,6 +144,7 @@
 1	option	How do you make the origami balloon?
 2	action	above
 1	option	I lost some items, what do I need again?
+2	action	above
 0	section	Making the origami balloon
 0	section	Using papyrus on the ball of wool
 1	box	You create the origami balloon structure.
@@ -152,7 +154,9 @@
 1	line	Auguste	I just need a plain origami balloon. The dye could contaminate the experiment.
 1	select	Select an Option
 1	option	How do you make the origami balloon?
+2	action	above
 1	option	I lost some items, what do I need again?
+2	action	above
 0	section	Showing Auguste the finished origami balloon
 1	line	Player	I finished the origami balloon!
 1	line	Auguste	Wonderful! I'll take that, and we'll conduct our first experiment.

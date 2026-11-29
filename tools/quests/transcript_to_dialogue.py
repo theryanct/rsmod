@@ -78,8 +78,10 @@ def split_top(s):
 
 def first_template(body, name):
     """The inside of the {{name|...}} that starts [body] (balanced), or None. Anything after it
-    (a {{^|footnote}}, a second template) is not part of it."""
-    if not re.match(r"\{\{" + name + r"\|", body):
+    (a {{^|footnote}}, a second template) is not part of it. Like MediaWiki, the first letter of
+    the template name is case-insensitive: {{Topt|..}} / {{Tact|..}} are {{topt|..}} / {{tact|..}}."""
+    first = "[" + name[0].lower() + name[0].upper() + "]"
+    if not re.match(r"\{\{" + first + re.escape(name[1:]) + r"\|", body):
         return None
     depth, i = 0, 0
     while i < len(body):
@@ -117,7 +119,7 @@ for raw in text.splitlines():
         continue
     depth, body = str(len(m.group(1))), re.sub(r"<!--.*?-->", "", m.group(2)).strip()
     for kind, name in (("option", "topt"), ("select", "tselect"), ("cond", "tcond"),
-                       ("box", "tbox"), ("box", "mes"), ("box", "Mes"), ("action", "tact")):
+                       ("box", "tbox"), ("box", "mes"), ("action", "tact")):
         arg = template_arg(body, name)
         if arg is not None:
             if kind == "option":

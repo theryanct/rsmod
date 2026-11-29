@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
@@ -564,8 +565,18 @@ constructor(
             )
         val nodes = dialogue.section("Talking to Junior Jim (2)")
         val split = nodes.indexOfFirst { it is Node.Line && it.text.startsWith("Right, time to sort you out with a cargo hold.") }
-        startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes.take(split + 1)) }
+        // The cup buys the raft even if the chat is closed after the box (it was lost before, with
+        // the state short, so Jim asked for a cup the player no longer had).
+        commitOnClose({ if (traded) buyRaft() }) {
+            startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes.take(split + 1)) }
+        }
         if (!traded) return
+        toShipyard()
+        startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes.drop(split + 1)) }
+    }
+
+    private fun ProtectedAccess.buyRaft() {
+        if (state >= CUP_GIVEN) return
         if (!SailingBoats.grantRaft(player, SailingBoats.PANDEMONIUM_DOCK)) {
             // Authored: a raft from before this quest existed on this server is fitted out instead.
             SailingBoats.moor(player, SailingBoats.PANDEMONIUM_DOCK)
@@ -574,8 +585,6 @@ constructor(
             mes("You now own a raft. It is moored at the Pandemonium.")
         }
         setState(CUP_GIVEN)
-        toShipyard()
-        startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes.drop(split + 1)) }
     }
 
     private suspend fun ProtectedAccess.toShipyard() {

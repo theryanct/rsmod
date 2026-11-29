@@ -645,6 +645,7 @@
 2	line	Arzinian Avatar of [Magic/Ranging/Strength]	Your puny efforts cannot harm me!
 1	option	Dialogue 2
 2	line	Arzinian Avatar of [Magic/Ranging/Strength]	Give up and resign yourself to your death!
+1	action	end
 0	section	Finishing up
 1	line	Dondakan the Dwarf	The whole cave was shaking! What happened in there?
 1	line	Player	I em... let me just collect my thoughts. It all seems like a sort of distant dream now.

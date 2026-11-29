@@ -834,46 +834,67 @@
 2	box	You stuff the banana into the neck of the bottle. You begin to wonder why.
 2	action	end
 0	section	Attacking monkeys with melee attacks
+1	option	Dialogue 1
 2	line	Monkey	Oook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 2
 2	line	Monkey	Ook! Oook! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 3
 2	line	Monkey	Oook! Oook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 4
 2	line	Monkey	Oook! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 5
 2	line	Monkey	Ook! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 6
 2	line	Monkey	Ook! Ah Ah Ah!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 7
 2	line	Monkey	Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 8
 2	line	Monkey	I won't say!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 9
 2	line	Monkey	Ah Ah Ah! Ook! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 10
 2	line	Monkey	Oook! Ook! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 11
 2	line	Monkey	Ook! Oook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 12
 2	line	Monkey	Joooogre bones! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 13
 2	line	Monkey	You can't catch me!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 14
 2	line	Monkey	Ook! Ah Ah Ah! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 15
 2	line	Monkey	Ah Ah Ah! Ah Ah Ah!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 16
 2	line	Monkey	Ook! Ook! Ah Ah AH!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 17
 2	line	Monkey	Oook! Ook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 18
 2	line	Monkey	Can't hit! Can't hit!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 19
 2	line	Monkey	Ook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 20
 2	line	Monkey	Ah Ah Ah! Ook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
+1	option	Dialogue 21
 2	line	Monkey	Ook! Ook! Oook!
 2	box	The monkey deftly avoids your melee attack! You aren't going to score a hit in hand-to-hand combat.
 0	section	Talking to Tinsay again with his second request
