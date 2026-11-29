@@ -29,6 +29,7 @@ import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -105,7 +106,13 @@ constructor(
             val spell = spells.getObjSpell(type) ?: continue
             val button = spell.component
             if (eventBus.keyed[IfOverlayButton::class.java, button.packed] != null) continue
-            onIfOverlayButton(button) { launch(player) { castTeleport(type, dest, spell.spellbook) } }
+            onIfOverlayButton(button) {
+                if (op != IfButtonOp.Op1) {
+                    player.refuseAltDestination(button)
+                    return@onIfOverlayButton
+                }
+                launch(player) { castTeleport(type, dest, spell.spellbook) }
+            }
             bound++
         }
         logger.info { "MagicUtility: bound $bound more teleport spells." }
@@ -154,7 +161,29 @@ constructor(
     }
 
     private fun ScriptContext.teleport(button: ComponentType, spellObj: ObjType, dest: CoordGrid) {
-        onIfOverlayButton(button) { launch(player) { castTeleport(spellObj, dest) } }
+        onIfOverlayButton(button) {
+            if (op != IfButtonOp.Op1) {
+                player.refuseAltDestination(button)
+                return@onIfOverlayButton
+            }
+            launch(player) { castTeleport(spellObj, dest) }
+        }
+    }
+
+    /**
+     * Ryan (batch 66): the spells' alternate destination ops (Varrock -> Grand Exchange, Camelot ->
+     * Seers' Village, Watchtower -> Yanille, ...) cast the normal teleport. In OSRS each needs an
+     * achievement diary (then Toby's toggle); diaries aren't built, so they stay locked.
+     */
+    private fun Player.refuseAltDestination(button: ComponentType) {
+        val diary =
+            when {
+                button.isType(MagicUtilityComponents.varrock_teleport) -> "the medium Varrock Diary"
+                button.isType(MagicUtilityComponents.camelot_teleport) -> "the hard Kandarin Diary"
+                button.isType(MagicUtilityComponents.watchtower_teleport) -> "the hard Ardougne Diary"
+                else -> "an Achievement Diary"
+            }
+        mes("You need to complete $diary to use this teleport destination.")
     }
 
     /** Spell used on an inventory item (selected spell button -> target inventory slot). */
