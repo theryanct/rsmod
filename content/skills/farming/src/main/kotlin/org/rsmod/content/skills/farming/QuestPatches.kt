@@ -161,9 +161,10 @@ public object QuestPatches {
     private fun advance(player: Player, garden: QuestGarden) {
         val tick = FarmingClock.nowMinutes() / FarmingClock.GROWTH_TICK_MINUTES
         val last = player.vars[garden.clock]
-        val growing = garden.patches.any { player.isGrowing(it, garden) }
-        if (last <= 0 || !growing || tick < last) {
-            if (last != tick) VarPlayerIntMapSetter.set(player, garden.clock, tick)
+        // Nothing growing: leave the clock alone (planting starts it), so a login changes nothing.
+        if (garden.patches.none { player.isGrowing(it, garden) }) return
+        if (last <= 0 || tick < last) {
+            VarPlayerIntMapSetter.set(player, garden.clock, tick)
             return
         }
         if (tick == last) return
@@ -237,7 +238,7 @@ public object QuestPatches {
             val op = index + 1
             val action: suspend ProtectedAccess.(BoundLocInfo) -> Unit =
                 when {
-                    label == "rake" -> { loc -> byLoc[loc.id]?.let { rake(loc, it, op, garden, xpMods) } }
+                    label == "rake" -> { loc -> byLoc[loc.id]?.let { rake(loc, it, op, objTypes, xpMods) } }
                     label == "inspect" -> { loc -> byLoc[loc.id]?.let { event(garden, QuestPatchEvent.Inspect, it) } }
                     label.startsWith("pick") -> { loc -> byLoc[loc.id]?.let { pickFruit(it, garden, objTypes) } }
                     else -> continue
@@ -267,7 +268,7 @@ public object QuestPatches {
         loc: BoundLocInfo,
         patch: QuestPatch,
         op: Int,
-        garden: QuestGarden,
+        objTypes: ObjTypeList,
         xpMods: XpModifiers,
     ) {
         advance(player)
@@ -288,7 +289,8 @@ public object QuestPatches {
             actionDelay = mapClock + RAKE_TICKS
         } else if (actionDelay == mapClock) {
             set(player, patch, value + 1)
-            invAddGathered(FarmingObjs.weeds)
+            // As farming's rake: a full inventory still takes weeds onto a held note stack.
+            if (!invFullForGathering(objTypes, listOf(FarmingObjs.weeds))) invAddGathered(FarmingObjs.weeds)
             statAdvance(stats.farming, FarmingData.RAKE_XP * xpMods.get(player, stats.farming))
             if (value + 1 >= WEEDED) {
                 resetAnim()
