@@ -405,6 +405,7 @@
 1	line	Mudfoot	Okay. Me behind you.
 1	action	end
 0	section	Talking to Mudfoot again
+1	select	Select an option
 1	option	Where to, Mudfoot?
 2	line	Mudfoot	Other goblins say they see last thief in graveyard. He big warrior, but he also like to pray to stupid god.
 1	option	I need to do something else.

@@ -211,6 +211,7 @@
 1	line	Rantz	Dat's a good fatsy toady, now we's need to put it for da chompy to come.
 1	line	Player	Where should I put the 'fatsy toadies'?
 1	line	Rantz	Over 'dere creature, put da toadies over der! ~ The ogre points to a clearing to the south. ~
+1	action	end
 0	section	Using another toad on Rantz
 1	box	You show the bloated toad to Rantz.
 1	line	Rantz	Hey creature got da fatsy toady Is you's gonna stick da chompy?

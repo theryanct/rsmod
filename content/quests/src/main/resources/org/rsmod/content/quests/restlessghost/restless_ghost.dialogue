@@ -271,6 +271,7 @@
 0	section	After retrieving the skull
 0	section	Searching the altar
 1	box	You already have the Ghost's skull.
+1	action	end
 0	section	Trying to drop the skull
 1	box	Dropping this skull here will destroy it!
 1	select	Are you sure you want to drop the skull?

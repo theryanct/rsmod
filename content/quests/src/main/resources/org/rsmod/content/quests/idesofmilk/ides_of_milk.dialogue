@@ -13,6 +13,7 @@
 2	line	Player	I suppose it's okay.
 2	line	Cassius	Well, fair enough. If your passion for milk changes, let me know.
 2	box	This quest is not available on Speedrunning Worlds.
+2	action	end
 1	line	Player	I can't say I've thought much about it.
 1	line	Cassius	Would you like to think more about it?
 1	box	Before starting this quest, be aware that your combat level is lower than the recommended level of 15.
@@ -49,6 +50,7 @@
 1	line	Player	What was it you needed me to do again?
 1	line	Cassius	I need you to speak to Gillie and Seth Groats. We need to learn everything we can.
 1	line	Cassius	They live just across the River Lum. Head east from here and you should be able to find them.
+1	action	end
 0	section	Talking to Gillie
 1	line	Gillie Groats	Hello, I'm Gillie the Milkmaid. What can I do for you?
 1	select	Select an option
