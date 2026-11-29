@@ -105,11 +105,16 @@ constructor(
                 talkDrezel(it)
             }
             default(npcTypes, PipNpcs.drezel) { talkDrezel(it) }
+            // Drezel is locked in his cell: talked to through the bars (the gate is shut until the
+            // iron key opens it, so no tile beside him is reachable: Ryan was stuck at SENT_BACK).
+            overBarrierBase(npcTypes, PipNpcs.drezel_cell, PipNpcs.drezel)
         }
         onLocOpLabel(locTypes, PipLocs.cell_gate, "Open") { cellGate(it) }
         onOpLocU(PipLocs.cell_gate, PipObjs.golden_key) {
             runQuestSection(null, dialogue, "Using the golden key on the lock")
         }
+        // Using the iron key on the gate unlocks it, as Open with the key does (Ryan, live: NOTHING).
+        onOpLocU(PipLocs.cell_gate, PipObjs.iron_key) { cellGate(it.loc) }
         onLocOpLabel(locTypes, PipLocs.coffin, "Open") {
             val section =
                 if (state >= SEALED) "Attempting to open the coffin again" else COFFIN_OPEN
@@ -281,6 +286,12 @@ constructor(
         if (state >= UNLOCKED) {
             passThroughWall(gate)
             return
+        }
+        if (carries(PipObjs.iron_key) && state == SENT_BACK) {
+            // The key came before the talk (Ryan's order): Drezel introduces himself through the
+            // bars first, then the key turns.
+            runQuestSection(null, dialogue, "Meeting Drezel", speakers = speakers)
+            setState(MET_DREZEL)
         }
         if (carries(PipObjs.iron_key) && state == MET_DREZEL) {
             mes("You use the key to unlock the cell gate.")
@@ -462,6 +473,7 @@ internal object PipNpcs : NpcReferences() {
 
     /* Child of the priestperiltrappedmonk (cell, from 4) and ..2 (mausoleum, from 8) multis. */
     val drezel = find("priestperiltrappedmonk_vis")
+    val drezel_cell = find("priestperiltrappedmonk")
     val guardians = listOf(find("priestperilguarddog"), find("priestperil_guardian_model"))
 
     /* The hooded level 30 monk (priestperilevilmonk3 multi) drops the golden key. */
