@@ -19,7 +19,13 @@ internal object AgilityCourseData {
         override fun toString(): String = "${x ?: "*"},${z ?: "*"},$level"
     }
 
-    data class Course(val key: String, val title: String, val lapBonus: Double)
+    data class Course(
+        val key: String,
+        val title: String,
+        val lapBonus: Double,
+        val markChance: Int,
+        val markSpawn: CoordGrid?,
+    )
 
     data class Obstacle(
         val course: String,
@@ -43,7 +49,7 @@ internal object AgilityCourseData {
     data class Declared(val label: String, val tile: Tile, val fill: CoordGrid?)
 
     val courses: List<Course> by lazy {
-        rows("agility.tsv").filter { it[0] == "course" }.map { Course(it[1], it[2], it[3].toDouble()) }
+        rows("agility.tsv").filter { it[0] == "course" }.map { Course(it[1], it[2], it[3].toDouble(), it[4].toInt(), markTile(it[5])) }
     }
 
     val obstacles: List<Obstacle> by lazy {
@@ -147,5 +153,11 @@ internal object AgilityCourseData {
         generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
             .firstOrNull { File(it, "content/areas").isDirectory }
             ?: error("No content/areas above ${System.getProperty("user.dir")}")
+    }
+
+    private fun markTile(cell: String): CoordGrid? {
+        if (cell == "-") return null
+        val (x, z, level) = cell.split(',').map { it.trim().toInt() }
+        return CoordGrid(x, z, level)
     }
 }

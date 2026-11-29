@@ -10,6 +10,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.agility.pyramid.PyramidBlockClock
@@ -47,6 +49,9 @@ class AgilityCourseRunnerTest {
     @Test fun GameTestState.`gnome stronghold course`() = runCourse("gnome")
 
     @Test fun GameTestState.`draynor rooftop course`() = runCourse("draynor")
+
+    /** "Marks of grace per lap" off = OSRS: no mark goes to the inventory (it may spawn on the course). */
+    @Test fun GameTestState.`draynor rooftop course with marks per lap off`() = runCourse("draynor", marksPerLap = false)
 
     @Test fun GameTestState.`al kharid rooftop course`() = runCourse("alkharid")
 
@@ -175,11 +180,14 @@ class AgilityCourseRunnerTest {
         }
     }
 
-    private fun GameTestState.runCourse(key: String) {
+    private fun GameTestState.runCourse(key: String, marksPerLap: Boolean = true) {
         val mapLocs = realMapLocs()
         val map = collision
         val types = cacheLocs(this)
-        runGameTest(Agility::class, GenericObstacles::class) { CourseRun(this, map, mapLocs, key, types).lap() }
+        runGameTest(Agility::class, GenericObstacles::class) {
+            player.setFeature(Feature.MarksOfGracePerLap, marksPerLap)
+            CourseRun(this, map, mapLocs, key, types, marksPerLap).lap()
+        }
     }
 
     private fun locIdsByName(state: GameTestState): Map<String, Int> =
@@ -203,6 +211,7 @@ private class CourseRun(
     private val mapLocs: LocRegistry,
     private val key: String,
     private val locType: (Int) -> UnpackedLocType?,
+    private val marksPerLap: Boolean = true,
 ) {
     private val player: Player
         get() = scope.player
@@ -223,9 +232,12 @@ private class CourseRun(
             placeBeside(rows.first())
             val before = player.statMap.getFineXP(stats.agility)
             val lapMessages = ArrayList<String>()
+            val landings = ArrayList<CoordGrid>()
+            val marksBefore = scope.player.count(AgilityObjs.mark_of_grace)
             for (row in rows) {
                 if (key == "barbarian" && row.step == BARBARIAN_WALLS_STEP) ladderDown()
                 lapMessages += cross(row)
+                landings += player.coords
             }
             val gained = player.statMap.getFineXP(stats.agility) - before
             val expected = ((rows.sumOf { it.xp } + course.lapBonus) * 10).toInt()
@@ -236,6 +248,16 @@ private class CourseRun(
             check(lapMessages.any { it.startsWith("You complete a lap") }) {
                 "AGILITY $key: no lap completion message.\n$log"
             }
+            if (course.markChance > 0) {
+                // "Marks of grace per lap" (default on) puts the lap's mark in the inventory; off, none.
+                val marks = scope.player.count(AgilityObjs.mark_of_grace) - marksBefore
+                if (marksPerLap) {
+                    check(marks >= 1) { "AGILITY $key: lap gave $marks marks of grace (toggle on).\n$log" }
+                } else {
+                    check(marks == 0) { "AGILITY $key: $marks marks went to the inventory with the toggle off.\n$log" }
+                }
+            }
+            course.markSpawn?.let { markReachable(it, landings) }
             say("PASS ${course.title}: ${rows.size} obstacles")
             print(log)
         }
@@ -397,6 +419,28 @@ private class CourseRun(
         }
     }
 
+    /**
+     * OSRS mode (toggle off) drops marks on [mark]: it must be walk-reachable from a landing on its
+     * level (Varrock's tile was out of reach).
+     */
+    private fun markReachable(mark: CoordGrid, landings: List<CoordGrid>) {
+        val from =
+            landings
+                .filter { it.level == mark.level }
+                .minByOrNull { kotlin.math.abs(it.x - mark.x) + kotlin.math.abs(it.z - mark.z) }
+        checkNotNull(from) { "AGILITY $key: no landing on the mark level ${mark.level}.\n$log" }
+        with(scope) {
+            player.teleport(from)
+            advance()
+            player.moveGameClick(mark)
+            repeat(MARK_WALK_TICKS) { if (player.coords != mark) advance() }
+        }
+        check(player.coords == mark) {
+            "AGILITY $key: mark of grace tile $mark not reachable from $from (stopped at ${player.coords}).\n$log"
+        }
+        say("mark tile $mark reachable from $from")
+    }
+
     /** Teleports beside [row]'s loc (only the first obstacle of a run): the walkable ring tile nearest its start. */
     private fun placeBeside(row: AgilityCourseData.Obstacle) {
         val ids = row.locs.map { AgilityLocs.byName.getValue(it).id }.toSet()
@@ -515,6 +559,7 @@ private class CourseRun(
         const val LADDER_TICKS = 4
         const val LOC_RADIUS = 20
         const val INTERRUPT_SETTLE_TICKS = 4
+        const val MARK_WALK_TICKS = 40
         const val BARBARIAN_WALLS_STEP = 5
         val REFUSALS =
             listOf(

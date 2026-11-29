@@ -6,6 +6,8 @@ import kotlin.math.min
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.skillXpRate
+import org.rsmod.api.player.features.thievingChance
+import org.rsmod.api.player.features.thievingNeverFails
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.utils.skills.SkillingSuccessRate
@@ -280,6 +282,12 @@ public fun Player.statRandom(
 ): Boolean {
     val visibleLevel = stat(stat)
     val effectiveLevel = visibleLevel.coerceIn(1, stat.maxLevel) + invisibleBoost
+    if (stat.isType(stats.thieving)) {
+        // Ryan's "Thieving success" multiplier (::features) applies to every thieving roll.
+        val rate = SkillingSuccessRate.successRate(low, high, effectiveLevel, stat.maxLevel)
+        val roll = random.randomDouble()
+        return thievingChance(rate) > roll || thievingNeverFails
+    }
     return statRandomRoll(random, low, high, effectiveLevel, stat.maxLevel)
 }
 

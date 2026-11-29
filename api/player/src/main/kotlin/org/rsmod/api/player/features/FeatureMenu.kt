@@ -103,12 +103,14 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
                     "Skill xp rates...",
                     "Slayer point multiplier: ${player.slayerPointMultiplier}x...",
                     "Minigame point multiplier: ${player.minigamePointMultiplier}x...",
+                    "Thieving success: ${player.thievingSuccessLabel}...",
                     "Back",
                 )
             when (menu(title = "Rates", hotkeys = false, choices = lines)) {
                 0 -> skillRateMenu()
                 1 -> slayerPointsMenu()
                 2 -> minigamePointsMenu()
+                3 -> thievingSuccessMenu()
                 else -> return
             }
         }
@@ -202,6 +204,29 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
         }
     }
 
+    /**
+     * Ryan: thieving success multiplier on the final chance (after gloves/cape/diary), capped at
+     * 100%. Presets, "never fail", a custom value in tenths (15 = 1.5x), or reset to 1x.
+     */
+    private suspend fun ProtectedAccess.thievingSuccessMenu() {
+        val presets = THIEVING_SUCCESS_PRESETS.map { it.first }
+        val choices =
+            presets + listOf("Never fail", "Custom (tenths: 15 = 1.5x)...", "Reset to default (1x)", "Back")
+        val title = "Thieving success: ${player.thievingSuccessLabel}"
+        val index = menu(title = title, hotkeys = false, choices = choices)
+        when {
+            index < presets.size -> player.setThievingSuccessTenths(THIEVING_SUCCESS_PRESETS[index].second)
+            index == presets.size -> player.setThievingSuccessTenths(THIEVING_NEVER_FAIL)
+            index == presets.size + 1 -> {
+                val value = countDialog("Thieving success in tenths (15 = 1.5x, 0 = default):")
+                player.setThievingSuccessTenths(value.takeIf { it > 0 })
+            }
+            index == presets.size + 2 -> player.setThievingSuccessTenths(null)
+            else -> return
+        }
+        player.mes("Thieving success is now ${player.thievingSuccessLabel}.")
+    }
+
     private fun setMinigamePoints(player: Player, multiplier: Int?) {
         if (multiplier != null && multiplier > MAX_MINIGAME_POINT_MULTIPLIER) {
             player.mes(
@@ -248,6 +273,7 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
         private const val MIN_RATE = 0.01
         private const val MAX_RATE = 1000.0
 
+        private val THIEVING_SUCCESS_PRESETS = listOf("1x" to 10, "1.5x" to 15, "2x" to 20, "5x" to 50)
         private val SLAYER_POINT_PRESETS = listOf(1, 2, 3, 5, 10)
 
         private val RATE_PRESETS =
