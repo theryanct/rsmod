@@ -37,3 +37,18 @@ public fun ProtectedAccess.invFullForGathering(
         noted.id != base.id && invTotal(inv, noted) > 0
     }
 }
+
+/**
+ * Whether [invAddGathered] of [product] would grow a stack already held, so it needs no free slot:
+ * only with noted gathering on, when the product's note (or the product itself, if stackable) is
+ * already in the inventory. With the feature off this is always `false`, so the skill's own
+ * full-inventory rule is unchanged.
+ */
+public fun ProtectedAccess.gatheredStacksInto(objTypes: ObjTypeList, product: ObjType): Boolean {
+    if (!player.isFeatureOn(Feature.NotedGathering)) {
+        return false
+    }
+    val base = objTypes[product]
+    val target = objTypes.cert(base)
+    return (target.id != base.id || base.isStackable) && invTotal(inv, target) > 0
+}
