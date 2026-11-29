@@ -110,6 +110,13 @@ constructor(
             register(npcTypes, TbwtNpcs.tiadeche_final, TAI_BWO_WANNAI_TRIO, wants = { true }) { homeTiadeche(it) }
             register(npcTypes, TbwtNpcs.tinsay_final, TAI_BWO_WANNAI_TRIO, wants = { true }) { homeTinsay(it) }
             register(npcTypes, TbwtNpcs.tamayu_final, TAI_BWO_WANNAI_TRIO, wants = { true }) { homeTamayu(it) }
+            // The field brothers and Tinsay's house spawn as op-less multinpc bases; npc op events
+            // key on the base id, so forward each base's clicks to the child the quest registers
+            // (skilling review: Talk-to never fired, quest couldn't finish).
+            forwardBase(npcTypes, TbwtNpcs.tiadeche_shore, TbwtNpcs.tiadeche)
+            forwardBase(npcTypes, TbwtNpcs.tinsay_island, TbwtNpcs.tinsay)
+            forwardBase(npcTypes, TbwtNpcs.tamayu_jungle, TbwtNpcs.tamayu)
+            forwardBase(npcTypes, TbwtNpcs.tinsay_house, TbwtNpcs.tinsay_final)
         }
         bindNpcItems()
         bindCrafting()
@@ -321,6 +328,8 @@ constructor(
     private fun ProtectedAccess.becomeApprentice() {
         if (stage >= TAUGHT) return
         give(TbwtObjs.vessel)
+        // Wiki transcript: "receives=1500 Fishing experience and a Karambwan vessel".
+        xp(stats.fishing, APPRENTICE_XP)
         advance(TAUGHT)
         recompute()
     }
@@ -1086,6 +1095,7 @@ constructor(
         private const val FULL_DOSES = 4
         private const val REWARD_COINS = 2000
         private const val BROTHER_XP = 5000.0
+        private const val APPRENTICE_XP = 1500.0
         private const val TAMAYU_XP = 2500.0
         private const val POISON_KARAMBWAN_XP = 80.0
         private const val FIREMAKING_BONES = 30
@@ -1144,6 +1154,11 @@ internal object TbwtNpcs : NpcReferences() {
     val lubufu = find("tbwt_lubufu")
     /** Children of tbwt_tiadeche_multinpc_shore / _tinsay_multinpc_island / _tamayu_multinpc_jungle (0-5). */
     val tiadeche = find("tbwt_tiadeche")
+    /** The spawned multinpc bases (no ops) the field / house brothers are children of. */
+    val tiadeche_shore = find("tbwt_tiadeche_multinpc_shore")
+    val tinsay_island = find("tbwt_tinsay_multinpc_island")
+    val tamayu_jungle = find("tbwt_tamayu_multinpc_jungle")
+    val tinsay_house = find("tbwt_tinsay_multinpc_house")
     val tinsay = find("tbwt_tinsay")
     val tamayu = find("tbwt_tamayu")
     /** In the houses: tbwt_tinsay_multinpc_house (6); the other two are generic-shops spawns. */
