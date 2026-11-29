@@ -80,7 +80,8 @@ class WaterfallQuestPlaythroughTest {
         locOp("glarials_chest_closed_waterfall_quest", "Open", near = CHEST, radius = 3)
         locOp("glarials_chest_open_waterfall_quest", "Search", near = CHEST, radius = 3)
         expectCarrying("glarials_amulet_waterfall_quest")
-        locOp("glarials_tomb_waterfall_quest", "Search", near = TOMB, radius = 24)
+        // Glarial's tomb (real map 2542,9811), south-west of the ladder.
+        locOp("glarials_tomb_waterfall_quest", "Search", near = CoordGrid(2542, 9811, 0), radius = 3)
         expectCarrying("glarials_urn_full_waterfall_quest")
         // Quick guide 8: a rope across to the rock, then the dead tree down to the ledge.
         give("rope")
