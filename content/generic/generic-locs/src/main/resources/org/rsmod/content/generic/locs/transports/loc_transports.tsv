@@ -5539,3 +5539,8 @@
 23216	Open	2726	10168	0	2725	10168	0		1	Gate
 63856	Enter	2803	3994	0	2719	10482	0		2	Cave entrance
 63699	Exit	2719	10482	0	2802	3994	0		2	Cave exit
+# Hand-added (not in the plugin data; keep on regeneration): Monk's Friend's stone circle ladder,
+# placed by MonksFriend.kt (the cache map has none). Without these rows the Clock Tower's 17384
+# rows 5 tiles away claim it and send the player to the Clock Tower basement.
+17384	Climb-down	2561	3221	0	2561	9621	0		2	Ladder
+17384	Climb-down	2562	3222	0	2562	9622	0		2	Ladder

@@ -2412,9 +2412,20 @@ class PlaythroughRunner(
         if (nearest != null) {
             fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
         }
+        // Not in the cache map anywhere near: in the live game nothing is there unless a script
+        // spawns it, which the test world would already hold (Monk's Friend's stone circle ladder
+        // and Rag and Bone Man's removed pot-boiler both "worked" here as stand-ins while Ryan saw
+        // nothing). Known offenders are in [STAND_IN_BASELINE], which only shrinks.
+        if ("${quest.name}\t$name" !in standInBaseline) {
+            fail(
+                "loc '$name' is not in the real map within $WIDE_RADIUS of $near and no script placed " +
+                    "it: the client shows nothing there. Spawn it in the quest script, use the real " +
+                    "loc, or placeLoc() it if the quest itself adds it"
+            )
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there (baseline)",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -2806,6 +2817,17 @@ class PlaythroughRunner(
             java.io.File(root ?: java.io.File("."), AUTO_RELOG_BASELINE)
                 .takeIf { it.isFile }?.readLines()
                 ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?: emptySet()
+        }
+        /** `quest name<TAB>loc` pairs a playthrough may still stand in (see [locFor]); only shrinks. */
+        const val STAND_IN_BASELINE = "content/quests/src/integration/resources/loc-standin-baseline.txt"
+        val standInBaseline: Set<String> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            java.io.File(root ?: java.io.File("."), STAND_IN_BASELINE)
+                .takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trimEnd() }?.filter { it.isNotBlank() }?.toSet()
                 ?: emptySet()
         }
         /** A walked conversation longer than this is a loop. */
