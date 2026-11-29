@@ -1,5 +1,6 @@
 package org.rsmod.api.net.rsprot.handlers
 
+import io.netty.util.ReferenceCounted
 import net.rsprot.protocol.message.IncomingGameMessage
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.game.entity.Player
@@ -12,6 +13,12 @@ import org.rsmod.game.entity.Player
  */
 class UnhandledMessageHandler<T : IncomingGameMessage> : MessageHandler<T> {
     override fun handle(player: Player, message: T) {
-        GameplayLog.unhandled(player) { "packet=${message::class.simpleName} $message" }
+        try {
+            GameplayLog.unhandled(player) { "packet=${message::class.simpleName} $message" }
+        } finally {
+            // Some packets hold a pooled Netty buffer (IfScriptTrigger is a ByteBufHolder): a
+            // consumer that doesn't use it must release it, or every one leaks.
+            if (message is ReferenceCounted && message.refCnt() > 0) message.release()
+        }
     }
 }
