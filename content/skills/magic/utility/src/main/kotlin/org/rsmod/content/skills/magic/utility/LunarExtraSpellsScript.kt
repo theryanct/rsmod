@@ -61,7 +61,7 @@ constructor(
     private val protectedAccess: ProtectedAccessLauncher,
     private val npcList: NpcList,
     private val npcHitModifier: NpcHitModifier,
-    private val mapClock: MapClock,
+    private val clock: MapClock,
 ) : PluginScript() {
     /** Player uid -> the map cycle Vengeance can be cast again. */
     private val vengeanceReady = HashMap<Int, Int>()
@@ -153,7 +153,7 @@ constructor(
             return
         }
         val ready = vengeanceReady[player.uid.packed] ?: 0
-        if (mapClock.cycle < ready) {
+        if (clock.cycle < ready) {
             mes("You can only cast vengeance spells every 30 seconds.")
             return
         }
@@ -161,7 +161,7 @@ constructor(
         anim(LunarExtraSeqs.vengeance)
         spotanim(LunarExtraSpots.vengeance, height = VENGEANCE_SPOT_HEIGHT)
         VarPlayerIntMapSetter.set(player, LunarExtraVarBits.vengeance, 1)
-        vengeanceReady[player.uid.packed] = mapClock.cycle + VENGEANCE_COOLDOWN
+        vengeanceReady[player.uid.packed] = clock.cycle + VENGEANCE_COOLDOWN
     }
 
     private fun rebound(hit: HitBuilder, target: Player) {
