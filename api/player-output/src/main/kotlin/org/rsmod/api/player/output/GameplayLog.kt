@@ -25,6 +25,7 @@ public object GameplayLog {
 
     /** "Nothing interesting happens": the missing-content detector. */
     public fun nothingInteresting(player: Player, target: String? = null) {
+        InputLog.tag(player, InputLog.Outcome.NOTHING) { target ?: "" }
         logger.info {
             "NOTHING player=${player.username} at=${player.coords} " +
                 "target=${target ?: lastInput[player] ?: "unknown"}"
@@ -32,6 +33,7 @@ public object GameplayLog {
     }
 
     public fun unhandled(player: Player, what: () -> String) {
+        InputLog.tag(player, InputLog.Outcome.UNHANDLED, what)
         logger.info { "UNHANDLED player=${player.username} ${what()}" }
     }
 
@@ -44,6 +46,7 @@ public object GameplayLog {
     }
 
     public fun refused(player: Player, what: () -> String) {
+        InputLog.tag(player, InputLog.Outcome.REFUSED, what)
         logger.info { "REFUSED player=${player.username} ${what()} last=${lastInput[player]}" }
     }
 
