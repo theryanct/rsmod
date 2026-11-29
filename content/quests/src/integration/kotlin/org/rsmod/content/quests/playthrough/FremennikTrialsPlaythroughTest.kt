@@ -239,7 +239,7 @@ class FremennikTrialsPlaythroughTest {
         expectNotCarrying("viking_strung_lyre")
         // TODO: the front door's riddle (random, answered in a string-input dialogue).
         // Upstairs: the bucket, the disks, the jug and the red herring.
-        locOp("viking_cupboardhigh", "Open", near = CoordGrid(2629, 3660, 2), radius = 2)
+        locOp("viking_cupboardhigh", "Open", near = CoordGrid(2629, 3660, UP), radius = 2)
         expectCarrying("viking_bucket_empty")
         locOp("viking_unimountedhead", "Study", near = PEER_UP, radius = 8)
         expectCarrying("viking_red_wooden_coin_old")
@@ -319,7 +319,7 @@ class FremennikTrialsPlaythroughTest {
         const val MERCHANT = "Ask about the Merchant's trial"
 
         /** Peer's upper floor (its map level is resolved at runtime by FtPeer; 1 assumed). */
-        const val UP = 1
+        const val UP = 2 // Peer's upstairs (map level 2)
 
         val BRUNDT = coords("0_41_57_35_22")
         val SIGMUND = coords("0_41_57_15_33")
