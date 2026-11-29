@@ -60,13 +60,27 @@ class QuestJournalCoverageTest {
                         scripts,
                         listOf(
                             PlaythroughStep.Server("render every journal state") { player ->
-                                rendered = renderAll(player, quest, scan, problems)
+                                try {
+                                    rendered = renderAll(player, quest, scan, problems)
+                                } catch (e: Exception) {
+                                    problems += "render crash: $e"
+                                }
                             }
                         ),
                     )
                 )
             }
-            result.exceptionOrNull()?.let { problems += "CRASH ${it.message?.lines()?.firstOrNull() ?: it}" }
+            val bootError = result.exceptionOrNull()
+            if (bootError != null && rendered == 0 && problems.none { it.startsWith("render") }) {
+                // The quest didn't boot in a playthrough (DialogueTreeWalkTest reports that):
+                // only the static check applies.
+                if (problems.isNotEmpty()) failing += quest.name
+                val verdict = if (problems.isEmpty()) "SKIP" else "FAIL"
+                report += "${quest.name}\t$verdict\tboot: " +
+                    (bootError.message?.lines()?.firstOrNull() ?: bootError.toString()) +
+                    problems.joinToString("") { "; $it" }
+                continue
+            }
             if (problems.isEmpty()) {
                 report += "${quest.name}\tOK\t$rendered states"
             } else {
