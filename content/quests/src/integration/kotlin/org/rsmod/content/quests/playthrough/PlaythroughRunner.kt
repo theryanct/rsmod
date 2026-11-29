@@ -149,6 +149,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Interrupt -> interrupt(step)
             is PlaythroughStep.StandAt -> standAt(step)
             is PlaythroughStep.SetVarbit -> setVarbit(step)
+            is PlaythroughStep.SetVarp -> setVarp(step)
             is PlaythroughStep.ForceState -> forceState(step.state)
             is PlaythroughStep.CompleteOtherQuest -> completeOtherQuest(step)
             is PlaythroughStep.WalkTalk -> walkTalk(step)
@@ -187,6 +188,13 @@ class PlaythroughRunner(
         launch { invAdd(inv, type, step.count) }
         val held = player.inv.count(type)
         if (held < step.count) fail("could not add ${step.count} x ${step.obj} (holding $held)")
+    }
+
+    private fun setVarp(step: PlaythroughStep.SetVarp) {
+        val id = PlaythroughNames.varp(step.varp)
+        val type = deps.varpTypes[id] ?: fail("no varp type '${step.varp}'")
+        VarPlayerIntMapSetter.set(player, type, step.value)
+        if (player.vars[type] != step.value) fail("varp ${step.varp} reads ${player.vars[type]} after setting it")
     }
 
     private fun setVarbit(step: PlaythroughStep.SetVarbit) {

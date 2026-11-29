@@ -79,6 +79,8 @@ object PlaythroughNames {
 
     fun varbit(name: String): Int =
         mapping.varbits[name] ?: error("No varbit sym named '$name'.")
+
+    fun varp(name: String): Int = mapping.varps[name] ?: error("No varp sym named '$name'.")
 }
 
 /**

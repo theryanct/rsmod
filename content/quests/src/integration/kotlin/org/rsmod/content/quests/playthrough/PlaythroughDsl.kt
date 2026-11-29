@@ -244,6 +244,12 @@ sealed class PlaythroughStep {
             get() = "set varbit $varbit = $value"
     }
 
+    /** Sets server varp [varp] to [value]: a skill's saved state, e.g. a planting/brewing minute. */
+    class SetVarp(val varp: String, val value: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "set varp $varp = $value"
+    }
+
     /** Sets [stat]'s base and current level (quest requirements; training is not under test). */
     class SetLevel(val stat: String, val level: Int) : PlaythroughStep() {
         override val desc: String
@@ -510,6 +516,11 @@ class PlaythroughBuilder {
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
     fun setVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.SetVarbit(varbit, value)
+    }
+
+    /** Sets a varp a skill saves (e.g. a growth/fermentation start minute; time is not under test). */
+    fun setVarp(varp: String, value: Int) {
+        steps += PlaythroughStep.SetVarp(varp, value)
     }
 
     /** Meets a level requirement: sets [stat] (a stat sym name, e.g. "smithing") to [level]. */
