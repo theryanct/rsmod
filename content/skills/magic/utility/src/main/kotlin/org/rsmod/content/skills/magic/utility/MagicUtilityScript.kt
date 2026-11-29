@@ -210,6 +210,10 @@ constructor(
         soundSynth(MagicUtilitySynths.teleport)
         delay(if (book == Spellbook.Ancients) 4 else 3)
         telejump(dest)
+        // Ryan (batch 66): without this the cast seq's last frame (the player sunk into the
+        // ground) kept him invisible after Varrock Teleport. The home teleport resets too.
+        resetAnim()
+        spotanim(null)
         magicXp(spell)
     }
 
