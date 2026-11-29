@@ -55,9 +55,16 @@ class MiningNotedGatheringTest {
             advance(ticks = 1)
             random.next = 0 // Hit the 1/256 gem table roll.
             random.then = 80 // Gem table: sapphire (71..102 of 128).
-            advanceUntil({ objRepo.findAll(player.coords).any { it.type in ids } }, timeoutTicks = 30) {
+            val log = mutableListOf<String>()
+            advanceUntil(
+                {
+                    log += messages()
+                    objRepo.findAll(player.coords).any { it.type in ids }
+                },
+                timeoutTicks = 30,
+            ) {
                 val floor = objRepo.findAll(player.coords).joinToString { "${objTypes[it.type]?.internalName}x${it.count}" }
-                "ON + full inv: gem not dropped after 30 ticks; floor=[$floor] inv=${invDump()}"
+                "ON + full inv: gem not dropped after 30 ticks; floor=[$floor] msgs=$log inv=${invDump()}"
             }
         }
 
@@ -103,6 +110,9 @@ class MiningNotedGatheringTest {
             "on=$on: expected ${if (on) "noted" else "unnoted"} ore; inv=${invDump()}"
         }
     }
+
+    private fun GameTestScope.messages(): List<String> =
+        client.outgoingMessages.filter { it::class.simpleName == "MessageGame" }.map { it.toString() }
 
     private fun GameTestScope.invDump(): String =
         player.inv.objs.withIndex().filter { it.value != null }.joinToString {

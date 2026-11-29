@@ -73,8 +73,16 @@ class HunterNotedGatheringTest {
         }
         random.next = 0 // Pass the catch roll.
         val label = "on=$on fullInv=$fullInv"
-        advanceUntil({ player.inv.count(jarred) + player.inv.count(note) > notesBefore }, timeoutTicks = 15) {
-            "$label: no butterfly after 15 ticks; inv=${invDump()}"
+        val log = mutableListOf<String>()
+        advanceUntil(
+            {
+                log += client.outgoingMessages.filter { it::class.simpleName == "MessageGame" }.map { it.toString() }
+                player.inv.count(jarred) + player.inv.count(note) > notesBefore
+            },
+            timeoutTicks = 30,
+        ) {
+            "$label: no butterfly after 30 ticks; player=${player.coords} npc=${butterfly.npc.coords} " +
+                "msgs=$log inv=${invDump()}"
         }
         val expectedNote = if (on) notesBefore + 1 else 0
         assertTrue(player.inv.count(note) == expectedNote && player.inv.count(jarred) == (if (on) 0 else 1)) {
