@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
@@ -147,9 +148,17 @@ constructor(
     private fun ProtectedAccess.advance(to: Int) {
         if (stage >= to) return
         player.setQuestState(CREATURE_OF_FENKENSTRAIN, to)
-        // The castle's multinpcs and the table read varp fenk_quest: keep it in step.
-        VarPlayerIntMapSetter.set(player, FenkVarps.quest, to)
+        // The castle's multinpcs and the table read varp fenk_quest: keep it in step. fenk_quest 3
+        // shows the corpse on the table, which the transcript has after sewing (skilling review).
+        VarPlayerIntMapSetter.set(player, FenkVarps.quest, fenkQuest(to))
     }
+
+    private fun fenkQuest(stage: Int): Int =
+        when (stage) {
+            PARTS -> HIRED
+            SEWN -> PARTS
+            else -> stage
+        }
 
     private fun ProtectedAccess.flag(varbit: VarBitType): Int = player.vars[varbit]
 
@@ -237,10 +246,10 @@ constructor(
                 section(npc, "Talking to Dr Fenkenstrain again (3)", hooks)
                 if (!key) give(FenkObjs.tower_key)
             }
-            stage == MET_CREATURE -> {
+            stage == MET_CREATURE ->
+                // Stays downstairs until the theft (skilling review: advancing here moved him into
+                // the tower and released Rologarth early).
                 section(npc, "Convincing Dr Fenkenstrain to stop his experiments")
-                advance(IN_TOWER)
-            }
             stage == IN_TOWER -> section(npc, "Convincing Dr Fenkenstrain to stop his experiments")
             else -> section(npc, "Dr Fenkenstrain (2)")
         }
@@ -283,8 +292,8 @@ constructor(
 
     private suspend fun ProtectedAccess.giveNeedleAndThread(npc: Npc) {
         val costume = carries(FenkObjs.costume_needle)
-        val needleNow = carries(FenkObjs.needle) || costume
-        val threadNow = invTotal(inv, FenkObjs.thread) >= THREAD || costume
+        val needleNow = carries(FenkObjs.needle)
+        val threadNow = invTotal(inv, FenkObjs.thread) >= THREAD
         val needleGiven = flag(FenkVarBits.needle) == 1
         val threadGiven = flag(FenkVarBits.threads) >= THREAD
         val needle = needleGiven || needleNow
@@ -294,7 +303,7 @@ constructor(
                 conditions =
                     mapOf(
                         "If the player does not have either the needle or five thread:" to { !needle && !thread },
-                        "If the player has a costume needle:" to { false },
+                        "If the player has a costume needle:" to { costume && !needleNow },
                         "If the player only has a needle in their inventory:" to { needleNow && !needleGiven && !thread },
                         "If the player only has 1-5 thread in their inventory:" to { threadNow && !threadGiven && !needle },
                         "If the player only brought the needle and speaks to him again:" to { needle && !thread },
@@ -303,8 +312,8 @@ constructor(
                     )
             )
         section(npc, "Talking to Dr Fenkenstrain again (2)", hooks)
-        if (needleNow && !needleGiven && !costume) invDel(inv, FenkObjs.needle)
-        if (threadNow && !threadGiven && !costume) invDel(inv, FenkObjs.thread, THREAD)
+        if (needleNow && !needleGiven) invDel(inv, FenkObjs.needle)
+        if (threadNow && !threadGiven) invDel(inv, FenkObjs.thread, THREAD)
         if (needle) setFlag(FenkVarBits.needle, 1)
         if (thread) setFlag(FenkVarBits.threads, THREAD)
         if (needle && thread) advance(SEWN)
@@ -313,11 +322,13 @@ constructor(
     private suspend fun ProtectedAccess.pickpocket(npc: Npc) {
         when {
             stage == 0 -> section(npc, "Attempting to pickpocket Dr Fenkenstrain before starting the quest")
-            stage == IN_TOWER -> {
+            stage == MET_CREATURE || stage == IN_TOWER -> {
                 event("Stealing the Ring of Charos", "If the player pickpockets Dr Fenkenstrain:")
                 give(FenkObjs.ring)
                 statAdvance(stats.thieving, THIEVING_XP * xpMods.get(player, stats.thieving))
                 completeQuest(CREATURE_OF_FENKENSTRAIN)
+                // Now he hides in the tower and Rologarth is free (fenk_quest 8-9).
+                VarPlayerIntMapSetter.set(player, FenkVarps.quest, COMPLETE)
             }
             // Authored line (not Wiki).
             else -> mes("You don't find anything worth taking.")
@@ -398,7 +409,15 @@ constructor(
         event(title, "If the player searches the grave:")
     }
 
+    /** The Wiki lists a spade; digging without one does nothing (Authored message). */
+    private fun ProtectedAccess.hasSpade(): Boolean {
+        if (player.hasTool(FenkObjs.spade)) return true
+        mes("You need a spade to dig here.")
+        return false
+    }
+
     private suspend fun ProtectedAccess.digWoodsGrave(loc: BoundLocInfo) {
+        if (!hasSpade()) return
         val title = woodsGrave(loc)
         val head = title == HEAD_GRAVE
         if (title == null || head && (stage < HIRED || owns(FenkObjs.head_empty, FenkObjs.head_full) || flag(FenkVarBits.head) == 1)) {
@@ -432,6 +451,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.digGrave(loc: BoundLocInfo) {
+        if (!hasSpade()) return
         val part = lordPart(loc)
         if (part == null) {
             val title = if (loc.coords.x < EAST_GRAVEYARD_MID_X) "Westernmost grave" else "Middle - East Grave"
@@ -577,7 +597,7 @@ constructor(
         }
         event(
             "With the bronze wire in the inventory",
-            "If the player uses the cane with a brush (or extended brush) whilst having a bronze wire in their inventory:",
+            "If the player uses the cane with a brush (or extended brush) whilst having a bronze wire in their inventory):",
         )
         invDel(inv, FenkObjs.cane)
         invDel(inv, FenkObjs.bronze_wire)
@@ -610,6 +630,7 @@ constructor(
             return
         }
         invReplace(inv, FenkObjs.silver_bar, 1, FenkObjs.conductor)
+        statAdvance(stats.crafting, CONDUCTOR_XP * xpMods.get(player, stats.crafting))
         // Authored line (not Wiki): the cast (the transcript notes the smithing interface).
         mes("You pour the molten silver into the mould and make a conductor.")
     }
@@ -658,6 +679,8 @@ constructor(
         private const val THIEVING_REQUIRED = 25
         private const val CRAFTING_REQUIRED = 20
         private const val THIEVING_XP = 1000.0
+        /** Transcript "Making the conductor": 50 Crafting experience. */
+        private const val CONDUCTOR_XP = 50.0
         private const val THREAD = 5
 
         /** The castle's east/west split (stairs at x 3537 and 3559). */
@@ -678,10 +701,10 @@ constructor(
                 (3608 to 3491) to HEAD_GRAVE,
             )
 
-        /** Authored arrival tiles (Ryan-test). */
-        private val CAVE_ARRIVE = CoordGrid(3546, 9935, 0)
+        /** Arrival tiles: the cave and mausoleum from cache transports (loc_transports.tsv). */
+        private val CAVE_ARRIVE = CoordGrid(3577, 9928, 0)
         private val ISLAND_ARRIVE = CoordGrid(3504, 3573, 0)
-        private val MAUSOLEUM_DOOR_INSIDE = CoordGrid(3511, 9957, 0)
+        private val MAUSOLEUM_DOOR_INSIDE = CoordGrid(3504, 9969, 0)
 
         val CREATURE_OF_FENKENSTRAIN =
             QuestDef(
@@ -729,6 +752,7 @@ internal object FenkLocs : LocReferences() {
 }
 
 internal object FenkObjs : ObjReferences() {
+    val spade = find("spade")
     val star_amulet = find("fenk_star_amulet")
     val cavern_key = find("fenk_mausoleum_key")
     val tower_key = find("fenk_tower_key")
