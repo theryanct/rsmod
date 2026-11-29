@@ -7,6 +7,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
@@ -14,6 +15,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -23,6 +25,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -95,6 +98,8 @@ constructor(
             }
         }
         onLocOpLabel(locTypes, MyqLocs.boat_mortton, "Board") { board(toHollows = true) }
+        // Cyreg's op3 "Travel" (shown once the boat is fixed) does the same (skilling review).
+        onNpcOpLabel(npcTypes, MyqNpcs.cyreg, "Travel") { board(toHollows = true) }
         onLocOpLabel(locTypes, MyqLocs.boat_mortton, "Quick-board") { board(toHollows = true) }
         onLocOpLabel(locTypes, MyqLocs.boat_hollows, "Board") { board(toHollows = false) }
         for (door in MyqLocs.hideout_doors) onLocOpLabel(locTypes, door, "Open") { enterTunnels() }
@@ -105,7 +110,26 @@ constructor(
     }
 
     private val ProtectedAccess.stage: Int
-        get() = player.questState(IN_SEARCH_OF_THE_MYREQUE)
+        get() {
+            migrate(player)
+            return player.questState(IN_SEARCH_OF_THE_MYREQUE)
+        }
+
+    /** Saves from before the stage move: 50 -> WEAPONS, 60 -> HELLHOUND_DEAD. */
+    private fun migrate(player: Player) {
+        when (player.questState(IN_SEARCH_OF_THE_MYREQUE)) {
+            OLD_WEAPONS -> player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, WEAPONS)
+            OLD_HELLHOUND_DEAD -> player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, HELLHOUND_DEAD)
+        }
+        if (player.questState(IN_SEARCH_OF_THE_MYREQUE) >= HELLHOUND_DEAD) showStranger(player)
+    }
+
+    /** The Canifis pub chair shows the Stranger instead of Vanstrom from now on. */
+    private fun showStranger(player: Player) {
+        if (player.vars[MyqVarBits.vanstrom_hide] != 1) {
+            VarPlayerIntMapSetter.set(player, MyqVarBits.vanstrom_hide, 1)
+        }
+    }
 
     private fun ProtectedAccess.advance(to: Int) {
         if (stage < to) player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, to)
@@ -153,6 +177,8 @@ constructor(
                             mapOf(
                                 "If the player does not have a druid pouch in their inventory:" to { !pouch },
                                 "If the player has a Druid Pouch in their inventory:" to { pouch },
+                                "If the player has three planks:" to { carries(MyqObjs.plank, PLANKS) },
+                                "If the player has fewer than three planks:" to { !carries(MyqObjs.plank, PLANKS) },
                             ),
                         options =
                             mapOf(
@@ -294,16 +320,18 @@ constructor(
             }
             stage == VELIAF -> {
                 val armed = hasWeapons()
+                var handOver = false
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
                                 "If the player does have the weapons:" to { armed },
                                 "If the player does not have the weapons:" to { !armed },
-                            )
+                            ),
+                        options = mapOf("Let's talk about the weapons." to { handOver = true }),
                     )
                 section(npc, "Speaking to Veliaf after introduced to other members", hooks)
-                if (armed && hasWeapons()) {
+                if (handOver && armed && hasWeapons()) {
                     invDel(inv, MyqObjs.longsword)
                     invDel(inv, MyqObjs.sword, 2)
                     invDel(inv, MyqObjs.mace)
@@ -325,9 +353,18 @@ constructor(
         }
     }
 
+    /** One live hellhound per player (skilling review: talking again stacked level-97 hounds). */
+    private val hounds = HashMap<Int, Npc>()
+
     private fun spawnHellhound(player: Player) {
+        val live = hounds[player.uid.packed]
+        if (live != null && live.isSlotAssigned) {
+            live.opPlayer2(player, aiInteractions)
+            return
+        }
         val hound = Npc(npcTypes[MyqNpcs.hellhound], HELLHOUND_SPOT)
         npcRepo.add(hound, HELLHOUND_TICKS)
+        hounds[player.uid.packed] = hound
         hound.opPlayer2(player, aiInteractions)
     }
 
@@ -336,6 +373,8 @@ constructor(
         val player = event.hero
         if (player.questState(IN_SEARCH_OF_THE_MYREQUE) != WEAPONS) return
         player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, HELLHOUND_DEAD)
+        hounds.remove(player.uid.packed)
+        showStranger(player)
         player.mes("The skeleton hellhound collapses into a pile of bones. Talk to Veliaf.") // Authored.
     }
 
@@ -365,8 +404,10 @@ constructor(
         const val CURPILE = 20
         const val ENTERED = 30
         const val VELIAF = 40
-        const val WEAPONS = 50
-        const val HELLHOUND_DEAD = 60
+        const val WEAPONS = 80
+        const val HELLHOUND_DEAD = 90
+        private const val OLD_WEAPONS = 50
+        private const val OLD_HELLHOUND_DEAD = 60
         const val COMPLETE = 105
 
         private const val AGILITY_REQUIRED = 25
@@ -502,4 +543,9 @@ internal object MyqObjs : ObjReferences() {
 
 internal object MyqVarps : VarpReferences() {
     val quest = find("routequest")
+}
+
+internal object MyqVarBits : VarBitReferences() {
+    /** multi_vanstrom_stranger_entity: 0 = Vanstrom Klause, 1 = the Stranger. */
+    val vanstrom_hide = find("thsfm_vanstrom_hide")
 }

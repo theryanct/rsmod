@@ -142,10 +142,15 @@
 6	select	Select an option
 6	option	Here are some planks for you.
 7	line	Player	Here are some planks for you.
-7	box	The boatman takes three wooden planks from you and uses them to fix his boat.
-7	line	Cyreg Paddlehorn	Right. You can take the boat. Just jump in when you're ready to leave.
-7	line	Cyreg Paddlehorn	Go as far north as you can and you'll arrive at the Hollows. Keep heading north on foot, over the rotten bridge, and you'll eventually reach an odd looking tree. That is where you'll find the Myreque.
-7	action	end
+# Authored conds (not Wiki): the box only when the player really has three planks (skilling review).
+7	cond	If the player has three planks:
+8	box	The boatman takes three wooden planks from you and uses them to fix his boat.
+8	line	Cyreg Paddlehorn	Right. You can take the boat. Just jump in when you're ready to leave.
+8	line	Cyreg Paddlehorn	Go as far north as you can and you'll arrive at the Hollows. Keep heading north on foot, over the rotten bridge, and you'll eventually reach an odd looking tree. That is where you'll find the Myreque.
+8	action	end
+7	cond	If the player has fewer than three planks:
+8	box	You don't have enough planks. You need three to fix his boat.
+8	action	end
 6	option	I'll be back later.
 6	line	Player	I'll be back later.
 4	option	Why do you say that this place is forsaken?
