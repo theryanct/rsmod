@@ -108,7 +108,8 @@ class DwarfCannonPlaythroughTest {
         /** Inside the Goblin Cave, by the entrance. */
         val CAVE = CoordGrid(2621, 9797, 0)
         const val RAILINGS = 6
-        const val OUTPOST_RADIUS = 16
+        // The outpost railings reach 17 tiles north of Lawgof (mcannonrailing1 at 2555,3479).
+        const val OUTPOST_RADIUS = 24
         const val CAVE_RADIUS = 32
     }
 }

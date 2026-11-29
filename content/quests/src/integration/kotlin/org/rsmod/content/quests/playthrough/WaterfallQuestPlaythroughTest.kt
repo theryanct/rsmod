@@ -61,7 +61,7 @@ class WaterfallQuestPlaythroughTest {
         expectState(WaterfallQuest.HUDON)
         talk("hudon_waterfall_quest", at = HUDON)
         // Quick guide 3: the barrel over the falls; Gerald finds you ashore.
-        locOp("barrel_waterfall_quest", "Get in", near = ISLAND, radius = 12)
+        locOp("barrel_waterfall_quest", "Get in", near = BARREL, radius = 3)
         expectState(WaterfallQuest.GERALD)
         // Quick guide 4: Hadley's house, the book on Baxtorian.
         talk("hadley_waterfall_quest", at = HADLEY, options = listOf("Thanks, goodbye."))
@@ -130,6 +130,8 @@ class WaterfallQuestPlaythroughTest {
         val GOLRIE = coords("0_39_149_19_45")
         /** Where the raft lands on Hudon's island. */
         val ISLAND = CoordGrid(2512, 3481, 0)
+        /** Hudon's barrel on the river bank (real map). */
+        val BARREL = CoordGrid(2512, 3463, 0)
         val ROCK = CoordGrid(2512, 3467, 0)
         val LEDGE = CoordGrid(2511, 3463, 0)
         val TOMBSTONE = CoordGrid(2558, 3445, 0)

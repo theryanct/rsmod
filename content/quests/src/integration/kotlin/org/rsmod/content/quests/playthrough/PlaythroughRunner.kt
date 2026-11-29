@@ -701,7 +701,7 @@ class PlaythroughRunner(
     private fun npcFor(name: String, at: CoordGrid?): Npc {
         val existing = spawned[name]
         if (existing != null && deps.npcList[existing.slotId] === existing) {
-            approach(existing.coords, 1, 1)
+            approachNpc(existing)
             return existing
         }
         val type = scope.npcTypes.types[PlaythroughNames.npc(name)] ?: fail("no npc type '$name'")
@@ -709,9 +709,18 @@ class PlaythroughRunner(
         scope.allocZoneCollision(coords)
         val npc = scope.spawnNpc(coords, type)
         spawned[name] = npc
-        approach(coords, 1, 1)
+        approachNpc(npc)
         return npc
     }
+
+    /**
+     * Next to [npc] by the engine's npc reach (exclusive rectangle, shape -2). It used shape -1
+     * (no strategy: "reached" only when standing on the npc), so every ring tile failed the
+     * reach check and the first walkable one won, sometimes across a wall: CANT-REACH for the
+     * sawmill operator, Eohric, tracker2 and Jorral (all indoors behind a wall line).
+     */
+    private fun approachNpc(npc: Npc) =
+        approach(npc.coords, npc.size, npc.size, shape = NPC_REACH_SHAPE)
 
     /**
      * Finds the [name] loc within [radius] of [near]: first in the test world (placed earlier or
@@ -983,6 +992,8 @@ class PlaythroughRunner(
         const val SETTLE_TICKS = 2
         const val STUCK_TICKS = 5
         const val WIDE_RADIUS = 96
+        /** ReachStrategy's RECTANGLE_EXCLUSIVE (how npcs are reached). */
+        const val NPC_REACH_SHAPE = -2
         const val LINES_SHOWN = 6
         const val KILL_DAMAGE = 10_000
         const val KILL_TICKS = 50
