@@ -75,14 +75,14 @@ constructor(
     override fun ScriptContext.startup() {
         // A quest entry, not only the default: the default runs only when no quest wants Roald,
         // so mid-Shield of Arrav (which wants him) the PiP start was unreachable (Ryan, live).
-        // Wanted only where Roald moves the quest (the start, the dead-dog report): five other
-        // quests register Roald and the menu lists four.
+        // Wanted at every stage: Roald has a transcript section for each (Ryan's menu rule; a quest
+        // hidden mid-way blocks progress, SharedNpcTalkTest HIDDEN).
         with(QuestTalk) {
             default(
                 npcTypes,
                 PipNpcs.roald,
                 PRIEST_IN_PERIL,
-                wants = { state == 0 || state == DOG_DEAD || state == TOLD_MONKS },
+                wants = { state < COMPLETE },
             ) {
                 talkRoald(it)
             }

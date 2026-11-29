@@ -101,6 +101,13 @@ public object QuestTalk {
         lastDispatch = null
     }
 
+    /**
+     * Test-only (SharedNpcTalkTest): the quest name whose conversation a Talk-to runs (on an npc
+     * that has one) regardless of its wants, to see what it says at a state it isn't offered.
+     * Null outside that test (set and cleared around one probe).
+     */
+    @Volatile public var forced: String? = null
+
     /** The quest a tagged [default] belongs to, if it named one. */
     public fun defaultQuest(npc: Int): QuestDef? = defaultQuests[npc]
 
@@ -186,6 +193,15 @@ public object QuestTalk {
     }
 
     private suspend fun ProtectedAccess.dispatch(npc: Npc, id: Int) {
+        val force = forced
+        if (force != null) {
+            val handler = handlers[id].orEmpty().firstOrNull { it.quest.name == force }
+            if (handler != null) {
+                lastDispatch = Dispatch(id, emptyList(), handler.quest.name)
+                handler.talk(this, npc)
+                return
+            }
+        }
         val order = BuiltQuests.all
         val wanted =
             handlers[id].orEmpty().filter { it.wants(this) }.sortedBy { order.indexOf(it.quest) }
