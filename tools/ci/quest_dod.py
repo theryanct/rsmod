@@ -11,7 +11,8 @@ Per quest in QuestList.kt:
 Inputs (run after integ_summary.py): .data/integ/integ-results.tsv, .data/integ/transcript.tsv
 (transcript_diff --out), .data/quest-check/static.tsv (quest_check.py).
 Writes .data/integ/quest-dod.tsv and appends a summary to summary.txt and $GITHUB_STEP_SUMMARY.
-REPORT-ONLY: always exits 0 (Ryan 2026-11-29: build-failing once the backfill is done).
+The per-quest totals are report-only; the RATCHET (dod_done_baseline.txt) fails the job when a
+quest that was done loses a check (Ryan 2026-11-29).
 """
 import csv
 import glob
@@ -130,6 +131,45 @@ def main():
             for r in rows:
                 f.write(f"| {r[0]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |\n")
 
+    return ratchet(rows, step)
+
+
+RATCHET = os.path.join(os.path.dirname(__file__), "dod_done_baseline.txt")
+
+
+def ratchet(rows, step):
+    """DoD RATCHET (Ryan 2026-11-29): a quest listed in dod_done_baseline.txt must stay done.
+    Returns 1 (fails the job) if any listed quest lost a check; newly done quests are printed
+    so they can be added (the file only grows)."""
+    if not os.path.exists(RATCHET):
+        return 0
+    with open(RATCHET, encoding="utf-8") as f:
+        locked = {l.strip() for l in f if l.strip() and not l.startswith("#")}
+    by_quest = {r[0]: r for r in rows}
+    regressed = []
+    for q in sorted(locked):
+        r = by_quest.get(q)
+        if r is None:
+            continue  # quest removed from QuestList; not a regression of its checks
+        if r[6] != "yes":
+            regressed.append(f"{q}: playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")
+    newly = sorted(r[0] for r in rows if r[6] == "yes" and r[0] not in locked)
+    lines = []
+    if regressed:
+        lines.append(f"DoD RATCHET FAILED: {len(regressed)} done quest(s) regressed:")
+        lines += ["  " + x for x in regressed]
+    if newly:
+        lines.append(f"DoD ratchet: {len(newly)} newly done (add to tools/ci/dod_done_baseline.txt): " + ", ".join(newly))
+    if lines:
+        text = "\n".join(lines) + "\n"
+        sys.stdout.write(text)
+        with open(os.path.join(INTEG, "summary.txt"), "a", encoding="utf-8") as f:
+            f.write(text)
+        if step:
+            with open(step, "a", encoding="utf-8") as f:
+                f.write("\n```\n" + text + "```\n")
+    return 1 if regressed else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
