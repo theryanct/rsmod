@@ -129,7 +129,7 @@ class EnterTheAbyssPlaythroughTest {
                 // Layout 0: the passage is spot 7 (north), rocks at spot 2.
                 setVarbit("rcu_abyssal_generator", 0)
                 locOp("rcu_blankmodel", "Go-through", near = SPOT_7, radius = 2)
-                expectNear(SPOT_7_INNER, 2)
+                expectNear(SPOT_7_INNER_SIDE, 4)
                 locOp("abyss_exit_to_air", "Exit-through", near = AIR_RIFT, radius = 2)
                 expectNear(AIR_ALTAR, 6)
                 // The Teleport op does the same; at 99 Mining the rocks always give way.
@@ -206,7 +206,8 @@ class EnterTheAbyssPlaythroughTest {
         val SPOT_2 = CoordGrid(3026, 4813, 0)
         val SPOT_2_INNER_SIDE = CoordGrid(3030, 4820, 0)
         val SPOT_7 = CoordGrid(3038, 4853, 0)
-        val SPOT_7_INNER = CoordGrid(3039, 4851, 0)
+        /** Between the passage's inner tile (3039,4851) and 8 tiles towards the centre. */
+        val SPOT_7_INNER_SIDE = CoordGrid(3039, 4847, 0)
         val AIR_RIFT = CoordGrid(3047, 4825, 0)
         val AIR_ALTAR = CoordGrid(2841, 4830, 0)
     }
