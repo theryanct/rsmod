@@ -1,6 +1,7 @@
 package org.rsmod.api.player.interact
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.events.interact.ApEvent
 import org.rsmod.api.player.events.interact.NpcTContentEvents
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
@@ -15,6 +16,7 @@ import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.game.vars.VarPlayerIntMap
@@ -27,6 +29,8 @@ constructor(
     private val varpTypes: VarpTypeList,
     private val varBitTypes: VarBitTypeList,
     private val eventBus: EventBus,
+    private val npcUInteractions: NpcUInteractions,
+    private val objTypes: ObjTypeList,
 ) {
     public fun interact(
         player: Player,
@@ -123,6 +127,16 @@ constructor(
         val defaultEvent = NpcTDefaultEvents.Ap(npc, comsub, objType, type, component)
         if (eventBus.contains(defaultEvent::class.java, defaultEvent.id)) {
             return defaultEvent
+        }
+
+        // Item-on-npc: the client sends an inv_items "T" op, and the inv bridge only forwards the
+        // OP to NpcU scripts, so onApNpcU binds never fired. Use the NpcU ap event when one is
+        // bound (the U-ap script runs at ap range); otherwise no ap trigger, so the op path runs.
+        if (type === npc.visType && objType != null && component.isType(components.inv_items)) {
+            val held = player.inv[comsub]
+            if (held != null && held.id == objType.id) {
+                return npcUInteractions.apTrigger(player, npc, comsub, type, objTypes[objType])
+            }
         }
 
         return null
