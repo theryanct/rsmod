@@ -35,6 +35,8 @@ QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*=\s*QuestDef\(", re.M)
 CONST = re.compile(r"(?:const\s+)?val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*Int)?\s*=\s*(-?\d+)\b")
 SET_STATE = re.compile(r"setQuestState\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*,\s*([^)\n]+)\)")
 RUN_CALL = re.compile(r"runQuest(Section|Branch)\(\s*null\s*,")
+# Runner keywords, plus Wiki tags that mean "carry on" (the runner treats unknown tags as a no-op).
+KNOWN_ACTIONS = {"end", "above", "other", "previous", "initial", "continue", "continues", "below", ""}
 COORD = re.compile(r"CoordGrid\(\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?(?:,\s*(-?\d+)\s*,\s*(-?\d+)\s*)?\)")
 
 
@@ -168,6 +170,28 @@ def main():
             for m in re.finditer(r'Npc\(\s*npcTypes\[\s*[A-Za-z_]+\.([a-z_][a-z0-9_]*)\s*\]', text):
                 if m.group(1) in fields:
                     spawned.add(fields[m.group(1)])
+
+        # Check 5b: dialogue action tags the runner doesn't know and no hook mentions.
+        all_code = "\n".join(files.values())
+        dpath = os.path.join(RES, pkg)
+        if os.path.isdir(dpath):
+            for dname in os.listdir(dpath):
+                if not dname.endswith(".dialogue"):
+                    continue
+                for lineno, line in enumerate(read(os.path.join(dpath, dname)).splitlines(), 1):
+                    parts = line.split("\t")
+                    if len(parts) < 3 or parts[1] != "action":
+                        continue
+                    tag = parts[2].strip()
+                    if tag.lower() in KNOWN_ACTIONS or tag.startswith("(") or re.match(r"(If|On|When) ", tag, re.I):
+                        continue
+                    if f'"{tag}"' in all_code:
+                        continue
+                    if ("5-action", tag) in suppress:
+                        continue
+                    findings.append((primary, owner, "5-action", "INFO", f"action '{tag}'",
+                                     "unknown to the runner and no hook mentions it (treated as a no-op)",
+                                     f"{pkg}/{dname}:{lineno}"))
 
         for fname, text in files.items():
             # Check 4: direct writes of the complete value.
