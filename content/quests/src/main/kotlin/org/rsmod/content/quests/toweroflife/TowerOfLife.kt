@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -84,6 +85,17 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        QuestRewards.register(TOWER_OF_LIFE) {
+            statAdvance(stats.construction, CONSTRUCTION_XP * xpMods.get(player, stats.construction))
+            statAdvance(stats.crafting, OTHER_XP * xpMods.get(player, stats.crafting))
+            statAdvance(stats.thieving, OTHER_XP * xpMods.get(player, stats.thieving))
+            // Wiki: you keep the builder's outfit. A real playthrough already gathered it; the
+            // command (or a lost piece) gets each missing one, never a duplicate.
+            for (piece in TolObjs.outfit) {
+                val owned = owns(piece) || invTotal(bank, piece) > 0
+                if (!owned && invAdd(inv, piece).failure) invAdd(bank, piece)
+            }
+        }
         with(QuestTalk) {
             register(npcTypes, TolNpcs.effigy, TOWER_OF_LIFE, wants = { true }) { talkEffigy(it) }
             register(npcTypes, TolNpcs.transmute, TOWER_OF_LIFE, wants = { true }) { talkTransmute(it) }
@@ -779,12 +791,9 @@ constructor(
             return
         }
         section(npc, "Talking to the Homunculus in the basement")
-        if (state == SCARED) {
-            statAdvance(stats.construction, CONSTRUCTION_XP * xpMods.get(player, stats.construction))
-            statAdvance(stats.crafting, OTHER_XP * xpMods.get(player, stats.crafting))
-            statAdvance(stats.thieving, OTHER_XP * xpMods.get(player, stats.thieving))
-            completeQuest(TOWER_OF_LIFE)
-        }
+        // The xp and the builder's outfit come from the QuestRewards grant (registered at startup),
+        // so ::questcomplete gives exactly the same.
+        if (state == SCARED) completeQuest(TOWER_OF_LIFE)
     }
 
     companion object {
@@ -1039,6 +1048,7 @@ internal object TolObjs : ObjReferences() {
     val shirt = find("tol_player_construction_shirt")
     val trousers = find("tol_player_construction_trousers")
     val boots = find("tol_player_construction_boots")
+    val outfit = listOf(hard_hat, shirt, trousers, boots)
     val outfit = listOf(hard_hat, shirt, trousers, boots)
     val wheel = find("tol_wheel")
     val metal_sheet = find("tol_metal_sheet")
