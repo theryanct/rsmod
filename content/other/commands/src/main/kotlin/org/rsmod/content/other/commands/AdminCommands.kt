@@ -427,7 +427,7 @@ constructor(
         when {
             name in names -> name
             name.toIntOrNull() != null -> name
-            else -> findClosestNameMatch(name, names.keys) ?: name
+            else -> findClosestNameMatch(name, names) ?: name
         }
 
     private fun List<String>.asTypeNameAndNumber(defaultNumber: Number): Pair<String, String> =
@@ -439,13 +439,30 @@ constructor(
 
     private fun List<String>.asTypeName(): String = joinToString("_")
 
-    private fun findClosestNameMatch(input: String, names: Iterable<String>): String? {
+    /** Normalized ("_" -> " ") names per name map, built once (the obj map has ~30k names). */
+    private val normalizedNames = java.util.IdentityHashMap<Map<String, Int>, List<Pair<String, String>>>()
+
+    private fun normalized(names: Map<String, Int>): List<Pair<String, String>> =
+        synchronized(normalizedNames) {
+            normalizedNames.getOrPut(names) { names.keys.map { it to it.replace("_", " ") } }
+        }
+
+    private fun findClosestNameMatch(input: String, names: Map<String, Int>): String? {
         val normalizedInput = input.replace("_", " ")
+        val inputLen = normalizedInput.length
 
         var bestMatchScore = 0.0f
         var bestMatchName: String? = null
-        for (name in names) {
-            val score = levenshteinMetric.compare(normalizedInput, name.replace("_", " "))
+        for ((name, normalizedName) in normalized(names)) {
+            // Levenshtein similarity is 1 - distance / maxLen and distance >= |lenA - lenB|, so this
+            // bound skips names that cannot beat the current best (or the 0.5 floor). Same result as
+            // scoring every name: ties already kept the first match (strict >).
+            val maxLen = maxOf(inputLen, normalizedName.length)
+            if (maxLen > 0) {
+                val bound = 1f - kotlin.math.abs(inputLen - normalizedName.length).toFloat() / maxLen
+                if (bound <= bestMatchScore || bound < 0.5f) continue
+            }
+            val score = levenshteinMetric.compare(normalizedInput, normalizedName)
             if (score > bestMatchScore) {
                 bestMatchScore = score
                 bestMatchName = name
