@@ -20,6 +20,8 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
@@ -38,8 +40,10 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
+import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.varp.VarpLifetime
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -74,7 +78,11 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough) {
     val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
     runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
         PlaythroughTypes.varBits = deps.varBitTypes
-        PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+        try {
+            PlaythroughRunner(this, deps, mapLocs, playthrough).run()
+        } finally {
+            characterDatabase.close()
+        }
     }
 }
 
@@ -153,6 +161,7 @@ class PlaythroughRunner(
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
+            is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.ExpectState -> expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
@@ -269,6 +278,97 @@ class PlaythroughRunner(
                 at.z in step.coords.z - step.radius..step.coords.z + step.radius
         if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
     }
+
+    /* Relog */
+
+    private fun relog() {
+        closeIdleModal()
+        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+            fail("can't relog: the player is busy (interaction or modal open)")
+        }
+        val before = snapshot(player)
+        val loaded = scope.relog()
+        if (scope.player !== loaded) fail("the scope still points at the logged-out player")
+        scope.advance()
+        val after = snapshot(player)
+
+        val lost = ArrayList<String>()
+        for ((varp, value) in before.permVarps) {
+            val now = after.permVarps[varp] ?: 0
+            if (now != value) lost += "varp ${varpName(varp)} $value -> $now"
+        }
+        for ((inv, objs) in before.permInvs) {
+            val now = after.permInvs[inv].orEmpty()
+            if (now != objs) lost += "inv $inv $objs -> $now"
+        }
+        for ((stat, value) in before.stats) {
+            val now = after.stats[stat]
+            if (now != value) lost += "stat $stat $value -> $now"
+        }
+        if (after.coords != before.coords) lost += "coords ${before.coords} -> ${after.coords}"
+        // String varps are not persisted at all yet (no table; V12 reserved for devops): any
+        // quest that starts using one fails here until persistence is built.
+        for ((varp, value) in before.strVars) {
+            val now = after.strVars[varp]
+            if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
+        }
+        if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+
+        val dropped = before.tempVarps.filterValues { it != 0 }.keys.map(::varpName)
+        val tempInvs = before.tempInvs.filterValues { it.isNotEmpty() }.keys
+        log(
+            "step $stepIndex relog",
+            "saved + reloaded through ${scope.characterDatabase.pipelineNames}; " +
+                "${before.permVarps.size} perm varps, ${before.permInvs.size} perm invs kept" +
+                (if (dropped.isEmpty()) "" else "; temp varps dropped (by design): $dropped") +
+                (if (tempInvs.isEmpty()) "" else "; temp invs dropped (by design): $tempInvs")
+        )
+    }
+
+    private class Snapshot(
+        val permVarps: Map<Int, Int>,
+        val tempVarps: Map<Int, Int>,
+        val permInvs: Map<String, List<String>>,
+        val tempInvs: Map<String, List<String>>,
+        val stats: Map<String, String>,
+        val coords: CoordGrid,
+        val strVars: Map<Int, String>,
+    )
+
+    private fun snapshot(player: Player): Snapshot {
+        val perm = HashMap<Int, Int>()
+        val temp = HashMap<Int, Int>()
+        for ((id, value) in player.vars) {
+            val saved = deps.varpTypes[id]?.scope == VarpLifetime.Perm
+            if (saved) perm[id] = value else temp[id] = value
+        }
+        val permInvs = HashMap<String, List<String>>()
+        val tempInvs = HashMap<String, List<String>>()
+        for (inv in player.invMap.values) {
+            val objs =
+                inv.indices.mapNotNull { slot ->
+                    inv[slot]?.let { "$slot:${it.id}x${it.count}/${it.vars}" }
+                }
+            val name = inv.type.internalName ?: "${inv.type.id}"
+            if (inv.type.scope == InvScope.Perm) permInvs[name] = objs else tempInvs[name] = objs
+        }
+        val stats = LinkedHashMap<String, String>()
+        for (type in deps.statTypes.values) {
+            stats["${type.internalName}"] =
+                "${player.statBase(type)}/${player.stat(type)}/${player.statMap.getFineXP(type)}"
+        }
+        return Snapshot(
+            permVarps = perm,
+            tempVarps = temp,
+            permInvs = permInvs,
+            tempInvs = tempInvs,
+            stats = stats,
+            coords = player.coords,
+            strVars = HashMap(player.strVars.backing),
+        )
+    }
+
+    private fun varpName(id: Int): String = deps.varpTypes[id]?.internalName ?: "$id"
 
     /* Actions */
 

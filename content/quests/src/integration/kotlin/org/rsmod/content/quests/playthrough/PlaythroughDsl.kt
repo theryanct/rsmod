@@ -292,6 +292,17 @@ sealed class PlaythroughStep {
             get() = "pause button $component sub $sub"
     }
 
+    /**
+     * Logs out and back in: the player is saved to a real SQLite db through the production save
+     * pipelines, dropped, and a fresh player is loaded from that db (production load pipelines +
+     * appliers) and registered at the saved coords. Later steps play on the reloaded player. Fails
+     * if a `Perm` varp, a `Perm` inv (inv / worn / bank), a stat or the coords differ afterwards.
+     */
+    object Relog : PlaythroughStep() {
+        override val desc: String
+            get() = "relog"
+    }
+
     class ExpectState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
@@ -511,6 +522,11 @@ class PlaythroughBuilder {
 
     fun pauseButton(component: String, sub: Int) {
         steps += PlaythroughStep.PauseButton(component, sub)
+    }
+
+    /** Logs out and back in through the real save/load pipelines (an interruption test). */
+    fun relog() {
+        steps += PlaythroughStep.Relog
     }
 
     fun expectState(state: Int) {
