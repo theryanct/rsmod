@@ -120,7 +120,9 @@ def parse(text, variants=False):
                 title, body, skip = h.group(2), [], False
                 main_title = title
             elif variants and main_title is not None:
-                if title is not None and (title != main_title or any(x.strip() for x in body)):
+                # A heading with nothing under it (a "==" snapshot or "===" group holding only
+                # deeper variants) is not a step.
+                if title is not None and any(x.strip() for x in body):
                     sections.append((title, body))
                 title, body, skip = f"{main_title} / {h.group(2)}", [], False
             else:
