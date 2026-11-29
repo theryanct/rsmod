@@ -656,7 +656,7 @@ constructor(
             OlafNpcs.skeletons.any { it.id == type.id } -> {
                 // Skeleton fremenniks always drop a gate key (OSRS Wiki), of a random shape.
                 if (state < MAP) return
-                if (OlafObjs.keys.any { player.inv.count(it) > 0 }) return
+                if (OlafObjs.keys.any { player.inv.count(objTypes[it]) > 0 }) return
                 val key = OlafObjs.keys[gameRandom.of(OlafObjs.keys.size)]
                 objRepo.add(key, event.npc.coords, KEY_DROP_TICKS, player)
             }
@@ -682,7 +682,7 @@ constructor(
      */
     private fun journalStep(player: Player): Int? {
         val state = player.questState(OLAFS_QUEST)
-        fun carries(obj: ObjType): Boolean = player.inv.count(obj) > 0
+        fun carries(obj: ObjType): Boolean = player.inv.count(objTypes[obj]) > 0
         return when {
             state == STARTED -> if (carries(OlafObjs.logs)) 3 else 2
             state == CARVINGS -> if (player.flag(OlafVarBits.ingrid)) 5 else 4
@@ -691,7 +691,7 @@ constructor(
             player.coords.x > GATE_X && inCavern(player.coords) -> 18
             player.flag(OlafVarBits.walkway_1) && player.flag(OlafVarBits.walkway_2) -> 17
             player.flag(OlafVarBits.puzzle_done) ->
-                if (player.inv.count(OlafObjs.barrel) > 0) 16 else 15
+                if (player.inv.count(objTypes[OlafObjs.barrel]) > 0) 16 else 15
             !inCavern(player.coords) -> 9
             OlafObjs.keys.any { carries(it) } -> 13
             else -> 12
