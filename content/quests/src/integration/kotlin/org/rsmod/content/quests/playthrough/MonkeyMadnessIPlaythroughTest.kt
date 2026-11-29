@@ -197,8 +197,8 @@ class MonkeyMadnessIPlaythroughTest {
         locOp(
             "mm_monkey_amulet_mould_crate",
             "Search",
-            near = MOULD_CAVERN,
-            radius = 12,
+            near = MOULD_CRATE,
+            radius = 2,
             options = listOf("Yes"),
         )
         expectCarrying("mm_monkey_amulet_mould")
@@ -336,6 +336,8 @@ class MonkeyMadnessIPlaythroughTest {
         val THRONE_ROOM = CoordGrid(2802, 2763, 0)
         val TEMPLE_DUNGEON = CoordGrid(2807, 9185, 0)
         val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
+        /** The amulet mould crate (map: 2782,9172; the runner names it). */
+        val MOULD_CRATE = CoordGrid(2782, 9172, 0)
         val PLANTATION = CoordGrid(2412, 9910, 0)
 
         /** Wiki: Bamboo Gate (2719/2721, 2766), Monkey dentures, the temple trapdoor, flames. */
