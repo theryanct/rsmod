@@ -128,7 +128,10 @@ public class SimpleQuestHooks(
     private val boxes: Map<String, suspend () -> Boolean> = emptyMap(),
     private val actions: Map<String, suspend () -> Unit> = emptyMap(),
     private val rewrites: (String) -> String = { it },
+    private val visibility: Map<String, () -> Boolean> = emptyMap(),
 ) : QuestDialogueHooks {
+    override fun visible(label: String): Boolean = visibility[label]?.invoke() ?: true
+
     override fun condition(text: String): Boolean =
         conditions[text]?.invoke() ?: defaultCondition(text)
 

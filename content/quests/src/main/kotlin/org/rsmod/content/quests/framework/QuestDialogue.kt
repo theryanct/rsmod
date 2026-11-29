@@ -159,13 +159,20 @@ public interface QuestDialogueHooks {
 
     /** Fills Wiki placeholders such as "[1-19]" in a line or box before it is shown. */
     public fun rewrite(text: String): String = text
+
+    /**
+     * Whether menu option [label] is offered right now (Wiki transcripts list every option a menu
+     * can ever have, e.g. an evidence line that needs the item). Hidden options are skipped.
+     */
+    public fun visible(label: String): Boolean = true
 }
 
 /**
  * Walks a [QuestDialogue] section inside a [Dialogue]:
  * - lines are chat (the player's or the npc's), `{player}` becomes the player's name and
  *   gendered "[lad/lass]" pairs pick by body type (A first, B second);
- * - consecutive options form one menu (2-5 entries); a lone option just runs;
+ * - consecutive options form one menu (hooks can hide some; past 5 it pages with "More...");
+ *   a lone option just runs;
  * - consecutive conditions form one branch: the first that [QuestDialogueHooks.condition] accepts;
  * - action `end` stops, `above` / `other` / `previous` show the enclosing menu again (also for
  *   a bare `above`, as long as the menu has a real choice; a bare `above` first runs the earlier
@@ -187,6 +194,8 @@ public class QuestDialogueRunner(
         val VARIANT_LABEL = Regex("^Dialogue ?[0-9]+$", RegexOption.IGNORE_CASE)
         /** Guard for a first menu that loops back without a choice (single option -> initial). */
         const val MAX_INITIAL_ROUNDS = 50
+        const val MAX_MENU = 5
+        const val MORE_LABEL = "More..."
         val logger = InlineLogger()
     }
 
@@ -200,6 +209,7 @@ public class QuestDialogueRunner(
 
     /** The section being run (for resolving a bare `above` to an earlier same-label option). */
     private var root: List<Node> = emptyList()
+    private var menuDepth = 0
 
     public suspend fun run(dialogue: Dialogue, nodes: List<Node>) {
         root = nodes
@@ -273,19 +283,34 @@ public class QuestDialogueRunner(
         return Flow.Continue
     }
 
-    private suspend fun Dialogue.menu(options: List<Node.Option>, title: String?): Flow {
+    private suspend fun Dialogue.menu(all: List<Node.Option>, title: String?): Flow {
         // Wiki "Dialogue 1..N" sub-headings are random variants of one chat (General Bentnoze's
         // arguments), not choices: play one at random, no menu.
-        if (options.size > 1 && options.all { VARIANT_LABEL.matches(it.label) }) {
-            val picked = options[kotlin.random.Random.nextInt(options.size)]
+        if (all.size > 1 && all.all { VARIANT_LABEL.matches(it.label) }) {
+            val picked = all[kotlin.random.Random.nextInt(all.size)]
             with(hooks) { onOption(picked.label) }
             return when (val flow = runNodes(picked.children, menuTitle = null)) {
                 Flow.End, Flow.Initial -> flow
                 else -> Flow.Continue
             }
         }
+        menuDepth++
+        try {
+            return menuLoop(all, title, nested = menuDepth > 1)
+        } finally {
+            menuDepth--
+        }
+    }
+
+    private suspend fun Dialogue.menuLoop(
+        all: List<Node.Option>,
+        title: String?,
+        nested: Boolean,
+    ): Flow {
         while (true) {
-            val picked = if (options.size == 1) options[0] else choose(options.take(5), title)
+            // Re-checked on every re-show: a hook's answer can change after a pick.
+            val options = all.filter { hooks.visible(it.label) }.ifEmpty { all }
+            val picked = if (options.size == 1) options[0] else page(options, title)
             with(hooks) { onOption(picked.label) }
             // A bare `above` usually means "same as the earlier option with this label" (world:
             // Rune Mysteries "Yes, certainly."): run that option's answer if the section has one.
@@ -302,9 +327,39 @@ public class QuestDialogueRunner(
                 // Re-show the menu (also for an option whose only child is `above`: skilling's
                 // review found those ended the chat). With a single option there's no choice to
                 // wait on, so that would spin: carry on instead.
-                Flow.Repeat -> if (options.size > 1) continue else return Flow.Continue
+                // A nested confirm (Jack's body "Take the letter?" Yes -> other / No -> end):
+                // re-showing it offers nothing new, so go back to the menu around it.
+                Flow.Repeat ->
+                    when {
+                        nested && options.all { it === picked || it.endsOnly() } ->
+                            return Flow.Repeat
+                        options.size > 1 -> continue
+                        else -> return Flow.Continue
+                    }
                 Flow.Continue -> return Flow.Continue
             }
+        }
+    }
+
+    private fun Node.Option.endsOnly(): Boolean =
+        children.isNotEmpty() &&
+            children.last().let { it is Node.Action && it.tag.equals("end", ignoreCase = true) } &&
+            children.none { it is Node.Option || it is Node.Select }
+
+    /** More than 5 options: 4 per page plus "More..." (wraps back to the first page). */
+    private suspend fun Dialogue.page(options: List<Node.Option>, title: String?): Node.Option {
+        if (options.size <= MAX_MENU) return choose(options, title)
+        var start = 0
+        while (true) {
+            val rest = options.size - start
+            if (rest <= MAX_MENU && start > 0) {
+                return choose(options.subList(start, options.size), title)
+            }
+            val chunk = options.subList(start, start + minOf(MAX_MENU - 1, rest))
+            val more = Node.Option(MORE_LABEL)
+            val picked = choose(chunk + more, title)
+            if (picked !== more) return picked
+            start += chunk.size
         }
     }
 

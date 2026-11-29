@@ -402,7 +402,10 @@ constructor(
                         SHOW_KNIFE to { if (knife) setFlag(WotwVarBits.le_butcher, 1) },
                         "Do you know why someone would want the victim dead?" to
                             { setFlag(WotwVarBits.le_history, 1) },
-                    )
+                    ),
+                // Six transcript options: the knife line only with the knife (then the menu
+                // pages with "More...").
+                visibility = mapOf(SHOW_KNIFE to { knife }),
             )
         section(npc, LAN, hooks)
     }
