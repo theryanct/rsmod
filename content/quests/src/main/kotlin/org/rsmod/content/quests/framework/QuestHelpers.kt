@@ -168,6 +168,8 @@ public class SimpleQuestHooks(
         actions[tag]?.invoke()
     }
 
+    override fun takesOver(tag: String): Boolean = tag in actions
+
     override fun rewrite(text: String): String = rewrites(text)
 }
 

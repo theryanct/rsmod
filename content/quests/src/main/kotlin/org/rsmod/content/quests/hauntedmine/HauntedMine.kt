@@ -268,6 +268,9 @@ constructor(
         override suspend fun Dialogue.onAction(tag: String) {
             if (tag == "below") pending = last
         }
+
+        /** "below": the conversation ends here and [pending] runs the next section. */
+        override fun takesOver(tag: String): Boolean = tag == "below"
     }
 
     /** Pickpocketing the Zealot once the quest is started gives his key. */

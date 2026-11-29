@@ -958,5 +958,7 @@ private class MesHooks(
         with(base) { onAction(tag) }
     }
 
+    override fun takesOver(tag: String): Boolean = base.takesOver(tag)
+
     override fun rewrite(text: String): String = base.rewrite(text)
 }
