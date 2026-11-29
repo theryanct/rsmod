@@ -10,7 +10,6 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -29,6 +28,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -53,6 +53,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val random: GameRandom,
+    private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RagAndBoneManII::class.java, "rag_and_bone_man_2") }
@@ -64,7 +65,7 @@ constructor(
         onEvent<NpcKilledEvent> { npcKilled(this) }
         for (bone in Rb2Objs.bones) {
             onOpHeldU(bone.raw, RbObjs.pot_vinegar) { potBone(bone) }
-            for (boiler in RbLocs.boilers) onOpLocU(boiler, bone.potted) { boil() }
+            onPottedBoneOnHeat(locTypes, bone.potted) { boil() }
         }
     }
 
@@ -142,12 +143,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.boil() {
-        if (!carries(RbObjs.logs) || !carries(RbObjs.tinderbox)) {
-            mes("You need some logs and a tinderbox to light the pot-boiler.") // Authored (not Wiki).
-            return
-        }
-        invDel(inv, RbObjs.logs)
-        mes("You light the logs under the pot-boiler.") // Authored (not Wiki).
         for (bone in Rb2Objs.bones) {
             while (carries(bone.potted)) {
                 delay(BOIL_TICKS)
