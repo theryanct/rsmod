@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import java.lang.AssertionError
 import kotlin.math.abs
 import net.rsprot.protocol.game.incoming.buttons.If3Button
+import net.rsprot.protocol.game.incoming.buttons.IfSubOp
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
@@ -461,6 +462,7 @@ class PlaythroughRunner(
             is PlaythroughStep.LocOpUntil -> locOpUntil(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
             is PlaythroughStep.HeldOp -> heldOp(step)
+            is PlaythroughStep.HeldSubOp -> heldSubOp(step)
             is PlaythroughStep.Kill -> kill(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
@@ -992,6 +994,39 @@ class PlaythroughRunner(
             deps.heldUInteractions.interact(this, inv, first, firstSlot, second, secondSlot)
         }
         drive(step.options, step.expectDialogue) { "held use ${step.obj} -> ${step.target}" }
+    }
+
+    private fun heldSubOp(step: PlaythroughStep.HeldSubOp) {
+        val (type, slot) = heldSlot(step.obj)
+        val index = type.iop.indexOfFirst { it.equals(step.op, ignoreCase = true) }
+        if (index !in 0..4) fail("${step.obj} has no ${step.op} op (iops=${type.iop.toList()})")
+        val subs =
+            when (index) {
+                0 -> type.isubop1
+                1 -> type.isubop2
+                2 -> type.isubop3
+                3 -> type.isubop4
+                else -> type.isubop5
+            }
+        val subIndex = subs?.indexOfFirst { it.equals(step.subop, ignoreCase = true) } ?: -1
+        if (subIndex < 0) fail("${step.obj} ${step.op} has no '${step.subop}' (subops=${subs?.toList()})")
+        val packed = PlaythroughNames.component("inventory:items")
+        beginAction()
+        // The live gameframe keeps the inventory open in side3; the handler only dispatches
+        // clicks on open overlays, and the headless player has none until we open it.
+        if (!player.ui.containsOverlay(interfaces.inventory)) {
+            with(scope) { player.ifOpenOverlay(interfaces.inventory, components.toplevel_target_side3) }
+        }
+        val message =
+            IfSubOp(
+                combinedId = CombinedId(packed ushr 16, packed and 0xFFFF),
+                sub = slot,
+                obj = type.id,
+                op = HELD_BUTTON_OPS[index].slot,
+                subop = subIndex + 1,
+            )
+        scope.client.queue(deps.ifSubOp, message)
+        drive(emptyList(), expectDialogue = false) { "${step.op} > ${step.subop} on ${step.obj}" }
     }
 
     private fun heldOp(step: PlaythroughStep.HeldOp) {
