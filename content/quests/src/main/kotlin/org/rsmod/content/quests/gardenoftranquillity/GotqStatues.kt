@@ -279,8 +279,9 @@ constructor(
                 val varbit = if (king) GotqVarBits.statue_king else GotqVarBits.statue_saradomin
                 if (player.vars[varbit] != GotqSub.STATUE_ON_TROLLEY) continue
                 sendHome(player, king)
+                val what = if (king) "statue of the king" else "statue of Saradomin"
                 // Authored (not Wiki).
-                if (announce) player.mes("The ${if (king) "statue of the king" else "statue of Saradomin"} is back where you found it.")
+                if (announce) player.mes("The $what is back where you found it.")
             }
         }
     }
