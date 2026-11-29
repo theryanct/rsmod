@@ -28,6 +28,7 @@ class InterruptionTest {
     @Test fun GameTestState.`crab quest`() = sweep(CrabQuestPlaythroughTest::class)
 
     @Test fun GameTestState.`eagles peak`() = sweep(EaglesPeakPlaythroughTest::class)
+    @Test fun GameTestState.`the enchanted key`() = sweep(EnchantedKeyPlaythroughTest::class)
     @Test fun GameTestState.`enakhras lament`() = sweep(EnakhrasLamentPlaythroughTest::class)
     @Test fun GameTestState.`enlightened journey`() = sweep(EnlightenedJourneyPlaythroughTest::class)
     @Test fun GameTestState.`getting ahead`() = sweep(GettingAheadPlaythroughTest::class)
