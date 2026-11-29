@@ -57,6 +57,7 @@ class BarbarianTrainingPlaythroughTest {
                 give("oak_logs")
                 give("shortbow")
                 useOnHeld("oak_logs", "shortbow")
+                idle(LIGHT_WAIT) // Lighting retries run on a weak queue (Firemaking.kt).
                 expectVarbit("brut_fire", 2)
                 expectNotCarrying("oak_logs")
                 talk(OTTO, options = listOf("I've set fire to logs with a bow!", NO_MORE))
@@ -155,6 +156,7 @@ class BarbarianTrainingPlaythroughTest {
                 expectVarbit("brut_fire", 1)
                 setLevel("firemaking", 35)
                 useOnHeld("oak_logs", "shortbow")
+                idle(LIGHT_WAIT) // Lighting retries run on a weak queue (Firemaking.kt).
                 expectNotCarrying("oak_logs")
                 expectVarbit("brut_fire", 2)
             }
@@ -220,6 +222,9 @@ class BarbarianTrainingPlaythroughTest {
         )
 
     private companion object {
+        /** Up to 10 four-tick lighting attempts. */
+        const val LIGHT_WAIT = 40
+
         /** Wiki "Skeleton (Ancient Cavern)": 1757,5353. */
         val SKELETON = CoordGrid(1757, 5353, 0)
 
