@@ -120,6 +120,8 @@ sealed class PlaythroughStep {
         val op: String,
         val options: List<String>,
         val expectDialogue: Boolean,
+        /** false: don't wait for the player to settle (the op suspends on an interface). */
+        val settle: Boolean = true,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $obj (inventory)"
@@ -276,8 +278,9 @@ class PlaythroughBuilder {
         op: String,
         options: List<String> = emptyList(),
         expectDialogue: Boolean = false,
+        settle: Boolean = true,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
