@@ -71,6 +71,15 @@ private fun CloseAt?.suffix(): String = if (this == null) "" else " (${this.desc
 sealed class PlaythroughStep {
     abstract val desc: String
 
+    /**
+     * Places a [loc] at [at] that a skill outside the test would create (e.g. a lit `fire`); never
+     * for map locs, which must be found where they really are.
+     */
+    class PlaceLoc(val loc: String, val at: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "place $loc at $at"
+    }
+
     /** Puts [count] of [obj] straight into the inventory (gathering is not under test). */
     class Give(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
@@ -339,6 +348,10 @@ sealed class PlaythroughStep {
 @PlaythroughDslMarker
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
+
+    fun placeLoc(loc: String, at: CoordGrid) {
+        steps += PlaythroughStep.PlaceLoc(loc, at)
+    }
 
     fun give(obj: String, count: Int = 1) {
         steps += PlaythroughStep.Give(obj, count)
