@@ -41,3 +41,4 @@
 65615	tog_collect
 65305	music_region_tick
 65306	spellbook_swap_tick
+65307	thrall_tick
