@@ -28,6 +28,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.skills.agility.agilityCross
+import org.rsmod.content.skills.agility.agilityLand
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -175,7 +176,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, BrimhavenVarBits.can_enter, 0)
         anim(BrimhavenSeqs.climb)
         delay(1)
-        telejump(BrimhavenTuning.ARRIVAL)
+        agilityLand(BrimhavenTuning.ARRIVAL)
         val arena = Arena()
         arena.active = gameRandom.of(dispensers.size)
         arenas[player.uid.packed] = arena
@@ -185,10 +186,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.exit() {
-        anim(BrimhavenSeqs.climb)
-        delay(1)
-        end(player)
-        telejump(BrimhavenTuning.SURFACE)
+        try {
+            anim(BrimhavenSeqs.climb)
+            delay(1)
+        } finally {
+            end(player)
+            agilityLand(BrimhavenTuning.SURFACE)
+        }
     }
 
     private fun end(player: Player) {
@@ -302,9 +306,12 @@ constructor(
             return
         }
         climbs[key]?.let {
-            anim(BrimhavenSeqs.climb)
-            delay(2)
-            telejump(it.dest)
+            try {
+                anim(BrimhavenSeqs.climb)
+                delay(2)
+            } finally {
+                agilityLand(it.dest)
+            }
             return
         }
         walls[key]?.let {
@@ -354,9 +361,12 @@ constructor(
                 failRoll(player.agilityLvl, family.level, family.tier)
             }
         if (failed) {
-            anim(BrimhavenSeqs.stumble)
-            delay(2)
-            telejump(land(cross.fall))
+            try {
+                anim(BrimhavenSeqs.stumble)
+                delay(2)
+            } finally {
+                agilityLand(land(cross.fall))
+            }
             queueHit(1, HitType.Typeless, family.tier.damage)
             mes("You lose your footing and fall into the pit below.")
             return

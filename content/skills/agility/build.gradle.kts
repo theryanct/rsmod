@@ -15,4 +15,5 @@ dependencies {
     integrationImplementation(projects.engine.events)
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)
+    integrationImplementation(projects.engine.routefinder)
 }

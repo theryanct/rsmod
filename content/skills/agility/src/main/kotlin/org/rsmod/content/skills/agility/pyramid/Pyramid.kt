@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.agility.agilityCross
+import org.rsmod.content.skills.agility.agilityLand
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
@@ -141,9 +142,12 @@ constructor(
             return
         }
         val seq = if (obstacle.failClass == FailClass.Jump) PyramidSeqs.jump_fall else PyramidSeqs.ledge_fall
-        anim(seq)
-        delay(2)
-        telejump(fallTile(player.coords))
+        try {
+            anim(seq)
+            delay(2)
+        } finally {
+            agilityLand(fallTile(player.coords))
+        }
         queueHit(1, HitType.Typeless, obstacle.damage)
         mes("You lose your footing and fall to the level below.")
     }
