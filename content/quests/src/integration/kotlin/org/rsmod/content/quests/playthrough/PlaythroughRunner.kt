@@ -535,6 +535,7 @@ class PlaythroughRunner(
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
+            for (text in texts) log("step $stepIndex mes", text)
             seen += texts
             val menu =
                 scope.client.filterIsInstance<RunClientScript>().lastOrNull {
