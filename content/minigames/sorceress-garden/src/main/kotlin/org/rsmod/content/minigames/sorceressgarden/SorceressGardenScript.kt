@@ -17,6 +17,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -154,6 +155,7 @@ constructor(
             mes("An elemental throws you out of the garden!")
         }
         onPlayerLogout { player.endVisit() }
+        onPlayerLogin { player.resumeVisit() }
         OpInterceptors.register(OsmanClaim())
     }
 
@@ -217,6 +219,20 @@ constructor(
         visits[this] = visit
         softTimer(SgTimers.tick, 1)
     }
+
+    /**
+     * Login inside a seasonal garden: in OSRS the elementals are always patrolling and nothing
+     * throws you out on a logout (the Wiki gives no exit rule), so you stay where you were, with
+     * any sq'irks and herbs, and that garden's patrols start again.
+     */
+    private fun Player.resumeVisit() {
+        if (!coords.inGardens()) return
+        val season = seasons.firstOrNull { it.contains(coords) } ?: return
+        startVisit(season)
+    }
+
+    /** The whole Sorceress's Garden map (central garden + the four seasons). */
+    private fun CoordGrid.inGardens(): Boolean = level == 0 && x in GARDENS_X && z in GARDENS_Z
 
     private fun lerp(a: CoordGrid, b: CoordGrid, t: Double): CoordGrid =
         CoordGrid(a.x + ((b.x - a.x) * t).toInt(), a.z + ((b.z - a.z) * t).toInt(), a.level)
@@ -336,6 +352,8 @@ constructor(
 
     private companion object {
         val CENTRE = CoordGrid(2913, 5471, 0)
+        val GARDENS_X = 2875..2950
+        val GARDENS_Z = 5440..5505
         val HOUSE = CoordGrid(3321, 3139, 0)
         const val CATCH_RANGE = 1
         const val PATROL_TICKS = 6000
