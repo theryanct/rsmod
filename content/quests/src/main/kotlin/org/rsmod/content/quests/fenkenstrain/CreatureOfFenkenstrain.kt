@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -145,6 +146,10 @@ constructor(
         }
         onLocOpLabel(locTypes, FenkLocs.conductor_broken, "Repair") { repairConductor() }
         onLocOpLabel(locTypes, FenkLocs.tower_door, "Open") { openTowerDoor(it) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(FenkNpcs.fenkenstrain, FenkObjs.needle, FenkObjs.thread)
+        }
     }
 
     private val ProtectedAccess.stage: Int

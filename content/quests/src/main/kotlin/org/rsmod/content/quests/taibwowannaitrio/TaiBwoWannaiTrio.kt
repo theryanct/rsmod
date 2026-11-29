@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -129,6 +130,15 @@ constructor(
             } else {
                 null
             }
+        }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(
+                TbwtNpcs.tinsay,
+                TbwtObjs.marinated_burnt_bones,
+                TbwtObjs.sandwich,
+                TbwtObjs.sliced_banana_rum,
+            )
         }
     }
 

@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -107,6 +108,18 @@ constructor(
         onLocOpLabel(locTypes, MyqLocs.escape, "Escape") { escape() }
         onLocOpLabel(locTypes, MyqLocs.escape, "Quick-escape") { escape() }
         onEvent<NpcKilledEvent> { hellhoundKilled(this) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(MyqNpcs.cyreg, MyqObjs.plank)
+            useOnTalk(
+                MyqNpcs.veliaf,
+                MyqObjs.dagger,
+                MyqObjs.longsword,
+                MyqObjs.mace,
+                MyqObjs.sword,
+                MyqObjs.warhammer,
+            )
+        }
     }
 
     private val ProtectedAccess.stage: Int

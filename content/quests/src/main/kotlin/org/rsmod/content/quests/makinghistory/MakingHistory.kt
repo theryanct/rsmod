@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -112,6 +113,12 @@ constructor(
         onHeldOpLabel(objTypes, MhObjs.key, "Feel") { feelKey() }
         onOpHeldU(MhObjs.key, MhObjs.chest) { openChest() }
         QuestDigSpots.register { digChest() }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(MhNpcs.lathas, MhObjs.letter1)
+            useOnTalk(MhNpcs.jorral, MhObjs.journal, MhObjs.letter2, MhObjs.scroll)
+            useOnTalk(MhNpcs.melina, MhObjs.strung_sapphire)
+        }
     }
 
     private val ProtectedAccess.stage: Int
