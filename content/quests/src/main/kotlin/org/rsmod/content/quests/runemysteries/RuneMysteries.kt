@@ -45,9 +45,19 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     override fun ScriptContext.startup() {
-        with(QuestTalk) { default(npcTypes, RuneMysteriesNpcs.duke) { talkDuke(it) } }
+        // Quest-tagged defaults: Dragon Slayer, Ides of Milk and Lost Tribe also want the Duke, and
+        // Temple of the Eye wants Sedridor; while one did, the start / hand-ins were unreachable.
+        with(QuestTalk) {
+            default(npcTypes, RuneMysteriesNpcs.duke, RUNE_MYSTERIES, wants = { state <= HAS_TALISMAN }) {
+                talkDuke(it)
+            }
+        }
         for (sedridor in RuneMysteriesNpcs.sedridors) {
-            with(QuestTalk) { default(npcTypes, sedridor) { talkSedridor(it) } }
+            with(QuestTalk) {
+                default(npcTypes, sedridor, RUNE_MYSTERIES, wants = { state in HAS_TALISMAN..HAS_NOTES }) {
+                    talkSedridor(it)
+                }
+            }
         }
         // We spawn the op-less base `head_wizard`: its clicks arrive on the base id, so forward
         // them to the variants' conversations (Rune Mysteries, Temple of the Eye...).

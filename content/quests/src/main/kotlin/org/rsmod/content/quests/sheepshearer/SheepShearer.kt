@@ -42,7 +42,16 @@ constructor(
 
     override fun ScriptContext.startup() {
         // Fred's own conversation is the QuestTalk default (Cold War asks him about penguins).
-        with(QuestTalk) { default(npcTypes, SheepShearerNpcs.fred) { talk(it) } }
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                SheepShearerNpcs.fred,
+                SHEEP_SHEARER,
+                wants = { player.questState(SHEEP_SHEARER) < SHEEP_SHEARER.complete },
+            ) {
+                talk(it)
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {

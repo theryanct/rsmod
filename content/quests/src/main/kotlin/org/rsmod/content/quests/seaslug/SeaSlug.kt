@@ -70,9 +70,12 @@ constructor(
         // wants the player (QuestTalk).
         with(QuestTalk) {
             for (holgart in SsNpcs.holgart_land) {
-                default(npcTypes, holgart) { talkHolgartLand(it) }
+                // Tagged: the boat repair stays offered while Slug Menace wants Holgart.
+                default(npcTypes, holgart, SEA_SLUG, wants = { state in STARTED until BOAT_FIXED }) {
+                    talkHolgartLand(it)
+                }
             }
-            default(npcTypes, SsNpcs.bailey) { talkBailey(it) }
+            default(npcTypes, SsNpcs.bailey, SEA_SLUG, wants = { state in BOAT_FIXED until RESCUED }) { talkBailey(it) }
         }
         // The fixed-boat Holgart (cache multinpc child from state 3) sails straight there.
         onNpcOpLabel(npcTypes, SsNpcs.holgart_land_travel, "Travel") { travelHolgartLand() }

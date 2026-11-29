@@ -46,7 +46,10 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, DruidNpcs.kaqemeex, "Talk-to") { talkKaqemeex(it) }
         // QuestTalk: Eadgar's Ruse registers its own Sanfew conversation.
-        with(QuestTalk) { default(npcTypes, DruidNpcs.sanfew) { talkSanfew(it) } }
+        // Tagged: while Eadgar's Ruse wants Sanfew, his ingredient steps (states 1-2) stay offered.
+        with(QuestTalk) {
+            default(npcTypes, DruidNpcs.sanfew, DRUIDIC_RITUAL, wants = { state in 1..2 }) { talkSanfew(it) }
+        }
         for ((raw, enchanted) in DruidObjs.meats) {
             onOpLocU(DruidLocs.cauldron, raw) { dip(raw, enchanted) }
         }

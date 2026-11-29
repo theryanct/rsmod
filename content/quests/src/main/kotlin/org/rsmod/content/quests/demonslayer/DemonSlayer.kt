@@ -94,7 +94,10 @@ constructor(
             onNpcOpLabel(npcTypes, prysin, "Talk-to") { talkPrysin(it) }
         }
         onNpcOpLabel(npcTypes, DsNpcs.rovin, "Talk-to") { talkRovin(it) }
-        with(QuestTalk) { default(npcTypes, DsNpcs.traiborn) { talkTraiborn(it) } }
+        // Tagged: while Temple of the Eye wants Traiborn, the key-and-bones step stays offered.
+        with(QuestTalk) {
+            default(npcTypes, DsNpcs.traiborn, DEMON_SLAYER, wants = { state == STARTED }) { talkTraiborn(it) }
+        }
         onOpNpcU(DsNpcs.traiborn, DsObjs.bones) { talkTraiborn(it.npc) }
         for (drain in DsLocs.drains) {
             onLocOpLabel(locTypes, drain, "Search") { searchDrain() }
