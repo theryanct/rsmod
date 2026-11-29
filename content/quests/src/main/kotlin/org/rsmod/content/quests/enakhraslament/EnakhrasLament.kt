@@ -54,10 +54,10 @@ constructor(
         get() = ElDialogue.quest
 
     override fun ScriptContext.startup() {
-        // All four Lazim multinpcs show `enakh_lazim` (Talk-to); his bases have no ops of their own.
+        // The three spawned Lazim multinpcs show `enakh_lazim` (Talk-to); his bases have no ops of their own.
         with(QuestTalk) {
             default(npcTypes, ElNpcs.lazim) { talkLazim(it) }
-            for (base in listOf(ElNpcs.lazim_surface, ElNpcs.lazim_statue, ElNpcs.lazim_pedestal, ElNpcs.lazim_altar)) {
+            for (base in listOf(ElNpcs.lazim_surface, ElNpcs.lazim_statue, ElNpcs.lazim_pedestal)) {
                 forwardBase(npcTypes, base, ElNpcs.lazim)
             }
         }

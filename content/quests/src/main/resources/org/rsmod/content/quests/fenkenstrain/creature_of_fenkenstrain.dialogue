@@ -264,7 +264,7 @@
 2	line	Roavar	You can leave that alone, my friend. I've already sold you one of your own - eat that. I can't afford to give away freebies in this business!
 2	action	end
 0	section	Inside Dr Fenkenstrain's Tower
-0	section	uk=1
+# 1st floor (the Wiki's FloorNumber sub-heading; it had become its own section)
 1	cond	If the player winds the clock at the south-west:
 2	box	As you wind the old clock a letter falls out. Judging by the thick covering of dust it must have been here for some time.
 2	action	letter]]

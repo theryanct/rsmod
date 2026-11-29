@@ -31805,19 +31805,19 @@ npc = 'mdaughter_camp_female3'
 coords = '0_43_57_42_20'
 
 [[spawn]]
-npc = 'mdaughter_camp_female3'
+npc = 'mdaughter_camp_male1'
 coords = '0_43_57_45_24'
 
 [[spawn]]
-npc = 'mdaughter_camp_female3'
+npc = 'mdaughter_camp_male2'
 coords = '0_43_57_49_21'
 
 [[spawn]]
-npc = 'mdaughter_camp_female3'
+npc = 'mdaughter_camp_female1'
 coords = '0_43_57_50_26'
 
 [[spawn]]
-npc = 'mdaughter_camp_female3'
+npc = 'mdaughter_camp_female2'
 coords = '0_43_57_51_20'
 
 [[spawn]]
@@ -45573,15 +45573,15 @@ npc = 'mort_afflicted_woman2'
 coords = '0_54_51_10_42'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_10_45'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_13_44'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_15_21'
 
 [[spawn]]
@@ -45593,15 +45593,15 @@ npc = 'shade_level1'
 coords = '0_54_51_18_16'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_18_29'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_19_10'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_20_24'
 
 [[spawn]]
@@ -45621,7 +45621,7 @@ npc = 'shade_level1'
 coords = '0_54_51_23_19'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_23_36'
 
 [[spawn]]
@@ -45629,11 +45629,11 @@ npc = 'shade_level1'
 coords = '0_54_51_24_7'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_25_13'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_25_41'
 
 [[spawn]]
@@ -45649,7 +45649,7 @@ npc = 'mort_afflicted_woman2'
 coords = '0_54_51_29_7'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_31_13'
 
 [[spawn]]
@@ -45661,7 +45661,7 @@ npc = 'shade_level1'
 coords = '0_54_51_32_18'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_32_20'
 
 [[spawn]]
@@ -45677,7 +45677,7 @@ npc = 'shade_level1'
 coords = '0_54_51_33_38'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_35_27'
 
 [[spawn]]
@@ -45693,7 +45693,7 @@ npc = 'mort_afflicted_woman2'
 coords = '0_54_51_37_35'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_39_21'
 
 [[spawn]]
@@ -45705,11 +45705,11 @@ npc = 'shade_level1'
 coords = '0_54_51_40_32'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_40_7'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_43_34'
 
 [[spawn]]
@@ -45737,15 +45737,15 @@ npc = 'mort_afflicted_woman2'
 coords = '0_54_51_46_13'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_47_24'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_47_38'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_48_17'
 
 [[spawn]]
@@ -45761,11 +45761,11 @@ npc = 'shade_level1'
 coords = '0_54_51_51_37'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man2'
 coords = '0_54_51_53_20'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_woman'
 coords = '0_54_51_55_36'
 
 [[spawn]]
@@ -45773,7 +45773,7 @@ npc = 'shade_level1'
 coords = '0_54_51_57_57'
 
 [[spawn]]
-npc = 'mort_afflicted_woman2'
+npc = 'mort_afflicted_man'
 coords = '0_54_51_59_38'
 
 [[spawn]]

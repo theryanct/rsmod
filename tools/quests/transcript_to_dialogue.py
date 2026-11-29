@@ -27,8 +27,19 @@ text = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA),
 text = text["parse"]["wikitext"]["*"]
 
 
+def _floor(m):
+    """{{FloorNumber|uk=N}} as the Wiki shows it (UK numbering): "ground floor", "1st floor"..."""
+    n = int(m.group(1))
+    if n == 0:
+        return "ground floor"
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix} floor"
+
+
 def clean(s):
     s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s)
+    # Before the generic template rule, which would leave "uk=1" (Fenkenstrain, Ghosts Ahoy).
+    s = re.sub(r"\{\{FloorNumber\|[^{}]*?uk=(\d+)[^{}]*\}\}", _floor, s)
     s = re.sub(r"\{\{(?:sic|!)(?:\|[^{}]*)?\}\}", "", s)
     s = re.sub(r"\{\{[^{}|]*\|([^{}]*)\}\}", r"\1", s)
     s = re.sub(r"\{\{[^{}]*\}\}", "", s)
