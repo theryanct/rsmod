@@ -47,6 +47,9 @@ class NpcExactKillTest {
                         allocZoneCollision(coords)
                         val npc = spawnNpc(coords, type)
                         npc.hitpoints = remaining
+                        // A fresh npc's regenClock is 0, so NpcRegenProcessor would heal 1 hp on
+                        // the first tick and skew the exact-hp hit (seen in CI: every case 1 hp).
+                        npc.regenClock = Int.MAX_VALUE
                         val case = "$name $hitType hit=$remaining (max ${type.hitpoints})"
                         npc.queueHit(player, 1, hitType, remaining)
                         advance(ticks = 1)
