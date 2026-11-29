@@ -486,6 +486,35 @@ internal class StrictWalker(
         return out
     }
 
+    /**
+     * True if, walking from [from] without opening a door (within [START_RADIUS]), the player can
+     * stand on [target] or next to it with no wall between (the engine's npc reach, shape -2): a
+     * start tile that isn't boxed in or across a wall from the quest's first target.
+     */
+    fun reachesOnFoot(from: CoordGrid, target: CoordGrid): Boolean {
+        val goal = StrictGoal(target, shape = -2)
+        val seen = HashSet<Int>()
+        val queue = ArrayDeque<Int>()
+        val start = tileKey(from.x, from.z)
+        seen += start
+        queue += start
+        while (queue.isNotEmpty() && seen.size < START_TILES) {
+            val key = queue.removeFirst()
+            val x = key ushr 14
+            val z = key and 0x3FFF
+            if ((x == target.x && z == target.z) || goal.reached(real, x, z, from.level)) return true
+            for ((dx, dz) in DIRECTIONS) {
+                if (abs(x + dx - from.x) > START_RADIUS || abs(z + dz - from.z) > START_RADIUS) continue
+                val nk = tileKey(x + dx, z + dz)
+                if (nk in seen || !real.isZoneAllocated(x + dx, z + dz, from.level)) continue
+                if (!realSteps.canTravel(from.level, x, z, dx, dz)) continue
+                seen += nk
+                queue += nk
+            }
+        }
+        return false
+    }
+
     /** Tiles walkable from [from] on its level (doors open), within [REACH_RADIUS] / [REACH_TILES]. */
     private fun reachable(from: CoordGrid): Set<Int> {
         val seen = HashSet<Int>()
@@ -549,6 +578,8 @@ internal class StrictWalker(
         const val DOOR_COST = 4
         const val REACH_RADIUS = 96
         const val REACH_TILES = 60_000
+        const val START_RADIUS = 12
+        const val START_TILES = 2_000
         const val UNDERGROUND_Z = 6400
         /** MoveGameClick key combination 1: ctrl-click (run). */
         const val RUN_KEY = 1

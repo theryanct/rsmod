@@ -79,7 +79,7 @@ class PlagueCityPlaythroughTest {
                 talk("ted_rehnison", at = coords("0_39_52_35_0")) // 2531,3328
                 expectState(12)
                 expectNotCarrying("turnip_book")
-                talk("milli", at = coords("1_39_52_36_0")) // 2532,3328,1
+                talk("milli", at = coords("1_39_52_35_3")) // 2531,3331,1
                 expectState(13)
                 // 10: the plague house door; the mourner turns you away.
                 locOp(

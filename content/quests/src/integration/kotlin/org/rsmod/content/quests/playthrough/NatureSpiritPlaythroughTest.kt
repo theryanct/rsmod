@@ -86,8 +86,9 @@ class NatureSpiritPlaythroughTest {
                 expectNotCarrying("mortmyremushroom")
                 useOnLoc("used_bloom_spell", "stonedisc_ds_spirit", near = FAITH_STONE, radius = 4)
                 expectNotCarrying("used_bloom_spell")
-                // Quick guide 13: on the orange stone, tell Filliman.
-                talk("filliman_tarlock_spirit", scripted = true)
+                // Quick guide 13: on the orange stone, tell Filliman. Clicked from the stone (he
+                // stands next to it, so the Talk-to takes no step off it).
+                talk("filliman_tarlock_spirit", from = FAITH_STONE, scripted = true)
                 expectState(NatureSpirit.GROVE)
                 // Quick guide 14: into the grotto, search the grotto.
                 locOp("grotto_door_druidicspirit", "Enter", near = OUTSIDE_GROTTO, radius = 6)
@@ -132,8 +133,8 @@ class NatureSpiritPlaythroughTest {
     private companion object {
         val SPIRIT = coords("0_53_152_49_10")
         val GHAST = coords("0_54_53_1_19")
-        /** One tile north of the orange (faith) stone at (3440, 3335). */
-        val FILLIMAN = CoordGrid(3440, 3336, 0)
+        /** NatureSpirit.FILLIMAN_SPOT: east of the orange (faith) stone at (3440, 3335). */
+        val FILLIMAN = CoordGrid(3441, 3335, 0)
         val FAITH_STONE = CoordGrid(3440, 3335, 0)
         val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
         /** The bench's ground spawns (quests objs.toml). */

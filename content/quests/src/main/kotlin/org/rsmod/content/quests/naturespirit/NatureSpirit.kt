@@ -728,7 +728,12 @@ constructor(
 
         private val ISLAND_SIDE = CoordGrid(3440, 3332, 0)
         private val SWAMP_SIDE = CoordGrid(3440, 3328, 0)
-        private val FILLIMAN_SPOT = CoordGrid(3441, 3336, 0)
+        /*
+         * East of the orange faith stone, cardinally adjacent: Talk-to from the stone needs no
+         * step (3441,3336, on the grey stone, was diagonal, so the click walked the player off the
+         * faith stone and the puzzle never completed).
+         */
+        private val FILLIMAN_SPOT = CoordGrid(3441, 3335, 0)
         private val FAITH_STONE = CoordGrid(3440, 3335, 0)
         private val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
         private val GROTTO_INSIDE = CoordGrid(3442, 9734, 0)
