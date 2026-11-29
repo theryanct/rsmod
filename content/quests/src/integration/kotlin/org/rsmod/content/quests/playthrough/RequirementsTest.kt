@@ -13,6 +13,7 @@ import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -72,6 +73,16 @@ class RequirementsTest {
     @Test
     fun GameTestState.`eagles peak`() =
         check(EaglesPeakPlaythroughTest::class, "eagles peak playthrough", start = listOf(skill("hunter", 27)))
+
+    @Test
+    fun GameTestState.`the enchanted key`() =
+        check(
+            EnchantedKeyPlaythroughTest::class,
+            // Its first action is the key's Feel (the main run talks to Erin first, who has no
+            // conversation before Making History).
+            "the enchanted key dig off the spot",
+            start = listOf(quest(MAKING_HISTORY)),
+        )
 
     @Test
     fun GameTestState.`enakhras lament`() =

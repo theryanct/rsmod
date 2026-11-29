@@ -1,0 +1,50 @@
+# Generated from the OSRS Wiki page "Transcript:Silver merchant" by tools/quests/transcript_to_dialogue.py
+# Hand-edited for EnchantedKey.kt: after the rebuy's two blank Wiki actions (gives 500 coins,
+# receives the enchanted key), one "buy key" action does both, so they change hands together.
+0	section	Before Making History or after The Enchanted Key
+1	line	Silver merchant	Silver! Silver! Best prices for buying and selling in all Kandarin!
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	After Making History
+1	line	Player	Hello again.
+1	line	Silver merchant	Hello, I hope Jorral was pleased with that Journal.
+1	line	Player	I'm sure it's been a valuable find.
+1	cond	If the player no longer has an Enchanted key:
+2	line	Player	What I came to ask was: I lost that key you gave me.
+2	line	Silver merchant	Oh dear, luckily I found it, but it'll cost you 500gp as I know it's valuable.
+2	option	Yes please.
+3	line	Player	Yes please.
+3	cond	If the player doesn't have enough money:
+4	line	Silver merchant	You don't have enough money, sorry.
+4	action	end
+3	cond	If the player doesn't have enough inventory space:
+4	line	Silver merchant	You don't have the space to carry it! Empty some space in your inventory.
+4	action	end
+3	cond	If the player has inventory space and enough money:
+4	action	
+4	action	
+4	action	buy key (authored)
+4	line	Silver merchant	Thank you, enjoy!
+4	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	action	end
+1	cond	If the player still has an Enchanted key on a steel key ring:
+2	line	Silver merchant	You know you can use that enchanted key you have on your keyring all over Gielinor. Who knows what you might find?
+2	action	end
+1	cond	If the player still has an Enchanted key in the bank:
+2	line	Silver merchant	You know you can use that enchanted key you've got stored? You can use it all over Gielinor. Who knows what you might find?
+2	action	end
+1	cond	If the player still has an Enchanted key in the inventory:
+2	line	Silver merchant	You know you can use that enchanted key you have all over Gielinor. Who knows what you might find?
+2	action	end
+1	cond	After completing The Enchanted Key miniquest and the Enchanted key dissolving:
+2	line	Player	Oh, You know that key you gave me?
+2	line	Silver merchant	Yes?
+2	line	Player	It dissolved!
+2	line	Silver merchant	Really? I suppose it served its purpose.
+2	action	end

@@ -281,6 +281,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.feelKey() {
+        // After the quest, the key's readings belong to The Enchanted Key miniquest.
+        if (player.isQuestComplete(MAKING_HISTORY) && MakingHistoryKeyHooks.afterQuestFeel?.invoke(this) == true) return
         val after = trader >= DELIVERED || player.isQuestComplete(MAKING_HISTORY)
         val chest = carries(MhObjs.chest)
         val journal = carries(MhObjs.journal)
@@ -533,6 +535,15 @@ constructor(
                 scrollObj = { MhObjs.key },
             )
     }
+}
+
+/**
+ * Uses of the enchanted key that other content owns after Making History (the key's "Feel" stays
+ * bound here): The Enchanted Key miniquest sets [afterQuestFeel] at startup (one slot, so a later
+ * boot replaces it). `true` = it handled the Feel.
+ */
+public object MakingHistoryKeyHooks {
+    @Volatile public var afterQuestFeel: (suspend ProtectedAccess.() -> Boolean)? = null
 }
 
 // Every cache ref Making History uses (re-check after cache updates).
