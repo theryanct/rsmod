@@ -10,6 +10,7 @@ typealias lumbridge_invs = LumbridgeInvs
 
 object LumbridgeInvs : InvReferences() {
     val axeshop = find("axeshop")
+    val lumbridge_blacksmith = find("lumbridge_blacksmith")
 }
 
 object LumbridgeInvBuilder : InvEditor() {

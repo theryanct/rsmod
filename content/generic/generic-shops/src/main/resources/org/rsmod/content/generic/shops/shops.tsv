@@ -2747,7 +2747,7 @@ stock	maple_shortbow	1	100
 stock	maple_longbow	1	100
 stock	crossbow	2	400
 
-shop	lletyaarcheryshop_gim	11	0	1000	600	20	Lumbridge Blacksmith
+shop	lumbridge_blacksmith	11	0	1000	600	20	Lumbridge Blacksmith
 npc	lumbridge_blacksmith	3
 stock	hammer	5	100
 stock	bronze_dagger	5	100
