@@ -322,7 +322,20 @@ class PlaythroughRunner(
         }
         val op = interactionOp(slot)
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
-        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        val from = step.from
+        if (from != null) {
+            with(scope) { player.teleport(from) }
+            scope.advance()
+        } else {
+            approach(
+                loc.coords,
+                loc.width,
+                loc.length,
+                loc.angleId,
+                loc.shapeId,
+                loc.forceApproachFlags,
+            )
+        }
         beginAction()
         with(scope) {
             when (slot) {

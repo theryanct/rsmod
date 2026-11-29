@@ -101,7 +101,8 @@ sealed class PlaythroughStep {
 
     /**
      * Clicks the loc op labelled [op] (`"A|B"` tries each label) on the [loc] found within [radius]
-     * tiles of [near].
+     * tiles of [near]. With [from], the player stands on that tile instead of the first free tile
+     * next to the loc (for a wall whose side matters, e.g. a gate locked from one side only).
      */
     class LocOp(
         val loc: String,
@@ -110,6 +111,7 @@ sealed class PlaythroughStep {
         val radius: Int,
         val options: List<String>,
         val expectDialogue: Boolean,
+        val from: CoordGrid? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc"
@@ -379,8 +381,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         radius: Int = DEFAULT_LOC_RADIUS,
         expectDialogue: Boolean = false,
+        from: CoordGrid? = null,
     ) {
-        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue)
+        steps += PlaythroughStep.LocOp(loc, op, near, radius, options, expectDialogue, from)
     }
 
     fun useOnNpc(
