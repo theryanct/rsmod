@@ -744,7 +744,11 @@ private class PyramidRun(
             canMove("block push")
         }
 
-    fun groundStepsEntry() = traced { groundSteps() }
+    fun groundStepsEntry() = traced {
+        // The pyramid needs 30 Agility (the steps answered "You need an Agility level of 30").
+        with(scope) { player.stats[stats.agility] = 99 }
+        groundSteps()
+    }
 
     /**
      * Starts on level 1 at the ground steps' landing (3354,2833,1), with the hazard tick the steps
