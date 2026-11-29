@@ -92,18 +92,20 @@ class QuestSpawnChecksTest {
     private data class Spawn(val npc: String, val coords: CoordGrid, val file: String)
 
     private fun questSpawns(): List<Spawn> =
-        File(QUEST_RES)
+        File(repoRoot, QUEST_RES)
             .walkTopDown()
             .filter { it.isFile && it.name.startsWith("npcs") && it.extension == "toml" }
             .flatMap(::parse)
             .toList()
+            .also { check(it.isNotEmpty()) { "No spawns read under $repoRoot" } }
 
     private fun worldSpawns(): List<Spawn> =
-        File(WORLD_RES)
+        File(repoRoot, WORLD_RES)
             .walkTopDown()
             .filter { it.isFile && it.extension == "toml" }
             .flatMap(::parse)
             .toList()
+            .also { check(it.isNotEmpty()) { "No spawns read under $repoRoot" } }
 
     private fun parse(file: File): List<Spawn> {
         val out = ArrayList<Spawn>()
@@ -127,8 +129,14 @@ class QuestSpawnChecksTest {
 
         const val BLOCKED = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
 
-        const val QUEST_RES = "src/main/resources/org/rsmod/content/quests"
-        const val WORLD_RES = "../areas/misc/world-spawns/src/main/resources"
+        const val QUEST_RES = "content/quests/src/main/resources/org/rsmod/content/quests"
+        const val WORLD_RES = "content/areas/misc/world-spawns/src/main/resources"
+
+        /** The checkout root (the test's working dir is the module dir or the root). */
+        val repoRoot: File =
+            generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                .firstOrNull { File(it, QUEST_RES).isDirectory }
+                ?: error("No $QUEST_RES above ${System.getProperty("user.dir")}")
 
         val NPC = Regex("""^npc\s*=\s*'([^']+)'""")
         val COORDS = Regex("""^coords\s*=\s*'(\d+)_(\d+)_(\d+)_(\d+)_(\d+)'""")
