@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -8,4 +9,6 @@ dependencies {
     implementation(projects.content.skills.runecraft)
     implementation(projects.content.skills.mining)
     implementation(projects.content.quests)
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.player)
 }
