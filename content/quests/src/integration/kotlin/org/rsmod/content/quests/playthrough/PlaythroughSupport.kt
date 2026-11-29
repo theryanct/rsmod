@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import com.google.inject.Guice
 import jakarta.inject.Inject
 import java.lang.reflect.Modifier
+import org.rsmod.api.net.rsprot.handlers.If3ButtonHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.interact.LocInteractions
@@ -27,13 +28,15 @@ import org.rsmod.server.shared.module.SymbolModule
 /**
  * What the runner needs from the test scope's injector (so it shares the scope's event bus,
  * registries and type lists). Everything here is a real engine/api class: dialogue resumes go
- * through the real [ResumePauseButtonHandler], use-item ops through the real [NpcTInteractions] /
- * [LocTInteractions] / [HeldUInteractions].
+ * through the real [ResumePauseButtonHandler], interface clicks through the real
+ * [If3ButtonHandler], use-item ops through the real [NpcTInteractions] / [LocTInteractions] /
+ * [HeldUInteractions].
  */
 class PlaythroughDeps
 @Inject
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
+    val if3Button: If3ButtonHandler,
     val npcInteractions: NpcInteractions,
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,

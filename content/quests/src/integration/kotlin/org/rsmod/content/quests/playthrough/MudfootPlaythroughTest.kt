@@ -1,0 +1,103 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure
+import org.rsmod.content.quests.mudfoot.MudfootsBigAdventure.Companion.MUDFOOT
+
+/**
+ * Mudfoot's Big Adventure, one step per OSRS Wiki Quick guide step: Captain Harlan (Lumbridge
+ * general store), Mudfoot at each of his spots (multinpc bases on `mba_mudfoot_vis`) and the three
+ * outlaws ("Confront"). The fights themselves are combat, which isn't under test: each outlaw the
+ * quest spawns is "killed" by publishing its kill event (`npcKilled`).
+ *
+ * The confrontations open no dialogue: their transcript sections only hold weapon conditions the
+ * quest doesn't answer (it ignores the player's weapon), so they run silently.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class MudfootPlaythroughTest {
+    @Test
+    fun GameTestState.`mudfoots big adventure playthrough`() =
+        runPlaythrough(
+            playthrough(MUDFOOT, MudfootsBigAdventure::class) {
+                toAllBeaten()
+                // Quick guide 7: back to Harlan with Mudfoot.
+                talk("captain_harlan", options = listOf(DEALT_WITH))
+                expectComplete()
+                expectCarrying("mba_lamp", 4)
+                expectCarrying("coins", 500)
+            }
+        )
+
+    /** Interruption: closing at Harlan's bounty boxes grants nothing; talking again pays once. */
+    @Test
+    fun GameTestState.`mudfoots big adventure close the bounty then talk again`() =
+        runPlaythrough(
+            playthrough(MUDFOOT, MudfootsBigAdventure::class) {
+                toAllBeaten()
+                talk("captain_harlan", options = listOf(DEALT_WITH), closeAt = CloseAt.Box)
+                expectNotCarrying("mba_lamp")
+                talk("captain_harlan", options = listOf(DEALT_WITH))
+                expectComplete()
+                expectCarrying("mba_lamp", 4)
+                expectCarrying("coins", 500)
+            }
+        )
+
+    /** Quick guide 1-6: Harlan's bounty, Mudfoot, the store, the windmill, woods and graveyard. */
+    private fun PlaythroughBuilder.toAllBeaten() {
+        // Quick guide 1: Captain Harlan.
+        talk(
+            "captain_harlan",
+            at = HARLAN,
+            options = listOf("Do you need help with anything?", "Yes."),
+        )
+        expectState(MudfootsBigAdventure.STARTED)
+        // Quick guide 2: Mudfoot, in the ruined building south of the cow field.
+        talk("mba_mudfoot_ruined_building", at = MUDFOOT_HOUSE)
+        expectState(MudfootsBigAdventure.FOLLOWING)
+        // Quick guide 3: the outlaw at the general store.
+        npcOp(
+            "mba_outlaw_ranged_general_store",
+            "Confront",
+            at = STORE_OUTLAW,
+            options = listOf("Thanks. I'd best get going."),
+        )
+        expectState(MudfootsBigAdventure.CONFRONTED)
+        // Quick guide 4: Mudfoot at the windmill starts the ranger's fight.
+        npcOp("mba_mudfoot_windmill", "Talk-to", at = MUDFOOT_WINDMILL, expectDialogue = false)
+        npcKilled("mba_outlaw_ranged_combat", at = WINDMILL_OUTLAW)
+        expectState(MudfootsBigAdventure.RANGER_BEATEN)
+        // Quick guide 5: Mudfoot in the woods, then the mage.
+        talk("mba_mudfoot_woods", at = MUDFOOT_WOODS, options = listOf("Where to, Mudfoot?"))
+        npcOp("mba_outlaw_magic_woods", "Confront", at = WOODS_OUTLAW, expectDialogue = false)
+        npcKilled("mba_outlaw_magic_combat", at = WOODS_OUTLAW)
+        expectState(MudfootsBigAdventure.MAGE_BEATEN)
+        // Quick guide 6: the armoured warrior in the graveyard.
+        npcOp(
+            "mba_outlaw_melee_graveyard",
+            "Confront",
+            at = GRAVEYARD_OUTLAW,
+            expectDialogue = false,
+        )
+        npcKilled("mba_outlaw_melee_combat", at = GRAVEYARD_OUTLAW)
+        expectState(MudfootsBigAdventure.BEATEN_ALL)
+        expectNotCarrying("mba_lamp")
+    }
+
+    private companion object {
+        const val DEALT_WITH = "All of those thieves have been dealt with."
+        val HARLAN = coords("0_50_50_18_38")
+        val MUDFOOT_HOUSE = coords("0_50_50_47_51")
+        val STORE_OUTLAW = coords("0_50_50_12_45")
+        val MUDFOOT_WINDMILL = coords("0_49_51_38_31")
+        val WINDMILL_OUTLAW = coords("0_49_51_38_36")
+        val MUDFOOT_WOODS = coords("0_49_50_42_50")
+        val WOODS_OUTLAW = coords("0_49_50_44_48")
+        val GRAVEYARD_OUTLAW = coords("0_50_49_43_12")
+    }
+}

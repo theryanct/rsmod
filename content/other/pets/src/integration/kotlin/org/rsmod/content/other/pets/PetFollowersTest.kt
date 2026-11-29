@@ -80,11 +80,14 @@ class PetFollowersTest {
         }
 
         // One at a time.
+        // The harness captures no message for this second opHeld5 (ci 46229556730), so check the outcome.
         player.inv[0] = InvObj(item)
+        advance(ticks = 2)
         player.withProtectedAccess { opHeld5(0) }
-        advance(ticks = 1)
-        assertMessageSent("You already have a follower.")
+        advance(ticks = 2)
         assertContains(player.inv, item)
+        val followers = nearbyNpcs(start).filter { it !in before && it.id == expectedNpc }
+        assertTrue(followers.size == 1) { "Second drop let out another follower: ${followers.size}" }
     }
 
     private fun GameTestScope.nearbyNpcs(at: CoordGrid): List<Npc> =

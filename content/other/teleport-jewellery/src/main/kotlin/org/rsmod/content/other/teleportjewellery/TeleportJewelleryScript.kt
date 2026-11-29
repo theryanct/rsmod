@@ -104,11 +104,14 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         // Esc closes the menu anyway: only add a way out when it doesn't push a page break.
         if (choices.size < MENU_PAGE) choices += "Nothing." to null
         val picked = pick(choices, "Where would you like to teleport to?")
+        // Close the menu before the teleport's delay (see MinigameTeleportScript.pickAndCast).
+        ifClose()
         if (picked === SLAYER_MASTERS) {
             val masters = ArrayList<Pair<String, Any?>>()
             JewelleryData.masters.mapTo(masters) { it.label to it }
             if (masters.size < MENU_PAGE) masters += "Nothing." to null
             val master = pick(masters, "Which Slayer master?") as? JewelleryDest ?: return
+            ifClose()
             teleport(item, master, worn)
             return
         }

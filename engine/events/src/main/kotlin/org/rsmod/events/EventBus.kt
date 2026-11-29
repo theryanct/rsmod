@@ -14,6 +14,27 @@ public class EventBus(
     }
 
     /**
+     * Like [publish], but a throwing subscriber does not stop the others: each failure is passed
+     * to [onError] (subscriber class name, throwable). For must-complete events such as logout.
+     */
+    public inline fun <T : UnboundEvent> publishIsolated(
+        event: T,
+        onError: (String, Throwable) -> Unit,
+    ): Boolean {
+        val actions = unbound[event::class.java] ?: return false
+        for (action in actions) {
+            try {
+                action(event)
+            } catch (t: Exception) {
+                onError(action.javaClass.name, t)
+            } catch (t: NotImplementedError) {
+                onError(action.javaClass.name, t)
+            }
+        }
+        return true
+    }
+
+    /**
      * Like [publish], but reports each subscriber's wall time to [timing] (subscriber class name,
      * nanos). For diagnosing slow one-off events such as logins; not for per-tick events.
      */
