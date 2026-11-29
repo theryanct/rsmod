@@ -199,7 +199,7 @@ constructor(
     private suspend fun ProtectedAccess.dunstanAfter(npc: Npc) {
         if (!player.isQuestComplete(TROLL_STRONGHOLD) || carries(TsObjs.law_talisman)) {
             startDialogue(npc) {
-                // Authored (checker): verbatim Wiki, Transcript:Dunstan standard dialogue
+                // wiki: Transcript:Dunstan standard dialogue
                 chatNpc(happy, "Well, if it isn't our very own sledder! What can I do for you today?")
             }
             return

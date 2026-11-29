@@ -195,7 +195,7 @@ constructor(
     private suspend fun ProtectedAccess.talkElkoy(npc: Npc) {
         if (state == 0) {
             startDialogue(npc) {
-                // Authored (checker): verbatim Wiki, Transcript:Elkoy standard dialogue
+                // wiki: Transcript:Elkoy standard dialogue
                 chatNpc(neutral, "Hello, welcome to our maze. I'm Elkoy the tree gnome.")
             }
             return

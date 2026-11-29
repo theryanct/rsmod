@@ -181,7 +181,7 @@ constructor(
                 else -> null
             }
         if (section == null) {
-            // Authored (checker): verbatim Wiki, Transcript:Redbeard Frank standard greeting
+            // wiki: Transcript:Redbeard Frank standard greeting
             startDialogue(npc) { chatNpc(happy, "Arr, Matey!") }
             return
         }
@@ -439,7 +439,7 @@ constructor(
     private suspend fun ProtectedAccess.talkSeaman(npc: Npc) {
         var go = false
         startDialogue(npc) {
-            // Authored (checker): verbatim Wiki, Transcript:Seaman Lorris standard dialogue
+            // wiki: Transcript:Seaman Lorris standard dialogue
             chatNpc(
                 neutral,
                 "Hello there. Do you want to go on a trip to Karamja? We can take you to Musa " +

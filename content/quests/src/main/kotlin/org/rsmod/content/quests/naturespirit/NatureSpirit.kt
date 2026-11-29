@@ -267,9 +267,8 @@ constructor(
                     true,
                     "Stay out",
                     false,
-                    title =
-                        "Warning! Mort Myre is a dangerous ghast-infested swamp. Do not enter if " +
-                            "you value your life.",
+                    // Shortened: the full Wiki warning overflows the chatbox menu title.
+                    title = "Warning! Mort Myre is a dangerous ghast-infested swamp.",
                 )
             if (!enter) return
         } else {
