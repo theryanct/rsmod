@@ -9,7 +9,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
-import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.forsakentower.ForsakenTower.Companion.THE_FORSAKEN_TOWER
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Player
@@ -63,24 +63,6 @@ internal object TftSub {
     const val ALL_DISKS = 15
     const val PYLON_SOLVED = 16
 }
-
-public val THE_FORSAKEN_TOWER: QuestDef =
-    QuestDef(
-        name = "The Forsaken Tower",
-        varbit = { TftVarBits.quest },
-        complete = TftStage.COMPLETE,
-        questPoints = 1,
-        rewards =
-            listOf(
-                "500 Mining XP",
-                "500 Smithing XP",
-                "6,000 Coins",
-                "Free use of the Lovakengj Minecart Network",
-                "A page for Kharedst's memoirs",
-            ),
-        scrollObj = { TftObjs.hammer },
-        listRow = "quest_forsakentower",
-    )
 
 internal val Player.tftStage: Int
     get() = questState(THE_FORSAKEN_TOWER)

@@ -8,7 +8,7 @@ import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT
 import org.rsmod.content.quests.forsakentower.ForsakenTower
 import org.rsmod.content.quests.forsakentower.ForsakenTowerPuzzles
 import org.rsmod.content.quests.forsakentower.TftGrid
-import org.rsmod.content.quests.forsakentower.THE_FORSAKEN_TOWER
+import org.rsmod.content.quests.forsakentower.ForsakenTower.Companion.THE_FORSAKEN_TOWER
 import org.rsmod.map.CoordGrid
 
 /**

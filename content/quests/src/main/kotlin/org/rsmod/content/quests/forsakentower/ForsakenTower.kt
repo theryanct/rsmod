@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.framework.JournalStages
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -335,17 +336,35 @@ constructor(
         }
     }
 
-    private companion object {
-        const val REWARD_XP = 500.0
-        const val REWARD_COINS = 6_000
-        const val WINTERTODT_FIREMAKING = 50
-        const val REWARD_LINE = "Well here you go, have this then."
-        const val SENT_TO_HELP = "I've been sent to help you."
-        const val QUEST_TALK = "Let's talk about my quest."
-        const val WINTERTODT = "Tell me about the Wintertodt."
-        const val DOORS = "Tell me about the Doors of Dinh."
-        const val YOURSELF = "Tell me about yourself."
-        const val GOODBYE = "Goodbye."
+    public companion object {
+        public val THE_FORSAKEN_TOWER: QuestDef =
+            QuestDef(
+                name = "The Forsaken Tower",
+                varbit = { TftVarBits.quest },
+                complete = TftStage.COMPLETE,
+                questPoints = 1,
+                rewards =
+                    listOf(
+                        "500 Mining XP",
+                        "500 Smithing XP",
+                        "6,000 Coins",
+                        "Free use of the Lovakengj Minecart Network",
+                        "A page for Kharedst's memoirs",
+                    ),
+                scrollObj = { TftObjs.hammer },
+                listRow = "quest_forsakentower",
+            )
+
+        private const val REWARD_XP = 500.0
+        private const val REWARD_COINS = 6_000
+        private const val WINTERTODT_FIREMAKING = 50
+        private const val REWARD_LINE = "Well here you go, have this then."
+        private const val SENT_TO_HELP = "I've been sent to help you."
+        private const val QUEST_TALK = "Let's talk about my quest."
+        private const val WINTERTODT = "Tell me about the Wintertodt."
+        private const val DOORS = "Tell me about the Doors of Dinh."
+        private const val YOURSELF = "Tell me about yourself."
+        private const val GOODBYE = "Goodbye."
     }
 }
 
