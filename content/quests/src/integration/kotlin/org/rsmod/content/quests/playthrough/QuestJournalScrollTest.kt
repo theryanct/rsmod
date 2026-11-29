@@ -21,7 +21,9 @@ import org.rsmod.game.ui.Component
 @Execution(ExecutionMode.SAME_THREAD)
 class QuestJournalScrollTest {
     @Test
-    fun GameTestState.`opening a journal sizes its scroll layer`() =
+    fun GameTestState.`opening a journal sizes its scroll layer`() {
+        // QuestTalk registrations are static: clear other tests' ones (as runPlaythrough does).
+        resetQuestTalk()
         runInjectedGameTest(
             PlaythroughDeps::class,
             null,
@@ -37,6 +39,7 @@ class QuestJournalScrollTest {
             assertTrue(sizes.isNotEmpty(), "quest_journal_size (cs2 $JOURNAL_SIZE) was not sent")
             assertEquals(6, sizes.last().values.size, "quest_journal_size takes 6 int args")
         }
+    }
 
     private companion object {
         const val JOURNAL_SIZE = 6923
