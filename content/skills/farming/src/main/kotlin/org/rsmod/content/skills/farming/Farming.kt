@@ -52,6 +52,7 @@ import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -72,6 +73,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   (axe + Woodcutting level) until it becomes a stump, which regrows; a spade clears it.
  * - Compost bins: fill with 15 compostables, close, wait for it to rot, open, take buckets.
  * - Tool leprechauns note produce, and store tools, a watering can, buckets and compost.
+ * - Barbarian Training (Otto, content/quests barbariantraining): once taught, seeds plant without a
+ *   dibber (`brut_farming_planting`; the first success completes the lesson) and a sapling's empty
+ *   pot is smashed (`brut_farming_smashing`; afterwards while `brut_smash_pots_automatically`).
  *
  * Not yet: disease/death, weed regrowth, supercompost, higher tiers. Saplings: [Seedlings].
  */
@@ -468,7 +472,10 @@ constructor(
         }
         val sapling = crop.kind in FarmingData.saplingKinds
         val tool = if (sapling) FarmingObjs.spade else FarmingObjs.dibber
-        if (!player.hasTool(tool)) {
+        val planting = player.vars[FarmingBarbarianVarBits.planting]
+        // Barbarian Training: seeds go in barehanded once Otto has taught it.
+        val barehanded = !sapling && !player.hasTool(tool) && planting >= BARBARIAN_TAUGHT
+        if (!barehanded && !player.hasTool(tool)) {
             val name = if (sapling) "spade" else "seed dibber"
             mes("You need a $name to plant that.")
             return
@@ -479,8 +486,18 @@ constructor(
             return
         }
         invDel(inv, seed, crop.seedsPer)
+        if (barehanded && planting == BARBARIAN_TAUGHT && barehandedFails()) {
+            anim(FarmingSeqs.dibbing)
+            mes("You push too hard and crush the seed into the soil.") // Authored (not Wiki)
+            return
+        }
+        val smashed = sapling && smashesPots()
         if (sapling) {
-            invAdd(inv, FarmingObjs.plantpot)
+            if (smashed) {
+                mes("You smash the empty plant pot into dust.") // Authored (not Wiki)
+            } else {
+                invAdd(inv, FarmingObjs.plantpot)
+            }
             anim(FarmingSeqs.dig)
         } else {
             anim(FarmingSeqs.dibbing)
@@ -506,6 +523,36 @@ constructor(
                 else -> "a ${crop.key} seed"
             }
         mes("You plant $seeds in the ${patch.kind.noun}.")
+        if (barehanded && planting == BARBARIAN_TAUGHT) advanceBarbarian(FarmingBarbarianVarBits.planting)
+        if (smashed && player.vars[FarmingBarbarianVarBits.smashing] == BARBARIAN_TAUGHT) {
+            advanceBarbarian(FarmingBarbarianVarBits.smashing)
+        }
+    }
+
+    /**
+     * Barbarian planting while still learning: half the attempts crush the seed (authored rate, not
+     * Wiki), and the third attempt after two failures always takes (`brut_dibber_failed_attempts`).
+     */
+    private fun ProtectedAccess.barehandedFails(): Boolean {
+        val failed = player.vars[FarmingBarbarianVarBits.dibber_failed]
+        if (failed >= BARBARIAN_MAX_FAILS || random.of(0, 1) == 1) return false
+        VarPlayerIntMapSetter.set(player, FarmingBarbarianVarBits.dibber_failed, failed + 1)
+        return true
+    }
+
+    /** Barbarian pot smashing: during the lesson, then while the player's toggle is on. */
+    private fun ProtectedAccess.smashesPots(): Boolean {
+        val smashing = player.vars[FarmingBarbarianVarBits.smashing]
+        return when {
+            smashing == 0 -> false
+            smashing < BARBARIAN_REPORTED -> true
+            else -> player.vars[FarmingBarbarianVarBits.smash_automatically] == 1
+        }
+    }
+
+    private fun ProtectedAccess.advanceBarbarian(varbit: VarBitType) {
+        VarPlayerIntMapSetter.set(player, varbit, BARBARIAN_DONE)
+        mes("You feel you have learned more of barbarian ways. Otto might wish to talk to you more.")
     }
 
     /** Wiki "Plant pot": an empty pot used on a weeded, empty patch with a gardening trowel. */
@@ -1151,6 +1198,12 @@ constructor(
     }
 
     private companion object {
+        /** Barbarian Training lesson states (cache varbits, content/quests barbariantraining). */
+        const val BARBARIAN_TAUGHT = 1
+        const val BARBARIAN_DONE = 2
+        const val BARBARIAN_REPORTED = 3
+        const val BARBARIAN_MAX_FAILS = 2
+
         val PATCH_OPS =
             setOf(
                 "rake",

@@ -67,7 +67,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Exit portals return to the ruins; the talisman's "Locate" points at its ruins.
  * - Rune essence mine: Aubury teleports there (Talk-to option, or "Teleport" on his 3-op variant);
  *   the essence rocks are mined until the inventory is full (pure essence at 30 Mining), and the
- *   mine's portals return to his shop. The Rune Mysteries requirement is ignored.
+ *   mine's portals return to his shop. The other teleporters are in [EssenceMine]; the Rune
+ *   Mysteries requirement is the QuestGates toggle.
  */
 class Runecraft
 @Inject
@@ -291,10 +292,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.teleportToMine(npc: Npc) {
-        if (!passesQuestGate()) return
-        npc.say("Senventior Disthine Molenko!")
-        delay(2)
-        telejump(RunecraftData.essenceMine)
+        teleportToEssenceMine(npc, EssenceSpot.Aubury)
     }
 
     private fun ProtectedAccess.mineEssence(rock: BoundLocInfo) {

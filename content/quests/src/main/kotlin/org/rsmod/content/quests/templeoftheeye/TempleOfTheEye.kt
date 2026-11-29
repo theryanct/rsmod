@@ -17,13 +17,13 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -49,7 +49,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   5,000 Runecraft xp, a medium pouch.
  *
  * Simplified: the runic energies may be touched in any order, the Abyss teleport lands beside the
- * Dark Mage, the tutorial has no mechanics, and Enter the Abyss is read as Rune Mysteries.
+ * Dark Mage and the tutorial has no mechanics. Starting needs 10 Runecraft and Enter the Abyss.
  */
 class TempleOfTheEye
 @Inject
@@ -161,9 +161,7 @@ constructor(
                     "If the player already has the incantation:" to { carries(TeObjs.incantation) },
                     "If the player doesn't have the incantation:" to { !carries(TeObjs.incantation) },
                     "If the player does not have 10 Runecraft:" to { statBase(stats.runecrafting) < 10 },
-                    "If the player has not completed Enter the Abyss:" to {
-                        !player.isQuestComplete(RUNE_MYSTERIES)
-                    },
+                    "If the player has not completed Enter the Abyss:" to { !EnterTheAbyss.isComplete(player) },
                     "If the player has completed One Small Favour:" to { false },
                     "If the player has not completed One Small Favour:" to { true },
                     "If the player did not ask \"Who are you?\":" to { true },
@@ -186,7 +184,7 @@ constructor(
                 var start = false
                 val hooks = invHooks(options = mapOf("Yes." to { start = true }))
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
-                val eligible = statBase(stats.runecrafting) >= 10 && player.isQuestComplete(RUNE_MYSTERIES)
+                val eligible = statBase(stats.runecrafting) >= 10 && EnterTheAbyss.isComplete(player)
                 if (start && eligible) {
                     setState(AMULET)
                     give(TeObjs.amulet)
@@ -215,8 +213,10 @@ constructor(
                     var teleport = false
                     invDel(inv, TeObjs.tea)
                     val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
-                    runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
-                    setState(ABYSS)
+                    // The tea is handed over above: a closed chat still saves the state.
+                    commitOnClose({ setState(ABYSS) }) {
+                        runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
+                    }
                     if (teleport) telejump(ABYSS_ARRIVAL)
                 } else {
                     runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again", invHooks())
@@ -286,10 +286,14 @@ constructor(
     private suspend fun ProtectedAccess.talkSedridor(npc: Npc) {
         when {
             state == TOWER && carries(TeObjs.incantation) -> {
+                var gave = false
                 val hooks = SimpleQuestHooks(
-                    boxes = mapOf("You give the incantation to Sedridor." to { invDel(inv, TeObjs.incantation); false })
+                    boxes = mapOf("You give the incantation to Sedridor." to { invDel(inv, TeObjs.incantation); gave = true; false })
                 )
-                runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
+                // Saved with the incantation (a closed chat lost it, not the state).
+                commitOnClose({ if (gave) setState(SEDRIDOR) }) {
+                    runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
+                }
                 setState(SEDRIDOR)
             }
             state == TOWER -> runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", invHooks())

@@ -423,6 +423,7 @@
 1	line	Svidi	What, you broke our stone in two?
 1	line	Svidi	You'd better have the permission of Hamal to do this, outerlander.
 1	line	Player	Uhm... of course I do.
+1	action	end
 0	section	Talking to Brundt the Chieftain after obtaining half a rock
 1	option	Ask about the mountain camp.
 2	line	Player	I've brought you back your rock!
@@ -817,10 +818,13 @@
 0	section	Talking to Hamal after quest completion
 1	cond	If The Fremennik Trials has been completed:
 2	line	Hamal the Chieftain	You are a most unusual outerlander. The council of Rellekka was wise to make you an honourary Fremennik.
+2	action	continues
 1	cond	If The Fremennik Trials has been completed and the requirements are met:
 2	line	Hamal the Chieftain	You are a most unusual outerlander. Perhaps you should seek to become an honourary Fremennik, in Rellekka.
+2	action	continues
 1	cond	If The Fremennik Trials hasn't been completed the requirements are met:
 2	line	Hamal the Chieftain	You are a most unusual outerlander. I'm sure that you will be able to complete your Fremennik trials some time.
+2	action	continues
 1	line	Hamal the Chieftain	You have my thanks, in any case.
 1	line	Player	So what are you all going to do now? Are you finally going to move to another location?
 1	line	Hamal the Chieftain	No, I've decided to set up a permanent camp here.

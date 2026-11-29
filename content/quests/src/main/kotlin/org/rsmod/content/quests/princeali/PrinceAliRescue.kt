@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -128,18 +129,21 @@ constructor(
     private suspend fun ProtectedAccess.talkOsman(npc: Npc) {
         val imprint = PrinceObjs.key_print
         val bar = PrinceObjs.bronze_bar
+        val before = state
+        val hadImprint = carries(imprint)
+        val hadBar = carries(bar)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
                         "If the player has the key imprint but no bronze bar:" to {
-                            state < KEY_MADE && carries(imprint) && !carries(bar)
+                            before < KEY_MADE && hadImprint && !hadBar
                         },
                         "If the player has the key imprint and a bronze bar:" to {
-                            state < KEY_MADE && carries(imprint) && carries(bar)
+                            before < KEY_MADE && hadImprint && hadBar
                         },
                         "If the player has not acquired the key imprint:" to {
-                            state >= KEY_MADE || !carries(imprint)
+                            before >= KEY_MADE || !hadImprint
                         },
                     ),
                 boxes =
@@ -169,7 +173,6 @@ constructor(
 
     private suspend fun ProtectedAccess.talkLeela(npc: Npc) {
         val coins = PrinceObjs.coins
-        var replaced = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -189,7 +192,8 @@ constructor(
                     mapOf(
                         "Leela gives you a key." to {
                             invDel(inv, coins, KEY_PRICE)
-                            replaced = true
+                            // Given here, not after the chat: closing at this box kept the fee only.
+                            invAddOrDrop(objRepo, PrinceObjs.key)
                             false
                         },
                     ),
@@ -219,9 +223,6 @@ constructor(
                 setFlag(MET_LEELA)
             }
             else -> runQuestSection(npc, dialogue, "Talking to Leela again", hooks)
-        }
-        if (replaced) {
-            invAddOrDrop(objRepo, PrinceObjs.key)
         }
     }
 
@@ -388,9 +389,13 @@ constructor(
                         },
                     ),
             )
-        runQuestSection(npc, dialogue, "Talking to Joe (2)", hooks)
-        if (drunk) {
-            setState(JOE_DRUNK)
+        // Saved with the last beers (a closed chat lost them, not the state).
+        commitOnClose({
+            if (drunk) {
+                setState(JOE_DRUNK)
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Talking to Joe (2)", hooks)
         }
     }
 

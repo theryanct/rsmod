@@ -437,8 +437,10 @@ constructor(
             opal != null -> {
                 invDel(inv, opal)
                 setDigBit(B_OPAL_GIVEN)
-                section(npc, "Giving the student the opal")
+                // Before her chat: closing it left the opal given but stage 6 unset, and her
+                // re-talk ("again (4)") never checks it.
                 checkReadyForThird()
+                section(npc, "Giving the student the opal")
             }
             else -> section(npc, "Returning without an opal")
         }

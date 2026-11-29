@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -532,8 +533,8 @@ constructor(
         invDel(inv, GtObjs.twigs[twig])
         setFlag(pillar)
         if ((0 until GtObjs.twigs.size).all { hasFlag(it) }) {
-            runQuestSection(null, dialogue, "Using the correct combination")
-            setState(TRAPDOOR)
+            // Every twig is placed: a closed chat still opens the trapdoor (the pillars refused more).
+            commitOnClose({ setState(TRAPDOOR) }) { runQuestSection(null, dialogue, "Using the correct combination") }
         } else {
             mes("You place the twig in the pillar.")
         }

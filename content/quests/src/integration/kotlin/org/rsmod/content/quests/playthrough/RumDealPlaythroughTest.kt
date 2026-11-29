@@ -37,6 +37,8 @@ class RumDealPlaythroughTest {
                     at = PETE,
                     options =
                         listOf("Yes!", "Of course, I fear no demon!", "Nonsense! Keep the money!"),
+                    // A chat closed after the knock-out: you wake by Captain Braindeath.
+                    resumeNpc = "deal_captian_braindeath" to BRAINDEATH,
                 )
                 expectState(2)
                 expectCarrying("deal_blindweed_seed")

@@ -187,7 +187,9 @@ class PvNMeleeAccuracyTest {
                     .withAttackType(MeleeAttackType.Crush)
                     .withAttackStyle(MeleeAttackStyle.Accurate)
                     .withNpcTarget(test_npcs.man),
-                Matchup(expectedAccuracy = 46.57)
+                // 47.93 since the Ghrazi rapier stab bonus went +94 -> +100 (Wiki, rev 243 cache);
+                // was 46.57.
+                Matchup(expectedAccuracy = 47.93)
                     .withAttackType(MeleeAttackType.Stab)
                     .withAttackStyle(MeleeAttackStyle.Accurate)
                     .withHelm(objs.torva_full_helm)

@@ -748,6 +748,7 @@
 2	line	Player	I'll be back later.
 2	action	end
 0	section	Talking to Karam inside the town
+1	box	He seems too busy to talk.
 1	action	end
 0	section	Talking to Garkor
 1	line	Player	Hello?

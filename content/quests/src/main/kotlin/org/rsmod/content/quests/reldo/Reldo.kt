@@ -33,6 +33,8 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
         for (reldo in ReldoNpcs.variants) {
             with(QuestTalk) { default(npcTypes, reldo) { talk(it) } }
         }
+        // The world spawns the op-less multinpc base: its clicks arrive on the base id.
+        with(QuestTalk) { forwardBase(npcTypes, ReldoNpcs.base, ReldoNpcs.variants.first()) }
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {
@@ -133,4 +135,5 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
 internal object ReldoNpcs : NpcReferences() {
     /** Children of the `reldo` multinpc (the base has no ops). */
     val variants = listOf(find("reldo_normal"), find("reldo_withbook"))
+    val base = find("reldo")
 }

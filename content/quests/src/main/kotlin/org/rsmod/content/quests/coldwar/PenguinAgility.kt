@@ -252,9 +252,9 @@ constructor(
                 player.setQuestState(COLD_WAR, COURSE_DONE)
             }
             state == DEBRIEFED ->
-                startDialogue(npc) { chatNpc(neutral, "Get going on the course, soldier! Down the steps by the water.") }
+                startDialogue(npc) { chatNpc(neutral, "Get going on the course, soldier! Down the steps by the water.") } // Authored (not Wiki).
             else ->
-                startDialogue(npc) { chatNpc(neutral, "Back to tone up your body, soldier? The course is all yours.") }
+                startDialogue(npc) { chatNpc(neutral, "Back to tone up your body, soldier? The course is all yours.") } // Authored (not Wiki).
         }
     }
 

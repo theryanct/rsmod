@@ -297,7 +297,6 @@ constructor(
         val hasBass = carries(CrabObjs.bass)
         val hasAll = carries(CrabObjs.plank) && carries(CrabObjs.barrel) && carries(CrabObjs.bowstring)
         val fished = player.vars[CrabVarBits.flotsam] >= FLOTSAM_PIECES
-        var given = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -322,14 +321,16 @@ constructor(
                         "You give the instrument to the crab." to
                             {
                                 invDel(inv, CrabObjs.bass)
-                                given = true
+                                // Saved with the hand-in (a closed chat lost the bass, not the state);
+                                // the name picked after this box defaults to "I don't actually know."
+                                if (player.vars[CrabVarBits.bassname] == 0) setVar(CrabVarBits.bassname, NAME_BANJO)
+                                setState(PRACTISING)
                                 false
                             }
                     ),
             )
         runQuestSection(npc, dialogue, "Handing in the instrument", hooks, speakers)
         if (!hasBass && !hasAll && fished) setVar(CrabVarBits.flotsam, 0) // "Yep, there it is!"
-        if (given) setState(PRACTISING)
     }
 
     private suspend fun ProtectedAccess.talkPractising(npc: Npc) {
@@ -571,13 +572,15 @@ constructor(
         spawnBandmate(bandmate)
         val count = recruited()
         when {
+            // Saved before their chat: closing it left the band recruited but the state short
+            // (the next Investigate finds nobody new).
             count == CrabVarBits.recruited.size -> {
-                runQuestSection(null, dialogue, "After finding every crab to join practise")
                 setState(ALL_LEADERS)
+                runQuestSection(null, dialogue, "After finding every crab to join practise")
             }
             count == LEADERS_NEEDED -> {
-                runQuestSection(null, dialogue, "After finding all six leaders to join practise")
                 setState(ENOUGH_LEADERS)
+                runQuestSection(null, dialogue, "After finding all six leaders to join practise")
             }
         }
     }

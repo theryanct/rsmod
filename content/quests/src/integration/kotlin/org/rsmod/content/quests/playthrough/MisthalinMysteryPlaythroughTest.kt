@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -19,7 +18,6 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MisthalinMysteryPlaythroughTest {
-    @Disabled("candle at 0_25_75_41_31 cannot be reached (step 27); world investigating")
     @Test
     fun GameTestState.`misthalin mystery playthrough`() =
         runPlaythrough(
@@ -85,6 +83,7 @@ class MisthalinMysteryPlaythroughTest {
             near = CANDLES,
             radius = 10,
             options = listOf("Say nothing"),
+            side = Side.West,
         )
         expectState(MisthalinMystery.LACEY_DEAD)
         locOp("mistmyst_clue_outside_vis", "Take", near = LACEY, radius = 12)

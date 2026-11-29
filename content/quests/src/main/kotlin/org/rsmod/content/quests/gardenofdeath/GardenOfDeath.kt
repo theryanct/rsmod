@@ -298,7 +298,7 @@ constructor(
         var attempt = false
         startDialogue {
             mesbox(lines.joinToString("<br>"))
-            attempt = choice2("Attempt translation.", true, "Close.", false, title = "Select an option")
+            attempt = choice2("Attempt translation.", true, "Close.", false, title = "Select an option") // Authored (not Wiki): the interface's buttons.
         }
         while (attempt) {
             val input = stringDialog("Enter a possible translation for a word you've found:").trim().lowercase()
@@ -424,7 +424,7 @@ constructor(
                     choices[1].index,
                     choices[2].value.name,
                     choices[2].index,
-                    title = "Where would you like to go?",
+                    title = "Where would you like to go?", // Authored (not Wiki): the Wiki only lists Boaty's stops.
                 )
         }
         val dock = DOCKS.getOrNull(picked) ?: return

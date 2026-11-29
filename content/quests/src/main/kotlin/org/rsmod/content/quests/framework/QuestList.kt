@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework
 import org.rsmod.api.type.refs.dbrow.DbRowReferences
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.barbariantraining.BarbarianTraining.Companion.BARBARIAN_TRAINING
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.BELOW_ICE_MOUNTAIN
@@ -33,6 +34,7 @@ import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
 import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.ENLIGHTENED_JOURNEY
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS_LAMENT
+import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -75,6 +77,7 @@ import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYS
 import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure.Companion.MY_ARMS_BIG_ADVENTURE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.olafsquest.OlafsQuest.Companion.OLAFS_QUEST
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
@@ -134,6 +137,7 @@ public object BuiltQuests {
         listOf(
             A_RUFF_SITUATION,
             ANIMAL_MAGNETISM,
+            BARBARIAN_TRAINING,
             BARCRAWL,
             BEAR_YOUR_SOUL,
             BELOW_ICE_MOUNTAIN,
@@ -164,6 +168,7 @@ public object BuiltQuests {
             ELEMENTAL_WORKSHOP_II,
             ENLIGHTENED_JOURNEY,
             ENAKHRAS_LAMENT,
+            ENTER_THE_ABYSS,
             ERNEST,
             FAIRYTALE_I,
             FAMILY_CREST,
@@ -206,6 +211,7 @@ public object BuiltQuests {
             MY_ARMS_BIG_ADVENTURE,
             NATURE_SPIRIT,
             OBSERVATORY_QUEST,
+            OLAFS_QUEST,
             ONE_SMALL_FAVOUR,
             PANDEMONIUM,
             PIRATES_TREASURE,

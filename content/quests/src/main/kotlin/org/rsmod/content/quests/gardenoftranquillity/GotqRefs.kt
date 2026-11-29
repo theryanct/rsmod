@@ -251,7 +251,7 @@ internal object GotqVarBits : VarBitReferences() {
 }
 
 internal object GotqVarps : VarpReferences() {
-    /** Server varp (65979): the garden's last processed farming growth tick. */
+    /** Server varp (65000, skilling range 65000-65099): the garden's last processed farming growth tick. */
     val growth = find("gotq_growth")
 }
 

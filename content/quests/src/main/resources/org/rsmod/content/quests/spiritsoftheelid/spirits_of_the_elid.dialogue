@@ -214,6 +214,7 @@
 2	line	Tirrie	diplomacy or decorum.
 2	select	Select an Option
 2	option	I come as an emissary from the people of Nardah
+3	action	below
 2	option	Who are you calling little?
 3	line	Player	Who are you calling little?
 3	line	Nirrie	You are little in power compared to us.
@@ -223,24 +224,31 @@
 3	line	Tirrie	Thou shouldst calm down, getting worked up like that will not help thee.
 3	select	Select an Option
 3	option	I come as an emissary from the people of Nardah
+4	action	below
 3	option	Tell me what I need and I'll leave.
 4	line	Player	Tell me what I need and I'll leave.
 4	line	Tirrie	Well maybe we're not that desperate for thee to leave.
 4	select	Select an Option
 4	option	I come as an emissary from the people of Nardah
+5	action	below
 4	option	Look you don't want me to get annoyed.
 5	line	Player	Look you don't want me to get annoyed.
 5	line	Nirrie	That's a shame because thou art annoyed already.
 5	select	Select an Option
 5	option	I come as an emissary from the people of Nardah
+6	action	below
 5	option	Oh yes I'm annoyed, now give them their water.
 6	line	Player	Oh yes I'm annoyed, now give them their water.
 6	line	Nirrie	You know thou art really not skilled at diplomacy.
 6	select	Select an Option
 6	option	I come as an emissary from the people of Nardah
+7	action	below
 6	option	I haven't time for this nonsense.
+7	action	below
 5	option	I haven't time for this nonsense.
+6	action	below
 4	option	I haven't time for this nonsense.
+5	action	below
 3	option	I haven't time for this nonsense.
 4	line	Player	I haven't time for this nonsense.
 4	line	Nirrie	Well we know ye mortals are always in a rush with

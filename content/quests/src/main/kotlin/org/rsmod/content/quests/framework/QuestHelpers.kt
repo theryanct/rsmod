@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -114,6 +115,17 @@ public suspend fun ProtectedAccess.passThroughWall(door: BoundLocInfo) {
 }
 
 /**
+ * Whether [tile] is the east (or north, for an east-west wall) of [door]'s two tiles: "crossed to
+ * the east side" checks must not compare with the wall's own x (it is the east tile itself when
+ * the wall sits on the west edge: Misthalin's damaged wall never played Lacey's scene).
+ */
+public fun isFarSideOf(door: BoundLocInfo, tile: CoordGrid): Boolean {
+    val (a, b) = wallTiles(door)
+    val far = if (a.x != b.x) (if (a.x > b.x) a else b) else (if (a.z > b.z) a else b)
+    return tile == far
+}
+
+/**
  * True when [a] and [b] are on the same side of wall-shaped [door] (from its angle: 0 west edge,
  * 1 north, 2 east, 3 south). Use it instead of comparing a raw x or z with the door's: which axis
  * the wall crosses depends on the angle. Pass a tile known to be on one side (an npc's spawn, a
@@ -171,6 +183,27 @@ public class SimpleQuestHooks(
     override fun takesOver(tag: String): Boolean = tag in actions
 
     override fun rewrite(text: String): String = rewrites(text)
+}
+
+/**
+ * Runs [dialogue] then [commit], and also runs [commit] when the player closes the dialogue
+ * part-way (the script is cancelled at a page): what the dialogue already handed over (a box that
+ * took or gave an item) is saved as it would be in OSRS, where the item and the state change go
+ * together. [commit] must not suspend, and must only write what flags set by hooks that actually
+ * ran (or the player's items) say happened, never an unconditional state change (closing on the
+ * first page would then skip the conversation).
+ */
+public suspend fun ProtectedAccess.commitOnClose(
+    commit: ProtectedAccess.() -> Unit,
+    dialogue: suspend ProtectedAccess.() -> Unit,
+) {
+    try {
+        dialogue()
+    } catch (e: CancellationException) {
+        commit()
+        throw e
+    }
+    commit()
 }
 
 /** Runs one transcript [section] with [npc] (or without an npc for item/loc dialogue). */

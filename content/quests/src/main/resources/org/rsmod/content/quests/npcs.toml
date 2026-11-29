@@ -534,7 +534,8 @@ coords = '0_39_53_23_37'
 npc = 'golrie_waterfall_quest'
 coords = '0_39_149_19_45'
 
-# Sea Slug: Witchaven (Kennith and Kent home from state 11), the fishing platform, Kent's island.
+# Sea Slug: Witchaven (Kennith and Kent home from state 11), the fishing platform (deck L0,
+# Kennith's cabin L1; Bailey is a world spawn), Kent's island.
 [[spawn]]
 npc = 'caroline'
 coords = '0_42_51_28_38'
@@ -552,24 +553,20 @@ npc = 'kent_land'
 coords = '0_42_51_30_37'
 
 [[spawn]]
-npc = 'bailey'
-coords = '1_43_51_12_11'
-
-[[spawn]]
 npc = 'holgartplatform'
-coords = '1_43_51_29_20'
+coords = '0_43_51_29_20'
 
 [[spawn]]
 npc = 'seaslug'
-coords = '1_43_51_23_18'
+coords = '0_43_51_23_18'
 
 [[spawn]]
 npc = 'seaslug'
-coords = '1_43_51_27_14'
+coords = '0_43_51_27_14'
 
 [[spawn]]
 npc = 'kennith'
-coords = '2_43_51_13_22'
+coords = '1_43_51_13_22'
 
 [[spawn]]
 npc = 'holgartoutwater'
@@ -2825,3 +2822,118 @@ coords = '0_55_55_29_43'
 [[spawn]]
 npc = 'ga_sergeant'
 coords = '0_19_57_38_35'
+
+# Olaf's Quest: the Brine Rat Cavern (OSRS Wiki spawn maps). Skeleton fremenniks: level 40 in the
+# main cavern by the picture wall, 50 in the first coastal area, 60 in the second (Wiki: areas 5, 7, 10).
+# The boulder blocking the cave exit (2689,10124) is placed in front of it (position authored).
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40'
+coords = '0_42_158_20_34'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40_b'
+coords = '0_42_158_24_30'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40_c'
+coords = '0_42_158_27_33'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40'
+coords = '0_42_158_35_30'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40_b'
+coords = '0_42_158_39_31'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40_c'
+coords = '0_42_158_41_27'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40'
+coords = '0_42_158_44_29'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl40_b'
+coords = '0_42_158_49_26'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl50'
+coords = '0_42_158_12_53'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60_b'
+coords = '0_42_158_14_48'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl50_c'
+coords = '0_42_158_17_43'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60'
+coords = '0_42_158_19_51'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl50_b'
+coords = '0_42_158_21_56'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60_c'
+coords = '0_42_158_22_46'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl50'
+coords = '0_42_158_27_51'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60_b'
+coords = '0_42_158_29_48'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60'
+coords = '0_42_158_46_53'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60_b'
+coords = '0_42_158_49_44'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60_c'
+coords = '0_42_158_54_42'
+
+[[spawn]]
+npc = 'olaf2_undead_viking_lvl60'
+coords = '0_42_158_58_53'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_14_23'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_16_19'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_17_21'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_19_25'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_20_19'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_22_22'
+
+[[spawn]]
+npc = 'olaf2_brine_rats'
+coords = '0_42_158_24_20'
+
+[[spawn]]
+npc = 'olaf2_cave_boulder'
+coords = '0_42_158_2_12'

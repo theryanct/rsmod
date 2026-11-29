@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
@@ -244,6 +245,7 @@ constructor(
             }
             val last = if (gust) "Trim the sails." else "Talk to Will and Anne."
             val heading =
+                // Authored (not Wiki): stand-in for the sailing controls.
                 choice5(
                     "Head north.", 0, "Head east.", 1, "Head south.", 2, "Head west.", 3, last, 4,
                     title = "Steer the ship",
@@ -323,7 +325,7 @@ constructor(
             runner.run(this, dialogue.section("Talking to Anne or Will after they explain salvaging, or interacting with the helm or sails"))
         }
         while (true) {
-            val deploy = choice2("Deploy the salvaging hook.", true, "Talk to Will and Anne.", false, title = "The wreck")
+            val deploy = choice2("Deploy the salvaging hook.", true, "Talk to Will and Anne.", false, title = "The wreck") // Authored (not Wiki).
             if (!deploy) {
                 runner.run(this, dialogue.section("Talking to Anne or Will after they explain salvaging, or interacting with the helm or sails"))
                 continue
@@ -461,8 +463,8 @@ constructor(
             startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes) }
             return
         }
-        // Authored (not Wiki): Steve before you wash up here.
         startDialogue(npc) {
+            // Authored (not Wiki): Steve before you wash up here.
             chatNpc(happy, "Yo ho ho and a Jolly Roger to you, me hearty! Welcome to the Pandemonium, finest establishment in all the seas!")
         }
     }
@@ -563,8 +565,18 @@ constructor(
             )
         val nodes = dialogue.section("Talking to Junior Jim (2)")
         val split = nodes.indexOfFirst { it is Node.Line && it.text.startsWith("Right, time to sort you out with a cargo hold.") }
-        startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes.take(split + 1)) }
+        // The cup buys the raft even if the chat is closed after the box (it was lost before, with
+        // the state short, so Jim asked for a cup the player no longer had).
+        commitOnClose({ if (traded) buyRaft() }) {
+            startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes.take(split + 1)) }
+        }
         if (!traded) return
+        toShipyard()
+        startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes.drop(split + 1)) }
+    }
+
+    private fun ProtectedAccess.buyRaft() {
+        if (state >= CUP_GIVEN) return
         if (!SailingBoats.grantRaft(player, SailingBoats.PANDEMONIUM_DOCK)) {
             // Authored: a raft from before this quest existed on this server is fitted out instead.
             SailingBoats.moor(player, SailingBoats.PANDEMONIUM_DOCK)
@@ -573,8 +585,6 @@ constructor(
             mes("You now own a raft. It is moored at the Pandemonium.")
         }
         setState(CUP_GIVEN)
-        toShipyard()
-        startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes.drop(split + 1)) }
     }
 
     private suspend fun ProtectedAccess.toShipyard() {
@@ -638,8 +648,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.jimDefault(npc: Npc) {
-        // Authored (not Wiki): Jim after the quest, before he has new vessels in.
         startDialogue(npc) {
+            // Authored (not Wiki): Jim after the quest, before he has new vessels in.
             chatNpc(happy, "Alright, mate! Still sailing that raft? Come back once you've got a bit more know-how and I'll sort you right out.")
         }
     }
@@ -651,10 +661,12 @@ constructor(
 
     private suspend fun ProtectedAccess.recoverBoat(npc: Npc) {
         if (!SailingBoats.ownsBoat(player)) {
+            // Authored (not Wiki): Steve's boat recovery.
             startDialogue(npc) { chatNpc(neutral, "You haven't got a boat to recover, you silly plonker!") }
             return
         }
         SailingBoats.moor(player, SailingBoats.PANDEMONIUM_DOCK)
+        // Authored (not Wiki): Steve's boat recovery.
         startDialogue(npc) { chatNpc(happy, "Right you are, mate. Your boat's moored here at the Pandemonium now.") }
     }
 
@@ -687,8 +699,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.masterDefault(npc: Npc) {
-        // Authored (not Wiki): the port master's general greeting.
         startDialogue(npc) {
+            // Authored (not Wiki): the port master's general greeting.
             chatNpc(neutral, "Hi there. If you're after work, the notice board here has port tasks, and the ledger table is where cargo comes and goes.")
         }
     }

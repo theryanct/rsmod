@@ -260,14 +260,15 @@ constructor(
         }
     }
 
-    /* Foreman fee (Smithing < 60): 2,500 gp per 10 minutes, kept server-side. */
-
-    private val paidUntil = HashMap<Int, Long>()
+    /*
+     * Foreman fee (Smithing < 60): 2,500 gp per 10 minutes of real time. The expiry is saved in
+     * custom varp `bf_foreman_until` (seconds since [FEE_EPOCH_SECONDS]) so paid time survives a
+     * logout or a server restart.
+     */
 
     private fun ProtectedAccess.mayUseFurnace(): Boolean {
         if (player.baseSmithingLvl >= FREE_LEVEL) return true
-        val until = paidUntil[player.uid.packed] ?: 0L
-        return System.currentTimeMillis() < until
+        return nowFeeSeconds() < player.vars[BfVarps.foreman_until]
     }
 
     private suspend fun ProtectedAccess.talkForeman(npc: Npc) {
@@ -291,9 +292,8 @@ constructor(
             return
         }
         invDel(inv, BfObjs.coins, FEE)
-        val now = System.currentTimeMillis()
-        val until = maxOf(now, paidUntil[player.uid.packed] ?: 0L) + FEE_MILLIS
-        paidUntil[player.uid.packed] = until
+        val until = maxOf(nowFeeSeconds(), player.vars[BfVarps.foreman_until]) + FEE_SECONDS
+        VarPlayerIntMapSetter.set(player, BfVarps.foreman_until, until)
         mes("You pay the foreman ${"%,d".format(FEE)} coins. You may use the furnace for ten minutes.")
     }
 
@@ -443,7 +443,12 @@ constructor(
         const val COFFER_PER_TICK = 12
         const val FREE_LEVEL = 60
         const val FEE = 2500
-        const val FEE_MILLIS = 10 * 60 * 1000L
+        const val FEE_SECONDS = 10 * 60
+        /** 2026-01-01T00:00Z: keeps the saved expiry (seconds) well inside an Int. */
+        const val FEE_EPOCH_SECONDS = 1_767_225_600L
+
+        fun nowFeeSeconds(): Int = (System.currentTimeMillis() / 1000L - FEE_EPOCH_SECONDS).toInt()
+
         const val ORE_CAP = 28
         const val STACK_CAP = 254
         const val BAR_CAP = 28
@@ -515,11 +520,14 @@ object BfVarpBuilds : VarpBuilder() {
     init {
         build("bf_coffer")
         for (key in BfData.STORE_KEYS) build("bf_$key")
+        // 65979 (skilling free set): foreman fee expiry, see BlastFurnace.mayUseFurnace.
+        build("bf_foreman_until")
     }
 }
 
 internal object BfVarps : VarpReferences() {
     val coffer = find("bf_coffer")
+    val foreman_until = find("bf_foreman_until")
     val byName: Map<String, VarpType> = BfData.STORE_KEYS.map { "bf_$it" }.associateWith { find(it) }
 }
 
