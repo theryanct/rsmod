@@ -33,6 +33,7 @@ import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.WALL_BUI
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -528,10 +529,11 @@ constructor(
         setElVar(ElVarBits.wall_needs_trimming, 0)
         val loads = elVar(ElVarBits.largewall) + 1
         setElVar(ElVarBits.largewall, loads)
-        elSection(null, "Using chisel on the wall")
-        if (loads >= WALL_LOADS) {
-            elSection(null, "Finishing the wall")
-            setElStage(WALL_BUILT)
+        // The last load builds the wall even if the chat is closed (the chisel then had nothing
+        // left to trim, so the quest stalled).
+        commitOnClose({ if (loads >= WALL_LOADS && elStage == HELPING) setElStage(WALL_BUILT) }) {
+            elSection(null, "Using chisel on the wall")
+            if (loads >= WALL_LOADS) elSection(null, "Finishing the wall")
         }
     }
 

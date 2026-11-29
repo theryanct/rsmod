@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -474,9 +475,13 @@ constructor(
         }
         invDel(inv, EjObjs.willow_branch, BRANCHES)
         setBit(EjVarBits.basket, 1)
-        runQuestSection(null, dialogue, "Making the basket frame", speakers = speakers)
-        setBit(EjVarBits.basket, 2)
-        setState(BASKET)
+        // The 12 branches are gone: the basket is made even if the chat is closed.
+        commitOnClose({
+            setBit(EjVarBits.basket, 2)
+            setState(BASKET)
+        }) {
+            runQuestSection(null, dialogue, "Making the basket frame", speakers = speakers)
+        }
     }
 
     private suspend fun ProtectedAccess.getReady(npc: Npc) {
@@ -520,7 +525,11 @@ constructor(
                 invDel(inv, EjObjs.logs, QUEST_LOGS)
                 flight(Balloons.Station.TAVERLEY, quest = true)
             }
-        if (!landed) return
+        if (!landed) {
+            // The flight was cut short (its chat closed): the logs come back for another go.
+            player.invAddOrDrop(objRepo, EjObjs.logs, QUEST_LOGS)
+            return
+        }
         setBit(EjVarBits.piccard, 1)
         setState(LANDED)
         with(balloons) { arrive(Balloons.Station.TAVERLEY) }

@@ -914,8 +914,9 @@ constructor(
         invDel(inv, CwObjs.feather, FEATHERS)
         give(CwObjs.id_card)
         give(CwObjs.report_fake)
-        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
+        // Saved with the trade, before his last line (a closed chat kept the items, not the state).
         setState(HAVE_ID)
+        startDialogue(npc) { chatNpc(neutral, "Oi, cheers. 'Ers 'ur stuff, now git outta 'ere.") }
     }
 
     private suspend fun ProtectedAccess.avalanche() {
@@ -1047,6 +1048,7 @@ constructor(
     /** The war room: Pescaling Pax's anti-magic catches you; the suit is confiscated. */
     private suspend fun ProtectedAccess.warRoom() {
         val nodes = dialogue.section("Entering the secret room")
+        var caught = false
         val finished =
             cutscenes.play(this, template = null, returnTo = player.coords) {
                 teleport(WAR_ROOM_PLAYER)
@@ -1060,7 +1062,10 @@ constructor(
                         SimpleQuestHooks(
                             actions =
                                 mapOf(
-                                    "(Player is transformed back to human)" to { unsuitPlayer(player) },
+                                    "(Player is transformed back to human)" to {
+                                        unsuitPlayer(player)
+                                        caught = true
+                                    },
                                 )
                         )
                     startDialogue(pax) { QuestDialogueRunner(hooks, paxSpeakers).run(this, nodes) }
@@ -1068,7 +1073,9 @@ constructor(
                 fadeOut()
                 delay(2)
             }
-        if (!finished) return
+        // Caught (out of the suit) is caught, even if the scene's chat was closed after it: the
+        // panel then refused an unsuited player, so the quest stalled.
+        if (!finished && !caught) return
         if (suited) unsuitPlayer(player)
         val suits = invTotal(inv, CwObjs.suit)
         if (suits > 0) invDel(inv, CwObjs.suit, suits)

@@ -318,16 +318,11 @@ constructor(
         player.setSmFlag(FLAG_RAZMIRE_CURED)
         npc.transmog(npcTypes[SmNpcs.razmire], CURE_TICKS)
         val coins = rng.of(186, 197)
+        // Paid with the cure (set above): a chat closed before the box lost the coins for good.
+        invAddOrDrop(objRepo, SmObjs.coins, coins)
         val hooks =
             SmHooks(
                 this,
-                boxes =
-                    mapOf(
-                        "Razmire gives you [186-197] gold coins" to {
-                            invAddOrDrop(objRepo, SmObjs.coins, coins)
-                            false
-                        }
-                    ),
                 rewrites = mapOf("Razmire gives you [186-197] gold coins" to "Razmire gives you $coins gold coins"),
             )
         runHub(npc, SmDialogue.razmire, "Using Serum 208 on him", hooks)
@@ -532,6 +527,8 @@ constructor(
         player.setSmFlag(FLAG_ULSQUIRE_CURED)
         npc.transmog(npcTypes[SmNpcs.ulsquire], CURE_TICKS)
         val coins = rng.of(180, 220)
+        // Paid with the cure (set above): a chat closed before the box lost the coins for good.
+        invAddOrDrop(objRepo, SmObjs.coins, coins)
         val ready = state == BURNED
         val hooks =
             SmHooks(
@@ -540,13 +537,6 @@ constructor(
                     mapOf(
                         "If Shades of Mort'ton is ready to be completed:" to { ready },
                         "After Shades of Mort'ton:" to { !ready },
-                    ),
-                boxes =
-                    mapOf(
-                        "Ulsquire gives you [180-220] gold coins." to {
-                            invAddOrDrop(objRepo, SmObjs.coins, coins)
-                            false
-                        }
                     ),
                 rewrites = mapOf("Ulsquire gives you [180-220] gold coins." to "Ulsquire gives you $coins gold coins."),
             )

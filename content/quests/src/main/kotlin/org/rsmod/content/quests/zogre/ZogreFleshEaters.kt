@@ -40,6 +40,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -1016,11 +1017,16 @@ constructor(
                         "How do I get rid of the disease?" to ask(Q_DISEASE),
                     ),
             )
-        runNodes(null, nodes, hooks, sithikSpeakers())
-        if (hasFlag(Q_SPELL) && hasFlag(Q_ARROWS) && hasFlag(Q_DISEASE)) {
-            setBit(ZfeVarBits.transformed, 2)
-            setState(ANSWERED)
-            mes("Sithik slowly turns back into his human form.") // Authored (not Wiki).
+        // All three answered is saved even if the chat is then closed (the re-talk's menu only
+        // repeats the questions, so the quest stalled at OGRE).
+        commitOnClose({
+            if (state == OGRE && hasFlag(Q_SPELL) && hasFlag(Q_ARROWS) && hasFlag(Q_DISEASE)) {
+                setBit(ZfeVarBits.transformed, 2)
+                setState(ANSWERED)
+                mes("Sithik slowly turns back into his human form.") // Authored (not Wiki).
+            }
+        }) {
+            runNodes(null, nodes, hooks, sithikSpeakers())
         }
     }
 

@@ -569,6 +569,8 @@ constructor(
             state == DONNIE && rum -> {
                 val drink: suspend () -> Boolean = {
                     invReplace(inv, RdObjs.swill, 1, RdObjs.bucket)
+                    // Saved with the hand-in (a closed chat lost the swill, not the state).
+                    setState(DRUNK)
                     false
                 }
                 val hooks = SimpleQuestHooks(boxes = mapOf("The Captain drinks the 'rum' as quickly as possible." to drink))

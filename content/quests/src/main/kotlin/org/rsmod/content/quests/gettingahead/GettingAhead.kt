@@ -402,8 +402,9 @@ constructor(
             return
         }
         invReplace(inv, GaObjs.pot_flour, 1, GaObjs.pot_empty)
-        section(null, "Pouring the flour on the gate")
+        // Saved with the flour (a closed chat lost the flour, not the state).
         setState(FLOURED)
+        section(null, "Pouring the flour on the gate")
     }
 
     private suspend fun ProtectedAccess.enterCave() {

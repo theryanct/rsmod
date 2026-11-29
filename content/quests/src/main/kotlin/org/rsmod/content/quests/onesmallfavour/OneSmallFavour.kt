@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -239,17 +240,17 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 )
             state == LOGS && carries(OsfObjs.mahogany) -> {
                 var handed = false
-                talk(
-                    npc,
-                    type,
-                    "Returning to Yanni Salika with the red mahogany",
-                    options = mapOf("Here's the red mahogany you asked for." to { handed = take(OsfObjs.mahogany) }),
-                    boxes =
-                        mapOf(
-                            "Yanni shows you a small metallic ring." to giving(OsfObjs.key_ring)
-                        ),
-                )
-                if (handed) finish()
+                // The red mahogany handed over completes the quest even if the chat is then
+                // closed (Yanni only takes the quest's talk while it's carried).
+                commitOnClose({ if (handed && state < COMPLETE) finish() }) {
+                    talk(
+                        npc,
+                        type,
+                        "Returning to Yanni Salika with the red mahogany",
+                        options = mapOf("Here's the red mahogany you asked for." to { handed = take(OsfObjs.mahogany) }),
+                        boxes = mapOf("Yanni shows you a small metallic ring." to giving(OsfObjs.key_ring)),
+                    )
+                }
             }
             else -> talk(npc, type, "Returning to Yanni without completing the favour")
         }
@@ -615,11 +616,16 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     "With an airtight pot",
                     boxes =
                         mapOf(
+                            // The pot for the salts at the first box: a chat closed between the
+                            // two lost the pot without the salts or the state.
                             "You show the Apothecary the airtight pot." to {
-                                take(OsfObjs.airtight_pot)
+                                if (take(OsfObjs.airtight_pot)) {
+                                    give(OsfObjs.salts)
+                                    setState(SALTS)
+                                }
                                 false
                             },
-                            "The Apothecary gives you a pot of breathing salts." to giving(OsfObjs.salts) { setState(SALTS) },
+                            "The Apothecary gives you a pot of breathing salts." to { false },
                         ),
                 )
             owns(OsfObjs.salts) -> talk(npc, type, "With breathing salts")
@@ -835,12 +841,16 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     option = chat,
                     boxes =
                         mapOf(
+                            // The oxide for the scroll at the first box: a chat closed between the
+                            // two lost the oxide without the scroll or the state.
                             "Cromperty takes the iron oxide and starts preparing a spell." to {
-                                take(OsfObjs.iron_oxide)
+                                if (take(OsfObjs.iron_oxide)) {
+                                    give(OsfObjs.rock_scroll)
+                                    setState(SCROLL)
+                                }
                                 false
                             },
-                            "After some time, he comes back and gives you an animate rock spell." to
-                                giving(OsfObjs.rock_scroll) { setState(SCROLL) },
+                            "After some time, he comes back and gives you an animate rock spell." to { false },
                         ),
                 )
             state < SCROLL -> talk(npc, type, "Returning to Wizard Cromperty without completing the favour")
@@ -876,8 +886,15 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     npc,
                     type,
                     "Asking Tindel Marchant for iron oxide",
-                    options = mapOf("Okay, I'll do it!" to { setState(TINDEL) }),
-                    boxes = mapOf("Tindel gives you a worn out, very poor-looking mattress." to giving(OsfObjs.stodgy)),
+                    // The mattress with the state: a chat closed before its box left the player
+                    // without one.
+                    options =
+                        mapOf(
+                            "Okay, I'll do it!" to {
+                                setState(TINDEL)
+                                give(OsfObjs.stodgy)
+                            }
+                        ),
                 )
             state == COMFY && carries(OsfObjs.comfy) ->
                 talk(

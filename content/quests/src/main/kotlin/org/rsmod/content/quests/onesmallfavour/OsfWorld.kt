@@ -313,16 +313,17 @@ constructor(
         invDel(inv, part.fixed())
         VarPlayerIntMapSetter.set(player, part.varbit(), 1)
         val done = VanePart.entries.all { bit(it.varbit()) == 1 }
+        // Saved with the last part (a closed chat left every part placed but the vane unfixed).
+        if (done) {
+            VarPlayerIntMapSetter.set(player, OsfVarBits.vane_fixed, 1)
+            setState(VANE_FIXED)
+        }
         startDialogue {
             mesbox(part.placed)
             if (done) {
                 mesbox("You fix the last part of the weather vane into place.")
                 mesbox("The weather vane seems to be totally repaired.")
             }
-        }
-        if (done) {
-            VarPlayerIntMapSetter.set(player, OsfVarBits.vane_fixed, 1)
-            setState(VANE_FIXED)
         }
     }
 
