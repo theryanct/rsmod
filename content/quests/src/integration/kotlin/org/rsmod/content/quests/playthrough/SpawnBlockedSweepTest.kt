@@ -94,8 +94,14 @@ class SpawnBlockedSweepTest {
                     val tx = x + dx
                     val tz = z + dz
                     if (!collision.isZoneAllocated(tx, tz, level)) continue
-                    val free = (0 until size).all { a -> (0 until size).all { b -> !blocked(tx + a, tz + b, level) } }
-                    if (free) return tx to tz
+                    // Walkable (no loc, no water/void) and talkable from a neighbour.
+                    val free =
+                        (0 until size).all { a ->
+                            (0 until size).all { b ->
+                                (collision[tx + a, tz + b, level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+                            }
+                        }
+                    if (free && talkable(tx, tz, level, size)) return tx to tz
                 }
             }
         }
