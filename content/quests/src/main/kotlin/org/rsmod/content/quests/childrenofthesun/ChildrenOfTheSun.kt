@@ -357,11 +357,13 @@ constructor(
         val ROUTE =
             listOf(
                 CoordGrid(3211, 3434, 0),
+                // From the real route finder (ChildrenOfTheSunTailRouteTest, run 46235617622):
+                // the old 3236,3428 -> 3240,3416 -> 3246,3405 legs cut through buildings.
                 CoordGrid(3222, 3428, 0),
-                CoordGrid(3236, 3428, 0),
-                CoordGrid(3240, 3416, 0),
-                CoordGrid(3246, 3405, 0),
-                CoordGrid(3253, 3401, 0),
+                CoordGrid(3229, 3419, 0),
+                CoordGrid(3242, 3418, 0),
+                CoordGrid(3250, 3413, 0),
+                CoordGrid(3254, 3406, 0),
                 CoordGrid(3258, 3400, 0),
             )
         private val ROOF_CELL = CoordGrid(3208, 3471, 2)
