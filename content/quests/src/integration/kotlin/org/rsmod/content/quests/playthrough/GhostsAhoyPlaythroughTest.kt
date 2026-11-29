@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -62,14 +61,11 @@ class GhostsAhoyPlaythroughTest {
             }
         )
 
-    /*
-     * BUG (GhostsAhoy.kt:83, talkVelorina state 0): Velorina starts the quest with no requirement
-     * check. OSRS needs Priest in Peril and The Restless Ghost (Quick guide: "Full completion of
-     * The Restless Ghost is required to start the quest"), 25 Agility and 20 Cooking.
+    /**
+     * Requirement: Velorina starts the quest only after Priest in Peril and The Restless Ghost
+     * (Quick guide: "Full completion of The Restless Ghost is required to start the quest"); the
+     * 25 Agility and 20 Cooking are needed later, not to start.
      */
-    @Disabled(
-        "bug: Velorina starts Ghosts Ahoy without its quest/skill requirements (GhostsAhoy.kt:83)"
-    )
     @Test
     fun GameTestState.`ghosts ahoy needs its requirements`() =
         runPlaythrough(
@@ -79,14 +75,10 @@ class GhostsAhoyPlaythroughTest {
                 completeOtherQuest(PRIEST_IN_PERIL)
                 setLevel("agility", 25)
                 setLevel("cooking", 20)
-                // Without The Restless Ghost: no quest.
-                talk("ahoy_velorina", at = VELORINA, options = VELORINA_START)
+                // Without The Restless Ghost: a message, no quest.
+                npcOp("ahoy_velorina", "Talk-to", at = VELORINA, expectDialogue = false)
                 expectState(0)
                 completeOtherQuest(RESTLESS_GHOST)
-                setLevel("agility", 24)
-                talk("ahoy_velorina", options = VELORINA_START)
-                expectState(0)
-                setLevel("agility", 25)
                 talk("ahoy_velorina", options = VELORINA_START)
                 expectState(GhostsAhoy.STARTED)
             }
@@ -275,8 +267,9 @@ class GhostsAhoyPlaythroughTest {
         /** GhostsAhoyBook's chest coords (the scraps are keyed on them). */
         val OFFICE_CHEST = CoordGrid(3619, 3545, 1)
         val LOBSTER_CHEST = CoordGrid(3618, 3542, 0)
-        val ISLAND_CHEST = CoordGrid(3606, 3564, 1)
-        val ISLAND_CHEST_SIDE = CoordGrid(3606, 3563, 1)
+        /** The map holds the island chest on level 0. */
+        val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
+        val ISLAND_CHEST_SIDE = CoordGrid(3606, 3563, 0)
         /** Between GhostsAhoyBook's DECK_SIDE (3605,3545) and ROCKS_SIDE (3605,3549). */
         val GANGPLANK = CoordGrid(3605, 3547, 1)
         val ROCKS_SIDE = CoordGrid(3605, 3549, 1)

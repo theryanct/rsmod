@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -85,11 +84,7 @@ class LostTribePlaythroughTest {
             }
         )
 
-    /*
-     * BUG (LostTribe.kt:278 clearRubble, :336 pickpocketSigmund): no skill checks. OSRS needs 17
-     * Mining to clear the cellar rubble and 13 Thieving to pickpocket Sigmund (and 13 Agility).
-     */
-    @Disabled("bug: the cellar rubble clears below 17 Mining (LostTribe.kt:278)")
+    /** Requirement: the cellar rubble needs 17 Mining. */
     @Test
     fun GameTestState.`lost tribe rubble needs 17 mining`() =
         runSeeded(
@@ -130,18 +125,13 @@ class LostTribePlaythroughTest {
     private fun PlaythroughBuilder.toConvinced() {
         talk("lost_tribe_sigmund", at = SIGMUND, options = SIGMUND_START)
         expectState(LostTribe.STARTED)
-        // The witness tells his account straight away (no menu: LostTribe.askWitness runs the
-        // account's nodes only; OSRS shows his menu and "Do you know what happened...").
-        talk("cook", at = COOK)
-        /*
-         * BUG (QuestDialogue.kt:449 choose): menu labels skip hooks.rewrite, so the Duke's option
-         * reads "[NPC] says he saw something in the cellar" (OSRS: "The cook says he saw something
-         * in the cellar"). The raw label is picked here so the rest of the route still runs.
-         */
+        // The witness's own menu; its cellar option tells his account.
+        talk("cook", at = COOK, options = listOf("Do you know what happened in the castle cellar?"))
+        // The Duke's option names the witness ("[NPC]" rewritten).
         talk(
             "duke_of_lumbridge",
             at = DUKE,
-            options = listOf("[NPC] says he saw something in the cellar"),
+            options = listOf("The cook says he saw something in the cellar"),
         )
         expectState(LostTribe.CONVINCED)
     }

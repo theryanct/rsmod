@@ -191,7 +191,8 @@ class ElementalWorkshopIPlaythroughTest {
         val WATER_WHEEL = CoordGrid(2720, 9906, 0)
         val EAST_VALVES = CoordGrid(2726, 9906, 0)
         val WEST_VALVES = CoordGrid(2713, 9906, 0)
-        val LEATHER_CRATE = CoordGrid(2717, 9894, 0)
+        /** The map's elemental_workshop_box_7 (the runner's nearest real one). */
+        val LEATHER_CRATE = CoordGrid(2713, 9898, 0)
         val NEEDLE_CRATES = CoordGrid(2700, 9887, 0)
         val BOWL_BOXES = CoordGrid(2724, 9894, 0)
         val WORKBENCH = CoordGrid(2717, 9887, 0)
