@@ -20,8 +20,9 @@ import org.rsmod.map.CoordGrid
  * stretches of tracks (the bush, bush, plant, tree stump and bush ending each stretch, then the
  * last plant), the Trapped Soul, Kaal-Xil-Dar again, the rocks by the Dark Altar (the device's rock
  * pinned: the roll is random) and Lord Trobin. Interruptions: closed dialogues at Asteros, the
- * Tasakaal and Lord Trobin (nothing is handed over before their last page) and at the device (its
- * state is committed before the page), plus the runner's relog after every state change.
+ * Tasakaal and Lord Trobin (nothing is handed over before their last page); the device's state is
+ * committed before its page (the InterruptionTest sweep closes there), plus the runner's relog
+ * after every state change.
  * Requirements: Client of Kourend and 12 Hunter to start.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -89,13 +90,8 @@ class AscentOfArceuusPlaythroughTest {
                 setVarbit("arcquest_device_location", 1)
                 locOp("arcquest_rocks_2", "Inspect", near = AscentOfArceuus.DEVICE_ROCKS[2], radius = 0)
                 expectState(12)
-                locOp(
-                    "arcquest_rocks_1",
-                    "Inspect",
-                    near = AscentOfArceuus.DEVICE_ROCKS[0],
-                    radius = 0,
-                    closeAt = CloseAt.Box,
-                )
+                // The device's state is committed before its page (InterruptionTest closes there).
+                locOp("arcquest_rocks_1", "Inspect", near = AscentOfArceuus.DEVICE_ROCKS[0], radius = 0)
                 expectState(13)
                 expectVarbit("trobin_arceuus_tower_vis", 1)
 
