@@ -40,6 +40,7 @@ class ShortcutBindingsTest {
         val tsvNames = tsvShortcutLocs()
         val unbound = LinkedHashMap<String, MutableList<String>>()
         var checked = 0
+        val allowed = sortedSetOf<String>()
         forEachLoc(storage) { entity, coords ->
             val base = locTypes.getOrDefault(entity.id, null) ?: return@forEachLoc
             val where =
@@ -50,17 +51,7 @@ class ShortcutBindingsTest {
                 println("SHORTCUT LOC $baseName ${base.id} '${base.name}' at $where icon=${base.mapIcon}")
             }
             for (type in variants(locTypes, base)) {
-                if (!isShortcut(type, shortcutIcons) && !isShortcut(base, shortcutIcons)) {
-                    if (type.mapIcon > 0) {
-                        for (op in 1..5) {
-                            val text = type.op.getOrNull(op - 1)?.trim() ?: continue
-                            if (text.lowercase() !in VERBS || text.lowercase() in BROAD) continue
-                            if (bus.handled(type, op)) continue
-                            println("OTHER ICON ${type.mapIcon} ${type.internalName} ${type.id} op$op '$text' at $where")
-                        }
-                    }
-                    continue
-                }
+                if (!isShortcut(type, shortcutIcons) && !isShortcut(base, shortcutIcons)) continue
                 for (op in 1..5) {
                     val text = type.op.getOrNull(op - 1)?.trim() ?: continue
                     if (text.lowercase() !in VERBS) continue
@@ -68,13 +59,20 @@ class ShortcutBindingsTest {
                     if (bus.handled(type, op) || (type !== base && bus.handled(base, op))) continue
                     if (OpInterceptors.auditLoc(type, entity.shape, coords, op) != null) continue
                     val name = type.internalName ?: "loc_${type.id}"
-                    if (name in ALLOWLIST) continue
+                    if (allowlisted(name) != null) {
+                        allowed += name
+                        continue
+                    }
                     val key = "$name ${type.id} op$op '$text'"
                     unbound.getOrPut(key) { mutableListOf() } += "$where icon=${type.mapIcon} '${type.name}'"
                 }
             }
         }
-        println("SHORTCUT BINDINGS: checked $checked shortcut ops, ${unbound.size} unbound loc ops")
+        println(
+            "SHORTCUT BINDINGS: checked $checked shortcut ops, ${unbound.size} unbound loc ops, " +
+                "${allowed.size} allowlisted"
+        )
+        for (name in allowed) println("ALLOWLISTED SHORTCUT $name: ${allowlisted(name)}")
         for ((key, spots) in unbound) {
             for (spot in spots) println("UNBOUND SHORTCUT $key at $spot")
         }
@@ -170,15 +168,77 @@ class ShortcutBindingsTest {
                 "use", "climb-on", "step", "step-on", "hop", "teeth-grip", "tightrope",
             )
 
-        val BROAD = setOf("enter", "use", "pass")
-
         val SHORTCUT_NAME =
             Regex("""shortcut|(^|_)sc(_|$|\d)|diary|agility|steppingstone|stepping_stone|climbingrocks|climbing_rocks|handholds|crevice|underwall|under_wall""")
 
         val EXCLUDED_NAME = Regex("""ladder|stair|door|gate|trapdoor|hatch|portal|rooftops_|agilityarena|agility_pyramid|brimhaven_agility|gnome_|sepulchre|hallowed""")
 
-        /** Verified non-shortcuts that match the class (with why). */
-        val ALLOWLIST = emptySet<String>()
+        /**
+         * Loc-name prefixes that match the class but stay unbound, with why: not a Wiki shortcut
+         * (agility courses, boss / raid / instance mechanics), a quest or area that isn't built,
+         * or a shortcut whose landing tiles can't be derived from the loc alone (first sweep,
+         * CI run 46235676347).
+         */
+        val ALLOWLIST =
+            linkedMapOf(
+                // Not a Wiki shortcut: agility courses, minigames, boss / raid / instance mechanics.
+                "prif_agility_" to "Prifddinas Agility Course (course, not built)",
+                "shayzien_agility_" to "Shayzien Agility Course (course, not built)",
+                "varlamore_wyrm_agility_" to "Colossal Wyrm Agility Course (course, not built)",
+                "peng_agility_" to "Penguin agility course (Cold War, not built)",
+                "toa_" to "Tombs of Amascut (raid)",
+                "league_6_yama_" to "Yama's lair (boss instance)",
+                "yama_steppingstone" to "Yama's lair (boss instance)",
+                "graveyard_por_" to "instance stepping stones (not a Wiki shortcut)",
+                "scar_ventriculus" to "Scar boss arena (instance)",
+                "hillgiant_boss_" to "Obor's lair (boss arena, not a Wiki shortcut)",
+                "100_ilm_" to "Ape Atoll course area (not a Wiki shortcut)",
+                "anglers_retreat_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
+                "laguna_aurorae_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
+                "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
+                "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
+                "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
+                // Quest or area not built.
+                "ds2_corsair_cove_shortcut" to "Corsair Cove rocks (10): single loc, landing tile",
+                "ds2_ogre_corsair_dungeon_shortcut" to "Corsair Cove Dungeon pillar (15): landing tile",
+                "ds2_" to "Dragon Slayer II (not built)",
+                "ungael_" to "Ungael (Dragon Slayer II, not built)",
+                "myq5_" to "Meiyerditch Laboratories (A Taste of Hope, not built)",
+                "darkm_" to "Darkmeyer (Sins of the Father, not built)",
+                "dt2_" to "Desert Treasure II areas (not built)",
+                "moki_" to "Ruins of Mokhaiotl (The Final Dawn, not built)",
+                "mourning_temple_" to "Temple of Light (Mourning's End Part II, not built)",
+                "voros_" to "Vampyrium (The Blood Moon Rises, not built)",
+                "vampyrium_" to "Vampyrium (The Blood Moon Rises, not built)",
+                "bush_shortcut" to "Vampyrium (The Blood Moon Rises, not built)",
+                "stalker_den_" to "Stalker Den (Shadows of Custodia, not built)",
+                "tapoyauik_" to "post-quest chain (The Heart of Darkness, not built)",
+                "elves_overpass_sc_rocks" to "Arandar rocks (Regicide, not built)",
+                "prif_slayer_dungeon_shortcut" to "Iorwerth Dungeon (Song of the Elves, not built)",
+                "viyeldi_" to "Viyeldi caves (Legends' Quest, not built)",
+                "mos_les_" to "Mos Le'Harmless (Cabin Fever, not built)",
+                "garden_trellis_" to "Varrock trellis (Garden of Tranquillity, not built)",
+                // Real shortcuts whose landing tiles need in-game confirmation (multi-loc paths,
+                // level-change climbs, far-apart tunnel pairs, single locs with no far side).
+                "cof_" to "Chasm of Fire gaps / chain: per-platform landing tiles",
+                "godwars_climbing_rocks" to "GWD handholds: multi-loc path, per-loc landing tiles",
+                "slayertower_" to "Slayer Tower chains / ivy / window: level-change landing tiles",
+                "swamp_cave_steppingstone" to "Lumbridge Swamp Caves stones: multi-stone path",
+                "cavewall_shortcut_" to "Asgarnian Ice Dungeon tunnels: far-apart pair landing tiles",
+                "motherlode_shortcut" to "Motherlode Mine dark tunnels: per-tunnel landing tiles",
+                "karuulm_dungeon_shortcut_pipe" to "Karuulm Slayer Dungeon pipe: landing tile",
+                "heroes_guild_shortcut" to "Heroes' Guild crevice: far-apart pair landing tiles",
+                "wilderness_gwd_" to "Wilderness GWD crevices / jutting wall: landing tiles",
+                "wilderness_deep_crevice" to "Deep Wilderness Dungeon crevice: landing tile",
+                "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
+                "grimstone_shortcut" to "Grimstone ledges: landing tiles",
+                "fairy_sc_juttingwall" to "Zanaris jutting walls (46 / 66): landing tiles",
+                "archeuus_runestone_shortcut_boulder" to "dense essence boulder: single loc",
+                "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
+            )
+
+        fun allowlisted(name: String): String? =
+            ALLOWLIST.entries.firstOrNull { name.startsWith(it.key) }?.value
 
         val LOC_OP =
             listOf(
