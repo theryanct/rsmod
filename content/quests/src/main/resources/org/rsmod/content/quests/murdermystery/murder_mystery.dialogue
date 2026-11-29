@@ -70,7 +70,7 @@
 3	line	Guard	Oh really? Which one?
 3	select	Select an Option
 3	option	It was one of the women...
-4	line	Player	It was one of the womenno ellipsis
+4	line	Player	It was one of the women
 4	select	Select an Option
 4	option	It was SO obviously Louisa the cook.
 5	line	Guard	Great work. Show me the evidence, and we'll take them to the dungeons.
@@ -185,7 +185,7 @@
 2	line	Player	Do you recognise this thread?
 2	box	You show Anna the thread from the study.
 2	cond	If the criminal's thread is green:
-3	line	Anna	It's some Greenincorrectly capitalised thread. It's not exactly uncommon is it? My trousers are made of the same material.
+3	line	Anna	It's some Green thread. It's not exactly uncommon is it? My trousers are made of the same material.
 2	cond	If the criminal's thread is not green:
 3	line	Anna	Not really, no. Thread is fairly common.
 2	action	end
@@ -195,7 +195,7 @@
 1	select	Select an Option
 1	option	Who do you think was responsible?
 2	line	Player	Who do you think was responsible?
-2	line	Bob	I don't really care as long as no one thinks it's me. Maybe it was that strange poison seller who headed towards the seersmissing apostrophe village.
+2	line	Bob	I don't really care as long as no one thinks it's me. Maybe it was that strange poison seller who headed towards the seers village.
 2	action	end
 1	option	Where were you when the murder happened?
 2	line	Player	Where were you when the murder happened?
@@ -209,7 +209,7 @@
 3	cond	If the criminal's thread is red:
 4	line	Bob	It's some red thread. I suppose you think that's some kind of clue? It looks like the material my trousers are made of
 3	cond	If the criminal's thread isn't red:
-4	line	Bob	It's some thread. greatnot capitalised clue. No, really.
+4	line	Bob	It's some thread. great clue. No, really.
 2	action	end
 0	section	Talking to Carol
 1	line	Player	I'm here to help the guards with their investigation.
@@ -221,15 +221,15 @@
 2	action	end
 1	option	Where were you when the murder happened?
 2	line	Player	Where were you when the murder happened?
-2	line	Carol	Why? Are you accusing me of something? You seem to have a very high opinion of yourselfmissing punctuation I was in my room if you must know, alone.
+2	line	Carol	Why? Are you accusing me of something? You seem to have a very high opinion of yourself I was in my room if you must know, alone.
 2	action	end
 1	option	Do you recognise this thread?
 2	line	Player	Do you recognise this thread?
 3	box	You show Carol the thread found at the crime scene.
 3	cond	If the criminal's thread is red:
-4	line	Carol	It's some red thread... it kind of looks like the Sameincorrectly capitalised material as my trousers. But obviously it's not.
+4	line	Carol	It's some red thread... it kind of looks like the Same material as my trousers. But obviously it's not.
 3	cond	If the criminal's thread isn't red:
-4	line	Carol	It's some thread. Sorry, do you have a point here? Or do you just enjoy wasting peoplesmissing apostrophe time?
+4	line	Carol	It's some thread. Sorry, do you have a point here? Or do you just enjoy wasting peoples time?
 2	action	end
 0	section	Talking to David
 1	line	Player	I'm here to help the guards with their investigation.
@@ -238,7 +238,7 @@
 1	option	Who do you think was responsible?
 2	line	Player	Who do you think was responsible?
 2	line	David	I don't really know or care. Frankly, the old man deserved to die.
-2	line	David	There was a suspicious red headed man who came to the house the other day selling poison now I think about it. Last I saw he was headed towards the tavern in the Seersmissing apostrophe village.
+2	line	David	There was a suspicious red headed man who came to the house the other day selling poison now I think about it. Last I saw he was headed towards the tavern in the Seers village.
 2	action	end
 1	option	Where were you when the murder happened?
 2	line	Player	Where were you when the murder happened?
@@ -248,7 +248,7 @@
 2	line	Player	Do you recognise this thread?
 2	box	You show him the thread you found on the study window
 2	cond	If the criminal's thread is green:
-3	line	David	It's some Greenincorrectly capitalised thread, like my trousers are made of. Are you finished? I'm not sure which I dislike more about you, your face or your general bad odourmissing punctuation
+3	line	David	It's some Green thread, like my trousers are made of. Are you finished? I'm not sure which I dislike more about you, your face or your general bad odour
 2	cond	If the criminal's thread is not green:
 3	line	David	No. Can I go yet? Your face irritates me.
 2	action	end
@@ -297,11 +297,11 @@
 1	option	Who do you think is responsible?
 2	line	Player	Who do you think is responsible?
 2	line	Donovan the Family Handyman	Oh... I really couldn't say. I wouldn't really want to point any fingers at anybody. If I had to make a guess I'd have to say it was probably Bob though.
-2	line	Donovan the Family Handyman	I saw him arguing with Lord Sinclair about some missing silverware from the Kitchenincorrectly capitalised. It was a very heated argument.
+2	line	Donovan the Family Handyman	I saw him arguing with Lord Sinclair about some missing silverware from the Kitchen. It was a very heated argument.
 2	action	end
 1	option	Where were you at the time of the murder?
 2	line	Player	Where were you at the time of the murder?
-2	line	Donovan the Family Handyman	Me? I was sound asleep here in the servantsmissing apostrophe Quartersincorrectly capitalised. It's very hard work as a handyman around here, There'sincorrectly capitalised always something to do!
+2	line	Donovan the Family Handyman	Me? I was sound asleep here in the servants Quarters. It's very hard work as a handyman around here, There's always something to do!
 2	action	end
 1	option	Did you hear any suspicious noises at all?
 2	line	Player	Did you hear any suspicious noises at all?
@@ -397,8 +397,8 @@
 1	select	Select an Option
 1	option	Who do you think is responsible?
 2	line	Player	Who do you think is responsible?
-2	line	Hobbes	Well, in my considered opinion it must be David. The man is nothing more than a bully Andincorrectly capitalised I happen to know that poor Lord Sinclair and David had a massive argument in the living
-2	line	Hobbes	room about the way he treats the staff, the other day. I did not intend to overhear their conversation, but they were shouting so loudly I could not help but Overhearincorrectly capitalised it. David definitely used the words
+2	line	Hobbes	Well, in my considered opinion it must be David. The man is nothing more than a bully And I happen to know that poor Lord Sinclair and David had a massive argument in the living
+2	line	Hobbes	room about the way he treats the staff, the other day. I did not intend to overhear their conversation, but they were shouting so loudly I could not help but Overhear it. David definitely used the words
 2	line	Hobbes	'I am going to kill you!' as well. I think he should be the prime suspect. He has a nasty temper that one.
 2	action	end
 1	option	Where were you at the time of the murder?
@@ -411,7 +411,7 @@
 2	line	Player	Any sounds of a struggle with Lord Sinclair?
 2	line	Hobbes	No, I definitely didn't hear anything like that.
 2	line	Player	How about the guard dog barking at all?
-2	line	Hobbes	You know, now you come to mention it I don't believe I did. I suppose that is Proofincorrectly capitalised enough that it could not have been an intruder who is responsible.
+2	line	Hobbes	You know, now you come to mention it I don't believe I did. I suppose that is Proof enough that it could not have been an intruder who is responsible.
 2	action	end
 0	section	Talking to Louisa
 1	line	Player	I'm here to help the guards with their investigation.
@@ -429,11 +429,11 @@
 2	action	end
 1	option	Did you hear any suspicious noises at all?
 2	line	Player	Did you hear any suspicious noises at all?
-2	line	Louisa	suspiciousnot capitalised? whatnot capitalised do you mean suspicious?
+2	line	Louisa	suspicious? what do you mean suspicious?
 2	line	Player	Any sounds of a struggle with an intruder for example?
 2	line	Louisa	No, I'm sure I don't recall any such thing.
 2	line	Player	How about the guard dog barking at an intruder?
-2	line	Louisa	No, I didn't. If you don't have anything else to ask can Youincorrectly capitalised go and leave me alone now? I have a lot of cooking to do for this evening.
+2	line	Louisa	No, I didn't. If you don't have anything else to ask can You go and leave me alone now? I have a lot of cooking to do for this evening.
 2	action	end
 0	section	Talking to Mary
 1	line	Player	I'm here to help the guards with their investigation.
@@ -446,7 +446,7 @@
 2	action	end
 1	option	Where were you at the time of the murder?
 2	line	Player	Where were you at the time of the murder?
-2	line	Mary	I was with Hobbes and Louisa in the Kitchenincorrectly capitalised helping to prepare Lord Sinclair's meal, and then when I took it to his study... I saw... oh, it was horrible... he was....
+2	line	Mary	I was with Hobbes and Louisa in the Kitchen helping to prepare Lord Sinclair's meal, and then when I took it to his study... I saw... oh, it was horrible... he was....
 2	box	She seems to be on the verge of crying. You decide not to push her anymore for details.
 2	action	end
 1	option	Did you hear any suspicious noises at all?
@@ -738,7 +738,7 @@
 1	option	Why'd you buy poison the other day?
 2	line	Player	Why'd you buy poison the other day?
 2	line	Frank	Would you like to buy some? I'm kind of strapped for cash right now, I'll sell it to you cheap, it's hardly been used at all.
-2	line	Frank	I just used a bit to clean that family crest outside up a bit. Do you think I can get much money Forincorrectly capitalised the family crest, actually? It's cleaned up a bit now.
+2	line	Frank	I just used a bit to clean that family crest outside up a bit. Do you think I can get much money For the family crest, actually? It's cleaned up a bit now.
 2	action	end
 0	section	Talking to Donovan after learning about the poison
 1	line	Player	I'm here to help the guards with their investigation.
