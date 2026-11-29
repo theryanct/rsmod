@@ -59,7 +59,6 @@ public object QuestTalk {
         defaults.clear()
         defaultQuests.clear()
         forwarded.clear()
-        apBound.clear()
     }
     private val defaults = HashMap<Int, suspend ProtectedAccess.(Npc) -> Unit>()
 
