@@ -679,8 +679,7 @@ private class PyramidRun(
                 expectedXp += tilts * STONE_BLOCK_XP
                 check(tilts == STONE_BLOCKS) { "PYRAMID: crossed $tilts stone blocks, expected $STONE_BLOCKS.\n$log" }
                 // The climbing rocks gave the pyramid top and the lap bonus (capped 1,000 at 99).
-                check(topTaken) { "PYRAMID: never reached the climbing rocks.
-$log" }
+                check(topTaken) { "PYRAMID: never reached the climbing rocks.\n$log" }
                 expectedXp += LAP_BONUS_AT_99
                 val gained = (player.statMap.getFineXP(stats.agility) - xp) / 10.0
                 say("TOP: $obstaclesDone obstacles + $tilts stone blocks + bonus: $gained xp (expected $expectedXp)")

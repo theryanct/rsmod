@@ -125,10 +125,8 @@ class ShortcutBindingsTest {
         for ((key, spots) in unbound) println("UNBOUND CROSSING $key at ${spots.first()} (${spots.size} spawns)")
         assertTrue(checked > 0) { "No crossing locs found in the map." }
         assertTrue(unbound.isEmpty()) {
-            "Unbound crossing loc ops (bind, add an agility.tsv row, or allowlist with the reason):
-" +
-                unbound.keys.joinToString("
-")
+            "Unbound crossing loc ops (bind, add an agility.tsv row, or allowlist with the reason):\n" +
+                unbound.keys.joinToString("\n")
         }
     }
 
