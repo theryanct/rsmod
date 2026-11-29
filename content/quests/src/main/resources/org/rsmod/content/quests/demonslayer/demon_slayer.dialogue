@@ -180,7 +180,60 @@
 4	line	Sir Prysin	You don't look up to much. I suppose Silverlight may be good enough to carry you through though.
 4	line	Sir Prysin	The problem is getting Silverlight.
 4	line	Player	You mean you don't have it?
-4	action	above
+4	option	So give me the keys!
+5	line	Player	So give me the keys!
+5	line	Sir Prysin	Um, well, it's not so easy.
+5	line	Sir Prysin	I kept one of the keys. I gave the other two to other people for safe keeping.
+5	line	Sir Prysin	One I gave to Rovin, the captain of the palace guard.
+5	line	Sir Prysin	I gave the other to the wizard Traiborn.
+5	select	Select an Option
+5	option	Can you give me your key?
+6	line	Player	Can you give me your key?
+6	line	Sir Prysin	Um.... ah....
+6	line	Sir Prysin	Well there's a problem there as well.
+6	line	Sir Prysin	I managed to drop the key in the drain just outside the palace kitchen. It is just inside and I can't reach it.
+6	select	Select an Option
+6	option	So what does the drain lead to?
+7	line	Player	So what does the drain connect to?
+7	line	Sir Prysin	It is the drain for the drainpipe running from the sink in the kitchen down to the palace sewers.
+7	select	Select an Option
+7	option	Where can I find Captain Rovin?
+8	action	below
+7	option	Where does the wizard live?
+8	action	below
+7	option	Well I'd better go key hunting.
+8	line	Player	Well I'd better go key hunting.
+8	line	Sir Prysin	Ok, goodbye.
+8	action	end
+6	option	Where can I find Captain Rovin?
+7	action	below
+6	option	Where does the wizard live?
+7	action	below
+5	option	Where can I find Captain Rovin?
+6	line	Player	Where can I find Captain Rovin?
+6	line	Sir Prysin	Captain Rovin lives at the top of the guards' quarters in the north-west wing of this palace.
+6	select	Select an Option
+6	option	Can you give me your key?
+7	action	above
+6	option	Where does the wizard live?
+7	action	below
+6	option	Well I'd better go key hunting.
+7	action	above
+5	option	Where does the wizard live?
+6	line	Player	Where does the wizard live?
+6	line	Sir Prysin	Wizard Traiborn?
+6	line	Sir Prysin	He is one of the wizards who lives in the tower on the little island just off the south coast. I believe his quarters are on the first floor of the tower.
+6	select	Select an Option
+6	option	Can you give me your key?
+7	action	above
+6	option	Where can I find Captain Rovin?
+7	action	above
+6	option	Well I'd better go key hunting.
+7	action	above
+4	option	And why is this a problem?
+5	line	Player	And why is this a problem?
+5	line	Sir Prysin	I kept one of the keys. I gave the other two to other people for safe keeping.
+5	action	above
 2	option	Yes, she is still alive.
 3	line	Player	Yes she is still alive. She lives right outside the castle!
 3	line	Sir Prysin	Oh, is that the same Aris? I would have thought she would have died by now. She was pretty old when I was a lad.
