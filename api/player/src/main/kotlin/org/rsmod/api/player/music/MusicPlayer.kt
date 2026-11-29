@@ -125,6 +125,17 @@ internal constructor(
         return true
     }
 
+    /** Unlocks every track the cache ties to [quest] (see MusicRepository.questTracks). */
+    public fun unlockQuestTracks(player: Player, quest: String): Int {
+        var unlocked = 0
+        for (music in repo.questTracks(quest)) {
+            if (hasUnlocked(player, music)) continue
+            unlock(player, music)
+            unlocked++
+        }
+        return unlocked
+    }
+
     public fun hasUnlocked(player: Player, musicRow: DbRowType): Boolean {
         val music = getOrThrow(musicRow)
         return hasUnlocked(player, music)

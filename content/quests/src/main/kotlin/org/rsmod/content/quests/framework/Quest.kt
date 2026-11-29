@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import org.rsmod.api.player.music.MusicUnlocks
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -43,6 +44,15 @@ public class QuestDef(
 
     init {
         require((varp == null) != (varbit == null)) { "$name: set exactly one of varp / varbit" }
+        registry += this
+    }
+
+    public companion object {
+        private val registry = java.util.concurrent.CopyOnWriteArrayList<QuestDef>()
+
+        /** Every quest defined so far (each quest object registers when its script loads). */
+        public val all: List<QuestDef>
+            get() = registry.toList()
     }
 }
 
@@ -93,6 +103,7 @@ public fun Player.grantQuest(quest: QuestDef): Boolean {
 public fun ProtectedAccess.completeQuest(quest: QuestDef) {
     if (!player.grantQuest(quest)) return
     with(QuestRewards) { grant(quest) }
+    MusicUnlocks.unlockQuestTracks(player, quest.name)
     showQuestComplete(quest)
 }
 

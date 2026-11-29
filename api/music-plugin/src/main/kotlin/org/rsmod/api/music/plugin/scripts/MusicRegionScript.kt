@@ -85,6 +85,12 @@ constructor(private val musicPlayer: MusicPlayer, private val repo: MusicReposit
 
     private fun trackAt(x: Int, z: Int, plane: Int): String? {
         if (!loaded) return null
+        // The Wiki maps almost every area on plane 0 only (900 of 961 polygons), so upstairs and
+        // other planes fall back to the ground-floor area (OSRS music areas span all planes).
+        return trackOnPlane(x, z, plane) ?: if (plane != 0) trackOnPlane(x, z, 0) else null
+    }
+
+    private fun trackOnPlane(x: Int, z: Int, plane: Int): String? {
         val candidates = byMapsquare[key(plane, x shr 6, z shr 6)] ?: return null
         var best: Region? = null
         for (region in candidates) {
@@ -127,7 +133,8 @@ constructor(private val musicPlayer: MusicPlayer, private val repo: MusicReposit
             }
         }
         logger.info {
-            "MusicRegion: $regions music areas loaded; ${unknown.size} titles not music rows."
+            "MusicRegion: $regions music areas loaded; ${unknown.size} titles not music rows; " +
+                "${repo.unknownVarpRows} music rows on unknown unlock varps."
         }
         if (unknown.isNotEmpty()) logger.debug { "MusicRegion: unknown titles: $unknown" }
     }

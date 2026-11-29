@@ -30,4 +30,8 @@ internal object MusicVarps : VarpReferences() {
     val multi_23 = find("musicmulti_23")
     val multi_24 = find("musicmulti_24")
     val multi_25 = find("musicmulti_25")
+    // Rev 243 added three more unlock varps; without them those tracks could never unlock.
+    val multi_26 = find("musicmulti_26")
+    val multi_27 = find("musicmulti_27")
+    val multi_28 = find("musicmulti_28")
 }
