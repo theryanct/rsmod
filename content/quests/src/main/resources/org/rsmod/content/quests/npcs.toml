@@ -147,10 +147,6 @@ coords = '0_50_53_22_5'
 
 # X Marks the Spot: Veos in the Sheared Ram (Lumbridge) and on the Port Sarim dock (multinpcs).
 [[spawn]]
-npc = 'veos_lumbridge'
-coords = '0_50_50_28_42'
-
-[[spawn]]
 npc = 'veos_sarim'
 coords = '0_47_50_46_53'
 
@@ -203,14 +199,6 @@ coords = '0_50_53_30_8'
 
 # Misthalin Mystery: Abigale + Hewey (Lumbridge Swamp), Mandy outside the manor, the showdown
 # mirror and Abigale (multinpcs on mistmyst_progress). Approximate.
-[[spawn]]
-npc = 'mistmyst_abigale'
-coords = '0_50_49_37_19'
-
-[[spawn]]
-npc = 'mistmyst_hewey'
-coords = '0_50_49_37_17'
-
 [[spawn]]
 npc = 'mistmyst_mandy_post'
 coords = '0_25_75_36_21'
@@ -349,10 +337,6 @@ coords = '1_48_49_40_21'
 # Dragon Slayer I: Guildmaster, the Oracle, Wormbrain (Port Sarim jail), Klarense, Elvarg's lair
 # (multinpc), Ned on the ship / Crandor and Jenkins (multinpcs on dragonquest), Melzar's Maze key
 # carriers, Melzar and the lesser demon. Maze positions approximate.
-[[spawn]]
-npc = 'duke_of_lumbridge'
-coords = '1_50_50_10_22'
-
 [[spawn]]
 npc = 'guildmaster'
 coords = '0_49_52_55_32'
@@ -803,22 +787,6 @@ npc = 'priestperilevilmonk3'
 coords = '0_53_54_19_33'
 
 # Lost City: the Lumbridge Swamp adventurers' camp, the Entrana cave monk, the Monks of Entrana (Port Sarim and Entrana).
-[[spawn]]
-npc = 'warrioradventurerpg'
-coords = '0_49_50_14_5'
-
-[[spawn]]
-npc = 'archeradventurerpg'
-coords = '0_49_50_15_7'
-
-[[spawn]]
-npc = 'wizardadventuterpg'
-coords = '0_49_50_12_6'
-
-[[spawn]]
-npc = 'monkadventurerpg'
-coords = '0_49_50_14_3'
-
 [[spawn]]
 npc = 'cave_monk'
 coords = '0_44_52_5_44'
@@ -2661,6 +2629,11 @@ coords = '0_52_152_56_20'
 npc = 'skeleton_unarmed3'
 coords = '0_52_152_43_24'
 
+# Horror from the Deep: Larrissa outside the Lighthouse (Wiki start map 2508,3634).
+[[spawn]]
+npc = 'horror_girlfriend_prequest'
+coords = '0_39_56_12_50'
+
 # Between a Rock...: the mines-side Dwarven Ferryman and the docks boatman (Wiki maps; the boatman
 # as his post-Giant Dwarf self so Travel works without that quest).
 [[spawn]]
@@ -2670,3 +2643,118 @@ coords = '0_44_158_39_32'
 [[spawn]]
 npc = 'dwarf_city_boatman_mines_postquest'
 coords = '0_44_158_26_17'
+
+# The Slug Menace: Witchaven villagers. Each tile holds both multinpcs: the normal child shows until
+# the cache's switch stage (villager 1/2/3: 1/5/9), the possessed one from then. Tiles are ours
+# (walkable, Ryan-test).
+[[spawn]]
+npc = 'slug2_villager1_stage1_multi'
+coords = '0_42_51_30_36'
+
+[[spawn]]
+npc = 'slug2_villager1_stage2_multi'
+coords = '0_42_51_30_36'
+
+[[spawn]]
+npc = 'slug2_villager2_stage1_multi'
+coords = '0_42_51_18_33'
+
+[[spawn]]
+npc = 'slug2_villager2_stage2_multi'
+coords = '0_42_51_18_33'
+
+[[spawn]]
+npc = 'slug2_villager3_stage1_multi'
+coords = '0_42_51_34_26'
+
+[[spawn]]
+npc = 'slug2_villager3_stage2_multi'
+coords = '0_42_51_34_26'
+
+# Tears of Guthix: light creatures over the chasm, below the ledge the Shortest Path transport
+# attracts them from (3227,9526,2); none in the world spawns.
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_27_52'
+
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_30_51'
+
+[[spawn]]
+npc = 'tog_light_creature'
+coords = '2_50_148_24_50'
+
+# Enlightened Journey: Assistant Marrow at the Castle Wars balloon (multinpc, shown once the
+# route is opened; Wiki map 2459,3108).
+[[spawn]]
+npc = 'zep_multi_assistant_cast'
+coords = '0_38_48_30_35'
+
+# Icthlarin's Little Helper: the High Priest at the ceremony in Klenter's Pyramid's east chamber
+# (multinpc base: Talk-to from state 23; the world spawn in town is the town multinpc).
+[[spawn]]
+npc = 'ics_little_hipriest_ceremony'
+coords = '0_51_143_44_43'
+
+# Enakhra's Lament: Lazim inside the temple (by the fallen statue at 3129,9325 and by the pedestal
+# at 3104,9312, the Camulet's teleport spot 3105,9315), Pentyn, Enakhra, the freed Akthanakos and the
+# two spell-target dummies (Wiki map pins); the multinpcs hide them by quest varbits.
+[[spawn]]
+npc = 'enakh_lazim_fallen_statue_east_multinpc'
+coords = '0_48_145_55_47'
+
+[[spawn]]
+npc = 'enakh_lazim_pedestal_multinpc'
+coords = '1_48_145_34_34'
+
+[[spawn]]
+npc = 'enakh_pentyn'
+coords = '1_48_145_19_44'
+
+[[spawn]]
+npc = 'enakh_enakhra_multinpc'
+coords = '1_48_145_32_6'
+
+[[spawn]]
+npc = 'enakh_akthanakos_multinpc'
+coords = '1_48_145_33_17'
+
+[[spawn]]
+npc = 'enakh_dummy_fountain_multinpc'
+coords = '1_48_145_19_27'
+
+[[spawn]]
+npc = 'enakh_dummy_furnace_multinpc'
+coords = '1_48_145_43_43'
+
+# One Small Favour: Tassie Slipcast (Barbarian Village pottery), Hammerspike Stoutbeard and his
+# three gang members (Dwarven Mine, west end), Phantuwti Fanstuwi Farsight (Seers' Village) and
+# Johanhus Ulsbrecht (H.A.M. Hideout). OSRS Wiki map positions.
+[[spawn]]
+npc = 'favour_tassie_slipcast'
+coords = '0_48_53_13_17'
+
+[[spawn]]
+npc = 'favour_hammerspike_stoutbeard'
+coords = '0_46_153_21_19'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf'
+coords = '0_46_153_22_21'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf_2'
+coords = '0_46_153_23_21'
+
+[[spawn]]
+npc = 'favour_gangster_dwarf_3'
+coords = '0_46_153_24_21'
+
+[[spawn]]
+npc = 'favour_phantuwti_farsight'
+coords = '0_42_54_14_17'
+
+[[spawn]]
+npc = 'favour_johanhus_ulsbrecht'
+coords = '0_49_150_36_20'

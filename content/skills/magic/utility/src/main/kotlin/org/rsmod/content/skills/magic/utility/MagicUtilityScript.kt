@@ -1,9 +1,13 @@
 package org.rsmod.content.skills.magic.utility
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
@@ -12,6 +16,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
@@ -19,7 +24,6 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
-import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
@@ -28,6 +32,8 @@ import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+private val logger = InlineLogger()
 
 /**
  * Standard spellbook utility spells. Levels, runes and cast xp come from the cache spell objs
@@ -76,6 +82,31 @@ constructor(
                 launch(player) { telegrab(target) }
             }
         }
+        bindOtherTeleports()
+    }
+
+    /**
+     * Every other teleport spell in all four books (unbound-ifbuttons audit: the Ancient, Lunar and
+     * Arceuus teleports and the rest of the standard ones did nothing). The spell objs carry their
+     * destination in param `spell_telecoord` (api/spells SpellObjEditor, Wiki tiles). Runs after the
+     * explicit binds above, and skips any button another script already handles. Group teleports
+     * teleport only the caster. Quest unlocks are left to the client's spellbook for now: the cache
+     * spell_questreq_struct params are unnamed, and some unlock quests (Monkey Madness I, Client of
+     * Kourend) aren't built yet, so a server check would lock those teleports permanently.
+     */
+    private fun ScriptContext.bindOtherTeleports() {
+        var bound = 0
+        for (type in objTypes.values) {
+            val dest = type.paramOrNull(params.spell_telecoord) ?: continue
+            // Placeholder destinations (0,0) aren't real tiles (skilling review).
+            if (dest.x == 0 && dest.z == 0) continue
+            val spell = spells.getObjSpell(type) ?: continue
+            val button = spell.component
+            if (eventBus.keyed[IfOverlayButton::class.java, button.packed] != null) continue
+            onIfOverlayButton(button) { launch(player) { castTeleport(type, dest, spell.spellbook) } }
+            bound++
+        }
+        logger.info { "MagicUtility: bound $bound more teleport spells." }
     }
 
     private suspend fun ProtectedAccess.telegrab(obj: Obj) {
@@ -148,12 +179,32 @@ constructor(
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
     }
 
-    private suspend fun ProtectedAccess.castTeleport(spellObj: ObjType, dest: CoordGrid) {
+    private suspend fun ProtectedAccess.castTeleport(
+        spellObj: ObjType,
+        dest: CoordGrid,
+        book: Spellbook? = Spellbook.Standard,
+    ) {
         val spell = cast(spellObj) ?: return
-        anim(MagicUtilitySeqs.teleport)
-        spotanim(MagicUtilitySpots.teleport, height = 92)
+        when (book) {
+            Spellbook.Ancients -> {
+                anim(MagicUtilitySeqs.teleport_ancient)
+                spotanim(MagicUtilitySpots.teleport_ancient)
+            }
+            Spellbook.Lunars -> {
+                anim(MagicUtilitySeqs.teleport_lunar)
+                spotanim(MagicUtilitySpots.teleport_lunar)
+            }
+            Spellbook.Arceuus -> {
+                anim(MagicUtilitySeqs.teleport_arceuus)
+                spotanim(MagicUtilitySpots.teleport_arceuus)
+            }
+            else -> {
+                anim(MagicUtilitySeqs.teleport)
+                spotanim(MagicUtilitySpots.teleport, height = 92)
+            }
+        }
         soundSynth(MagicUtilitySynths.teleport)
-        delay(3)
+        delay(if (book == Spellbook.Ancients) 4 else 3)
         telejump(dest)
         magicXp(spell)
     }

@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
+    implementation(projects.api.spells)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.skills.crafting)

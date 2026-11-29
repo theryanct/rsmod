@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -78,7 +79,8 @@ constructor(
         onNpcOpLabel(npcTypes, RjNpcs.phillipa, "Talk-to") { talkPhillipa(it) }
         onNpcOpLabel(npcTypes, RjNpcs.draul, "Talk-to") { talkDraul(it) }
         onNpcOpLabel(npcTypes, RjNpcs.lawrence, "Talk-to") { talkLawrence(it) }
-        onNpcOpLabel(npcTypes, RjNpcs.apothecary, "Talk-to") { talkApothecary(it) }
+        // QuestTalk default, so quests (One Small Favour) can add a branch.
+        with(QuestTalk) { default(npcTypes, RjNpcs.apothecary) { talkApothecary(it) } }
         onHeldOpLabel(objTypes, RjObjs.potion, "Drink") {
             runQuestSection(null, dialogue, "Attempting to drink the potion elsewhere")
         }

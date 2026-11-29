@@ -31,6 +31,8 @@ import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.eaglespeak.EaglesPeak.Companion.EAGLES_PEAK
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.ELEMENTAL_WORKSHOP_I
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
+import org.rsmod.content.quests.enlightenedjourney.EnlightenedJourney.Companion.ENLIGHTENED_JOURNEY
+import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS_LAMENT
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -49,6 +51,8 @@ import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
+import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
@@ -68,6 +72,7 @@ import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYS
 import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure.Companion.MY_ARMS_BIG_ADVENTURE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
@@ -92,10 +97,13 @@ import org.rsmod.content.quests.skippy.SkippyAndTheMogres.Companion.SKIPPY_AND_T
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
+import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
 import org.rsmod.content.quests.thefeud.TheFeud.Companion.THE_FEUD
+import org.rsmod.content.quests.throneofmiscellania.ThroneOfMiscellania.Companion.THRONE_OF_MISCELLANIA
 import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
@@ -151,6 +159,8 @@ public object BuiltQuests {
             EAGLES_PEAK,
             ELEMENTAL_WORKSHOP_I,
             ELEMENTAL_WORKSHOP_II,
+            ENLIGHTENED_JOURNEY,
+            ENAKHRAS_LAMENT,
             ERNEST,
             FAIRYTALE_I,
             FAMILY_CREST,
@@ -169,6 +179,8 @@ public object BuiltQuests {
             HAZEEL_CULT,
             HEROES_QUEST,
             HOLY_GRAIL,
+            HORROR_FROM_THE_DEEP,
+            ICTHLARINS_LITTLE_HELPER,
             IDES_OF_MILK,
             IMP_CATCHER,
             IN_SEARCH_OF_THE_MYREQUE,
@@ -188,6 +200,7 @@ public object BuiltQuests {
             MY_ARMS_BIG_ADVENTURE,
             NATURE_SPIRIT,
             OBSERVATORY_QUEST,
+            ONE_SMALL_FAVOUR,
             PANDEMONIUM,
             PIRATES_TREASURE,
             PLAGUE_CITY,
@@ -212,10 +225,13 @@ public object BuiltQuests {
             SOULS_BANE,
             SLEEPING_GIANTS,
             TAI_BWO_WANNAI_TRIO,
+            SLUG_MENACE,
             SPIRITS_OF_THE_ELID,
+            TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
             THE_FEUD,
+            THRONE_OF_MISCELLANIA,
             TOURIST_TRAP,
             TOWER_OF_LIFE,
             TREE_GNOME_VILLAGE,

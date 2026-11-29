@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -37,7 +39,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * rides aren't checked; Yohnus's furnace fee isn't charged; Yanni's black prism and the items he
  * might sell (Wiki transcript missing) aren't offered.
  */
-class ShiloAccess @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
+class ShiloAccess
+@Inject
+constructor(private val locTypes: LocTypeList, private val npcTypes: NpcTypeList) : PluginScript() {
     private val vigroyDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "vigroy") }
     private val hajedyDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "hajedy") }
     private val yanniDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "yanni_salika") }
@@ -61,7 +65,8 @@ class ShiloAccess @Inject constructor(private val locTypes: LocTypeList) : Plugi
         if (!isLocOpBound(SvLocs.brimhaven_cart, 3)) onOpLoc3(SvLocs.brimhaven_cart) { payFare(toBrimhaven = false) }
 
         // Yanni Salika.
-        if (!isNpcOpBound(SvNpcs.yanni, 1)) onOpNpc1(SvNpcs.yanni) { talkYanni(it.npc) }
+        // QuestTalk default, so quests (One Small Favour) can add a branch.
+        with(QuestTalk) { default(npcTypes, SvNpcs.yanni) { talkYanni(it) } }
         onOpNpcU(SvNpcs.yanni) { sellToYanni(it.npc, it.objType) }
     }
 

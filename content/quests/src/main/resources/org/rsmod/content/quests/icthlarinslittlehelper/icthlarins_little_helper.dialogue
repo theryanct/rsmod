@@ -1,0 +1,927 @@
+# Generated from the OSRS Wiki page "Transcript:Icthlarin's Little Helper" by tools/quests/transcript_to_dialogue.py
+0	section	Starting Out
+0	section	Meeting the wanderer without having a cat with you
+1	line	Player	Good day, wanderer.
+1	line	Wanderer	Hello to you too, adventurer.
+1	line	Wanderer	Hmm... You have the smell of cats about you. Do you have one?
+1	select	Select an option
+1	option	Yes, but I've not brought it with me. Cats are no adventurers.
+2	line	Player	Yes, but I've not brought it with me. Cats are no adventurers.
+2	line	Wanderer	Filthy nasty creatures! Don't ever bring one near me!
+2	line	Player	Um okay...
+2	action	end
+1	option	No, I don't like cats. They're nasty cruel creatures.
+1	option	Why do you ask?
+2	line	Player	Why do you ask?
+2	line	Wanderer	Oh no reason whatsoever...
+2	line	Wanderer	Except that I hate cats! Don't ever bring one near me!
+2	line	Player	Um okay...
+2	action	end
+1	option	I have no time for idle chit chat. I've got to go.
+0	section	Meeting the wanderer while having a cat with you
+1	line	Player	Good day, wanderer.
+1	line	Wanderer	Hello to you too, adventurer.
+1	line	Cat	Hiss!
+1	line	Cat	Hiss!
+1	line	Wanderer	Aghhh get that cat away from me. Quickly please.
+1	line	Player	Why? What's your problem with it?
+1	line	Wanderer	Just take it away please. Take it away. If you do, I'll tell you of the secret passageway.
+1	line	Player	What secret passage?
+1	line	Wanderer	Get the cat away from me first and then I'll tell you.
+1	box	You pick up your cat.
+1	line	Player	Okay, now where is this passage?
+1	line	Wanderer	It's by that group of rocks just to the north east, but you won't be able to enter. Well, not yet anyway...
+1	line	Player	Where does it lead to?
+1	line	Wanderer	To Sophanem, the city of the dead.
+1	line	Player	Sophanem?
+1	line	Wanderer	The second city of the Menaphites, full of giant monuments to their departed.
+1	line	Wanderer	The place is locked down at the moment, so the passage is the only way in. Apparently, they've been hit by a set of plagues. That pathetic new High Priest of Icthlarin is probably to blame.
+1	line	Player	Interesting... Tell me about this Icthlarin.
+1	line	Wanderer	No!
+1	line	Player	Oh. Well fair enough then.
+1	line	Player	So why do you say I won't be able to enter the passage?
+1	line	Wanderer	First bring me some supplies and then I'll tell you. I'm running low and I'm about to embark on a long journey.
+1	line	Player	What do you need?
+1	line	Wanderer	Get me a full waterskin and a tinderbox. I seem to have lost my own and these desert nights are very cold.
+1	select	Start the Icthlarin's Little Helper quest?
+1	option	Yes.
+2	cond	If the player already has a full waterskin and a tinderbox:
+3	line	Player	Okay. I actually have those on me already.
+3	action	continue
+2	cond	If the player does not:
+3	line	Player	Okay, I'll get you your supplies.
+3	action	end
+1	option	No.
+2	line	Player	Sorry, I've got other things to do.
+2	line	Wanderer	Fool! Only I can give you the knowledge on the secret passageway!
+2	action	end
+0	section	Talking to the Wanderer, or using a full waterskin or tinderbox on her
+1	cond	If the player has a cat follower:
+2	line	Cat	Hiss
+2	line	Wanderer	Get that cat away from me!
+2	action	end
+1	cond	If the player does not have a cat follower:
+2	line	Wanderer	You again. Do you have my supplies?
+2	cond	If the player has a full waterskin and a tinderbox:
+3	line	Player	Yes. I have them here.
+3	action	continue
+2	cond	If the player does not have a full waterskin or a tinderbox:
+3	line	Player	What did you need again?
+3	line	Wanderer	Bring me a full waterskin and a tinderbox.
+3	action	end
+0	section	Entering the Wanderer's tent
+1	line	Player	Yuck! It smells like there's dead cats in there or something. I'm not going in.
+1	action	end
+0	section	When the player has all the supplies
+1	line	Wanderer	Good... Now, look into my eyes...
+1	line	Wanderer	Look deeply into them...
+1	line	Wanderer	Don't blink...
+0	section	City of the Dead
+1	box	You slowly pick yourself off the ground. Your head is pounding, and an irrational sense of guilt nags you.
+1	line	Player	Ah, my poor head. What's going on?
+1	line	Player	How did I get here? That wanderer... This is her doing!
+1	box	You notice a ghostly figure making pained gestures in your direction.
+1	cond	If a ghostspeak amulet is worn:
+2	line	Klenter	You foul thief, return what is mine!
+2	line	Player	What?
+2	line	Klenter	You heard me! Restore what you have stolen from my tomb!
+2	line	Player	But...
+2	action	end
+1	cond	If not:
+2	line	Klenter	Wooo wooo wooooo!
+2	box	The spirit tries to converse with you, but all you can understand is his anger, which is directed toward you.
+2	action	end
+0	section	Talking to Klenter
+1	cond	If a ghostspeak amulet is worn:
+2	option	Dialogue 1
+3	line	Klenter	Spawn of evil!
+3	action	end
+2	option	Dialogue 2
+3	line	Klenter	Organ snatcher!
+3	action	end
+2	option	Dialogue 3
+3	line	Klenter	Thief!
+3	action	end
+2	option	Dialogue 4
+3	line	Klenter	Evil doer!
+3	action	end
+2	option	Dialogue 5
+3	line	Klenter	Grave defiler!
+3	action	end
+2	option	Dialogue 6
+3	line	Klenter	You pathetic excuse for a thief!
+3	action	end
+2	option	Dialogue 7
+3	line	Klenter	You worm! May the Devourer take your soul!
+3	action	end
+2	option	Dialogue 8
+3	line	Klenter	Grave robber!
+3	action	end
+1	cond	If an amulet of ghostspeak is not worn:
+2	line	Klenter	Wooo wooo wooooo!
+2	box	The spirit tries to converse with you, but all you can understand is his anger, which is directed toward you.
+2	action	end
+0	section	Talking to Jex
+1	line	Player	Hello.
+1	line	Jex	I will not speak with a defiler of the dead. Be gone!
+1	action	end
+0	section	Attempting to climb down the nearby ladder
+1	line	Jex	Hey! You don't have permission to go down there.
+1	action	end
+0	section	Talking to a Worker
+0	section	Talking to Raetul
+1	line	Player	Hello.
+1	line	Raetul	Get away! You're a thief and a desecrator of the dead.
+1	line	Player	What?
+1	line	Raetul	You heard me! Clear off!
+1	action	end
+0	section	Talking to Siamun
+1	line	Siamun	Clear off! I'll have nothing to do with you!
+1	line	Player	But...
+1	line	Siamun	Go!
+1	action	end
+0	section	Talking to the Carpenter
+1	line	Player	Good day.
+1	line	Carpenter	Get away from me you filthy grave robber.
+1	line	Player	Oh... okay.
+1	action	end
+0	section	Talking to the Embalmer
+1	line	Embalmer	Clear off you evil body snatcher! You won't get any of my wares.
+1	action	end
+0	section	Talking to a Priest
+0	section	Talking to a priest in the temple
+1	line	Player	Hello.
+1	line	Priest	What business do you have with a servant of Icthlarin?
+1	line	Player	I need some help figuring out what's going on.
+1	line	Priest	I will not aid a defiler of the dead. Be gone!
+1	action	end
+0	section	Talking to a priest by a gate
+1	line	Player	Hello. Can I go through this gate?
+1	line	Priest	No. Nobody may enter or leave Sophanem for any reason due to the quarantine. Move along.
+1	action	end
+0	section	Attempting to open a nearby gate
+1	line	Priest	Sorry, but Sophanem is under quarantine. No one may leave or enter.
+1	cond	If inside the city:
+2	line	Player	But I'm not infected with anything!
+2	line	Priest	I'm afraid my orders are clear.
+1	action	end
+0	section	Talking to the High Priest
+1	line	Player	Hello.
+1	line	High Priest	You! I will have no dealings with those who plunder the houses of the dead.
+1	line	High Priest	Get thee gone from my presence!
+1	action	end
+0	section	Talking to the Sphinx
+1	cond	If the player has a cat follower or in the inventory:
+2	line	Player	Good day.
+2	box	The Sphinx ignores you.
+2	line	Sphinx	Ah, how interesting... a cat. Come here to me, kitty.
+2	line	Cat	Meow.
+2	box	Your cat and the Sphinx converse in a yeowling language for a short time.
+2	action	continue
+1	line	Player	Excuse me. I need help.
+1	line	Sphinx	Yes, your companion tells me that you are in a spot of bother.
+1	line	Player	What companion? Oh, you mean my pet cat?
+1	line	Sphinx	Indeed.
+1	line	Player	Do you have any idea what happened to me? One moment I was talking to a wanderer in the desert, the next I was here. I also have a cracking headache.
+1	line	Sphinx	A wanderer?
+1	line	Player	Yes. She had red hair, and weird red eyes as well.
+1	line	Sphinx	Interesting, very interesting. I'm afraid I do not know what happened to you, but it sounds like quite a bit occurred between you meeting that wanderer and now.
+1	line	Player	But I can't remember any of it.
+1	line	Sphinx	Then I suggest you find something to remind you. I find that important objects and locations can trigger memories, no matter how repressed they are.
+1	action	end
+0	section	Talking to the Sphinx again
+1	cond	If the player has a cat follower or in the inventory:
+2	line	Player	Good day.
+2	box	The Sphinx ignores you.
+2	line	Sphinx	Ah, how interesting... a cat. Come here to me, kitty.
+2	line	Cat	Meow.
+2	box	Your cat and the Sphinx converse in a yeowling language for a short time.
+2	action	continue
+1	line	Player	Excuse me. I need help.
+1	line	Sphinx	We've already had this conversation, have we not? You're in a spot of bother, but you can't remember what happened to you.
+1	line	Player	Pretty much.
+1	line	Sphinx	Perhaps you should try to find something to remind you again. I find that important objects and locations can trigger memories, no matter how repressed they are.
+1	action	end
+0	section	Figuring out what on Gielinor is going on
+0	section	Flashback 1: Touching the door of Klenter's pyramid
+1	box	As you touch the pyramid door, a sense of deja-vu sweeps over you...
+1	action	(The canopic jar is replaced with an unholy symbol)
+1	line	Player	I must go to the heart of the pyramid... The mistress commands it...
+1	action	end
+0	section	Attempting to climb up the ladder during the flashback
+1	line	Player	I must get to the heart of the pyramid...
+1	select	Do you want to leave?
+1	option	Yes.
+2	action	The flashback ends early
+1	option	No.
+2	action	end
+0	section	Trying to jump the gap without enough run energy
+1	line	Player	I need to rest a little before I make the jump.
+1	action	end
+0	section	Solving the puzzle
+1	line	Player	I remember! That wanderer, she hypnotised me!
+1	line	Player	But... I can't remember why. I needed to get... something. This is so confusing...
+1	line	Player	Maybe someone around here can tell me what on Gielinor is going on.
+1	action	end
+0	section	Trying to enter the pyramid again
+1	line	Player	Drat! It's locked.
+1	action	end
+0	section	Asking the Sphinx for help
+1	line	Player	Good day.
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Sphinx	I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+2	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	box	The Sphinx ignores you.
+2	line	Sphinx	Ah, how interesting... a cat. Come here to me, kitty.
+2	line	Cat	Meow.
+2	box	Your cat and the Sphinx converse in a yeowling language for a short time.
+2	line	Player	I managed to regain some of my memories.
+2	cond	If the player has not asked the Sphinx before:
+3	line	Sphinx	Yes, your cat tells me you're in a spot of bother. Something to do with grave robbing, tisk tisk. So unbecoming of a guardian of cats.
+3	action	continue
+2	cond	Otherwise:
+3	line	Sphinx	Yes, your cat told me already. Something to do with grave robbing, tisk tisk. So unbecoming of a guardian of cats.
+3	action	continue
+2	line	Player	Can you help me? Please?
+2	line	Sphinx	Well, I have to say I enjoy a laugh at someone's expense now and again... so let's have a bit of fun.
+2	line	Player	I don't like the sound of this.
+2	line	Sphinx	I'll help you if you can solve a simple puzzle of mine, but...
+2	line	Player	There's always a 'but', isn't there?
+2	line	Sphinx	... but if you answer incorrectly, I get to keep your cat.
+2	select	Select an Option
+2	option	Okay, that sounds fair.
+3	line	Player	Okay, that sounds fair.
+3	line	Sphinx	A husband and wife have six sons and each son has one sister. How many people are in the family?
+3	select	Select an Option
+3	option	7.
+4	line	Player	7.
+4	line	Sphinx	Are you sure?
+4	box	Your cat shakes it head frantically and starts to scratch your leg.
+4	select	Select an Option
+4	option	Totally positive.
+5	line	Player	Totally positive.
+5	box	Your cat abandons you for the Sphinx.
+5	action	The player's cat runs away.
+5	line	Sphinx	I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+5	line	Player	Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+5	line	Sphinx	Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+5	line	Player	Could you at least help me now?
+5	line	Sphinx	What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+5	action	continue
+4	option	I don't know. I don't want to risk my cat.
+5	line	Player	I don't know. I don't want to risk my cat.
+5	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+5	action	end
+3	option	9.
+4	line	Player	9.
+4	line	Sphinx	Are you sure?
+4	select	Select an Option
+4	option	Totally positive.
+5	line	Player	Totally positive.
+5	line	Sphinx	Well answered, human. I guess you get to keep your cat.
+5	line	Player	Now, will you help me?
+5	line	Sphinx	With your grave robbing problem?
+5	action	continue
+4	option	I don't know. I don't want to risk my cat.
+5	line	Player	I don't know. I don't want to risk my cat.
+5	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+5	action	end
+3	option	12.
+4	line	Player	12.
+4	line	Sphinx	Are you sure?
+4	box	Your cat shakes it head frantically and starts to scratch your leg.
+4	select	Select an Option
+4	option	Totally positive.
+5	line	Player	Totally positive.
+5	box	Your cat abandons you for the Sphinx.
+5	action	The player's cat runs away.
+5	line	Sphinx	I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+5	line	Player	Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+5	line	Sphinx	Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+5	line	Player	Could you at least help me now?
+5	line	Sphinx	What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+5	action	continue
+4	option	I don't know. I don't want to risk my cat.
+5	line	Player	I don't know. I don't want to risk my cat.
+5	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+5	action	end
+3	option	14.
+4	line	Player	14.
+4	line	Sphinx	Are you sure?
+4	box	Your cat shakes it head frantically and starts to scratch your leg.
+4	select	Select an Option
+4	option	Totally positive.
+5	line	Player	Totally positive.
+5	box	Your cat abandons you for the Sphinx.
+5	action	The player's cat runs away.
+5	line	Sphinx	I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+5	line	Player	Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+5	line	Sphinx	Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+5	line	Player	Could you at least help me now?
+5	line	Sphinx	What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+5	action	continue
+4	option	I don't know. I don't want to risk my cat.
+5	line	Player	I don't know. I don't want to risk my cat.
+5	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+5	action	end
+3	option	I don't know.
+4	line	Player	I don't know.
+4	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+4	action	end
+2	option	I don't want to risk my cat.
+3	line	Player	I don't want to risk my cat.
+3	line	Sphinx	How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+3	action	end
+0	section	Being accused of robbing a grave after answering the Sphinx's riddle
+1	line	Player	I didn't rob anybody's grave!
+1	line	Sphinx	Too true, you didn't rob just anybody's grave. You managed to rob the grave of Klenter, the recently deceased High Priest of Icthlarin. Do you know what that means?
+1	line	Player	Er... no.
+1	line	Sphinx	Icthlarin is the Menaphite god of the dead. By desecrating the tomb of one of his priests, you've made an enemy out of every person in this city.
+1	line	Player	But I didn't desecrate any tomb! There's no proof!
+1	line	Sphinx	Really? Because if I'm not mistaken, that's Klenter's shade right over there. He definitely doesn't seem happy with you. There's also the burial jar in your possession. How do you explain that?
+1	line	Player	How did you know about the burial jar?
+1	line	Sphinx	I can smell the rotting organs from here.
+1	line	Player	Look, I don't know exactly what happened. All I know is that wanderer hypnotised me and had me steal something from this pyramid.
+1	line	Sphinx	The burial jar?
+1	line	Player	I... I guess so. It's all still very unclear.
+1	line	Sphinx	Interesting. I'm afraid I can't help you. I have my own concerns without involving myself with petty human affairs.
+1	line	Sphinx	However, I suggest you seek out the new High Priest of Icthlarin to the south east. He might be able to assist you. Of course, you'll need to convince him to talk to you first.
+1	line	Sphinx	Here, I have a token that he will know is from me. Take that to him, and I'm sure he will speak with you.
+1	box	The Sphinx gives you a token.
+1	line	Player	Thanks... I guess.
+1	action	sphinx questions
+0	section	Talking to the Sphinx after receiving the Sphinx's token
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Sphinx	I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+2	cond	If the Sphinx previously stole the player's cat:
+3	line	Player	But you stole my last one!
+3	line	Sphinx	Well, you would be well advised to get another.
+3	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	box	The Sphinx ignores you.
+2	line	Sphinx	Ah, how interesting... a cat. Come here to me, kitty.
+2	line	Cat	Meow.
+2	box	Your cat and the Sphinx converse in a yeowling language for a short time.
+2	cond	If the player has lost the token:
+3	line	Player	I lost that token you gave me. Could I have another please?
+3	line	Sphinx	Ah, you humans.
+3	box	The Sphinx gives you another token.
+3	line	Player	Thanks.
+2	action	sphinx questions
+0	section	Talking to a priest after receiving the Sphinx's token
+1	line	Player	Hello.
+1	line	Priest	What do you want, cursed one?
+1	line	Player	The Sphinx told me to find the High Priest of Icthlarin.
+1	line	Priest	A likely story. She would never reduce herself to talk to one as lowly as you, never mind help you!
+1	action	end
+0	section	Talking to the High Priest after receiving the Sphinx's token
+1	line	Player	Hello.
+1	line	High Priest	You! I will have no dealings with those who plunder the houses of the dead.
+1	line	Player	Wait! The Sphinx told me that I should talk to you.
+1	line	High Priest	The Sphinx? Is it possible? That contrary old cat has never done anything to help us. Prove it!
+1	cond	If player does not have the token:
+2	line	Player	She gave me a token to show you, but I lost it.
+2	line	High Priest	Well then stop wasting my time! Can't you see I'm trying to put a stop to these plagues?
+2	action	end
+1	cond	If the player has the token:
+2	box	You hand the token to the High Priest.
+2	line	High Priest	Well this is... unexpected...
+2	line	High Priest	So what do you want from me, thief?
+2	line	Player	I appreciate it doesn't look great right now, but I'm not actually a bad person.
+2	line	High Priest	Well you could have fooled me! Good people don't rob from the dead!
+2	line	Player	It wasn't me! Well... it was, I guess. I didn't do it on purpose though. I was hypnotised!
+2	line	High Priest	Hypnotised?
+2	line	Player	Yes! There was this wanderer! She had me break into that pyramid to steal... a burial jar... I think. It's all still a bit confusing.
+2	line	High Priest	This is all a disaster! The plagues were bad enough, but now we've got hypnotised adventurers plundering tombs! I've only just started this job as well!
+2	line	Player	You do seem to be going through a rough patch. Do you know what caused the plagues?
+2	line	High Priest	We fear they are a punishment sent by the gods. Perhaps we have displeased Icthlarin in some way. Maybe I am to blame. All this only started after I became High Priest.
+2	line	Player	Well I'm not sure if I can help with your plagues, but I need to fix whatever mess I caused in that pyramid. Can you help me?
+2	line	High Priest	Oh, er... I suppose the burial jar you took must be returned as soon as possible. That will allow my predecessor to rest once more.
+2	line	Player	I can do that. Do you have any advice for me when it comes to the pyramid?
+2	line	High Priest	I don't think so... No wait! There is something important.
+2	line	High Priest	As with many of our tombs, the pyramid has magical seals to protect it from the Devourer, the goddess of destruction. The fact that you were able to get in before means that you must have a cat.
+2	line	Player	Well... yes. But how did you know that?
+2	line	High Priest	Cats act as guardians against the Devourer. I'm surprised the Sphinx didn't tell you this. As such, only a cat can open the pyramid door.
+2	line	Player	I see. I guess that makes sense.
+2	action	priest questions
+0	section	Putting Things Right
+0	section	Talking to the High Priest after being told to return the jar
+1	line	Player	Hello.
+1	cond	If the player does not have the canopic jar:
+2	line	High Priest	One of my priests found this lying outside the pyramid. Please try to be more respectful of our dead.
+2	box	The High Priest gives you a burial jar.
+2	line	Player	Oops. I'll make sure I look after it this time. Sorry.
+2	action	continue
+1	cond	If the player has the jar:
+2	line	High Priest	Have you managed to return the jar yet?
+2	line	Player	No, not yet.
+2	line	High Priest	Please hurry. The people are beginning to... well...
+2	line	Player	What? Question your sanity?
+2	line	High Priest	No, just my authority. Don't forget that to enter the pyramid, you'll need a cat.
+2	action	continue
+1	action	priest questions
+0	section	Talking to a priest in the temple after being told to return the jar
+1	line	Player	Hello.
+1	line	Priest	Cursed one, why have you not yet returned the burial jar of our old leader?
+1	line	Player	I'm working on that still.
+1	line	Priest	I wonder how someone as insignificant as you even managed to get inside the pyramid, never mind reach its heart.
+1	action	end
+0	section	Talking to the Sphinx after being told to return the jar
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Sphinx	I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+2	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	box	The Sphinx ignores you.
+2	line	Sphinx	Ah, how interesting... a cat. Come here to me, kitty.
+2	line	Cat	Meow.
+2	box	Your cat and the Sphinx converse in a yeowling language for a short time.
+2	line	Sphinx	Ah, human. How go things, great guardian of cats?
+2	line	Player	Are you mocking me?
+2	line	Sphinx	I don't need to mock you, human. You're doing a good enough job of that on your own.
+2	line	Player	Fine. Come on, cat. Lets leave the nasty Sphinx alone.
+2	line	Cat	Meow!
+2	action	end
+0	section	Entering Klenter's pyramid
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Player	I think the High Priest mentioned something about needing a cat to enter the pyramid.
+2	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	cond	If the player does not have the canopic jar:
+3	box	You notice an oddly familiar decorative jar lying nearby and pick it up.
+3	action	continue
+2	line	Player	Hey puss! What do you reckon about that cat on the door? Do you think you can open it?
+2	line	Cat	Meeeow.
+2	action	end
+0	section	Entering the pyramid again after leaving
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Player	I think the High Priest mentioned something about needing a cat to enter the pyramid.
+2	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	cond	If the player does not have the canopic jar:
+3	box	You notice an oddly familiar decorative jar lying nearby and pick it up.
+3	action	continue
+2	line	Player	Hey puss! Think you can open this door again?
+2	line	Cat	Meeeow.
+2	action	The player enters the pyramid
+2	action	end
+0	section	Flashback 2: Jumping over the pit
+1	box	As you go to make the jump, another sense of deja-vu sweeps over you...
+1	action	(The canopic jar is replaced with an unholy symbol)
+1	line	Player	I need to get the burial jar for the mistress...
+1	action	end
+0	section	Attempting to take the wrong jar
+1	line	Player	I don't want this jar.
+1	action	end
+0	section	Attempting to take the correct jar
+1	action	(A ghostly apparition appears!)
+1	line	Apparition	You will not defile this place!
+1	action	(The player defeats the apparition.)
+0	section	Taking the jar after defeating the apparition
+1	box	You take the burial jar.
+1	action	end
+0	section	Leaving through the western hallway
+1	line	Player	So I really did steal the jar. I need to return it as fast as I can.
+1	action	end
+0	section	Returning the jar
+1	box	You return the burial jar.
+1	action	end
+0	section	Attempting to take a jar again
+1	line	Player	I've already caused enough trouble over these jars. I'll just leave them alone.
+1	action	end
+0	section	Attempting to loot the sarcophagus
+1	line	Player	I think I've done enough grave robbing.
+1	action	end
+0	section	Talking to a priest after returning the jar
+1	line	Priest	Bother me not. I am preparing for the ceremony. I'm sure even you can curb your trivial demands until after that.
+1	action	end
+0	section	Informing the High Priest of the jar's return
+1	line	Player	Hello.
+1	line	High Priest	Have you managed to return the jar yet?
+1	line	Player	It's done.
+1	line	High Priest	Wonderful! Now we can prepare for the ceremony.
+1	line	Player	Er... ceremony?
+1	line	High Priest	The ceremony to reconsecrate Klenter's tomb of course!
+1	line	Player	It would have been nice for you to mention this earlier.
+1	line	High Priest	Sorry, with all this plague business, it must have slipped my mind.
+1	line	Player	You're the High Priest of Icthlarin, but you forgot a key ceremony?
+1	line	High Priest	Well if you want to try running a city with multiple plagues, you're welcome to take over.
+1	line	Player	That's not what I... Never mind.
+1	line	High Priest	Good. Now, this ceremony is very dangerous, so we must ensure everything is done correctly.
+1	line	Player	Dangerous? How?
+1	line	High Priest	Well the pyramid has these magical seals on it...
+1	line	Player	... to protect it from the Devourer. Yes, you told me earlier.
+1	line	High Priest	Right! Of course I did. Well for us to properly reconsecrate the tomb, we must first remove those seals. That means that once we begin, the pyramid will be vulnerable until the ceremony is complete.
+1	line	Player	Ah, I see.
+1	line	High Priest	Now, we made many of the preparations while you were gone, but the carpenter and the embalmer could both use a hand. Could you go and speak with them?
+1	line	Player	Why do I have to help?
+1	line	High Priest	Did you forget that this is all your fault?
+1	line	Player	I guess I assumed that by returning the jar I stole, my job would be done.
+1	line	High Priest	The job will be done when Klenter is at rest once more.
+1	line	High Priest	Besides, thanks to the plagues, we're not allowing people to leave the city. However, as you seem to be unaffected, I've told the guards to make an exception for you.
+1	line	Player	And that means I'm best placed to help. Fine. The carpenter and the embalmer, did you say?
+1	line	High Priest	That's right. We need the carpenter to create a new holy symbol for the ceremony. He lives over to the east. The embalmer also needs help gathering some supplies. He lives just south of here.
+1	action	priest questions
+0	section	Ceremony Preparations
+0	section	Talking to the High Priest after being asked to help with the ceremony
+1	line	Player	Hello.
+1	line	High Priest	Have you helped the embalmer and the carpenter yet?
+1	line	Player	Not yet.
+1	line	High Priest	The embalmer lives just south of here and the carpenter lives over to the east. Please hurry. We need to get this ceremony performed before some other bad thing happens.
+1	action	priest questions
+0	section	Talking to a priest by a gate
+1	line	Player	Hello. Can I go through this gate?
+1	line	Priest	Yes. The High Priest has given you permission to come and go as you please.
+1	action	end
+0	section	Aiding the Embalmer
+1	line	Player	Hi there.
+1	line	Embalmer	Oh, it's you. I hear you're helping us now. To be honest, I'm still not thrilled to have you around, but so be it.
+1	line	Player	I guess that's probably the best I can ask for, given the situation. Anyway, the High Priest said you needed help gathering some supplies for the ceremony.
+1	line	Embalmer	That's right. I need three things, but the quarantine is making some of them hard to obtain.
+1	line	Embalmer	First, I need some salt. Normally I get mine from the salt lake just north of the city. Just fill a bucket from the lake and then use the suntrap outside to separate the salt from the water.
+1	line	Embalmer	Next, I need some tree sap. You can use a knife to extract some from a tree, but make sure you have a bucket ready. Most coniferous evergreen trees should have some. They're the cone-shaped ones.
+1	line	Embalmer	Finally, I need some linen. That one shouldn't be too hard. The local cloth salesman should have some.
+1	action	handin
+1	cond	If the player gave an item to the Embalmer:
+2	line	Embalmer	Well that was unexpected. Thank you.
+2	action	continue
+1	action	end
+0	section	Collecting tree sap
+1	box	You cut the tree and allow some sap to drip into your bucket.
+0	section	Using the suntrap
+1	cond	If the player does not have a bucket of saltwater:
+2	box	You don't have anything suitable to use with the suntrap
+2	action	end
+1	cond	If the player has a bucket of saltwater:
+2	box	You pour the water into the suntrap and it quickly evaporates, leaving you with a pile of salt.
+2	action	end
+0	section	Buying linen from Raetul
+1	line	Player	Hello.
+1	line	Raetul	Good afternoon.
+1	line	Player	Is it?
+1	line	Raetul	It's hot and sunny, which is good enough for me. So can I help you with anything?
+1	line	Player	I've met with the town's embalmer and he mentioned that he needed a few things, linen being one of them.
+1	cond	If the player does not have 30 coins:
+2	line	Raetul	Well I can sell you a sheet of linen for 30 coins.
+2	line	Player	I don't have that much on me. I'll be back.
+2	action	end
+1	cond	If the player has 30 coins:
+2	line	Raetul	Of course. That will be 30 coins please and thank you.
+2	box	The merchant takes your money and hands you a sheet of linen before you realise that a transaction has been agreed.
+2	line	Player	What the...
+2	line	Raetul	Do come again.
+2	action	end
+0	section	Talking to the Embalmer again
+1	line	Player	Hi there.
+1	line	Embalmer	Oh, it's you. Any luck obtaining those items?
+1	action	handin
+1	cond	If the Embalmer now has all the items:
+2	line	Embalmer	Thank you. I think that's everything I need.
+2	line	Player	Great. I guess I should go and see how the carpenter is getting on.
+2	action	end
+1	cond	If the player gave an item but the Embalmer still needs more:
+2	line	Embalmer	Thank you.
+2	action	continue
+1	cond	If the player did not have any items the Embalmer needs:
+2	line	Player	I'm still working on it.
+2	line	Embalmer	Well you'd better get a move on.
+2	action	continue
+1	select	Select an Option
+1	option	Where do I get tree sap?
+2	line	Player	Where do I get tree sap?
+2	line	Embalmer	You can use a knife to extract some from a tree, but make sure you have a bucket ready. Most coniferous evergreen trees should have some. They're the cone- shaped ones.
+2	action	other
+1	option	Where do I get salt?
+2	line	Player	Where do I get salt?
+2	line	Embalmer	Normally I get mine from the salt lake just north of the city. Just fill a bucket from the lake and then use the suntrap outside to separate the salt from the water.
+2	action	other
+1	option	Where do I get linen?
+2	line	Player	Where do I get linen?
+2	line	Embalmer	The local cloth salesman should have some for sale.
+2	action	other
+1	option	Okay, I'll get going.
+2	line	Player	Okay, I'll get going.
+2	action	end
+0	section	Talking to the Embalmer after handing in all the items and before aiding the Carpenter
+1	line	Player	Hi there.
+1	line	Embalmer	Oh, it's you. You've already gathered everything I need. I'm sure you have plenty of other things to be doing.
+1	line	Player	I guess I do still need to speak to the carpenter.
+1	action	end
+0	section	Aiding the Carpenter
+1	line	Player	Good day.
+1	line	Carpenter	Hello, adventurer. The High Priest says that you're here to help us.
+1	line	Player	That's right. He asked me to come and speak to you about a holy symbol for the ceremony.
+1	line	Carpenter	Ah yes, it needs to be made from willow. Thing is, there's a small problem with that.
+1	line	Player	Is this the part where you need me to get you something?
+1	line	Carpenter	Wow, you're quick. I'm all out of willow, and due to the quarantine, I'm unable to leave the city to get more. However, the High Priest mentioned that a special exception has been made for you.
+1	cond	If the player does not have willow logs:
+2	line	Player	Meaning I can leave the city and get you some. Alright, I'll be back soon.
+2	action	end
+1	cond	If the player has willow logs:
+2	line	Player	Well there's actually no need for me to go anywhere. I already have some willow logs here.
+2	box	You give the carpenter some willow logs.
+2	cond	If the embalmer has everything he needs:
+3	line	Carpenter	Thank you. Now, just give me a moment...
+3	line	Carpenter	There we go. All done.
+3	box	The carpenter gives you a holy symbol.
+3	line	Carpenter	I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+3	line	Player	Will do. Thanks.
+3	action	end
+2	cond	Otherwise:
+3	line	Carpenter	Hello, adventurer. I'm still working on that symbol. Do you have something else you can do in the meantime?
+3	line	Player	Yes, I need to help out the embalmer.
+3	line	Carpenter	Well you're probably best off doing that then. I'm sure I'll have it ready by the time you're done.
+3	action	end
+0	section	Talking to the Carpenter again
+1	line	Player	Good day.
+1	line	Carpenter	Do you have that wood for me?
+1	cond	If the player has willow logs:
+2	box	You give the carpenter some willow logs.
+2	cond	If the embalmer has everything he needs:
+3	line	Carpenter	Thank you. Now, just give me a moment...
+3	line	Carpenter	There we go. All done.
+3	box	The carpenter gives you a holy symbol.
+3	line	Carpenter	I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+3	action	end
+2	cond	Otherwise:
+3	line	Carpenter	Hello, adventurer. I'm still working on that symbol. Do you have something else you can do in the meantime?
+3	line	Player	Yes, I need to help out the embalmer.
+3	line	Carpenter	Well you're probably best off doing that then. I'm sure I'll have it ready by the time you're done.
+3	action	end
+1	cond	If the player does not have willow logs:
+2	line	Player	Not yet.
+2	line	Carpenter	I'll be here when you do.
+2	action	end
+0	section	Talking to the Carpenter after handing in the logs and before aiding the Embalmer
+1	line	Player	Good day.
+1	line	Carpenter	Hello, adventurer. I'm still working on that symbol. Do you have something else you can do in the meantime?
+1	line	Player	Yes, I need to help out the embalmer.
+1	line	Carpenter	Well you're probably best off doing that then. I'm sure I'll have it ready by the time you're done.
+1	action	end
+0	section	Talking to the Carpenter after handing in the logs and after aiding the Embalmer
+1	line	Player	Good day.
+1	line	Carpenter	Hello, adventurer. The symbol is all finished now.
+1	box	The carpenter gives you a holy symbol.
+1	line	Carpenter	I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+1	line	Player	Will do. Thanks.
+1	action	end
+0	section	Talking to the Embalmer after aiding both him and the Carpenter
+1	line	Player	Hello.
+1	line	Embalmer	Do you need something?
+1	line	Player	No.
+1	line	Embalmer	Well I have lots to do, so good day.
+1	action	end
+0	section	Talking to the Carpenter after aiding both him and the Embalmer
+1	line	Player	Good day.
+1	line	Carpenter	Hello. Have you given the symbol to the High Priest yet?
+1	cond	If the player still has the holy symbol:
+2	line	Player	Not yet.
+2	line	Carpenter	Well you should as soon as possible. He'll be down in the pyramid by now.
+2	action	end
+1	cond	If the player lost the holy symbol:
+2	line	Player	Actually, there's a slight problem with the symbol.
+2	line	Carpenter	What? But I made it to exactly match the drawings from the High Priest. I can't believe this!
+2	line	Player	Oh, I'm sure the symbol itself is fine. The problem is... I lost it.
+2	line	Carpenter	Agh, you fool! Is stupidity the newest plague in town?
+2	line	Player	Can you please calm down? I gave you plenty of willow. I'm sure there's some left over for another symbol.
+2	line	Carpenter	Fine. Just give me a moment...
+2	line	Carpenter	There we go. All done. Try not to lose this one.
+2	box	The carpenter gives you a holy symbol.
+2	line	Carpenter	Now you should take that to the High Priest as soon as possible. He'll be down in the pyramid by now.
+2	line	Player	Will do.
+2	action	end
+0	section	Talking to Raetul after buying his linen
+0	section	Reconsecrating the Tomb
+0	section	Entering Klenter's pyramid to attend the ceremony
+1	cond	If the player does not have a cat follower or in the inventory:
+2	line	Player	I think the High Priest mentioned something about needing a cat to enter the pyramid.
+2	action	end
+1	cond	If the player has a cat follower or in the inventory:
+2	line	Player	Hey puss! Think you can open this door again?
+2	line	Cat	Meeeow.
+2	action	end
+0	section	Flashback 3: Jumping over the pit after the ceremony has begun
+1	box	As you go to make the jump, another sense of deja-vu sweeps over you...
+1	line	Player	I need to hide the mistress's symbol in the ceremonial room...
+1	action	end
+0	section	Attempting to jump over the pit
+1	line	Player	I need to hide the mistress's symbol in the ceremonial room...
+1	action	end
+0	section	Attempting to hide the symbol under the table
+1	line	Player	No... It must be somewhere more secret...
+1	action	end
+0	section	Hiding the symbol in a sarcophagus
+1	box	You hide the unholy symbol in the sarcophagus.
+1	line	Player	Yes... Now the mistress can enter the pyramid whenever she pleases...
+1	line	Player	The wanderer! She's going to attack the ceremony! I need to warn them!
+1	action	end
+0	section	The Devourer revealed
+0	section	Opening the door to the eastern chamber
+1	line	High Priest	Ah there you are. Do you have the holy symbol?
+1	line	Player	Wait! We can't begin the ceremony!
+1	line	High Priest	What? But we've already started.
+1	line	Player	But the wanderer is coming!
+1	action	(The wanderer teleports into the chamber)
+1	line	High Priest	What the...
+1	line	Wanderer	You have done well, adventurer. All my brother's dogs in one place, with no one around to save them.
+1	line	High Priest	It can't be... It's the Devourer!
+1	line	Amascut	Adventurer, kill these pathetic priests.
+1	line	Player	I'm not your slave any more!
+1	line	Amascut	Shame. Not to worry though, I have plenty more.
+1	line	Amascut	You! Priest of the dog lord. You are now mine. Kill your brethren!
+1	line	Possessed Priest	Yes mistress...
+1	line	Amascut	Have fun...
+1	action	(The Devourer teleports away)
+1	line	High Priest	Protect us, adventurer! We must complete the ceremony!
+0	section	Defeating the posessed priest
+1	action	(The player defeats the posessed priest)
+1	box	The priest seems to recover from the Devourer's spell
+0	section	Talking to the Carpenter after saving the ceremony
+0	section	Talking to a priest in the temple after saving the ceremony
+1	line	Player	Hello.
+1	line	Priest	You have surprised me... I commend you for your efforts.
+1	action	end
+0	section	Talking to the High Priest after saving the ceremony
+1	line	High Priest	Thank you so much, adventurer. Thanks to you, we were able to complete the ceremony.
+1	line	Player	Well it was the least I could do. After all, it was sort of my fault all this happened.
+1	line	High Priest	Well on that note, what exactly did happen there? That was the Devourer!
+1	line	Player	It seems the wanderer that hypnotised me was actually the Devourer all along.
+1	line	Player	I'm guessing the reason she had me steal that burial jar was because she knew you'd have to gather here to reconsecrate the tomb again.
+1	line	High Priest	She wanted to kill us all in one go?
+1	line	Player	Yes, and she had me plant an unholy symbol here to allow her to teleport right in.
+1	line	High Priest	Well once again, thank you. Without you, the Devourer would have struck a devastating blow against Icthlarin.
+1	line	Player	Here's that holy symbol, by the way.
+1	box	You give the holy symbol to the High Priest.
+1	line	High Priest	Thank you. We wouldn't have been able to complete the ceremony without that in our presence.
+1	line	Player	So what now?
+1	line	High Priest	We have a few things to finish here, but then we'll head back up into the city. Please join us there.
+1	action	end
+0	section	Flashback 4: Leaving the ceremonial room
+1	box	All of a sudden, a final sense of deja-vu sweeps over you...
+1	line	Icthlarin	And what do we have here?
+1	line	Player	I must do as the mistress commands...
+1	line	Icthlarin	Did my sister really think that I would not sense her presence here?
+1	line	Icthlarin	Amascut! Release your hold on this human!
+1	line	Player	Argh...
+1	line	Player	Well I guess that explains why Amascut's control over me was broken. Not every day the god of the dead comes to your rescue.
+1	action	end
+0	section	Finishing Up
+0	section	Speaking with a priest at the temple
+0	section	Speaking with the High Priest at the temple
+1	line	High Priest	Ah, there you are. You were gone for quite a while. As a thank you for what you've done, I have a little trinket for you. I'm sure you'll get a huge amount of enjoyment out of it.
+1	action	end
+0	section	Trying to enter the pyramid after the quest
+1	line	Player	I think it would be best if I stayed out of this tomb after what happened last time.
+1	action	end
+0	section	Sphinx's questions
+1	select	Select an Option
+1	option	Tell me about yourself.
+2	line	Player	Tell me about yourself.
+2	line	Sphinx	I am an agent of neither good nor evil. I am unconcerned with the plight of mankind and their petty wars and beliefs.
+2	line	Player	Well, now that you've told me what you're not, can you perhaps tell me what you are?
+2	line	Sphinx	I am the guardian of feline kind.
+2	line	Player	Why would they need a guardian?
+2	line	Sphinx	Cats play a significant role in the religion of this area, particularly when it comes to guarding the dead from the Devourer.
+2	line	Player	The Devourer?
+2	line	Sphinx	She's the very incarnation of destruction.
+2	line	Player	I don't understand.
+2	line	Sphinx	What understanding do you have of the Menaphite gods?
+2	line	Player	Little to none.
+2	line	Sphinx	Well the Menaphite Pantheon is made up of four main deities.
+2	line	Sphinx	The two main gods of the pantheon are Tumeken, the god of light, and Elidinis, the goddess of fertility.
+2	line	Sphinx	Tumeken and Elidinis also have two children. Icthlarin is one, and the Devourer is the other.
+2	line	Player	They named her the Devourer? Not great at parenting, were they?
+2	line	Sphinx	She was not always called such. She is known by her deeds now, rather than her name.
+2	line	Player	So if the Devourer is the bad sibling, does that make Icthlarin the good one?
+2	line	Sphinx	That is the common belief, but things are rarely that simple. In some ways, neither of them are good or bad.
+2	line	Sphinx	Icthlarin is the god of the dead. He takes care of the passing of souls to their next life. The Devourer is the goddess of destruction, and that is what she craves.
+2	line	Player	I thought you said she wasn't evil?
+2	line	Sphinx	That's not quite what I said. Still, is destruction enough to make one evil? Fire destroys, but is that evil?
+2	line	Player	Um... no, but it also creates heat.
+2	line	Sphinx	We could have an overlong theological debate now, but let's instead get to my point. Destruction has a place, so maybe the Devourer does as well. However, she has taken it too far.
+2	line	Player	How?
+2	line	Sphinx	The Devourer wishes to destroy every soul in existence, living or dead. As you can imagine, this has brought her into conflict with Icthlarin.
+2	line	Player	Ah, I see where this is going. The cats are used to protect the dead from the Devourer, like you said earlier. But who protects the cats?
+2	line	Sphinx	Well anticipated. The Devourer is terrified of cats for reasons I will not explain. However, her followers, although few in number, are not. I ensure the survival of cats. For this service, Icthlarin grants me eternal life.
+2	line	Player	So, then, you are a follower of Icthlarin?
+2	line	Sphinx	Nothing of the sort. As I've said before, I have no interest in humans and their gods. I look after my kind. For that, Icthlarin looks after me.
+2	select	Select an Option
+2	option	What's going on in this city?
+3	line	Player	What's going on in this city?
+3	line	Sphinx	I thought that would be pretty obvious.
+3	line	Player	Well, I could benefit from your point of view. You seem the independent type.
+3	line	Sphinx	Flattery, my adventurer, will get you everywhere. But to answer your question, Sophanem has been struck with plagues.
+3	line	Player	More than one?
+3	line	Sphinx	Quite a number. There's a plague of frogs to the west. In the east, you can also find locusts.
+3	line	Sphinx	The cows have only been producing sour milk since the outbreak, and the residents have been struck down by a rash of spots.
+3	line	Player	The residents? There are a lot of living people here for a city of the dead.
+3	line	Sphinx	Sophanem is called the city of the dead because the dead are brought here. Death plays a rather large role in the beliefs of the people and, as a result, the business.
+3	action	end
+2	option	This is all very interesting, but I've got to get going.
+3	line	Player	This is all very interesting, but I've got to get going.
+3	action	end
+1	option	What's going on in this city?
+2	line	Player	What's going on in this city?
+2	line	Sphinx	I thought that would be pretty obvious.
+2	line	Player	Well, I could benefit from your point of view. You seem the independent type.
+2	line	Sphinx	Flattery, my adventurer, will get you everywhere. But to answer your question, Sophanem has been struck with plagues.
+2	line	Player	More than one?
+2	line	Sphinx	Quite a number. There's a plague of frogs to the west. In the east, you can also find locusts.
+2	line	Sphinx	The cows have only been producing sour milk since the outbreak, and the residents have been struck down by a rash of spots.
+2	line	Player	The residents? There are a lot of living people here for a city of the dead.
+2	line	Sphinx	Sophanem is called the city of the dead because the dead are brought here. Death plays a rather large role in the beliefs of the people and, as a result, the business.
+2	select	Select an Option
+2	option	Tell me about yourself.
+3	line	Player	Tell me about yourself.
+3	line	Sphinx	I am an agent of neither good nor evil. I am unconcerned with the plight of mankind and their petty wars and beliefs.
+3	line	Player	Well, now that you've told me what you're not, can you perhaps tell me what you are?
+3	line	Sphinx	I am the guardian of feline kind.
+3	line	Player	Why would they need a guardian?
+3	line	Sphinx	Cats play a significant role in the religion of this area, particularly when it comes to guarding the dead from the Devourer.
+3	line	Player	The Devourer?
+3	line	Sphinx	She's the very incarnation of destruction.
+3	line	Player	I don't understand.
+3	line	Sphinx	What understanding do you have of the Menaphite gods?
+3	line	Player	Little to none.
+3	line	Sphinx	Well the Menaphite Pantheon is made up of four main deities.
+3	line	Sphinx	The two main gods of the pantheon are Tumeken, the god of light, and Elidinis, the goddess of fertility.
+3	line	Sphinx	Tumeken and Elidinis also have two children. Icthlarin is one, and the Devourer is the other.
+3	line	Player	They named her the Devourer? Not great at parenting, were they?
+3	line	Sphinx	She was not always called such. She is known by her deeds now, rather than her name.
+3	line	Player	So if the Devourer is the bad sibling, does that make Icthlarin the good one?
+3	line	Sphinx	That is the common belief, but things are rarely that simple. In some ways, neither of them are good or bad.
+3	line	Sphinx	Icthlarin is the god of the dead. He takes care of the passing of souls to their next life. The Devourer is the goddess of destruction, and that is what she craves.
+3	line	Player	I thought you said she wasn't evil?
+3	line	Sphinx	That's not quite what I said. Still, is destruction enough to make one evil? Fire destroys, but is that evil?
+3	line	Player	Um... no, but it also creates heat.
+3	line	Sphinx	We could have an overlong theological debate now, but let's instead get to my point. Destruction has a place, so maybe the Devourer does as well. However, she has taken it too far.
+3	line	Player	How?
+3	line	Sphinx	The Devourer wishes to destroy every soul in existence, living or dead. As you can imagine, this has brought her into conflict with Icthlarin.
+3	line	Player	Ah, I see where this is going. The cats are used to protect the dead from the Devourer, like you said earlier. But who protects the cats?
+3	line	Sphinx	Well anticipated. The Devourer is terrified of cats for reasons I will not explain. However, her followers, although few in number, are not. I ensure the survival of cats. For this service, Icthlarin grants me eternal life.
+3	line	Player	So, then, you are a follower of Icthlarin?
+3	line	Sphinx	Nothing of the sort. As I've said before, I have no interest in humans and their gods. I look after my kind. For that, Icthlarin looks after me.
+3	action	end
+2	option	This is all very interesting, but I've got to get going.
+3	line	Player	This is all very interesting, but I've got to get going.
+3	action	end
+1	option	I'll go speak with the High Priest.
+2	line	Player	I'll go speak with the High Priest.
+2	action	end
+0	section	High Priest's questions
+1	select	Select an Option
+1	option	Why is it so important that the jar be returned?
+2	line	Player	Why is it so important that the jar be returned?
+2	line	High Priest	Well those jars are a key part of our burial practices. To remove one is to directly insult not just Icthlarin, but all those that have passed on to the next life.
+2	line	High Priest	Not to mention, it wasn't just any jar you took. You stole a jar from the tomb of our former High Priest! Why do you think his ghost is now wandering the city once more?
+2	line	Player	But what will happen if I don't return the jar?
+2	line	High Priest	Have you not noticed the plagues already filling our city? How long before Klenter calls upon Icthlarin to send a few more?
+2	line	High Priest	For all we know, the plagues we already have could be punishment for your grave robbing!
+2	line	Player	Hey, don't go blaming me for that. Those plagues were here before I even met that wanderer!
+2	line	High Priest	Perhaps Icthlarin foresaw what would happen and sent the plagues as a pre-emptive punishment?
+2	line	Player	You really think he'd do that?
+2	line	High Priest	I don't know... Icthlarin is a patient and forgiving god. It does not make sense to me that he would do this to us.
+2	line	Player	Maybe he's not the one responsible.
+2	line	High Priest	Perhaps. Either way, that jar needs to be returned.
+2	action	other
+1	option	Can you tell me more about the plagues.
+2	line	Player	Can you tell me more about the plagues.
+2	line	High Priest	They started a few days ago. We have locusts in the east of the city and frogs in the west. The cows have started to produce sour milk, and all of us have become infected with some sort of pox.
+2	line	High Priest	Once it became clear how bad it was, Menaphos, our neighbouring city, closed their gates to us and everyone else. We closed our own gates soon after.
+2	line	Player	That can't have been an easy choice to make.
+2	line	High Priest	I didn't want to, but the other priests insisted. We had to stop the plagues from spreading. It seems that our choice was the right one. So far, the plagues have remained contained, but at a great cost.
+2	line	High Priest	Many of our citizens are trapped outside the city. Some are stuck in Menaphos, with more in other parts of the desert.
+2	line	High Priest	However, that may well be for the best. Without trade from other settlements, we've been struggling to even feed the few of us left in the city.
+2	line	Player	How much longer do you think you can last?
+2	line	High Priest	Not long. We need to find a way to stop the plagues soon.
+2	action	other
+1	option	Can you tell me more about Icthlarin.
+2	line	Player	Can you tell me more about Icthlarin.
+2	line	High Priest	Icthlarin is the son of Tumeken and Elidinis and brother to the Devourer. He is the Menaphite god of the dead. He is responsible for ensuring the safe passage of all souls from this life to the next.
+2	line	High Priest	Here in Sophanem, we support Icthlarin in his role by making sure the dead are suitably prepared for their journey.
+2	line	Player	So is Icthlarin only responsible for those that die in the desert?
+2	line	High Priest	No. While Icthlarin is only worshipped here, his responsibilities stretch across all of Gielinor. He cares not for an individual's beliefs. All who pass on, enter his care.
+2	line	Player	I imagine there are plenty of people out there who have a different take on things.
+2	line	High Priest	Which they are welcome to. It does not change the facts.
+2	line	Player	You seem very sure in these 'facts'.
+2	line	High Priest	While most of the gods, Tumeken and Elidinis included, may be long gone from Gielinor, Icthlarin remains. His important role in caring for the dead means that he is still able to interact with us.
+2	line	Player	So you've met him?
+2	line	High Priest	Well... no. While he is able to walk among us if he desires, he chooses not to so as to respect our way of life. Not to mention, his role requires his constant attention.
+2	line	Player	I see. Fair enough.
+2	action	other
+1	option	Can you tell me more about the Devourer.
+2	line	Player	Can you tell me more about the Devourer.
+2	line	High Priest	Long ago, back when Tumeken and Elidinis still walked these lands, they had two children. Icthlarin, god of the dead, was one. The other was Amascut, the goddess of rebirth.
+2	line	High Priest	For a time, Icthlarin and Amascut worked together in harmony. Icthlarin would ensure most souls are safely guided to the next life, while Amascut would select a small number to be reborn.
+2	line	Player	But something happened?
+2	line	High Priest	Yes. During a great war over these lands, Amascut became corrupted. She was warped into the Devourer, becoming the goddess of destruction.
+2	line	High Priest	Since then, her only goal has been to devour every soul in existence, both living and dead.
+2	line	Player	The Sphinx told me something similar, but her interpretation was a bit different.
+2	line	High Priest	We here have a lot of respect for the Sphinx. However, you should be careful of her words. She does not know the gods like we priests do.
+2	line	Player	So is the Devourer still around?
+2	line	High Priest	Unfortunately so. Most gods have long since left this world. However, the Devourer was able to find a way to remain.
+2	line	High Priest	Luckily for us, some of her former priestesses were able to weaken her, but she still poses a great threat.
+2	action	other
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end

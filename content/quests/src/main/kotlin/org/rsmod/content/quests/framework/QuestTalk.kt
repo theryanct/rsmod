@@ -60,6 +60,14 @@ public object QuestTalk {
         defaults[npc.id] = talk
     }
 
+    /**
+     * Runs [type]'s [default] conversation with [npc], if it has one: for a quest conversation
+     * whose menu also lists the npc's ordinary options (One Small Favour's "Do you want to trade?").
+     */
+    public suspend fun ProtectedAccess.talkDefault(npc: Npc, type: NpcType) {
+        defaults[type.id]?.invoke(this, npc)
+    }
+
     private val forwarded = HashSet<Int>()
 
     /**

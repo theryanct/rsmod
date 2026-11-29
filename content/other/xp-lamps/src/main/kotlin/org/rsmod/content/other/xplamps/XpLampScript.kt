@@ -87,6 +87,10 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
         pending.remove(player.uid.packed)
         if (invTotal(inv, lamp.obj) == 0) return
         val level = statBase(stat)
+        if (level < lamp.minLevel) {
+            mes("You need at least level ${lamp.minLevel} ${skill.label} to use this lamp.") // Authored (not Wiki).
+            return
+        }
         val xp = lamp.xp(level)
         invDel(inv, lamp.obj)
         statAdvance(stat, xp, rate = 1.0, globalRate = 1.0)
@@ -95,7 +99,7 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
     }
 
     /** A lamp / book: its obj and xp for the chosen skill at base [level]. */
-    private class Lamp(val obj: ObjType, val xp: (level: Int) -> Double)
+    private class Lamp(val obj: ObjType, val minLevel: Int = 1, val xp: (level: Int) -> Double)
 
     private companion object {
         val LAMPS =
@@ -109,6 +113,8 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.cowboss_lamp) { 1_000.0 },
                 // Client of Kourend (two from Veos): 500 XP each in any skill.
                 Lamp(LampObjs.veos_lamp) { 500.0 },
+                // One Small Favour (two from Yanni): 10,000 XP in a skill of level 30 or more.
+                Lamp(LampObjs.osf_lamp, minLevel = 30) { 10_000.0 },
             )
     }
 }
@@ -163,6 +169,7 @@ internal object LampObjs : ObjReferences() {
     val mba_lamp = find("mba_lamp")
     val cowboss_lamp = find("cowboss_reward_lamp")
     val veos_lamp = find("veos_lamp")
+    val osf_lamp = find("thosf_reward_lamp")
 }
 
 internal object LampVarps : VarpReferences() {

@@ -1,0 +1,521 @@
+# Generated from the OSRS Wiki page "Transcript:Enlightened Journey" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	cond	Without the requirements:
+2	line	Auguste	Greetings!
+2	line	Player	What are you doing?
+2	line	Auguste	Ah, it's a secret I'm afraid.
+2	box	You do not meet all of the requirements to start the Enlightened Journey quest.
+1	line	Auguste	Greetings! Would you like to be my number one accomplice? I mean, assistant?
+1	line	Player	Who are you?
+1	line	Auguste	I am Auguste. I am going to be the first balloonist in all of Gielinor!
+1	line	Player	Balloo-what? I thought only monks lived on Entrana.
+1	line	Auguste	Well, they do... I was a monk. But I'm so sick of living on this island! I want to explore new frontiers!
+1	line	Player	And go where no man has gone before?
+1	line	Auguste	Maybe! That sounds good. I was thinking just over to Taverley, though.
+1	line	Player	Why not take the boat then?
+1	line	Auguste	Ugh! Ocean! Don't talk to me about the ocean...oh dear...I feel ill.
+1	line	Player	Whoa, ok, no ocean. How exactly are you going to get off the island, then?
+1	line	Auguste	I have devised a new way to travel. But I need an assistant balloonist to help me build my design.
+1	line	Auguste	Are you an experienced adventurer willing to help me?
+1	select	Start the Enlightened Journey quest?
+1	option	Yes.
+2	line	Player	Yes! Sign me up.
+2	line	Auguste	Wonderful! Let's get started.
+2	line	Player	Wait, I still don't know exactly what we're doing.
+2	line	Auguste	Of course, of course, how foolish of me. Well, we are going to make a balloon.
+2	line	Player	Which is what exactly?
+2	line	Auguste	Let me show you!
+2	action	
+1	option	No.
+2	line	Player	I don't think so.
+2	line	Auguste	Oh, never mind then.
+2	action	end
+0	section	Talking to Auguste a second time
+1	line	Player	How exactly do you plan to get to Taverley in that? How will it work?
+1	line	Auguste	Have you noticed how ashes float above fires for long periods of time?
+1	select	Select an Option
+1	option	Umm, yes. What's your point?
+2	line	Player	What's your point?
+2	line	Auguste	Don't you see? It's the hot air! It rises, taking the ashes with it.
+2	line	Auguste	I had this epiphany while I was at the glass blower's house. If we pump hot air into an envelope it will rise because it is lighter than the cold air around it.
+2	line	Player	Come again?
+2	line	Auguste	We are going to sew a big sack and light a fire under it. Once the sack fills with hot air it will begin to rise, taking us along with it in the basket.
+2	line	Player	You seem pretty confident about this. Have you tested it?
+2	line	Auguste	Well, no. You see, I don't have the materials here to make any test balloons.
+2	line	Auguste	That's where you come in!
+2	line	Auguste	You are going to collect materials for two test runs of the balloon.
+2	line	Auguste	You will need to get three sheets of papyrus, one ball of wool, one full sack of potatoes, and one unlit candle.
+2	line	Player	What am I supposed to do with all of that junk?
+2	line	Auguste	When you have all of it, bring it to me and I'll explain what to do next. Any questions?
+2	line	Player	Where do I get all this stuff?
+2	line	Auguste	You're the adventurer, you should know! Think of logical places, like, churches; they have tons of candles.
+2	action	end
+1	option	Err, no. I can't see that kind of detail.
+2	line	Player	Err, no. I can't see that kind of detail.
+2	line	Auguste	You don't? Oh...well...it's just, they rise, you know, from the fire...Maybe you should pay more attention to things!
+2	line	Player	What's your point?
+2	action	above
+0	section	Returning to Auguste
+1	line	Auguste	Have you gotten the materials?
+1	select	Select an Option
+1	option	Yes.
+2	line	Player	Yes.
+2	action	If the player has all the required materials:
+3	line	Auguste	Good, you have everything! Now, I need you to create an origami balloon.
+3	line	Player	How do you make the origami balloon?
+3	line	Auguste	First, use the papyrus on the ball of wool. The papyrus is folded into an origami box and the yarn will support the heat source.
+3	line	Auguste	Next, add the unlit candle to the balloon structure. It will act as the heat source.
+3	line	Auguste	Once you have done that let me know and we will begin our experiment.
+3	action	end
+2	action	If the player has the required materials in noted form:
+3	line	Auguste	What am I supposed to do with a note? I can't make a balloon from notes!
+3	action	end
+2	action	With none of the requested materials:
+3	line	Auguste	You don't seem to have any of the materials.
+3	line	Auguste	You need a ball of wool, three sheets of papyrus, an unlit candle, and a full sack of potatoes.
+3	action	end
+2	action	With a sack of potatoes, an unlit candle, a ball of wool, and 0–2 papyrus:
+3	line	Auguste	You need more papyrus.
+3	action	end
+2	action	With a sack of potatoes, an unlit candle, and 3 papyrus:
+3	line	Auguste	You need a ball of wool.
+3	action	end
+2	action	With a sack of potatoes, an unlit candle, and 0–2 papyrus:
+3	line	Auguste	You need more papyrus and a ball of wool.
+3	action	end
+2	action	With a sack of potatoes, 3 papyrus, and a ball of wool:
+3	line	Auguste	You need an unlit candle.
+3	action	end
+2	action	With a sack of potatoes, 1–2 papyrus, and a ball of wool:
+3	line	Auguste	You need papyrus and an unlit candle.
+3	action	end
+2	action	With an unlit candle, 3 papyrus, and a ball of wool:
+3	line	Auguste	You need a full sack of potatoes.
+3	action	end
+2	action	With an unlit candle, 1–2 papyrus, and a ball of wool:
+3	line	Auguste	You need more papyrus and a full sack of potatoes.
+3	action	end
+2	action	With a sack of potatoes and 3 papyrus:
+3	line	Auguste	You need a ball of wool and an unlit candle.
+3	action	end
+2	action	With a sack of potatoes and a ball of wool:
+3	line	Auguste	You need papyrus and an unlit candle.
+3	action	end
+2	action	With an unlit candle and 3 papyrus:
+3	line	Auguste	You need a ball of wool and a full sack of potatoes.
+3	action	end
+2	action	With an unlit candle and a ball of wool:
+3	line	Auguste	You need more papyrus and a full sack of potatoes.
+3	action	end
+2	action	With 0–2 papyrus and a ball of wool:
+3	line	Auguste	You need more papyrus, a full sack of potatoes, and an unlit candle.
+3	action	end
+2	action	With 3 papyrus and a ball of wool:
+3	line	Auguste	You need an unlit candle and a full sack of potatoes.
+3	action	end
+2	action	With a sack of potatoes and 0-2 papyrus:
+3	line	Auguste	You need a ball of wool, an unlit candle, and papyrus.
+3	action	end
+2	action	With an unlit candle and 0-2 papyrus:
+3	line	Auguste	You need a ball of wool, papyrus, and a full sack of potatoes.
+3	action	end
+2	action	With 1–2 papyrus:
+3	line	Auguste	You need more papyrus, a full sack of potatoes, and an unlit candle.
+3	action	end
+2	action	With 3 papyrus:
+3	line	Auguste	You need a ball of wool, an unlit candle, and a full sack of potatoes.
+3	action	end
+1	option	No.
+2	line	Player	No.
+2	line	Auguste	Failure is not an option.
+2	action	end
+1	option	What do I need to get again?
+2	line	Player	What do I need to get again?
+2	action	above
+0	section	Talking to Auguste with the required materials before making an origami balloon
+1	line	Player	How do you make the origami balloon?
+1	line	Auguste	First, use the papyrus on the ball of wool. The papyrus is folded into an origami box and the yarn will support the heat source.
+1	line	Auguste	Next, add the unlit candle to the balloon structure. It will act as the heat source.
+1	line	Auguste	Once you have done that let me know and we will begin our experiment.
+1	action	end
+0	section	Talking to Auguste after losing the required materials before finishing origami balloon
+1	select	Select an Option
+1	option	How do you make the origami balloon?
+2	action	above
+1	option	I lost some items, what do I need again?
+0	section	Making the origami balloon
+0	section	Using papyrus on the ball of wool
+1	box	You create the origami balloon structure.
+0	section	Using the unlit candle on the balloon structure
+1	box	You create an origami balloon.
+0	section	Giving Auguste a dyed origami balloon
+1	line	Auguste	I just need a plain origami balloon. The dye could contaminate the experiment.
+1	select	Select an Option
+1	option	How do you make the origami balloon?
+1	option	I lost some items, what do I need again?
+0	section	Showing Auguste the finished origami balloon
+1	line	Player	I finished the origami balloon!
+1	line	Auguste	Wonderful! I'll take that, and we'll conduct our first experiment.
+1	line	Auguste	That was perfect. My hypothesis was right!
+1	line	Player	Did you not see the burning?
+1	line	Auguste	One more test. Then we shall proceed.
+1	line	Player	Burning? Fire? Hello?
+1	line	Auguste	We shall meekly go! No...no...it needs to sound grander. We shall cautiously go...
+1	line	Player	We're doomed.
+1	action	end
+0	section	Second experiment
+1	line	Auguste	Do you have the other two sheets of papyrus and a full sack of potatoes?
+1	select	Select an Option
+1	option	Yes, I have them here.
+1	line	Player	Yes, I have them here.
+2	cond	If the player has them:
+3	line	Auguste	Commendable. If I may have those, I will construct this experiment.
+3	line	Moe	Destroy the floating thing!
+3	line	Player	Well, that went down like a lead balloon.
+3	action	end
+2	cond	If the player does not have potatoes or enough papyrus:
+3	line	Auguste	You need a full sack of potatoes and more papyrus.
+3	action	end
+2	cond	If the player does not have potatoes:
+3	line	Auguste	You need a full sack of potatoes.
+3	action	end
+2	cond	If the player does not have enough papyrus:
+3	line	Auguste	You need more papyrus.
+3	action	end
+1	option	Oh, I've misplaced them.
+2	line	Player	Oh, I've misplaced them.
+2	line	Auguste	Failure is not an option.
+2	action	end
+0	section	Talking to him after the second experiment
+1	line	Player	Those peasants...where did they come from?
+1	line	Auguste	Ahh, the flash mob phenomenon. Many have hypothesized that they are beings of great power sent to smite those who question the gods.
+1	line	Player	And this isn't worrying because...?
+1	line	Auguste	Don't worry! I know exactly what I'm doing.
+1	line	Auguste	Those experiments went extraordinarily well.
+1	line	Player	Was I the ONLY one who saw them burning? BURNING???
+1	line	Auguste	Yes, very well indeed. Now we will start building the balloon that will carry us off the island.
+1	line	Auguste	This task will be much greater than the last two. I hope you are prepared for it.
+1	line	Player	This is madness.
+1	line	Auguste	You need to get the following items:
+1	line	Auguste	Yellow dye Red dye Ten pieces of silk A clay bowl
+1	line	Auguste	and eight sandbags.
+1	line	Auguste	Sandbags can be made by getting empty sacks and filling them at the sand pit here on Entrana.
+1	line	Auguste	However, there are other sand pits around the world that will work as well; there is one in Yanille, Rellekka, and Zanaris.
+1	line	Auguste	You can bring items back to me as you get them, while you are waiting for the tree to grow.
+1	line	Player	What tree?
+1	line	Auguste	I am going to give you a willow sapling and a basket of apples. You must plant the willow sapling at a tree patch.
+1	line	Auguste	If you give the basket of apples to the gardener near the patch, he will look after the tree for you while it grows.
+1	line	Auguste	Don't lose the sapling! It took me a long time to save up enough for one. If you do, you'll have to pay me 30,000 coins for a new one.
+1	line	Auguste	Once the tree is fully grown, cut twelve branches from it using secateurs. Bring the branches back here and use them on the metal frame on the platform to create the basket.
+1	cond	If there are two open inventory spaces:
+2	line	Auguste	Here you go. Now be very careful not to lose it!
+2	action	end
+1	cond	If there are not two open inventory spaces:
+2	line	Auguste	Looks like you don't have enough room in your inventory for the basket and the sapling. Come back when you do.
+2	action	end
+0	section	Preparing for the expedition
+1	line	Auguste	Do you have anything for me?
+1	select	Select an Option
+1	option	Yes, I want to give you some items.
+2	line	Player	Yes, I want to give you some items.
+2	select	Select an Option
+2	option	Dye.
+3	line	Player	Here's the dye.
+3	cond	If the player has red and yellow dye:
+4	line	Auguste	Ah, wonderful, yellow dye. Thank you.
+4	line	Auguste	Red dye! Thank you.
+4	cond	If all the materials are finally handed in:
+5	line	Auguste	That's the last of it!
+5	line	Auguste	You just need to build the basket and I can finish the balloon! How are you getting on with the willow?
+5	select	Select an Option
+5	option	I have lost my willow sapling. Can I buy a replacement?
+6	action	below
+5	option	What do I do again?
+6	line	Auguste	Use the willow sapling I gave you to grow a willow tree. Cut twelve branches from it using secateurs. Use the branches on the platform here.
+6	action	end
+5	option	Fine thanks.
+6	line	Player	Fine thanks.
+6	action	end
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player only has yellow dye:
+4	line	Auguste	Ah, wonderful, yellow dye. Thank you.
+4	cond	If the player has not handed in red dye yet:
+5	line	Auguste	I still need red dye for the balloon.
+5	action	continues
+4	cond	If all the materials are finally handed in:
+5	action	above
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player only has red dye:
+4	line	Auguste	Red dye! Thank you.
+4	cond	If the player has not handed in yellow dye yet:
+5	line	Auguste	I still need yellow dye for the balloon.
+5	action	continues
+4	cond	If all the materials are finally handed in:
+5	action	above
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player has neither dye and hasn't handed in either:
+4	line	Auguste	You don't have any dye with you.
+4	line	Auguste	I need red and yellow dye for the balloon.
+4	action	previous
+3	cond	If the player does not have red dye and has handed in yellow:
+4	line	Auguste	You don't have any dye with you.
+4	line	Auguste	I need red dye for the balloon.
+4	action	previous
+3	cond	If the player does not have yellow dye and has handed in red:
+4	line	Auguste	You don't have any dye with you.
+4	line	Auguste	I need yellow dye for the balloon.
+4	action	previous
+2	option	Sandbags.
+3	line	Player	Here are the sandbags.
+3	cond	If the player has 8 sandbags:
+4	line	Auguste	Sandbags, thank you. This will allow us to change height.
+4	cond	If all the materials are finally handed in:
+5	action	above
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player does not have 8 sandbags:
+4	line	Auguste	You don't have enough sandbags. Please bring me eight.
+4	line	Auguste	Sandbags can be made by getting empty sacks and filling them at the sand pit here on Entrana.
+4	line	Auguste	However, there are other sand pits around the world that will work as well.
+4	action	previous
+2	option	Silk.
+3	line	Player	Here's the silk.
+3	cond	If the player has 10 noted silk:
+4	line	Auguste	What am I supposed to do with a note?? I can't make a balloon from notes!
+4	action	end
+3	cond	If the player has 10 silk:
+4	line	Auguste	Silk for the balloon, thank you.
+4	cond	If all the materials are finally handed in:
+5	action	above
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player does not have 10 silk:
+4	line	Auguste	You don't have enough silk. Please bring me ten pieces.
+4	action	previous
+2	option	Bowl.
+3	line	Player	Here's the bowl.
+3	cond	If the player has a noted bowl:
+4	line	Auguste	What am I supposed to do with a note?? I can't make a balloon from notes!
+4	action	end
+3	cond	If the player has an unfired bowl:
+4	line	Auguste	You need to fire that bowl.
+4	action	end
+3	cond	If the player has a bowl:
+4	line	Auguste	Ah the bowl. This will be used to hold the fuel while it heats the air in the balloon.
+4	cond	If all the materials are finally handed in:
+5	action	above
+4	cond	If not all the materials are finally handed in:
+5	action	previous
+3	cond	If the player does not have a bowl:
+4	line	Auguste	I need a plain clay-fired bowl; they're quite easy to come by.
+4	action	previous
+2	option	Never mind.
+3	line	Player	Never mind.
+3	action	end
+1	option	I'm having some trouble finding some of the items.
+2	line	Player	I'm having some trouble finding some of the items.
+2	line	Auguste	What do you need help with?
+2	select	Select an Option
+2	option	Dye.
+3	line	Auguste	I was told a while ago that there was a witch who made dye in Draynor Village. Maybe you should start by looking there.
+3	action	end
+2	option	Sandbags.
+3	line	Auguste	Sandbags can be made by getting empty sacks and filling them at the sand pit here on Entrana.
+3	line	Auguste	However, there are other sand pits around the world that will work as well; there is one in Yanille, Rellekka, and Zanaris.
+3	action	end
+2	option	Silk.
+3	line	Auguste	Hmm, I believe silk is imported from the desert. Perhaps someone there can tell you where to find it.
+3	action	end
+2	option	Bowl.
+3	line	Auguste	I think there is a spare one in the glass blower's house. I rent a room from him there, so I don't think he'll mind you taking it.
+3	action	end
+2	option	Never mind.
+3	line	Player	Never mind.
+3	action	end
+1	option	I have lost my willow sapling. Can I buy a replacement?
+2	line	Player	I have lost my willow sapling. Can I buy a replacement?
+2	line	Auguste	It will cost you 30,000 gold coins to replace it, do you want to pay that?
+2	select	Select an Option
+2	option	Yes.
+3	cond	If his sapling is still in the inventory:
+4	line	Auguste	You already have one! Don't be greedy.
+4	action	end
+3	cond	If his sapling is in the bank:
+4	line	Auguste	You already have one in your bank! Don't be greedy.
+4	action	end
+3	cond	If the player does not have enough money:
+4	line	Auguste	You don't have enough money for it. You should have been more careful.
+4	action	end
+3	cond	If the player does not have enough inventory space:
+4	line	Auguste	Looks like you don't have enough room in your inventory. Come back when you do.
+4	action	end
+3	cond	If the player does not have the sapling, has enough money and inventory space:
+4	line	Auguste	Here you go. Now be very careful not to lose it again!
+4	action	end
+2	option	No way!
+3	line	Player	No way!
+3	action	end
+0	section	Talking to him before planting his sapling but after delivering all the required materials
+1	select	Select an Option
+1	option	I have lost my willow sapling. Can I buy a replacement?
+2	action	above
+1	option	What do I do again?
+2	action	above
+1	option	Fine thanks.
+2	action	above
+0	section	Planting the sapling
+1	box	You have now planted Auguste's sapling. He will not give you any more.
+1	box	You plant the special willow sapling in the tree patch.
+0	section	Talking to him after planting his sapling
+1	line	Auguste	Do you have anything for me?
+1	select	Select an Option
+1	option	Yes, I want to give you some items.
+2	action	above
+1	option	I'm having some trouble finding some of the items.
+2	action	above
+0	section	Talking to him after planting his sapling and handing in all the ingredients
+1	line	Auguste	You just need to build the basket and I can finish the balloon! How are you getting on with the willow?
+1	select	Select an Option
+1	option	What do I do again?
+2	action	above
+1	option	Fine thanks.
+2	action	above
+0	section	Using a willow branch on Auguste
+1	line	Auguste	You need to use that on the balloon frame on the platform.
+1	action	end
+0	section	Using a willow branch on the basket frame with less than 12 of them
+1	box	You do not have enough willow branches.
+0	section	Making the basket frame
+1	line	Auguste	Great! Let me just put it all together and we'll be ready for lift off! Speak to me again in a moment.
+1	action	end
+0	section	Getting ready for first flight
+1	line	Auguste	Well, let's get going!
+1	select	Select an Option
+1	option	Wait, tell me what we're doing.
+2	line	Player	Wait; tell me what we're doing.
+2	line	Auguste	Theoretically, we are ready for the maiden voyage.
+2	line	Player	Theoretically?
+2	line	Auguste	Well, of course. With you piloting I am sure we will survive.
+2	line	Player	WHAT!? This is your balloon! Why aren't you going to pilot it? And what do you mean 'survive'? You never said anything about me flying this bird!
+2	line	Auguste	Don't be silly. I'm not going to pilot it. We will be safe in the basket, the only thing we will lose are the logs.
+2	line	Auguste	You will pilot it, won't you?
+2	select	Select an Option
+2	option	Fine, I will.
+3	line	Player	Fine, I will. So how do I control the balloon?
+3	line	Auguste	Wonderful! Let me explain my hypothesis on how to control a balloon.
+3	line	Player	Oh no, not another hypothesis!
+3	line	Auguste	The balloon needs ten normal logs for fuel. I believe the balloon will be controlled based on weight, so you must not have more than 40 kg with you.
+3	line	Auguste	Also, I seem to have lost my tinderbox...do you think you could bring one? We need it to light the fire.
+3	line	Player	And here, I thought all the legwork was done. Fine, I'll bring a tinderbox.
+3	line	Auguste	Right! So, the balloon mechanics. Your prime direction will always be to land the balloon on the target at the end of our route.
+3	line	Auguste	I've written to some friends in Taverley who have kindly painted one on the ground there.
+3	line	Auguste	We must avoid everything, because the balloon is very fragile. Even clouds will be dangerous! But if my calculations are correct, we will be able to squeeze through some surprising spaces, if you pilot it well.
+3	line	Auguste	Those sandbags you made earlier will give the balloon a big lift when dropped, whereas adding the logs will only make it rise a little bit. But don't use them up too quickly! We have no way of replenishing them.
+3	line	Auguste	If you do run out of logs and sandbags you will not be able to go up any longer. Just make the best of it and hope we can make it to our destination without going upwards.
+3	line	Auguste	I've added two ropes, the red one is an emergency rope, it will let the hot air out of the balloon and we will drop quickly. The other rope will only drop us a little.
+3	line	Auguste	If we get into tribb...beg your pardon, trouble, in all likelihood we will crash. But do not fear! We should be fine. Just make sure you come back to Entrana so we can try again.
+3	line	Auguste	If it all goes horribly wrong, you can always bail. If we're still over Entrana, we can land quickly and try again. However, once past the island, we will crash.
+3	line	Auguste	Are you ready to go?
+3	select	Select an Option
+3	option	Yes.
+4	line	Player	Okay.
+4	action	below
+3	option	No, I'm not ready.
+4	action	below
+2	option	No way!
+3	line	Player	No way!
+3	action	end
+1	option	Okay.
+2	line	Player	Okay.
+2	cond	If the player has a pet out:
+3	line	Auguste	You need to put your pet into your inventory before the flight.
+3	action	end
+2	cond	If the player weighs more than 40kg:
+3	line	Auguste	You have too much weight in your bag. You may only bring 40kg of weight.
+3	action	end
+2	cond	If the player has 10 normal logs and a tinderbox:
+3	box	When you travel with logs in storage as well as your inventory, which would you like to use? This can be changed at any of the storage crates.
+3	select	Which logs would you like to use up first?
+3	option	Take logs from my inventory first.
+4	action	
+3	option	Take logs from storage first.
+4	action	
+3	option	Ask me what logs to use every time.
+4	select	Select an Option
+4	option	Use logs from inventory
+5	action	
+4	option	Use logs from storage
+5	action	
+2	cond	If the player does not have a tinderbox:
+3	line	Auguste	You need a tinderbox.
+3	action	end
+2	cond	If the player does not have 10 normal logs:
+3	line	Auguste	You don't have enough logs. You need ten normal logs.
+3	action	end
+1	option	No, I'm not ready.
+2	line	Player	No, I'm not ready.
+2	action	end
+0	section	Failing on the first stage
+1	box	You bail, but land safely on Entrana.
+0	section	Failing on the second stage
+1	box	The balloon crashes.
+1	line	Auguste	Great Scott! Ocean! Ahhh!
+1	line	Player	What happened?
+1	line	Auguste	Crashed, off course. Ocean! Oh dear... I feel very...
+1	line	Player	Contemplative? Concerned for your life? Desperate?
+1	line	Auguste	No...more along the lines of ill...You might want to swim away now. Use the plank...
+1	line	Player	How are you going to get back? What about the balloon?
+1	line	Auguste	I'm sure a fishing trawler will come by and give me a lift. Don't worry, I shall return.
+1	action	end
+0	section	Using the plank to return to land
+1	box	You climb onto the plank and swim to shore.
+1	box	You manage to swim back to shore.
+0	section	Failing on the final stage
+1	box	The balloon crashes.
+1	line	Auguste	Well, that didn't go as planned.
+1	line	Player	So what now? How will we get the balloon back?
+1	line	Auguste	I'll have to get one of the monks to come pick it up. You head back on your own; just follow the path. I'll meet you back at Entrana.
+1	action	end
+0	section	Leaving the crash site
+1	box	You walk away from the crash site.
+1	line	Player	The crash must have really sent us off course; I'm near Falador!
+1	action	end
+0	section	Landing in Taverley
+1	box	You arrive safely in Taverley.
+0	section	Talking to Auguste
+1	line	Auguste	We have travelled in a way that no man has travelled before! The next step will be to go where no men have gone before.
+1	line	Auguste	{player}, it has been a privilege flying with you.
+1	line	Auguste	For all your hard work, I give you this jacket and cap for future ballooning adventures.
+1	cond	If the player has 2 free inventory spaces:
+1	cond	If the player does not have 2 free inventory spaces:
+2	line	Auguste	You don't have enough space in your inventory. Speak to me again when you do.
+2	action	end
+0	section	Talking to Auguste again before he is replaced with Assistant Stan
+1	line	Player	So what are you going to do now?
+1	line	Auguste	I am considering starting a balloon enterprise. People all over Gielinor will be able to travel in a new, exciting way.
+1	line	Auguste	As my first assistant, you will always be welcome to use a balloon. You'll have to bring your own fuel, though.
+1	line	Player	Thanks!
+1	line	Auguste	I will base my operations in Entrana. If you'd like to travel to new places, come see me there.
+1	line	Auguste	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	select	Select an Option
+1	option	Yes.
+2	line	Auguste	Weapons are not allowed on Entrana. I must search you first.
+2	box	You are quickly searched.
+3	action	If the player has contraband:
+4	line	Auguste	I'm sorry, no weapons or armour may be worn to Entrana. Come back when you have laid them down.
+4	action	end
+3	action	If the player does not have contraband:
+1	option	No.
+2	line	Player	No.
+2	action	end
+1	option	Could you tell me how to make an origami balloon?
+2	line	Player	Could you tell me how to make an origami balloon?
+2	line	Auguste	First, use the papyrus on the ball of wool. The papyrus is folded into an origami box and the yarn will support the heat source.
+2	line	Auguste	Next, add the unlit candle to the balloon structure. It will act as the heat source.
+2	line	Auguste	Now you have an origami balloon!
+2	line	Auguste	If you use your origami balloon with any dye, you can change the colour.
+2	line	Auguste	You can release the balloon and watch it float in the air, just use a tinderbox on it.
+2	action	end

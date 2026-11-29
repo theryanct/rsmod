@@ -1,0 +1,14 @@
+# Generated from the OSRS Wiki page "Transcript:Assistant Serf" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Assistant Serf	Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.
+1	option	Yes.
+2	action	
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Assistant Serf	I am a serf. Assistant Serf to you! Auguste freed me and gave me this job.
+2	line	Assistant Serf	Do you want to use the balloon?
+2	option	Yes.
+3	action	above
+2	option	No.
+3	line	Player	No.
+3	action	end

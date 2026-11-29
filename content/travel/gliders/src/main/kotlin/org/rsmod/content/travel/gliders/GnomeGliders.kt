@@ -33,8 +33,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - Needs The Grand Tree complete (cache varp `grandtree` = 160).
  * - Ta Quir Priw (Grand Tree top), Sindarpos (White Wolf Mountain), Kar-Hewo (Al Kharid), Gandius
  *   (Karamja) and Lemanto Andra (west of the Digsite; one way, the glider crash-lands).
- *   Lemantolly Undri needs One Small Favour and Ookookolly Undri Monkey Madness II; neither is
- *   built yet, so both stay closed.
+ *   Lemantolly Undri (Feldip Hills) opens with One Small Favour (cache varp `onesmallfavour` 285);
+ *   Ookookolly Undri needs Monkey Madness II, not built yet, so it stays closed.
  * - Every captain is a multinpc on `pilot_previous_destination`; the server sets it to the
  *   destination on arrival (the cache's 0-6 order below), so each one shows the right variant.
  */
@@ -88,7 +88,8 @@ constructor(private val npcTypes: NpcTypeList, private val collision: CollisionF
             mes("You're already here.")
             return
         }
-        val locked = dest.locked
+        val opened = dest == Glider.LemantollyUndri && player.vars[GliderVarps.favour] >= FAVOUR_DONE
+        val locked = dest.locked.takeUnless { opened }
         if (locked != null) {
             mes(locked)
             return
@@ -105,6 +106,8 @@ constructor(private val npcTypes: NpcTypeList, private val collision: CollisionF
 
     private companion object {
         const val GRAND_TREE_DONE = 160
+        /** One Small Favour's db end state (varp `onesmallfavour`). */
+        const val FAVOUR_DONE = 285
         const val HERE_RADIUS = 15
     }
 }
@@ -125,7 +128,7 @@ internal enum class Glider(
         5,
         CoordGrid(2544, 2970, 0),
         { GliderComponents.ogre },
-        "This glider needs One Small Favour, which isn't available yet.",
+        "You need to complete One Small Favour to fly there.",
     ),
     OokookollyUndri(
         6,
@@ -151,6 +154,7 @@ internal object GliderComponents : ComponentReferences() {
 
 internal object GliderVarps : VarpReferences() {
     val grandtree = find("grandtree")
+    val favour = find("onesmallfavour")
 }
 
 internal object GliderVarBits : VarBitReferences() {

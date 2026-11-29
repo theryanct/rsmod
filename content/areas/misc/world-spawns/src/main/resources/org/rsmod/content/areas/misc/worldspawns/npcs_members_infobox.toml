@@ -5821,20 +5821,8 @@ npc = 'farmer_brumty'
 coords = '0_40_52_33_32'
 
 # Yellow Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_4_enclosure'
-coords = '0_40_52_36_31'
-
 # Red Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_1_enclosure'
-coords = '0_40_52_37_34'
-
 # Green Sheep
-[[spawn]]
-npc = 'herder_plaguesheep_2_enclosure'
-coords = '0_40_52_38_33'
-
 # Red Sheep
 [[spawn]]
 npc = 'plaguesheep_1'
@@ -7303,7 +7291,7 @@ coords = '0_43_51_43_15'
 
 # Auguste
 [[spawn]]
-npc = 'zep_multi_piccard'
+npc = 'zep_piccard'
 coords = '0_43_52_58_28'
 
 # Francis
@@ -9600,12 +9588,12 @@ coords = '0_51_37_6_40'
 
 # High Priest (Sophanem)
 [[spawn]]
-npc = 'ics_little_hipriest_ceremony'
+npc = 'ics_little_hipriest_town'
 coords = '0_51_43_17_18'
 
 # Priest (Sophanem)
 [[spawn]]
-npc = 'ics_little_priest_ceremony'
+npc = 'ics_little_priest'
 coords = '0_51_43_17_19'
 
 # Menaphite Guard
@@ -9675,7 +9663,7 @@ coords = '0_51_43_51_34'
 
 # Wanderer
 [[spawn]]
-npc = 'ics_little_redheadlady_normeyes'
+npc = 'ics_little_multi_wanderer'
 coords = '0_51_44_51_33'
 
 # Mine cart driver
@@ -12584,10 +12572,6 @@ npc = 'falador_man4'
 coords = '1_47_52_28_17'
 
 # Brian O'Richard
-[[spawn]]
-npc = 'roguesden_mazemaster'
-coords = '1_47_77_41_49'
-
 # Mark (dog)
 [[spawn]]
 npc = 'rooftops_grace_dog'

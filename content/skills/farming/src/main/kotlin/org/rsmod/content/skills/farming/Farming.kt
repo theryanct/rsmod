@@ -6,6 +6,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -39,6 +40,7 @@ import org.rsmod.content.skills.farming.FarmingData.Kind
 import org.rsmod.content.skills.farming.FarmingData.Patch
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -172,7 +174,24 @@ constructor(
         for (crop in FarmingData.crops.filter { it.kind == patch.kind }) {
             onOpLocU(base, FarmingObjs.byName.getValue(crop.seed)) { plant(patch, crop) }
         }
+        if (patch.kind == Kind.Tree) {
+            val willow = FarmingData.crops.first { it.kind == Kind.Tree && it.key == "willow" }
+            if (!isLocUBound(base, FarmingObjs.auguste_sapling)) {
+                onOpLocU(base, FarmingObjs.auguste_sapling) {
+                    plant(patch, willow, seedObj = FarmingObjs.auguste_sapling, auguste = true)
+                }
+            }
+            if (!isLocUBound(base, FarmingObjs.secateurs)) {
+                onOpLocU(base, FarmingObjs.secateurs) { cutBranches(patch) }
+            }
+            if (!isLocUBound(base, FarmingObjs.magic_secateurs)) {
+                onOpLocU(base, FarmingObjs.magic_secateurs) { cutBranches(patch) }
+            }
+        }
     }
+
+    private fun ScriptContext.isLocUBound(loc: LocType, obj: ObjType): Boolean =
+        eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
 
     /** Child (stage) locs are shared by every patch of a kind; the event's base loc picks it. */
     private fun ScriptContext.bindChildOps(type: UnpackedLocType): Int {
@@ -410,7 +429,12 @@ constructor(
         )
     }
 
-    private fun ProtectedAccess.plant(patch: Patch, crop: Crop) {
+    private fun ProtectedAccess.plant(
+        patch: Patch,
+        crop: Crop,
+        seedObj: ObjType = FarmingObjs.byName.getValue(crop.seed),
+        auguste: Boolean = false,
+    ) {
         val state = player.state(patch)
         if (state.crop != null) {
             mes("You can only plant ${crop.key} seeds in an empty ${patch.kind.noun}.")
@@ -431,7 +455,7 @@ constructor(
             mes("You need a $name to plant that.")
             return
         }
-        val seed = FarmingObjs.byName.getValue(crop.seed)
+        val seed = seedObj
         if (invTotal(inv, seed) < crop.seedsPer) {
             mes("You need ${crop.seedsPer} seeds to plant a ${patch.kind.noun}.")
             return
@@ -449,6 +473,13 @@ constructor(
         state.protected = false
         player.save(patch, state, planted = nowMinutes())
         statAdvance(stats.farming, crop.plantXp * xpMods.get(player, stats.farming))
+        if (auguste) {
+            // Wiki (Transcript:Enlightened Journey, "Planting the sapling").
+            VarPlayerIntMapSetter.set(player, FarmingQuestVarBits.zep_sapling_check, 1)
+            mes("You have now planted Auguste's sapling. He will not give you any more.")
+            mes("You plant the special willow sapling in the tree patch.")
+            return
+        }
         val seeds =
             when {
                 sapling -> "the ${crop.key} sapling"
@@ -693,11 +724,53 @@ constructor(
             // Grown with a full load; [planted] becomes the regrowth reference.
             state.lives = crop.maxFruit
             player.save(patch, state, planted = nowMinutes())
+        } else if (crop.key == "willow") {
+            // Branches start growing once the health is checked (Wiki "Willow branch").
+            player.save(patch, state, planted = nowMinutes())
         } else {
             player.save(patch, state)
         }
         statAdvance(stats.farming, crop.checkXp * xpMods.get(player, stats.farming))
         mes("You examine the tree for signs of disease and find that it is in perfect health.")
+    }
+
+    /**
+     * Secateurs on a grown, health-checked willow: Wiki "Willow branch", one branch every 5 minutes
+     * up to 6. The tree's time varp is the branch clock (minute of the last cut, the health check,
+     * or the chop that made it a stump: chopping resets the branches).
+     */
+    private fun ProtectedAccess.cutBranches(patch: Patch) {
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || crop.kind != Kind.Tree || crop.key != "willow") {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (!state.watered) {
+            // Authored (not Wiki): branches only grow after the health check.
+            mes("You should check the health of the tree before cutting any branches.")
+            return
+        }
+        if (player.isStump(patch, state)) {
+            mes("This tree has been cut down.") // Authored (not Wiki).
+            return
+        }
+        val elapsed = max(0, nowMinutes() - player.planted(patch))
+        val grown = (elapsed / BRANCH_MINUTES).coerceAtMost(MAX_BRANCHES)
+        if (grown == 0) {
+            mes("There are no branches ready to cut yet.") // Authored (not Wiki).
+            return
+        }
+        val count = minOf(grown, inv.freeSpace())
+        if (count == 0) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
+        anim(FarmingSeqs.pick)
+        invAdd(inv, FarmingObjs.willow_branch, count)
+        // Branches left on the tree stay counted: wind the clock back by them.
+        player.save(patch, state, planted = nowMinutes() - (grown - count) * BRANCH_MINUTES)
+        mes(if (count == 1) "You cut a willow branch." else "You cut $count willow branches.") // Authored.
     }
 
     private fun ProtectedAccess.chop(loc: BoundLocInfo, patch: Patch, op: Int) {
@@ -1095,6 +1168,8 @@ constructor(
         val TREE_LIKE = setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree)
         const val CHOP_TICKS = 4
         const val STUMP_CHANCE = 8
+        const val BRANCH_MINUTES = 5
+        const val MAX_BRANCHES = 6
         const val BIN_SIZE = 15
         const val BIN_OPEN = 16
         const val BIN_ROTTING = 31

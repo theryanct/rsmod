@@ -70,3 +70,8 @@ coords = '0_52_153_36_36'
 [[spawn]]
 obj = 'arcenia_root'
 coords = '0_52_153_40_42'
+
+# The Slug Menace: the dead sea slug by the Imposing Doors (Wiki ItemSpawnLine 2352,5095).
+[[spawn]]
+obj = 'slug2_seaslug_young'
+coords = '0_36_79_48_39'

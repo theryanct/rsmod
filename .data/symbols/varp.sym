@@ -3603,6 +3603,8 @@
 65806	upass_progress
 65804	feud_progress
 65805	myarm_progress
+65809	ilh_progress
+65810	tom_progress
 65440	crest_progress
 65559	mh_points
 65560	mh_contract
@@ -3650,3 +3652,6 @@
 65950	mortton_flags
 65951	mortton_bag
 65963	bar_progress
+65977	tog_last_play
+65978	tog_in_cave
+65992	osf_keyring

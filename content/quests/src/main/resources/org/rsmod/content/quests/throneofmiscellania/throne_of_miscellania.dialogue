@@ -1,0 +1,1457 @@
+# Generated from the OSRS Wiki page "Transcript:Throne of Miscellania" by tools/quests/transcript_to_dialogue.py
+0	section	Pre-quest
+0	section	Talking to Queen Sigrid before the quest
+1	line	Queen Sigrid	Hello.
+1	line	Player	Er...Hello, Your Majesty.
+1	line	Queen Sigrid	Have you come for a particular reason? I am a busy Queen, you know. I had to attend the opening of a new orphanage this morning.
+1	line	Player	Yes, I...
+1	line	Queen Sigrid	And this afternoon I shall be receiving the Embassador of Karamja and accompanying him on his week-long tour of Etceteria.
+1	line	Player	Er, I...
+1	line	Queen Sigrid	Then this evening we shall be putting on a grand ball! All of the kingdom's nobility will be present!
+1	line	Player	If I m...
+1	line	Queen Sigrid	Oh, who am I kidding...nothing ever happens here. I always wanted to be a princess when I was a girl. If I'd been told it would be like this, I wouldn't have bothered.
+1	line	Player	Your Majesty!
+1	line	Queen Sigrid	Yes? Did you want something?
+1	line	Player	...actually, no.
+1	action	end
+0	section	Talking to Guard at door to throne room
+1	line	Guard	Halt! Who goes there?
+1	line	Player	My name is [Fremennik name], will you not let me through?
+1	line	Guard	I'm afraid the King won't give an audience to anyone except a worthy hero.
+1	cond	If the player has not completed Heroes' Quest:
+2	line	Guard	If you become a member of the Heroes' Guild, he will definitely grant you an audience.
+2	action	end
+1	line	Player	I am a member of the Heroes' Guild; does that not show my worth?
+1	line	Guard	Then you may pass.
+1	action	end
+0	section	Talking to Guard at the throne room after entering once
+1	line	Guard	[Welcome back, Sir/Welcome back, Madam/Welcome back, ].
+1	action	end
+0	section	Talking to Prince Brand before the quest
+1	line	Prince Brand	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	action	end
+0	section	Talking to Princess Astrid before the quest
+1	line	Princess Astrid	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	action	end
+0	section	Talking to Advisor Ghrim before the quest
+1	line	Advisor Ghrim	[Greetings, Sir/Greetings, Madam/Greetings].
+1	line	Advisor Ghrim	The King needs someone to take over the rule of the Kingdom. If I were you, I should consider the position.
+1	action	end
+0	section	Getting started
+0	section	Talking to King Vargas
+1	line	King Vargas	Who are you? Who seeks audience with the King of this fair land of Miscellania?
+1	line	Player	I am known in these lands as [Fremennik name], Your Majesty. I come in search of a quest.
+1	line	King Vargas	Ah, it pleases me to see such enthusiasm!
+1	line	King Vargas	I was once an adventurer such as yourself; even while fulfilling my duties as King of Miscellania, I would roam the lands in search of adventure, and strike down mighty foes with a single blow!
+1	line	King Vargas	Unfortunately, I was a little too daring, and attempted to brave the icelands, where I finally met my match.
+1	line	King Vargas	I survived, barely, but I was cursed for the rest of my life to stay in this form. Which leaves me incapable of performing my duties as ruler.
+1	line	King Vargas	This is why I am looking for an exceptional soul to be regent of this fair kingdom of Miscellania.
+1	select	Start the Throne of Miscellania quest?
+1	option	Yes.
+2	line	Player	If I may be so bold, Your Majesty, I think Miscellania would rest in capable hands with me.
+2	line	King Vargas	Hahaha! You are bold, [Fremennik name], but then I have yet to see a good ruler who was not.
+2	line	King Vargas	You will first have to demonstrate your worth. You are a good warrior, that I do not doubt; however ruling also requires a good grasp of diplomacy.
+2	line	King Vargas	We have been at war with neighbouring Etceteria for hundreds of years; however, I think both of us have rather lost our appetite for hostilities.
+2	line	King Vargas	Now may be an opportune time to make amends. If you manage to negotiate peace with them, then you will truly have shown your skill as a diplomat.
+2	line	Player	Then do not stray far, Your Majesty, for I shall soon return.
+2	line	King Vargas	Wait! There is one more matter to discuss... a mere formality, of course.
+2	line	King Vargas	By Miscellanious tradition, one may not become regent of the kingdom unless in the trust of the royal family.
+2	line	King Vargas	This includes that of the future king or queen. It is yet too early for me to decide which of my children should inherit the throne.
+2	line	King Vargas	Until then, gaining the trust of one of them should suffice. Who knows? Your choice might help me make a decision later.
+2	line	King Vargas	So tell me! Which of my children will you attempt to gain the trust of?
+2	select	Select an Option
+2	option	I want to earn Prince Brand's approval.
+3	line	Player	I would like to choose Prince Brand.
+3	line	Player	And you say this is a mere formality, Your Majesty?
+3	line	King Vargas	I am sure you can form a good working relationship with him. You can ask Ghrim for advice; that's what he's here for, after all.
+3	action	end
+2	option	I want to earn Princess Astrid's approval.
+3	line	Player	I would like to choose Princess Astrid.
+3	line	Player	And you say this is a mere formality, Your Majesty?
+3	line	King Vargas	I am sure you can form a good working relationship with her. You can ask Ghrim for advice; that's what he's here for, after all.
+3	action	end
+1	option	No.
+2	line	Player	I'm afraid I must decline, Your Majesty. The call of adventure is too strong for me to accept a sedentary life.
+2	line	King Vargas	I can assure you that I managed to heed that same call, and ruling this land was no hindrance to me. However, I understand your decision. Fare thee well!
+2	action	end
+0	section	Talking to King Vargas again after starting the quest
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you talked to Queen Sigrid of Etceteria?
+1	line	Player	Not yet, Your Majesty.
+1	select	Select an Option
+1	option	I want to earn Prince Brand's approval instead.
+2	line	Player	I want to earn Prince Brand's approval instead.
+2	select	Earn Prince Brand's approval instead?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. Good luck!
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	I want to earn Princess Astrid's approval instead.
+2	line	Player	I want to earn Princess Astrid's approval instead.
+2	select	Earn Princess Astrid's approval instead?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. Good luck!
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	Never mind.
+2	line	Player	Never mind.
+2	action	end
+0	section	Talking to King Vargas after starting to gain approval
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you talked to Queen Sigrid of Etceteria?
+1	line	Player	Not yet, Your Majesty.
+1	select	Select an Option
+1	option	I want to earn Prince Brand's approval instead.
+2	line	Player	I want to earn Prince Brand's approval instead.
+2	line	King Vargas	Is that so? I can let them both know, but you may find that the Prince has taken the news rather coldly. A broken trust is difficult to mend.
+2	select	Earn Prince Brand's approval instead?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. Good luck!
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	I want to earn Princess Astrid's approval instead.
+2	line	Player	I want to earn Princess Astrid's approval instead.
+2	line	King Vargas	Is that so? I can let them both know, but you may find that the Princess has taken the news rather coldly. A broken trust is difficult to mend.
+2	select	Earn Princess Astrid's approval instead?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. Good luck!
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	Never mind.
+2	line	Player	Never mind.
+2	action	end
+0	section	Talking to Advisor Ghrim after starting the quest
+1	line	Advisor Ghrim	[Greetings, Sir/Greetings, Madam/Greetings].
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	line	Player	What am I meant to be doing again?
+2	line	Advisor Ghrim	[Negotiating peace with Etceteria, Sir/Negotiating peace with Etceteria, Madam/Negotiating peace with Etceteria].
+2	action	end
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should go talk to Queen Sigrid of Etceteria.
+2	action	end
+1	option	How am I supposed to gain the trust of the Prince?
+2	line	Player	How am I supposed to gain the trust of the Prince?
+2	line	Advisor Ghrim	I think you may find that talking to him would be a good way to start.
+2	line	Advisor Ghrim	A ring may be an appropriate gift to formalise your friendship
+2	action	end
+1	option	How am I supposed to gain the trust of the Princess?
+2	line	Player	How am I supposed to gain the trust of the Princess?
+2	line	Advisor Ghrim	I think you may find that talking to her would be a good way to start.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	line	Player	Is there anything else you can tell me?
+2	line	Advisor Ghrim	What would you like to know, [Sir/Madam/ ]?
+2	select	Select an Option
+2	option	What can you tell me about the King?
+3	line	Player	What can you tell me about the King?
+3	line	Advisor Ghrim	King Vargas was once a brave and noble adventurer, well-loved by his subjects. Unfortunately, he was cursed while seeking a quest in the icelands to the north, and is now unable to reign.
+3	action	end
+2	option	What can you tell me about the Prince?
+3	line	Player	What can you tell me about the Prince?
+3	line	Advisor Ghrim	Prince Brand has always dreamed of becoming a famous bard; unfortunately, his musical and literary skills are somewhat lacking.
+3	line	Advisor Ghrim	He has no interest in ruling the kingdom, and seems to spend his time daydreaming or composing quite awful poems, and sagas of totally mundane events.
+3	line	Advisor Ghrim	He is rather vain, if you'll pardon my saying so; he will greatly appreciate any compliments on his poetry. He also has quite a sweet tooth.
+3	action	end
+2	option	What can you tell me about the Princess?
+3	line	Player	What can you tell me about the Princess?
+3	line	Advisor Ghrim	Princess Astrid thinks she'd be perfectly capable of ruling the kingdom, but her father doesn't trust her enough by herself.
+3	line	Advisor Ghrim	Especially since she devotes herself to the - as the King sees it - cowardly skill of archery rather than the noble skill of melee combat...
+3	line	Advisor Ghrim	She is fond of jewellery, and of course she collects bows. She is also quite the conversationalist.
+3	cond	If the player has not gained the trust of Princess Astrid:
+4	line	Advisor Ghrim	Many have tried to capture her attention, but she has yet to be impressed by any of them.
+4	action	end
+3	cond	If the player has gained the trust of Princess Astrid:
+4	line	Advisor Ghrim	Many have tried to capture her attention, but you are the first to succeed.
+4	action	end
+2	option	What can you tell me about Queen Sigrid?
+3	line	Player	What can you tell me about Queen Sigrid?
+3	line	Advisor Ghrim	Queen Sigrid is quite envious of King Vargas, since he has the larger kingdom.
+3	line	Advisor Ghrim	The King and she have never seen eye-to-eye, but I think if you approach her you may find her quite reasonable.
+3	action	end
+0	section	Gaining the approval of Prince Brand
+0	section	Talking to Princess Astrid while gaining the approval of Prince Brand
+1	line	Princess Astrid	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	action	end
+0	section	Giving items to Princess Astrid while gaining the approval of Prince Brand
+1	line	Princess Astrid	[No thank you, sir/No thank you, madam/No thank you].
+1	action	end
+0	section	Using emotes toward Princess Astrid while gaining the approval of Prince Brand
+1	cond	Bow, wave, or goblin bow:
+2	line	Princess Astrid	Hello!
+1	cond	Angry, cry, salute, or panic:
+2	line	Princess Astrid	[What's wrong, sir/What's wrong, madam/What's wrong]?
+1	cond	Cheer:
+2	line	Princess Astrid	[If you want to cheer someone on, sir/If you want to cheer someone on, madam/If you want to cheer someone on], I suggest you find my brother.
+1	cond	Beckon:
+2	line	Princess Astrid	I'm staying right here.
+1	cond	Laugh:
+2	line	Princess Astrid	What's so funny, [Sir/Madam]?
+1	cond	Jump for joy or hypermobile drinker:
+2	line	Princess Astrid	Hmph!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Princess Astrid	[You dance well, sir/You dance well, madam/You dance well]?
+1	cond	Blow kiss:
+2	line	Princess Astrid	[Sorry, sir/Sorry, madam/Sorry], but I'm not interested.
+1	cond	Clap:
+2	line	Princess Astrid	[If you want to applaud someone, sir/If you want to applaud someone, madam/If you want to applaud someone,] I suggest you find my brother.
+1	action	end
+0	section	Giving a ring to Prince Brand too early
+1	line	Prince Brand	I couldn't possibly accept this.
+1	action	end
+0	section	Talking to Prince Brand
+1	line	Prince Brand	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	line	Player	As I'm sure you are aware, your father the King is seeking someone to rule the Kingdom in his stead. I have put myself forward, but in order for me to become ruler...
+1	line	Prince Brand	...you have to earn my approval?
+1	line	Player	Yes, Your Royal Highness.
+1	line	Prince Brand	Ahahahaha!
+1	line	Prince Brand	Come now, what interest would I have in a crass adventurer like yourself? What would you know of the poetry that flows through my veins like an avalanche through a peaceful mountain village?
+1	line	Player	I think you may find I know good poetry when I see it, Your Royal Highness...
+1	line	Prince Brand	This may be the case. I am willing to give you a chance; if you impress me enough, I will consider trusting you as our regent.
+1	action	end
+0	section	Talking to Prince Brand after beginning the approval process
+1	option	Dialogue 1
+2	line	Prince Brand	I composed a poem, would you like to hear it?
+2	line	Player	Of course, I'd love to.
+2	line	Prince Brand	I got up This morning, And had an egg For breakfast
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from below.)
+2	select	Select an Option
+2	option	And then what happened?
+3	line	Player	And then what happened?
+3	line	Prince Brand	No, that's the whole poem.
+3	line	Player	Oh. I see.
+3	action	end
+2	option	Be still, my heart.
+3	line	Player	Be still, my heart.
+3	line	Prince Brand	I'm glad you liked it.
+3	action	end
+2	option	That doesn't even rhyme!
+3	line	Player	That doesn't even rhyme!
+3	line	Prince Brand	Quiet! What would you know about poetry?
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Player	I am surprised you do not have hordes of admirers vying to be your significant other, Your Highness.
+2	line	Prince Brand	[And why do you think that might be, sir/And why do you think that might be, madam/And why do you think that might be]?
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from below.)
+2	select	Select an Option
+2	option	No-one's ever heard of you.
+3	line	Player	No-one's ever heard of you.
+3	line	Prince Brand	[I am insulted, sir/I am insulted, madam/I am insulted]!
+3	action	end
+2	option	They don't understand your poetry as I do.
+3	line	Player	They don't understand your poetry as I do.
+3	line	Prince Brand	[Mmm, a very good answer, sir/Mmm, a very good answer, madam/Mmm, a very good answer].
+3	action	end
+2	option	They're all already married.
+3	line	Player	They're all already married.
+3	line	Prince Brand	Hm, no, I don't think that's the right reason.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	So, you practice the harp? I see you have one over there.
+2	line	Prince Brand	Yes; I play the lyre and the harp, and compose songs, poems and sagas to move you, to delight you and entertain you! Sadly, my father does not think much of the art. What do you think?
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from below.)
+2	select	Select an Option
+2	option	You should listen to your father.
+3	line	Player	You should listen to your father.
+3	line	Prince Brand	I'm sorry you feel that way.
+3	action	end
+2	option	You will be the greatest bard!
+3	line	Player	You will be the greatest bard!
+3	line	Prince Brand	I'm so glad you agree!
+3	action	end
+2	option	You're an awful bard.
+3	line	Player	You're an awful bard.
+3	line	Prince Brand	[I am insulted, sir/I am insulted, madam/I am insulted]!
+3	action	end
+2	option	[Random option]
+0	section	Random dialogue options
+1	action	(One of the following dialogue options is shown randomly as the fourth option in the above dialogue.)
+1	option	Beards? Dangerous, flammable and make you look mad!
+2	line	Player	Beards? Dangerous, flammable and make you look mad!
+1	option	Care to sign my petition for pet frogs?
+2	line	Player	Care to sign my petition for pet frogs?
+1	option	Cattle prod? Weapon of choice I reckon.
+2	line	Player	Cattle prod? Weapon of choice I reckon.
+1	option	Don't threaten me with a dead fish!
+2	line	Player	Don't threaten me with a dead fish!
+1	option	He is clearly 1 cup short of a full service.
+2	line	Player	He is clearly 1 cup short of a full service.
+1	option	I'm a little teapot, short and stout...
+2	line	Player	I'm a little teapot, short and stout...
+1	option	I'm rubber you're glue.........!
+2	line	Player	I'm rubber you're glue.........!
+1	option	Lies!!! It's all lies!!!
+2	line	Player	Lies!!! It's all lies!!!
+1	option	Look over there! A King Black Dragon!
+2	line	Player	Look over there! A King Black Dragon!
+1	option	Lumbridge? No, I wouldn't be seen dead there.
+2	line	Player	Lumbridge? No, I wouldn't be seen dead there.
+1	option	Nah, that Kalphite was weedier than your garden.
+2	line	Player	Nah, that Kalphite was weedier than your garden.
+1	option	Selling ring of poverty 30 mil!
+2	line	Player	Selling ring of poverty 30 mil!
+1	option	Sneaky sneaky stick da chompy.
+2	line	Player	Sneaky sneaky stick da chompy.
+1	option	What level do you need to cook cats?
+2	line	Player	What level do you need to cook cats?
+1	line	Prince Brand	...What?
+1	action	end
+0	section	Talking to Prince Brand after finishing the first set of dialogues
+1	line	Prince Brand	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	action	end
+0	section	Giving flowers to Prince Brand
+1	line	Prince Brand	Are these for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Of course, Your Royal Highness.
+2	line	Prince Brand	Thank you! They're lovely!
+2	action	end
+1	option	No
+2	line	Player	No, I was just showing you.
+2	line	Prince Brand	Oh, all right.
+2	action	end
+0	section	Giving a second bouquet of flowers to Prince Brand
+1	line	Prince Brand	You've already given me some, but thank you.
+1	action	end
+0	section	Using emotes toward Prince Brand
+1	cond	Bow, wave, or goblin bow:
+2	line	Prince Brand	Hello!
+1	cond	Angry, cry, salute, or panic:
+2	line	Prince Brand	[What's wrong, sir/What's wrong, madam/What's wrong]?
+1	cond	Cheer or clap:
+2	line	Prince Brand	Thank you. It's nice to be appreciated.
+1	cond	Beckon:
+2	line	Prince Brand	I'm staying right here.
+1	cond	Laugh:
+2	line	Prince Brand	[What's so funny, sir/What's so funny, madam/What's so funny]?
+1	cond	Jump for joy, raspberry, glass box, climb rope, lean, glass wall, or hypermobile drinker:
+2	line	Prince Brand	You are silly!
+1	cond	Dance, jig, spin, headbang, zombie dance, or goblin salute:
+2	line	Prince Brand	[You dance well, sir/You dance well, madam/You dance well].
+1	cond	Blow kiss:
+2	line	Prince Brand	[Let's not get ahead of ourselves now, sir/Let's not get ahead of ourselves now, madam/Let's not get ahead of ourselves now]!
+1	action	end
+0	section	Talking to Prince Brand after gaining sufficient approval
+1	line	Prince Brand	[You have perhaps more poetry in your soul than I first thought, sir/You have perhaps more poetry in your soul than I first thought, madam/You have perhaps more poetry in your soul than I first thought]...
+1	line	Player	I'm flattered to hear you say so, Your Royal Highness.
+1	line	Prince Brand	Oh, but I realise you have not yet told me your name!
+1	line	Player	My name is [Fremennik name], Your Highness.
+1	line	Prince Brand	[Then I shall I call you [Fremennik name], sir/Then I shall I call you [Fremennik name], madam/Then I shall I call you [Fremennik name]], and you shall call me Prince.
+1	line	Player	Very well, Prince.
+1	action	end
+0	section	Using emotes toward Prince Brand after formal introduction
+1	cond	Bow, wave, or goblin bow:
+2	line	Prince Brand	Hello!
+1	cond	Angry, cry, salute, or panic:
+2	line	Prince Brand	What's wrong, [Fremennik name]?
+1	cond	Cheer:
+2	line	Prince Brand	Thank you. It's nice to be appreciated.
+1	cond	Beckon:
+2	line	Prince Brand	I'm staying right here.
+1	cond	Laugh:
+2	line	Prince Brand	What's so funny, [Fremennik name]?
+1	cond	Jump for joy, raspberry, glass box, climb rope, lean, glass wall, or hypermobile drinker:
+2	line	Prince Brand	You are silly!
+1	cond	Dance, jig, spin, headbang, zombie dance, or goblin salute:
+2	line	Prince Brand	You dance well, [Fremennik name].
+1	cond	Blow kiss:
+2	line	Prince Brand	Let's not get ahead of ourselves now, [Fremennik name]!
+1	cond	Clap:
+2	line	Prince Brand	Thank you, [Fremennik name].
+1	action	end
+0	section	Talking to Prince Brand again after formal introduction
+1	option	Dialogue 1
+2	line	Player	So, why did you decide to become a bard?
+2	line	Prince Brand	Poetry and music have always fascinated me. I am drawn to them like a moth to an overenthusiastic mage who has set himself on fire.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	How poetic.
+3	line	Player	How poetic.
+3	line	Prince Brand	Why thank you. Sometimes I amaze even myself.
+3	action	end
+2	option	That's a strange metaphor...
+3	line	Player	That's a strange metaphor...
+3	line	Prince Brand	It is a simile, but what do you know of poetry?
+3	action	end
+2	option	Wait, are you the moth or the mage?
+3	line	Player	Wait, are you the moth or the mage?
+3	line	Prince Brand	The moth!
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Prince Brand	I composed a saga, would you like to hear it?
+2	line	Player	I don't know if I have time for a whole saga...
+2	line	Prince Brand	Don't worry, it's quite short. Here we go!
+2	line	Prince Brand	Once upon a time there was a Prince, And Brand was his name, He always had a song in his heart, And a rhyme in his head,
+2	line	Prince Brand	And he became the world's greatest bard, And delighted one and all, With his songs and sagas, And Brand was his name!
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	How inspiring!
+3	line	Player	How inspiring!
+3	line	Prince Brand	Thank you! I thought I would compose something for future generations, to tell them my story.
+3	action	end
+2	option	I think my ears are bleeding.
+3	line	Player	I think my ears are bleeding.
+3	line	Prince Brand	If you don't appreciate my singing, you are free to leave!
+3	action	end
+2	option	That's not a saga!
+3	line	Player	That's not a saga!
+3	line	Prince Brand	It's a short one, I'll admit...
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	What would you do if you became ruler of Miscellania?
+2	line	Prince Brand	Oh, I would never concern myself with such trivial matters as those involved in ruling a Kingdom. My interests lie solely in the arts.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	A much nobler pursuit, to be sure.
+3	line	Player	A much nobler pursuit, to be sure.
+3	line	Prince Brand	I am glad you agree.
+3	action	end
+2	option	If only you were any good at them...
+3	line	Player	If only you were any good at them...
+3	line	Prince Brand	I am insulted, [Fremennik name]!
+3	action	end
+2	option	You're just afraid of responsibility.
+3	line	Player	You're just afraid of responsibility.
+3	line	Prince Brand	Perhaps you are right...
+3	action	end
+2	option	[Random option]
+0	section	Talking to Prince Brand after finishing the second set of dialogues
+1	line	Prince Brand	Good day, [Fremennik name].
+1	line	Player	Good day, my Prince.
+1	action	end
+0	section	Using irrelevant items on Prince Brand
+1	line	Prince Brand	No thank you, [Fremennik name].
+1	action	end
+0	section	Giving cake, chocolate cake, or 1/3 or 2/3 cake to Prince Brand
+1	line	Prince Brand	Is this for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Of course, Prince.
+2	line	Prince Brand	Thank you! It's lovely!
+2	action	end
+1	option	No
+2	line	Player	No, I was just showing you.
+2	line	Prince Brand	Oh, all right.
+2	action	end
+0	section	Giving a second piece of cake to Prince Brand
+1	line	Prince Brand	You've already given me one, but thank you.
+1	action	end
+0	section	Talking to Prince Brand after giving him cake
+1	line	Prince Brand	I must admit I am growing quite fond of you, [Fremennik name].
+1	line	Player	Could it be, my Prince, that you would consider trusting a crass adventurer such as myself to run your kingdom?
+1	line	Prince Brand	Not quite yet, my good friend; let us just say, the future is a maze of inescapable decisions, and you are one possible answer.
+1	action	end
+0	section	Using irrelevant items on Prince Brand after asking about running the kingdom
+1	line	Prince Brand	No thank you, dear.
+1	action	end
+0	section	Talking to Prince Brand after asking about running the kingdom
+1	option	Dialogue 1
+2	line	Prince Brand	I wrote a song about you. Would you like to hear it?
+2	line	Player	I'd love to!
+2	line	Prince Brand	Your hair is like a waterfall Or perhaps a bramble bush Your eyes are like an ocean on which I want to sail the ship of our connection!
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	Eyes...ship...sail...what?
+3	line	Player	Eyes...ship...sail...what?
+3	line	Prince Brand	Was it really that hard to understand?
+3	action	end
+2	option	That was awful!
+3	line	Player	That was awful!
+3	line	Prince Brand	Fine! See if I write you any more songs!
+3	action	end
+2	option	That was lovely. I'm touched!
+3	line	Player	That was lovely. I'm touched!
+3	line	Prince Brand	I'm glad you liked it, my dear.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Prince Brand	Tell me, have you ever composed any poems yourself?
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	I wouldn't presume to have the skill...
+3	line	Player	I wouldn't presume to have the skill...
+3	line	Prince Brand	You're right, it takes great skill and inspiration to be a great poet such as myself.
+3	action	end
+2	option	Not really, but it can't be that hard.
+3	line	Player	Not really, but it can't be that hard.
+3	line	Prince Brand	You don't seem to understand poetry at all...
+3	action	end
+2	option	There once was a man from Varrock...
+3	line	Player	There once was a man from Varrock...
+3	line	Prince Brand	Don't lower the art of poetry with such bawdy rhymes!
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	What do you think of your sister?
+2	line	Prince Brand	We don't always see eye-to-eye, but she understands my art better than our father.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	I'm glad to hear it.
+3	line	Player	I'm glad to hear it.
+3	line	Prince Brand	Of course, she couldn't understand as well as you do, my dear.
+3	action	end
+2	option	What art is that?
+3	line	Player	What art is that?
+3	line	Prince Brand	Music and poetry. Surely you haven't forgotten already?
+3	action	end
+2	option	You should listen to your father.
+3	line	Player	You should listen to your father.
+3	line	Prince Brand	I'm sorry you think so.
+3	action	end
+2	option	[Random option]
+0	section	Talking to Prince Brand after finishing the third set of dialogues
+1	line	Prince Brand	Hello, dear
+1	line	Player	Hello, my Prince.
+1	action	end
+0	section	Using emotes toward Prince Brand after the third set of dialogues
+1	cond	Bow, wave, or goblin bow:
+2	line	Prince Brand	Hello!
+1	cond	Angry, cry, salute, or panic:
+2	line	Prince Brand	What's wrong, dear?
+1	cond	Cheer:
+2	line	Prince Brand	Thank you. It's nice to be appreciated.
+1	cond	Beckon:
+2	line	Prince Brand	I'm staying right here.
+1	cond	Laugh:
+2	line	Prince Brand	What's so funny, dear?
+1	cond	Jump for joy, raspberry, salute, or hypermobile drinker:
+2	line	Prince Brand	You are silly!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Prince Brand	You dance well, dear.
+1	cond	Blow kiss:
+2	line	Prince Brand	You flatter me, my dear.
+1	cond	Clap:
+2	line	Prince Brand	Thank you, dear.
+1	action	end
+0	section	Giving a ring to Prince Brand after blowing a kiss
+1	line	Prince Brand	Is this for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Yes, a gift fit for my prince!
+2	select	Would you like to ask Prince Brand to marry you?
+2	option	Yes
+3	line	Player	Prince Brand, will you marry me?
+3	line	Prince Brand	My heart is an open book to you, my dear, and all the pages say yes... Yes!
+3	line	Prince Brand	We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+3	action	end
+2	option	No
+3	line	Prince Brand	What a beautiful gift! I think you'd make a great Thane running our realm. Can you inform my father that you have earned my trust?
+3	box	You give Prince Brand the ring.
+3	action	end
+0	section	Talking to Prince Brand after he takes the ring
+1	line	Prince Brand	How fares the kingdom?
+1	select	Select an Option
+1	option	All is well...
+2	line	Player	All is well, my Prince
+2	action	end
+1	option	Prince Brand, will you marry me?
+2	line	Player	Prince Brand, will you marry me?
+2	line	Prince Brand	Oh, my dear, you've made me the happiest person alive.
+2	line	Player	Is that a yes?
+2	line	Prince Brand	Yes! We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+2	action	end
+1	option	No
+2	line	Player	No, my dear, I was just showing you.
+2	line	Prince Brand	Oh, all right.
+2	action	end
+0	section	Giving a second ring to Prince Brand
+1	line	Prince Brand	You've already given me one, remember?
+1	action	end
+0	section	Talking to Prince Brand after agreeing to marry
+1	line	Prince Brand	How are you doing, dear? Have you convinced my father yet?
+1	select	Select an Option
+1	option	Not yet, dear
+2	line	Player	Not yet, my dear.
+2	action	end
+1	option	I'm having second thoughts about the wedding.
+2	line	Player	I'm having second thoughts about the wedding. This marriage would change things, with an increase in responsibilities and duties you were keen to avoid.
+2	line	Player	While I want to support the kingdom, I don't want that to end up impacting your life negatively. Maybe it's too soon to make this kind of decision.
+2	line	Prince Brand	You're right, I am not interested in more responsibilities. I would have less time for poetry! Is that your final decision?
+2	select	Select an Option
+2	option	Yes, I think it's for the best.
+3	line	Player	Yes, I think it's for the best.
+3	line	Prince Brand	Well, I think you'll make a great Thane for our kingdom.
+3	action	end
+2	option	Maybe not.
+3	line	Player	Maybe not. It is hard, for I am so very fond of you. Let's leave it as it is for now and see what the future holds.
+3	line	Prince Brand	Agreed.
+3	action	end
+0	section	Gaining the approval of Princess Astrid
+0	section	Talking to Prince Brand while gaining the approval of Princess Astrid
+1	line	Prince Brand	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	action	end
+0	section	Giving items to Prince Brand while gaining the approval of Princess Astrid
+1	line	Prince Brand	[No thank you, sir/No thank you, madam/No thank you].
+1	action	end
+0	section	Using emotes toward Prince Brand while gaining the approval of Princess Astrid
+1	cond	Bow, wave, or goblin bow:
+2	line	Prince Brand	Hello!
+1	cond	Angry, cry, or panic:
+2	line	Prince Brand	[What's wrong, sir/What's wrong, madam/What's wrong]?
+1	cond	Cheer or clap:
+2	line	Prince Brand	[Thank you, sir/Thank you, madam/Thank you].
+1	cond	Beckon:
+2	line	Prince Brand	I'm staying right here.
+1	cond	Laugh:
+2	line	Prince Brand	[What's so funny, sir/What's so funny, madam/What's so funny]?
+1	cond	Jump for joy, raspberry, salute, or hypermobile drinker:
+2	line	Prince Brand	Hmph!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Prince Brand	[You dance well, sir/You dance well, madam/You dance well].
+1	cond	Blow kiss:
+2	line	Prince Brand	[Sorry, sir/Sorry, madam/Sorry], but I'm not interested.
+1	action	end
+0	section	Giving a ring to Princess Astrid too early
+1	line	Princess Astrid	I couldn't possibly accept this.
+1	action	end
+0	section	Talking to Princess Astrid
+1	line	Princess Astrid	[Good day, sir/Good day, madam/Good day].
+1	line	Player	Good day, Your Royal Highness.
+1	line	Player	As I'm sure you are aware, your father the King is seeking someone to rule the Kingdom in his stead. I have put myself forward, but in order for me to become ruler...
+1	line	Princess Astrid	...you have to earn my approval?
+1	line	Player	Yes, Your Royal Highness.
+1	line	Princess Astrid	You realise, I hope, that many have tried to impress me.
+1	line	Player	I take it you are not especially inspired by any of them?
+1	line	Princess Astrid	That is true. However, I am willing to give you a chance; if you impress me enough, I will consider trusting you as our regent.
+1	action	end
+0	section	Talking to Princess Astrid after beginning the approval process
+1	option	Dialogue 1
+2	line	Player	So, you practice archery? I see you have a bow mounted on your wall.
+2	line	Princess Astrid	Yes; my father thinks it is a cowardly art, but I find there is just as much courage, and more skill, involved in going into combat with just a bow and quiver. What do you think?
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	Archers are all cowards!
+3	line	Player	Archers are all cowards!
+3	line	Princess Astrid	[I am insulted, sir/I am insulted, madam/I am insulted]!
+3	action	end
+2	option	Archery is a noble art!
+3	line	Player	Archery is a noble art!
+3	line	Princess Astrid	I'm so glad you agree!
+3	action	end
+2	option	You should listen to your father.
+3	line	Player	You should listen to your father.
+3	line	Princess Astrid	I'm sorry you feel that way.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Player	So, tell me about all these other admirers you have.
+2	line	Princess Astrid	They never cease to bother me. They swarm around me like flies, all hoping to win my heart.
+2	line	Princess Astrid	Perhaps I should use them for target practice!
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	I don't know why they bother...
+3	line	Player	I don't know why they bother...
+3	line	Princess Astrid	I don't know why YOU bother.
+3	action	end
+2	option	You monster!
+3	line	Player	You monster!
+3	line	Princess Astrid	I was only joking.
+3	action	end
+2	option	Hahahaha!
+3	line	Player	Hahahaha!
+3	line	Player	I can hold them still for you if you like.
+3	line	Princess Astrid	How do you know I wouldn't hit you as well?
+3	line	Player	I have confidence in your skills, Your Royal Highness.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	What do you think of Advisor Ghrim?
+2	line	Princess Astrid	He's a bit scary sometimes, but he's always so nice to me! When I was young, I called him Uncle Ghrim.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	I think he's far too grumpy.
+3	line	Player	I think he's far too grumpy.
+3	line	Princess Astrid	I'm sure he'd lighten up if you were nicer.
+3	action	end
+2	option	He's been very helpful.
+3	line	Player	He's been very helpful.
+3	line	Princess Astrid	Yes, my father made a wise decision when he chose him to be his advisor.
+3	action	end
+2	option	No wonder you turned out like this...
+3	line	Player	No wonder you turned out like this...
+3	line	Princess Astrid	[I'm insulted, sir/I'm insulted, madam/I'm insulted]!
+3	action	end
+2	option	[Random option]
+0	section	Random dialogue options
+1	action	(One of the following dialogue options is shown randomly as the fourth option in the above dialogue.)
+1	option	Beards? Dangerous, flammable and make you look mad!
+2	line	Player	Beards? Dangerous, flammable and make you look mad!
+1	option	Care to sign my petition for pet frogs?
+2	line	Player	Care to sign my petition for pet frogs?
+1	option	Cattle prod? Weapon of choice I reckon.
+2	line	Player	Cattle prod? Weapon of choice I reckon.
+1	option	Don't threaten me with a dead fish!
+2	line	Player	Don't threaten me with a dead fish!
+1	option	He is clearly 1 cup short of a full service.
+2	line	Player	He is clearly 1 cup short of a full service.
+1	option	I'm a little teapot, short and stout...
+2	line	Player	I'm a little teapot, short and stout...
+1	option	I'm rubber you're glue.........!
+2	line	Player	I'm rubber you're glue.........!
+1	option	Lies!!! It's all lies!!!
+2	line	Player	Lies!!! It's all lies!!!
+1	option	Look over there! A King Black Dragon!
+2	line	Player	Look over there! A King Black Dragon!
+1	option	Lumbridge? No, I wouldn't be seen dead there.
+2	line	Player	Lumbridge? No, I wouldn't be seen dead there.
+1	option	Nah, that Kalphite was weedier than your garden.
+2	line	Player	Nah, that Kalphite was weedier than your garden.
+1	option	Selling ring of poverty 30 mil!
+2	line	Player	Selling ring of poverty 30 mil!
+1	option	Sneaky sneaky stick da chompy.
+2	line	Player	Sneaky sneaky stick da chompy.
+1	option	What level do you need to cook cats?
+2	line	Player	What level do you need to cook cats?
+1	line	Princess Astrid	...What?
+1	action	end
+0	section	Giving flowers to Princess Astrid
+1	line	Princess Astrid	Are these for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Of course, Your Royal Highness.
+2	line	Princess Astrid	Thank you! They're lovely!
+2	action	end
+1	option	No
+2	line	Player	No, I was just showing you.
+2	line	Princess Astrid	Oh, all right.
+2	action	end
+0	section	Giving a second boquet of flowers to Princess Astrid
+1	line	Princess Astrid	You've already given me some, but thank you.
+1	action	end
+0	section	Using emotes toward Princess Astrid
+1	cond	Bow, wave, or goblin bow:
+2	line	Princess Astrid	Hello!
+1	cond	Angry, cry, or panic:
+2	line	Princess Astrid	[What's wrong, sir/What's wrong, madam/What's wrong]?
+1	cond	Cheer:
+2	line	Princess Astrid	[If you want to cheer someone on, sir/If you want to cheer someone on, madam/If you want to cheer someone on], I suggest you find my brother.
+1	cond	Beckon:
+2	line	Princess Astrid	I'm staying right here.
+1	cond	Laugh:
+2	line	Princess Astrid	[What's so funny, sir/What's so funny, madam/What's so funny]?
+1	cond	Jump for joy, raspberry, salute, or hypermobile drinker:
+2	line	Princess Astrid	You are silly!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Princess Astrid	Impressive. I like someone who knows how to dance.
+1	cond	Blow kiss:
+2	line	Princess Astrid	[Let's not get ahead of ourselves now, sir/Let's not get ahead of ourselves now, madam/Let's not get ahead of ourselves now]!
+1	cond	Clap:
+2	line	Princess Astrid	[If you want to applaud someone, sir/If you want to applaud someone, madam/If you want to applaud someone], I suggest you find my brother.
+1	action	end
+0	section	Talking to Princess Astrid after gaining sufficient approval
+1	line	Princess Astrid	[You are perhaps a more interesting person than I first took you for, sir/You are perhaps a more interesting person than I first took you for, madam/You are perhaps a more interesting person than I first took you for]...
+1	line	Princess Astrid	Oh, but I realise you have not yet told me your name!
+1	line	Player	My name is [Fremennik name], Your Highness.
+1	line	Princess Astrid	[Then may I call you [Fremennik name], sir/Then may I call you [Fremennik name], madam/Then may I call you [Fremennik name]]?
+1	line	Player	If I may call you Astrid, Your Royal Highness.
+1	line	Princess Astrid	You may call me 'Princess'.
+1	line	Player	Very well, Princess.
+1	action	end
+0	section	Using emotes toward Princess Astrid after formal introduction
+1	cond	Bow, wave, or goblin bow:
+2	line	Princess Astrid	Hello!
+1	cond	Angry, cry, or panic:
+2	line	Princess Astrid	What's wrong, [Fremennik name]?
+1	cond	Cheer:
+2	line	Princess Astrid	If you want to cheer someone on, [Fremennik name], I suggest you find my brother.
+1	cond	Beckon:
+2	line	Princess Astrid	I'm staying right here.
+1	cond	Laugh:
+2	line	Princess Astrid	What's so funny, [Fremennik name]?
+1	cond	Jump for joy, raspberry, salute, or hypermobile drinker:
+2	line	Princess Astrid	You are silly!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Princess Astrid	Impressive. I like someone who knows how to dance.
+1	cond	Blow kiss:
+2	line	Princess Astrid	Let's not get ahead of ourselves now, [Fremennik name]!
+1	cond	Clap:
+2	line	Princess Astrid	If you want to applaud someone, [Fremennik name], I suggest you find my brother.
+1	action	end
+0	section	Talking to Princess Astrid again after formal introduction
+1	option	Dialogue 1
+2	line	Player	What would you do if you ruled this Kingdom?
+2	line	Princess Astrid	Very little. It's not as if there's much to it... I might try to set up trade with other islands.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	That's not very enterprising.
+3	line	Player	That's not very enterprising.
+3	line	Princess Astrid	Fine. You try to do better!
+3	action	end
+2	option	That sounds like a good idea.
+3	line	Player	That sounds like a good idea.
+3	line	Princess Astrid	Thank you.
+3	action	end
+2	option	What a silly idea!
+3	line	Player	What a silly idea! As if anyone would be interested!
+3	line	Princess Astrid	Watch it, or you won't get the chance to do better.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Player	So what's the history of these islands?
+2	line	Princess Astrid	Well, nothing very exciting ever happened until my father declared war on Etceteria...
+2	line	Player	Why did he do that?
+2	line	Princess Astrid	Queen Sigrid of Etceteria insulted him.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	Hahahaha!
+3	line	Player	Hahahaha!
+3	line	Princess Astrid	It's not that funny.
+3	line	Player	Well excuse me, Princess!
+3	action	end
+2	option	He probably deserved it.
+3	line	Player	He probably deserved it.
+3	line	Princess Astrid	I'm insulted, [Fremennik name]!
+3	action	end
+2	option	What happened next?
+3	line	Player	What happened next?
+3	line	Princess Astrid	He realised that neither of us have an army.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	So why are you so interested in archery?
+2	line	Princess Astrid	I'm not sure. Even when I was little, archery always fascinated me.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	I'm quite fond of it myself.
+3	line	Player	I'm quite fond of it myself.
+3	line	Princess Astrid	It's good to know someone who shares my interests.
+3	action	end
+2	option	You should stick to knitting.
+3	line	Player	You should stick to knitting.
+3	line	Princess Astrid	I'll knit you a lovely jumper, shall I? It'll keep you warm when I have you exiled to the icelands.
+3	action	end
+2	option	You should try swordfighting instead.
+3	line	Player	You should try swordfighting instead.
+3	line	Princess Astrid	That's not really the kind of thing I'm interested in.
+3	action	end
+2	option	[Random option]
+0	section	Talking to Princess Astrid after finishing the second set of dialogues
+1	line	Princess Astrid	Good day, [Fremennik name].
+1	line	Player	Good day, Princess.
+1	action	end
+0	section	Using irrelevant items on Princess Astrid
+1	line	Princess Astrid	No thank you, [Fremennik name].
+1	action	end
+0	section	Giving a bow to Princess Astrid
+1	line	Princess Astrid	Is this for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Of course, Princess.
+2	line	Princess Astrid	Thank you! It's lovely!
+2	action	end
+1	option	No
+2	line	Player	No, I was just showing you.
+2	line	Princess Astrid	Oh, all right.
+2	action	end
+0	section	Giving a second bow to Princess Astrid
+1	line	Princess Astrid	You've already given me one, but thank you.
+1	action	end
+0	section	Talking to Princess Astrid after giving her the bow
+1	line	Princess Astrid	I must admit I am growing quite fond of you, [Fremennik name].
+1	line	Player	My, could it be that I have succeeded where so many before me have failed, and finally earned the trust of the Princess?
+1	line	Princess Astrid	Not yet, my dear; let us just say you have made it onto the shortlist.
+1	action	end
+0	section	Using irrelevant items on Princess Astrid after asking about running the kingdom
+1	line	Princess Astrid	No thank you, dear.
+1	action	end
+0	section	Talking to Princess Astrid after asking about running the kingdom
+1	option	Dialogue 1
+2	line	Princess Astrid	So, my dear, what do you think of Miscellania?
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	It's a lovely little country.
+3	line	Player	It's a lovely little country.
+3	line	Princess Astrid	I'm glad you like it.
+3	action	end
+2	option	It's boring.
+3	line	Player	It's boring.
+3	line	Princess Astrid	Then perhaps you shouldn't be thinking of becoming its ruler.
+3	action	end
+2	option	Well, I've seen better...
+3	line	Player	Well, I've seen better...
+3	line	Princess Astrid	I'm quite fond of it myself...
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 2
+2	line	Player	What do you think of your brother?
+2	line	Princess Astrid	We don't always get along, but I'm sure he's a nice guy at heart.
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	And what a great bard he makes!
+3	line	Player	And what a great bard he makes!
+3	line	Princess Astrid	Haha! Oh yes, quite the bard, he is.
+3	action	end
+2	option	I have heard better drains!
+3	line	Player	I have heard better drains!
+3	line	Princess Astrid	You don't sound like a nightingale yourself!
+3	action	end
+2	option	I really don't like him.
+3	line	Player	I really don't like him.
+3	line	Princess Astrid	That's not a nice thing to say.
+3	action	end
+2	option	[Random option]
+1	option	Dialogue 3
+2	line	Player	Do you go out into battle often?
+2	line	Princess Astrid	Not often, no. I sometimes go hunting...
+2	action	(The first three dialogue options are ordered randomly, and the fourth option is picked randomly from above.)
+2	select	Select an Option
+2	option	And you call yourself an archer?
+3	line	Player	And you call yourself an archer?
+3	line	Princess Astrid	I take what chance for practice I can get.
+3	action	end
+2	option	Hunting the mighty rabbits outside the castle?
+3	line	Player	Hunting the mighty rabbits outside the castle? Slaying the foul fowl that terrorises the town?
+3	line	Princess Astrid	That's not funny.
+3	action	end
+2	option	I suppose you don't have much opportunity to.
+3	line	Player	I suppose you don't have much opportunity to.
+3	line	Princess Astrid	Exactly! Perhaps you could take me with you sometime, dear.
+3	action	end
+2	option	[Random option]
+0	section	Using emotes toward Princess Astrid after asking about running the kingdom
+1	cond	Bow, wave, or goblin bow:
+2	line	Princess Astrid	Hello!
+1	cond	Angry, cry, salute, or panic:
+2	line	Princess Astrid	What's wrong, dear?
+1	cond	Cheer:
+2	line	Princess Astrid	If you want to cheer someone on, dear, I suggest you find my brother.
+1	cond	Beckon:
+2	line	Princess Astrid	I'm staying right here.
+1	cond	Laugh:
+2	line	Princess Astrid	What's so funny, dear?
+1	cond	Jump for joy or hypermobile drinker:
+2	line	Princess Astrid	You are silly!
+1	cond	Dance, jig, spin, headbang, or goblin salute:
+2	line	Princess Astrid	Impressive. I like someone who knows how to dance.
+1	cond	Blow kiss:
+2	option	Dialogue 1
+3	line	Princess Astrid	*giggle* My, aren't you the charmer?
+2	option	Dialogue 2
+3	line	Princess Astrid	That's very sweet, darling.
+1	cond	Clap:
+2	line	Princess Astrid	If you want to applaud someone, dear, I suggest you find my brother.
+1	action	end
+0	section	Talking to Princess Astrid after finishing the third set of dialogues
+1	line	Princess Astrid	Hello, dear.
+1	line	Player	Hello, darling.
+1	action	end
+0	section	Giving a ring to Princess Astrid after finishing the third set of dialogues
+1	line	Princess Astrid	Is this for me? Really?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Yes, a gift fit for my Princess!
+2	select	Would you like to ask Princess Astrid to marry you?
+2	option	Yes
+3	line	Player	Princess Astrid, will you marry me?
+3	line	Princess Astrid	Oh, my dear, I thought you'd never ask! Of course I'll marry you!
+3	line	Princess Astrid	We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+3	action	end
+2	option	No
+3	line	Princess Astrid	What a beautiful gift! I think you'd make a great Thane running our realm. Can you inform my father that you have earned my trust?
+3	box	You give Princess Astrid the ring.
+3	action	end
+1	option	No
+2	line	Player	No, my darling, I was just showing you.
+2	line	Princess Astrid	Oh, all right.
+2	action	end
+0	section	Talking to Princess Astrid after she takes the ring
+1	line	Princess Astrid	How fares the kingdom?
+1	select	Select an option
+1	option	All is well...
+2	line	Player	All is well, Princess.
+2	action	end
+1	option	Princess Astrid, will you marry me?
+2	line	Player	Princess Astrid, will you marry me?
+2	line	Princess Astrid	Oh, my dear, you've made me the happiest person alive.
+2	line	Player	Is that a yes?
+2	line	Princess Astrid	Yes! We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+2	action	end
+0	section	Giving a second ring to Princess Astrid
+1	line	Princess Astrid	You've already given me one, remember?
+1	action	end
+0	section	Talking to Princess Astrid after agreeing to marry
+1	line	Princess Astrid	How are you doing, darling? Have you convinced my father yet?
+1	select	Select an Option
+1	option	Not yet, darling
+2	line	Player	Not yet, my darling.
+2	action	end
+1	option	I'm having second thoughts about the wedding.
+2	line	Player	I'm having second thoughts about the wedding. This marriage would change things, with an increase in responsibilities and duties that would overshadow the activities you like.
+2	line	Player	While I want to support you and the kingdom, I don't want that to end up impacting your life negatively. Maybe it's too soon to make this kind of decision.
+2	line	Princess Astrid	My darling, that is very thoughtful of you and you make a convincing point. Are you... absolutely sure?
+2	select	Select an Option
+2	option	Yes, I think it's for the best.
+3	line	Player	Yes, I think it's for the best.
+3	line	Princess Astrid	I think you'll make a great Thane for our kingdom.
+3	action	end
+2	option	Maybe not.
+3	line	Player	Maybe not. It it hard, for I am so very fond of you. Let's leave it as it is for now and see what the future holds.
+3	line	Princess Astrid	Agreed.
+3	action	end
+0	section	Talking to Princess Astrid after swapping to gain her approval
+1	line	Princess Astrid	How fares the kingdom?
+1	select	Select an Option
+1	option	All is well...
+2	line	Player	All is well, Princess.
+2	action	end
+1	option	Princess Astrid, will you marry me?
+2	line	Player	Princess Astrid, will you marry me?
+2	line	Princess Astrid	Oh, my dear, you've made me the happiest person alive.
+2	line	Player	Is that a yes?
+2	line	Princess Astrid	Yes! We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+2	action	end
+0	section	After gaining trust or agreeing to marry
+0	section	Talking to King Vargas after gaining trust of the heir
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you talked to Queen Sigrid of Etceteria?
+1	line	Player	Not yet, Your Majesty.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Changing heirs dialogue
+1	select	Select an Option
+1	option	I think Princess Astrid would make the best heir.
+2	line	Player	I think Princess Astrid would make the best heir.
+2	line	King Vargas	Is that your honest opinion after having spent time with my son? The Prince might receive the news rather coldly. A broken trust is difficult to mend.
+2	select	Recommend Princess Astrid for heir?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. I will pay heed to your recommendation.
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	I think Prince Brand would make the best heir.
+2	line	Player	I think Prince Brand would make the best heir.
+2	line	King Vargas	Is that your honest opinion after having spent time with my daughter? The Princess might receive the news rather coldly. A broken trust is difficult to mend.
+2	select	Recommend Prince Brand for heir?
+2	option	Yes, Your Majesty.
+3	line	Player	Yes, Your Majesty.
+3	line	King Vargas	As you wish. I will pay heed to your recommendation.
+3	action	end
+2	option	No, I changed my mind.
+3	line	Player	No, I changed my mind.
+3	line	King Vargas	As you wish. I will keep this conversation between us.
+3	action	end
+1	option	Never mind.
+2	line	Player	Never mind.
+2	action	end
+0	section	Negotiating the peace deal with Queen Sigrid
+0	section	Talking to Queen Sigrid
+1	line	Queen Sigrid	Hello.
+1	line	Player	Er...Hello, Your Majesty.
+1	line	Queen Sigrid	Have you come for a particular reason? I am a busy Queen, you know. I had to attend the opening of a new orphanage this morning.
+1	line	Player	Yes, I...
+1	line	Queen Sigrid	And this afternoon I shall be receiving the Embassador of Karamja and accompanying him on his week-long tour of Etceteria.
+1	line	Player	Er, I...
+1	line	Queen Sigrid	Then this evening we shall be putting on a grand ball! All of the kingdom's nobility will be present!
+1	line	Player	If I m...
+1	line	Queen Sigrid	Oh, who am I kidding...nothing ever happens here. I always wanted to be a princess when I was a girl. If I'd been told it would be like this, I wouldn't have bothered.
+1	line	Player	Your Majesty!
+1	line	Queen Sigrid	Yes? Did you want something?
+1	line	Player	I have been sent by King Vargas to negotiate a treaty of peace between your two great nations.
+1	line	Queen Sigrid	Great nations? Don't make me laugh. Still, peace sounds like a nice idea. He will, of course, have to recognise Etceteria officially as a sovereign nation.
+1	line	Player	This isn't already the case?
+1	line	Queen Sigrid	I'm afraid not. Last time we met I called him a pompous old fool for thinking he was still worth anything as an adventurer.
+1	line	Queen Sigrid	He promptly declared war, claiming the land of Etceteria belonged to Miscellania.
+1	line	Queen Sigrid	When he realised neither of us had an army, he was ever so angry!
+1	line	Player	What happened then?
+1	line	Queen Sigrid	He set off for the icelands to prove me wrong and, well, I expect you saw what happened to him.
+1	line	Player	I shall go ask him to officially recognise Etceteria.
+1	action	end
+0	section	Talking to Queen Sigrid again after being asked to talk to King Vargas
+1	line	Queen Sigrid	Hello. Have you talked to Vargas yet?
+1	line	Player	Not yet, Your Majesty.
+1	action	end
+0	section	Talking to King Vargas after Queen Sigrid asks for him to recognize Etceteria
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you talked to Queen Sigrid of Etceteria?
+1	line	Player	I have, Your Majesty. She says she will agree to peace as long as Miscellania recognises Etceteria as a sovereign nation.
+1	line	King Vargas	Hmph! You can tell her I'll officially recognise her country as soon as she changes the Etceterian national anthem.
+1	line	Player	Why is that, Your Majesty?
+1	line	King Vargas	It's insulting! The title alone, "You're Stupid, We're the Best", should be enough to give you an idea!
+1	line	Player	I'm sure I can convince her there are better anthems.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Talking to King Vargas again after he asks Sigrid to change the anthem
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you convinced Sigrid yet?
+1	line	Player	Not yet, Your Majesty.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Talking to Queen Sigrid after King Vargas asks to change the anthem
+1	line	Queen Sigrid	Hello. Have you talked to Vargas yet?
+1	line	Player	I have, Your Majesty. He says he will recognise the country when you change your anthem.
+1	line	Queen Sigrid	What? But it's a great anthem, I composed it myself! Listen!
+1	line	Queen Sigrid	"You're stupid, we're the best, Etceteria beats the rest! and Queen Sigrid is very pretty, King Vargas is a fool, hey, nonny-nonny!"
+1	line	Player	I'm afraid he insisted, Your Majesty.
+1	line	Queen Sigrid	Well, it can't be helped I suppose...
+1	line	Queen Sigrid	You'll have to find a bard to write a new one though. And there isn't a bard to be had for love nor money in Etceteria.
+1	line	Player	I'll see what I can do, Your Majesty.
+1	action	end
+0	section	Talking to Queen Sigrid again after she asks for a new anthem
+1	line	Queen Sigrid	Hello. Have you found a new anthem yet?
+1	line	Player	Not yet, Your Majesty.
+1	action	end
+0	section	Talking to Advisor Ghrim after Sigrid asks for a new anthem
+1	line	Advisor Ghrim	[Greetings, Sir/Greetings, Madam/Greetings].
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should find someone to compose a new anthem for Etceteria.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to Prince Brand to ask for a new anthem
+1	line	Player	I need someone to compose a new anthem for Etceteria.
+1	line	Prince Brand	You've come to the right bard! I'll write one for you immediately!
+1	line	Player	You can take your time, really...
+1	line	Prince Brand	No problem, I'm already done! Here, listen!
+1	line	Prince Brand	'Etceteria, Etceteria, Oh what a great country it is, Etceteria, Etceteria, So I wrote a song about it.'
+1	line	Prince Brand	'It's somewhere in the sea, And it looks very nice, If it weren't for your ancestors, It wouldn't be there at all,'
+1	line	Prince Brand	'And when things aren't going too well, We sing this lovely song, And then we'll all feel so much better, It won't take very long.'
+1	line	Prince Brand	Here's a copy, you can keep it!
+1	line	Player	...that's lovely, thanks.
+1	line	Prince Brand	[Don't mention it, dear/Don't mention it, sir/Don't mention it, madam/Don't mention it].
+1	action	end
+0	section	Talking to Prince Brand after losing the anthem
+1	line	Player	I lost my copy of the *ahem* theme you composed...
+1	line	Prince Brand	Fear not! I made many, many more!
+1	line	Prince Brand	Here's a copy, you can keep it!
+1	line	Player	...that's lovely, thanks.
+1	line	Prince Brand	[Don't mention it, dear/Don't mention it, sir/Don't mention it, madam/Don't mention it].
+1	action	end
+0	section	Talking to Queen Sigrid after getting the awful anthem
+1	line	Queen Sigrid	Hello. Have you found a new anthem yet?
+1	line	Player	Yes, Your Majesty, but I'm afraid it isn't very good.
+1	line	Queen Sigrid	Let's see now...
+1	line	Queen Sigrid	'Etceteria, Etceteria, Oh what a great country it is, Etceteria, Etceteria, So I wrote a song about it.'
+1	line	Queen Sigrid	'It's somewhere in the sea, And it looks very nice, If it weren't for your ancestors, It wouldn't be there at all,'
+1	line	Queen Sigrid	'And when things aren't going too well, We sing this lovely song, And then we'll all feel so much better, It won't take very long.'
+1	line	Queen Sigrid	Oh dear, no, this simply won't do. Find a better one.
+1	action	end
+0	section	Talking to Advisor Ghrim with the awful anthem
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	line	Player	I got Prince Brand to compose a new Etceterian anthem for me, but it's awful!
+1	line	Advisor Ghrim	Oh dear. Well, that is only to be expected. May I see it, please?
+1	line	Player	Here you go.
+1	line	Advisor Ghrim	Hmm, yes...allow me to make a few adjustments.
+1	line	Advisor Ghrim	[There you go, sir/There you go, madam/There you go]. Are there any other matters in which I may be of assistance?
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should get another copy of the anthem.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to Advisor Ghrim with the good anthem
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should show the anthem to Queen Sigrid.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to Advisor Ghrim after losing the good anthem
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	line	Player	I lost the corrected anthem you gave me.
+1	line	Advisor Ghrim	Do you have another copy of the prince's anthem for me to correct?
+1	cond	If the player has another bad anthem:
+2	line	Player	Yes, here it is.
+2	line	Advisor Ghrim	Hmm, yes...allow me to make a few adjustments.
+2	line	Advisor Ghrim	[There you go, sir/There you go, madam/There you go]. Are there any other matters in which I may be of assistance?
+2	action	continues
+1	cond	If the player does not have another bad anthem:
+2	line	Player	I'm afraid I don't have one.
+2	line	Advisor Ghrim	If you bring me another, I can correct it. Are there any other matters in which I may be of assistance?
+2	action	continues
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should get another copy of the anthem.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to Queen Sigrid with the good anthem
+1	line	Queen Sigrid	Hello. Have you found a new anthem yet?
+1	line	Player	Yes, Your Majesty.
+1	line	Queen Sigrid	Let's see now...
+1	line	Queen Sigrid	'Etceteria, Etceteria, Of our country we are proud! Etceteria, Etceteria, Let all sing its name out loud!'
+1	line	Queen Sigrid	'Rising high above the water, The jewel of the North! Our mothers and our fathers, To build this land came forth!'
+1	line	Queen Sigrid	'And in the times of darkness, Sing praises of our land! And in our hearts we can be sure, Our victory is at hand!'
+1	line	Queen Sigrid	Why, this is quite good! I'm surprised!
+1	line	Queen Sigrid	Here is a treaty declaring what we've mutually agreed to. I've already signed, so all it needs is King Vargas' signature and it'll be official.
+1	action	end
+0	section	Talking to Queen Sigrid after getting the treaty
+1	line	Queen Sigrid	Hello. Has Vargas signed the treaty yet?
+1	cond	If the player still has the treaty:
+2	line	Player	Not yet, Your Majesty.
+2	action	end
+1	cond	If the player lost the treaty:
+2	line	Queen Sigrid	Hello. Has Vargas signed the treaty yet?
+2	line	Player	I'm afraid I lost it, Your Majesty.
+2	line	Queen Sigrid	How silly of you. I'll make you another.
+2	action	end
+0	section	Talking to Advisor Ghrim after getting the treaty
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should show the treaty to the King.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to King Vargas after getting the treaty
+1	line	Player	Your Majesty.
+1	line	Player	I have here a treaty awaiting your signature.
+1	line	King Vargas	I doubt I will be able to hold an ordinary pen well enough to sign the treaty. You will have to find a pen large enough for me to hold.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Talking to King Vargas after he asks for a pen
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you found me a pen yet?
+1	line	Player	Not yet, Your Majesty.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Talking to Advisor Ghrim after King Vargas asks for a pen
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	action	above
+1	option	How do I make peace with Etceteria?
+2	line	Player	How do I make peace with Etceteria?
+2	line	Advisor Ghrim	You should find a way to make the nib and body for a very large pen.
+2	action	end
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to Derrik after King Vargas asks for a pen
+1	line	Derrik	Good day, [Sir/Madam/ ]. Can I help you with anything?
+1	select	Select an Option
+1	option	Can I use your anvil?
+1	option	I have a slightly strange request...
+2	line	Player	I have a slightly strange request...
+2	line	Player	The King needs to sign a treaty, but is unable to because he lacks a pen large enough for him to hold. Could you make me a nib of the right size?
+2	line	Derrik	Hm... I may be able to manage that. What sort of size?
+2	line	Player	About the size of a helm should do it.
+2	line	Derrik	All right, but I'll need an iron bar to make it from.
+2	cond	If the player does not have an iron bar:
+3	line	Player	I don't have one with me.
+3	line	Derrik	Well, come back when you have one.
+3	action	end
+2	line	Player	I have one here.
+2	line	Derrik	Good. Just a minute...
+2	line	Derrik	Here you go! One giant pen nib!
+2	action	end
+1	option	Nothing, thanks.
+0	section	Using the giant nib on logs
+1	box	You place the nib on the end of the log to make a crude pen.
+0	section	Talking to King Vargas after getting the giant pen
+1	line	Player	Your Majesty.
+1	line	King Vargas	How are you getting on, [Fremennik name]? Have you found me a pen yet?
+1	line	Player	Here it is, Your Majesty.
+1	line	King Vargas	Excellent! And now, with a flourish, I sign the end of the rivalry between our two proud kingdoms!
+1	line	King Vargas	Now, how's it going with my [son/daughter], will they accept you as regent?
+1	line	Player	[He/She] will, your Majesty.
+1	line	King Vargas	Excellent, excellent.
+1	action	(Continues with dialogue below.)
+0	section	Talking to King Vargas after he signs the treaty
+1	line	King Vargas	Ghrim tells me that the population is not yet very supportive of the idea of having you as ruler. You should try to gain their support.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Gaining public support
+0	section	Talking to Advisor Ghrim about becoming regent
+1	line	Advisor Ghrim	[Greetings, sir/Greetings, madam/Greetings].
+1	cond	If the player has killed a citizen of Miscellania:
+2	line	Advisor Ghrim	I should tell you right away that killing the people of this Kingdom will not make you popular with anyone.
+2	action	continues
+1	select	Select an Option
+1	option	What am I meant to be doing again?
+2	line	Player	What am I meant to be doing again?
+2	line	Advisor Ghrim	[Gaining the support of the population, sir/Gaining the support of the population, madam/Gaining the support of the population].
+2	line	Advisor Ghrim	Currently, [number]% of the population supports you.
+2	cond	If the player has at least 75%:
+3	line	Advisor Ghrim	This is enough for you to become Regent; I should talk to King Vargas if I were you.
+3	action	end
+2	cond	If the player has less than 75%:
+3	line	Advisor Ghrim	You will need 75 % of the population in your support in order to become Regent.
+3	action	end
+1	option	How do I gain the support of the population?
+2	line	Player	How do I gain the support of the population?
+2	line	Advisor Ghrim	King Vargas would often go and help out his subjects in their daily tasks, when he was still able to do so, and they loved him dearly for it.
+2	line	Advisor Ghrim	Currently, [number]% of the population supports you.
+2	action	above
+1	option	Is there anything else you can tell me?
+2	action	above
+0	section	Talking to King Vargas after gaining enough support
+1	line	Player	Your Majesty.
+1	line	King Vargas	Ghrim tells me that the population would be glad to have you as a ruler.
+1	line	King Vargas	I see no reason to delay your regency any further. Ghrim, please proceed with the ceremony.
+1	line	Advisor Ghrim	Yes, Your Majesty, I will proceed at once. Ahem...
+1	line	Advisor Ghrim	We are gathered here today to witness the rise of a new hero to the regency of the Kingdom of Miscellania, to continue the work of our great King Vargas who is unfortunately now no longer able to rule.
+1	line	Advisor Ghrim	By the powers invested in me by the Miscellaneous Constitution, I declare thee, [Fremennik name], to be the new Regent of this fair kingdom.
+1	line	Advisor Ghrim	May you bring success and prosperity to Miscellania and to all of its people.
+1	line	Player	...is that all?
+1	line	King Vargas	That is all. I wish you luck as Regent. Speak to Ghrim if you require assistance.
+0	section	Post-quest
+0	section	Talking to King Vargas after the quest
+1	line	Player	Your Majesty.
+1	line	King Vargas	That fool Sigrid! What does she think she's doing?
+1	line	Player	Excuse me, your Majesty?
+1	line	King Vargas	Ah, [Fremennik name]. I apologise, but I'm rather busy at the moment.
+1	line	Player	What's going on, your Majesty?
+1	line	King Vargas	I'm busy, [Fremennik name]. You'd better talk to Ghrim.
+1	action	(Continues with Changing heirs dialogue.)
+0	section	Talking to Princess Astrid when Prince Brand is the heir
+1	line	Princess Astrid	Good day, [Fremennik name].
+1	line	Player	Good day, Princess Astrid.
+0	section	Talking to Prince Brand when he is the heir and not married
+1	line	Prince Brand	How fares the kingdom?
+1	select	Select an Option
+1	option	All is well...
+2	line	Player	All is well, my Prince
+2	action	end
+1	option	Prince Brand, will you marry me?
+2	line	Player	Prince Brand, will you marry me?
+2	line	Prince Brand	Oh, my [darling/dear], you've made me the happiest person alive.
+2	line	Player	Is that a yes?
+2	line	Prince Brand	Yes! We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+2	action	end
+0	section	Talking to Prince Brand when married to him
+1	select	Select an Option
+1	option	Discuss relationship
+2	select	Select an Option
+2	option	Have you found a priest for our marriage yet?
+3	line	Player	Have you found a priest for our marriage yet?
+3	line	Prince Brand	I'm afraid not, dear. I don't think there is one to be had on these islands for love nor money...
+3	line	Prince Brand	Do not fear, though; I shall call for you as soon as one is found.
+3	action	end
+2	option	I'm having second thoughts about the wedding.
+3	line	Player	I'm having second thoughts about the wedding. This marriage would change things, with an increase in responsibilities and duties you were keen to avoid.
+3	line	Player	While I want to support the kingdom, I don't want that to end up impacting your life negatively. Maybe it's too soon to make this kind of decision.
+3	line	Prince Brand	You're right, I am not interested in more responsibilities. I would have less time for poetry! Is that your final decision?
+3	select	Select an Option
+3	option	Yes, I think it's for the best.
+4	line	Player	Yes, I think it's for the best.
+4	line	Prince Brand	I think you'll make a great Thane for our kingdom.
+4	action	end
+3	option	Maybe not.
+4	line	Player	Maybe not. It it hard, for I am so very fond of you. Let's leave it as it is for now and see what the future holds.
+4	line	Prince Brand	Agreed.
+4	action	end
+1	option	Never mind.
+2	action	end
+0	section	Talking to Prince Brand when Princess Astrid is the heir
+1	line	Prince Brand	Good day, [Fremennik name].
+1	line	Player	Good day, Prince Brand.
+1	action	end
+0	section	Talking to Princess Astrid when she is the heir and not married
+1	line	Princess Astrid	How fares the kingdom?
+1	select	Select an Option
+1	option	All is well...
+2	line	Player	All is well, Princess.
+2	action	end
+1	option	Princess Astrid, will you marry me?
+2	line	Player	Princess Astrid, will you marry me?
+2	line	Princess Astrid	Oh, my darling, you've made me the happiest person alive.
+2	line	Player	Is that a yes?
+2	line	Princess Astrid	Yes! We'll have to put off the actual ceremony until we can find a priest, but you can tell my father I have agreed to marry you.
+2	action	end
+0	section	Talking to Princess Astrid when married to her
+1	select	Select an Option
+1	option	Discuss relationship
+2	select	Select an Option
+2	option	Have you found a priest for our marriage yet?
+3	line	Player	Have you found a priest for our marriage yet?
+3	line	Princess Astrid	I'm afraid not, darling. I don't think there is one to be had on these islands for love nor money...
+3	line	Princess Astrid	Do not fear, though; I shall call for you as soon as one is found.
+3	action	end
+2	option	I'm having second thoughts about the wedding.
+3	line	Player	I'm having second thoughts about the wedding. This marriage would change things, with an increase in responsibilities and duties that would overshadow the activities you like.
+3	line	Player	While I want to support you and the kingdom, I don't want that to end up impacting your life negatively. Maybe it's too soon to make this kind of decision.
+3	line	Princess Astrid	My darling, that is very thoughtful of you and you make a convincing point. Are you... absolutely sure?
+3	select	Select an Option
+3	option	Yes, I think it's for the best.
+4	line	Player	Yes, I think it's for the best.
+4	line	Princess Astrid	I think you'll make a great Thane for our kingdom.
+4	action	end
+3	option	Maybe not.
+4	line	Player	Maybe not. It it hard, for I am so very fond of you. Let's leave it as it is for now and see what the future holds.
+4	line	Princess Astrid	Agreed.
+4	action	end
+1	option	Never mind.
+2	action	end
+0	section	Talking to Advisor Ghrim after the quest
+1	cond	If the player has agreed to marry:
+2	line	Advisor Ghrim	Greetings, Your Royal Highness.
+1	cond	If the player has not agreed to marry:
+2	line	Advisor Ghrim	Greetings, Thane [Fremennik name].
+1	select	Select an Option
+1	option	How is the Kingdom faring?
+2	line	Player	How is the Kingdom faring?
+2	line	Advisor Ghrim	Your subjects are worried about the possibility of war, but they are still happy to work for you.
+2	line	Advisor Ghrim	Your current approval rating is 75%. I'm afraid your subjects have not yet collected anything.
+2	line	Advisor Ghrim	This is how your subjects are distributing their effort.
+2	action	(Managing Miscellania interface opens.)
+1	option	Has anything been happening in the kingdom recently?
+2	line	Player	Has anything been happening in the kingdom recently?
+2	action	(Continues with Royal Trouble dialogue.)
+1	option	How do I manage the kingdom?
+2	line	Player	How do I manage the kingdom?
+2	line	Advisor Ghrim	Your loyal subjects work hard to collect resources for you. Every day they bring what they have collected to the castle. The resources which they collect are coal from the rocks to the north, maple logs from the trees
+2	line	Advisor Ghrim	to the east, herbs from the garden just outside the castle, and tuna and swordfish fished at the port to the south. They are paid from the money in the coffers; each day, one-tenth of the money in the coffers is
+2	line	Advisor Ghrim	distributed to them. A maximum of 50k is paid to your subjects and the coffers can store up to 5 million gp. Another thing which affects the amounts of resources collected is your approval rating. The more your
+2	line	Advisor Ghrim	subjects love you, the more they will be motivated to work hard. King Vargas would often go and help out his subjects in their daily tasks, when he was still able to do so, and they loved him dearly for it. Finally, you
+2	line	Advisor Ghrim	can choose how much of their efforts your subjects devote to each resource; of course, the harder they work at collecting one, the less time they have to spend collecting the others.
+2	line	Advisor Ghrim	Have you got a copy of my book? It explains everything in more detail.
+2	line	Player	No, I don't...
+2	line	Advisor Ghrim	Here, you can have this one, I have plenty spare.
+2	line	Player	Thanks!
+2	action	end
+1	option	What am I meant to be doing again?
+2	line	Player	What am I meant to be doing again?
+2	line	Advisor Ghrim	Dealing with all the little troubles that come up from time to time, Thane [Fremennik name].
+2	line	Advisor Ghrim	Such as the predicament we are now in.
+2	line	Player	What do you mean?
+2	line	Player	Has anything been happening in the kingdom recently?
+2	action	above
+0	section	Talking to Queen Sigrid after the quest
+1	line	Player	Your Majesty...
+1	line	Queen Sigrid	Vargas, you irritating fool. 'Warmongering harpy', indeed!
+1	line	Player	Sorry?
+1	line	Queen Sigrid	Oh, I apologise. I was merely thinking out loud.
+1	line	Player	How is your kingdom faring?
+1	line	Queen Sigrid	It could be better. Now, if you don't mind, I'm rather busy.
+1	line	Player	Very well, your Majesty.
+1	action	end
