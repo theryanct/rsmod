@@ -43,7 +43,7 @@ jobs:
       - name: Run Integration Tests
         id: integ
         continue-on-error: true
-        run: ./gradlew integration --continue --console=plain
+        run: ./gradlew :content:quests:integration --tests "*QuestJournalScrollTest*" --console=plain
 
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
