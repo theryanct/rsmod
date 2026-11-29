@@ -19,7 +19,11 @@ testing.suites {
                 workingDir = rootDir
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", true)
                 systemProperty("junit.jupiter.execution.parallel.enabled", true)
-                systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
+                // same_thread (was concurrent): methods of classes without @Execution(SAME_THREAD) ran
+                // in parallel and shared process-wide objects (hook registries, resolvers, the NOOP
+                // detector), giving intermittent failures (b95: HunterNotedGatheringTest,
+                // PlayerTeleportTest). The game itself runs on one thread, so tests do too.
+                systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
                 systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "same_thread")
             }
         }
