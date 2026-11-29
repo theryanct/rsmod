@@ -49,7 +49,9 @@ class StationaryNpcSweepTest {
     private companion object {
         const val WORLD_RES = "content/areas/misc/world-spawns/src/main/resources"
         val NPC = Regex("""^npc\s*=\s*'([^']+)'""")
-        val SEATED = Regex("sit|chair|seated|bench|stool|throne", RegexOption.IGNORE_CASE)
+        /** A sitting pose word at the start of a `_` part ("digsite" is not one). */
+        val SEATED =
+            Regex("(^|_)(sit|sits|sitting|seated|chair|bench|stool|throne)", RegexOption.IGNORE_CASE)
 
         val repoRoot: File =
             generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
