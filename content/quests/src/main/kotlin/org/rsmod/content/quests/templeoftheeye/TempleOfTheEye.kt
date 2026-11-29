@@ -240,7 +240,19 @@ constructor(
                 }
             ABYSS -> {
                 var teleport = false
-                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
+                // The offer's menu sits under the amulet + bucket conditions (unknown ones are
+                // false, so without these the chat ended after "Are you ready to be teleported?").
+                val hooks =
+                    invHooks(
+                        extra =
+                            mapOf(
+                                "If the player does not have the bucket of water:" to { !carries(TeObjs.bucket_water) },
+                                "If the player has the eye necklace and a bucket of water:" to {
+                                    carries(TeObjs.amulet) && carries(TeObjs.bucket_water)
+                                },
+                            ),
+                        options = mapOf("Yes." to { teleport = true }),
+                    )
                 runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again after he drinks the tea", hooks)
                 if (teleport) telejump(ABYSS_ARRIVAL)
             }

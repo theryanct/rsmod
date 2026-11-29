@@ -217,8 +217,12 @@ internal class FtSigmund(private val ft: FtContext) {
 
     /* The chain ("Ask about the Merchant's trial") */
 
-    suspend fun ProtectedAccess.merchant(npc: Npc) {
-        val link = byNpc[npc.type.id] ?: return
+    /**
+     * [registered] is the link of the type the talk was registered on: a multinpc spawn (Brundt's
+     * `viking_brundt`, Askeladden's `viking_askelapen`) arrives with the base type, not the child.
+     */
+    suspend fun ProtectedAccess.merchant(npc: Npc, registered: Link? = null) {
+        val link = registered ?: byNpc[npc.type.id] ?: return
         val asked = player.ftField(FtVarps.sigmund, 0, 4)
         when {
             link == Link.Askeladden && asked >= Link.Askeladden.ordinal -> askeladden(npc, asked)
