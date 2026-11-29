@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -46,6 +47,25 @@ public object QuestTalk {
     )
 
     private val handlers = HashMap<Int, MutableList<Handler>>()
+
+    /**
+     * The event bus the state below was bound on. This object outlives a game: a new one (each
+     * integration test scope builds its own bus) starts from empty state, or a later scope would
+     * skip binding Talk-to ([bindOnce]) and trip the "two default conversations" check
+     * (CallFollowerTest's companion case). One bus in the live server: never resets there.
+     */
+    private var boundBus: EventBus? = null
+
+    @Synchronized
+    private fun ScriptContext.sameGame() {
+        if (boundBus === eventBus) return
+        boundBus = eventBus
+        handlers.clear()
+        defaults.clear()
+        defaultQuests.clear()
+        forwarded.clear()
+        apBound.clear()
+    }
     private val defaults = HashMap<Int, suspend ProtectedAccess.(Npc) -> Unit>()
 
     public fun ScriptContext.register(
@@ -55,6 +75,7 @@ public object QuestTalk {
         wants: ProtectedAccess.() -> Boolean,
         talk: suspend ProtectedAccess.(Npc) -> Unit,
     ) {
+        sameGame()
         bindOnce(npcTypes, npc)
         handlers.getValue(npc.id) += Handler(quest, wants, talk)
         QuestAudit.record(QuestAudit.Kind.Npc, npc, "QuestTalk.register", quest)
@@ -72,6 +93,7 @@ public object QuestTalk {
         wants: (ProtectedAccess.() -> Boolean)? = null,
         talk: suspend ProtectedAccess.(Npc) -> Unit,
     ) {
+        sameGame()
         require((quest == null) == (wants == null)) {
             "QuestTalk: default for npc ${npc.id} needs both quest and wants, or neither"
         }
@@ -133,6 +155,7 @@ public object QuestTalk {
      * [vis]'s conversations from it. Safe to call from several quests.
      */
     public fun ScriptContext.forwardBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType) {
+        sameGame()
         if (!forwarded.add(base.id)) return
         bindOnce(npcTypes, vis)
         QuestAudit.record(QuestAudit.Kind.Npc, base, "QuestTalk.forwardBase -> ${vis.internalName}")
@@ -155,6 +178,7 @@ public object QuestTalk {
      * (NpcReachSweepTest). Safe to call from several quests.
      */
     public fun ScriptContext.overBarrier(npcTypes: NpcTypeList, npc: NpcType, range: Int = 2) {
+        sameGame()
         bindOnce(npcTypes, npc)
         if (!apBound.add(npc.id)) return
         onNpcApLabel(npcTypes, npc, "Talk-to", range) { target -> dispatch(target, npc.id) }

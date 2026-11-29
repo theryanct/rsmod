@@ -65,7 +65,7 @@ import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.game.type.varp.VarpLifetime
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -1094,7 +1094,7 @@ class PlaythroughRunner(
         val perm = HashMap<Int, Int>()
         val temp = HashMap<Int, Int>()
         for ((id, value) in player.vars) {
-            val saved = deps.varpTypes[id]?.scope == VarpLifetime.Perm
+            val saved = deps.varpTypes[id]?.let(VarpSaveRules::isSaved) == true
             if (saved) perm[id] = value else temp[id] = value
         }
         val permInvs = HashMap<String, List<String>>()

@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.mesanims
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.features.CompanionPerks
 import org.rsmod.api.player.features.CompanionRoster
+import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -59,6 +60,7 @@ constructor(
     private val statTypes: StatTypeList,
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
+    private val registry: FollowerRegistry,
 ) : PluginScript() {
     /** Follower per player uid. */
     private val followers = HashMap<Int, Npc>()
@@ -231,11 +233,23 @@ constructor(
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
         followers[player.uid.packed] = npc
+        registry.register(player, npc) { respawnFollower(it, companion) }
     }
 
     private fun removeFollower(player: Player) {
         val npc = followers.remove(player.uid.packed) ?: return
+        registry.unregister(player, npc)
         if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+    }
+
+    /** Call follower on a companion that left the world before the knock-out check saw it. */
+    private fun respawnFollower(player: Player, companion: CompanionKind): Npc? {
+        val old = followers[player.uid.packed] ?: return null
+        if (old.isSlotAssigned || active(player) != companion) return null
+        followers.remove(player.uid.packed)
+        spawnFollower(player, companion)
+        CompanionRoster.changed(player)
+        return followers[player.uid.packed]
     }
 
     private fun session(player: Player): Session =
@@ -281,6 +295,7 @@ constructor(
         if (npc != null && !npc.isSlotAssigned) {
             // Knocked out (v1 companions don't fight: this is a lost / removed follower).
             followers.remove(player.uid.packed)
+            registry.unregister(player, npc)
             sayMessage(player, companion, "ko")
             player.mes("${companion.display} has been knocked out! They'll be back in about 2 minutes.")
             session.koTicks = KO_TICKS
