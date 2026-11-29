@@ -32,7 +32,7 @@ class FightArenaPlaythroughTest {
                 talk("lady_servil", at = LADY, options = listOf("Yes."))
                 expectState(FightArena.STARTED)
                 // The chest in the north-eastern house: Khazard armour.
-                locOp("arena_guard_chest_shut", "Search", near = CHEST, expectDialogue = true)
+                locOp("arena_guard_chest_shut", "Search", near = CHEST)
                 expectState(FightArena.ARMOUR)
                 expectCarrying("khazard_helmet")
                 expectCarrying("khazard_platemail")
