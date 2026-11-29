@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -26,14 +25,7 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PorcineOfInterestPlaythroughTest {
-    /*
-     * BUG (section lookup): PorcineOfInterest.kt:142 runs "Talking to Sarah" at state 30, but that
-     * name is the empty "Talking to Sarah" group heading at the top of the transcript (line 18);
-     * the foot hand-in is the second heading, "Talking to Sarah (2)". No page opens, the foot is
-     * taken and 5,000 coins paid silently. Likewise :194 ("Talking to Spria" is the empty group;
-     * want "(2)") and :196 (runs the "go and get your reward" text; want "Talking to Spria (3)").
-     */
-    @Disabled("PorcineOfInterest.kt:142 runs the empty 'Talking to Sarah' section; want '(2)'")
+    /** The whole quest: the foot to Sarah ("Talking to Sarah (2)"), then Spria ("(3)"). */
     @Test
     fun GameTestState.`porcine of interest playthrough`() =
         runPlaythrough(
@@ -50,7 +42,7 @@ class PorcineOfInterestPlaythroughTest {
             }
         )
 
-    /** Quick guide 1-9 (passes today): up to the Sourhog's foot in the backpack. */
+    /** Quick guide 1-9: up to the Sourhog's foot in the backpack. */
     @Test
     fun GameTestState.`porcine of interest to the sourhog foot`() =
         runPlaythrough(playthrough(PORCINE, PorcineOfInterest::class) { toFootCut() })
@@ -65,14 +57,15 @@ class PorcineOfInterestPlaythroughTest {
             playthrough(PORCINE, PorcineOfInterest::class) {
                 toSkeleton()
                 talk("slayer_master_9", at = SPRIA, closeAt = CloseAt.Box)
-                talk("slayer_master_9", options = listOf(THATS_ALL))
+                // At GOGGLES the Wiki menu ("After acquiring the Reinforced goggles") has no exit
+                // option, so the re-talk is closed on its first page.
+                talkAndClose("slayer_master_9", closeAfter = 1)
                 expectState(PorcineOfInterest.GOGGLES)
                 expectCarrying("slayer_reinforced_goggles")
             }
         )
 
-    /** Interruption at the bounty hand-in (blocked by the same section bug as the playthrough). */
-    @Disabled("PorcineOfInterest.kt:142 runs the empty 'Talking to Sarah' section; want '(2)'")
+    /** Interruption at the bounty hand-in: the foot is kept; talking again pays the bounty. */
     @Test
     fun GameTestState.`porcine of interest close at the bounty hand-in`() =
         runPlaythrough(
@@ -137,7 +130,8 @@ class PorcineOfInterestPlaythroughTest {
     private fun PlaythroughBuilder.toFootCut() {
         toSkeleton()
         // Quick guide 7: Spria's reinforced goggles.
-        talk("slayer_master_9", at = SPRIA, options = listOf(THATS_ALL))
+        // Six options: the exit is on the second page.
+        talk("slayer_master_9", at = SPRIA, options = listOf(MORE, THATS_ALL))
         expectState(PorcineOfInterest.GOGGLES)
         expectCarrying("slayer_reinforced_goggles")
         // Quick guide 8: goggles on, back down the hole, the Sourhog (see the class TODO).
@@ -163,6 +157,7 @@ class PorcineOfInterestPlaythroughTest {
     private companion object {
         const val BOUNTY = "Talk about the bounty."
         const val THATS_ALL = "That'll be all for now."
+        const val MORE = "More..."
         val SARAH = coords("0_47_51_28_30")
         val SPRIA = coords("0_48_51_19_3")
         /** Noticeboard (Draynor Village), Wiki map. */

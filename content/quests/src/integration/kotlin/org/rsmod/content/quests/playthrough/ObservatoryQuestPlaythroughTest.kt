@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -38,21 +37,12 @@ class ObservatoryQuestPlaythroughTest {
             playthrough(OBSERVATORY_QUEST, ObservatoryQuest::class) {
                 materials()
                 dungeon()
-                // The professor keeps the molten glass (see the disabled test below): the
-                // player brings a second one for the lens.
-                give("molten_glass")
+                // The professor hands the molten glass back with the mould: it makes the lens.
                 lensAndTelescope()
             }
         )
 
-    /*
-     * BUG (ObservatoryQuest.kt talkProfessor MOULD branch): "Returning with the lens mould" ends
-     * with "The professor gives you back the molten glass." (the transcript's `action If the
-     * player has inventory space:`), but the script neither hooks that condition nor hands the
-     * glass back, so the player has no glass for the lens. OSRS: the glass comes back with the
-     * mould. Fix: hook the two inventory-space actions and invAdd the molten glass.
-     */
-    @Disabled("Observatory: the professor never returns the molten glass at the mould hand-in")
+    /** The mould hand-in gives the molten glass back (Wiki: for the lens). */
     @Test
     fun GameTestState.`observatory quest mould hand-in returns the glass`() =
         runPlaythrough(

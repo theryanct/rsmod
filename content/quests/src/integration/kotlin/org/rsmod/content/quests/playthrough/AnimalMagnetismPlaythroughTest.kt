@@ -110,9 +110,12 @@ class AnimalMagnetismPlaythroughTest {
         expectState(AnimalMagnetism.BANKS_ANSWER)
         talk(ALICE, options = listOf(QUEST))
         expectState(AnimalMagnetism.CRONE_ASKED)
-        // Undead chickens 4-5: the old crone, east of the Slayer Tower. Our transcript plays the
-        // Wiki's two talks as one (no "farmers east of here" menu without Ghosts Ahoy).
+        // Undead chickens 4-5: the old crone, east of the Slayer Tower. The first talk takes
+        // Alice's hair; the second ("Speaking to the old crone again") makes the amulet.
         talk("ahoy_crone", at = CRONE_SPAWN)
+        expectState(AnimalMagnetism.CRONE_ASKED)
+        expectNotCarrying("amulet_of_humanspeak")
+        talk("ahoy_crone")
         expectState(AnimalMagnetism.AMULET_MADE)
         expectCarrying("amulet_of_humanspeak")
         // Undead chickens 6: the crone-made amulet to Malcolm.
@@ -132,10 +135,12 @@ class AnimalMagnetismPlaythroughTest {
         expectState(AnimalMagnetism.BOTH_CHICKENS)
         expectNotCarrying("anma_chicken_sack_full")
         // Magnet 2-3: the Witch takes five iron bars for her selected iron.
-        // NOTE: the Wiki's first Witch chat ("Helpful Witch", asks for the bars) is never run;
-        // with the bars on you one talk trades them.
+        // The first Witch chat ("Helpful Witch") asks for the bars; the next one trades them.
         give("iron_bar", 5)
         talk(WITCH, at = WITCH_SPAWN)
+        expectState(AnimalMagnetism.BOTH_CHICKENS)
+        expectCarrying("iron_bar", 5)
+        talk(WITCH)
         expectState(AnimalMagnetism.IRON_GIVEN)
         expectNotCarrying("iron_bar")
         expectCarrying("anma_iron_bar")
