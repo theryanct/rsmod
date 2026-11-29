@@ -964,6 +964,8 @@ internal class WantedHooks(
         dialogueActions[tag]?.invoke(this, this@WantedHooks)
     }
 
+    override fun takesOver(tag: String): Boolean = tag in dialogueActions
+
     override fun rewrite(text: String): String {
         rewrites(text)
         return text

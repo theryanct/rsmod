@@ -1,8 +1,6 @@
 package org.rsmod.api.game.process.player
 
 import jakarta.inject.Inject
-import org.rsmod.api.player.forceDisconnect
-import org.rsmod.api.utils.logging.GameExceptionHandler
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -13,11 +11,13 @@ public class PlayerInputProcess
 constructor(
     private val mapClock: MapClock,
     private val players: ShuffledPlayerList,
-    private val exceptionHandler: GameExceptionHandler,
+    private val scriptErrors: PlayerScriptErrors,
 ) {
     public fun process() {
         for (player in players) {
-            player.tryOrDisconnect {
+            // Packet handlers run scripts (buttons, dialogue resumes, inv ops): a script error
+            // recovers like the main cycle instead of disconnecting the player.
+            scriptErrors.guard(player, "input") {
                 updateMapClock()
                 assignPrevCoords()
                 readClientInput()
@@ -44,15 +44,4 @@ constructor(
     private fun Player.readClientInput() {
         client.read(this)
     }
-
-    private inline fun Player.tryOrDisconnect(block: Player.() -> Unit) =
-        try {
-            block(this)
-        } catch (e: Exception) {
-            forceDisconnect()
-            exceptionHandler.handle(e) { "Error processing input cycle for player: $this." }
-        } catch (e: NotImplementedError) {
-            forceDisconnect()
-            exceptionHandler.handle(e) { "Error processing input cycle for player: $this." }
-        }
 }

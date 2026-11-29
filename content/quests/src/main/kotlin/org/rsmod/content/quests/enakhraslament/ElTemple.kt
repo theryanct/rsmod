@@ -130,7 +130,7 @@ constructor(
             default(npcTypes, ElNpcs.enakhra) { talkEnakhra(it) }
             forwardBase(npcTypes, ElNpcs.enakhra_multi, ElNpcs.enakhra)
         }
-        if (!eventBus.contains(NpcUDefaultEvents.OpType::class.java, ElNpcs.pentyn.id.toLong())) {
+        if (!eventBus.isClaimed(NpcUDefaultEvents.OpType::class.java, ElNpcs.pentyn.id.toLong())) {
             onOpNpcU(ElNpcs.pentyn) { feedPentyn(it.npc, it.objType) }
         }
         // The bone pile (the first Boneguard's multinpc from stage 50): Climb-over.
@@ -177,19 +177,19 @@ constructor(
     }
 
     private fun ScriptContext.bindLocU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(LocUEvents.Op) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj, action)
     }
 
     private fun ScriptContext.bindNpcT(npc: NpcType, button: ComponentType, action: suspend ProtectedAccess.(NpcTEvents.Op) -> Unit) {
-        if (eventBus.contains(NpcTEvents.Op::class.java, EventBus.composeLongKey(npc.id, button.packed))) return
+        if (eventBus.isClaimed(NpcTEvents.Op::class.java, EventBus.composeLongKey(npc.id, button.packed))) return
         onOpNpcT(npc, button, action)
     }
 
     private fun ScriptContext.bindHeldU(first: ObjType, second: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         val type = HeldUEvents.Type::class.java
-        if (eventBus.contains(type, EventBus.composeLongKey(first.id, second.id))) return
-        if (eventBus.contains(type, EventBus.composeLongKey(second.id, first.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(first.id, second.id))) return
+        if (eventBus.isClaimed(type, EventBus.composeLongKey(second.id, first.id))) return
         onOpHeldU(first, second) { action() }
     }
 
@@ -453,7 +453,11 @@ constructor(
             quest
                 .section("Talk to the second Boneguard")
                 .replaceOption("Who's trapped you in this form?", attackBranch.fromLine("Who's trapped you in this form?"))
-                .withoutOption("Of course, I'll help you out.")
+                // Wiki: "Same as above from" his treasure question (the attack branch's line).
+                .replaceOption(
+                    "Of course, I'll help you out.",
+                    attackBranch.fromLine("Of course, I'll help you out. But first of all, do you have any treasure?"),
+                )
         val hooks =
             elHooks(
                 conditions =

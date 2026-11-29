@@ -62,7 +62,7 @@ constructor(
     private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
         for ((cooked, burnt, noun) in DeliberateBurnObjs.burns) {
             val key = EventBus.composeLongKey(type.id, cooked.id)
-            if (eventBus.contains(LocUEvents.Op::class.java, key)) continue
+            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
             onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
         }
     }

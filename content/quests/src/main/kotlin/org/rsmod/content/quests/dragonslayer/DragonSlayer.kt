@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dragonslayer
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
@@ -222,6 +223,7 @@ constructor(
             state == 0 -> {
                 if (player.isFeatureOn(Feature.QuestGates) && player.questPoints < REQUIRED_QP) {
                     startDialogue(npc) {
+                        // authored: QuestGates requirement line, not in the Wiki
                         chatNpc(neutral, "Only champions with $REQUIRED_QP quest points come here.")
                     }
                     return
@@ -242,6 +244,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to the Guildmaster after slaying Elvarg")
                 finish()
             }
+            // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(happy, "Greetings, champion.") }
         }
         if (mazeKey && !carries(Ds1Objs.maze_key)) invAddOrDrop(objRepo, Ds1Objs.maze_key)
@@ -399,8 +402,9 @@ constructor(
             // The world spawns the multinpc base `elvarg` (its child is elvarg_alive).
             (id == Ds1Npcs.elvarg.id || id == Ds1Npcs.elvarg_base.id) && state == WRECKED -> {
                 player.setQuestState(DRAGON_SLAYER, ELVARG_DEAD)
-                objRepo.add(Ds1Objs.elvarg_head, at, DROP_TICKS, player)
-                player.mes("You have slain Elvarg! Tell Oziach or the Guildmaster.")
+                // OSRS: the head goes straight into the inventory (floor only when it is full).
+                player.invAddOrDrop(objRepo, Ds1Objs.elvarg_head, coords = at)
+                player.mes("You cut off Elvarg's head as proof of your victory!")
             }
             else -> Ds1Npcs.key_carriers[id]?.let { objRepo.add(it, at, DROP_TICKS, player) }
         }

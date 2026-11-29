@@ -42,7 +42,7 @@
 1	line	Player	Yes! I've recovered it from the clutches of the evil thieves!
 1	box	You hand the monk the childs blanket.
 1	line	Brother Omad	Really, that's excellent, well done! Maybe now I will be able to get some rest.
-1	line	Brother Omad	*yawn*..I'm off to bed! Farewell brave traveller! Here is where he actually takes the blanket.
+1	line	Brother Omad	*yawn*..I'm off to bed! Farewell brave traveller!
 1	action	end
 0	section	Talking to a Monk after retrieving the blanket
 1	line	Monk	Can't wait for the party!
@@ -168,7 +168,7 @@
 1	line	Player	Hi Omad, Brother Cedric is on his way!
 1	line	Brother Omad	Good! Good! Now we can party!
 1	line	Brother Omad	I have little to repay you with but please, take these runes.
-1	box	If inventory is full, runes appear on the floor after you finish dancing.
+1	box	Brother Omad gives you 8 Law Runes.
 1	line	Player	Thanks Brother Omad!
 1	line	Brother Omad	OK, let's party!
 1	action	Dancing cutscene begins

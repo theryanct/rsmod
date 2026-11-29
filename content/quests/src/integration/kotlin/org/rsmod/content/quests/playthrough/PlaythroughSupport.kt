@@ -16,12 +16,15 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.server.shared.module.SymbolModule
 
@@ -37,6 +40,7 @@ class PlaythroughDeps
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val if3Button: If3ButtonHandler,
+    val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
     val npcInteractions: NpcInteractions,
     val npcTInteractions: NpcTInteractions,
     val locInteractions: LocInteractions,
@@ -48,6 +52,7 @@ constructor(
     val npcList: NpcList,
     val collision: CollisionFlagMap,
     val varBitTypes: VarBitTypeList,
+    val varpTypes: VarpTypeList,
     val statTypes: StatTypeList,
     val objRegistry: ObjRegistry,
     val objRepo: ObjRepository,
@@ -85,7 +90,13 @@ object PlaythroughNames {
  * via reflection: no change to the quest framework.)
  */
 internal fun resetQuestTalk() {
-    for (field in QuestTalk::class.java.declaredFields) {
+    // ShopGates (a quest's shop unlock, e.g. Zogre's Uglug Nar) is the same kind of global
+    // registry: a second startup() throws "two gates for npc".
+    for (registry in listOf(QuestTalk::class.java, ShopGates::class.java)) clearStatics(registry)
+}
+
+private fun clearStatics(type: Class<*>) {
+    for (field in type.declaredFields) {
         if (!Modifier.isStatic(field.modifiers) || field.name == "INSTANCE") continue
         field.isAccessible = true
         when (val value = field.get(null)) {
@@ -105,3 +116,26 @@ internal fun GameTestState.realMapLocs(): LocRegistry? {
     runAdvancedGameTest { advanced -> registry = advanced.readOnly.locRegistry }
     return registry
 }
+
+/** The running playthrough's type lists (set by [runPlaythrough]), for [miniquest]'s varbit. */
+internal object PlaythroughTypes {
+    lateinit var varBits: VarBitTypeList
+}
+
+/**
+ * A [QuestDef] for an unlisted miniquest that has none (no quest-list row, points or scroll),
+ * tracked by the cache varbit [varbit] and complete at [complete]: Lost Lover, Spirit of Adventure.
+ */
+fun miniquest(name: String, varbit: String, complete: Int): QuestDef =
+    QuestDef(
+        name = name,
+        varbit = {
+            val id = PlaythroughNames.varbit(varbit)
+            PlaythroughTypes.varBits.types[id] ?: error("No varbit type '$varbit' ($id).")
+        },
+        complete = complete,
+        questPoints = 0,
+        rewards = emptyList(),
+        scrollObj = { error("$name has no quest scroll.") },
+        listRow = "miniquest_none",
+    )

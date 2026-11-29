@@ -1,6 +1,7 @@
 package org.rsmod.api.repo.loc
 
 import jakarta.inject.Inject
+import org.rsmod.game.WorldMutations
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.loc.LocRegistryResult
 import org.rsmod.api.registry.loc.isSuccess
@@ -30,6 +31,7 @@ constructor(
     private val delDurations = ArrayDeque<LocCycleDuration>()
 
     public fun add(loc: LocInfo, duration: Int): Boolean {
+        WorldMutations.bump()
         val add = locReg.add(loc)
 
         if (!add.isSuccess()) {
@@ -55,6 +57,7 @@ constructor(
         angle: LocAngle,
         shape: LocShape,
     ): LocInfo {
+        WorldMutations.bump()
         val layer = LocLayerConstants.of(shape.id)
         val entity = LocEntity(type.id, shape.id, angle.id)
         val loc = LocInfo(layer, coords, entity)
@@ -63,6 +66,7 @@ constructor(
     }
 
     public fun del(loc: LocInfo, duration: Int): Boolean {
+        WorldMutations.bump()
         val delete = locReg.del(loc)
 
         if (!delete.isSuccess()) {
@@ -82,15 +86,18 @@ constructor(
     }
 
     public fun del(bound: BoundLocInfo, duration: Int): Boolean {
+        WorldMutations.bump()
         val loc = LocInfo(bound.layer, bound.coords, bound.entity)
         return del(loc, duration)
     }
 
     public fun change(from: LocInfo, into: LocType, duration: Int) {
+        WorldMutations.bump()
         add(from.coords, into, duration, from.angle, from.shape)
     }
 
     public fun change(from: BoundLocInfo, into: LocType, duration: Int) {
+        WorldMutations.bump()
         add(from.coords, into, duration, from.angle, from.shape)
     }
 

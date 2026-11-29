@@ -71,6 +71,15 @@ private fun CloseAt?.suffix(): String = if (this == null) "" else " (${this.desc
 sealed class PlaythroughStep {
     abstract val desc: String
 
+    /**
+     * Places a [loc] at [at] that a skill outside the test would create (e.g. a lit `fire`); never
+     * for map locs, which must be found where they really are.
+     */
+    class PlaceLoc(val loc: String, val at: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "place $loc at $at"
+    }
+
     /** Puts [count] of [obj] straight into the inventory (gathering is not under test). */
     class Give(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
@@ -194,9 +203,14 @@ sealed class PlaythroughStep {
         val expectDialogue: Boolean,
         /** false: don't wait for the player to settle (the op suspends on an interface). */
         val settle: Boolean = true,
+        /**
+         * true: click the op like the client does (an inv_items If3Button through the real
+         * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
+         */
+        val click: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory)"
+            get() = "$op $obj (inventory${if (click) " click" else ""})"
     }
 
     /**
@@ -213,6 +227,15 @@ sealed class PlaythroughStep {
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc, close after $closeAfter page(s)"
+    }
+
+    /**
+     * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
+     * stands, such as a spade dig.
+     */
+    class StandAt(val coords: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "stand at $coords"
     }
 
     /** Sets [varbit] to [value]: progress a skill tracks outside the quest (e.g. catches). */
@@ -234,6 +257,26 @@ sealed class PlaythroughStep {
     class ForceState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "force state $state"
+    }
+
+    /**
+     * Marks another quest complete: a requirement the playthrough doesn't play (a varp quest
+     * [SetVarbit] can't reach, e.g. Priest in Peril before Rum Deal).
+     */
+    class CompleteOtherQuest(val other: QuestDef) : PlaythroughStep() {
+        override val desc: String
+            get() = "requirement: ${other.name} complete"
+    }
+
+    /**
+     * Dialogue tree walk (quest definition of done #4): at each of [states] (null: 0, every state
+     * constant the quest's classes declare, and the end state) talks to [npc] (null: every npc the
+     * quest binds via QuestTalk) and walks every option branch, failing on a crash, a loop or a
+     * dead end. Each path starts from the same inventory and quest state.
+     */
+    class WalkTalk(val npc: String?, val states: List<Int>?, val maxPaths: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
     }
 
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
@@ -269,6 +312,17 @@ sealed class PlaythroughStep {
             get() = "pause button $component sub $sub"
     }
 
+    /**
+     * Logs out and back in: the player is saved to a real SQLite db through the production save
+     * pipelines, dropped, and a fresh player is loaded from that db (production load pipelines +
+     * appliers) and registered at the saved coords. Later steps play on the reloaded player. Fails
+     * if a `Perm` varp, a `Perm` inv (inv / worn / bank), a stat or the coords differ afterwards.
+     */
+    object Relog : PlaythroughStep() {
+        override val desc: String
+            get() = "relog"
+    }
+
     class ExpectState(val state: Int) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
@@ -299,6 +353,11 @@ sealed class PlaythroughStep {
         override val desc: String
             get() = "expect not carrying $obj"
     }
+
+    class ExpectNear(val coords: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect within $radius of $coords"
+    }
 }
 
 @DslMarker annotation class PlaythroughDslMarker
@@ -311,6 +370,10 @@ sealed class PlaythroughStep {
 @PlaythroughDslMarker
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
+
+    fun placeLoc(loc: String, at: CoordGrid) {
+        steps += PlaythroughStep.PlaceLoc(loc, at)
+    }
 
     fun give(obj: String, count: Int = 1) {
         steps += PlaythroughStep.Give(obj, count)
@@ -416,8 +479,9 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
         expectDialogue: Boolean = false,
         settle: Boolean = true,
+        click: Boolean = false,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
     }
 
     /** Equips [obj] through its real inventory op (Wear / Wield / Equip). */
@@ -438,6 +502,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter)
     }
 
+    /** Moves the player to [coords] (travel is not under test), e.g. a dig spot. */
+    fun standAt(coords: CoordGrid) {
+        steps += PlaythroughStep.StandAt(coords)
+    }
+
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
     fun setVarbit(varbit: String, value: Int) {
         steps += PlaythroughStep.SetVarbit(varbit, value)
@@ -448,9 +517,19 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.SetLevel(stat, level)
     }
 
+    /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
+    fun walkTalk(npc: String? = null, states: List<Int>? = null, maxPaths: Int = 40) {
+        steps += PlaythroughStep.WalkTalk(npc, states, maxPaths)
+    }
+
     /** Skips a random roll by setting the quest state (comment which roll). */
     fun forceState(state: Int) {
         steps += PlaythroughStep.ForceState(state)
+    }
+
+    /** Meets a quest requirement: marks [other] complete (it is not played). */
+    fun completeOtherQuest(other: QuestDef) {
+        steps += PlaythroughStep.CompleteOtherQuest(other)
     }
 
     fun kill(npc: String, at: CoordGrid? = null) {
@@ -472,6 +551,11 @@ class PlaythroughBuilder {
 
     fun pauseButton(component: String, sub: Int) {
         steps += PlaythroughStep.PauseButton(component, sub)
+    }
+
+    /** Logs out and back in through the real save/load pipelines (an interruption test). */
+    fun relog() {
+        steps += PlaythroughStep.Relog
     }
 
     fun expectState(state: Int) {
@@ -498,6 +582,11 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */
+    fun expectNear(coords: CoordGrid, radius: Int = 3) {
+        steps += PlaythroughStep.ExpectNear(coords, radius)
     }
 
     private companion object {

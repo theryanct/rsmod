@@ -193,7 +193,7 @@ constructor(
     }
 
     private fun ScriptContext.bindLocU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action(it.loc) }
     }
 
@@ -435,7 +435,6 @@ constructor(
                 this,
                 conditions =
                     mapOf("Going in, to the deeper mine:" to { goingIn }, "Coming back out:" to { !goingIn }),
-                boxes = mapOf("There is no gate." to { true }),
             )
         ttSection(dialogue, null, "Walk through Mine cave", hooks)
         jump(if (goingIn) CAVE_EAST else CAVE_WEST)

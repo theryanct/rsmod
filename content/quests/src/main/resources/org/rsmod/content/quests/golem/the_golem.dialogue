@@ -94,7 +94,7 @@
 2	line	Elissa	They're on a bookcase in the Exam Centre.
 2	action	end
 0	section	Searching the bookcase
-1	box	Drops to floor with full inventory
+1	box	You open the cabinet and retrieve the statuette.
 1	action	end
 0	section	Talking to Elissa after reading Varmen's notes
 1	line	Elissa	Hello there.
@@ -136,14 +136,14 @@
 0	section	Pickpocketing Curator Haig
 1	cond	If the player has not yet learned about the display case:
 2	action	end
-1	box	Drops to floor with full inventory
+1	box	You open the cabinet and retrieve the statuette.
 1	action	end
 0	section	Opening the display case
 1	cond	If the player does not have the key:
 2	action	end
 1	cond	If the player already has the statuette:
 2	action	end
-1	box	Drops to floor with full inventory
+1	box	You open the cabinet and retrieve the statuette.
 1	action	end
 0	section	Talking to Curator Haig after losing the statuette
 1	line	Curator Haig Halen	Welcome to the museum of Varrock.

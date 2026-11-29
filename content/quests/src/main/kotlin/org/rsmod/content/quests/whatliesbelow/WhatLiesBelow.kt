@@ -166,7 +166,7 @@ constructor(
 
         // The wand at the Chaos Altar: a (loc, obj) key of its own (Runecraft binds other objs).
         val altarKey = EventBus.composeLongKey(WlbLocs.chaos_altar.id, WlbObjs.wand.id)
-        if (!eventBus.contains(LocUEvents.Op::class.java, altarKey)) {
+        if (!eventBus.isClaimed(LocUEvents.Op::class.java, altarKey)) {
             onOpLocU(WlbLocs.chaos_altar, WlbObjs.wand) { infuseWand() }
         }
 
@@ -388,7 +388,7 @@ constructor(
             SimpleQuestHooks(
                 options = mapOf("Yes, give me the experience." to { accepted = true }),
                 // The Wiki's reward-scroll template; the scroll itself follows.
-                boxes = mapOf("What Lies Below}}" to { true }),
+                boxes = mapOf("Congratulations, you've completed a quest:What Lies Below" to { true }),
             )
         section(npc, "Talking to Rat Burgiss (2)", hooks)
         if (!accepted || done) return

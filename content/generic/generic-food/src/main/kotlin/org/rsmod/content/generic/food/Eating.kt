@@ -46,7 +46,7 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
             val type = FoodObjs.byName.getValue(food.obj)
             val label = if (food.drink) "drink" else "eat"
             val op = objTypes[type].iop.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
-            if (op == 0 || eventBus.contains(opEvent(op), type.id)) continue
+            if (op == 0 || eventBus.isClaimed(opEvent(op), type.id)) continue
             when (op) {
                 1 -> onOpHeld1(type) { eat(food, it.slot, it.type) }
                 2 -> onOpHeld2(type) { eat(food, it.slot, it.type) }

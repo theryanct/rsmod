@@ -114,7 +114,7 @@ constructor(
         onLocOpLabel(locTypes, NsLocs.grotto_exit_green, "Exit") { telejump(OUTSIDE_GROTTO) }
         onLocOpLabel(locTypes, NsLocs.grotto_tree, "Search") { searchTree() }
         onLocOpLabel(locTypes, NsLocs.grotto_tree, "Look-at") {
-            mesbox("A large tree thriving where trees normally die.")
+            mes("It looks like a tree on a large rock with roots trailing down to the ground.")
         }
         onLocOpLabel(locTypes, NsLocs.grotto, "Search") { searchGrotto() }
         onOpLocU(NsLocs.grotto, NsObjs.sickle) { refreshSickle() }
@@ -169,6 +169,7 @@ constructor(
     private fun ProtectedAccess.ghostHooks(
         conditions: Map<String, () -> Boolean> = emptyMap(),
         options: Map<String, suspend () -> Unit> = emptyMap(),
+        boxes: Map<String, suspend () -> Boolean> = emptyMap(),
     ): SimpleQuestHooks {
         val wearing = wearingGhostspeak()
         return SimpleQuestHooks(
@@ -185,6 +186,7 @@ constructor(
                     },
                 ) + conditions,
             options = options,
+            boxes = boxes,
         )
     }
 
@@ -261,11 +263,13 @@ constructor(
         val entering = player.coords.z >= gate.coords.z
         if (entering) {
             val enter =
+                // authored: Wiki {{tact}} warning, which the converter does not emit to the .dialogue
                 choice2(
                     "Enter the swamp.",
                     true,
                     "Stay out",
                     false,
+                    // Shortened: the full Wiki warning overflows the chatbox menu title.
                     title = "Warning! Mort Myre is a dangerous ghast-infested swamp.",
                 )
             if (!enter) return
@@ -301,7 +305,9 @@ constructor(
         summonFilliman(player)
         val hooks = ghostHooks()
         if (state < MET) {
-            runQuestSection(apparitions[player.uid.packed], dialogue, "Talking to Filliman", hooks, speakers)
+            val enter =
+                ghostHooks(conditions = mapOf("If the player attempts to enter the Grotto:" to { true }))
+            runQuestSection(apparitions[player.uid.packed], dialogue, "Talking to Filliman", enter, speakers)
             if (wearingGhostspeak()) setState(MET)
             return
         }
@@ -318,7 +324,7 @@ constructor(
 
     private suspend fun ProtectedAccess.searchTree() {
         if (state < MIRROR || carries(NsObjs.journal) || state >= JOURNAL) {
-            mesbox("You search the strange rock but find nothing of interest.")
+            mes("You find nothing interesting.")
             return
         }
         if (inv.isFull()) {
@@ -328,7 +334,8 @@ constructor(
         invAdd(inv, NsObjs.journal)
         mesbox(
             "You search the strange rock. You find a knot and inside of it you discover a small " +
-                "tome. The words on the front are faded, but you can make out that it is a journal."
+                "tome. The words on the front are a bit vague, but you make out the words " +
+                "'Tarlock' and 'journal'."
         )
     }
 
@@ -351,7 +358,7 @@ constructor(
         }
         invDel(inv, NsObjs.fungus)
         setFlag(FUNGUS_PLACED)
-        mesbox("The fungus seems to melt into the stone, which takes on a deeper brown colour.")
+        mes("The stone seems to absorb the fungus.")
     }
 
     private suspend fun ProtectedAccess.placeSpell() {
@@ -361,7 +368,7 @@ constructor(
         }
         invDel(inv, NsObjs.used_spell)
         setFlag(SPELL_PLACED)
-        mesbox("The used spell seems to melt into the stone, which takes on a soft grey glow.")
+        mes("The stone seems to absorb the used spell scroll.")
     }
 
     /* Filliman Tarlock */
@@ -371,6 +378,7 @@ constructor(
             state < MET -> runQuestSection(npc, dialogue, "Talking to Filliman", ghostHooks(), speakers)
             state == MET -> run(npc, "Subsequent dialogue with Filliman")
             state == MIRROR -> run(npc, "Talking to Filliman again after using a mirror on him")
+            state == JOURNAL && wearingGhostspeak() -> journalMenu(npc, handedOver = true)
             state < BLESSED -> {
                 val hooks =
                     ghostHooks(
@@ -400,7 +408,7 @@ constructor(
                                 "If the player uses the mirror on Filliman whilst wearing the ghostspeak amulet:" to {
                                     true
                                 }
-                            )
+                            ) + NOT_TALKING
                     )
                 runQuestSection(npc, dialogue, "Subsequent dialogue with Filliman", hooks, speakers)
                 invDel(inv, NsObjs.mirror)
@@ -418,6 +426,17 @@ constructor(
             run(npc, "Subsequent dialogue with Filliman (2)")
             return
         }
+        invDel(inv, NsObjs.journal)
+        setState(JOURNAL)
+        journalMenu(npc, handedOver = false)
+    }
+
+    /**
+     * The journal conversation and its menu. "Ok thanks." (or any other way out) leaves the state at
+     * JOURNAL, and Talk-to brings this menu back (it used to softlock: the journal was gone and
+     * nothing offered "How can I help?" again).
+     */
+    private suspend fun ProtectedAccess.journalMenu(npc: Npc, handedOver: Boolean) {
         var help = false
         val hooks =
             ghostHooks(
@@ -426,13 +445,13 @@ constructor(
                         "If the player uses his journal on Filliman whilst wearing the ghostspeak amulet:" to {
                             true
                         }
-                    ),
+                    ) + NOT_TALKING,
                 options = mapOf("How can I help?" to { help = true }),
+                // On a later Talk-to the journal is already his: no second hand-over box.
+                boxes = if (handedOver) mapOf(GIVE_JOURNAL to { true }) else emptyMap(),
             )
         runQuestSection(npc, dialogue, "Subsequent dialogue with Filliman", hooks, speakers)
-        invDel(inv, NsObjs.journal)
-        setState(JOURNAL)
-        if (help) {
+        if (help && state == JOURNAL) {
             invAddOrDrop(objRepo, NsObjs.bloom_spell)
             setState(HELP)
         }
@@ -510,13 +529,16 @@ constructor(
             state == KILLED_ALL -> finish()
             else ->
                 startDialogue(npc) {
+                    // authored: post-quest greeting, the Wiki transcript has none
                     chatNpc(happy, "Welcome, my friend. The grotto is yours to pray at whenever you wish.")
                 }
         }
     }
 
     private suspend fun ProtectedAccess.blessSickle(npc: Npc) {
-        val sickle = carries(NsObjs.sickle)
+        // A sickle blessed earlier with a full inventory (no pouch then) counts too.
+        val plain = carries(NsObjs.sickle)
+        val sickle = plain || carries(NsObjs.sickle_blessed)
         val full = inv.isFull()
         val hooks =
             SimpleQuestHooks(
@@ -530,11 +552,12 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Talking to Filliman inside his grotto again", hooks, speakers)
         if (!sickle) return
-        invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
-        if (!full) {
-            invAdd(inv, NsObjs.pouch_empty)
-            setState(SICKLE)
-        }
+        if (plain) invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
+        // Full inventory: blessed but no pouch (Wiki); the next talk with the blessed sickle gives
+        // it (it used to want an unblessed sickle again: stuck at 60).
+        if (full) return
+        invAdd(inv, NsObjs.pouch_empty)
+        setState(SICKLE)
     }
 
     private suspend fun ProtectedAccess.refreshSickle() {
@@ -543,6 +566,7 @@ constructor(
             return
         }
         invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
+        // authored: refreshing at the grotto, the Wiki transcript records no message for it
         mesbox("You dip the silver sickle into the grotto waters and it is blessed.")
     }
 
@@ -671,6 +695,15 @@ constructor(
         const val MET = 10
         const val MIRROR = 15
         const val JOURNAL = 20
+        const val GIVE_JOURNAL = "You give the journal to Filliman Tarlock."
+        /** Item-use sections share their heading with Talk-to: the talk conds must not win. */
+        val NOT_TALKING: Map<String, () -> Boolean> =
+            mapOf(
+                "If the player talks to him again without wearing a ghostspeak amulet:" to { false },
+                "If the player talks to him again after speaking to him with a ghostspeak amulet:" to {
+                    false
+                },
+            )
         const val HELP = 25
         const val BLESSED = 30
         const val PUZZLE = 40

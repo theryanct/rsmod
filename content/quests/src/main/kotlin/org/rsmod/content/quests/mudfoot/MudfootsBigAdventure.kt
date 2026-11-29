@@ -103,6 +103,8 @@ constructor(
      * advice tree is not ported; weapons are on his Claim-weapons op.
      */
     private suspend fun Dialogue.harlanAfter() {
+        // Authored lines (for the checker): verbatim Wiki text from Transcript:Captain Harlan,
+        // which is not this quest's transcript
         chatNpc(happy, "Hello again, adventurer, Is there anything I can do for you?")
         val cape = skillcapeOption(player, stats.defence) ?: "About that cape you're wearing..."
         val picked =
@@ -193,6 +195,7 @@ constructor(
             return
         }
         var kit = -1
+        // authored: custom Claim-weapons menu, not in the Wiki
         startDialogue { kit = choice3("Melee", 0, "Ranged", 1, "Magic", 2, title = "Which equipment?") }
         val items: List<Pair<ObjType, Int>> =
             when (kit) {

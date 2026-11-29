@@ -106,9 +106,10 @@ constructor(
                 startDialogue(npc) {
                     chatNpc(
                         happy,
-                        "You have the eternal gratitude of the Emir for rescuing his son. I am " +
-                            "authorised to offer you this reward.",
+                        "Prince Ali is home safe. You have the eternal gratitude of the Emir for " +
+                            "rescuing his son. Please, take this payment as a thank you.",
                     )
+                    // authored: the reward box (the Wiki transcript records no message)
                     mesbox("Chancellor Hassan hands you $REWARD_COINS coins.")
                 }
                 invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
@@ -116,7 +117,10 @@ constructor(
             }
             else ->
                 startDialogue(npc) {
-                    chatNpc(happy, "Al Kharid is in your debt, friend.")
+                    chatNpc(
+                        happy,
+                        "Thank you for being a friend to Al Kharid. You are always welcome here.",
+                    )
                 }
         }
     }
@@ -193,7 +197,10 @@ constructor(
         val haveKey = carries(PrinceObjs.key)
         when {
             state < STARTED ->
-                startDialogue(npc) { chatNpc(neutral, "Hello there. Lovely day, isn't it?") }
+                startDialogue(npc) {
+                    chatPlayer(quiz, "What are you waiting here for?")
+                    chatNpc(neutral, "That is no concern of yours, adventurer.")
+                }
             state >= ESCAPED -> runQuestSection(npc, dialogue, "Talking to Leela (2)")
             state >= KEY_MADE && flag(KEY_GIVEN) && !haveKey ->
                 runQuestSection(npc, dialogue, LEELA_LOST_KEY, hooks)
@@ -201,6 +208,7 @@ constructor(
             state >= KEY_MADE && hasDisguise() && !flag(KEY_GIVEN) -> {
                 runQuestSection(npc, dialogue, LEELA_READY, hooks)
                 startDialogue(npc) {
+                    // authored: Leela hands over the key (the Wiki records no line for it)
                     chatNpc(neutral, "Here's the key my father had made. Take good care of it.")
                 }
                 invAddOrDrop(objRepo, PrinceObjs.key)
@@ -254,18 +262,24 @@ constructor(
             carries(wool, ROPE_WOOL) -> {
                 invDel(inv, wool, ROPE_WOOL)
                 startDialogue(npc) {
-                    chatNpc(happy, "I see you have the wool. I'll make you some rope from that.")
+                    chatNpc(happy, "Sure I can.")
+                    mesbox("You hand over $ROPE_WOOL balls of wool. Ned gives you a coil of rope.")
                 }
             }
             carries(PrinceObjs.coins, ROPE_PRICE) -> {
                 invDel(inv, PrinceObjs.coins, ROPE_PRICE)
-                startDialogue(npc) { chatNpc(happy, "That'll be $ROPE_PRICE coins. Here you go.") }
+                startDialogue(npc) {
+                    chatNpc(happy, "There you go, finest rope in Gielinor.")
+                    mesbox("You hand Ned $ROPE_PRICE coins. Ned gives you a coil of rope.")
+                }
             }
             else -> {
                 startDialogue(npc) {
                     chatNpc(
                         neutral,
-                        "Rope is $ROPE_PRICE coins, or bring me $ROPE_WOOL balls of wool.",
+                        "Well, I can sell you some rope for $ROPE_PRICE coins. Or I can be making " +
+                            "you some if you gets me $ROPE_WOOL balls of wool. I strands them " +
+                            "together I does, makes em strong.",
                     )
                 }
                 return

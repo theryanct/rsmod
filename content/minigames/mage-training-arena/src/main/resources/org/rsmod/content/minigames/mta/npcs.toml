@@ -18,3 +18,9 @@ coords = '2_52_150_36_36'
 [[spawn]]
 npc = 'magictraining_guard_encha'
 coords = '0_52_150_36_47'
+
+# Authored: the Graveyard Guardian (the Wiki's map pin is off the room), a few tiles south of the
+# arrival mat (3363,9639,1) in the Creature Graveyard.
+[[spawn]]
+npc = 'magictraining_guard_grave'
+coords = '1_52_150_36_35'

@@ -100,8 +100,15 @@ constructor(
             logger.debug { "[Modal] If3Button: $message (event=$event)" }
             protectedAccess.launchLenient(player) {
                 if (!eventBus.publish(this, event)) {
-                    GameplayLog.unhandled(player) {
-                        "modal-button=${componentType.internalName} sub=$comsub op=${buttonOp.slot}"
+                    if (componentType.isCloseOp(buttonOp)) {
+                        // An unbound "Close" op (the lamp's X was unhandled): close like the
+                        // client expects instead of leaving the modal stuck open.
+                        ifClose()
+                    } else {
+                        GameplayLog.unhandled(player) {
+                            "modal-button=${componentType.internalName} sub=$comsub " +
+                                "op=${buttonOp.slot}"
+                        }
                     }
                 }
             }
@@ -116,6 +123,9 @@ constructor(
         val name = internalName ?: return false
         return CLIENT_HANDLED.any { name.startsWith(it) } || STONE.matches(name)
     }
+
+    private fun UnpackedComponentType.isCloseOp(op: IfButtonOp): Boolean =
+        this.op.getOrNull(op.slot - 1).equals("Close", ignoreCase = true)
 
     private fun IfButtonOp.toIfEvent(): IfEvent =
         when (this) {

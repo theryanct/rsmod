@@ -1,0 +1,1 @@
+# Quests whose dialogue walk is known to fail (DialogueTreeWalkTest). Only shrinks: remove a quest once it passes.

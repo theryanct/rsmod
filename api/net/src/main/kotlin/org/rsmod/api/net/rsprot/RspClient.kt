@@ -19,7 +19,11 @@ class RspClient(
         session.requestClose()
     }
 
+    override var writeCount: Long = 0
+        private set
+
     override fun write(message: OutgoingGameMessage) {
+        writeCount++
         session.queue(message)
     }
 

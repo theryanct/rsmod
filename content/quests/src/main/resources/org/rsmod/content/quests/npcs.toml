@@ -254,7 +254,7 @@ coords = '0_45_50_30_26'
 
 [[spawn]]
 npc = 'corsair_ferry_covedocks'
-coords = '0_40_44_14_19'
+coords = '0_40_44_12_17'
 
 [[spawn]]
 npc = 'corscurs_navigator_sick'
@@ -850,7 +850,7 @@ coords = '0_48_52_14_15'
 # Port Phasmatys: ghost disciples at the Ectofuntus (ecto-tokens), ghost guards at the barriers.
 [[spawn]]
 npc = 'ahoy_disciple'
-coords = '0_57_55_12_0'
+coords = '0_57_55_10_2'
 
 [[spawn]]
 npc = 'ahoy_disciple'
@@ -965,7 +965,7 @@ coords = '0_53_52_38_37'
 
 [[spawn]]
 npc = 'ghast_invis'
-coords = '0_54_52_14_47'
+coords = '0_54_52_10_47'
 
 [[spawn]]
 npc = 'ghast_invis'

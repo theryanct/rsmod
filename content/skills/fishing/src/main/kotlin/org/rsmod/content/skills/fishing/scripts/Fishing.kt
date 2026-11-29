@@ -96,7 +96,7 @@ constructor(
                 4 -> NpcEvents.Op4::class.java
                 else -> return
             }
-        if (eventBus.contains(event, type.id)) {
+        if (eventBus.isClaimed(event, type.id)) {
             return
         }
         when (op) {
@@ -187,7 +187,9 @@ constructor(
             mes("You need $skills of at least $lowestBonus to ${method.verb} these fish.")
             return false
         }
-        if (invFullForGathering(objTypes, method.catches.map { it.fish })) {
+        // Only the catches this player can roll: each one needs room (or a note stack to grow).
+        val rollable = method.catches.filter { player.fishingLvl >= it.level && meetsBonus(it) }
+        if (invFullForGathering(objTypes, rollable.map { it.fish })) {
             mes("You can't carry any more fish.")
             soundSynth(synths.pillory_wrong)
             return false

@@ -7,6 +7,7 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifSetHide
@@ -357,7 +358,7 @@ internal object MtaEnchanting {
                 VarPlayerIntMapSetter.set(player, MtaEnchantVarbits.convcount, next)
                 points
             }
-        MtaPoints.add(player, MtaRoom.Enchantment, points)
+        MtaPoints.add(player, MtaRoom.Enchantment, player.minigamePoints(points))
         refresh(player)
         MtaHud.refresh(player)
     }

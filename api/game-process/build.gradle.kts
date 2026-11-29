@@ -29,6 +29,7 @@ dependencies {
     implementation(projects.api.utils.utilsLogging)
     implementation(projects.api.utils.utilsMap)
     implementation(projects.api.utils.utilsZone)
+    implementation(projects.engine.coroutine)
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.interact)
@@ -42,6 +43,7 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.random)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.utils.utilsLogging)
     integrationImplementation(projects.api.utils.utilsZone)
     integrationImplementation(projects.engine.coroutine)
 }

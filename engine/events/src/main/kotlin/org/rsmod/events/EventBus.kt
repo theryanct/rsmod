@@ -5,6 +5,147 @@ public class EventBus(
     public val keyed: KeyedEventMap = KeyedEventMap(),
     public val suspend: SuspendEventMap = SuspendEventMap(),
 ) {
+    /**
+     * Tier + owner applied to keyed/suspend registrations made now. The server (and the test
+     * harness) set it around each plugin script's `startup()`; see [registering].
+     */
+    public var registrationTier: HandlerTier = HandlerTier.FEATURE
+        private set
+
+    public var registrationOwner: String = "unknown"
+        private set
+
+    private data class Registration(val tier: HandlerTier, val owner: String, val order: Int)
+
+    private val registrations = HashMap<Class<*>, HashMap<Long, Registration>>()
+    private var registrationOrder = 0
+    private val _resolutions = mutableListOf<TierResolution>()
+
+    /** Every key bound by more than one script, and how the tiers resolved it. */
+    public val resolutions: List<TierResolution>
+        get() = _resolutions
+
+    /** Runs [block] with registrations attributed to [owner] at [tier]. */
+    public inline fun <T> registering(tier: HandlerTier, owner: String, block: () -> T): T {
+        val prevTier = registrationTier
+        val prevOwner = registrationOwner
+        val prevScope = inRegistrationScope
+        setRegistrationScope(tier, owner)
+        setInRegistrationScope(true)
+        try {
+            return block()
+        } finally {
+            setRegistrationScope(prevTier, prevOwner)
+            setInRegistrationScope(prevScope)
+        }
+    }
+
+    /** True while a script's `startup()` runs inside [registering]. */
+    public var inRegistrationScope: Boolean = false
+        private set
+
+    @PublishedApi
+    internal fun setRegistrationScope(tier: HandlerTier, owner: String) {
+        registrationTier = tier
+        registrationOwner = owner
+    }
+
+    @PublishedApi
+    internal fun setInRegistrationScope(value: Boolean) {
+        inRegistrationScope = value
+    }
+
+    /**
+     * Registration-time skip guard (replaces `if (contains(...)) skip`): true if [key] is already
+     * bound at the current registering script's tier or higher, i.e. registering would either be
+     * ignored or be a same-tier duplicate. A lower-tier binding returns false, so the caller
+     * registers and overrides it whatever the boot order. Outside a registration scope it is
+     * plain [contains].
+     */
+    public fun <T : SuspendEvent<*>> isClaimed(type: Class<T>, key: Long): Boolean {
+        if (!suspend.contains(type, key)) return false
+        if (!inRegistrationScope) return true
+        val tier = tierOf(type, key) ?: return true
+        return tier >= registrationTier
+    }
+
+    /**
+     * For registrations that also reserve a second key (held-use pairs register (a,b) and reserve
+     * (b,a)): removes the binding on [key] if it is below the current registration tier, recording
+     * the resolution. Returns true if it was removed.
+     */
+    public fun <T : SuspendEvent<*>> evictLowerTier(type: Class<T>, key: Long): Boolean {
+        if (!inRegistrationScope) return false
+        val byKey = registrations[type] ?: return false
+        val existing = byKey[key] ?: return false
+        if (existing.tier >= registrationTier) return false
+        byKey.remove(key)
+        suspend.remove(type, key)
+        _resolutions +=
+            TierResolution(
+                eventType = type.name,
+                key = key,
+                winnerTier = registrationTier,
+                winnerOwner = registrationOwner,
+                shadowedTier = existing.tier,
+                shadowedOwner = existing.owner,
+                changedByTier = true,
+            )
+        return true
+    }
+
+    public fun <T : SuspendEvent<*>> isClaimed(type: Class<T>, key: Int): Boolean =
+        isClaimed(type, key.toLong())
+
+    /** The tier of the handler bound to [key] for [type], or null if nothing is bound. */
+    public fun tierOf(type: Class<*>, key: Long): HandlerTier? = registrations[type]?.get(key)?.tier
+
+    /** The owner (script class) of the handler bound to [key] for [type], or null. */
+    public fun ownerOf(type: Class<*>, key: Long): String? = registrations[type]?.get(key)?.owner
+
+    /**
+     * Decides whether a new registration for ([type], [key]) should be stored. Higher tier
+     * replaces, lower tier is ignored (both recorded in [resolutions]); the same tier twice is an
+     * error naming both owners (boot fails, so CI fails).
+     */
+    private fun admit(type: Class<*>, key: Long, alreadyBound: Boolean): Boolean {
+        val byKey = registrations.getOrPut(type) { HashMap() }
+        val incoming = Registration(registrationTier, registrationOwner, registrationOrder++)
+        val existing = byKey[key]
+        if (existing == null) {
+            if (alreadyBound) {
+                // Bound directly through the map (no tier info); keep the old first-wins rule.
+                error("Event with id already registered: id=$key, type=${type.simpleName}")
+            }
+            byKey[key] = incoming
+            return true
+        }
+        if (incoming.tier == existing.tier) {
+            error(
+                "Event with id already registered at the same tier: id=$key, " +
+                    "type=${type.simpleName}, tier=${incoming.tier}, " +
+                    "owners=${existing.owner} and ${incoming.owner}"
+            )
+        }
+        val incomingWins = incoming.tier > existing.tier
+        val winner = if (incomingWins) incoming else existing
+        val loser = if (incomingWins) existing else incoming
+        _resolutions +=
+            TierResolution(
+                eventType = type.name,
+                key = key,
+                winnerTier = winner.tier,
+                winnerOwner = winner.owner,
+                shadowedTier = loser.tier,
+                shadowedOwner = loser.owner,
+                changedByTier = incomingWins,
+            )
+        if (incomingWins) {
+            byKey[key] = incoming
+        }
+        return incomingWins
+    }
+
     public fun <T : UnboundEvent> publish(event: T): Boolean {
         val actions = unbound[event::class.java] ?: return false
         for (action in actions) {
@@ -62,9 +203,9 @@ public class EventBus(
     }
 
     public fun <T : KeyedEvent> subscribeKeyed(type: Class<T>, id: Long, action: T.() -> Unit) {
-        val previous = keyed.putIfAbsent(type, id, action)
-        if (previous != null) {
-            error("Event with id already registered: id=$id, type=${type.simpleName}")
+        val bound = keyed[type, id] != null
+        if (admit(type, id, alreadyBound = bound)) {
+            keyed.put(type, id, action)
         }
     }
 
@@ -79,9 +220,9 @@ public class EventBus(
         id: Long,
         action: suspend R.(T) -> Unit,
     ) {
-        val previous = suspend.putIfAbsent(type, id, action)
-        if (previous != null) {
-            error("Event with id already registered: id=$id, type=$type")
+        val bound = suspend.contains(type, id)
+        if (admit(type, id, alreadyBound = bound)) {
+            suspend.put(type, id, action)
         }
     }
 

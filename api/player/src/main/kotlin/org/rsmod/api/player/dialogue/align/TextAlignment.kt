@@ -1,7 +1,6 @@
 package org.rsmod.api.player.dialogue.align
 
 import jakarta.inject.Inject
-import kotlin.math.ceil
 import org.rsmod.api.config.refs.fontmetrics
 import org.rsmod.game.type.font.FontMetricsTypeList
 import org.rsmod.game.type.font.UnpackedFontMetricsType
@@ -17,41 +16,30 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
         return generatePageList(text, MESBOX_MAX_LINE_PIXEL_WIDTH, dialogueFont)
     }
 
+    /**
+     * Splits [text] into pages of up to [LINES_PER_PAGE] lines. Any length pages (the old fixed
+     * 8-line buffer threw past two pages and killed the dialogue, e.g. Shilo's tattered scroll).
+     */
     public fun generatePageList(
         text: String,
         lineWidth: Int,
         font: UnpackedFontMetricsType,
     ): List<Page> {
-        val lineBuffers = Array(MAX_TOTAL_LINE_COUNT) { "" }
-        val lineCount = font.splitText(text, lineWidth, lineBuffers)
-        val pageCount = ceil(lineCount.toDouble() / LINES_PER_PAGE).toInt()
-        return when (pageCount) {
-            1 -> {
-                val page1 = lineBuffers.joinToPageString(0 until lineCount)
-                listOf(Page(page1, lineCount))
-            }
-            2 -> {
-                val page1 = lineBuffers.joinToPageString(0 until LINES_PER_PAGE)
-
-                val page2LineCount = lineCount - LINES_PER_PAGE
-                val page2 =
-                    lineBuffers.joinToPageString(
-                        LINES_PER_PAGE until LINES_PER_PAGE + page2LineCount
-                    )
-                return listOf(Page(page1, LINES_PER_PAGE), Page(page2, page2LineCount))
-            }
-            // Don't see a point in supporting more than two pages from one single text string.
-            // There will be extremely niche situations where one text will be split into two
-            // pages, such as when the player display name is long enough to cause the dialogue
-            // to need a second page.
-            else -> throw NotImplementedError("Page list of size `$pageCount` is not implemented.")
+        val lines = ArrayList<String>(LINES_PER_PAGE * 2)
+        val lineCount = font.splitText(text, lineWidth, lines)
+        if (lineCount == 0) {
+            return listOf(Page("", 0))
+        }
+        return (0 until lineCount step LINES_PER_PAGE).map { start ->
+            val end = minOf(start + LINES_PER_PAGE, lineCount)
+            Page(lines.joinToPageString(start until end), end - start)
         }
     }
 
     private fun UnpackedFontMetricsType.splitText(
         text: String,
         widthPerLine: Int,
-        lineBuffer: Array<String>,
+        lineBuffer: MutableList<String>,
     ): Int {
         val lineBuilder = StringBuilder(100)
         var lineWidth = 0
@@ -76,7 +64,7 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
                 lineBuilder.append('<').append(tag).append('>')
                 when (tag) {
                     "br" -> {
-                        lineBuffer[lineCount] = lineBuilder.substring(lineStart)
+                        lineBuffer += lineBuilder.substring(lineStart)
                         lineCount++
                         lineStart = lineBuilder.length
                         lineWidth = 0
@@ -126,8 +114,7 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
                 }
 
                 if (lineWidth > widthPerLine && lastWordIndex >= 0) {
-                    lineBuffer[lineCount] =
-                        lineBuilder.substring(lineStart, lastWordIndex - extraSpacing)
+                    lineBuffer += lineBuilder.substring(lineStart, lastWordIndex - extraSpacing)
                     lineCount++
                     lineStart = lastWordIndex
                     lastWordIndex = -1
@@ -144,7 +131,8 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
         }
         val line = lineBuilder.toString()
         if (line.length > lineStart) {
-            lineBuffer[lineCount++] = line.substring(lineStart)
+            lineBuffer += line.substring(lineStart)
+            lineCount++
         }
         return lineCount
     }
@@ -154,7 +142,7 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
         return glyphAdvances[adjustedChar.code and 0xFF]
     }
 
-    private fun Array<String>.joinToPageString(indexRangeExclusive: IntRange): String =
+    private fun List<String>.joinToPageString(indexRangeExclusive: IntRange): String =
         indexRangeExclusive.joinToString(separator = "") { index ->
             this[index] + if (index < indexRangeExclusive.last) LINE_SEPARATOR else ""
         }
@@ -178,8 +166,6 @@ public class TextAlignment @Inject constructor(fonts: FontMetricsTypeList) {
 
     private companion object {
         private const val LINES_PER_PAGE: Int = 4
-        private const val MAX_PAGE_COUNT: Int = 2
-        private const val MAX_TOTAL_LINE_COUNT: Int = LINES_PER_PAGE * MAX_PAGE_COUNT
 
         private const val CHAT_MAX_LINE_PIXEL_WIDTH: Int = 380
         private const val MESBOX_MAX_LINE_PIXEL_WIDTH: Int = 470

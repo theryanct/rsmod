@@ -1,0 +1,12 @@
+# Generated from the OSRS Wiki page "Transcript:Leela" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before the completion of Prince Ali Rescue
+1	line	Player	What are you waiting here for?
+1	line	Leela	That is no concern of yours, adventurer.
+1	action	end
+0	section	After the completion of Prince Ali Rescue
+1	line	Leela	Al Kharid will forever owe you for your help in saving Prince Ali. It's good to know that we have you as a friend.
+1	line	Player	It's no problem. So how come you're still out here?
+1	line	Leela	We still don't know why Keli and her bandits took the Prince. I'm hoping I can find out. The place where they imprisoned him seems a good starting point.
+1	line	Player	Well if you need help, you know where I am. Good luck.
+1	action	end

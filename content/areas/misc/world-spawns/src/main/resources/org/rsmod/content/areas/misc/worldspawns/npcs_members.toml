@@ -282,7 +282,7 @@ coords = '0_18_160_34_18'
 
 [[spawn]]
 npc = 'hellhound'
-coords = '0_18_160_38_16'
+coords = '0_18_160_35_13'
 
 [[spawn]]
 npc = 'hellhound_strongholdcave'
@@ -290,11 +290,11 @@ coords = '0_18_160_38_24'
 
 [[spawn]]
 npc = 'kourend_hellhound'
-coords = '0_18_160_40_36'
+coords = '0_18_160_36_30'
 
 [[spawn]]
 npc = 'hellhound'
-coords = '0_18_160_43_33'
+coords = '0_18_160_37_30'
 
 [[spawn]]
 npc = 'hellhound_strongholdcave'
@@ -1658,7 +1658,7 @@ coords = '0_20_152_48_9'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
-coords = '0_20_155_10_16'
+coords = '0_20_155_8_14'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
@@ -1666,7 +1666,7 @@ coords = '0_20_155_23_9'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
-coords = '0_20_155_27_15'
+coords = '0_20_155_26_14'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
@@ -1674,7 +1674,7 @@ coords = '0_20_155_39_13'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
-coords = '0_20_155_44_18'
+coords = '0_20_155_40_14'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
@@ -1682,7 +1682,7 @@ coords = '0_20_155_47_34'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
-coords = '0_20_155_50_28'
+coords = '0_20_155_47_31'
 
 [[spawn]]
 npc = 'molch_lizardshaman_1'
@@ -1954,7 +1954,7 @@ coords = '0_20_47_62_48'
 
 [[spawn]]
 npc = 'butterfly_warlock'
-coords = '0_20_47_6_15'
+coords = '0_20_47_4_13'
 
 [[spawn]]
 npc = 'varlamore_dark_jaguar'
@@ -2074,7 +2074,7 @@ coords = '0_20_48_49_20'
 
 [[spawn]]
 npc = 'myarm_flies_base'
-coords = '0_20_48_49_40'
+coords = '0_20_48_47_40'
 
 [[spawn]]
 npc = 'varlamore_parrot_caique'
@@ -3050,7 +3050,7 @@ coords = '0_21_156_19_2'
 
 [[spawn]]
 npc = 'greater_demon_strongholdcave_1'
-coords = '0_21_156_25_11'
+coords = '0_21_156_27_12'
 
 [[spawn]]
 npc = 'greater_demon_strongholdcave_2'
@@ -4750,7 +4750,7 @@ coords = '0_22_47_46_30'
 
 [[spawn]]
 npc = 'varlamore_toucan'
-coords = '0_22_47_52_24'
+coords = '0_22_47_50_22'
 
 [[spawn]]
 npc = 'varlamore_snake_savannah'
@@ -5518,7 +5518,7 @@ coords = '0_22_60_39_9'
 
 [[spawn]]
 npc = 'moth_moonlight_noclick'
-coords = '0_23_151_10_32'
+coords = '0_23_151_9_31'
 
 [[spawn]]
 npc = 'moth_moonlight_low_wander'
@@ -5614,7 +5614,7 @@ coords = '0_23_151_44_23'
 
 [[spawn]]
 npc = 'moth_moonlight_low_wander'
-coords = '0_23_151_44_34'
+coords = '0_23_151_43_35'
 
 [[spawn]]
 npc = 'moth_moonlight_low_wander'
@@ -5654,7 +5654,7 @@ coords = '0_23_151_54_12'
 
 [[spawn]]
 npc = 'moth_moonlight_low_wander'
-coords = '0_23_151_54_22'
+coords = '0_23_151_53_23'
 
 [[spawn]]
 npc = 'moth_moonlight'
@@ -10118,7 +10118,7 @@ coords = '0_25_48_30_19'
 
 [[spawn]]
 npc = 'varlamore_jerboa'
-coords = '0_25_48_31_18'
+coords = '0_25_48_32_17'
 
 [[spawn]]
 npc = 'imp'
@@ -14610,7 +14610,7 @@ coords = '0_28_37_58_55'
 
 [[spawn]]
 npc = 'multicoloured_bird'
-coords = '0_28_37_63_42'
+coords = '0_28_37_62_43'
 
 [[spawn]]
 npc = 'giant_rockcrab_deeper'
@@ -21278,7 +21278,7 @@ coords = '0_38_51_50_22'
 
 [[spawn]]
 npc = 'dskin_w_ardoungecitizen1'
-coords = '0_38_51_50_29'
+coords = '0_38_51_49_28'
 
 [[spawn]]
 npc = 'w_ardoungecitizenlady2'
@@ -22598,15 +22598,15 @@ coords = '0_39_147_60_28'
 
 [[spawn]]
 npc = 'poisonspider'
-coords = '0_39_147_62_42'
+coords = '0_39_147_61_41'
 
 [[spawn]]
 npc = 'wbr_poisonspider'
-coords = '0_39_147_63_27'
+coords = '0_39_147_61_25'
 
 [[spawn]]
 npc = 'poisonspider'
-coords = '0_39_147_63_37'
+coords = '0_39_147_61_35'
 
 [[spawn]]
 npc = 'rat'
@@ -22618,7 +22618,7 @@ coords = '0_39_147_9_53'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_153_53_57'
+coords = '0_39_153_51_56'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster'
@@ -22626,7 +22626,7 @@ coords = '0_39_153_55_51'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_153_55_56'
+coords = '0_39_153_56_55'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster'
@@ -22646,11 +22646,11 @@ coords = '0_39_154_57_7'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster_deeper'
-coords = '0_39_154_59_9'
+coords = '0_39_154_57_7'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster'
-coords = '0_39_154_60_8'
+coords = '0_39_154_57_5'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_magic_monster'
@@ -25230,7 +25230,7 @@ coords = '0_40_134_29_16'
 
 [[spawn]]
 npc = 'wbr_poisonspider'
-coords = '0_40_147_0_24'
+coords = '0_39_147_61_24'
 
 [[spawn]]
 npc = 'blue_dragon5'
@@ -25238,7 +25238,7 @@ coords = '0_40_147_19_37'
 
 [[spawn]]
 npc = 'poisonspider'
-coords = '0_40_147_1_31'
+coords = '0_40_147_2_32'
 
 [[spawn]]
 npc = 'blue_dragon'
@@ -25250,7 +25250,7 @@ coords = '0_40_147_32_23'
 
 [[spawn]]
 npc = 'wbr_poisonspider'
-coords = '0_40_147_3_30'
+coords = '0_40_147_3_31'
 
 [[spawn]]
 npc = 'blue_dragon'
@@ -26202,11 +26202,11 @@ coords = '0_40_154_56_11'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
-coords = '0_40_154_56_24'
+coords = '0_40_154_60_20'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
-coords = '0_40_154_58_17'
+coords = '0_40_154_60_15'
 
 [[spawn]]
 npc = 'rat'
@@ -26770,7 +26770,7 @@ coords = '0_40_49_31_3'
 
 [[spawn]]
 npc = 'arena_guard6'
-coords = '0_40_49_32_27'
+coords = '0_40_49_30_25'
 
 [[spawn]]
 npc = 'arena_guard_family_vis'
@@ -26958,7 +26958,7 @@ coords = '0_40_51_39_10'
 
 [[spawn]]
 npc = 'monkey'
-coords = '0_40_51_39_14'
+coords = '0_40_51_38_13'
 
 [[spawn]]
 npc = 'monkey'
@@ -28022,7 +28022,7 @@ coords = '0_41_150_14_49'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_21_52'
+coords = '0_41_150_20_53'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
@@ -28042,7 +28042,7 @@ coords = '0_41_150_49_57'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_150_49_62'
+coords = '0_41_150_49_61'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
@@ -28066,7 +28066,7 @@ coords = '0_41_150_6_49'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_0_15'
+coords = '0_40_151_62_13'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x1'
@@ -28122,7 +28122,7 @@ coords = '0_41_151_24_8'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x1'
-coords = '0_41_151_26_2'
+coords = '0_41_150_23_63'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
@@ -28154,7 +28154,7 @@ coords = '0_41_151_50_7'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x12'
-coords = '0_41_151_51_10'
+coords = '0_41_151_50_9'
 
 [[spawn]]
 npc = 'zombie_armed'
@@ -28182,7 +28182,7 @@ coords = '0_41_151_56_37'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
-coords = '0_41_151_60_16'
+coords = '0_41_151_57_17'
 
 [[spawn]]
 npc = 'giantrat_grey2'
@@ -28234,11 +28234,11 @@ coords = '0_41_152_23_10'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_lighter_deeper'
-coords = '0_41_152_23_16'
+coords = '0_41_152_22_15'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_lighter'
-coords = '0_41_152_27_12'
+coords = '0_41_152_26_11'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_lighter_deeper'
@@ -28266,7 +28266,7 @@ coords = '0_41_152_7_23'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
-coords = '0_41_154_16_25'
+coords = '0_41_154_14_24'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -28330,11 +28330,11 @@ coords = '0_41_48_49_16'
 
 [[spawn]]
 npc = 'jungle_spider'
-coords = '0_41_48_49_20'
+coords = '0_41_48_48_19'
 
 [[spawn]]
 npc = 'tbwcu_jungle_spider'
-coords = '0_41_48_50_24'
+coords = '0_41_48_49_25'
 
 [[spawn]]
 npc = 'tbwcu_spider_appear'
@@ -28354,7 +28354,7 @@ coords = '0_41_48_54_19'
 
 [[spawn]]
 npc = 'tbwcu_jungle_spider'
-coords = '0_41_48_56_18'
+coords = '0_41_48_54_16'
 
 [[spawn]]
 npc = 'tbwcu_spider_appear'
@@ -29318,7 +29318,7 @@ coords = '0_42_151_0_17'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_10_15'
+coords = '0_42_151_8_17'
 
 [[spawn]]
 npc = 'hobgoblin_unarmed'
@@ -29334,7 +29334,7 @@ coords = '0_42_151_16_8'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_18_2'
+coords = '0_42_150_15_63'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x1'
@@ -29378,7 +29378,7 @@ coords = '0_42_151_46_29'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x12'
-coords = '0_42_151_4_16'
+coords = '0_42_151_5_19'
 
 [[spawn]]
 npc = 'hellhound'
@@ -29406,7 +29406,7 @@ coords = '0_42_151_6_23'
 
 [[spawn]]
 npc = 'dagannoth_water_creature_1x13'
-coords = '0_42_151_7_15'
+coords = '0_42_151_7_17'
 
 [[spawn]]
 npc = 'rimmington_hobgoblin_unarmed_3'
@@ -32510,11 +32510,11 @@ coords = '0_44_157_21_47'
 
 [[spawn]]
 npc = 'death_troll_melee4'
-coords = '0_44_157_23_44'
+coords = '0_44_157_22_43'
 
 [[spawn]]
 npc = 'death_troll_melee5'
-coords = '0_44_157_24_38'
+coords = '0_44_157_22_36'
 
 [[spawn]]
 npc = 'death_troll_melee6'
@@ -32522,7 +32522,7 @@ coords = '0_44_157_28_35'
 
 [[spawn]]
 npc = 'death_troll_melee7'
-coords = '0_44_157_9_53'
+coords = '0_44_157_9_52'
 
 [[spawn]]
 npc = 'dwarf_mountain'
@@ -34650,7 +34650,7 @@ coords = '0_45_157_59_61'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_157_63_39'
+coords = '0_45_157_60_36'
 
 [[spawn]]
 npc = 'death_troll_melee7'
@@ -34766,7 +34766,7 @@ coords = '0_45_42_22_13'
 
 [[spawn]]
 npc = 'mm_jungle_scorpion'
-coords = '0_45_42_22_39'
+coords = '0_45_42_20_41'
 
 [[spawn]]
 npc = 'mm_jungle_bird_blue'
@@ -35806,7 +35806,7 @@ coords = '0_45_81_44_53'
 
 [[spawn]]
 npc = 'godwars_icefiend_1'
-coords = '0_45_81_45_58'
+coords = '0_45_81_42_61'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
@@ -35842,11 +35842,11 @@ coords = '0_45_82_11_37'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_44'
+coords = '2_45_82_11_44'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_11_49'
+coords = '2_45_82_11_49'
 
 [[spawn]]
 npc = 'godwars_ancient_hellhound'
@@ -35854,11 +35854,11 @@ coords = '0_45_82_12_54'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_14_50'
+coords = '2_45_82_14_50'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_39'
+coords = '2_45_82_19_39'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35866,11 +35866,11 @@ coords = '0_45_82_19_47'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_19_56'
+coords = '2_45_82_19_56'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
-coords = '0_45_82_1_39'
+coords = '0_44_82_63_37'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35878,7 +35878,7 @@ coords = '0_45_82_22_52'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_27_53'
+coords = '2_45_82_27_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35890,7 +35890,7 @@ coords = '0_45_82_29_49'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_3_38'
+coords = '2_45_82_3_38'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -35906,11 +35906,11 @@ coords = '0_45_82_6_36'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_43'
+coords = '2_45_82_6_43'
 
 [[spawn]]
 npc = 'godwars_saradomin_knight_2'
-coords = '0_45_82_6_53'
+coords = '2_45_82_6_53'
 
 [[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
@@ -39386,7 +39386,7 @@ coords = '0_49_72_42_8'
 
 [[spawn]]
 npc = 'lotr_terror_dog_small'
-coords = '0_49_72_44_5'
+coords = '0_49_72_43_4'
 
 [[spawn]]
 npc = 'lotr_terror_dog_small'
@@ -42182,11 +42182,11 @@ coords = '0_52_148_11_6'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_52_148_13_20'
+coords = '0_52_148_8_19'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_52_148_13_40'
+coords = '0_52_148_17_44'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
@@ -42194,11 +42194,11 @@ coords = '0_52_148_13_50'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_52_148_14_13'
+coords = '0_52_148_15_11'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_52_148_14_45'
+coords = '0_52_148_15_46'
 
 [[spawn]]
 npc = 'kalphite_worker'
@@ -42342,23 +42342,23 @@ coords = '0_52_148_60_38'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_52_148_63_10'
+coords = '0_52_148_61_8'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_52_148_63_28'
+coords = '0_52_148_62_27'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_52_148_63_34'
+coords = '0_52_148_62_33'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_52_148_8_42'
+coords = '0_52_148_13_48'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_52_148_9_47'
+coords = '0_52_148_11_50'
 
 [[spawn]]
 npc = 'kalphite_soldier'
@@ -42438,7 +42438,7 @@ coords = '0_52_157_29_28'
 
 [[spawn]]
 npc = 'wild_cave_icegiant'
-coords = '0_52_157_29_4'
+coords = '0_52_157_24_5'
 
 [[spawn]]
 npc = 'wild_cave_ankou'
@@ -44466,7 +44466,7 @@ coords = '0_53_52_37_2'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_53_52_37_24'
+coords = '0_53_52_36_23'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -46002,7 +46002,7 @@ coords = '0_54_52_42_54'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_52_44_57'
+coords = '0_54_52_43_56'
 
 [[spawn]]
 npc = 'mmsnailround_swamp'
@@ -46166,7 +46166,7 @@ coords = '0_54_53_17_20'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_53_19_48'
+coords = '0_54_53_20_48'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -46262,7 +46262,7 @@ coords = '0_54_53_30_50'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_53_30_7'
+coords = '0_54_53_28_9'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -46310,7 +46310,7 @@ coords = '0_54_53_40_52'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_53_41_17'
+coords = '0_54_53_40_16'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -46482,11 +46482,11 @@ coords = '0_54_53_7_33'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_53_7_56'
+coords = '0_54_53_6_55'
 
 [[spawn]]
 npc = 'ghast_vis'
-coords = '0_54_53_8_49'
+coords = '0_54_53_7_48'
 
 [[spawn]]
 npc = 'canafis_man4'
@@ -50114,7 +50114,7 @@ coords = '0_60_152_40_27'
 
 [[spawn]]
 npc = 'slayer_pyrefiend_1'
-coords = '0_60_152_41_41'
+coords = '0_60_152_39_39'
 
 [[spawn]]
 npc = 'slayer_pyrebeast_2'
@@ -50122,11 +50122,11 @@ coords = '0_60_152_42_28'
 
 [[spawn]]
 npc = 'slayer_pyrefiend_2'
-coords = '0_60_152_42_35'
+coords = '0_60_152_39_32'
 
 [[spawn]]
 npc = 'slayer_pyrefiend_3'
-coords = '0_60_152_44_32'
+coords = '0_60_152_39_27'
 
 [[spawn]]
 npc = 'slayer_pyrebeast_1'
@@ -50134,7 +50134,7 @@ coords = '0_60_152_45_36'
 
 [[spawn]]
 npc = 'slayer_pyrefiend_4'
-coords = '0_60_152_46_26'
+coords = '0_60_152_43_23'
 
 [[spawn]]
 npc = 'lesser_demon'
@@ -50998,7 +50998,7 @@ coords = '1_22_149_11_32'
 
 [[spawn]]
 npc = 'varlamore_buffalo_gear_unattackable'
-coords = '1_22_149_17_42'
+coords = '1_22_149_16_41'
 
 [[spawn]]
 npc = 'cam_torum_citizen_m_1'
@@ -52242,39 +52242,39 @@ coords = '1_41_149_19_27'
 
 [[spawn]]
 npc = 'babygreendragon1'
-coords = '1_41_149_33_34'
+coords = '1_41_149_31_35'
 
 [[spawn]]
 npc = 'babygreendragon2'
-coords = '1_41_149_36_46'
+coords = '1_41_149_37_48'
 
 [[spawn]]
 npc = 'babygreendragon3'
-coords = '1_41_149_38_37'
+coords = '1_41_149_35_38'
 
 [[spawn]]
 npc = 'babygreendragon1'
-coords = '1_41_149_39_42'
+coords = '1_41_149_42_40'
 
 [[spawn]]
 npc = 'babygreendragon2'
-coords = '1_41_149_40_45'
+coords = '1_41_149_37_48'
 
 [[spawn]]
 npc = 'babygreendragon3'
-coords = '1_41_149_43_46'
+coords = '1_41_149_45_48'
 
 [[spawn]]
 npc = 'babygreendragon1'
-coords = '1_41_149_45_41'
+coords = '1_41_149_45_39'
 
 [[spawn]]
 npc = 'babygreendragon2'
-coords = '1_41_149_46_44'
+coords = '1_41_149_42_40'
 
 [[spawn]]
 npc = 'babygreendragon3'
-coords = '1_41_149_49_40'
+coords = '1_41_149_48_38'
 
 [[spawn]]
 npc = 'firegiant3'
@@ -52282,11 +52282,11 @@ coords = '1_41_149_4_7'
 
 [[spawn]]
 npc = 'babygreendragon1'
-coords = '1_41_149_52_38'
+coords = '1_41_149_49_35'
 
 [[spawn]]
 npc = 'babygreendragon2'
-coords = '1_41_149_53_34'
+coords = '1_41_149_50_32'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_1'

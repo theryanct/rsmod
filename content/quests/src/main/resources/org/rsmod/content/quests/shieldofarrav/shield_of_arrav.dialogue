@@ -483,24 +483,24 @@
 0	section	Tradeable items
 0	section	Inspecting a weapon store key
 1	cond	If not restricted from trading:
-2	box	using}} it on them.
+2	box	It's half of a certificate for claiming a reward from King Roald. Although your account is restricted from trading, you can still give them this item by using it on them.
 2	action	end
 1	cond	If restricted from trading:
-2	box	using}} it on them.
+2	box	It's half of a certificate for claiming a reward from King Roald. Although your account is restricted from trading, you can still give them this item by using it on them.
 2	action	end
 0	section	Inspecting a Phoenix crossbow
 1	cond	If not restricted from trading:
 2	box	If you need to give this item to a player who's restricted from trading, you can give them the item by using it on them.
 2	action	end
 1	cond	If restricted from trading:
-2	box	using}} it on them.
+2	box	It's half of a certificate for claiming a reward from King Roald. Although your account is restricted from trading, you can still give them this item by using it on them.
 2	action	end
 0	section	Inspecting a certificate half
 1	cond	If not restricted from trading:
-2	box	using}} it on them.
+2	box	It's half of a certificate for claiming a reward from King Roald. Although your account is restricted from trading, you can still give them this item by using it on them.
 2	action	end
 1	cond	If restricted from trading:
-2	box	using}} it on them.
+2	box	It's half of a certificate for claiming a reward from King Roald. Although your account is restricted from trading, you can still give them this item by using it on them.
 2	action	end
 0	section	Inspecting a certificate half while having both pieces
 1	select	Combine the two half-certificates?

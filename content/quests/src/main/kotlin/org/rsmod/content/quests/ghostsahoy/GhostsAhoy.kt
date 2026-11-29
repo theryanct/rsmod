@@ -59,7 +59,8 @@ constructor(
             }
             default(npcTypes, GaNpcs.crone) {
                 startDialogue(it) {
-                    chatNpc(neutral, "Hello, dearie. My memory isn't what it was...")
+                    chatPlayer(neutral, "Hello, old woman.")
+                    chatNpc(neutral, "I'm over 100 years old, you know.")
                 }
             }
         }
@@ -199,7 +200,8 @@ constructor(
         when {
             state < DISCIPLE ->
                 startDialogue(npc) {
-                    chatNpc(neutral, "Hello, dearie. My memory isn't what it was...")
+                    chatPlayer(neutral, "Hello, old woman.")
+                    chatNpc(neutral, "I'm over 100 years old, you know.")
                 }
             state == DISCIPLE -> croneTea(npc)
             state < ENCHANTED && GhostsAhoyRobes.hasMaterials(this) ->

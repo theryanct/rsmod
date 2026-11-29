@@ -368,6 +368,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkGolrie(npc: Npc) {
         if (state < BOOK_READ || carries(WfObjs.pebble)) {
+            // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Thanks again for finding my key, traveller.") }
             return
         }

@@ -114,6 +114,7 @@
 2	action	continues
 1	line	Examiner	Okay, next question...
 1	line	Examiner	Earth Sciences level 1, question 2 - Eligibility. Can you tell me which people are allowed to use the digsite?
+1	select	Select an option
 1	option	Magic users, miners and their escorts.
 2	line	Player	Magic users, miners and their escorts.
 2	action	continues
@@ -128,6 +129,7 @@
 2	action	continues
 1	line	Examiner	Okay, next question...
 1	line	Examiner	Earth Sciences level 1, question 3 - Health and safety. Can you tell me the proper safety points when working on a digsite?
+1	select	Select an option
 1	option	Heat-resistant clothing to be worn at all times.
 2	line	Player	Heat-resistant clothing to be worn at all times.
 2	action	continues
@@ -165,7 +167,8 @@
 1	line	Player	Hello.
 1	line	Examiner	Hello again. Are you ready for another shot at the exam?
 1	option	Yes, I certainly am.
-2	action	above
+2	line	Player	Yes, I certainly am.
+2	action	continues
 1	option	No, not at the moment.
 2	line	Player	No, not at the moment.
 2	line	Examiner	Okay, take your time if you wish.
@@ -368,6 +371,7 @@
 3	action	continues
 2	line	Examiner	Okay, next question...
 2	line	Examiner	Earth Sciences level 2, question 2 - Handling of finds. What is the proper way to handle finds?
+2	select	Select an option
 2	option	Finds must not be handled by anyone.
 3	line	Player	Finds must not be handled by anyone.
 3	action	continues
@@ -382,6 +386,7 @@
 3	action	continues
 2	line	Examiner	Okay, next question...
 2	line	Examiner	Earth Sciences level 2, question 3 - Rock pick usage. Can you tell me the proper use for a rock pick?
+2	select	Select an option
 2	option	Strike rock repeatedly until powdered.
 3	line	Player	Strike rock repeatedly until powdered.
 3	action	continues
@@ -484,6 +489,7 @@
 3	action	continues
 2	line	Examiner	Okay, next question...
 2	line	Examiner	Earth Sciences level 3, question 2 - Specimen brush use. What is the proper way to use a specimen brush?
+2	select	Select an option
 2	option	Brush quickly using a wet brush.
 3	line	Player	Brush quickly using a wet brush.
 3	action	continues
@@ -498,6 +504,7 @@
 3	action	continues
 2	line	Examiner	Okay, next question...
 2	line	Examiner	Earth Sciences level 3, question 3 - Advanced techniques. Can you describe the technique for handling bones?
+2	select	Select an option
 2	option	Bones must not be taken from the digsite.
 3	line	Player	Bones must not be taken from the digsite.
 3	action	continues

@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.synths
 import org.rsmod.api.player.features.CompanionPerks
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
@@ -17,6 +18,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.tools.bestTool
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
@@ -63,6 +65,7 @@ class Mining
 constructor(
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
+    private val objRepo: ObjRepository,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
@@ -131,7 +134,7 @@ constructor(
         val name = ore.internalName ?: return
         val chance = MINERAL_CHANCES[name] ?: return
         if (random.of(chance) != 0) return
-        invAdd(inv, MiningGlories.minerals)
+        invAddOrDrop(objRepo, MiningGlories.minerals)
         mes("You find an unidentified mineral.")
     }
 
@@ -163,7 +166,7 @@ constructor(
     private fun ProtectedAccess.rollCompanionOre(ore: UnpackedObjType) {
         val chance = CompanionPerks.extraOreChance(player)
         if (chance <= 0 || random.of(100) >= chance) return
-        if (invAddGathered(ore).success) spam("Doric helps you mine an extra ${ore.oreName()}.")
+        if (invAddGatheredOrDrop(objTypes, objRepo, ore)) spam("Doric helps you mine an extra ${ore.oreName()}.")
     }
 
     /**
@@ -181,7 +184,7 @@ constructor(
                 else -> mining_objs.uncut_diamond
             }
         val gemType = objTypes[gem]
-        invAddGathered(gemType)
+        invAddGatheredOrDrop(objTypes, objRepo, gemType)
         val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
         mes("You just found ${gemName.withArticle()}!")
     }

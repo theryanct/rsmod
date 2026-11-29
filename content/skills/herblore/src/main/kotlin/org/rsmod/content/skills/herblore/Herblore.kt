@@ -115,8 +115,8 @@ constructor(
 
     /** A use pair another script (e.g. a quest) already binds, in either order: skip it. */
     private fun ScriptContext.pairBound(a: ObjType, b: ObjType): Boolean =
-        eventBus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id)) ||
-            eventBus.contains(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))
+        eventBus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(a.id, b.id)) ||
+            eventBus.isClaimed(HeldUEvents.Type::class.java, EventBus.composeLongKey(b.id, a.id))
 
     private fun ScriptContext.onHeldOp(
         type: ObjType,
@@ -310,7 +310,7 @@ constructor(
         for (type in locTypes.values) {
             if (type.name.trim().lowercase() !in HerbloreData.waterSources) continue
             val key = EventBus.composeLongKey(type.id, vial.id)
-            if (bus.contains(LocUEvents.Op::class.java, key)) continue
+            if (bus.isClaimed(LocUEvents.Op::class.java, key)) continue
             onOpLocU(type, vial) { fillVials() }
             bound++
         }

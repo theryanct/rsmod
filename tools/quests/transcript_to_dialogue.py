@@ -37,13 +37,22 @@ def _floor(m):
     return f"{n}{suffix} floor"
 
 
+def _template_text(m):
+    name, _, rest = m.group(1).partition("|")
+    if name.strip().lower() in ("sic", "!", "^") or not rest:
+        return ""
+    args = [a for a in rest.split("|") if not re.match(r"^\w+=", a)]
+    return args[-1] if args else ""
+
+
 def clean(s):
     s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s)
     # Before the generic template rule, which would leave "uk=1" (Fenkenstrain, Ghosts Ahoy).
     s = re.sub(r"\{\{FloorNumber\|[^{}]*?uk=(\d+)[^{}]*\}\}", _floor, s)
-    s = re.sub(r"\{\{(?:sic|!)(?:\|[^{}]*)?\}\}", "", s)
-    s = re.sub(r"\{\{[^{}|]*\|([^{}]*)\}\}", r"\1", s)
-    s = re.sub(r"\{\{[^{}]*\}\}", "", s)
+    # Innermost templates first: {{sic|note}} / {{!}} vanish, {{colour|#hex|text}} and the like
+    # keep their last plain argument (the shown text), argument-less ones vanish.
+    while re.search(r"\{\{[^{}]*\}\}", s):
+        s = re.sub(r"\{\{([^{}]*)\}\}", _template_text, s)
     s = re.sub(r"'''?", "", s)
     s = re.sub(r"<br\s*/?>", " ", s)
     s = re.sub(r"<[^>]+>", "", s)
@@ -51,11 +60,47 @@ def clean(s):
     return re.sub(r"\s+", " ", s).replace("\t", " ").strip()
 
 
-def template_arg(body, name):
-    m = re.match(r"\{\{" + name + r"\|(.*)\}\}\s*$", body)
-    if not m:
+def split_top(s):
+    """Splits template args on "|" outside nested {{...}} and [[...]] ({{sic|...}}, [[a|b]])."""
+    parts, depth, cur, i = [], 0, "", 0
+    while i < len(s):
+        two = s[i:i + 2]
+        if two in ("{{", "[["):
+            depth, cur, i = depth + 1, cur + two, i + 2
+        elif two in ("}}", "]]") and depth > 0:
+            depth, cur, i = depth - 1, cur + two, i + 2
+        elif s[i] == "|" and depth == 0:
+            parts, cur, i = parts + [cur], "", i + 1
+        else:
+            cur, i = cur + s[i], i + 1
+    return parts + [cur]
+
+
+def first_template(body, name):
+    """The inside of the {{name|...}} that starts [body] (balanced), or None. Anything after it
+    (a {{^|footnote}}, a second template) is not part of it."""
+    if not re.match(r"\{\{" + name + r"\|", body):
         return None
-    args = [a for a in m.group(1).split("|") if "=" not in a.split("|")[0][:12] or not re.match(r"^\w+=", a)]
+    depth, i = 0, 0
+    while i < len(body):
+        two = body[i:i + 2]
+        if two == "{{":
+            depth, i = depth + 1, i + 2
+            continue
+        if two == "}}":
+            depth, i = depth - 1, i + 2
+            if depth == 0:
+                return body[len(name) + 3:i - 2]
+            continue
+        i += 1
+    return None
+
+
+def template_arg(body, name):
+    inner = first_template(body, name)
+    if inner is None:
+        return None
+    args = [a for a in split_top(inner) if not re.match(r"^\w+=", a)]
     return clean(args[-1] if args else "")
 
 

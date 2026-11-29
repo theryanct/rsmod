@@ -20,7 +20,7 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Assertions
 import org.rsmod.annotations.InternalApi
-import org.rsmod.api.account.character.CharacterDataStage
+import org.rsmod.api.account.character.CharacterModule
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.db.Database
 import org.rsmod.api.db.DatabaseConnection
@@ -90,6 +90,7 @@ import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpMod
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.account.TestCharacterDatabase
 import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.factory.collisionFactory
 import org.rsmod.api.testing.random.FixedRandom
@@ -176,6 +177,7 @@ import org.rsmod.map.zone.ZoneGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.plugin.scripts.startupWithTier
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.loc.LocLayerConstants
 import org.rsmod.server.app.modules.ParserModule
@@ -215,13 +217,21 @@ constructor(
     private val npcHitModifier: NpcHitModifier,
     private val regionRegistry: RegionRegistry,
     private val regionRepo: RegionRepository,
+    /** The real save/load pipelines over a temp-file SQLite db; see [relog]. */
+    public val characterDatabase: TestCharacterDatabase,
 ) {
     init {
         registerPlayer()
     }
 
-    public val player: Player by lazy { players.first() }
-    public val client: CaptureClient by lazy { player.captureClient }
+    private var mainPlayer: Player? = null
+
+    /** The test's main player: the first registered one, or the one [relog] loaded in its place. */
+    public val player: Player
+        get() = mainPlayer ?: players.first().also { mainPlayer = it }
+
+    public val client: CaptureClient
+        get() = player.captureClient
 
     private val Player.captureClient
         get() = client as CaptureClient
@@ -271,6 +281,8 @@ constructor(
         player.characterId = resolvedUuid.toInt()
         player.accountHash = resolvedUuid
         player.userId = resolvedUuid
+        // Real logins set this (CharacterAccountApplier); owned floor drops need it.
+        if (player.observerUUID == null) player.observerUUID = resolvedUuid
         player.runEnergy = Int.MAX_VALUE
         player.assignUid()
         players[slot] = player
@@ -293,6 +305,33 @@ constructor(
         player.clearUid()
         player.destroy()
         players.remove(slot)
+    }
+
+    /**
+     * Logs [player] out and back in through the production account pipelines: publishes the
+     * logout event (`onPlayerLogout` handlers run, as on a real logout), saves it to
+     * [characterDatabase] (a real SQLite db, with the bound `CharacterDataStage.Pipeline`s), drops
+     * the in-memory player, loads a new [Player] from that db (repository + pipelines + appliers,
+     * as a login does) and registers it in the same slot at its saved coords. When [player] is
+     * the main [player], later calls to [player] / [client] return the reloaded one.
+     *
+     * Only what the production save writes survives: `Perm` varps, `Perm` invs (inv, worn, bank),
+     * stats, coords, run energy and the account/collection log/GE/social rows.
+     */
+    public fun relog(player: Player = this.player): Player {
+        val slot = player.slotId
+        val uuid = player.uuid
+        // PlayerLogoutProcessor: the logout handlers run first, then the account save is queued.
+        eventBus.publish(SessionStateEvent.Logout(player))
+        characterDatabase.save(player)
+        unregisterPlayer(player)
+        val loaded = characterDatabase.load()
+        // InvMapInitScript does this on onPlayerInit for a real login: put the default invs the
+        // save didn't have and cache `inv` / `worn` (registerPlayer skips it: invMap isn't empty).
+        invMapInit.init(loaded)
+        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
+        if (mainPlayer === player) mainPlayer = loaded
+        return loaded
     }
 
     public fun Player.setVarp(varp: VarpType, value: Int) {
@@ -837,7 +876,7 @@ constructor(
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)
-                with(script) { context.startup() }
+                script.startupWithTier(context)
             }
         }
     }
@@ -985,7 +1024,9 @@ constructor(
             bind(NpcHitProcessor::class.java).to(StandardNpcHitProcessor::class.java)
             bind(InstantPlayerHitProcessor::class.java).to(DamageOnlyPlayerHitProcessor::class.java)
 
-            Multibinder.newSetBinder(binder(), CharacterDataStage.Pipeline::class.java)
+            // The real character save/load pipelines (TestCharacterDatabase / relog).
+            install(CharacterModule)
+            bind(TestCharacterDatabase::class.java).`in`(Scopes.SINGLETON)
         }
 
         private fun installModules() {

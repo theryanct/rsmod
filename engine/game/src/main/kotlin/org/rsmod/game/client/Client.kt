@@ -7,6 +7,10 @@ public interface Client<S, T> {
 
     public fun write(message: T)
 
+    /** Messages written so far (the NOOP detector compares it around op scripts). */
+    public val writeCount: Long
+        get() = 0
+
     public fun read(player: Player)
 
     public fun flush()

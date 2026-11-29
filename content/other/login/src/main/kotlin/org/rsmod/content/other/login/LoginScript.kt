@@ -96,10 +96,14 @@ constructor(
 
     private fun Player.sendLowPriority() {
         sendInvs()
-        runClientScript(2498, 1, 0, 0)
+        // account_info_update takes 4 ints in rev 243. The client zero-fills missing args, so the
+        // explicit trailing 0 keeps behaviour (arg 3 == 1 would run account_update_display).
+        runClientScript(2498, 1, 0, 0, 0)
         resetCam()
         runClientScript(828, 1)
-        runClientScript(5141)
+        // script5141 takes 2 ints in rev 243 and returns at once unless arg 0 == 70, so this has
+        // always been a no-op here; the zeros match what the client zero-filled before.
+        runClientScript(5141, 0, 0)
         sendPlayerOps()
         runClientScript(876, mapClock.cycle, 0, displayName, "REGULAR")
         sendStats()

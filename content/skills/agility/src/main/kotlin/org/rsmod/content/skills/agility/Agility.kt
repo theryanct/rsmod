@@ -3,7 +3,6 @@ package org.rsmod.content.skills.agility
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.math.abs
-import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
@@ -23,11 +22,13 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Agility courses and shortcuts (data: `agility.tsv`).
- * - Each obstacle checks the level, plays its anim and either walks the player across (exact
- *   move, e.g. log balances, tightropes, pipes) or climbs/jumps after a delay (plane changes).
+ * - Each obstacle checks the level and either moves the player across ([agilityCross]: walked
+ *   under a crossing BAS for log balances, tightropes, pipes; an exact move for jumps) or plays its
+ *   anim and climbs/jumps after a delay (plane changes).
  * - Obstacles done in order are tracked per player; finishing the last one after a full lap gives
  *   the course's lap bonus and, on rooftop-style courses, a chance of a mark of grace spawning on
  *   the course for the player.
@@ -41,6 +42,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     /** Player -> (course key, last obstacle step completed in order). */
     private val progress = WeakHashMap<Player, Pair<String, Int>>()
@@ -57,10 +59,16 @@ constructor(
                 register(name, registered) { obstacle(obstacle) }
             }
         }
+        // One loc type can sit at several shortcuts (Mount Karuulm, the Great Conch, copies in
+        // other map squares): the row whose sides are nearest the player is the one used.
+        val byLoc = LinkedHashMap<String, MutableList<Shortcut>>()
         for (shortcut in AgilityData.shortcuts) {
             for (name in shortcut.locs) {
-                register(name, registered) { shortcut(shortcut) }
+                byLoc.getOrPut(name) { ArrayList() } += shortcut
             }
+        }
+        for ((name, rows) in byLoc) {
+            register(name, registered) { shortcut(rows) }
         }
     }
 
@@ -122,7 +130,21 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.shortcut(shortcut: Shortcut) {
+    private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {
+        val here = player.coords
+        val shortcut =
+            rows
+                .filter { it.sideA.level == here.level || it.sideB.level == here.level }
+                .minByOrNull { reach(it) }
+        if (shortcut == null || reach(shortcut) > MAX_REACH) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        val gate = shortcut.quest
+        if (gate != null && !questDone(gate)) {
+            mes("You need to complete ${gate.quest} to use this shortcut.")
+            return
+        }
         if (player.agilityLvl < shortcut.level) {
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
@@ -136,27 +158,26 @@ constructor(
         }
     }
 
+    /** Tiles from the player to the nearer side of [row]. */
+    private fun ProtectedAccess.reach(row: Shortcut): Int =
+        minOf(distance(player.coords, resolve(row.sideA)), distance(player.coords, resolve(row.sideB)))
+
+    private fun ProtectedAccess.questDone(gate: AgilityData.QuestGate): Boolean {
+        val state =
+            if (gate.varbit) player.vars[AgilityQuestVarBits.byName.getValue(gate.name)]
+            else player.vars[AgilityQuestVarps.byName.getValue(gate.name)]
+        return state >= gate.complete
+    }
+
     private suspend fun ProtectedAccess.move(anim: String, ticks: Int, end: CoordGrid, climb: Boolean) {
-        anim(AgilitySeqs.byName.getValue(anim))
+        val seq = AgilitySeqs.byName.getValue(anim)
         if (climb) {
+            anim(seq)
             delay(ticks)
             telejump(end)
             return
         }
-        val from = player.coords
-        val crossingBas = AgilityBas.byAnim[anim]
-        val previousBas = player.bas
-        if (crossingBas != null) {
-            player.bas = crossingBas
-        }
-        try {
-            exactMove(from, end, 0, ticks * CLIENT_CYCLES_PER_TICK, direction(from, end))
-            delay(ticks)
-        } finally {
-            if (crossingBas != null) {
-                player.bas = previousBas
-            }
-        }
+        agilityCross(collision, seq, anim, ticks, end)
     }
 
     private fun ProtectedAccess.isNear(target: Target): Boolean {
@@ -172,19 +193,13 @@ constructor(
 
     private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
 
-    private fun direction(from: CoordGrid, to: CoordGrid): Int {
-        val dx = to.x - from.x
-        val dz = to.z - from.z
-        return if (abs(dz) >= abs(dx)) {
-            if (dz > 0) Constants.em_face_north else Constants.em_face_south
-        } else {
-            if (dx > 0) Constants.em_face_east else Constants.em_face_west
-        }
-    }
-
     private companion object {
-        const val CLIENT_CYCLES_PER_TICK = 30
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
+        /**
+         * A shortcut row is used only when the player is this close to one of its sides (a loc copy
+         * in another map square has no row and must not move the player across the map).
+         */
+        const val MAX_REACH = 12
     }
 }

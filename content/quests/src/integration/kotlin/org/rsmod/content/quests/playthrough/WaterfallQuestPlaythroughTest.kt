@@ -27,7 +27,7 @@ class WaterfallQuestPlaythroughTest {
             playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
                 toBookRead()
                 // Quick guide 6: Golrie's key from the crate, then his pebble.
-                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE, radius = 16)
+                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE_CRATE, radius = 3)
                 expectCarrying("golrie_key_waterfall_quest")
                 talk("golrie_waterfall_quest", at = GOLRIE)
                 expectCarrying("glarials_pebble_waterfall_quest")
@@ -42,7 +42,7 @@ class WaterfallQuestPlaythroughTest {
         runPlaythrough(
             playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
                 toBookRead()
-                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE, radius = 16)
+                locOp("golrie_crate_waterfall_quest", "Search", near = GOLRIE_CRATE, radius = 3)
                 talkAndClose("golrie_waterfall_quest", closeAfter = 1, at = GOLRIE)
                 expectCarrying("golrie_key_waterfall_quest")
                 talk("golrie_waterfall_quest")
@@ -61,11 +61,12 @@ class WaterfallQuestPlaythroughTest {
         expectState(WaterfallQuest.HUDON)
         talk("hudon_waterfall_quest", at = HUDON)
         // Quick guide 3: the barrel over the falls; Gerald finds you ashore.
-        locOp("barrel_waterfall_quest", "Get in", near = ISLAND, radius = 12)
+        locOp("barrel_waterfall_quest", "Get in", near = BARREL, radius = 3)
         expectState(WaterfallQuest.GERALD)
         // Quick guide 4: Hadley's house, the book on Baxtorian.
         talk("hadley_waterfall_quest", at = HADLEY, options = listOf("Thanks, goodbye."))
-        locOp("bookcase_waterfall_quest", "Search", near = HADLEY, radius = 12)
+        // Hadley's bookcase is upstairs (real map 2520,3426 L1).
+        locOp("bookcase_waterfall_quest", "Search", near = CoordGrid(2520, 3426, 1), radius = 3)
         expectCarrying("baxtorian_book_waterfall_quest")
         heldOp("baxtorian_book_waterfall_quest", "Read")
         expectState(WaterfallQuest.BOOK_READ)
@@ -76,10 +77,11 @@ class WaterfallQuestPlaythroughTest {
         // Quick guide 7: the pebble on Glarial's tombstone; her amulet and urn inside.
         useOnLoc("glarials_pebble_waterfall_quest", "glarials_tombstone_waterfall_quest", TOMBSTONE)
         expectState(WaterfallQuest.TOMB)
-        locOp("glarials_chest_closed_waterfall_quest", "Open", near = TOMB, radius = 24)
-        locOp("glarials_chest_open_waterfall_quest", "Search", near = TOMB, radius = 24)
+        locOp("glarials_chest_closed_waterfall_quest", "Open", near = CHEST, radius = 3)
+        locOp("glarials_chest_open_waterfall_quest", "Search", near = CHEST, radius = 3)
         expectCarrying("glarials_amulet_waterfall_quest")
-        locOp("glarials_tomb_waterfall_quest", "Search", near = TOMB, radius = 24)
+        // Glarial's tomb (real map 2542,9811), south-west of the ladder.
+        locOp("glarials_tomb_waterfall_quest", "Search", near = CoordGrid(2542, 9811, 0), radius = 3)
         expectCarrying("glarials_urn_full_waterfall_quest")
         // Quick guide 8: a rope across to the rock, then the dead tree down to the ledge.
         give("rope")
@@ -91,7 +93,7 @@ class WaterfallQuestPlaythroughTest {
         locOp("waterfall_ledge_door", "Open", near = LEDGE)
         expectState(WaterfallQuest.DUNGEON_IN)
         // Quick guide 10: the key from the dungeon's crate opens Baxtorian's door.
-        locOp("baxtorian_crate_waterfall_quest", "Search", near = DUNGEON, radius = 24)
+        locOp("baxtorian_crate_waterfall_quest", "Search", near = CRATE, radius = 3)
         expectCarrying("baxtorian_key_waterfall_quest")
         locOp("baxtorian_door_2_waterfall_quest", "Open", near = STATUE, radius = 24)
         // Quick guide 11: an air, water and earth rune on each of the six pillars.
@@ -113,8 +115,9 @@ class WaterfallQuestPlaythroughTest {
         useOnLoc(
             "glarials_urn_full_waterfall_quest",
             "baxtorian_chalice_waterfall_quest",
-            near = STATUE,
-            radius = 12,
+            // Upstairs, after the statue (real map 2565,9911 L1).
+            near = CoordGrid(2565, 9911, 1),
+            radius = 3,
         )
         expectComplete()
         expectNotCarrying("glarials_urn_full_waterfall_quest")
@@ -130,11 +133,19 @@ class WaterfallQuestPlaythroughTest {
         val GOLRIE = coords("0_39_149_19_45")
         /** Where the raft lands on Hudon's island. */
         val ISLAND = CoordGrid(2512, 3481, 0)
+        /** Hudon's barrel on the river bank (real map). */
+        val BARREL = CoordGrid(2512, 3463, 0)
+        /** The crate with the key, in the dungeon east of Golrie (real map, the only one). */
+        val GOLRIE_CRATE = CoordGrid(2548, 9565, 0)
         val ROCK = CoordGrid(2512, 3467, 0)
         val LEDGE = CoordGrid(2511, 3463, 0)
         val TOMBSTONE = CoordGrid(2558, 3445, 0)
         /** The foot of the tomb's ladder. */
         val TOMB = CoordGrid(2556, 9843, 0)
+        /** Glarial's west chest (Wiki map of Glarial's Tomb): 26 tiles west of the ladder. */
+        val CHEST = CoordGrid(2530, 9844, 0)
+        /** The crate holding Baxtorian's key (real map; the runner's nearest-loc hint). */
+        val CRATE = CoordGrid(2589, 9888, 0)
         val DUNGEON = CoordGrid(2575, 9860, 0)
         /** The Statue of Glarial, in the chalice room (OSRS Wiki map). */
         val STATUE = CoordGrid(2565, 9916, 0)

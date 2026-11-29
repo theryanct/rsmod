@@ -307,6 +307,8 @@ constructor(
                 override suspend fun Dialogue.onAction(tag: String) {
                     if (tag == "below") QuestDialogueRunner(SimpleQuestHooks()).run(this, rest)
                 }
+
+                override fun takesOver(tag: String): Boolean = tag == "below"
             }
         // Only the two opening lines (the Yes/No menu hangs off the second): the transcript also
         // nests the menu's other entries ("Is it OK if I use your anvil?", ...) under this option.

@@ -46,7 +46,7 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
     /** The Knight's Sword transcript's Reldo lines ("What do you know about the Imcando dwarves?"). */
     private suspend fun ProtectedAccess.imcandoDwarves(npc: Npc) {
         startDialogue(npc) {
-            chatNpc(happy, "Hello stranger.")
+            chatNpc(happy, "Hello there, ${player.displayName}.")
             chatPlayer(quiz, "What do you know about the Imcando dwarves?")
             chatNpc(neutral, "The Imcando dwarves, you say? Let's see...")
             chatNpc(
@@ -116,7 +116,7 @@ class Reldo @Inject constructor(private val npcTypes: NpcTypeList) : PluginScrip
                 else -> null
             }
         if (section == null) {
-            startDialogue(npc) { chatNpc(neutral, "Hello stranger. Welcome to the library.") }
+            startDialogue(npc) { chatNpc(neutral, "Hello there, ${player.displayName}.") }
             return
         }
         runQuestSection(npc, arrav, section, hooks)

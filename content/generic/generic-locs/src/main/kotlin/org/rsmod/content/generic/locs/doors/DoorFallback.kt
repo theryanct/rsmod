@@ -117,7 +117,8 @@ constructor(
         val angle = if (opening) door.turnAngle(rotations = 1) else door.turnAngle(rotations = -1)
         locRepo.del(door, DoorConstants.DURATION)
         locRepo.add(coords, into, DoorConstants.DURATION, angle, door.shape)
-        delay(1)
+        // No trailing delay: the player must be able to walk through on the very next tick (a
+        // delay(1) here left them stuck a tick after every fallback door, unlike DoorScript).
     }
 
     private companion object {

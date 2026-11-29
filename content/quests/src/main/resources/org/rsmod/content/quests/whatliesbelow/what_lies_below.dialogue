@@ -887,7 +887,7 @@
 2	line	Surok Magis	Is that supposed to amuse me?
 2	action	end
 1	cond	If the player leaves the fight by exiting through the door:
-2	box	supposed to be "the room"}} seems to grow dim. You can hear Surok muttering a spell behind you...
+2	box	As you touch the door, your hand tingles and room seems to grow dim. You can hear Surok muttering a spell behind you...
 2	box	Zaff will now sell you battlestaves in his store, as a thank you for your help.
 2	action	end
 0	section	Talking to Zaff if the player operates the ring too soon
@@ -942,7 +942,7 @@
 1	box	Continuing and completing the quest will grant you defence experience. You have already unlocked the ability to buy battlestaves. Are you sure you wish to continue?
 1	select	Complete the quest and gain experience?
 1	option	Yes, give me the experience.
-2	box	What Lies Below}}
+2	box	Congratulations, you've completed a quest:What Lies Below
 2	action	end
 1	option	No.
 2	action	end

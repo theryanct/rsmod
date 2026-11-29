@@ -4,9 +4,11 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isHeldOpBound
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
@@ -53,6 +55,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
     private val collision: CollisionFlagMap,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -144,12 +147,12 @@ constructor(
                 }
             }
         }
-        if (random.of(1, 10) <= 9) invAdd(inv, ImplingObjs.empty_jar) else mes("The jar breaks as you open it.")
+        if (random.of(1, 10) <= 9) invAddOrDrop(objRepo, ImplingObjs.empty_jar) else mes("The jar breaks as you open it.")
     }
 
     private fun ProtectedAccess.give(entry: ImplingData.Loot) {
         val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
-        invAddGathered(ImplingObjs.byName.getValue(entry.obj), count)
+        invAddGatheredOrDrop(objTypes, objRepo, ImplingObjs.byName.getValue(entry.obj), count)
     }
 
     /* Elnock Inquisitor (Wiki "Elnock Inquisitor", "Elnock's Exchange") */

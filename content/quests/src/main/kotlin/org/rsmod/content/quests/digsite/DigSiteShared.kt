@@ -67,6 +67,8 @@ internal class DigHooks(
     override suspend fun Dialogue.onAction(tag: String) {
         actions[tag]?.invoke()
     }
+
+    override fun takesOver(tag: String): Boolean = tag in actions
 }
 
 /** The transcripts' {{mes}} lines (game messages, not message boxes). */

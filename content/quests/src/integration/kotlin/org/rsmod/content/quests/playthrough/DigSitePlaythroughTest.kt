@@ -36,13 +36,14 @@ class DigSitePlaythroughTest {
                 expectNotCarrying("digplainletter")
                 expectCarrying("recommendedletter")
                 // Back to the examiner: the letter is taken and the first exam is failed.
+                // Without the students' answers only the wrong answers are offered: fail all three.
                 talk(
                     "examiner",
                     options =
                         listOf(
                             "The study of planets and the history of the worlds.",
-                            "Professors, students and workmen only.",
-                            "Protective clothing to be worn; tools kept away from site.",
+                            "Magic users, miners and their escorts.",
+                            "Gloves and boots to be worn at all times; proper tools must be used.",
                         ),
                 )
                 expectState(3)
@@ -81,13 +82,18 @@ class DigSitePlaythroughTest {
                 talk("student3")
                 // Interruption: close the second exam at its first question. No certificate, no
                 // stage change; the re-sit passes.
-                talkAndClose("examiner", closeAfter = 4)
+                talkAndClose(
+                    "examiner",
+                    closeAfter = 5,
+                    options = listOf("I am ready for the next exam."),
+                )
                 expectState(4)
                 expectNotCarrying("level2certificate")
                 talk(
                     "examiner",
                     options =
                         listOf(
+                            "I am ready for the next exam.",
                             "Samples taken in rough form; kept only in sealed containers.",
                             "Finds must be carefully handled, and gloves worn.",
                             "Always handle with care; strike cleanly on its cleaving point.",

@@ -89,7 +89,7 @@ public fun ScriptContext.onHeldOpLabel(
             5 -> HeldObjEvents.Op5::class.java
             else -> return false
         }
-    if (eventBus.contains(event, obj.id)) return false
+    if (eventBus.isClaimed(event, obj.id)) return false
     QuestAudit.record(QuestAudit.Kind.Obj, obj, "held op$op $label")
     when (op) {
         1 -> onOpHeld1(obj) { action() }
@@ -167,6 +167,8 @@ public class SimpleQuestHooks(
     override suspend fun Dialogue.onAction(tag: String) {
         actions[tag]?.invoke()
     }
+
+    override fun takesOver(tag: String): Boolean = tag in actions
 
     override fun rewrite(text: String): String = rewrites(text)
 }

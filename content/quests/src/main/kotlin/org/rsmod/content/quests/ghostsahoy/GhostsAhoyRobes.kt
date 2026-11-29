@@ -164,7 +164,10 @@ constructor(
             return
         }
         if (!carries(GaObjs.petition) || gaState() >= GhostsAhoy.ENCHANTED) {
-            startDialogue(npc) { chatNpc(neutral, "Leave us in peace, mortal.") }
+            startDialogue(npc) {
+                // authored: ghosts with nothing to sign (not on the Wiki)
+                chatNpc(neutral, "Leave us in peace, mortal.")
+            }
             return
         }
         val slimy = invTotal(worn, GaObjs.bedsheet_slimy) > 0

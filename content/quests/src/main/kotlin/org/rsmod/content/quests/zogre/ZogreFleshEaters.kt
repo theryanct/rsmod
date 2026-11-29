@@ -266,12 +266,12 @@ constructor(
     }
 
     private fun ScriptContext.locU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
-        if (eventBus.contains(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
         onOpLocU(loc, obj) { action(it.loc) }
     }
 
     private fun ScriptContext.npcU(npc: NpcType, obj: ObjType, action: suspend ProtectedAccess.(Npc) -> Unit) {
-        if (eventBus.contains(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
+        if (eventBus.isClaimed(NpcUEvents.Op::class.java, EventBus.composeLongKey(npc.id, obj.id))) return
         onOpNpcU(npc, obj) { action(it.npc) }
     }
 
@@ -321,7 +321,7 @@ constructor(
                     SimpleQuestHooks(
                         conditions =
                             mapOf("If the player doesn't have the requirements to start the quest:" to { !meetsRequirements() }),
-                        boxes = mapOf("Goes to ground with full inventory" to { start = true; true }),
+                        boxes = mapOf("Grish hands you some food and two potions." to { start = true; false }),
                     )
                 runQuestSection(npc, dialogue, "Talking to Grish", hooks, grishSpeakers)
                 if (start) {
@@ -336,7 +336,7 @@ constructor(
                 val hooks =
                     SimpleQuestHooks(
                         options = mapOf(COMP_BOW_OPTION to { setBit(ZfeVarBits.compbow, 1) }),
-                        boxes = mapOf("Drops to the ground if inventory is full." to { key = true; true }),
+                        boxes = mapOf("Grish gives you a crudely crafted key." to { key = true; false }),
                     )
                 runQuestSection(npc, dialogue, "Talking to Grish (2)", hooks, grishSpeakers)
                 if (key) {
@@ -843,7 +843,7 @@ constructor(
                 val hooks =
                     SimpleQuestHooks(
                         conditions = mapOf("If the player has lost the potion:" to { lost }),
-                        boxes = mapOf("Drops to the ground with full inventory." to { give = true; true }),
+                        boxes = mapOf("Zavistic hands you a bottle of strange potion." to { give = true; false }),
                     )
                 runQuestSection(npc, dialogue, "Talking to Zavistic Rarve after getting the potion", hooks, zavisticSpeakers)
                 if (give) player.invAddOrDrop(objRepo, ZfeObjs.potion)

@@ -152,9 +152,9 @@ constructor(
             block(this)
         } catch (e: Exception) {
             registry.del(this)
-            exceptionHandler.handle(e) { "Error processing post-tick for npc: $this." }
+            exceptionHandler.handle(e) { "SCRIPT_ERROR phase=npc-posttick (despawned) npc: $this." }
         } catch (e: NotImplementedError) {
             registry.del(this)
-            exceptionHandler.handle(e) { "Error processing post-tick for npc: $this." }
+            exceptionHandler.handle(e) { "SCRIPT_ERROR phase=npc-posttick (despawned) npc: $this." }
         }
 }

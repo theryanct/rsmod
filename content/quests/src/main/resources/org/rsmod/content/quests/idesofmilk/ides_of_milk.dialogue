@@ -85,7 +85,7 @@
 1	line	Seth Groats	Aye. First one is that happy animals makes happy farmers.
 1	line	Seth Groats	Second of me principles is to never take more than you need. Greed'll stop you in your tracks.
 1	line	Seth Groats	The last principle: never let the taxman know yer earnings. Money should be spent on the animals!
-1	cond	ironman]]:
+1	cond	If the player is an ironman:
 2	line	Player	I don't think I've ever paid any taxes.
 2	line	Seth Groats	You're ahead of the game then!
 2	action	continues

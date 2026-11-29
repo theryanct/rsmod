@@ -78,6 +78,13 @@ constructor(
                 }
             }
 
+            // A waypoint on another level (same x/z, e.g. a scripted walk to an upstairs tile) has
+            // no step towards it: StepValidator threw "Invalid step tile offset: 0, 0" every tick
+            // (Biohazard playthrough). Drop the route instead.
+            if (target.level != current.level) {
+                destination.clear()
+                break
+            }
             val step = stepFactory.validated(this, current, target, collision)
             if (step == CoordGrid.NULL) {
                 break
@@ -132,7 +139,10 @@ constructor(
                         targetWidth = destination.size,
                         targetLength = destination.size,
                     )
-                    .toCoordGrid()
+                    // naiveDestination's RouteCoordinates carries no level (always 0): keep the
+                    // npc's own level, or a chase above plane 0 asks for a step to level 0 and
+                    // StepValidator throws (combat upstairs: Rum Deal, Eagles' Peak, Zogre).
+                    .toCoordGrid(level = source.coords.level)
             is RouteRequestLoc -> destination
         }
 
@@ -144,6 +154,6 @@ constructor(
     }
 
     private companion object {
-        private fun RouteCoordinates.toCoordGrid() = CoordGrid(x, z, level)
+        private fun RouteCoordinates.toCoordGrid(level: Int) = CoordGrid(x, z, level)
     }
 }
