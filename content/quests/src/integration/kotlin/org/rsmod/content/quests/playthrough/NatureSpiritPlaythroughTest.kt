@@ -1,0 +1,140 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.naturespirit.NatureSpirit
+import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
+import org.rsmod.map.CoordGrid
+
+/**
+ * Nature Spirit, one step per OSRS Wiki Quick guide step: Filliman's grotto, the mirror and the
+ * journal, the stones puzzle, the nature spirit's blessing and three ghasts.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class NatureSpiritPlaythroughTest {
+    /*
+     * BUG (cond order): "Subsequent dialogue with Filliman" runs its conds as one group, first true
+     * wins (QuestDialogue.kt:276). ghostHooks() maps "If the player talks to him again after
+     * speaking to him with a ghostspeak amulet:" to `wearing`, and it comes before the mirror and
+     * journal conds, so useMirror (NatureSpirit.kt:405) and useJournal (NatureSpirit.kt:432) play
+     * "Hello again!" instead. The journal's "How can I help?" menu is never shown: the journal is
+     * taken, the state stays 20 with no bloom spell, and nothing offers it again (softlock).
+     * Also: "Talking to Filliman" is all under "If the player attempts to enter the Grotto:",
+     * which no hook maps (unknown conds are false), so the grotto greeting is silent
+     * (NatureSpirit.kt:304). Fix: pass a use-specific hook set (without the "talks to him again"
+     * conds) for mirror/journal uses, and map the grotto cond to true in enterGrotto.
+     */
+    @Disabled("Filliman's mirror/journal conds are shadowed by the talk-again cond (see comment)")
+    @Test
+    fun GameTestState.`nature spirit playthrough`() =
+        runPlaythrough(
+            playthrough(NATURE_SPIRIT, NatureSpirit::class) {
+                give("amulet_of_ghostspeak")
+                wear("amulet_of_ghostspeak")
+                // Quick guide 1: Drezel and his pies.
+                // TODO: needs Priest in Peril and The Restless Ghost complete (both varp quests;
+                // the DSL has no setVarp), so Drezel can't be talked to here.
+                forceState(NatureSpirit.STARTED)
+                give("meat_pie", 3)
+                give("apple_pie", 3)
+                // Quick guide 2: through Mort Myre to the grotto. TODO: the gate menu depends on
+                // the side the runner stands on, and the bridge jump slips 1 in 4; not driven.
+                // Quick guide 3: the grotto, and Filliman appears.
+                locOp(
+                    "grotto_door_druidicspirit",
+                    "Enter",
+                    near = OUTSIDE_GROTTO,
+                    radius = 6,
+                    options = listOf("How long have you been a ghost?", "Ok, thanks."),
+                    expectDialogue = true,
+                )
+                expectState(NatureSpirit.MET)
+                // Quick guide 4: the mirror under the washing bowl. TODO: no washing bowl / bench
+                // handler in the quest, so the mirror is given.
+                give("mirror")
+                // Quick guide 5: the mirror on Filliman. He stands north of the orange stone, so
+                // the runner puts the player on it (needed for the puzzle step).
+                useOnNpc("mirror", "filliman_tarlock_spirit", at = FILLIMAN)
+                expectState(NatureSpirit.MIRROR)
+                expectNotCarrying("mirror")
+                // Quick guide 6: the journal from the grotto tree, then to Filliman.
+                locOp("grotto_druidicspirit", "Search", near = OUTSIDE_GROTTO, radius = 8)
+                expectCarrying("filliman_journal")
+                useOnNpc(
+                    "filliman_journal",
+                    "filliman_tarlock_spirit",
+                    options = listOf("How can I help?"),
+                )
+                expectState(NatureSpirit.HELP)
+                expectCarrying("bloom_spell")
+                // Quick guide 7: Drezel's blessing. TODO: same prerequisite gap as step 1.
+                forceState(NatureSpirit.BLESSED)
+                // Quick guide 8-9: Bloom by a rotting log, pick a fungus. TODO: no step stands
+                // the player next to a swamp log (the test world has no map locs for Bloom).
+                give("mortmyremushroom")
+                give("used_bloom_spell")
+                // Quick guide 10: show Filliman the fungus.
+                talk("filliman_tarlock_spirit", options = listOf("Ok, thanks."))
+                expectState(NatureSpirit.PUZZLE)
+                // Quick guide 11-12: the fungus on the brown stone, the used spell on the grey.
+                useOnLoc("mortmyremushroom", "stonedisc_ds_nature", near = FAITH_STONE, radius = 4)
+                expectNotCarrying("mortmyremushroom")
+                useOnLoc("used_bloom_spell", "stonedisc_ds_spirit", near = FAITH_STONE, radius = 4)
+                expectNotCarrying("used_bloom_spell")
+                // Quick guide 13: on the orange stone, tell Filliman.
+                talk("filliman_tarlock_spirit")
+                expectState(NatureSpirit.GROVE)
+                // Quick guide 14: into the grotto, search the grotto.
+                locOp("grotto_door_druidicspirit", "Enter", near = OUTSIDE_GROTTO, radius = 6)
+                locOp(
+                    "druidic_spirit_grotto",
+                    "Search",
+                    near = SPIRIT,
+                    radius = 8,
+                    options = listOf("Ok, thanks."),
+                    expectDialogue = true,
+                )
+                expectState(NatureSpirit.TRANSFORMED)
+                // Quick guide 15: the silver sickle to the nature spirit.
+                give("silver_sickle")
+                talk("filliman_tarlock_ns", at = SPIRIT)
+                expectState(NatureSpirit.SICKLE)
+                expectCarrying("silver_sickle_blessed")
+                expectCarrying("druid_pouch_empty")
+                // Quick guide 16-17: fill the pouch (bounty given), reveal a ghast, kill three.
+                give("mortmyremushroom", 3)
+                heldOp("druid_pouch_empty", "Fill")
+                expectCarrying("druid_pouch")
+                useOnNpc("druid_pouch", "ghast_invis", at = GHAST, expectDialogue = false)
+                npcKilled("ghast_vis", at = GHAST)
+                expectState(NatureSpirit.KILLED_1)
+                npcKilled("ghast_vis", at = GHAST)
+                expectState(NatureSpirit.KILLED_2)
+                npcKilled("ghast_vis", at = GHAST)
+                expectState(NatureSpirit.KILLED_ALL)
+                // Quick guide 18: back to the grotto.
+                locOp(
+                    "druidic_spirit_grotto",
+                    "Search",
+                    near = SPIRIT,
+                    radius = 8,
+                    expectDialogue = true,
+                )
+                expectComplete()
+            }
+        )
+
+    private companion object {
+        val SPIRIT = coords("0_53_152_49_10")
+        val GHAST = coords("0_54_53_1_19")
+        /** One tile north of the orange (faith) stone at (3440, 3335). */
+        val FILLIMAN = CoordGrid(3440, 3336, 0)
+        val FAITH_STONE = CoordGrid(3440, 3335, 0)
+        val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
+    }
+}
