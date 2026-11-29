@@ -70,7 +70,9 @@ class RequirementsTest {
     fun GameTestState.`the enchanted key`() =
         check(
             EnchantedKeyPlaythroughTest::class,
-            "the enchanted key playthrough",
+            // Its first action is the key's Feel (the main run talks to Erin first, who has no
+            // conversation before Making History).
+            "the enchanted key dig off the spot",
             start = listOf(quest(MAKING_HISTORY)),
         )
 
