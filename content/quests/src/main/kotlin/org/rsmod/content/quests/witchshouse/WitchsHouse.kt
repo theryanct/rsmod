@@ -117,19 +117,28 @@ constructor(
             state == COMPLETE ->
                 startDialogue(npc) { chatNpc(happy, "Thanks again for getting my ball back!") }
             state == DEFEATED && carries(WhObjs.ball) -> {
+                var given = false
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
                                 "You give the ball back." to {
                                     invDel(inv, WhObjs.ball)
+                                    given = true
                                     false
                                 }
                             )
                     )
-                runQuestSection(npc, dialogue, "Finishing up", hooks)
-                statAdvance(stats.hitpoints, REWARD_XP * xpMods.get(player, stats.hitpoints))
-                completeQuest(WITCHS_HOUSE)
+                // The ball is handed over at the box: a closed chat still completes the quest.
+                commitOnClose({
+                    if (given && state == DEFEATED) {
+                        val xp = REWARD_XP * xpMods.get(player, stats.hitpoints)
+                        statAdvance(stats.hitpoints, xp)
+                        completeQuest(WITCHS_HOUSE)
+                    }
+                }) {
+                    runQuestSection(npc, dialogue, "Finishing up", hooks)
+                }
             }
             else -> runQuestSection(npc, dialogue, "Talking to him again")
         }
@@ -193,10 +202,14 @@ constructor(
             return
         }
         invDel(inv, WhObjs.cheese)
-        runQuestSection(null, dialogue, "After dropping cheese in front of the mouse hole")
-        // One mouse at a time (each cheese used to bring another).
-        if (npcsNear(MOUSE_SPOT, 3).none { it.type.id == WhNpcs.mouse.id }) {
-            npcRepo.add(Npc(npcTypes[WhNpcs.mouse], MOUSE_SPOT), MOUSE_TICKS)
+        // The cheese is used: a closed chat still brings the mouse out.
+        commitOnClose({
+            // One mouse at a time (each cheese used to bring another).
+            if (npcsNear(MOUSE_SPOT, 3).none { it.type.id == WhNpcs.mouse.id }) {
+                npcRepo.add(Npc(npcTypes[WhNpcs.mouse], MOUSE_SPOT), MOUSE_TICKS)
+            }
+        }) {
+            runQuestSection(null, dialogue, "After dropping cheese in front of the mouse hole")
         }
     }
 

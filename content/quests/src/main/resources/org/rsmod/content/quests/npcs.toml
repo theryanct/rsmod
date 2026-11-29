@@ -534,7 +534,8 @@ coords = '0_39_53_23_37'
 npc = 'golrie_waterfall_quest'
 coords = '0_39_149_19_45'
 
-# Sea Slug: Witchaven (Kennith and Kent home from state 11), the fishing platform, Kent's island.
+# Sea Slug: Witchaven (Kennith and Kent home from state 11), the fishing platform (deck L0,
+# Kennith's cabin L1; Bailey is a world spawn), Kent's island.
 [[spawn]]
 npc = 'caroline'
 coords = '0_42_51_28_38'
@@ -552,24 +553,20 @@ npc = 'kent_land'
 coords = '0_42_51_30_37'
 
 [[spawn]]
-npc = 'bailey'
-coords = '1_43_51_12_11'
-
-[[spawn]]
 npc = 'holgartplatform'
-coords = '1_43_51_29_20'
+coords = '0_43_51_29_20'
 
 [[spawn]]
 npc = 'seaslug'
-coords = '1_43_51_23_18'
+coords = '0_43_51_23_18'
 
 [[spawn]]
 npc = 'seaslug'
-coords = '1_43_51_27_14'
+coords = '0_43_51_27_14'
 
 [[spawn]]
 npc = 'kennith'
-coords = '2_43_51_13_22'
+coords = '1_43_51_13_22'
 
 [[spawn]]
 npc = 'holgartoutwater'

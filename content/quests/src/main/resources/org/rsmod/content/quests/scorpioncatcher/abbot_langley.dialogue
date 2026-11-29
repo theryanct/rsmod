@@ -22,7 +22,7 @@
 4	line	Abbot Langley	Ok, I see you are someone suitable for our order. You may join.
 4	action	end
 2	option	Oh, sorry.
-2	line	Player	Oh, sorry.
+3	line	Player	Oh, sorry.
 3	action	end
 1	option	Can you help with spirit shields?
 2	line	Abbot Langley	I might be able to... What did you have in mind?
