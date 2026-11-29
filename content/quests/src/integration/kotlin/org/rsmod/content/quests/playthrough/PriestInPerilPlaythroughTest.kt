@@ -126,7 +126,7 @@ class PriestInPerilPlaythroughTest {
                 talkAndClose("priestperiltrappedmonk2", closeAfter = 3)
                 expectState(PriestInPeril.BARRIER)
                 expectNotCarrying("blankrune")
-                talk("priestperiltrappedmonk2")
+                talk("priestperiltrappedmonk2", options = listOf(FAREWELL))
                 expectComplete()
                 expectCarrying("dagger_wolfbane")
             }
@@ -173,7 +173,8 @@ class PriestInPerilPlaythroughTest {
             "king_roald",
             at = ROALD,
             options =
-                listOf("I'm looking for a quest!", "Yes, I think I've heard of it.", "Yes.", "I'll get going."),
+                // "Yes, I think I've heard of it." is a lone option (no menu).
+                listOf("I'm looking for a quest!", "Yes.", "I'll get going."),
         )
         expectState(PriestInPeril.STARTED)
         locOp(
@@ -249,7 +250,7 @@ class PriestInPerilPlaythroughTest {
         // The count Drezel keeps survives a logout (the `pip_essence` server varp).
         relog()
         give("blankrune_high", 25)
-        talk("priestperiltrappedmonk2")
+        talk("priestperiltrappedmonk2", options = listOf(FAREWELL))
         expectComplete()
         expectNotCarrying("blankrune_high")
         expectCarrying("dagger_wolfbane")
@@ -257,6 +258,8 @@ class PriestInPerilPlaythroughTest {
     }
 
     private companion object {
+        /** Drezel's last menu after the reward (Wiki: the second option ends the chat). */
+        const val FAREWELL = "And you. See you later."
         val ROALD = coords("0_50_54_22_16")
         /** Paterdomus temple's front door (west wall). */
         val TEMPLE_DOOR = CoordGrid(3408, 3489, 0)
