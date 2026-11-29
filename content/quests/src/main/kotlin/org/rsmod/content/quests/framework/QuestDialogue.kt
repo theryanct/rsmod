@@ -261,7 +261,8 @@ public class QuestDialogueRunner(
                     val group = nodes.drop(index).takeWhile { it is Node.Option }
                     index += group.size
                     val flow = menu(group.map { it as Node.Option }, title)
-                    if (flow == Flow.End || flow == Flow.Initial) return flow
+                    // Repeat only comes back from a nested confirm: the menu around it re-shows.
+                    if (flow != Flow.Continue) return flow
                     title = null
                     continue
                 }
@@ -334,7 +335,7 @@ public class QuestDialogueRunner(
             children.last().let { it is Node.Action && it.tag.equals("end", ignoreCase = true) } &&
             children.none { it is Node.Option || it is Node.Select }
 
-    /** More than 5 options: 4 per page plus "More..." (wraps back to the first page). */
+    /** More than 5 options: 4 per page plus "More..."; the last page holds the rest. */
     private suspend fun Dialogue.page(options: List<Node.Option>, title: String?): Node.Option {
         if (options.size <= MAX_MENU) return choose(options, title)
         var start = 0
