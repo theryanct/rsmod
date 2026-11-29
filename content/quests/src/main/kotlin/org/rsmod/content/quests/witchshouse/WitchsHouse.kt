@@ -34,6 +34,7 @@ import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -84,6 +85,8 @@ constructor(
         onLocOpLabel(locTypes, WhLocs.garden_door, "Open") { gardenDoor(it) }
         onLocOpLabel(locTypes, WhLocs.fountain, "Check") { checkFountain() }
         onLocOpLabel(locTypes, WhLocs.shed_door, "Open") { shedDoor(it) }
+        // The Wiki route also uses the key on the door.
+        onOpLocU(WhLocs.shed_door, WhObjs.shed_key) { shedDoor(it.loc) }
         onOpObj3(WhObjs.ball) { takeBall(it.obj) }
         onEvent<NpcKilledEvent> { experimentKilled(this) }
     }
@@ -112,7 +115,7 @@ constructor(
             }
             state == COMPLETE ->
                 startDialogue(npc) { chatNpc(happy, "Thanks again for getting my ball back!") }
-            carries(WhObjs.ball) -> {
+            state == DEFEATED && carries(WhObjs.ball) -> {
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
@@ -156,12 +159,23 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.shockGate(gate: BoundLocInfo) {
+        // Back out the way you came needs no gloves (a player inside without them was trapped).
+        val landed = gateSide[player.uid.packed]
+        if (landed != null && player.coords.chebyshevDistance(landed) <= 1) {
+            passThroughWall(gate)
+            gateSide.remove(player.uid.packed)
+            return
+        }
         if (invTotal(worn, WhObjs.leather_gloves) == 0) {
             runQuestSection(null, dialogue, "Attempting to open the gate without correct gloves")
             return
         }
         passThroughWall(gate)
+        gateSide[player.uid.packed] = player.coords
     }
+
+    /** Where each player landed through the shock gate (the side they may leave from freely). */
+    private val gateSide = HashMap<Int, CoordGrid>()
 
     private suspend fun ProtectedAccess.searchCupboard() {
         if (carries(WhObjs.magnet)) {
@@ -179,13 +193,15 @@ constructor(
         }
         invDel(inv, WhObjs.cheese)
         runQuestSection(null, dialogue, "After dropping cheese in front of the mouse hole")
-        val mouse = Npc(npcTypes[WhNpcs.mouse], MOUSE_SPOT)
-        npcRepo.add(mouse, MOUSE_TICKS)
+        // One mouse at a time (each cheese used to bring another).
+        if (npcsNear(MOUSE_SPOT, 3).none { it.type.id == WhNpcs.mouse.id }) {
+            npcRepo.add(Npc(npcTypes[WhNpcs.mouse], MOUSE_SPOT), MOUSE_TICKS)
+        }
     }
 
     private suspend fun ProtectedAccess.magnetOnMouse(mouse: Npc) {
         if (state != STARTED) {
-            mes("The garden door is already unlocked.")
+            mes(if (state == 0) "Nothing interesting happens." else "The garden door is already unlocked.")
             return
         }
         invDel(inv, WhObjs.magnet)
@@ -219,10 +235,16 @@ constructor(
             return
         }
         passThroughWall(door)
-        if (state == DOOR_UNLOCKED && npcRepo.findAll(EXPERIMENT_SPOT).none { isExperiment(it) }) {
+        // Any form still alive in the shed counts (it moves off the spawn tile while fighting).
+        if (state == DOOR_UNLOCKED && npcsNear(EXPERIMENT_SPOT, 8).none { isExperiment(it) }) {
             spawn(0, EXPERIMENT_SPOT)
         }
     }
+
+    private fun npcsNear(at: CoordGrid, radius: Int): Sequence<Npc> =
+        npcRepo.findAll(ZoneKey.from(at), zoneRadius = 2).filter {
+            it.coords.level == at.level && it.coords.chebyshevDistance(at) <= radius
+        }
 
     private fun isExperiment(npc: Npc): Boolean = WhNpcs.forms.any { it.id == npc.type.id }
 
@@ -234,6 +256,8 @@ constructor(
         val form = WhNpcs.forms.indexOfFirst { it.id == event.npc.type.id }
         if (form < 0) return
         val player = event.hero
+        // Only a fight that belongs to this quest step chains (leftover forms just die).
+        if (player.questState(WITCHS_HOUSE) != DOOR_UNLOCKED) return
         if (form < WhNpcs.forms.lastIndex) {
             spawn(form + 1, event.npc.coords)
             player.mes("The experiment shifts into a new form!")
