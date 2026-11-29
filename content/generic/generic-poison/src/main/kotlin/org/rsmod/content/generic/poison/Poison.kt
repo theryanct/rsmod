@@ -16,6 +16,7 @@ import org.rsmod.api.player.poison.poisonDamage
 import org.rsmod.api.player.poison.poisonValue
 import org.rsmod.api.player.poison.setPoisonValue
 import org.rsmod.api.player.poison.venomDamage
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
@@ -23,6 +24,8 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -56,6 +59,13 @@ class Poison @Inject constructor(private val random: GameRandom) : PluginScript(
         onEvent<NpcAttackHitEvent> { onNpcHit(this) }
         onPlayerSoftTimer(PoisonTimers.tick) { tick(player) }
         onPlayerLogin {
+            // One-time (2026-11-29): poison_tick never fired before the timer-map fix (custom
+            // timer ids were truncated by toShort()), so a poison/immunity value saved before then
+            // never counted down: clear it once instead of hitting the player for old poison.
+            if (player.vars[PoisonMigration.cleared] == 0) {
+                if (player.poisonValue != 0) player.setPoisonValue(0)
+                VarPlayerIntMapSetter.set(player, PoisonMigration.cleared, 1)
+            }
             if (player.poisonValue != 0) {
                 player.softTimer(PoisonTimers.tick, POISON_HIT_INTERVAL)
             }
@@ -118,5 +128,16 @@ class Poison @Inject constructor(private val random: GameRandom) : PluginScript(
 
     private companion object {
         const val POISON_CHANCE = 4
+    }
+}
+
+/** Server varp (65812): 1 once the stale pre-fix poison value was cleared at login. */
+internal object PoisonMigration : VarpReferences() {
+    val cleared = find("poison_stale_cleared")
+}
+
+internal object PoisonMigrationBuilds : VarpBuilder() {
+    init {
+        build("poison_stale_cleared")
     }
 }
