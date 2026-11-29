@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
+import org.rsmod.content.areas.misc.worldspawns.WikiWanderRanges
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeBuilder
 import org.rsmod.server.shared.module.SymbolModule
@@ -42,12 +43,22 @@ class StationaryNpcSweepTest {
             ids[name] = id
             NpcWanderRules.setWanderRange(id, range)
         }
+        // Ryan's rules, applied after the import (as WikiWanderRanges does): bankers never move,
+        // and a type with no real walk seq would glide (b100 Al Kharid banker), so both stand.
+        val held = HashSet<Int>()
+        for (type in cacheTypes.npcs.values) {
+            if (WikiWanderRanges.isBanker(type) || !WikiWanderRanges.hasWalkSeq(type)) {
+                NpcWanderRules.setWanderRange(type.id, 0)
+                held += type.id
+            }
+        }
         var checked = 0
         for ((name, _) in spawns()) {
             val id = ids[name] ?: continue
             val type = cacheTypes.npcs.getValue(id)
             val wander = NpcWanderRules.wanderRange(id, type.wanderRange)
-            if (wander != table.getValue(name)) problems += "$name: wanders $wander, wiki says ${table[name]}"
+            val expected = if (id in held) 0 else table.getValue(name)
+            if (wander != expected) problems += "$name: wanders $wander, expected $expected"
             checked++
         }
         for (name in stationaryNames()) {
@@ -60,8 +71,16 @@ class StationaryNpcSweepTest {
             val wander = NpcWanderRules.wanderRange(id, type.wanderRange)
             if (wander != 0) problems += "$name: hand-set stationary npc wanders $wander"
         }
+        // Every world-spawned banker / walk-seq-less type stands still, imported or not.
+        for ((name, _) in spawns()) {
+            val id = names.npcs[name] ?: continue
+            val type = cacheTypes.npcs[id] ?: continue
+            if (id !in held) continue
+            val wander = NpcWanderRules.wanderRange(id, type.wanderRange)
+            if (wander != 0) problems += "$name: banker or no walk seq, but wanders $wander"
+        }
         // Back to the cache values: other tests in this JVM keep the wander they ran with before.
-        for (id in ids.values) NpcWanderRules.setWanderRange(id, cacheTypes.npcs.getValue(id).wanderRange)
+        for (id in ids.values + held) NpcWanderRules.setWanderRange(id, cacheTypes.npcs.getValue(id).wanderRange)
         println("WANDER-SWEEP rows=${table.size} spawns=$checked problems=${problems.size}")
         check(checked > 0) { "No world spawn of an imported type found" }
         check(problems.isEmpty()) { "Wander sweep (${problems.size}):\n" + problems.sorted().joinToString("\n") }

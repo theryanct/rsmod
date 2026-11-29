@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeBuilder
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,11 +32,35 @@ class WikiWanderRanges @Inject constructor(private val npcTypes: NpcTypeList) : 
             NpcWanderRules.setWanderRange(type.id, range)
             applied++
         }
-        logger.info { "WikiWanderRanges: applied $applied Wiki wander ranges ($skipped skipped)." }
+        // Ryan's rules over the Wiki import: bankers never move, and a type with no real walk
+        // seq (unset or its stand seq) would glide, so it stands still too.
+        var held = 0
+        for (type in npcTypes.values) {
+            if (isBanker(type) || !hasWalkSeq(type)) {
+                NpcWanderRules.setWanderRange(type.id, 0)
+                held++
+            }
+        }
+        logger.info {
+            "WikiWanderRanges: applied $applied Wiki wander ranges ($skipped skipped); $held " +
+                "bankers / walk-seq-less types held at 0."
+        }
     }
 
     public companion object {
         public const val RESOURCE: String = "wander_ranges.tsv"
+
+        private val BANKER_NAMES = listOf("banker", "bank tutor", "bank teller", "deposit")
+
+        /** Bankers, bank tutors and tellers, deposit-box attendants: never move (Ryan). */
+        public fun isBanker(type: UnpackedNpcType): Boolean {
+            val names = listOfNotNull(type.name, type.internalName).map { it.lowercase().replace('_', ' ') }
+            return names.any { name -> BANKER_NAMES.any { it in name } }
+        }
+
+        /** A walk seq the client can play: set, and not the stand seq (else the npc glides). */
+        public fun hasWalkSeq(type: UnpackedNpcType): Boolean =
+            type.walkAnim != -1 && type.walkAnim != type.readyAnim
 
         /** The table's (npc internal name, wander range) rows. */
         public fun load(): List<Pair<String, Int>> {
