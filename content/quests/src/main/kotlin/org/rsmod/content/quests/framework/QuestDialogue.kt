@@ -246,6 +246,7 @@ public class QuestDialogueRunner(
                     when (node.tag.lowercase()) {
                         "end" -> return Flow.End
                         "above",
+                        "below",
                         "other",
                         "previous" -> return Flow.Repeat
                         "initial" -> return Flow.Initial
@@ -376,9 +377,14 @@ public class QuestDialogueRunner(
         }
     }
 
+    /**
+     * An option whose only answer is `above` or `below`: "same as the option with this label
+     * elsewhere in the section" (Knight's Sword: Thurgo's "Would you like a redberry pie?" ->
+     * below; it used to end the chat silently).
+     */
     private fun Node.Option.isBareAbove(): Boolean =
         children.size == 1 &&
-            (children[0] as? Node.Action)?.tag?.equals("above", ignoreCase = true) == true
+            (children[0] as? Node.Action)?.tag?.lowercase().let { it == "above" || it == "below" }
 
     /**
      * Depth-first, the first other option labelled like [option] that has a real answer: in the
