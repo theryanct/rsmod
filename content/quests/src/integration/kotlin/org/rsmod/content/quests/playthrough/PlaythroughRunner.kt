@@ -1469,9 +1469,15 @@ class PlaythroughRunner(
      * [name] matches too, as that is what the map holds.
      */
     private fun locFor(name: String, near: CoordGrid, radius: Int): BoundLocInfo {
-        val id = PlaythroughNames.loc(name)
+        // "a|b|c": any of these (a loc a script changes stage by stage, e.g. Mort'ton's temple
+        // walls templewall_base -> templewall_1..10); the first is the real map's / stand-in.
+        val names = name.split('|')
+        val id = PlaythroughNames.loc(names.first())
         val zones = zonesAround(near, radius)
-        val local = closest(near, radius, id, zones.flatMap { scope.findLocs(it) })
+        val local =
+            names.firstNotNullOfOrNull { alt ->
+                closest(near, radius, PlaythroughNames.loc(alt), zones.flatMap { scope.findLocs(it) })
+            }
         if (local != null) return BoundLocInfo(local, scope.locTypes[local])
 
         val registry = mapLocs

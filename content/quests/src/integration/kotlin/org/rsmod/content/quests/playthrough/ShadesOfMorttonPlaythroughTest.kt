@@ -152,14 +152,15 @@ class ShadesOfMorttonPlaythroughTest {
                 give("timberbeam", 9)
                 give("limestonebrick", 9)
                 give("swamppaste", 45)
-                val pieces = WALLS.map { "templewall_base" to it } +
-                    CORNERS.map { "templewallcorner_base" to it }
+                // Each piece by any of its stage locs (the script swaps base -> _1 .. _10).
+                fun stages(base: String) = (listOf("${base}_base") + (1..10).map { "${base}_$it" }).joinToString("|")
+                val pieces = WALLS.map { stages("templewall") to it } +
+                    CORNERS.map { stages("templewallcorner") to it }
                 val (firstType, firstAt) = pieces.first()
-                // A Repair raises a piece 4 of its 10 stages (it carries on while nothing else is
-                // clicked, so each piece is clicked three times; extra clicks on a full piece are
-                // harmless). First pass, last piece to first.
+                // A Repair carries on to full (10 stages, 4 a step). First pass, last piece to
+                // first.
                 for ((type, at) in pieces.reversed()) {
-                    repeat(3) { locOp(type, "Repair|Reinforce", near = at, radius = 0) }
+                    locOp(type, "Repair|Reinforce", near = at, radius = 0)
                 }
                 // Second pass: piece 0 takes every decay now (all stand), so it is topped up
                 // after every two pieces and never falls to 0; it is repaired last.
@@ -167,7 +168,7 @@ class ShadesOfMorttonPlaythroughTest {
                     locOp(piece.first, "Repair|Reinforce", near = piece.second, radius = 0)
                     if (n % 2 == 1) locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
                 }
-                repeat(3) { locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0) }
+                locOp(firstType, "Repair|Reinforce", near = firstAt, radius = 0)
                 expectState(ShadesOfMortton.REPAIRED)
                 useOnLoc("tinderbox", "templefire_altar_nofire", near = ALTAR, radius = 0)
                 useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
