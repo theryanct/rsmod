@@ -1386,9 +1386,8 @@ internal object WtNpcs : NpcReferences() {
     val grew = find("grew")
     val toban = find("toban")
     val gorad = find("gorad")
-    /** East gate (ogre_guard), north-west gate (1), battlement (2), bridge (3); 4 unplaced. */
-    val ogre_guards =
-        listOf(find("ogre_guard"), find("ogre_guard1"), find("ogre_guard2"), find("ogre_guard3"), find("ogre_guard4"))
+    /** East gate (ogre_guard), north-west gate (1), battlement (2), bridge (3). (ogre_guard4 is never placed.) */
+    val ogre_guards = listOf(find("ogre_guard"), find("ogre_guard1"), find("ogre_guard2"), find("ogre_guard3"))
     val city_guard = find("city_guard")
     val chieftain = find("ogre_chieftan")
     val scared_skavid = find("scared_skavid")
