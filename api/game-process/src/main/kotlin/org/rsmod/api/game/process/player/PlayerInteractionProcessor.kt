@@ -482,18 +482,39 @@ constructor(
         return target.isValidTarget() && uid == target.uid
     }
 
+    /** [ProtectedAccessLauncher.launch] for op triggers, with the [NoopDetector] check around it. */
+    private inline fun launchOp(
+        player: Player,
+        interaction: Interaction,
+        crossinline block: suspend org.rsmod.api.player.protect.ProtectedAccess.() -> Unit,
+    ) {
+        if (!NoopDetector.enabled) {
+            protectedAccess.launch(player) { block() }
+            return
+        }
+        val before = NoopDetector.snapshot(player)
+        val launched = protectedAccess.launch(player) { block() }
+        NoopDetector.check(
+            player,
+            before,
+            launched,
+            interaction.describe(),
+            interaction.javaClass.simpleName,
+        )
+    }
+
     /* Interaction event launch functions */
     public fun triggerOp(player: Player, interaction: InteractionLocOp) {
         val claim = OpInterceptors.loc(player, interaction.target, interaction.op)
         val op = locInteractions.opTrigger(player, interaction.target, interaction.op)
         if (claim != null && OpInterceptors.claimWins(claim.tier, op?.let(::boundTier))) {
-            protectedAccess.launch(player) {
+            launchOp(player, interaction) {
                 with(claim) { run(interaction.target, interaction.op) }
             }
             return
         }
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 
@@ -519,7 +540,7 @@ constructor(
         val objType = interaction.objType
         val op = locTInteractions.opTrigger(player, loc, objType, component, comsub)
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 
@@ -538,13 +559,13 @@ constructor(
         val claim = OpInterceptors.npc(player, interaction.target, interaction.op)
         val op = npcInteractions.opTrigger(player, interaction.target, interaction.op)
         if (claim != null && OpInterceptors.claimWins(claim.tier, op?.let(::boundTier))) {
-            protectedAccess.launch(player) {
+            launchOp(player, interaction) {
                 with(claim) { run(interaction.target, interaction.op) }
             }
             return
         }
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 
@@ -573,7 +594,7 @@ constructor(
         val objType = interaction.objType
         val op = npcTInteractions.opTrigger(player, npc, component, comsub, objType)
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 
@@ -605,7 +626,7 @@ constructor(
     public fun triggerOp(player: Player, interaction: InteractionPlayerOp) {
         val op = playerInteractions.opTrigger(interaction.target, interaction.op)
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 
@@ -623,7 +644,7 @@ constructor(
         val objType = interaction.objType
         val op = playerTInteractions.opTrigger(target, component, comsub, objType)
         if (op != null) {
-            protectedAccess.launch(player) { eventBus.publish(this, op) }
+            launchOp(player, interaction) { eventBus.publish(this, op) }
         }
     }
 

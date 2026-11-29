@@ -20,6 +20,10 @@ public class CaptureClient : Client<Any, Any> {
 
     public fun count(): Int = outgoingMessages.size
 
+    /** Monotonic (clearing captured messages does not reset it); used by the NOOP detector. */
+    override var writeCount: Long = 0
+        private set
+
     public fun count(predicate: (Any) -> Boolean): Int = outgoingMessages.count(predicate)
 
     public inline fun <reified R> filterIsInstance(): List<R> =
@@ -78,6 +82,7 @@ public class CaptureClient : Client<Any, Any> {
     override fun close() {}
 
     override fun write(message: Any) {
+        writeCount++
         _outgoingMessages += message
     }
 
