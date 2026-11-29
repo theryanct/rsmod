@@ -508,9 +508,11 @@ sealed class PlaythroughStep {
             get() = "expect not carrying $obj"
     }
 
-    class ExpectNear(val coords: CoordGrid, val radius: Int) : PlaythroughStep() {
+    /** [walkable]: the player's tile must also be walkable in the real map's collision. */
+    class ExpectNear(val coords: CoordGrid, val radius: Int, val walkable: Boolean = false) :
+        PlaythroughStep() {
         override val desc: String
-            get() = "expect within $radius of $coords"
+            get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
     }
 
     /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
@@ -889,9 +891,12 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ExpectHeard(text, heard = false)
     }
 
-    /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */
-    fun expectNear(coords: CoordGrid, radius: Int = 3) {
-        steps += PlaythroughStep.ExpectNear(coords, radius)
+    /**
+     * Asserts the player stands within [radius] tiles of [coords] (a teleport landed); with
+     * [walkable], on a tile the real map lets them walk on (not inside a wall or loc).
+     */
+    fun expectNear(coords: CoordGrid, radius: Int = 3, walkable: Boolean = false) {
+        steps += PlaythroughStep.ExpectNear(coords, radius, walkable)
     }
 
     private companion object {
