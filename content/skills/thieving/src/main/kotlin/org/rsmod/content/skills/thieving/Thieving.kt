@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
@@ -40,6 +41,8 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -67,6 +70,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
+    private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -175,11 +179,11 @@ constructor(
             mes("You need a Thieving level of ${pickpocket.level} to pick the $name's pocket.")
             return
         }
-        if (inv.freeSpace() < 1) {
+        val pouch = Pouches.pouchFor(pickpocket.title)
+        if (noLootSpace(pickpocket.loot, pouch)) {
             mes("You don't have enough inventory space.")
             return
         }
-        val pouch = Pouches.pouchFor(pickpocket.title)
         if (pouch != null && invTotal(inv, PouchObjs.byName.getValue(pouch)) >= Pouches.CAP) {
             mes("You need to empty your coin pouches before you can continue pickpocketing.")
             return
@@ -235,7 +239,7 @@ constructor(
             mes("There's nothing left to steal right now.")
             return
         }
-        if (inv.freeSpace() < 1) {
+        if (noLootSpace(stall.loot)) {
             mes("You don't have enough inventory space.")
             return
         }
@@ -308,6 +312,21 @@ constructor(
         val op: Int,
         val retries: Int,
     )
+
+    /**
+     * Full inventory: with noted gathering on, the theft still goes ahead when every possible
+     * result would grow a stack already held (its note, a stackable obj, or the coin pouch).
+     */
+    private fun ProtectedAccess.noLootSpace(loot: List<Loot>, pouch: String? = null): Boolean =
+        inv.freeSpace() < 1 &&
+            (loot.isEmpty() || !loot.all { gatheredStacksInto(objTypes, lootObj(it, pouch)) })
+
+    private fun lootObj(entry: Loot, pouch: String?): ObjType =
+        if (pouch != null && entry.obj == "coins") {
+            PouchObjs.byName.getValue(pouch)
+        } else {
+            ThievingObjs.byName.getValue(entry.obj)
+        }
 
     /** Always lines are always given; the rest is one weighted roll (remainder = nothing). */
     private fun ProtectedAccess.giveLoot(loot: List<Loot>, pouch: String? = null) {

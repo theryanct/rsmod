@@ -400,7 +400,8 @@ constructor(
     }
 
     private fun ProtectedAccess.invAddOrDropWeeds() {
-        if (!inv.isFull()) invAddGathered(FarmingObjs.weeds)
+        // Noted gathering: a full inventory still takes weeds onto a held note stack.
+        if (!invFullForGathering(objTypes, listOf(FarmingObjs.weeds))) invAddGathered(FarmingObjs.weeds)
     }
 
     private fun ProtectedAccess.compost(patch: Patch, supercompost: Boolean) {

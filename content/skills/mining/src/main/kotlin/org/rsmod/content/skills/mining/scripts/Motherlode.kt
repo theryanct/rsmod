@@ -3,6 +3,7 @@ package org.rsmod.content.skills.mining.scripts
 import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
@@ -296,7 +297,8 @@ constructor(
         for (index in MotherlodeData.collectOrder) {
             val varp = MotherlodeVarps.sack[index]
             val type = MotherlodeObjs.ores.getValue(MotherlodeData.ores[index].obj)
-            while (vars[varp] > 0 && !inv.isFull()) {
+            // Noted gathering: a held note stack keeps taking ore with a full inventory.
+            while (vars[varp] > 0 && (!inv.isFull() || gatheredStacksInto(objTypes, type))) {
                 invAddGathered(type)
                 vars[varp] = vars[varp] - 1
                 taken++

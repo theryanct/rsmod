@@ -2,6 +2,7 @@ package org.rsmod.content.skills.mining.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
@@ -80,7 +81,7 @@ constructor(
             mes("There's nothing left to mine in this rock right now.")
             return
         }
-        if (inv.isFull()) {
+        if (inv.isFull() && !allProductsStack(rock)) {
             mes("Your inventory is too full to hold any more.")
             return
         }
@@ -122,6 +123,12 @@ constructor(
         if (product.perLevels <= 0) return 1
         val extra = (player.miningLvl - rock.level).coerceAtLeast(0) / product.perLevels
         return (1 + extra).coerceAtMost(product.maxQuantity)
+    }
+
+    /** Noted gathering: a full inventory is fine when every product the rock can give stacks. */
+    private fun ProtectedAccess.allProductsStack(rock: SpecialRockData.Rock): Boolean {
+        val products = if (rock.mode == SpecialRockData.Mode.Single) rock.products.take(1) else rock.products
+        return products.all { gatheredStacksInto(objTypes, SpecialRockObjs.byName.getValue(it.obj)) }
     }
 
     /** Null = no success this roll. */
