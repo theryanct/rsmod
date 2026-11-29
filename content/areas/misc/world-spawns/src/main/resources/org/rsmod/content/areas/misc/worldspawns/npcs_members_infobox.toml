@@ -7304,9 +7304,7 @@ npc = 'sir_gawain'
 coords = '0_43_54_11_50'
 
 # King Arthur
-[[spawn]]
-npc = 'kr_multi_king_arthur'
-coords = '0_43_54_12_59'
+# King Arthur: the quests' `king_arthur` (quests npcs.toml) stands here; King's Ransom's multinpc copy doubled him (op-less for Camelot quests).
 
 # Sir Palomedes
 [[spawn]]
