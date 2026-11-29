@@ -35,6 +35,10 @@ def read_tsv(path):
     return list(csv.DictReader(lines, delimiter="\t"))
 
 
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
 def errors_by_package(rows):
     counts = {}
     for r in rows or []:
@@ -67,6 +71,17 @@ def main():
     t_err = errors_by_package(transcript)
     q_err = errors_by_package(static)
 
+    # Auto-relog (world): every playthrough relogs after each state change unless the quest is
+    # listed in the shrink-only baseline.
+    auto_path = os.path.join(ROOT, "content/quests/src/integration/resources/auto-relog-baseline.txt")
+    auto_relog = None
+    if os.path.exists(auto_path):
+        with open(auto_path, encoding="utf-8") as f:
+            auto_relog = {norm(l) for l in f if l.strip() and not l.startswith("#")}
+
+    def excluded(const, pkg):
+        return norm(const) in auto_relog or norm(pkg) in auto_relog
+
     rows = []
     for pkg, const in quests:
         word = re.compile(r"\b" + re.escape(const) + r"\b")
@@ -78,7 +93,13 @@ def main():
             play = "not-run"
         else:
             play = max(statuses, key=lambda s: rank.get(s, 3))
-        relog = "yes" if any("relog()" in sources[c] for c in classes) else "no"
+        if any("relog()" in sources[c] for c in classes):
+            relog = "yes"
+        elif auto_relog is not None and classes and not excluded(const, pkg):
+            # PlaythroughRunner auto-relogs after every state change (world, 2026-11-29).
+            relog = "yes"
+        else:
+            relog = "no"
         tr = "n/a" if transcript is None else str(t_err.get(pkg, 0))
         qc = "n/a" if static is None else str(q_err.get(pkg, 0))
         done = play == "pass" and relog == "yes" and tr == "0" and qc == "0"
