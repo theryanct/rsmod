@@ -50,6 +50,8 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             if (!onOpHeldLabel(objTypes, type, "Rub") { rub(item, family) }) {
                 logger.warn { "Teleport jewellery: ${item.sym} has no free Rub op." }
             }
+            // The slayer ring's inventory "Teleport" opens the same menu (Wiki: Rub and Teleport).
+            if (family.name == SLAYER) onOpHeldLabel(objTypes, type, "Teleport") { rub(item, family) }
             bindWornOps(item, family)
         }
     }
@@ -59,13 +61,22 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         var bound = 0
         for ((index, param) in WEAR_OPS.withIndex()) {
             val label = unpacked.paramOrNull(param) ?: continue
-            val dest = family.dests.firstOrNull { it.matches(label) } ?: continue
+            val dest = family.dests.firstOrNull { it.matches(label) }
+            // A worn "Teleport"/"Rub" op without a destination in its label (the slayer ring)
+            // opens the same destination menu as Rub.
+            val menu = dest == null && MENU_LABELS.any { label.equals(it, ignoreCase = true) }
+            if (dest == null && !menu) continue
             val op = index + 2
             // Label-scan binder: never take an op another script already owns (a second handler
             // for one op id crash-loops the boot).
             if (eventBus.contains(WORN_EVENTS.getValue(op), item.obj.id)) continue
             bound++
-            val action: suspend ProtectedAccess.() -> Unit = { teleport(item, dest, worn = true) }
+            val action: suspend ProtectedAccess.() -> Unit =
+                if (dest != null) {
+                    { teleport(item, dest, worn = true) }
+                } else {
+                    { rub(item, family, worn = true) }
+                }
             when (op) {
                 2 -> onOpWorn2(item.obj) { action() }
                 3 -> onOpWorn3(item.obj) { action() }
@@ -82,7 +93,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         }
     }
 
-    private suspend fun ProtectedAccess.rub(item: JewelleryItem, family: JewelleryFamily) {
+    private suspend fun ProtectedAccess.rub(item: JewelleryItem, family: JewelleryFamily, worn: Boolean = false) {
         if (item.charges == 0) {
             mes("The ${item.name.lowercase()} has no charges left.") // Authored (not Wiki).
             return
@@ -98,11 +109,11 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
             JewelleryData.masters.mapTo(masters) { it.label to it }
             if (masters.size < MENU_PAGE) masters += "Nothing." to null
             val master = pick(masters, "Which Slayer master?") as? JewelleryDest ?: return
-            teleport(item, master, worn = false)
+            teleport(item, master, worn)
             return
         }
         val dest = picked as? JewelleryDest ?: return
-        teleport(item, dest, worn = false)
+        teleport(item, dest, worn)
     }
 
     /** A chatbox menu over any number of options: 4 per page plus "More..." past 5. */
@@ -181,6 +192,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
     private companion object {
         val logger = InlineLogger()
         const val SLAYER = "slayer_ring"
+        private val MENU_LABELS = listOf("Teleport", "Rub")
         const val SLAYER_MASTERS_LABEL = "Slayer masters"
         const val MORE = "More..."
         val MORE_MARKER = Any()
