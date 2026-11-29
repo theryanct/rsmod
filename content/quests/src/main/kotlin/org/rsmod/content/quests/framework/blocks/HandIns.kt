@@ -1,0 +1,103 @@
+package org.rsmod.content.quests.framework.blocks
+
+import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.NpcUEvents
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.type.varp.VarpType
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * QUEST BLOCK 4: hand-ins (Ryan 2026-11-29 building blocks; reviewed by world).
+ *
+ * Bug class: a Talk-to conversation takes an item, but using the item on the npc said "Nothing
+ * interesting happens" (Thurgo, the Squire, Lawgof, and 72 of ui's hand-ins). OSRS players do both.
+ *
+ * - [useOnTalk]: using any of the hand-in items on the npc runs the SAME handler as the quest's
+ *   Talk-to for that npc, so the stage logic, the transcript section, and commitOnClose all live in
+ *   one place. HandIns does NOT own the npc's QuestTalk `wants`. The quest's talk handler decides
+ *   per stage (including "have you got X yet?" without the item), as the shared-npc menu rule wants.
+ * - [useOnLoc]: the same for locs (an item used on an altar, a machine, a chest).
+ * - [handInUpTo]: partial or multi-trip hand-ins (PiP's 50 essence in two trips, R&B bones, toads).
+ *   Takes what the player carries up to what's still owed, and adds it to a progress var.
+ *
+ * Bind at script startup. Pairs another script already bound are skipped, never doubled (two
+ * handlers for one op id crash the boot). tools/quest-check/handin_use_on.py counts these calls
+ * as Use-on coverage.
+ */
+public object HandIns {
+    /** Use-item-on-[npc] for each of [objs] runs [talk], the quest's own Talk-to handler. */
+    public fun ScriptContext.useOnTalk(
+        npc: NpcType,
+        objs: Iterable<ObjType>,
+        talk: suspend ProtectedAccess.(Npc) -> Unit,
+    ) {
+        for (obj in objs) {
+            val key = EventBus.composeLongKey(npc.id, obj.id)
+            if (eventBus.isClaimed(NpcUEvents.Op::class.java, key)) continue
+            onOpNpcU(npc, obj) { talk(it.npc) }
+        }
+    }
+
+    public fun ScriptContext.useOnTalk(
+        npc: NpcType,
+        vararg objs: ObjType,
+        talk: suspend ProtectedAccess.(Npc) -> Unit,
+    ): Unit = useOnTalk(npc, objs.asIterable(), talk)
+
+    /** Use-item-on-[loc] for each of [objs] runs [action] (usually the loc's own op handler). */
+    public fun ScriptContext.useOnLoc(
+        loc: LocType,
+        objs: Iterable<ObjType>,
+        action: suspend ProtectedAccess.(BoundLocInfo, ObjType) -> Unit,
+    ) {
+        for (obj in objs) {
+            val key = EventBus.composeLongKey(loc.id, obj.id)
+            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
+            onOpLocU(loc, obj) { action(it.loc, obj) }
+        }
+    }
+
+    /**
+     * Hands in up to the [total] still owed of [obj]: owed = [total] - progress. Removes what's
+     * carried (at most owed), adds it to [progress], and returns the number taken (0 if none was
+     * carried or nothing is owed). Item removal and progress change together, so call it from the
+     * commit of a commitOnClose (or after the dialogue) and never before the reply that says so.
+     */
+    public fun ProtectedAccess.handInUpTo(obj: ObjType, progress: VarBitType, total: Int): Int {
+        val owed = (total - player.vars[progress]).coerceAtLeast(0)
+        val taken = take(obj, owed)
+        if (taken > 0) VarPlayerIntMapSetter.set(player, progress, player.vars[progress] + taken)
+        return taken
+    }
+
+    public fun ProtectedAccess.handInUpTo(obj: ObjType, progress: VarpType, total: Int): Int {
+        val owed = (total - player.vars[progress]).coerceAtLeast(0)
+        val taken = take(obj, owed)
+        if (taken > 0) VarPlayerIntMapSetter.set(player, progress, player.vars[progress] + taken)
+        return taken
+    }
+
+    /** How many of [total] are still owed on [progress]. */
+    public fun ProtectedAccess.owed(progress: VarBitType, total: Int): Int =
+        (total - player.vars[progress]).coerceAtLeast(0)
+
+    public fun ProtectedAccess.owed(progress: VarpType, total: Int): Int =
+        (total - player.vars[progress]).coerceAtLeast(0)
+
+    private fun ProtectedAccess.take(obj: ObjType, owed: Int): Int {
+        if (owed <= 0) return 0
+        val count = minOf(invTotal(inv, obj), owed)
+        if (count <= 0) return 0
+        return if (invDel(inv, obj, count).success) count else 0
+    }
+}

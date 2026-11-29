@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -143,6 +144,8 @@ constructor(
                 register(npcTypes, mage, WANTED, wants = { stage == BRIEFED }) { talkMage(it) }
             }
         }
+        // QUEST BLOCK 4: using the ale or Solus' hat on Sir Amik runs his Talk-to hand-in.
+        with(HandIns) { useOnTalk(WantedNpcs.amik, WantedObjs.ale, WantedObjs.hat) { talkAmik(it) } }
         onHeldOpLabel(objTypes, WantedObjs.orb, "Scan") { scan() }
         onHeldOpLabel(objTypes, WantedObjs.orb, "Contact") { contact() }
         onHeldOpLabel(objTypes, WantedObjs.orb, "Playback") { playback() }

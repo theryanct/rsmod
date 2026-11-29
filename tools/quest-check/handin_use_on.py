@@ -328,6 +328,25 @@ def main():
             else:
                 unresolved.append(f"{os.path.relpath(p, ROOT)}:{line_of(t, m.start())} onOpNpcU({', '.join(args)})")
 
+    # QUEST BLOCK 4: HandIns.useOnTalk(NPC, OBJ, OBJ.. | listOf(..)) { talk } covers each pair.
+    # (Its own onOpNpcU is a framework wrapper whose call sites live in other files.)
+    for p in content_files:
+        t = texts[p]
+        for m in re.finditer(r"\buseOnTalk\(", t):
+            if re.search(r"fun\s+(?:ScriptContext\.)?$", t[max(0, m.start() - 30) : m.start()]):
+                continue
+            args, _, _ = call_at(t, m.end() - 1)
+            if len(args) < 2:
+                continue
+            objs = []
+            for a in args[1:]:
+                a = a.strip()
+                lm = re.match(r"listOf\((.*)\)$", a, re.S)
+                objs += [x.strip() for x in lm.group(1).split(",")] if lm else [a]
+            for o in objs:
+                if o and not o.startswith("{"):
+                    add_binding(p, t, m.start(), args[0], o)
+
     # --- Quest packages: talk handlers and their hand-ins.
     owners = {}
     op = os.path.join(TOOLS, "quest_owners.tsv")
