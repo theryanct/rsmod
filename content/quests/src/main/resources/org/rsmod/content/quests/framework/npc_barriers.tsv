@@ -1,0 +1,27 @@
+# Npcs interacted with across a barrier (NpcBarriers -> NpcBarrierRules): every op (not Attack)
+# runs its op handler from <range> tiles with line of sight. Built from NpcReachSweepTest's
+# SEE-NOT-REACH rows; the sweep prints the line to add for an npc that lacks one.
+# npc<TAB>range<TAB>reason
+poh_sawmill_opp	2	behind the sawmill hut counter (Varrock Lumber Yard, Woodcutting Guild): Talk-to, Buy-plank, Trade
+bim_burntof_temple_outside	2	Below Ice Mountain: boxed in outside the temple
+wormbrain	2	Dragon Slayer: Port Sarim jail cell
+grandtree_charlie_multi	2	The Grand Tree: caged at the top of the tree
+grandtree_charlie	2	The Grand Tree: caged at the top of the tree (visible child)
+kent	2	Sea Slug: island tile with no walkable neighbour
+seaslug	2	Sea Slug: platform sea slug (Take)
+tog_light_creature	10	Tears of Guthix: floats over the chasm (Attract; its ap keeps priority)
+tracker2	2	Tree Gnome Village: jailed behind the cell bars
+cave_slave1	2	Underground Pass: caged behind railing
+cave_slave2	2	Underground Pass: caged behind railing
+cave_slave3	2	Underground Pass: caged behind railing
+cave_slave4	2	Underground Pass: caged behind railing
+cave_slave5	2	Underground Pass: caged behind railing
+cave_slave6	2	Underground Pass: caged behind railing
+cave_slave7	2	Underground Pass: caged behind railing
+hudon_waterfall_quest	2	Waterfall Quest: island tile with no walkable neighbour
+priestperiltrappedmonk	2	Priest in Peril: Drezel in his cell (gate shut until the iron key)
+priestperiltrappedmonk_vis	2	Priest in Peril: Drezel in his cell (visible child)
+boardgames_barmaid	2	Burthorpe Games Room bar: behind the counter (Trade/Talk-to)
+kourend_entrance_bartender	2	Kourend entrance bar: behind the counter
+siegfried_erkle	2	Legends' Guild shop: behind the counter
+slayer_master_7	2	Krystilia (Edgeville): seen across a barrier

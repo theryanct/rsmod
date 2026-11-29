@@ -4,9 +4,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isNpcOpBound
-import org.rsmod.api.script.onApNpc1
-import org.rsmod.api.script.onApNpc2
-import org.rsmod.api.script.onApNpc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -24,7 +21,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Sawmill operator (Wiki "Sawmill operator" / "Sawmill"): Buy-plank turns logs into planks for a
  * fee per plank (plank 100, oak 250, teak 500, mahogany 1,500 coins). Unnoted logs only. Spawned
  * at the Varrock Lumber Yard and the Woodcutting Guild by [SawmillNpcSpawns]. Talk-to offers the
- * same. Not yet: the Construction supplies shop (Trade), sailing-wood planks, Plank Make.
+ * same; Trade opens the Construction supplies shop (generic-shops `shops.tsv`). He stands behind
+ * the hut counter, so every op runs across it (quests framework NpcBarriers,
+ * `npc_barriers.tsv`). Not yet: sailing-wood planks, Plank Make.
  */
 class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private class Plank(val log: ObjType, val plank: ObjType, val fee: Int, val name: String)
@@ -57,12 +56,8 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
             3 -> onOpNpc3(npc) { action(it.npc) }
         }
         // He stands behind the hut counter (blockwalk, not blockrange): no tile reaches him by
-        // walking, so the op runs from range with line of sight, as OSRS does (Ryan, live).
-        when (op) {
-            1 -> onApNpc1(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
-            2 -> onApNpc2(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
-            3 -> onApNpc3(npc) { if (isWithinApRange(it.npc, OVER_COUNTER)) action(it.npc) }
-        }
+        // walking, so every op runs from range with line of sight, as OSRS does (Ryan, live):
+        // npc_barriers.tsv, not an ap per op.
     }
 
     private suspend fun ProtectedAccess.talkTo(npc: Npc) {
@@ -152,6 +147,3 @@ object SawmillNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<Sawmill>("sawmill_npcs.toml")
     }
 }
-
-/** Across the sawmill hut counter, checked with line of sight. */
-private const val OVER_COUNTER = 2

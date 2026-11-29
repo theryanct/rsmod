@@ -3,11 +3,6 @@ package org.rsmod.content.quests.framework
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onApNpc1
-import org.rsmod.api.script.onApNpc2
-import org.rsmod.api.script.onApNpc3
-import org.rsmod.api.script.onApNpc4
-import org.rsmod.api.script.onApNpc5
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -170,37 +165,28 @@ public object QuestTalk {
         }
     }
 
-    private val apBound = HashSet<Int>()
-
     /**
-     * Also runs [npc]'s shared Talk-to from up to [range] tiles with line of sight (an ap trigger),
-     * for an npc talked to over a rail/counter or through bars that no tile reaches by walking
-     * (NpcReachSweepTest). Safe to call from several quests.
+     * Also runs [npc]'s shared Talk-to, and every other op of [npc], from up to [range] tiles with
+     * line of sight, for an npc talked to over a rail/counter or through bars that no tile reaches
+     * by walking (NpcReachSweepTest): flags it in [NpcBarriers] (engine-side, per npc). Safe to
+     * call from several quests.
      */
     public fun ScriptContext.overBarrier(npcTypes: NpcTypeList, npc: NpcType, range: Int = 2) {
         sameGame()
         bindOnce(npcTypes, npc)
-        if (!apBound.add(npc.id)) return
-        onNpcApLabel(npcTypes, npc, "Talk-to", range) { target -> dispatch(target, npc.id) }
+        NpcBarriers.across(npc, range)
     }
 
     /**
      * [overBarrier] for a world-spawned op-less multinpc [base] whose [vis] child carries Talk-to
-     * (op/ap events key on the spawned base): binds the base's ap at [vis]'s Talk-to slot and runs
-     * [vis]'s conversations from it (PiP's Drezel behind his cell bars, Ryan: REACH_REFUSED).
+     * (op events key on the spawned base): forwards the base's Talk-to to [vis]'s conversations
+     * ([forwardBase]) and flags both across the barrier (PiP's Drezel behind his cell bars, Ryan:
+     * REACH_REFUSED).
      */
     public fun ScriptContext.overBarrierBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType, range: Int = 2) {
         overBarrier(npcTypes, vis, range)
-        if (!apBound.add(base.id)) return
-        val action: suspend ProtectedAccess.(Npc) -> Unit = { target -> dispatch(target, vis.id) }
-        when (npcTypes[vis].op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) } + 1) {
-            1 -> onApNpc1(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            2 -> onApNpc2(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            3 -> onApNpc3(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            4 -> onApNpc4(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            5 -> onApNpc5(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            else -> error("QuestTalk: npc ${vis.id} has no Talk-to op to forward")
-        }
+        forwardBase(npcTypes, base, vis)
+        NpcBarriers.across(base, range)
     }
 
     private fun ScriptContext.bindOnce(npcTypes: NpcTypeList, npc: NpcType) {

@@ -352,7 +352,36 @@ constructor(
         )
 
     private fun Player.isWithinOpRange(interaction: InteractionNpc): Boolean =
-        boundValidator.touches(source = avatar, target = interaction.target.avatar)
+        boundValidator.touches(source = avatar, target = interaction.target.avatar) ||
+            isAcrossBarrier(interaction)
+
+    /**
+     * An op on an npc behind a counter/rail/bars ([org.rsmod.game.entity.npc.NpcBarrierRules])
+     * counts as in op range from its barrier range with line of sight (the ap range rules), so its
+     * normal op handler runs there and no "I can't reach that!" is sent. A bound ap trigger keeps
+     * priority within its own range.
+     */
+    private fun Player.isAcrossBarrier(interaction: InteractionNpc): Boolean {
+        if (interaction !is InteractionNpcOp) {
+            return false
+        }
+        val range = npcInteractions.barrierRange(this, interaction.target, interaction.op)
+        if (range <= 0) {
+            return false
+        }
+        if (interaction.hasApTrigger && isWithinApRange(interaction)) {
+            return false
+        }
+        if (boundValidator.collides(avatar, interaction.target.avatar)) {
+            return false
+        }
+        return isValidApRange(
+            target = interaction.target.coords,
+            width = interaction.target.size,
+            length = interaction.target.size,
+            distance = range,
+        )
+    }
 
     private fun Player.isWithinApRange(interaction: InteractionNpc): Boolean {
         val isUnderTarget = boundValidator.collides(avatar, interaction.target.avatar)
