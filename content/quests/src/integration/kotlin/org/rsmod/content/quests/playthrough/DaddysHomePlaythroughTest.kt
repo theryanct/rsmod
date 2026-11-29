@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.daddyshome.DaddysHome
 import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
+$imp
 
 /**
  * Daddy's Home, one step per OSRS Wiki Quick guide step. Marlo is the `con_contractor_varrock`
