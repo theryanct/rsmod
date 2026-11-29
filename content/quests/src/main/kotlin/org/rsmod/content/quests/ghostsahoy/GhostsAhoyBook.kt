@@ -320,7 +320,14 @@ constructor(
         }
         val dest = if (toIsland) ISLAND_LANDING else DOCK_LANDING
         if (progress() and UNLIMITED != 0) {
-            startDialogue(npc) { chatNpc(happy, "All aboard, then!") }
+            startDialogue(npc) {
+                if (toIsland) {
+                    // authored: unlimited-pass boarding line (not on the Wiki)
+                    chatNpc(happy, "All aboard, then!")
+                } else {
+                    chatNpc(happy, "Yes, climb in.")
+                }
+            }
             sailTo(
                 dest,
                 fare = 0,
@@ -332,7 +339,17 @@ constructor(
         val tokens = invTotal(inv, GaObjs.ecto_token)
         val where = if (toIsland) "Dragontooth Island" else "Port Phasmatys"
         startDialogue(npc) {
-            chatNpc(neutral, "Would you like to visit $where? It's 25 ecto-tokens a trip.")
+            if (toIsland) {
+                chatNpc(
+                    neutral,
+                    "Would you like to visit Dragontooth Island? It is a most pleasant island in " +
+                        "the sea between Morytania and the lands of the east. It'll cost you 25 " +
+                        "ectotokens for the return trip.",
+                )
+            } else {
+                // authored: the Wiki has no paid prompt for the return leg
+                chatNpc(neutral, "Would you like to visit $where? It's 25 ecto-tokens a trip.")
+            }
         }
         val choice =
                 choice3(

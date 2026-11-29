@@ -1,0 +1,14 @@
+# Generated from the OSRS Wiki page "Transcript:Checkal" by tools/quests/transcript_to_dialogue.py
+0	section	Before starting Below Ice Mountain
+1	box	Checkal stares at you intensely.
+1	line	Checkal	You best not be here to start any trouble [sir/miss].
+1	line	Player	Wouldn't dream of it.
+1	action	end
+0	section	After completing Below Ice Mountain
+1	line	Checkal	{player}, I am so glad to see you are safe.
+1	line	Player	Hello, Checkal. Why didn't you tell me about Willow?
+1	line	Player	I thought we were friends...
+1	line	Checkal	I am sorry {player}. I do respect you and your love for the muscle. But sadly I needed the money. These muscles don't pay the bills on their own.
+1	line	Player	Oh, I understand...
+1	line	Checkal	Please do not let this incident divert you from your path of becoming a strongman! I truly believe in you.
+1	action	end
