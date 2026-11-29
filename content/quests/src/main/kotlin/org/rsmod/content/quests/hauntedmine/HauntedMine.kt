@@ -50,6 +50,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -436,7 +437,14 @@ constructor(
             // Authored (not Wiki): a menu beside the interface's own Start button.
             start = choice2("Look at the points settings.", 0, "Press Start.", 1) == 1
         }
-        if (start) startCart() else ifOpenMainModal(HmInterfaces.controls)
+        if (start) {
+            startCart()
+        } else {
+            ifOpenMainModal(HmInterfaces.controls)
+            // The interface has no static events on Start: without this the client's click
+            // is dropped server-side (If3ButtonHandler button-disabled), as in Animal Magnetism.
+            ifSetEvents(HmComponents.start, -1..-1, IfEvent.Op1)
+        }
     }
 
     private fun ProtectedAccess.solved(): Boolean = wrongPoints() == 0
