@@ -31,3 +31,22 @@ garlicpipe	2638,3446,0	Fishing Contest: garlic used from an adjacent tile via an
 upass_mud	2546,2862,0	Underground Pass: spade used from an adjacent tile via an ap trigger (onApLocT + isWithinApRange); 2545,2863 reaches
 olaf_windswept_tree	3782,3736,0	Olaf's Quest: instanced copy; the quest's tree is 2748,3734 (reaches)
 witchgrill	2920,9685,0	Black Knights' Fortress: decorative grill in a dungeon; the quest's grill is 3026,3507 (reaches)
+avium_tree_1	1340,2971,0	PENDING skilling (crabquest): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+enakh_leaflessbush	1510,2990,0	PENDING skilling (crabquest): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+enakh_leaflessbush	1524,2982,0	PENDING skilling (crabquest): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+groundcover_plant4_withered	3723,8584,0	PENDING skilling (crabquest): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+palm_update01	3210,2389,0	PENDING skilling (crabquest): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+glowing_mushroom2	2781,4492,0	PENDING ui (hauntedmine): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+mdaughter_sulphar_gas	2766,3696,0	PENDING skilling (mountaindaughter): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+rd_large_crates	2477,4943,0	PENDING ui (recruitmentdrive): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+deal_stagnant	2133,5163,0	PENDING skilling (rumdeal): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+deal_stagnant	2133,5164,0	PENDING skilling (rumdeal): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+zq_rashrocks	2930,9515,0	PENDING skilling (shilovillage): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks1	3215,9498,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks1	3216,9490,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks2	3216,9492,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks2	3217,9491,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks3	3225,9490,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+tog_blue_stone_rocks3	3234,9497,2	PENDING skilling (tearsofguthix): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+punishrocks	3284,9428,0	PENDING skilling (touristtrap): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
+punishrocks	3286,9428,0	PENDING skilling (touristtrap): see-not-reach from the 2026-11-30 sweep; owner to add an ap path or confirm decorative
