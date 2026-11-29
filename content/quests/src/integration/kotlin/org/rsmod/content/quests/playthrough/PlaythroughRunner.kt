@@ -151,9 +151,9 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     val realCollision = realCollision()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
-    fun play(extra: List<KClass<out PluginScript>>) {
+    fun play(extra: List<KClass<out PluginScript>>, child: com.google.inject.AbstractModule?) {
         val scripts = (playthrough.scripts + INV_U_BRIDGES + extra).toSet().toTypedArray()
-        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+        runInjectedGameTest(PlaythroughDeps::class, child, *scripts) { deps ->
             PlaythroughMode.strictScopeBuilt = true
             PlaythroughTypes.varBits = deps.varBitTypes
             PlaythroughTypes.varps = deps.varpTypes
@@ -166,7 +166,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         }
     }
     if (!PlaythroughMode.strict) {
-        play(emptyList())
+        play(emptyList(), null)
         return
     }
     // Strict: every script the live server loads. If that set can't build a test world (a
@@ -174,8 +174,8 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     // set, so the quest is still reported.
     PlaythroughMode.strictScopeBuilt = false
     try {
-        play(strictLocScripts(all = true))
-        PlaythroughMode.strictScope = "all ${StrictScripts.all.size} live scripts"
+        play(strictLocScripts(all = true), StrictScripts.childModule(all = true))
+        PlaythroughMode.strictScope = "all ${StrictScripts.all.size} live scripts + ${StrictScripts.modules.size} modules"
     } catch (e: Throwable) {
         if (PlaythroughMode.strictScopeBuilt) throw e
         resetQuestTalk()
@@ -183,9 +183,13 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         val why = (e.message ?: e.toString()).lineSequence().first().take(300)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
         println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
-        play(strictLocScripts(all = false))
+        play(strictLocScripts(all = false), StrictScripts.childModule(all = false))
     }
 }
+
+/** Strict mode's child module for wrappers that build their own scope (else null). */
+internal fun strictChildModule(): com.google.inject.AbstractModule? =
+    if (PlaythroughMode.strict) StrictScripts.childModule(all = true) else null
 
 /**
  * Executes the steps of a [Playthrough] against a [GameTestScope]:
