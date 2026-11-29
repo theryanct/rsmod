@@ -70,10 +70,11 @@ class DepthsOfDespairPlaythroughTest {
                 expectState(10)
                 expectVarbit("hosidiusquest_artur_vis", 1)
                 // 11: back to Lord Kandur. Interruption: closed part-way through the hand-in.
+                // The Accord changed hands at the "has the accord" branch: the close still completes.
                 talkAndClose("hosidiusquest_lord", closeAfter = 5)
-                talk("hosidiusquest_lord", options = listOf("Goodbye."))
                 expectComplete()
                 expectNotCarrying("hosidiusquest_accord")
+                talk("hosidiusquest_lord", options = listOf("Goodbye."))
                 expectCarrying("veos_memoirs_hos_page")
                 expectCarrying("coins", 4000)
             }
