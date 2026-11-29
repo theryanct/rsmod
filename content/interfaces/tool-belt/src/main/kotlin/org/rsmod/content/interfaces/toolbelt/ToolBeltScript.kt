@@ -17,6 +17,9 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -89,20 +92,54 @@ constructor(
         }
 
         onIfOpen(interfaces.tool_belt_side) { player.drawTab() }
-        onIfOverlayButton(comps.tab_items) {
-            val beltSlot = player.tabSlots().getOrNull(comsub) ?: return@onIfOverlayButton
-            when (op) {
-                IfButtonOp.Op10 -> {
-                    val obj = player.beltOrNull()?.get(beltSlot) ?: return@onIfOverlayButton
-                    player.mes(objTypes[obj].desc)
-                }
-                IfButtonOp.Op1 ->
-                    protectedAccess.launch(player, busyText = "You're busy right now.") {
-                        withdraw(beltSlot, quiet = false)
-                    }
-                else -> Unit
+        onIfOverlayButton(comps.tab_items) { player.clickTab(comsub, op) }
+
+        // Ryan: the tab only listed the belt. Every belt-able tool (bar axes / pickaxes, whose
+        // objs other editors own) gets an inventory "Belt" op (ToolBeltOpEdits).
+        for ((obj, ops) in ToolBeltOpObjs.ops) {
+            when (ops.indexOf(BELT_OP) + 1) {
+                3 -> onOpHeld3(obj) { beltFromInv(it.slot) }
+                4 -> onOpHeld4(obj) { beltFromInv(it.slot) }
+                5 -> onOpHeld5(obj) { beltFromInv(it.slot) }
             }
         }
+    }
+
+    private fun ProtectedAccess.beltFromInv(slot: Int) {
+        // Withdraw-side window may be open: it redraws from the belt on the next sendBelt.
+        deposit(slot, quiet = false)
+    }
+
+    /**
+     * The side tab: slot 0 is the belt's controls (the toolkit icon: Fill / Empty), then the
+     * belted tools (Withdraw / Remove). Tools in the inventory go on with their "Belt" op or Fill.
+     */
+    private fun Player.clickTab(comsub: Int, op: IfButtonOp) {
+        if (comsub == CONTROL_SLOT) {
+            when (op) {
+                IfButtonOp.Op1,
+                IfButtonOp.Op2 -> launchTab { fill() }
+                IfButtonOp.Op3 -> launchTab { empty() }
+                IfButtonOp.Op10 -> mes("Your tool belt. Fill puts every tool in your inventory on it.")
+                else -> Unit
+            }
+            return
+        }
+        val beltSlot = tabSlots().getOrNull(comsub - 1) ?: return
+        when (op) {
+            IfButtonOp.Op10 -> {
+                val obj = beltOrNull()?.get(beltSlot) ?: return
+                mes(objTypes[obj].desc)
+            }
+            IfButtonOp.Op1,
+            IfButtonOp.Op2 -> launchTab { withdraw(beltSlot, quiet = false) }
+            IfButtonOp.Op3 -> launchTab { empty() }
+            else -> Unit
+        }
+    }
+
+    private fun Player.launchTab(block: suspend ProtectedAccess.() -> Unit) {
+        protectedAccess.launch(this, busyText = "You're busy right now.", block = block)
     }
 
     /** Read-only: `null` until something is belted (opening the window creates it). */
@@ -111,7 +148,7 @@ constructor(
     /** The belt slots shown in the tab, in tab order (non-empty slots, packed to the front). */
     private fun Player.tabSlots(): List<Int> {
         val belt = beltOrNull() ?: return emptyList()
-        return belt.indices.filter { belt[it] != null }.take(TAB_SLOTS)
+        return belt.indices.filter { belt[it] != null }.take(TAB_SLOTS - 1)
     }
 
     private fun Player.drawTab() {
@@ -123,15 +160,25 @@ constructor(
             objRowCount = 4,
             objColCount = 7,
             op1 = "Withdraw<col=ff9040>",
+            op2 = "Fill belt<col=ff9040>",
+            op3 = "Empty belt<col=ff9040>",
         )
-        ifSetEvents(ToolBeltComponents.tab_items, 0 until TAB_SLOTS, IfEvent.Op1, IfEvent.Op10)
+        ifSetEvents(
+            ToolBeltComponents.tab_items,
+            0 until TAB_SLOTS,
+            IfEvent.Op1,
+            IfEvent.Op2,
+            IfEvent.Op3,
+            IfEvent.Op10,
+        )
     }
 
     private fun Player.tabDisplay(): Inventory {
         val display = Inventory.create(invTypes[ToolBeltInvs.tab_display])
+        display[CONTROL_SLOT] = InvObj(ToolBeltObjs.controls)
         val belt = beltOrNull() ?: return display
         for ((i, slot) in tabSlots().withIndex()) {
-            display[i] = belt[slot]
+            display[i + 1] = belt[slot]
         }
         return display
     }
@@ -282,5 +329,8 @@ constructor(
 
         /** The side tab's grid: 4 x 7, like the inventory. */
         private const val TAB_SLOTS = 28
+        /** Tab slot 0: the belt's own Fill / Empty controls. */
+        private const val CONTROL_SLOT = 0
+        private const val BELT_OP = "Belt"
     }
 }
