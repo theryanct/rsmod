@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.quiver
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.torso
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
@@ -31,6 +32,23 @@ class HeldEquipOpTest {
             assertEquals(Wearpos.RightHand, result.equipWearpos)
             assertEquals(emptyList<Wearpos>(), result.unequipWearpos)
             assertEquals(InvObj(objs.rune_axe), righthand)
+        }
+    }
+
+    @Test
+    fun GameTestState.`goblin mail in any colour cannot be worn`() = runBasicGameTest {
+        withPlayerInit {
+            setMaxLevels(this)
+            val operations = HeldEquipOp(cacheTypes.objs, EventBus())
+            for (name in listOf("goblin_armour", "goblin_armour_orange", "goblin_armour_white")) {
+                val type = cacheTypes.objs.values.first { it.internalName == name }
+                inv[4] = InvObj(type)
+                val result = operations.equip(this, invSlot = 4, inventory = inv)
+                assertInstanceOf<HeldEquipResult.Fail.Unwearable>(result)
+                assertEquals(listOf("That armour is too small for a human."), result.messages)
+                assertNull(torso)
+                assertEquals(InvObj(type), inv[4])
+            }
         }
     }
 
