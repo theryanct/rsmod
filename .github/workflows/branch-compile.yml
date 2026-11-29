@@ -52,3 +52,10 @@ jobs:
 
       - name: Compile all modules
         run: ./gradlew compileKotlin compileJava --continue --console=plain -Pkotlin.daemon.jvmargs=-Xmx2g
+
+      # The quest playthrough runner lives in content/quests/src/integration (otherwise nightly-only).
+      - name: Compile quest integration sources
+        run: |
+          if [ -d content/quests/src/integration ]; then
+            ./gradlew :content:quests:compileIntegrationKotlin --console=plain -Pkotlin.daemon.jvmargs=-Xmx2g
+          else echo "no content/quests/src/integration yet"; fi

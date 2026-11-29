@@ -144,13 +144,13 @@ constructor(
         // The Lady Lumbridge
         onLocOpLabel(locTypes, Ds1Locs.gangplank_on, "Cross") { board() }
         onLocOpLabel(locTypes, Ds1Locs.gangplank_off, "Cross") { telejump(PORT_SARIM_DOCK) }
-        onLocOpLabel(locTypes, Ds1Locs.deck_ladder, "Climb-down") { telejump(HULL) }
+        onLocOpLabel(locTypes, Ds1Locs.deck_ladder, "Climb-down") { telejumpNear(HULL) }
         onLocOpLabel(locTypes, Ds1Locs.hull_ladder, "Climb-up") { telejump(DECK) }
         onLocOpLabel(locTypes, Ds1Locs.ship_hole, "Repair") { repairHole() }
 
         // Crandor
         onLocOpLabel(locTypes, Ds1Locs.volcano_hole, "Enter") { telejump(LAIR_ROPE) }
-        onLocOpLabel(locTypes, Ds1Locs.lair_rope, "Climb") { telejump(VOLCANO_TOP) }
+        onLocOpLabel(locTypes, Ds1Locs.lair_rope, "Climb") { telejumpNear(VOLCANO_TOP) }
         for (wall in Ds1Locs.lair_walls) {
             onLocOpLabel(locTypes, wall, "Climb-over") { passThroughWall(it) }
         }

@@ -376,7 +376,7 @@ constructor(
     private suspend fun ProtectedAccess.arrest(npc: Npc) {
         runQuestSection(npc, dialogue, "Suspicions", speakers = speakers)
         setState(ARRESTED)
-        telejump(CELL)
+        telejumpNear(CELL)
         runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
         // The cell door has no ops in the cache: the King lets you out at the end of his apology.
         telejump(CELL_EXIT)
@@ -389,7 +389,7 @@ constructor(
             mes("I can't climb this.")
             return
         }
-        telejump(TOWER_TOP)
+        telejumpNear(TOWER_TOP)
     }
 
     private suspend fun ProtectedAccess.searchCupboard() {
