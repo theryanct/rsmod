@@ -151,6 +151,9 @@ def ratchet(rows, step):
         r = by_quest.get(q)
         if r is None:
             continue  # quest removed from QuestList; not a regression of its checks
+        # A focused/partial run that didn't run this quest's tests is not a regression.
+        if r[2] == "not-run":
+            continue
         if r[6] != "yes":
             regressed.append(f"{q}: playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")
     newly = sorted(r[0] for r in rows if r[6] == "yes" and r[0] not in locked)
