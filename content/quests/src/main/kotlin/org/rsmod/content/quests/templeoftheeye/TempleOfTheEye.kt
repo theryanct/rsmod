@@ -365,6 +365,8 @@ constructor(
 
     /** Sedridor or Persten in the basement: the incantation opens the portal (85, 90). */
     private suspend fun ProtectedAccess.gate(npc: Npc) {
+        // Saves from when PORTAL was 90 (its Enter child stayed hidden): talking here opens it.
+        if (state == LEGACY_PORTAL) setState(PORTAL)
         if (state == RIDDLE) setState(READY)
         if (state != READY) {
             runQuestSection(npc, dialogue, "Talking to Archmage Sedridor after entering the portal", speakers = speakers)
@@ -413,6 +415,7 @@ constructor(
         const val READY = 85
         /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
         const val PORTAL = 100
+        private const val LEGACY_PORTAL = 90
         const val COMPLETE = 130
 
         private const val ENERGY_VISIBLE = 1
