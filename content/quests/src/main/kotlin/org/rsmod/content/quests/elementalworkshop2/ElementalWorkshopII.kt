@@ -1,13 +1,14 @@
 package org.rsmod.content.quests.elementalworkshop2
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLocT
 import org.rsmod.api.script.onOpHeld1
-import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -104,8 +105,10 @@ constructor(
         // The piping sits behind the catwalk railing's gap (elem2_rail_open: blockwalk, but
         // blockrange=no): no tile passes the walk reach, so OSRS uses it across the rail. An ap
         // trigger (range + line of sight) does that; "I can't reach that!" otherwise (EW2 runner).
-        onApLocU(Ew2Locs.broken_piping, Ew2Objs.pipe) {
-            if (isWithinApRange(it.loc, OVER_RAIL_RANGE)) repairPiping()
+        // Scoped to these locs: a global item-on-loc ap bridge made every other use loop.
+        onApLocT(Ew2Locs.broken_piping, components.inv_items) {
+            if (!isWithinApRange(it.loc, OVER_RAIL_RANGE)) return@onApLocT
+            if (it.objType?.id == Ew2Objs.pipe.id) repairPiping() else mes("Nothing interesting happens.")
         }
         onLocOpLabel(locTypes, Ew2Locs.water_lever, "Pull") { pullWaterLever() }
         onLocOpLabel(locTypes, Ew2Locs.corkscrew, "Turn") { turnCorkscrew() }
@@ -115,9 +118,15 @@ constructor(
         for ((pin, varbit) in Ew2Locs.pins.zip(Ew2VarBits.cogs)) {
             for ((size, cog) in Ew2Objs.cogs.withIndex()) {
                 onOpLocU(pin, cog) { placeCog(varbit, size + 1) }
-                // Same for the fan pins on the wall across the walkway (the low pin's tile passes
-                // no walk reach).
-                onApLocU(pin, cog) { if (isWithinApRange(it.loc, OVER_RAIL_RANGE)) placeCog(varbit, size + 1) }
+            }
+        }
+        // Same for the fan pins on the wall across the walkway (the low pin's tile passes no walk
+        // reach).
+        for ((pin, varbit) in Ew2Locs.pins.zip(Ew2VarBits.cogs)) {
+            onApLocT(pin, components.inv_items) {
+                if (!isWithinApRange(it.loc, OVER_RAIL_RANGE)) return@onApLocT
+                val size = Ew2Objs.cogs.indexOfFirst { cog -> cog.id == it.objType?.id }
+                if (size >= 0) placeCog(varbit, size + 1) else mes("Nothing interesting happens.")
             }
         }
         for ((pin, cogs) in Ew2Locs.pinCogs.withIndex()) {
