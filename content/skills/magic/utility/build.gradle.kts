@@ -13,6 +13,7 @@ dependencies {
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.registry)
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.spellsRunes)
 }
