@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -94,7 +93,6 @@ class GertrudesCatPlaythroughTest {
      * have the same order (the sardine has to be made again; the kitten searched for again). Fix:
      * set the state before the dialogue, as OSRS advances on the use itself.
      */
-    @Disabled("BUG: Gertrude's Cat milk/sardine/kitten lost when Fluffs' dialogue is closed")
     @Test
     fun GameTestState.`gertrudes cat close fluffs dialogue at the milk`() =
         runPlaythrough(

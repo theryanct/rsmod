@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -42,7 +41,6 @@ class DoricsQuestPlaythroughTest {
      * re-talk can only be closed. OSRS: "Certainly, I'll be right back!" ends the chat. Fix: look
      * up the same-label branch across the quest's sections (it is in "Starting off").
      */
-    @Disabled("BUG: Doric's Quest empty-handed re-talk menu never ends")
     @Test
     fun GameTestState.`dorics quest talk again without the materials`() =
         runPlaythrough(
@@ -74,7 +72,6 @@ class DoricsQuestPlaythroughTest {
      * just ends after Doric's list. OSRS shows the menu. Fix: re-indent the transcript (options at
      * the select's depth) or have the runner run a Select's children as its menu.
      */
-    @Disabled("BUG: Doric's Quest 'Where can I find those?' menu after Yes. is never shown")
     @Test
     fun GameTestState.`dorics quest start menu`() =
         runPlaythrough(
@@ -100,7 +97,6 @@ class DoricsQuestPlaythroughTest {
      * the materials are gone, the state stays 10 and Doric asks for them again (stall: they must
      * be mined again). Fix: complete in the hook, or take the materials after the dialogue.
      */
-    @Disabled("BUG: Doric's Quest materials lost when the hand-in box is closed")
     @Test
     fun GameTestState.`dorics quest close the hand-in then talk again`() =
         runPlaythrough(

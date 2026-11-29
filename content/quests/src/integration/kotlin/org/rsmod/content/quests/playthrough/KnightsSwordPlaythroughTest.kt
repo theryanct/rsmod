@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -40,7 +39,6 @@ class KnightsSwordPlaythroughTest {
      * squire keeps saying "before making the sword" and Thurgo wants new materials (stall). Fix:
      * set state 6 in the hook.
      */
-    @Disabled("BUG: Knight's Sword stalls at state 5 if Thurgo's sword box is closed")
     @Test
     fun GameTestState.`knights sword close thurgos sword box then hand in`() =
         runPlaythrough(
@@ -63,7 +61,6 @@ class KnightsSwordPlaythroughTest {
      * (KnightsSword.kt:133). Closing the box loses the sword at state 6; Thurgo only says "thanks"
      * from then on (stall). Fix: complete in the hook.
      */
-    @Disabled("BUG: Knight's Sword sword lost if the squire's hand-in box is closed")
     @Test
     fun GameTestState.`knights sword close the squires hand-in then talk again`() =
         runPlaythrough(
