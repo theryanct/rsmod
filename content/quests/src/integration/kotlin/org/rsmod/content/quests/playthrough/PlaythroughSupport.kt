@@ -56,6 +56,9 @@ object PlaythroughNames {
 
     fun stat(name: String): Int = mapping.stats[name] ?: error("No stat sym named '$name'.")
 
+    fun component(name: String): Int =
+        mapping.components[name] ?: error("No component sym named '$name'.")
+
     fun varbit(name: String): Int =
         mapping.varbits[name] ?: error("No varbit sym named '$name'.")
 }
