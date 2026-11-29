@@ -185,7 +185,36 @@ constructor(
         title: String,
         hooks: QuestDialogueHooks = SimpleQuestHooks(),
     ) {
-        run(npc, dialogue.section(title).prepared(random, exclude = { it is Node.Cond && it.children.isEmpty() }), hooks)
+        val nodes = dialogue.section(title).prepared(random, exclude = { it is Node.Cond && it.children.isEmpty() })
+        run(npc, nodes, ContinuesBelow(hooks, nodes))
+    }
+
+    /**
+     * Wiki `Continues below at "<line>"` (Veldaban's "Yes." skips to the "No." branch's line):
+     * runs the rest of the section from the first line starting with that text.
+     */
+    private class ContinuesBelow(private val base: QuestDialogueHooks, private val root: List<Node>) :
+        QuestDialogueHooks by base {
+        override suspend fun Dialogue.onAction(tag: String) {
+            val text = CONTINUES.find(tag)?.groupValues?.get(1)?.trim()
+            val rest = text?.let { from(root, it) }
+            if (rest != null) {
+                QuestDialogueRunner(this@ContinuesBelow, FT_SPEAKERS).run(this, rest)
+                return
+            }
+            with(base) { onAction(tag) }
+        }
+
+        private fun from(nodes: List<Node>, text: String): List<Node>? {
+            val index = nodes.indexOfFirst { it is Node.Line && it.text.startsWith(text) }
+            if (index >= 0) return nodes.subList(index, nodes.size)
+            for (node in nodes) from(node.children, text)?.let { return it }
+            return null
+        }
+
+        companion object {
+            val CONTINUES = Regex("^Continues below at \"(.+?)\"?$", RegexOption.IGNORE_CASE)
+        }
     }
 
     private suspend fun ProtectedAccess.run(npc: Npc?, nodes: List<Node>, hooks: QuestDialogueHooks) {
