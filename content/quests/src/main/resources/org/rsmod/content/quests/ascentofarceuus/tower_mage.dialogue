@@ -1,0 +1,20 @@
+# Generated from the OSRS Wiki page "Transcript:Tower Mage" by tools/quests/transcript_to_dialogue.py
+0	section	Before The Ascent of Arceuus
+1	line	Tower Mage	The Tower of Magic is off limits. Lord Arceuus does not wish his experiments to be disturbed.
+1	action	end
+0	section	After The Ascent of Arceuus
+1	line	Tower Mage	You have been granted permission to enter the Tower of Magic. Move along.
+1	action	end
+0	section	Inside the tower
+1	option	Dialogue 1
+2	line	Tower Mage	I can't talk I'm afraid. I need to time this experiment.
+2	action	end
+1	option	Dialogue 2
+2	line	Tower Mage	Please be careful near the apparatus.
+2	action	end
+1	option	Dialogue 3
+2	line	Tower Mage	Hmmm... Maybe eye of newt will work...
+2	action	end
+1	option	Dialogue 4
+2	line	Tower Mage	It's going to be interesting to see the results of this test.
+2	action	end

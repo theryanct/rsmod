@@ -1,5 +1,6 @@
 # Quests that met the Definition of Done (tools/ci/quest_dod.py). RATCHET: CI fails if one regresses.
 # Grow-only: add quests the nightly report lists as newly done. Seeded from batch 93 (85 quests).
+ASCENT_OF_ARCEUUS
 A_RUFF_SITUATION
 BARBARIAN_TRAINING
 BARCRAWL

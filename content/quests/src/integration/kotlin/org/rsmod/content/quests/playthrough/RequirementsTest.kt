@@ -45,6 +45,14 @@ class RequirementsTest {
         check(BearYourSoulPlaythroughTest::class, "bear your soul aretha beside the altar")
 
     @Test
+    fun GameTestState.`ascent of arceuus`() =
+        check(
+            AscentOfArceuusPlaythroughTest::class,
+            "ascent of arceuus playthrough",
+            start = listOf(quest(CLIENT_OF_KOUREND), skill("hunter", 12)),
+        )
+
+    @Test
     fun GameTestState.`between a rock`() =
         check(
             BetweenARockPlaythroughTest::class,

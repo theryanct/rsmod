@@ -1,0 +1,58 @@
+# Generated from the OSRS Wiki page "Transcript:Asteros Arceuus" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After the Ascent of Arceuus
+1	line	Asteros Arceuus	You've done a great service to the people of Arceuus. Thank you.
+1	action	end
+0	section	After completing A Kingdom Divided
+0	section	First time
+1	line	Player	Hello Asteros. What brings you to the castle?
+1	line	Asteros Arceuus	The King's late father asked for an advisor from Arceuus. He was keen for us to have a more central role than we did under the Council.
+1	line	Player	I see. I'm sure the King is glad to have you here.
+1	line	Asteros Arceuus	He does seem willing to take on my advice, which is very welcoming. I hope he remains humble. It is a trait many leaders lack.
+1	line	Asteros Arceuus	Now, is there something else I can do for you? If you're interested, I can offer you the ability to respawn at Kourend Castle upon death.
+1	select	Select an Option
+1	option	Yes please.
+2	line	Player	Yes please.
+2	line	Asteros Arceuus	Very well. From now on, you will respawn at Kourend Castle.
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Asteros Arceuus	Let me know if you change your mind.
+2	action	end
+0	section	Subsequent times
+1	cond	If the player lost A Dark Disposition:
+2	line	Asteros Arceuus	Ah, I believe you are looking for this.
+2	action	
+2	line	Player	Oh... Thank you...
+2	action	continue
+1	line	Player	Hello Asteros.
+1	cond	If player's current respawn point is not Kourend Castle:
+2	line	Asteros Arceuus	Hello there. Would you like me to change your respawn point to Kourend Castle?
+2	action	continues
+1	cond	If player's current respawn point is Kourend Castle:
+2	line	Asteros Arceuus	Hello there. Would you like me to revert your respawn point to Lumbridge?
+2	action	continues
+1	select	Select an Option
+1	option	Yes please.
+2	line	Player	Yes please.
+2	cond	If the respawn point changes to Kourend Castle:
+3	line	Asteros Arceuus	Very well. From now on, you will respawn at Kourend Castle.
+3	action	end
+2	cond	If the respawn point changes to Lumbridge:
+3	line	Asteros Arceuus	Very well. From now on, you will respawn in Lumbridge.
+3	action	end
+1	option	What brings you to the castle?
+2	line	Player	What brings you to the castle?
+2	line	Asteros Arceuus	The King's late father asked for an advisor from Arceuus. He was keen for us to have a more central role than we did under the Council.
+2	line	Player	I see. I'm sure the King is glad to have you here.
+2	line	Asteros Arceuus	He does seem willing to take on my advice, which is very welcoming. I hope he remains humble. It is a trait many leaders lack.
+2	cond	If the player's current respawn point is not Kourend Castle:
+3	line	Asteros Arceuus	Now, is there something else I can do for you? If you're interested, I can change your respawn point to Kourend Castle.
+3	action	other
+2	cond	If the player's current respawn point is Kourend Castle:
+3	line	Asteros Arceuus	Now, is there something else I can do for you? If you want, I can revert your respawn point to Lumbridge.
+3	action	other
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Asteros Arceuus	Let me know if you change your mind.
+2	action	end
