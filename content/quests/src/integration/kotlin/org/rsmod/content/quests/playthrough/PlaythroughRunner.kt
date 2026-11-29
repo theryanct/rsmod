@@ -246,7 +246,7 @@ class PlaythroughRunner(
                     val f =
                         if (deps.collision.isZoneAllocated(x, z, c.level)) deps.collision[x, z, c.level]
                         else -1
-                    append(if (f < 0) "--------" else "%08x".format(f)).append(' ')
+                    append(if (f == -1 && !deps.collision.isZoneAllocated(x, z, c.level)) "UNALLOC" else "%08x".format(f.toLong() and 0xffffffffL)).append(' ')
                 }
                 append('/')
             }
