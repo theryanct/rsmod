@@ -20,6 +20,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -84,9 +85,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   sends you to the mayor (27), who tells where the nephew went; back to Ali Morrisane (28).
  *
  * Simplified: the knock-out is folded into the pickpocket (with the oak blackjack wielded, the third
- * villager's Pickpocket succeeds; no Lure/Knock-out ops, the spawned villagers are the plain
- * children); a failed pickpocket hits for 2 without the stun; the safe is six dial menus (the right
- * digit among four decoys; a wrong digit resets it); any glove counts; the camel always gives brown
+ * villager's Pickpocket succeeds; no Lure/Knock-out ops: the villagers, thugs and bandits spawn as
+ * their `_multi` bases and stay on the plain children until `feud_npc_multi` goes to 2 at completion);
+ * a failed pickpocket hits for 2 without the stun; the safe is six dial menus (the right digit among
+ * four decoys; a wrong digit resets it); any glove counts; the camel always gives brown
  * dung; snake charming succeeds 3 times in 4. The villager Pickpocket is claimed (OpInterceptor)
  * only on stages 8-10, otherwise skilling's thieving.tsv handles it. Lines marked "Authored (not
  * Wiki)" fill gaps (the kebab seller and the snake charmer have no transcript).
@@ -106,7 +108,10 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TheFeud::class.java, "the_feud") }
 
-    private val villagerIds by lazy { FeudNpcs.villagers.mapTo(HashSet()) { it.id } }
+    // The world spawns are the `feud_villager_multi_*` bases (npc.id is the base), so match those too.
+    private val villagerIds by lazy {
+        (FeudNpcs.villagers + FeudNpcs.villager_multis).mapTo(HashSet()) { it.id }
+    }
     private val toughGuys = HashMap<Int, Npc>()
     private val champions = HashMap<Int, Npc>()
 
@@ -137,6 +142,8 @@ constructor(
         bindTalk(FeudNpcs.urchin) { talkUrchin(it) }
         for (villager in FeudNpcs.villagers) bindTalk(villager) { talkVillager(it) }
         OpInterceptors.register(VillagerPickpocketClaim())
+        // Saves that finished the quest before `feud_npc_multi` was written.
+        onPlayerLogin { syncNpcMulti(player) }
 
         // Burglary.
         onOpHeldU(FeudObjs.fake_beard, FeudObjs.headpiece) { makeDisguise() }
@@ -293,7 +300,14 @@ constructor(
         if (!has(FeudObjs.oak_blackjack)) invAddOrDrop(objRepo, FeudObjs.oak_blackjack)
         player.setBossVis(menaphite = 0, bandit = 0)
         VarPlayerIntMapSetter.set(player, FeudVarBits.mayor_multi, 1)
+        VarPlayerIntMapSetter.set(player, FeudVarBits.npc_multi, NPC_MULTI_POSTQUEST)
         completeQuest(THE_FEUD)
+    }
+
+    private fun syncNpcMulti(player: Player) {
+        if (player.questState(THE_FEUD) < COMPLETE) return
+        if (player.vars[FeudVarBits.npc_multi] == NPC_MULTI_POSTQUEST) return
+        VarPlayerIntMapSetter.set(player, FeudVarBits.npc_multi, NPC_MULTI_POSTQUEST)
     }
 
     /* Drunken Ali */
@@ -1233,6 +1247,13 @@ constructor(
         private const val MAYOR = 27
         const val COMPLETE = 28
 
+        /**
+         * `feud_npc_multi` (main_feud_var bits 11-12) picks the Pollnivneach thug, bandit and villager
+         * children: 0 the plain ones (thugs can't be pickpocketed), 2 the post-quest ones (Pickpocket,
+         * Lure, Knock-Out). Set at completion; the in-quest 1 (villager Lure) is not used.
+         */
+        private const val NPC_MULTI_POSTQUEST = 2
+
         /* feud_progress bits */
         private const val THUG_ASKED = 1
         private const val BANDIT_ASKED = 1 shl 1
@@ -1327,6 +1348,9 @@ internal object FeudNpcs : NpcReferences() {
             find("feud_villager_3_2"),
             find("feud_villager_3_3"),
         )
+    /** The spawned villager bases (`feud_npc_multi` picks the child). */
+    val villager_multis =
+        listOf(find("feud_villager_multi_1"), find("feud_villager_multi_2"), find("feud_villager_multi_3"))
     val snakes = listOf(find("feud_desert_snake"), find("feud_desert_snake_outside"))
 }
 
@@ -1373,6 +1397,7 @@ internal object FeudVarBits : VarBitReferences() {
     val boss_vis = find("feud_boss_vis")
     val bandit_boss_vis = find("feud_bandit_boss_vis")
     val mayor_multi = find("feud_mayor_multivar")
+    val npc_multi = find("feud_npc_multi")
 }
 
 internal object FeudVarps : VarpReferences() {

@@ -74,7 +74,7 @@ internal object FarmingNpcs : NpcReferences() {
             "farming_gardener_bush_4",
             "farming_gardener_tree_1",
             "farming_gardener_tree_2",
-            "farming_gardener_tree_3",
+            "farming_gardener_tree_3_02",
             "farming_gardener_tree_4",
             "farming_gardener_tree_gnome",
             "fossil_squirrel_gardener1",

@@ -476,7 +476,8 @@ internal object DsAreaBuilds : AreaBuilder() {
 
 internal object DsNpcs : NpcReferences() {
     val aris = find("aris")
-    val prysins = listOf(find("sir_prysin"), find("sir_prysin_silverlight"))
+    // `sir_prysin_silverlight` (5084) is no multinpc child and never spawns: bind Sir Prysin only.
+    val prysins = listOf(find("sir_prysin"))
     val rovin = find("captain_rovin")
     val traiborn = find("traiborn")
     val delrith = find("delrith")
