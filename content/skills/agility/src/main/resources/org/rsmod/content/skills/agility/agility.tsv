@@ -185,3 +185,5 @@ shortcut	sophanem_agility_stone_river	79	5	human_steppingstonejump	4	3264,2817,0
 shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder	4	2545,3031,0	2548,3031,0	varp:itwatchtower>=13:Watchtower
 # Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
 shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2488,2898,0	2486,2898,0	varp:dragonquest>=10:Dragon Slayer I
+# Barbarian Outpost Agility Course entrance pipe (Wiki 35, boostable; Horror from the Deep reaches Gunnjorn through it): 1x2 at 2552,3559-3560.
+shortcut	agility_obstical_pipe_barbarian	35	0	agilty_shortcut_tunnel_walk	4	2552,3561,0	2552,3558,0
