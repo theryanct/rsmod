@@ -2,15 +2,28 @@
 # CI headless boot test: start the server from the installDist output and wait for
 # "Bound to ports" (success) or a startup exception / early exit (failure). Run from the repo root
 # after `./gradlew install` (cache + rsa) and `./gradlew :server:app:installDist`.
+# QUESTCHECK=1: also pass -Drsmod.questcheck=true and wait (QUESTCHECK_TIMEOUT, default 180 s) for the
+# checker's one-line summary "questcheck: E errors, W warns" (report-only; never fails the boot yet).
 set -u
 log=${1:-boot.log}
 timeout=${BOOT_TIMEOUT:-600}
 mkdir -p .data/logs .data/saves  # the -Xlog:gc file target must exist
+# Only when the checker exists in this tree (no 180 s wait before it lands).
+git grep -q "rsmod.questcheck" -- api content server 2>/dev/null || QUESTCHECK=0
+if [ "${QUESTCHECK:-0}" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.questcheck=true"; fi
 ./server/app/build/install/app/bin/app >"$log" 2>&1 &
 pid=$!
 for ((t = 0; t < timeout; t += 3)); do
   if grep -q 'Bound to ports' "$log"; then
     echo "BOOT OK after ${t}s: $(grep -oE 'Loaded [0-9]+ scripts' "$log" | head -1)"
+    if [ "${QUESTCHECK:-0}" = 1 ]; then
+      for ((q = 0; q < ${QUESTCHECK_TIMEOUT:-180}; q += 3)); do
+        grep -q 'questcheck:' "$log" && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 3
+      done
+      grep -m1 -oE 'questcheck: .*' "$log" || echo "questcheck: no summary line (checker not present or timed out)"
+    fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     exit 0
   fi

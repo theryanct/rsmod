@@ -43,8 +43,28 @@ jobs:
       - name: Build server install
         run: ./gradlew :server:app:installDist --console=plain
 
+      # QUEST CHECK static half (python over content/quests; no gradle, seconds). Skipped until present.
+      - name: Quest check (static)
+        run: |
+          if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "quest check not present yet"; fi
+
       - name: Headless boot test
+        env:
+          QUESTCHECK: '1'
         run: bash tools/ci/boot-test.sh boot.log
+
+      # Text reports only (source-derived refs + findings); never .data/cache or saves.
+      - name: Upload quest-check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quest-check-${{ github.sha }}
+          path: |
+            .data/quest-check/*.tsv
+            .data/quest-check/*.txt
+            .data/logs/quest-check.tsv
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Boot log excerpt (no cache data)
         if: failure()
