@@ -35,10 +35,6 @@ class ElementalWorkshopIIPlaythroughTest {
      * the reach check from none of its 6 walkable neighbours, while the high pin on the same tile
      * works. The close tests below stand in for those two repairs with their varbits.
      */
-    @Disabled(
-        "EW2 reach bug: the broken piping (1953,5168,3) and the low fan pin (1959,5157,2) reply " +
-            "\"I can't reach that!\" (ElementalWorkshopII.kt:102 / :110 never run)"
-    )
     @Test
     fun GameTestState.`elemental workshop ii playthrough`() =
         runPlaythrough(playthrough(ELEMENTAL_WORKSHOP_II, *SCRIPTS) { quest(close = null) })
