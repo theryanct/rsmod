@@ -211,6 +211,15 @@ for raw, rs in sorted(by_raw.items()):
         )
     )
 
+# Quest-only heat recipes the bucket can't resolve (raw and cooked share one display name):
+# Swan Song's fresh monkfish (Wiki "Fresh monkfish": level 62, 10 xp, fire or range 100/240,
+# Hosidius +5% 112/252; burns like monkfish).
+MANUAL_HEAT = [
+    ["heat", "swan_raw_monkfish", "swan_monkfish", "burnt_monkfish", 62, 10.0, 1, 100, 240,
+     "-", "-", "-", "-", 112, 252, "-"],
+]
+rows.extend("	".join(map(str, r)) for r in MANUAL_HEAT)
+
 # --- combine recipes ----------------------------------------------------------------------
 # Bread and pastry dough have no Cooking level on the Wiki, so the bucket omits them.
 extra = []

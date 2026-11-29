@@ -1,0 +1,12 @@
+# Generated from the OSRS Wiki page "Transcript:Wizard Frumscone" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Wizard Frumscone	Do you like my magic Zombies? Feel free to kill them, there's plenty more where these came from!
+1	cond	After the completion of Swan Song:
+2	line	Player	I spoke to the necromancer like you suggested...
+2	line	Wizard Frumscone	Please - let's not talk about it. Distentor and Zavistic would get very annoyed if they found I'd sent you to a necromancer.
+2	line	Player	Ok, fair enough.
+2	action	end
+1	action	end
+0	section	Attempting to unlock the gate nearby him
+1	line	Wizard Frumscone	You can't attack the Zombies in the room, my Zombies are for magic target practice only and should be attacked from the other side of the fence.
+1	action	end

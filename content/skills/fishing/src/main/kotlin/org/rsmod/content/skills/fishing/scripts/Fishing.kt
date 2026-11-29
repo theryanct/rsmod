@@ -19,6 +19,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.content.skills.fishing.FishingHooks
 import org.rsmod.content.skills.fishing.configs.BarbarianVarBits
 import org.rsmod.content.skills.fishing.configs.fishing_objs
 import org.rsmod.content.skills.fishing.configs.fishing_seqs
@@ -109,6 +110,13 @@ constructor(
     }
 
     private fun ProtectedAccess.fish(spot: Npc, op: Int, spotMethod: FishingMethod) {
+        // A quest-gated spot (FishingHooks), e.g. Piscatoris monkfish before Swan Song.
+        val gated = FishingHooks.blocked(player, spot.type.id)
+        if (gated != null) {
+            mes(gated)
+            resetAnim()
+            return
+        }
         val method = barehanded(spotMethod) ?: spotMethod
         if (!canFish(method)) {
             resetAnim()

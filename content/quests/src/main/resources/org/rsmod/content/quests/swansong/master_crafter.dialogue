@@ -1,0 +1,57 @@
+# Generated from the OSRS Wiki page "Transcript:Master Crafter" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Master Crafter	Hello, and welcome to the Crafting Guild. Accomplished crafters from all over the land come here to use our top notch workshops.
+1	select	Would you like to ask about a Skillcape of Crafting?
+1	option	Yes.
+2	line	Player	Hey, what is that cape you're wearing? I don't recognise it.
+2	line	Master Crafter	This? This is a Skillcape of Crafting. It is a symbol of my ability as master of the Crafting Guild and it provides unlimited teleports here.
+2	line	Master Crafter	If you should ever achieve level 99 Crafting come and talk to me and we'll see if we can sort you out with one.
+2	action	end
+1	option	No.
+2	action	end
+0	section	If the player has 99 Crafting
+1	line	Master Crafter	Hello, and welcome to the Crafting Guild. Accomplished crafters from all over the land come here to use our top notch workshops.
+1	option	Skillcape
+2	line	Player	Are you the person I need to talk to about buying a Skillcape of Crafting?
+2	line	Master Crafter	I certainly am, and I can see that you are definitely talented enough to own one! The cape has a built-in teleport back to us at the guild too!
+2	line	Master Crafter	Unfortunately, being such a prestigious item, they are appropriately expensive. I'm afraid I must ask you for 99000 gold.
+2	option	99000 gold! Are you mad?
+3	line	Player	99000 gold! Are you mad?
+3	line	Master Crafter	Not at all; there are many other adventurers who would love the opportunity to purchase such a prestigious item! You can find me here if you change your mind.
+3	action	end
+2	option	That's fine.
+3	cond	If the player doesn't have 99,000 coins:
+4	line	Player	That's fine.
+4	line	Player	But, unfortunately, I don't have enough money with me.
+4	line	Master Crafter	Well, come back and see me when you do.
+4	action	end
+3	cond	If the player has at least 99,000 coins but not enough inventory space:
+4	line	Master Crafter	Unfortunately all Skillcapes are only available with a free hood, it's part of a skill promotion deal; buy one get one free, you know. So you'll need to free up some inventory space before I can sell you one.
+4	action	end
+3	cond	If the player has at least 99,000 coins and enough inventory space:
+4	line	Player	That's fine.
+4	line	Master Crafter	Excellent! Wear that cape with pride my friend.
+4	action	end
+1	option	Hood
+2	line	Player	May I have another hood for my cape, please?
+2	line	Master Crafter	Most certainly, and free of charge!
+2	action	end
+0	section	When trying to enter the guild without wearing a brown apron or Crafting cape
+1	line	Master Crafter	Where's your brown apron? You can't come in here unless you're wearing one.
+1	line	Player	Err... I haven't got one.
+1	action	end
+0	section	When trying to enter the guild whilst wearing a brown apron or Crafting cape
+1	line	Master Crafter	Welcome to the Guild of Master Craftsmen.
+1	action	end
+0	section	Young capeless Master Crafter
+1	line	Master Crafter	Yeah?
+1	line	Player	Hello.
+1	line	Master Crafter	Whassup?
+1	line	Player	So... are you here to give crafting tips?
+1	line	Master Crafter	Dude, do I look like I wanna talk to you?
+1	line	Player	I suppose not.
+1	line	Master Crafter	Right on!
+1	action	end
+0	section	Capeless Master Crafter
+1	line	Master Crafter	Hello, and welcome to the Crafting Guild. Accomplished crafters from all over the land come here to use our top notch workshops.
+1	action	end
