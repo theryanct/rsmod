@@ -572,13 +572,15 @@ constructor(
         spawnBandmate(bandmate)
         val count = recruited()
         when {
+            // Saved before their chat: closing it left the band recruited but the state short
+            // (the next Investigate finds nobody new).
             count == CrabVarBits.recruited.size -> {
-                runQuestSection(null, dialogue, "After finding every crab to join practise")
                 setState(ALL_LEADERS)
+                runQuestSection(null, dialogue, "After finding every crab to join practise")
             }
             count == LEADERS_NEEDED -> {
-                runQuestSection(null, dialogue, "After finding all six leaders to join practise")
                 setState(ENOUGH_LEADERS)
+                runQuestSection(null, dialogue, "After finding all six leaders to join practise")
             }
         }
     }
