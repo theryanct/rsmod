@@ -10,6 +10,7 @@ import org.rsmod.api.player.events.interact.OpEvent
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcBarrierRules
 import org.rsmod.game.interact.InteractionNpcOp
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.movement.RouteRequestPathingEntity
@@ -122,6 +123,22 @@ constructor(
      */
     public fun hasApTrigger(player: Player, npc: Npc, op: InteractionOp): Boolean =
         OpInterceptors.npc(player, npc, op) != null || apTrigger(player, npc, op) != null
+
+    /**
+     * The range [op] on [npc] runs from across a barrier (counter, rail, cell bars), or 0: the
+     * largest [NpcBarrierRules] range of the spawned type, its visible type, or the multinpc child
+     * [player] sees. Attack never runs across one (no melee through the bars).
+     */
+    public fun barrierRange(player: Player, npc: Npc, op: InteractionOp): Int {
+        val vis = npc.visType
+        val multi = multiNpc(vis, player.vars)
+        var range = maxOf(NpcBarrierRules.range(npc.type.id), NpcBarrierRules.range(vis.id))
+        if (multi != null) range = maxOf(range, NpcBarrierRules.range(multi.id))
+        if (range <= 0) return 0
+        val label = (multi ?: vis).op.getOrNull(op.slot - 1)
+        if (label != null && label.equals("Attack", ignoreCase = true)) return 0
+        return range
+    }
 
     public fun multiNpc(type: UnpackedNpcType, vars: VarPlayerIntMap): UnpackedNpcType? {
         if (type.multiNpc.isEmpty() && type.multiNpcDefault <= 0) {

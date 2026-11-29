@@ -31,6 +31,9 @@ dependencies {
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
     integrationImplementation(projects.content.generic.genericLocs)
+    // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
+    integrationImplementation(projects.content.generic.genericShops)
+    integrationImplementation(projects.content.skills.construction)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)

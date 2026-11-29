@@ -2,20 +2,27 @@ package org.rsmod.content.quests.playthrough
 
 import com.google.inject.Guice
 import java.io.File
+import kotlin.math.abs
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.player.events.interact.NpcContentEvents
+import org.rsmod.api.player.events.interact.NpcDefaultEvents
 import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.events.interact.NpcUnimplementedEvents
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
+import org.rsmod.content.quests.framework.NpcBarriers
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.npc.NpcBarrierRules
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocZoneKey
 import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.LineValidator
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -30,24 +37,34 @@ import org.rsmod.server.shared.module.SymbolModule
  * QuestLocReachSweepTest.
  *
  * Every world npc spawn (`[[spawn]]` npc/coords in the `.toml` files under
- * `content/<module>/src/main/resources`, the files MapNpcSpawnBuilder packs) whose type, or a multinpc variant of it, has an op bound by
- * a quest script (EventBus owner under `org.rsmod.content.quests`) is checked for walk reach:
+ * `content/<module>/src/main/resources`, the files MapNpcSpawnBuilder packs) whose type, or a
+ * multinpc variant of it, has an op bound by a quest or generic shop script (EventBus owner under
+ * `org.rsmod.content.quests` / `org.rsmod.content.generic.shops`), or is flagged in
+ * `npc_barriers.tsv`, is checked for walk reach:
  * player steps (StepValidator, size 1, wall/edge flags included) flood out from the npc's own
  * footprint, bounded at [RADIUS]. A region that never passes the bound and stays under
  * [ENCLOSED_MAX] tiles is ENCLOSED (a cell, a pen, a closed room): the adjacent tiles inside it
  * pass an "adjacent reach tile exists" check, but the player can't get there.
  *
- * - `SEE-NOT-REACH`: enclosed, and some walkable tile outside the region within [SIGHT_RANGE]
- *   tiles has line of sight to the npc. Bind an ap trigger for the op (onApNpcN / onNpcApLabel /
- *   QuestTalk.overBarrier, all with isWithinApRange) or allowlist it in [ALLOWLIST]
- *   (`npc<TAB>x,z,level<TAB>reason`, or `npc<TAB>*<TAB>reason`). Fails when neither.
+ * - `BARRIER ok`: enclosed, seen from outside, and flagged across the barrier (NpcBarrierRules,
+ *   from `npc_barriers.tsv` / QuestTalk.overBarrier): the engine runs EVERY op's own handler from
+ *   the flag's range with line of sight, so Talk-to, Trade, Buy-* all work over the counter.
+ *   Checked before the door/transport classes (the Varrock sawmill hut has a ladder).
+ *   `NO-HANDLER` lists a flagged npc's client-visible ops that no script, default or interceptor
+ *   handles (report only: they say "Nothing interesting happens.").
+ * - `SEE-NOT-REACH`: enclosed, unflagged, and some walkable tile outside the region within
+ *   [SIGHT_RANGE] tiles has line of sight to the npc. Add the printed `BARRIER-TSV` line to
+ *   `npc_barriers.tsv` (a per-op ap no longer counts: every op must work across) or allowlist it
+ *   in [ALLOWLIST] (`npc<TAB>x,z,level<TAB>reason`, or `npc<TAB>*<TAB>reason`; other owners'
+ *   gaps as `PENDING <owner>`). Fails when neither.
  * - `BEHIND-DOOR`: seen, but with doors/gates passable (a wall loc with an Open op whose name
  *   isn't `*locked*`) the region opens or takes in the tile it is seen from: walk in through the
  *   door. Report only (a door the quest unlocks, like Elena's cell gate, lands here too).
  * - `TRANSPORT`: seen, and the region holds or touches a transport loc (Climb/Enter/Exit/Cross/
  *   Board/Jump/Squeeze/Go- op: ladders, stairs, cave exits): entered that way. Report only.
  * - `ENCLOSED`: enclosed with no sight from outside. Report only.
- * - Ap-bound see-not-reach npcs print as `SEE-NOT-REACH (ap ok)` (Tracker gnome 2 is the control).
+ * - Controls: Tracker gnome 2 (cell bars) and the Varrock Sawmill operator (hut counter) are
+ *   `BARRIER ok`.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -92,6 +109,11 @@ class NpcReachSweepTest {
 
         val seeNotReach = ArrayList<String>()
         val apOk = ArrayList<String>()
+        val noHandler = ArrayList<String>()
+        val tsvLines = sortedSetOf<String>()
+        val barrierRows = NpcBarriers.rows()
+        val unknownBarriers = barrierRows.map { it.npc }.filter { names.npcs[it] == null }
+        val barrierSeen = HashSet<String>()
         val behindDoor = ArrayList<String>()
         val transportIn = ArrayList<String>()
         val enclosed = ArrayList<String>()
@@ -101,8 +123,10 @@ class NpcReachSweepTest {
         for (spawn in spawns) {
             val type = npcTypes[spawn.id] ?: continue
             val ids = variantIds(type)
+            val flagged = ids.any { NpcBarrierRules.range(it) > 0 }
             val owners = ids.flatMap { questOwners(bus, it, npcTypes[it]) }.toSortedSet()
-            if (owners.isEmpty()) continue
+            if (owners.isEmpty() && flagged) owners += ids.flatMap { allOwners(bus, it, npcTypes[it]) }
+            if (owners.isEmpty() && !flagged) continue
             questBound++
             val (x, z, level) = spawn
             if (!seen.add("${spawn.id}:$x,$z,$level")) continue
@@ -121,6 +145,17 @@ class NpcReachSweepTest {
                 enclosed += row
                 continue
             }
+            if (flagged) {
+                // The nearest tile it is reached from (for a test's `from = CoordGrid(...)`).
+                val near = seenFrom.minBy { tile -> unpack(tile).let { (tx, tz, _) -> abs(tx - x) + abs(tz - z) } }
+                val (fx, fz, _) = unpack(near)
+                apOk += "$row from=$fx,$fz"
+                barrierSeen += name
+                for (gap in unhandledOps(bus, ids, npcTypes, CoordGrid(x, z, level))) {
+                    noHandler += "$name\t$coords\t$gap"
+                }
+                continue
+            }
             val doored = flood(flags, steps, footprint(x, z, level, size), x, z, size, level, doors)
             if (doored == null || seenFrom.any { it in doored }) {
                 behindDoor += row
@@ -130,17 +165,16 @@ class NpcReachSweepTest {
                 transportIn += row
                 continue
             }
-            val ap = ids.any { apBound(bus, it, npcTypes[it]) }
-            if (ap) {
-                apOk += row
-                continue
-            }
             val exact = "$name\t$coords"
             val any = "$name\t*"
             when {
                 exact in allowed -> allowHits += exact
                 any in allowed -> allowHits += any
-                else -> seeNotReach += row
+                else -> {
+                    seeNotReach += row
+                    val ap = if (ids.any { apBound(bus, it, npcTypes[it]) }) " (has a per-op ap)" else ""
+                    tsvLines += "$name\t2\t${owners.joinToString(",")}: seen across a barrier at $coords$ap"
+                }
             }
         }
         seeNotReach.sort()
@@ -148,26 +182,41 @@ class NpcReachSweepTest {
         behindDoor.sort()
         transportIn.sort()
         enclosed.sort()
+        noHandler.sort()
         println(
-            "NPC REACH: ${spawns.size} world npc spawns, $questBound quest-bound, $checked checked, " +
-                "${seeNotReach.size} SEE-NOT-REACH, ${apOk.size} ap ok, ${allowHits.size} allowlisted, " +
-                "${behindDoor.size} BEHIND-DOOR, ${transportIn.size} TRANSPORT, ${enclosed.size} ENCLOSED"
+            "NPC REACH: ${spawns.size} world npc spawns, $questBound quest/shop/barrier-bound, $checked checked, " +
+                "${seeNotReach.size} SEE-NOT-REACH, ${apOk.size} barrier ok, ${allowHits.size} allowlisted, " +
+                "${behindDoor.size} BEHIND-DOOR, ${transportIn.size} TRANSPORT, ${enclosed.size} ENCLOSED, " +
+                "${noHandler.size} NO-HANDLER ops"
         )
         for (row in seeNotReach) println("SEE-NOT-REACH\t$row")
-        for (row in apOk) println("SEE-NOT-REACH (ap ok)\t$row")
+        for (line in tsvLines) println("BARRIER-TSV\t$line")
+        for (row in apOk) println("BARRIER ok\t$row")
+        for (row in noHandler) println("NO-HANDLER\t$row")
         for (row in behindDoor) println("BEHIND-DOOR\t$row")
         for (row in transportIn) println("TRANSPORT\t$row")
         for (row in enclosed) println("ENCLOSED\t$row")
         for (stale in allowed - allowHits) println("STALE ALLOWLIST (fixed or moved?)\t$stale")
+        for (row in barrierRows) {
+            if (row.npc !in barrierSeen) println("BARRIER (not seen enclosed: a variant or open spawn)\t${row.npc}")
+        }
+        check(unknownBarriers.isEmpty()) { "npc_barriers.tsv names no npc type: $unknownBarriers" }
         check(checked > 0) { "No quest-bound npc spawns found." }
-        // Control: the jailed tracker is seen through the bars, not walkable, and has its ap trigger.
+        // Controls: the jailed tracker (bars) and the Varrock sawmill operator (hut counter) are
+        // seen, not walkable, and flagged across the barrier.
         check(tracker2 == null || apOk.any { it.contains("\ttracker2\t") }) {
-            "Sweep control failed: tracker2 is not SEE-NOT-REACH (ap ok)"
+            "Sweep control failed: tracker2 is not BARRIER ok"
+        }
+        check(apOk.any { it.contains("\tpoh_sawmill_opp\t3302,3492,0\t") }) {
+            "Sweep control failed: the Varrock sawmill operator (3302,3492) is not BARRIER ok"
+        }
+        check(apOk.any { it.contains("\tpriestperiltrappedmonk\t") }) {
+            "Sweep control failed: Drezel in his Paterdomus cell is not BARRIER ok"
         }
         check(seeNotReach.isEmpty()) {
             "Quest npcs that can be seen but not walked to (${seeNotReach.size}; owner script, npc, " +
-                "coords): bind an ap trigger (isWithinApRange) or allowlist in $ALLOWLIST:\n" +
-                seeNotReach.joinToString("\n")
+                "coords): add the BARRIER-TSV line to npc_barriers.tsv or allowlist in $ALLOWLIST:\n" +
+                seeNotReach.joinToString("\n") + "\n" + tsvLines.joinToString("\n")
         }
     }
 
@@ -185,19 +234,65 @@ class NpcReachSweepTest {
         return out
     }
 
-    /** Quest script simple names owning an op of npc [id] (by type or its content group). */
-    private fun questOwners(bus: EventBus, id: Int, type: UnpackedNpcType?): List<String> {
+    /** Quest / generic shop script simple names owning an op of npc [id] (type or content group). */
+    private fun questOwners(bus: EventBus, id: Int, type: UnpackedNpcType?): List<String> =
+        owners(bus, id, type) { owner -> SCOPE_PKGS.any { owner.startsWith(it) } }
+
+    /** Every script owning an op of npc [id] (for a flagged npc outside the quest/shop scope). */
+    private fun allOwners(bus: EventBus, id: Int, type: UnpackedNpcType?): List<String> =
+        owners(bus, id, type) { true }
+
+    private fun owners(
+        bus: EventBus,
+        id: Int,
+        type: UnpackedNpcType?,
+        keep: (String) -> Boolean,
+    ): List<String> {
         val out = ArrayList<String>()
         for (cls in OP_EVENTS) {
-            bus.ownerOf(cls, id.toLong())?.let { if (it.startsWith(QUEST_PKG)) out += it.substringAfterLast('.') }
+            bus.ownerOf(cls, id.toLong())?.let { if (keep(it)) out += it.substringAfterLast('.') }
         }
         val group = type?.contentGroup ?: -1
         if (group > 0) {
             for (cls in CONTENT_OP_EVENTS) {
-                bus.ownerOf(cls, group.toLong())?.let {
-                    if (it.startsWith(QUEST_PKG)) out += it.substringAfterLast('.')
-                }
+                bus.ownerOf(cls, group.toLong())?.let { if (keep(it)) out += it.substringAfterLast('.') }
             }
+        }
+        return out
+    }
+
+    /**
+     * The client-visible op labels (slot 1-5, not Attack) of the npc [ids] that nothing handles:
+     * no op/ap script on any variant id or its content group, no unimplemented or default op, no
+     * OpInterceptors claim. Mirrors NpcInteractions.opTrigger's lookup without a player.
+     */
+    private fun unhandledOps(
+        bus: EventBus,
+        ids: Set<Int>,
+        npcTypes: Map<Int, UnpackedNpcType>,
+        coords: CoordGrid,
+    ): List<String> {
+        val out = ArrayList<String>()
+        for (slot in 1..5) {
+            val i = slot - 1
+            val labelled =
+                ids.mapNotNull { id -> npcTypes[id]?.let { type -> type to type.op.getOrNull(i) } }
+                    .filter { (_, label) -> !label.isNullOrBlank() && !label.equals("Attack", ignoreCase = true) }
+            if (labelled.isEmpty()) continue
+            val scripted =
+                ids.any { id ->
+                    val group = npcTypes[id]?.contentGroup ?: -1
+                    bus.tierOf(OP_EVENTS[i], id.toLong()) != null ||
+                        bus.tierOf(AP_EVENTS[i], id.toLong()) != null ||
+                        bus.tierOf(UNIMPLEMENTED_OP_EVENTS[i], id.toLong()) != null ||
+                        (group > 0 && bus.tierOf(CONTENT_OP_EVENTS[i], group.toLong()) != null) ||
+                        (group > 0 && bus.tierOf(CONTENT_AP_EVENTS[i], group.toLong()) != null)
+                }
+            val handled =
+                scripted ||
+                    bus.tierOf(DEFAULT_OP_EVENTS[i], -1L) != null ||
+                    labelled.any { (type, _) -> OpInterceptors.auditNpc(type, coords, slot) != null }
+            if (!handled) out += "op$slot=" + labelled.joinToString("/") { it.second.orEmpty() }
         }
         return out
     }
@@ -362,7 +457,7 @@ class NpcReachSweepTest {
 
     private companion object {
         const val ALLOWLIST = "content/quests/src/integration/resources/npc-reach-allowlist.tsv"
-        const val QUEST_PKG = "org.rsmod.content.quests."
+        val SCOPE_PKGS = listOf("org.rsmod.content.quests.", "org.rsmod.content.generic.shops.")
         const val RADIUS = 24
         const val ENCLOSED_MAX = 80
         const val SIGHT_RANGE = 2
@@ -390,6 +485,22 @@ class NpcReachSweepTest {
                 NpcContentEvents.Op3::class.java,
                 NpcContentEvents.Op4::class.java,
                 NpcContentEvents.Op5::class.java,
+            )
+        val UNIMPLEMENTED_OP_EVENTS: List<Class<*>> =
+            listOf(
+                NpcUnimplementedEvents.Op1::class.java,
+                NpcUnimplementedEvents.Op2::class.java,
+                NpcUnimplementedEvents.Op3::class.java,
+                NpcUnimplementedEvents.Op4::class.java,
+                NpcUnimplementedEvents.Op5::class.java,
+            )
+        val DEFAULT_OP_EVENTS: List<Class<*>> =
+            listOf(
+                NpcDefaultEvents.Op1::class.java,
+                NpcDefaultEvents.Op2::class.java,
+                NpcDefaultEvents.Op3::class.java,
+                NpcDefaultEvents.Op4::class.java,
+                NpcDefaultEvents.Op5::class.java,
             )
         val AP_EVENTS =
             listOf(
