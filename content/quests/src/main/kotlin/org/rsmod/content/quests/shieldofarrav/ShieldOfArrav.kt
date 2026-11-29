@@ -178,14 +178,14 @@ constructor(
     /* Phoenix Gang */
 
     private suspend fun ProtectedAccess.talkBaraek(npc: Npc) {
+        val hadFee = carries(ArravObjs.coins, BARAEK_FEE)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has 20 coins." to { carries(ArravObjs.coins, BARAEK_FEE) },
-                        "If the player doesn't have 20 coins." to {
-                            !carries(ArravObjs.coins, BARAEK_FEE)
-                        },
+                        // Read before the option hook pays (it said "I don't have 20 coins" after paying).
+                        "If the player has 20 coins." to { hadFee },
+                        "If the player doesn't have 20 coins." to { !hadFee },
                     ),
                 options =
                     mapOf(
@@ -310,13 +310,14 @@ constructor(
     private fun npcKilled(event: NpcKilledEvent) {
         val player = event.hero
         val id = event.npc.type.id
+        val ids = setOf(id, event.npc.visType.id)
         val at = event.npc.coords
         val phoenix = player.vars[ArravVarps.phoenixgang]
         val blackArm = player.vars[ArravVarps.blackarmgang]
         when {
-            id in ArravNpcs.jonnys.map { it.id } && phoenix == STRAVEN_TASK ->
+            ArravNpcs.jonnys.any { it.id in ids } && phoenix == STRAVEN_TASK ->
                 objRepo.add(ArravObjs.intel_report, at, DROP_TICKS, player)
-            id in ArravNpcs.weaponsmasters.map { it.id } && blackArm == KATRINE_TASK -> {
+            ArravNpcs.weaponsmasters.any { it.id in ids } && blackArm == KATRINE_TASK -> {
                 objRepo.add(ArravObjs.crossbow, at, DROP_TICKS, player)
                 objRepo.add(ArravObjs.crossbow, at, DROP_TICKS, player)
             }
@@ -665,9 +666,10 @@ internal object ArravNpcs : NpcReferences() {
     val king = find("king_roald")
 
     /* Children of the jonny_the_beard (on phoenixgang) / weaponsmaster multinpcs. */
-    val jonnys = listOf(find("jonny_the_beard_1op"), find("jonny_the_beard_2op"))
+    // The world spawns the multinpc bases (jonny_the_beard, weaponsmaster); kills arrive on them.
+    val jonnys = listOf(find("jonny_the_beard_1op"), find("jonny_the_beard_2op"), find("jonny_the_beard"))
     val weaponsmaster = find("weaponsmaster_vis")
-    val weaponsmasters = listOf(weaponsmaster)
+    val weaponsmasters = listOf(weaponsmaster, find("weaponsmaster"))
 }
 
 internal object ArravLocs : LocReferences() {
