@@ -337,10 +337,34 @@
 2	line	Brundt the Chieftain	Do?
 2	option	Did it contain vast magical powers?
 3	line	Player	Did it contain vast magical powers?
-3	action	below
+# Hand edit: the Wiki's "below" here is the demon question's answer.
+3	cond	If The Fremennik Trials has been completed:
+4	line	Brundt the Chieftain	Amusing, {player}, but as a Fremennik yourself you know better than that.
+3	cond	If The Fremennik Trials hasn't been completed:
+4	line	Brundt the Chieftain	No, no, no. Little do you understand our ways, outerlander.
+3	line	Brundt the Chieftain	The rock was just that, a rock. It had no special properties and was in essence no different from any other rock.
+3	line	Player	So what did it mean?
+3	line	Brundt the Chieftain	It symbolised our refusal to use the runestones for ourselves, instead relying on our own abilities.
+3	line	Brundt the Chieftain	The people you speak of took the stone with them when they left for the mountains. They claimed their way of living was more pure and closer to nature.
+3	line	Player	And is that true?
+3	line	Brundt the Chieftain	Maybe, but where's the harm in a bit of feasting from time to time?
+3	line	Brundt the Chieftain	In any case, before the council and I meet with anyone from their camp, they will have to give our rock back.
+3	action	end
 2	option	Did it give the owner unimaginable strength?
 3	line	Player	Did it give the owner unimaginable strength?
-3	action	below
+# Hand edit: the Wiki's "below" here is the demon question's answer.
+3	cond	If The Fremennik Trials has been completed:
+4	line	Brundt the Chieftain	Amusing, {player}, but as a Fremennik yourself you know better than that.
+3	cond	If The Fremennik Trials hasn't been completed:
+4	line	Brundt the Chieftain	No, no, no. Little do you understand our ways, outerlander.
+3	line	Brundt the Chieftain	The rock was just that, a rock. It had no special properties and was in essence no different from any other rock.
+3	line	Player	So what did it mean?
+3	line	Brundt the Chieftain	It symbolised our refusal to use the runestones for ourselves, instead relying on our own abilities.
+3	line	Brundt the Chieftain	The people you speak of took the stone with them when they left for the mountains. They claimed their way of living was more pure and closer to nature.
+3	line	Player	And is that true?
+3	line	Brundt the Chieftain	Maybe, but where's the harm in a bit of feasting from time to time?
+3	line	Brundt the Chieftain	In any case, before the council and I meet with anyone from their camp, they will have to give our rock back.
+3	action	end
 2	option	Was it the eternal prison of an immortal demon?
 3	line	Player	Was it the eternal prison of an immortal demon?
 3	cond	If The Fremennik Trials has been completed:

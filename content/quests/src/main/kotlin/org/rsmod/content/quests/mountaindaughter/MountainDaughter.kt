@@ -554,9 +554,7 @@ constructor(
         when {
             r == SVIDI_WANTS_GUARANTEE -> {
                 var asked = false
-                val demon =
-                    findOption(dialogue.section("Brundt the Chieftain"), "Was it the eternal prison of an immortal demon?") { true }
-                val base =
+                val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
@@ -566,8 +564,8 @@ constructor(
                             ),
                         options = mapOf("Ask about the mountain camp." to { asked = true }),
                     )
-                // The other two guesses get Brundt's answer to the third ("below").
-                val hooks = BelowHooks(base) { demon?.children.orEmpty().drop(1) }
+                // The other two guesses get Brundt's answer to the third: the Wiki's "below" is
+                // expanded in the transcript (the framework reshows the menu on a non-bare "below").
                 runQuestSection(npc, dialogue, "Brundt the Chieftain", hooks)
                 if (asked) raiseRelations(BRUNDT_WANTS_ROCK)
             }
