@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -13,4 +14,12 @@ dependencies {
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.sailing)
     implementation(projects.content.travel.ships)
+    // Quest playthrough runner (src/integration/.../playthrough).
+    integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.type.typeSymbols)
+    integrationImplementation(projects.engine.module)
+    integrationImplementation(projects.server.shared)
 }
