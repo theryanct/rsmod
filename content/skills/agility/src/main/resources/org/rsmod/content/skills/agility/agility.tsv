@@ -75,7 +75,7 @@ obstacle	pollnivneach	1	rooftops_pollnivneach_basket	70	10	climb	human_reachforl
 obstacle	pollnivneach	2	rooftops_pollnivneach_marketstall	70	45	walk	agility_shortcut_wall_jump	3	3352,2973,1	-
 obstacle	pollnivneach	3	rooftops_pollnivneach_hangingbanner	70	65	walk	human_ropeswing_long	4	3360,2977,1	-
 obstacle	pollnivneach	4	rooftops_pollnivneach_gap	70	35	walk	agility_shortcut_wall_jump	3	3366,2976,1	-
-obstacle	pollnivneach	5	rooftops_pollnivneach_tree	70	75	walk	agility_shortcut_wall_jump	4	3369,2982,1	-
+obstacle	pollnivneach	5	rooftops_pollnivneach_tree	70	75	walk	agility_shortcut_wall_jump	4	3368,2982,1	-
 obstacle	pollnivneach	6	rooftops_pollnivneach_wallclimb	70	5	climb	human_reachforladder	2	3365,2983,2	-
 obstacle	pollnivneach	7	rooftops_pollnivneach_monkeybars_start	70	55	walk	human_monkeybars_walk	6	3358,2991,2	-
 obstacle	pollnivneach	8	rooftops_pollnivneach_treetop	70	60	walk	agility_shortcut_wall_jump	4	3362,2998,2	-
@@ -173,8 +173,8 @@ shortcut	gh_climbing_rocks_bottom,gh_climbing_rocks_top	54	7.5	human_reachforlad
 # Catherby cliff, barehanded (Wiki Rocks (Catherby): 68, 0 xp; grapple route not built).
 shortcut	hilltop_shortcut_bottom,hilltop_shortcut_top	68	0	human_reachforladder	3	2866,3428,0	2869,3428,0
 shortcut	ice_mountain_shortcut_bottom,ice_mountain_shortcut_top	68	0	human_reachforladder	4	2997,3483,0	3002,3483,0
-shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3778,0	1324,3784,0
-shortcut	mount_karuulm_shortcut_rocks	62	0	human_reachforladder	5	1324,3788,0	1324,3794,0
+shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3777,0	1324,3785,0
+shortcut	mount_karuulm_shortcut_rocks	62	0	human_reachforladder	5	1324,3787,0	1324,3795,0
 shortcut	proudspire_climbing_rocks_dark01_op	45	0	human_reachforladder	4	1586,3262,0	1591,3257,0
 shortcut	proudspire_climbing_rocks_grey01_op,proudspire_climbing_rocks_grey03_op	71	0	human_reachforladder	4	1581,3248,0	1575,3254,0
 shortcut	ralos_rise_sc	47	0	human_reachforladder	5	1455,3128,0	1465,3128,0

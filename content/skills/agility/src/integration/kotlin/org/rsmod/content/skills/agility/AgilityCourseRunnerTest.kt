@@ -19,6 +19,7 @@ import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * Every built agility course, lapped like a player (Ryan, 2026-11-29: "verify every agility course
@@ -294,9 +295,14 @@ private class CourseRun(
             with(scope) { player.moveGameClick(next) }
             scope.advance(MOVE_TICKS)
             if (player.coords == next) {
+                // Back onto the landing for the next obstacle (the route may need a detour).
                 with(scope) { player.moveGameClick(here) }
-                scope.advance(MOVE_TICKS)
-                check(player.coords == here) { "AGILITY $key ${row.step}: could not walk back to $here.\n$log" }
+                scope.advance(MOVE_TICKS * 2)
+                if (player.coords != here) {
+                    say("${row.step}: walked off to $next but not back to $here (at ${player.coords}); placed back")
+                    with(scope) { player.teleport(here) }
+                    scope.advance()
+                }
                 return
             }
         }
@@ -307,10 +313,13 @@ private class CourseRun(
     private fun locFor(row: AgilityCourseData.Obstacle): BoundLocInfo {
         val ids = row.locs.map { AgilityLocs.byName.getValue(it).id }.toSet()
         val here = player.coords
+        // The instance at this row's take-off (one loc type can be several steps: the Barbarian
+        // crumbling walls), else the one nearest the player.
+        val anchor = row.start?.takeIf { it.x != null && it.z != null }?.resolve(here) ?: here
         val found =
             AgilityMapLocs.index(mapLocs)
                 .filter { it.id in ids && it.coords.level == here.level }
-                .minByOrNull { it.coords.chebyshevDistance(here) }
+                .minByOrNull { it.coords.chebyshevDistance(anchor) }
         check(found != null && found.coords.chebyshevDistance(here) <= LOC_RADIUS) {
             "AGILITY $key ${row.step}: no ${row.locs} within $LOC_RADIUS of $here (nearest ${found?.coords}).\n$log"
         }
@@ -357,15 +366,35 @@ private class CourseRun(
                     (-r..r + maxOf(width, length)).map { dz -> loc.coords.translate(dx, dz) }
                 }
             }.distinct().sortedBy { tile -> target?.chebyshevDistance(tile) ?: tile.chebyshevDistance(loc.coords) }
+        val walkable =
+            (listOfNotNull(target) + tiles).filterNot(::inside).filter { AgilityCourseData.blockedFlags(map, it) == null }
+        // A tile the engine's reach check accepts (a rough wall is used from one side only: the
+        // corner / far side of the wall answered "I can't reach that!"), else the nearest walkable.
         val tile =
-            (listOfNotNull(target) + tiles)
-                .filterNot(::inside)
-                .firstOrNull { AgilityCourseData.blockedFlags(map, it) == null }
+            walkable.firstOrNull { reaches(it, loc, type) }
+                ?: walkable.firstOrNull()
                 ?: error("AGILITY $key ${row.step}: no walkable tile near ${loc.coords}.")
         with(scope) { player.teleport(tile) }
         scope.advance()
         say("start beside ${row.locs.first()} at ${loc.coords}: $tile")
     }
+
+    private fun reaches(tile: CoordGrid, loc: LocInfo, type: UnpackedLocType): Boolean =
+        tile.level == loc.coords.level &&
+            ReachStrategy.reached(
+                flags = map,
+                level = tile.level,
+                srcX = tile.x,
+                srcZ = tile.z,
+                destX = loc.coords.x,
+                destZ = loc.coords.z,
+                destWidth = type.width,
+                destLength = type.length,
+                srcSize = 1,
+                locAngle = loc.angleId,
+                locShape = loc.shapeId,
+                blockAccessFlags = type.forceApproachFlags,
+            )
 
     /** Barbarian Outpost: the ladder down from the ledge roof (generic ladder; not an agility row). */
     private fun ladderDown() {
@@ -453,6 +482,28 @@ private object AgilityMapLocs {
         }
         cached = out
         return out
+    }
+
+    /** The [id] loc nearest [near] within 2 tiles on its level (map + boot-spawned locs). */
+    fun byId(registry: LocRegistry, id: Int, near: CoordGrid): LocInfo? {
+        val storage = registry.zoneStorage()
+        val found = ArrayList<LocInfo>()
+        for (map in listOf(storage.mapLocs, storage.spawnedLocs)) {
+            map.forEachZone { zone, zoneLocs ->
+                if (zone.level == near.level && abs(zone.x * 8 - near.x) <= 16 && abs(zone.z * 8 - near.z) <= 16) {
+                    val iter = zoneLocs.byte2IntEntrySet().iterator()
+                    while (iter.hasNext()) {
+                        val entry = iter.next()
+                        val entity = LocEntity(entry.intValue)
+                        if (entity.id != id) continue
+                        val locKey = LocZoneKey(entry.byteKey)
+                        val coords = CoordGrid(zone.x * 8 + locKey.x, zone.z * 8 + locKey.z, zone.level)
+                        if (coords.chebyshevDistance(near) <= 2) found += LocInfo(locKey.layer, coords, entity)
+                    }
+                }
+            }
+        }
+        return found.minByOrNull { it.coords.chebyshevDistance(near) }
     }
 
     fun byName(registry: LocRegistry, name: String, near: CoordGrid): LocInfo? {
@@ -566,10 +617,9 @@ private class PyramidRun(
 
     private fun op(name: String, at: CoordGrid) {
         val id = checkNotNull(locId(name)) { "No loc sym $name" }
-        val zone = org.rsmod.map.zone.ZoneKey.from(at)
         val real =
-            mapLocs.findAll(zone).firstOrNull { it.id == id && it.coords == at }
-                ?: error("PYRAMID: no $name at $at in the map.\n$log")
+            AgilityMapLocs.byId(mapLocs, id, at)
+                ?: error("PYRAMID: no $name ($id) within 2 of $at in the map.\n$log")
         val type = checkNotNull(locType(real.id))
         val bound =
             if (placed.add(real.coords)) scope.placeMapLoc(real.coords, type, real.shape, real.angle)

@@ -61,6 +61,8 @@ class AgilityLandingTilesTest {
                 "obstacle draynor 3 " to
                     "tightrope 2 starts on its first rope tile 3092,3276 and ends on its end decor 3092,3267 " +
                     "(both floored rope tiles)",
+                "obstacle alkharid 4 rooftops_kharid_slide_side start" to
+                    "the zip line takes off from its own loc tile 3302,3163,3 (the player grips the line there)",
                 "obstacle pollnivneach 8 " to
                     "the treetop jump lands in the tree's crown strip x 3362 (floored, blockwalk), where the " +
                     "drying line 3363,3000 is jumped from",
