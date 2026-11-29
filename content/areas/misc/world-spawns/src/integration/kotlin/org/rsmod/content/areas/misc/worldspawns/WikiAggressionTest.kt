@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.hit.plugin.hit_queues
 import org.rsmod.api.player.stat.hitpoints
@@ -157,6 +158,7 @@ class WikiAggressionTest {
 
     /** Stands in for PlayerHitScript: records each queued hit as it lands, then applies it. */
     class HitRecorder : PluginScript() {
+        @OptIn(InternalApi::class)
         override fun ScriptContext.startup() {
             onPlayerQueueWithArgs<Hit>(hit_queues.standard) {
                 hits += it.args
