@@ -313,8 +313,8 @@ def eval_arg(arg, consts):
 CALL = re.compile(r"\b(chatNpc|chatNpcNoTurn|chatNpcNoAnim|chatPlayer|chatPlayerNoAnim|chatNpcSpecific"
                   r"|mesbox|objbox|doubleobjbox|choice[2-5])\s*\(")
 DEFAULT_TITLES = re.compile(r"^(select an option|choose an option|what would you like to (do|say)\??)\.?$", re.I)
-# "// wiki: <page>" marks verbatim text from another Wiki page (an NPC's own transcript):
-# exempt like authored lines, but not mislabelled as authored.
+# "// wiki: <page>" marks verbatim Wiki text the .dialogue doesn't hold (another page, e.g. an
+# NPC's own transcript, or plain lines the converter drops): exempt, but not labelled authored.
 AUTHORED = re.compile(r"authored\b|\bwiki:\s", re.I)
 PLURAL = re.compile(r"authored\s+(lines|dialogue|replies|messages|text|exchange|options)", re.I)
 CONST_STR = re.compile(r"\bval\s+([A-Za-z_]\w*)\s*(?::\s*String)?\s*=\s*(?=\")")
