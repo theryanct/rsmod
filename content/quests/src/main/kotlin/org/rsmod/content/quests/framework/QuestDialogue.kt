@@ -192,6 +192,8 @@ public class QuestDialogueRunner(
         val CONDITION_TEXT = Regex("^(If|On|When) ", RegexOption.IGNORE_CASE)
         /** Random-variant sub-headings ("Dialogue 1", "Dialogue 2", ...). */
         val VARIANT_LABEL = Regex("^Dialogue ?[0-9]+$", RegexOption.IGNORE_CASE)
+        const val LEVEL_WARNING = "Before starting this quest, be aware that"
+        val RECOMMENDED_LEVEL = Regex("recommended level of ([0-9]+)")
         /** Guard for a first menu that loops back without a choice (single option -> initial). */
         const val MAX_INITIAL_ROUNDS = 50
         const val MAX_MENU = 5
@@ -235,8 +237,10 @@ public class QuestDialogueRunner(
                     if (flow != Flow.Continue) return flow
                 }
                 is Node.Box -> {
-                    with(hooks) {
-                        if (!onBox(node.text)) mesbox(personalise(hooks.rewrite(node.text)))
+                    if (!isUnmetLevelWarning(node.text)) {
+                        with(hooks) {
+                            if (!onBox(node.text)) mesbox(personalise(hooks.rewrite(node.text)))
+                        }
                     }
                     val flow = runNodes(node.children, title)
                     if (flow != Flow.Continue) return flow
@@ -443,6 +447,18 @@ public class QuestDialogueRunner(
      * "/" option, the first two are used whatever they say); "[Good stuff, old boy|Good lass]" (Wiki pipe pair, any text) -> the
      * same split on "|".
      */
+    /**
+     * The Wiki's quest-start "Before starting this quest, be aware that your combat level is lower
+     * than the recommended level of N" box carries no condition in most transcripts, so everyone
+     * saw it (Fight Arena and ~8 others). Shown only when the combat level really is below N; the
+     * skill-only variant can't be judged here, so it is skipped.
+     */
+    private fun Dialogue.isUnmetLevelWarning(text: String): Boolean {
+        if (!text.startsWith(LEVEL_WARNING)) return false
+        val recommended = RECOMMENDED_LEVEL.find(text)?.groupValues?.get(1)?.toIntOrNull()
+        return recommended == null || player.combatLevel >= recommended
+    }
+
     private fun Dialogue.personalise(text: String): String {
         val first = player.appearance.bodyType == constants.bodytype_a
         return text
