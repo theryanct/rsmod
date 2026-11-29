@@ -136,9 +136,11 @@
 2	line	Ragnar	If I knew I wouldn't be standing here, would I?
 2	action	end
 1	option	What do you mean, my kind?
+2	cond	Before The Fremennik Trials:
 3	line	Player	What do you mean, my kind?
 3	line	Ragnar	You outerlanders with your fancy armour and your runestones and all your convenient little tools.
 3	line	Player	Oh, that kind...
+2	cond	After The Fremennik Trials:
 3	line	Player	What do you mean, my kind? I'm a Fremennik you know.
 3	line	Ragnar	Yet you still use magic, I assume, and have little actual knowledge of the earth and the rock that you stand on every day.
 3	line	Player	I suppose...

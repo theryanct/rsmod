@@ -402,6 +402,12 @@ sealed class PlaythroughStep {
         override val desc: String
             get() = "expect within $radius of $coords"
     }
+
+    /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
+    class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
+    }
 }
 
 @DslMarker annotation class PlaythroughDslMarker
@@ -658,6 +664,19 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /**
+     * Asserts the previous dialogue step showed [text] in a chat or box page (its pages joined,
+     * `<br>` read as a space, so a line split over pages still matches): a dialogue branch.
+     */
+    fun expectHeard(text: String) {
+        steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /** Asserts the previous dialogue step never showed [text] (the other branch). */
+    fun expectNotHeard(text: String) {
+        steps += PlaythroughStep.ExpectHeard(text, heard = false)
     }
 
     /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */

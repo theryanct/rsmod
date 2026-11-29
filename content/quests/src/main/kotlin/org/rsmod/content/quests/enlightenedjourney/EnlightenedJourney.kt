@@ -233,20 +233,12 @@ constructor(
         val hasCandle = candle() != null
         val all = papyrus >= 3 && wool && sack && hasCandle
         var yes = false
-        // The Wiki writes the hand-in checks as "With ..." actions, which the runner doesn't
-        // evaluate: keep only the branch matching the player's items under "Yes.".
-        val section = dialogue.section("Returning to Auguste")
         val nodes =
-            section.map { node ->
+            dialogue.section(RETURNING).map { node ->
                 if (node !is Node.Option || node.label != "Yes.") return@map node
-                val pick =
-                    node.children.filterIsInstance<Node.Action>().let { actions ->
-                        actions.firstOrNull { matches(it.tag, papyrus, wool, sack, hasCandle, strict = true) }
-                            ?: actions.firstOrNull { matches(it.tag, papyrus, wool, sack, hasCandle, strict = false) }
-                    }
                 Node.Option(node.label).also { option ->
                     option.children += node.children.filterIsInstance<Node.Line>()
-                    if (pick != null) option.children += pick.children
+                    option.children += materialsReply(papyrus, wool, sack, hasCandle)
                 }
             }
         val hooks = SimpleQuestHooks(options = mapOf("Yes." to { yes = true }))
@@ -272,22 +264,64 @@ constructor(
         }
     }
 
+    /**
+     * The Wiki writes the hand-in checks as "With ..." actions, which the runner doesn't evaluate:
+     * Auguste's answer under "Returning to Auguste"'s "Yes." that matches the player's items.
+     */
+    private fun materialsReply(papyrus: Int, wool: Boolean, sack: Boolean, candle: Boolean): List<Node> {
+        val yes = dialogue.section(RETURNING).filterIsInstance<Node.Option>().first { it.label == "Yes." }
+        val actions = yes.children.filterIsInstance<Node.Action>()
+        val pick =
+            actions.firstOrNull { matches(it.tag, papyrus, wool, sack, candle, strict = true) }
+                ?: actions.firstOrNull { matches(it.tag, papyrus, wool, sack, candle, strict = false) }
+        return pick?.children.orEmpty()
+    }
+
     private suspend fun ProtectedAccess.origami(npc: Npc) {
+        val candle = candle() != null
+        val canMake =
+            (carries(EjObjs.structure) && candle) ||
+                (carries(EjObjs.papyrus) && carries(EjObjs.ball_of_wool) && candle)
         when {
             carries(EjObjs.origami) -> {
                 runQuestSection(npc, dialogue, "Showing Auguste the finished origami balloon", speakers = speakers)
                 invDel(inv, EjObjs.origami, 1)
                 setState(FIRST_TEST)
             }
-            EjObjs.dyed.any { carries(it.second) } ->
-                runQuestSection(npc, dialogue, "Giving Auguste a dyed origami balloon", speakers = speakers)
+            EjObjs.dyed.any { carries(it.second) } -> origamiMenu(npc, "Giving Auguste a dyed origami balloon")
+            canMake -> runQuestSection(npc, dialogue, WITH_MATERIALS, speakers = speakers)
             else ->
-                runQuestSection(
+                origamiMenu(
                     npc,
-                    dialogue,
-                    "Talking to Auguste with the required materials before making an origami balloon",
-                    speakers = speakers,
+                    "Talking to Auguste after losing the required materials before finishing origami balloon",
                 )
+        }
+    }
+
+    /**
+     * The dyed-balloon and lost-materials menus: both options are a bare Wiki "above" with no
+     * same-label answer in the file, so the runner ends there; the answer is played here:
+     * the how-to (the with-materials section) or what's still needed ("Returning to Auguste").
+     */
+    private suspend fun ProtectedAccess.origamiMenu(npc: Npc, section: String) {
+        var picked: String? = null
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf(HOW_ORIGAMI to { picked = HOW_ORIGAMI }, LOST_ITEMS to { picked = LOST_ITEMS })
+            )
+        runQuestSection(npc, dialogue, section, hooks, speakers)
+        when (picked) {
+            HOW_ORIGAMI -> runQuestSection(npc, dialogue, WITH_MATERIALS, speakers = speakers)
+            LOST_ITEMS -> {
+                val reply =
+                    materialsReply(
+                        invTotal(inv, EjObjs.papyrus),
+                        carries(EjObjs.ball_of_wool),
+                        carries(EjObjs.sack_of_potatoes),
+                        candle() != null,
+                    )
+                startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, reply) }
+            }
         }
     }
 
@@ -814,6 +848,11 @@ constructor(
         private const val FIREMAKING_XP = 4000.0
 
         private const val PREPARING = "Preparing for the expedition"
+        private const val RETURNING = "Returning to Auguste"
+        private const val WITH_MATERIALS =
+            "Talking to Auguste with the required materials before making an origami balloon"
+        private const val HOW_ORIGAMI = "How do you make the origami balloon?"
+        private const val LOST_ITEMS = "I lost some items, what do I need again?"
         private const val ALL_HANDED_IN = "If all the materials are finally handed in:"
         private const val LOST_SAPLING = "I have lost my willow sapling. Can I buy a replacement?"
         private const val YES = "Yes."
