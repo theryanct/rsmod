@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
@@ -23,7 +24,7 @@ class FiremakingRepeatCancelTest {
 
     @Test
     fun GameTestState.`walking away stops feeding the fire`() =
-        runInjectedGameTest(Deps::class, null, Firemaking::class) { deps ->
+        runInjectedGameTest(Deps::class, null, Firemaking::class, LocUOpScript::class) { deps ->
             val type = findLocTypes { it.internalName == "fire" }.first()
             val fire = placeMapLoc(SQUARE, type)
             player.teleport(fire.coords.translateX(-1))

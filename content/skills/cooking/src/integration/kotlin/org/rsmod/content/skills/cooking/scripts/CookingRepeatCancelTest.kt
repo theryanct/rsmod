@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
@@ -26,14 +27,14 @@ class CookingRepeatCancelTest {
 
     @Test
     fun GameTestState.`cooking repeats through the chosen amount`() =
-        runInjectedGameTest(Deps::class, null, Cooking::class) { deps ->
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
             val raw = startCooking(deps)
             advanceUntil({ player.count(raw) == 0 }, timeoutTicks = 40)
         }
 
     @Test
     fun GameTestState.`walking away stops cooking`() =
-        runInjectedGameTest(Deps::class, null, Cooking::class) { deps ->
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
             val raw = startCooking(deps)
             // Right after a cook: under the old delay() loop the player is delayed here.
             advanceUntil({ player.count(raw) < FISH }, timeoutTicks = 20)

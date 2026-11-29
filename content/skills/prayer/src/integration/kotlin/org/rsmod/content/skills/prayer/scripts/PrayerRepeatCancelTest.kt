@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -25,7 +26,7 @@ class PrayerRepeatCancelTest {
 
     @Test
     fun GameTestState.`offering repeats until the bones run out`() =
-        runInjectedGameTest(Deps::class, null, AltarOffering::class) { deps ->
+        runInjectedGameTest(Deps::class, null, AltarOffering::class, LocUOpScript::class) { deps ->
             val altar = placeAltar()
             player.clearInv()
             repeat(BONES) { player.inv[it] = InvObj(objs.bones) }
@@ -37,7 +38,7 @@ class PrayerRepeatCancelTest {
 
     @Test
     fun GameTestState.`walking away stops the offering`() =
-        runInjectedGameTest(Deps::class, null, AltarOffering::class) { deps ->
+        runInjectedGameTest(Deps::class, null, AltarOffering::class, LocUOpScript::class) { deps ->
             val altar = placeAltar()
             player.clearInv()
             repeat(BONES) { player.inv[it] = InvObj(objs.bones) }
