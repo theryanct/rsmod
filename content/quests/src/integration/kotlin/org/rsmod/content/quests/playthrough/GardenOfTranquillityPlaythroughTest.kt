@@ -293,8 +293,13 @@ class GardenOfTranquillityPlaythroughTest {
         }
     }
 
-    /** Rakes a patch clear (3 weeds), then drops the weeds (they'd fill the inventory). */
+    /**
+     * Rakes a patch clear (3 weeds), then drops the weeds (they'd fill the inventory). The patch
+     * visuals are refreshed first: the test relog() fires no login event, so farming's refresh
+     * timer is gone after one (a real login restarts it).
+     */
     private fun PlaythroughBuilder.rake(patch: String, near: org.rsmod.map.CoordGrid) {
+        server("farming refresh") { player -> FarmingHooks.refresh(player) }
         locOpUntil(patch, "Rake", near = near, obj = "weeds", count = 3)
         server("drop the weeds") { player ->
             for (slot in player.inv.indices) {
