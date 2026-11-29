@@ -19,6 +19,7 @@ import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
@@ -30,6 +31,7 @@ import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.seq.SeqType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -40,7 +42,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * level, and the next resurrection waits 10 seconds (it replaces the current thrall).
  *
  * Simplified: no Book of the Dead check (A Kingdom Divided isn't built, so the book can't be
- * had), no projectiles or attack anims, no location restrictions, and the thrall hits from
+ * had), attack anims but no projectiles, no location restrictions, and the thrall hits from
  * anywhere within [MAX_REACH] tiles of the player (no per-style attack range).
  */
 class ThrallScript
@@ -56,7 +58,7 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
 ) : PluginScript() {
-    private class Thrall(val npc: Npc, val maxHit: Int)
+    private class Thrall(val npc: Npc, val maxHit: Int, val attack: SeqType)
 
     private val thralls = HashMap<Int, Thrall>()
     /** Player uid -> the map cycle the next resurrection may be cast. */
@@ -90,7 +92,7 @@ constructor(
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        thralls[player.uid.packed] = Thrall(npc, spell.maxHit)
+        thralls[player.uid.packed] = Thrall(npc, spell.maxHit, spell.attack)
         readyAt[player.uid.packed] = clock.cycle + COOLDOWN
         player.softTimer(ThrallTimers.tick, ATTACK_SPEED)
         mes("You resurrect a ${spell.label}.") // Authored (not Wiki).
@@ -108,6 +110,7 @@ constructor(
         if (target.coords.level != player.coords.level) return
         if (target.coords.chebyshevDistance(player.coords) > MAX_REACH) return
         thrall.npc.faceNpc(target)
+        thrall.npc.anim(thrall.attack)
         val damage = random.of(0, thrall.maxHit)
         target.queueHit(player, 1, HitType.Typeless, damage, npcHitModifier)
     }
@@ -125,7 +128,15 @@ constructor(
         val maxHit: Int,
         val prayer: Int,
         val label: String,
-    )
+    ) {
+        val attack: SeqType
+            get() =
+                when {
+                    "ghost" in label -> ThrallSeqs.ghost_attack
+                    "skeletal" in label -> ThrallSeqs.skeleton_attack
+                    else -> ThrallSeqs.zombie_attack
+                }
+    }
 
     private companion object {
         const val ATTACK_SPEED = 4
@@ -170,6 +181,12 @@ internal object ThrallNpcs : NpcReferences() {
     val zombie_lesser = find("arceuus_thrall_zombie_lesser")
     val zombie_superior = find("arceuus_thrall_zombie_superior")
     val zombie_greater = find("arceuus_thrall_zombie_greater")
+}
+
+internal object ThrallSeqs : SeqReferences() {
+    val ghost_attack = find("ghost_update_tendrill_attack_thrall")
+    val skeleton_attack = find("skeleton_update_champion_attack_thrall")
+    val zombie_attack = find("zombie_update_attack_normal_thrall")
 }
 
 internal object ThrallTimers : TimerReferences() {
