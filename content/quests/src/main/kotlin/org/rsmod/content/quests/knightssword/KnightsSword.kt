@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.game.entity.Npc
@@ -90,7 +91,13 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player hasn't met Thurgo yet:" to { true },
+                        "If the player hasn't met Thurgo yet:" to { !metThurgoInGiantDwarf() },
+                        "If the player has already met Thurgo in The Giant Dwarf:" to {
+                            metThurgoInGiantDwarf()
+                        },
+                        "Without 10 Mining and while below 20 Combat:" to {
+                            player.miningLvl < 10 && player.appearance.combatLevel < 20
+                        },
                         "If the player is wielding the sword" to {
                             player.righthand?.id == KnightsSwordObjs.sword.id
                         },
@@ -160,7 +167,12 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player hasn't already met Thurgo in The Giant Dwarf:" to { true },
+                        "If the player hasn't already met Thurgo in The Giant Dwarf:" to {
+                            !metThurgoInGiantDwarf()
+                        },
+                        "If the player has already met Thurgo in The Giant Dwarf:" to {
+                            metThurgoInGiantDwarf()
+                        },
                     ),
                 boxes =
                     mapOf(
@@ -191,8 +203,10 @@ constructor(
             )
         val bars = carries(KnightsSwordObjs.iron_bar, 2)
         val blurite = carries(KnightsSwordObjs.blurite_ore)
+        // A lost sword (state 6): Thurgo makes another from new materials (the state-5 talk).
+        val stage = if (state == 6 && !hasSword()) 5 else state
         val section =
-            when (state) {
+            when (stage) {
                 0,
                 1 -> "Talking to Thurgo before talking to Reldo"
                 2 ->
@@ -228,6 +242,9 @@ constructor(
             player.setQuestState(KNIGHTS_SWORD, 6)
         }
     }
+
+    /** The Giant Dwarf's opening has the player meet Thurgo too (its own Thurgo branches). */
+    private fun ProtectedAccess.metThurgoInGiantDwarf(): Boolean = player.questState(GIANT_DWARF) > 0
 
     private fun ProtectedAccess.hasMaterials(): Boolean =
         carries(KnightsSwordObjs.blurite_ore) && carries(KnightsSwordObjs.iron_bar, 2)
