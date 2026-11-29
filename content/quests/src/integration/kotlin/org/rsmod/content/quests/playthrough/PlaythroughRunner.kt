@@ -2100,7 +2100,11 @@ class PlaythroughRunner(
         val CARDINALS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
         /** Wall shapes (straight, corner, L, diagonal): where a door or gate sits. */
         val WALL_SHAPES = setOf(0, 1, 2, 3, 9)
-        val DOOR_OPS = listOf("Open", "Pass", "Go-through", "Walk-through", "Squeeze", "Climb-over", "Enter")
+        val DOOR_OPS =
+            listOf(
+                "Open", "Pass", "Go-through", "Walk-through", "Squeeze", "Climb-over", "Climb-through",
+                "Enter", "Pick-lock", "Unlock", "Push", "Knock",
+            )
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6

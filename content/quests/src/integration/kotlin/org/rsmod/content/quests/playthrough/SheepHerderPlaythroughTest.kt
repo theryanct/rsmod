@@ -35,7 +35,7 @@ class SheepHerderPlaythroughTest {
                 val sheep = listOf("a", "b", "c", "d")
                 for ((i, letter) in sheep.withIndex()) {
                     setVarbit("sheepherder_sheep_$letter", 1)
-                    useOnNpc("poisoned_feed", "herder_plaguesheep_${i + 1}", at = pen, expectDialogue = false, scripted = true)
+                    useOnNpc("poisoned_feed", "herder_plaguesheep_${i + 1}", at = pen, expectDialogue = false)
                     expectCarrying("sheepbones$letter")
                     useOnLoc("sheepbones$letter", "plaguesheep_furnace", near = coords("0_40_52_46_32"))
                     expectNotCarrying("sheepbones$letter")
