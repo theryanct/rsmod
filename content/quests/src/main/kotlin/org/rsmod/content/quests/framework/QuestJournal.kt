@@ -77,7 +77,7 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
         for ((index, component) in JournalComponents.lines.withIndex()) {
             ifSetText(component, lines.getOrElse(index) { "" })
         }
-        JournalComponents.resizeScroll(player)
+        JournalComponents.resizeScroll(player, minOf(lines.size, JournalComponents.lines.size))
     }
 
     private companion object {
@@ -372,8 +372,11 @@ internal object JournalComponents : ComponentReferences() {
     private val scrollbar = find("questjournal:scrollbar")
     private val textlayer = find("questjournal:textlayer")
 
-    /** Re-sizes the scroll layer once the lines are in (see [ClientScripts.questJournalSize]). */
-    fun resizeScroll(player: Player) {
+    /**
+     * Once the lines are in: the window frame ([ClientScripts.questJournalSize]) and the scroll
+     * height for [lineCount] lines ([ClientScripts.questJournalLines]; this one makes it scroll).
+     */
+    fun resizeScroll(player: Player, lineCount: Int) {
         ClientScripts.questJournalSize(
             player,
             universe.packed,
@@ -383,6 +386,8 @@ internal object JournalComponents : ComponentReferences() {
             scrollbar.packed,
             textlayer.packed,
         )
+        // Last, so the line count wins over any scrollbar refresh the frame resize does.
+        ClientScripts.questJournalLines(player, lineCount)
     }
 
     private const val LINES = 206
