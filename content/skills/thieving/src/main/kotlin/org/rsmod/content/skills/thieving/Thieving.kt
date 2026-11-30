@@ -275,6 +275,10 @@ constructor(
         if (stall.title.equals("Tea stall", ignoreCase = true) && loc.coords.x in 3200..3300 && loc.coords.z in 3380..3500) {
             diaries.complete(player, DiaryTask.VarrockTeaStall)
         }
+        // Fremennik Easy: "Steal from the Keldagrim crafting or baker's stall."
+        if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
+            diaries.complete(player, DiaryTask.FremennikStall)
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)
@@ -422,6 +426,8 @@ private fun ProtectedAccess.inLumbridge(): Boolean =
 private val ARDOUGNE_Z = 3200..3327
 
 internal object ThievingDiaryLocs : LocReferences() {
+    val keldagrim_bakery = find("dwarf_market_bakery")
+    val keldagrim_crafting = find("dwarf_market_crafting")
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 

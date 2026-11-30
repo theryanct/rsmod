@@ -79,6 +79,11 @@ constructor(
             if (d.level == 0 && d.x in 1984..2047 && d.z in 5184..5247) {
                 diaries.complete(player, DiaryTask.VarrockStronghold)
             }
+            // Karamja Easy: "Use the rope swing to travel to the small island north-west of
+            // Karamja, where the moss giants are." (the swing at 2709,3209 lands at 2704,3209)
+            if (label.equals("Swing-on", ignoreCase = true) && d.level == 0 && d.x in 2700..2706 && d.z in 3200..3212) {
+                diaries.complete(player, DiaryTask.KaramjaRopeSwing)
+            }
         }
     }
 }

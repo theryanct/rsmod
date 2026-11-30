@@ -3,8 +3,11 @@ package org.rsmod.content.skills.agility.brimhaven
 import jakarta.inject.Inject
 import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
-import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -70,6 +73,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
     private val gameRandom: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Arena {
         var active = 0
@@ -425,6 +429,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.jackie(npc: Npc, greet: Boolean) {
+        if (greet && karamjaClaim(npc)) return
         var picked: Ware? = null
         startDialogue(npc) {
             if (greet) {
@@ -455,6 +460,42 @@ constructor(
             Ware.Amylase -> buyOne(BrimhavenObjs.amylase, BrimhavenTuning.AMYLASE_COUNT, BrimhavenTuning.AMYLASE, "an amylase pack")
             Ware.Graceful -> recolour()
         }
+    }
+
+    /**
+     * Karamja Easy reward (Transcript:Pirate Jackie the Fruit, "I have a question about my
+     * Achievement Diary"): Karamja gloves 1 and the Karamja lamp once every Easy task is done, or
+     * another pair if they're lost. Simplified: offered on Talk-to before her ticket menu.
+     */
+    private suspend fun ProtectedAccess.karamjaClaim(npc: Npc): Boolean {
+        val region = DiaryRegion.Karamja
+        if (!diaries.tierComplete(player, region, DiaryTier.Easy)) return false
+        val claimed = diaries.claimed(player, region, DiaryTier.Easy)
+        val gloves = BrimhavenObjs.karamja_gloves_1
+        if (claimed && (invTotal(inv, gloves) > 0 || invTotal(bank, gloves) > 0 || invTotal(worn, gloves) > 0)) return false
+        startDialogue(npc) {
+            chatPlayer(neutral, "I have a question about my Achievement Diary.")
+            chatPlayer(happy, "I've done all the easy tasks in my Karamja Achievement Diary.")
+            chatNpc(happy, "Arr, ye have that, I see yer list. I s'pose ye'll be wantin' yer reward then!")
+            chatPlayer(happy, "Yes please.")
+            val need = if (claimed) 1 else 2
+            if (access.inv.freeSpace() < need) {
+                chatNpc(neutral, "Arrr, ye'll 'ave ta come back when ye has more space in yer pack.")
+                return@startDialogue
+            }
+            access.invAdd(access.inv, gloves)
+            if (!claimed) {
+                access.invAdd(access.inv, BrimhavenObjs.karamja_easy_lamp)
+                diaries.setClaimed(player, region, DiaryTier.Easy)
+            }
+            chatNpc(
+                happy,
+                "These 'ere Karamja gloves be a symbol of yer explorin' on the island. I'll 'ave a word " +
+                    "with some of the seafarin' folk who sail to Port Sarim and Ardougne, so they'll take ye " +
+                    "on board half price if ye be wearin' them.",
+            )
+        }
+        return true
     }
 
     private suspend fun ProtectedAccess.exchangeTickets() {

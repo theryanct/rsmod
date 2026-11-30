@@ -10,6 +10,9 @@ internal object VarpBuilds : VarpBuilder() {
         build("music_temp_state_1") { temporary = true }
 
         build("gameframe")
+        // Achievement Diaries: "do X 5 times" counters for varp-bit tasks (4 bits each, saved).
+        // Skilling 65697.
+        build("diary_counts")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }
