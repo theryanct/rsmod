@@ -55,6 +55,11 @@ internal object ConstructionData {
             "chapel" to 6,
             "portal" to 7,
             "hall" to 8,
+            // P2a utilities (appended; saved in poh_layout_N, never renumber).
+            "superior" to 9,
+            "gallery" to 10,
+            "nexus" to 11,
+            "questhall" to 12,
         )
 
     private val lines: List<List<String>> by lazy {
@@ -120,6 +125,11 @@ internal object ConstructionData {
             }
     }
 
+    /** P2a rooms: (room, group) -> the cache's option count, reserved in the furniture bits. */
+    private val reserved: Map<Pair<String, Int>, Int> by lazy {
+        lines.filter { it[0] == "reserve" }.associate { (it[1] to it[2].toInt()) to it[3].toInt() }
+    }
+
     /** Buildable options per room and group, by tier. */
     val optionsByGroup: Map<Pair<String, Int>, List<Option>> by lazy {
         options.groupBy { it.room to it.group }.mapValues { (_, v) -> v.sortedBy { it.tier } }
@@ -133,9 +143,10 @@ internal object ConstructionData {
         rooms.associate { room ->
             var shift = 0
             val layout =
-                optionsByGroup
-                    .filterKeys { it.first == room.key }
-                    .map { (key, opts) -> key.second to opts.maxOf { it.tier } }
+                (optionsByGroup.filterKeys { it.first == room.key }.map { (key, opts) -> key.second to opts.maxOf { it.tier } } +
+                        reserved.filterKeys { it.first == room.key }.map { (key, count) -> key.second to count })
+                    .groupBy({ it.first }, { it.second })
+                    .map { (group, tiers) -> group to tiers.max() }
                     .sortedBy { it.first }
                     .map { (group, maxTier) ->
                         val bits = 32 - Integer.numberOfLeadingZeros(maxTier)

@@ -94,7 +94,7 @@ constructor(
             for ((npc, name) in MyqNpcs.members) {
                 register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkMember(it, name) }
             }
-            register(npcTypes, MyqNpcs.stranger, IN_SEARCH_OF_THE_MYREQUE, wants = { stage >= HELLHOUND_DEAD }) {
+            register(npcTypes, MyqNpcs.stranger, IN_SEARCH_OF_THE_MYREQUE, wants = { stage >= ESCAPED }) {
                 talkStranger(it)
             }
         }
@@ -122,20 +122,14 @@ constructor(
         }
     }
 
+    // QH sync 2026-11-30: the old inline save migration (50/60) is gone; it would turn the real 60
+    // into 90. Ryan never started this quest.
     private val ProtectedAccess.stage: Int
         get() {
-            migrate(player)
-            return player.questState(IN_SEARCH_OF_THE_MYREQUE)
+            val s = player.questState(IN_SEARCH_OF_THE_MYREQUE)
+            if (s >= HELLHOUND_DEAD) showStranger(player)
+            return s
         }
-
-    /** Saves from before the stage move: 50 -> WEAPONS, 60 -> HELLHOUND_DEAD. */
-    private fun migrate(player: Player) {
-        when (player.questState(IN_SEARCH_OF_THE_MYREQUE)) {
-            OLD_WEAPONS -> player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, WEAPONS)
-            OLD_HELLHOUND_DEAD -> player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, HELLHOUND_DEAD)
-        }
-        if (player.questState(IN_SEARCH_OF_THE_MYREQUE) >= HELLHOUND_DEAD) showStranger(player)
-    }
 
     /** The Canifis pub chair shows the Stranger instead of Vanstrom from now on. */
     private fun showStranger(player: Player) {
@@ -200,6 +194,7 @@ constructor(
                             ),
                     )
                 section(npc, if (stage >= CYREG) "Talking to Cyreg after convincing him" else "Talking to Cyreg", hooks)
+                if (stage == STARTED) advance(CYREG_TALKED) // QH 5 -> 10
                 if (stage >= CYREG && !planks && pouch && carries(MyqObjs.plank, PLANKS)) {
                     // The convinced boatman still needs his planks (Authored, not Wiki).
                     mes("The boatman takes three wooden planks from you and uses them to fix his boat.")
@@ -229,6 +224,7 @@ constructor(
         // Authored line (not Wiki).
         mes(if (toHollows) "The boatman rows you through the swamp to the Hollows." else "The boatman rows you back to Mort'ton.")
         telejump(if (toHollows) HOLLOWS else MORTTON)
+        if (toHollows && stage == BOAT_FIXED) advance(IN_HOLLOWS) // QH 20 -> 25
     }
 
     /* Curpile's questions */
@@ -323,6 +319,9 @@ constructor(
         val hooks =
             SimpleQuestHooks(conditions = mapOf("If first time speaking:" to { true }, "If speaking again:" to { false }))
         section(npc, title, hooks)
+        // QH 65: thsfm_spoken_allmyreque, one bit per member (Sani, Harold, Radigad, Polmafi, Ivan).
+        val bit = MEMBER_BITS.entries.firstOrNull { name.startsWith(it.key) }?.value
+        if (stage == VELIAF && bit != null) vars[MyqVarBits.spoken] = vars[MyqVarBits.spoken] or (1 shl bit)
     }
 
     private suspend fun ProtectedAccess.talkVeliaf(npc: Npc) {
@@ -362,6 +361,7 @@ constructor(
                 val hooks =
                     SimpleQuestHooks(conditions = mapOf("If first time speaking:" to { true }, "If speaking again:" to { false }))
                 section(npc, "Veliaf Hurtz", hooks)
+                if (stage == HELLHOUND_DEAD) advance(EXIT) // QH 85 -> 90: the way out
             }
         }
     }
@@ -392,13 +392,14 @@ constructor(
     }
 
     private fun ProtectedAccess.escape() {
-        if (stage < HELLHOUND_DEAD && !player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) {
+        if (stage < EXIT && !player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) {
             mes("You should speak to Veliaf before leaving.") // Authored (not Wiki).
             return
         }
         // Authored line (not Wiki): the escape tunnel and ladder come up in Canifis.
         mes("You crawl through the tunnel and climb up into Canifis.")
         telejump(CANIFIS)
+        if (stage == EXIT) advance(ESCAPED) // QH 90 -> 97
     }
 
     private suspend fun ProtectedAccess.talkStranger(npc: Npc) {
@@ -411,16 +412,20 @@ constructor(
     }
 
     companion object {
+        // Real OSRS values (Quest Helper InSearchOfTheMyreque; endstate 105). Ryan unstarted: no migration.
         const val STARTED = 5
-        const val CYREG = 10
-        const val BOAT_FIXED = 15
-        const val CURPILE = 20
-        const val ENTERED = 30
-        const val VELIAF = 40
-        const val WEAPONS = 80
-        const val HELLHOUND_DEAD = 90
-        private const val OLD_WEAPONS = 50
-        private const val OLD_HELLHOUND_DEAD = 60
+        const val CYREG_TALKED = 10
+        const val CYREG = 15
+        const val BOAT_FIXED = 20
+        const val IN_HOLLOWS = 25
+        const val CURPILE = 55
+        const val ENTERED = 60
+        const val VELIAF = 65
+        const val WEAPONS = 71
+        const val HELLHOUND_DEAD = 85
+        const val EXIT = 90
+        const val ESCAPED = 97
+        private val MEMBER_BITS = mapOf("Sani" to 0, "Harold" to 1, "Radigad" to 2, "Polmafi" to 3, "Ivan" to 4)
         const val COMPLETE = 105
 
         private const val AGILITY_REQUIRED = 25
@@ -561,4 +566,6 @@ internal object MyqVarps : VarpReferences() {
 internal object MyqVarBits : VarBitReferences() {
     /** multi_vanstrom_stranger_entity: 0 = Vanstrom Klause, 1 = the Stranger. */
     val vanstrom_hide = find("thsfm_vanstrom_hide")
+    /** Quest Helper's five Myreque members spoken to at 65 (bit per member). */
+    val spoken = find("thsfm_spoken_allmyreque")
 }

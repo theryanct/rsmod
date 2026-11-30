@@ -137,11 +137,11 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, WantedNpcs.tiffy, WANTED, wants = { wantsTiffy() }) { talkTiffy(it) }
             register(npcTypes, WantedNpcs.amik, WANTED, wants = { wantsAmik() }) { talkAmik(it) }
-            register(npcTypes, WantedNpcs.daquarius, WANTED, wants = { stage in BRIEFED..DEFEATED }) {
+            register(npcTypes, WantedNpcs.daquarius, WANTED, wants = { briefed() || stage in HUNT..DEFEATED }) {
                 talkDaquarius(it)
             }
             for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock)) {
-                register(npcTypes, mage, WANTED, wants = { stage == BRIEFED }) { talkMage(it) }
+                register(npcTypes, mage, WANTED, wants = { briefed() }) { talkMage(it) }
             }
         }
         // QUEST BLOCK 4: using the ale or Solus' hat on Sir Amik runs his Talk-to (hand-in).
@@ -377,7 +377,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkDaquarius(npc: Npc) {
         when {
-            stage > BRIEFED || vars[WantedVarbits.daq_hint] > 0 ->
+            stage > HAS_ORB || vars[WantedVarbits.daq_hint] > 0 ->
                 section(npc, "Talking to Lord Daquarius after learning about Solus")
             vars[WantedVarbits.exposition] == 0 -> {
                 vars[WantedVarbits.exposition] = 1
@@ -393,7 +393,7 @@ constructor(
     }
 
     private fun daquariusKnightKilled(player: Player, knight: Npc) {
-        if (player.questState(WANTED) != BRIEFED) return
+        if (player.questState(WANTED) != HAS_ORB || player.vars[WantedVarbits.intel] != 1) return
         if (player.vars[WantedVarbits.exposition] != 1 || player.vars[WantedVarbits.daq_hint] != 0) return
         if (player.vars[WantedVarbits.knight_dead] == 1) return
         val at = knight.coords
@@ -451,8 +451,11 @@ constructor(
         section(npc, "The essence deal", hooks)
     }
 
+    /** QH 8 after Savant's briefing (`wanted_commorb_intel` = 1, Quest Helper's gotAssignmentDetailsFromSavant). */
+    private fun ProtectedAccess.briefed(): Boolean = stage == HAS_ORB && vars[WantedVarbits.intel] == 1
+
     private fun ProtectedAccess.checkHints() {
-        if (stage == BRIEFED && vars[WantedVarbits.daq_hint] > 0 && vars[WantedVarbits.mage_hint] >= 2) {
+        if (briefed() && vars[WantedVarbits.daq_hint] > 0 && vars[WantedVarbits.mage_hint] >= 2) {
             setStage(HUNT)
         }
     }
@@ -461,13 +464,14 @@ constructor(
 
     private suspend fun ProtectedAccess.contact() {
         when (stage) {
-            HAS_ORB -> {
-                setStage(BRIEFED)
-                vars[WantedVarbits.contacted] = 1
-                vars[WantedVarbits.intel] = 1
-                section(null, CONTACT_FIRST)
-            }
-            BRIEFED -> section(null, "Contacting Savant again", againHooks())
+            HAS_ORB ->
+                if (vars[WantedVarbits.intel] == 0) {
+                    vars[WantedVarbits.contacted] = 1
+                    vars[WantedVarbits.intel] = 1
+                    section(null, CONTACT_FIRST)
+                } else {
+                    section(null, "Contacting Savant again", againHooks())
+                }
             HUNT -> contactHunt()
             DEFEATED ->
                 if (justDefeated.remove(player)) {
@@ -795,13 +799,14 @@ constructor(
 
     companion object {
         const val STARTED = 1
-        const val ASKED_PLAN = 2
-        const val AMIK_VISITED = 3
-        const val CRISIS = 4
-        const val DEPUTISED = 5
-        const val ORB_EXPLAINED = 6
-        const val HAS_ORB = 7
-        const val BRIEFED = 8
+        // Real OSRS values (Quest Helper Wanted: 0-2 Tiffy, 3 Amik, 4 Tiffy, 5 Amik, 6 Tiffy, 7 commorb,
+        // 8 investigation (briefed = wanted_commorb_intel), 9 hunt, 10 Amik). Ryan unstarted: no migration.
+        const val ASKED_PLAN = 3
+        const val AMIK_VISITED = 4
+        const val CRISIS = 5
+        const val DEPUTISED = 6
+        const val ORB_EXPLAINED = 7
+        const val HAS_ORB = 8
         const val HUNT = 9
         const val DEFEATED = 10
         const val COMPLETE = 11

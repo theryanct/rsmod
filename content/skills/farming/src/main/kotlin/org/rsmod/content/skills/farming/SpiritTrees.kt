@@ -32,6 +32,11 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
             if (!isLocOpBound(tree, 1)) onOpLoc1(tree) { travelFrom(it.loc) }
             if (!isLocOpBound(tree, 2)) onOpLoc2(tree) { travelFrom(it.loc) }
         }
+        // POH superior garden (Construction P2a): the spirit tree's Travel, and the spirit tree &
+        // fairy ring's "Tree" (op 1 only; its ops 2-4 are the fairy ring's, in fairy-rings).
+        for (tree in SpiritTreeLocs.poh) {
+            if (!isLocOpBound(tree, 1)) onOpLoc1(tree) { travelFrom(it.loc) }
+        }
     }
 
     private suspend fun ProtectedAccess.travelFrom(loc: BoundLocInfo) {
@@ -112,6 +117,9 @@ internal object SpiritTreeLocs : LocReferences() {
             // A farmed spirit tree, grown and health-checked (ops 1-2: Talk-to, Travel).
             find("spirit_tree_fullygrown"),
         )
+
+    /** POH superior garden: spirit tree, spirit tree & fairy ring. */
+    val poh = listOf(find("poh_spirit_tree"), find("poh_spirit_ring"))
 }
 
 internal object SpiritTreeVarps : VarpReferences() {

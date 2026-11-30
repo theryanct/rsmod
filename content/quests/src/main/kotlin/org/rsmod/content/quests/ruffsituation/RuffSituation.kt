@@ -40,6 +40,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -57,8 +58,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   puppies to Talia. 1 QP, 1,000 Crafting xp.
  *
  * Simplified (Authored, not Wiki): the dog doesn't follow you; she waits at each next spot (the
- * cache's multinpcs) and you interact with her there. The spawn spots are best
- * guesses (Ryan-test).
+ * cache's multinpcs) and you interact with her there. The spawn spots follow Quest
+ * Helper's step tiles where it has them (Ryan-test for the rest).
  */
 class RuffSituation
 @Inject
@@ -95,7 +96,7 @@ constructor(
             register(npcTypes, RuffNpcs.talia, A_RUFF_SITUATION, wants = { true }) { talkTalia(it) }
             register(npcTypes, RuffNpcs.chase, A_RUFF_SITUATION, wants = { true }) { talkChase(it) }
             for (gertrude in listOf(RuffNpcs.gertrude, RuffNpcs.gertrude_post)) {
-                register(npcTypes, gertrude, A_RUFF_SITUATION, wants = { stage in STARTED until DEN }) {
+                register(npcTypes, gertrude, A_RUFF_SITUATION, wants = { stage in TALIA_AGAIN until DEN }) {
                     talkGertrude(it)
                 }
             }
@@ -168,8 +169,13 @@ constructor(
                 setFlag(RuffVarBits.talia_intro, 1)
                 if (start) advance(STARTED)
             }
+            stage == STARTED -> {
+                section(npc, "Talking to Talia after starting the quest")
+                // QH 5 -> 10 ("Talk to Talia, twice").
+                advance(TALIA_AGAIN)
+            }
             stage >= COMPLETE -> section(npc, "Post-quest dialogue")
-            stage >= PUPPY_THREE && puppyCount() == RuffObjs.puppies.size -> {
+            stage == TO_TALIA && puppyCount() == RuffObjs.puppies.size -> {
                 section(npc, "Back at the shelter")
                 for (puppy in RuffObjs.puppies) invDel(inv, puppy)
                 statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
@@ -210,6 +216,7 @@ constructor(
         when {
             stage == STRAY -> {
                 section(npc, "Talking to the guard or interacting with the stray dog")
+                // QH 15 -> 25 (20 is the walk to the den: transient, the follower isn't modelled).
                 advance(DEN)
             }
             stage in DEN..DEN_DONE -> section(npc, "Talking to the guard again")
@@ -222,19 +229,22 @@ constructor(
         when {
             stage == STRAY -> {
                 section(npc, "Talking to the guard or interacting with the stray dog")
+                // QH 15 -> 25 (20 is the walk to the den: transient).
                 advance(DEN)
-            }
-            stage == DEN && RuffVarBits.den_clues.all { flag(it) == 1 } -> {
-                section(npc, "After inspecting all three objects")
-                advance(DEN_DONE)
             }
             stage == DEN -> section(npc, "Interacting with the dog (2)")
             stage == DEN_DONE -> {
+                section(npc, "After inspecting all three objects")
+                // QH 30 -> 40 (35 is following her to the Cooks' Guild: transient).
+                advance(DOG_AT_GUILD)
+            }
+            stage == DOG_AT_GUILD -> {
                 val full = inv.isFull()
                 section(npc, "Cutscene", SimpleQuestHooks(conditions = mapOf("If the player has no inventory space:" to { full })))
+                // QH 40 -> 45 (puppy one appears).
                 advance(GOBLINS)
             }
-            stage in GOBLINS until PUPPY_TWO -> {
+            stage == GOBLINS || stage == PUPPY_ONE -> {
                 // QUEST BLOCK 1: a real follower check (a pet, a cat or a quest follower out).
                 val hasFollower = followers.has(player)
                 val hooks =
@@ -246,18 +256,31 @@ constructor(
                             )
                     )
                 section(npc, "After the cutscene", hooks)
+                // QH 50 -> 55 (she follows you to the goblins; at 45 the puppy is still to pick up).
+                if (stage == PUPPY_ONE && !hasFollower) advance(DOG_FOLLOWS)
             }
             stage == PUPPY_TWO -> {
                 section(npc, "Looking for the third puppy")
+                // QH 75 -> 85 (80 is following her to the wall: transient).
                 advance(OUTLAWS)
             }
             stage == OUTLAWS -> {
                 section(npc, "Cutscene (2)")
+                // QH 85 -> 90.
                 advance(FIGHTING)
+            }
+            stage == FIGHTING -> {
+                section(npc, "Periodically, while fighting")
+                // QH 90: talk to the dog to fight; respawns the outlaws after a relog.
                 spawnOutlaws(player)
             }
-            stage == FIGHTING -> section(npc, "Periodically, while fighting")
-            stage >= RESCUED && stage < COMPLETE -> {
+            stage == BEATEN -> {
+                // Authored line (not Wiki): QH 95/100 are the cutscene after the fight.
+                mes("The stray dog sniffs out the last puppy nearby.")
+                // QH 95 -> 100 (puppy three appears).
+                advance(RESCUED)
+            }
+            stage == PUPPY_THREE -> {
                 val full = inv.isFull()
                 val all = puppyCount() == RuffObjs.puppies.size
                 val hooks =
@@ -270,14 +293,60 @@ constructor(
                             )
                     )
                 section(npc, "After killing the outlaws", hooks)
+                // QH 105 -> 110: the puppies you aren't carrying wait at the den.
+                markDenPuppies()
+                advance(TO_DEN)
+            }
+            stage == TO_DEN -> {
+                markDenPuppies()
+                collectDenPuppies(npc)
+                if (puppyCount() == RuffObjs.puppies.size) {
+                    section(npc, "Talking to the stray dog with the puppies")
+                    // QH 110 -> 115.
+                    advance(TO_TALIA)
+                }
             }
             else -> section(npc, "Interacting with the stray dog")
         }
     }
 
+    /** Shows each puppy you aren't carrying at the den (dogq_puppy_*_den = 1, the den multinpcs). */
+    private fun ProtectedAccess.markDenPuppies() {
+        for ((obj, den) in RuffObjs.puppies.zip(RuffVarBits.puppy_dens)) {
+            if (!carries(obj) && flag(den) == 0) setFlag(den, 1)
+        }
+    }
+
+    /**
+     * Fallback (Authored, not Wiki): the den puppies (dogq_puppy_*_multi_den, spawned at Quest
+     * Helper's den tiles) are picked up with their own Pick-up; only a waiting puppy whose den npc
+     * isn't spawned around the den dog is handed over by her ("Labrador" / "Pug or spaniel"), so a
+     * missing puppy can't block the quest.
+     */
+    private suspend fun ProtectedAccess.collectDenPuppies(npc: Npc) {
+        // Den puppies spawned around her are left to their own Pick-up.
+        val nearby = npcRepo.findAll(ZoneKey.from(npc.coords), 1).map { it.id }.toSet()
+        for ((index, pair) in RuffObjs.puppies.zip(RuffVarBits.puppy_dens).withIndex()) {
+            val (obj, den) = pair
+            if (carries(obj) || flag(den) == 0) continue
+            if (npcTypes[RuffNpcs.den_puppies[index]].id in nearby) continue
+            if (inv.isFull()) {
+                mes("You don't have enough inventory space to pick up the stray puppy.")
+                return
+            }
+            section(npc, if (index == 0) "Labrador" else "Pug or spaniel")
+            invAdd(inv, obj)
+            setFlag(den, 0)
+        }
+    }
+
     private suspend fun ProtectedAccess.inspectDen(title: String, varbit: VarBitType) {
         section(null, title)
-        if (stage == DEN) setFlag(varbit, 1)
+        if (stage == DEN) {
+            setFlag(varbit, 1)
+            // QH 25 -> 30 once all three are inspected.
+            if (RuffVarBits.den_clues.all { flag(it) == 1 }) advance(DEN_DONE)
+        }
     }
 
     /* The puppies and the goblins */
@@ -293,32 +362,45 @@ constructor(
             mes("You don't have enough inventory space to pick up the stray puppy.")
             return
         }
-        invAdd(inv, obj)
-        // Authored line (not Wiki).
-        mes("You pick up the stray puppy.")
+        val den = RuffVarBits.puppy_dens[index]
+        if (flag(den) == 1) {
+            // From the den at 110 (dogq_puppy_*_multi_den): Wiki "Retrieving the puppies from the den".
+            section(npc, if (index == 0) "Labrador" else "Pug or spaniel")
+            invAdd(inv, obj)
+            setFlag(den, 0)
+        } else {
+            invAdd(inv, obj)
+            // Authored line (not Wiki).
+            mes("You pick up the stray puppy.")
+        }
         when (index) {
+            // QH 45 -> 50.
             0 -> advance(PUPPY_ONE)
+            // QH 70 -> 75.
             1 -> advance(PUPPY_TWO)
+            // QH 100 -> 105.
             else -> advance(PUPPY_THREE)
         }
     }
 
     private suspend fun ProtectedAccess.talkGoblins(npc: Npc) {
         when {
-            stage < GOBLINS -> section(npc, "Interacting with the goblins without the stray dog")
-            stage < GOBLINS_MET -> {
+            stage < DOG_FOLLOWS -> section(npc, "Interacting with the goblins without the stray dog")
+            stage == DOG_FOLLOWS -> {
                 section(npc, "Goblins")
+                // QH 55 -> 60.
                 advance(GOBLINS_MET)
             }
-            stage < PUPPY_TWO_FREE && carries(RuffObjs.stuffed_dog) -> {
+            stage in GOBLINS_MET..STUFFED && carries(RuffObjs.stuffed_dog) -> {
                 val full = inv.isFull()
                 val hooks =
                     SimpleQuestHooks(conditions = mapOf("If the player doesn't have inventory space:" to { full }))
                 section(npc, "Talking to the goblins with the stray dog", hooks)
                 invDel(inv, RuffObjs.stuffed_dog)
-                advance(PUPPY_TWO_FREE)
+                // QH 65 -> 66.
+                advance(TRADED)
             }
-            stage < PUPPY_TWO_FREE -> {
+            stage in GOBLINS_MET..STUFFED -> {
                 val grain = carries(RuffObjs.grain)
                 val fur = carries(RuffObjs.fur)
                 val needle = carries(RuffObjs.needle) || carries(RuffObjs.costume_needle)
@@ -342,6 +424,14 @@ constructor(
                     )
                 section(npc, "Talking to the goblins again or trying to pick up the stray puppy without the stuffed dog", hooks)
             }
+            stage == TRADED -> {
+                startDialogue(npc) {
+                    // Authored (not Wiki): Picklenose again after the trade.
+                    chatNpc(happy, "Big dog guard village now. Human did good.")
+                }
+                // QH 66 -> 70 (puppy two can be picked up).
+                advance(PUPPY_TWO_FREE)
+            }
             else ->
                 startDialogue(npc) {
                     // Authored (not Wiki): after the trade.
@@ -354,7 +444,7 @@ constructor(
         val needle = carries(RuffObjs.needle) || carries(RuffObjs.costume_needle)
         val thread = carries(RuffObjs.thread) || carries(RuffObjs.costume_needle)
         when {
-            owns(RuffObjs.stuffed_dog) || stage >= PUPPY_TWO_FREE ->
+            owns(RuffObjs.stuffed_dog) || stage >= TRADED ->
                 section(null, "Trying to craft another stuffed dog")
             !needle || !thread ->
                 section(null, "Trying to make the stuffed dog with one or more items missing")
@@ -367,6 +457,8 @@ constructor(
                     invDel(inv, RuffObjs.fur)
                     if (!carries(RuffObjs.costume_needle)) invDel(inv, RuffObjs.thread)
                     invAdd(inv, RuffObjs.stuffed_dog)
+                    // QH 60 -> 65 (only once the goblins asked for it).
+                    if (stage == GOBLINS_MET) advance(STUFFED)
                 }
             }
         }
@@ -376,12 +468,27 @@ constructor(
 
     /* The outlaws */
 
+    /** Each player's outlaws (temp spawns), so talking to the dog again doesn't stack them. */
+    // transient: the outlaws are temp spawns (gone on logout); the Perm quest value 90 respawns them.
+    private val outlaws = HashMap<Int, List<Npc>>()
+
     private fun spawnOutlaws(player: Player) {
+        val key = player.uid.packed
+        val alive = outlaws[key]?.filter { it.isSlotAssigned }.orEmpty()
+        if (alive.isNotEmpty()) {
+            alive.forEach { it.opPlayer2(player, aiInteractions) }
+            return
+        }
+        // A fresh pair: neither is beaten yet.
+        VarPlayerIntMapSetter.set(player, RuffVarBits.hunt, 0)
+        val spawned = ArrayList<Npc>()
         for ((type, spot) in RuffNpcs.outlaws.zip(OUTLAW_SPOTS)) {
             val outlaw = Npc(npcTypes[type], spot)
             npcRepo.add(outlaw, OUTLAW_TICKS)
             outlaw.opPlayer2(player, aiInteractions)
+            spawned += outlaw
         }
+        outlaws[key] = spawned
     }
 
     private fun outlawKilled(event: NpcKilledEvent) {
@@ -392,34 +499,50 @@ constructor(
         if (player.vars[RuffVarBits.hunt] == 0) {
             VarPlayerIntMapSetter.set(player, RuffVarBits.hunt, 1)
         } else {
-            player.setQuestState(A_RUFF_SITUATION, RESCUED)
-            // Authored line (not Wiki): the puppy is free.
-            player.mes("The outlaws are beaten. Pick up the puppy, then talk to the stray dog.")
+            // QH 90 -> 95.
+            player.setQuestState(A_RUFF_SITUATION, BEATEN)
+            outlaws.remove(player.uid.packed)
+            // Authored line (not Wiki): the fight is over.
+            player.mes("The outlaws are beaten. Talk to the stray dog.")
         }
     }
 
     companion object {
+        // Real OSRS values (Quest Helper ARuffSituation; endstate 120). Ryan unstarted: no migration.
+        // 20, 35 and 80 (following the dog) are transient: the follower multinpcs aren't modelled.
         const val STARTED = 5
+        const val TALIA_AGAIN = 10
         const val STRAY = 15
         const val DEN = 25
         const val DEN_DONE = 30
+        const val DOG_AT_GUILD = 40
         const val GOBLINS = 45
-        const val PUPPY_ONE = 46
-        const val GOBLINS_MET = 50
-        const val PUPPY_TWO_FREE = 66
-        const val PUPPY_TWO = 70
+        const val PUPPY_ONE = 50
+        const val DOG_FOLLOWS = 55
+        /** The goblins want a guard dog: make the stuffed dog. */
+        const val GOBLINS_MET = 60
+        const val STUFFED = 65
+        const val TRADED = 66
+        const val PUPPY_TWO_FREE = 70
+        const val PUPPY_TWO = 75
         const val OUTLAWS = 85
         const val FIGHTING = 90
+        const val BEATEN = 95
         const val RESCUED = 100
         const val PUPPY_THREE = 105
+        const val TO_DEN = 110
+        const val TO_TALIA = 115
         const val COMPLETE = 120
 
         private const val CRAFTING_REQUIRED = 15
         private const val REWARD_XP = 1000.0
         private const val OUTLAW_TICKS = 500
 
-        /** Authored (Ryan-test): the outlaw camp's entrance, north of the Cooks' Guild. */
-        private val OUTLAW_SPOTS = listOf(CoordGrid(3138, 3470, 0), CoordGrid(3141, 3471, 0))
+        /**
+         * The outlaw camp inside the wall gap north of the Cooks' Guild, either side of Quest
+         * Helper's killOutlaws 3135,3475 (OSRS fights them in an instance of it).
+         */
+        private val OUTLAW_SPOTS = listOf(CoordGrid(3134, 3475, 0), CoordGrid(3136, 3475, 0))
 
         val A_RUFF_SITUATION =
             QuestDef(
@@ -448,6 +571,13 @@ internal object RuffNpcs : NpcReferences() {
     /** The child every stray dog multinpc shows. */
     val dog = find("dogq_dog_stray")
     val puppies = listOf(find("dogq_puppy_one"), find("dogq_puppy_two"), find("dogq_puppy_three"))
+    /** The den spawns of [puppies] (shown while dogq_puppy_*_den = 1), same order. */
+    val den_puppies =
+        listOf(
+            find("dogq_puppy_one_multi_den"),
+            find("dogq_puppy_two_multi_den"),
+            find("dogq_puppy_three_multi_den"),
+        )
     val picklenose = find("dogq_goblin_picklenose")
     val toetaller = find("dogq_goblin_toetaller")
     val outlaws = listOf(find("dogq_outlaw1"), find("dogq_outlaw2"))
@@ -482,7 +612,14 @@ internal object RuffObjs : ObjReferences() {
 internal object RuffVarBits : VarBitReferences() {
     val quest = find("dogquest")
     val talia_intro = find("dogq_talia_intro")
-    val den_clues = listOf(find("dogq_stray_den_1"), find("dogq_stray_den_2"), find("dogq_stray_den_3"))
+    /**
+     * In [RuffLocs.den_clues] order (scraps, box, bed): bed = den_1, scraps = den_2, box = den_3
+     * (Quest Helper ARuffSituation; dump.loc 62485/62488/62491).
+     */
+    val den_clues = listOf(find("dogq_stray_den_2"), find("dogq_stray_den_3"), find("dogq_stray_den_1"))
+    /** 1 = that puppy waits at the den (dogq_puppy_*_multi_den), in [RuffObjs.puppies] order. */
+    val puppy_dens =
+        listOf(find("dogq_puppy_one_den"), find("dogq_puppy_two_den"), find("dogq_puppy_three_den"))
     /** One outlaw beaten. */
     val hunt = find("dogq_stray_dog_hunt")
 }

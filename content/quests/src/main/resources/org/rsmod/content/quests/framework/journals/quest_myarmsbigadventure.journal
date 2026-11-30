@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Level 29 Farming
 req	Level 10 Woodcutting
-step	1	20	Quick guide step 1
+step	1	40	Quick guide step 1
 line	<col=000080>Go to the <col=800000>Troll Stronghold</col>, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or <col=800000>Trollheim teleport</col> and go west).</col>
-step	2	20	Quick guide step 2
+step	2	40	Quick guide step 2
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<col=000080>Speak to <col=800000>Burntmeat</col>.</col>
-step	3	20	Quick guide step 3
+step	3	40	Quick guide step 3
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
 line	
 line	<col=000080>Talk to <col=800000>My Arm</col>, east of Burntmeat.</col>
-step	4	30	Quick guide step 4
+step	4	60	Quick guide step 4
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -29,7 +29,7 @@ line
 line	<str>Talk to My Arm, east of Burntmeat.</str>
 line	
 line	<col=000080>Reach the <col=800000>Death Plateau</col>. (<col=800000>Games necklace</col> or <col=800000>minigame teleport</col> to <col=800000>Burthorpe</col>). There will be <col=800000>thrower troll</col>s on the way there and on the plateau itself; protect from ranged.</col>
-step	5	30	Quick guide step 5
+step	5	60	Quick guide step 5
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -39,7 +39,7 @@ line
 line	<str>Reach the Death Plateau. (Games necklace or minigame teleport to Burthorpe). There will be thrower trolls on the way there and on the plateau itself; protect from ranged.</str>
 line	
 line	<col=000080>Use a bucket on the <col=800000>cooking pot</col> in the middle of the plateau with 1 free inventory space to get the <col=800000>goutweedy lump</col>.</col>
-step	6	40	Quick guide step 6
+step	6	60	Quick guide step 6
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -51,7 +51,7 @@ line
 line	<str>Use a bucket on the cooking pot in the middle of the plateau with 1 free inventory space to get the goutweedy lump.</str>
 line	
 line	<col=000080>Go back to the <col=800000>Troll Stronghold</col> and talk to My Arm.</col>
-step	7	90	Quick guide step 7
+step	7	80	Quick guide step 7
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -65,7 +65,7 @@ line
 line	<str>Go back to the Troll Stronghold and talk to My Arm.</str>
 line	
 line	<col=000080>After he brings you to a new area, talk to him again.</col>
-step	8	100	Quick guide step 8
+step	8	90	Quick guide step 8
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Talk to Captain Barnaby.</str>
 line	
 line	<col=000080>Meet up with My Arm at <col=800000>Tai Bwo Wannai</col>, east of the <col=800000>general store</col>. Talk to him.</col>
-step	13	170	Quick guide step 13
+step	13	180	Quick guide step 13
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -315,7 +315,7 @@ line
 line	<str>Go back to the roof of the Troll Stronghold by using ladder in the west room on the upper level where the Troll Generals are.</str>
 line	
 line	<col=000080>Talk to My Arm.</col>
-step	18	230	Quick guide step 18
+step	18	240	Quick guide step 18
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -429,7 +429,7 @@ line
 line	<str>Talk to My Arm.</str>
 line	
 line	<col=000080>Defeat the two monsters.</col>
-step	21	280	Quick guide step 21
+step	21	270	Quick guide step 21
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -471,7 +471,7 @@ line
 line	<str>Defeat the two monsters.</str>
 line	
 line	<col=000080>Talk to My Arm.</col>
-step	22	290	Quick guide step 22
+step	22	270	Quick guide step 22
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>
@@ -515,7 +515,7 @@ line
 line	<str>Talk to My Arm.</str>
 line	
 line	<col=000080>Give him a spade (if you don't have one, you can go back down and up the ladder to get the leprechaun to reappear).</col>
-step	23	300	Quick guide step 23
+step	23	290	Quick guide step 23
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>

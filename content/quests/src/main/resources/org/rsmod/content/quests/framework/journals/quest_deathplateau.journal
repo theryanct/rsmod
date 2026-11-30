@@ -28,7 +28,7 @@ line
 line	<str>Speak to Harold upstairs in the bar in Burthorpe.</str>
 line	
 line	<col=000080>Speak to Eohric again.</col>
-step	5	30	Quick guide step 5
+step	5	40	Quick guide step 5
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Speak to Eohric again.</str>
 line	
 line	<col=000080>Go back to Harold.</col>
-step	6	30	Quick guide step 6
+step	6	40	Quick guide step 6
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go back to Harold.</str>
 line	
 line	<col=000080>Give him an Asgarnian ale.</col>
-step	7	30	Quick guide step 7
+step	7	50	Quick guide step 7
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Give him an Asgarnian ale.</str>
 line	
 line	<col=000080>Bet with Harold, you must bet over 60 gold (101 to immediately bankrupt him).</col>
-step	8	30	Quick guide step 8
+step	8	50	Quick guide step 8
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Bet with Harold, you must bet over 60 gold (101 to immediately bankrupt him).</str>
 line	
 line	<col=000080>Gamble until he gives you an "<col=800000>IOU</col>". Read it to receive the <col=800000>combination</col>.</col>
-step	9	30	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Gamble until he gives you an "IOU". Read it to receive the combination.</str>
 line	
 line	<col=000080>Go to the castle and place the 5 coloured balls as shown in the image. The door will unlock (you have to read the note for this to work). Keep the note as you will need it to finish the quest, though if lost it can be reclaimed from Harold for free.</col>
-step	10	40	Quick guide step 10
+step	10	70	Quick guide step 10
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go to the castle and place the 5 coloured balls as shown in the image. The door will unlock (you have to read the note for this to work). Keep the note as you will need it to finish the quest, though if lost it can be reclaimed from Harold for free.</str>
 line	
 line	<col=000080>Go north-west of Burthorpe, enter the cave.</col>
-step	11	40	Quick guide step 11
+step	11	70	Quick guide step 11
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Go north-west of Burthorpe, enter the cave.</str>
 line	
 line	<col=000080>Ask <col=800000>Saba</col> about another way up Death Plateau.</col>
-step	12	50	Quick guide step 12
+step	12	70	Quick guide step 12
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Ask Saba about another way up Death Plateau.</str>
 line	
 line	<col=000080>Leave the cave, continue north-west then go south at the fork.</col>
-step	13	50	Quick guide step 13
+step	13	70	Quick guide step 13
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Leave the cave, continue north-west then go south at the fork.</str>
 line	
 line	<col=000080>Talk to <col=800000>Tenzing</col>.</col>
-step	14	50	Quick guide step 14
+step	14	70	Quick guide step 14
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Talk to Tenzing.</str>
 line	
 line	<col=000080>Talk to Dunstan by the anvil in north-east Burthorpe.</col>
-step	15	50	Quick guide step 15
+step	15	70	Quick guide step 15
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Talk to Dunstan by the anvil in north-east Burthorpe.</str>
 line	
 line	<col=000080>Talk to Denulth where you started the quest, who will give you a <col=800000>certificate</col>.</col>
-step	16	50	Quick guide step 16
+step	16	70	Quick guide step 16
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Talk to Denulth where you started the quest, who will give you a certificate.</str>
 line	
 line	<col=000080>Talk to Dunstan to exchange your <col=800000>climbing boots</col>, certificate and iron bar for spiked boots. (If you already own a pair of spiked boots, Dunstan will take the certificate, and then continue to the next step)</col>
-step	17	60	Quick guide step 17
+step	17	70	Quick guide step 17
 line	<str>Speak to Denulth in the Burthorpe camp.</str>
 line	
 line	<str>Ask Eohric on the uk=1 of the castle about the guard that was on duty last night.</str>

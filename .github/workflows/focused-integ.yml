@@ -59,6 +59,16 @@ jobs:
           # shellcheck disable=SC2086
           ./gradlew $MODULES --continue --console=plain "${args[@]}"
 
+      # Text only (JUnit XML: messages, stack traces, stdout); never .data/cache.
+      - name: Upload JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}
+          path: '**/build/test-results/integration/TEST-*.xml'
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Test summary
         if: always()
         uses: test-summary/action@v2

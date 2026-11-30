@@ -93,6 +93,7 @@ class ElementalWorkshopIIPlaythroughTest {
         heldOp("elemental_workshop_helm_book", READ, expectDialogue = true)
         heldOp("elemental_workshop_2_note", READ, expectDialogue = true)
         expectVarbit("elemental_quest_2_hide_key", 1)
+        expectState(ElementalWorkshopII.SCROLL_READ) // Quest Helper 3: get the key
     }
 
     /** Quick guide "The second key": the water room machinery, then the hatch. */

@@ -455,10 +455,12 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val DAD = 2
-        const val PRISON = 3
-        const val FREED = 4
+        // Real OSRS values (Quest Helper TrollStronghold / varp troll_quest: 10 started, >=20 Dad beaten,
+        // >=30 prison door, 40 Godric freed). Ryan unstarted: no migration.
+        const val STARTED = 10
+        const val DAD = 20
+        const val PRISON = 30
+        const val FREED = 40
         const val COMPLETE = 50
 
         private const val RECOMMENDED_COMBAT = 50

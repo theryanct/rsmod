@@ -28,7 +28,7 @@ line
 line	<str>Return to Varrock Square and talk to the Sergeant Tobyn by the castle wall.</str>
 line	
 line	<col=000080>Identify the bandits posing as guards. Click on these guards to 'mark' them. They are in the following locations:</col>
-step	5	12	Quick guide step 5
+step	5	14	Quick guide step 5
 line	<str>Talk to either Noah or Alina east of Varrock Square. Ask when the delegation will arrive.</str>
 line	
 line	<str>Follow the guard without being seen by him:</str>

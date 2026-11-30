@@ -62,30 +62,34 @@ import org.rsmod.plugin.scripts.ScriptContext
  * 320 (quest dbrow `quest_myarmsbigadventure`). Needs Eadgar's Ruse, The Feud and Jungle Potion, 29
  * Farming (boostable) and 10 Woodcutting; 1 QP, 10,000 Herblore xp, 5,000 Farming xp (plus 315 as
  * My Arm harvests), 29 burnt meat and the roof herb patch (the patch itself is skilling's; this
- * only sets the quest state it checks). The stage values follow the cache npc multis: the kitchen
- * My Arm (`myarm_multi_kitchen`) shows at 20-70, the one east of Jiminua's store
- * (`myarm_multi_brimhaven`) at 160 and the village one (`myarm_multi_village`) at 170-210; the
- * roof My Arm is the companion `myarm_fixed`. Stages:
- * - 20 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming; 30 My Arm
- *   wants the goutweedy lump from the cooking pot on Death Plateau (use a bucket on it: 40); give it
- *   to My Arm (talk or use it on him), who leads you to the roof (90).
- * - 90 My Arm gives you Farmer Gricoller's farming manual (100); read it and talk to him (110): 3
- *   ugthanki dung (The Feud's camel dung) and 7 supercompost used on his patch with a spade
+ * only sets the quest state it checks). The stage values are the real OSRS ones (Quest Helper's
+ * MyArmsBigAdventure) and match the cache npc multis: the kitchen My Arm (`myarm_multi_kitchen`)
+ * shows at 20-70, the Ardougne docks one (`myarm_multi_ardougne`) at 150 and 220, the Brimhaven
+ * dock one (`myarm_multi_brimhaven`) at 160 and the one east of the Tai Bwo Wannai store
+ * (`myarm_multi_village`) at 170-210; the roof My Arm is the companion `myarm_fixed`. Captain
+ * Barnaby at Ardougne docks is the `myarm_barnaby` world spawn, whose quest form
+ * (`myarm_barnaby_ship`) shows while `myarm_barnabyswap` is 1 (set for 150). Stages:
+ * - 0-30 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming (40);
+ *   My Arm wants the goutweedy lump from the cooking pot on Death Plateau (60; use a bucket on it);
+ *   give it to My Arm (talk or use it on him): he eats it (70) and leads you to the roof (80).
+ * - 80 My Arm gives you Farmer Gricoller's farming manual (90); read it (100) and talk to him
+ *   (110): 3 ugthanki dung (The Feud's camel dung) and 7 supercompost used on his patch with a spade
  *   (varbits `myarm_dung` / `myarm_supercompost`; the patch loc follows `myarm_fakepatch`) treats it
  *   (120).
- * - 120 My Arm wants to see Murcaily: Captain Barnaby's ship (150 if you decline) lands you in
- *   Brimhaven (160); My Arm waits east of Jiminua's store (170); Murcaily gives the hardy gout
- *   tubers and you sail back to Ardougne (220).
- * - 220 On the roof: give My Arm a rake (240), the tubers (`myarm_tubers`), a seed dibber (250,
- *   the drunken dwarf), then supercompost, ultracompost or plant cure: the goutweed grows and a baby
- *   roc attacks (260); killing it brings the giant roc (270); dead (280); My Arm wants a spade (290),
- *   harvests (300); Burntmeat's reward (310); My Arm's secret about herbs completes it (320).
+ * - 120 My Arm wants to see Murcaily: the screen fades to Ardougne docks (150) and Captain
+ *   Barnaby is asked for passage (decline and talk to him again there); the ship lands you in
+ *   Brimhaven (160), where My Arm runs off to the village (170); My Arm, east of the store, sends
+ *   you to Murcaily (180); Murcaily gives the hardy gout tubers and you sail back to Ardougne (220).
+ * - 220 On the roof (240): give My Arm a rake (`myarm_fakepatch` 6), supercompost (7), the tubers
+ *   (`myarm_tubers`) and a seed dibber (the drunken dwarf): the goutweed grows and a baby roc
+ *   attacks (250); killing it brings the giant roc (260); dead, My Arm wants a spade (270),
+ *   harvests (280) and sends you to Burntmeat (290); Burntmeat's reward (310); My Arm's secret
+ *   about herbs completes it (320).
  *
  * Simplified: the cutscenes are dialogue plus teleports (roof, Brimhaven docks, Ardougne docks);
- * the Ardougne docks visit is folded into talking to My Arm (Captain Barnaby speaks in the same
- * conversation); Tai Bwo Wannai Cleanup isn't built, so the 60% favour requirement and deduction
- * are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
- * he is visible); the crop never sickens and the compost/plant cure step just finishes it; the rake
+ * the roof My Arm at 150 replays the fade to the docks and Barnaby's question; Tai Bwo Wannai
+ * Cleanup isn't built, so the 60% favour requirement and deduction are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
+ * he is visible); the crop never sickens (no plant cure step); the rake
  * never breaks; My Arm keeps no tools (you keep them); the Burntmeat cutscene can't be interrupted.
  * The rocs are per-player fighters like The Feud's (others can see them). Items used on My Arm while
  * the quest is inactive go on to the companion storage (Companions owns `myarm_fixed`'s Talk-to
@@ -105,7 +109,7 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MyArmsBigAdventure::class.java, "my_arms_big_adventure") }
 
-    // transient: the baby roc (temp npc); progress is the Perm quest state (BABY_ROC), and My Arm's
+    // transient: the baby roc (temp npc); progress is the Perm quest state (BIRDS), and My Arm's
     // chat spawns one for the (new) uid.
     private val babyRocs = HashMap<Int, Npc>()
     // transient: the giant roc (temp npc); progress is the Perm quest state (GIANT_ROC), and My
@@ -147,6 +151,12 @@ constructor(
             register(npcTypes, MabaNpcs.my_arm, MY_ARMS_BIG_ADVENTURE, wants = { state in STARTED until COMPLETE }) {
                 talkMyArm(it)
             }
+            // QH 150 "talkToBarnaby": Captain Barnaby's quest form on Ardougne dock (op-less
+            // `myarm_barnaby` base, visible child `myarm_barnaby_ship` while the swap bit is 1).
+            register(npcTypes, MabaNpcs.barnaby, MY_ARMS_BIG_ADVENTURE, wants = { state == TRIP }) {
+                askBarnaby(it)
+            }
+            forwardBase(npcTypes, MabaNpcs.barnaby_base, MabaNpcs.barnaby)
         }
         // The other My Arms are multis whose child is `myarm_fixed`: the op resolves through the child's
         // Talk-to (bound above) but publishes on the base id, so bind each base's op1 directly.
@@ -189,13 +199,15 @@ constructor(
 
     /**
      * The journal snapshot (journals/quest_myarmsbigadventure.journal step) within a stage: the
-     * walk to Death Plateau (FETCH_LUMP) and the preparing and climb back to the roof (ARDOUGNE)
-     * leave no trace, so those stages show their first step. `null`: the pinned stage.
+     * lump stage shows the walk to Death Plateau until the lump is carried, then the way back; the
+     * preparing and climb back to the roof (ARDOUGNE) leave no trace, so it shows its first step;
+     * the birds stage shows the fight once the goutweed is grown. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? =
         when (player.questState(MY_ARMS_BIG_ADVENTURE)) {
-            FETCH_LUMP -> 4
+            FETCH_LUMP -> if (MabaObjs.lump in player.inv) 6 else 4
             ARDOUGNE -> 15
+            BIRDS -> if (player.vars[MabaVarBits.fakepatch] >= PATCH_GROWN) 20 else null
             else -> null
         }
 
@@ -214,6 +226,17 @@ constructor(
         VarPlayerIntMapSetter.set(this, varbit, value)
 
     private fun ProtectedAccess.setPatch(value: Int) = player.setBit(MabaVarBits.fakepatch, value)
+
+    private val ProtectedAccess.patch: Int
+        get() = player.vars[MabaVarBits.fakepatch]
+
+    /** QH 240 sub-steps (`myarm_fakepatch`): 6 raked, 7 supercompost given. */
+    private fun ProtectedAccess.weeded(): Boolean = patch >= PATCH_EMPTY
+
+    private fun ProtectedAccess.composted(): Boolean = patch >= PATCH_COMPOSTED
+
+    /** QH 250: the baby roc comes once the goutweed is grown (`myarm_fakepatch` 14). */
+    private fun ProtectedAccess.grown(): Boolean = patch >= PATCH_GROWN
 
     private fun ProtectedAccess.wears(obj: ObjType): Boolean = invTotal(worn, obj) > 0
 
@@ -251,25 +274,29 @@ constructor(
                                     "If the player has completed Swan Song:" to { false },
                                     "If the player has not completed Swan Song:" to { true },
                                 ),
-                            options = mapOf("Yes." to { if (state == 0) setStage(STARTED) }),
+                            options = mapOf("Yes." to { if (state == 0) setStage(STARTED) }), // QH 0-30 -> 40.
                         )
                     talk(npc, "Talking to Burntmeat", hooks)
                 }
             STARTED -> talk(npc, "Talking to Burntmeat after agreeing to help My Arm")
-            FETCH_LUMP -> {
-                val boots = has(MabaObjs.climbing_boots) || has(MabaObjs.climbing_boots_g)
-                val hooks =
-                    SimpleQuestHooks(
-                        conditions =
-                            mapOf(
-                                "If the player has climbing boots:" to { boots },
-                                "If the player doesn't have climbing boots:" to { !boots },
-                            )
-                    )
-                talk(npc, "Talking to Burntmeat after talking to My Arm", hooks)
-            }
-            HAVE_LUMP -> talk(npc, "Talking to Burntmeat after obtaining the goutweedy lump")
-            HARVESTED -> rewardBurntmeat(npc)
+            // QH 60 is one stage for fetching and carrying the lump.
+            FETCH_LUMP ->
+                if (carries(MabaObjs.lump)) {
+                    talk(npc, "Talking to Burntmeat after obtaining the goutweedy lump")
+                } else {
+                    val boots = has(MabaObjs.climbing_boots) || has(MabaObjs.climbing_boots_g)
+                    val hooks =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    "If the player has climbing boots:" to { boots },
+                                    "If the player doesn't have climbing boots:" to { !boots },
+                                )
+                        )
+                    talk(npc, "Talking to Burntmeat after talking to My Arm", hooks)
+                }
+            HARVESTED,
+            TELL_BURNTMEAT -> rewardBurntmeat(npc)
             in REWARDED..COMPLETE -> {
                 val hooks =
                     SimpleQuestHooks(
@@ -291,8 +318,8 @@ constructor(
                 actions =
                     mapOf(
                         "burnt meat given" to {
-                            if (state == HARVESTED) {
-                                setStage(REWARDED)
+                            if (state == HARVESTED || state == TELL_BURNTMEAT) {
+                                setStage(REWARDED) // QH 290 -> 310 (300 is the same Burntmeat step).
                                 repeat(BURNT_MEAT) { invAddOrDrop(objRepo, MabaObjs.burnt_meat) }
                             }
                         }
@@ -318,11 +345,15 @@ constructor(
                             )
                     )
                 talk(npc, "Talking to My Arm", hooks)
-                if (state == STARTED) setStage(FETCH_LUMP)
+                if (state == STARTED) setStage(FETCH_LUMP) // QH 40 -> 60.
             }
-            FETCH_LUMP,
-            HAVE_LUMP ->
+            FETCH_LUMP ->
                 if (carries(MabaObjs.lump)) giveLump(npc) else talk(npc, "Talking to My Arm again")
+            LUMP_EATEN -> {
+                // QH 70: the lump is eaten but the walk to the roof was cut short.
+                talk(npc, "Interrupting the dialogue after giving My Arm the goutweedy lump")
+                leadToRoof()
+            }
             ROOF -> {
                 val dung = carries(MabaObjs.dung)
                 val hooks =
@@ -336,9 +367,10 @@ constructor(
                     )
                 talk(npc, "Talking to My Arm on the roof", hooks)
             }
+            READ -> fertiliserTalk(npc)
             MANUAL ->
                 when {
-                    flag(MANUAL_READ) || (!manualReadable && has(MabaObjs.manual)) -> fertiliserTalk(npc)
+                    !manualReadable && has(MabaObjs.manual) -> fertiliserTalk(npc)
                     has(MabaObjs.manual) -> talk(npc, "Talking to My Arm again before reading the manual")
                     else ->
                         talk(
@@ -359,57 +391,78 @@ constructor(
                             )
                     )
                 talk(npc, "Talking to My Arm after treating the patch", hooks)
-                if (state == TREATED) setStage(TRIP)
-                askBarnaby()
+                if (state != TREATED) return
+                setStage(TRIP) // QH 120 -> 150.
+                toArdougneDocks()
             }
-            TRIP -> {
-                talk(npc, "Talking to My Arm at Ardougne docks")
-                askBarnaby()
-            }
-            BRIMHAVEN -> {
+            TRIP ->
+                if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
+                    // Wiki: My Arm waits on the dock while you talk to Barnaby.
+                    if (player.vars[MabaVarBits.barnabyswap] == 0) player.setBit(MabaVarBits.barnabyswap, 1)
+                    talk(npc, "Talking to My Arm at Ardougne docks")
+                } else {
+                    // The roof My Arm at 150 (you left the docks): the fade to the docks again.
+                    toArdougneDocks()
+                }
+            // QH 160 "talkAfterBoat": the landing was cut short; My Arm on Brimhaven dock.
+            BRIMHAVEN -> arriveBrimhaven(npc)
+            VILLAGE -> {
                 talk(npc, "Talking to My Arm outside Tai Bwo Wannai")
-                if (state == BRIMHAVEN) setStage(MURCAILY)
+                if (state == VILLAGE) setStage(MURCAILY) // QH 170 -> 180.
             }
             MURCAILY -> talk(npc, "Talking to My Arm again (2)")
-            ARDOUGNE -> {
-                talk(npc, "Talking to My Arm at the patch")
-                if (state == ARDOUGNE) {
-                    setStage(WEEDS)
-                    setPatch(PATCH_WEEDS)
+            ARDOUGNE ->
+                if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
+                    // The Ardougne docks My Arm after the trip back (cache: also shown at 220): his
+                    // last line of the Murcaily conversation (Wiki), no state change.
+                    startDialogue(npc) {
+                        chatNpc(
+                            neutral,
+                            "You probably wanna go to bank now to fetch yer fightin' stuff. When you finished, go " +
+                                "back to da Troll Stronghold. My Arm gonna be waitin' by our farming patch on da roof.",
+                        )
+                    }
+                } else {
+                    talk(npc, "Talking to My Arm at the patch")
+                    if (state == ARDOUGNE) {
+                        setStage(GROW) // QH 220 -> 240 (QH 230 is the same talk-to-My-Arm step).
+                        setPatch(PATCH_WEEDS)
+                    }
                 }
-            }
-            WEEDS -> talk(npc, "Talking to My Arm before weeding")
-            WEEDED -> {
-                val given = player.vars[MabaVarBits.tubers] != 0
-                val hooks =
-                    SimpleQuestHooks(
-                        conditions =
-                            mapOf(
-                                "If My Arm was not given the hardy gout tubers:" to { !given },
-                                "If My Arm was given the hardy gout tubers:" to { given },
-                            )
-                    )
-                talk(npc, "Talking to My Arm after weeding", hooks)
-            }
-            PLANTED ->
-                startDialogue(npc) {
-                    // Authored (not Wiki).
-                    chatNpc(neutral, "Da goutweed growin'! You give me somefing to make it big an' strong, yah?")
+            GROW ->
+                if (!weeded()) {
+                    talk(npc, "Talking to My Arm before weeding")
+                } else {
+                    val given = player.vars[MabaVarBits.tubers] != 0
+                    val hooks =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    "If My Arm was not given the hardy gout tubers:" to { !given },
+                                    "If My Arm was given the hardy gout tubers:" to { given },
+                                )
+                        )
+                    talk(npc, "Talking to My Arm after weeding", hooks)
                 }
-            BABY_ROC -> {
-                startDialogue(npc) { chatNpc(neutral, "It gonna eat da goutweed - kill it, quick!") }
-                spawnRoc(babyRocs, MabaNpcs.baby_roc, BABY_ROC_TILE)
-            }
+            BIRDS ->
+                if (!grown()) {
+                    // QH 250 "talk to My Arm": an interrupted planting picks up with the birds.
+                    birdsArrive()
+                } else {
+                    startDialogue(npc) { chatNpc(neutral, "It gonna eat da goutweed - kill it, quick!") }
+                    spawnRoc(babyRocs, MabaNpcs.baby_roc, BABY_ROC_TILE)
+                }
             GIANT_ROC -> {
                 startDialogue(npc) { chatNpc(neutral, "Dat birdie behind you.") }
                 spawnRoc(giantRocs, MabaNpcs.giant_roc, GIANT_ROC_TILE)
             }
-            ROC_DEAD,
-            HARVEST -> {
-                talk(npc, "Talking to My Arm after defeating the giant roc")
-                if (state == ROC_DEAD) setStage(HARVEST)
+            HARVEST -> talk(npc, "Talking to My Arm after defeating the giant roc")
+            HARVESTED -> {
+                // QH 280: the harvest conversation was cut short.
+                talk(npc, "Talking to My Arm again before talking to Burntmeat")
+                if (state == HARVESTED) setStage(TELL_BURNTMEAT) // QH 280 -> 290.
             }
-            HARVESTED -> talk(npc, "Talking to My Arm again before talking to Burntmeat")
+            TELL_BURNTMEAT -> talk(npc, "Talking to My Arm again before talking to Burntmeat")
             REWARDED -> finishQuest(npc)
             else -> // Authored (not Wiki): stages without a My Arm conversation (e.g. 0).
                 startDialogue(npc) { chatNpc(neutral, "My Arm busy. Go 'way, diddy human.") }
@@ -418,7 +471,7 @@ constructor(
 
     private fun ProtectedAccess.giveManual() {
         if (!has(MabaObjs.manual)) invAddOrDrop(objRepo, MabaObjs.manual)
-        if (state == ROOF) setStage(MANUAL)
+        if (state == ROOF) setStage(MANUAL) // QH 80 -> 90.
     }
 
     private suspend fun ProtectedAccess.readManual() {
@@ -429,7 +482,7 @@ constructor(
                     "supercompost into the soil."
             )
         }
-        if (state >= MANUAL) setFlag(MANUAL_READ)
+        if (state == MANUAL) setStage(READ) // QH 90 -> 100: reading the book.
     }
 
     private suspend fun ProtectedAccess.fertiliserTalk(npc: Npc) {
@@ -448,31 +501,48 @@ constructor(
                     )
             )
         talk(npc, "Talking to My Arm again after reading the manual", hooks)
-        if (state == MANUAL) setStage(FERTILISE)
+        // QH 100 -> 110 (or 90 -> 110 when another script owns the manual's Read).
+        if (state == MANUAL || state == READ) setStage(FERTILISE)
     }
 
     private suspend fun ProtectedAccess.giveLump(npc: Npc) {
-        val handing = state in FETCH_LUMP..HAVE_LUMP
         val hooks =
             SimpleQuestHooks(
                 actions =
                     mapOf(
                         "lump eaten" to {
                             // Set the stage with the deletion so walking away can't lose the lump.
-                            if (state in FETCH_LUMP..HAVE_LUMP) {
+                            if (state == FETCH_LUMP) {
                                 invDel(inv, MabaObjs.lump)
-                                setStage(ROOF)
+                                setStage(LUMP_EATEN) // QH 60 -> 70.
                             }
                         }
                     )
             )
         talk(npc, "Giving the goutweedy lump to My Arm", hooks)
-        if (handing && state == ROOF) telejump(ROOF_LANDING)
+        leadToRoof()
+    }
+
+    /** QH 70 -> 80: My Arm leads you up to the roof. */
+    private fun ProtectedAccess.leadToRoof() {
+        if (state != LUMP_EATEN) return
+        setStage(ROOF)
+        telejump(ROOF_LANDING)
     }
 
     /* Captain Barnaby and Karamja */
 
-    private suspend fun ProtectedAccess.askBarnaby() {
+    /**
+     * Wiki: "Screen fades, player and My Arm appear at Ardougne docks." Barnaby (quest form shown
+     * by `myarm_barnabyswap`) speaks first.
+     */
+    private suspend fun ProtectedAccess.toArdougneDocks() {
+        player.setBit(MabaVarBits.barnabyswap, 1)
+        telejump(ARDOUGNE_TRIP_LANDING)
+        askBarnaby(null)
+    }
+
+    private suspend fun ProtectedAccess.askBarnaby(npc: Npc?) {
         var sail = false
         val hooks =
             SimpleQuestHooks(
@@ -483,17 +553,26 @@ constructor(
                     ),
                 options = mapOf("That is My Arm. We'd like to go to Karamja." to { sail = true }),
             )
-        talk(null, "Asking Captain Barnaby for passage", hooks)
+        talk(npc, "Asking Captain Barnaby for passage", hooks)
         if (!sail || state != TRIP) return
-        setStage(BRIMHAVEN)
+        setStage(BRIMHAVEN) // QH 150 -> 160.
+        player.setBit(MabaVarBits.barnabyswap, 0)
         // Simplified: Tai Bwo Wannai Cleanup isn't built, so Murcaily's multi var may still be unset.
         if (player.vars[MabaVarBits.chat_murc] == 0) player.setBit(MabaVarBits.chat_murc, 1)
         telejump(BRIMHAVEN_DOCK)
+        arriveBrimhaven(null)
+    }
+
+    /** Wiki "Cutscene ends." on Brimhaven dock: My Arm runs off to the village (QH 160 -> 170). */
+    private suspend fun ProtectedAccess.arriveBrimhaven(npc: Npc?) {
+        talk(npc, "Arriving at Brimhaven")
+        if (state == BRIMHAVEN) setStage(VILLAGE)
     }
 
     private suspend fun ProtectedAccess.talkMurcaily(npc: Npc) {
         when (state) {
-            BRIMHAVEN -> talk(npc, "Talking to Murcaily before talking to My Arm")
+            BRIMHAVEN,
+            VILLAGE -> talk(npc, "Talking to Murcaily before talking to My Arm")
             MURCAILY -> askMurcaily(npc)
             else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
         }
@@ -532,6 +611,7 @@ constructor(
         when {
             state != MURCAILY -> return
             carries(MabaObjs.tubers) -> {
+                // QH 180 -> 220: 210 (My Arm after Murcaily) is the end of this conversation.
                 setStage(ARDOUGNE)
                 telejump(ARDOUGNE_DOCK)
             }
@@ -542,10 +622,10 @@ constructor(
     /* Death Plateau */
 
     private suspend fun ProtectedAccess.bucketOnPot() {
-        if (state in FETCH_LUMP..HAVE_LUMP && !carries(MabaObjs.lump)) {
+        // QH 60 stays 60 with the lump (its step switches to My Arm on carrying it).
+        if (state == FETCH_LUMP && !carries(MabaObjs.lump)) {
             val hooks = SimpleQuestHooks(actions = mapOf("lump found" to { invAddOrDrop(objRepo, MabaObjs.lump) }))
             talk(null, "Obtaining the goutweedy lump", hooks)
-            if (state == FETCH_LUMP) setStage(HAVE_LUMP)
             return
         }
         talk(null, "Attempting to scoop from the pot again")
@@ -592,7 +672,7 @@ constructor(
                 if (added + 1 == SUPERCOMPOST_NEEDED) {
                     talk(null, "Adding the last supercompost to the patch")
                 } else {
-                    mes("You dig the supercompost into the soil.") // Authored (not Wiki).
+                    mes("You treat the patch with supercompost.") // OSRS farming message (the transcript has none here).
                 }
                 checkTreated()
             }
@@ -629,15 +709,15 @@ constructor(
         val obj = event.objType.id
         val compost = obj == MabaObjs.supercompost.id || obj == MabaObjs.ultracompost.id || obj == MabaObjs.compost.id
         when {
-            obj == MabaObjs.lump.id && state in FETCH_LUMP..HAVE_LUMP -> giveLump(npc)
-            obj == MabaObjs.rake_head.id && state in WEEDS..WEEDED -> talk(npc, "Giving rake head")
-            obj == MabaObjs.rake_handle.id && state in WEEDS..WEEDED -> talk(npc, "Giving rake handle")
-            obj == MabaObjs.tubers.id && state in WEEDS..WEEDED && player.vars[MabaVarBits.tubers] == 0 -> {
+            obj == MabaObjs.lump.id && state == FETCH_LUMP -> giveLump(npc)
+            obj == MabaObjs.rake_head.id && state == GROW -> talk(npc, "Giving rake head")
+            obj == MabaObjs.rake_handle.id && state == GROW -> talk(npc, "Giving rake handle")
+            obj == MabaObjs.tubers.id && state == GROW && player.vars[MabaVarBits.tubers] == 0 -> {
                 invDel(inv, MabaObjs.tubers)
                 player.setBit(MabaVarBits.tubers, 1)
                 talk(npc, "Giving hardy gout tubers")
             }
-            state == WEEDS ->
+            state == GROW && !weeded() ->
                 when {
                     obj == MabaObjs.rake.id -> rakePatch()
                     obj == MabaObjs.dibber.id -> talk(npc, "Giving seed dibber before weeding")
@@ -646,25 +726,21 @@ constructor(
                     compost -> talk(npc, "Giving compost after the patch is already treated")
                     else -> irrelevant(npc)
                 }
-            state == WEEDED ->
+            state == GROW ->
                 when {
                     obj == MabaObjs.rake.id || obj == MabaObjs.spade.id -> talk(npc, "Giving rake or spade after weeding")
                     obj == MabaObjs.dibber.id && player.vars[MabaVarBits.tubers] == 0 ->
                         talk(npc, "Giving seed dibber before tubers")
                     obj == MabaObjs.dibber.id -> plantTubers(npc)
+                    // QH 240: supercompost after raking (`myarm_fakepatch` 6 -> 7), before the tubers.
+                    !composted() && (obj == MabaObjs.supercompost.id || obj == MabaObjs.ultracompost.id) ->
+                        compostPatch(if (obj == MabaObjs.supercompost.id) MabaObjs.supercompost else MabaObjs.ultracompost)
                     compost -> talk(npc, "Giving compost after the patch is already treated")
                     else -> irrelevant(npc)
                 }
-            state == PLANTED &&
-                (obj == MabaObjs.supercompost.id || obj == MabaObjs.ultracompost.id || obj == MabaObjs.plant_cure.id) ->
-                growGoutweed(
-                    when (obj) {
-                        MabaObjs.supercompost.id -> MabaObjs.supercompost
-                        MabaObjs.ultracompost.id -> MabaObjs.ultracompost
-                        else -> MabaObjs.plant_cure
-                    }
-                )
-            state in ROC_DEAD..HARVEST ->
+            // An interrupted planting / harvest picks up again with the same item.
+            state == BIRDS && !grown() && obj == MabaObjs.dibber.id -> birdsArrive()
+            state == HARVEST || state == HARVESTED ->
                 if (obj == MabaObjs.spade.id) harvest(npc) else talk(npc, "Giving My Arm an item other than a spade")
             else -> irrelevant(npc)
         }
@@ -678,22 +754,27 @@ constructor(
             setPatch(stage)
             delay(RAKE_TICKS)
         }
-        setPatch(PATCH_EMPTY)
-        if (state == WEEDS) setStage(WEEDED)
+        setPatch(PATCH_EMPTY) // QH 240: raked (usedRake).
+    }
+
+    private fun ProtectedAccess.compostPatch(obj: ObjType) {
+        invReplace(inv, obj, 1, MabaObjs.bucket)
+        setPatch(PATCH_COMPOSTED)
+        mes("You treat the patch with ${objTypes[obj].name.lowercase()}.") // OSRS farming message (no transcript line).
     }
 
     private suspend fun ProtectedAccess.plantTubers(npc: Npc) {
-        setStage(PLANTED)
+        setStage(BIRDS) // QH 240 -> 250: the dibber plants the tubers.
         setPatch(PATCH_SEED)
         talk(npc, "After My Arm plants the gout tubers")
         setPatch(PATCH_GROWING)
+        birdsArrive()
     }
 
-    private suspend fun ProtectedAccess.growGoutweed(obj: ObjType) {
-        if (obj == MabaObjs.plant_cure) invDel(inv, obj) else invReplace(inv, obj, 1, MabaObjs.bucket)
-        mes("My Arm treats the goutweed. It grows big and strong.") // Authored (not Wiki).
+    /** The goutweed grows and the baby roc comes for it (QH 250). */
+    private suspend fun ProtectedAccess.birdsArrive() {
+        if (state != BIRDS) return
         setPatch(PATCH_GROWN)
-        setStage(BABY_ROC)
         talk(null, "The birds notice the goutweed")
         spawnRoc(babyRocs, MabaNpcs.baby_roc, BABY_ROC_TILE)
     }
@@ -704,8 +785,8 @@ constructor(
                 boxes =
                     mapOf(
                         "As My Arm harvests his crop, you gain Farming XP." to {
-                            if (state in ROC_DEAD..HARVEST) {
-                                setStage(HARVESTED)
+                            if (state == HARVEST) {
+                                setStage(HARVESTED) // QH 270 -> 280.
                                 xp(stats.farming, HARVEST_XP)
                             }
                             false
@@ -714,6 +795,8 @@ constructor(
             )
         talk(npc, "Giving My Arm a spade", hooks)
         setPatch(PATCH_EMPTY)
+        // QH 280 -> 290: the rest of this conversation is QH's talk to My Arm after the harvest.
+        if (state == HARVESTED) setStage(TELL_BURNTMEAT)
     }
 
     private suspend fun ProtectedAccess.finishQuest(npc: Npc) {
@@ -748,8 +831,8 @@ constructor(
         when (event.npc.type.id) {
             npcTypes[MabaNpcs.baby_roc].id -> {
                 babyRocs.remove(player.uid.packed)
-                if (player.questState(MY_ARMS_BIG_ADVENTURE) != BABY_ROC) return
-                player.setQuestState(MY_ARMS_BIG_ADVENTURE, GIANT_ROC)
+                if (player.questState(MY_ARMS_BIG_ADVENTURE) != BIRDS) return
+                player.setQuestState(MY_ARMS_BIG_ADVENTURE, GIANT_ROC) // QH 250 -> 260.
                 launcher.launch(player) {
                     talk(null, "After killing the baby roc")
                     spawnRoc(giantRocs, MabaNpcs.giant_roc, GIANT_ROC_TILE)
@@ -758,7 +841,7 @@ constructor(
             npcTypes[MabaNpcs.giant_roc].id -> {
                 giantRocs.remove(player.uid.packed)
                 if (player.questState(MY_ARMS_BIG_ADVENTURE) == GIANT_ROC) {
-                    player.setQuestState(MY_ARMS_BIG_ADVENTURE, ROC_DEAD)
+                    player.setQuestState(MY_ARMS_BIG_ADVENTURE, HARVEST) // QH 260 -> 270.
                 }
             }
         }
@@ -775,30 +858,38 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 20
-        private const val FETCH_LUMP = 30
-        private const val HAVE_LUMP = 40
-        private const val ROOF = 90
-        private const val MANUAL = 100
+        // Real OSRS values (Quest Helper MyArmsBigAdventure; endstate 320). Ryan unstarted: no migration.
+        // QH steps: 0-30 Burntmeat, 40/50 My Arm, 60 the pot (then My Arm with the lump), 70 My
+        // Arm after the lump, 80 My Arm on the roof, 90 read the book, 100 My Arm, 110 the patch,
+        // 120-140 My Arm, 150 Barnaby, 160 My Arm (Brimhaven dock), 170 My Arm (village), 180-200
+        // Murcaily, 210 My Arm, 220/230 My Arm on the roof, 240 the farming items, 250 the baby roc,
+        // 260 the giant roc, 270 the spade, 280 My Arm, 290/300 Burntmeat, 310 My Arm.
+        const val STARTED = 40
+        private const val FETCH_LUMP = 60
+        private const val LUMP_EATEN = 70
+        private const val ROOF = 80
+        private const val MANUAL = 90
+        private const val READ = 100
         private const val FERTILISE = 110
         private const val TREATED = 120
         private const val TRIP = 150
         private const val BRIMHAVEN = 160
-        private const val MURCAILY = 170
+        /** My Arm went ahead to Tai Bwo Wannai (`myarm_multi_village` shows). */
+        private const val VILLAGE = 170
+        private const val MURCAILY = 180
         private const val ARDOUGNE = 220
-        private const val WEEDS = 230
-        private const val WEEDED = 240
-        private const val PLANTED = 250
-        private const val BABY_ROC = 260
-        private const val GIANT_ROC = 270
-        private const val ROC_DEAD = 280
-        private const val HARVEST = 290
-        private const val HARVESTED = 300
+        /** Rake, supercompost, tubers, dibber: sub-steps in `myarm_fakepatch` / `myarm_tubers`. */
+        private const val GROW = 240
+        /** The goutweed grows (`myarm_fakepatch` 14) and the baby roc attacks. */
+        private const val BIRDS = 250
+        private const val GIANT_ROC = 260
+        private const val HARVEST = 270
+        private const val HARVESTED = 280
+        private const val TELL_BURNTMEAT = 290
         private const val REWARDED = 310
         const val COMPLETE = 320
 
-        /* myarm_progress bits */
-        private const val MANUAL_READ = 1
+        /* myarm_progress bits (bit 0, the old manual-read flag, is now the READ stage) */
         private const val MURCAILY_ASKED = 1 shl 1
 
         /* myarm_fakepatch values (the patch loc's multi children) */
@@ -806,6 +897,8 @@ constructor(
         private const val PATCH_WEEDS = 2
         private val RAKE_STAGES = listOf(3, 4)
         private const val PATCH_EMPTY = 6
+        /** QH `givenCompost` (supercompost after raking). */
+        private const val PATCH_COMPOSTED = 7
         private const val PATCH_SEED = 8
         private const val PATCH_GROWING = 12
         private const val PATCH_GROWN = 14
@@ -826,6 +919,8 @@ constructor(
         private val CAVE_LANDING = CoordGrid(2830, 10076, 2)
         private val BRIMHAVEN_DOCK = CoordGrid(2772, 3228, 0)
         private val ARDOUGNE_DOCK = CoordGrid(2683, 3267, 0)
+        /** Beside Captain Barnaby on the dock walkway (QH talkToBarnaby 2683,3275). */
+        private val ARDOUGNE_TRIP_LANDING = CoordGrid(2682, 3275, 0)
         private val BABY_ROC_TILE = CoordGrid(2827, 3692, 0)
         private val GIANT_ROC_TILE = CoordGrid(2824, 3686, 0)
 
@@ -852,11 +947,21 @@ internal object MabaNpcs : NpcReferences() {
     val burntmeat = find("eadgar_troll_chief_cook")
     /** The roof My Arm (also every My Arm multi's child); Companions spawns and defaults it. */
     val my_arm = find("myarm_fixed")
+    /** Ardougne docks (cache: shows at 150 and 220). */
+    val my_arm_ardougne = find("myarm_multi_ardougne")
     val my_arm_multis =
-        listOf(find("myarm_multi_kitchen"), find("myarm_multi_brimhaven"), find("myarm_multi_village"))
+        listOf(
+            find("myarm_multi_kitchen"),
+            my_arm_ardougne,
+            find("myarm_multi_brimhaven"),
+            find("myarm_multi_village"),
+        )
     val murcaily = find("tbwcu_murcaily_multinpc")
     val adventurer = find("myarm_man_in_pot")
+    /** Captain Barnaby's quest form: the child of [barnaby_base] while `myarm_barnabyswap` is 1. */
     val barnaby = find("myarm_barnaby_ship")
+    /** The Ardougne dock Barnaby world spawn (op-less multinpc base). */
+    val barnaby_base = find("myarm_barnaby")
     val qutiedoll = find("wom_fakeplayer2")
     val jagbakoba = find("myarm_jagbakoba")
     val drunken_dwarf = find("macro_dwarf")
@@ -922,6 +1027,8 @@ internal object MabaVarBits : VarBitReferences() {
     val fakepatch = find("myarm_fakepatch")
     /** Tai Bwo Wannai Cleanup's Murcaily multi var (0 hides him). */
     val chat_murc = find("chat_murc")
+    /** 1 shows Barnaby's quest form (`myarm_barnaby` -> `myarm_barnaby_ship`) for the trip (150). */
+    val barnabyswap = find("myarm_barnabyswap")
 }
 
 internal object MabaVarps : VarpReferences() {

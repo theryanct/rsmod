@@ -12,19 +12,19 @@ req	Level 30 Agility
 req	Level 30 Crafting
 req	Level 34 Construction
 req	Level 15 Thieving
-step	1	-	Quick guide step 1
+step	1	5	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Larry</col> by the penguin cage in the <col=800000>Ardougne Zoo</col>. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</col>
-step	2	-	Quick guide step 2
+step	2	5	Quick guide step 2
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<col=000080>Talk to Larry again.</col>
-step	3	-	Quick guide step 3
+step	3	5	Quick guide step 3
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
 line	
 line	<col=000080>Travel to the dock north-east of Rellekka and speak to Larry to sail to the Iceberg.</col>
-step	4	-	Quick guide step 4
+step	4	5	Quick guide step 4
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -32,7 +32,7 @@ line
 line	<str>Travel to the dock north-east of Rellekka and speak to Larry to sail to the Iceberg.</str>
 line	
 line	<col=000080>Use an oak plank on firm snow patch.</col>
-step	5	-	Quick guide step 5
+step	5	5	Quick guide step 5
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -42,7 +42,7 @@ line
 line	<str>Use an oak plank on firm snow patch.</str>
 line	
 line	<col=000080>Use your spade on, or dig next to, the newly built hut to cover it in snow.</col>
-step	6	-	Quick guide step 6
+step	6	10	Quick guide step 6
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -54,7 +54,7 @@ line
 line	<str>Use your spade on, or dig next to, the newly built hut to cover it in snow.</str>
 line	
 line	<col=000080>Talk to Larry to enter the bird hide and PAY ATTENTION to this cutscene.</col>
-step	7	-	Quick guide step 7
+step	7	10	Quick guide step 7
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -68,7 +68,7 @@ line
 line	<str>Talk to Larry to enter the bird hide and PAY ATTENTION to this cutscene.</str>
 line	
 line	<col=000080>Talk to Larry.</col>
-step	8	-	Quick guide step 8
+step	8	20	Quick guide step 8
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -84,7 +84,7 @@ line
 line	<str>Talk to Larry.</str>
 line	
 line	<col=000080>Left-click Travel back to <col=800000>Rellekka</col> using the nearby boat.</col>
-step	9	-	Quick guide step 9
+step	9	20	Quick guide step 9
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -102,7 +102,7 @@ line
 line	<str>Left-click Travel back to Rellekka using the nearby boat.</str>
 line	
 line	<col=000080>Talk to Larry on the dock.</col>
-step	10	-	Quick guide step 10
+step	10	25	Quick guide step 10
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -122,7 +122,7 @@ line
 line	<str>Talk to Larry on the dock.</str>
 line	
 line	<col=000080>Read the clockwork book.</col>
-step	11	-	Quick guide step 11
+step	11	25	Quick guide step 11
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -144,7 +144,7 @@ line
 line	<str>Read the clockwork book.</str>
 line	
 line	<col=000080>Go to your POH and use your <col=800000>Crafting table 3</col> to turn your steel bar into a clockwork mechanism.</col>
-step	12	-	Quick guide step 12
+step	12	25	Quick guide step 12
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -168,7 +168,7 @@ line
 line	<str>Go to your POH and use your Crafting table 3 to turn your steel bar into a clockwork mechanism.</str>
 line	
 line	<col=000080>Click on the table again and select clockwork toy and then <col=800000>clockwork penguin</col>.</col>
-step	13	-	Quick guide step 13
+step	13	25	Quick guide step 13
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -194,7 +194,7 @@ line
 line	<str>Click on the table again and select clockwork toy and then clockwork penguin.</str>
 line	
 line	<col=000080>Return to Ardougne and talk to Larry.</col>
-step	14	-	Quick guide step 14
+step	14	30	Quick guide step 14
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -222,7 +222,7 @@ line
 line	<str>Return to Ardougne and talk to Larry.</str>
 line	
 line	<col=000080>Talk to Larry once on the iceberg.</col>
-step	15	-	Quick guide step 15
+step	15	35	Quick guide step 15
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -252,7 +252,7 @@ line
 line	<str>Talk to Larry once on the iceberg.</str>
 line	
 line	<col=000080>Return to Ardougne Zoo once again.</col>
-step	16	-	Quick guide step 16
+step	16	35	Quick guide step 16
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -284,7 +284,7 @@ line
 line	<str>Return to Ardougne Zoo once again.</str>
 line	
 line	<col=000080>Unequip both hands and cape slots and use the tuxedo-time option on Larry.</col>
-step	17	-	Quick guide step 17
+step	17	35	Quick guide step 17
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -318,7 +318,7 @@ line
 line	<str>Unequip both hands and cape slots and use the tuxedo-time option on Larry.</str>
 line	
 line	<col=000080>Enter the penguin pen and talk to the penguin. (only one of them has the "talk-to" option)</col>
-step	18	-	Quick guide step 18
+step	18	45	Quick guide step 18
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -354,7 +354,7 @@ line
 line	<str>Enter the penguin pen and talk to the penguin. (only one of them has the "talk-to" option)</str>
 line	
 line	<col=000080>Read the mission report and exit the pen.</col>
-step	19	-	Quick guide step 19
+step	19	45	Quick guide step 19
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -392,7 +392,7 @@ line
 line	<str>Read the mission report and exit the pen.</str>
 line	
 line	<col=000080>Talk to Larry to exit the suit.</col>
-step	20	-	Quick guide step 20
+step	20	45	Quick guide step 20
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -432,7 +432,7 @@ line
 line	<str>Talk to Larry to exit the suit.</str>
 line	
 line	<col=000080>Talk to Larry about the mission report</col>
-step	21	-	Quick guide step 21
+step	21	45	Quick guide step 21
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -474,7 +474,7 @@ line
 line	<str>Talk to Larry about the mission report</str>
 line	
 line	<col=000080>Talk to Larry in <col=800000>Fred the Farmer</col>'s sheep pen in Lumbridge.</col>
-step	22	-	Quick guide step 22
+step	22	45	Quick guide step 22
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -518,7 +518,7 @@ line
 line	<str>Talk to Larry in Fred the Farmer's sheep pen in Lumbridge.</str>
 line	
 line	<col=000080>Talk to the penguins who are disguised as a sheep.</col>
-step	23	-	Quick guide step 23
+step	23	45	Quick guide step 23
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -564,7 +564,7 @@ line
 line	<str>Talk to the penguins who are disguised as a sheep.</str>
 line	
 line	<col=000080>Do the greeting emotes.</col>
-step	24	-	Quick guide step 24
+step	24	45	Quick guide step 24
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -612,7 +612,7 @@ line
 line	<str>Do the greeting emotes.</str>
 line	
 line	<col=000080>Exit the penguin suit by talking to Larry.</col>
-step	25	-	Quick guide step 25
+step	25	45	Quick guide step 25
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -662,7 +662,7 @@ line
 line	<str>Exit the penguin suit by talking to Larry.</str>
 line	
 line	<col=000080>Talk to Larry again so he teleports you to the Zoo.</col>
-step	26	-	Quick guide step 26
+step	26	45	Quick guide step 26
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -714,7 +714,7 @@ line
 line	<str>Talk to Larry again so he teleports you to the Zoo.</str>
 line	
 line	<col=000080>Use the tuxedo-time option on Larry.</col>
-step	27	-	Quick guide step 27
+step	27	45	Quick guide step 27
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -768,7 +768,7 @@ line
 line	<str>Use the tuxedo-time option on Larry.</str>
 line	
 line	<col=000080>Enter the penguin pen and talk to penguin. If using Ring of Charos(a), make sure it is equipped. Otherwise, use raw cod on Penguin.</col>
-step	28	-	Quick guide step 28
+step	28	45	Quick guide step 28
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -824,7 +824,7 @@ line
 line	<str>Enter the penguin pen and talk to penguin. If using Ring of Charos(a), make sure it is equipped. Otherwise, use raw cod on Penguin.</str>
 line	
 line	<col=000080>Exit the suit by talking to Larry.</col>
-step	29	-	Quick guide step 29
+step	29	45	Quick guide step 29
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -882,7 +882,7 @@ line
 line	<str>Exit the suit by talking to Larry.</str>
 line	
 line	<col=000080>Talk to Larry again.</col>
-step	30	-	Quick guide step 30
+step	30	45	Quick guide step 30
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -942,7 +942,7 @@ line
 line	<str>Talk to Larry again.</str>
 line	
 line	<col=000080>Go back to <col=800000>Fred the Farmer</col>'s sheep pen.</col>
-step	31	-	Quick guide step 31
+step	31	45	Quick guide step 31
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1004,7 +1004,7 @@ line
 line	<str>Go back to Fred the Farmer's sheep pen.</str>
 line	
 line	<col=000080>Use the tuxedo-time option on Larry.</col>
-step	32	-	Quick guide step 32
+step	32	45	Quick guide step 32
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1068,7 +1068,7 @@ line
 line	<str>Use the tuxedo-time option on Larry.</str>
 line	
 line	<col=000080>Talk to the sheep penguin.</col>
-step	33	-	Quick guide step 33
+step	33	45	Quick guide step 33
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1134,7 +1134,7 @@ line
 line	<str>Talk to the sheep penguin.</str>
 line	
 line	<col=000080>Talk to Larry to exit suit.</col>
-step	34	-	Quick guide step 34
+step	34	45	Quick guide step 34
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1202,7 +1202,7 @@ line
 line	<str>Talk to Larry to exit suit.</str>
 line	
 line	<col=000080>Talk to Fred the Farmer. ( if you have not completed sheep shearer)</col>
-step	35	-	Quick guide step 35
+step	35	45	Quick guide step 35
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1272,7 +1272,7 @@ line
 line	<str>Talk to Fred the Farmer. ( if you have not completed sheep shearer)</str>
 line	
 line	<col=000080>Get back into the Penguin suit and talk to the Sheep Penguin.</col>
-step	36	-	Quick guide step 36
+step	36	70	Quick guide step 36
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1344,7 +1344,7 @@ line
 line	<str>Get back into the Penguin suit and talk to the Sheep Penguin.</str>
 line	
 line	<col=000080>Talk to Larry again to get teleported to the iceberg.</col>
-step	37	-	Quick guide step 37
+step	37	70	Quick guide step 37
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1418,7 +1418,7 @@ line
 line	<str>Talk to Larry again to get teleported to the iceberg.</str>
 line	
 line	<col=000080>Talk to Larry once at the iceberg.</col>
-step	38	-	Quick guide step 38
+step	38	70	Quick guide step 38
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1494,7 +1494,7 @@ line
 line	<str>Talk to Larry once at the iceberg.</str>
 line	
 line	<col=000080>Use the tuxedo-time option on Larry</col>
-step	39	-	Quick guide step 39
+step	39	70	Quick guide step 39
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1572,7 +1572,7 @@ line
 line	<str>Use the tuxedo-time option on Larry</str>
 line	
 line	<col=000080>Talk to <col=800000>KGP Agent</col> north-west of Larry while in the penguin suit.</col>
-step	40	-	Quick guide step 40
+step	40	70	Quick guide step 40
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1652,7 +1652,7 @@ line
 line	<str>Talk to KGP Agent north-west of Larry while in the penguin suit.</str>
 line	
 line	<col=000080>Do the greeting emotes.</col>
-step	41	-	Quick guide step 41
+step	41	75	Quick guide step 41
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1734,7 +1734,7 @@ line
 line	<str>Do the greeting emotes.</str>
 line	
 line	<col=000080>Talk to <col=800000>Noodle</col>.</col>
-step	42	-	Quick guide step 42
+step	42	80	Quick guide step 42
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1818,7 +1818,7 @@ line
 line	<str>Talk to Noodle.</str>
 line	
 line	<col=000080>Talk to Noodle again to receive the <col=800000>ID card</col> and a mission report.</col>
-step	43	-	Quick guide step 43
+step	43	85	Quick guide step 43
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1904,7 +1904,7 @@ line
 line	<str>Talk to Noodle again to receive the ID card and a mission report.</str>
 line	
 line	<col=000080>Talk to KGP Agent.</col>
-step	44	-	Quick guide step 44
+step	44	90	Quick guide step 44
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -1992,7 +1992,7 @@ line
 line	<str>Talk to KGP Agent.</str>
 line	
 line	<col=000080>Click on the <col=800000>avalanche</col>.</col>
-step	45	-	Quick guide step 45
+step	45	90	Quick guide step 45
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2082,7 +2082,7 @@ line
 line	<str>Click on the avalanche.</str>
 line	
 line	<col=000080>Enter the first room to the west and talk to KGP Agent.</col>
-step	46	-	Quick guide step 46
+step	46	100	Quick guide step 46
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2174,7 +2174,7 @@ line
 line	<str>Enter the first room to the west and talk to KGP Agent.</str>
 line	
 line	<col=000080>Exit room through the west door and then through the north door.</col>
-step	47	-	Quick guide step 47
+step	47	100	Quick guide step 47
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2268,7 +2268,7 @@ line
 line	<str>Exit room through the west door and then through the north door.</str>
 line	
 line	<col=000080>Walk north once outside to the agility course.</col>
-step	48	-	Quick guide step 48
+step	48	100	Quick guide step 48
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2364,7 +2364,7 @@ line
 line	<str>Walk north once outside to the agility course.</str>
 line	
 line	<col=000080>Climb down the steps and into the water.</col>
-step	49	-	Quick guide step 49
+step	49	100	Quick guide step 49
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2462,7 +2462,7 @@ line
 line	<str>Climb down the steps and into the water.</str>
 line	
 line	<col=000080>Avoid the moving ice in the water.</col>
-step	50	-	Quick guide step 50
+step	50	100	Quick guide step 50
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2562,7 +2562,7 @@ line
 line	<str>Avoid the moving ice in the water.</str>
 line	
 line	<col=000080>Climb the stepping stone at the end.</col>
-step	51	-	Quick guide step 51
+step	51	100	Quick guide step 51
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2664,7 +2664,7 @@ line
 line	<str>Climb the stepping stone at the end.</str>
 line	
 line	<col=000080>Jump across the next stones until you reach an ice platform.</col>
-step	52	-	Quick guide step 52
+step	52	100	Quick guide step 52
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2768,7 +2768,7 @@ line
 line	<str>Jump across the next stones until you reach an ice platform.</str>
 line	
 line	<col=000080>After you manage to cross, continue on the path until you come to a shelf with icicles on it. Use the tread-softly option to get across. You have to repeat this several times at each shelf. If you fail, you will be hit taking a small amount of damage.</col>
-step	53	-	Quick guide step 53
+step	53	100	Quick guide step 53
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2874,7 +2874,7 @@ line
 line	<str>After you manage to cross, continue on the path until you come to a shelf with icicles on it. Use the tread-softly option to get across. You have to repeat this several times at each shelf. If you fail, you will be hit taking a small amount of damage.</str>
 line	
 line	<col=000080>Next, you have to climb up the ice using a 'Cross Ice' option. This can be very annoying, as you lose 2 hitpoints each time you fail, and the failure rate is surprisingly high. If you have only the minimal <col=800000>Agility</col> — level 30, for example — a small amount of food may help.</col>
-step	54	-	Quick guide step 54
+step	54	100	Quick guide step 54
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -2982,7 +2982,7 @@ line
 line	<str>Next, you have to climb up the ice using a 'Cross Ice' option. This can be very annoying, as you lose 2 hitpoints each time you fail, and the failure rate is surprisingly high. If you have only the minimal Agility — level 30, for example — a small amount of food may help.</str>
 line	
 line	<col=000080>After that, you have a small cutscene of you sliding down a hill.</col>
-step	55	-	Quick guide step 55
+step	55	100	Quick guide step 55
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3092,7 +3092,7 @@ line
 line	<str>After that, you have a small cutscene of you sliding down a hill.</str>
 line	
 line	<col=000080>Talk to <col=800000>Agility Instructor</col>.</col>
-step	56	-	Quick guide step 56
+step	56	105	Quick guide step 56
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3204,7 +3204,7 @@ line
 line	<str>Talk to Agility Instructor.</str>
 line	
 line	<col=000080>Unequip the penguin suit and talk to Larry.</col>
-step	57	-	Quick guide step 57
+step	57	105	Quick guide step 57
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3318,7 +3318,7 @@ line
 line	<str>Unequip the penguin suit and talk to Larry.</str>
 line	
 line	<col=000080>Use the tuxedo-time option on Larry and re-enter the outpost.</col>
-step	58	-	Quick guide step 58
+step	58	105	Quick guide step 58
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3434,7 +3434,7 @@ line
 line	<str>Use the tuxedo-time option on Larry and re-enter the outpost.</str>
 line	
 line	<col=000080>Talk to the KGP Agent by the control panel at the end of the main hall.</col>
-step	59	-	Quick guide step 59
+step	59	110	Quick guide step 59
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3552,7 +3552,7 @@ line
 line	<str>Talk to the KGP Agent by the control panel at the end of the main hall.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ping</col> or <col=800000>Pong</col> in the east room.</col>
-step	60	-	Quick guide step 60
+step	60	110	Quick guide step 60
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3672,7 +3672,7 @@ line
 line	<str>Talk to Ping or Pong in the east room.</str>
 line	
 line	<col=000080>Leave the outpost and head back to Larry.</col>
-step	61	-	Quick guide step 61
+step	61	115	Quick guide step 61
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3794,7 +3794,7 @@ line
 line	<str>Leave the outpost and head back to Larry.</str>
 line	
 line	<col=000080>Unequip the penguin suit.</col>
-step	62	-	Quick guide step 62
+step	62	115	Quick guide step 62
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -3918,7 +3918,7 @@ line
 line	<str>Unequip the penguin suit.</str>
 line	
 line	<col=000080>Use mahogany plank on the <col=800000>leather</col> to make <col=800000>penguin bongos</col>.</col>
-step	63	-	Quick guide step 63
+step	63	115	Quick guide step 63
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4044,7 +4044,7 @@ line
 line	<str>Use mahogany plank on the leather to make penguin bongos.</str>
 line	
 line	<col=000080>Use the tuxedo-time option on Larry.</col>
-step	64	-	Quick guide step 64
+step	64	115	Quick guide step 64
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4172,7 +4172,7 @@ line
 line	<str>Use the tuxedo-time option on Larry.</str>
 line	
 line	<col=000080>Re-enter the outpost.</col>
-step	65	-	Quick guide step 65
+step	65	115	Quick guide step 65
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4302,7 +4302,7 @@ line
 line	<str>Re-enter the outpost.</str>
 line	
 line	<col=000080>Talk to Ping or Pong again.</col>
-step	66	-	Quick guide step 66
+step	66	120	Quick guide step 66
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4434,7 +4434,7 @@ line
 line	<str>Talk to Ping or Pong again.</str>
 line	
 line	<col=000080>Use the Control panel in the main hall.</col>
-step	67	-	Quick guide step 67
+step	67	120	Quick guide step 67
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4568,7 +4568,7 @@ line
 line	<str>Use the Control panel in the main hall.</str>
 line	
 line	<col=000080>Enter the War Room to the east.</col>
-step	68	-	Quick guide step 68
+step	68	125	Quick guide step 68
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4704,7 +4704,7 @@ line
 line	<str>Enter the War Room to the east.</str>
 line	
 line	<col=000080>Kill an icicle-wielding <col=800000>Icelord</col> (you will receive a bonus 40 <col=800000>Attack</col> exp upon killing it.) and exit the pen using the door to the west.</col>
-step	69	-	Quick guide step 69
+step	69	130	Quick guide step 69
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>
@@ -4842,7 +4842,7 @@ line
 line	<str>Kill an icicle-wielding Icelord (you will receive a bonus 40 Attack exp upon killing it.) and exit the pen using the door to the west.</str>
 line	
 line	<col=000080>Use the chasm to the east of the room to return to the surface.</col>
-step	70	-	Quick guide step 70
+step	70	130	Quick guide step 70
 line	<str>Talk to Larry by the penguin cage in the Ardougne Zoo. (If talking to Larry with all of the items in your inventory, Larry will automatically take you to the iceberg if you select you are ready)</str>
 line	
 line	<str>Talk to Larry again.</str>

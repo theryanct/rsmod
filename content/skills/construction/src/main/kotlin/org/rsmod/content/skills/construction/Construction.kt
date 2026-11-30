@@ -2,9 +2,13 @@ package org.rsmod.content.skills.construction
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
+import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.ui.FurnitureMenuEntry
@@ -14,6 +18,8 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -21,6 +27,7 @@ import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.construction.ConstructionData.EDGE_EAST
 import org.rsmod.content.skills.construction.ConstructionData.EDGE_NORTH
@@ -32,6 +39,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.region.Region
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -59,6 +67,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Furniture: "Build" on any hotspot offers that hotspot group's options (cache levels and
  *   materials, Wiki xp; hammer and saw), "Remove" (build mode) puts the hotspots back.
  *
+ * Teleport to House (P2a, Wiki "Teleport to House" / "Teleport to house (tablet)"): the standard
+ * spell (40 Magic, law + air + earth, 30 xp from the cache) and the tablet's Break / Inside put the
+ * player inside the house at its exit portal; the tablet's Outside lands by the Rimmington portal.
+ * No house-teleport setting yet (always inside); "Group" isn't bound (no group teleports).
+ *
  * Region lifetime: [RegionRepository.add] first reclaims every region with no players in it, so a
  * house left empty (including the old copy after a rebuild) is freed at the next house entry.
  */
@@ -70,6 +83,9 @@ constructor(
     private val regionRepo: RegionRepository,
     private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
+    private val spells: MagicSpellRegistry,
+    private val runes: MagicRuneManager,
+    private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -116,6 +132,14 @@ constructor(
         for (focus in PohFurnitureLocs.focus.values) {
             onLocOp(focus, "direct-portal") { directPortal(it) }
         }
+        onIfOverlayButton(ConstructionComponents.house_teleport) {
+            if (op != IfButtonOp.Op1) return@onIfOverlayButton
+            protectedAccess.launch(player) { castHouseTeleport() }
+        }
+        val tab = ConstructionObjs.house_tab
+        onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
+        onOpHeldLabel(objTypes, tab, "Inside") { breakTab(outside = false) }
+        onOpHeldLabel(objTypes, tab, "Outside") { breakTab(outside = true) }
         onPlayerLogout { moveOutOfHouse(player) }
         onPlayerLogin { moveOutOfHouse(player) }
     }
@@ -227,6 +251,27 @@ constructor(
                 }
             }
         }
+
+    private suspend fun ProtectedAccess.castHouseTeleport() {
+        val spell = spells.getObjSpell(objs.spell_poh_teleport) ?: return
+        if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        anim(ConstructionSeqs.cast_teleport)
+        spotanim(ConstructionSpots.teleport, height = TELEPORT_SPOT_HEIGHT)
+        delay(TELEPORT_DELAY)
+        resetAnim()
+        spotanim(null)
+        enterHouse(buildMode = false)
+    }
+
+    private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
+        val slot = inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
+        invDel(inv, ConstructionObjs.house_tab, count = 1, slot = slot)
+        anim(ConstructionSeqs.break_tablet)
+        delay(TELEPORT_DELAY)
+        resetAnim()
+        if (outside) telejump(RIMMINGTON_OUTSIDE) else enterHouse(buildMode = false)
+    }
 
     private fun ProtectedAccess.enterHouse(buildMode: Boolean) {
         val house = buildHouse(player, buildMode) ?: return
@@ -618,7 +663,10 @@ constructor(
                     obj = ConstructionObjs.byName.getValue(furniture.icon),
                     level = furniture.level,
                     materials = materialLines(furniture),
-                    available = player.constructionLvl >= furniture.level && hasMaterials(furniture),
+                    available =
+                        player.constructionLvl >= furniture.level &&
+                            player.farmingLvl >= farmingNeeded(furniture) &&
+                            hasMaterials(furniture),
                 )
             }
         val index = furnitureMenu(entries) ?: return null
@@ -650,6 +698,10 @@ constructor(
         } && nailCount() >= furniture.nails
 
     private fun ProtectedAccess.canBuild(furniture: Option): Boolean {
+        if (player.farmingLvl < farmingNeeded(furniture)) {
+            mes("You need a Farming level of ${farmingNeeded(furniture)} to build that.")
+            return false
+        }
         if (player.constructionLvl < furniture.level) {
             mes("You need a Construction level of ${furniture.level} to build that.")
             return false
@@ -720,3 +772,15 @@ constructor(
         val EDGE_NAMES = listOf("north", "east", "south", "west")
     }
 }
+
+private const val TELEPORT_DELAY = 3
+private const val TELEPORT_SPOT_HEIGHT = 92
+
+/** Beside the Rimmington house portal (the tablet's "Outside"). */
+private val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
+
+/** The cache's second level requirement on some furniture (the POH spirit trees: Farming 83). */
+private fun farmingNeeded(furniture: Option): Int =
+    if (furniture.name.startsWith("Spirit tree", ignoreCase = true)) SPIRIT_TREE_FARMING else 0
+
+private const val SPIRIT_TREE_FARMING = 83

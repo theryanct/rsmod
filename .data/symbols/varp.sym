@@ -3618,6 +3618,7 @@
 65811	mm1_progress
 65812	poison_stale_cleared
 65440	crest_progress
+65441	watchtower_progress
 65559	mh_points
 65560	mh_contract
 65561	mh_display
@@ -3681,3 +3682,6 @@
 65041	ft2_martin_start
 65042	ft2_flags
 65001	feature_thieving_success
+65687	poh_obelisk_destination
+65688	poh_nexus_destinations
+65689	poh_nexus_destinations_2

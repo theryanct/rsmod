@@ -144,10 +144,10 @@ constructor(
             CONVINCED -> 4
             TUNNEL -> if (has(LtObjs.brooch)) 7 else 6
             BROOCH_SHOWN -> 8
-            BOOK -> 11
             SYMBOL -> 12
             GENERALS -> 13
-            MET ->
+            MET,
+            SIGMUND ->
                 when {
                     flags and INFORMED == 0 -> 15
                     has(LtObjs.robes) -> 18
@@ -216,9 +216,10 @@ constructor(
                 }
             CONVINCED -> runQuestSection(npc, dialogue, "Talking to Sigmund again")
             TUNNEL -> runQuestSection(npc, dialogue, "Talking to Sigmund after opening the tunnel")
-            BROOCH_SHOWN, BOOK -> runQuestSection(npc, dialogue, "Talking to Sigmund")
+            BROOCH_SHOWN -> runQuestSection(npc, dialogue, "Talking to Sigmund")
             SYMBOL, GENERALS -> runQuestSection(npc, dialogue, "Speaking to Sigmund after the Goblin generals")
-            MET -> runQuestSection(npc, dialogue, "Talking to Sigmund (2)")
+            MET,
+            SIGMUND -> runQuestSection(npc, dialogue, "Talking to Sigmund (2)")
             else -> runQuestSection(npc, dialogue, "Talking to Sigmund before returning the silverware")
         }
     }
@@ -252,16 +253,14 @@ constructor(
                 } else {
                     runQuestSection(npc, dialogue, "Talking to the Duke after opening the tunnel")
                 }
-            BOOK -> {
-                runQuestSection(npc, dialogue, "Talking to the Duke", speakers = speakers)
-                setState(SYMBOL)
-            }
             SYMBOL, GENERALS -> runQuestSection(npc, dialogue, "Speaking to Duke Horacio after the Goblin generals")
-            MET ->
+            MET,
+            SIGMUND ->
                 when {
                     (flags() and INFORMED) == 0 -> {
                         runQuestSection(npc, dialogue, "Informing Duke Horacio/Sigmund", speakers = speakers)
                         setFlags(flags() or INFORMED)
+                        setState(SIGMUND) // QH 8 -> 9: reveal Sigmund
                     }
                     // Castle Sigmund leaves for the H.A.M. hideout at 10 (cache multis).
                     carries(LtObjs.robes) -> {
@@ -367,7 +366,8 @@ constructor(
         }
         runQuestSection(null, dialogue, "A History of the Goblin Race")
         give(LtObjs.book)
-        setState(BOOK)
+        // QH 5 -> 6: the book read, straight to the Goblin generals (no Duke talk in OSRS).
+        setState(SYMBOL)
     }
 
     private suspend fun ProtectedAccess.talkMistag(npc: Npc) {
@@ -385,7 +385,8 @@ constructor(
                 startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes) }
                 if (bow) setState(MET)
             }
-            MET ->
+            MET,
+            SIGMUND ->
                 if ((flags() and INFORMED) != 0) {
                     runQuestSection(npc, dialogue, "Asking Mistag about the silverware")
                 } else {
@@ -410,7 +411,7 @@ constructor(
             mes("You need a Thieving level of $THIEVING_LEVEL to pickpocket Sigmund.") // Authored (not Wiki).
             return
         }
-        if (state != MET || (flags() and INFORMED) == 0 || carries(LtObjs.key)) {
+        if (state !in MET..SIGMUND || (flags() and INFORMED) == 0 || carries(LtObjs.key)) {
             mes("You find nothing of interest.")
             return
         }
@@ -429,7 +430,7 @@ constructor(
                     )
             )
         runQuestSection(null, dialogue, "Opening Sigmund's chest", hooks)
-        if (hasKey && state == MET && (flags() and INFORMED) != 0) give(LtObjs.robes)
+        if (hasKey && state in MET..SIGMUND && (flags() and INFORMED) != 0) give(LtObjs.robes)
     }
 
     private suspend fun ProtectedAccess.searchCrate() {
@@ -449,10 +450,12 @@ constructor(
         const val CONVINCED = 3
         const val TUNNEL = 4
         const val BROOCH_SHOWN = 5
-        const val BOOK = 6
-        const val SYMBOL = 7
-        const val GENERALS = 8
-        const val MET = 9
+        // Real OSRS values (Quest Helper TheLostTribe 0..10): 6 generals, 7 Mistag, 8 Duke, 9 Sigmund,
+        // 10 peace. Ryan unstarted: no migration.
+        const val SYMBOL = 6
+        const val GENERALS = 7
+        const val MET = 8
+        const val SIGMUND = 9
         const val SILVERWARE = 10
         const val COMPLETE = 11
 
