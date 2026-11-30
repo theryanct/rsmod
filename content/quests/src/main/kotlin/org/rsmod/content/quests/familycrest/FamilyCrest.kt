@@ -34,6 +34,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestBranch
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.mining.scripts.MiningOreOverrides
@@ -129,6 +130,12 @@ constructor(
         }
         for (cure in CrestObjs.antipoisons) {
             onOpNpcU(CrestNpcs.johnathon, cure) { cureJohnathon(it.npc, cure) }
+        }
+        // Using the jewellery on Avan runs the same conversation as Talk-to (it takes both).
+        for (avan in listOf(CrestNpcs.avan_man, CrestNpcs.avan)) {
+            for (jewel in listOf(CrestObjs.ring, CrestObjs.necklace)) {
+                onOpNpcU(avan, jewel) { questTalk(it.npc, avan) }
+            }
         }
 
         val pieces = CrestObjs.pieces
