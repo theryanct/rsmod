@@ -22,11 +22,12 @@ import org.rsmod.map.CoordGrid
 internal object GotqStage {
     const val STARTED = 10
     /** The Wise Old Man told the story without the ring there: bring him the Ring of Charos. */
-    const val BRING_RING = 15
+    const val BRING_RING = 20
     /** The diplomacy test was failed (it can be retaken). */
-    const val QUIZ_FAILED = 18
+    const val QUIZ_FAILED = 30
     /** Ring of Charos(a): gather the seeds and statues, plant the garden. */
-    // Quest Helper (QH sync; unstarted for Ryan): 10-30 the Wise Old Man, 40 making the garden.
+    // Quest Helper (QH sync; unstarted for Ryan): 10-30 the Wise Old Man (ours 10 / 20 bring the
+    // ring / 30 quiz failed: QH keys, so QH shows its step), 40 making the garden.
     const val RING_ACTIVE = 40
     /** Everything grown and placed: fetch King Roald. */
     const val FETCH_ROALD = 50

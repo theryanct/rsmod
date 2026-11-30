@@ -38,7 +38,8 @@ class CrabQuestPlaythroughTest {
                 expectState(5)
                 // Speak to the crab on the beach.
                 talk("crab_maincrab", at = MAIN_CRAB)
-                expectState(5)
+                // QH 25: he wants the shells.
+                expectState(25)
                 // Collect all nine shells (seven good, two he throws back) and give them to him.
                 for (shell in 1..7) give("crab_shell_$shell")
                 give("crab_shell_bad1")
@@ -62,6 +63,8 @@ class CrabQuestPlaythroughTest {
                 useOnHeld("crab_plank", "crab_bowstring", expectDialogue = true)
                 expectCarrying("crab_bass")
                 expectNotCarrying("crab_plank")
+                // QH 40: the instrument made, not yet shown.
+                expectState(40)
                 // Give it to the crab, name it and show him how to play it.
                 talk("crab_maincrab", options = listOf("A bass.", "Let me show you!"))
                 expectState(47)

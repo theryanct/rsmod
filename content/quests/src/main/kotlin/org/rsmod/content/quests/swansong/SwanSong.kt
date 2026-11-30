@@ -144,13 +144,15 @@ constructor(
                 swanSection(npc, "Talking to Herman", speakers = voices)
                 if (this.stage == SwanStage.INSIDE) player.setSwanStage(SwanStage.JOBS)
             }
-            SwanStage.JOBS -> jobs(npc, voices)
+            SwanStage.JOBS,
+            SwanStage.TASKS_DONE -> jobs(npc, voices)
             SwanStage.ARMY,
             SwanStage.DECLINED -> swanSection(npc, "Talking to the Herman again", speakers = voices)
             SwanStage.NECROMANCER ->
                 swanSection(npc, "Talking to Herman again before talking to Malignius", speakers = voices)
             in SwanStage.BONES until SwanStage.SEEDS -> armyWait(npc, voices)
-            SwanStage.SEEDS -> finalBattle(npc, voices)
+            SwanStage.SEEDS,
+            SwanStage.FINAL_TALK -> finalBattle(npc, voices)
             SwanStage.QUEEN -> queenAgain(npc, voices)
             SwanStage.QUEEN_DEAD -> reward(npc, voices)
             else ->
@@ -244,7 +246,7 @@ constructor(
                 options =
                     mapOf(
                         "I'm ready. Let's fight!" to {
-                            if (stage == SwanStage.SEEDS && carries(SwanObjs.bone_seeds)) {
+                            if (stage in SwanStage.SEEDS..SwanStage.FINAL_TALK && carries(SwanObjs.bone_seeds)) {
                                 invDel(inv, SwanObjs.bone_seeds, 1)
                                 player.setSwanStage(SwanStage.QUEEN)
                                 fight = true
@@ -256,6 +258,8 @@ constructor(
             swanSection(npc, "The Final Battle", hooks, speakers = voices)
             if (fight) swanSection(null, "Final battle cutscene")
         }
+        // Talked it through but not "I'm ready": QH 150.
+        if (!fight && player.swanStage == SwanStage.SEEDS) player.setSwanStage(SwanStage.FINAL_TALK)
     }
 
     /** 160 (after a logout or a lost fight): see the battle again, then back to the queen. */
@@ -397,7 +401,8 @@ constructor(
         }
         val greeting: List<Node> =
             when (stage) {
-                SwanStage.JOBS ->
+                SwanStage.JOBS,
+                SwanStage.TASKS_DONE ->
                     if (jobsDone()) SwanDialogue.quest.section("Talking to the Wise Old Man (2)")
                     else SwanDialogue.quest.section("Talking to Wise Old Man again")
                 SwanStage.ARMY,

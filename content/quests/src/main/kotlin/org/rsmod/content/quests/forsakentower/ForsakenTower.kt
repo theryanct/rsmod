@@ -312,7 +312,7 @@ constructor(
         val v = { varbit: org.rsmod.game.type.varbit.VarBitType -> player.vars[varbit] }
         return when {
             stage == TftStage.STARTED -> if (TftProgress.metIgnisia(player)) 3 else 2
-            stage == TftStage.HAMMER_HUNT ->
+            stage in TftStage.HAMMER_HUNT..TftStage.LAST_PUZZLE ->
                 when {
                     v(TftVarBits.electricity) < TftSub.GEN_INSPECTED && v(TftVarBits.found_crank) == 0 -> 7
                     v(TftVarBits.electricity) < TftSub.GEN_STARTED -> 8
