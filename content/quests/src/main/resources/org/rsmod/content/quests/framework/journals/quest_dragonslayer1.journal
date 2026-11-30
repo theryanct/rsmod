@@ -15,6 +15,45 @@ req	32 Quest Points
 before	<col=000080>Recommendations:</col>
 req	Combat Level 45
 req	Level 33 Magic
+# Steps authored from the Wiki journal lines + quest states (Dragon Slayer I has no Wiki quick-guide pins); lines after step 3 are authored (not Wiki).
+step	1	1	Journal step 1
+line	<col=000080>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</col>
+step	2	2	Journal step 2
+line	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
+line	
+line	<col=000080>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</col>
+step	3	3	Journal step 3
+line	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
+line	
+line	<str>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</str>
+line	
+line	<col=000080>The Champions’ Guild Guildmaster told me I had to find three pieces of a map to Crandor, a ship, a captain to take me there and a shield to protect me from the dragon’s breath.</col>
+step	4	7	Journal step 4
+line	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
+line	
+line	<str>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</str>
+line	
+line	<str>The Champions’ Guild Guildmaster told me I had to find three pieces of a map to Crandor, a ship, a captain to take me there and a shield to protect me from the dragon’s breath.</str>
+line	
+line	<col=000080>I have the map to Crandor, the <col=800000>anti-dragonbreath shield</col>, a ship and a captain. I should sail to <col=800000>Crandor</col> and slay the dragon.</col>
+step	5	8	Journal step 5
+line	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
+line	
+line	<str>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</str>
+line	
+line	<str>The Champions’ Guild Guildmaster told me I had to find three pieces of a map to Crandor, a ship, a captain to take me there and a shield to protect me from the dragon’s breath.</str>
+line	
+line	<col=000080>The ship was wrecked on <col=800000>Crandor</col>. I must find and slay the dragon <col=800000>Elvarg</col>.</col>
+step	6	9	Journal step 6
+line	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
+line	
+line	<str>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</str>
+line	
+line	<str>The Champions’ Guild Guildmaster told me I had to find three pieces of a map to Crandor, a ship, a captain to take me there and a shield to protect me from the dragon’s breath.</str>
+line	
+line	<str>I sailed to Crandor and killed the dragon.</str>
+line	
+line	<col=000080>I should take the dragon's head back to <col=800000>Oziach</col> in Edgeville to earn the right to wear rune platemail.</col>
 done	<str>The Guildmaster of the Champions' Guild said I could earn the right to wear rune armour if I went on a quest for Oziach, who makes the armour.</str>
 done	<str>I spoke to Oziack in Edgeville. He told me to slay the dragon of Crandor island.</str>
 done	<str>The Champions’ Guild Guildmaster told me I had to find three pieces of a map to Crandor, a ship, a captain to take me there and a shield to protect me from the dragon’s breath.</str>
