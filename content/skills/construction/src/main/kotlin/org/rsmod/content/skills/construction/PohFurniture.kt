@@ -1,8 +1,10 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
@@ -19,6 +21,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -53,8 +56,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   open. Each asks first (the Wiki's warning before a Wilderness teleport).
  * - Portal nexus (Wiki "Portal nexus"): Configuration adds a teleport for 1,000 times its spell's
  *   runes (no xp, the spell's Magic level, no refund on removal) or removes one; Teleport / Teleport
- *   Menu go to an added one. Marble holds 4, gilded 8, crystalline all. Its destinations are the
- *   portal room's (the standard city teleports) for now; the Wiki lists 41.
+ *   Menu go to an added one. Marble holds 4, gilded 8, crystalline 41. The teleports are every
+ *   cache teleport spell with a fixed destination (the Wiki's list is 41 of them).
  * - Chapel lamps: "Light" with a tinderbox (incense burners also take a clean marrentill each);
  *   they stay lit. Bone offering on POH altars is Prayer's AltarOffering (gilded-altar rate on
  *   every altar, Ryan's local tweak), so lit burners are cosmetic here.
@@ -66,6 +69,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
     private val statTypes: StatTypeList,
+    private val spells: MagicSpellRegistry,
 ) :
     PluginScript() {
     override fun ScriptContext.startup() {
@@ -148,17 +152,39 @@ constructor(
         mes("You feel a change in your magical knowledge: ${BOOK_NAMES.getValue(book).lowercase()} spellbook.") // Authored.
     }
 
-    private val nexusKeys: List<String> = PohFurnitureData.destinations.keys.toList()
+    /** A teleport the nexus can hold: a cache teleport spell with a fixed destination. */
+    private class NexusTeleport(val spell: MagicSpell, val dest: CoordGrid)
 
-    private fun ProtectedAccess.nexusAdded(): List<String> {
-        val bits = vars[PohNexusVarps.destinations]
-        return nexusKeys.filterIndexed { i, _ -> (bits ushr i) and 1 == 1 }
+    /**
+     * Every teleport spell (all four books) whose cache obj has a real spell_telecoord, in obj id
+     * order (the saved bit order: keep it stable). Not the house teleport (no coord).
+     */
+    private val nexusTeleports: List<NexusTeleport> by lazy {
+        objTypes.values
+            .sortedBy { it.id }
+            .mapNotNull { type ->
+                val dest = type.paramOrNull(params.spell_telecoord) ?: return@mapNotNull null
+                if (dest.x == 0 && dest.z == 0) return@mapNotNull null
+                val spell = spells.getObjSpell(type) ?: return@mapNotNull null
+                NexusTeleport(spell, dest)
+            }
+            .take(NEXUS_BITS)
     }
 
-    private fun ProtectedAccess.setNexusBit(key: String, on: Boolean) {
-        val bit = 1 shl nexusKeys.indexOf(key)
-        val bits = vars[PohNexusVarps.destinations]
-        VarPlayerIntMapSetter.set(player, PohNexusVarps.destinations, if (on) bits or bit else bits and bit.inv())
+    private fun ProtectedAccess.nexusBit(i: Int): Boolean {
+        val varp = PohNexusVarps.destinations[i / BITS_PER_VARP]
+        return (vars[varp] ushr (i % BITS_PER_VARP)) and 1 == 1
+    }
+
+    private fun ProtectedAccess.nexusAdded(): List<NexusTeleport> =
+        nexusTeleports.filterIndexed { i, _ -> nexusBit(i) }
+
+    private fun ProtectedAccess.setNexusBit(teleport: NexusTeleport, on: Boolean) {
+        val i = nexusTeleports.indexOf(teleport)
+        val varp = PohNexusVarps.destinations[i / BITS_PER_VARP]
+        val bit = 1 shl (i % BITS_PER_VARP)
+        val bits = vars[varp]
+        VarPlayerIntMapSetter.set(player, varp, if (on) bits or bit else bits and bit.inv())
     }
 
     private suspend fun ProtectedAccess.nexusTeleport() {
@@ -167,9 +193,9 @@ constructor(
             mes("The portal nexus has no teleports yet. Add some with Configuration.") // Authored.
             return
         }
-        val picked = menu("Teleport where?", hotkeys = true, choices = added.map { it.nexusName() } + "Cancel")
-        val key = added.getOrNull(picked) ?: return
-        enterPortal(key)
+        val picked = menu("Teleport where?", hotkeys = true, choices = added.map { it.spell.nexusName() } + "Cancel")
+        val teleport = added.getOrNull(picked) ?: return
+        telejump(teleport.dest)
     }
 
     private suspend fun ProtectedAccess.nexusConfigure(slots: Int) {
@@ -179,10 +205,10 @@ constructor(
             2 -> {
                 val added = nexusAdded()
                 if (added.isEmpty()) return
-                val picked = menu("Remove which teleport?", hotkeys = true, choices = added.map { it.nexusName() } + "Cancel")
-                val key = added.getOrNull(picked) ?: return
-                setNexusBit(key, on = false)
-                mes("You remove ${key.nexusName()} from the portal nexus.") // Authored.
+                val picked = menu("Remove which teleport?", hotkeys = true, choices = added.map { it.spell.nexusName() } + "Cancel")
+                val teleport = added.getOrNull(picked) ?: return
+                setNexusBit(teleport, on = false)
+                mes("You remove ${teleport.spell.nexusName()} from the portal nexus.") // Authored.
             }
         }
     }
@@ -193,27 +219,27 @@ constructor(
             mes("Your portal nexus can't hold any more teleports.") // Authored.
             return
         }
-        val free = nexusKeys.filter { it !in added }
+        val free = nexusTeleports.filter { it !in added }
         if (free.isEmpty()) return
-        val picked = menu("Add which teleport?", hotkeys = true, choices = free.map { it.nexusName() } + "Cancel")
-        val key = free.getOrNull(picked) ?: return
-        val dest = PohFurnitureData.destinations.getValue(key)
-        if (player.magicLvl < dest.level) {
-            mes("You need a Magic level of ${dest.level} to add that teleport.") // Authored.
+        val picked = menu("Add which teleport?", hotkeys = true, choices = free.map { it.spell.nexusName() } + "Cancel")
+        val teleport = free.getOrNull(picked) ?: return
+        val spell = teleport.spell
+        if (player.magicLvl < spell.levelReq) {
+            mes("You need a Magic level of ${spell.levelReq} to add that teleport.") // Authored.
             return
         }
-        // The portal room's costs are 100 casts; the nexus takes 1,000.
-        val cost = dest.runes.map { (name, n) -> PohFurnitureObjs.byName.getValue(name) to n * NEXUS_RUNE_FACTOR }
+        // Wiki: 1,000 times the spell's runes; no staves, combination runes or rune pouch.
+        val cost = spell.objReqs.map { it.obj to it.count * NEXUS_CASTS }
         if (cost.any { (rune, n) -> invTotal(inv, rune) < n }) {
-            mes("You need " + cost.joinToString(", ") { (rune, n) -> "%,d ${objTypes[rune].name.lowercase()}s".format(n) } + ".")
+            mes("You need " + cost.joinToString(", ") { (rune, n) -> "%,d x ${objTypes[rune].name.lowercase()}".format(n) } + ".")
             return
         }
         for ((rune, n) in cost) invDel(inv, rune, count = n, strict = false)
-        setNexusBit(key, on = true)
-        mes("You add ${key.nexusName()} to the portal nexus.") // Authored.
+        setNexusBit(teleport, on = true)
+        mes("You add ${spell.nexusName()} to the portal nexus.") // Authored.
     }
 
-    private fun String.nexusName(): String = replaceFirstChar { it.uppercase() }
+    private fun MagicSpell.nexusName(): String = name.removeSuffix(" Teleport").removeSuffix(" teleport")
 
     private suspend fun ProtectedAccess.obeliskTeleport(index: Int) {
         val sure =
@@ -413,13 +439,18 @@ internal object PohNexusLocs : LocReferences() {
 }
 
 internal object PohNexusVarps : VarpReferences() {
-    val destinations = find("poh_nexus_destinations")
+    /** One bit per nexus teleport (PohFurniture.nexusTeleports order), 31 per varp. */
+    val destinations = listOf(find("poh_nexus_destinations"), find("poh_nexus_destinations_2"))
 }
+
+private const val BITS_PER_VARP = 31
+private const val NEXUS_BITS = 62
 
 /** Teleports each nexus tier holds (Wiki: 4, 8, 41). */
 private val NEXUS_SLOTS = listOf(4, 8, 41)
 
-private const val NEXUS_RUNE_FACTOR = 10
+/** Wiki: adding a teleport costs 1,000 times its runes. */
+private const val NEXUS_CASTS = 1000
 
 internal object PohObeliskLocs : LocReferences() {
     val obelisk = find("poh_wilderness_obelisk")
