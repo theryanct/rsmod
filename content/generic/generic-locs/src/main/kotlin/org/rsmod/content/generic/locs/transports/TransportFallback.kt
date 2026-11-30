@@ -85,10 +85,6 @@ constructor(
             if (label.equals("Swing-on", ignoreCase = true) && d.level == 0 && d.x in 2700..2706 && d.z in 3200..3212) {
                 diaries.complete(player, DiaryTask.KaramjaRopeSwing)
             }
-            // Desert Easy: "Enter the Kalphite Hive." (the tied rope's climb lands at 3483,9510 plane 2)
-            if (label.equals("Climb-down", ignoreCase = true) && d.level == 2 && d.x in 3480..3486 && d.z in 9507..9513) {
-                diaries.complete(player, DiaryTask.DesertKalphiteHive)
-            }
             // The Lair's rope is used up per visit (Wiki): climbing back out unties it.
             if (label.equals("Climb-up", ignoreCase = true) && d.level == 0 && d.x in 3224..3230 && d.z in 3105..3112) {
                 VarPlayerIntMapSetter.set(player, TransportVarBits.kalphite_rope, 0)

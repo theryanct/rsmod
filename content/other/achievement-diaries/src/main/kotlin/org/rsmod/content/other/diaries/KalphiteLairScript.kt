@@ -8,10 +8,12 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -28,11 +30,20 @@ import org.rsmod.plugin.scripts.ScriptContext
 class KalphiteLairScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLocU(KalphiteLocs.entrance, KalphiteObjs.rope) { tieRope() }
+        // The tied entrance's Climb-down is the multiloc child's op (the base has none, so the
+        // transport table's base-id rows never match it).
+        onOpLoc1(KalphiteLocs.entrance_withrope) { climbDown() }
         onEvent<ObjTakenEvent> {
             if (obj == KalphiteObjs.potato_cactus.id && at.x in 3150..3520 && at.z in 9400..9530) {
                 diaries.progress(player, DiaryTask.DesertPotatoCactus, need = 5)
             }
         }
+    }
+
+    private suspend fun ProtectedAccess.climbDown() {
+        delay(1)
+        telejump(LAIR_LANDING)
+        diaries.complete(player, DiaryTask.DesertKalphiteHive)
     }
 
     private fun ProtectedAccess.tieRope() {
@@ -43,8 +54,12 @@ class KalphiteLairScript @Inject constructor(private val diaries: AchievementDia
     }
 }
 
+/** The tunnel entrance's transport-row landing (loc_transports.tsv, 3827 Climb-down). */
+private val LAIR_LANDING = CoordGrid(3483, 9510, 2)
+
 internal object KalphiteLocs : LocReferences() {
     val entrance = find("kalphite_burrow_entrance")
+    val entrance_withrope = find("kalphite_burrow_entrance_withrope")
 }
 
 internal object KalphiteObjs : ObjReferences() {

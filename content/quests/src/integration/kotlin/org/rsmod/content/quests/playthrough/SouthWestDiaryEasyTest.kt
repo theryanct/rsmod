@@ -187,6 +187,7 @@ class SouthWestDiaryEasyTest {
     fun GameTestState.`morytania a task from mazchna`() =
         task(org.rsmod.content.skills.slayer.Slayer::class) {
             combatStats()
+            setLevel("slayer", 99)
             npcOp("slayer_master_2_mazchna", "Assignment", at = MAZCHNA)
             expectOnlyBit(DiaryRegion.Morytania, 3)
         }
@@ -194,8 +195,15 @@ class SouthWestDiaryEasyTest {
     @Test
     fun GameTestState.`morytania entering mort myre`() =
         task(org.rsmod.content.quests.naturespirit.NatureSpirit::class) {
-            standAt(MORT_MYRE_NORTH, teleport = true)
-            locOp("mortmyre_metalgateclosed_l", "Open", near = MORT_MYRE_GATE, radius = 2, options = listOf("Enter the swamp."))
+            locOp(
+                "mortmyre_metalgateclosed_l",
+                "Open",
+                near = MORT_MYRE_GATE,
+                radius = 1,
+                options = listOf("Enter the swamp."),
+                expectDialogue = true,
+                side = Side.North,
+            )
             expectOnlyBit(DiaryRegion.Morytania, 6)
         }
 
@@ -369,7 +377,6 @@ class SouthWestDiaryEasyTest {
         val MAZCHNA = CoordGrid(3511, 3509, 0)
         /** mortmyre_metalgateclosed_l (3444,3458); the Canifis side is north. */
         val MORT_MYRE_GATE = CoordGrid(3444, 3458, 0)
-        val MORT_MYRE_NORTH = CoordGrid(3444, 3460, 0)
         val GHOUL = CoordGrid(3412, 3512, 0)
         val BANSHEE = CoordGrid(3436, 3559, 0)
         val CANIFIS = CoordGrid(3489, 3490, 0)
@@ -378,7 +385,7 @@ class SouthWestDiaryEasyTest {
         val BRIMSTAIL = CoordGrid(2409, 9817, 0)
         val TERRORBIRDS = CoordGrid(2378, 3431, 0)
         val SWAMP_PEN = CoordGrid(2412, 3514, 0)
-        val NOVICE_GANGPLANK = CoordGrid(2658, 2639, 1)
+        val NOVICE_GANGPLANK = CoordGrid(2658, 2639, 0)
         val JARR = CoordGrid(3302, 3122, 0)
         val ELDER = CoordGrid(2467, 3459, 0)
     }
