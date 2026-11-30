@@ -270,6 +270,15 @@ class VarrockDiaryEasyTest {
             expectOnlyBit(11)
         }
 
+    /** world review: an onTalk observer never binds Talk-to, so every observed npc needs its own handler. */
+    @Test
+    fun GameTestState.`every onTalk observer npc has a quest talk handler`() =
+        task(VarrockMuseumScript::class, ShieldOfArrav::class) {
+            server("no unbound onTalk observers") {
+                assertEquals(emptyList<Int>(), org.rsmod.content.quests.framework.QuestTalk.unboundObservers())
+            }
+        }
+
     @Test
     fun GameTestState.`haig halen under 50 kudos sets no varrock bit`() =
         task(VarrockMuseumScript::class, ShieldOfArrav::class) {
