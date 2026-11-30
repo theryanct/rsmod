@@ -6162,7 +6162,7 @@ coords = '0_41_51_40_46'
 # Captain Barnaby
 [[spawn]]
 npc = 'captain_barnaby'
-coords = '0_41_51_59_11'
+coords = '0_41_51_58_11'
 
 # Wizard Cromperty
 [[spawn]]
