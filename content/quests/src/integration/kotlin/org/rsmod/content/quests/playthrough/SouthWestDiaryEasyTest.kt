@@ -90,6 +90,26 @@ class SouthWestDiaryEasyTest {
         }
 
     @Test
+    fun GameTestState.`desert robes through the shantay pass with a bought pass`() =
+        task(org.rsmod.content.other.diaries.ShantayPassScript::class) {
+            for (robe in listOf("desert_shirt", "desert_robe", "desert_boots")) {
+                give(robe)
+                wear(robe)
+            }
+            standAt(SHANTAY_GATE_NORTH, teleport = true)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            expectNear(SHANTAY_GATE_NORTH, radius = 1)
+            give("coins", 5)
+            npcOp("shantay", "Buy-pass", at = SHANTAY)
+            expectCarrying("shantay_pass")
+            standAt(SHANTAY_GATE_NORTH, teleport = true)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            expectNear(CoordGrid(3304, 3115, 0), radius = 1)
+            expectNotCarrying("shantay_pass")
+            expectOnlyBit(DiaryRegion.Desert, 4)
+        }
+
+    @Test
     fun GameTestState.`desert zahur cleans a herb`() = task(org.rsmod.content.skills.herblore.Zahur::class) {
         give("unidentified_guam")
         give("coins", 200)
@@ -266,6 +286,9 @@ class SouthWestDiaryEasyTest {
                 CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
             )
         val ZAHUR = CoordGrid(3425, 2908, 0)
+        val SHANTAY = CoordGrid(3304, 3124, 0)
+        val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
+        val SHANTAY_GATE_NORTH = CoordGrid(3304, 3118, 0)
         val SIMON = CoordGrid(3344, 2828, 0)
         val SHANTAY_RUGS = CoordGrid(3311, 3109, 0)
         val POLLNIVNEACH_NORTH = CoordGrid(3352, 3002, 0)
