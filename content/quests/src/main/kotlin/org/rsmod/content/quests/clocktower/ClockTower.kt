@@ -274,6 +274,9 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper sync: 2-7 are not stage values here: Quest Helper's 1-4 and 5-7 are each one step (its
+         * journal-sync step and the cog placements, the same leaves at every value), and nothing
+         * in it, the Wiki or the cache says what writes each. */
         const val STARTED = 1
         const val COMPLETE = 8
 
