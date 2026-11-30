@@ -46,10 +46,11 @@ ROOMS = {
     "nexus": ("poh_dummy_portalnexus", "nexus", None),
     "questhall": ("poh_dummy_hall2", "questhall", "poh_hall2_"),
     "costume": ("poh_dummy_costume_room", "costume", None),
+    "bedroom": ("poh_dummy_bedroom", "bedroom", "poh_bedroom_"),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall", "costume"}
+RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -154,6 +155,11 @@ FAMILIES = {
     "treasure_chest_hotspot": lambda t, s: ['poh_cos_room_tresure_chest_oak', 'poh_cos_room_tresure_chest_teak', 'poh_cos_room_tresure_chest_mahogany'][t - 1] if not s and t <= 3 else None,
     "fancy_dress_box_hotspot": lambda t, s: ['poh_cos_room_fancy_dress_box_oak', 'poh_cos_room_fancy_dress_box_teak', 'poh_cos_room_fancy_dress_box_mahogany'][t - 1] if not s and t <= 3 else None,
     "armour_case_box_hotspot": lambda t, s: ['poh_cos_room_armour_case_oak', 'poh_cos_room_armour_case_teak', 'poh_cos_room_armour_case_mahogany'][t - 1] if not s and t <= 3 else None,
+    # Bedroom (P2a): beds (servants need two), wardrobes, dressers, clocks and the servant's money bag.
+    "bed_hotspot": lambda t, s: f"poh_bed_{t}" if t <= 7 else None,
+    "wardrobe_hotspot": lambda t, s: f"poh_wardrobe_{t}" if not s and t <= 7 else None,
+    "mirror_hotspot": lambda t, s: f"poh_mirror_{t}" if not s and t <= 7 else None,
+    "clock_hotspot": lambda t, s: (f"poh_clock_{t}" if t <= 3 else "poh_servant_moneybag" if t == 4 else None) if not s else None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
@@ -221,26 +227,25 @@ WIKI_TITLES = {
     "Silverlight": "Silverlight (mounted)",
     "Excalibur": "Excalibur (mounted)",
     "Darklight": "Darklight (mounted)",
-    # Costume room magic wardrobes (the bare names are the bedroom wardrobes' pages).
-    "Oak wardrobe": "Oak magic wardrobe",
-    "Carved oak wardrobe": "Carved oak magic wardrobe",
-    "Teak wardrobe": "Teak magic wardrobe",
-    "Carved teak wardrobe": "Carved teak magic wardrobe",
-    "Mahogany wardrobe": "Mahogany magic wardrobe",
-    "Gilded wardrobe": "Gilded magic wardrobe",
-    "Marble wardrobe": "Marble magic wardrobe",
+}
+
+# Per-room page names: the costume room's magic wardrobes share names with the bedroom wardrobes.
+ROOM_TITLES = {
+    ("costume", n): f"{n.rsplit(' ', 1)[0]} magic wardrobe"
+    for n in ("Oak wardrobe", "Carved oak wardrobe", "Teak wardrobe", "Carved teak wardrobe",
+              "Mahogany wardrobe", "Gilded wardrobe", "Marble wardrobe")
 }
 
 
-def wiki_title(name):
-    return WIKI_TITLES.get(name, name)
+def wiki_title(name, room=None):
+    return ROOM_TITLES.get((room, name)) or WIKI_TITLES.get(name, name)
 
 
 all_options = []
 for room, (dbrow, _, _) in ROOMS.items():
     for hotspot in rows[dbrow]["data"]["hotspot"]:
-        all_options += rows[hotspot]["data"].get("builddata", [])
-wiki = wiki_infoboxes([wiki_title(furniture_name(o)) for o in all_options if o in rows])
+        all_options += [(room, o) for o in rows[hotspot]["data"].get("builddata", [])]
+wiki = wiki_infoboxes([wiki_title(furniture_name(o), r) for r, o in all_options if o in rows])
 
 lines, warnings = [], []
 for room, (dbrow, scan_key, prefix) in ROOMS.items():
@@ -290,7 +295,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 continue
             od = rows[option]["data"]
             fname = od["name"][0]
-            xp, ids = wiki.get(wiki_title(fname).lower(), (None, []))
+            xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
