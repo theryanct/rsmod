@@ -111,7 +111,8 @@ class DaddysHomePlaythroughTest {
         for (piece in OLD_FURNITURE) {
             locOp(piece, "Demolish|Remove", near = YARLO, radius = HOUSE_RADIUS)
         }
-        expectState(DaddysHome.MET)
+        // All seven gone: QH 3 (talk to Yarlo again).
+        expectState(DaddysHome.CLEARED)
         talk("daddyshome_daddy", options = listOf("Listen to Yarlo."))
         expectState(DaddysHome.BUILDING)
         if (withTools) {

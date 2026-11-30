@@ -17,7 +17,7 @@ Biohazard	kilron_vis	1-4	window: no registration wants this state and no default
 Biohazard	omart_vis	0	window: no registration wants this state and no default	cosmetic
 Daddy's Home	marlo	0,13	window: no registration wants this state and no default	cosmetic
 Daddy's Home	poh_sawmill_opp	0,13	window: no registration wants this state and no default	cosmetic
-Daddy's Home	poh_sawmill_opp	1-2,4,11	window: no registration wants this state and no default	progress
+Daddy's Home	poh_sawmill_opp	1-3,5,10	window: no registration wants this state and no default	progress
 Death Plateau	death_guard_equiproom	0,80	window: no registration wants this state and no default	cosmetic
 Death Plateau	death_guard_equiproom	10	window: no registration wants this state and no default	progress
 Death Plateau	death_headservant	0,80	window: no registration wants this state and no default	cosmetic
