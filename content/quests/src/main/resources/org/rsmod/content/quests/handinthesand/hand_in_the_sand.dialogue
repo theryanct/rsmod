@@ -408,8 +408,8 @@
 2	option	I'm here about the sicks...err Zogres
 2	option	I have a rather sandy problem that I'd like to palm off on you.
 3	cond	If the player doesn't have the required items:
-3	line	Zavistic Rarve	You really mean you forgot? Bring me 5 earth runes and 1 bucket of sand to help stop that moneygrabbing Sandy!
-3	action	end
+4	line	Zavistic Rarve	You really mean you forgot? Bring me 5 earth runes and 1 bucket of sand to help stop that moneygrabbing Sandy!
+4	action	end
 2	line	Zavistic Rarve	What are you doing...Oh, it's you...sorry...didn't realise...what can I do for you?
 2	line	Player	I've brought what you wanted, what are you going to do?
 2	line	Zavistic Rarve	Ahh excellent, let's have those! Watch and learn...

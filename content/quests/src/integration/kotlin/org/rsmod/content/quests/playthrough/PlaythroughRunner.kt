@@ -99,6 +99,11 @@ internal val INV_U_BRIDGES =
         org.rsmod.api.obj.plugin.ObjTakePlugin::class,
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
+        // Npc hits and deaths, as the live server has them: without NpcHitScript a queued hit
+        // (kill/killSpawned, a quest's queueHit) is consumed by an unhandled hit queue, no damage,
+        // no error (2026-11-30: Troll Romance, WLB, Ruff, Myreque "did not die within 50 ticks").
+        org.rsmod.api.hit.plugin.NpcHitScript::class,
+        org.rsmod.api.death.plugin.NpcDeathScript::class,
     )
 
 /**
@@ -337,14 +342,10 @@ class PlaythroughRunner(
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
             // sync re-derives peng_var bits a real state change would already have set).
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
-                autoRelog(after)
+                autoRelog(after, step)
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
-            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
-                step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
-            ) {
-                autoMidRelog(step)
-            }
+            if (midRelogs(step)) autoMidRelog(step)
         }
         PlaythroughMode.finalItems = items()
         recordStrict()
@@ -684,8 +685,23 @@ class PlaythroughRunner(
      * [AUTO_RELOG_BASELINE] (known failures; that file only shrinks). Off with
      * PLAYTHROUGH_AUTO_RELOG=0.
      */
-    private fun autoRelog(state: Int) {
+    /** The steps [autoMidRelog] runs after (shared with [autoRelog]'s deferral). */
+    private fun midRelogs(step: PlaythroughStep): Boolean =
+        step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
+            step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
+
+    private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        // A state change that starts a sequence (a fight's TempSpawn, a follower) is the mid-relog
+        // check's: it relogs AND redoes the step when the logout cleared the npc, as a player would
+        // (What Lies Below's "Bring it on!" at 115). A plain relog here would leave the run without it.
+        // Only for an action step: autoMidRelog runs for those alone (world review), so deferring a
+        // Server/SetVar/Give change would leave that state with no relog at all.
+        // And only when the step can be redone (a kill can't: Mage Arena's next Kolodion form).
+        if (MID_RELOG && quest.name !in midRelogBaseline && midRelogs(step) && redoable(step) && questTempNpcs().any { it !in midRelogged }) {
+            log("step $stepIndex auto-relog", "deferred to mid-relog at state $state (quest temp npc alive)")
+            return
+        }
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
             log("step $stepIndex auto-relog", "skipped at state $state (player busy)")
@@ -771,7 +787,9 @@ class PlaythroughRunner(
             step is PlaythroughStep.LocOp ||
             step is PlaythroughStep.UseOnNpc ||
             step is PlaythroughStep.UseOnLoc ||
-            step is PlaythroughStep.NpcOpFrom
+            step is PlaythroughStep.NpcOpFrom ||
+            // A held op that summoned the npc (Wanted!'s crystal ball Scan): a player operates it again.
+            step is PlaythroughStep.HeldOp
 
     /**
      * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
@@ -1138,10 +1156,28 @@ class PlaythroughRunner(
         closeIdleModal()
         if (strict && !step.teleport) {
             strictWalk(StrictGoal(step.coords, exact = true))
+            // A zone scene can stop the walk on the zone's edge: the scene is what's checked then.
+            if (step.expectDialogue) {
+                drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
+                return
+            }
             if (player.coords != step.coords) fail("the player stands at ${player.coords}")
             return
         }
         prepareZone(step.coords)
+        if (step.expectDialogue) {
+            // A zone/mapzone enter fires only for a move made inside a tick (the input phase sets
+            // previousCoords = coords first): teleport from the player's own queue, as a quest
+            // teleport or a walk does, not between ticks (WotW's war tent never opened).
+            launch {
+                delay(1)
+                telejump(step.coords)
+            }
+            // drive advances the ticks itself, so the scene's first page/menu is read as it is sent.
+            drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
+            return
+        }
         with(scope) { player.teleport(step.coords) }
         scope.advance()
         if (player.coords != step.coords) fail("the player stands at ${player.coords}")
@@ -1752,7 +1788,8 @@ class PlaythroughRunner(
         }
         fail(
             "${describe(npc)} did not die within $KILL_TICKS ticks of a $KILL_DAMAGE hit " +
-                "(load the npc death script, e.g. NpcDeathScript, with the quest)"
+                "(hp=${npc.hitpoints}; hp unchanged = the hit was never processed, a quest " +
+                "hit modifier or an unhandled hit queue)"
         )
     }
 

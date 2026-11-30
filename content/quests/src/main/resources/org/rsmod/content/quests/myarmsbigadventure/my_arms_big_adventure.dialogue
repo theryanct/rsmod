@@ -30,6 +30,7 @@
 2	line	Adventurer	You can get the gout tuber from Tai Bwo Wannai Village. Go there and ask Murcaily. Then you plant it in a farming patch.
 2	line	Burntmeat	Mmmm. Burntmeat think that sound good. But Burntmeat cook you first.
 2	line	Adventurer	Oh b...
+2	action	Cutscene ends.
 2	line	Player	You killed that poor chap! What had he ever done to you?
 2	line	Burntmeat	Well, he give me mighty sore tummy later. I think I forget to wash his feet.
 2	line	Player	Anyway, why did you tell me about all that?
@@ -312,6 +313,8 @@
 1	line	My Arm	Good, good. Always I bin wanting a farming patch to grow things in. Da soggy bits south of here, they not work at all.
 1	line	Player	So what do we need to do now?
 1	line	My Arm	Now we do like dat man say to Burntmeat. We gotta go to Tai Bwo Wannai Village and see Murcaily 'bout growing goutweed.
+# authored (not Wiki): the hook where My Arm has named Murcaily (QH 130 -> 140).
+1	action	Murcaily named
 1	cond	If the player has a gout tuber:
 2	line	Player	We don't need to go there. I've got a gout tuber.
 2	line	My Arm	I not wanna be gettin' confused with your tuber. Man tell Burntmeat we need to go see Murcaily to grow goutweed, so dat where we going.

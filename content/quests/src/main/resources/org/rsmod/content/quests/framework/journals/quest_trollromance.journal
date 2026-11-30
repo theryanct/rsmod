@@ -98,7 +98,7 @@ line
 line	<str>Use the Wax on your Sled.</str>
 line	
 line	<col=000080>Run north-west from the Trollheim teleport to reach a cave just north-west of the Troll family (<col=800000>Troll child</col> if you haven't done Desert Treasure.)</col>
-step	10	30	Quick guide step 10
+step	10	25	Quick guide step 10
 line	<str>Talk to Ug in the south-west corner of the Troll Stronghold's middle level. Offer him your help.</str>
 line	
 line	<str>Talk to Aga in the room to the north.</str>

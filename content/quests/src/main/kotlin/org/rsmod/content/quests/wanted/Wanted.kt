@@ -5,7 +5,6 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -27,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -108,6 +108,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val spawns: TempSpawns,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -127,11 +128,12 @@ constructor(
         )
     }
 
-    /* Per-player, in-memory: spawned fight npcs and Savant calls owed after a kill. */
-    private val knights = HashMap<Player, Npc>()
-    private val soluses = HashMap<Player, Npc>()
-    private val essenceDue = HashSet<Player>()
-    private val justDefeated = HashSet<Player>()
+    // Fight npcs are QUEST BLOCK 2 TempSpawns (per uid + key, owner-credited, despawned on logout,
+    // re-spawned by redoing the step): a relog mid-fight never leaves an uncreditable npc (skilling
+    // sweep, same class as Slug Menace's Prince). transient: Savant calls owed, by uid (a server
+    // restart drops a pending call; the clue is re-asked through Savant).
+    private val essenceDue = HashSet<Int>()
+    private val justDefeated = HashSet<Int>()
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -143,6 +145,9 @@ constructor(
             for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock)) {
                 register(npcTypes, mage, WANTED, wants = { briefed() }) { talkMage(it) }
             }
+            // The Varrock chapel mage (edgeb) runs the Wilderness mage's conversations, as Enter the
+            // Abyss forwards it (shared, idempotent): a register here would double-bind its Talk-to.
+            forwardBase(npcTypes, WantedNpcs.mage_chapel, WantedNpcs.mage_wild)
         }
         // QUEST BLOCK 4: using the ale or Solus' hat on Sir Amik runs his Talk-to (hand-in).
         with(HandIns) { useOnTalk(WantedNpcs.amik, WantedObjs.ale, WantedObjs.hat) }
@@ -474,7 +479,7 @@ constructor(
                 }
             HUNT -> contactHunt()
             DEFEATED ->
-                if (justDefeated.remove(player)) {
+                if (justDefeated.remove(player.uid.packed)) {
                     section(null, "After defeating Solus")
                 } else {
                     val lost = !hasAnywhere(WantedObjs.hat)
@@ -511,7 +516,7 @@ constructor(
             return
         }
         if (spot.mission == ESSENCE_MINE) {
-            if (essenceDue.remove(player)) {
+            if (essenceDue.remove(player.uid.packed)) {
                 val hooks = clueHooks(SpotClue({ WantedObjs.pure_essence_noted }, ESSENCE_COUNT))
                 section(null, "After the Black Knight is defeated", hooks)
                 return
@@ -702,22 +707,23 @@ constructor(
     private suspend fun ProtectedAccess.scanFourth(spot: Spot) {
         val next = spotFor(DORGESH)
         advance(spot, next)
-        var hit = false
+        var pulled = false
         val hooks =
             clueHooks(next.clue) { text ->
-                // Wiki: the Flames of Zamorak (a share of current hitpoints, never lethal), then
-                // Savant pulls the player back to Falador castle - right before "Ow! What happened?".
-                if (!hit && text == "Ow! What happened?") {
-                    hit = true
-                    val hp = stat(stats.hitpoints)
-                    if (hp > 1) {
-                        val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
-                        player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
-                    }
+                // Wiki: Savant pulls the player back to Falador castle right before "Ow! What happened?".
+                if (!pulled && text == "Ow! What happened?") {
+                    pulled = true
                     telejump(FALADOR_CASTLE)
                 }
             }
+        // The Flames of Zamorak (Wiki: a share of current hitpoints, never lethal) land once the scene
+        // is over: a queued hit mid-dialogue ended it after "Ow!", before Savant's spear (CI).
+        val hp = stat(stats.hitpoints)
         section(null, "Scanning the fourth location", hooks)
+        if (hp > 1) {
+            val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
+        }
     }
 
     private suspend fun ProtectedAccess.scanDorgesh(spot: Spot) {
@@ -727,53 +733,43 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.scanSixth(spot: Spot) {
-        advance(spot, spotFor(ESSENCE_MINE))
         section(null, "Scanning the sixth location")
-        despawn(knights.remove(player))
-        val knight = Npc(npcTypes[WantedNpcs.summoned_knight], player.coords.translate(1, 0))
-        npcRepo.add(knight, FIGHT_TICKS)
-        knights[player] = knight
-        knight.opPlayer2(player, aiInteractions)
+        // The hunt moves on to the essence mine only once the knight is dead, so a relog mid-fight
+        // (the TempSpawn is gone) can scan the sixth spot again and get a new knight.
+        spawns.spawn(player, KNIGHT_KEY, WantedNpcs.summoned_knight, player.coords.translate(1, 0), FIGHT_TICKS, attack = true, onKilled = { knightKilled(it, spot) })
     }
 
     private suspend fun ProtectedAccess.finalFight() {
-        val current = soluses[player]
-        if (current != null && current.isSlotAssigned) return
+        if (spawns.active(player, SOLUS_KEY) != null) return
         section(null, "Rune Essence Mine: Ending the hunt")
-        val solus = Npc(npcTypes[WantedNpcs.solus_attackable], player.coords.translate(2, 0))
-        npcRepo.add(solus, FIGHT_TICKS)
-        soluses[player] = solus
-        solus.opPlayer2(player, aiInteractions)
-    }
-
-    private fun despawn(npc: Npc?) {
-        if (npc != null && npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        spawns.spawn(player, SOLUS_KEY, WantedNpcs.solus_attackable, player.coords.translate(2, 0), FIGHT_TICKS, attack = true, onKilled = ::solusKilled)
     }
 
     private fun npcKilled(event: NpcKilledEvent) {
         val player = event.hero
         val npc = event.npc
         when (npc.type.id) {
-            WantedNpcs.solus_attackable.id -> solusKilled(player, npc)
-            WantedNpcs.summoned_knight.id -> {
-                if (knights[player] !== npc) return
-                knights.remove(player)
-                essenceDue += player
-                player.mes("Savant is calling you on your Commorb.") // Authored (not Wiki).
-            }
+            // The summoned knight and Solus credit through their TempSpawns onKilled.
+            WantedNpcs.solus_attackable.id, WantedNpcs.summoned_knight.id -> Unit
             else -> if (npc.type.name.equals("Black Knight", ignoreCase = true)) daquariusKnightKilled(player, npc)
         }
     }
 
-    private fun solusKilled(player: Player, npc: Npc) {
-        if (soluses[player] !== npc) return
-        soluses.remove(player)
+    private fun knightKilled(player: Player, sixth: Spot) {
+        VarPlayerIntMapSetter.set(player, WantedVarbits.missions[sixth.mission - 1], 0)
+        VarPlayerIntMapSetter.set(player, WantedVarbits.missions_done[sixth.mission - 1], 1)
+        VarPlayerIntMapSetter.set(player, WantedVarbits.missions[ESSENCE_MINE - 1], 1)
+        essenceDue += player.uid.packed
+        player.mes("Savant is calling you on your Commorb.") // Authored (not Wiki).
+    }
+
+    private fun solusKilled(player: Player) {
         if (player.questState(WANTED) != HUNT) return
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions[ESSENCE_MINE - 1], 0)
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions_done[ESSENCE_MINE - 1], 1)
         player.setQuestState(WANTED, DEFEATED)
         player.invAddOrDrop(objRepo, WantedObjs.hat)
-        justDefeated += player
+        justDefeated += player.uid.packed
         player.mes("Solus Dellagar is defeated. Savant is calling you on your Commorb.") // Authored (not Wiki).
     }
 
@@ -798,6 +794,8 @@ constructor(
     }
 
     companion object {
+        private const val KNIGHT_KEY = "wanted_knight"
+        private const val SOLUS_KEY = "wanted_solus"
         const val STARTED = 1
         // Real OSRS values (Quest Helper Wanted: 0-2 Tiffy, 3 Amik, 4 Tiffy, 5 Amik, 6 Tiffy, 7 commorb,
         // 8 investigation (briefed = wanted_commorb_intel), 9 hunt, 10 Amik). Ryan unstarted: no migration.
@@ -999,9 +997,15 @@ internal object WantedNpcs : NpcReferences() {
     val tiffy = find("rd_teleporter_guy")
     val amik = find("sir_amik_varze")
     val daquarius = find("lord_daquarius")
-    /** The Mage of Zamorak (Wilderness and Varrock chapel variants; the chapel multinpc shows 1a). */
+    /** The Mage of Zamorak: the Wilderness mage (`rcu_zammy_mage1` base) before / after Enter the Abyss. */
     val mage_wild = find("rcu_zammy_mage1a")
     val mage_varrock = find("rcu_zammy_mage1b")
+    /**
+     * The Varrock chapel mage: its `rcu_zammy_mage1_edge` base shows `rcu_zammy_mage1_edgeb` (as
+     * EnterTheAbyss / TempleOfTheEye bind it), not 1a/1b, so the Wiki's Varrock talk never reached
+     * Wanted! without it (playthrough test).
+     */
+    val mage_chapel = find("rcu_zammy_mage1_edgeb")
     val savant = find("wanted_savant")
     val solus = find("wanted_solus")
     val solus_attackable = find("wanted_solus_attackable")

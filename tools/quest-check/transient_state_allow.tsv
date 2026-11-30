@@ -59,11 +59,8 @@ quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/IkovDungeon.kt	boas
 quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/TempleOfIkov.kt	metWinelda	skilling	PENDING owner review: likely progress-gating (gates the Winelda chat path)
 quests/src/main/kotlin/org/rsmod/content/quests/templeofikov/TempleOfIkov.kt	mayTakeStaff	skilling	PENDING owner review: likely progress-gating (gates the staff until logout: a relog means killing a guardian again)
 quests/src/main/kotlin/org/rsmod/content/quests/touristtrap/TouristTrap.kt	distracted	skilling	PENDING owner review
-quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	knights	ui	PENDING owner review
-quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	soluses	ui	PENDING owner review
-quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	essenceDue	ui	PENDING owner review: likely progress-gating (mission step keyed by the Player object)
-quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	justDefeated	ui	PENDING owner review: likely progress-gating (mission step keyed by the Player object)
-quests/src/main/kotlin/org/rsmod/content/quests/whatliesbelow/WhatLiesBelow.kt	kings	ui	PENDING owner review
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	essenceDue	ui	cosmetic: which Savant call plays after the knight kill (mission varbits already moved on to the essence mine; a lost entry only skips the noted-essence hint, the mine still starts the Solus fight)
+quests/src/main/kotlin/org/rsmod/content/quests/wanted/Wanted.kt	justDefeated	ui	cosmetic: picks Savant's first post-Solus line; stage DEFEATED is the saved state
 quests/src/main/kotlin/org/rsmod/content/quests/zogre/ZogreFleshEaters.kt	bashes	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/zogre/ZogreFleshEaters.kt	zombies	skilling	PENDING owner review
 minigames/mage-training-arena/src/main/kotlin/org/rsmod/content/minigames/mta/MtaAlchemy.kt	inside	skilling	PENDING owner review

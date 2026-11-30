@@ -1000,7 +1000,7 @@ line
 line	<str>Search the kitchen drawers by the south wall to obtain a storeroom key.</str>
 line	
 line	<col=000080>Go down the nearby stairs inside the kitchen to the storeroom.</col>
-step	32	90	Quick guide step 32
+step	32	100	Quick guide step 32
 line	<str>Talk to Sanfew (top floor of the Taverley herblore store) , or if you have completed Zogre Flesh Eaters).</str>
 line	
 line	<str>Climb to the top of Trollheim, using the agility shortcuts if you can to save time, and enter Eadgar's Cave (see map for path alternatives).</str>
@@ -1064,7 +1064,7 @@ line
 line	<str>Go down the nearby stairs inside the kitchen to the storeroom.</str>
 line	
 line	<col=000080>Sneak to the back and take goutweed. Note:</col>
-step	33	90	Quick guide step 33
+step	33	100	Quick guide step 33
 line	<str>Talk to Sanfew (top floor of the Taverley herblore store) , or if you have completed Zogre Flesh Eaters).</str>
 line	
 line	<str>Climb to the top of Trollheim, using the agility shortcuts if you can to save time, and enter Eadgar's Cave (see map for path alternatives).</str>
