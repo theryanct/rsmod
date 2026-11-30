@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -50,6 +52,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -259,6 +262,12 @@ constructor(
             statAdvance(stats.crafting, recipe.xp * xpMods.get(player, stats.crafting))
         }
         spam(messageFor(recipe, name))
+        // Varrock Easy: "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian
+        // Village." (the firing completes it; the oven is at 3084,3407).
+        val c = player.coords
+        if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
+            diaries.complete(player, DiaryTask.VarrockBowl)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && maxActions(recipe) > 0) {

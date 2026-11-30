@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isNpcOpBound
@@ -25,7 +27,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the hut counter, so every op runs across it (quests framework NpcBarriers,
  * `npc_barriers.tsv`). Not yet: sailing-wood planks, Plank Make.
  */
-class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class Sawmill
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) :
+    PluginScript() {
     private class Plank(val log: ObjType, val plank: ObjType, val fee: Int, val name: String)
 
     private val planks by lazy {
@@ -113,6 +118,12 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
         invDel(inv, SawmillObjs.coins, count * plank.fee)
         invDel(inv, plank.log, count)
         invAdd(inv, plank.plank, count)
+        // Varrock Easy: "Make a normal plank at the Sawmill." (the Lumber Yard's operator at
+        // 3302,3492, not the Woodcutting Guild's).
+        val at = npc.coords
+        if (plank.plank == SawmillObjs.plank && at.x in 3290..3315 && at.z in 3480..3505) {
+            diaries.complete(player, DiaryTask.VarrockPlank)
+        }
         mes(
             if (count < wanted && count == affordable) {
                 "You can only afford $count ${plank.name.lowercase()}${if (count == 1) "" else "s"}."

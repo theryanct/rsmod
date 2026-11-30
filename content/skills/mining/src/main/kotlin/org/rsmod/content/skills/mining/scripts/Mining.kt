@@ -160,6 +160,11 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3315 && c.z in 3260..3325) {
             diaries.complete(player, DiaryTask.LumbIron)
         }
+        // Varrock Easy: "Mine some Iron in the south-east mining patch near Varrock." (authored
+        // bounds: the iron rocks at 3285-3288,3368-3370 and their approach tiles).
+        if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {
+            diaries.complete(player, DiaryTask.VarrockIron)
+        }
         rollCompanionOre(ore)
         rollMinerals(rock, ore)
         // Resources never deplete (feature toggle, default on): the rock stays, keep mining.

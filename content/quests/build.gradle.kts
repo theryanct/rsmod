@@ -34,6 +34,8 @@ dependencies {
     // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
     integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)
+    // Varrock diary: the Lumber Yard's dying tree (VarrockDiaryEasyTest).
+    integrationImplementation(projects.content.skills.woodcutting)
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)
     integrationImplementation(projects.content.skills.construction)

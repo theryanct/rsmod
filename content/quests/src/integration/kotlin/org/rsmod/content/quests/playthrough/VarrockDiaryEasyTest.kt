@@ -1,0 +1,222 @@
+package org.rsmod.content.quests.playthrough
+
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.transports.TransportFallback
+import org.rsmod.content.generic.shops.GenericShopsScript
+import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.construction.Sawmill
+import org.rsmod.content.skills.crafting.Crafting
+import org.rsmod.content.skills.fishing.scripts.Fishing
+import org.rsmod.content.skills.mining.scripts.Mining
+import org.rsmod.content.skills.runecraft.Runecraft
+import org.rsmod.content.skills.thieving.Thieving
+import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * P2b Achievement Diaries: Varrock Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
+ * runs through its REAL hook (the npc op / loc op / skill action), then the region's task varps
+ * must hold exactly that task's QH bit (VarrockEasy: bits 1-14) and nothing else. Not built yet
+ * (no test): Benny's newspaper (8), a bone for a dog (9), Haig Halen's Kudos (11).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class VarrockDiaryEasyTest {
+    private fun PlaythroughBuilder.expectOnlyBit(bit: Int) {
+        server("Varrock task varps == QH bit $bit only") { p ->
+            assertEquals(1L shl bit, AchievementDiaries().taskBits(p, DiaryRegion.Varrock), "bits")
+        }
+        expectVarbit("varrock_easy_count", 1)
+    }
+
+    private fun GameTestState.task(
+        vararg scripts: KClass<out PluginScript>,
+        block: PlaythroughBuilder.() -> Unit,
+    ) =
+        runPlaythrough(
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class,
+                *scripts, block = block,
+            )
+        )
+
+    @Test
+    fun GameTestState.`1 browsing thessalia's store`() = task(GenericShopsScript::class) {
+        npcOp("thessalia_normal", "Trade", at = THESSALIA, expectDialogue = false)
+        server("Thessalia's shop is open") { check(it.openedShop != null) { "Trade opened no shop" } }
+        expectOnlyBit(1)
+    }
+
+    @Test
+    fun GameTestState.`2 aubury's essence mine teleport`() = task(Runecraft::class) {
+        completeOtherQuest(RUNE_MYSTERIES)
+        talk("aubury_2op", at = AUBURY, options = listOf("Can you teleport me to the Rune Essence?"))
+        expectOnlyBit(2)
+    }
+
+    @Test
+    fun GameTestState.`3 mining iron in the south-east varrock mine`() = task(Mining::class) {
+        setLevel("mining", 99)
+        give("bronze_pickaxe")
+        // Rocks never deplete: one free slot ends the auto-repeat after one ore (noted gathering off).
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
+        standAt(VARROCK_MINE, teleport = true)
+        locOp("ironrock1", "Mine", near = VARROCK_IRON, radius = 3)
+        idle(40)
+        expectCarrying("iron_ore")
+        expectOnlyBit(3)
+    }
+
+    @Test
+    fun GameTestState.`4 a normal plank at the sawmill`() = task(Sawmill::class) {
+        give("logs")
+        give("coins", 100)
+        npcOp("poh_sawmill_opp", "Buy-plank", at = SAWMILL, from = COUNTER, expectDialogue = false)
+        expectCarrying("woodplank")
+        expectOnlyBit(4)
+    }
+
+    @Test
+    fun GameTestState.`5 entering the stronghold of security's second level`() = task(TransportFallback::class) {
+        standAt(WAR_LADDER_STAND, teleport = true)
+        locOp("sos_war_ladd_down", "Climb-down", near = WAR_LADDER, radius = 3)
+        idle(3)
+        server("on the Famine level") {
+            val c = it.coords
+            check(c.level == 0 && c.x in 1984..2047 && c.z in 5184..5247) { "landed at $c, not by $FAMINE_ARRIVAL" }
+        }
+        expectOnlyBit(5)
+    }
+
+    @Test
+    fun GameTestState.`6 jumping the fence south of varrock`() = task(Agility::class) {
+        setLevel("agility", 13)
+        standAt(FENCE_SOUTH, teleport = true)
+        locOp("lumbridge_sc_fencejump", "Jump-over", near = FENCE, radius = 3)
+        idle(5)
+        expectOnlyBit(6)
+    }
+
+    @Test
+    fun GameTestState.`7 chopping a dying tree in the lumber yard`() = task(Woodcutting::class) {
+        setLevel("woodcutting", 99)
+        give("bronze_axe")
+        // One free slot ends the auto-repeat after one log (noted gathering off).
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
+        standAt(DYING_TREE_STAND, teleport = true)
+        locOp("fai_varrock_dead_tree", "Chop down", near = DYING_TREE, radius = 1)
+        idle(40)
+        expectCarrying("logs")
+        expectOnlyBit(7)
+    }
+
+    @Test
+    fun GameTestState.`10 firing a bowl in the barbarian village oven`() = task(Crafting::class) {
+        setLevel("crafting", 99)
+        give("bowl_unfired")
+        standAt(POTTERY, teleport = true)
+        // Used on the oven, the menu lists only what that item makes (the bowl).
+        useOnLoc("bowl_unfired", "fai_barbarian_pottery_oven", near = OVEN, radius = 3)
+        idle(10)
+        expectCarrying("bowl_empty")
+        expectOnlyBit(10)
+    }
+
+    @Test
+    fun GameTestState.`12 crafting earth runes`() = task(Runecraft::class) {
+        setLevel("runecrafting", 9)
+        give("blankrune", 5)
+        standAt(EARTH_ALTAR, teleport = true)
+        locOp("earth_altar", "Craft-rune", near = EARTH_ALTAR, radius = 12)
+        expectCarrying("earthrune", 5)
+        expectOnlyBit(12)
+    }
+
+    @Test
+    fun GameTestState.`13 catching trout at barbarian village`() = task(Fishing::class) {
+        // 29: Lure can't roll salmon (30) yet.
+        setLevel("fishing", 29)
+        give("fly_fishing_rod")
+        give("feather", 50)
+        // Spots never deplete: one free slot ends the auto-repeat (noted gathering off).
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 25)
+        standAt(BARBARIAN_SHORE, teleport = true)
+        npcOp("0_48_53_freshfish", "Lure", at = BARBARIAN_SPOT, expectDialogue = false)
+        idle(300)
+        expectCarrying("raw_trout")
+        expectOnlyBit(13)
+    }
+
+    @Test
+    fun GameTestState.`14 stealing from the varrock tea stall`() = task(Thieving::class) {
+        setLevel("thieving", 99)
+        standAt(TEA_STALL_STAND, teleport = true)
+        locOp("tea_stall", "Steal-from", near = TEA_STALL, radius = 3)
+        idle(5)
+        expectCarrying("cup_of_tea")
+        expectOnlyBit(14)
+    }
+
+    @Test
+    fun GameTestState.`iron mined at al kharid sets no varrock bit`() = task(Mining::class) {
+        setLevel("mining", 99)
+        give("bronze_pickaxe")
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
+        standAt(AL_KHARID_IRON, teleport = true)
+        locOp("ironrock1", "Mine", near = AL_KHARID_IRON, radius = 14)
+        idle(40)
+        expectCarrying("iron_ore")
+        server("no Varrock bit outside Varrock") { p ->
+            assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Varrock))
+        }
+    }
+
+    private companion object {
+        val THESSALIA = CoordGrid(3206, 3416, 0)
+        val AUBURY = CoordGrid(3253, 3402, 0)
+        /** South-east Varrock mine: ironrock1 at 3285,3369 (cache map), a free tile beside it. */
+        val VARROCK_IRON = CoordGrid(3285, 3369, 0)
+        val VARROCK_MINE = CoordGrid(3287, 3367, 0)
+        /** The Lumber Yard's sawmill operator (3302,3492) and the tile across his counter. */
+        val SAWMILL = coords("0_51_54_38_36")
+        val COUNTER = CoordGrid(3302, 3491, 0)
+        /** The Vault of War's down ladder (1902,5222) and its loc_transports.tsv landing. */
+        val WAR_LADDER = CoordGrid(1902, 5222, 0)
+        val WAR_LADDER_STAND = CoordGrid(1903, 5222, 0)
+        val FAMINE_ARRIVAL = CoordGrid(2042, 5245, 0)
+        /** lumbridge_sc_fencejump at 3240,3335; agility.tsv sides 3240,3334 / 3240,3335. */
+        val FENCE = CoordGrid(3240, 3335, 0)
+        val FENCE_SOUTH = CoordGrid(3240, 3334, 0)
+        /** One of the Lumber Yard's seven fai_varrock_dead_tree placements. */
+        val DYING_TREE = CoordGrid(3298, 3498, 0)
+        val DYING_TREE_STAND = CoordGrid(3297, 3498, 0)
+        /** Barbarian Village pottery: the oven at 3084,3407. */
+        val OVEN = CoordGrid(3084, 3407, 0)
+        val POTTERY = CoordGrid(3085, 3407, 0)
+        /** The earth altar's arrival tile (RunecraftData); the altar is at 2657,4840. */
+        val EARTH_ALTAR = CoordGrid(2655, 4830, 0)
+        /** Barbarian Village rod spot (npcs_infobox.toml) and Ryan's shore tile (FishingSpotStaticTest). */
+        val BARBARIAN_SPOT = CoordGrid(3104, 3424, 0)
+        val BARBARIAN_SHORE = CoordGrid(3105, 3430, 0)
+        val TEA_STALL = CoordGrid(3269, 3410, 0)
+        val TEA_STALL_STAND = CoordGrid(3268, 3410, 0)
+        val AL_KHARID_IRON = CoordGrid(3299, 3310, 0)
+    }
+}
