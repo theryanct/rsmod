@@ -103,3 +103,6 @@ ruffsituation	TRACE-JOURNAL	55:Interact with the dog again to ensure th	same act
 ruffsituation	TRACE-JOURNAL	60:Use Grain (found north of Cooking Guild)	same action, Wiki wording: QH 60 'use the grain on the fur to make a stuffed dog'
 writingsonthewall	TRACE-JOURNAL	2:I spoke to Betty outside her home in Lan	the cache-style narrative journal ('I'll first need to get permission from Sergeant Hudson') vs QH's imperative 'Talk to Sergeant Hudson': same step
 writingsonthewall	TRACE-JOURNAL	12:I completed my investigation and uncover	narrative journal ('She asked me to meet her at her uncle's home north west of the Tithe Farm') vs QH 'Talk to Betty outside of her uncle's house': same step
+toweroflife	MEANING-MISMATCH	10->11	climb() is the tower's shared up/down helper (also bound to tol_gapfill01 / the down ladder); only Climb-up on area_sanguine_ghetto_ladder_up (QH 10's step) can land on the top floor that writes 11
+whatliesbelow	MEANING-MISMATCH	30->50	same Surok Magis (library 3211,3493): QH 30 names wgs_surok_transition, the server spawns the multinpc surok_surok that QH 25/55 name
+whatliesbelow	MEANING-MISMATCH	120->110	Zaff's optional too-soon chat ("Why did you teleport us?") resets 120 to 110; QH lists one step set for 110/115/120 and Surok's "Bring it on!" restarts the fight from 120 as well
