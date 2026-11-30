@@ -3613,6 +3613,7 @@
 65811	mm1_progress
 65812	poison_stale_cleared
 65440	crest_progress
+65441	watchtower_progress
 65559	mh_points
 65560	mh_contract
 65561	mh_display

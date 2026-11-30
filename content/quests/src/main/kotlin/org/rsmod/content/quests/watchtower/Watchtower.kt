@@ -18,6 +18,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -272,6 +273,12 @@ constructor(
 
     private fun ProtectedAccess.flag(varbit: VarBitType): Int = player.vars[varbit]
 
+    /** The scared skavid has taught you skavid (server flag; QH 6 has no varbit for it). */
+    private fun ProtectedAccess.taught(): Boolean = vars[WtVarps.progress] and TAUGHT_BIT != 0
+
+    /** All four skavids understood you (their own varbits): then the mad skavid. */
+    private fun ProtectedAccess.learned(): Boolean = skavids.all { flag(it.flag) == 1 }
+
     private fun ProtectedAccess.setFlag(varbit: VarBitType, value: Int) {
         VarPlayerIntMapSetter.set(player, varbit, value)
     }
@@ -388,7 +395,7 @@ constructor(
                 }
             stage == RELIC -> talkLostRelic(npc)
             stage < MAP -> section(npc, "Talking to the Watchtower Wizard after gaining access to the city")
-            stage < LEARNED -> section(npc, "Talking to the Watchtower Wizard after getting the skavid map")
+            stage == MAP && !learned() -> section(npc, "Talking to the Watchtower Wizard after getting the skavid map")
             stage == MAD_CRYSTAL && enclaveSeen() -> {
                 section(npc, "Talking to the Watchtower Wizard after discovering the shamans are invincible")
                 advance(POTION_RECIPE)
@@ -555,7 +562,7 @@ constructor(
                 stage == NAILS -> "Talking to a wizard"
                 stage == RELIC -> "Talking to a wizard (2)"
                 stage < MAP -> "Talking to the wizards after gaining access to the city"
-                stage < LEARNED -> "Talking to the wizards after getting the skavid map"
+                stage == MAP && !learned() -> "Talking to the wizards after getting the skavid map"
                 stage == MAD_CRYSTAL && enclaveSeen() ->
                     "Talking to the wizards after discovering the shamans are invincible"
                 stage < POTION_RECIPE -> "Talking to the wizards after learning to navigate the skavid caves"
@@ -968,20 +975,21 @@ constructor(
 
     private suspend fun ProtectedAccess.talkScaredSkavid(npc: Npc) {
         when {
-            stage >= LEARNED -> section(npc, "Talking to the scared skavid after learning skavid")
-            stage == SCARED -> section(npc, "Talking to the scared skavid again")
+            stage > MAP || learned() -> section(npc, "Talking to the scared skavid after learning skavid")
+            taught() -> section(npc, "Talking to the scared skavid again")
             else -> {
                 var calmed = false
                 val hooks =
                     SimpleQuestHooks(options = mapOf("Okay, okay, I'm not going to hurt you." to { calmed = true }))
                 section(npc, "Scared skavid", hooks, shamanSpeaker)
-                if (calmed && stage >= MAP) advance(SCARED)
+                // QH 6 covers the scared skavid and the four skavids: the lesson is a server flag.
+                if (calmed && stage == MAP) vars[WtVarps.progress] = vars[WtVarps.progress] or TAUGHT_BIT
             }
         }
     }
 
     private suspend fun ProtectedAccess.talkSkavid(npc: Npc, skavid: Skavid) {
-        if (stage < SCARED) {
+        if (stage < MAP || (stage == MAP && !taught())) {
             val hooks =
                 SimpleQuestHooks(
                     conditions =
@@ -990,7 +998,7 @@ constructor(
             section(npc, "Learning skavid", hooks)
             return
         }
-        if (flag(skavid.flag) == 1 || stage > SCARED) {
+        if (flag(skavid.flag) == 1 || stage > MAP) {
             val hooks = SimpleQuestHooks(rewrites = { it.replace("[Cur tanath!/Gor nod!/...]", skavid.reply) })
             section(npc, "Talking to a skavid again", hooks)
             return
@@ -1013,7 +1021,6 @@ constructor(
         }
         if (!understood) return
         setFlag(skavid.flag, 1)
-        if (skavids.all { flag(it.flag) == 1 }) advance(LEARNED)
     }
 
     private suspend fun ProtectedAccess.talkMadSkavid(npc: Npc) {
@@ -1037,7 +1044,7 @@ constructor(
             return
         }
         val (phrase, answer) = MAD_PAIRS[rng.of(0, MAD_PAIRS.size - 1)]
-        if (stage < LEARNED) {
+        if (stage < MAP || (stage == MAP && !learned())) {
             startDialogue(npc) {
                 chatNpc(neutral, "$phrase...")
                 mesbox("The skavid is trying to communicate...")
@@ -1281,12 +1288,14 @@ constructor(
         const val IN_CITY = 4
         const val BATTLEMENT = 5
         const val MAP = 6
-        const val SCARED = 7
-        const val LEARNED = 8
-        const val MAD_CRYSTAL = 9
-        const val POTION_RECIPE = 10
-        const val MAGIC_POTION = 11
-        const val ALL_CRYSTALS = 12
+        // Real OSRS values (Quest Helper Watchtower): 6 = scared skavid + the four skavids + the mad
+        // skavid (taught = watchtower_progress bit 0, learned = the skavid varbits), 7 enclave,
+        // 9 potion, 10 shamans + crystals, 11 pillars. Ryan unstarted: no migration.
+        const val MAD_CRYSTAL = 7
+        const val POTION_RECIPE = 9
+        const val MAGIC_POTION = 10
+        const val ALL_CRYSTALS = 11
+        private const val TAUGHT_BIT = 1
         const val COMPLETE = 13
         /** The spellbook unlocks Watchtower Teleport at 14 (cache script 2664). */
         const val SCROLL_READ = 14
@@ -1536,6 +1545,15 @@ internal object WtObjs : ObjReferences() {
 
 internal object WtVarps : VarpReferences() {
     val quest = find("itwatchtower")
+
+    /** Server varp `watchtower_progress` (65441, ui custom range): bit 0 the scared skavid taught you. */
+    val progress = find("watchtower_progress")
+}
+
+internal object WtVarpBuilds : VarpBuilder() {
+    init {
+        build("watchtower_progress")
+    }
 }
 
 /**
