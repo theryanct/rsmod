@@ -80,6 +80,8 @@ constructor(
         val c = npc.coords
         when {
             id == SouthWestNpcs.ghoul.id -> diaries.complete(hero, DiaryTask.MorytaniaGhoul)
+            // Desert Easy: "Kill a Vulture."
+            SouthWestNpcs.vultures.any { it.id == id } -> diaries.complete(hero, DiaryTask.DesertVulture)
             id == SouthWestNpcs.banshee.id && c.x in 3405..3455 && c.z in 3530..3580 ->
                 diaries.complete(hero, DiaryTask.MorytaniaBanshee)
             SouthWestNpcs.canifis_citizens.any { it.id == id } &&
@@ -301,6 +303,7 @@ internal object SouthWestLocs : LocReferences() {
 }
 
 internal object SouthWestNpcs : NpcReferences() {
+    val vultures = listOf(find("rag_vulture"), find("rag_vulture_flying"))
     val jarr = find("jarr_desert_diary")
     val lesabre = find("lesabre_mort_diary")
     val elder_gnome_child = find("western_gnome_child_diary")

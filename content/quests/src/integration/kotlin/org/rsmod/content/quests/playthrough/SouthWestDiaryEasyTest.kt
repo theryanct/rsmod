@@ -120,6 +120,12 @@ class SouthWestDiaryEasyTest {
         }
 
     @Test
+    fun GameTestState.`desert vulture kill`() = task(SouthWestEasyScript::class) {
+        npcKilled("rag_vulture", at = VULTURES)
+        expectOnlyBit(DiaryRegion.Desert, 5)
+    }
+
+    @Test
     fun GameTestState.`desert zahur cleans a herb`() = task(org.rsmod.content.skills.herblore.Zahur::class) {
         give("unidentified_guam")
         give("coins", 200)
@@ -307,6 +313,7 @@ class SouthWestDiaryEasyTest {
                 CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
             )
         val ZAHUR = CoordGrid(3425, 2908, 0)
+        val VULTURES = CoordGrid(3217, 2845, 0)
         val ECTOFUNTUS = CoordGrid(3658, 3518, 0)
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
