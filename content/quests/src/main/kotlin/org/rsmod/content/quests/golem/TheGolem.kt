@@ -229,8 +229,8 @@ constructor(
         (state == REPAIRED && side() >= SIDE_NOTES) || state in STATUETTE..PLACED
 
     private suspend fun ProtectedAccess.talkCurator(npc: Npc) {
-        // QH questSideState 4: the Curator asked (set as the talk starts; the dialogue may stay open).
-        if (state == REPAIRED && side() == SIDE_NOTES) setVarbit(GolemVarbits.side, SIDE_CURATOR)
+        // golem_b is 2 bits (cache: 0-3), so Quest Helper's questSideState 4 (Curator asked) can't be
+        // stored: the Curator, pickpocket and case gates key off notes read (3).
         runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
     }
 
@@ -258,7 +258,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openCase() {
-        val asked = state == REPAIRED && side() >= SIDE_CURATOR
+        val asked = state == REPAIRED && side() >= SIDE_NOTES
         if ((state != STATUETTE && !asked) || retrieved()) {
             mes("There's nothing in this case you need.")
             return
@@ -413,7 +413,6 @@ constructor(
         private const val PLACED = 4
         private const val SIDE_ELISSA = 2
         private const val SIDE_NOTES = 3
-        private const val SIDE_CURATOR = 4
         private const val PORTAL_OPEN = 5
         private const val THRONE_SEEN = 6
         private const val NEEDS_PROGRAM = 7
