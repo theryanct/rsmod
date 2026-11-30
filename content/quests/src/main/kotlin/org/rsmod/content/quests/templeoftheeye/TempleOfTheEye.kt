@@ -91,15 +91,16 @@ constructor(
             statAdvance(stats.runecrafting, 5000.0 * xpMods.get(player, stats.runecrafting))
         }
         with(QuestTalk) {
-            register(npcTypes, TeNpcs.persten_alkharid, TEMPLE_OF_THE_EYE, wants = { state <= INCANTATION }) {
+            register(npcTypes, TeNpcs.persten_alkharid, TEMPLE_OF_THE_EYE, wants = { state <= TOWER }) {
                 talkPersten(it)
             }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
             onOpNpcU(TeNpcs.persten_alkharid, TeObjs.amulet) {
                 questTalk(it.npc, TeNpcs.persten_alkharid)
             }
+            // The Wilderness mages from 25 (QH); 10 and 15 are the Varrock mage's (use-on, below).
             for (mage in TeNpcs.mages) {
-                register(npcTypes, mage, TEMPLE_OF_THE_EYE, wants = { state in AMULET until INCANTATION }) {
+                register(npcTypes, mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS until INCANTATION }) {
                     talkMage(it)
                 }
             }
@@ -114,7 +115,7 @@ constructor(
                     talkSedridor(it)
                 }
             }
-            register(npcTypes, TeNpcs.persten_tower, TEMPLE_OF_THE_EYE, wants = { state in READY until COMPLETE }) {
+            register(npcTypes, TeNpcs.persten_tower, TEMPLE_OF_THE_EYE, wants = { state in RIDDLE until COMPLETE }) {
                 gate(it)
             }
             register(npcTypes, TeNpcs.traiborn, TEMPLE_OF_THE_EYE, wants = { state in SEDRIDOR until COMPLETE }) {
@@ -242,10 +243,18 @@ constructor(
                 setState(TOWER)
                 if (teleport) telejump(TOWER_BASEMENT)
             }
+            // The cache shows her through 60. Her one-time teleport isn't tracked, so not offered again.
+            state == TOWER ->
+                runQuestSection(npc, dialogue, "Talking to Wizard Persten after using the one-time teleport", invHooks())
         }
     }
 
     private suspend fun ProtectedAccess.talkMage(npc: Npc) {
+        // The Wilderness mages take no part before the Abyss (QH 10/15 are the Varrock mage).
+        if (state < ABYSS && TeNpcs.mages.any { it.id == npc.type.id }) {
+            mes("Nothing interesting happens.")
+            return
+        }
         when (state) {
             AMULET -> {
                 runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak", invHooks())
