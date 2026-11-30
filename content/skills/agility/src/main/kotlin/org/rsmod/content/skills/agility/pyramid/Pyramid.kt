@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.agilityLvl
@@ -65,6 +67,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val npcRepo: NpcRepository,
     private val clock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Last map cycle each moving block was animated (dedupes several players on one level). */
     private val blockAnimated = IntArray(PyramidHazards.blocks.size) { -1 }
@@ -341,6 +344,10 @@ constructor(
     /* Simon Templeton */
 
     private suspend fun ProtectedAccess.simon(npc: Npc) {
+        if (PyramidObjs.artefacts.keys.any { invTotal(inv, it) > 0 }) {
+            sellArtefacts(npc)
+            return
+        }
         val tops = invTotal(inv, PyramidObjs.top)
         var sell = false
         // Authored (not Wiki transcript): short lines in Simon's voice.
@@ -358,6 +365,36 @@ constructor(
         invDel(inv, PyramidObjs.top, tops)
         invAdd(inv, PyramidObjs.coins, coins.toInt())
         mes("You sell $tops pyramid top${if (tops == 1) "" else "s"} to Simon for $coins coins.")
+    }
+
+    /**
+     * Transcript:Simon Templeton, "With Pyramid Plunder artefacts in inventory": he buys them all
+     * at the Wiki's prices (Simon Templeton: ivory comb 50 ... golden statuette 1,250). Desert Easy:
+     * "Sell some artefacts to Simon Templeton." Not built: the Pharaoh's sceptre branch.
+     */
+    private suspend fun ProtectedAccess.sellArtefacts(npc: Npc) {
+        var sell = false
+        startDialogue(npc) {
+            chatPlayer(neutral, "I have some interesting artefacts I'd like you to look at.")
+            chatNpc(happy, "Bonzer! Let's have a Butcher's mate.")
+            chatNpc(quiz, "Do you want to flog the lot of 'em?")
+            sell = choice2("Yes, show me the money.", true, "No, let me think about it.", false)
+            if (!sell) {
+                chatPlayer(neutral, "No, let me think about it.")
+                return@startDialogue
+            }
+            chatPlayer(happy, "Yes, show me the money.")
+            var coins = 0L
+            for ((artefact, price) in PyramidObjs.artefacts) {
+                val count = access.invTotal(access.inv, artefact)
+                if (count <= 0) continue
+                access.invDel(access.inv, artefact, count)
+                coins += count.toLong() * price
+            }
+            access.invAdd(access.inv, PyramidObjs.coins, coins.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+            diaries.complete(player, DiaryTask.DesertArtefacts)
+            chatNpc(happy, "Fair Dinkum mate, Bonzer doing business with you mate.")
+        }
     }
 
     /* Movement */
