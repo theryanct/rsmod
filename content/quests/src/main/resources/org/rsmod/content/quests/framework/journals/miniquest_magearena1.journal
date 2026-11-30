@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 60 Magic
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Travel to the <col=800000>Mage Arena bank</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<col=000080>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
 line	
 line	<col=000080>Talk to <col=800000>Kolodion</col> at the <col=800000>Mage Arena bank</col>. (red|Warning: You will be teleported into the arena which is in level 54 wilderness.)</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Kolodion at the Mage Arena bank. (red|Warning: You will be teleported into the arena which is in level 54 wilderness.)</str>
 line	
 line	<col=000080>Kill <col=800000>Kolodion</col>'s 5 forms. (Note: You may safespot Kolodion by trapping him behind a skeleton within the arena.)</col>
-step	5	-	Quick guide step 5
+step	5	6	Quick guide step 5
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Kill Kolodion's 5 forms. (Note: You may safespot Kolodion by trapping him behind a skeleton within the arena.)</str>
 line	
 line	<col=000080>Step-into <col=800000>Sparkling pool</col> north-east.</col>
-step	6	-	Quick guide step 6
+step	6	6	Quick guide step 6
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Step-into Sparkling pool north-east.</str>
 line	
 line	<col=000080>Go north and pray-at the <col=800000>Statue of Saradomin</col>, <col=800000>Guthix</col>, or <col=800000>Zamorak</col>.</col>
-step	7	-	Quick guide step 7
+step	7	6	Quick guide step 7
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go north and pray-at the Statue of Saradomin, Guthix, or Zamorak.</str>
 line	
 line	<col=000080>Pick up the corresponding <col=800000>Saradomin</col>, <col=800000>Guthix</col>, or <col=800000>Zamorak cape</col>.</col>
-step	8	-	Quick guide step 8
+step	8	6	Quick guide step 8
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Pick up the corresponding Saradomin, Guthix, or Zamorak cape.</str>
 line	
 line	<col=000080>Go south and talk to the <col=800000>Chamber Guardian</col> to receive the corresponding <col=800000>Saradomin</col>, <col=800000>Guthix</col>, or <col=800000>Zamorak staff</col>.</col>
-step	9	-	Quick guide step 9
+step	9	7	Quick guide step 9
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Go south and talk to the Chamber Guardian to receive the corresponding Saradomin, Guthix, or Zamorak staff.</str>
 line	
 line	<col=000080>Step-into <col=800000>Sparkling pool</col> south.</col>
-step	10	-	Quick guide step 10
+step	10	7	Quick guide step 10
 line	<str>Travel to the Mage Arena bank.</str>
 line	
 line	<str>Gear up in low-risk items in preparation for the fight, which will take place in deep Wilderness.</str>
