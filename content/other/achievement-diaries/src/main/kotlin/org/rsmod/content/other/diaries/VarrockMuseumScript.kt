@@ -27,6 +27,7 @@ import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
@@ -54,6 +55,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * in the cache dump, so bit 0 is the first quest's (unverified). Temple of Ikov keeps no side after
  * completion, so Minas hears the Guardians' version. The Dagon'hai history stays with the player
  * (the Wiki doesn't say it's taken). Not built: the information clerk's 51/101/151 kudos xp.
+ * Kudos from the cleaning area and the natural history quiz: MuseumCleaningScript /
+ * NaturalHistoryQuizScript, through [MuseumKudos].
  */
 class VarrockMuseumScript
 @Inject
@@ -268,8 +271,7 @@ constructor(
     private fun Dialogue.credit(display: Display) {
         if (isTold(display)) return
         VarPlayerIntMapSetter.set(player, display.flag, player.vars[display.flag] or display.bit)
-        val kudos = (player.vars[MuseumVarBits.kudos] + display.kudos).coerceAtMost(KUDOS_MAX)
-        VarPlayerIntMapSetter.set(player, MuseumVarBits.kudos, kudos)
+        MuseumKudos.add(player, display.kudos)
     }
 
     /** The transcript's lamp lines after a display (Shield of Arrav, Merlin's Crystal, Making History). */
@@ -534,8 +536,23 @@ constructor(
         const val KUDOS_PER_QUEST = 5
         /** Varrock Easy task 11: "Speak to Haig Halen after obtaining at least 50 Kudos." */
         const val HAIG_KUDOS = 50
-        /** `vm_kudos` is 11 bits (varp `vm` bits 0-10). */
-        const val KUDOS_MAX = 2047
+    }
+}
+
+/**
+ * The one kudos store (`vm_kudos`, varp `vm` bits 0-10): Historian Minas's timeline displays, the
+ * cleaning area's display cases (MuseumCleaningScript) and the natural history quiz
+ * (NaturalHistoryQuizScript) all credit through here.
+ */
+internal object MuseumKudos {
+    /** `vm_kudos` is 11 bits. */
+    const val KUDOS_MAX = 2047
+
+    fun get(player: Player): Int = player.vars[MuseumVarBits.kudos]
+
+    fun add(player: Player, amount: Int) {
+        val kudos = (player.vars[MuseumVarBits.kudos] + amount).coerceAtMost(KUDOS_MAX)
+        VarPlayerIntMapSetter.set(player, MuseumVarBits.kudos, kudos)
     }
 }
 

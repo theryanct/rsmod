@@ -144,6 +144,9 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.vm_reward_arrav, minLevel = 20) { 1_000.0 },
                 Lamp(LampObjs.vm_reward_merlin, minLevel = 20) { 1_000.0 },
                 Lamp(LampObjs.vm_reward_history, minLevel = 20) { 1_000.0 },
+                // Antique lamp (Varrock Museum) from the cleaning area's storage crate (2/195):
+                // 500 XP in a skill of level 10+ (Wiki Antique lamp (Varrock Museum)).
+                Lamp(LampObjs.vm_reward_digsite, minLevel = 10) { 500.0 },
             )
     }
 }
@@ -207,6 +210,7 @@ internal object LampObjs : ObjReferences() {
     val vm_reward_arrav = find("vm_reward_arrav")
     val vm_reward_merlin = find("vm_reward_merlin")
     val vm_reward_history = find("vm_reward_history")
+    val vm_reward_digsite = find("vm_reward_digsite")
 }
 
 internal object LampVarps : VarpReferences() {
