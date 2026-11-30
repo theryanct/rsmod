@@ -174,6 +174,11 @@ jobs:
           python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
           cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
           python3 -I tools/quest-check/real_state_values.py > .data/integ/real-state-values.txt || true
+          # Report-only (skilling, 2026-11-30): hand-ins that remove an item, then run a closable chat,
+          # then commit progress (closing the chat loses the item). Heuristic; owners triage rows.
+          if [ -f tools/quest-check/itemloss_scan.py ]; then
+            python3 -I tools/quest-check/itemloss_scan.py . tools/quest-check/quest_owners.tsv | tee .data/integ/itemloss.txt || true
+          fi
           # DoD #1 full runner (from0 -> complete in one class's QH-TRACE). Its own shrink-only gap
           # ratchet fails this step on a NEW gap; quest_dod.py then requires it for `done`.
           rc=0

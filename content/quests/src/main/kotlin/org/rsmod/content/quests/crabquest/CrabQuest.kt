@@ -60,9 +60,12 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * (Sailing voyages, level 40 mooring) and drink from the strange bottle on the beach.
  * - 5 the dream: a crab on the beach needs an instrument to become a ceremonial leader. Nine shells
  *   lie around the island (seven good ones, `crab_seashell_1-7`, and two bad ones he throws back).
- * - 25 after the seventh shell he wants a string instrument: take the big fishing net from the
- *   beach, net the flotsam three times (bowstring, barrel, plank; `crab_floatsam_hidden`) and put
- *   them together. 45 the instrument handed over and named (`crab_bassname`), the crab practises.
+ * - 25 (QH) once he has asked for the shells; 35 after the seventh he wants a string instrument:
+ *   take the big fishing net from the beach, net the flotsam three times (bowstring, barrel,
+ *   plank; `crab_floatsam_hidden`) and put them together (40, QH "show the instrument"). 47 the
+ *   instrument handed over and named (`crab_bassname`), the crab practises. QH 30 (all shells
+ *   held) and 45 (talking about it) have no state of their own here: hand-ins are partial and the
+ *   naming is the hand-in's own chat.
  * - Investigate the island's 14 trees, palms, bushes and plant for crabs (the scared ones come out
  *   once you've sat down beside them for a while; the magic tree's crab takes longer). Eleven of
  *   them join the practice (`crab_bandmate_N` found, `crab_recruited_bandmate_N` practising), one
@@ -243,8 +246,10 @@ constructor(
             return
         }
         when (state) {
-            STARTED -> handInShells(npc)
-            INSTRUMENT -> handInInstrument(npc)
+            STARTED,
+            SHELLS -> handInShells(npc)
+            INSTRUMENT,
+            INSTRUMENT_MADE -> handInInstrument(npc)
             in PRACTISING until COMPLETE -> talkPractising(npc)
             COMPLETE ->
                 // Authored (not Wiki): the crab after the ceremony.
@@ -274,6 +279,7 @@ constructor(
                 runner.run(this, dialogue.section(CORRECT_SHELLS[count - 1]))
             }
         }
+        if (state == STARTED) setState(SHELLS)
         if (CrabVarBits.seashells.all { flag(it) }) setState(INSTRUMENT)
     }
 
@@ -393,7 +399,7 @@ constructor(
     /* The flotsam and the instrument */
 
     private suspend fun ProtectedAccess.netFlotsam() {
-        if (state != INSTRUMENT) {
+        if (state != INSTRUMENT && state != INSTRUMENT_MADE) {
             runQuestSection(null, dialogue, "Interacting with the flotsam")
             return
         }
@@ -433,6 +439,7 @@ constructor(
         invDel(inv, CrabObjs.barrel)
         invDel(inv, CrabObjs.bowstring)
         invAdd(inv, CrabObjs.bass)
+        if (state == INSTRUMENT) setState(INSTRUMENT_MADE)
         runQuestSection(null, dialogue, "Combining the flotsam")
     }
 
@@ -692,7 +699,11 @@ constructor(
     companion object {
         const val STARTED = 5
         // Quest Helper: 25 is collecting the shells, 35 making the instrument (shells handed in).
+        /** The crab asked for the seven shells (QH 25, "collect the shells"). */
+        const val SHELLS = 25
         const val INSTRUMENT = 35
+        /** The instrument combined, not yet shown to the crab (QH 40). */
+        const val INSTRUMENT_MADE = 40
         // Quest Helper: 45 talk to the crab after the instrument, 47 recruit the crabs (ours, written on
         // the hand-in), 50-60 back to the beach.
         const val PRACTISING = 47

@@ -275,7 +275,7 @@ class GardenOfTranquillityPlaythroughTest {
                 give("ring_of_charos")
                 talk("queen_ellamaria", at = QUEEN, options = listOf("Yes."))
                 talk("wom_multi", at = WOM, options = listOf(WOM_GUIDANCE) + WRONG_QUIZ + listOf("Oh well, that's that I suppose."))
-                expectState(18)
+                expectState(30)
                 expectCarrying("ring_of_charos")
                 talk("wom_multi", options = listOf("Can I retake the diplomacy test?") + QUIZ)
                 expectState(40)

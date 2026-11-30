@@ -142,6 +142,7 @@ constructor(
     /* The display case */
 
     private suspend fun ProtectedAccess.inspectCase() {
+        if (stage == TftStage.HAMMER_HUNT) player.setTftStage(TftStage.IN_TOWER)
         TftPuzzleState.checkSolved(player)
         if (stage == TftStage.CASE_OPEN) {
             takeHammer()
@@ -687,9 +688,27 @@ internal object TftPuzzleState {
             player.vars[TftVarBits.refinery] >= TftSub.REFINERY_ACTIVE &&
             player.vars[TftVarBits.altar] >= TftSub.ALTAR_BALANCED
 
-    /** All locks green on the hammer hunt: the display case opens. */
+    /** Puzzles solved so far (the display case's four locks). */
+    fun solvedCount(player: Player): Int =
+        listOf(
+            player.vars[TftVarBits.electricity] >= TftSub.GRID_ALIGNED,
+            player.vars[TftVarBits.furnace] >= TftSub.FURNACE_LIT,
+            player.vars[TftVarBits.refinery] >= TftSub.REFINERY_ACTIVE,
+            player.vars[TftVarBits.altar] >= TftSub.ALTAR_BALANCED,
+        ).count { it }
+
+    /**
+     * The hammer hunt's stored value (QH): 4 + puzzles solved once in the tower, 8 (the case opens)
+     * when all four locks are green.
+     */
     fun checkSolved(player: Player) {
-        if (player.tftStage == TftStage.HAMMER_HUNT && allSolved(player)) player.setTftStage(TftStage.CASE_OPEN)
+        val stage = player.tftStage
+        if (stage !in TftStage.HAMMER_HUNT..TftStage.LAST_PUZZLE) return
+        if (allSolved(player)) {
+            player.setTftStage(TftStage.CASE_OPEN)
+            return
+        }
+        if (stage >= TftStage.IN_TOWER) player.setTftStage(TftStage.IN_TOWER + solvedCount(player))
     }
 
     /** The four disks start on the west pylon (once). */

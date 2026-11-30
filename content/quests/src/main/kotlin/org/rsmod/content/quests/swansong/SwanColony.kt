@@ -173,6 +173,7 @@ constructor(
             franklin == SwanSub.FRANKLIN_LIT && wallsFixed() < WALLS -> franklinWalls(npc)
             franklin == SwanSub.FRANKLIN_LIT -> {
                 player.setSub(SwanVarBits.franklin, SwanSub.FRANKLIN_DONE)
+                jobsFinished()
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -427,6 +428,7 @@ constructor(
                             invDel(inv, SwanObjs.fresh, SwanSub.MONKFISH - given)
                             player.setSub(SwanVarBits.fish, SwanSub.MONKFISH)
                             player.setSub(SwanVarBits.arnold, SwanSub.ARNOLD_DONE)
+                            jobsFinished()
                             true
                         },
                         "Before helping Franklin:" to { !franklinDone },
@@ -633,5 +635,13 @@ constructor(
                     "the cave under that",
                 "<col=800000>The rest of the pages seem to be missing.</col>",
             )
+    }
+
+    /** Both odd jobs done: QH 80, "talk to Herman after the tasks". */
+    private fun ProtectedAccess.jobsFinished() {
+        if (player.swanStage != SwanStage.JOBS) return
+        if (player.sub(SwanVarBits.franklin) >= SwanSub.FRANKLIN_DONE && player.sub(SwanVarBits.arnold) >= SwanSub.ARNOLD_DONE) {
+            player.setSwanStage(SwanStage.TASKS_DONE)
+        }
     }
 }

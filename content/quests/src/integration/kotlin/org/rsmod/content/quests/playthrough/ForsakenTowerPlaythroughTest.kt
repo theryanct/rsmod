@@ -46,6 +46,8 @@ class ForsakenTowerPlaythroughTest {
 
                 // The display case.
                 locOp("lovaquest_tower_display_case", "Inspect", near = CASE)
+                // QH 4: in the tower, no lock green yet.
+                expectState(4)
 
                 // The Powerless Grid.
                 locOp("lovaquest_tower_crate_crank", "Search", near = CRANK_CRATE)
@@ -64,6 +66,8 @@ class ForsakenTowerPlaythroughTest {
                 }
                 ifButton("lovaquest_electricity:grid", sub = LEFT_SLOT, op = 2)
                 expectVarbit("lovaquest_electricity", 4)
+                // QH 5-7: one per lock.
+                expectState(5)
 
                 // The Forsaken Furnace: 4 gallons with a 5- and an 8-gallon jug.
                 locOp("lovaquest_tower_shelves_jugs", "Search", near = JUGS, options = listOf("Take both."))
@@ -85,6 +89,7 @@ class ForsakenTowerPlaythroughTest {
                 expectVarbit("lovaquest_furnace", 3)
                 locOp("lovaquest_tower_furnace", "Light", near = FURNACE)
                 expectVarbit("lovaquest_furnace", 4)
+                expectState(6)
 
                 // The Pernicious Potions.
                 locOp("lovaquest_tower_shelves_notes", "Search", near = NOTES)
