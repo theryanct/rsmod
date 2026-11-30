@@ -206,7 +206,7 @@ class InSearchOfTheMyrequePlaythroughTest {
         val VELIAF = coords("0_54_153_49_44")
         val IVAN = coords("0_54_153_51_48")
         val HAROLD = coords("0_54_153_55_41")
-        val SANI = coords("0_54_153_46_41")
+        val SANI = coords("0_54_153_55_46")
         val RADIGAD = coords("0_54_153_53_39")
         val POLMAFI = coords("0_54_153_58_46")
 

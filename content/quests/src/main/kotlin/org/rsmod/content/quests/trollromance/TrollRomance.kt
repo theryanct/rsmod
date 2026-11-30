@@ -8,10 +8,12 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.worn.HeldEquipResult
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -43,6 +45,7 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -86,6 +89,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TrollRomance::class.java, "troll_romance") }
 
@@ -106,6 +110,9 @@ constructor(
         onOpNpcU(TrNpcs.aga, TrObjs.rare_flower) { runQuestSection(null, dialogue, "Using trollweiss on Aga") }
         onOpHeldU(TrObjs.swamp_tar, TrObjs.bucket_wax) { makeWax() }
         onOpHeldU(TrObjs.wax, TrObjs.sled) { waxSled() }
+        // "Ride" wields the sled (Wiki: equipable, 2h). Bound so it equips whichever op slot the
+        // cache gives it (CI: the default op2 equip never put it on).
+        onOpHeldLabel(objTypes, TrObjs.sled_waxed, "Ride") { rideSled() }
 
         bindLoc(TrLocs.rare_flowers, "Pick") { pickFlower() }
         bindLoc(TrLocs.cave_entrance, "Enter") { telejump(CAVE_SOUTH) }
@@ -369,6 +376,12 @@ constructor(
         val hooks = SimpleQuestHooks(rewrites = { it.replace("slex", "sled") })
         runQuestSection(null, dialogue, "Waxing the sled", hooks)
         if (state == SLED) setState(WAXED)
+    }
+
+    private fun ProtectedAccess.rideSled() {
+        val slot = (0 until inv.size).firstOrNull { inv[it]?.id == TrObjs.sled_waxed.id } ?: return
+        val result = invEquip(slot)
+        if (result is HeldEquipResult.Fail) result.messages.forEach { mes(it) }
     }
 
     private suspend fun ProtectedAccess.slide(slope: BoundLocInfo) {
