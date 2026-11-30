@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -72,6 +73,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(DEATH_PLATEAU) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DEATH_PLATEAU) {
+            statAdvance(stats.attack, 3000.0 * xpMods.get(player, stats.attack))
+            invAddOrDrop(objRepo, DpObjs.steel_claws)
+        }
         with(QuestTalk) {
             register(npcTypes, DpNpcs.denulth, DEATH_PLATEAU, wants = { state < COMPLETE }) { talkDenulth(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -196,9 +202,7 @@ constructor(
                 if (hasMap && hasCombination) {
                     invDel(inv, DpObjs.map)
                     if (carries(DpObjs.iou)) invDel(inv, DpObjs.iou) else invDel(inv, DpObjs.combination)
-                    statAdvance(stats.attack, 3000.0 * xpMods.get(player, stats.attack))
-                    invAddOrDrop(objRepo, DpObjs.steel_claws)
-                    completeQuest(DEATH_PLATEAU)
+                    completeQuest(DEATH_PLATEAU) // Rewards come from the reward hook.
                 }
             }
             else -> runQuestSection(npc, dialogue, "Talking to Denulth after opening the equipment room")

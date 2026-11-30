@@ -21,12 +21,13 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
-import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.grantQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -73,6 +74,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(VAMPYRE_SLAYER) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(VAMPYRE_SLAYER) {
+            statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
+        }
         onNpcOpLabel(npcTypes, VampyreNpcs.morgan, "Talk-to") { talkMorgan(it) }
         onNpcOpLabel(npcTypes, VampyreNpcs.harlow, "Talk-to") { talkHarlow(it) }
         onNpcOpLabel(npcTypes, VampyreNpcs.maris, "Talk-to") {
@@ -225,10 +230,12 @@ constructor(
         }
         player.invDel(player.inv, stake)
         player.mes("You hammer the stake into the vampyre's chest!")
-        player.statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
+        // Attack xp comes from the reward hook (completeQuest runs it).
         val scrolled = protectedAccess.launch(player) { completeQuest(VAMPYRE_SLAYER) }
         if (!scrolled) {
             player.grantQuest(VAMPYRE_SLAYER)
+            // inline-rewards: allow (busy: no protected access to run the reward hook)
+            player.statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
             player.mes("Congratulations, you've completed a quest: Vampyre Slayer")
         }
     }

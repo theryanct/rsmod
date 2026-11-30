@@ -35,6 +35,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -122,6 +123,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(THE_FEUD) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(THE_FEUD) {
+            statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
+            invAddOrDrop(objRepo, FeudObjs.coins, REWARD_COINS)
+            if (!has(FeudObjs.oak_blackjack)) invAddOrDrop(objRepo, FeudObjs.oak_blackjack)
+        }
         with(QuestTalk) {
             register(npcTypes, FeudNpcs.ali_m, THE_FEUD, wants = { state < COMPLETE }) { talkMorrisane(it) }
             default(npcTypes, FeudNpcs.ali_m) { greetMorrisane(it) }
@@ -317,10 +324,8 @@ constructor(
                         boxes =
                             mapOf(
                                 "Ali Morrisane gives you 500 coins." to {
-                                    if (!flag(PAID)) {
-                                        invAddOrDrop(objRepo, FeudObjs.coins, REWARD_COINS)
-                                        setFlag(PAID)
-                                    }
+                                    // The 500 coins come from the reward hook (completeQuest).
+                                    if (!flag(PAID)) setFlag(PAID)
                                     false
                                 }
                             )
@@ -350,12 +355,10 @@ constructor(
     }
 
     private fun ProtectedAccess.finishQuest() {
-        statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
-        if (!has(FeudObjs.oak_blackjack)) invAddOrDrop(objRepo, FeudObjs.oak_blackjack)
         player.setBossVis(menaphite = 0, bandit = 0)
         VarPlayerIntMapSetter.set(player, FeudVarBits.mayor_multi, 1)
         VarPlayerIntMapSetter.set(player, FeudVarBits.npc_multi, NPC_MULTI_POSTQUEST)
-        completeQuest(THE_FEUD)
+        completeQuest(THE_FEUD) // Rewards come from the reward hook.
     }
 
     private fun syncNpcMulti(player: Player) {

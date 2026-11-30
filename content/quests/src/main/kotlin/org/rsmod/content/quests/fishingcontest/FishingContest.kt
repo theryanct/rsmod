@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -71,6 +72,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(FISHING_CONTEST) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(FISHING_CONTEST) {
+            statAdvance(stats.fishing, FISHING_XP * xpMods.get(player, stats.fishing))
+        }
         for (dwarf in FcNpcs.dwarves) {
             onNpcOpLabel(npcTypes, dwarf, "Talk-to") { talkDwarf(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -186,8 +191,7 @@ constructor(
             state == TROPHY && carries(FcObjs.trophy) -> {
                 runQuestSection(npc, dialogue, "Returning to Vestri or Austri", hooks, speakers)
                 invDel(inv, FcObjs.trophy)
-                statAdvance(stats.fishing, FISHING_XP * xpMods.get(player, stats.fishing))
-                completeQuest(FISHING_CONTEST)
+                completeQuest(FISHING_CONTEST) // Rewards come from the reward hook.
             }
             // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(neutral, "Go on through, friend.") }

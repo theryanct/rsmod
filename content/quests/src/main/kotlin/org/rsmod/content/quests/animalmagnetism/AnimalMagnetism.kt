@@ -20,6 +20,7 @@ import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -81,6 +82,15 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(ANIMAL_MAGNETISM) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(ANIMAL_MAGNETISM) {
+            val ranged = statBase(stats.ranged) >= ACCUMULATOR_RANGED
+            invAddOrDrop(objRepo, if (ranged) AmObjs.accumulator else AmObjs.attractor)
+            statAdvance(stats.crafting, 1000.0 * xpMods.get(player, stats.crafting))
+            statAdvance(stats.fletching, 1000.0 * xpMods.get(player, stats.fletching))
+            statAdvance(stats.slayer, 1000.0 * xpMods.get(player, stats.slayer))
+            statAdvance(stats.woodcutting, 2500.0 * xpMods.get(player, stats.woodcutting))
+        }
         onNpcOpLabel(npcTypes, AmNpcs.ava, "Talk-to") { talkAva(it) }
         // Ava's Trade op is her generic shop (generic-shops shops.tsv).
         onNpcOpLabel(npcTypes, AmNpcs.alice, "Talk-to") { talkAlice(it) }
@@ -258,12 +268,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Delivering the container", hooks)
         invDel(inv, AmObjs.container)
-        invAddOrDrop(objRepo, if (ranged) AmObjs.accumulator else AmObjs.attractor)
-        statAdvance(stats.crafting, 1000.0 * xpMods.get(player, stats.crafting))
-        statAdvance(stats.fletching, 1000.0 * xpMods.get(player, stats.fletching))
-        statAdvance(stats.slayer, 1000.0 * xpMods.get(player, stats.slayer))
-        statAdvance(stats.woodcutting, 2500.0 * xpMods.get(player, stats.woodcutting))
-        completeQuest(ANIMAL_MAGNETISM)
+        completeQuest(ANIMAL_MAGNETISM) // Rewards come from the reward hook.
     }
 
     /* The ghost farm */

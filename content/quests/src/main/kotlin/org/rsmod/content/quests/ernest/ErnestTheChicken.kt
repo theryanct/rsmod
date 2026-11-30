@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -74,6 +75,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(ERNEST) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(ERNEST) {
+            invAddOrDrop(objRepo, ErnestObjs.coins, 300)
+        }
         onNpcOpLabel(npcTypes, ErnestNpcs.veronica, "Talk-to") { talkVeronica(it) }
         onNpcOpLabel(npcTypes, ErnestNpcs.oddenstein, "Talk-to") { talkProfessor(it) }
         onOpHeldU(ErnestObjs.poison, ErnestObjs.fish_food) { poisonFood() }
@@ -206,8 +211,7 @@ constructor(
         setProgress((progress() and ALL_PARTS.inv()) or given)
         if (given == ALL_PARTS) {
             runQuestSection(npc, dialogue, "Finishing up", speakers = speakers)
-            invAddOrDrop(objRepo, ErnestObjs.coins, 300)
-            completeQuest(ERNEST)
+            completeQuest(ERNEST) // Rewards come from the reward hook.
             return
         }
         runQuestSection(npc, dialogue, PARTS_SECTIONS.getValue(given))

@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -76,6 +77,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(DWARF_CANNON) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DWARF_CANNON) {
+            statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
+        }
         onNpcOpLabel(npcTypes, DcNpcs.lawgof, "Talk-to") { talkLawgof(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(DcNpcs.lawgof, DcObjs.notes) { talkLawgof(it.npc) }
@@ -296,8 +301,7 @@ constructor(
                 )
                 if (!has) return
                 invDel(inv, DcObjs.notes)
-                statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
-                completeQuest(DWARF_CANNON)
+                completeQuest(DWARF_CANNON) // Rewards come from the reward hook.
             }
             else ->
                 startDialogue(npc) {

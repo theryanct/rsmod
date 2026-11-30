@@ -2,19 +2,15 @@ package org.rsmod.content.quests.framework
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.modlevels
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onCommand
-import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Player
-import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.game.type.stat.StatType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -22,8 +18,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Admin quest commands (Ryan's request):
  * - `::questcomplete <quest|all> [norewards]` sets each matched [BuiltQuests] quest to its end
  *   state, adds its quest points and (unless `norewards`) grants the rewards its [QuestDef.rewards]
- *   lines describe: "N <Skill> XP", "N Coins" and items named by their cache name ("2 Gold bars",
- *   "Gnome amulet"). Lines that aren't one of those (unlocks, kitten colours, ...) are listed. A
+ *   lines describe: "N <Skill> XP" and item lines with a row in reward_line_objs.tsv (the explicit obj
+ *   each grants: "8 Law runes" -> lawrune; never a display-name lookup, see [QuestRewardLines]).
+ *   Lines that aren't one of those (unlocks, kitten colours, ...) are listed. Items
+ *   the quest hands out mid-quest and lists with [QuestRewards.keepItems] are granted too, unless
+ *   the player already owns them (inventory, worn or bank). A
  *   single quest then shows the real quest complete scroll and chat line; `all` only a summary.
  * - `::questreset <quest>` sets it back to unstarted (taking its quest points back if it was
  *   complete). Quest-specific server progress varps are left as they are.
@@ -87,6 +86,7 @@ constructor(
                 val shown =
                     protectedAccess.launch(player) {
                         if (hooked) with(QuestRewards) { grant(quest) }
+                        if (rewards) with(QuestRewards) { grantKept(quest, objRepo) }
                         showQuestComplete(quest)
                     }
                 if (!shown) {
@@ -95,8 +95,15 @@ constructor(
                 }
                 return
             }
-            if (hooked) {
-                val granted = protectedAccess.launch(player) { with(QuestRewards) { grant(quest) } }
+            val kept = rewards && QuestRewards.keptItems(quest).isNotEmpty()
+            if (hooked || kept) {
+                val granted =
+                    protectedAccess.launch(player) {
+                        with(QuestRewards) {
+                            if (hooked) grant(quest)
+                            if (kept) grantKept(quest, objRepo)
+                        }
+                    }
                 if (!granted) player.mes("${quest.name}: you're busy, so its rewards weren't granted.")
             }
         }
@@ -161,79 +168,23 @@ constructor(
         }
     }
 
-    private fun grantLine(player: Player, line: String): Boolean {
-        XP_LINE.matchEntire(line)?.let { m ->
-            val stat = STATS[m.groupValues[2].lowercase()] ?: return false
-            player.statAdvance(stat(), amount(m.groupValues[1]).toDouble())
-            return true
-        }
-        COUNT_LINE.matchEntire(line)?.let { m ->
-            val count = if (m.groupValues[1].isEmpty()) 1 else amount(m.groupValues[1])
-            val name = m.groupValues[2]
-            if (name.equals("Coins", ignoreCase = true)) {
-                player.invAddOrDrop(objRepo, QuestCmdObjs.coins, count)
-                return true
+    private fun grantLine(player: Player, line: String): Boolean =
+        when (val reward = QuestRewardLines.parse(line, objTypes)) {
+            is QuestRewardLines.Reward.Xp -> {
+                player.statAdvance(reward.stat, reward.amount.toDouble())
+                true
             }
-            val obj = objByName(name) ?: return false
-            player.invAddOrDrop(objRepo, obj, count)
-            return true
+            is QuestRewardLines.Reward.Item -> {
+                player.invAddOrDrop(objRepo, reward.obj, reward.count)
+                true
+            }
+            null -> false
         }
-        return false
-    }
-
-    private fun objByName(name: String): ObjType? {
-        val wanted =
-            listOf(name, name.removeSuffix("s"), name.removeSuffix("es")).map { it.lowercase() }
-        for (candidate in wanted) {
-            val match =
-                objTypes.values.firstOrNull {
-                    it.lowercaseName == candidate && !it.isCert && !it.isPlaceholder
-                }
-            if (match != null) return match
-        }
-        return null
-    }
-
-    private fun amount(text: String): Int = text.replace(",", "").toInt()
 
     private fun normalise(text: String): String =
         text.lowercase().filter { it.isLetterOrDigit() }
 
     private companion object {
         const val NO_REWARDS = "norewards"
-        val XP_LINE = Regex("""([\d,]+) ([A-Za-z]+) XP""")
-        val COUNT_LINE = Regex("""(?:([\d,]+) )?([A-Za-z'][A-Za-z' ()-]*)""")
-
-        val STATS: Map<String, () -> StatType> =
-            mapOf(
-                "attack" to { stats.attack },
-                "defence" to { stats.defence },
-                "strength" to { stats.strength },
-                "hitpoints" to { stats.hitpoints },
-                "ranged" to { stats.ranged },
-                "prayer" to { stats.prayer },
-                "magic" to { stats.magic },
-                "cooking" to { stats.cooking },
-                "woodcutting" to { stats.woodcutting },
-                "fletching" to { stats.fletching },
-                "fishing" to { stats.fishing },
-                "firemaking" to { stats.firemaking },
-                "crafting" to { stats.crafting },
-                "smithing" to { stats.smithing },
-                "mining" to { stats.mining },
-                "herblore" to { stats.herblore },
-                "agility" to { stats.agility },
-                "thieving" to { stats.thieving },
-                "slayer" to { stats.slayer },
-                "farming" to { stats.farming },
-                "runecraft" to { stats.runecrafting },
-                "runecrafting" to { stats.runecrafting },
-                "hunter" to { stats.hunter },
-                "construction" to { stats.construction },
-            )
     }
-}
-
-internal object QuestCmdObjs : ObjReferences() {
-    val coins = find("coins")
 }

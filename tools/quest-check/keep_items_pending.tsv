@@ -1,0 +1,13 @@
+# Mid-quest items players keep after a quest, not yet in QuestRewards.keepItems (owner to add).
+# quest<TAB>owner<TAB>item (cache name)<TAB>why. From the 2026-11-29 sweep (world); move a row into the quest's
+# startup() as QuestRewards.keepItems(QUEST, QuestRewards.KeptItem(Refs.x)) and delete it.
+Between a Rock...	skilling	dwarf_goldrock_helmet	Gold helmet: kept, needed to mine in the Arzinian Mine
+Temple of Ikov	skilling	ikov_bootsoflightness	Boots of lightness: kept after the quest
+Temple of Ikov	skilling	ikov_pendantofarmardyl	Armadyl pendant (if siding with the guardians): kept, opens the Armadyl temple
+Tears of Guthix	skilling	tog_bowl	Stone bowl: kept, needed for the Tears of Guthix minigame
+The Tourist Trap	skilling	TtObjs.wrought_key	Wrought iron key (Wiki reward line): kept, opens the mining camp gate
+Haunted Mine	ui	(crystal-mine key)	Crystal-mine key: kept to re-enter the crystal mine (no ref in the quest yet)
+Creature of Fenkenstrain	ui	(ring of charos)	Ring of charos (Wiki reward line, from Fenkenstrain): Garden of Tranquillity needs it
+Making History	ui	(enchanted key)	Enchanted key (Wiki reward line): The Enchanted Key miniquest needs it
+Elemental Workshop II	ui	(mind shield/helmet)	Mind helmet / mind shield (Wiki reward line): made by the player, kept
+Troll Romance	ui	(sled)	Sled: kept for the Trollweiss sled run (unverified)

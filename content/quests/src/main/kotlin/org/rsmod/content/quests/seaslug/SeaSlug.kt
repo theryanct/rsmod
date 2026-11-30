@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -70,6 +71,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(SEA_SLUG) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SEA_SLUG) {
+            invAddOrDrop(objRepo, SsObjs.oyster_pearls)
+            statAdvance(stats.fishing, REWARD_XP * xpMods.get(player, stats.fishing))
+        }
         onNpcOpLabel(npcTypes, SsNpcs.caroline, "Talk-to") { talkCaroline(it) }
         // Holgart and Bailey are Sea Slug's by default; The Slug Menace registers them while it
         // wants the player (QuestTalk).
@@ -177,9 +183,7 @@ constructor(
             }
             RESCUED -> {
                 runQuestSection(npc, dialogue, "Talking to Caroline")
-                invAddOrDrop(objRepo, SsObjs.oyster_pearls)
-                statAdvance(stats.fishing, REWARD_XP * xpMods.get(player, stats.fishing))
-                completeQuest(SEA_SLUG)
+                completeQuest(SEA_SLUG) // Rewards come from the reward hook.
             }
             COMPLETE ->
                 startDialogue(npc) {

@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -82,6 +83,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(HAZEEL_CULT) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(HAZEEL_CULT) {
+            invAddOrDrop(objRepo, HcObjs.coins, REWARD_COINS)
+            statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
+        }
         onNpcOpLabel(npcTypes, HcNpcs.ceril, "Talk-to") { talkCeril(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(HcNpcs.ceril, HcObjs.armour) { talkCeril(it.npc) }
@@ -357,9 +363,7 @@ constructor(
     }
 
     private fun ProtectedAccess.reward() {
-        invAddOrDrop(objRepo, HcObjs.coins, REWARD_COINS)
-        statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
-        completeQuest(HAZEEL_CULT)
+        completeQuest(HAZEEL_CULT) // Rewards come from the reward hook.
     }
 
     /* The cult */

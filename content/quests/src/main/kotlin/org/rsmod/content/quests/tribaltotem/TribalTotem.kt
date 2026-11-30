@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -68,6 +69,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(TRIBAL_TOTEM) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(TRIBAL_TOTEM) {
+            statAdvance(stats.thieving, 1775.0 * xpMods.get(player, stats.thieving))
+            invAddOrDrop(objRepo, TtObjs.swordfish, SWORDFISH)
+        }
         with(QuestTalk) {
             register(npcTypes, TtNpcs.kangai, TRIBAL_TOTEM, wants = { state < COMPLETE }) { talkKangai(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -148,9 +154,7 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Returning back to Kangai Mau", hooks)
                 if (has) {
-                    statAdvance(stats.thieving, 1775.0 * xpMods.get(player, stats.thieving))
-                    invAddOrDrop(objRepo, TtObjs.swordfish, SWORDFISH)
-                    completeQuest(TRIBAL_TOTEM)
+                    completeQuest(TRIBAL_TOTEM) // Rewards come from the reward hook.
                 }
             }
         }

@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -62,6 +63,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(LOST_CITY) { journalStep(it) }
+        // ::questcomplete only: the dramen staff is crafted mid-quest; fairy rings need it.
+        QuestRewards.keepItems(LOST_CITY, QuestRewards.KeptItem(LcObjs.dramen_staff))
         for ((index, adventurer) in LcNpcs.adventurers.withIndex()) {
             onNpcOpLabel(npcTypes, adventurer, "Talk-to") { talkAdventurer(it, index) }
         }

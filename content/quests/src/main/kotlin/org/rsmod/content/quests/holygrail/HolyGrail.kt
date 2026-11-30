@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -91,6 +92,13 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
+        // ::questcomplete only: a magic whistle reaches the Fisher Realm after the quest.
+        QuestRewards.keepItems(HOLY_GRAIL, QuestRewards.KeptItem(HgObjs.whistle))
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(HOLY_GRAIL) {
+            statAdvance(stats.prayer, 11000.0 * xpMods.get(player, stats.prayer))
+            statAdvance(stats.defence, 15300.0 * xpMods.get(player, stats.defence))
+        }
         with(QuestTalk) {
             register(npcTypes, HgNpcs.arthur, HOLY_GRAIL, wants = { wantsArthur() }) { talkArthur(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -215,9 +223,7 @@ constructor(
             state == PERCIVAL && carries(HgObjs.grail) -> {
                 runQuestSection(npc, dialogue, "Talking to King Arthur (2)")
                 invDel(inv, HgObjs.grail)
-                statAdvance(stats.prayer, 11000.0 * xpMods.get(player, stats.prayer))
-                statAdvance(stats.defence, 15300.0 * xpMods.get(player, stats.defence))
-                completeQuest(HOLY_GRAIL)
+                completeQuest(HOLY_GRAIL) // Rewards come from the reward hook.
             }
             state == STARTED -> runQuestSection(npc, dialogue, "Subsequent dialogue with King Arthur")
             else -> runQuestSection(npc, dialogue, "Updating King Arthur")

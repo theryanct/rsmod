@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -62,6 +63,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(PRINCE_ALI_RESCUE) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(PRINCE_ALI_RESCUE) {
+            invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
+        }
         onNpcOpLabel(npcTypes, PrinceNpcs.hassan, "Talk-to") { talkHassan(it) }
         onNpcOpLabel(npcTypes, PrinceNpcs.osman, "Talk-to") { talkOsman(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -157,8 +162,7 @@ constructor(
                     // authored: the reward box (the Wiki transcript records no message)
                     mesbox("Chancellor Hassan hands you $REWARD_COINS coins.")
                 }
-                invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
-                completeQuest(PRINCE_ALI_RESCUE)
+                completeQuest(PRINCE_ALI_RESCUE) // Rewards come from the reward hook.
             }
             else ->
                 startDialogue(npc) {

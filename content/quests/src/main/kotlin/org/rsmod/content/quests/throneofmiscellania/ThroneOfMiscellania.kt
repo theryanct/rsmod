@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -175,6 +176,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(THRONE_OF_MISCELLANIA) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(THRONE_OF_MISCELLANIA) {
+            for (stat in listOf(stats.woodcutting, stats.mining, stats.fishing, stats.farming)) {
+                statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
+            }
+        }
         with(QuestTalk) {
             default(npcTypes, TomNpcs.vargas) { talkVargas(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -481,10 +488,7 @@ constructor(
         val speakers = mapOf("Advisor Ghrim" to TomNpcs.ghrim_vis)
         talk(npc, "Talking to King Vargas after gaining enough support", vargasHooks(speakers))
         if (state != SIGNED) return
-        for (stat in listOf(stats.woodcutting, stats.mining, stats.fishing, stats.farming)) {
-            statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
-        }
-        completeQuest(THRONE_OF_MISCELLANIA)
+        completeQuest(THRONE_OF_MISCELLANIA) // Rewards come from the reward hook.
     }
 
     /* Prince Brand and Princess Astrid */

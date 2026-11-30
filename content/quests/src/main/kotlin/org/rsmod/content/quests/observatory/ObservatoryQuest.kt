@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -72,6 +73,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ObservatoryQuest::class.java, "observatory") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(OBSERVATORY_QUEST) {
+            signReward(player.vars[ObVarBits.starsign].coerceIn(1, SIGNS.size) - 1)
+            statAdvance(stats.crafting, 2250.0 * xpMods.get(player, stats.crafting))
+        }
         JournalStages.register(OBSERVATORY_QUEST) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, ObNpcs.professor, OBSERVATORY_QUEST, wants = { state < COMPLETE }) {
@@ -256,9 +262,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "After viewing the telescope", hooks)
         if (named == SIGNS[sign - 1] && inv.freeSpace() > 0) {
-            signReward(sign - 1)
-            statAdvance(stats.crafting, 2250.0 * xpMods.get(player, stats.crafting))
-            completeQuest(OBSERVATORY_QUEST)
+            completeQuest(OBSERVATORY_QUEST) // Rewards come from the reward hook.
         }
     }
 

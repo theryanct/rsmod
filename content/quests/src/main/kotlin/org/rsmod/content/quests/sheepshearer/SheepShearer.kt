@@ -16,6 +16,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
@@ -48,6 +49,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(SHEEP_SHEARER) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SHEEP_SHEARER) {
+            statAdvance(stats.crafting, 150.0 * xpMods.get(player, stats.crafting))
+            invAddOrDrop(objRepo, SheepShearerObjs.coins, 60)
+        }
         // Fred's own conversation is the QuestTalk default (Cold War asks him about penguins).
         with(QuestTalk) {
             default(
@@ -126,9 +132,7 @@ constructor(
     }
 
     private fun ProtectedAccess.finish() {
-        statAdvance(stats.crafting, 150.0 * xpMods.get(player, stats.crafting))
-        invAddOrDrop(objRepo, SheepShearerObjs.coins, 60)
-        completeQuest(SHEEP_SHEARER)
+        completeQuest(SHEEP_SHEARER) // Rewards come from the reward hook.
     }
 
     private class Hooks(

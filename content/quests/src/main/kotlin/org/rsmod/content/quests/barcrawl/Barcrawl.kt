@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -56,6 +57,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 
     override fun ScriptContext.startup() {
         JournalStages.register(BARCRAWL) { journalStep(it) }
+        // ::questcomplete only: the barbarian guard hands out the barcrawl card.
+        QuestRewards.keepItems(BARCRAWL, QuestRewards.KeptItem(BarObjs.card))
         // The guard is a multinpc with no ops of its own, so its Talk-to is bound directly.
         onOpNpc1(BarNpcs.guard) { talkGuard(it.npc) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).

@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -65,6 +66,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(KNIGHTS_SWORD) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(KNIGHTS_SWORD) {
+            statAdvance(stats.smithing, 12725.0 * xpMods.get(player, stats.smithing))
+        }
         onNpcOpLabel(npcTypes, KnightsSwordNpcs.squire, "Talk-to") { talkSquire(it) }
         // Thurgo's Talk-to goes through QuestTalk so The Giant Dwarf can add its axe branch.
         // Tagged: while The Giant Dwarf wants Thurgo, his pie / portrait / sword steps stay offered.
@@ -187,8 +192,7 @@ constructor(
             runQuestSection(npc, dialogue, section, hooks)
         } finally {
             if (handedIn) {
-                statAdvance(stats.smithing, 12725.0 * xpMods.get(player, stats.smithing))
-                completeQuest(KNIGHTS_SWORD)
+                completeQuest(KNIGHTS_SWORD) // Rewards come from the reward hook.
             }
         }
     }

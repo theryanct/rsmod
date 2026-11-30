@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -80,6 +81,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(PORCINE) { journalStep(it) }
+        // ::questcomplete only: Sarah pays the bounty before Spria's ending.
+        QuestRewards.keepItems(PORCINE, QuestRewards.KeptItem(PoiObjs.coins, BOUNTY, always = true))
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(PORCINE) {
+            statAdvance(stats.slayer, SLAYER_XP * xpMods.get(player, stats.slayer))
+        }
         onLocOpLabel(locTypes, PoiLocs.noticeboard, "Check") { noticeBoard() }
         with(QuestTalk) {
             register(npcTypes, PoiNpcs.sarah, PORCINE, wants = { state in BOARD until COMPLETE }) { talkSarah(it) }
@@ -219,8 +226,7 @@ constructor(
             KILLED -> runQuestSection(npc, dialogue, "Talking to Spria (2)", speakers = speakers)
             BOUNTY_PAID -> {
                 runQuestSection(npc, dialogue, "Talking to Spria (3)", SimpleQuestHooks(), speakers)
-                statAdvance(stats.slayer, SLAYER_XP * xpMods.get(player, stats.slayer))
-                completeQuest(PORCINE)
+                completeQuest(PORCINE) // Rewards come from the reward hook.
             }
             else ->
                 // Authored (not Wiki): before the cave, and after the quest (her tasks aren't built).

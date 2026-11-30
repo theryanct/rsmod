@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
@@ -87,6 +88,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(FREMENNIK_TRIALS) { journalStep(it) }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(FREMENNIK_TRIALS) {
+            for (stat in REWARD_STATS) statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
+            invAddOrDrop(objRepo, FtObjs.herring)
+        }
         with(QuestTalk) {
             council(FtNpcs.brundt, null) { talkBrundt(it) }
             council(FtNpcs.manni, Trial.Manni) { with(manni) { talk(it) } }
@@ -371,11 +377,7 @@ constructor(
         }
         val name = player.fremennikName
         runQuestSection(npc, ft.dialogue, "Post-quest dialogue", SimpleQuestHooks(rewrites = { it.replace("[Fremennik name]", name) }))
-        for (stat in REWARD_STATS) {
-            statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
-        }
-        invAddOrDrop(objRepo, FtObjs.herring)
-        completeQuest(FREMENNIK_TRIALS)
+        completeQuest(FREMENNIK_TRIALS) // Rewards come from the reward hook.
     }
 
     /* Rewards: Miscellania */

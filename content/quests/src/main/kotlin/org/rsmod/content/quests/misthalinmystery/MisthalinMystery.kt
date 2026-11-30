@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -95,6 +96,13 @@ constructor(
     private val mirrorHits = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MISTHALIN_MYSTERY) {
+            invAddOrDrop(objRepo, MistObjs.uncut_ruby)
+            invAddOrDrop(objRepo, MistObjs.uncut_emerald)
+            invAddOrDrop(objRepo, MistObjs.uncut_sapphire)
+            statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
+        }
         onNpcOpLabel(npcTypes, MistNpcs.abigale_lum, "Talk-to") { talkLumbridge(it) }
         onNpcOpLabel(npcTypes, MistNpcs.hewey_lum, "Talk-to") { talkLumbridge(it) }
         onLocOpLabel(locTypes, MistLocs.boat_lumbridge, "Board") { boardToIsland() }
@@ -537,11 +545,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks)
         if (!room) return
-        invAdd(inv, MistObjs.uncut_ruby)
-        invAdd(inv, MistObjs.uncut_emerald)
-        invAdd(inv, MistObjs.uncut_sapphire)
-        statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
-        completeQuest(MISTHALIN_MYSTERY)
+        completeQuest(MISTHALIN_MYSTERY) // Rewards come from the reward hook.
     }
 
     companion object {
