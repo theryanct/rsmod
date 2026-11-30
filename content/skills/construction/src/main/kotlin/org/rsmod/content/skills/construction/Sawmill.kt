@@ -19,11 +19,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Sawmill operator (Wiki "Sawmill operator" / "Sawmill"): Buy-plank turns logs into planks for a
- * fee per plank (plank 100, oak 250, teak 500, mahogany 1,500 coins). Unnoted logs only. Spawned
+ * fee per plank (plank 100, oak 250, teak 500, mahogany 1,500; camphor 2,500, ironwood 5,000,
+ * rosewood 7,500 coins: the Sailing woods). Unnoted logs only. Spawned
  * at the Varrock Lumber Yard and the Woodcutting Guild by [SawmillNpcSpawns]. Talk-to offers the
  * same; Trade opens the Construction supplies shop (generic-shops `shops.tsv`). He stands behind
  * the hut counter, so every op runs across it (quests framework NpcBarriers,
- * `npc_barriers.tsv`). Not yet: sailing-wood planks, Plank Make.
+ * `npc_barriers.tsv`). Not yet: Plank Make.
  */
 class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private class Plank(val log: ObjType, val plank: ObjType, val fee: Int, val name: String)
@@ -34,6 +35,10 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
             Plank(SawmillObjs.oak_logs, SawmillObjs.plank_oak, 250, "Oak plank"),
             Plank(SawmillObjs.teak_logs, SawmillObjs.plank_teak, 500, "Teak plank"),
             Plank(SawmillObjs.mahogany_logs, SawmillObjs.plank_mahogany, 1500, "Mahogany plank"),
+            // Sailing woods (Wiki "Sawmill operator": 2,500 / 5,000 / 7,500 coins).
+            Plank(SawmillObjs.camphor_logs, SawmillObjs.plank_camphor, 2500, "Camphor plank"),
+            Plank(SawmillObjs.ironwood_logs, SawmillObjs.plank_ironwood, 5000, "Ironwood plank"),
+            Plank(SawmillObjs.rosewood_logs, SawmillObjs.plank_rosewood, 7500, "Rosewood plank"),
         )
     }
 
@@ -79,7 +84,7 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
             return
         }
         var chosen: Plank? = null
-        startDialogue(npc) {
+        if (carried.size <= 4) startDialogue(npc) {
             chosen =
                 when (carried.size) {
                     1 -> carried[0]
@@ -90,14 +95,19 @@ class Sawmill @Inject constructor(private val npcTypes: NpcTypeList) : PluginScr
                             label(carried[1]), carried[1],
                             label(carried[2]), carried[2],
                         )
-                    else ->
+                    4 ->
                         choice4(
                             label(carried[0]), carried[0],
                             label(carried[1]), carried[1],
                             label(carried[2]), carried[2],
                             label(carried[3]), carried[3],
                         )
+                    else -> null
                 }
+        }
+        // Authored (not Wiki): more than four kinds carried get a menu (OSRS's plank interface).
+        if (carried.size > 4) {
+            chosen = carried.getOrNull(menu("Which planks?", hotkeys = true, choices = carried.map { label(it) } + "Cancel"))
         }
         val plank = chosen ?: return
         val logs = invTotal(inv, plank.log)
@@ -139,6 +149,12 @@ internal object SawmillObjs : ObjReferences() {
     val plank_oak = find("plank_oak")
     val plank_teak = find("plank_teak")
     val plank_mahogany = find("plank_mahogany")
+    val camphor_logs = find("camphor_logs")
+    val ironwood_logs = find("ironwood_logs")
+    val rosewood_logs = find("rosewood_logs")
+    val plank_camphor = find("plank_camphor")
+    val plank_ironwood = find("plank_ironwood")
+    val plank_rosewood = find("plank_rosewood")
 }
 
 /** Varrock Lumber Yard (3302, 3492) and the Woodcutting Guild (1623, 3500), Wiki map coords. */
