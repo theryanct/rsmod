@@ -12,6 +12,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
@@ -38,6 +39,10 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
 
     override fun ScriptContext.startup() {
         val cook = CooksAssistantRefs.cook
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(COOKS_ASSISTANT) {
+            statAdvance(stats.cooking, 300.0 * xpMods.get(player, stats.cooking))
+        }
         // Talk-to is shared through QuestTalk (The Lost Tribe asks the Cook too).
         with(QuestTalk) {
             default(
@@ -76,8 +81,7 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
         for (ingredient in CooksAssistantRefs.ingredients) {
             invDel(inv, ingredient)
         }
-        statAdvance(stats.cooking, 300.0 * xpMods.get(player, stats.cooking))
-        completeQuest(COOKS_ASSISTANT)
+        completeQuest(COOKS_ASSISTANT) // 300 Cooking xp comes from the reward hook.
     }
 
     private inner class Hooks(private val access: ProtectedAccess) : QuestDialogueHooks {

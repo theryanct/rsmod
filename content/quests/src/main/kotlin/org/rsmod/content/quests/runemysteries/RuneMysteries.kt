@@ -10,6 +10,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -46,6 +47,10 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(RUNE_MYSTERIES) {
+            give(RuneMysteriesObjs.air_talisman)
+        }
         // Quest-tagged defaults: Dragon Slayer, Ides of Milk and Lost Tribe also want the Duke, and
         // Temple of the Eye wants Sedridor; while one did, the start / hand-ins were unreachable.
         with(QuestTalk) {
@@ -177,8 +182,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 commitOnClose({
                     if (complete) {
                         complete = false
-                        give(RuneMysteriesObjs.air_talisman)
-                        completeQuest(RUNE_MYSTERIES)
+                        completeQuest(RUNE_MYSTERIES) // The air talisman comes from the reward hook.
                     }
                 }) {
                     runQuestSection(npc, dialogue, "Talking to Sedridor", hooks)
@@ -190,8 +194,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 }
         }
         if (complete) {
-            give(RuneMysteriesObjs.air_talisman)
-            completeQuest(RUNE_MYSTERIES)
+            completeQuest(RUNE_MYSTERIES) // The air talisman comes from the reward hook.
         }
     }
 

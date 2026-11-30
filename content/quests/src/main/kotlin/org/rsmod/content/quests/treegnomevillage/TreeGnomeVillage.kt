@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -105,6 +106,11 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(TREE_GNOME_VILLAGE) {
+            invAddOrDrop(objRepo, TgvObjs.amulet)
+            statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
+        }
         onNpcOpLabel(npcTypes, TgvNpcs.bolren, "Talk-to") { talkBolren(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         for (handIn in listOf(TgvObjs.orb, TgvObjs.orbs)) {
@@ -216,9 +222,7 @@ constructor(
             }
             section == "Return of the orb" -> {
                 invDel(inv, TgvObjs.orbs)
-                invAddOrDrop(objRepo, TgvObjs.amulet)
-                statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
-                completeQuest(TREE_GNOME_VILLAGE)
+                completeQuest(TREE_GNOME_VILLAGE) // Rewards come from the reward hook.
             }
         }
         if (guided) telejump(MAZE_ENTRANCE)

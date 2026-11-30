@@ -16,6 +16,7 @@ import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -46,6 +47,10 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
     private val dialogue by lazy { QuestDialogue.load(DruidicRitual::class.java, "druidic_ritual") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DRUIDIC_RITUAL) {
+            statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
+        }
         onNpcOpLabel(npcTypes, DruidNpcs.kaqemeex, "Talk-to") { talkKaqemeex(it) }
         // QuestTalk: Eadgar's Ruse registers its own Sanfew conversation.
         // Tagged: while Eadgar's Ruse wants Sanfew, his ingredient steps (states 1-2) stay offered.
@@ -82,8 +87,7 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
             2 -> runQuestSection(npc, dialogue, "Talking to Kaqemeex again")
             MEATS_GIVEN -> {
                 runQuestSection(npc, dialogue, "Finishing up")
-                statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
-                completeQuest(DRUIDIC_RITUAL)
+                completeQuest(DRUIDIC_RITUAL) // Rewards come from the reward hook.
             }
             else -> startDialogue(npc) { kaqemeexAfter() }
         }

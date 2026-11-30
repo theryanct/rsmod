@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -83,6 +84,10 @@ constructor(
     private val fed = HashSet<Int>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(BIOHAZARD) {
+            statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))
+        }
         with(QuestTalk) {
             register(npcTypes, BioNpcs.elena, BIOHAZARD, wants = { wantsElena() }) { talkElena(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -559,8 +564,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkLathas(npc: Npc) {
         runQuestSection(npc, dialogue, "Talking to King Lathas after talking to Elena about the plague")
-        statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))
-        completeQuest(BIOHAZARD)
+        completeQuest(BIOHAZARD) // Rewards come from the reward hook.
     }
 
     companion object {

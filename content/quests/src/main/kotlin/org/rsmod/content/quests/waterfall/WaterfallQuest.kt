@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -84,6 +85,14 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(WATERFALL_QUEST) {
+            invAddOrDrop(objRepo, WfObjs.diamond, 2)
+            invAddOrDrop(objRepo, WfObjs.gold_bar, 2)
+            invAddOrDrop(objRepo, WfObjs.mithril_seed, MITHRIL_SEEDS)
+            statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
+            statAdvance(stats.strength, REWARD_XP * xpMods.get(player, stats.strength))
+        }
         onNpcOpLabel(npcTypes, WfNpcs.almera, "Talk-to") { talkAlmera(it) }
         onNpcOpLabel(npcTypes, WfNpcs.hudon, "Talk-to") { talkHudon(it) }
         // Hudon's island tile has no walkable neighbour in our collision; he is in sight from 2
@@ -529,12 +538,7 @@ constructor(
         }
         runQuestSection(null, dialogue, "Using Glarial's urn on the chalice")
         invDel(inv, WfObjs.urn)
-        invAddOrDrop(objRepo, WfObjs.diamond, 2)
-        invAddOrDrop(objRepo, WfObjs.gold_bar, 2)
-        invAddOrDrop(objRepo, WfObjs.mithril_seed, MITHRIL_SEEDS)
-        statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
-        statAdvance(stats.strength, REWARD_XP * xpMods.get(player, stats.strength))
-        completeQuest(WATERFALL_QUEST)
+        completeQuest(WATERFALL_QUEST) // Rewards come from the reward hook.
     }
 
     private suspend fun ProtectedAccess.takeTreasure() {

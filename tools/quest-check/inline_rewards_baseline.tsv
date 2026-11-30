@@ -1,0 +1,46 @@
+# Quests that still grant rewards inline next to completeQuest() (tools/quest-check/inline_rewards.py).
+# quest<TAB>owner<TAB>first site. Shrink-only: move the grants into QuestRewards.register(Q) { .. } in
+# startup() and delete the row (a stale row fails the check, so does a new offender). 2026-11-29: 106 quests at the start (world 65); world fixes leave 42.
+A Ruff Situation	ui	ruffsituation/RuffSituation.kt:166 statAdvance
+Between a Rock...	skilling	betweenarock/BetweenARock.kt:388 give() -> invAddOrDrop
+Cold War	skilling	coldwar/ColdWar.kt:497 statAdvance
+Crab Quest	skilling	crabquest/CrabQuest.kt:384 invAddOrDrop
+Creature of Fenkenstrain	ui	fenkenstrain/CreatureOfFenkenstrain.kt:332 give() -> invAddOrDrop
+Eagles' Peak	skilling	eaglespeak/EaglesPeak.kt:268 statAdvance
+Elemental Workshop II	ui	elementalworkshop2/ElementalWorkshopII.kt:775 statAdvance
+Enakhra's Lament	skilling	enakhraslament/ElTemple.kt:501 invAdd
+Enlightened Journey	skilling	enlightenedjourney/EnlightenedJourney.kt:626 invAdd
+Fairytale II - Cure a Queen	skilling	fairytale2/FairytaleII.kt:700 invAdd
+Family Crest	ui	familycrest/FamilyCrest.kt:252 invAddOrDrop
+Forgettable Tale...	skilling	forgettabletale/ForgettableTale.kt:633 statAdvance
+Getting Ahead	skilling	gettingahead/GettingAhead.kt:299 statAdvance
+Haunted Mine	ui	hauntedmine/HauntedMine.kt:617 statAdvance
+Making History	ui	makinghistory/MakingHistory.kt:238 statAdvance
+Mountain Daughter	skilling	mountaindaughter/MountainDaughter.kt:1079 statAdvance
+One Small Favour	skilling	onesmallfavour/OneSmallFavour.kt:265 give() -> invAddOrDrop
+Pandemonium	skilling	pandemonium/Pandemonium.kt:454 give() -> invAddOrDrop
+Rag and Bone Man II	world	ragandboneman/RagAndBoneManII.kt:131 invAddOrDrop (helm/bonesack is a dialogue pick; prayer xp is in the hook)
+Recruitment Drive	ui	recruitmentdrive/RecruitmentDrive.kt:386 invAddOrDrop
+Rum Deal	skilling	rumdeal/RumDeal.kt:513 statAdvance
+Shades of Mort'ton	skilling	shadesofmortton/ShadesOfMortton.kt:549 statAdvance
+Shilo Village	skilling	shilovillage/ShiloDungeons.kt:534 statAdvance
+Sleeping Giants	skilling	sleepinggiants/SleepingGiants.kt:324 statAdvance
+Spirits of the Elid	ui	spiritsoftheelid/SpiritsOfTheElid.kt:394 statAdvance
+Swan Song	skilling	swansong/SwanSong.kt:321 statAdvance
+Tears of Guthix	skilling	tearsofguthix/TearsOfGuthix.kt:170 statAdvance
+Temple of Ikov	skilling	templeofikov/TempleOfIkov.kt:417 statAdvance
+The Birds and the Wasps	skilling	birdsandwasps/BirdsAndWasps.kt:325 statAdvance
+The Dig Site	skilling	digsite/DigSite.kt:634 statAdvance
+The Garden of Death	skilling	gardenofdeath/GardenOfDeath.kt:286 statAdvance
+The Giant Dwarf	skilling	giantdwarf/GiantDwarf.kt:187 invAddOrDrop
+The Golem	ui	golem/TheGolem.kt:378 statAdvance
+The Hand in the Sand	ui	handinthesand/HandInTheSand.kt:357 statAdvance
+The Queen of Thieves	skilling	queenofthieves/QueenOfThieves.kt:358 statAdvance
+The Writing's on the Wall	ui	writingsonthewall/WritingsOnTheWall.kt:604 statAdvance
+Troll Romance	ui	trollromance/TrollRomance.kt:187 statAdvance
+Wanted!	ui	wanted/Wanted.kt:366 statAdvance
+Watchtower	ui	watchtower/Watchtower.kt:1254 statAdvance
+What Lies Below	ui	whatliesbelow/WhatLiesBelow.kt:395 statAdvance
+Zogre Flesh Eaters	skilling	zogre/ZogreFleshEaters.kt:371 statAdvance
+In Search of the Myreque	ui	insearchofthemyreque/InSearchOfTheMyreque.kt:395 statAdvance (found by the for/if-body extension)
+The Slug Menace	ui	slugmenace/SlugMenace.kt:320 statAdvance (found by the for/if-body extension)
