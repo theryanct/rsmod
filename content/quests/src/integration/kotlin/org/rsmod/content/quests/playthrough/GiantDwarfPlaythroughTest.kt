@@ -112,7 +112,8 @@ class GiantDwarfPlaythroughTest {
                     "magic_spellbook:telegrab",
                     "dwarf_perfect_right_boot",
                     near = RIGHT_BOOT,
-                    from = RIGHT_BOOT.translate(-5, 0),
+                    // Authored: from inside the house (the runner has no window line of sight outside).
+                    from = RIGHT_BOOT.translate(2, -2),
                     expectDialogue = true,
                 )
                 expectCarrying("dwarf_perfect_pair_of_boots")
