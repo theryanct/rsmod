@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -30,6 +31,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -68,6 +70,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DaddysHome::class.java, "daddys_home") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DADDYS_HOME) { journalStep(it) }
         with(QuestTalk) {
             for (marlo in DhNpcs.marlos) {
                 register(npcTypes, marlo, DADDYS_HOME, wants = { wantsMarlo() }) { talkMarlo(it) }
@@ -91,6 +94,26 @@ constructor(
         for (spot in DhLocs.hotspots) onLocOpLabel(locTypes, spot, "Build") { build(it) }
         onLocOpLabel(locTypes, DhLocs.crates, "Search") { searchCrates() }
         onHeldOpLabel(objTypes, DhObjs.reward_crate, "Open") { openCrate() }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_daddyshome.journal step) within a stage: MET is the
+     * clear-out (all seven removed), BUILDING the waxwood logs, planks and the building itself.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val piece = { p: Piece -> player.vars[p.varbit()] }
+        return when (player.questState(DADDYS_HOME)) {
+            MET -> if (PIECES.all { piece(it) >= HOTSPOT }) 4 else 3
+            BUILDING ->
+                when {
+                    PIECES.all { piece(it) == FIXED } -> 8
+                    piece(BED) == FIXED || DhObjs.waxwood_plank in player.inv -> 7
+                    DhObjs.waxwood_logs in player.inv -> 6
+                    else -> 5
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

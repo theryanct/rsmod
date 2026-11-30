@@ -14,7 +14,7 @@ before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
 before	<col=000080>Recommendations:</col>
 before	<col=800000>None</col>
-step	1	-	After quest start
+step	1	1	After quest start
 line	<col=000080>It's the <col=800000>Duke of Lumbridge's</col> birthday and I have to help his <col=800000>Cook</col> make him a <col=800000>birthday cake</col>. To do this I need to bring him the following ingredients:</col>
 line	<col=000080>I need to find a <col=800000>bucket of milk</col>. There's a cattle field east of Lumbridge, I should make sure I take an empty bucket with me.</col>
 line	<col=000080>I need to find a <col=800000>pot of flour</col>. There's a mill found north-west of Lumbridge, I should take an empty pot with me.</col>

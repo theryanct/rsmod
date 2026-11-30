@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.loc.LocType
@@ -73,6 +75,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DWARF_CANNON) { journalStep(it) }
         onNpcOpLabel(npcTypes, DcNpcs.lawgof, "Talk-to") { talkLawgof(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(DcNpcs.lawgof, DcObjs.notes) { talkLawgof(it.npc) }
@@ -101,6 +104,22 @@ constructor(
         }
         for (part in DcComponents.parts) {
             onIfModalButton(part) { applySelected(part) }
+        }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_dwarfcannon.journal step) within a stage: the hammer
+     * (Lawgof hands one over), the tower top, the Lollk cave; the trip to the Black Guard camp
+     * isn't tracked. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        return when (player.questState(DWARF_CANNON)) {
+            STARTED -> if (DcObjs.hammer in player.inv) 3 else 2
+            SENT_TO_TOWER -> if (here.level == TOWER_TOP.level && here.chebyshevDistance(TOWER_TOP) <= 10) 6 else 5
+            REMAINS_GIVEN -> if (here.level == CAVE_INSIDE.level && here.chebyshevDistance(CAVE_INSIDE) <= 64) 9 else 8
+            SENT_TO_NULODION -> 13
+            else -> null
         }
     }
 

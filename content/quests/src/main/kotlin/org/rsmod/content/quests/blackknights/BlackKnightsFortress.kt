@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -27,6 +28,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -71,6 +73,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BLACK_KNIGHTS_FORTRESS) { journalStep(it) }
         // Sir Amik's Talk-to is shared (Recruitment Drive and Wanted! register with QuestTalk); this
         // is his default, and the quest's entry until it is done (every stage before is his).
         with(QuestTalk) {
@@ -94,6 +97,18 @@ constructor(
         onOpLocU(BkfLocs.hole, BkfObjs.cabbage) { cabbage(magic = false) }
         onOpLocU(BkfLocs.hole, BkfObjs.magic_cabbage) { cabbage(magic = true) }
     }
+
+    /**
+     * The journal snapshot (journals/quest_blackknightsfortress.journal step) within a stage: the
+     * route through the fortress isn't tracked, so each stage shows its first step. `null`: the
+     * pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(BLACK_KNIGHTS_FORTRESS)) {
+            1 -> 2
+            2 -> 8
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(BLACK_KNIGHTS_FORTRESS)

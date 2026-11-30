@@ -11,6 +11,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -21,7 +22,10 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -43,6 +47,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(SHEEP_SHEARER) { journalStep(it) }
         // Fred's own conversation is the QuestTalk default (Cold War asks him about penguins).
         with(QuestTalk) {
             default(
@@ -57,6 +62,26 @@ constructor(
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(SheepShearerNpcs.fred, SheepShearerObjs.ball_of_wool) {
             questTalk(it.npc, SheepShearerNpcs.fred)
+        }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_sheepshearer.journal step) while wool is owed (state 1 +
+     * balls delivered): enough balls carried to finish is the walk back to Fred, some balls the
+     * spinning, enough wool the trip to the castle, else shearing. `null`: not in progress.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(SHEEP_SHEARER)
+        if (state < 1 || state >= SHEEP_SHEARER.complete) return null
+        fun count(obj: ObjType): Int =
+            player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(obj) }?.count ?: 0 }
+        val owed = BALLS - (state - 1)
+        val balls = count(SheepShearerObjs.ball_of_wool)
+        return when {
+            balls >= owed -> 7
+            balls > 0 -> 6
+            balls + count(SheepShearerObjs.wool) >= owed -> 5
+            else -> 4
         }
     }
 

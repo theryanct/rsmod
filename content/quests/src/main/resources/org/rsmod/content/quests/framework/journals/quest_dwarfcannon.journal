@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Captain Lawgof</col> by the <col=800000>Coal truck mining site</col> west of <col=800000>Seers' Village</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<col=000080>Pick up the <col=800000>hammer</col> in the house to the east if you do not have one.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
 line	
 line	<col=000080>Fix the six bent railings of the west and south sides of the fence.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Fix the six bent railings of the west and south sides of the fence.</str>
 line	
 line	<col=000080>Talk to <col=800000>Captain Lawgof</col>.</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Talk to Captain Lawgof.</str>
 line	
 line	<col=000080>Go to the tower south of the gate.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go to the tower south of the gate.</str>
 line	
 line	<col=000080>Climb up two ladders and take the <col=800000>Dwarf remains</col>.</col>
-step	7	-	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Climb up two ladders and take the Dwarf remains.</str>
 line	
 line	<col=000080>Talk to Captain Lawgof.</col>
-step	8	-	Quick guide step 8
+step	8	5	Quick guide step 8
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Talk to Captain Lawgof.</str>
 line	
 line	<col=000080>Run south (or teleport to the Fishing Guild) and enter the cave at the south-east corner of the <col=800000>Fishing Guild</col>.</col>
-step	9	-	Quick guide step 9
+step	9	5	Quick guide step 9
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Run south (or teleport to the Fishing Guild) and enter the cave at the south-east corner of the Fishing Guild.</str>
 line	
 line	<col=000080>In the cave, go as far north-west as possible. In the north-westernmost room, search the <col=800000>northernmost crate</col> by the east wall to find <col=800000>Lollk</col>. You don't need to finish the conversation.</col>
-step	10	-	Quick guide step 10
+step	10	6	Quick guide step 10
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -118,7 +118,7 @@ line
 line	<str>In the cave, go as far north-west as possible. In the north-westernmost room, search the northernmost crate by the east wall to find Lollk. You don't need to finish the conversation.</str>
 line	
 line	<col=000080>Talk to Captain Lawgof.</col>
-step	11	-	Quick guide step 11
+step	11	7	Quick guide step 11
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to Captain Lawgof.</str>
 line	
 line	<col=000080>Use the toolkit you got from Captain Lawgof on the broken multicannon next to him. (In this order:)</col>
-step	12	-	Quick guide step 12
+step	12	8	Quick guide step 12
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Use the toolkit you got from Captain Lawgof on the broken multicannon next to him. (In this order:)</str>
 line	
 line	<col=000080>Talk to Captain Lawgof.</col>
-step	13	-	Quick guide step 13
+step	13	9	Quick guide step 13
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Talk to Captain Lawgof.</str>
 line	
 line	<col=000080>Go to the <col=800000>Dwarven Black Guard</col> camp north-east of <col=800000>Falador</col> / south of <col=800000>Ice Mountain</col> / west of Barbarian village.</col>
-step	14	-	Quick guide step 14
+step	14	9	Quick guide step 14
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Go to the Dwarven Black Guard camp north-east of Falador / south of Ice Mountain / west of Barbarian village.</str>
 line	
 line	<col=000080>In the outpost, talk to <col=800000>Nulodion</col>. He is in the house on the west side of the mining camp.</col>
-step	15	-	Quick guide step 15
+step	15	10	Quick guide step 15
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>

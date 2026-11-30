@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -33,6 +34,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -77,6 +79,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(PORCINE) { journalStep(it) }
         onLocOpLabel(locTypes, PoiLocs.noticeboard, "Check") { noticeBoard() }
         with(QuestTalk) {
             register(npcTypes, PoiNpcs.sarah, PORCINE, wants = { state in BOARD until COMPLETE }) { talkSarah(it) }
@@ -106,6 +109,21 @@ constructor(
         // Loc ops are keyed on the visible multiloc child.
         onLocOpLabel(locTypes, PoiLocs.dead_hog_withfoot, "Cut-foot") { cutFoot() }
     }
+
+    /**
+     * The journal snapshot (journals/quest_porcineofinterest.journal step) within a stage: SARAH is
+     * the trail (the strange hole reached; the crossroads can't be told apart), KILLED the foot.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(PORCINE)) {
+            SARAH -> {
+                val here = player.coords
+                if (here.level == HOLE_OUTSIDE.level && here.chebyshevDistance(HOLE_OUTSIDE) <= 5) 5 else 3
+            }
+            KILLED -> if (PoiObjs.foot in player.inv || player.vars[PoiVarBits.footcut] == 1) 10 else 9
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(PORCINE)
