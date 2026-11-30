@@ -151,6 +151,8 @@ jobs:
           python3 -I tools/quest-check/transcript_diff.py --out .data/integ/transcript.tsv > /dev/null || true
           python3 -I tools/quest-check/inline_rewards.py > .data/integ/inline-rewards.txt || true
           cp .data/quest-check/inline_rewards.tsv .data/integ/ 2>/dev/null || true
+          python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
+          cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
           python3 -I tools/ci/quest_dod.py
 
       - name: Upload integration report
