@@ -110,6 +110,16 @@ class SouthWestDiaryEasyTest {
         }
 
     @Test
+    fun GameTestState.`desert cactus fills a waterskin`() =
+        task(org.rsmod.content.skills.woodcutting.scripts.CactusCutting::class) {
+            setLevel("woodcutting", 99)
+            give("knife")
+            give("water_skin0")
+            locOpUntil("desert_cactus_full", "Cut", near = DESERT_CACTUS, obj = "water_skin1", count = 1, radius = 2)
+            expectOnlyBit(DiaryRegion.Desert, 10)
+        }
+
+    @Test
     fun GameTestState.`desert zahur cleans a herb`() = task(org.rsmod.content.skills.herblore.Zahur::class) {
         give("unidentified_guam")
         give("coins", 200)
@@ -286,6 +296,7 @@ class SouthWestDiaryEasyTest {
                 CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
             )
         val ZAHUR = CoordGrid(3425, 2908, 0)
+        val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
         val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
         val SHANTAY_GATE_NORTH = CoordGrid(3304, 3118, 0)
