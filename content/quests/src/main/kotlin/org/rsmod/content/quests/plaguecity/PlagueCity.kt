@@ -9,6 +9,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -97,6 +98,14 @@ constructor(
         QuestDigSpots.register { digMud() }
         onLocOpLabel(locTypes, PcLocs.hole, "Climb-down") { telejumpNear(SEWER_LANDING) }
         onLocOpLabel(locTypes, PcLocs.mud_pile, "Climb") { telejump(GARDEN) }
+        // Elena is only visible at home (elena2 multinpc on plaguecity_elena_at_home) once that bit
+        // is set: freeing her sets it, but a completion that skipped the step (::questcomplete) never
+        // did, so Biohazard couldn't start (Ryan: elenaquest 29, bit 0). Fix it up at login.
+        onPlayerLogin {
+            if (player.questState(PLAGUE_CITY) >= FREED && player.vars[PcVarBits.elena_home] == 0) {
+                VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
+            }
+        }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
         onLocOpLabel(locTypes, PcLocs.pipe, "Climb-up") { climbPipe() }
@@ -111,6 +120,8 @@ constructor(
 
         // West Ardougne
         onNpcOpLabel(npcTypes, PcNpcs.jethick, "Talk-to") { talkJethick(it) }
+        // Using Elena's picture on Jethick is the same as showing it in Talk-to (Ryan: NOTHING).
+        onOpNpcU(PcNpcs.jethick, PcObjs.picture) { talkJethick(it.npc) }
         onNpcOpLabel(npcTypes, PcNpcs.ted, "Talk-to") { talkTed(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(PcNpcs.ted, PcObjs.book) { talkTed(it.npc) }
@@ -210,6 +221,7 @@ constructor(
             FREED -> {
                 invAddOrDrop(objRepo, PcObjs.scroll)
                 statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
+                setVar(PcVarBits.elena_home, 1)
                 completeQuest(PLAGUE_CITY)
             }
         }
@@ -443,7 +455,12 @@ constructor(
                 setState(MILLI)
             }
             state >= MILLI -> runQuestSection(npc, dialogue, MILLI_AFTER_DOOR)
-            else -> startDialogue(npc) { chatNpc(sad, "...") }
+            else -> {
+                startDialogue(npc) { chatNpc(sad, "...") }
+                // Authored (not Wiki): she only talks once her parents have the book back (Ryan
+                // was told to talk to her at 11 and got nothing).
+                if (state == BOOK) mes("Perhaps you should give Jethick's book to Ted Rehnison first.")
+            }
         }
     }
 
