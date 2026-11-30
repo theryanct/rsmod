@@ -960,7 +960,8 @@ constructor(
         const val CAVE_OPEN = 15
         const val HELPING = 20
         const val DISGUISED = 25
-        const val FERRET = 30
+        // Quest Helper (QH sync; unstarted for Ryan): 30 Nickolaus in the camp, 35 Charlie again.
+        const val FERRET = 35
         const val COMPLETE = 40
 
         private const val CHAT_MET = 1

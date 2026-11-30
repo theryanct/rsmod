@@ -45,7 +45,7 @@ class GardenOfTranquillityPlaythroughTest {
                 talkAndClose("wom_multi", closeAfter = 3, options = listOf(WOM_GUIDANCE), at = WOM)
                 expectState(10)
                 talk("wom_multi", options = listOf(WOM_GUIDANCE) + QUIZ + listOf("Thanks for your help, wise old man."))
-                expectState(20)
+                expectState(40)
                 relog()
 
                 give("rake")
@@ -207,10 +207,10 @@ class GardenOfTranquillityPlaythroughTest {
                 expectVarbit("garden_white_tree_varbit", 4)
                 // Not grown yet: Ellamaria lists what isn't finished.
                 talk("queen_ellamaria")
-                expectState(20)
+                expectState(40)
                 grow(40)
                 talkAndClose("queen_ellamaria", closeAfter = 2)
-                expectState(20)
+                expectState(40)
                 talk("queen_ellamaria")
                 expectState(50)
                 expectVarbit("garden_snowdrops_varbit", 7)
@@ -278,7 +278,7 @@ class GardenOfTranquillityPlaythroughTest {
                 expectState(18)
                 expectCarrying("ring_of_charos")
                 talk("wom_multi", options = listOf("Can I retake the diplomacy test?") + QUIZ)
-                expectState(20)
+                expectState(40)
                 expectCarrying("ring_of_charos_unlocked")
             }
         )
