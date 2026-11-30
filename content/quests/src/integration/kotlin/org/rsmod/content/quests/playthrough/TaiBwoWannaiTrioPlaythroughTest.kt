@@ -59,7 +59,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 talk("tbwt_tiadeche_multinpc_shore", at = TIADECHE, options = listOf("Is there anything I can do to help?"))
                 useOnHeld("tbwt_karambwan_vessel", "tbwt_raw_karambwanji")
                 expectCarrying("tbwt_karambwan_vessel_loaded_with_karambwanji")
-                useOnNpc("tbwt_karambwan_vessel_loaded_with_karambwanji", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)
+                useOnNpc("tbwt_karambwan_vessel_loaded_with_karambwanji", "tbwt_tiadeche_multinpc_shore", options = listOf("Yes"), at = TIADECHE)
                 expectCarrying("tbwt_raw_karambwan")
                 // Quick guide 4: the karambwan cooked poorly (given), ground into paste, on a spear.
                 give("tbwt_poorly_cooked_karambwan")

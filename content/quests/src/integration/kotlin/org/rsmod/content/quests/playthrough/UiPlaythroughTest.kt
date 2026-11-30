@@ -109,7 +109,7 @@ class UiPlaythroughTest {
                 talk("rd_observer_room_3", at = coords("0_38_77_25_38"))
                 expectState(RecruitmentDrive.STARTED)
                 // Sir Leye beaten without a blade (no weapon), then Sir Kuam's door: Lady Table.
-                npcKilled("rd_combat_npc_room_3", at = LEYE)
+                npcKilled("rd_combat_npc_room_3", at = LEYE, scripted = true)
                 locOp("rd_room3_exitdoor", "Open", near = KUAM_ARRIVAL, radius = 16, expectDialogue = true)
                 expectState(RecruitmentDrive.STARTED)
                 // Lady Table: statue layout 1 hides rd_statue_multi_6 (rd_2b); after the wait all
