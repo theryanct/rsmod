@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	2	Quick guide step 1
+step	1	3	Quick guide step 1
 line	<col=000080>Speak to <col=800000>Cassius</col> by the Lumbridge pond, south of the windmill.</col>
-step	2	2	Quick guide step 2
+step	2	3	Quick guide step 2
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<col=000080>Speak to <col=800000>Gillie Groats</col> in the Lumbridge cow field, just north of the entrance.</col>
-step	3	2	Quick guide step 3
+step	3	3	Quick guide step 3
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
 line	
 line	<col=000080>Speak to <col=800000>Seth Groats</col> in the farmhouse by the chicken coop, north-west of the cow field.</col>
-step	4	2	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Speak to Seth Groats in the farmhouse by the chicken coop, north-west of the cow field.</str>
 line	
 line	<col=000080>Search the <col=800000>shelves</col> on the southern wall for <col=800000>The groats principles</col>.</col>
-step	5	2	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Return the book to Cassius to receive a milk sample.</str>
 line	
 line	<col=000080>Drink the milk sample in front of Cassius, then speak to him again to receive another sample for <col=800000>Duke Horacio</col>.</col>
-step	7	8	Quick guide step 7
+step	7	10	Quick guide step 7
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Drink the milk sample in front of Cassius, then speak to him again to receive another sample for Duke Horacio.</str>
 line	
 line	<col=000080>Speak to Duke Horacio upstairs in <col=800000>Lumbridge Castle</col> about the permit.</col>
-step	8	10	Quick guide step 8
+step	8	12	Quick guide step 8
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Speak to Duke Horacio upstairs in Lumbridge Castle about the permit.</str>
 line	
 line	<col=000080>Return to Gillie Groats and drink the milk sample when prompted.</col>
-step	9	13	Quick guide step 9
+step	9	18	Quick guide step 9
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Return to Gillie Groats and drink the milk sample when prompted.</str>
 line	
 line	<col=000080>Open the gate directly north-east of Gillie and defeat the <col=800000>bull</col>.</col>
-step	10	14	Quick guide step 10
+step	10	20	Quick guide step 10
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Open the gate directly north-east of Gillie and defeat the bull.</str>
 line	
 line	<col=000080>Speak to Gillie Groats about the bull.</col>
-step	11	16	Quick guide step 11
+step	11	21	Quick guide step 11
 line	<str>Speak to Cassius by the Lumbridge pond, south of the windmill.</str>
 line	
 line	<str>Speak to Gillie Groats in the Lumbridge cow field, just north of the entrance.</str>

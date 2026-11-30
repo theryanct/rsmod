@@ -849,19 +849,20 @@ constructor(
     }
 
     companion object {
+        /* Real OSRS values (RuneLite Quest Helper); 4 and 13 are never written. */
         const val STARTED = 1
         private const val HYPNOTISED = 2
         private const val FLASHBACK1 = 3
-        private const val REMEMBERED = 4
-        private const val TOKEN = 5
-        private const val RETURN_JAR = 6
-        private const val IN_PYRAMID = 7
-        private const val FLASHBACK2 = 8
-        private const val GUARDIAN_DEAD = 9
-        private const val JAR_TAKEN = 10
-        private const val PUT_BACK = 11
-        private const val JAR_RETURNED = 12
-        private const val PREPARATIONS = 13
+        private const val REMEMBERED = 5
+        private const val TOKEN = 6
+        private const val RETURN_JAR = 7
+        private const val IN_PYRAMID = 8
+        private const val FLASHBACK2 = 9
+        private const val GUARDIAN_DEAD = 10
+        private const val JAR_TAKEN = 11
+        private const val PUT_BACK = 12
+        private const val JAR_RETURNED = 14
+        private const val PREPARATIONS = 15
         private const val CEREMONY = 16
         private const val FLASHBACK3 = 17
         private const val SYMBOL_HIDDEN = 18

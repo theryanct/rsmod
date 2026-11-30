@@ -104,6 +104,18 @@ public enum class Feature(
         defaultOn = true,
         slot = 14,
         declaredCategory = FeatureCategory.Skilling,
+    ),
+    /**
+     * Ryan (QoL, 2026-11-29): High/Low Alchemy casts on the whole stack and Superheat Item smelts
+     * every ore set in one go (as many as the runes allow; xp, coins and bars for every cast). Off
+     * = one cast, as in OSRS.
+     */
+    BulkItemSpells(
+        "bulkspells",
+        "Bulk item spells",
+        defaultOn = true,
+        slot = 15,
+        declaredCategory = FeatureCategory.Skilling,
     );
 
     /**

@@ -48,12 +48,13 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The Ides of Milk (OSRS Wiki). Quest varbit `cowquest` (bits 0-6 of `cowquest_main`), end state
- * 22; no cache multis key on it, so the stages are ours:
- * - 2 Cassius (by the Lumbridge pond) wants the Groats' secrets: Gillie (`cowquest_gillie_
- *   information`) and Seth (`cowquest_seth_information`), whose book sits on his shelf. 6 the book
- *   to Cassius: a milk sample; 8 drunk (1 damage); a second sample for the Duke. 10 the Duke sends
- *   you to Gillie; 12 the second sample drunk beside her: an aggressive bull is penned in the field.
- * - 14 Brutus the bull beaten; 16 Gillie hears he was Cassius' partner; 22 Cassius confronted:
+ * 22; the stages are the real OSRS values (RuneLite Quest Helper):
+ * - 3 Cassius (by the Lumbridge pond) wants the Groats' secrets: Gillie (`cowquest_gillie_
+ *   information`) and Seth (`cowquest_seth_information`); 4 both told, Seth's book sits on his
+ *   shelf. 6 the book to Cassius: a milk sample; 8 drunk (1 damage); 10 a second sample for the
+ *   Duke. 12 the Duke sends you to Gillie; 14 drink the second sample beside her; 16 talk to her:
+ *   18 an aggressive bull is penned in the field.
+ * - 20 Brutus the bull beaten; 21 Gillie hears he was Cassius' partner; 22 Cassius confronted:
  *   1 QP. Afterwards Gillie gives a cowbell amulet and a lamp (1,000 XP; `cowquest_reward`).
  *
  * Simplified: the bull is released from Gillie's dialogue (the pen gate and the instance aren't in
@@ -97,11 +98,11 @@ constructor(
     }
 
     /**
-     * Journal: STARTED covers Gillie (step 3), Seth (4) and the book (5), told apart by the two
+     * Journal: STARTED and SETH_TOLD cover Gillie (step 3), Seth (4) and the book (5), told apart by the two
      * information varbits and the book; a Seth-first order stays on step 2. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(IDES_OF_MILK) != STARTED) return null
+        if (player.questState(IDES_OF_MILK) !in STARTED..SETH_TOLD) return null
         val gillie = player.vars[IomVarBits.gillie_info] != 0
         val seth = player.vars[IomVarBits.seth_info] != 0
         return when {
@@ -148,7 +149,8 @@ constructor(
                 runQuestSection(npc, dialogue, "Starting off", hooks)
                 if (start) setState(STARTED)
             }
-            STARTED ->
+            STARTED,
+            SETH_TOLD ->
                 if (flag(IomVarBits.gillie_info) && flag(IomVarBits.seth_info)) {
                     val has = carries(IomObjs.book)
                     val nodes = returning(has)
@@ -167,6 +169,14 @@ constructor(
                     mes("Cassius glares as he hands you another sample of milk.")
                 }
                 runQuestSection(npc, dialogue, "Talking to Cassius before sampling the milk")
+            }
+            // Wiki quick guide 6: after the first sample, talk to him again for the second.
+            DRUNK -> {
+                runQuestSection(npc, dialogue, "Talking to Cassius again", sampleHooks())
+                if (!inv.isFull()) {
+                    give(IomObjs.sample_2)
+                    setState(SAMPLED)
+                }
             }
             SAMPLED,
             DUKE_ASKED ->
@@ -227,7 +237,10 @@ constructor(
                             mapOf("Can you share what makes your cows so productive?" to { asked = true }),
                     )
                 runQuestSection(npc, dialogue, "Talking to Gillie", hooks)
-                if (asked) setFlag(IomVarBits.gillie_info)
+                if (asked) {
+                    setFlag(IomVarBits.gillie_info)
+                    if (seth) setState(SETH_TOLD)
+                }
             }
             state == DUKE_ASKED -> {
                 val nodes = dialogue.section("Talking to Gillie (2)")
@@ -242,7 +255,7 @@ constructor(
                 if (has) setState(GILLIE_ASKED)
             }
             state == GILLIE_ASKED -> runQuestSection(npc, dialogue, "Talking to Gillie again")
-            state == BULL_TASK -> releaseBull(npc)
+            state == BULL_TALK || state == BULL_TASK -> releaseBull(npc)
             state == BULL_KILLED -> {
                 runQuestSection(npc, dialogue, "Talking to Gillie (3)")
                 setState(GILLIE_TOLD)
@@ -265,7 +278,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.releaseBull(npc: Npc) {
-        runQuestSection(npc, dialogue, "Talking to Gillie again (2)")
+        if (state == BULL_TALK) {
+            runQuestSection(npc, dialogue, "Talking to Gillie again (2)")
+            setState(BULL_TASK)
+        }
         var release = false
         val hooks =
             SimpleQuestHooks(options = mapOf("Yes." to { release = true }, "Yes, and don't ask again." to { release = true }))
@@ -323,6 +339,7 @@ constructor(
                 )
             runQuestSection(npc, dialogue, "Talking to Seth", hooks)
             setFlag(IomVarBits.seth_info)
+            if (flag(IomVarBits.gillie_info)) setState(SETH_TOLD)
             return
         }
         val has = carries(IomObjs.book)
@@ -336,7 +353,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchShelf() {
-        val wants = state == STARTED && flag(IomVarBits.seth_info) && !carries(IomObjs.book)
+        val wants = state in STARTED..SETH_TOLD && flag(IomVarBits.seth_info) && !carries(IomObjs.book)
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -360,6 +377,8 @@ constructor(
     private suspend fun ProtectedAccess.drinkFirst() {
         if (state != BOOK_GIVEN) return
         invDel(inv, IomObjs.sample_1)
+        // Drunk (8); Cassius' lines in this chat are the talk that hands over the second sample (10).
+        setState(DRUNK)
         runQuestSection(null, dialogue, "After sampling the milk", SimpleQuestHooks(), speakers)
         player.queueHit(delay = 0, type = HitType.Typeless, damage = 1)
         give(IomObjs.sample_2)
@@ -381,7 +400,7 @@ constructor(
         }
         invDel(inv, IomObjs.sample_2)
         // The sample is drunk: a closed chat still sets the bull task.
-        commitOnClose({ setState(BULL_TASK) }) {
+        commitOnClose({ setState(BULL_TALK) }) {
             runQuestSection(null, dialogue, "Drinking the second sample", SimpleQuestHooks(), speakers)
         }
     }
@@ -396,14 +415,23 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 2
+        /* Real OSRS `cowquest` values (RuneLite Quest Helper); 5 is never written. */
+        const val STARTED = 3
+        /** Both Gillie and Seth told: the book on Seth's shelf. */
+        const val SETH_TOLD = 4
         const val BOOK_GIVEN = 6
-        const val SAMPLED = 8
-        const val DUKE_ASKED = 10
-        const val GILLIE_ASKED = 12
-        const val BULL_TASK = 13
-        const val BULL_KILLED = 14
-        const val GILLIE_TOLD = 16
+        /** The first sample drunk: Cassius hands over the second. */
+        const val DRUNK = 8
+        /** The second sample carried: the Duke. */
+        const val SAMPLED = 10
+        const val DUKE_ASKED = 12
+        const val GILLIE_ASKED = 14
+        /** The second sample drunk beside Gillie: talk to her. */
+        const val BULL_TALK = 16
+        /** Gillie told: the pen and Brutus. */
+        const val BULL_TASK = 18
+        const val BULL_KILLED = 20
+        const val GILLIE_TOLD = 21
         const val COMPLETE = 22
 
         private const val RECOMMENDED_COMBAT = 15
