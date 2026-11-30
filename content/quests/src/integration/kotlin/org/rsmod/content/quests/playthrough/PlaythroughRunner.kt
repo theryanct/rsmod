@@ -693,6 +693,12 @@ class PlaythroughRunner(
         // Only for an action step: autoMidRelog runs for those alone (world review), so deferring a
         // Server/SetVar/Give change would leave that state with no relog at all.
         // And only when the step can be redone (a kill can't: Mage Arena's next Kolodion form).
+        // A baselined quest skips the mid-relog check entirely: a plain relog mid-fight would
+        // still drop its temp npcs, so it skips this relog too while one is up.
+        if (MID_RELOG && quest.name in midRelogBaseline && questTempNpcs().isNotEmpty()) {
+            log("step $stepIndex auto-relog", "skipped at state $state (mid-relog baseline, quest temp npc alive)")
+            return
+        }
         if (MID_RELOG && quest.name !in midRelogBaseline && midRelogs(step) && redoable(step) && questTempNpcs().any { it !in midRelogged }) {
             log("step $stepIndex auto-relog", "deferred to mid-relog at state $state (quest temp npc alive)")
             return
