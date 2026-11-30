@@ -85,7 +85,7 @@ class FightArenaPlaythroughTest {
                 // despawned him: the door brings him back) and has you taken to the cells.
                 locOp("fightarena_door2", "Open", near = ARENA_DOOR)
                 expectState(FightArena.OGRE_DOWN)
-                talk("shadow_maj_khazard", at = KHAZARD)
+                talk("shadow_maj_khazard", at = KHAZARD, scripted = true)
                 expectState(FightArena.JAILED)
                 // In the cell: Hengrad starts the next fight.
                 talk("hengrad", at = HENGRAD)
