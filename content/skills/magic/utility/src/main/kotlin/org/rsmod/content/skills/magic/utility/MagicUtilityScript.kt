@@ -6,6 +6,7 @@ import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
@@ -13,7 +14,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
-import org.rsmod.api.config.Constants
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
@@ -42,6 +44,7 @@ import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -318,7 +321,12 @@ constructor(
         val type = objTypes.uncert(objTypes[target])
         val coins = pay?.count ?: if (high) type.cost * 3 / 5 else type.cost * 2 / 5 // Authored (pay)
         val spellObj = if (high) MagicUtilitySpells.high_alchemy else MagicUtilitySpells.low_alchemy
+        // Ryan's "Bulk item spells" (::features, default on): the whole stack, one confirm. // authored
+        val bulk = pay == null && player.isFeatureOn(Feature.BulkItemSpells)
+        val wanted = if (bulk) bulkAlchCount(objTypes[target], coins) else 1
+        if (wanted > 1 && !confirmBulkAlch(type, wanted, coins)) return
         val spell = (if (pay?.free == true) freeCast(spellObj) else cast(spellObj)) ?: return // Authored
+        val casts = 1 + extraCasts(spell, wanted - 1)
         backToSpellbook()
         if (high) {
             anim(MagicUtilitySeqs.high_alchemy)
@@ -329,13 +337,51 @@ constructor(
             spotanim(MagicUtilitySpots.low_alchemy, height = 92)
             soundSynth(MagicUtilitySynths.low_alchemy)
         }
-        invDel(inv, objTypes[target], 1, slot = slot)
+        if (casts == 1) invDel(inv, objTypes[target], 1, slot = slot) else invDel(inv, objTypes[target], casts)
         if (coins > 0) {
-            invAdd(inv, pay?.coins ?: MagicUtilityObjs.coins, coins) // Authored (pay)
+            invAdd(inv, pay?.coins ?: MagicUtilityObjs.coins, coins * casts) // Authored (pay)
         }
-        magicXp(spell)
+        repeat(casts) { magicXp(spell) }
         // Authored: a hooked item (the Alchemists' Playground) gives Low the High cooldown (Wiki).
         delay(if (high || pay != null) 5 else 3)
+    }
+
+    /** Up to [more] further casts of [spell] after the first, while the runes last; returns how many. */
+    private fun ProtectedAccess.extraCasts(spell: MagicSpell, more: Int): Int {
+        var done = 0
+        // Silent check: running out part-way just ends the bulk cast (InfiniteRunes respected).
+        while (done < more && (player.isFeatureOn(Feature.InfiniteRunes) || runes.validateSpell(player, spell).none { it.isInvalid })) {
+            if (runes.delReqs(player, spell) is CastResult.Failure) break
+            done++
+        }
+        return done
+    }
+
+    /** The stack (or every copy) of [obj], capped so the coins still fit one stack. */
+    private fun ProtectedAccess.bulkAlchCount(obj: ObjType, coinsEach: Int): Int {
+        val count = invTotal(inv, obj)
+        if (coinsEach <= 0) return count
+        val room = (Int.MAX_VALUE.toLong() - invTotal(inv, MagicUtilityObjs.coins)) / coinsEach
+        return count.toLong().coerceAtMost(room).toInt().coerceAtLeast(1)
+    }
+
+    /**
+     * The client's alchemy warning (Settings: `alchemy_warning_forinventory_disabled` off and the
+     * item worth at least `alch_warning_value`): one Yes/No for the whole bulk cast, with the count
+     * and total. // authored
+     */
+    private suspend fun ProtectedAccess.confirmBulkAlch(type: UnpackedObjType, count: Int, coinsEach: Int): Boolean {
+        if (vars[MagicUtilityVarbits.alch_warning_off] != 0) return true
+        // An unset threshold is the client's default (30,000 coins).
+        val threshold = vars[MagicUtilityVarps.alch_warning_value].takeIf { it > 0 } ?: DEFAULT_ALCH_WARNING
+        if (type.cost < threshold) return true
+        var yes = false
+        val total = coinsEach.toLong() * count
+        startDialogue {
+            mesbox("Cast the spell on all $count ${type.name}? You'll get ${"%,d".format(total)} coins.")
+            yes = choice2("Yes.", true, "No.", false)
+        }
+        return yes
     }
 
     // Authored: a cast that uses no runes (AlchemyHooks free conversions); still level-checked.
@@ -364,17 +410,23 @@ constructor(
             mes("You haven't got enough ore to make that bar.")
             return
         }
+        // Ryan's "Bulk item spells": every full ore set at once (as many as the runes allow). // authored
+        val sets =
+            if (player.isFeatureOn(Feature.BulkItemSpells)) bar.ores().minOf { (ore, count) -> invTotal(inv, ore) / count } else 1
         val spell = cast(MagicUtilitySpells.superheat) ?: return
+        val casts = 1 + extraCasts(spell, sets - 1)
         backToSpellbook()
         anim(MagicUtilitySeqs.superheat)
         spotanim(MagicUtilitySpots.superheat, height = 92)
         soundSynth(MagicUtilitySynths.superheat)
         for ((ore, count) in bar.ores()) {
-            invDel(inv, ore, count)
+            invDel(inv, ore, count * casts)
         }
-        invAdd(inv, bar.bar())
-        statAdvance(stats.smithing, bar.smithingXp * xpMods.get(player, stats.smithing))
-        magicXp(spell)
+        invAdd(inv, bar.bar(), casts)
+        repeat(casts) {
+            statAdvance(stats.smithing, bar.smithingXp * xpMods.get(player, stats.smithing))
+            magicXp(spell)
+        }
         delay(3)
     }
 
@@ -554,3 +606,6 @@ constructor(
         }
     }
 }
+
+/** The client's default alchemy warning value (Settings). */
+private const val DEFAULT_ALCH_WARNING = 30_000
