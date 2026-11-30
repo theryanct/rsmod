@@ -11,18 +11,24 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldLabel
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpWorn2
 import org.rsmod.api.script.onOpWorn3
 import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onOpWorn5
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.synth.SynthReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -36,7 +42,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Explorer's ring 1 (OSRS Wiki): "Energy" restores 50% run energy twice a day; "Check" shows the
  * day's restores and alchemy casts left. Daily uses are the cache's server varbits
  * (`lumbridge_energy_restore`, `lumbridge_free_alchs`), reset when `daily_reset_lastcheckday`
- * isn't today (00:00 UTC, as OSRS). Not yet built: the ring's free Low Alchemy (backlog).
+ * isn't today (00:00 UTC, as OSRS). Free Low Alchemy, 30 a day, no Magic xp (Wiki), needs Magic 21:
+ * use an item on the ring (the Wiki's "alchemise items by using it on the Explorer's ring"); the
+ * "Alchemy" op says so (simplified: the OSRS op selects the spell's item cursor client-side).
  */
 class LumbridgeEasyScript
 @Inject
@@ -49,6 +57,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         bindRing("Check", worn = null) { checkRing() }
         bindRing("Energy", worn = "Energy") { restoreEnergy() }
         bindRing("Alchemy", worn = "Alchemy") { alchemy() }
+        onOpHeldU(LumbObjs.explorers_ring_1) { ringAlch(it.second, it.secondSlot) }
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -120,13 +129,44 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
     }
 
     private fun ProtectedAccess.alchemy() {
-        // Backlog (P2b follow-up): the ring's 30 free Low Alchemy casts a day.
-        mes("The ring's alchemy isn't working yet.") // Authored (not built yet)
+        dailyReset()
+        val left = ALCHS_PER_DAY - vars[LumbVarBits.alchs_used]
+        mes("Use an item on your Explorer's ring to alchemise it. You have $left casts left today.") // Authored
+    }
+
+    private suspend fun ProtectedAccess.ringAlch(target: UnpackedObjType, slot: Int) {
+        dailyReset()
+        if (player.magicLvl < LOW_ALCH_LEVEL) {
+            mes("You need a Magic level of $LOW_ALCH_LEVEL to cast Low Level Alchemy.") // Authored
+            return
+        }
+        val used = vars[LumbVarBits.alchs_used]
+        if (used >= ALCHS_PER_DAY) {
+            mes("Your Explorer's ring has no alchemy casts left today.") // Authored
+            return
+        }
+        if (target.id == LumbObjs.coins.id) {
+            mes("Coins are already made of gold.")
+            return
+        }
+        if (target.id == LumbObjs.explorers_ring_1.id) return
+        val coins = objTypes.uncert(target).cost * 2 / 5
+        val obj = inv[slot] ?: return
+        if (obj.id != target.id) return
+        anim(RingSeqs.low_alchemy)
+        spotanim(RingSpots.low_alchemy, height = 92)
+        soundSynth(RingSynths.low_alchemy)
+        invDel(inv, objTypes[obj], 1, slot = slot)
+        if (coins > 0) invAdd(inv, LumbObjs.coins, coins)
+        vars[LumbVarBits.alchs_used] = used + 1
+        delay(LOW_ALCH_DELAY)
     }
 
     private companion object {
         const val ENERGY_PER_DAY = 2
         const val ALCHS_PER_DAY = 30
+        const val LOW_ALCH_LEVEL = 21
+        const val LOW_ALCH_DELAY = 3
         /** daily_reset_lastcheckday is 13 bits wide. */
         const val DAY_WRAP = 8192L
         val WEAR_OPS = listOf(params.wear_op1, params.wear_op2, params.wear_op3, params.wear_op4)
@@ -149,10 +189,23 @@ internal object LumbNpcs : NpcReferences() {
 
 internal object LumbObjs : ObjReferences() {
     val explorers_ring_1 = find("lumbridge_ring_easy")
+    val coins = find("coins")
 }
 
 internal object LumbVarBits : VarBitReferences() {
     val last_check_day = find("daily_reset_lastcheckday")
     val energy_used = find("lumbridge_energy_restore")
     val alchs_used = find("lumbridge_free_alchs")
+}
+
+internal object RingSeqs : SeqReferences() {
+    val low_alchemy = find("human_castlowlvlalchemy")
+}
+
+internal object RingSpots : SpotanimReferences() {
+    val low_alchemy = find("lowlvlalchemy_casting")
+}
+
+internal object RingSynths : SynthReferences() {
+    val low_alchemy = find("low_alchemy")
 }

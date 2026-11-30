@@ -11,7 +11,9 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.ArdougneCloakScript
 import org.rsmod.content.other.diaries.ArdougneEasyScript
+import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.magearena.WildernessAccess
@@ -82,7 +84,35 @@ class ArdougneDiaryEasyTest {
             }
         )
 
+    @Test
+    fun GameTestState.`ardougne cloak 1 teleports to the monastery, unlimited`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, ArdougneCloakScript::class) {
+                give("ardy_cape_easy")
+                repeat(2) {
+                    standAt(LEVER, teleport = true)
+                    heldOp("ardy_cape_easy", "Monastery Teleport")
+                    idle(6)
+                    expectNear(MONASTERY, radius = 3)
+                }
+                expectCarrying("ardy_cape_easy")
+            }
+        )
+
+    @Test
+    fun GameTestState.`the diary easy lamp needs a skill of 30`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, XpLampScript::class) {
+                setLevel("fishing", 29)
+                give("diary_easy_lamp")
+                heldOp("diary_easy_lamp", "Rub", settle = false)
+                pauseButton("xpreward:universe", 14)
+                expectCarrying("diary_easy_lamp")
+            }
+        )
+
     private companion object {
+        val MONASTERY = CoordGrid(2606, 3221, 0)
         val LEVER = CoordGrid(2561, 3311, 0)
     }
 }

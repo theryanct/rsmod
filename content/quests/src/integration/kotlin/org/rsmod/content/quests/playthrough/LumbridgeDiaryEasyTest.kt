@@ -8,10 +8,13 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.constants
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.stat.fishingLvl
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.areas.city.lumbridge.npcs.Hans
 import org.rsmod.content.areas.city.lumbridge.npcs.HatiusCosaintus
 import org.rsmod.content.other.diaries.LumbridgeEasyScript
+import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.onesmallfavour.OsfWorld
@@ -191,7 +194,32 @@ class LumbridgeDiaryEasyTest {
         expectHeard("0 run energy restores")
     }
 
+    @Test
+    fun GameTestState.`explorer's ring 1 low alchemises an item for free, without xp`() = task {
+        setLevel("magic", 21)
+        give("lumbridge_ring_easy")
+        give("iron_dagger")
+        useOnHeld("iron_dagger", "lumbridge_ring_easy")
+        expectNotCarrying("iron_dagger")
+        expectCarrying("coins")
+        expectVarbit("lumbridge_free_alchs", 1)
+        server("no magic xp from the ring") { assertEquals(21, it.magicLvl) }
+    }
+
+    @Test
+    fun GameTestState.`the diary easy lamp gives 2,500 xp to a skill of 30 or more`() = task(XpLampScript::class) {
+        setLevel("fishing", 30)
+        give("diary_easy_lamp")
+        heldOp("diary_easy_lamp", "Rub", settle = false)
+        pauseButton("xpreward:universe", FISHING_SUB)
+        expectNotCarrying("diary_easy_lamp")
+        // 13,363 (level 30) + 2,500 = 15,863: level 31 (14,833-16,455).
+        server("fishing 31") { assertEquals(31, it.fishingLvl) }
+    }
+
     private companion object {
+        /** xpreward:universe sub = skill key - 1 (Fishing = 14), see XpLampPlaythroughTest. */
+        const val FISHING_SUB = 14
         val CAVE_BUG = CoordGrid(3149, 9578, 0)
         val SEDRIDOR = CoordGrid(3103, 9571, 0)
         val WATER_ALTAR = CoordGrid(2726, 4832, 0)
