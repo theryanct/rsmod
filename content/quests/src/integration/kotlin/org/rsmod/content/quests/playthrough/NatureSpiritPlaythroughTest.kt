@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.naturespirit.NatureSpirit
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.map.CoordGrid
 
 /**
@@ -34,12 +36,18 @@ class NatureSpiritPlaythroughTest {
             playthrough(NATURE_SPIRIT, NatureSpirit::class) {
                 give("amulet_of_ghostspeak")
                 wear("amulet_of_ghostspeak")
-                // Quick guide 1: Drezel and his pies.
-                // TODO: needs Priest in Peril and The Restless Ghost complete (both varp quests;
-                // the DSL has no setVarp), so Drezel can't be talked to here.
-                forceState(NatureSpirit.STARTED)
-                give("meat_pie", 3)
-                give("apple_pie", 3)
+                // Quick guide 1: Drezel and his pies. Requirements (other quests, prereqs only):
+                // Priest in Peril and The Restless Ghost.
+                completeOtherQuest(PRIEST_IN_PERIL)
+                completeOtherQuest(RESTLESS_GHOST)
+                talk(
+                    "priestperiltrappedmonk2",
+                    at = DREZEL,
+                    options = listOf("Well, what is it, I may be able to help?", "Yes.", "I'd better get going."),
+                )
+                expectState(NatureSpirit.STARTED)
+                expectCarrying("meat_pie", 3)
+                expectCarrying("apple_pie", 3)
                 // Quick guide 2: through Mort Myre to the grotto. TODO: the gate menu depends on
                 // the side the runner stands on, and the bridge jump slips 1 in 4; not driven.
                 // Quick guide 3: the grotto, and Filliman appears.
@@ -72,8 +80,9 @@ class NatureSpiritPlaythroughTest {
                 )
                 expectState(NatureSpirit.HELP)
                 expectCarrying("bloom_spell")
-                // Quick guide 7: Drezel's blessing. TODO: same prerequisite gap as step 1.
-                forceState(NatureSpirit.BLESSED)
+                // Quick guide 7: Drezel's blessing.
+                talk("priestperiltrappedmonk2", at = DREZEL)
+                expectState(NatureSpirit.BLESSED)
                 // Quick guide 8-9: Bloom by a rotting log, pick a fungus. TODO: no step stands
                 // the player next to a swamp log (the test world has no map locs for Bloom).
                 give("mortmyremushroom")
@@ -132,6 +141,8 @@ class NatureSpiritPlaythroughTest {
 
     private companion object {
         val SPIRIT = coords("0_53_152_49_10")
+        /** Drezel in the Paterdomus mausoleum after Priest in Peril (npcs.toml). */
+        val DREZEL = coords("0_53_154_48_39")
         val GHAST = coords("0_54_53_1_19")
         /** NatureSpirit.FILLIMAN_SPOT: east of the orange (faith) stone at (3440, 3335). */
         val FILLIMAN = CoordGrid(3441, 3335, 0)
