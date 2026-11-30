@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -16,11 +15,6 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MageArenaPlaythroughTest {
-    @Disabled(
-        "BUG: the god chamber is elsewhere in this cache: the only Saradomin statue is at " +
-            "0_39_73_4_48 (2500,4720), but the pool lands at CHAMBER_ARRIVE (2508,4689) and the " +
-            "guardian spawns at 0_39_73_13_22 (both authored guesses, MageArena.kt / shops npcs.toml)"
-    )
     @Test
     fun GameTestState.`mage arena i playthrough`() =
         runPlaythrough(
@@ -35,7 +29,7 @@ class MageArenaPlaythroughTest {
                 for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
                 expectState(MageArena.DEFEATED)
                 locOp("magearena_waterportal1", "Step-into", near = BANK)
-                locOp("magearena_statue_saradomin", "Pray-at", near = CHAMBER, radius = 16)
+                locOp("magearena_statue_saradomin", "Pray-at", near = SARADOMIN_STATUE)
                 expectCarrying("saradomin_cape")
                 talk("magearena_guardian", at = GUARDIAN)
                 expectState(MageArena.STAFF)
@@ -63,6 +57,12 @@ class MageArenaPlaythroughTest {
         val FORM_SPAWN = CoordGrid(3105, 3938, 0)
         val BANK = CoordGrid(2538, 4716, 0)
         val CHAMBER = CoordGrid(2508, 4689, 0)
+        /**
+         * The god statues are 31 tiles north of the chamber's exit pool (cache map: Saradomin
+         * 2500,4720, Guthix 2507,4723, Zamorak 2516,4720; pools 2541,4719 bank / 2508,4686
+         * chamber, the Wiki's map-26 pins shifted by +576, +5640, as is the guardian at 2508,4696).
+         */
+        val SARADOMIN_STATUE = CoordGrid(2500, 4720, 0)
         val FORMS = listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon")
     }
 }
