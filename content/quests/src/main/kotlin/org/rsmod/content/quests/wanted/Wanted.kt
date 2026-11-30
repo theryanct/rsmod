@@ -301,7 +301,9 @@ constructor(
 
     // Tiffy starts the quest; before that Amik has nothing for it (SharedNpcTalk "over" at 0).
     private fun ProtectedAccess.wantsAmik(): Boolean =
-        stage >= STARTED && !player.isQuestComplete(WANTED)
+        stage >= STARTED &&
+            player.isQuestComplete(RECRUITMENT_DRIVE) &&
+            !player.isQuestComplete(WANTED)
 
     private suspend fun ProtectedAccess.talkAmik(npc: Npc) {
         when (stage) {
@@ -404,8 +406,10 @@ constructor(
     /* The Mage of Zamorak (Varrock chapel) */
 
     private suspend fun ProtectedAccess.talkMage(npc: Npc) {
-        when (vars[WantedVarbits.mage_hint]) {
-            0 -> {
+        // Before Lord Daquarius' lead the mage repeats his Wiki conversation (was an authored
+        // Savant line after the first talk: SharedNpcTalk found no dialogue at stage 8).
+        when {
+            vars[WantedVarbits.mage_hint] == 0 || vars[WantedVarbits.daq_hint] == 0 -> {
                 val hooks =
                     WantedHooks(options = mapOf("Solus Dellagar." to { vars[WantedVarbits.mage_hint] = 1 }))
                 section(npc, "Zamorakian Mage", hooks)

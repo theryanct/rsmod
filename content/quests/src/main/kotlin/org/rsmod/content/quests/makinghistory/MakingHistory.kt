@@ -164,7 +164,7 @@ constructor(
                     if (handed && !carries(MhObjs.letter1)) give(MhObjs.letter1)
                 }
             KING_LETTER -> finishWithJorral(npc)
-            else -> section(npc, "After Making History")
+            else -> section(npc, "After completing Making History")
         }
     }
 
