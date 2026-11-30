@@ -3,6 +3,8 @@ package org.rsmod.content.quests.onesmallfavour
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -79,6 +81,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(OneSmallFavour::class.java, "one_small_favour") }
 
@@ -159,6 +162,8 @@ constructor(
         // Simplified: the lock always gives (Wiki: a thieving roll, better with a lockpick).
         mes("You climb down through the trapdoor.")
         telejump(collision.nearestWalkable(HAM_INSIDE, 3))
+        // Lumbridge & Draynor Easy: "Enter the H.A.M. Hideout."
+        diaries.complete(player, DiaryTask.LumbHam)
     }
 
     /* Goblin Cave */

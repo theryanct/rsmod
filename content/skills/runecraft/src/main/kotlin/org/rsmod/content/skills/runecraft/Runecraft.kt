@@ -3,6 +3,8 @@ package org.rsmod.content.skills.runecraft
 import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
@@ -78,6 +80,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (altar in RunecraftData.altars) {
@@ -224,6 +227,8 @@ constructor(
         invAdd(inv, obj(altar.rune), essence * perEssence)
         statAdvance(stats.runecrafting, essence * altar.xp * xpMods.get(player, stats.runecrafting))
         mes("You bind the temple's power into ${altar.key} runes.")
+        // Lumbridge & Draynor Easy: "Craft some water runes from Essence."
+        if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
     }
 
     /**

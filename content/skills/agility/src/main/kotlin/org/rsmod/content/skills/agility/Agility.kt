@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -49,6 +51,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Player -> (course key, last obstacle step completed in order). */
     private val progress = WeakHashMap<Player, Pair<String, Int>>()
@@ -163,6 +166,8 @@ constructor(
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }
         mes("You complete a lap of the ${course.title}.")
+        // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
+        if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
         if (course.markChance <= 0) {
             return
         }
