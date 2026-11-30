@@ -1,5 +1,6 @@
 package org.rsmod.api.shops.operation
 
+import org.rsmod.api.player.output.mes
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.shop.Shop
@@ -9,6 +10,13 @@ public interface StandardShopOperations : ShopOperations {
     public fun examineShopValue(player: Player, shop: Shop, slot: Int)
 
     public fun shopBuy(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int)
+
+    /**
+     * Why [player] can't buy the stock in [slot] (skillcape 99s, quest gates: ShopBuyGates), or
+     * null. Checked before EVERY buy amount, for every currency's operations; abstract so a new
+     * operation type has to decide (no silent bypass of quest gates).
+     */
+    public fun buyRefusal(player: Player, shop: Shop, slot: Int): String?
 
     public fun examineInvValue(player: Player, sideInv: Inventory, shop: Shop, slot: Int)
 
@@ -23,6 +31,12 @@ public interface StandardShopOperations : ShopOperations {
         slot: Int,
         op: IfButtonOp,
     ) {
+        if (op in BUY_OPS) {
+            buyRefusal(player, shop, slot)?.let {
+                player.mes(it)
+                return
+            }
+        }
         when (op) {
             IfButtonOp.Op1 -> examineShopValue(player, shop, slot)
             IfButtonOp.Op2 -> shopBuy(player, sideInv, shop, slot, request = 1)
@@ -52,3 +66,5 @@ public interface StandardShopOperations : ShopOperations {
         }
     }
 }
+
+private val BUY_OPS = setOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op5)
