@@ -1,9 +1,11 @@
 package org.rsmod.content.skills.construction
 
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
@@ -30,6 +32,7 @@ internal object ConstructionObjs : ObjReferences() {
     val hammer = find("hammer")
     val saw = find("poh_saw")
     val coins = find("coins")
+    val house_tab = find("poh_tablet_teleporttohouse")
 
     val byName: Map<String, ObjType> =
         (ConstructionData.options.flatMap { o -> o.materials.map { it.first } + o.icon } +
@@ -40,6 +43,16 @@ internal object ConstructionObjs : ObjReferences() {
 
 internal object ConstructionSeqs : SeqReferences() {
     val build = find("human_poh_build")
+    val cast_teleport = find("human_castteleport")
+    val break_tablet = find("poh_smash_magic_tablet")
+}
+
+internal object ConstructionSpots : SpotanimReferences() {
+    val teleport = find("teleport_casting")
+}
+
+internal object ConstructionComponents : ComponentReferences() {
+    val house_teleport = find("magic_spellbook:teleport_to_your_house")
 }
 
 /** Saved per character. PR1's parlour varp is world's (65770); PR2's are skilling's 65609+. */
