@@ -316,6 +316,9 @@ constructor(
     )
 
     companion object {
+        /* Quest Helper sync: 6-9 are never written: Quest Helper's 5-9 are one rebuild step (the tables, carpet,
+         * stool, then Yarlo) and nothing in it, the Wiki or the cache says which build writes
+         * which. */
         const val STARTED = 1
         const val MET = 2
         /** All seven old pieces removed: Yarlo again (QH 3; 4 is the same step, not written). */
