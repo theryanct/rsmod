@@ -1067,7 +1067,7 @@ line
 line	<str>Relax 4 times.</str>
 line	
 line	<col=000080>Pull the #8f712b|brown rope.</col>
-step	33	90	Quick guide step 33
+step	33	100	Quick guide step 33
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
