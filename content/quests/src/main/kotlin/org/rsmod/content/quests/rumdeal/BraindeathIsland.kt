@@ -310,7 +310,7 @@ constructor(
         }
         while (player.vars[RdVarBits.farming] < PATCH_RAKED) {
             anim(RdSeqs.rake)
-            delay(RAKE_TICKS)
+            weakDelay(RAKE_TICKS)
             VarPlayerIntMapSetter.set(player, RdVarBits.farming, player.vars[RdVarBits.farming] + 1)
             if (!inv.isFull()) invAdd(inv, RdObjs.weeds)
         }

@@ -190,7 +190,7 @@ constructor(
             statAdvance(stats.herblore, SERUM_XP * xpMods.get(player, stats.herblore))
             mes("You make serum 207.") // Wiki {{mes}}
             if (state == READ) setState(MADE_SERUM)
-            delay(2)
+            weakDelay(2)
         }
     }
 

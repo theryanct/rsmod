@@ -179,7 +179,7 @@ constructor(
     private suspend fun ProtectedAccess.boil() {
         for (bone in Rb2Objs.bones) {
             while (carries(bone.potted)) {
-                delay(BOIL_TICKS)
+                weakDelay(BOIL_TICKS)
                 invReplace(inv, bone.potted, 1, bone.polished)
                 invAddOrDrop(objRepo, RbObjs.pot_empty)
                 mes("The vinegar boils away, leaving a nice clean bone.") // Authored (not Wiki).
