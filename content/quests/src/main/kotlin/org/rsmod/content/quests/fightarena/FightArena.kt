@@ -106,7 +106,7 @@ constructor(
                 val noBrew = SimpleQuestHooks(visibility = mapOf("I'd like a Khali brew please." to { false }))
                 runQuestSection(it, dialogue, "Talking to Khazard barman after learning about the Khali brew", noBrew)
             }
-            register(npcTypes, FaNpcs.sammy, FIGHT_ARENA, wants = { state in STARTED until COMPLETE }) {
+            register(npcTypes, FaNpcs.sammy, FIGHT_ARENA, wants = { state in STARTED..KEYS }) {
                 runQuestSection(it, dialogue, "Talking to Sammy Servil")
             }
             register(npcTypes, FaNpcs.hengrad, FIGHT_ARENA, wants = { state in STARTED until COMPLETE }) {
