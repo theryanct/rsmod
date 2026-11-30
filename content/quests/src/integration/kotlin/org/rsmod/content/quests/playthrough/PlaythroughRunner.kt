@@ -1140,7 +1140,7 @@ class PlaythroughRunner(
             strictWalk(StrictGoal(step.coords, exact = true))
             // A zone scene can stop the walk on the zone's edge: the scene is what's checked then.
             if (step.expectDialogue) {
-                drive(emptyList(), expectDialogue = true) { "arriving at ${step.coords}" }
+                drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
                 return
             }
             if (player.coords != step.coords) fail("the player stands at ${player.coords}")
@@ -1150,7 +1150,7 @@ class PlaythroughRunner(
         with(scope) { player.teleport(step.coords) }
         scope.advance()
         if (player.coords != step.coords) fail("the player stands at ${player.coords}")
-        if (step.expectDialogue) drive(emptyList(), expectDialogue = true) { "arriving at ${step.coords}" }
+        if (step.expectDialogue) drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
     }
 
     private fun setLevel(step: PlaythroughStep.SetLevel) {
