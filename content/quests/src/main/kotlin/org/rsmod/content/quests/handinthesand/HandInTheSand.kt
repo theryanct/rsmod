@@ -196,14 +196,14 @@ constructor(
                     advance(BERT_ROTA)
                 }
             }
-            stage == BERT_ROTA && carries(HandObjs.sandy_rota) -> {
+            stage in BERT_ROTA..SANDY_ROTA && carries(HandObjs.sandy_rota) -> {
                 runQuestSection(npc, dialogue, "Returning to Bert with his original rota")
                 invDel(inv, HandObjs.sandy_rota)
                 if (carries(HandObjs.bert_rota)) invDel(inv, HandObjs.bert_rota)
                 invAddOrDrop(objRepo, HandObjs.scroll)
                 advance(SCROLL)
             }
-            stage == BERT_ROTA -> {
+            stage in BERT_ROTA..SANDY_ROTA -> {
                 val lost = !carries(HandObjs.bert_rota)
                 val full = inv.isFull()
                 val hooks =
@@ -388,8 +388,8 @@ constructor(
         when {
             stage >= RECORDED -> runQuestSection(npc, dialogue, "Talking to Sandy again")
             stage >= POURED -> askSandy(npc)
-            stage == SERUM_DONE && serum == SERUM_COMPLETE -> distractSandy(npc)
-            stage == SERUM_DONE && serum == SANDY_DISTRACTED ->
+            stage == SERUM_DONE -> distractSandy(npc)
+            stage == DISTRACTED ->
                 // Authored line (not Wiki): Sandy is still staring out of the window.
                 mes("Sandy is staring out of the window. Now's your chance to get at his coffee!")
             carries(HandObjs.sandy_rota) ->
@@ -413,7 +413,7 @@ constructor(
                     },
             )
         runQuestSection(npc, dialogue, "Distracting Sandy", hooks)
-        if (success) setFlag(HandVarBits.serum, SANDY_DISTRACTED)
+        if (success) advance(DISTRACTED)
     }
 
     private suspend fun ProtectedAccess.askSandy(npc: Npc) {
@@ -480,23 +480,23 @@ constructor(
             )
         runQuestSection(null, dialogue, "Searching Sandy's Desk", hooks)
         if (!has && !full) invAdd(inv, HandObjs.sandy_rota)
+        // QH 40 -> 50: Sandy's rota found (then the sand, then Bert).
+        if (carries(HandObjs.sandy_rota)) advance(SANDY_ROTA)
     }
 
     private suspend fun ProtectedAccess.pourSerum() {
-        val serum = flag(HandVarBits.serum)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the the truth serum isn't complete:" to { serum < SERUM_COMPLETE },
-                        "If Sandy has not been distracted:" to { serum == SERUM_COMPLETE },
-                        "If sandy has been distracted:" to { serum == SANDY_DISTRACTED },
+                        "If the the truth serum isn't complete:" to { stage < SERUM_DONE },
+                        "If Sandy has not been distracted:" to { stage == SERUM_DONE },
+                        "If sandy has been distracted:" to { stage == DISTRACTED },
                     )
             )
         runQuestSection(null, dialogue, "Attempting to pour the truth serum inside Sandy's Coffee Mug", hooks)
-        if (serum == SANDY_DISTRACTED) {
+        if (stage == DISTRACTED) {
             invDel(inv, HandObjs.truth_serum)
-            setFlag(HandVarBits.serum, SERUM_POURED)
             advance(POURED)
         }
     }
@@ -520,7 +520,8 @@ constructor(
         val shopOption: Map<String, suspend () -> Unit> = mapOf(SHOP to { shop = true })
         when {
             stage >= RECORDED -> runQuestSection(npc, dialogue, "Returning to Betty", SimpleQuestHooks(options = shopOption))
-            stage < WATER -> {
+            // QH 70: Betty's water (handsand_serum 1), the counter, the lens (serum 5), then the sand (80).
+            stage == ORB && flag(HandVarBits.serum) < SERUM_WATER -> {
                 val vial = carries(HandObjs.vial)
                 var talked = false
                 val hooks =
@@ -531,26 +532,25 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Betty", hooks)
                 if (talked && vial) {
                     invReplace(inv, HandObjs.vial, 1, HandObjs.bottled_water)
-                    advance(WATER)
+                    setFlag(HandVarBits.serum, SERUM_WATER)
                 }
             }
-            stage == WATER && carries(HandObjs.rose_lens) -> {
+            stage == ORB && flag(HandVarBits.serum) == SERUM_WATER && carries(HandObjs.rose_lens) -> {
                 var talked = false
                 val hooks = SimpleQuestHooks(options = mapOf(SHOP to { shop = true }, HITS to { talked = true }))
                 runQuestSection(npc, dialogue, "Talking to Betty with the lens", hooks)
                 if (talked) {
                     setFlag(HandVarBits.counter, COUNTER_VIAL)
-                    advance(COUNTER)
                 }
             }
-            stage <= COUNTER ->
+            stage == ORB && flag(HandVarBits.serum) < SERUM_MADE ->
                 runQuestSection(
                     npc,
                     dialogue,
                     "Talking to Betty without the rose tinted lens",
                     SimpleQuestHooks(options = shopOption),
                 )
-            stage == SERUM -> {
+            stage == ORB -> {
                 val sand = carries(HandObjs.sand)
                 var talked = false
                 val hooks =
@@ -561,7 +561,6 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Betty afterwards", hooks)
                 if (talked && sand) {
                     invDel(inv, HandObjs.sand)
-                    setFlag(HandVarBits.serum, SERUM_COMPLETE)
                     advance(SERUM_DONE)
                 }
             }
@@ -578,7 +577,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Betty again", hooks)
                 if (regive) {
                     invAdd(inv, HandObjs.truth_serum)
-                    setFlag(HandVarBits.serum, SERUM_COMPLETE)
+                    setFlag(HandVarBits.serum, SERUM_MADE)
                 }
             }
         }
@@ -597,7 +596,6 @@ constructor(
         setFlag(HandVarBits.counter, 0)
         invAddOrDrop(objRepo, HandObjs.truth_serum)
         setFlag(HandVarBits.serum, SERUM_MADE)
-        advance(SERUM)
     }
 
     private suspend fun ProtectedAccess.addRedberries() {
@@ -655,25 +653,22 @@ constructor(
         const val BEER_HAND = 20
         const val TOLD_WIZARD = 30
         const val BERT_ROTA = 40
+        const val SANDY_ROTA = 50
         const val SCROLL = 60
         const val ORB = 70
-        const val WATER = 90
-        const val COUNTER = 100
-        const val SERUM = 110
-        const val SERUM_DONE = 120
-        const val POURED = 130
-        const val ORB_ACTIVE = 135
-        const val RECORDED = 140
-        const val TOLD_STORY = 150
-        const val SANDPIT = 155
-        const val HEAD = 158
+        const val SERUM_DONE = 80
+        const val DISTRACTED = 90
+        const val POURED = 100
+        const val ORB_ACTIVE = 110
+        const val RECORDED = 120
+        const val TOLD_STORY = 130
+        const val SANDPIT = 140
+        const val HEAD = 150
         const val COMPLETE = 160
 
-        /** `handsand_serum`. */
-        private const val SERUM_MADE = 1
-        private const val SERUM_COMPLETE = 2
-        private const val SANDY_DISTRACTED = 3
-        private const val SERUM_POURED = 4
+        /** `handsand_serum` (Quest Helper: 1 = Betty's bottled water, 5 = the truth serum made). */
+        private const val SERUM_WATER = 1
+        private const val SERUM_MADE = 5
 
         /** `handsand_counter_multi`: the counter with Betty's vial. */
         private const val COUNTER_VIAL = 1
