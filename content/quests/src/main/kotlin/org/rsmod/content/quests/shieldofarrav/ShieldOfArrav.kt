@@ -631,6 +631,9 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper sync: Quest Helper's 2-4 and 8-9 key on phoenixgang / blackarmgang (QuestHelperQuest.java
+         * ShieldOfArravPhoenixGang / BlackArmGang; tools/quest-check/qh_helper_vars.tsv), not on
+         * the shieldofarrav varbit: split-var, written there. */
         /* phoenixgang */
         const val STARTED = 1
         const val BOOK_READ = 2
