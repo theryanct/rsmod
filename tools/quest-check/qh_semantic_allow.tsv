@@ -99,3 +99,4 @@ grandtree	TRACE-JOURNAL	90:Take the lumber order to the king. (Tele	the Foreman'
 grandtree	TRACE-JOURNAL	140:Talk to the king, and he will ask you to	same step as QH 140 talkToKingAfterFight ("Talk to King Narnode deeper in the cave", the king sends you to the daconia rock: 150)
 holygrail	TRACE-JOURNAL	9:Travel back to the Fisher Realm (via Bri	same step as QH 9 goToTeleportLocation2/blowWhistle2 (the tower west of Brimhaven, the whistle to the Fisher Realm); the compared text leads with the finishing King Arthur step
 observatory	TRACE-JOURNAL	6:Head back into the goblin dungeon.	same step as QH 6 enterDungeonAgain ("Enter the dungeon east of the Professor"); a 6-word line scores low on overlap
+ragandboneman	TRACE-JOURNAL	1:Talk to Fortunato located in Draynor mar	Rag and Bone Man II's journal at 1 of its own varbit (Rb2VarBits.quest: collecting); QH's RagAndBoneManII keys the shared rag_quest var (0-3 finish part I, 4 collect), so its 1 is the part-I text
