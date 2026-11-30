@@ -9,6 +9,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -97,6 +98,14 @@ constructor(
         QuestDigSpots.register { digMud() }
         onLocOpLabel(locTypes, PcLocs.hole, "Climb-down") { telejumpNear(SEWER_LANDING) }
         onLocOpLabel(locTypes, PcLocs.mud_pile, "Climb") { telejump(GARDEN) }
+        // Elena is only visible at home (elena2 multinpc on plaguecity_elena_at_home) once that bit
+        // is set: freeing her sets it, but a completion that skipped the step (::questcomplete) never
+        // did, so Biohazard couldn't start (Ryan: elenaquest 29, bit 0). Fix it up at login.
+        onPlayerLogin {
+            if (player.questState(PLAGUE_CITY) >= FREED && player.vars[PcVarBits.elena_home] == 0) {
+                VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
+            }
+        }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
         onLocOpLabel(locTypes, PcLocs.pipe, "Climb-up") { climbPipe() }
@@ -212,6 +221,7 @@ constructor(
             FREED -> {
                 invAddOrDrop(objRepo, PcObjs.scroll)
                 statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
+                setVar(PcVarBits.elena_home, 1)
                 completeQuest(PLAGUE_CITY)
             }
         }
