@@ -157,6 +157,13 @@ constructor(
             layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        PohHouseApi.menageries = { player ->
+            val house = houses[player.uid.packed]
+            house?.rooms
+                ?.filter { it.room.key in MENAGERIES && tier(player, it.slot, it.room.key, PET_HOUSE_GROUP) > 0 }
+                ?.map { house.region.zoneSw(it).translate(3, 3) }
+                .orEmpty()
+        }
         for (stairs in PohStairLocs.up) onLocOp(stairs, "climb-up") { climb(it, up = true) }
         for (stairs in PohStairLocs.top) onLocOp(stairs, "climb-down") { climb(it, up = false) }
         for (spiral in PohStairLocs.spiral) {
@@ -965,3 +972,8 @@ private const val STAIRS_SUFFIX = "_stairs_up"
 private val STAIRS_TOPS =
     mapOf("poh_stairs_3" to "poh_stairstop_3", "poh_stairs_4" to "poh_stairstop_4", "poh_stairs_5" to "poh_stairstop_5")
 private val SPIRALS = setOf("poh_spiralstairs", "poh_spiralstairs_2")
+
+private val MENAGERIES = setOf("menagerie", "menagerie_out")
+
+/** The menagerie's pet house space (poh_room hotspot 0). */
+private const val PET_HOUSE_GROUP = 0

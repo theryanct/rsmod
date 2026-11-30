@@ -71,6 +71,8 @@ internal object ConstructionData {
             "junction" to 20,
             "dstairs" to 21,
             "treasure" to 22,
+            "menagerie" to 23,
+            "menagerie_out" to 24,
         )
 
     private val lines: List<List<String>> by lazy {

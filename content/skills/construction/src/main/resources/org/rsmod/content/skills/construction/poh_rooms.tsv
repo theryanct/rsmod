@@ -748,3 +748,58 @@ option	treasure	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_d
 option	treasure	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
 option	treasure	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
 option	treasure	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
+room	menagerie	Menagerie	37	30000	239	714	0,1,2,3
+reserve	menagerie	0	6
+reserve	menagerie	3	3
+reserve	menagerie	4	3
+reserve	menagerie	5	1
+reserve	menagerie	6	3
+spot	menagerie	poh_menagerie_combatring_hotspot	4	
+spot	menagerie	poh_menagerie_combatring_mat_hotspot	4	
+spot	menagerie	poh_menagerie_petfeeder_hotspot	6	
+spot	menagerie	poh_menagerie_pethouse_hotspot	0	
+spot	menagerie	poh_menagerie_petlist_hotspot	5	
+spot	menagerie	poh_menagerie_scratchingpost_hotspot	3	
+option	menagerie	0	1	Oak house	37	240	plank_oak:4	0	poh_menagerie_pethouse_1	=poh_menagerie_pethouse_1
+option	menagerie	0	2	Teak house	48	360	plank_teak:4	0	poh_menagerie_pethouse_2	=poh_menagerie_pethouse_2
+option	menagerie	0	3	Mahogany house	59	560	plank_mahogany:4	0	poh_menagerie_pethouse_3	=poh_menagerie_pethouse_3
+option	menagerie	0	4	Consecrated house	70	1560	plank_mahogany:4,poh_magic_crystal:1	0	poh_menagerie_pethouse_4	=poh_menagerie_pethouse_4
+option	menagerie	0	5	Desecrated house	81	160	plank_mahogany:1,limestonebrick:1	0	poh_menagerie_pethouse_5	=poh_menagerie_pethouse_5
+option	menagerie	0	6	Nature house	92	158	plank_mahogany:1,bucket_water:2,bucket_supercompost:3	0	poh_menagerie_pethouse_6	=poh_menagerie_pethouse_6
+option	menagerie	3	1	Oak scratching post	39	124	plank_oak:2,rope:1	0	poh_menagerie_scratchingpost_1	=poh_menagerie_scratchingpost_1
+option	menagerie	3	2	Teak scratching post	49	204	plank_teak:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_2	=poh_menagerie_scratchingpost_2
+option	menagerie	3	3	Mahogany scratching post	59	304	plank_mahogany:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_3	=poh_menagerie_scratchingpost_3
+option	menagerie	5	1	Pet list	38	198	plank_oak:3,cloth:1,papyrus:1	0	poh_menagerie_petlist_1	=poh_menagerie_petlist_1
+option	menagerie	6	1	Oak feeder	37	182	plank_oak:3,bucket_milk:1	0	poh_menagerie_petfeeder_1	=poh_menagerie_petfeeder_1
+option	menagerie	6	2	Teak feeder	48	272	plank_teak:3,bucket_milk:1	0	poh_menagerie_petfeeder_2	=poh_menagerie_petfeeder_2
+option	menagerie	6	3	Mahogany feeder	59	862	plank_mahogany:4,bucket_milk:1,gold_leaf:1	0	poh_menagerie_petfeeder_3	=poh_menagerie_petfeeder_3
+room	menagerie_out	Menagerie outdoors	37	30000	239	712	0,1,2,3
+reserve	menagerie_out	0	6
+reserve	menagerie_out	2	5
+reserve	menagerie_out	3	3
+reserve	menagerie_out	4	3
+reserve	menagerie_out	5	1
+reserve	menagerie_out	6	3
+spot	menagerie_out	poh_menagerie_combatring_hotspot	4	
+spot	menagerie_out	poh_menagerie_combatring_mat_hotspot	4	
+spot	menagerie_out	poh_menagerie_habitat_feature	2	feature
+spot	menagerie_out	poh_menagerie_habitat_ground_corner	2	ground_corner
+spot	menagerie_out	poh_menagerie_habitat_ground_middle	2	ground_middle
+spot	menagerie_out	poh_menagerie_habitat_ground_side	2	ground_side
+spot	menagerie_out	poh_menagerie_petfeeder_hotspot	6	
+spot	menagerie_out	poh_menagerie_pethouse_hotspot	0	
+spot	menagerie_out	poh_menagerie_petlist_hotspot	5	
+spot	menagerie_out	poh_menagerie_scratchingpost_hotspot	3	
+option	menagerie_out	0	1	Oak house	37	240	plank_oak:4	0	poh_menagerie_pethouse_1	=poh_menagerie_pethouse_1
+option	menagerie_out	0	2	Teak house	48	360	plank_teak:4	0	poh_menagerie_pethouse_2	=poh_menagerie_pethouse_2
+option	menagerie_out	0	3	Mahogany house	59	560	plank_mahogany:4	0	poh_menagerie_pethouse_3	=poh_menagerie_pethouse_3
+option	menagerie_out	0	4	Consecrated house	70	1560	plank_mahogany:4,poh_magic_crystal:1	0	poh_menagerie_pethouse_4	=poh_menagerie_pethouse_4
+option	menagerie_out	0	5	Desecrated house	81	160	plank_mahogany:1,limestonebrick:1	0	poh_menagerie_pethouse_5	=poh_menagerie_pethouse_5
+option	menagerie_out	0	6	Nature house	92	158	plank_mahogany:1,bucket_water:2,bucket_supercompost:3	0	poh_menagerie_pethouse_6	=poh_menagerie_pethouse_6
+option	menagerie_out	3	1	Oak scratching post	39	124	plank_oak:2,rope:1	0	poh_menagerie_scratchingpost_1	=poh_menagerie_scratchingpost_1
+option	menagerie_out	3	2	Teak scratching post	49	204	plank_teak:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_2	=poh_menagerie_scratchingpost_2
+option	menagerie_out	3	3	Mahogany scratching post	59	304	plank_mahogany:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_3	=poh_menagerie_scratchingpost_3
+option	menagerie_out	5	1	Pet list	38	198	plank_oak:3,cloth:1,papyrus:1	0	poh_menagerie_petlist_1	=poh_menagerie_petlist_1
+option	menagerie_out	6	1	Oak feeder	37	182	plank_oak:3,bucket_milk:1	0	poh_menagerie_petfeeder_1	=poh_menagerie_petfeeder_1
+option	menagerie_out	6	2	Teak feeder	48	272	plank_teak:3,bucket_milk:1	0	poh_menagerie_petfeeder_2	=poh_menagerie_petfeeder_2
+option	menagerie_out	6	3	Mahogany feeder	59	862	plank_mahogany:4,bucket_milk:1,gold_leaf:1	0	poh_menagerie_petfeeder_3	=poh_menagerie_petfeeder_3

@@ -56,11 +56,13 @@ ROOMS = {
     "junction": ("poh_dummy_dungeon_cross", "dungeon_cross", ("poh_dungeon_",)),
     "dstairs": ("poh_dummy_dungeon_stairs", "dungeon_stairs", ("poh_dungeon_stairs_", "poh_dungeon_", "poh_hall1_")),
     "treasure": ("poh_dummy_dungeon_treasure", "dungeon_treasure", ("poh_dungeon_treasure_", "poh_dungeon_")),
+    "menagerie": ("poh_dummy_menagerie_indoors", "menagerie_indoors", None),
+    "menagerie_out": ("poh_dummy_menagerie_outdoors", "menagerie_outdoors", None),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
 RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
-            "oubliette", "corridor", "junction", "dstairs", "treasure"}
+            "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -90,6 +92,23 @@ SPOT_NAMES = {
         "poh_cos_room_tresure_chest_hotspot": 4,
         "poh_cos_room_fancy_dress_box_hotspot": 5,
         "poh_cos_room_armour_case_hotspot": 6,
+    },
+    "menagerie": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+    },
+    "menagerie_out": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+        "poh_menagerie_habitat_": 2,
     },
     "nexus": {
         "poh_telenexus_1": 0,
@@ -214,6 +233,8 @@ FAMILIES = {
     "armour_trophy_hotspot": DBROW,
     "castlewars_trophy_hotspot": DBROW,
     "runecrafting_trophy_hotspot": DBROW,
+    # The menagerie's pet arena is a multi-tile layout (not yet): no options, bits reserved.
+    "pet_combatring_hotspot": lambda t, s: None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
