@@ -380,6 +380,8 @@ constructor(
     )
 
     companion object {
+        /* Quest Helper sync: 5 and 6 are never written: Quest Helper's 5 and 6 are one finishQuest step (return to
+         * Veos) and nothing in it, the Wiki or the cache says what writes either. */
         private val logger = InlineLogger()
 
         const val STARTED = 1
