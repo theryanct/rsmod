@@ -194,7 +194,9 @@ class Pkg:
                 body = text[m.end():close]
                 name = re.search(r"name\s*=\s*\"([^\"]+)\"", body)
                 comp = re.search(r"complete\s*=\s*([\w.-]+)", body)
-                self.quests[m.group(1)] = {"name": name.group(1) if name else m.group(1), "complete": comp.group(1) if comp else None}
+                var = re.search(r"\b(varp|varbit)\s*=\s*\{\s*(\w+)\.(\w+)", body)
+                self.quests[m.group(1)] = {"name": name.group(1) if name else m.group(1), "complete": comp.group(1) if comp else None,
+                                           "var": var.groups() if var else None}
             for m in re.finditer(r"object\s+(\w+)\s*:\s*NpcReferences\(\)\s*\{", code):
                 close = match_close(code, m.end() - 1)
                 for r in re.finditer(r"val\s+(\w+)\s*=\s*find\(\"([^\"]+)\"", text[m.end():close]):
@@ -692,6 +694,35 @@ def explore(fn):
     return results
 
 
+MULTIVARS = None
+
+
+def cache_hidden(pkg, q, name, state):
+    """True when the cache's multinpc table on quest q's own var hides npc `name` at `state`
+    (tools/quest-check/quest_multivars.tsv): its Talk-to can't be clicked there, so no gap."""
+    global MULTIVARS
+    if MULTIVARS is None:
+        MULTIVARS = {}
+        path = os.path.join(ROOT, "tools/quest-check/quest_multivars.tsv")
+        if os.path.exists(path):
+            for line in open(path, encoding="utf-8"):
+                if line.startswith("#"):
+                    continue
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 6 and p[1] == "npc":
+                    MULTIVARS.setdefault(p[0], []).append((int(p[3]), int(p[4]) if p[4] else None, p[5]))
+    v = pkg.quests[q].get("var")
+    if not v:
+        return False
+    kind, obj, field = v
+    fm = re.search(r"object\s+" + obj + r"\b.*?val\s+" + field + r"\s*=\s*find\(\"([^\"]+)\"", "\n".join(t for t, _ in pkg.files.values()), re.S)
+    rows = MULTIVARS.get(kind + ":" + (fm.group(1) if fm else field), [])
+    mine = [r for r in rows if r[2] == name]
+    if not mine:
+        return False  # not a child of this quest's var: shown by a spawn or another var
+    return not any(lo <= state and (hi is None or state <= hi) for lo, hi, _ in mine)
+
+
 def npc_name(pkg, expr):
     e = expr.strip()
     if e in pkg.refs:
@@ -726,6 +757,8 @@ def scan(pkg, owner_of, defaulted, others):
             name = npc_name(pkg, npc)
             has_default = any(h[0] == "default" for h in hl) or name in defaulted
             for s in states:
+                if cache_hidden(pkg, q, name, s):
+                    continue
                 def run(assign, s=s):
                     outcome = None
                     for kind, _, hq, wants, path, a, b in mine:
