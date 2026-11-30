@@ -25,7 +25,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * op that names a destination goes straight there. Destinations, anim and the move are the teleport
  * jewellery ones (jewellery.tsv); the house is never in the Wilderness, so there's no level check.
  *
- * The portal nexus room's amulet mounts (Wiki "Mounted xeric's talisman", "Mounted digsite
+ * The quest hall's mounted amulet of glory teleports from its ops (unlimited), and the portal nexus
+ * room's amulet mounts (Wiki "Mounted xeric's talisman", "Mounted digsite
  * pendant") work the same way, unlimited: Teleport menu (and Configuration) list the amulet's
  * places, and each variant's op 1 (Look out, Glade, ..., Digsite, ...) goes straight there.
  */
@@ -50,6 +51,16 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         val digsite = JewelleryData.families["digsite_pendant"]?.dests.orEmpty()
         bindMount(JewelleryBoxLocs.xeric, JewelleryBoxLocs.xericVariants, XERIC)
         bindMount(JewelleryBoxLocs.digsite, JewelleryBoxLocs.digsiteVariants, digsite)
+        // Quest hall's mounted amulet of glory (Wiki "Amulet of Glory (mounted)"): ops 1-4 are
+        // Edgeville, Karamja, Draynor Village, Al Kharid; unlimited.
+        val glory = JewelleryData.families["amulet_of_glory"]?.dests.orEmpty()
+        val mounted = locTypes[JewelleryBoxLocs.glory.id]
+        if (mounted != null) {
+            for ((index, label) in mounted.op.withIndex()) {
+                val dest = glory.firstOrNull { label != null && it.matches(label) } ?: continue
+                bind(mounted, index + 1) { go(dest) }
+            }
+        }
     }
 
     /** [variants] are in [dests] order; each one's op 1 is that destination. */
@@ -176,6 +187,7 @@ internal object JewelleryBoxLocs : LocReferences() {
     /** Basic, fancy, ornate (the built multiloc parents). */
     val boxes = listOf(find("poh_jewellery_box_1"), find("poh_jewellery_box_2"), find("poh_jewellery_box_3"))
 
+    val glory = find("poh_trophy_amuletofglory_4")
     val xeric = find("poh_amulet_xeric")
     val xericVariants =
         listOf(

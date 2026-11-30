@@ -12,6 +12,7 @@ loc names follow the cache's tier families, checked against the Wiki ids where b
 Output (tab separated):
   room   <key> <name> <level> <coins> <zoneX> <zoneZ> <door edges 0=N 1=E 2=S 3=W>
   spot   <room> <hotspot loc> <group index> <suffix>
+  reserve <room> <group> <option count>   (P2a rooms: furniture bits kept for every group)
   option <room> <group> <tier> <name> <level> <xp> <materials obj:n,..> <nails> <icon obj> <suffix=loc;..>
 """
 import json, os, re, sys, urllib.parse, urllib.request
@@ -43,7 +44,11 @@ ROOMS = {
     "superior": ("poh_dummy_superior_garden", "superior", None),
     "gallery": ("poh_dummy_achievement_gallery", "gallery", None),
     "nexus": ("poh_dummy_portalnexus", "nexus", None),
+    "questhall": ("poh_dummy_hall2", "questhall", "poh_hall2_"),
 }
+
+# Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
+RESERVED = {"superior", "gallery", "nexus", "questhall"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -123,6 +128,16 @@ FAMILIES = {
                                               "poh_pool_recovery", "poh_pool_regeneration"][t - 1] if not s and t <= 5 else None,
     "jewllerybox_hotspot": lambda t, s: f"poh_jewellery_box_{t}" if not s and t <= 3 else None,
     "spell_altar_hotspot": lambda t, s: ["poh_altar_ancient", "poh_altar_lunar", "poh_altar_dark", "poh_altar_occult"][t - 1] if not s and t <= 4 else None,
+    # Quest hall (P2a). Stair space: rugs (tiers 1-2) on the rug tiles, stairs (3-7) on the stairs
+    # tile; the Wiki's built ids pick the single-tile trophies, portraits, landscapes and maps.
+    "stair_hotspot": lambda t, s: (f"poh_rug{s.strip('_')}{t + 1}" if t <= 2 and s in ("_corner", "_middle", "_side") else
+                                   ["poh_stairs_3", "poh_stairs_4", "poh_spiralstairs", "poh_stairs_5", "poh_spiralstairs_2"][t - 3]
+                                   if 3 <= t <= 7 and s == "_stairs_up" else None),
+    "portrait_hotspot": lambda t, s: ['poh_portrait_kingarthur_1', 'poh_portrait_elena_1', 'poh_portrait_giantdwarf_1', 'poh_portrait_prince+princess_1'][t - 1] if not s and t <= 4 else None,
+    "landscape_hotspot": lambda t, s: ['poh_landscape_lumbridge_1', 'poh_landscape_desert_1', 'poh_landscape_morytania_1', 'poh_landscape_karamja_1', 'poh_landscape_istafar_1'][t - 1] if not s and t <= 5 else None,
+    "quest_trophy_hotspot": lambda t, s: ['poh_trophy_antidragonbreath_4', 'poh_trophy_amuletofglory_4', 'poh_trophy_legendscape_4', 'poh_trophy_mythical_cape'][t - 1] if not s and t <= 4 else None,
+    "sword_trophy_hotspot": lambda t, s: ['poh_trophy_silverlight_5', 'poh_trophy_excalibur_5', 'poh_trophy_darklight_5'][t - 1] if not s and t <= 3 else None,
+    "map_trophy_hotspot": lambda t, s: ['poh_wall_map_freearea', 'poh_wall_map_world', 'poh_wall_map_world+underground'][t - 1] if not s and t <= 3 else None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
@@ -174,6 +189,22 @@ WIKI_TITLES = {
     "Dark altar": "Dark altar (Construction)",
     "Mounted Xeric's talisman": "Mounted xeric's talisman",
     "Mounted Digsite pendant": "Mounted digsite pendant",
+    "King Arthur": "King Arthur (portrait)",
+    "Elena": "Elena (portrait)",
+    "Giant Dwarf": "Giant Dwarf (portrait)",
+    "Miscellanians": "Miscellanians (portrait)",
+    "Lumbridge": "Lumbridge (painting)",
+    "The Desert": "The Desert (painting)",
+    "Morytania": "Morytania (painting)",
+    "Karamja": "Karamja (painting)",
+    "Isafdar": "Isafdar (painting)",
+    "Anti-Dragon Shield": "Anti-dragon shield (mounted)",
+    "Amulet of Glory": "Amulet of Glory (mounted)",
+    "Cape of Legends": "Cape of Legends (mounted)",
+    "Mythical cape": "Mythical cape (mounted)",
+    "Silverlight": "Silverlight (mounted)",
+    "Excalibur": "Excalibur (mounted)",
+    "Darklight": "Darklight (mounted)",
 }
 
 
@@ -204,6 +235,14 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
     name = d["name_uppercase"][0]
     level = int(d["level_requirement"][0].split(",")[1])
     lines.append(["room", room, name, level, int(d["cost"][0]), zone[0], zone[1], ",".join(map(str, sorted(edges)))])
+    # P2a rooms reserve furniture bits for every cache hotspot group (its build option count), so
+    # options added later never shift the saved bits of groups after them. Older rooms don't (it
+    # would move their saved bits).
+    if room in RESERVED:
+        for group, hotspot in enumerate(d["hotspot"]):
+            count = len([o for o in rows[hotspot]["data"].get("builddata", []) if "league" not in o])
+            if count:
+                lines.append(["reserve", room, group, count])
     if prefix is None and room not in SPOT_NAMES:
         continue
     remap = SPOT_GROUPS.get(room, {})
