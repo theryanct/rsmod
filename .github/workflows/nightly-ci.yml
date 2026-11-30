@@ -69,6 +69,13 @@ jobs:
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
             | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
           echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) result files"
+          # Report files a test writes itself (QuestJournalCoverageTest -> journal-coverage.tsv,
+          # SharedNpcTalkTest -> shared-npc-menu.tsv). Since sharding (b110) they never reached the
+          # report job, so the DoD journal column read not-run and its ratchet was inert.
+          if ls .data/integ/*.tsv >/dev/null 2>&1; then
+            mkdir -p ci-xml/.data/integ && cp .data/integ/*.tsv ci-xml/.data/integ/
+            echo "test report files: $(ls ci-xml/.data/integ | tr '\n' ' ')"
+          fi
 
       - name: Upload shard JUnit XML
         if: always()
@@ -76,6 +83,7 @@ jobs:
         with:
           name: junit-shard-${{ matrix.shard }}-${{ github.sha }}
           path: ci-xml
+          include-hidden-files: true
           retention-days: 3
           if-no-files-found: warn
 
