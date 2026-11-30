@@ -2,11 +2,12 @@ package org.rsmod.content.skills.magic.utility
 
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.game.type.obj.ObjType
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.synth.SynthReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.game.type.obj.ObjType
 
 internal object MagicUtilityComponents : ComponentReferences() {
     val varrock_teleport = find("magic_spellbook:varrock_teleport")
@@ -184,4 +185,11 @@ internal object MagicUtilitySynths : SynthReferences() {
 // Authored: the Bones to Peaches unlock (bought from the Mage Training Arena's Rewards Guardian).
 internal object MagicUtilityVarbits : VarBitReferences() {
     val bones_to_peaches = find("magictraining_bonespeaches")
+    /** The client's "alchemy warning" setting switched off. */
+    val alch_warning_off = find("alchemy_warning_forinventory_disabled")
+}
+
+internal object MagicUtilityVarps : VarpReferences() {
+    /** The client's alchemy warning threshold (an item worth at least this asks first). */
+    val alch_warning_value = find("alch_warning_value")
 }

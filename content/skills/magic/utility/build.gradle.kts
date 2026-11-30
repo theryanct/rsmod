@@ -7,6 +7,7 @@ dependencies {
     implementation(libs.fastutil)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.spells)
+    implementation(projects.api.spellsRunes)
     // TelegrabTargetTest drives Telekinetic Grab through the real OpObjTHandler.
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(libs.guice)
