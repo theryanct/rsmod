@@ -3,19 +3,15 @@ package org.rsmod.content.quests.slugmenace
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
-import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -29,6 +25,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -107,11 +104,10 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
-    private val aiInteractions: AiPlayerInteractions,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SlugMenace::class.java, "slug_menace") }
 
@@ -130,7 +126,6 @@ constructor(
     }
 
     /* Per-player, in-memory: the Prince fight and Savant's dead sea slug call. */
-    private val princes = HashMap<Player, Npc>()
     private val slugReported = HashSet<Player>()
 
     override fun ScriptContext.startup() {
@@ -186,7 +181,6 @@ constructor(
             onOpHeldU(SlugObjs.swamp_paste, fragment) { pasteOnFragment() }
             onOpHeldU(SlugObjs.glue, fragment) { glueFragments() }
         }
-        onEvent<NpcKilledEvent> { if (npc.type.id == SlugNpcs.prince.id) princeKilled(hero, npc) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(SlugNpcs.bailey, SlugObjs.dead_slug)
@@ -624,6 +618,11 @@ constructor(
             section(null, "Opening the door without the commorb")
             return
         }
+        if (stage == FIGHT) {
+            section(null, "Reentering the fight", speakers = doorVoices)
+            spawnPrince()
+            return
+        }
         if (stage != PAGE_FIXED || vars[rune.used()] == 1) {
             burn()
             return
@@ -639,18 +638,16 @@ constructor(
         spawnPrince()
     }
 
+    /**
+     * The Prince is a personal temp spawn (QUEST BLOCK 2): one per player, credited to its owner,
+     * despawned on logout, so a relog mid-fight starts clean and Open (or a rune) on the doors
+     * brings him back.
+     */
     private fun ProtectedAccess.spawnPrince() {
-        val current = princes[player]
-        if (current != null && current.isSlotAssigned) return
-        val prince = Npc(npcTypes[SlugNpcs.prince], PRINCE_SPAWN)
-        npcRepo.add(prince, FIGHT_TICKS)
-        princes[player] = prince
-        prince.opPlayer2(player, aiInteractions)
+        spawns.spawn(player, PRINCE_KEY, SlugNpcs.prince, PRINCE_SPAWN, FIGHT_TICKS, attack = true, onKilled = ::princeKilled)
     }
 
-    private fun princeKilled(player: Player, npc: Npc) {
-        if (princes[player] !== npc) return
-        princes.remove(player)
+    private fun princeKilled(player: Player) {
         if (player.questState(SLUG_MENACE) != FIGHT) return
         player.setQuestState(SLUG_MENACE, PRINCE_DEAD)
         player.mes("The Slug Prince is dead. Savant is calling you on your CommOrb.") // Authored (not Wiki).
@@ -853,6 +850,7 @@ constructor(
         private const val DOOR_DAMAGE = 5
         private const val SCAN_RANGE = 8
         private const val FIGHT_TICKS = 500
+        private const val PRINCE_KEY = "slug_prince"
         private const val CHANCE_BASE = 40
         private const val CHANCE_MAX = 95
         private const val SHORTCUT_FAIL_ONE_IN = 10
