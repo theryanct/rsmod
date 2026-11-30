@@ -54,7 +54,10 @@ class DeathPlateauPlaythroughTest {
                     options = listOf("You're the guard that was on duty last night?"),
                 )
                 expectState(DeathPlateau.HAROLD)
-                // 4: an Asgarnian ale gets him talking (the gamble for his IOU isn't driven).
+                // 4: Eohric again: Harold's weakness.
+                talk("death_headservant", at = coords("1_45_55_20_45"))
+                expectState(DeathPlateau.WEAKNESS)
+                // 5-6: an Asgarnian ale gets him talking.
                 give("asgarnian_ale")
                 talk(
                     "death_guard_equiproom",
@@ -62,8 +65,12 @@ class DeathPlateauPlaythroughTest {
                     options = listOf("Where were you when you last had the combination?"),
                 )
                 expectNotCarrying("asgarnian_ale")
+                expectState(DeathPlateau.ALE)
+                // 7-8: the gamble for his IOU isn't driven (count input): skip the win.
+                forceState(DeathPlateau.IOU)
                 give("death_iou")
                 heldOp("death_iou", "Read", expectDialogue = true)
+                expectState(DeathPlateau.COMBINATION)
                 // 5: the five stone balls on the castle's mechanism, then the equipment room.
                 val balls =
                     listOf(
@@ -106,7 +113,7 @@ class DeathPlateauPlaythroughTest {
                     at = coords("0_35_74_30_23"),
                     options = listOf("Do you know of another way up Death Plateau?"),
                 )
-                expectState(DeathPlateau.SABA)
+                expectState(DeathPlateau.EQUIPMENT) // OSRS keeps 70 until the end.
                 // 7: Tenzing wants bread, trout and his climbing boots spiked.
                 talk("death_sherpa", at = tenzing, options = listOf("OK, I'll get those for you."))
                 expectCarrying("death_climbingboots")
@@ -116,14 +123,14 @@ class DeathPlateauPlaythroughTest {
                 expectCarrying("death_entrancecert")
                 give("iron_bar")
                 talk("death_smithy", at = dunstan)
-                expectState(DeathPlateau.SPIKED)
+                expectState(DeathPlateau.EQUIPMENT)
                 expectCarrying("death_spikedboots")
                 expectNotCarrying("death_entrancecert")
                 // 9: the spiked boots, ten bread and ten trout to Tenzing: the map.
                 give("bread", 10)
                 give("trout", 10)
                 talk("death_sherpa", at = tenzing)
-                expectState(DeathPlateau.TENZING_MAP)
+                expectState(DeathPlateau.EQUIPMENT)
                 expectCarrying("death_secretwaymap")
                 expectNotCarrying("bread")
                 // 10: the map and the combination to Denulth.
