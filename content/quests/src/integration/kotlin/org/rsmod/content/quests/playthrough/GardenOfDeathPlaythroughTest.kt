@@ -38,7 +38,7 @@ class GardenOfDeathPlaythroughTest {
             }
         )
 
-    /** From the first garden's words translated (QH 16): the Molch Island hole on. */
+    /** From the first garden's words translated (state 15): the Molch Island hole on. */
     @Test
     fun GameTestState.`garden of death from molch island`() =
         runPlaythrough(
