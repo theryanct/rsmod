@@ -50,7 +50,7 @@ line
 line	<str>If you don't already have cadava berries, you can pick them directly west of the South-east Varrock mine.</str>
 line	
 line	<col=000080>Talk to the <col=800000>Apothecary</col> south of Varrock west bank. ( If you have done <col=800000>Ratcatchers</col>, If you have done <col=800000>A Tail of Two Cats</col>.)</col>
-step	7	40	Quick guide step 7
+step	7	50	Quick guide step 7
 line	<str>Talk to Romeo in Varrock Square.</str>
 line	
 line	<str>Talk to Juliet on the upper floor balcony of the mansion west of Varrock west bank. or she will provide you a letter if Recipe for Disaster is incomplete.</str>
