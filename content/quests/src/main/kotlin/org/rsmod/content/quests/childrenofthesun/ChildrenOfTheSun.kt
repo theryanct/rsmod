@@ -261,11 +261,13 @@ constructor(
             "Successfully following the \"guard\"",
             speakers =
                 mapOf(
-                    "Bandit (bearded)" to CotsNpcs.guards[0],
-                    "Bandit (red hood)" to CotsNpcs.guards[2],
-                    "Bandit (tanned)" to CotsNpcs.guards[3],
-                    "Bandit (woman)" to CotsNpcs.guards[7],
-                    "Guard" to CotsNpcs.guards[1],
+                    // The cache's out-of-disguise bandits: bandit_N_vis shares guard N's recolours.
+                    // Woman: female models; red hood: saturated red recolour; tanned: darkest skin.
+                    "Bandit (red hood)" to CotsNpcs.bandit_vis[0],
+                    "Bandit (woman)" to CotsNpcs.bandit_vis[1],
+                    "Bandit (bearded)" to CotsNpcs.bandit_vis[2],
+                    "Bandit (tanned)" to CotsNpcs.bandit_vis[3],
+                    "Guard" to CotsNpcs.bag_guard_vis,
                 ),
         )
     }
@@ -329,7 +331,16 @@ constructor(
         telejump(ROOF_CELL)
     }
 
+    /**
+     * Mark/Unmark only exist at 12: the cache hides the ten guards (multinpc "none") while their
+     * `vmq1_guard_N` is 0, and Tobyn's briefing (10 -> 12) sets them all to 1 (Mark). A click that
+     * still arrives outside 12 (a stale client view) answers instead of doing nothing.
+     */
     private suspend fun ProtectedAccess.markGuard(index: Int) {
+        if (state < MARKING) {
+            mes("You should speak to Sergeant Tobyn first.") // Authored (not Wiki).
+            return
+        }
         if (state != MARKING) return
         val varbit = CotsVarBits.guards[index]
         if (player.vars[varbit] == MARKED) {
@@ -380,8 +391,13 @@ constructor(
         private const val MARKED = 2
         private const val DONE = 3
 
-        /** Guards 1 (hands on hips), 3 (mace), 4 (leaning) and 8 (no helmet), as list indices. */
-        private val BANDITS = setOf(0, 2, 3, 7)
+        /**
+         * The disguised bandits, as list indices: vmq1_guard_1 (hands on hips, no weapon), _2 (the
+         * woman with no helmet), _3 (mace) and _4 (leaning, arms crossed, no weapon); their cache
+         * children carry those models/stances (ChildrenOfTheSunGuardTellsTest). Fixed, not random:
+         * the tells are baked into the npc types. (Was 0,2,3,7: guard 8 is a plain female guard.)
+         */
+        val BANDITS = setOf(0, 1, 2, 3)
 
         private const val SPOT_RANGE = 4
         private const val LOSE_RANGE = 16
@@ -433,6 +449,14 @@ internal object CotsNpcs : NpcReferences() {
     val itzla = find("vmq1_itzla")
     val itzla_vis = find("vmq1_itzla_vis")
     val bag_guard = find("vmq1_bag_guard")
+    val bag_guard_vis = find("vmq1_bag_guard_vis")
+    val bandit_vis =
+        listOf(
+            find("vmq1_bandit_1_vis"),
+            find("vmq1_bandit_2_vis"),
+            find("vmq1_bandit_3_vis"),
+            find("vmq1_bandit_4_vis"),
+        )
     val guards =
         listOf(
             find("vmq1_guard_1"),
