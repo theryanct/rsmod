@@ -99,6 +99,11 @@ internal val INV_U_BRIDGES =
         org.rsmod.api.obj.plugin.ObjTakePlugin::class,
         // Inventory clicks (heldOp(click = true)) go through the real If3Button bridge.
         HeldOpScript::class,
+        // Npc hits and deaths, as the live server has them: without NpcHitScript a queued hit
+        // (kill/killSpawned, a quest's queueHit) is consumed by an unhandled hit queue, no damage,
+        // no error (2026-11-30: Troll Romance, WLB, Ruff, Myreque "did not die within 50 ticks").
+        org.rsmod.api.hit.plugin.NpcHitScript::class,
+        org.rsmod.api.death.plugin.NpcDeathScript::class,
     )
 
 /**
@@ -1752,7 +1757,8 @@ class PlaythroughRunner(
         }
         fail(
             "${describe(npc)} did not die within $KILL_TICKS ticks of a $KILL_DAMAGE hit " +
-                "(load the npc death script, e.g. NpcDeathScript, with the quest)"
+                "(hp=${npc.hitpoints}; hp unchanged = the hit was never processed, a quest " +
+                "hit modifier or an unhandled hit queue)"
         )
     }
 
