@@ -205,6 +205,17 @@ class SouthWestDiaryEasyTest {
     }
 
     @Test
+    fun GameTestState.`morytania bonemeal offered at the ectofuntus`() =
+        task(org.rsmod.content.skills.prayer.scripts.Ectofuntus::class) {
+            give("pot_bonemeal")
+            give("bucket_ectoplasm")
+            locOp("ahoy_ectofuntus", "Worship", near = ECTOFUNTUS, radius = 3)
+            idle(6)
+            expectCarrying("pot_empty")
+            expectOnlyBit(DiaryRegion.Morytania, 9)
+        }
+
+    @Test
     fun GameTestState.`a canifis citizen killed without the wolfbane sets nothing`() =
         task(SouthWestEasyScript::class) {
             npcKilled("canafis_man1", at = CANIFIS)
@@ -296,6 +307,7 @@ class SouthWestDiaryEasyTest {
                 CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
             )
         val ZAHUR = CoordGrid(3425, 2908, 0)
+        val ECTOFUNTUS = CoordGrid(3658, 3518, 0)
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
         val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
