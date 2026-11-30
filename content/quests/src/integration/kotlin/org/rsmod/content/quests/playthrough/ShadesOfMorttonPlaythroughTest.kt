@@ -16,10 +16,10 @@ import org.rsmod.plugin.scripts.PluginScript
  * Shades of Mort'ton, one step per OSRS Wiki Quick guide step, 0 to complete in one test, in these
  * segments:
  * - the start (shelf, smashed table, diary);
- * - Serum 207 to Ulsquire's temple talk (seeded at "diary read");
- * - the first temple repair and Ulsquire's olive oil (seeded at "temple explained");
+ * - Serum 207 to Ulsquire's temple talk;
+ * - the first temple repair and Ulsquire's olive oil;
  * - repairing the temple to 100%, lighting the altar and sacred oil (wall decay steered);
- * - the pyre to the end (seeded at "sacred oil made").
+ * - the pyre to the end.
  *
  * Razmire and Ulsquire spawn afflicted (`*_afflicted`); a Serum 207 dose turns them into the cured
  * type for a while. Not driven: the Loar Shade fights (their kill events are published; the
