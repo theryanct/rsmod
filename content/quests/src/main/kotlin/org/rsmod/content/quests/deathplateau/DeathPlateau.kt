@@ -335,12 +335,19 @@ constructor(
     private suspend fun ProtectedAccess.readIou() {
         runQuestSection(null, dialogue, "Reading the IOU")
         setFlag(IOU_READ)
-        if (state == IOU) setState(COMBINATION) // QH 55 -> 60 (was: a flag at our 30).
+        if (state == IOU) {
+            setState(COMBINATION) // QH 55 -> 60 (was: a flag at our 30).
+            // Authored: OSRS makes you lift a ball placed before the IOU was read and set it
+            // again; the mechanism has no take-back here, so reading it completes the combination.
+            if (allBallsPlaced()) completeCombination()
+        }
     }
 
     /* The stone balls and the equipment room */
 
-    private fun ProtectedAccess.placeBall(index: Int, stone: CoordGrid) {
+    private fun ProtectedAccess.allBallsPlaced(): Boolean = DpObjs.balls.indices.all { hasFlag(it) }
+
+    private suspend fun ProtectedAccess.placeBall(index: Int, stone: CoordGrid) {
         if (state !in HAROLD until EQUIPMENT || hasFlag(index)) return
         val spot = BALL_SPOTS[index]
         if (stone != spot) {
@@ -350,15 +357,17 @@ constructor(
         invDel(inv, DpObjs.balls[index])
         setFlag(index)
         mes("You place the stone ball on the mechanism.")
+        // Wiki "Completing the ball combination": the last ball (IOU read) unlocks the door.
+        if (state == COMBINATION && allBallsPlaced() && hasFlag(IOU_READ)) completeCombination()
+    }
+
+    private suspend fun ProtectedAccess.completeCombination() {
+        runQuestSection(null, dialogue, "Completing the ball combination")
+        setState(EQUIPMENT) // QH 60 -> 70: the stone balls in place (was our 30 -> 40).
     }
 
     private suspend fun ProtectedAccess.equipmentDoor(door: BoundLocInfo) {
-        val solved = DpObjs.balls.indices.all { hasFlag(it) } && hasFlag(IOU_READ)
-        if (state >= EQUIPMENT || (state == COMBINATION && solved)) {
-            if (state == COMBINATION) {
-                runQuestSection(null, dialogue, "Completing the ball combination")
-                setState(EQUIPMENT) // QH 60 -> 70 (was our 30 -> 40).
-            }
+        if (state >= EQUIPMENT) {
             passThroughWall(door)
             return
         }

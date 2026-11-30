@@ -20,7 +20,7 @@ import org.rsmod.map.CoordGrid
  * The quest's private stages are literal ints, the real OSRS values (Quest Helper
  * MyArmsBigAdventure; MyArmsBigAdventure.Companion): 60 lump wanted (and carried), 70 lump eaten,
  * 80 roof, 90 manual, 100 manual read, 110 fertilise, 120 treated, 150 Ardougne docks, 160
- * Brimhaven dock, 170 My Arm in the village, 180 Murcaily,
+ * Brimhaven dock, 170 My Arm in the village, 180 Murcaily, 200 Murcaily's tuber handed over,
  * 220 back to the roof, 240 the farming items (`myarm_fakepatch` 6 raked, 7 composted), 250 the
  * baby roc, 260 the giant roc, 270 the spade, 290 Burntmeat, 310 rewarded.
  *
@@ -190,7 +190,11 @@ class MyArmsBigAdventurePlaythroughTest {
         talk("myarm_multi_village", at = VILLAGE_ARM)
         expectState(MURCAILY)
         // His menu's other options have no transcript, so "A troll called My Arm wants a
-        // favour..." is a lone option and runs without a menu.
+        // favour..." is a lone option and runs without a menu. Closed at his tuber box (Quest
+        // Helper 200: the tuber handed over), Murcaily again finishes it.
+        talk("tbwcu_murcaily_multinpc", at = MURCAILY_SPAWN, closeAt = CloseAt.Box)
+        expectState(TUBERS_GIVEN)
+        expectCarrying("myarm_hardytubers")
         talk("tbwcu_murcaily_multinpc", at = MURCAILY_SPAWN)
         expectState(ARDOUGNE)
         expectCarrying("myarm_hardytubers")
@@ -245,6 +249,7 @@ class MyArmsBigAdventurePlaythroughTest {
         const val TRIP = 150
         const val VILLAGE = 170
         const val MURCAILY = 180
+        const val TUBERS_GIVEN = 200
         const val ARDOUGNE = 220
         const val GROW = 240
         const val BIRDS = 250

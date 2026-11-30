@@ -105,6 +105,9 @@ class DeathPlateauPlaythroughTest {
                     useOnLoc(ball, stone, near = spot, radius = 0)
                     expectNotCarrying(ball)
                 }
+                // Quest Helper 60 -> 70: the last ball completes the combination (Wiki: "The
+                // equipment room door has unlocked."); the door then opens.
+                expectState(DeathPlateau.EQUIPMENT)
                 locOp("death_castledoor", "Open", near = CoordGrid(2894, 3566, 0), radius = 0)
                 expectState(DeathPlateau.EQUIPMENT)
                 // 6: Saba, in his cave: a Sherpa knows the way.

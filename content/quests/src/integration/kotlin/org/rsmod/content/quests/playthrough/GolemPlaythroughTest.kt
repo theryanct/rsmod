@@ -122,7 +122,7 @@ class GolemPlaythroughTest {
         give("golem_statuettekey")
         useOnLoc(
             "golem_statuettekey",
-            "vm_timeline_map_of_runescape",
+            "vm_timeline_terracotta_statue",
             near = MUSEUM_UPSTAIRS,
             radius = 24,
             expectDialogue = true,

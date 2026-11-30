@@ -93,7 +93,7 @@ class SeaSlugPlaythroughTest {
         // 4-5: up the ladder with the lit torch, Kennith again.
         locOp("seaslug_ladder", "Climb-up", near = DAMP_STICKS, radius = 6)
         talk("kennith")
-        expectState(SeaSlug.TORCH)
+        expectState(SeaSlug.KENNITH_ASKED) // Quest Helper 8: kick the wall
         // 6: kick the badly repaired wall.
         // The wall is on the platform's upper level (real map L2).
         locOp("seaslug_wall_closed", "Kick", near = CoordGrid(WALL.x, WALL.z, 2), radius = 4)

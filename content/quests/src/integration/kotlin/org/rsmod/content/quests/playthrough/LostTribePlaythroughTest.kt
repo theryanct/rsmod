@@ -127,6 +127,7 @@ class LostTribePlaythroughTest {
         expectState(LostTribe.STARTED)
         // The witness's own menu; its cellar option tells his account.
         talk("cook", at = COOK, options = listOf("Do you know what happened in the castle cellar?"))
+        expectState(LostTribe.SAW_GOBLIN) // Quest Helper 2: go to the Duke
         // The Duke's option names the witness ("[NPC]" rewritten).
         talk(
             "duke_of_lumbridge",

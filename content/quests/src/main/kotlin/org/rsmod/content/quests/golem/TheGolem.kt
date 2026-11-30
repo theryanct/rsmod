@@ -53,8 +53,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Make black dye (mushroom + vial + pestle), a phoenix quill (Desert Phoenix feather + dye),
  *   write YOUR TASK IS DONE on papyrus, open the golem's head with the strange implement and put
  *   the program in: 10, 1,000 Thieving and Crafting xp, 1 QP.
- * - Authored (not Wiki): the 243 museum has no golem display case, so the key opens any of the
- *   upstairs timeline display cases; the statue solution (all left) is authored.
+ * - The key opens the golem statue's display case upstairs in the Varrock Museum
+ *   (`vm_timeline_terracotta_statue`, 3257,3453,1: Quest Helper's openCabinet). Authored (not
+ *   Wiki): the statue solution (all left).
  */
 class TheGolem
 @Inject
@@ -473,16 +474,8 @@ internal object GolemLocs : LocReferences() {
     val demon_portal = find("golem_demon_portal")
     val statues =
         listOf(find("golem_statuettea"), find("golem_statuetteb"), find("golem_statuettec"), find("golem_statuetted"))
-    /** The 243 museum's upstairs display cases (the golem case itself isn't on the map). */
-    val display_cases =
-        listOf(
-            find("vm_timeline_map_of_runescape"),
-            find("vm_timeline_three_god_symbols"),
-            find("vm_timeline_random_stuff"),
-            find("vm_timeline_druid_stone_circle"),
-            find("vm_timeline_world_map"),
-            find("vm_timeline_star_chart"),
-        )
+    /** The golem statue's display case upstairs in the museum (map loc + its multiloc base). */
+    val display_cases = listOf(find("vm_timeline_terracotta_statue"), find("vm_timeline_terracotta_statue_multi"))
 }
 
 internal object GolemObjs : ObjReferences() {

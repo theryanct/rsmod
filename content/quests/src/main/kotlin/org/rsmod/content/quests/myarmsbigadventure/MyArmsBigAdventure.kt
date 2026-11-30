@@ -79,7 +79,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 120 My Arm wants to see Murcaily: the screen fades to Ardougne docks (150) and Captain
  *   Barnaby is asked for passage (decline and talk to him again there); the ship lands you in
  *   Brimhaven (160), where My Arm runs off to the village (170); My Arm, east of the store, sends
- *   you to Murcaily (180); Murcaily gives the hardy gout tubers and you sail back to Ardougne (220).
+ *   you to Murcaily (180); Murcaily gives the hardy gout tubers (200; 190 if your
+ *   inventory was full) and you sail back to Ardougne (220).
  * - 220 On the roof (240): give My Arm a rake (`myarm_fakepatch` 6), supercompost (7), the tubers
  *   (`myarm_tubers`) and a seed dibber (the drunken dwarf): the goutweed grows and a baby roc
  *   attacks (250); killing it brings the giant roc (260); dead, My Arm wants a spade (270),
@@ -410,7 +411,7 @@ constructor(
                 talk(npc, "Talking to My Arm outside Tai Bwo Wannai")
                 if (state == VILLAGE) setStage(MURCAILY) // QH 170 -> 180.
             }
-            MURCAILY -> talk(npc, "Talking to My Arm again (2)")
+            in MURCAILY..TUBERS_GIVEN -> talk(npc, "Talking to My Arm again (2)")
             ARDOUGNE ->
                 if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
                     // The Ardougne docks My Arm after the trip back (cache: also shown at 220): his
@@ -573,7 +574,7 @@ constructor(
         when (state) {
             BRIMHAVEN,
             VILLAGE -> talk(npc, "Talking to Murcaily before talking to My Arm")
-            MURCAILY -> askMurcaily(npc)
+            in MURCAILY..TUBERS_GIVEN -> askMurcaily(npc)
             else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
         }
     }
@@ -595,6 +596,8 @@ constructor(
                     mapOf(
                         "Murcaily has given you a hardy gout tuber." to {
                             if (!carries(MabaObjs.tubers)) invAddOrDrop(objRepo, MabaObjs.tubers)
+                            // QH 200: the tuber is handed over (the rumble and My Arm follow).
+                            if (state in MURCAILY until TUBERS_GIVEN) setStage(TUBERS_GIVEN)
                             false
                         }
                     ),
@@ -602,20 +605,24 @@ constructor(
                 rewrites = { it.replace("[location of player-owned house]", "Rimmington") },
             )
         val section =
-            if (flag(MURCAILY_ASKED)) {
+            if (flag(MURCAILY_ASKED) || state > MURCAILY) {
                 "Talking to Murcaily again after previously lacking favour or inventory space"
             } else {
                 "Talking to Murcaily after talking to My Arm"
             }
         talk(npc, section, hooks)
         when {
-            state != MURCAILY -> return
+            state !in MURCAILY..TUBERS_GIVEN -> return
             carries(MabaObjs.tubers) -> {
-                // QH 180 -> 220: 210 (My Arm after Murcaily) is the end of this conversation.
+                // QH 200 -> 220: 210 (My Arm after Murcaily) is the end of this conversation.
                 setStage(ARDOUGNE)
                 telejump(ARDOUGNE_DOCK)
             }
-            else -> setFlag(MURCAILY_ASKED)
+            else -> {
+                setFlag(MURCAILY_ASKED)
+                // QH 190: asked, but no tuber yet (inventory full); ask Murcaily again.
+                if (state == MURCAILY) setStage(MURCAILY_AGAIN)
+            }
         }
     }
 
@@ -877,6 +884,10 @@ constructor(
         /** My Arm went ahead to Tai Bwo Wannai (`myarm_multi_village` shows). */
         private const val VILLAGE = 170
         private const val MURCAILY = 180
+        // QH 190/200 are Murcaily talks too: 190 asked without a tuber, 200 tuber handed over.
+        // Ryan unstarted (2026-11-30): no migration.
+        private const val MURCAILY_AGAIN = 190
+        private const val TUBERS_GIVEN = 200
         private const val ARDOUGNE = 220
         /** Rake, supercompost, tubers, dibber: sub-steps in `myarm_fakepatch` / `myarm_tubers`. */
         private const val GROW = 240
