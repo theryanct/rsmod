@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
 import org.rsmod.map.CoordGrid
@@ -20,27 +21,7 @@ class IdesOfMilkPlaythroughTest {
     fun GameTestState.`ides of milk playthrough`() =
         runPlaythrough(
             playthrough(IDES_OF_MILK, IdesOfMilk::class) {
-                // Quick guide 1: Cassius by the Lumbridge pond.
-                talk("cowboss_farmer", at = CASSIUS, options = listOf("Yes."))
-                expectState(IdesOfMilk.STARTED)
-                // Quick guide 2: Gillie in the cow field.
-                talk(
-                    "gillie_the_milkmaid",
-                    at = GILLIE,
-                    options = listOf("Can you share what makes your cows so productive?"),
-                )
-                expectVarbit("cowquest_gillie_information", 1)
-                // Quick guide 3: Seth in the farmhouse.
-                talk("favour_seth_groats", at = SETH)
-                expectVarbit("cowquest_seth_information", 1)
-                expectState(IdesOfMilk.SETH_TOLD)
-                // Quick guide 4: the shelf on the southern wall.
-                locOp("cowquest_seth_shelf", "Search", near = SHELF, radius = 4)
-                expectCarrying("cowquest_husbandry_book")
-                // Quick guide 5: the book to Cassius, for a milk sample.
-                talk("cowboss_farmer")
-                expectState(IdesOfMilk.BOOK_GIVEN)
-                expectNotCarrying("cowquest_husbandry_book")
+                toBookGiven()
                 // Quick guide 6: drink it in front of Cassius; a second sample for the Duke.
                 heldOp("cowquest_milk_sample_1", "Drink")
                 expectState(IdesOfMilk.SAMPLED)
@@ -71,6 +52,64 @@ class IdesOfMilkPlaythroughTest {
                 expectVarbit("cowquest_reward", 1)
             }
         )
+
+    /**
+     * State 8 (drunk, no second sample yet; Quest Helper's "Talk to Cassius after drinking the milk
+     * sample"): the first sample's chat is closed before it hands over the second sample, so the
+     * Quick guide's "then speak to him again" gives it (state 10).
+     */
+    @Test
+    fun GameTestState.`ides of milk close the first sample chat then talk to cassius`() =
+        runPlaythrough(
+            playthrough(IDES_OF_MILK, IdesOfMilk::class) {
+                toBookGiven()
+                heldOp("cowquest_milk_sample_1", "Drink", closeAt = CloseAt.AfterPages(0))
+                expectState(IdesOfMilk.DRUNK)
+                expectNotCarrying("cowquest_milk_sample_1")
+                expectNotCarrying("cowquest_milk_sample_2")
+                expectJournal("then speak to him again to receive another sample")
+                talk("cowboss_farmer", at = CASSIUS)
+                expectState(IdesOfMilk.SAMPLED)
+                expectCarrying("cowquest_milk_sample_2")
+                expectJournal("Speak to Duke Horacio upstairs in Lumbridge Castle")
+            }
+        )
+
+    /** Quick guide 1-5: Cassius, Gillie, Seth, the shelf's book back to Cassius (state 6). */
+    private fun PlaythroughBuilder.toBookGiven() {
+        // Quick guide 1: Cassius by the Lumbridge pond.
+        talk("cowboss_farmer", at = CASSIUS, options = listOf("Yes."))
+        expectState(IdesOfMilk.STARTED)
+        // Quick guide 2: Gillie in the cow field.
+        talk(
+            "gillie_the_milkmaid",
+            at = GILLIE,
+            options = listOf("Can you share what makes your cows so productive?"),
+        )
+        expectVarbit("cowquest_gillie_information", 1)
+        // Quick guide 3: Seth in the farmhouse.
+        talk("favour_seth_groats", at = SETH)
+        expectVarbit("cowquest_seth_information", 1)
+        expectState(IdesOfMilk.SETH_TOLD)
+        // Quick guide 4: the shelf on the southern wall.
+        locOp("cowquest_seth_shelf", "Search", near = SHELF, radius = 4)
+        expectCarrying("cowquest_husbandry_book")
+        // Quick guide 5: the book to Cassius, for a milk sample.
+        talk("cowboss_farmer")
+        expectState(IdesOfMilk.BOOK_GIVEN)
+        expectNotCarrying("cowquest_husbandry_book")
+    }
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, IDES_OF_MILK.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
+    }
 
     private companion object {
         val CASSIUS = coords("0_49_51_34_15")
