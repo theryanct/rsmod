@@ -55,6 +55,7 @@ constructor(
             default(npcTypes, NorthWestNpcs.foresters_bartender) { forestersBar(it) }
         }
         onLocOpLabel(locTypes, NorthWestLocs.seers_organ, "Play") { playOrgan() }
+        onLocOpLabel(locTypes, NorthWestLocs.fight_pit_entrance, "Pass") { passFightPitDoor(it.coords) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
     }
@@ -171,6 +172,18 @@ constructor(
         access.invAdd(access.inv, obj)
         access.mes(message)
         return true
+    }
+
+    /**
+     * The TzHaar Fight Pit's waiting-room door (2399,5176; the room lies south, up to the inner
+     * door at 5168). Karamja Easy: "Attempt the TzHaar Fight Pits or Fight Cave." Simplified (the
+     * minigame isn't built; Fight Pits is multiplayer): entering the waiting room counts as the
+     * attempt, as the diary's solo rule allows.
+     */
+    private suspend fun ProtectedAccess.passFightPitDoor(door: CoordGrid) {
+        val entering = player.coords.z > door.z
+        telejump(CoordGrid(door.x, if (entering) door.z - 1 else door.z + 1, door.level))
+        if (entering) diaries.complete(player, DiaryTask.KaramjaTzhaar)
     }
 
     /** Transcript:Sherlock (standard dialogue): Kandarin Easy "Speak to Sherlock". */
@@ -381,6 +394,7 @@ internal object NorthWestObjs : ObjReferences() {
 
 internal object NorthWestLocs : LocReferences() {
     val seers_organ = find("kr_churchorgan")
+    val fight_pit_entrance = find("tzhaar_fightpit_door_entrance")
 }
 
 internal object NorthWestSeqs : SeqReferences() {

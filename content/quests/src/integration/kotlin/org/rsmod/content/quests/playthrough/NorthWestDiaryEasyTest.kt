@@ -386,6 +386,15 @@ class NorthWestDiaryEasy2Test {
         }
 
     @Test
+    fun GameTestState.`karamja entering the fight pit waiting room`() = task(NorthWestEasyScript::class) {
+        standAt(FIGHT_PIT_OUTSIDE, teleport = true)
+        locOp("tzhaar_fightpit_door_entrance", "Pass", near = FIGHT_PIT_DOOR, radius = 2)
+        idle(2)
+        expectVarbit("atjun_easy_tzhaar", 1)
+        expectVarbit("karamja_easy_count", 1)
+    }
+
+    @Test
     fun GameTestState.`kandarin seers' church organ`() = task(NorthWestEasyScript::class) {
         locOp("kr_churchorgan", "Play", near = ORGAN, radius = 3)
         idle(6)
@@ -469,6 +478,9 @@ class NorthWestDiaryEasy2Test {
         val CAIRN_ROCKS = CoordGrid(2792, 2979, 0)
         val CAIRN_EAST = CoordGrid(2795, 2979, 0)
         val ORGAN = CoordGrid(2691, 3461, 0)
+        /** tzhaar_fightpit_door_entrance (2399,5176); its north side. */
+        val FIGHT_PIT_DOOR = CoordGrid(2399, 5176, 0)
+        val FIGHT_PIT_OUTSIDE = CoordGrid(2399, 5178, 0)
         /** farming_hops_patch_4, north of McGrubor's Wood. */
         val HOPS_PATCH = CoordGrid(2664, 3523, 0)
         val GALAHAD = CoordGrid(2613, 3477, 0)
