@@ -265,14 +265,16 @@ constructor(
 
     private suspend fun ProtectedAccess.arenaDoor(door: BoundLocInfo) {
         val inside = player.coords.x < door.coords.x
+        if (state == OGRE_DOWN) {
+            // Khazard blocks the way until you've talked to him (he's back after a relog), from
+            // either side of the door: outside, you're back on the arena floor.
+            if (!inside) telejump(ARENA)
+            spawnKhazard(player)
+            // Authored (not Wiki): the door at 8, the Wiki has Khazard's talk right after the ogre.
+            mes("General Khazard is waiting for you by the door.")
+            return
+        }
         if (inside) {
-            if (state == OGRE_DOWN) {
-                // Khazard blocks the way out until you've talked to him (he's back after a relog).
-                spawnKhazard(player)
-                // Authored (not Wiki): the door at 8, the Wiki has Khazard's talk right after the ogre.
-                mes("General Khazard is waiting for you by the door.")
-                return
-            }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
                 runQuestSection(null, dialogue, "Trying to exit the arena through the door")
                 return
