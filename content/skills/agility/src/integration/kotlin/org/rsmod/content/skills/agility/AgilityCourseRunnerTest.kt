@@ -233,7 +233,7 @@ private class CourseRun(
             val before = player.statMap.getFineXP(stats.agility)
             val lapMessages = ArrayList<String>()
             val landings = ArrayList<CoordGrid>()
-            val marksBefore = scope.player.count(AgilityObjs.mark_of_grace)
+            val marksBefore = with(scope) { player.count(AgilityObjs.mark_of_grace) }
             for (row in rows) {
                 if (key == "barbarian" && row.step == BARBARIAN_WALLS_STEP) ladderDown()
                 lapMessages += cross(row)
@@ -250,7 +250,7 @@ private class CourseRun(
             }
             if (course.markChance > 0) {
                 // "Marks of grace per lap" (default on) puts the lap's mark in the inventory; off, none.
-                val marks = scope.player.count(AgilityObjs.mark_of_grace) - marksBefore
+                val marks = with(scope) { player.count(AgilityObjs.mark_of_grace) } - marksBefore
                 if (marksPerLap) {
                     check(marks >= 1) { "AGILITY $key: lap gave $marks marks of grace (toggle on).\n$log" }
                 } else {
