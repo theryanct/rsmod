@@ -58,11 +58,13 @@ ROOMS = {
     "treasure": ("poh_dummy_dungeon_treasure", "dungeon_treasure", ("poh_dungeon_treasure_", "poh_dungeon_")),
     "menagerie": ("poh_dummy_menagerie_indoors", "menagerie_indoors", None),
     "menagerie_out": ("poh_dummy_menagerie_outdoors", "menagerie_outdoors", None),
+    "combat": ("poh_dummy_combat_room", "combat_room", None),
+    "formal": ("poh_dummy_formal_garden", "formal_garden", None),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
 RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
-            "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out"}
+            "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out", "combat", "formal"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -100,6 +102,25 @@ SPOT_NAMES = {
         "poh_menagerie_combatring_hotspot": 4,
         "poh_menagerie_petlist_hotspot": 5,
         "poh_menagerie_petfeeder_hotspot": 6,
+    },
+    # Combat room: the ring's floor / wall tiles are one group (suffix = the tile's role).
+    "combat": {
+        "poh_gr_1_": 0,
+        "poh_combat_room_4": 3,
+        "poh_combat_room_5": 4,
+        "poh_combat_room_6": 5,
+    },
+    # Formal garden (loc names: Centrepiece / Fencing / Hedging / Big plant / Big plant 2 / Small
+    # plant / Small plant 2 / Tip jar space).
+    "formal": {
+        "poh_posh_garden_1": 0,
+        "poh_posh_garden_4": 1,
+        "poh_posh_garden_5": 2,
+        "poh_posh_garden_2": 3,
+        "poh_posh_garden_3": 4,
+        "poh_posh_garden_6": 5,
+        "poh_posh_garden_7": 6,
+        "poh_garden_8": 7,
     },
     "menagerie_out": {
         "poh_menagerie_pethouse_hotspot": 0,
@@ -155,6 +176,8 @@ XP_OVERRIDES = {
     "Mounted Purplefin": 77, "Mounted Swift Marlin": 80,
     "Mithril armour": 135, "Adamantite armour": 150, "Runite armour": 165,
     "CW armour 1": 135, "CW armour 2": 150, "CW armour 3": 165,
+    # Formal garden (Wiki "Formal garden" tables; the infoboxes have none for these).
+    "Thorny hedge ": 70, "Thorny hedge": 70, "Rosemary": 70, "Marigolds": 100,
 }
 
 
@@ -166,6 +189,34 @@ def resolve_dbrow(option):
         if name in loc_names:
             return name
     return option
+
+
+_BOX_WALL = {1: "poh_boxing_ringwall_white", 2: "poh_fencing_ringwall", 3: "poh_combat_ringwall",
+             4: "poh_invisible_type8", 5: "poh_invisible_type8"}
+_NONE = "poh_invisible_type8"
+COMBAT_RING = {
+    "wall_combat": _BOX_WALL,
+    "wall_cobat_corner": {**_BOX_WALL, 1: "poh_boxing_ringwall_corner"},
+    "wall_combat_agility_corner": {**_BOX_WALL, 1: "poh_boxing_ringwall_corner"},
+    "wall_redcorner": {**_BOX_WALL, 1: "poh_boxing_ringwall_red"},
+    "wall_bluecorner": {**_BOX_WALL, 1: "poh_boxing_ringwall_blue"},
+    "wall_combat_agility": _BOX_WALL,
+    "wall_everything": {**_BOX_WALL, 4: "poh_magic_circle_wall"},
+    "wall_ranging_combat": {**_BOX_WALL, 4: "poh_magic_circle_wall"},
+    "wall_ranging": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+    "wall_ranging_agility": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+    "wall_agility": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+}
+for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _NONE),
+                                 ("floor_ne", "corner", "poh_balancebeam_endr", _NONE),
+                                 ("floor_nw", "corner", "poh_balancebeam_endl", "poh_magic_circle_mat"),
+                                 ("floor_side", "side", _NONE, _NONE),
+                                 ("floor_middle", "middle", _NONE, _NONE),
+                                 ("floor_s", "side", _NONE, _NONE),
+                                 ("floor_sw", "corner", _NONE, _NONE),
+                                 ("floor_se", "corner", _NONE, "poh_magic_circle_mat")):
+    COMBAT_RING[_role] = {1: f"poh_boxing_ring_mat_{_mat}", 2: f"poh_fencing_ring_mat_{_mat}",
+                          3: f"poh_combat_mat_{_mat}", 4: _ped, 5: _beam}
 
 
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
@@ -235,6 +286,23 @@ FAMILIES = {
     "runecrafting_trophy_hotspot": DBROW,
     # The menagerie's pet arena is a multi-tile layout (not yet): no options, bits reserved.
     "pet_combatring_hotspot": lambda t, s: None,
+    # Combat room ring (tile role -> built loc per option; tiers: boxing, fencing, combat ring,
+    # ranging pedestals, balance beam). A shared reference server's table, matched by materials
+    # (its pedestal / beam columns are swapped against the cache's option order).
+    "combat_ring_hotspot": lambda t, s: COMBAT_RING.get(s, {}).get(t),
+    "weapon_rack_hotspot": lambda t, s: ["poh_weapons_rack_gloves", "poh_weapons_rack_gloves+woodenstuff",
+                                         "poh_weapons_rack_gloves+woodenstuff+pugels"][t - 1] if not s and t <= 3 else None,
+    "combat_dummy_hotspot": lambda t, s: ["poh_combat_dummy", "poh_combat_dummy_undeadslayer",
+                                          "poh_combat_dummy_upgraded_1_undead"][t - 1] if not s and t <= 3 else None,
+    # Formal garden. Centrepieces not mapped yet (bits reserved); hedges by tile role.
+    "formal_garden_centerpiece_hotspot": lambda t, s: None,
+    "fencing_1_hotspot": lambda t, s: f"poh_fencing{t}" if not s and t <= 7 else None,
+    "hedge_hotspot": lambda t, s: f"poh_hedge{ {'cor': 'corner', 'end': 'end', 'mid': 'middle'}[s]}{t}" if s in ("cor", "end", "mid") and t <= 7 else None,
+    "flower_1_hotspot": lambda t, s: f"poh_flowera{t}_big" if not s and t <= 3 else None,
+    "flower_2_hotspot": lambda t, s: f"poh_flowerb{t}_big" if not s and t <= 3 else None,
+    "flower_1_noextras_hotspot": lambda t, s: f"poh_flowera{t}_small" if not s and t <= 3 else None,
+    "flower_2_noextras_hotspot": lambda t, s: f"poh_flowerb{t}_small" if not s and t <= 3 else None,
+    "tipjar_hotspot": lambda t, s: "poh_tipjar" if not s and t == 1 else None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
