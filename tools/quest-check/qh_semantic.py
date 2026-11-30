@@ -1103,6 +1103,39 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
                          f'at {a} journal "{clean(journal, 80)}" vs QH "{clean(qtext, 100)}" ({why or f"overlap {score:.0%}"})')
 
 
+def check_journal_blocks(d, byv, emit, stats):
+    """JOURNAL-BLOCK (report-only): steps that share one pin P form a block the renderer keeps current at P
+    (same-stage rule), so the block's FIRST step stays shown at P. Flag a first step whose line fits QH's value
+    just BEFORE P better (the action that writes P: already done at P). Real case: Grand Tree step 8 "Talk to
+    Glough and wait to be arrested" pinned 70 with Charlie/King (fixed: 60)."""
+    keys = sorted(byv)
+    for row in rows_for(d):
+        if journal_is_transcript(row):
+            continue
+        steps = journal_steps(row)
+        for i, (pin, lines) in enumerate(steps):
+            if pin is None or pin <= 1 or pin not in byv or i == 0 or steps[i - 1][0] == pin:
+                continue
+            if i + 1 >= len(steps) or steps[i + 1][0] != pin:
+                continue  # one step at this stage: no block (TRACE-JOURNAL covers it)
+            blue = [plain(x) for x in lines if x.startswith('<col=000080>')]
+            prev = [k for k in keys if k < pin]
+            if not blue or not prev:
+                continue
+            stats['jblock-checked'] = stats.get('jblock-checked', 0) + 1
+            first = blue[-1]
+            jt = jtokens(first)
+            if len(jt) < 3:
+                continue
+            # Direct fit, no name shortcut: an npc QH names at both values (Glough at 60 and 70) decides nothing.
+            at = len(jt & qh_tokens(byv[pin])) / len(jt)
+            before = len(jt & qh_tokens(byv[prev[-1]])) / len(jt)
+            if before >= JOURNAL_NAMED_OK and before >= 2 * at:
+                emit('JOURNAL-BLOCK', f'{row}:{i + 1}',
+                     f'step {i + 1} pinned {pin} starts a same-stage block but reads as QH {prev[-1]} '
+                     f'({before:.0%} vs {at:.0%} at {pin}): "{clean(first, 80)}"; pin it {prev[-1]}?')
+
+
 # ---------------------------------------------------------------- main
 
 def load_allow():
@@ -1902,7 +1935,7 @@ def main():
     multivars = load_multivars()
     spawned = npc_spawn_names() if multivars else set()
     own_numbers, translated = [], []
-    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL', 'MULTIVAR-GAP')}
+    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL', 'MULTIVAR-GAP', 'JOURNAL-BLOCK')}
     suppressed, compared, unchecked, coords_linked = 0, 0, [], 0
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     rep = open(a.out, 'w', encoding='utf-8', newline='\n')
@@ -1951,6 +1984,8 @@ def main():
             own_numbers.append(f'{d}{own[:6]}'.replace(' ', ''))
         else:
             check_meaning(q, byv, emit, stats)
+        if not own and not journal_hooked(d):
+            check_journal_blocks(d, byv, emit, stats)
         del q
     if a.trace:
         own_dirs = {o.split('[')[0] for o in own_numbers}
@@ -1993,7 +2028,7 @@ def main():
         print('  UNCHECKED: ' + ' '.join(unchecked))
     trace = counts['TRACE-MEANING'] + counts['TRACE-COORD']
     print(f'QH-SEMANTIC quests={compared} coord={counts["COORD-MISMATCH"]} meaning={counts["MEANING-MISMATCH"]} '
-          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]} multivar={counts["MULTIVAR"]}')
+          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]} multivar={counts["MULTIVAR"]} jblock={counts["JOURNAL-BLOCK"]}')
     return 1 if a.strict and any(counts[c] for c in GATING) else 0
 
 
