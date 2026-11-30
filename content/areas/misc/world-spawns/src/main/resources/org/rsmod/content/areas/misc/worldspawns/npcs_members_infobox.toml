@@ -6159,6 +6159,11 @@ coords = '0_41_51_33_38'
 npc = 'pmod_town_crier_east_ardoyne'
 coords = '0_41_51_40_46'
 
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby'
+coords = '0_41_51_59_11'
+
 # Wizard Cromperty
 [[spawn]]
 npc = 'ardounge_wizard'
@@ -6508,6 +6513,16 @@ coords = '0_41_57_9_45'
 [[spawn]]
 npc = 'seabird1'
 coords = '0_41_57_9_59'
+
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby_karamja'
+coords = '0_43_50_16_27'
+
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby_rimmington'
+coords = '0_45_50_36_25'
 
 # Noodle
 [[spawn]]

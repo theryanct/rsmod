@@ -395,6 +395,17 @@ class NorthWestDiaryEasy2Test {
     }
 
     @Test
+    fun GameTestState.`karamja barnaby's ship from brimhaven to ardougne`() =
+        task(org.rsmod.content.quests.travel.BarnabyShips::class) {
+            give("coins", 30)
+            talk("captain_barnaby_karamja", at = BRIMHAVEN_BARNABY, options = listOf("I'd like to go to Ardougne."))
+            idle(10)
+            expectNotCarrying("coins")
+            expectNear(CoordGrid(2683, 3268, 0), radius = 4)
+            expectVarbit("atjun_easy_boat_ardy", 1)
+        }
+
+    @Test
     fun GameTestState.`kandarin seers' church organ`() = task(NorthWestEasyScript::class) {
         locOp("kr_churchorgan", "Play", near = ORGAN, radius = 3)
         idle(6)
@@ -478,6 +489,7 @@ class NorthWestDiaryEasy2Test {
         val CAIRN_ROCKS = CoordGrid(2792, 2979, 0)
         val CAIRN_EAST = CoordGrid(2795, 2979, 0)
         val ORGAN = CoordGrid(2691, 3461, 0)
+        val BRIMHAVEN_BARNABY = CoordGrid(2768, 3227, 0)
         /** tzhaar_fightpit_door_entrance (2399,5176); its north side. */
         val FIGHT_PIT_DOOR = CoordGrid(2399, 5176, 0)
         val FIGHT_PIT_OUTSIDE = CoordGrid(2399, 5178, 0)
