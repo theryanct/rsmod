@@ -75,6 +75,14 @@ jobs:
             python3 -I tools/quest-check/handin_use_on.py
           else echo "hand-in use-on check not present yet"; fi
 
+      # Quest rewards granted inline next to completeQuest() instead of QuestRewards.register, so
+      # ::questcomplete misses them (world). Fails on a new offender or a stale baseline row.
+      - name: Inline quest rewards check
+        run: |
+          if [ -f tools/quest-check/inline_rewards.py ]; then
+            python3 -I tools/quest-check/inline_rewards.py
+          else echo "inline rewards check not present yet"; fi
+
       # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
       # `// persisted via` note, or an allowlist row (world).
       - name: Transient quest state check

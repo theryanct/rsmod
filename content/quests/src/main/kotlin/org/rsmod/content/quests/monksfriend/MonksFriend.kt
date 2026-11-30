@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -51,6 +52,11 @@ constructor(
     private val speakers: Map<String, NpcType> by lazy { mapOf("Monk" to MonksNpcs.monk) }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MONKS_FRIEND) {
+            invAddOrDrop(objRepo, MonksObjs.law_rune, LAW_RUNES)
+            statAdvance(stats.woodcutting, WOODCUTTING_XP * xpMods.get(player, stats.woodcutting))
+        }
         onNpcOpLabel(npcTypes, MonksNpcs.omad, "Talk-to") { talkOmad(it) }
         onNpcOpLabel(npcTypes, MonksNpcs.cedric, "Talk-to") { talkCedric(it) }
         onOpNpcU(MonksNpcs.cedric, MonksObjs.jug_water) { talkCedric(it.npc) }
@@ -115,9 +121,7 @@ constructor(
     private suspend fun ProtectedAccess.party(npc: Npc) {
         runQuestSection(npc, dialogue, OMAD_FINISH)
         runQuestSection(npc, dialogue, "Dancing cutscene", speakers = speakers)
-        invAddOrDrop(objRepo, MonksObjs.law_rune, LAW_RUNES)
-        statAdvance(stats.woodcutting, WOODCUTTING_XP * xpMods.get(player, stats.woodcutting))
-        completeQuest(MONKS_FRIEND)
+        completeQuest(MONKS_FRIEND) // Rewards come from the reward hook.
     }
 
     private suspend fun ProtectedAccess.talkCedric(npc: Npc) {

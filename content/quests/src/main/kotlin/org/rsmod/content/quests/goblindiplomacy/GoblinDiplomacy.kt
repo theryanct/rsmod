@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -50,6 +51,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(GOBLIN_DIPLOMACY) {
+            invAddOrDrop(objRepo, GoblinDiplomacyObjs.gold_bar)
+            statAdvance(stats.crafting, 200.0 * xpMods.get(player, stats.crafting))
+        }
         for (general in GoblinDiplomacyNpcs.generals) {
             // Tagged: the armour steps stay offered while The Lost Tribe wants a general.
             with(QuestTalk) {
@@ -137,9 +143,7 @@ constructor(
         if (!right) return
         invDel(inv, objTypeOf(armourId) ?: return)
         if (next == COMPLETE) {
-            invAddOrDrop(objRepo, GoblinDiplomacyObjs.gold_bar)
-            statAdvance(stats.crafting, 200.0 * xpMods.get(player, stats.crafting))
-            completeQuest(GOBLIN_DIPLOMACY)
+            completeQuest(GOBLIN_DIPLOMACY) // Rewards come from the reward hook.
         } else {
             player.setQuestState(GOBLIN_DIPLOMACY, next)
         }

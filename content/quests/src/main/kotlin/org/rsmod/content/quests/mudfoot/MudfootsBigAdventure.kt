@@ -24,6 +24,7 @@ import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
@@ -85,6 +86,11 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MUDFOOT) {
+            invAddOrDrop(objRepo, MbaObjs.lamp, LAMPS)
+            invAddOrDrop(objRepo, MbaObjs.coins, REWARD_COINS)
+        }
         with(QuestTalk) {
             register(npcTypes, MbaNpcs.harlan, MUDFOOT, wants = { state < COMPLETE }) { talkHarlan(it) }
             default(npcTypes, MbaNpcs.harlan) { startDialogue(it) { harlanAfter() } }
@@ -186,9 +192,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks, speakers)
         setMudfoot(0)
-        invAddOrDrop(objRepo, MbaObjs.lamp, LAMPS)
-        invAddOrDrop(objRepo, MbaObjs.coins, REWARD_COINS)
-        completeQuest(MUDFOOT)
+        completeQuest(MUDFOOT) // Rewards come from the reward hook.
     }
 
     /** Harlan's basic kit (Wiki: unlocked during the quest, every 30 minutes). */

@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -65,6 +66,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ClockTower::class.java, "clock_tower") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(CLOCK_TOWER) {
+            invAddOrDrop(objRepo, CtObjs.coins, REWARD_COINS)
+            statAdvance(stats.firemaking, REWARD_XP * xpMods.get(player, stats.firemaking))
+        }
         onNpcOpLabel(npcTypes, CtNpcs.kojo, "Talk-to") { talkKojo(it) }
         for ((index, cog) in CtObjs.cogs.withIndex()) {
             onOpObj3(cog) { takeCog(it.obj, index) }
@@ -130,9 +136,7 @@ constructor(
         }
         runQuestSection(npc, dialogue, section, hooks)
         if (section == "Finishing up") {
-            invAddOrDrop(objRepo, CtObjs.coins, REWARD_COINS)
-            statAdvance(stats.firemaking, REWARD_XP * xpMods.get(player, stats.firemaking))
-            completeQuest(CLOCK_TOWER)
+            completeQuest(CLOCK_TOWER) // Rewards come from the reward hook.
         }
     }
 

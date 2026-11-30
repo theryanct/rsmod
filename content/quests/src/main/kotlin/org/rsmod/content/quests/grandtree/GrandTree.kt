@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -102,6 +103,12 @@ constructor(
     private val tunnelKings = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(GRAND_TREE) {
+            statAdvance(stats.attack, 18400.0 * xpMods.get(player, stats.attack))
+            statAdvance(stats.agility, 7900.0 * xpMods.get(player, stats.agility))
+            statAdvance(stats.magic, 2150.0 * xpMods.get(player, stats.magic))
+        }
         with(QuestTalk) {
             for (king in GtNpcs.kings) {
                 register(npcTypes, king, GRAND_TREE, wants = { state < COMPLETE }) { talkKing(it) }
@@ -358,10 +365,7 @@ constructor(
     }
 
     private fun ProtectedAccess.reward() {
-        statAdvance(stats.attack, 18400.0 * xpMods.get(player, stats.attack))
-        statAdvance(stats.agility, 7900.0 * xpMods.get(player, stats.agility))
-        statAdvance(stats.magic, 2150.0 * xpMods.get(player, stats.magic))
-        completeQuest(GRAND_TREE)
+        completeQuest(GRAND_TREE) // Rewards come from the reward hook.
         tunnelKings.remove(player.uid.packed)?.let { npcRepo.del(it, 1) }
     }
 

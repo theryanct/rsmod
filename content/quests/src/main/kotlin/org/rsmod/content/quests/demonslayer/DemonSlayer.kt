@@ -26,6 +26,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -92,6 +93,8 @@ constructor(
     private val demons = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Silverlight comes from Sir Prysin mid-quest.
+        QuestRewards.keepItems(DEMON_SLAYER, QuestRewards.KeptItem(DsObjs.silverlight))
         // A relog gets a new uid: banish() only answers the player's own (weakened) Delrith, so an
         // orphan would ignore them. Despawn it on logout; entering the circle again sends a new one.
         onPlayerLogout {

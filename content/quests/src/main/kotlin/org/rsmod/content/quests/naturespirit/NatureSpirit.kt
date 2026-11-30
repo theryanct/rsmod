@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -101,6 +102,19 @@ constructor(
     private val apparitions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Filliman gives the druid pouch and blesses the silver sickle mid-quest
+        // (Mort Myre blooming needs both afterwards).
+        QuestRewards.keepItems(
+            NATURE_SPIRIT,
+            QuestRewards.KeptItem(NsObjs.pouch_empty),
+            QuestRewards.KeptItem(NsObjs.sickle_blessed),
+        )
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(NATURE_SPIRIT) {
+            statAdvance(stats.crafting, 3000.0 * xpMods.get(player, stats.crafting))
+            statAdvance(stats.defence, 2000.0 * xpMods.get(player, stats.defence))
+            statAdvance(stats.hitpoints, 2000.0 * xpMods.get(player, stats.hitpoints))
+        }
         with(QuestTalk) {
             register(npcTypes, PipNpcs.drezel, NATURE_SPIRIT, wants = { wantsDrezel() }) {
                 talkDrezel(it)
@@ -362,7 +376,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeFungus() {
-        if (state < PUZZLE || flags() and FUNGUS_PLACED != 0) {
+        if (state < PUZZLE) {
+            // Authored (not Wiki): a stage hint instead of a silent refusal (Ryan, stuck at 30).
+            mes("Perhaps you should show Filliman what you've found first.")
+            return
+        }
+        if (flags() and FUNGUS_PLACED != 0) {
             mes("Nothing interesting happens.")
             return
         }
@@ -372,7 +391,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeSpell() {
-        if (state < PUZZLE || flags() and SPELL_PLACED != 0) {
+        if (state < PUZZLE) {
+            // Authored (not Wiki): a stage hint instead of a silent refusal (Ryan, stuck at 30).
+            mes("Perhaps you should show Filliman what you've found first.")
+            return
+        }
+        if (flags() and SPELL_PLACED != 0) {
             mes("Nothing interesting happens.")
             return
         }
@@ -572,7 +596,8 @@ constructor(
 
     private suspend fun ProtectedAccess.refreshSickle() {
         if (state < SICKLE) {
-            mes("Nothing interesting happens.")
+            // Authored (not Wiki): a stage hint instead of a silent refusal.
+            mes("Perhaps you should speak to Filliman about this first.")
             return
         }
         invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
@@ -582,10 +607,7 @@ constructor(
 
     private suspend fun ProtectedAccess.finish() {
         runQuestSection(null, dialogue, "Returning to Filliman's grove", SimpleQuestHooks(), speakers)
-        statAdvance(stats.crafting, 3000.0 * xpMods.get(player, stats.crafting))
-        statAdvance(stats.defence, 2000.0 * xpMods.get(player, stats.defence))
-        statAdvance(stats.hitpoints, 2000.0 * xpMods.get(player, stats.hitpoints))
-        completeQuest(NATURE_SPIRIT)
+        completeQuest(NATURE_SPIRIT) // Rewards come from the reward hook.
     }
 
     /* Bloom, the druid pouch and the ghasts */

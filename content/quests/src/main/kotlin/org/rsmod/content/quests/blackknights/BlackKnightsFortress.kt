@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
@@ -71,6 +72,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(BLACK_KNIGHTS_FORTRESS) {
+            invAddOrDrop(objRepo, BkfObjs.coins, REWARD_COINS)
+        }
         // Sir Amik's Talk-to is shared (Recruitment Drive and Wanted! register with QuestTalk); this
         // is his default, and the quest's entry until it is done (every stage before is his).
         with(QuestTalk) {
@@ -150,8 +155,7 @@ constructor(
             3 -> {
                 runQuestSection(npc, dialogue, "Returning to Sir Amik Varze", hooks)
                 if (paid) {
-                    invAddOrDrop(objRepo, BkfObjs.coins, REWARD_COINS)
-                    completeQuest(BLACK_KNIGHTS_FORTRESS)
+                    completeQuest(BLACK_KNIGHTS_FORTRESS) // Rewards come from the reward hook.
                 }
             }
             else ->

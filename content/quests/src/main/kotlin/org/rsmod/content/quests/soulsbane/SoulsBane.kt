@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -88,6 +89,12 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SOULS_BANE) {
+            invAddOrDrop(objRepo, SbObjs.coins, REWARD_COINS)
+            statAdvance(stats.defence, XP * xpMods.get(player, stats.defence))
+            statAdvance(stats.hitpoints, XP * xpMods.get(player, stats.hitpoints))
+        }
         onOpNpc1(SbNpcs.launa_multi) { talkLauna(it.npc) }
         onOpNpc1(SbNpcs.tolna_multi) { talkTolnaSurface(it.npc) }
         onNpcOpLabel(npcTypes, SbNpcs.brana, "Talk-to") { talkBrana(it) }
@@ -332,10 +339,7 @@ constructor(
     private suspend fun ProtectedAccess.talkTolnaSurface(npc: Npc) {
         runQuestSection(npc, dialogue, "Talking to Tolna on the surface", speakers = speakers)
         if (state != FREED) return
-        invAddOrDrop(objRepo, SbObjs.coins, REWARD_COINS)
-        statAdvance(stats.defence, XP * xpMods.get(player, stats.defence))
-        statAdvance(stats.hitpoints, XP * xpMods.get(player, stats.hitpoints))
-        completeQuest(SOULS_BANE)
+        completeQuest(SOULS_BANE) // Rewards come from the reward hook.
     }
 
     companion object {

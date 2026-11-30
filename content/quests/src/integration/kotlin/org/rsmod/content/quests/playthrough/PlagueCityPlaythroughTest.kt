@@ -19,6 +19,19 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PlagueCityPlaythroughTest {
+    /** Ryan (live): complete (29) but plaguecity_elena_at_home 0, so Elena hid and Biohazard
+     * couldn't start. A relog fixes the bit up. */
+    @Test
+    fun GameTestState.`completed plague city shows elena at home after a relog`() =
+        runPlaythrough(
+            playthrough(PLAGUE_CITY, PlagueCity::class) {
+                forceState(PlagueCity.COMPLETE)
+                setVarbit("plaguecity_elena_at_home", 0)
+                relogHere(restart = false)
+                expectVarbit("plaguecity_elena_at_home", 1)
+            }
+        )
+
     @Test
     fun GameTestState.`plague city playthrough`() =
         runPlaythrough(

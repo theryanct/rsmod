@@ -26,6 +26,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
@@ -98,6 +99,11 @@ constructor(
     private val guardians = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(BELOW_ICE_MOUNTAIN) {
+            invAddOrDrop(objRepo, BimObjs.coins, REWARD_COINS)
+            statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
+        }
         onNpcOpLabel(npcTypes, BimNpcs.willow, "Talk-to") { talkWillow(it) }
         onNpcOpLabel(npcTypes, BimNpcs.checkal, "Talk-to") { talkCheckal(it) }
         onNpcOpLabel(npcTypes, BimNpcs.atlas, "Talk-to") { talkAtlas(it) }
@@ -475,10 +481,8 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Finishing up", speakers = speakers)
-        invAddOrDrop(objRepo, BimObjs.coins, REWARD_COINS)
-        statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
         VarPlayerIntMapSetter.set(player, BimVarBits.claimed_reward, 1)
-        completeQuest(BELOW_ICE_MOUNTAIN)
+        completeQuest(BELOW_ICE_MOUNTAIN) // Rewards come from the reward hook.
     }
 
     companion object {

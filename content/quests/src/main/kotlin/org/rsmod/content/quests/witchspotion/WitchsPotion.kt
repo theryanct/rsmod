@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -48,6 +49,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(WITCHS_POTION) {
+            statAdvance(stats.magic, 325.0 * xpMods.get(player, stats.magic))
+        }
         onNpcOpLabel(npcTypes, WitchsPotionNpcs.hetty, "Talk-to") { talk(it) }
         onLocOpLabel(locTypes, WitchsPotionLocs.cauldron, "Drink-from") { drink() }
         onEvent<NpcKilledEvent> { dropRatTail(this) }
@@ -120,8 +125,7 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Drinking from the cauldron")
-        statAdvance(stats.magic, 325.0 * xpMods.get(player, stats.magic))
-        completeQuest(WITCHS_POTION)
+        completeQuest(WITCHS_POTION) // Rewards come from the reward hook.
     }
 
     private fun dropRatTail(event: NpcKilledEvent) {
