@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -54,6 +56,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val enumResolver: EnumTypeMapResolver,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Every interface slot any bar uses (27 in rev 233). */
     private val productComponents: List<ComponentType> by lazy {
@@ -169,6 +172,11 @@ constructor(
             mesbox("You need to complete The Tourist Trap to make dart tips.")
             return
         }
+        if (metal == Metal.Blurite && !knowsBlurite()) {
+            // Authored (Wiki: blurite smithing needs The Knight's Sword).
+            mesbox("You need to complete The Knight's Sword to work blurite.")
+            return
+        }
         if (!player.hasTool(smithing_objs.hammer)) {
             mesbox("You need a hammer to work the metal with.")
             return
@@ -190,6 +198,10 @@ constructor(
             if (count > 1) "some ${productType.name.lowercase()}"
             else productType.name.lowercase().withArticle()
         spam("You hammer the ${metal.metal} and make $made.")
+        // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
+        if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
+            diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && invTotal(inv, metal.bar()) >= bars) {
@@ -201,6 +213,13 @@ constructor(
         metal.products().any { it.first.id == AnvilSlots.darttips.id && it.second.id == product.id }
 
     /** With the QuestGates toggle on, dart tips wait for The Tourist Trap (`desertrescue` 30). */
+    private fun ProtectedAccess.knowsBlurite(): Boolean =
+        !player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.knights_sword] >= KNIGHTS_SWORD_COMPLETE
+
+    /** Doric's house (Doric stands at 2952,3452; his anvil is beside him). */
+    private fun ProtectedAccess.atDoricsAnvil(): Boolean =
+        player.coords.level == 0 && player.coords.x in 2946..2955 && player.coords.z in 3448..3456
+
     private fun ProtectedAccess.knowsDartTips(): Boolean =
         !player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.tourist_trap] >= TOURIST_TRAP_COMPLETE
 
@@ -471,6 +490,19 @@ constructor(
                 )
             },
         ),
+        // OSRS Wiki "Blurite bar": crossbow bolts (8) and limbs (13), 17.5 xp per bar, any anvil.
+        Blurite(
+            "blurite",
+            baseLevel = 8,
+            xpPerBar = 17.5,
+            bar = { AnvilObjs.blurite_bar },
+            products = {
+                listOf(
+                    AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered,
+                    AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_blurite,
+                )
+            },
+        ),
     }
 
     private companion object {
@@ -482,7 +514,10 @@ constructor(
 internal object SmithingQuestVarps : VarpReferences() {
     /** Client quest varp: The Tourist Trap's progress (end state 30). */
     val tourist_trap = find("desertrescue")
+    /** Client quest varp: The Knight's Sword (end state 7). */
+    val knights_sword = find("squire")
 }
 
 /** The Tourist Trap's end state (cache db `quest_touristtrap`). */
 private const val TOURIST_TRAP_COMPLETE = 30
+private const val KNIGHTS_SWORD_COMPLETE = 7

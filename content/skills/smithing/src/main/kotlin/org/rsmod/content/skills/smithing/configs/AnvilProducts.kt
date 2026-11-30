@@ -49,6 +49,9 @@ internal object AnvilObjs : ObjReferences() {
     val mithril_bar = find("mithril_bar")
     val adamantite_bar = find("adamantite_bar")
     val runite_bar = find("runite_bar")
+    val blurite_bar = find("blurite_bar")
+    val xbows_crossbow_bolts_blurite_unfeathered = find("xbows_crossbow_bolts_blurite_unfeathered")
+    val xbows_crossbow_limbs_blurite = find("xbows_crossbow_limbs_blurite")
     val lovakite_bar = find("lovakite_bar")
 
     /** Sailing (smithing_setup other_4 / steel other_5; client shows keel parts once Sailing is unlocked). */
