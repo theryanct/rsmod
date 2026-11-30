@@ -78,3 +78,7 @@ corsaircurse	TRACE-MEANING	10->15:NpcOp:corsair_ferry_rimmington	corsair_ferry_r
 corsaircurse	TRACE-MEANING	20->25:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
 corsaircurse	TRACE-MEANING	50->52:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
 corsaircurse	TRACE-MEANING	55->60:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
+icthlarinslittlehelper	TRACE-MEANING	9->10:NpcKilled:ics_little_het	the Het apparition is what QH 9's pickUpHetJar text says to kill ("kill Apparition (level 81) when they appear"); QH lists only the jar loc
+icthlarinslittlehelper	TRACE-MEANING	12->14:LocOp:icthalarins_ancient_temple_door_1	QH 12 returnTheJar is solvePuzzleAgain (a PuzzleWrapperStep on this west door, no ids) then drop the jar; the quest skips the puzzle and returns the jar on entering
+icthlarinslittlehelper	TRACE-MEANING	24->25:LocOp:icthalarins_ancient_temple_door_2	Wiki transcript section "Flashback 4: Leaving the ceremonial room" triggers it at this door; QH 24 is the same walk out (leavePyramidToFinish)
+icthlarinslittlehelper	MEANING-MISMATCH	1->3	ics_little_multi_wanderer's child at 0-2 is ics_little_redheadlady (qvar.py ics_little_var): QH 1's Wanderer; her hypnosis writes 2 then 3 on waking

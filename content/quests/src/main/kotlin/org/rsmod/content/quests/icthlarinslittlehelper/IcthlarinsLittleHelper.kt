@@ -59,20 +59,21 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (`ics_little_hipriest_town`) is away at 16-24, the pyramid sarcophagi are searchable at 0-18 and
  * the ceremony High Priest (`ics_little_hipriest_ceremony`) can be talked to from 23.
  * - 1 the wanderer west of the Agility Pyramid wants a full waterskin and a tinderbox; 2 she
- *   hypnotises you and you wake outside Klenter's Pyramid in Sophanem with a canopic jar (the jar,
+ *   hypnotises you, 3 you wake outside Klenter's Pyramid in Sophanem with a canopic jar (the jar,
  *   and so the apparition later, follows your best combat style: Het melee, Apmeken ranged,
  *   Scabaras magic; Crondis is unused, as on the Wiki).
- * - 3 flashback 1 (touch the pyramid door); 4 the west door's puzzle is solved, you are put
- *   outside; 5 the Sphinx's riddle (9) gets her token; 6 the High Priest takes the token and wants
- *   the jar returned (cat needed to open the door).
+ * - 4 flashback 1 (touching the pyramid door; QH 3 is touch the door, 4 the flashback); the west
+ *   door's puzzle solved puts you outside (5); 5 the Sphinx's riddle (9) gets her token; 6 the
+ *   High Priest takes the token and wants the jar returned (cat needed to open the door).
  * - 7 inside again; 8 flashback 2 (jump the pit): take your jar in the west room and kill its
  *   apparition (9), take the jar (10), jump back (11: the flashback ends), enter the west room to
  *   return it (12), tell the High Priest (13).
  * - 13 the embalmer wants salt (salt lake water on the suntrap, or a bag of salt), sap (knife on a
  *   tree with a bucket) and linen (Raetul, 30 coins); the carpenter wants willow logs, and gives
  *   the holy symbol once the embalmer has everything (16: the High Priest goes to the pyramid).
- * - 17 flashback 3 (jump the pit): hide the unholy symbol in a sarcophagus (18); entering the east
- *   chamber starts the ceremony, the Devourer possesses a priest (19); kill him (23); give the High
+ * - 17 flashback 3 (jump the pit): hide the unholy symbol in a sarcophagus (18); leaving the east
+ *   chamber ends the flashback (19; QH 18 "Leave the east room"); entering it again starts the
+ *   ceremony, the Devourer possesses a priest; kill him (23); give the High
  *   Priest the holy symbol (24); leaving the chamber is flashback 4, Icthlarin frees you (25); the
  *   High Priest in town gives the rewards (26).
  * Sub-steps (jar type, embalmer/carpenter hand-ins, Sphinx talks) live in server varp
@@ -322,6 +323,7 @@ constructor(
         delay(2)
         invAddOrDrop(objRepo, jar)
         talk(null, "City of the Dead")
+        setStage(WOKEN)
     }
 
     /* The High Priest (town) */
@@ -431,6 +433,7 @@ constructor(
             0,
             STARTED -> startDialogue(npc) { chatNpc(neutral, "A human. How very dull.") } // Authored (not Wiki).
             HYPNOTISED,
+            WOKEN,
             FLASHBACK1 ->
                 if (flag(SPHINX_MET)) {
                     talk(npc, "Talking to the Sphinx again")
@@ -641,7 +644,8 @@ constructor(
         when (state) {
             0,
             STARTED -> mes("The door won't budge.") // Authored (not Wiki).
-            HYPNOTISED -> {
+            HYPNOTISED,
+            WOKEN -> {
                 talk(null, "Flashback 1: Touching the door of Klenter's pyramid")
                 setStage(FLASHBACK1)
                 telejump(PYRAMID_INSIDE)
@@ -677,7 +681,7 @@ constructor(
             var leave = false
             talk(null, "Attempting to climb up the ladder during the flashback", actions = mapOf<String, suspend Dialogue.() -> Unit>("The flashback ends early" to { leave = true }))
             if (!leave) return
-            setStage(HYPNOTISED)
+            setStage(WOKEN)
         }
         telejump(PYRAMID_OUTSIDE)
     }
@@ -776,9 +780,11 @@ constructor(
         val entering = player.coords.z > door.coords.z
         passThroughWall(door)
         when {
-            entering && state == SYMBOL_HIDDEN -> {
+            // Out of the chamber with the symbol hidden: flashback 3 ends (QH 18 "Leave the east
+            // room"; Quick guide: "... Exit the room.", then "enter the eastern room again").
+            !entering && state == SYMBOL_HIDDEN -> setStage(POSSESSED)
+            entering && state == POSSESSED && fighters[player.uid.packed]?.isSlotAssigned != true -> {
                 talk(null, "Opening the door to the eastern chamber")
-                setStage(POSSESSED)
                 spawnFighter(IlhNpcs.possessed_priest)
             }
             entering && state == POSSESSED -> spawnFighter(IlhNpcs.possessed_priest)
@@ -849,10 +855,13 @@ constructor(
     }
 
     companion object {
-        /* Real OSRS values (RuneLite Quest Helper); 4 and 13 are never written. */
+        /* Real OSRS values (RuneLite Quest Helper); 13 is never written. */
         const val STARTED = 1
+        /** The hypnosis (until the wake-up lines end; the wanderer multi shows through 2). */
         private const val HYPNOTISED = 2
-        private const val FLASHBACK1 = 3
+        /** Awake outside Klenter's Pyramid: QH 3 "touch the pyramid door". */
+        private const val WOKEN = 3
+        private const val FLASHBACK1 = 4
         private const val REMEMBERED = 5
         private const val TOKEN = 6
         private const val RETURN_JAR = 7
@@ -866,6 +875,7 @@ constructor(
         private const val CEREMONY = 16
         private const val FLASHBACK3 = 17
         private const val SYMBOL_HIDDEN = 18
+        /** Flashback 3 over (left the east chamber): the ceremony, the possessed priest. */
         private const val POSSESSED = 19
         private const val SAVED = 23
         private const val THANKED = 24

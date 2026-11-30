@@ -14,13 +14,13 @@ step	2	1	Quick guide step 2
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<col=000080>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</col>
-step	3	2	Quick guide step 3
+step	3	3	Quick guide step 3
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
 line	
 line	<col=000080>Touch the door of the pyramid where you wake up.</col>
-step	4	3	Quick guide step 4
+step	4	4	Quick guide step 4
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -28,7 +28,7 @@ line
 line	<str>Touch the door of the pyramid where you wake up.</str>
 line	
 line	<col=000080>Navigate by clicking the minimap to automatically avoid the traps.</col>
-step	5	3	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -38,7 +38,7 @@ line
 line	<str>Navigate by clicking the minimap to automatically avoid the traps.</str>
 line	
 line	<col=000080>Jump the pit (20% minimum energy required, higher Agility increases your chances).</col>
-step	6	3	Quick guide step 6
+step	6	4	Quick guide step 6
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Jump the pit (20% minimum energy required, higher Agility increases your chances).</str>
 line	
 line	<col=000080>Go west and open the door.</col>
-step	7	3	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -608,7 +608,7 @@ line
 line	<str>Jump the gap again to trigger the 3rd flashback.</str>
 line	
 line	<col=000080>Enter the east door and use the holy/unholy symbol on any sarcophagus. Exit the room.</col>
-step	25	18	Quick guide step 25
+step	25	19	Quick guide step 25
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
