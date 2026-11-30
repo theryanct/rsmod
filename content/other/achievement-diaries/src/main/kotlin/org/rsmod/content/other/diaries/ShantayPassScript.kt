@@ -53,7 +53,8 @@ class ShantayPassScript @Inject constructor(private val diaries: AchievementDiar
         val x = player.coords.x.coerceIn(3303, 3304)
         // A tick first: a teleport in the op's own tick is undone by the finishing route step.
         delay(1)
-        if (player.coords.z <= GATE_Z) {
+        // Strictly south: approached from the north, the route can end on the doorway's own row.
+        if (player.coords.z < GATE_Z) {
             telejump(CoordGrid(x, NORTH_Z, 0))
             return
         }
