@@ -205,18 +205,19 @@ constructor(
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
+                                // The brew, the keys and the state together: a chat closed after
+                                // this box used to leave the brew gone and no keys.
                                 "You hand a bottle of Khali brew to the Head Guard and he quickly drinks it all." to {
-                                    invDel(inv, FaObjs.brew)
+                                    if (invDel(inv, FaObjs.brew).success) {
+                                        invAddOrDrop(objRepo, FaObjs.keys)
+                                        setState(KEYS)
+                                    }
                                     false
                                 },
-                                "The Head Guard gives you some keys." to {
-                                    invAddOrDrop(objRepo, FaObjs.keys)
-                                    false
-                                },
+                                "The Head Guard gives you some keys." to { false },
                             )
                     )
                 runQuestSection(npc, dialogue, "Talking to the Head Guard while holding Khali brew", hooks)
-                setState(KEYS)
             }
             state == KEYS && !carries(FaObjs.keys) -> {
                 runQuestSection(npc, dialogue, "Talking to the Head Guard after losing the keys")
