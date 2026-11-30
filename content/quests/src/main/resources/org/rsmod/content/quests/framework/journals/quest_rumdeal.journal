@@ -12,13 +12,13 @@ req	Level 40 Farming
 req	Level 47 Prayer
 req	Level 42 Slayer
 req	Level 50 Fishing
-step	1	3	Quick guide step 1
+step	1	2	Quick guide step 1
 line	<col=000080>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</col>
-step	2	3	Quick guide step 2
+step	2	2	Quick guide step 2
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<col=000080>Talk to <col=800000>Pirate Pete</col> on the dock north-east of the Ectofuntus, decline the money.</col>
-step	3	3	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -318,7 +318,7 @@ line
 line	<str>Fish 5 sluglings. Fishing spots can be found east, south-east, and west of the farming patch. (Note: do not untangle the Fishbowl and net, if you do then use one on the other to retangle.)</str>
 line	
 line	<col=000080>Put the sluglings in the pressure barrel by the hopper.</col>
-step	18	10	Quick guide step 18
+step	18	11	Quick guide step 18
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -354,7 +354,7 @@ line
 line	<str>Put the sluglings in the pressure barrel by the hopper.</str>
 line	
 line	<col=000080>Pull the lever.</col>
-step	19	10	Quick guide step 19
+step	19	12	Quick guide step 19
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
