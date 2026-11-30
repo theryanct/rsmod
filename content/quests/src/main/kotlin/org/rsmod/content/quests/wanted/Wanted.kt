@@ -707,22 +707,23 @@ constructor(
     private suspend fun ProtectedAccess.scanFourth(spot: Spot) {
         val next = spotFor(DORGESH)
         advance(spot, next)
-        var hit = false
+        var pulled = false
         val hooks =
             clueHooks(next.clue) { text ->
-                // Wiki: the Flames of Zamorak (a share of current hitpoints, never lethal), then
-                // Savant pulls the player back to Falador castle - right before "Ow! What happened?".
-                if (!hit && text == "Ow! What happened?") {
-                    hit = true
-                    val hp = stat(stats.hitpoints)
-                    if (hp > 1) {
-                        val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
-                        player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
-                    }
+                // Wiki: Savant pulls the player back to Falador castle right before "Ow! What happened?".
+                if (!pulled && text == "Ow! What happened?") {
+                    pulled = true
                     telejump(FALADOR_CASTLE)
                 }
             }
+        // The Flames of Zamorak (Wiki: a share of current hitpoints, never lethal) land once the scene
+        // is over: a queued hit mid-dialogue ended it after "Ow!", before Savant's spear (CI).
+        val hp = stat(stats.hitpoints)
         section(null, "Scanning the fourth location", hooks)
+        if (hp > 1) {
+            val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
+        }
     }
 
     private suspend fun ProtectedAccess.scanDorgesh(spot: Spot) {
