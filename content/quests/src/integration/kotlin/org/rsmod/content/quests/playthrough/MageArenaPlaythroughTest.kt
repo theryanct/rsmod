@@ -32,7 +32,7 @@ class MageArenaPlaythroughTest {
                     options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
                 )
                 expectState(MageArena.FIRST_FORM)
-                for (form in FORMS) npcKilled(form, at = FORM_SPAWN)
+                for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
                 expectState(MageArena.DEFEATED)
                 locOp("magearena_waterportal1", "Step-into", near = BANK)
                 locOp("magearena_statue_saradomin", "Pray-at", near = CHAMBER, radius = 16)
