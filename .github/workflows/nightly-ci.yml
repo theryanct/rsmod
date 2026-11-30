@@ -56,6 +56,8 @@ jobs:
         uses: ./.github/actions/rsmod-install
 
       - name: Run integration shard ${{ matrix.shard }}
+        # A hang fails the step (log + watchdog thread dumps kept) instead of the 60-min job cancel.
+        timeout-minutes: 25
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
 
       # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
@@ -150,7 +152,14 @@ jobs:
           python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
           cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
           python3 -I tools/quest-check/real_state_values.py > .data/integ/real-state-values.txt || true
-          python3 -I tools/ci/quest_dod.py
+          # DoD #1 full runner (from0 -> complete in one class's QH-TRACE). Its own shrink-only gap
+          # ratchet fails this step on a NEW gap; quest_dod.py then requires it for `done`.
+          rc=0
+          if [ -f tools/ci/full_runner.py ]; then
+            python3 -I tools/ci/full_runner.py --trace ci-xml --out .data/integ/full-runner.tsv || rc=1
+          fi
+          python3 -I tools/ci/quest_dod.py || rc=1
+          exit $rc
 
       - name: Upload integration report
         if: always()

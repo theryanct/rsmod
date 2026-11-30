@@ -888,3 +888,11 @@ internal object CatspeakObjs : ObjReferences() {
     /** Gertrude's cat training medal. */
     val medal = find("felinemedal")
 }
+
+/** For the POH menagerie (construction): the follower npcs of every pet [player] has obtained. */
+object PetsObtained {
+    fun npcs(player: Player): List<NpcType> =
+        PetData.pets.withIndex()
+            .filter { (index, _) -> (player.vars[PetVarps.obtained[index / 31]] ushr (index % 31)) and 1 == 1 }
+            .mapNotNull { PetNpcs.byName[it.value.npc] }
+}

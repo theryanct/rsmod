@@ -6,7 +6,9 @@ Per quest in QuestList.kt:
   relog        one of those tests uses a relog() step
   transcript   no ERROR rows from tools/quest-check/transcript_diff.py for the quest package
   questcheck   no ERROR rows from tools/quest-check/quest_check.py (static half) for the package
-  done         all four
+  full_runner  DoD #1 (2026-11-30): one test class's QH-TRACE has an unbroken chain from 0 to the
+               QuestDef complete value (tools/ci/full_runner.py writes full-runner.tsv)
+  done         full_runner + all four
   journal      QuestJournalCoverageTest: the journal is pinned and renders text at every state
                (yes / no / not-run / n/a = no Wiki journal); not part of `done`, it has its own
                ratchet (dod_journal_baseline.txt)
@@ -114,6 +116,11 @@ def main():
     def excluded(const, pkg):
         return norm(const) in auto_relog or norm(pkg) in auto_relog
 
+    # DoD #1 (2026-11-30): a full runner = an unbroken QH-TRACE chain from 0 to complete in one test
+    # class (tools/ci/full_runner.py, run before this). Missing file = n/a (not counted).
+    full_rows = read_tsv(os.path.join(INTEG, "full-runner.tsv"))
+    full_by_dir = {r["quest"]: r["full"] for r in full_rows} if full_rows else None
+
     rows = []
     for pkg, const in quests:
         word = re.compile(r"\b" + re.escape(const) + r"\b")
@@ -134,12 +141,13 @@ def main():
             relog = "no"
         tr = "n/a" if transcript is None else str(t_err.get(pkg, 0))
         qc = "n/a" if static is None else str(q_err.get(pkg, 0))
-        done = play == "pass" and relog == "yes" and tr == "0" and qc == "0"
-        rows.append((const, pkg, play, relog, tr, qc, "yes" if done else "no", journal(const)))
+        full = "n/a" if full_by_dir is None else full_by_dir.get(pkg, "no")
+        done = full in ("yes", "n/a") and play == "pass" and relog == "yes" and tr == "0" and qc == "0"
+        rows.append((const, pkg, play, relog, tr, qc, "yes" if done else "no", journal(const), full))
 
     os.makedirs(INTEG, exist_ok=True)
     with open(os.path.join(INTEG, "quest-dod.tsv"), "w", encoding="utf-8") as f:
-        f.write("quest\tpackage\tplaythrough\trelog\ttranscript_errors\tquestcheck_errors\tdone\tjournal\n")
+        f.write("quest\tpackage\tplaythrough\trelog\ttranscript_errors\tquestcheck_errors\tdone\tjournal\tfull_runner\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
 
@@ -148,6 +156,7 @@ def main():
         return sum(1 for r in rows if pred(r))
     summary = (
         f"QUEST DoD (report-only): {count(lambda r: r[6] == 'yes')}/{n} done | "
+        f"full runner {count(lambda r: r[8] == 'yes')}/{n} | "
         f"playthrough pass {count(lambda r: r[2] == 'pass')}/{n} | relog {count(lambda r: r[3] == 'yes')}/{n} | "
         f"transcript clean {count(lambda r: r[4] == '0')}/{n} | questcheck clean {count(lambda r: r[5] == '0')}/{n} | "
         f"journal ok {count(lambda r: r[7] == 'yes')}/{count(lambda r: r[7] != 'n/a')}\n"
@@ -240,7 +249,7 @@ def ratchet(rows, step):
         if r[2] == "not-run":
             continue
         if r[6] != "yes":
-            regressed.append(f"{q}: playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")
+            regressed.append(f"{q}: full_runner={r[8]} playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")
     newly = sorted(r[0] for r in rows if r[6] == "yes" and r[0] not in locked)
     lines = []
     if regressed:

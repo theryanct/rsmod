@@ -1,0 +1,2 @@
+# quest dir	reason (a chain may start with ForceState 0>N; full_runner.py)
+biohazard	Plague City (elenaquest) has no buildable varbit; the runner force-starts at the post-Plague-City state

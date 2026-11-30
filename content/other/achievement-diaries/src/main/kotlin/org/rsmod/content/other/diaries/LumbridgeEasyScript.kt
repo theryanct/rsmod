@@ -2,8 +2,6 @@ package org.rsmod.content.other.diaries
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
-import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
@@ -24,7 +22,6 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.synth.SynthReferences
-import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjTypeList
@@ -42,8 +39,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Explorer's ring 1 (OSRS Wiki): "Energy" restores 50% run energy twice a day; "Check" shows the
  * day's restores and alchemy casts left. Daily uses are the cache's server varbits
  * (`lumbridge_energy_restore`, `lumbridge_free_alchs`), reset when `daily_reset_lastcheckday`
- * isn't today (00:00 UTC, as OSRS). Free Low Alchemy, 30 a day, no Magic xp (Wiki), needs Magic 21:
- * use an item on the ring (the Wiki's "alchemise items by using it on the Explorer's ring"); the
+ * isn't today (00:00 UTC, as OSRS; [diaryDailyReset], shared with the Falador shield). Free Low
+ * Alchemy, 30 a day, no Magic xp (Wiki), needs Magic 21: use an item on the ring (the Wiki's "alchemise items by using it on the Explorer's ring"); the
  * "Alchemy" op says so (simplified: the OSRS op selects the spell's item cursor client-side).
  */
 class LumbridgeEasyScript
@@ -93,26 +90,17 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         }
     }
 
-    /** OSRS daily reset: a new UTC day clears the ring's used counts. */
-    private fun ProtectedAccess.dailyReset() {
-        val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()
-        if (vars[LumbVarBits.last_check_day] == today) return
-        vars[LumbVarBits.last_check_day] = today
-        vars[LumbVarBits.energy_used] = 0
-        vars[LumbVarBits.alchs_used] = 0
-    }
-
     // Authored message texts (the Wiki gives the content, not the exact wording).
     private fun ProtectedAccess.checkRing() {
-        dailyReset()
-        val energy = ENERGY_PER_DAY - vars[LumbVarBits.energy_used]
-        val alchs = ALCHS_PER_DAY - vars[LumbVarBits.alchs_used]
+        diaryDailyReset()
+        val energy = ENERGY_PER_DAY - vars[DailyVarBits.lumbridge_energy_used]
+        val alchs = ALCHS_PER_DAY - vars[DailyVarBits.lumbridge_alchs_used]
         mes("Your Explorer's ring has $energy run energy restores and $alchs alchemy casts left today.")
     }
 
     private fun ProtectedAccess.restoreEnergy() {
-        dailyReset()
-        val used = vars[LumbVarBits.energy_used]
+        diaryDailyReset()
+        val used = vars[DailyVarBits.lumbridge_energy_used]
         if (used >= ENERGY_PER_DAY) {
             mes("Your Explorer's ring has no run energy restores left today.") // Authored
             return
@@ -121,7 +109,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             mes("Your run energy is already full.") // Authored
             return
         }
-        vars[LumbVarBits.energy_used] = used + 1
+        vars[DailyVarBits.lumbridge_energy_used] = used + 1
         player.runEnergy = min(constants.run_max_energy, player.runEnergy + constants.run_max_energy / 2)
         val left = ENERGY_PER_DAY - used - 1
         val noun = if (left == 1) "restore" else "restores"
@@ -129,18 +117,18 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
     }
 
     private fun ProtectedAccess.alchemy() {
-        dailyReset()
-        val left = ALCHS_PER_DAY - vars[LumbVarBits.alchs_used]
+        diaryDailyReset()
+        val left = ALCHS_PER_DAY - vars[DailyVarBits.lumbridge_alchs_used]
         mes("Use an item on your Explorer's ring to alchemise it. You have $left casts left today.") // Authored
     }
 
     private suspend fun ProtectedAccess.ringAlch(target: UnpackedObjType, slot: Int) {
-        dailyReset()
+        diaryDailyReset()
         if (player.magicLvl < LOW_ALCH_LEVEL) {
             mes("You need a Magic level of $LOW_ALCH_LEVEL to cast Low Level Alchemy.") // Authored
             return
         }
-        val used = vars[LumbVarBits.alchs_used]
+        val used = vars[DailyVarBits.lumbridge_alchs_used]
         if (used >= ALCHS_PER_DAY) {
             mes("Your Explorer's ring has no alchemy casts left today.") // Authored
             return
@@ -158,7 +146,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         soundSynth(RingSynths.low_alchemy)
         invDel(inv, objTypes[obj], 1, slot = slot)
         if (coins > 0) invAdd(inv, LumbObjs.coins, coins)
-        vars[LumbVarBits.alchs_used] = used + 1
+        vars[DailyVarBits.lumbridge_alchs_used] = used + 1
         delay(LOW_ALCH_DELAY)
     }
 
@@ -167,8 +155,6 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         const val ALCHS_PER_DAY = 30
         const val LOW_ALCH_LEVEL = 21
         const val LOW_ALCH_DELAY = 3
-        /** daily_reset_lastcheckday is 13 bits wide. */
-        const val DAY_WRAP = 8192L
         val WEAR_OPS = listOf(params.wear_op1, params.wear_op2, params.wear_op3, params.wear_op4)
     }
 }
@@ -190,12 +176,6 @@ internal object LumbNpcs : NpcReferences() {
 internal object LumbObjs : ObjReferences() {
     val explorers_ring_1 = find("lumbridge_ring_easy")
     val coins = find("coins")
-}
-
-internal object LumbVarBits : VarBitReferences() {
-    val last_check_day = find("daily_reset_lastcheckday")
-    val energy_used = find("lumbridge_energy_restore")
-    val alchs_used = find("lumbridge_free_alchs")
 }
 
 internal object RingSeqs : SeqReferences() {

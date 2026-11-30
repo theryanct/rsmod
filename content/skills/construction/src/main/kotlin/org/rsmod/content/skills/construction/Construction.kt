@@ -72,6 +72,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * player inside the house at its exit portal; the tablet's Outside lands by the Rimmington portal.
  * No house-teleport setting yet (always inside); "Group" isn't bound (no group teleports).
  *
+ * Floors (P2a): every room slot also saves its floor (poh_room_floor_N, 2 bits a slot): ground,
+ * upstairs or basement. The ground floor is region level 1, upstairs level 2 and the basement
+ * (dungeon rooms only) level 0, as in OSRS. Upstairs rooms need a room under them and can't be
+ * gardens. Stairs: Climb-up / Climb-down (spiral stairs: Climb asks) go to the room straight above
+ * or below; in building mode an empty spot offers to build a room there. A room above or below
+ * built stairs without its own shows the stairs' other end (the "stairs top" going down).
+ *
  * Region lifetime: [RegionRepository.add] first reclaims every region with no players in it, so a
  * house left empty (including the old copy after a rebuild) is freed at the next house entry.
  */
@@ -90,7 +97,7 @@ constructor(
     private val logger = InlineLogger()
 
     /** A placed room: slot index, grid position, room and rotation. */
-    private class Placed(val slot: Int, val x: Int, val z: Int, val room: Room, val rotation: Int)
+    private class Placed(val slot: Int, val x: Int, val z: Int, val room: Room, val rotation: Int, val floor: Int = GROUND)
 
     /** A furniture hotspot tile in the live house: which slot / group it belongs to. */
     private class Tile(val slot: Int, val group: Int, val suffix: String, val hotspot: LocType)
@@ -112,7 +119,11 @@ constructor(
     }
 
     private val doorIds by lazy {
-        setOf(locTypes[ConstructionLocs.door_left].id, locTypes[ConstructionLocs.door_right].id)
+        setOf(
+            locTypes[ConstructionLocs.door_left].id,
+            locTypes[ConstructionLocs.door_right].id,
+            locTypes[ConstructionLocs.door_dungeon].id,
+        )
     }
 
     override fun ScriptContext.startup() {
@@ -122,6 +133,7 @@ constructor(
         onLocOp(ConstructionLocs.exit_portal, "enter") { leaveHouse() }
         onLocOp(ConstructionLocs.door_left, "build") { doorway(it) }
         onLocOp(ConstructionLocs.door_right, "build") { doorway(it) }
+        onLocOp(ConstructionLocs.door_dungeon, "build") { doorway(it) }
 
         for (hotspot in ConstructionData.spots.map { it.hotspot }.distinct()) {
             onLocOp(loc(hotspot), "build") { buildFurniture(it) }
@@ -145,6 +157,20 @@ constructor(
             layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        PohHouseApi.menageries = { player ->
+            val house = houses[player.uid.packed]
+            house?.rooms
+                ?.filter { it.room.key in MENAGERIES && tier(player, it.slot, it.room.key, PET_HOUSE_GROUP) > 0 }
+                ?.map { house.region.zoneSw(it).translate(3, 3) }
+                .orEmpty()
+        }
+        for (stairs in PohStairLocs.up) onLocOp(stairs, "climb-up") { climb(it, up = true) }
+        for (stairs in PohStairLocs.top) onLocOp(stairs, "climb-down") { climb(it, up = false) }
+        for (spiral in PohStairLocs.spiral) {
+            onLocOp(spiral, "climb") { climbEither(it) }
+            onLocOp(spiral, "climb-up") { climb(it, up = true) }
+            onLocOp(spiral, "climb-down") { climb(it, up = false) }
+        }
         onPlayerLogout { moveOutOfHouse(player) }
         onPlayerLogin { moveOutOfHouse(player) }
     }
@@ -179,9 +205,21 @@ constructor(
         for (slot in 0 until ConstructionData.MAX_SLOTS) {
             val bits = slotBits(player, slot)
             val room = ConstructionData.roomsById[(bits shr 8) and 0x1F] ?: continue
-            rooms += Placed(slot, bits and 0xF, (bits shr 4) and 0xF, room, (bits shr 13) and 3)
+            rooms += Placed(slot, bits and 0xF, (bits shr 4) and 0xF, room, (bits shr 13) and 3, floorOf(player, slot))
         }
         return rooms
+    }
+
+    /** The slot's floor ([GROUND], [UPSTAIRS], [BASEMENT]); 0 for every pre-floors house. */
+    private fun floorOf(player: Player, slot: Int): Int {
+        val varp = ConstructionVarps.floors[slot / FLOOR_SLOTS_PER_VARP]
+        return (player.vars[varp] ushr ((slot % FLOOR_SLOTS_PER_VARP) * 2)) and 3
+    }
+
+    private fun setFloor(player: Player, slot: Int, floor: Int) {
+        val varp = ConstructionVarps.floors[slot / FLOOR_SLOTS_PER_VARP]
+        val shift = (slot % FLOOR_SLOTS_PER_VARP) * 2
+        VarPlayerIntMapSetter.set(player, varp, (player.vars[varp] and (3 shl shift).inv()) or (floor shl shift))
     }
 
     private fun slotBits(player: Player, slot: Int): Int {
@@ -239,20 +277,31 @@ constructor(
     private fun template(rooms: List<Placed>): RegionTemplate =
         RegionTemplate.create {
             val used = HashSet<Pair<Int, Int>>()
+            val usedAt = HashSet<Triple<Int, Int, Int>>()
             for (placed in rooms) {
                 val zone = ZoneKey(placed.room.zoneX, placed.room.zoneZ, 0)
+                val level = planeOf(placed.floor)
                 when (placed.rotation) {
-                    1 -> this[placed.x, placed.z, 0] = zone.rotate90()
-                    2 -> this[placed.x, placed.z, 0] = zone.rotate180()
-                    3 -> this[placed.x, placed.z, 0] = zone.rotate270()
-                    else -> this[placed.x, placed.z, 0] = zone
+                    1 -> this[placed.x, placed.z, level] = zone.rotate90()
+                    2 -> this[placed.x, placed.z, level] = zone.rotate180()
+                    3 -> this[placed.x, placed.z, level] = zone.rotate270()
+                    else -> this[placed.x, placed.z, level] = zone
                 }
-                used += placed.x to placed.z
+                usedAt += Triple(placed.x, placed.z, level)
+                if (placed.floor == GROUND) used += placed.x to placed.z
+            }
+            for (floor in rooms.map { it.floor }.distinct().filter { it != GROUND }) {
+                val level = planeOf(floor)
+                for (x in 0 until PohTemplates.REGION_ZONES) {
+                    for (z in 0 until PohTemplates.REGION_ZONES) {
+                        if (Triple(x, z, level) !in usedAt) this[x, z, level] = PohTemplates.void
+                    }
+                }
             }
             // Black void everywhere else on the ground level (unmapped zones render white).
             for (x in 0 until PohTemplates.REGION_ZONES) {
                 for (z in 0 until PohTemplates.REGION_ZONES) {
-                    if (x to z !in used) this[x, z, 0] = PohTemplates.void
+                    if (x to z !in used) this[x, z, planeOf(GROUND)] = PohTemplates.void
                 }
             }
         }
@@ -339,7 +388,9 @@ constructor(
             val spot = spotsByLoc[placed.room.key to loc.id] ?: continue
             tiles[loc.coords to loc.layer] = Tile(placed.slot, spot.group, spot.suffix, loc(spot.hotspot))
             val tier = tier(player, placed.slot, placed.room.key, spot.group)
-            val built = builtLoc(player, placed.slot, placed.room.key, spot.group, tier, spot.suffix)
+            val built =
+                builtLoc(player, placed.slot, placed.room.key, spot.group, tier, spot.suffix)
+                    ?: stairsFromNeighbour(player, rooms, placed, spot.group, spot.suffix)
             when {
                 built != null -> locRepo.change(loc, built, PERMANENT)
                 !buildMode -> locRepo.del(loc, PERMANENT)
@@ -357,6 +408,22 @@ constructor(
         }
         val hotspot = ConstructionData.gardenHotspots.any { loc(it).id == loc.id }
         if (hotspot && !buildMode) locRepo.del(loc, PERMANENT)
+    }
+
+    /**
+     * A room with no stairs of its own over / under a room with built stairs shows their other
+     * end on its stairs space ([STAIRS_GROUP], suffix [STAIRS_SUFFIX]).
+     */
+    private fun stairsFromNeighbour(player: Player, rooms: List<Placed>, placed: Placed, group: Int, suffix: String): LocType? {
+        if (group != STAIRS_GROUP || suffix != STAIRS_SUFFIX) return null
+        for (other in listOfNotNull(floorAbove(placed.floor), floorBelow(placed.floor))) {
+            val room = rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == other } ?: continue
+            val tier = tier(player, room.slot, room.room.key, STAIRS_GROUP)
+            val name = option(room.room.key, STAIRS_GROUP, tier)?.locs?.get(STAIRS_SUFFIX) ?: continue
+            val end = stairsOtherEnd(name) ?: continue
+            return ConstructionLocs.byName[end] ?: PohStairLocs.byName[end]
+        }
+        return null
     }
 
     /** The wall a door hotspot sits on, from its tile in the (rotated) room zone. */
@@ -382,11 +449,12 @@ constructor(
 
     private fun connected(rooms: List<Placed>, placed: Placed, edge: Int): Boolean {
         val (nx, nz) = neighbour(placed, edge)
-        val other = rooms.firstOrNull { it.x == nx && it.z == nz } ?: return false
+        val other = rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor } ?: return false
         return ((edge + 2) and 3) in other.room.doors(other.rotation)
     }
 
-    private fun Region.zoneSw(placed: Placed): CoordGrid = southWest.translate(placed.x * 8, placed.z * 8)
+    private fun Region.zoneSw(placed: Placed): CoordGrid =
+        southWest.translate(placed.x * 8, placed.z * 8, planeOf(placed.floor) - southWest.level)
 
     private fun ProtectedAccess.leaveHouse() {
         houses.remove(player.uid.packed)
@@ -406,8 +474,9 @@ constructor(
     private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords) {
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
+        val dl = at.level - old.region.southWest.level
         val house = buildHouse(player, old.buildMode) ?: return
-        val back = house.region.southWest.translate(dx, dz)
+        val back = house.region.southWest.translate(dx, dz, dl)
         telejump(back)
         for (hook in PohHouseApi.onEnter) hook(player, back)
     }
@@ -416,8 +485,50 @@ constructor(
     private fun House.roomAt(coords: CoordGrid): Placed? {
         val x = (coords.x - region.southWest.x) / 8
         val z = (coords.z - region.southWest.z) / 8
-        return rooms.firstOrNull { it.x == x && it.z == z }
+        val floor = floorOfPlane(coords.level)
+        return rooms.firstOrNull { it.x == x && it.z == z && it.floor == floor }
     }
+
+    /* Floors and stairs */
+
+    private suspend fun ProtectedAccess.climbEither(loc: BoundLocInfo) {
+        val up = choice2("Climb up.", true, "Climb down.", false, title = "Climb up or down the stairs?") // Authored.
+        climb(loc, up)
+    }
+
+    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo, up: Boolean) {
+        val house = houses[player.uid.packed] ?: return
+        val placed = house.roomAt(player.coords) ?: house.roomAt(loc.coords) ?: return
+        val target = if (up) floorAbove(placed.floor) else floorBelow(placed.floor)
+        if (target == null) {
+            mes(if (up) "You can't build any higher." else "You can't dig any deeper.") // Authored.
+            return
+        }
+        val there = house.rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == target }
+        val dl = planeOf(target) - player.coords.level
+        if (there != null) {
+            telejump(player.coords.translate(0, 0, dl))
+            return
+        }
+        if (!house.buildMode) {
+            mes(if (up) "There's nothing up there." else "There's nothing down there.") // Authored.
+            return
+        }
+        val build =
+            choice2(
+                "Yes.", true, "No.", false,
+                title = if (up) "Build a room upstairs?" else "Build a room in the basement?", // Authored.
+            )
+        if (!build) return
+        addRoom(house, placed.x, placed.z, fromEdge = null, floor = target)
+        val after = houses[player.uid.packed] ?: return
+        if (after.rooms.any { it.x == placed.x && it.z == placed.z && it.floor == target }) {
+            telejump(player.coords.translate(0, 0, planeOf(target) - player.coords.level))
+        }
+    }
+
+    /** The stairs-top loc for the built stairs [built] (the end that leads back down / up). */
+    private fun stairsOtherEnd(built: String): String? = STAIRS_TOPS[built] ?: built.takeIf { it in SPIRALS }
 
     /* Rooms */
 
@@ -440,15 +551,15 @@ constructor(
                 else -> return
             }
         val (nx, nz) = neighbour(placed, edge)
-        val existing = house.rooms.firstOrNull { it.x == nx && it.z == nz }
+        val existing = house.rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor }
         if (existing != null) {
             removeRoom(house, existing)
         } else {
-            addRoom(house, nx, nz, edge)
+            addRoom(house, nx, nz, edge, placed.floor)
         }
     }
 
-    private suspend fun ProtectedAccess.addRoom(house: House, x: Int, z: Int, fromEdge: Int) {
+    private suspend fun ProtectedAccess.addRoom(house: House, x: Int, z: Int, fromEdge: Int?, floor: Int = GROUND) {
         val level = player.constructionLvl
         if (house.rooms.size >= ConstructionData.maxRooms(level)) {
             mes("You can't build any more rooms at your Construction level.")
@@ -462,7 +573,11 @@ constructor(
             mes("You can't build any further in that direction.")
             return
         }
-        val choices = ConstructionData.rooms
+        if (floor == UPSTAIRS && house.rooms.none { it.x == x && it.z == z && it.floor == GROUND }) {
+            mes("You can only build upstairs over a room on the ground floor.") // Authored.
+            return
+        }
+        val choices = ConstructionData.rooms.filter { roomFitsFloor(it, floor) }
         val labels =
             choices.map { room ->
                 val colour = if (level >= room.level) "" else "<col=ff0000>"
@@ -478,9 +593,10 @@ constructor(
             mes("You need ${"%,d".format(room.coins)} coins to build a ${room.name.lowercase()}.")
             return
         }
-        // The new room must have a door facing back through the doorway it was built from.
-        val back = (fromEdge + 2) and 3
-        val rotations = (0..3).filter { back in room.doors(it) }
+        // The new room must have a door facing back through the doorway it was built from (rooms
+        // built from stairs have no doorway: any facing).
+        val back = fromEdge?.let { (it + 2) and 3 }
+        val rotations = (0..3).filter { back == null || back in room.doors(it) }
         if (rotations.isEmpty()) {
             mes("A ${room.name.lowercase()} has no door that could face that doorway.")
             return
@@ -501,6 +617,7 @@ constructor(
                 ?: return
         invDel(inv, ConstructionObjs.coins, room.coins)
         setSlot(player, slot, x, z, room, rotation)
+        setFloor(player, slot, floor)
         VarPlayerIntMapSetter.set(player, ConstructionVarps.furniture[slot], 0)
         mes("You build a ${room.name.lowercase()}.")
         rebuild(house)
@@ -518,6 +635,10 @@ constructor(
             mes("You can't remove the garden with your house's exit portal.")
             return
         }
+        if (placed.floor == GROUND && house.rooms.any { it.x == placed.x && it.z == placed.z && it.floor == UPSTAIRS }) {
+            mes("You can't remove a room with another room on top of it.") // Authored.
+            return
+        }
         var confirmed = false
         startDialogue {
             confirmed =
@@ -531,6 +652,7 @@ constructor(
         }
         if (!confirmed) return
         setSlot(player, placed.slot, 0, 0, null, 0)
+        setFloor(player, placed.slot, GROUND)
         VarPlayerIntMapSetter.set(player, ConstructionVarps.furniture[placed.slot], 0)
         mes("You remove the ${placed.room.name.lowercase()}.")
         // Standing in the removed room: come back in the first garden instead of the void.
@@ -797,3 +919,61 @@ private const val SPIRIT_TREE_FARMING = 83
 
 /** The bedroom's bed space (poh_room hotspot 0). */
 private const val BED_GROUP = 0
+
+/* Floors (slot floor varps) and their region levels. */
+private const val GROUND = 0
+private const val UPSTAIRS = 1
+private const val BASEMENT = 2
+private const val FLOOR_SLOTS_PER_VARP = 15
+
+private fun planeOf(floor: Int): Int =
+    when (floor) {
+        UPSTAIRS -> 2
+        BASEMENT -> 0
+        else -> 1
+    }
+
+private fun floorOfPlane(level: Int): Int =
+    when (level) {
+        2 -> UPSTAIRS
+        0 -> BASEMENT
+        else -> GROUND
+    }
+
+private fun floorAbove(floor: Int): Int? =
+    when (floor) {
+        BASEMENT -> GROUND
+        GROUND -> UPSTAIRS
+        else -> null
+    }
+
+private fun floorBelow(floor: Int): Int? =
+    when (floor) {
+        UPSTAIRS -> GROUND
+        GROUND -> BASEMENT
+        else -> null
+    }
+
+private val DUNGEON_ROOMS = setOf("oubliette", "corridor", "junction", "dstairs", "treasure")
+private val GARDENS = setOf("garden", "superior", "menagerie_out")
+
+private fun roomFitsFloor(room: Room, floor: Int): Boolean =
+    when (floor) {
+        BASEMENT -> room.key in DUNGEON_ROOMS
+        UPSTAIRS -> room.key !in DUNGEON_ROOMS && room.key !in GARDENS
+        else -> room.key !in DUNGEON_ROOMS
+    }
+
+/** The stairs space: group 0 of the halls and the dungeon stairs room, on its "_stairs_up" tile. */
+private const val STAIRS_GROUP = 0
+private const val STAIRS_SUFFIX = "_stairs_up"
+
+/** Built stairs -> the loc at their other end (spiral stairs are the same both ways). */
+private val STAIRS_TOPS =
+    mapOf("poh_stairs_3" to "poh_stairstop_3", "poh_stairs_4" to "poh_stairstop_4", "poh_stairs_5" to "poh_stairstop_5")
+private val SPIRALS = setOf("poh_spiralstairs", "poh_spiralstairs_2")
+
+private val MENAGERIES = setOf("menagerie", "menagerie_out")
+
+/** The menagerie's pet house space (poh_room hotspot 0). */
+private const val PET_HOUSE_GROUP = 0

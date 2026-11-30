@@ -247,6 +247,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Varrock Easy: "Catch some trout in the River Lum at Barbarian Village." (authored
+            // bounds: the two rod spots at 3104,3424 and 3110,3434 and their bank tiles).
+            if (catch.fish == fishing_objs.raw_trout && c.x in 3098..3116 && c.z in 3418..3440) {
+                diaries.complete(player, DiaryTask.VarrockTrout)
+            }
             advanceLesson(method)
             return
         }
