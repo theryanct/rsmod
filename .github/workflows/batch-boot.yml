@@ -124,6 +124,13 @@ jobs:
           ls -d .data/cache/vanilla
           python3 -I tools/quest-check/npc_anim_skeletons.py
 
+      # Constant varbit writes must fit the cache width (The Golem wrote 4 into a 2-bit varbit).
+      # The runtime half: VarBitOverflowException fails any integration test that overflows.
+      - name: Varbit width check
+        run: |
+          if [ -f tools/quest-check/varbit_width.py ]; then python3 -I tools/quest-check/varbit_width.py
+          else echo "varbit width check not present yet"; fi
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
