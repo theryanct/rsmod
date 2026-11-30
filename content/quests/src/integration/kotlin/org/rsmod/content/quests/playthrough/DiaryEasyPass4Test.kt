@@ -79,8 +79,30 @@ class DiaryEasyPass4Test {
             }
         )
 
+    @Test
+    fun GameTestState.`a gnome ball goal`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, org.rsmod.content.minigames.gnomeball.GnomeBall::class) {
+                setLevel("ranged", 99)
+                talk("gnomereferee", at = REFEREE, options = listOf("Okay then, I'll have a go."))
+                expectCarrying("ball_gnomeball_game")
+                locOp("goal_gnomeball_game", "Shoot", near = GOAL, radius = 2)
+                idle(4)
+                expectNotCarrying("ball_gnomeball_game")
+                // Each shot uses the ball; a goal (85% at Ranged 99 beside the net) within five more.
+                repeat(5) {
+                    talk("gnomereferee", at = REFEREE, options = listOf("I just want to play."))
+                    locOp("goal_gnomeball_game", "Shoot", near = GOAL, radius = 2)
+                    idle(4)
+                }
+                expectOnlyBit(DiaryRegion.Western, 5)
+            }
+        )
+
     private companion object {
         val RANTZ = coords("0_41_46_6_37")
+        val REFEREE = CoordGrid(2382, 3489, 0)
+        val GOAL = CoordGrid(2404, 3488, 0)
         val HAYSTACK = CoordGrid(3151, 3302, 0)
         val MORYTANIA_FLOWERS = CoordGrid(3601, 3525, 0)
     }
