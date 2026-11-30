@@ -212,6 +212,7 @@ constructor(
                 "takes on the power of the mind. The instructions describe how to work a primed " +
                 "mind bar into a helmet."
         )
+        if (stage == STARTED) advance(BOOK_READ) // QH 1 -> 2
     }
 
     private suspend fun ProtectedAccess.readScroll() {
@@ -221,6 +222,7 @@ constructor(
                 "third pipe of the machinery in the workshop's water room."
         )
         if (stage >= STARTED) setFlag(Ew2VarBits.hide_key, 1)
+        if (stage == BOOK_READ) advance(SCROLL_READ) // QH 2 -> 3
     }
 
     private suspend fun ProtectedAccess.readCraneSchematic() {
@@ -623,11 +625,16 @@ constructor(
         /** Use across a rail/gap: the adjacent tile, checked with line of sight. */
         private const val OVER_RAIL_RANGE = 1
         const val STARTED = 1
-        const val KEY = 2
-        const val HATCH = 3
-        const val CLAW = 4
-        const val PRIMED = 5
-        const val MIND_BAR = 6
+        // Real OSRS values (Quest Helper ElementalWorkshopII: 1 book, 2 scroll, 3 key, 4 hatch, 5..10 the
+        // helm). Claw/primed/mind bar sit inside QH's 5..10 helm range in order (the exact
+        // sub-values are unconfirmed). Ryan unstarted: no migration.
+        const val BOOK_READ = 2
+        const val SCROLL_READ = 3
+        const val KEY = 4
+        const val HATCH = 5
+        const val CLAW = 6
+        const val PRIMED = 7
+        const val MIND_BAR = 8
         const val COMPLETE = 11
 
         private const val SMITHING_REQUIRED = 30
