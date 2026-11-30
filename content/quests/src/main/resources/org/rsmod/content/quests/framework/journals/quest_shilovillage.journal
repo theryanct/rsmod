@@ -21,7 +21,7 @@ line
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
 line	
 line	<col=000080>Follow the chat options once you've used the belt on him.</col>
-step	4	4	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -29,7 +29,7 @@ line
 line	<str>Follow the chat options once you've used the belt on him.</str>
 line	
 line	<col=000080>Head to the temple of <col=800000>Ah Za Rhoon</col> south-west of the <col=800000>Shipyard</col> and east of <col=800000>Shilo Village</col> across the River Amja (the pile of rocks on the minimap). Use a gnome glider or Fairy ring DKP, or walk there by crossing the wooden log to the east, then head south until you reach a mound of earth surrounded by rocks.</col>
-step	5	4	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -191,7 +191,7 @@ line
 line	<str>Teleport out, or head back to the first area via the Cave in at 2.</str>
 line	
 line	<col=000080>Head to the <col=800000>Tribal Statue</col> near Trufitus' hut and bury the corpse.</col>
-step	14	6	Quick guide step 14
+step	14	7	Quick guide step 14
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -219,7 +219,7 @@ line
 line	<str>Head to the Tribal Statue near Trufitus' hut and bury the corpse.</str>
 line	
 line	<col=000080>With your <col=800000>bronze wire</col> and chisel, head south-west to <col=800000>Cairn Isle</col>, west of Shilo Village, near <col=800000>fairy ring</col> CKR. Climb the rocks (15 Agility) and then cross the bridge.</col>
-step	15	6	Quick guide step 15
+step	15	7	Quick guide step 15
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -249,7 +249,7 @@ line
 line	<str>With your bronze wire and chisel, head south-west to Cairn Isle, west of Shilo Village, near fairy ring CKR. Climb the rocks (15 Agility) and then cross the bridge.</str>
 line	
 line	<col=000080>Search the <col=800000>well stacked rocks</col> on the northern side of the island, and then enter the crevice, requiring (32 Agility). If you can't get in the cave you didn't read the Tattered Scroll.</col>
-step	16	6	Quick guide step 16
+step	16	7	Quick guide step 16
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -281,7 +281,7 @@ line
 line	<str>Search the well stacked rocks on the northern side of the island, and then enter the crevice, requiring (32 Agility). If you can't get in the cave you didn't read the Tattered Scroll.</str>
 line	
 line	<col=000080>Head south and with at least 3 empty inventory spaces search the <col=800000>dolmen</col>. If you had no space you'll have to return with <col=800000>charcoal</col> and <col=800000>papyrus</col> to get the notes. Do not drop the <col=800000>locating crystal</col> or you will take 5-10 damage.</col>
-step	17	6	Quick guide step 17
+step	17	9	Quick guide step 17
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -315,7 +315,7 @@ line
 line	<str>Head south and with at least 3 empty inventory spaces search the dolmen. If you had no space you'll have to return with charcoal and papyrus to get the notes. Do not drop the locating crystal or you will take 5-10 damage.</str>
 line	
 line	<col=000080>Use a chisel on the <col=800000>sword pommel</col> to craft the <col=800000>bone beads</col>.</col>
-step	18	6	Quick guide step 18
+step	18	9	Quick guide step 18
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -351,7 +351,7 @@ line
 line	<str>Use a chisel on the sword pommel to craft the bone beads.</str>
 line	
 line	<col=000080>Use bronze wire on the bone beads to create the <col=800000>Beads of the Dead</col> necklace. You must read the Crumpled Scroll before you can create them.</col>
-step	19	6	Quick guide step 19
+step	19	9	Quick guide step 19
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -389,7 +389,7 @@ line
 line	<str>Use bronze wire on the bone beads to create the Beads of the Dead necklace. You must read the Crumpled Scroll before you can create them.</str>
 line	
 line	<col=000080>Teleport out or climb up the rockslide nearby to escape the cave (may take up to 10 damage if you fail).</col>
-step	20	6	Quick guide step 20
+step	20	9	Quick guide step 20
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -429,7 +429,7 @@ line
 line	<str>Teleport out or climb up the rockslide nearby to escape the cave (may take up to 10 damage if you fail).</str>
 line	
 line	<col=000080>Prepare for the fight against <col=800000>Nazastarool</col>. <col=800000>Crumble Undead</col> is useful alongside <col=800000>Protect from Melee</col>.</col>
-step	21	6	Quick guide step 21
+step	21	9	Quick guide step 21
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -471,7 +471,7 @@ line
 line	<str>Prepare for the fight against Nazastarool. Crumble Undead is useful alongside Protect from Melee.</str>
 line	
 line	<col=000080>With your three regular bones, bone shard and chisel, head south-east from fairy ring DKP to the north-eastern dot on the Karamja map above.</col>
-step	22	6	Quick guide step 22
+step	22	9	Quick guide step 22
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -515,7 +515,7 @@ line
 line	<str>With your three regular bones, bone shard and chisel, head south-east from fairy ring DKP to the north-eastern dot on the Karamja map above.</str>
 line	
 line	<col=000080>Search the unique bright green <col=800000>palm tree</col> from the north side to find two <col=800000>doors</col>.</col>
-step	23	6	Quick guide step 23
+step	23	9	Quick guide step 23
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -561,7 +561,7 @@ line
 line	<str>Search the unique bright green palm tree from the north side to find two doors.</str>
 line	
 line	<col=000080>Search the doors to find the keyhole.</col>
-step	24	6	Quick guide step 24
+step	24	9	Quick guide step 24
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -609,7 +609,7 @@ line
 line	<str>Search the doors to find the keyhole.</str>
 line	
 line	<col=000080>Use your chisel on the bone shard to make a bone key.</col>
-step	25	10	Quick guide step 25
+step	25	9	Quick guide step 25
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -821,7 +821,7 @@ line
 line	<str>Run west, south, then south-west through the dungeon to reach a pair of doors.</str>
 line	
 line	<col=000080>Use (don't bury) 3 regular <col=800000>bones</col> on the <col=800000>doors</col> (can kill skeletons, not zombies for the bones if you forgot).</col>
-step	29	12	Quick guide step 29
+step	29	13	Quick guide step 29
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -879,7 +879,7 @@ line
 line	<str>Use (don't bury) 3 regular bones on the doors (can kill skeletons, not zombies for the bones if you forgot).</str>
 line	
 line	<col=000080>Search the <col=800000>dolmen</col>, then defeat Nazastarool in his 3 forms. If you click away from the dialogue at the end of each form, click on the dolmen again to resume the other phases.</col>
-step	30	12	Quick guide step 30
+step	30	14	Quick guide step 30
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -939,7 +939,7 @@ line
 line	<str>Search the dolmen, then defeat Nazastarool in his 3 forms. If you click away from the dialogue at the end of each form, click on the dolmen again to resume the other phases.</str>
 line	
 line	<col=000080>Take the <col=800000>Rashiliyia corpse</col>.</col>
-step	31	12	Quick guide step 31
+step	31	14	Quick guide step 31
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -1001,7 +1001,7 @@ line
 line	<str>Take the Rashiliyia corpse.</str>
 line	
 line	<col=000080>Return to Cairn Isle (fairy ring CKR).</col>
-step	32	12	Quick guide step 32
+step	32	14	Quick guide step 32
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
@@ -1065,7 +1065,7 @@ line
 line	<str>Return to Cairn Isle (fairy ring CKR).</str>
 line	
 line	<col=000080>Go through the well-stacked rocks.</col>
-step	33	12	Quick guide step 33
+step	33	14	Quick guide step 33
 line	<str>With one free inventory space, talk to Mosol Rei outside of Shilo Village. A gnome glider is nearby, as well as fairy ring CKR.</str>
 line	
 line	<str>Use the wampum belt on Trufitus, found in the most north-eastern house in Tai Bwo Wannai (quest icon on minimap). Fairy ring CKR is nearby.</str>
