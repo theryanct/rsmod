@@ -50,10 +50,17 @@ ROOMS = {
     "study": ("poh_dummy_study", "study", "poh_study_"),
     "games": ("poh_dummy_games_room", "games_room", "poh_games_room_"),
     "throne": ("poh_dummy_throneroom", "throneroom", "poh_throne_room_"),
+    # Basement (dungeon) rooms: hotspots under several numbered prefixes, each number its group + 1.
+    "oubliette": ("poh_dummy_oubliette", "oubliette", ("poh_oubliette_", "poh_dungeon_")),
+    "corridor": ("poh_dummy_dungeon_corridor", "dungeon_corridor", ("poh_dungeon_",)),
+    "junction": ("poh_dummy_dungeon_cross", "dungeon_cross", ("poh_dungeon_",)),
+    "dstairs": ("poh_dummy_dungeon_stairs", "dungeon_stairs", ("poh_dungeon_stairs_", "poh_dungeon_", "poh_hall1_")),
+    "treasure": ("poh_dummy_dungeon_treasure", "dungeon_treasure", ("poh_dungeon_treasure_", "poh_dungeon_")),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne"}
+RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
+            "oubliette", "corridor", "junction", "dstairs", "treasure"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -326,8 +333,10 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
         spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed
                         for start, group in SPOT_NAMES[room].items() if nm.startswith(start)})
     else:
+        prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
         spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
-                        for m in [re.match(re.escape(prefix) + r"(\d+)(.*)$", nm)] if m})
+                        for m in [next((x for x in (re.match(re.escape(p) + r"(\d+)(.*)$", nm) for p in prefixes) if x), None)]
+                        if m})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}

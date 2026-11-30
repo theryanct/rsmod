@@ -585,3 +585,166 @@ option	throne	0	7	Demonic throne	99	25000	poh_magic_crystal:25	0	poh_throne_7	=p
 option	throne	3	1	Oak lever	68	300	plank_oak:5	0	poh_lever_oak	=poh_lever_oak_4
 option	throne	3	2	Teak lever	78	450	plank_teak:5	0	poh_lever_teak	=poh_lever_teak_4
 option	throne	3	3	Mahogany lever	88	700	plank_mahogany:5	0	poh_lever_mag	=poh_lever_mag_4
+room	oubliette	Oubliette	65	150000	238	715	0,1,2,3
+reserve	oubliette	0	4
+reserve	oubliette	1	5
+reserve	oubliette	2	7
+reserve	oubliette	3	3
+reserve	oubliette	4	3
+reserve	oubliette	6	3
+spot	oubliette	poh_dungeon_7	6	
+spot	oubliette	poh_oubliette_1	0	
+spot	oubliette	poh_oubliette_1_corner	0	_corner
+spot	oubliette	poh_oubliette_1_side	0	_side
+spot	oubliette	poh_oubliette_1_type8	0	_type8
+spot	oubliette	poh_oubliette_1_type8_ogre	0	_type8_ogre
+spot	oubliette	poh_oubliette_2_door	1	_door
+spot	oubliette	poh_oubliette_2_front	1	_front
+spot	oubliette	poh_oubliette_3	2	
+spot	oubliette	poh_oubliette_4	3	
+spot	oubliette	poh_oubliette_5	4	
+option	oubliette	0	3	Flame pit	77	357	tinderbox:20,coins:125000	0	poh_oubliette_fire	=poh_oubliette_floor_fire
+option	oubliette	0	4	Rocnar	83	387	coins:150000	0	poh_oub_monster1	=poh_oub_monster1
+option	oubliette	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton
+option	oubliette	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin
+option	oubliette	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider
+option	oubliette	2	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll
+option	oubliette	3	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch
+option	oubliette	3	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch
+option	oubliette	4	1	Oak ladder	68	300	plank_oak:5	0	poh_dungeon_ladder_oak	=poh_dungeon_ladder_oak
+option	oubliette	4	2	Teak ladder	78	450	plank_teak:5	0	poh_dungeon_ladder_teak	=poh_dungeon_ladder_teak
+option	oubliette	4	3	Mahogany ladder	88	700	plank_mahogany:5	0	poh_dungeon_ladder_mag	=poh_dungeon_ladder_mag
+option	oubliette	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
+option	oubliette	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
+option	oubliette	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
+room	corridor	Dungeon corridor	70	7500	236	715	0,2
+reserve	corridor	0	7
+reserve	corridor	1	5
+reserve	corridor	2	5
+reserve	corridor	3	3
+reserve	corridor	4	3
+reserve	corridor	5	3
+reserve	corridor	6	3
+spot	corridor	poh_dungeon_1	0	
+spot	corridor	poh_dungeon_2	1	
+spot	corridor	poh_dungeon_3	2	
+spot	corridor	poh_dungeon_4l	3	l
+spot	corridor	poh_dungeon_4r	3	r
+spot	corridor	poh_dungeon_5l	4	l
+spot	corridor	poh_dungeon_5r	4	r
+spot	corridor	poh_dungeon_6	5	
+spot	corridor	poh_dungeon_7	6	
+option	corridor	0	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton
+option	corridor	0	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin
+option	corridor	0	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider
+option	corridor	0	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll
+option	corridor	1	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1
+option	corridor	1	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
+option	corridor	1	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3
+option	corridor	1	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4
+option	corridor	1	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5
+option	corridor	2	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1
+option	corridor	2	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
+option	corridor	2	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3
+option	corridor	2	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4
+option	corridor	2	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5
+option	corridor	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch
+option	corridor	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch
+option	corridor	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
+option	corridor	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
+option	corridor	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
+room	junction	Dungeon cross	70	7500	232	715	0,1,2,3
+reserve	junction	0	7
+reserve	junction	1	5
+reserve	junction	2	5
+reserve	junction	3	3
+reserve	junction	4	3
+reserve	junction	5	3
+reserve	junction	6	3
+spot	junction	poh_dungeon_1	0	
+spot	junction	poh_dungeon_2	1	
+spot	junction	poh_dungeon_3	2	
+spot	junction	poh_dungeon_4l	3	l
+spot	junction	poh_dungeon_4r	3	r
+spot	junction	poh_dungeon_5l	4	l
+spot	junction	poh_dungeon_5r	4	r
+spot	junction	poh_dungeon_6	5	
+spot	junction	poh_dungeon_7	6	
+option	junction	0	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton
+option	junction	0	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin
+option	junction	0	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider
+option	junction	0	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll
+option	junction	1	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1
+option	junction	1	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
+option	junction	1	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3
+option	junction	1	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4
+option	junction	1	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5
+option	junction	2	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1
+option	junction	2	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
+option	junction	2	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3
+option	junction	2	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4
+option	junction	2	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5
+option	junction	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch
+option	junction	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch
+option	junction	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
+option	junction	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
+option	junction	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
+room	dstairs	Dungeon stairs	70	7500	234	715	0,1,2,3
+reserve	dstairs	0	8
+reserve	dstairs	1	7
+reserve	dstairs	2	7
+reserve	dstairs	3	3
+reserve	dstairs	4	3
+reserve	dstairs	5	3
+reserve	dstairs	6	3
+spot	dstairs	poh_dungeon_4l	3	l
+spot	dstairs	poh_dungeon_4r	3	r
+spot	dstairs	poh_dungeon_5l	4	l
+spot	dstairs	poh_dungeon_5r	4	r
+spot	dstairs	poh_dungeon_6	5	
+spot	dstairs	poh_dungeon_7	6	
+spot	dstairs	poh_dungeon_stairs_2	1	
+spot	dstairs	poh_dungeon_stairs_3	2	
+spot	dstairs	poh_hall1_1_corner	0	_corner
+spot	dstairs	poh_hall1_1_middle	0	_middle
+spot	dstairs	poh_hall1_1_side	0	_side
+spot	dstairs	poh_hall1_1_stairs_up	0	_stairs_up
+option	dstairs	0	1	Rug	13	60	cloth:4	0	poh_rug_2	_corner=poh_rugcorner2;_middle=poh_rugmiddle2;_side=poh_rugside2
+option	dstairs	0	2	Opulent rug	65	360	cloth:4,gold_leaf:1	0	poh_rug_3	_corner=poh_rugcorner3;_middle=poh_rugmiddle3;_side=poh_rugside3
+option	dstairs	0	3	Oak staircase	27	680	plank_oak:10,steel_bar:4	0	poh_stairs_oak	_stairs_up=poh_stairs_3
+option	dstairs	0	4	Teak staircase	48	980	plank_teak:10,steel_bar:4	0	poh_stairs_teak	_stairs_up=poh_stairs_4
+option	dstairs	0	5	Spiral staircase	67	1040	plank_teak:10,limestonebrick:7	0	poh_spiralstairs_limestone	_stairs_up=poh_spiralstairs
+option	dstairs	0	6	Marble staircase	82	3200	plank_mahogany:5,marble_block:5	0	poh_stairs_marble	_stairs_up=poh_stairs_5
+option	dstairs	0	7	Marble spiral	97	4400	plank_teak:10,marble_block:7	0	poh_spiralstairs_marble	_stairs_up=poh_spiralstairs_2
+option	dstairs	1	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton
+option	dstairs	1	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin
+option	dstairs	1	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider
+option	dstairs	1	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll
+option	dstairs	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton
+option	dstairs	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin
+option	dstairs	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider
+option	dstairs	2	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll
+option	dstairs	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch
+option	dstairs	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch
+option	dstairs	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
+option	dstairs	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
+option	dstairs	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
+room	treasure	Treasure room	75	250000	239	716	2
+reserve	treasure	0	5
+reserve	treasure	1	6
+reserve	treasure	3	3
+reserve	treasure	4	3
+reserve	treasure	5	3
+reserve	treasure	6	3
+spot	treasure	poh_dungeon_4l	3	l
+spot	treasure	poh_dungeon_4r	3	r
+spot	treasure	poh_dungeon_6	5	
+spot	treasure	poh_dungeon_7	6	
+spot	treasure	poh_dungeon_treasure_1	0	
+spot	treasure	poh_dungeon_treasure_2	1	
+spot	treasure	poh_dungeon_treasure_5	4	
+option	treasure	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch
+option	treasure	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch
+option	treasure	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood
+option	treasure	6	2	Decorative pipe	83	120	steel_bar:6	0	poh_dungeon_pipe	=poh_dungeon_walldecor_pipe
+option	treasure	6	3	Hanging skeleton	94	246	skull:2,bones:6	0	poh_dungeon_skeleton_decorative	=poh_dungeon_walldecor_skeleton
