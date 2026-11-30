@@ -26,7 +26,7 @@ import org.rsmod.map.CoordGrid
  * (given after the launch, which takes any gold carried).
  *
  * The Arzinian Avatar is the quest's own spawn (`RockMine.faceTheBeing`; only that npc instance
- * counts): `killSpawned` kills it.
+ * counts): its kill event is published on that spawn.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BetweenARockPlaythroughTest {
@@ -135,7 +135,7 @@ class BetweenARockPlaythroughTest {
                 expectState(BetweenARock.ASSEMBLED)
                 // Talk to the second set of flames: the Arzinian Being summons its avatar. Even
                 // stats counter with the mage form; the 1-in-10 random form is pinned off.
-                pinRandom(1)
+                pinRandom(1, 1, 1, 1)
                 locOp(
                     "dwarf_firewall_centre_straight",
                     "Talk-to",
@@ -145,8 +145,9 @@ class BetweenARockPlaythroughTest {
                 )
                 expectState(BetweenARock.ASSEMBLED)
                 expectCarrying("gold_ore", 15)
-                // 15+ gold: the weakest (yellow) mage avatar, the quest's own spawn.
-                killSpawned("dwarf_rock_avatar_mage_yellow", near = CENTRE_FLAMES, radius = 16)
+                // 15+ gold: the weakest (yellow) mage avatar, the quest's own spawn by the player
+                // (its kill event: the avatar swaps form on a hit the carried gold doesn't allow).
+                npcKilled("dwarf_rock_avatar_mage_yellow", at = CENTRE_FLAMES, scripted = true)
                 expectState(BetweenARock.DEFEATED)
                 // The rock pulls you back out; Dondakan's reward.
                 idle(4)

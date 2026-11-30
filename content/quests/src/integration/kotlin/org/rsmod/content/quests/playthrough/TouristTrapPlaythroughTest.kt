@@ -73,7 +73,7 @@ class TouristTrapPlaythroughTest {
                 give("desert_shirt")
                 give("desert_robe")
                 give("desert_boots")
-                pinRandom(1)
+                pinRandom(1, 1, 1, 1)
                 talk(
                     "tourtrap_qip_mineslave_clothes_multi",
                     options = listOf("Yeah, okay, let's give it a go.", "Yes, I'll trade."),
