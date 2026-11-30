@@ -713,6 +713,10 @@ constructor(
     private fun inCavern(at: CoordGrid): Boolean = at.x in CAVERN_X && at.z in CAVERN_Z
 
     companion object {
+        /* Quest Helper's values. 70 is never written: QH puts the same solvePuzzleSteps at 60 and
+         * 70 (the dig, the caverns, Ulfric, the chest), with Ulfric's kill on its own varbit
+         * (olaf2_killed_ulfric), and nothing in it, the Wiki or the cache (no multinpc/multiloc on
+         * olaf_quest_var) says what writes 70. */
         const val STARTED = 10
         const val CARVINGS = 20
         const val PRESENTS = 30
