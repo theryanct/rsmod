@@ -801,7 +801,8 @@ constructor(
         /** Either side of the Cairn Isle rocks (2792-2794, 2978-2980). */
         val CAIRN_ROCKS_EAST = CoordGrid(2795, 2979, 0)
         val CAIRN_ROCKS_WEST = CoordGrid(2790, 2979, 0)
-        const val CAIRN_ROCKS_X = 2794
+        /** The rock slide is the x=2792 column: east of it (2793+) is the Karamja side. */
+        const val CAIRN_ROCKS_X = 2793
         const val CAIRN_ROCKS_REACH = 2
         const val TOMB_ROCKS_REACH = 1
         /** Beside the well stacked rocks (2762,2990) and inside the Tomb of Bervirius. */

@@ -359,13 +359,14 @@ class NorthWestDiaryEasy2Test {
 
     @Test
     fun GameTestState.`karamja bananas count to 5`() = task(PiratesTreasure::class) {
-        repeat(4) {
-            locOp("bananatreefull", "Pick", near = PLANTATION, radius = 8)
+        // One tree picked bare: full, four, three, two, one bananas left (each pick swaps the loc).
+        for (tree in listOf("bananatreefull", "bananatreefour", "bananatreethree", "bananatreetwo")) {
+            locOp(tree, "Pick", near = PLANTATION, radius = 8)
             idle(3)
         }
         expectVarbit("atjun_easy_banana", 4)
         expectVarbit("karamja_easy_count", 0)
-        locOp("bananatreefull", "Pick", near = PLANTATION, radius = 8)
+        locOp("bananatreeone", "Pick", near = PLANTATION, radius = 8)
         idle(3)
         expectVarbit("atjun_easy_banana", 5)
         expectVarbit("karamja_easy_count", 1)
