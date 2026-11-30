@@ -840,7 +840,7 @@ def load_steps():
 
 # ---------------------------------------------------------------- trace mode
 
-SKIP_KINDS = re.compile(r'^(Give|StandAt|Expect\w*|Server|SetVar\w*)$')
+SKIP_KINDS = re.compile(r'^(Give|StandAt|Expect\w*|Server|SetVar\w*|ForceState)$')
 TRACE_RADIUS = 10
 JOURNAL_MIN = 0.2
 JOURNAL_NAMED_OK = 0.5  # names an npc of another value: flagged unless half its words are QH's at `after`

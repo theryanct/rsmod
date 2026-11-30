@@ -353,7 +353,9 @@ class PlaythroughRunner(
      * Quest Helper's `steps.put(before, ...)` targets (the meaning check).
      */
     private fun qhTrace(step: PlaythroughStep, before: Int, after: Int) {
-        if (step is PlaythroughStep.ForceState || step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
+        // A forced state is still a stage the journal renders: traced (kind ForceState) for the journal check
+        // only; qh_semantic skips it for meaning/coords.
+        if (step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
         val targets =
             when (step) {
                 is PlaythroughStep.NpcOp -> step.npc
