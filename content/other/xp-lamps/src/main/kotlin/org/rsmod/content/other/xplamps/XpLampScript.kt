@@ -137,6 +137,11 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.twocats_lamp, minLevel = 30) { 2_500.0 },
                 // Antique lamp (easy): every Achievement Diary's easy reward, 2,500 XP, skill 30+.
                 Lamp(LampObjs.diary_easy_lamp, minLevel = 30) { 2_500.0 },
+                // Antique lamp (Varrock Museum): Historian Minas's for telling him about Shield of
+                // Arrav, Merlin's Crystal or Making History, 1,000 XP in a skill of level 20+.
+                Lamp(LampObjs.vm_reward_arrav, minLevel = 20) { 1_000.0 },
+                Lamp(LampObjs.vm_reward_merlin, minLevel = 20) { 1_000.0 },
+                Lamp(LampObjs.vm_reward_history, minLevel = 20) { 1_000.0 },
             )
     }
 }
@@ -196,6 +201,9 @@ internal object LampObjs : ObjReferences() {
     val dt2_lamp = find("dt2_reward_lamp")
     val twocats_lamp = find("twocats_rewardlamp")
     val diary_easy_lamp = find("diary_easy_lamp")
+    val vm_reward_arrav = find("vm_reward_arrav")
+    val vm_reward_merlin = find("vm_reward_merlin")
+    val vm_reward_history = find("vm_reward_history")
 }
 
 internal object LampVarps : VarpReferences() {

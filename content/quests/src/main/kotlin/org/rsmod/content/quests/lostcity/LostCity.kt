@@ -3,6 +3,8 @@ package org.rsmod.content.quests.lostcity
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
@@ -58,6 +60,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(LostCity::class.java, "lost_city") }
 
@@ -209,7 +212,9 @@ constructor(
             mes("The monks won't let you take weapons or armour to Entrana.")
             return
         }
-        sailTo(dest, fare = 0, message = "You board the ship.", collision = collision)
+        val sailed = sailTo(dest, fare = 0, message = "You board the ship.", collision = collision)
+        // Falador Easy: "Take the boat to Entrana."
+        if (sailed && dest == TO_ENTRANA) diaries.complete(player, DiaryTask.FaladorEntrana)
     }
 
     /** Anything worn, or carried, that goes in a weapon or armour slot. */

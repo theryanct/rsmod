@@ -229,6 +229,8 @@ constructor(
         mes("You bind the temple's power into ${altar.key} runes.")
         // Lumbridge & Draynor Easy: "Craft some water runes from Essence."
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
+        // Varrock Easy: "Craft some Earth runes from Essence."
+        if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
     }
 
     /**
@@ -275,6 +277,8 @@ constructor(
             altar.tiaraXp * xpMods.get(player, stats.runecrafting),
         )
         mes("You bind the power of the talisman into your tiara.")
+        // Falador Easy: "Make a mind tiara."
+        if (altar.key == "mind") diaries.complete(player, DiaryTask.FaladorMindTiara)
     }
 
     /* Rune essence mine */
@@ -297,7 +301,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.teleportToMine(npc: Npc) {
-        teleportToEssenceMine(npc, EssenceSpot.Aubury)
+        val went = teleportToEssenceMine(npc, EssenceSpot.Aubury)
+        // Varrock Easy: "Have Aubury teleport you to the Essence mine."
+        if (went) diaries.complete(player, DiaryTask.VarrockAubury)
     }
 
     private fun ProtectedAccess.mineEssence(rock: BoundLocInfo) {

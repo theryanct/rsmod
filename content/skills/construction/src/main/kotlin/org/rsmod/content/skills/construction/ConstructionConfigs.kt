@@ -18,6 +18,7 @@ internal object ConstructionLocs : LocReferences() {
     val garden_centrepiece = find("poh_crude_garden_1")
     val door_left = find("poh_hotspot_doorl_rimmington")
     val door_right = find("poh_hotspot_doorr_rimmington")
+    val door_dungeon = find("poh_hotspot_door_dungeon")
 
     /** Hotspot and built furniture locs named by the room data. */
     val byName: Map<String, LocType> =
@@ -63,6 +64,8 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         for (i in 1..ConstructionData.MAX_SLOTS) build("poh_room_furniture_$i")
         // P2a: the POH obelisk's chosen wilderness obelisk (index + 1; 0 = none). Skilling 65687.
         build("poh_obelisk_destination")
+        // P2a floors: 2 bits per room slot (0 ground, 1 upstairs, 2 basement). Skilling 65693-65695.
+        for (i in 1..FLOOR_VARPS) build("poh_room_floor_$i")
         // P2a: the portal nexus's added teleports, one bit per cache teleport spell (31 per
         // varp). Skilling 65688-65689.
         build("poh_nexus_destinations")
@@ -81,6 +84,19 @@ internal object ConstructionVarps : VarpReferences() {
     val parlour = find("poh_parlour_furniture")
     val layout = (1..LAYOUT_VARPS).map { find("poh_layout_$it") }
     val furniture = (1..ConstructionData.MAX_SLOTS).map { find("poh_room_furniture_$it") }
+    val floors = (1..FLOOR_VARPS).map { find("poh_room_floor_$it") }
+}
+
+internal const val FLOOR_VARPS = 3
+
+/** POH stairs: up (ground / basement), their tops (going down), spirals (both ways). */
+internal object PohStairLocs : LocReferences() {
+    val up = listOf(find("poh_stairs_3"), find("poh_stairs_4"), find("poh_stairs_5"))
+    val top = listOf(find("poh_stairstop_3"), find("poh_stairstop_4"), find("poh_stairstop_5"))
+    val spiral = listOf(find("poh_spiralstairs"), find("poh_spiralstairs_2"))
+    val byName: Map<String, LocType> =
+        (listOf("poh_stairs_3", "poh_stairs_4", "poh_stairs_5", "poh_stairstop_3", "poh_stairstop_4", "poh_stairstop_5",
+            "poh_spiralstairs", "poh_spiralstairs_2")).associateWith { find(it) }
 }
 
 /**

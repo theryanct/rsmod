@@ -86,7 +86,14 @@ constructor(
 
     private companion object {
         /** Diary "view this shop" tasks, by the shop's stock inv. */
-        val DIARY_SHOPS = mapOf("hunting_shop_yanille" to DiaryTask.ArdyAleck)
+        val DIARY_SHOPS =
+            mapOf(
+                "hunting_shop_yanille" to DiaryTask.ArdyAleck,
+                // Varrock Easy: "Browse Thessalia's store."
+                "clotheshop" to DiaryTask.VarrockThessalia,
+                // Falador Easy: "Browse Sarah's farm shop."
+                "farming_shop_2" to DiaryTask.FaladorSarah,
+            )
     }
 
     private suspend fun ProtectedAccess.vendorDialogue(npc: Npc, vendor: VendorDef) {

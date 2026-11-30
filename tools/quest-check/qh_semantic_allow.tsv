@@ -73,3 +73,4 @@ templeoftheeye	MEANING-MISMATCH	35->40	QH 35 touchRunes is a RuneEnergyStep with
 templeoftheeye	MEANING-MISMATCH	85->90	gate() runs for Sedridor (QH head_wizard_2op) and Persten's tower variant (cache-visible from 85) alike (Wiki: "Speak to Archmage Sedridor or Wizard Persten")
 templeoftheeye	MEANING-MISMATCH	10->15	talkMage returns early for the Wilderness mages (TeNpcs.mages) below 25; at 10 only the Varrock mage (rcu_zammy_mage1_edgeb, QH) moves it, via onOpNpcU(varrock_mage/base, amulet)
 fightarena	COORD-MISMATCH	CELL	CELL 2600,3144 is inside the cell behind arena_prisondoor 2600,3142 (map); QH getCellKeys is the key guard arena_guard2 at 2615,3143, another entity
+belowicemountain	MULTIVAR-GAP	bim_willow_outside_entrace:bim_willow	setRecruit stores 15 and 20 (QH's Marley/Willow-at-the-ruins values) through a computed `next`, which the static write scan can't resolve; 15-29 is reached

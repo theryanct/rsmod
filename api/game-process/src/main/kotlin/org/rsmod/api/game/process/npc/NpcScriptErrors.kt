@@ -7,6 +7,7 @@ import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.utils.logging.GameExceptionHandler
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.vars.VarBitOverflowException
 
 /**
  * Script-error recovery for npc scripts (ai, queues, timers, hunt, interactions). An error used
@@ -53,6 +54,8 @@ constructor(
                 "SCRIPT_ERROR phase=npc-$phase npc=$this coords=$coords count=${errors.size} " +
                     "ex=${e::class.simpleName}: ${e.message} frames=[$frames]"
             }
+            // Integration suite: a varbit overflow fails the test instead of being recovered.
+            if (e is VarBitOverflowException && VarBitOverflowException.strict) throw e
             if (errors.size >= LOOP_LIMIT) {
                 errors.clear()
                 registry.del(this)

@@ -1,12 +1,15 @@
 package org.rsmod.content.generic.locs.water
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -36,6 +39,7 @@ class WaterSources
 constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (type in locTypes.values) {
@@ -44,7 +48,7 @@ constructor(
                 if (!source.accepts(fill.kind)) continue
                 val key = EventBus.composeLongKey(type.id, fill.empty.id)
                 if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-                onOpLocU(type, fill.empty) { fillNext(Job(fill, type.name.lowercase())) }
+                onOpLocU(type, fill.empty) { fillNext(Job(fill, type.name.lowercase(), type.id)) }
             }
         }
         onPlayerQueueWithArgs<Job>(WaterQueues.fill) { fillNext(it.args) }
@@ -67,6 +71,10 @@ constructor(
         invDel(inv, fill.empty, 1)
         invAdd(inv, fill.full, 1)
         spam("You fill the ${fill.noun} from the ${job.source}.")
+        // Falador Easy: "Fill a bucket from the pump north of Falador west bank." (2947,3382)
+        if (job.sourceId == WaterLocs.falador_pump.id && fill.kind == Kind.Bucket) {
+            diaries.complete(player, DiaryTask.FaladorPump)
+        }
         if (fill.empty in inv) {
             weakQueue(WaterQueues.fill, FILL_TICKS, job)
         }
@@ -96,7 +104,8 @@ constructor(
     /** One water container: [empty] becomes [full]; [noun] is the message word. */
     class Fill(val kind: Kind, val empty: ObjType, val full: ObjType, val noun: String)
 
-    class Job(val fill: Fill, val source: String)
+    /** [sourceId]: the water source loc type (diary tasks key on one source). */
+    class Job(val fill: Fill, val source: String, val sourceId: Int)
 
     enum class Kind { Vial, Bucket, Waterskin, Jug, Cup, Bowl, WateringCan, Fishbowl }
 
@@ -186,6 +195,10 @@ public object WaterObjs : ObjReferences() {
             WaterSources.Fill(WaterSources.Kind.Jug, jug_empty, jug_water, "jug"),
             WaterSources.Fill(WaterSources.Kind.Vial, vial_empty, vial_water, "vial"),
         )
+}
+
+internal object WaterLocs : LocReferences() {
+    val falador_pump = find("fai_falador_waterpump")
 }
 
 internal object WaterSeqs : SeqReferences() {

@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.smithing.configs.SmithingQueues
 import org.rsmod.content.skills.smithing.configs.SmithingSeqs
 import org.rsmod.content.skills.smithing.configs.smithing_objs
@@ -23,6 +24,7 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -119,12 +121,33 @@ constructor(
             invAdd(inv, bar.bar())
             statAdvance(stats.smithing, bar.xp * xpMods.get(player, stats.smithing))
             spam("You retrieve a bar of ${bar.metal}.")
+            rollVarrockArmour(bar)
         }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && hasOres(bar)) {
             weakQueue(SmithingQueues.smelting, SMELT_TICKS, SmeltJob(bar, remaining))
         }
+    }
+
+    /**
+     * Varrock armour (Wiki "Varrock armour 1"): worn at the Edgeville furnace, a 10% chance of
+     * smelting 2 bars at once (the second bar's ores used too, xp for both), up to steel for armour
+     * 1 (mithril / adamant / runite for 2-4, Toby's tiers). The furnace box is authored around the
+     * Wiki's Edgeville furnace pin (3110, 3499).
+     */
+    private fun ProtectedAccess.rollVarrockArmour(bar: Bar) {
+        val body = player.worn[Wearpos.Torso.slot] ?: return
+        val tier = SmeltingVarrockArmours.tiers.indexOfFirst { objTypes[it].id == body.id }
+        if (tier == -1 || bar.level > VARROCK_ARMOUR_MAX_LEVEL[tier]) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 3105..3112 || c.z !in 3495..3503) return
+        if (random.of(VARROCK_ARMOUR_CHANCE) != 0 || !hasOres(bar)) return
+        for ((ore, count) in bar.ores()) {
+            invDel(inv, ore, count)
+        }
+        invAdd(inv, bar.bar())
+        statAdvance(stats.smithing, bar.xp * xpMods.get(player, stats.smithing))
     }
 
     private fun ProtectedAccess.hasOres(bar: Bar): Boolean =
@@ -238,6 +261,10 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Varrock armour 1": a 10% chance of a second bar. */
+        private const val VARROCK_ARMOUR_CHANCE = 10
+        /** The highest bar level each Varrock armour doubles: steel, mithril, adamant, runite. */
+        private val VARROCK_ARMOUR_MAX_LEVEL = listOf(30, 50, 70, 85)
         private const val SMELT_TICKS = 5
         private const val MAX_SMELT = 28
 
@@ -259,4 +286,15 @@ internal fun ScriptContext.onOpLocSlot(
         4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { action() }
         5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { action() }
     }
+}
+
+/** Varrock armour 1-4 (Varrock Diary rewards). */
+internal object SmeltingVarrockArmours : ObjReferences() {
+    val tiers =
+        listOf(
+            find("varrock_armour_easy"),
+            find("varrock_armour_medium"),
+            find("varrock_armour_hard"),
+            find("varrock_armour_elite"),
+        )
 }

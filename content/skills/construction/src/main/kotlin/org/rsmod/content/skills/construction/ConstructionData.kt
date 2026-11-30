@@ -60,6 +60,19 @@ internal object ConstructionData {
             "gallery" to 10,
             "nexus" to 11,
             "questhall" to 12,
+            "costume" to 13,
+            "bedroom" to 14,
+            "study" to 15,
+            "games" to 16,
+            "throne" to 17,
+            // Basement rooms.
+            "oubliette" to 18,
+            "corridor" to 19,
+            "junction" to 20,
+            "dstairs" to 21,
+            "treasure" to 22,
+            "menagerie" to 23,
+            "menagerie_out" to 24,
         )
 
     private val lines: List<List<String>> by lazy {

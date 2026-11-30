@@ -350,11 +350,13 @@ class PlaythroughRunner(
     /**
      * One `QH-TRACE` stdout line per state change: quest, before, after, the step's kind and
      * targets (npc/loc/obj names: Quest Helper's gameval names, lowercased), the player's tile, and
-     * the journal's current line after the change. The checker matches each `before -> after` to
+     * the journal's current text after the change ([QuestJournalText.currentText]). The checker matches each `before -> after` to
      * Quest Helper's `steps.put(before, ...)` targets (the meaning check).
      */
     private fun qhTrace(step: PlaythroughStep, before: Int, after: Int) {
-        if (step is PlaythroughStep.ForceState || step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
+        // A forced state is still a stage the journal renders: traced (kind ForceState) for the journal check
+        // only; qh_semantic skips it for meaning/coords.
+        if (step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
         val targets =
             when (step) {
                 is PlaythroughStep.NpcOp -> step.npc
@@ -374,14 +376,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
             }
-        val journal =
-            runCatching {
-                    QuestJournalText.render(player, quest.listRow)
-                        .lastOrNull { it.startsWith("<col=000080>") }
-                        ?.replace(Regex("<[^>]+>"), "")
-                        .orEmpty()
-                }
-                .getOrDefault("")
+        val journal = runCatching { QuestJournalText.currentText(player, quest.listRow) }.getOrDefault("")
         val c = player.coords
         val kind = step::class.simpleName.orEmpty()
         println(

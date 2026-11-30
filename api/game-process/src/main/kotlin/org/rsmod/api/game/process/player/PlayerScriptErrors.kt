@@ -11,6 +11,7 @@ import org.rsmod.api.utils.logging.GameExceptionHandler
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
+import org.rsmod.game.vars.VarBitOverflowException
 
 /**
  * The one script-error recovery for player-run scripts (main cycle: coroutines, queues, timers,
@@ -64,6 +65,9 @@ constructor(
                 "SCRIPT_ERROR phase=$phase player=$username coords=$coords interaction=$interaction " +
                     "count=${errors.size} ex=${e::class.simpleName}: ${e.message} frames=[$frames]"
             }
+            // Integration suite: a varbit overflow is a content bug that must fail the test, not
+            // be recovered (live keeps the no-kick recovery below).
+            if (e is VarBitOverflowException && VarBitOverflowException.strict) throw e
             if (errors.size >= LOOP_LIMIT) {
                 errors.clear()
                 forceDisconnect()
