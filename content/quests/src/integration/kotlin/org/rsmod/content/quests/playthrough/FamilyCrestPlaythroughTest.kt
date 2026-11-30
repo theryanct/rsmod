@@ -58,19 +58,19 @@ class FamilyCrestPlaythroughTest {
                 give("ruby", 2)
                 give("ring_mould")
                 give("necklace_mould")
-                useOnLoc("perfect_gold_ore", "furnace", near = EDGEVILLE_FURNACE)
-                useOnLoc("perfect_gold_ore", "furnace", near = EDGEVILLE_FURNACE)
+                useOnLoc("perfect_gold_ore", "varrock_diary_furnace", near = EDGEVILLE_FURNACE)
+                useOnLoc("perfect_gold_ore", "varrock_diary_furnace", near = EDGEVILLE_FURNACE)
                 expectCarrying("perfect_gold_bar", 2)
                 useOnLoc(
                     "perfect_gold_bar",
-                    "furnace",
+                    "varrock_diary_furnace",
                     near = EDGEVILLE_FURNACE,
                     options = listOf("'Perfect' ring"),
                     expectDialogue = true,
                 )
                 useOnLoc(
                     "perfect_gold_bar",
-                    "furnace",
+                    "varrock_diary_furnace",
                     near = EDGEVILLE_FURNACE,
                     options = listOf("'Perfect' necklace"),
                     expectDialogue = true,
@@ -107,6 +107,7 @@ class FamilyCrestPlaythroughTest {
         val BOOT = coords("0_46_153_40_18")
         val JOHNATHON = coords("1_51_54_14_49")
         val CHRONOZON = coords("0_48_155_15_17")
-        val EDGEVILLE_FURNACE = CoordGrid(3108, 3500, 0)
+        /** Edgeville's furnace (the cache loc is varrock_diary_furnace). */
+        val EDGEVILLE_FURNACE = CoordGrid(3110, 3499, 0)
     }
 }

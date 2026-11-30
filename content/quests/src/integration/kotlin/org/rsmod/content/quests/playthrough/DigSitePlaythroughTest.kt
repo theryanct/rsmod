@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.digsite.DigSite
+import org.rsmod.content.quests.digsite.DigSiteActivities
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 
 /**
@@ -24,7 +25,7 @@ class DigSitePlaythroughTest {
     @Test
     fun GameTestState.`dig site playthrough`() =
         runPlaythrough(
-            playthrough(DIG_SITE, DigSite::class) {
+            playthrough(DIG_SITE, DigSite::class, DigSiteActivities::class) {
                 // Requirements: 25 Thieving, 10 Agility, 10 Herblore.
                 setLevel("thieving", 25)
                 setLevel("agility", 10)
@@ -167,7 +168,7 @@ class DigSitePlaythroughTest {
     @Test
     fun GameTestState.`dig site declined start`() =
         runPlaythrough(
-            playthrough(DIG_SITE, DigSite::class) {
+            playthrough(DIG_SITE, DigSite::class, DigSiteActivities::class) {
                 talk("examiner", at = EXAMINER, options = listOf("Can I take an exam?", "No."))
                 expectState(0)
                 expectNotCarrying("digplainletter")

@@ -26,6 +26,8 @@ class MageArenaPlaythroughTest {
                     options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
                 )
                 expectState(MageArena.FIRST_FORM)
+                // Kolodion's first form spawns a tick after the dialogue (each next one on the kill).
+                idle(2)
                 for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
                 expectState(MageArena.DEFEATED)
                 locOp("magearena_waterportal1", "Step-into", near = BANK)

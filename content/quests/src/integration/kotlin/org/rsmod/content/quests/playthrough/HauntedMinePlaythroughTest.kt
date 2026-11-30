@@ -14,7 +14,7 @@ import org.rsmod.map.CoordGrid
  * Loc spots are from the rev 243 map (the mine's levels); the runner stands the player by each.
  *
  * Given: the chisel. Treus Dayth's death is published as a kill (combat isn't under test).
- * The points levers are set to the quest's TARGET (1 0 1 1 0 1 0 1: levers 1, 3, 4, 6, 8 pulled).
+ * The points levers start pinned all down, then 1, 3, 4, 6, 8 are pulled (the quest's TARGET 1 0 1 1 0 1 0 1).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HauntedMinePlaythroughTest {
@@ -49,12 +49,16 @@ class HauntedMinePlaythroughTest {
                 // Quick guide 4-5: a glowing fungus into the cart, the points set, Start.
                 locOp("glowing_mushroom", "Pick", near = FUNGUS)
                 expectCarrying("glowing_fungus")
-                useOnLoc("glowing_fungus", "hauntedmine_puzzle_cart", near = START_CART)
+                // The first Check scrambles each player's levers (pinned here to all down); an empty
+                // cart sent on wrong points just sinks.
+                pinRandom(0, 0, 0, 0, 0, 0, 0, 0)
+                locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
                 for (lever in listOf(1, 3, 4, 6, 8)) {
                     locOp("hauntedmine_point_lever$lever", "Pull", near = LEVERS, radius = 12)
                 }
+                useOnLoc("glowing_fungus", "hauntedmine_puzzle_cart", near = START_CART)
                 locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
-                locOp("hauntedmine_puzzle_cart", "Search", near = END_CART)
+                locOp("hauntedmine_puzzle_cart", "Search", near = END_CART, options = listOf("Take it."), expectDialogue = true)
                 expectCarrying("glowing_fungus")
                 // Quick guide 6: the zealot's key on the water valve, then down the lift.
                 useOnLoc("hauntedmine_lift_key", "hauntedmine_lift_valve", near = LIFT_VALVE, expectDialogue = true)

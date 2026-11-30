@@ -496,6 +496,9 @@ sealed class PlaythroughStep {
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
     class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
 
+    /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
+    class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
+
     /**
      * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
      * the playthrough quest's state is put back afterwards.
@@ -941,6 +944,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Server(desc, action)
     }
 
+    /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
+    fun pinRandom(vararg values: Int) {
+        steps += PlaythroughStep.PinRandom(values.toList())
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -1006,6 +1014,7 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.StandAt -> teleport
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
+            is PlaythroughStep.PinRandom,
             is PlaythroughStep.Relog,
             is PlaythroughStep.WalkTalk -> true
             else -> false

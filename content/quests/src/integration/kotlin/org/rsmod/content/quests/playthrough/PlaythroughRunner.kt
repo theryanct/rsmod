@@ -1035,6 +1035,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
+            is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.Server -> {
                 closeIdleModal()
                 step.action(player)
