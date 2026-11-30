@@ -339,7 +339,9 @@ constructor(
             mapOf(
                 Station.Spin to listOf("Spin"),
                 Station.Loom to listOf("Weave"),
-                Station.Wheel to listOf("Form"),
+                // The cache labels every potter's wheel op1 "Use" (Barbarian Village, Crafting Guild,
+                // Ardougne, Dorgesh-Kaan, ...); "Form" is kept for any variant that says so.
+                Station.Wheel to listOf("Use", "Form"),
                 Station.Oven to listOf("Fire"),
             )
     }

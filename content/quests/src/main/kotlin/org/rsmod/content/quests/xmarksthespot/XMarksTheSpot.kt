@@ -9,6 +9,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -274,6 +275,11 @@ constructor(
                 questPoints = 1,
                 rewards = listOf("200 coins", "Antique lamp (300 XP)", "Beginner clue scroll"),
                 scrollObj = { XMarksObjs.casket },
+                completionVars =
+                    listOf(
+                        // Veos at Port Sarim with his travel ops.
+                        CompletionVar({ XMarksVarBits.sarim_vis }, SARIM_TRAVEL),
+                    ),
             )
     }
 }

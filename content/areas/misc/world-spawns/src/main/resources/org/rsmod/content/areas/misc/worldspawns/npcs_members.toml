@@ -32005,14 +32005,6 @@ npc = 'death_troll_melee1'
 coords = '0_44_157_11_47'
 
 [[spawn]]
-npc = 'troll_prison_guard1_awake'
-coords = '0_44_157_16_31'
-
-[[spawn]]
-npc = 'troll_prison_guard2_awake'
-coords = '0_44_157_16_35'
-
-[[spawn]]
 npc = 'death_troll_melee2'
 coords = '0_44_157_17_46'
 
