@@ -70,7 +70,7 @@ class PohPoolTest {
         player.setCurrentLevel(stats.attack, 10)
         player.setCurrentLevel(stats.hitpoints, 20)
         player.setCurrentLevel(stats.strength, 80)
-        player.vars[varps.sa_energy] = 0
+        player.setVarp(varps.sa_energy, 0)
         player.runEnergy = 0
         player.applyPoison(6)
         advance(ticks = 1)
