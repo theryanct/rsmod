@@ -55,7 +55,7 @@ class BigChompyBirdHuntingPlaythroughTest {
                 give("ogre_arrow", 6)
                 talk("rantz", closeAt = CloseAt.Box)
                 talk("rantz", options = listOf("Ok, thanks."))
-                expectState(BigChompy.ARROWS)
+                expectState(BigChompy.HANDED_IN)
                 expectNotCarrying("ogre_arrow")
             }
         )
@@ -83,10 +83,18 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectState(BigChompy.STARTED)
         // Quick guide 2-3: six ogre arrows (fletched with Bugs' tools and Fycie's feathers).
         give("ogre_arrow", 6)
-        talk("rantz", options = listOf("Ok, thanks."))
-        expectState(BigChompy.ARROWS)
+        // Quick guide 9: every question (Quest Helper 10 -> 15).
+        talk("rantz", options = QUESTIONS + "Ok, thanks.")
+        expectState(BigChompy.ASKED)
         expectNotCarrying("ogre_arrow")
-        // Quick guide 4: the bellows from Rantz's chest (2637,9398; random lift, see class doc).
+        // Quick guide 10-11: Rantz's chest (2637,9398). The lift is a 2 in 3 roll: the seeded
+        // playthrough lifts it (15 -> 20), the others skip it. The bellows are given either way.
+        if (realLure) {
+            locOp("chompybird_chest", "Unlock", near = CHEST, radius = 1, expectDialogue = true)
+        } else {
+            forceState(BigChompy.ARROWS)
+        }
+        expectState(BigChompy.ARROWS)
         give("empty_ogre_bellows")
         // Quick guide 5: fill them at the swamp bubbles, then inflate a swamp toad.
         useOnLoc("empty_ogre_bellows", "swampbubbles", near = BUBBLES, radius = 12)
@@ -137,6 +145,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
         expectNotCarrying("raw_chompy")
         expectCarrying("cooked_s_chompy")
+        expectState(BigChompy.SEASONED)
         talk("rantz")
         expectComplete()
         expectNotCarrying("cooked_s_chompy")
@@ -172,6 +181,15 @@ class BigChompyBirdHuntingPlaythroughTest {
         val CHOMPY = CoordGrid(2633, 2968, 0)
         /** The ogre spit-roast north of Rantz (Wiki ObjectLocLine 2630,2990). */
         val SPIT = CoordGrid(2630, 2990, 0)
+        /** Rantz's chest in his cave (the loc's map tile). */
+        val CHEST = CoordGrid(2637, 9398, 0)
+        val QUESTIONS =
+            listOf(
+                "How do we make the chompys come?",
+                "What are 'fatsy toadies'?",
+                "Where do we put the fatsy toadies?",
+                "What do you mean 'sneaky..sneaky, stick da chompy?'",
+            )
         val INGREDIENTS =
             listOf("potato", "onion", "tomato", "doogleleaves", "equa_leaves", "cabbage")
     }

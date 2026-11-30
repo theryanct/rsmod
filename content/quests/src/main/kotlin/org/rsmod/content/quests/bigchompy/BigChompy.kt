@@ -54,17 +54,19 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Big Chompy Bird Hunting (OSRS Wiki). Cache quest varp `chompybird`, end state 65 (Rantz's
  * post-quest variant shows only at exactly 65, so nothing else is packed into it); the rest lives
  * in server varp `bc_progress`. Stages are on Quest Helper's values (the client only checks 0 /
- * started / 65; 10, 15, 30 and 35 aren't written):
+ * started / 65; 30 and 35 aren't written: QH gives both the one waitForChompy step, and nothing
+ * says what writes them):
  * - 5 Rantz wants 'stabbers' (ogre arrows: skilling's recipes); Bugs sells a chisel and knife
  *   (10 coins), Fycie 25 feathers (50 coins).
- * - 20 six ogre arrows handed over; he explains the 'fatsy toadies'.
- * - Unlock the chest in Rantz's cave (fails drain Strength), take the ogre bellows, fill them at the
+ * - 10 six ogre arrows handed over; he explains the 'fatsy toadies'; 15 every question asked (QH
+ *   askRantzQuestions at 10, goGetBellows at 15).
+ * - 20 the chest in Rantz's cave unlocked (fails drain Strength); take the ogre bellows, fill them at the
  *   swamp bubbles (3 loads), inflate swamp toads (up to 3 bloated toads).
  * - 25 Rantz shows where to put the bait (the clearing south of him). Dropping a bloated toad there
  *   lures a chompy; the first time Rantz shoots and misses (40). He lends you his ogre bow (45).
  * - Kill a chompy (ogre bows only: 50), pluck it; 55 Rantz wants it cooked with his ingredient and the
  *   children's (one of two each, chosen per player); the spit-roast north of Rantz cooks it with all
- *   three (30 Cooking) into a seasoned chompy; 65 handed to Rantz: 2 QP, 262 Fletching, 1,470
+ *   three (30 Cooking) into a seasoned chompy (60, QH giveRantzSeasonedChompy); 65 handed to Rantz: 2 QP, 262 Fletching, 1,470
  *   Cooking, 735 Ranged XP, and chompy hunting.
  *
  * Simplified: any ogre arrows are accepted (OSRS wants your own; skilling's recipe doesn't track
@@ -153,7 +155,7 @@ constructor(
                     carried(BcObjs.bloated_toad) -> 14
                     BcObjs.chargedBellows.any(carried) -> 13
                     carried(BcObjs.empty_bellows) -> 12
-                    else -> 9
+                    else -> 11
                 }
             SPOT -> if (flag(BAIT_PLACED)) 16 else 15
             KILLED -> if (carried(BcObjs.raw_chompy)) 20 else 19
@@ -200,12 +202,15 @@ constructor(
                 if (start) setState(STARTED)
             }
             STARTED -> handInArrows(npc)
+            HANDED_IN,
+            ASKED,
             ARROWS ->
                 if (carries(BcObjs.bloated_toad)) {
                     runQuestSection(npc, dialogue, "Returning to Rantz with the bloated toad", speakers = speakers)
                     setState(SPOT)
                 } else {
-                    runQuestSection(npc, dialogue, "Returning to Rantz without a bloated toad", speakers = speakers)
+                    val asked = HashSet<String>()
+                    runQuestSection(npc, dialogue, "Returning to Rantz without a bloated toad", questionHooks(asked), speakers)
                 }
             SPOT ->
                 if (hasFlag(BAIT_PLACED)) {
@@ -230,7 +235,8 @@ constructor(
                     !carries(BcObjs.ogre_bow) && invTotal(worn, BcObjs.ogre_bow) == 0 -> reclaimBow(npc)
                     else -> runQuestSection(npc, dialogue, "Talking to Rantz before hunting the chompy", speakers = speakers)
                 }
-            COOK ->
+            COOK,
+            SEASONED ->
                 if (carries(BcObjs.seasoned_chompy)) {
                     runQuestSection(npc, dialogue, "Handing the chompy to Rantz or trying to cook another raw chompy", speakers = speakers)
                     invDel(inv, BcObjs.seasoned_chompy)
@@ -249,6 +255,7 @@ constructor(
             runQuestSection(npc, dialogue, "Returning to Rantz without ogre arrows", hooks, speakers)
             return
         }
+        val asked = HashSet<String>()
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -257,12 +264,13 @@ constructor(
                         "If the player more than six ogre arrows not made by themselves:" to { false },
                         "If the player has less than six ogre arrows:" to { count < ARROWS_NEEDED },
                         "If the player has six or more ogre arrows:" to { count >= ARROWS_NEEDED },
-                    )
+                    ),
+                options = questionOptions(asked),
             )
         runQuestSection(npc, dialogue, "Returning to Rantz with six or more ogre arrows", hooks, speakers)
         if (count >= ARROWS_NEEDED) {
             invDel(inv, BcObjs.ogre_arrow, ARROWS_NEEDED)
-            setState(ARROWS)
+            handedIn(asked)
         }
     }
 
@@ -273,15 +281,39 @@ constructor(
             invTotal(inv, BcObjs.ogre_arrow) < ARROWS_NEEDED ->
                 runQuestSection(npc, dialogue, "Using less than 6 ogre arrows on Rantz", speakers = speakers)
             else -> {
-                runQuestSection(npc, dialogue, "Using ogre arrows made by the player on Rantz", speakers = speakers)
+                val asked = HashSet<String>()
+                runQuestSection(npc, dialogue, "Using ogre arrows made by the player on Rantz", questionHooks(asked), speakers)
                 invDel(inv, BcObjs.ogre_arrow, ARROWS_NEEDED)
-                setState(ARROWS)
+                handedIn(asked)
             }
         }
     }
 
+    /** The arrows are in (10); with every question already asked in that talk, 15. */
+    private fun ProtectedAccess.handedIn(asked: Set<String>) {
+        if (asked.size == QUESTIONS.size) setState(ASKED) else setState(HANDED_IN)
+    }
+
+    /**
+     * Rantz's four questions (QH 10 askRantzQuestions: "Ask Rantz all the available questions").
+     * Once the arrows are in, the last one asked writes 15 as it's picked, so closing the chat after
+     * it keeps the step; before the hand-in [handedIn] writes it.
+     */
+    private fun ProtectedAccess.questionOptions(asked: MutableSet<String>): Map<String, suspend () -> Unit> =
+        QUESTIONS.associateWith { question ->
+            suspend {
+                asked += question
+                if (asked.size == QUESTIONS.size && state == HANDED_IN) setState(ASKED)
+            }
+        }
+
+    private fun ProtectedAccess.questionHooks(asked: MutableSet<String>): SimpleQuestHooks =
+        SimpleQuestHooks(options = questionOptions(asked))
+
     private suspend fun ProtectedAccess.toadOnRantz(npc: Npc) {
         when (state) {
+            HANDED_IN,
+            ASKED,
             ARROWS -> {
                 runQuestSection(npc, dialogue, "Using the bloated toad on Rantz", speakers = speakers)
                 setState(SPOT)
@@ -414,7 +446,7 @@ constructor(
     /* The chest, the bellows and the toads */
 
     private suspend fun ProtectedAccess.unlockChest(chest: BoundLocInfo) {
-        if (state < ARROWS) {
+        if (state < ASKED) {
             // Authored line (not Wiki): no reason to rummage yet.
             mes("This chest belongs to Rantz. You'd better leave it alone.")
             return
@@ -428,6 +460,8 @@ constructor(
         }
         mes("You managed to lift the huge rock off the chest.")
         locRepo.change(chest, BcLocs.chest_open, CHEST_OPEN_TICKS)
+        // QH 15 goGetBellows (enter the cave, open the chest) -> 20 goInflateToad.
+        if (state == ASKED) setState(ARROWS)
     }
 
     private suspend fun ProtectedAccess.searchChest() {
@@ -579,6 +613,7 @@ constructor(
             mes("You add the other ingredients and cook the food.")
             for (obj in wanted) invDel(inv, obj)
             invReplace(inv, BcObjs.raw_chompy, 1, BcObjs.seasoned_chompy)
+            setState(SEASONED)
             runQuestSection(null, dialogue, "Cooking the chompy", SimpleQuestHooks(rewrites = rewrite))
             return
         }
@@ -632,18 +667,30 @@ constructor(
     }
 
     companion object {
-        /* Quest Helper's values: 5 make the arrows, 20 the bellows and a bloated toad to Rantz, 25
-         * drop the toad, 40 talk to Rantz for the bow, 45 kill a chompy, 50 pluck it and take it to
-         * Rantz, 55 the ingredients and the
-         * spit-roast, 65 complete. */
+        /* Quest Helper's values: 5 make the arrows, 10 ask Rantz everything, 15 the cave's chest, 20
+         * the bellows and a bloated toad to Rantz, 25 drop the toad, 40 talk to Rantz for the bow, 45
+         * kill a chompy, 50 pluck it and take it to Rantz, 55 the ingredients and the spit-roast, 60
+         * the seasoned chompy to Rantz, 65 complete. */
         const val STARTED = 5
+        const val HANDED_IN = 10
+        const val ASKED = 15
+        /** The chest unlocked: the bellows and toads (QH 20). */
         const val ARROWS = 20
         const val SPOT = 25
         const val MISSED = 40
         const val BOW = 45
         const val KILLED = 50
         const val COOK = 55
+        const val SEASONED = 60
         const val COMPLETE = 65
+
+        private val QUESTIONS =
+            listOf(
+                "How do we make the chompys come?",
+                "What are 'fatsy toadies'?",
+                "Where do we put the fatsy toadies?",
+                "What do you mean 'sneaky..sneaky, stick da chompy?'",
+            )
 
         private const val PICKED = 1 shl 3
         private const val BOUGHT_TOOLS = 1 shl 4

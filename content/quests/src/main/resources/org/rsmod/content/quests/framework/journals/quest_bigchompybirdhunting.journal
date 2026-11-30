@@ -82,7 +82,7 @@ line
 line	<str>Use the wolfbone arrowtips on the flighted ogre arrows.</str>
 line	
 line	<col=000080>Use the <col=800000>ogre arrow</col>s on Rantz.</col>
-step	9	20	Quick guide step 9
+step	9	10	Quick guide step 9
 line	<str>Talk to Rantz East-north-east of Feldip Hills (fairy ring AKS).</str>
 line	
 line	<str>Chop down at least 3 achey trees immediately south-west of Rantz.</str>
@@ -100,7 +100,7 @@ line
 line	<str>Use the ogre arrows on Rantz.</str>
 line	
 line	<col=000080>Ask Rantz all possible questions.</col>
-step	10	20	Quick guide step 10
+step	10	15	Quick guide step 10
 line	<str>Talk to Rantz East-north-east of Feldip Hills (fairy ring AKS).</str>
 line	
 line	<str>Chop down at least 3 achey trees immediately south-west of Rantz.</str>
@@ -562,7 +562,7 @@ line
 line	<str>Obtain the ingredients that they've asked for. The image on this page shows their location.</str>
 line	
 line	<col=000080>Use the <col=800000>raw chompy</col> on the spit-roast north of Rantz (the fire outside of the cave).</col>
-step	24	55	Quick guide step 24
+step	24	60	Quick guide step 24
 line	<str>Talk to Rantz East-north-east of Feldip Hills (fairy ring AKS).</str>
 line	
 line	<str>Chop down at least 3 achey trees immediately south-west of Rantz.</str>
