@@ -627,7 +627,7 @@ constructor(
                 if (added + 1 == SUPERCOMPOST_NEEDED) {
                     talk(null, "Adding the last supercompost to the patch")
                 } else {
-                    mes("You dig the supercompost into the soil.") // Authored (not Wiki).
+                    mes("You treat the patch with supercompost.") // OSRS farming message (the transcript has none here).
                 }
                 checkTreated()
             }
@@ -715,7 +715,7 @@ constructor(
     private fun ProtectedAccess.compostPatch(obj: ObjType) {
         invReplace(inv, obj, 1, MabaObjs.bucket)
         setPatch(PATCH_COMPOSTED)
-        mes("My Arm digs the compost into the soil.") // Authored (not Wiki).
+        mes("You treat the patch with ${objTypes[obj].name.lowercase()}.") // OSRS farming message (no transcript line).
     }
 
     private suspend fun ProtectedAccess.plantTubers(npc: Npc) {

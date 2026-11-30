@@ -14,7 +14,7 @@ Between a Rock...	skilling
 Big Chompy Bird Hunting	world
 Biohazard	world
 Black Knights' Fortress	world
-Children of the Sun	world
+Children of the Sun	ui
 Client of Kourend	world
 Clock Tower	world
 Cold War	skilling
@@ -22,13 +22,13 @@ Cook's Assistant	world
 Crab Quest	skilling
 Creature of Fenkenstrain	ui
 Daddy's Home	world
-Death Plateau	world
+Death Plateau	ui
 Demon Slayer	world
 Doric's Quest	world
 Dragon Slayer I	world
 Druidic Ritual	world
 Dwarf Cannon	world
-Eadgar's Ruse	world
+Eadgar's Ruse	ui
 Eagles' Peak	skilling
 Elemental Workshop I	world
 Elemental Workshop II	ui
@@ -64,11 +64,11 @@ Making History	ui
 Merlin's Crystal	world
 Misthalin Mystery	world
 Monk's Friend	world
-Monkey Madness I	world
+Monkey Madness I	ui
 Mountain Daughter	skilling
-Mudfoot's Big Adventure	world
+Mudfoot's Big Adventure	ui
 Murder Mystery	world
-My Arm's Big Adventure	world
+My Arm's Big Adventure	ui
 Nature Spirit	world
 Observatory Quest	world
 Olaf's Quest	world
@@ -84,8 +84,8 @@ Recruitment Drive	ui
 Romeo & Juliet	world
 Rum Deal	skilling
 Rune Mysteries	world
-Scorpion Catcher	world
-Sea Slug	world
+Scorpion Catcher	ui
+Sea Slug	ui
 Shades of Mort'ton	skilling
 Sheep Herder	world
 Sheep Shearer	world
@@ -117,7 +117,7 @@ The Grand Tree	world
 The Hand in the Sand	ui
 The Ides of Milk	world
 The Knight's Sword	world
-The Lost Tribe	world
+The Lost Tribe	ui
 The Queen of Thieves	skilling
 The Restless Ghost	world
 The Slug Menace	ui
@@ -128,7 +128,7 @@ Tower of Life	ui
 Tree Gnome Village	world
 Tribal Totem	world
 Troll Romance	ui
-Troll Stronghold	world
+Troll Stronghold	ui
 Underground Pass	world
 Vampyre Slayer	world
 Wanted!	ui
