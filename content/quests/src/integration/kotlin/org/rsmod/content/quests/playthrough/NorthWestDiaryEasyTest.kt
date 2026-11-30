@@ -377,10 +377,11 @@ class NorthWestDiaryEasy2Test {
         task(org.rsmod.content.quests.shilovillage.ShiloDungeons::class) {
             setLevel("agility", 99)
             standAt(CAIRN_EAST, teleport = true)
-            // A 5% slip at 99 Agility: climb until across (each crossing west credits).
+            // From the Karamja side (east of the rocks): a 5% slip at 99 Agility, so retried.
             repeat(3) {
-                locOp("zqclimbingrocks", "Climb", near = CAIRN_ROCKS, radius = 3)
+                locOp("zqclimbingrocks", "Climb", near = CAIRN_ROCKS, radius = 3, from = CoordGrid(2793, 2979, 0))
                 idle(3)
+                server("where the climb left the player") { p -> println("CAIRN after climb: ${p.coords}") }
             }
             expectVarbit("atjun_easy_cairn", 1)
         }
