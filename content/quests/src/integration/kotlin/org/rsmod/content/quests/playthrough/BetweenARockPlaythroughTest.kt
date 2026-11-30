@@ -25,14 +25,13 @@ import org.rsmod.map.CoordGrid
  * schematic overlay puzzle (the quest's "Assemble" op stands in for it); mining the 15 gold ore
  * (given after the launch, which takes any gold carried).
  *
- * The fight is split off: the Arzinian Avatar is spawned by the quest (`RockMine.faceTheBeing`) and
- * only that npc instance counts; the runner's `kill` / `npcKilled` spawn their own npc, so the kill
- * can't be driven. The last segment starts from "avatar defeated" (stage 100).
+ * The Arzinian Avatar is the quest's own spawn (`RockMine.faceTheBeing`; only that npc instance
+ * counts): `killSpawned` kills it.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BetweenARockPlaythroughTest {
     @Test
-    fun GameTestState.`between a rock playthrough to the avatar`() =
+    fun GameTestState.`between a rock playthrough`() =
         runWithRequirements(
             playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class, Crafting::class) {
                 strictTeleportArea(2304..2367, 4928..4991, "Arzinian Mine: the quest teleports you in and out")
@@ -134,7 +133,9 @@ class BetweenARockPlaythroughTest {
                 // Through the first set of flames.
                 locOp("dwarf_firewall_straight", "Jump-through", near = OUTER_FLAMES, radius = 6)
                 expectState(BetweenARock.ASSEMBLED)
-                // Talk to the second set of flames: the Arzinian Being summons its avatar.
+                // Talk to the second set of flames: the Arzinian Being summons its avatar. Even
+                // stats counter with the mage form; the 1-in-10 random form is pinned off.
+                pinRandom(1)
                 locOp(
                     "dwarf_firewall_centre_straight",
                     "Talk-to",
@@ -144,16 +145,11 @@ class BetweenARockPlaythroughTest {
                 )
                 expectState(BetweenARock.ASSEMBLED)
                 expectCarrying("gold_ore", 15)
-            }
-        )
-
-    /** Finishing up, from "avatar defeated" (see the class doc): Dondakan's reward. */
-    @Test
-    fun GameTestState.`between a rock finishing up`() =
-        runWithRequirements(
-            playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class) {
-                strictTeleportArea(2304..2367, 4928..4991, "Arzinian Mine: the quest teleports you in and out")
-                forceState(BetweenARock.DEFEATED)
+                // 15+ gold: the weakest (yellow) mage avatar, the quest's own spawn.
+                killSpawned("dwarf_rock_avatar_mage_yellow", near = CENTRE_FLAMES, radius = 16)
+                expectState(BetweenARock.DEFEATED)
+                // The rock pulls you back out; Dondakan's reward.
+                idle(4)
                 talk("dwarfrock_multi_dondakan", at = DONDAKAN)
                 expectComplete()
                 expectCarrying("rune_pickaxe")

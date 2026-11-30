@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.zogre.ZogreFleshEaters
 import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.map.CoordGrid
@@ -12,9 +14,8 @@ import org.rsmod.map.CoordGrid
  * Zogre Flesh Eaters, one step per OSRS Wiki Quick guide step, from the Ogre guard's barricade to
  * the ogre artefact handed to Grish.
  *
- * Seeded at stage 1 (Grish's start): his requirements include Big Chompy Bird Hunting and Jungle
- * Potion, whose quest varps the runner can't set (`setVarbit` only), so the test can't start him
- * itself. Not driven: the stairs and stone doors (the runner teleports next to each target), the
+ * Grish starts it once his requirements are met (the other quests completed, the levels set).
+ * Not driven: the stairs and stone doors (the runner teleports next to each target), the
  * zombie and Slash Bash fights (their kill events are published), taking their floor drops (the
  * obj take script isn't loaded: the backpack and artefact are given), and the portrait's Crafting
  * roll (a good portrait is given after the papyrus is drawn on). The coffin lid's Strength roll is
@@ -40,8 +41,26 @@ class ZogreFleshEatersPlaythroughTest {
     fun GameTestState.`zogre flesh eaters playthrough`() =
         runPlaythrough(
             playthrough(ZOGRE, ZogreFleshEaters::class) {
-                // Grish's start (see the class doc).
-                forceState(2)
+                // Grish's start: his requirements (Big Chompy Bird Hunting, Jungle Potion, Smithing 4,
+                // Herblore 8, Ranged 30), then "Can I help in any way?".
+                completeOtherQuest(BIG_CHOMPY)
+                completeOtherQuest(JUNGLE_POTION)
+                setLevel("smithing", 4)
+                setLevel("herblore", 8)
+                setLevel("ranged", 30)
+                talk(
+                    "zogre_ogre_shaman",
+                    at = GRISH,
+                    options =
+                        listOf(
+                            "What do you mean sickies?",
+                            "Can I help in any way?",
+                            "Ok, I'll check things out then and report back.",
+                            "Yes, I'm really sure!",
+                        ),
+                )
+                expectState(2)
+                expectCarrying("cooked_chompy", 3)
                 // The Ogre guard crushes the barricade.
                 talk("zogre_ogre_guard", at = GUARD)
                 expectState(3)
