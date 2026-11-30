@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.LockedPassages
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -130,7 +131,6 @@ constructor(
         onLocOpLabel(locTypes, FenkLocs.chest_open, "Search") { searchChest() }
         onLocOpLabel(locTypes, FenkLocs.mausoleum_door, "Open") { openMausoleum() }
 
-        onLocOpLabel(locTypes, FenkLocs.shed_door, "Open") { openShed(it) }
         onLocOpLabel(locTypes, FenkLocs.cupboard, "Open") { searchCupboard() }
         onLocOpLabel(locTypes, FenkLocs.cupboard_open, "Search") { searchCupboard() }
         onLocOpLabel(locTypes, FenkLocs.canes, "Take-from") { takeCane() }
@@ -149,6 +149,23 @@ constructor(
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(FenkNpcs.fenkenstrain, FenkObjs.needle, FenkObjs.thread)
+        }
+        // QUEST BLOCK 5: the Gardener's shed (Open, or Use the key on it; stays unlocked).
+        with(LockedPassages) {
+            door(
+                locTypes,
+                FenkLocs.shed_door,
+                CREATURE_OF_FENKENSTRAIN,
+                key = FenkObjs.shed_key,
+                unlocked = { flag(FenkVarBits.unlocked_shed) == 1 },
+                unlock = { setFlag(FenkVarBits.unlocked_shed, 1) },
+                onLocked = {
+                    event(
+                        "The Gardener's shed",
+                        "If the player attempts to open the shed door without the key:",
+                    )
+                },
+            )
         }
     }
 
@@ -584,14 +601,6 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.openShed(door: BoundLocInfo) {
-        if (!carries(FenkObjs.shed_key) && flag(FenkVarBits.unlocked_shed) == 0) {
-            event("The Gardener's shed", "If the player attempts to open the shed door without the key:")
-            return
-        }
-        setFlag(FenkVarBits.unlocked_shed, 1)
-        passThroughWall(door)
-    }
 
     private suspend fun ProtectedAccess.searchCupboard() {
         val has = FenkObjs.brushes.any { carries(it) }
