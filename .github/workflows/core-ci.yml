@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -39,7 +40,7 @@ jobs:
           validate-wrappers: true
 
       - name: Build with Gradle Wrapper
-        run: ./gradlew build
+        run: ./gradlew build --continue --console=plain
 
       # Run available meta test suites (konsistTest and docTest).
       # These tests are expected to remain small, so they are combined into a single step.
