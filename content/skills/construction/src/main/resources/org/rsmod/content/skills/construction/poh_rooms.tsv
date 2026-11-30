@@ -332,9 +332,16 @@ option	gallery	0	1	Ancient altar	80	1490	limestonebrick:10,poh_magic_crystal:1,p
 option	gallery	0	2	Lunar altar	80	1957	limestonebrick:10,poh_magic_crystal:1,poh_lunar_signet:1,astralrune:10000	0	poh_achievementgallery_altar_lunar	=poh_altar_lunar
 option	gallery	0	3	Dark altar	80	3888	limestonebrick:10,poh_magic_crystal:1,poh_arceuus_signet:1,bloodrune:5000,soulrune:5000	0	poh_achievementgallery_altar_arceuus	=poh_altar_dark
 option	gallery	0	4	Occult altar	90	3445	poh_lunar_signet:1,astralrune:10000,poh_arceuus_signet:1,bloodrune:5000,soulrune:5000	0	poh_achievementgallery_altar_ecumenical_fromancient	=poh_altar_occult
+option	gallery	1	1	Mahogany adventure log	83	504	plank_mahogany:3,papyrus:2,slayer_gem:1	0	poh_achievementgallery_adventurelog_1	=poh_adventure_log_1
+option	gallery	1	2	Gilded adventure log	88	1100	plank_mahogany:3,gold_leaf:2,slayer_gem:1	0	poh_achievementgallery_adventurelog_2	=poh_adventure_log_2
+option	gallery	1	3	Marble adventure log	93	1160	marble_block:2,limestonebrick:4,slayer_gem:1	0	poh_achievementgallery_adventurelog_3	=poh_adventure_log_3
 option	gallery	2	1	Basic jewellery box	81	605	cloth:1,steel_bar:1,necklace_of_minigames_8:3,ring_of_dueling_8:3	0	poh_achievementgallery_jewellerybox_1	=poh_jewellery_box_1
 option	gallery	2	2	Fancy jewellery box	86	1350	gold_leaf:1,jewl_bracelet_of_combat_4:5,jewl_necklace_of_skills_4:5	0	poh_achievementgallery_jewellerybox_2	=poh_jewellery_box_2
 option	gallery	2	3	Ornate jewellery box	91	2680	gold_leaf:2,amulet_of_glory_4:8,ring_of_wealth_5:8	0	poh_achievementgallery_jewellerybox_3	=poh_jewellery_box_3
+option	gallery	3	1	Boss lair display	87	1483	steel_bar:4,molten_glass:5,plank_mahogany:10	0	poh_achievementgallery_bosslair_blank	=poh_display_blank
+option	gallery	4	1	Mounted emblem	80	5300	marble_block:1,gold_leaf:1,bh_2020_emblem_10:1	0	poh_achievementgallery_mounteddisplay_emblem	=poh_mounted_emblem
+option	gallery	4	2	Mounted coins	80	800	marble_block:1,gold_leaf:1,coins:100000000	0	poh_achievementgallery_mounteddisplay_coins	=poh_mounted_coins
+option	gallery	4	3	Cape hanger	80	800	marble_block:1,gold_leaf:1	0	poh_achievementgallery_mounteddisplay_capestand	=poh_mounted_capestand_blank
 room	nexus	Portal nexus	72	200000	235	720	0,1,2,3
 reserve	nexus	0	3
 reserve	nexus	1	4
@@ -497,3 +504,84 @@ option	bedroom	6	1	Oak clock	25	142	plank_oak:2,poh_clockwork_mechanism:1	0	poh_
 option	bedroom	6	2	Teak clock	55	202	plank_teak:2,poh_clockwork_mechanism:1	0	poh_clock_2	=poh_clock_2
 option	bedroom	6	3	Gilded clock	85	602	plank_mahogany:2,poh_clockwork_mechanism:1,gold_leaf:1	0	poh_clock_3	=poh_clock_3
 option	bedroom	6	4	Servant's money bag	58	595	plank_mahogany:2,cloth:1,gold_leaf:1	0	poh_servant_moneybag	=poh_servant_moneybag
+room	study	Study	40	50000	236	717	1,2,3
+reserve	study	0	8
+reserve	study	1	7
+reserve	study	3	3
+reserve	study	4	4
+reserve	study	5	3
+reserve	study	6	3
+spot	study	poh_study_1	0	
+spot	study	poh_study_2	1	
+spot	study	poh_study_4	3	
+spot	study	poh_study_5	4	
+spot	study	poh_study_6	5	
+spot	study	poh_study_7	6	
+option	study	0	1	Oak lectern	40	60	plank_oak:1	0	poh_lectern_1	=poh_lectern_1
+option	study	0	2	Eagle lectern	47	120	plank_oak:2	0	poh_lectern_2	=poh_lectern_2
+option	study	0	3	Demon lectern	47	120	plank_oak:2	0	poh_lectern_3	=poh_lectern_3
+option	study	0	4	Teak eagle lectern	57	180	plank_teak:2	0	poh_lectern_4	=poh_lectern_4
+option	study	0	5	Teak demon lectern	57	180	plank_teak:2	0	poh_lectern_5	=poh_lectern_5
+option	study	0	6	Mahogany eagle	67	580	plank_mahogany:2,gold_leaf:1	0	poh_lectern_6	=poh_lectern_6
+option	study	0	7	Mahogany demon	67	580	plank_mahogany:2,gold_leaf:1	0	poh_lectern_7	=poh_lectern_7
+option	study	0	8	Marble lectern	77	1800	marble_block:1,poh_magic_crystal:1,gold_leaf:1	0	poh_lectern_8	=poh_lectern_8
+option	study	1	1	Globe	41	180	plank_oak:3	0	poh_globe_1	=poh_globe_1
+option	study	1	2	Ornamental globe	50	270	plank_teak:3	0	poh_globe_2	=poh_globe_2
+option	study	1	3	Lunar globe	59	570	plank_teak:3,gold_leaf:1	0	poh_globe_3	=poh_globe_3
+option	study	1	4	Celestial globe	68	570	plank_teak:3,gold_leaf:1	0	poh_globe_4	=poh_globe_4
+option	study	1	5	Armillary sphere	77	960	plank_mahogany:2,gold_leaf:2,steel_bar:4	0	poh_globe_5	=poh_globe_5
+option	study	1	6	Small orrery	86	1320	plank_mahogany:3,gold_leaf:3	0	poh_globe_6	=poh_globe_6
+option	study	1	7	Large orrery	95	1420	plank_mahogany:3,gold_leaf:5	0	poh_globe_7	=poh_globe_7
+option	study	3	1	Crystal ball	42	280	plank_teak:3,stafforb:1	0	poh_crystalball_1	=poh_crystalball_1
+option	study	3	2	Elemental sphere	54	580	plank_teak:3,stafforb:1,gold_leaf:1	0	poh_crystalball_2	=poh_crystalball_2
+option	study	3	3	Crystal of power	66	890	plank_mahogany:2,stafforb:1,gold_leaf:2	0	poh_crystalball_3	=poh_crystalball_3
+option	study	4	1	Alchemical chart	43	30	cloth:2	0	poh_wallchart_1	=poh_wallchart_1
+option	study	4	2	Astronomical chart	63	45	cloth:3	0	poh_wallchart_2	=poh_wallchart_2
+option	study	4	3	Infernal chart	83	60	cloth:4	0	poh_wallchart_3	=poh_wallchart_3
+option	study	4	4	S.T.A.S.H chart	40	16	cloth:1,poh_wallchart_watson_material:1	0	poh_wallchart_4	=poh_wallchart_4
+option	study	5	3	Mahogany telescope	84	281	plank_mahogany:2,molten_glass:1	0	poh_telescope_3	=poh_telescope_3
+option	study	6	1	Wooden bookcase	4	115	woodplank:4	4	poh_bookcase_1	=poh_bookcase1
+option	study	6	2	Oak bookcase	29	180	plank_oak:3	0	poh_bookcase_2	=poh_bookcase2
+option	study	6	3	Mahogany bookcase	40	420	plank_mahogany:3	0	poh_bookcase_3	=poh_bookcase3
+room	games	Games room	30	25000	237	716	1,2,3
+reserve	games	1	3
+reserve	games	3	3
+reserve	games	4	3
+reserve	games	5	3
+reserve	games	6	3
+spot	games	poh_games_room_2	1	
+spot	games	poh_games_room_4	3	
+spot	games	poh_games_room_5	4	
+spot	games	poh_games_room_6	5	
+spot	games	poh_games_room_7	6	
+option	games	1	3	Hangman game	59	1200	plank_teak:12,steel_bar:6	0	poh_party_game_3	=poh_hangman_chest
+option	games	4	1	Clay attack stone	39	100	softclay:10	0	poh_attack_stone_1	=poh_tbt_limestone_new
+option	games	5	1	Magical balance 1	37	176	airrune:500,waterrune:500,earthrune:500,firerune:500	0	poh_elemental_balance_1	=poh_elemental_orb_1
+option	games	5	2	Magical balance 2	57	252	airrune:1000,waterrune:1000,earthrune:1000,firerune:1000	0	poh_elemental_balance_2	=poh_elemental_orb_2
+option	games	5	3	Magical balance 3	77	356	airrune:2000,waterrune:2000,earthrune:2000,firerune:2000	0	poh_elemental_balance_3	=poh_elemental_orb_3
+option	games	6	2	Dartboard	54	290	plank_teak:3,steel_bar:1	0	poh_ranging_game_2	=poh_dartboard1
+room	throne	Throne room	60	150000	238	717	2
+reserve	throne	0	8
+reserve	throne	1	5
+reserve	throne	2	8
+reserve	throne	3	3
+reserve	throne	4	3
+reserve	throne	5	3
+reserve	throne	6	3
+spot	throne	poh_throne_room_1	0	
+spot	throne	poh_throne_room_3_q	2	_q
+spot	throne	poh_throne_room_3_rimmington	2	_rimmington
+spot	throne	poh_throne_room_4	3	
+spot	throne	poh_throne_room_5	4	
+spot	throne	poh_throne_room_6	5	
+spot	throne	poh_throne_room_7	6	
+option	throne	0	1	Oak throne	60	800	plank_oak:5,marble_block:1	0	poh_throne_1	=poh_throne_1
+option	throne	0	2	Teak throne	67	1450	plank_teak:5,marble_block:2	0	poh_throne_2	=poh_throne_2
+option	throne	0	3	Mahogany throne	74	2200	plank_mahogany:5,marble_block:3	0	poh_throne_3	=poh_throne_3
+option	throne	0	4	Gilded throne	81	2600	plank_mahogany:5,marble_block:2,gold_leaf:3	0	poh_throne_4	=poh_throne_4
+option	throne	0	5	Skeleton throne	88	7003.5	poh_magic_crystal:5,marble_block:4,bones:5,skull:2	0	poh_throne_5	=poh_throne_5
+option	throne	0	6	Crystal throne	95	15000	poh_magic_crystal:15	0	poh_throne_6	=poh_throne_6
+option	throne	0	7	Demonic throne	99	25000	poh_magic_crystal:25	0	poh_throne_7	=poh_throne_7
+option	throne	3	1	Oak lever	68	300	plank_oak:5	0	poh_lever_oak	=poh_lever_oak_4
+option	throne	3	2	Teak lever	78	450	plank_teak:5	0	poh_lever_teak	=poh_lever_teak_4
+option	throne	3	3	Mahogany lever	88	700	plank_mahogany:5	0	poh_lever_mag	=poh_lever_mag_4

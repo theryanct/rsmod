@@ -47,10 +47,13 @@ ROOMS = {
     "questhall": ("poh_dummy_hall2", "questhall", "poh_hall2_"),
     "costume": ("poh_dummy_costume_room", "costume", None),
     "bedroom": ("poh_dummy_bedroom", "bedroom", "poh_bedroom_"),
+    "study": ("poh_dummy_study", "study", "poh_study_"),
+    "games": ("poh_dummy_games_room", "games_room", "poh_games_room_"),
+    "throne": ("poh_dummy_throneroom", "throneroom", "poh_throne_room_"),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom"}
+RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -331,7 +334,8 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
     for nm, group, suffix in spots:
         suffixes.setdefault(group, set()).add(suffix)
     for group, hotspot in enumerate(d["hotspot"]):
-        rule = FAMILIES.get(hotspot)
+        # P2a rooms (reserved bits): furniture without a family rule is named after its option.
+        rule = FAMILIES.get(hotspot) or (DBROW if room in RESERVED else None)
         if rule is None or group not in suffixes:
             continue
         for tier, option in enumerate(rows[hotspot]["data"].get("builddata", []), 1):
