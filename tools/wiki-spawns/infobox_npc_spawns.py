@@ -23,7 +23,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "npc-anims"))
 from jagcache import Cache  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import relocated_pin  # noqa: E402
+from spawn_region_check import relocated_pin, translate_pin  # noqa: E402
 
 RADIUS = 16
 SPECIAL_ID = re.compile(
@@ -296,7 +296,7 @@ def main():
             members = (f.get("members") or "yes").lower() not in MEMBERS_F2P
             map_id = (ints(f.get("mapid")) or [None])[0]
             for x, z in re.findall(r"x:\s*(\d+)(?:\.\d+)?\s*,\s*y:\s*(\d+)", raw):
-                x, z = int(x), int(z)
+                x, z = translate_pin(map_id, int(x), int(z))
                 if relocated_pin(map_id, x, z, plane):
                     log.append((title, "", "relocated wiki map", f"{map_id} {x},{z}")); continue
                 xyz = (plane, x, z)
@@ -343,6 +343,7 @@ def main():
                 if not mp or not mp[0]:
                     continue
                 pts, plane, mtype, mapid = mp
+                pts = [translate_pin((ints(mapid) or [None])[0], x, y) for x, y in pts]
                 loc = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", get("location") or "")
                 if not forced and EXCLUDE_TEXT.search(loc + " " + (f.get("version" + s) or "")):
                     log.append((title, where, "excluded location/version", loc[:80])); stats["excluded_loc"] += 1

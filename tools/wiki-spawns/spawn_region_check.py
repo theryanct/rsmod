@@ -30,6 +30,17 @@ RELOCATED_MAPS = {
     # dungeons, which is how dagannoths ended up in the Dwarf Cannon goblin cave.
     25: [(2420, 10100, 2560, 10180, 0)],
 }
+# Wiki maps drawn at a fixed offset from their real tiles: pins are translated, not skipped.
+# The Warrens (mapID 32): the map's store icons are at 1761,10145 / 1776,10146, its Wiki pins 64 east.
+MAP_OFFSETS = {32: (-64, 0)}
+
+
+def translate_pin(map_id, x, z):
+    """(x, z) of a pin on `map_id` in real world tiles (MAP_OFFSETS), else unchanged."""
+    dx, dz = MAP_OFFSETS.get(map_id, (0, 0)) if map_id is not None else (0, 0)
+    return x + dx, z + dz
+
+
 # Wiki maps whose pins are real tiles of the main world (surface, default and generic dungeons).
 INSTANCE_MAP_MIN = 10000
 STOP = {"dungeon", "cave", "caves", "island", "area", "the", "and", "of", "level", "levels", "north",
