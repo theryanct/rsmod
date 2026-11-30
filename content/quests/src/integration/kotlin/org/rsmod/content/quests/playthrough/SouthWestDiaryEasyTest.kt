@@ -371,7 +371,8 @@ class SouthWestDiaryEasyTest {
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
         val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
-        val SHANTAY_GATE_NORTH = CoordGrid(3304, 3118, 0)
+        // Right beside the doorway: no route (the partly loaded test map lets it walk round to the south).
+        val SHANTAY_GATE_NORTH = CoordGrid(3303, 3117, 0)
         val SIMON = CoordGrid(3344, 2828, 0)
         val SHANTAY_RUGS = CoordGrid(3311, 3109, 0)
         val POLLNIVNEACH_NORTH = CoordGrid(3352, 3002, 0)
