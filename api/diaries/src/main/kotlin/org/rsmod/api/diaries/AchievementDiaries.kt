@@ -108,6 +108,10 @@ public enum class DiaryRegion(
     Ardougne(
         "Ardougne",
         "Speak to Two-pints at the Flying Horse Inn in East Ardougne to claim your reward.",
+    ),
+    Lumbridge(
+        "Lumbridge & Draynor",
+        "Speak to Mikasi in Lumbridge to claim your reward.",
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -120,7 +124,7 @@ public enum class DiaryRegion(
 
 /**
  * One diary task. [bit] indexes the region's task varps (0-31 the first, 32-63 the second); the
- * layout is ours (the varps are server-only). [text] is the Wiki task line (the journal).
+ * layout is the real OSRS one (Quest Helper diary helpers). [text] is the Wiki task line (the journal).
  */
 public enum class DiaryTask(
     public val region: DiaryRegion,
@@ -138,7 +142,20 @@ public enum class DiaryTask(
     ArdyTindel(DiaryRegion.Ardougne, DiaryTier.Easy, 7, "Have Tindel Marchant identify a rusted sword for you."),
     ArdyLever(DiaryRegion.Ardougne, DiaryTier.Easy, 9, "Use the Ardougne lever to teleport to the Wilderness."),
     ArdyAleck(DiaryRegion.Ardougne, DiaryTier.Easy, 11, "View Aleck's Hunter Emporium in Yanille."),
-    ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 12, "Check what pets you have insured with Probita in Ardougne.");
+    ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 12, "Check what pets you have insured with Probita in Ardougne."),
+    // Lumbridge & Draynor Easy (Wiki order; real bits 1-12 per Quest Helper LumbridgeEasy).
+    LumbDraynorAgility(DiaryRegion.Lumbridge, DiaryTier.Easy, 1, "Complete a lap of the Draynor Village agility course."),
+    LumbCaveBug(DiaryRegion.Lumbridge, DiaryTier.Easy, 2, "Slay a Cave bug beneath Lumbridge Swamp."),
+    LumbSedridor(DiaryRegion.Lumbridge, DiaryTier.Easy, 3, "Have Sedridor teleport you to the Rune essence mine."),
+    LumbWaterRunes(DiaryRegion.Lumbridge, DiaryTier.Easy, 4, "Craft some water runes from Essence."),
+    LumbHans(DiaryRegion.Lumbridge, DiaryTier.Easy, 5, "Learn your age from Hans in Lumbridge."),
+    LumbPickpocket(DiaryRegion.Lumbridge, DiaryTier.Easy, 6, "Pickpocket a man or woman in Lumbridge."),
+    LumbOak(DiaryRegion.Lumbridge, DiaryTier.Easy, 7, "Chop and burn some oak logs in Lumbridge."),
+    LumbZombie(DiaryRegion.Lumbridge, DiaryTier.Easy, 8, "Kill a Zombie in Draynor Sewers."),
+    LumbAnchovies(DiaryRegion.Lumbridge, DiaryTier.Easy, 9, "Catch some Anchovies in Al Kharid."),
+    LumbBread(DiaryRegion.Lumbridge, DiaryTier.Easy, 10, "Bake some Bread on the Lumbridge kitchen range."),
+    LumbIron(DiaryRegion.Lumbridge, DiaryTier.Easy, 11, "Mine some Iron ore at the Al Kharid mine."),
+    LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
