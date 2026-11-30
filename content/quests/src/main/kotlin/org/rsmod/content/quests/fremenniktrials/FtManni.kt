@@ -196,7 +196,7 @@ internal class FtManni(private val ft: FtContext) {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val LOST = 1 shl 0
         const val PIPE_LIT = 1 shl 1
         const val KEG_SWITCHED = 1 shl 2

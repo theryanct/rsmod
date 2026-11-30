@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -102,6 +103,7 @@ constructor(
     private val tunnelKings = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(GRAND_TREE) { journalStep(it) }
         with(QuestTalk) {
             for (king in GtNpcs.kings) {
                 register(npcTypes, king, GRAND_TREE, wants = { state < COMPLETE }) { talkKing(it) }
@@ -153,6 +155,27 @@ constructor(
             }
         }
         onEvent<NpcKilledEvent> { killed(this) }
+    }
+
+    /**
+     * Journal: each state shows the first step it reaches. The arrest sets ARRESTED and FREED in one
+     * go (Charlie's password talk, step 10, has no signal); the shipyard gate is `gt_progress` bit 4;
+     * at PLANS Charlie (step 17) has none either, so the step stays 16; the daconia rock carried is
+     * step 26. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val flags = player.vars[GtVarps.progress]
+        return when (player.questState(GRAND_TREE)) {
+            STARTED -> 2
+            GLOUGH -> 5
+            ARRESTED,
+            FREED -> 9
+            CRASHED -> if (flags and (1 shl GATE_PASSED) != 0) 14 else 12
+            PLANS -> 16
+            TRAPDOOR -> 21
+            ROCK -> if (GtObjs.daconia in player.inv) 26 else 25
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

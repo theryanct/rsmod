@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
@@ -34,9 +35,11 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -79,6 +82,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(LOST_TRIBE) { journalStep(it) }
         with(QuestTalk) {
             for (sigmund in LtNpcs.sigmunds) {
                 register(npcTypes, sigmund, LOST_TRIBE, wants = { state < COMPLETE }) { talkSigmund(it) }
@@ -124,6 +128,38 @@ constructor(
             onOpNpcU(mistag, LtObjs.brooch) {
                 if (state < MET) runQuestSection(it.npc, dialogue, "Using Mistag's brooch on him before the peace treaty")
             }
+        }
+    }
+
+    /**
+     * Journal: each state shows the first step it reaches, moved on by the `lt_progress` witness /
+     * informed bits and the brooch, robes, silverware and treaty carried. Reldo, reading the book
+     * and the walks have no signal, so they stay on the step before. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val flags = player.vars[LtVarps.progress]
+        val has = { obj: ObjType -> obj in player.inv }
+        return when (player.questState(LOST_TRIBE)) {
+            STARTED -> if (flags and WITNESSED != 0) 3 else 2
+            CONVINCED -> 4
+            TUNNEL -> if (has(LtObjs.brooch)) 7 else 6
+            BROOCH_SHOWN -> 8
+            BOOK -> 11
+            SYMBOL -> 12
+            GENERALS -> 13
+            MET ->
+                when {
+                    flags and INFORMED == 0 -> 15
+                    has(LtObjs.robes) -> 18
+                    else -> 17
+                }
+            SILVERWARE ->
+                when {
+                    has(LtObjs.treaty) -> 22
+                    has(LtObjs.silverware) -> 21
+                    else -> 18
+                }
+            else -> null
         }
     }
 

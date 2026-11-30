@@ -12,6 +12,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -27,10 +28,12 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -83,6 +86,7 @@ constructor(
     private val thorvald by lazy { FtThorvald(ft) }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(FREMENNIK_TRIALS) { journalStep(it) }
         with(QuestTalk) {
             council(FtNpcs.brundt, null) { talkBrundt(it) }
             council(FtNpcs.manni, Trial.Manni) { with(manni) { talk(it) } }
@@ -131,6 +135,81 @@ constructor(
         // Rewards: the Rellekka sailor's passage to Miscellania (and back) once you are Fremennik.
         onNpcOpLabel(npcTypes, FtNpcs.sailor, "Miscellania") { sail(MISCELLANIA_DOCK) }
         onNpcOpLabel(npcTypes, FtNpcs.misc_sailor, "Rellekka") { sail(RELLEKKA_DOCK) }
+    }
+
+    /**
+     * Journal: the whole quest is `viking` 1; the trials live in the server varps (FtState.kt). The
+     * quick guide (steps 3-68) runs Manni / Sigli / Olaf interleaved, then Sigmund's chain, Swensen's
+     * maze inside it, Thorvald and Peer. A step shows only once every step before it is done; a
+     * vote implies its trial's earlier milestones, and notes, walks and "bring this" steps count as
+     * done once the step after them is. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (!player.ftStarted) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val m = player.ftGet(FtVarps.manni)
+        val mv = player.voted(Trial.Manni)
+        val switched = m and FtManni.KEG_SWITCHED != 0 || mv
+        val pipeLit = m and FtManni.PIPE_LIT != 0 || switched
+        val strange = has(FtObjs.strange_object) || has(FtObjs.lit_strange_object) || pipeLit
+        val lowKeg = has(FtObjs.low_alcohol_keg) || switched
+        val kegTaken = has(FtObjs.keg_of_beer) || switched
+        val lost = m and FtManni.LOST != 0 || mv
+        val mAcc = player.accepted(Trial.Manni)
+        val sv = player.voted(Trial.Sigli)
+        val captured = player.ftHas(FtVarps.sigli, FtSigli.CAPTURED) || sv
+        val sAcc = player.accepted(Trial.Sigli)
+        val ov = player.voted(Trial.Olaf)
+        val enchanted = has(FtObjs.enchanted_lyre) || ov
+        val lyre = has(FtObjs.lyre) || enchanted
+        val oAcc = player.accepted(Trial.Olaf)
+        val early =
+            listOf(mAcc, mAcc, lost, sAcc, sAcc, oAcc, lyre, lyre, lowKeg, lowKeg, lowKeg, strange, strange) +
+                listOf(strange, enchanted, enchanted, captured, sv, pipeLit, ov, kegTaken, switched, mv)
+
+        val sigv = player.voted(Trial.Sigmund)
+        val asked = player.ftField(FtVarps.sigmund, 0, 4)
+        val ask = { n: Int -> asked >= n || sigv }
+        val swv = player.voted(Trial.Swensen)
+        val swAcc = player.accepted(Trial.Swensen)
+        val note = has(FtObjs.promissory_note) || ask(FtSigmund.Link.entries.size)
+        val chain =
+            listOf(player.accepted(Trial.Sigmund)) + (1..8).map(ask) + listOf(swAcc, swv) + (9..12).map(ask) +
+                listOf(note, sigv)
+
+        val tv = player.voted(Trial.Thorvald)
+        val tAcc = player.accepted(Trial.Thorvald)
+        val passed = player.ftHas(FtVarps.thorvald, FtThorvald.PASSED) || tv
+        val thorvald = listOf(tAcc, tAcc, tAcc, passed, passed, tv, tv)
+
+        val pv = player.voted(Trial.Peer)
+        val p = player.ftGet(FtVarps.peer)
+        val bucket = { fifths: Int -> has(FtObjs.buckets[fifths]) }
+        val jug = { thirds: Int -> has(FtObjs.jugs[thirds]) }
+        val seersKey = has(FtObjs.seers_key) || pv
+        val frozen = has(FtObjs.frozen_key) || has(FtObjs.vase_sealed_frozen) || seersKey
+        val sealed = has(FtObjs.vase_sealed_water) || frozen
+        val vases = listOf(FtObjs.vase, FtObjs.vase_water, FtObjs.vase_sealed)
+        val vase = p and FtPeer.VASE_TAKEN != 0 || vases.any(has) || sealed
+        val fourFifths = bucket(4) || vase
+        val refilled = bucket(5) && jug(2) || fourFifths
+        val twoThirds = jug(2) || refilled
+        val drained = jug(0) && bucket(2) || twoThirds
+        val jugFull = jug(3) && bucket(2) || drained
+        val bucketFull = bucket(5) || jugFull
+        val mural = p and FtPeer.MURAL_DONE != 0 || pv
+        val redDisk = has(FtObjs.red_disk) || mural
+        val goop = has(FtObjs.red_goop) || redDisk
+        val searched = p and PEER_SEARCHED != 0 || goop
+        val riddle = p and FtPeer.RIDDLE_SOLVED != 0 || searched
+        val peer =
+            listOf(player.accepted(Trial.Peer), riddle, riddle, searched, searched, goop, redDisk, mural) +
+                listOf(bucketFull, jugFull, drained, twoThirds, refilled, fourFifths) +
+                listOf(vase, sealed, frozen, seersKey, pv)
+
+        // Steps 3-68 in order: done once the step's milestone is.
+        val done = early + chain + thorvald + peer
+        return 2 + done.takeWhile { it }.size
     }
 
     /**
@@ -318,6 +397,8 @@ constructor(
     }
 
     companion object {
+        /** ft_peer bits 4-12: the puzzle room's searched spots. */
+        private const val PEER_SEARCHED = 0x1FF0
         private const val VOTES_NEEDED = 7
         private const val REWARD_XP = 2812.4
 

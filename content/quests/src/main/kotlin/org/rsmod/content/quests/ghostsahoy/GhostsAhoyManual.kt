@@ -316,7 +316,7 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
         return win
     }
 
-    private companion object {
+    internal companion object {
         const val STAKE = 25
         const val SIGN_DEBT = 100
         const val DEBT_SHIFT = 15
