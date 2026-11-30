@@ -69,8 +69,8 @@ constructor(
         }
         with(QuestTalk) {
             register(npcTypes, ShNpcs.halgrive, SHEEP_HERDER, wants = { state < COMPLETE }) { talkHalgrive(it) }
-            register(npcTypes, ShNpcs.orbon, SHEEP_HERDER, wants = { state == STARTED }) { talkOrbon(it) }
-            register(npcTypes, ShNpcs.brumty, SHEEP_HERDER, wants = { state == STARTED }) {
+            register(npcTypes, ShNpcs.orbon, SHEEP_HERDER, wants = { state in STARTED..GEARED }) { talkOrbon(it) }
+            register(npcTypes, ShNpcs.brumty, SHEEP_HERDER, wants = { state in STARTED..GEARED }) {
                 val section = if (carries(ShObjs.prod)) "Talking to Farmer Brumty" else "Talking to Farmer Brunty"
                 runQuestSection(it, dialogue, section)
             }
