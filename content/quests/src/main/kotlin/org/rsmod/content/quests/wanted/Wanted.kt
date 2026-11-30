@@ -140,7 +140,7 @@ constructor(
             register(npcTypes, WantedNpcs.daquarius, WANTED, wants = { briefed() || stage in HUNT..DEFEATED }) {
                 talkDaquarius(it)
             }
-            for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock)) {
+            for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock, WantedNpcs.mage_chapel)) {
                 register(npcTypes, mage, WANTED, wants = { briefed() }) { talkMage(it) }
             }
         }
@@ -999,9 +999,15 @@ internal object WantedNpcs : NpcReferences() {
     val tiffy = find("rd_teleporter_guy")
     val amik = find("sir_amik_varze")
     val daquarius = find("lord_daquarius")
-    /** The Mage of Zamorak (Wilderness and Varrock chapel variants; the chapel multinpc shows 1a). */
+    /** The Mage of Zamorak: the Wilderness mage (`rcu_zammy_mage1` base) before / after Enter the Abyss. */
     val mage_wild = find("rcu_zammy_mage1a")
     val mage_varrock = find("rcu_zammy_mage1b")
+    /**
+     * The Varrock chapel mage: its `rcu_zammy_mage1_edge` base shows `rcu_zammy_mage1_edgeb` (as
+     * EnterTheAbyss / TempleOfTheEye bind it), not 1a/1b, so the Wiki's Varrock talk never reached
+     * Wanted! without it (playthrough test).
+     */
+    val mage_chapel = find("rcu_zammy_mage1_edgeb")
     val savant = find("wanted_savant")
     val solus = find("wanted_solus")
     val solus_attackable = find("wanted_solus_attackable")
