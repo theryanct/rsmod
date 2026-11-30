@@ -12,6 +12,7 @@ import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.bigchompy.ChompyHats
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.map.CoordGrid
 
 /**
  * Pass 4 of the Easy diaries (skilling 2026-11-30): the small parked content, each through its real
@@ -46,7 +47,41 @@ class DiaryEasyPass4Test {
             }
         )
 
+    @Test
+    fun GameTestState.`a scarecrow made and placed in the morytania flower patch`() =
+        runPlaythrough(
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class,
+                org.rsmod.content.skills.farming.Farming::class, org.rsmod.content.skills.farming.Scarecrow::class,
+            ) {
+                setLevel("farming", 23)
+                give("sack_empty")
+                give("bronze_spear")
+                give("watermelon")
+                useOnLoc("sack_empty", "haystack3", near = HAYSTACK, radius = 3)
+                expectCarrying("scarecrow_torso")
+                useOnHeld("bronze_spear", "scarecrow_torso")
+                expectCarrying("scarecrow_torso_spear")
+                useOnHeld("watermelon", "scarecrow_torso_spear")
+                expectCarrying("scarecrow_complete")
+                give("rake")
+                locOp("farming_flower_patch_4", "Rake", near = MORYTANIA_FLOWERS, radius = 3)
+                idle(40)
+                useOnLoc("scarecrow_complete", "farming_flower_patch_4", near = MORYTANIA_FLOWERS, radius = 3)
+                idle(2)
+                expectNotCarrying("scarecrow_complete")
+                expectOnlyBit(DiaryRegion.Morytania, 8)
+                // A spade takes it back.
+                give("spade")
+                useOnLoc("spade", "farming_flower_patch_4", near = MORYTANIA_FLOWERS, radius = 3)
+                idle(2)
+                expectCarrying("scarecrow_complete")
+            }
+        )
+
     private companion object {
         val RANTZ = coords("0_41_46_6_37")
+        val HAYSTACK = CoordGrid(3151, 3302, 0)
+        val MORYTANIA_FLOWERS = CoordGrid(3601, 3525, 0)
     }
 }

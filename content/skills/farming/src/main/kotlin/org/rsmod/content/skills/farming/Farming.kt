@@ -188,6 +188,9 @@ constructor(
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
         onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
         onOpLocU(base, FarmingObjs.spade) { clear(patch) }
+        if (patch.kind == Kind.Flower) {
+            onOpLocU(base, ScarecrowObjs.scarecrow) { placeScarecrow(patch) }
+        }
         onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
         onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
         onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
@@ -266,6 +269,7 @@ constructor(
             "chop down",
             "chop-down" -> chop(loc, patch, op)
             "clear" -> clear(patch)
+            "remove" -> removeScarecrow(patch)
             "inspect" -> inspect(patch)
             "guide" -> openSkillGuide(SkillGuideIds.FARMING, guideTab(patch.kind))
             else -> if (label.startsWith("pick")) harvest(loc, patch, op)
@@ -284,6 +288,7 @@ constructor(
         var lives: Int,
         var stump: Boolean = false,
         var protected: Boolean = false,
+        var scarecrow: Boolean = false,
     ) {
         fun pack(): Int =
             (weeds and 3) or
@@ -292,7 +297,8 @@ constructor(
                 ((if (watered) 1 else 0) shl 10) or
                 ((lives and 15) shl 11) or
                 ((if (stump) 1 else 0) shl 15) or
-                ((if (protected) 1 else 0) shl 16)
+                ((if (protected) 1 else 0) shl 16) or
+                ((if (scarecrow) 1 else 0) shl 17)
     }
 
     private fun unpack(value: Int): State =
@@ -304,6 +310,7 @@ constructor(
             lives = (value shr 11) and 15,
             stump = (value shr 15) and 1 == 1,
             protected = (value shr 16) and 1 == 1,
+            scarecrow = (value shr 17) and 1 == 1,
         )
 
     private fun Player.state(patch: Patch): State =
@@ -342,6 +349,7 @@ constructor(
 
     private fun Player.displayValue(patch: Patch): Int {
         val state = state(patch)
+        if (state.scarecrow && state.crop == null) return SCARECROW_VALUE
         val crop = state.crop ?: return state.weeds
         if (crop.kind in FarmingData.woodKinds && state.watered) {
             return if (isStump(patch, state)) crop.stumpValue else crop.checkedValue
@@ -597,6 +605,10 @@ constructor(
         val state = player.state(patch)
         if (state.crop != null) {
             mes("You can only plant ${crop.key} seeds in an empty ${patch.kind.noun}.")
+            return
+        }
+        if (state.scarecrow) {
+            mes("You need to remove the scarecrow first.") // Authored (not Wiki).
             return
         }
         if (state.weeds < 3) {
@@ -878,8 +890,47 @@ constructor(
         player.save(patch, cleared, planted = 0)
     }
 
+    /**
+     * Wiki "Scarecrow": used on a weeded, empty flower patch it stands there (flower patch value
+     * 36, `farming_scarecrow`); its Remove op or a spade takes it back. Morytania Easy: "Place a
+     * Scarecrow in the Morytania flower patch." Not built: its sweetcorn protection (disease is off)
+     * and the weeds growing around it.
+     */
+    private fun ProtectedAccess.placeScarecrow(patch: Patch) {
+        val state = player.state(patch)
+        when {
+            state.scarecrow -> mes("There's already a scarecrow in this patch.") // Authored (not Wiki).
+            state.crop != null -> mes("You can only place a scarecrow in an empty flower patch.") // Authored.
+            state.weeds < 3 -> mes("This ${patch.kind.noun} needs weeding first.")
+            else -> {
+                invDel(inv, ScarecrowObjs.scarecrow)
+                state.scarecrow = true
+                player.save(patch, state)
+                mes("You place the scarecrow in the flower patch.") // Authored (not Wiki).
+                if (patch.key.startsWith("morytania")) diaries.complete(player, DiaryTask.MorytaniaScarecrow)
+            }
+        }
+    }
+
+    private fun ProtectedAccess.removeScarecrow(patch: Patch) {
+        val state = player.state(patch)
+        if (!state.scarecrow) return
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
+        state.scarecrow = false
+        player.save(patch, state)
+        invAdd(inv, ScarecrowObjs.scarecrow)
+        mes("You take the scarecrow out of the flower patch.") // Authored (not Wiki).
+    }
+
     private fun ProtectedAccess.clear(patch: Patch) {
         val state = player.state(patch)
+        if (state.scarecrow) {
+            removeScarecrow(patch)
+            return
+        }
         if (state.crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
             return
@@ -1395,6 +1446,8 @@ constructor(
         const val BIN_SUPER_ROTTING = 95
         const val BIN_SUPER_READY = 112
         const val REFRESH_TICKS = 8
+        /** Flower patches (dump.loc multiloc): 36 = farming_scarecrow, weeds-free. */
+        const val SCARECROW_VALUE = 36
         const val RAKE_TICKS = 4
         const val HARVEST_TICKS = 3
     }
