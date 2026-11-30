@@ -32,7 +32,7 @@ class XMarksTheSpotPlaythroughTest {
                 setVarbit("veos_sarim_vis", 3)
                 give("spade")
                 // Quick guide 1: Veos in the Sheared Ram (the "visited Great Kourend" chat).
-                talk("veos_lumbridge", at = VEOS_LUMBRIDGE, options = listOf("Can I help?", "Sounds good, what should I do?"))
+                talk("veos_lumbridge", at = VEOS_LUMBRIDGE, options = listOf("Can I help?"))
                 expectState(1)
                 expectCarrying("cluequest_clue1")
                 expectJournal("small room attached to Bob's Brilliant Axes")
@@ -78,7 +78,7 @@ class XMarksTheSpotPlaythroughTest {
             playthrough(X_MARKS_THE_SPOT, XMarksTheSpot::class, SpadeDig::class) {
                 setVarbit("veos_lumbridge_vis", 2)
                 give("spade")
-                talk("veos_lumbridge", at = VEOS_LUMBRIDGE, options = listOf("Can I help?", "Sounds good, what should I do?"))
+                talk("veos_lumbridge", at = VEOS_LUMBRIDGE, options = listOf("Can I help?"))
                 expectState(1)
                 standAt(DIG_CASTLE)
                 heldOp("spade", "Dig")
