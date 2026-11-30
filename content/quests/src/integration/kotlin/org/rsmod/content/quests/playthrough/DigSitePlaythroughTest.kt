@@ -12,9 +12,12 @@ import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
  * level 3 certificate). An exam's right answer is only offered once its student has told you it,
  * so the failed first sitting picks the wrong answers that are shown instead.
  *
+ * Then "Helping the expert" to completion: the invitation, a workman, mixing the compound, the west
+ * winch, blowing the bricks, the stone tablet back to Terry.
+ *
  * Not driven: the finds themselves (the teddy's bush, panning for the cup and the opal, stealing
- * the skull: given here) and "Helping the expert" (level 3 digs, winches, the compound and the
- * bricks).
+ * the skull, the level 3 dig's talisman: given here) and the chemicals' sources (the barrel, Doug's
+ * chest key and the chest: given here).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DigSitePlaythroughTest {
@@ -124,6 +127,39 @@ class DigSitePlaythroughTest {
                 expectCarrying("level3certificate")
                 expectCarrying("level1certificate")
                 expectCarrying("level2certificate")
+                // Helping the expert. The level 3 dig's ancient talisman is given (like the finds).
+                give("digtalisman")
+                talk("archaeological_expert", at = TERRY)
+                expectCarrying("digexpertscroll")
+                // A workman takes the invitation: the shafts are open.
+                useOnNpc("digexpertscroll", "digworkman1", at = WORKMAN)
+                expectNotCarrying("digexpertscroll")
+                // The compound: the barrel's and chest's chemicals are given, then mixed by hand.
+                give("nitroglycerin")
+                give("ammonium_nitrate")
+                give("ground_charcoal")
+                give("arcenia_root")
+                useOnHeld("nitroglycerin", "ammonium_nitrate", expectDialogue = true)
+                useOnHeld("precharcoalmixture", "ground_charcoal", expectDialogue = true)
+                useOnHeld("postcharcoalmixture", "arcenia_root", expectDialogue = true)
+                expectCarrying("digcompound")
+                // Down the west winch to the bricks; pour the compound on them and light it.
+                give("rope")
+                give("tinderbox")
+                useOnLoc("rope", "digwinch1", near = WEST_WINCH, expectDialogue = true)
+                locOp("digwinch1", "Operate", near = WEST_WINCH, expectDialogue = true)
+                expectNear(WEST_CHAMBER_BRICKED, radius = 4)
+                useOnLoc("digcompound", "digblastbrick", near = BRICKS, expectDialogue = true)
+                useOnLoc("tinderbox", "digblastbrick", near = BRICKS, expectDialogue = true)
+                expectState(DigSite.BLOWN)
+                // The stone tablet in the opened chamber, back up the rope, and to Terry.
+                locOp("qip_digsite_zaros_stone_tablet_01", "Take", near = WEST_CHAMBER_OPEN, radius = 16)
+                expectCarrying("zarosstonetablet")
+                locOp("winchladder2", "Climb-up", near = WEST_CHAMBER_OPEN, radius = 16)
+                talk("archaeological_expert", at = TERRY)
+                expectComplete()
+                expectNotCarrying("zarosstonetablet")
+                expectCarrying("gold_bar", 2)
             }
         )
 
@@ -145,5 +181,12 @@ class DigSitePlaythroughTest {
         val STUDENT_SKULL = coords("0_52_53_35_5")
         val STUDENT_TEDDY = coords("0_52_53_20_32")
         val STUDENT_CUP = coords("0_52_53_42_24")
+        val TERRY = coords("0_52_52_25_7")
+        val WORKMAN = coords("0_52_53_37_37")
+        /** Wiki map / DigSiteActivities: the west winch, the bricked chamber, the opened one. */
+        val WEST_WINCH = coords("0_52_53_24_24")
+        val WEST_CHAMBER_BRICKED = coords("0_52_153_41_35")
+        val BRICKS = coords("0_52_153_50_32")
+        val WEST_CHAMBER_OPEN = coords("0_52_152_41_35")
     }
 }
