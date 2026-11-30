@@ -70,6 +70,7 @@ OUTPUT = re.compile(
     r"choice\d|menu|opPlayer2|ifOpenMain|openJournal|scroll|npcSay|say)\s*\("
 )
 CALL = re.compile(r"(?<![\w.])([a-z]\w*)\s*\(")
+TALKISH = re.compile(r"\b(?:runQuestSection|startDialogue|talk[A-Z]\w*)\s*\(")
 QUALIFIED = re.compile(r"\b[A-Z]\w*\.([a-z]\w*)\s*\(")
 
 
@@ -585,7 +586,7 @@ def handlers(pkg):
     """(kind, npc expr, quest, wants text or None, path, body start, body end) per Talk-to."""
     out = []
     for path, (text, code) in pkg.files.items():
-        for m in re.finditer(r"\b(register|default|onNpcOpLabel)\s*\(", code):
+        for m in re.finditer(r"\b(register|default|onNpcOpLabel|onOpNpc[1-5])\s*\(", code):
             kind = m.group(1)
             po = m.end() - 1
             pc = match_close(code, po)
@@ -598,8 +599,10 @@ def handlers(pkg):
                 if len(args) < 3 or text[split_top(code, po + 1, pc)[2][0]:split_top(code, po + 1, pc)[2][1]].strip() != '"Talk-to"':
                     continue
                 out.append((kind, args[1], None, None, path, k + 1, be))
-            elif kind == "onOpNpc1":
-                out.append((kind, args[0], None, None, path, k + 1, be))
+            elif kind.startswith("onOpNpc"):
+                # Only a talk (the op may be Pick-up / Attack): the body starts a conversation.
+                if TALKISH.search(code[k + 1:be]):
+                    out.append((kind, args[0], None, None, path, k + 1, be))
             elif kind == "register":
                 if len(args) < 4 or not args[0].startswith("npcTypes"):
                     continue
@@ -774,12 +777,12 @@ def main():
                 defaulted.add(n)
             others.setdefault(n, set()).add(p.pkg)
     grouped = {}
-    unscanned = 0
+    unscanned = []
     for p in pkgs:
         if not p.quests:
             continue
         if not p.getters and not any("questState(" in c for _, c in p.files.values()):
-            unscanned += 1
+            unscanned.append(p.pkg)
         for qname, owner, npc, s, comp, why, cond in scan(p, owner_of, defaulted, others):
             cls = "progress" if 0 < s < comp else "cosmetic"
             key = (qname, npc, why, cond, cls)
@@ -819,7 +822,7 @@ def main():
     prog = sum(1 for r in base_rows if r[4] == "progress")
     print(
         f"silent_progress_npcs: {len(base_rows)} world cases ({prog} progress, {len(base_rows) - prog} cosmetic), "
-        f"{len(new)} new, {len(stale)} stale baseline rows; {unscanned} quest packages without a readable state"
+        f"{len(new)} new, {len(stale)} stale baseline rows; {len(unscanned)} quest packages without a readable state {unscanned}"
     )
     return 1 if new else 0
 
