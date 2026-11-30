@@ -3,6 +3,8 @@ package org.rsmod.content.skills.prayer.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
@@ -26,7 +28,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * altar, god altars...). Bound by op label, so it never overlaps [AltarOffering]'s use-item
  * (bones on altar) binding.
  */
-class AltarPraying @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
+class AltarPraying
+@Inject
+constructor(private val locTypes: LocTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
@@ -64,9 +68,18 @@ class AltarPraying @Inject constructor(private val locTypes: LocTypeList) : Plug
         soundSynth(prayer_recharge)
         player.statRestore(stats.prayer)
         mes("You recharge your Prayer points.")
+        // Ardougne Easy: "Use the altar in East Ardougne's church." (needs less than full points).
+        val at = altar.coords
+        if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
+            diaries.complete(player, DiaryTask.ArdyAltar)
+        }
     }
 
     private companion object {
+        /** East Ardougne church's altar (Wiki diary map pin 2618, 3309), with margin. */
+        val ARDY_CHURCH_X = 2612..2624
+        val ARDY_CHURCH_Z = 3303..3315
+
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")
     }

@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.magearena
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
@@ -38,12 +40,17 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locRepo: LocRepository,
     private val random: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MageArena::class.java, "mage_arena_1") }
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, WaLocs.edgeville_lever, "Pull") { pullLever(KEEP) }
-        onLocOpLabel(locTypes, WaLocs.ardougne_lever, "Pull") { pullLever(KEEP) }
+        onLocOpLabel(locTypes, WaLocs.ardougne_lever, "Pull") {
+            pullLever(KEEP)
+            // Ardougne Easy: "Use the Ardougne lever to teleport to the Wilderness."
+            diaries.complete(player, DiaryTask.ArdyLever)
+        }
         onLocOpLabel(locTypes, WaLocs.keep_lever, "Pull") { pullKeepLever() }
         for (lever in WaLocs.keep_diary_levers) {
             onLocOpLabel(locTypes, lever, "Edgeville") { pullLever(EDGEVILLE) }

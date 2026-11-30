@@ -5,6 +5,10 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
@@ -29,6 +33,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.thieving.ThievingData.Loot
 import org.rsmod.content.skills.thieving.ThievingData.Pickpocket
@@ -73,6 +78,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -212,7 +218,7 @@ constructor(
     /**
      * OSRS Wiki "Thieving" (Pickpocketing): the low/high success chart, then multiplied by each
      * boost: gloves of silence +5%, Thieving cape (or Max cape) +10%, Ardougne diary +10% (medium in
-     * Ardougne, hard everywhere; diaries are not built yet, so [ardougneDiaryBoost] is off).
+     * Ardougne, hard everywhere; Wiki "Ardougne Diary" rewards).
      */
     private fun ProtectedAccess.pickpocketSucceeds(low: Int, high: Int): Boolean {
         var rate = with(ThievingHooks) { thievingRate(low, high) }
@@ -222,8 +228,17 @@ constructor(
         return rate.coerceAtMost(1.0) > random.randomDouble()
     }
 
-    /** Hook for the Ardougne diary (medium in Ardougne / hard anywhere) once diaries exist. */
-    private fun ardougneDiaryBoost(): Boolean = false
+    /**
+     * Ardougne Medium (within Ardougne) / Hard (anywhere): dormant until those tiers' tasks are
+     * built ([AchievementDiaries.tierComplete] is false for a tier with no tasks).
+     */
+    private fun ProtectedAccess.ardougneDiaryBoost(): Boolean =
+        diaries.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Hard) ||
+            (diaries.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Medium) && inArdougne())
+
+    /** East + West Ardougne and their market (approximate: map squares 39-41 x 50-51). */
+    private fun ProtectedAccess.inArdougne(): Boolean =
+        player.coords.x in ARDOUGNE_X && player.coords.z in ARDOUGNE_Z
 
     private suspend fun ProtectedAccess.steal(
         loc: BoundLocInfo,
@@ -246,8 +261,12 @@ constructor(
         }
         anim(seqs.human_pickuptable)
         delay(1)
-        giveLoot(stall.loot)
+        val given = giveLoot(stall.loot)
         statAdvance(stats.thieving, stall.xp * xpMods.get(player, stats.thieving))
+        // Ardougne Easy: "Steal a cake from the Ardougne market stalls."
+        if (loc.id == ThievingDiaryLocs.ardougne_bakery.id && given.any { it.id == ThievingDiaryObjs.cake.id }) {
+            diaries.complete(player, DiaryTask.ArdyCake)
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)
@@ -330,36 +349,40 @@ constructor(
         }
 
     /** Always lines are always given; the rest is one weighted roll (remainder = nothing). */
-    private fun ProtectedAccess.giveLoot(loot: List<Loot>, pouch: String? = null) {
+    /** Gives [loot]; returns the objs given (diary tasks check what was stolen). */
+    private fun ProtectedAccess.giveLoot(loot: List<Loot>, pouch: String? = null): List<ObjType> {
+        val given = ArrayList<ObjType>()
         for (entry in loot) {
             if (entry.always) {
-                give(entry, pouch)
+                give(entry, pouch)?.let { given += it }
             }
         }
         val weighted = loot.filter { !it.always }
         if (weighted.isEmpty()) {
-            return
+            return given
         }
         val roll = random.of(PPM)
         var cumulative = 0L
         for (entry in weighted) {
             cumulative += entry.numerator.toLong() * PPM / entry.denominator
             if (roll < cumulative) {
-                give(entry, pouch)
-                return
+                give(entry, pouch)?.let { given += it }
+                return given
             }
         }
+        return given
     }
 
     /** Coins from a pickpocket target with a Wiki coin pouch come as one pouch instead. */
-    private fun ProtectedAccess.give(entry: Loot, pouch: String? = null) {
+    private fun ProtectedAccess.give(entry: Loot, pouch: String? = null): ObjType? {
         if (pouch != null && entry.obj == "coins") {
             invAddOrDrop(objRepo, PouchObjs.byName.getValue(pouch))
-            return
+            return null
         }
         val obj = ThievingObjs.byName.getValue(entry.obj)
         val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
         invAddGatheredOrDrop(objTypes, objRepo, obj, count)
+        return obj
     }
 
     private companion object {
@@ -378,4 +401,16 @@ internal object PickpocketBoostObjs : ObjReferences() {
             find("skillcape_max"),
             find("skillcape_max_worn"),
         )
+}
+
+private val ARDOUGNE_X = 2496..2687
+private val ARDOUGNE_Z = 3200..3327
+
+internal object ThievingDiaryLocs : LocReferences() {
+    /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
+    val ardougne_bakery = find("cakethiefstall")
+}
+
+internal object ThievingDiaryObjs : ObjReferences() {
+    val cake = find("cake")
 }
