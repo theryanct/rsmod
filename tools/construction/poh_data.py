@@ -101,6 +101,44 @@ def n(fmt):
 
 
 # hotspot dbrow -> rule(tier, suffix) -> built loc name (None = leave the hotspot)
+# Furniture whose built loc is named after its option dbrow (skill hall trophies): the dbrow name,
+# or with its default material / tier suffix.
+DBROW = "dbrow"
+
+
+DBROW_LOCS = {
+    "poh_trophy_armour_mithril": "poh_armour_mithril_5",
+    "poh_trophy_armour_adamant": "poh_armour_adamant_5",
+    "poh_trophy_armour_rune": "poh_armour_rune_5",
+    "poh_trophy_castlewars_1": "poh_armour_castlewars_red_6",
+    "poh_trophy_castlewars_2": "poh_armour_castlewars_white_6",
+    "poh_trophy_castlewars_3": "poh_armour_castlewars_gold_6",
+}
+
+# Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
+# space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
+XP_OVERRIDES = {
+    "Crawling hand": 31, "Cockatrice head": 44, "Basilisk head": 63, "Kurask head": 77, "Abyssal head": 109,
+    "KBD heads": 223, "KQ head": 223, "Vorkath's Head": 223, "Alchemical Hydra head": 223,
+    "Teak display": 180, "Mahogany display": 280, "Gilded display": 600, "Oak display": 120,
+    "Mounted Bass": 31, "Mounted Swordfish": 50, "Mounted Harpoonfish": 59, "Mounted Giant Blue Krill": 70,
+    "Mounted Golden Haddock": 70, "Mounted Orangefin": 70, "Mounted Shark": 70, "Mounted Huge Halibut": 74,
+    "Mounted Purplefin": 77, "Mounted Swift Marlin": 80,
+    "Mithril armour": 135, "Adamantite armour": 150, "Runite armour": 165,
+    "CW armour 1": 135, "CW armour 2": 150, "CW armour 3": 165,
+}
+
+
+def resolve_dbrow(option):
+    if option in DBROW_LOCS:
+        return DBROW_LOCS[option]
+    for name in (option, option + "_teak", option + "_oak", option + "_mahogany",
+                 option.removesuffix("_head") + "_gilded", option + "_gilded"):
+        if name in loc_names:
+            return name
+    return option
+
+
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
 FAMILIES = {
     "armchair_hotspot": n("poh_chair{n}"),
@@ -160,6 +198,12 @@ FAMILIES = {
     "wardrobe_hotspot": lambda t, s: f"poh_wardrobe_{t}" if not s and t <= 7 else None,
     "mirror_hotspot": lambda t, s: f"poh_mirror_{t}" if not s and t <= 7 else None,
     "clock_hotspot": lambda t, s: (f"poh_clock_{t}" if t <= 3 else "poh_servant_moneybag" if t == 4 else None) if not s else None,
+    # Skill hall trophies (P2a): built locs named after their options.
+    "monster_trophy_hotspot": DBROW,
+    "fish_trophy_hotspot": DBROW,
+    "armour_trophy_hotspot": DBROW,
+    "castlewars_trophy_hotspot": DBROW,
+    "runecrafting_trophy_hotspot": DBROW,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
@@ -296,10 +340,12 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             od = rows[option]["data"]
             fname = od["name"][0]
             xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
+            if xp is None:
+                xp = XP_OVERRIDES.get(fname)
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
-                built = rule(tier, suffix)
+                built = (resolve_dbrow(option) if not suffix else None) if rule == DBROW else rule(tier, suffix)
                 # Single-tile furniture: the Wiki's built loc wins over the family guess
                 # (crests pick the Saradomin variant to match the altars).
                 if built is not None and not suffix and wiki_locs and built not in wiki_locs:
