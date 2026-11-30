@@ -40,6 +40,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -69,6 +70,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the anti-dragon shield. The voyage is a cutscene on an instance of the ship (dialogue, Elvarg,
  * the storm) ending on Crandor's beach; the volcano hole leads to Elvarg (dragonfire comes from the
  * combat module's dragonfire table). Server varp `ds1_progress`: ship bought, Wormbrain paid.
+ *
+ * Map-piece gates (OSRS Wiki, Dragon Slayer I): "If you didn't ask the Guildmaster about Thalzar's
+ * map piece, you won't have the option to ask the Oracle about the map" and "If you didn't ask the
+ * Guildmaster about Lozar's map piece, you will not be able to attack Wormbrain" (paying him is
+ * gated the same way here). The two chests need the Guildmaster's briefing (state 3) but not its
+ * topic: reaching them (the maze, the opened magic door) is the proof. Before the briefing they
+ * hint at the missing step instead of saying "empty". Attacks can't be vetoed (no can-attack hook
+ * in PvN combat), so a gated Wormbrain kill gives the hint and drops nothing; he respawns (a map
+ * spawn) for a re-kill. Items and trades happen inside the dialogue hooks, so closing the chat
+ * after a "hands you" / "You buy" box keeps what the box said.
  *
  * Approximate: the maze monsters' spawn tiles, the gangplank / beach / lair landing tiles.
  * Not done: the sawmill operator's planks, the Karamja secret passage, Klarense on Crandor, the
@@ -103,9 +114,7 @@ constructor(
         }
         onNpcOpLabel(npcTypes, Ds1Npcs.guildmaster, "Talk-to") { talkGuildmaster(it) }
         onNpcOpLabel(npcTypes, Ds1Npcs.oziach, "Talk-to") { talkOziach(it) }
-        onNpcOpLabel(npcTypes, Ds1Npcs.oracle, "Talk-to") {
-            runQuestSection(it, dialogue, "Talking to the Oracle")
-        }
+        onNpcOpLabel(npcTypes, Ds1Npcs.oracle, "Talk-to") { talkOracle(it) }
         onNpcOpLabel(npcTypes, Ds1Npcs.wormbrain, "Talk-to") { talkWormbrain(it) }
         // Wormbrain is locked in a Port Sarim cell: OSRS talks to him through the bars (no tile
         // reaches him by walking; npc_barriers.tsv, NpcReachSweepTest).
@@ -135,7 +144,7 @@ constructor(
             runQuestSection(null, dialogue, "Searching bookshelves")
         }
         onLocOpLabel(locTypes, Ds1Locs.melzar_chest, "Open") {
-            mapChest(Ds1Objs.map_melzar, "Searching the chest", Ds1VarBits.told_melzar)
+            mapChest(Ds1Objs.map_melzar, "Searching the chest")
         }
 
         // Thalzar's door and the Oracle's chest
@@ -148,7 +157,7 @@ constructor(
         }
         onLocOpLabel(locTypes, Ds1Locs.magic_door, "Open") { magicDoor(it) }
         onLocOpLabel(locTypes, Ds1Locs.oracle_chest, "Open") {
-            mapChest(Ds1Objs.map_thalzar, "Searching the chest (2)", Ds1VarBits.told_oracle)
+            mapChest(Ds1Objs.map_thalzar, "Searching the chest (2)")
         }
 
         // The map
@@ -207,7 +216,6 @@ constructor(
     /* The Guildmaster and Oziach */
 
     private suspend fun ProtectedAccess.talkGuildmaster(npc: Npc) {
-        var mazeKey = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -230,8 +238,10 @@ constructor(
                     ),
                 boxes =
                     mapOf(
+                        // Given as the box shows: the map-piece submenu has no exit option, so
+                        // players close it and code after the chat never ran (no key arrived).
                         "The Guildmaster hands you a key." to {
-                            mazeKey = true
+                            if (!carries(Ds1Objs.maze_key)) invAddOrDrop(objRepo, Ds1Objs.maze_key)
                             false
                         },
                     ),
@@ -264,7 +274,6 @@ constructor(
             // authored: fallback line, the Wiki transcript has none
             else -> startDialogue(npc) { chatNpc(happy, "Greetings, champion.") }
         }
-        if (mazeKey && !carries(Ds1Objs.maze_key)) invAddOrDrop(objRepo, Ds1Objs.maze_key)
     }
 
     private suspend fun ProtectedAccess.talkOziach(npc: Npc) {
@@ -335,18 +344,38 @@ constructor(
         runQuestSection(null, dialogue, "Searching wardrobes", hooks)
     }
 
-    /** The maze chest (green door) and Thalzar's chest: each holds one map piece. */
-    private suspend fun ProtectedAccess.mapChest(
-        piece: ObjType,
-        section: String,
-        told: VarBitType,
-    ) {
-        if (state < EXPLAINED || !bit(told) || carries(piece) || hasFullMapAlready()) {
-            mes("The chest is empty.")
+    /**
+     * The maze chest (green door) and Thalzar's chest: each holds one map piece once the
+     * Guildmaster has explained the map (state 3). Reaching the chest proves the maze / the magic
+     * door, so the briefing topic itself is not re-checked (a player through the door before the
+     * briefing gets the piece once briefed). Before that it points at the missing step.
+     */
+    private suspend fun ProtectedAccess.mapChest(piece: ObjType, section: String) {
+        val hint = briefingHint(state)
+        when {
+            carries(piece) || hasFullMapAlready() || state == 0 -> mes("The chest is empty.")
+            hint != null -> startDialogue { chatPlayer(neutral, hint) }
+            else -> {
+                runQuestSection(null, dialogue, section)
+                invAddOrDrop(objRepo, piece)
+            }
+        }
+    }
+
+    /* The Oracle */
+
+    private suspend fun ProtectedAccess.talkOracle(npc: Npc) {
+        // Wiki: "If you didn't ask the Guildmaster about Thalzar's map piece, you won't have the
+        // option to ask the Oracle about the map."
+        // Without the map option the menu is the Oracle's standard dialogue (Transcript:Oracle).
+        if (state >= EXPLAINED && bit(Ds1VarBits.told_oracle)) {
+            runQuestSection(npc, dialogue, "Talking to the Oracle")
             return
         }
-        runQuestSection(null, dialogue, section)
-        invAddOrDrop(objRepo, piece)
+        startDialogue(npc) {
+            chatPlayer(neutral, "Can you impart your wise knowledge to me, O Oracle?")
+            chatNpc(neutral, ORACLE_WISDOM.random())
+        }
     }
 
     private fun ProtectedAccess.hasFullMapAlready(): Boolean =
@@ -379,10 +408,15 @@ constructor(
     /* Wormbrain */
 
     private suspend fun ProtectedAccess.talkWormbrain(npc: Npc) {
-        var bought = false
         val coins = Ds1Objs.coins
+        val ready = lozarReady(state, bit(Ds1VarBits.told_wormbrain))
+        val owned = carries(Ds1Objs.map_lozar) || hasFullMapAlready()
+        val hint = if (owned) null else lozarHint(state, bit(Ds1VarBits.told_wormbrain))
         val hooks =
             SimpleQuestHooks(
+                // The deal needs the Guildmaster's word on Lozar's piece (as the attack does).
+                visibility = mapOf(WORMBRAIN_PAY_OPTION to { ready && !owned }),
+                options = mapOf(WORMBRAIN_MAP_OPTION to { if (hint != null) mes(hint) }),
                 conditions =
                     mapOf(
                         "If the player does not have enough coins:" to {
@@ -392,16 +426,37 @@ constructor(
                     ),
                 boxes =
                     mapOf(
+                        // Traded as the box shows (closing the chat after it keeps the deal).
                         "You buy the map piece from Wormbrain." to {
-                            bought = carries(coins, WORMBRAIN_PRICE)
+                            if (carries(coins, WORMBRAIN_PRICE) && !carries(Ds1Objs.map_lozar)) {
+                                invDel(inv, coins, WORMBRAIN_PRICE)
+                                invAddOrDrop(objRepo, Ds1Objs.map_lozar)
+                            }
                             false
                         },
                     ),
             )
         runQuestSection(npc, dialogue, "Talking to Wormbrain", hooks)
-        if (bought && !carries(Ds1Objs.map_lozar)) {
-            invDel(inv, coins, WORMBRAIN_PRICE)
-            invAddOrDrop(objRepo, Ds1Objs.map_lozar)
+    }
+
+    /** Wormbrain's kill: the piece once the Guildmaster named him, else why it didn't drop. */
+    private fun wormbrainKilled(player: Player, at: CoordGrid, state: Int) {
+        val owned =
+            player.inv.count(objTypes[Ds1Objs.map_lozar]) > 0 ||
+                player.inv.count(objTypes[Ds1Objs.map]) > 0 ||
+                state >= NED_HIRED
+        val told = player.vars[Ds1VarBits.told_wormbrain] == 1
+        when {
+            owned ->
+                player.mes(
+                    "You have already taken Wormbrain's map piece. There is no use in beating " +
+                        "him up further."
+                )
+            lozarReady(state, told) -> {
+                objRepo.add(Ds1Objs.map_lozar, at, DROP_TICKS, player)
+                player.mes("Wormbrain drops a map piece on the floor.")
+            }
+            else -> lozarHint(state, told)?.let { player.mes(it) }
         }
     }
 
@@ -410,10 +465,12 @@ constructor(
         val id = event.npc.type.id
         val at = event.npc.coords
         val state = player.questState(DRAGON_SLAYER)
+        if (id == Ds1Npcs.wormbrain.id) {
+            if (state > 0) wormbrainKilled(player, at, state)
+            return
+        }
         if (state < EXPLAINED) return
         when {
-            id == Ds1Npcs.wormbrain.id && player.vars[Ds1VarBits.told_wormbrain] == 1 ->
-                objRepo.add(Ds1Objs.map_lozar, at, DROP_TICKS, player)
             // The world spawns the multinpc base `elvarg` (its child is elvarg_alive).
             (id == Ds1Npcs.elvarg.id || id == Ds1Npcs.elvarg_base.id) && state == WRECKED -> {
                 player.setQuestState(DRAGON_SLAYER, ELVARG_DEAD)
@@ -441,20 +498,36 @@ constructor(
     /* The Lady Lumbridge */
 
     private suspend fun ProtectedAccess.talkKlarense(npc: Npc) {
-        var bought = false
+        // Paid as the option is picked (closing the chat after it keeps the deal); the coin
+        // conditions that follow it read the payment.
+        var paid = false
         val coins = Ds1Objs.coins
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
                         "If the player does not have enough coins:" to {
-                            !carries(coins, SHIP_PRICE)
+                            !paid && !carries(coins, SHIP_PRICE)
                         },
-                        "If the player has enough coins:" to { carries(coins, SHIP_PRICE) },
+                        "If the player has enough coins:" to {
+                            paid || carries(coins, SHIP_PRICE)
+                        },
                         "If the player has not fixed the ship:" to { !shipFixed() },
                         "If the player has fixed the ship:" to { shipFixed() },
                     ),
-                options = mapOf("Yep, sounds good." to { bought = carries(coins, SHIP_PRICE) }),
+                options =
+                    mapOf(
+                        "Yep, sounds good." to {
+                            val buys =
+                                carries(coins, SHIP_PRICE) && !flag(SHIP_BOUGHT) &&
+                                    state >= EXPLAINED
+                            if (buys) {
+                                invDel(inv, coins, SHIP_PRICE)
+                                setFlag(SHIP_BOUGHT)
+                                paid = true
+                            }
+                        }
+                    ),
             )
         val section =
             when {
@@ -463,10 +536,6 @@ constructor(
                 else -> "Talking to Klarense"
             }
         runQuestSection(npc, dialogue, section, hooks)
-        if (bought && !flag(SHIP_BOUGHT) && state >= EXPLAINED) {
-            invDel(inv, coins, SHIP_PRICE)
-            setFlag(SHIP_BOUGHT)
-        }
     }
 
     private suspend fun ProtectedAccess.board() {
@@ -530,7 +599,11 @@ constructor(
     private fun ProtectedAccess.wantsNed(): Boolean = state in EXPLAINED until NED_HIRED
 
     private suspend fun ProtectedAccess.talkNed(npc: Npc) {
-        var handed = false
+        // Handed over as the box shows (closing the chat after it keeps the hand-in).
+        val handOver: suspend () -> Boolean = {
+            handMapToNed()
+            false
+        }
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -557,23 +630,19 @@ constructor(
                     ),
                 boxes =
                     mapOf(
-                        "You hand the map to Ned." to {
-                            handed = true
-                            false
-                        },
-                        "You hand the map parts to Ned." to {
-                            handed = true
-                            false
-                        },
+                        "You hand the map to Ned." to handOver,
+                        "You hand the map parts to Ned." to handOver,
                     ),
             )
         val section = if (bit(Ds1VarBits.asked_ned)) NED_AGAIN else "Ned"
         runQuestSection(npc, dialogue, section, hooks)
-        if (handed && hasFullMap() && flag(SHIP_BOUGHT) && shipFixed()) {
-            if (carries(Ds1Objs.map)) invDel(inv, Ds1Objs.map)
-            for (piece in Ds1Objs.pieces) if (carries(piece)) invDel(inv, piece)
-            setState(NED_HIRED)
-        }
+    }
+
+    private fun ProtectedAccess.handMapToNed() {
+        if (state >= NED_HIRED || !hasFullMap() || !flag(SHIP_BOUGHT) || !shipFixed()) return
+        if (carries(Ds1Objs.map)) invDel(inv, Ds1Objs.map)
+        for (piece in Ds1Objs.pieces) if (carries(piece)) invDel(inv, piece)
+        setState(NED_HIRED)
     }
 
     private suspend fun ProtectedAccess.talkNedOnShip(npc: Npc) {
@@ -652,6 +721,46 @@ constructor(
         private const val SHIP_PRICE = 2000
         private const val NAILS_PER_PLANK = 30
         private const val DROP_TICKS = 200
+
+        /** A few of the Oracle's standard answers (Transcript:Oracle). */
+        private val ORACLE_WISDOM =
+            listOf(
+                "Capes are always in fashion!",
+                "The light at the end of the tunnel is the demon-infested lava pit.",
+                "Beware the cabbage: it is both green AND leafy.",
+                "A woodchuck does not chuck wood.",
+                "Too many cooks spoil the anchovy pizza.",
+                "Pies...they're great, aren't they?",
+                "Who guards the guardsmen?",
+                "Do not fear the dragons...fear their kin.",
+            )
+        private const val WORMBRAIN_MAP_OPTION = "I believe you've got a piece of map that I need."
+        private const val WORMBRAIN_PAY_OPTION = "I suppose I could pay you for the map piece..."
+
+        // Authored (not Wiki): the Wiki has no line for these gates.
+        const val HINT_OZIACH = "Perhaps I should speak to Oziach in Edgeville first."
+        // Authored (not Wiki)
+        const val HINT_GUILDMASTER =
+            "Perhaps I should speak to the Guildmaster of the Champions' Guild first."
+        // Authored (not Wiki)
+        const val HINT_ASK_LOZAR =
+            "Perhaps I should ask the Guildmaster about Lozar's map piece first."
+
+        /** The step still missing before any map piece (state 1-2), or null. */
+        fun briefingHint(state: Int): String? =
+            when (state) {
+                TO_OZIACH -> HINT_OZIACH
+                TASK -> HINT_GUILDMASTER
+                else -> null
+            }
+
+        /** Wiki: Wormbrain can be fought (or paid) once the Guildmaster named Lozar's piece. */
+        fun lozarReady(state: Int, told: Boolean): Boolean =
+            state in EXPLAINED until NED_HIRED && told
+
+        fun lozarHint(state: Int, told: Boolean): String? =
+            briefingHint(state)
+                ?: if (state in EXPLAINED until NED_HIRED && !told) HINT_ASK_LOZAR else null
 
         private const val GUILDMASTER_BEFORE_OZIACH =
             "Talking to the Guildmaster again before talking to Oziach"
