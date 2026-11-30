@@ -441,6 +441,21 @@ class NorthWestDiaryEasy2Test {
         }
 
     @Test
+    fun GameTestState.`fremennik changing boots at yrsa's`() = task(GenericShopsScript::class) {
+        completeOtherQuest(org.rsmod.content.quests.fremenniktrials.FremennikTrials.FREMENNIK_TRIALS)
+        talk("viking_clothing_shopkeeper", at = YRSA, options = listOf("I'd like to change my shoes"))
+        server("Fremennik task varps == QH bit 2 only") { p ->
+            assertEquals(1L shl 2, AchievementDiaries().taskBits(p, DiaryRegion.Fremennik), "bits")
+        }
+    }
+
+    @Test
+    fun GameTestState.`yrsa serves no outerlander`() = task(GenericShopsScript::class) {
+        talk("viking_clothing_shopkeeper", at = YRSA)
+        server("no Fremennik bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Fremennik), "bits") }
+    }
+
+    @Test
     fun GameTestState.`kandarin speaking to sherlock`() = task(NorthWestEasyScript::class) {
         talk("sherlock", at = SHERLOCK)
         expectKandarinBit(10)
@@ -459,6 +474,7 @@ class NorthWestDiaryEasy2Test {
         val BARTENDER = CoordGrid(2692, 3496, 0)
         val SHERLOCK = CoordGrid(2733, 3413, 0)
         val HARRY = CoordGrid(2833, 3444, 0)
+        val YRSA = CoordGrid(2624, 3674, 0)
         /** aquarium (2830-2831 x 3442-3446) in Harry's Fishing Shop. */
         val AQUARIUM = CoordGrid(2831, 3443, 0)
     }
