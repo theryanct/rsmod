@@ -36,6 +36,11 @@ jobs:
         with:
           validate-wrappers: true
 
+      # 43594 lies in Linux's ephemeral port range; an outbound socket (Gradle, downloads) could own
+      # it and the boot test's bind then failed ("Address already in use", 3 flakes on 11-29).
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
+
       # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
       - name: Install (cache download + packCache)
         run: ./gradlew install --console=plain

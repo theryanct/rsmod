@@ -15,13 +15,19 @@ concurrency:
   group: integration-${{ github.ref }}
   cancel-in-progress: true
 
+# Sharded (Ryan 2026-11-29, batch cycle time): 4 parallel shards (tools/ci/integ_shard.sh) + the
+# report-only strict runner, then one report job that merges every shard's JUnit XML and applies the
+# gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
 jobs:
-  integration-tests:
+  shard:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     permissions:
       contents: read
-
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -37,23 +43,109 @@ jobs:
         with:
           validate-wrappers: true
 
-      - name: Set up RS Mod
-        run: ./gradlew install
+      # 43594 lies in Linux's ephemeral port range; an outbound socket could own it and a test
+      # server's bind then failed ("Address already in use").
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
-      - name: Run Integration Tests
-        id: integ
+      - name: Set up RS Mod
+        run: ./gradlew install --console=plain
+
+      - name: Run integration shard ${{ matrix.shard }}
+        run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
+
+      # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
+      # report job can restore them at their module paths.
+      - name: Collect JUnit XML
+        if: always()
+        run: |
+          mkdir -p ci-xml
+          find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
+            | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+          echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) result files"
+
+      - name: Upload shard JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-shard-${{ matrix.shard }}-${{ github.sha }}
+          path: ci-xml
+          retention-days: 3
+          if-no-files-found: warn
+
+  # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
+  # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. REPORT-ONLY: its own job, never gates.
+  strict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
+
+      - name: Set up RS Mod
+        run: ./gradlew install --console=plain
+
+      - name: Strict quest report (report only, never fails)
         continue-on-error: true
-        run: ./gradlew integration --continue --console=plain
+        env:
+          STRICT_QUESTS: '1'
+        run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
+
+      - name: Upload strict quest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strict-quest-report-${{ github.sha }}
+          path: build/reports/strict-quest-report*
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Download shard JUnit XML
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-shard-*-${{ github.sha }}
+          path: ci-xml
+          merge-multiple: true
+
+      - name: Restore results at their module paths
+        run: |
+          if [ -d ci-xml ]; then cp -r ci-xml/. .; fi
+          echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
 
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
-        if: always()
         run: python3 tools/ci/integ_summary.py
 
-      # Quest Definition of Done table (report-only): playthrough + relog test + transcript diff +
-      # static QuestCheck per QuestList quest -> .data/integ/quest-dod.tsv + step summary.
+      # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
       - name: Quest DoD report
-        if: always()
+        id: dod
+        continue-on-error: true
         run: |
           python3 -I tools/quest-check/quest_check.py > /dev/null || true
           python3 -I tools/quest-check/transcript_diff.py --out .data/integ/transcript.tsv > /dev/null || true
@@ -68,56 +160,32 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-      # Raw JUnit XML for EVERY module (full stack traces + stdout), so failures can be debugged
-      # without a local run. Text only (test results), never .data/cache.
+      # Raw JUnit XML for EVERY module (full stack traces + stdout), merged from the shards.
       - name: Upload JUnit XML (all modules)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: junit-xml-${{ github.sha }}
-          path: '**/build/test-results/integration/TEST-*.xml'
+          path: ci-xml
           retention-days: 7
           if-no-files-found: warn
 
-      # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
-      # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. REPORT-ONLY: runs after the
-      # integration report + JUnit upload so it never counts toward the pass/fail gate.
-      - name: Strict quest report (report only, never fails)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 60
-        env:
-          STRICT_QUESTS: '1'
-        run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
-
-      - name: Upload strict quest report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: strict-quest-report-${{ github.sha }}
-          path: build/reports/strict-quest-report*
-          retention-days: 14
-          if-no-files-found: warn
-
       - name: Create Test Summary
+        if: always()
         uses: test-summary/action@v2
         with:
           paths: '**/test-results/integration/TEST-*.xml'
           output: integration-test-summary.md
-        if: always()
-
-      - name: Upload Test Summary
-        uses: actions/upload-artifact@v4
-        with:
-          name: integration-test-summary
-          path: 'integration-test-summary.md'
 
       - name: Show Test Summary
         if: always()
         run: |
           echo "### Integration Test Summary" >> $GITHUB_STEP_SUMMARY
-          cat integration-test-summary.md >> $GITHUB_STEP_SUMMARY
+          cat integration-test-summary.md >> $GITHUB_STEP_SUMMARY || true
 
+      # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: steps.integ.outcome == 'failure'
-        run: exit 1
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure'
+        run: |
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}"
+          exit 1
