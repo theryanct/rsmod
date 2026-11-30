@@ -700,7 +700,7 @@ constructor(
     private fun ProtectedAccess.canBuild(furniture: Option): Boolean {
         if (player.farmingLvl < farmingNeeded(furniture)) {
             mes("You need a Farming level of ${farmingNeeded(furniture)} to build that.")
-            return
+            return false
         }
         if (player.constructionLvl < furniture.level) {
             mes("You need a Construction level of ${furniture.level} to build that.")
