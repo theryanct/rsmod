@@ -34,7 +34,17 @@ class KillAfterRelogTest {
     fun GameTestState.`a queued hit kills an npc that targeted the player before a same-slot relog`() =
         kill(newSlot = false, attacking = true)
 
-    private fun GameTestState.kill(newSlot: Boolean, attacking: Boolean = false) =
+    /** The playthrough sequence: a mid-relog onto a new slot, then a later same-slot relog (WLB). */
+    @Test
+    fun GameTestState.`a queued hit kills an npc after a new-slot relog then a same-slot relog`() =
+        kill(newSlot = true, attacking = true, then = false)
+
+    /** New slot twice: 1 -> 2 -> 1. */
+    @Test
+    fun GameTestState.`a queued hit kills an npc after two new-slot relogs`() =
+        kill(newSlot = true, attacking = true, then = true)
+
+    private fun GameTestState.kill(newSlot: Boolean, attacking: Boolean = false, then: Boolean? = null) =
         runInjectedGameTest(Deps::class, null, NpcHitScript::class, NpcDeathScript::class) { deps ->
             val type = npcTypes.values.first { it.internalName == "man" }
             allocZoneCollision(player.coords)
@@ -44,13 +54,17 @@ class KillAfterRelogTest {
             val before = player.slotId
             relog(newSlot = newSlot)
             advance()
+            if (then != null) {
+                relog(newSlot = then)
+                advance()
+            }
             npc.heroPoints(player, 10000)
             npc.queueHit(player, 1, HitType.Typeless, 10000)
             advance(5)
             val state =
                 "slot $before -> ${player.slotId}; npc hp=${npc.hitpoints} delayed=${npc.isDelayed} " +
                     "visible=${npc.isVisible} queues=${npc.queueList} interaction=${npc.interaction}"
-            println("KILL-AFTER-RELOG newSlot=$newSlot attacking=$attacking: $state")
+            println("KILL-AFTER-RELOG newSlot=$newSlot then=$then attacking=$attacking: $state uid=${player.uid}")
             check(npc.hitpoints < type.hitpoints || deps.npcList[npc.slotId] !== npc) { "hit never landed: $state" }
         }
 }
