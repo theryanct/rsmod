@@ -401,7 +401,7 @@
 0	section	Talking to the Genie
 1	line	Genie	I am a mighty and powerful genie. Why do you come here? Speak now or I'll have to think of something exceedingly nasty to do to you.
 1	select	Select an Option
-2	option	I'm after a statue that was thrown down here.
+1	option	I'm after a statue that was thrown down here.
 2	line	Player	I'm after a statue that was thrown down here.
 2	line	Genie	Ahh yes someone did drop a statue on my head recently. Very nice workmanship, looks quite old and valuable too. I'm surprised someone threw it away!
 2	line	Genie	I have accepted it as a gift as they clearly respect my terrible powers. They seek to keep me at bay by giving me valuables.

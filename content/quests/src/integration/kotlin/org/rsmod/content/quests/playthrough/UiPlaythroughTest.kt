@@ -418,7 +418,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation playthrough`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 ruffToGoblins()
                 // Quick guide: a stuffed dog from grain, fur, a needle and thread.
                 give("grain")
@@ -475,7 +475,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation decline the craft then trade`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 ruffToGoblins()
                 give("grain")
                 give("fur")
@@ -510,7 +510,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation decline talia then start`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 talk("dogq_talia", at = TALIA, options = listOf("No."))
                 expectState(0)
                 talk("dogq_talia", options = listOf("Yes."))

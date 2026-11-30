@@ -20,7 +20,7 @@ line
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
 line	
 line	<col=000080>Fill the folder with 5 papers.</col>
-step	4	25	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>

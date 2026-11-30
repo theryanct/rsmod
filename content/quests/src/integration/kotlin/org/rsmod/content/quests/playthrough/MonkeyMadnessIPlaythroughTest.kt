@@ -306,7 +306,11 @@ class MonkeyMadnessIPlaythroughTest {
         relogHere(restart = false)
         npcKilled("mm_demon", at = PLANTATION)
         expectState(STATE_DEMON_SLAIN)
-        talk("grandtree_narnode_2ops", at = NARNODE)
+        // Walking off at the sigil box leaves Quest Helper 7 (Narnode again): he then pays out.
+        talk("grandtree_narnode_2ops", at = NARNODE, closeAt = CloseAt.Box)
+        expectState(STATE_REPORTED)
+        expectNotCarrying("diamond")
+        talk("grandtree_narnode_2ops")
         expectComplete()
         expectCarrying("coins", 10_000)
         expectCarrying("diamond", 3)
@@ -319,6 +323,7 @@ class MonkeyMadnessIPlaythroughTest {
         const val STATE_DISGUISED = 4
         const val STATE_SIGIL = 5
         const val STATE_DEMON_SLAIN = 6
+        const val STATE_REPORTED = 7
 
         /** Zooknock's first talk: ask about the amulet, then leave. */
         val ZOOKNOCK_MENU = listOf("What do we need for the monkey amulet?", "I'll be back later.")

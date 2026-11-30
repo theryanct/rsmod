@@ -280,7 +280,7 @@ line
 line	<str>Go back up the ladder.</str>
 line	
 line	<col=000080>Go talk to <col=800000>Kennith</col> again.</col>
-step	17	7	Quick guide step 17
+step	17	8	Quick guide step 17
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>

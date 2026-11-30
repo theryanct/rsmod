@@ -20,7 +20,7 @@ line
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
 line	<col=000080>Interact with the stray dog just south of the western Varrock bank, barking at a <col=800000>guard</col>. (type=maplink|x=3180|y=3425|mtype=pin)</col>
-step	4	25	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Monastery.</str>
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Inspect the torn newspaper, chewed box, and rough bedding.</str>
 line	
 line	<col=000080>Follow the dog again until a cutscene triggers just north of the <col=800000>Cooks' Guild</col>.</col>
-step	7	50	Quick guide step 7
+step	7	45	Quick guide step 7
 line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Monastery.</str>
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>

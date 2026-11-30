@@ -8,6 +8,7 @@ dependencies {
     implementation(libs.rsprot.api)
     implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
+    implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.skillcapes)
