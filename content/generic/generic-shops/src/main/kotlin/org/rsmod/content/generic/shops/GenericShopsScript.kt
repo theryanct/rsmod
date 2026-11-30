@@ -2,6 +2,8 @@ package org.rsmod.content.generic.shops
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
@@ -28,7 +30,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class GenericShopsScript
 @Inject
-constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : PluginScript() {
+constructor(
+    private val shops: Shops,
+    private val npcTypes: NpcTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         for (shop in GenericShopData.shops) {
             for ((npcName, op) in shop.npcs) {
@@ -75,6 +81,12 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
             sellPercentage = shop.sellPercentage / 10.0,
             changePercentage = shop.changePercentage / 10.0,
         )
+        DIARY_SHOPS[shop.inv]?.let { diaries.complete(player, it) }
+    }
+
+    private companion object {
+        /** Diary "view this shop" tasks, by the shop's stock inv. */
+        val DIARY_SHOPS = mapOf("hunting_shop_yanille" to DiaryTask.ArdyAleck)
     }
 
     private suspend fun ProtectedAccess.vendorDialogue(npc: Npc, vendor: VendorDef) {

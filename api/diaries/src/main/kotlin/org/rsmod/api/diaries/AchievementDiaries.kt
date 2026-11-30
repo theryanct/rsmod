@@ -1,0 +1,146 @@
+package org.rsmod.api.diaries
+
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.game.entity.Player
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.type.varp.VarpType
+
+/**
+ * Achievement Diaries (Ryan 2026-11-29, P2b: Easy tiers, Ardougne first).
+ *
+ * Per-task progress lives in each region's cache task varps (`ardounge_achievement_diary`, sic:
+ * server-only, no cs2 reads them, saved as Perm varps); the bit layout is ours ([DiaryTask.bit]).
+ * The client's diary tab draws from the per-tier count varbits (`ardougne_easy_count`, out of the
+ * cs2 `diary_completion_info` totals) and the reward varbits; [complete] keeps both in step and
+ * [recount] rebuilds them from the task bits (login), so they can't drift.
+ *
+ * Content calls [complete] from the task's real path (idempotent: a done task does nothing).
+ * Inject it (one per injector: no static state).
+ */
+@Singleton
+public class AchievementDiaries @Inject constructor() {
+    /** Marks [task] done for [player]: the Wiki messages, the tab count, the tier flag. */
+    public fun complete(player: Player, task: DiaryTask) {
+        if (isDone(player, task)) return
+        val region = task.region
+        val varp = region.taskVarp(task.bit)
+        val value = player.vars[varp] or (1 shl (task.bit % BITS))
+        VarPlayerIntMapSetter.set(player, varp, value)
+        if (player.vars[region.started] == 0) VarPlayerIntMapSetter.set(player, region.started, 1)
+        // OSRS game messages (the chat lines RuneLite's diary tracking reads).
+        player.mes(
+            "Well done! You have completed ${task.tier.article} ${task.tier.label} task in the " +
+                "${region.areaName} area. Your Achievement Diary has been updated."
+        )
+        recountTier(player, region, task.tier)
+        if (tierComplete(player, region, task.tier)) {
+            player.mes(
+                "Congratulations! You have completed all of the ${task.tier.label} tasks in the " +
+                    "${region.areaName} area. ${region.claimHint}"
+            )
+        }
+    }
+
+    public fun isDone(player: Player, task: DiaryTask): Boolean =
+        player.vars[task.region.taskVarp(task.bit)] and (1 shl (task.bit % BITS)) != 0
+
+    public fun doneCount(player: Player, region: DiaryRegion, tier: DiaryTier): Int =
+        DiaryTask.of(region, tier).count { isDone(player, it) }
+
+    public fun tierComplete(player: Player, region: DiaryRegion, tier: DiaryTier): Boolean {
+        val tasks = DiaryTask.of(region, tier)
+        return tasks.isNotEmpty() && tasks.all { isDone(player, it) }
+    }
+
+    /** Whether [player] claimed [tier]'s reward from the taskmaster. */
+    public fun claimed(player: Player, region: DiaryRegion, tier: DiaryTier): Boolean =
+        region.tier(tier)?.let { player.vars[it.reward] != 0 } ?: false
+
+    public fun setClaimed(player: Player, region: DiaryRegion, tier: DiaryTier) {
+        val vars = region.tier(tier) ?: return
+        VarPlayerIntMapSetter.set(player, vars.reward, 1)
+    }
+
+    /** Rebuilds every built tier's count / complete varbits from the task bits (login). */
+    public fun recount(player: Player) {
+        for (region in DiaryRegion.entries) {
+            for (tier in DiaryTier.entries) recountTier(player, region, tier)
+        }
+    }
+
+    private fun recountTier(player: Player, region: DiaryRegion, tier: DiaryTier) {
+        val vars = region.tier(tier) ?: return
+        if (DiaryTask.of(region, tier).isEmpty()) return
+        val count = doneCount(player, region, tier)
+        if (player.vars[vars.count] != count) VarPlayerIntMapSetter.set(player, vars.count, count)
+        val done = if (tierComplete(player, region, tier)) 1 else 0
+        if (player.vars[vars.complete] != done) VarPlayerIntMapSetter.set(player, vars.complete, done)
+    }
+
+    private companion object {
+        const val BITS = 32
+    }
+}
+
+public enum class DiaryTier(public val label: String, public val article: String) {
+    Easy("easy", "an"),
+    Medium("medium", "a"),
+    Hard("hard", "a"),
+    Elite("elite", "an"),
+}
+
+/** A tier's client varbits: the tab's task count, the tier-complete flag, the claimed flag. */
+public class DiaryTierVars(
+    public val count: VarBitType,
+    public val complete: VarBitType,
+    public val reward: VarBitType,
+)
+
+public enum class DiaryRegion(
+    public val areaName: String,
+    /** The tier-complete message's second sentence (where to claim). */
+    public val claimHint: String,
+) {
+    Ardougne(
+        "Ardougne",
+        "Speak to Two-pints at the Flying Horse Inn in East Ardougne to claim your reward.",
+    );
+
+    internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
+
+    public val started: VarBitType
+        get() = DiaryVars.started.getValue(this)
+
+    public fun tier(tier: DiaryTier): DiaryTierVars? = DiaryVars.tiers[this]?.get(tier)
+}
+
+/**
+ * One diary task. [bit] indexes the region's task varps (0-31 the first, 32-63 the second); the
+ * layout is ours (the varps are server-only). [text] is the Wiki task line (the journal).
+ */
+public enum class DiaryTask(
+    public val region: DiaryRegion,
+    public val tier: DiaryTier,
+    public val bit: Int,
+    public val text: String,
+) {
+    // Ardougne Easy (OSRS Wiki "Ardougne Diary", in its order).
+    ArdyCromperty(DiaryRegion.Ardougne, DiaryTier.Easy, 0, "Have Wizard Cromperty teleport you to the Rune Essence mine."),
+    ArdyCake(DiaryRegion.Ardougne, DiaryTier.Easy, 1, "Steal a cake from the Ardougne market stalls."),
+    ArdySilk(DiaryRegion.Ardougne, DiaryTier.Easy, 2, "Sell silk to the Silk trader in Ardougne for 60 coins each."),
+    ArdyAltar(DiaryRegion.Ardougne, DiaryTier.Easy, 3, "Use the altar in East Ardougne's church."),
+    ArdyTrawler(DiaryRegion.Ardougne, DiaryTier.Easy, 4, "Go out fishing on the Fishing Trawler."),
+    ArdyTrainingCamp(DiaryRegion.Ardougne, DiaryTier.Easy, 5, "Enter the Combat Training Camp north of W. Ardougne."),
+    ArdyTindel(DiaryRegion.Ardougne, DiaryTier.Easy, 6, "Have Tindel Marchant identify a rusted sword for you."),
+    ArdyLever(DiaryRegion.Ardougne, DiaryTier.Easy, 7, "Use the Ardougne lever to teleport to the Wilderness."),
+    ArdyAleck(DiaryRegion.Ardougne, DiaryTier.Easy, 8, "View Aleck's Hunter Emporium in Yanille."),
+    ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 9, "Check what pets you have insured with Probita in Ardougne.");
+
+    public companion object {
+        public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
+            entries.filter { it.region == region && it.tier == tier }
+    }
+}
