@@ -497,7 +497,7 @@ internal class FtPeer(private val ft: FtContext) {
         }
     }
 
-    private class Spot(val x: Int, val z: Int, val bit: Int, val obj: () -> ObjType, val found: String)
+    internal class Spot(val x: Int, val z: Int, val bit: Int, val obj: () -> ObjType, val found: String)
 
     internal companion object {
         const val RIDDLE_SOLVED = 1 shl 3
