@@ -13,6 +13,22 @@ shard=${1:?shard number}
 SHARDS=6
 SLOTS=7 # shard 6 takes slots 6 and 7
 G="./gradlew --continue --console=plain"
+
+# Hang watchdog (2026-11-30: shard 6 hung twice; a cancelled job keeps no log). After 12 min, and
+# every 5 min after, print every test JVM's thread dump so the hang is readable in this step's log;
+# the step's timeout-minutes then fails the step (log kept) instead of the job being cancelled.
+(
+  sleep 720
+  while true; do
+    for pid in $(jps -l 2>/dev/null | awk '/Gradle Test Executor|GradleWorkerMain|worker.org.gradle.process/ {print $1}'); do
+      echo "===== WATCHDOG thread dump pid $pid $(date -u +%T) ====="
+      jstack "$pid" 2>&1 | head -400
+    done
+    sleep 300
+  done
+) &
+WATCHDOG=$!
+trap 'kill $WATCHDOG 2>/dev/null' EXIT
 heavy="*DialogueTreeWalkTest*,*InterruptionTest*,*SharedNpcTalkTest*,*RequirementsTest*,*QuestJournalCoverageTest*"
 rc=0
 run() { "$@" || rc=$?; }
