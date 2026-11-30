@@ -14,6 +14,7 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -181,6 +182,8 @@ constructor(
             onOpHeldU(SlugObjs.swamp_paste, fragment) { pasteOnFragment() }
             onOpHeldU(SlugObjs.glue, fragment) { glueFragments() }
         }
+        // A relog mid-fight in the chamber (the Prince left with the old session): he is back on login.
+        onPlayerLogin { if (inPrinceFight(player)) spawnPrince(player) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(SlugNpcs.bailey, SlugObjs.dead_slug)
@@ -640,12 +643,21 @@ constructor(
 
     /**
      * The Prince is a personal temp spawn (QUEST BLOCK 2): one per player, credited to its owner,
-     * despawned on logout, so a relog mid-fight starts clean and Open (or a rune) on the doors
-     * brings him back.
+     * despawned on logout. A relog inside his chamber mid-fight brings him straight back (login),
+     * as Recruitment Drive's Sir Leye; one who left re-enters through the doors (Open or a rune).
      */
     private fun ProtectedAccess.spawnPrince() {
+        spawnPrince(player)
+    }
+
+    private fun spawnPrince(player: Player) {
         spawns.spawn(player, PRINCE_KEY, SlugNpcs.prince, PRINCE_SPAWN, FIGHT_TICKS, attack = true, onKilled = ::princeKilled)
     }
+
+    private fun inPrinceFight(player: Player): Boolean =
+        player.questState(SLUG_MENACE) == FIGHT &&
+            player.coords.level == PRINCE_SPAWN.level &&
+            player.coords.chebyshevDistance(PRINCE_SPAWN) <= PRINCE_ROOM_RADIUS
 
     private fun princeKilled(player: Player) {
         if (player.questState(SLUG_MENACE) != FIGHT) return
@@ -872,6 +884,8 @@ constructor(
         private val SHORTCUT_EAST = CoordGrid(2333, 5096, 0)
         private val DOORS = CoordGrid(2348, 5093, 0)
         private val PRINCE_SPAWN = CoordGrid(2349, 5097, 0)
+        /** The Prince's chamber around [PRINCE_SPAWN] (a relog here brings him back). */
+        private const val PRINCE_ROOM_RADIUS = 12
 
         /** Sea Slug's Fishing Platform landing. */
         private val PLATFORM = CoordGrid(2782, 3284, 0)

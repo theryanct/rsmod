@@ -510,11 +510,12 @@ constructor(
         runQuestSection(null, dialogue, "Taking the lift")
         telejump(LIFT_BOTTOM)
         delay(1)
+        // Commit before the (closable) chat: a closed tinderbox line must not skip the stage.
+        if (stage >= INSIDE) advance(LIFT)
         if (carries(HmObjs.tinderbox)) {
             invReplace(inv, HmObjs.tinderbox, invTotal(inv, HmObjs.tinderbox), HmObjs.damp_tinderbox)
             runQuestSection(null, dialogue, "If the player has a tinderbox in their inventory")
         }
-        if (stage >= INSIDE) advance(LIFT)
     }
 
     /* Levels 5 and 6 */

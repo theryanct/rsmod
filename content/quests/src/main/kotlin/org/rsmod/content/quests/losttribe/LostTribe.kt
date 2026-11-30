@@ -91,7 +91,7 @@ constructor(
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
             onOpNpcU(LtNpcs.duke, LtObjs.silverware) { questTalk(it.npc, LtNpcs.duke) }
             for ((index, witness) in LtNpcs.witnesses.withIndex()) {
-                register(npcTypes, witness.second, LOST_TRIBE, wants = { state == STARTED }) {
+                register(npcTypes, witness.second, LOST_TRIBE, wants = { state in STARTED..SAW_GOBLIN }) {
                     askWitness(it, index)
                 }
             }
@@ -140,7 +140,8 @@ constructor(
         val flags = player.vars[LtVarps.progress]
         val has = { obj: ObjType -> obj in player.inv }
         return when (player.questState(LOST_TRIBE)) {
-            STARTED -> if (flags and WITNESSED != 0) 3 else 2
+            STARTED,
+            SAW_GOBLIN -> if (flags and WITNESSED != 0) 3 else 2
             CONVINCED -> 4
             TUNNEL -> if (has(LtObjs.brooch)) 7 else 6
             BROOCH_SHOWN -> 8
@@ -208,7 +209,8 @@ constructor(
                     setFlags((flags() and WITNESS_MASK.inv()) or (random.of(0, LtNpcs.witnesses.size - 1) + 1))
                 }
             }
-            STARTED ->
+            STARTED,
+            SAW_GOBLIN ->
                 if ((flags() and WITNESSED) != 0) {
                     runQuestSection(npc, dialogue, "Talking to Sigmund after talking to who saw the goblin", nameHooks())
                 } else {
@@ -226,7 +228,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkDuke(npc: Npc) {
         when (state) {
-            STARTED ->
+            STARTED,
+            SAW_GOBLIN ->
                 if ((flags() and WITNESSED) != 0) {
                     val hooks =
                         SimpleQuestHooks(
@@ -307,6 +310,8 @@ constructor(
         val nodes = witnessNodes(ASK_SECTIONS.getValue(name))
         startDialogue(npc) { QuestDialogueRunner(nameHooks()).run(this, nodes) }
         setFlags(flags() or WITNESSED)
+        // QH 1 -> 2: the witness saw the goblin; go to the Duke.
+        if (state == STARTED) setState(SAW_GOBLIN)
     }
 
     /**
@@ -447,6 +452,8 @@ constructor(
         private const val MINING_LEVEL = 17
         private const val THIEVING_LEVEL = 13
         const val STARTED = 1
+        // QH 2 (goTalkToDukeAfterHans). Ryan unstarted (2026-11-30): no migration.
+        const val SAW_GOBLIN = 2
         const val CONVINCED = 3
         const val TUNNEL = 4
         const val BROOCH_SHOWN = 5

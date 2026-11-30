@@ -50,7 +50,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   says humans dumped the loot on the goblins and follows you (6). Confronting the ranger at the
  *   store: he shrugs off Mudfoot's warhammer; Harlan explains the combat triangle (10).
  * - The ranger by the windmill (stab), the mage by the H.A.M. hideout (ranged), the armoured warrior
- *   in the graveyard who prays against melee (magic or ranged) are fought in turn (14, 20, 26).
+ *   in the graveyard who prays against melee (magic or ranged) are fought in turn (beaten: 14,
+ *   20, 26). Mudfoot's after-battle talk sends you on (16, 22, 28); confronting the mage or the
+ *   warrior starts the fight (18, 24); 30 is Harlan's closing conversation.
  * - 32 Harlan: 1 QP, four antique lamps (500 XP in a combat skill each), 500 coins, and his
  *   "Claim-weapons" basic kit every 30 minutes.
  *
@@ -171,33 +173,50 @@ constructor(
         when (state) {
             0 -> {
                 var start = false
-                runQuestSection(npc, dialogue, "Starting off", SimpleQuestHooks(options = mapOf("Yes." to { start = true })))
-                if (start) {
-                    setState(STARTED)
-                    setMudfoot(AT_HOUSE)
-                    // QH 2 -> 4: Harlan's start chat over, talk to Mudfoot across the river.
-                    setState(SENT)
-                }
+                val hooks =
+                    SimpleQuestHooks(
+                        options =
+                            mapOf(
+                                // QH 0 -> 2 on "Yes.": a close before Harlan's last line leaves 2.
+                                "Yes." to {
+                                    start = true
+                                    setState(STARTED)
+                                    setMudfoot(AT_HOUSE)
+                                }
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Starting off", hooks)
+                // QH 2 -> 4: Harlan's start chat over, talk to Mudfoot across the river.
+                if (start && state == STARTED) setState(SENT)
+            }
+            STARTED -> {
+                runQuestSection(npc, dialogue, "Talking to Harlan again after starting the quest")
+                if (state == STARTED) setState(SENT) // QH 2 -> 4.
             }
             in STARTED until FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Harlan again after starting the quest")
             FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Captain Harlan", speakers = speakers)
-            BEATEN_ALL -> finish(npc)
+            in BEATEN_ALL..FINISHING -> finish(npc)
             else -> runQuestSection(npc, dialogue, "Talking to Captain Harlan again without Mudfoot")
         }
     }
 
     private suspend fun ProtectedAccess.finish(npc: Npc) {
+        // 26: Mudfoot's after-battle talk isn't done, so he isn't with you (Harlan sends you back).
+        val withMudfoot = state >= RETURNING
+        // QH 28 -> 30: the closing conversation; a close mid-way leaves 30 (talk to Harlan again).
+        if (state == RETURNING) setState(FINISHING)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has Mudfoot with them:" to { true },
-                        "If the player does not have Mudfoot with them:" to { false },
+                        "If the player has Mudfoot with them:" to { withMudfoot },
+                        "If the player does not have Mudfoot with them:" to { !withMudfoot },
                         "If the player has no inventory space:" to { inv.freeSpace() < 2 },
                         "If the player has inventory space:" to { inv.freeSpace() >= 2 },
                     )
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks, speakers)
+        if (!withMudfoot) return
         setMudfoot(0)
         completeQuest(MUDFOOT) // Rewards come from the reward hook.
     }
@@ -248,10 +267,30 @@ constructor(
             }
             FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Mudfoot (2)", speakers = speakers)
             CONFRONTED -> fight(RANGER, null)
-            in RANGER_BEATEN until BEATEN_ALL -> runQuestSection(npc, dialogue, "Talking to Mudfoot again", speakers = speakers)
-            BEATEN_ALL -> runQuestSection(npc, dialogue, "Talking to Mudfoot (3)", speakers = speakers)
+            RANGER_BEATEN,
+            MAGE_BEATEN,
+            BEATEN_ALL -> afterBattle(npc)
+            in MAGE_SENT until BEATEN_ALL -> runQuestSection(npc, dialogue, "Talking to Mudfoot again", speakers = speakers)
+            RETURNING,
+            FINISHING -> runQuestSection(npc, dialogue, "Talking to Mudfoot (3)", speakers = speakers)
             else -> Unit
         }
+    }
+
+    /**
+     * Mudfoot's talk after each fight (it opens on the kill; talking to him replays it when it was
+     * closed): QH 14 -> 16, 20 -> 22 and 26 -> 28, on to the next outlaw or back to Harlan.
+     */
+    private suspend fun ProtectedAccess.afterBattle(npc: Npc?) {
+        val (section, next) =
+            when (state) {
+                RANGER_BEATEN -> "After the battle" to MAGE_SENT
+                MAGE_BEATEN -> "After the battle (2)" to WARRIOR_SENT
+                BEATEN_ALL -> "After the battle (3)" to RETURNING
+                else -> return
+            }
+        runQuestSection(npc, dialogue, section, SimpleQuestHooks(), speakers)
+        setState(next)
     }
 
     private fun spawnFollower(player: Player) {
@@ -284,8 +323,28 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.fight(which: Int, vis: Npc?) {
-        val wanted = when (which) { RANGER -> CONFRONTED; MAGE -> RANGER_BEATEN; else -> MAGE_BEATEN }
-        if (state != wanted) return
+        // The ranger's fight is Mudfoot's (QH 10); the mage's and warrior's start on the confront
+        // (QH 16 -> 18, 22 -> 24), again after a despawn or relog.
+        val allowed =
+            when (which) {
+                RANGER -> CONFRONTED..CONFRONTED
+                MAGE -> MAGE_SENT..MAGE_FIGHTING
+                else -> WARRIOR_SENT..WARRIOR_FIGHTING
+            }
+        if (state !in allowed) {
+            // 14 / 20: Mudfoot's after-battle talk first ("I should talk to Mudfoot first.").
+            when {
+                which == MAGE && state == RANGER_BEATEN ->
+                    runQuestSection(null, dialogue, "Attempting to confront the mage outlaw without Mudfoot")
+                which == WARRIOR && state == MAGE_BEATEN ->
+                    runQuestSection(null, dialogue, "Attempting to confront the armoured outlaw without Mudfoot")
+            }
+            return
+        }
+        when (which) {
+            MAGE -> setState(MAGE_FIGHTING)
+            WARRIOR -> setState(WARRIOR_FIGHTING)
+        }
         val section =
             when (which) {
                 RANGER -> "Confronting the ranging outlaw again"
@@ -303,16 +362,16 @@ constructor(
     private fun outlawKilled(event: NpcKilledEvent) {
         val player = event.hero
         val state = player.questState(MUDFOOT)
-        val (next, where, section) =
+        val (next, where) =
             when (event.npc.type.id) {
-                MbaNpcs.ranged_combat.id -> if (state == CONFRONTED) Triple(RANGER_BEATEN, AT_WOODS, "After the battle") else return
-                MbaNpcs.magic_combat.id -> if (state == RANGER_BEATEN) Triple(MAGE_BEATEN, AT_GRAVEYARD, "After the battle (2)") else return
-                MbaNpcs.melee_combat.id -> if (state == MAGE_BEATEN) Triple(BEATEN_ALL, AT_GRAVEYARD, "After the battle (3)") else return
+                MbaNpcs.ranged_combat.id -> if (state == CONFRONTED) RANGER_BEATEN to AT_WOODS else return
+                MbaNpcs.magic_combat.id -> if (state == MAGE_FIGHTING) MAGE_BEATEN to AT_GRAVEYARD else return
+                MbaNpcs.melee_combat.id -> if (state == WARRIOR_FIGHTING) BEATEN_ALL to AT_GRAVEYARD else return
                 else -> return
             }
         player.setQuestState(MUDFOOT, next)
         VarPlayerIntMapSetter.set(player, MbaVarBits.mudfoot, where)
-        protectedAccess.launch(player) { runQuestSection(null, dialogue, section, SimpleQuestHooks(), speakers) }
+        protectedAccess.launch(player) { afterBattle(null) }
     }
 
     companion object {
@@ -323,9 +382,17 @@ constructor(
         private const val FOLLOWER_KEY = "mudfoot"
         const val FOLLOWING = 6
         const val CONFRONTED = 10
+        // QH 14/20/26 speak to Mudfoot after each fight, 16/22 the next confront, 18/24 its fight,
+        // 28/30 back to Harlan. Ryan unstarted (2026-11-30): no migration.
         const val RANGER_BEATEN = 14
+        const val MAGE_SENT = 16
+        const val MAGE_FIGHTING = 18
         const val MAGE_BEATEN = 20
+        const val WARRIOR_SENT = 22
+        const val WARRIOR_FIGHTING = 24
         const val BEATEN_ALL = 26
+        const val RETURNING = 28
+        const val FINISHING = 30
         const val COMPLETE = 32
 
         private const val AT_HOUSE = 1

@@ -9,9 +9,9 @@ before
 before	<col=000080>Requirements:</col>
 req	Level 29 Farming
 req	Level 10 Woodcutting
-step	1	40	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Go to the <col=800000>Troll Stronghold</col>, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or <col=800000>Trollheim teleport</col> and go west).</col>
-step	2	40	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<col=000080>Speak to <col=800000>Burntmeat</col>.</col>
@@ -191,7 +191,7 @@ line
 line	<str>Meet up with My Arm at Tai Bwo Wannai, east of the general store. Talk to him.</str>
 line	
 line	<col=000080>Talk to <col=800000>Murcaily</col> near the hardwood grove. Make sure you have at least 1 free inventory space.</col>
-step	14	220	Quick guide step 14
+step	14	210	Quick guide step 14
 line	<str>Go to the Troll Stronghold, head south then downstairs into the kitchen (fairycode AJR and enter from the back through the secret door where you freed the prisoners, or utilise a slayer ring and enter the mountain through the secret entrance, or Trollheim teleport and go west).</str>
 line	
 line	<str>Speak to Burntmeat.</str>

@@ -6,6 +6,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.advanced.onZone
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -33,6 +34,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -81,6 +83,9 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // QH 34 -> 36: entering the War Tent (Quest Helper shayzienEnterWarTent 1485,3635) plays the
+        // scene; Hudson's Shayzien form only shows from 36 (cache multinpc), so he can't be talked to here.
+        onZone(ZoneKey.from(WAR_TENT)) { if (stage == TO_SHAYZIEN) enterWarTent() }
         with(QuestTalk) {
             register(npcTypes, WotwNpcs.betty, WRITINGS_ON_THE_WALL, wants = { !complete }) { talkBetty(it) }
             register(npcTypes, WotwNpcs.hudson, WRITINGS_ON_THE_WALL, wants = { true }) { talkHudson(it) }
@@ -317,10 +322,6 @@ constructor(
             stage == EVIDENCE -> {
                 section(npc, "Talking to Sergeant Hudson")
                 advance(HOSIDIUS)
-            }
-            stage == TO_SHAYZIEN -> {
-                section(npc, "Approaching the war tent", SimpleQuestHooks(rewrites = { it.replace("[him/her/them]", "them") }))
-                advance(SHAYZIEN)
             }
             stage in SHAYZIEN..SHAY_BODY && all(SHAYZIEN_CLUES) -> {
                 section(npc, "Talking to Sergeant Hudson after finding all the clues")
@@ -615,6 +616,11 @@ constructor(
         }
     }
 
+    private suspend fun ProtectedAccess.enterWarTent() {
+        section(null, "Approaching the war tent", SimpleQuestHooks(rewrites = { it.replace("[him/her/them]", "them") }))
+        advance(SHAYZIEN)
+    }
+
     private suspend fun ProtectedAccess.inspectLairBlood() {
         if (stage < IN_LAIR || complete) return
         advance(REVEALED) // QH 42 -> 44 as the scene starts: Hudson's hideout child shows at 44
@@ -641,6 +647,8 @@ constructor(
         const val BASEMENT_TALK = 18
         const val READY = 20
         const val PISCARILIUS = 22
+        /** Quest Helper shayzienEnterWarTent. */
+        private val WAR_TENT = org.rsmod.map.CoordGrid(1485, 3635, 0)
         const val JAILED = 24
         const val ESCAPE_PLAN = 26
         const val ESCAPED = 28

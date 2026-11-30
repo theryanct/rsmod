@@ -28,6 +28,8 @@ import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -69,28 +71,31 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (`myarm_multi_village`) at 170-210; the roof My Arm is the companion `myarm_fixed`. Captain
  * Barnaby at Ardougne docks is the `myarm_barnaby` world spawn, whose quest form
  * (`myarm_barnaby_ship`) shows while `myarm_barnabyswap` is 1 (set for 150). Stages:
- * - 0-30 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming (40);
+ * - 0-30 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming: "Yes."
+ *   (10), his cutscene over (20), your answer to his last question (30), his chat over (40);
  *   My Arm wants the goutweedy lump from the cooking pot on Death Plateau (60; use a bucket on it);
  *   give it to My Arm (talk or use it on him): he eats it (70) and leads you to the roof (80).
  * - 80 My Arm gives you Farmer Gricoller's farming manual (90); read it (100) and talk to him
  *   (110): 3 ugthanki dung (The Feud's camel dung) and 7 supercompost used on his patch with a spade
  *   (varbits `myarm_dung` / `myarm_supercompost`; the patch loc follows `myarm_fakepatch`) treats it
  *   (120).
- * - 120 My Arm wants to see Murcaily: the screen fades to Ardougne docks (150) and Captain
- *   Barnaby is asked for passage (decline and talk to him again there); the ship lands you in
- *   Brimhaven (160), where My Arm runs off to the village (170); My Arm, east of the store, sends
- *   you to Murcaily (180); Murcaily gives the hardy gout tubers and you sail back to Ardougne (220).
- * - 220 On the roof (240): give My Arm a rake (`myarm_fakepatch` 6), supercompost (7), the tubers
+ * - 120 My Arm wants to see Murcaily (130 as you talk, 140 once he names Murcaily): the screen
+ *   fades to Ardougne docks (150) and Captain Barnaby is asked for passage (decline and talk to
+ *   him again there); the ship lands you in Brimhaven (160), where My Arm runs off to the village
+ *   (170); My Arm, east of the store, sends you to Murcaily (180); Murcaily gives the hardy gout
+ *   tubers (200; 190 if your inventory was full), My Arm's rumble ends (210, My Arm by the store)
+ *   and you sail back to Ardougne (220); My Arm on the dock sends you to the roof (230).
+ * - 220/230 On the roof (240): give My Arm a rake (`myarm_fakepatch` 6), supercompost (7), the tubers
  *   (`myarm_tubers`) and a seed dibber (the drunken dwarf): the goutweed grows and a baby roc
  *   attacks (250); killing it brings the giant roc (260); dead, My Arm wants a spade (270),
- *   harvests (280) and sends you to Burntmeat (290); Burntmeat's reward (310); My Arm's secret
+ *   harvests (280) and sends you to Burntmeat (290); Burntmeat (300) gives his reward (310); My Arm's secret
  *   about herbs completes it (320).
  *
  * Simplified: the cutscenes are dialogue plus teleports (roof, Brimhaven docks, Ardougne docks);
  * the roof My Arm at 150 replays the fade to the docks and Barnaby's question; Tai Bwo Wannai
  * Cleanup isn't built, so the 60% favour requirement and deduction are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
  * he is visible); the crop never sickens (no plant cure step); the rake
- * never breaks; My Arm keeps no tools (you keep them); the Burntmeat cutscene can't be interrupted.
+ * never breaks; My Arm keeps no tools (you keep them).
  * The rocs are per-player fighters like The Feud's (others can see them). Items used on My Arm while
  * the quest is inactive go on to the companion storage (Companions owns `myarm_fixed`'s Talk-to
  * default and its item-on-npc default). Lines marked "Authored (not Wiki)" fill gaps.
@@ -206,7 +211,8 @@ constructor(
     private fun journalStep(player: Player): Int? =
         when (player.questState(MY_ARMS_BIG_ADVENTURE)) {
             FETCH_LUMP -> if (MabaObjs.lump in player.inv) 6 else 4
-            ARDOUGNE -> 15
+            ARDOUGNE,
+            READY -> 15
             BIRDS -> if (player.vars[MabaVarBits.fakepatch] >= PATCH_GROWN) 20 else null
             else -> null
         }
@@ -267,18 +273,19 @@ constructor(
                 if (!meetsRequirements()) {
                     talk(npc, "Talking to Burntmeat without meeting the requirements")
                 } else {
+                    val begin: suspend () -> Unit = { if (state == 0) setStage(BEGUN) }
                     val hooks =
                         SimpleQuestHooks(
-                            conditions =
-                                mapOf(
-                                    "If the player has completed Swan Song:" to { false },
-                                    "If the player has not completed Swan Song:" to { true },
-                                ),
-                            options = mapOf("Yes." to { if (state == 0) setStage(STARTED) }), // QH 0-30 -> 40.
+                            conditions = swanSong,
+                            options = startHooks + mapOf("Yes." to begin), // QH 0 -> 10.
+                            actions = startActions,
                         )
                     talk(npc, "Talking to Burntmeat", hooks)
+                    if (state == AGREED) setStage(STARTED) // QH 30 -> 40: his chat is over.
                 }
-            STARTED -> talk(npc, "Talking to Burntmeat after agreeing to help My Arm")
+            in BEGUN..AGREED -> resumeStart(npc)
+            STARTED,
+            ARM_MET -> talk(npc, "Talking to Burntmeat after agreeing to help My Arm")
             // QH 60 is one stage for fetching and carrying the lump.
             FETCH_LUMP ->
                 if (carries(MabaObjs.lump)) {
@@ -296,7 +303,8 @@ constructor(
                     talk(npc, "Talking to Burntmeat after talking to My Arm", hooks)
                 }
             HARVESTED,
-            TELL_BURNTMEAT -> rewardBurntmeat(npc)
+            TELL_BURNTMEAT,
+            TOLD -> rewardBurntmeat(npc)
             in REWARDED..COMPLETE -> {
                 val hooks =
                     SimpleQuestHooks(
@@ -312,14 +320,52 @@ constructor(
         }
     }
 
+    /** Burntmeat's start chat after a walk-off (QH 10-30, all "talk to Burntmeat"). */
+    private suspend fun ProtectedAccess.resumeStart(npc: Npc) {
+        val yes = dialogue.section("Talking to Burntmeat").first { it is Node.Option && it.label == "Yes." }.children
+        val nodes =
+            when (state) {
+                // Wiki "Talking to Burntmeat after interrupting his cutscene", then the chat from
+                // "Yah. But Burntmeat is hearing where goutweed is growing again."
+                BEGUN ->
+                    dialogue.section("Talking to Burntmeat after interrupting his cutscene").filter { it !is Node.Action } +
+                        yes.dropWhile { !(it is Node.Line && it.text.startsWith("Yah. But Burntmeat")) }
+                CUTSCENE_SEEN -> yes.dropWhile { !(it is Node.Line && it.text.startsWith("You killed that poor chap")) }
+                else -> yes.dropWhile { it !is Node.Select }
+            }
+        val hooks = SimpleQuestHooks(conditions = swanSong, options = startHooks, actions = startActions)
+        startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
+        if (state == AGREED) setStage(STARTED) // QH 30 -> 40.
+    }
+
+    /** Swan Song isn't built: Burntmeat's start chat takes its "not completed" branch. */
+    private val swanSong: Map<String, () -> Boolean> =
+        mapOf(
+            "If the player has completed Swan Song:" to { false },
+            "If the player has not completed Swan Song:" to { true },
+        )
+
+    /** QH 20 -> 30: an answer to Burntmeat's last question ("What would you like to say?"). */
+    private val ProtectedAccess.startHooks: Map<String, suspend () -> Unit>
+        get() {
+            val agree: suspend () -> Unit = { if (state == CUTSCENE_SEEN) setStage(AGREED) }
+            return mapOf("Can I have all that dragon stuff as my reward?" to agree, "Alright, I'll lend him a hand." to agree)
+        }
+
+    /** QH 10 -> 20: the cutscene of the cooked adventurer ends (My Arm shows in the kitchen at 20). */
+    private val ProtectedAccess.startActions: Map<String, suspend () -> Unit>
+        get() = mapOf("Cutscene ends." to { if (state == BEGUN) setStage(CUTSCENE_SEEN) })
+
     private suspend fun ProtectedAccess.rewardBurntmeat(npc: Npc) {
+        // QH 290 -> 300: Burntmeat hears the news; a walk-off before the meat leaves 300.
+        if (state == HARVESTED || state == TELL_BURNTMEAT) setStage(TOLD)
         val hooks =
             SimpleQuestHooks(
                 actions =
                     mapOf(
                         "burnt meat given" to {
-                            if (state == HARVESTED || state == TELL_BURNTMEAT) {
-                                setStage(REWARDED) // QH 290 -> 310 (300 is the same Burntmeat step).
+                            if (state == TOLD) {
+                                setStage(REWARDED) // QH 300 -> 310.
                                 repeat(BURNT_MEAT) { invAddOrDrop(objRepo, MabaObjs.burnt_meat) }
                             }
                         }
@@ -332,7 +378,10 @@ constructor(
 
     private suspend fun ProtectedAccess.talkMyArm(npc: Npc) {
         when (state) {
-            STARTED -> {
+            STARTED,
+            ARM_MET -> {
+                // QH 40 -> 50 as the talk starts (both "talk to My Arm"); a walk-off leaves 50.
+                if (state == STARTED) setStage(ARM_MET)
                 val tuber = carries(MabaObjs.gout_tuber)
                 val hooks =
                     SimpleQuestHooks(
@@ -345,7 +394,7 @@ constructor(
                             )
                     )
                 talk(npc, "Talking to My Arm", hooks)
-                if (state == STARTED) setStage(FETCH_LUMP) // QH 40 -> 60.
+                if (state == ARM_MET) setStage(FETCH_LUMP) // QH 50 -> 60.
             }
             FETCH_LUMP ->
                 if (carries(MabaObjs.lump)) giveLump(npc) else talk(npc, "Talking to My Arm again")
@@ -380,7 +429,12 @@ constructor(
                         )
                 }
             FERTILISE -> talk(npc, "Talking to My Arm after being told to fetch camel dung")
-            TREATED -> {
+            TREATED,
+            PLANNED,
+            WALKING -> {
+                // QH 120 -> 130 as the talk starts, 130 -> 140 once My Arm names Murcaily (all three
+                // "talk to My Arm on the roof"); a walk-off leaves either.
+                if (state == TREATED) setStage(PLANNED)
                 val tuber = carries(MabaObjs.gout_tuber)
                 val hooks =
                     SimpleQuestHooks(
@@ -388,11 +442,12 @@ constructor(
                             mapOf(
                                 "If the player has a gout tuber:" to { tuber },
                                 "If the player doesn't have a gout tuber:" to { !tuber },
-                            )
+                            ),
+                        actions = mapOf("Murcaily named" to { if (state == PLANNED) setStage(WALKING) }),
                     )
                 talk(npc, "Talking to My Arm after treating the patch", hooks)
-                if (state != TREATED) return
-                setStage(TRIP) // QH 120 -> 150.
+                if (state != WALKING) return
+                setStage(TRIP) // QH 140 -> 150.
                 toArdougneDocks()
             }
             TRIP ->
@@ -410,11 +465,20 @@ constructor(
                 talk(npc, "Talking to My Arm outside Tai Bwo Wannai")
                 if (state == VILLAGE) setStage(MURCAILY) // QH 170 -> 180.
             }
-            MURCAILY -> talk(npc, "Talking to My Arm again (2)")
-            ARDOUGNE ->
+            in MURCAILY..TUBERS_GIVEN -> talk(npc, "Talking to My Arm again (2)")
+            // QH 210 "talkToMyArmAfterMurcaily": the rumble's aftermath was cut short; My Arm by
+            // the store picks up at "Anyway, you got da goutweedy stuff, right?".
+            RUMBLED -> {
+                val rows = rowsFrom(MURCAILY_AGAIN_SECTION, "Anyway, you got da goutweedy stuff")
+                val hooks = SimpleQuestHooks(conditions = tuberConditions())
+                startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, rows) }
+                backToArdougne()
+            }
+            ARDOUGNE,
+            READY ->
                 if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
-                    // The Ardougne docks My Arm after the trip back (cache: also shown at 220): his
-                    // last line of the Murcaily conversation (Wiki), no state change.
+                    // The Ardougne docks My Arm after the trip back (cache: shown at 220 only): his
+                    // last line of the Murcaily conversation (Wiki); then he's off to the roof.
                     startDialogue(npc) {
                         chatNpc(
                             neutral,
@@ -422,10 +486,11 @@ constructor(
                                 "back to da Troll Stronghold. My Arm gonna be waitin' by our farming patch on da roof.",
                         )
                     }
+                    if (state == ARDOUGNE) setStage(READY) // QH 220 -> 230.
                 } else {
                     talk(npc, "Talking to My Arm at the patch")
-                    if (state == ARDOUGNE) {
-                        setStage(GROW) // QH 220 -> 240 (QH 230 is the same talk-to-My-Arm step).
+                    if (state == ARDOUGNE || state == READY) {
+                        setStage(GROW) // QH 220/230 -> 240.
                         setPatch(PATCH_WEEDS)
                     }
                 }
@@ -458,7 +523,8 @@ constructor(
             }
             HARVEST -> talk(npc, "Talking to My Arm after defeating the giant roc")
             HARVESTED -> {
-                // QH 280: the harvest conversation was cut short.
+                // QH 280: the harvest conversation was cut short (after the harvest box).
+                setPatch(PATCH_EMPTY)
                 talk(npc, "Talking to My Arm again before talking to Burntmeat")
                 if (state == HARVESTED) setStage(TELL_BURNTMEAT) // QH 280 -> 290.
             }
@@ -573,7 +639,7 @@ constructor(
         when (state) {
             BRIMHAVEN,
             VILLAGE -> talk(npc, "Talking to Murcaily before talking to My Arm")
-            MURCAILY -> askMurcaily(npc)
+            in MURCAILY..TUBERS_GIVEN -> askMurcaily(npc)
             else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
         }
     }
@@ -595,28 +661,59 @@ constructor(
                     mapOf(
                         "Murcaily has given you a hardy gout tuber." to {
                             if (!carries(MabaObjs.tubers)) invAddOrDrop(objRepo, MabaObjs.tubers)
+                            // QH 200: the tuber is handed over (the rumble and My Arm follow).
+                            if (state in MURCAILY until TUBERS_GIVEN) setStage(TUBERS_GIVEN)
                             false
-                        }
+                        },
+                        // QH 200 -> 210: the rumble ends ("Cutscene ends." next); My Arm takes over.
+                        "Murcaily has given you lots more hardy gout tubers." to {
+                            if (state == TUBERS_GIVEN) setStage(RUMBLED)
+                            false
+                        },
                     ),
                 // Simplified: player-owned houses aren't tracked; the default house location.
                 rewrites = { it.replace("[location of player-owned house]", "Rimmington") },
             )
         val section =
-            if (flag(MURCAILY_ASKED)) {
+            if (flag(MURCAILY_ASKED) || state > MURCAILY) {
                 "Talking to Murcaily again after previously lacking favour or inventory space"
             } else {
                 "Talking to Murcaily after talking to My Arm"
             }
         talk(npc, section, hooks)
         when {
-            state != MURCAILY -> return
-            carries(MabaObjs.tubers) -> {
-                // QH 180 -> 220: 210 (My Arm after Murcaily) is the end of this conversation.
-                setStage(ARDOUGNE)
-                telejump(ARDOUGNE_DOCK)
+            state !in MURCAILY..RUMBLED -> return
+            carries(MabaObjs.tubers) -> backToArdougne()
+            else -> {
+                setFlag(MURCAILY_ASKED)
+                // QH 190: asked, but no tuber yet (inventory full); ask Murcaily again.
+                if (state == MURCAILY) setStage(MURCAILY_AGAIN)
             }
-            else -> setFlag(MURCAILY_ASKED)
         }
+    }
+
+    /** QH 210 -> 220: the ship back to Ardougne (Wiki cutscene), with the tubers. */
+    private fun ProtectedAccess.backToArdougne() {
+        if (state != RUMBLED || !carries(MabaObjs.tubers)) return
+        setStage(ARDOUGNE)
+        telejump(ARDOUGNE_DOCK)
+    }
+
+    private fun ProtectedAccess.tuberConditions(): Map<String, () -> Boolean> =
+        mapOf(
+            "If the player has the hardy gout tubers:" to { carries(MabaObjs.tubers) },
+            "If the player doesn't have the hardy gout tubers:" to { !carries(MabaObjs.tubers) },
+        )
+
+    /** [section]'s rows from the line starting [from] to the end of its branch (depth-first). */
+    private fun rowsFrom(section: String, from: String): List<Node> {
+        fun find(nodes: List<Node>): List<Node>? {
+            val at = nodes.indexOfFirst { it is Node.Line && it.text.startsWith(from) }
+            if (at >= 0) return nodes.subList(at, nodes.size)
+            for (node in nodes) find(node.children)?.let { return it }
+            return null
+        }
+        return find(dialogue.section(section)) ?: error("My Arm's Big Adventure: no \"$from\" in \"$section\"")
     }
 
     /* Death Plateau */
@@ -863,8 +960,15 @@ constructor(
         // Arm after the lump, 80 My Arm on the roof, 90 read the book, 100 My Arm, 110 the patch,
         // 120-140 My Arm, 150 Barnaby, 160 My Arm (Brimhaven dock), 170 My Arm (village), 180-200
         // Murcaily, 210 My Arm, 220/230 My Arm on the roof, 240 the farming items, 250 the baby roc,
-        // 260 the giant roc, 270 the spade, 280 My Arm, 290/300 Burntmeat, 310 My Arm.
+        // 260 the giant roc, 270 the spade, 280 My Arm, 290/300 Burntmeat, 310 My Arm. Every QH
+        // value is written.
+        /** QH 10/20/30: Burntmeat's start chat ("Yes.", the cutscene over, the last answer). */
+        private const val BEGUN = 10
+        private const val CUTSCENE_SEEN = 20
+        private const val AGREED = 30
         const val STARTED = 40
+        /** QH 50: talking to My Arm in the kitchen (40/50 are both "talk to My Arm"). */
+        private const val ARM_MET = 50
         private const val FETCH_LUMP = 60
         private const val LUMP_EATEN = 70
         private const val ROOF = 80
@@ -872,12 +976,23 @@ constructor(
         private const val READ = 100
         private const val FERTILISE = 110
         private const val TREATED = 120
+        /** QH 130/140: My Arm's after-treating talk (started; Murcaily named). */
+        private const val PLANNED = 130
+        private const val WALKING = 140
         private const val TRIP = 150
         private const val BRIMHAVEN = 160
         /** My Arm went ahead to Tai Bwo Wannai (`myarm_multi_village` shows). */
         private const val VILLAGE = 170
         private const val MURCAILY = 180
+        // QH 190/200 are Murcaily talks too: 190 asked without a tuber, 200 tuber handed over.
+        // Ryan unstarted (2026-11-30): no migration.
+        private const val MURCAILY_AGAIN = 190
+        private const val TUBERS_GIVEN = 200
+        /** My Arm's rumble over (`myarm_multi_village` shows at 210). */
+        private const val RUMBLED = 210
         private const val ARDOUGNE = 220
+        /** My Arm on Ardougne dock has sent you to the roof (`myarm_multi_ardougne` hides). */
+        private const val READY = 230
         /** Rake, supercompost, tubers, dibber: sub-steps in `myarm_fakepatch` / `myarm_tubers`. */
         private const val GROW = 240
         /** The goutweed grows (`myarm_fakepatch` 14) and the baby roc attacks. */
@@ -886,6 +1001,9 @@ constructor(
         private const val HARVEST = 270
         private const val HARVESTED = 280
         private const val TELL_BURNTMEAT = 290
+        /** Burntmeat heard the news; the meat is next. */
+        private const val TOLD = 300
+        private const val MURCAILY_AGAIN_SECTION = "Talking to Murcaily again after previously lacking favour or inventory space"
         private const val REWARDED = 310
         const val COMPLETE = 320
 
