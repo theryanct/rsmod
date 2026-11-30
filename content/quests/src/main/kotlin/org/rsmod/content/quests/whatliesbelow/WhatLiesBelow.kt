@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -190,6 +191,11 @@ constructor(
             }
         }
         onEvent<NpcAttackHitEvent> { kingBark(this) }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(WlbNpcs.rat, WlbObjs.letter_surok)
+            useOnTalk(WlbNpcs.surok, WlbObjs.letter_rat)
+        }
     }
 
     /** Binds [loc]'s [label] op unless another script already handles it (boot-safe). */

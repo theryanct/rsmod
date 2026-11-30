@@ -164,7 +164,7 @@ constructor(
             }
         }
 
-        if (despawn) {
+        if (despawn && !player.isFeatureOn(Feature.ResourcesNeverDeplete)) {
             val respawnTime = type.resolveRespawnTime(random)
             locRepo.change(tree, type.treeStump, respawnTime)
             resetAnim()

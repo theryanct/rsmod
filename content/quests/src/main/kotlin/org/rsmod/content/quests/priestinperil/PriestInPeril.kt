@@ -114,7 +114,9 @@ constructor(
         onLocOpLabel(locTypes, PipLocs.east_trapdoor, "Open") {
             locRepo.change(it, PipLocs.east_trapdoor_open, TRAPDOOR_TICKS)
         }
-        onLocOpLabel(locTypes, PipLocs.east_trapdoor_open, "Climb-down") { telejumpNear(BARRIER_WEST) }
+        // The Morytania side's way back down: into the mausoleum corridor just north of the barrier
+        // (it landed on 3438,9886, inside the corridor's west wall).
+        onLocOpLabel(locTypes, PipLocs.east_trapdoor_open, "Climb-down") { telejump(BARRIER_NORTH) }
 
         onEvent<NpcKilledEvent> { killed(this) }
         // Drezel is shared with Nature Spirit (QuestTalk menu while both want him).
@@ -434,12 +436,19 @@ constructor(
         completeQuest(PRIEST_IN_PERIL) // Rewards come from the reward hook.
     }
 
+    /**
+     * The holy barrier closes the mausoleum's eastern corridor; nothing lies behind it. Passing
+     * through comes out by the Salve bridge east of the temple (OSRS Wiki, Nature Spirit: "Pass
+     * through the Holy Barrier by Drezel, then cross the nearby bridge"), next to the trapdoor
+     * that leads back down. It used passThroughWall, whose far tile is the barrier's own (blocked)
+     * tile: after the quest the player went nowhere (Ryan, live).
+     */
     private suspend fun ProtectedAccess.passBarrier(barrier: BoundLocInfo) {
         if (state < COMPLETE) {
             runQuestSection(null, dialogue, BARRIER_EARLY, speakers = speakers)
             return
         }
-        passThroughWall(barrier)
+        telejump(if (player.coords.z > UNDERGROUND_Z) BARRIER_EXIT else BARRIER_NORTH)
     }
 
     companion object {
@@ -478,7 +487,10 @@ constructor(
         private val TEMPLE_X = 3400..3430
         private val TEMPLE_Z = 3480..3510
         private val MAUSOLEUM = CoordGrid(3405, 9906, 0)
-        private val BARRIER_WEST = CoordGrid(3438, 9886, 0)
+        /** The mausoleum corridor's tile just north of the holy barrier (3440,9886). */
+        private val BARRIER_NORTH = CoordGrid(3440, 9887, 0)
+        /** By the east trapdoor (3422,3485), at the west end of the Salve bridge. */
+        private val BARRIER_EXIT = CoordGrid(3423, 3485, 0)
 
         private const val KNOCK_AFTER_DOG_JOB =
             "Knocking on the door after accepting to kill the dog"

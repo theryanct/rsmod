@@ -102,7 +102,7 @@ constructor(
             default(npcTypes, TsNpcs.dunstan) { dunstanAfter(it) }
             // Tagged: Tenzing's climbing boots are a Troll Stronghold step (Death Plateau and Troll
             // Romance also register him).
-            default(npcTypes, TsNpcs.tenzing, TROLL_STRONGHOLD, wants = { dpDone() && state < COMPLETE }) {
+            default(npcTypes, TsNpcs.tenzing, TROLL_STRONGHOLD, wants = { dpDone() && state in STARTED until COMPLETE }) {
                 talkTenzing(it)
             }
             default(npcTypes, TsNpcs.dad) { talkDad(it) }

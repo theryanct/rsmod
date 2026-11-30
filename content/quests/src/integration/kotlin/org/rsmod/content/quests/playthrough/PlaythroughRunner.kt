@@ -32,7 +32,23 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import kotlin.reflect.KClass
+import org.rsmod.content.generic.locs.doors.DoorFallback
+import org.rsmod.content.generic.locs.doors.DoorScript
+import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.content.generic.locs.transports.TransportFallback
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.content.generic.locs.doors.DoubleDoorScript
+import org.rsmod.content.generic.locs.gate.PicketGate
+import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
+import org.rsmod.content.generic.locs.ladders.LadderScript
+import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.lostcity.LostCity
+import org.rsmod.content.quests.piratestreasure.PiratesTreasure
+import org.rsmod.content.travel.charter.Charter
+import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
+import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.events.EventBus
@@ -49,7 +65,7 @@ import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.game.type.varp.VarpLifetime
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -80,6 +96,43 @@ internal val INV_U_BRIDGES =
         HeldOpScript::class,
     )
 
+/**
+ * Strict mode's door / gate / ladder / stairs / transport scripts, as the live server has them.
+ * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; each strict run
+ * removes the ones its scope added ([StrictInterceptors]).
+ */
+internal val STRICT_LOC_SCRIPTS =
+    listOf(
+        DoorScript::class,
+        DoubleDoorScript::class,
+        PicketGate::class,
+        LadderScript::class,
+        DungeonLadderScript::class,
+        SpiralStaircaseScript::class,
+        DoorFallback::class,
+        LadderFallback::class,
+        TransportFallback::class,
+        // Teleports the strict planner uses for long legs: spells and jewellery.
+        MagicUtilityScript::class,
+        TeleportJewelleryScript::class,
+        // Npc travel the strict planner uses (TransportGraph): Port Sarim <-> Karamja boats,
+        // Entrana monks, charter ships.
+        PiratesTreasure::class,
+        LostCity::class,
+        Charter::class,
+    )
+
+/**
+ * Strict mode's extra scripts (else none; also for wrappers that build their own scope): every
+ * content / api PluginScript the live server loads ([StrictScripts], minus its exclusions) plus
+ * [STRICT_LOC_SCRIPTS]. [all] false: only [STRICT_LOC_SCRIPTS] (the fallback when the full set
+ * can't build a test world).
+ */
+internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript>> {
+    if (!PlaythroughMode.strict) return emptyList()
+    StrictInterceptors.capture()
+    return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
+}
 /** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
 private val IF1_BUTTON_TYPES = setOf(1, 4, 5)
 
@@ -102,18 +155,49 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     val realCollision = realCollision()
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
-    val scripts = (playthrough.scripts + INV_U_BRIDGES).toSet().toTypedArray()
-    runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
-        PlaythroughTypes.varBits = deps.varBitTypes
-        PlaythroughTypes.varps = deps.varpTypes
-        setup()
-        try {
-            PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
-        } finally {
-            characterDatabase.close()
+    fun play(extra: List<KClass<out PluginScript>>, child: com.google.inject.AbstractModule?) {
+        val scripts = (playthrough.scripts + INV_U_BRIDGES + extra).toSet().toTypedArray()
+        runInjectedGameTest(PlaythroughDeps::class, child, *scripts) { deps ->
+            PlaythroughMode.strictScopeBuilt = true
+            PlaythroughTypes.varBits = deps.varBitTypes
+            PlaythroughTypes.varps = deps.varpTypes
+            setup()
+            try {
+                PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
+            } finally {
+                characterDatabase.close()
+            }
         }
     }
+    if (!PlaythroughMode.strict) {
+        play(emptyList(), null)
+        return
+    }
+    // One probe pass first: scripts that can't be injected / started in a test world are listed
+    // and left out (StrictScripts.probeFailures).
+    StrictScripts.probe(this)
+    // Strict: every script the live server loads. If that set can't build a test world (a
+    // duplicate registration, a binding the test injector lacks), say why and use the hand-picked
+    // set, so the quest is still reported.
+    PlaythroughMode.strictScopeBuilt = false
+    try {
+        play(strictLocScripts(all = true), StrictScripts.childModule(all = true))
+        PlaythroughMode.strictScope = "all ${StrictScripts.all.size} live scripts + ${StrictScripts.modules.size} modules"
+    } catch (e: Throwable) {
+        if (PlaythroughMode.strictScopeBuilt) throw e
+        resetQuestTalk()
+        StrictInterceptors.restore()
+        // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
+        val why = StrictScripts.errorText(e)
+        PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
+        println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
+        play(strictLocScripts(all = false), StrictScripts.childModule(all = false))
+    }
 }
+
+/** Strict mode's child module for wrappers that build their own scope (else null). */
+internal fun strictChildModule(): com.google.inject.AbstractModule? =
+    if (PlaythroughMode.strict) StrictScripts.childModule(all = true) else null
 
 /**
  * Executes the steps of a [Playthrough] against a [GameTestScope]:
@@ -147,6 +231,28 @@ class PlaythroughRunner(
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
 
+    /** Strict mode ([PlaythroughMode.strict]): walk everywhere, fail on gameplay problems. */
+    private val strict = PlaythroughMode.strict
+
+    /** Whether a [drive] of the current step showed a dialogue page (strict state-change check). */
+    private var driveSawDialogue = false
+
+    private val walker: StrictWalker? =
+        if (strict && mapLocs != null && realCollision != null) {
+            StrictWalker(
+                scope, deps, mapLocs, realCollision,
+                log = { log("step $stepIndex strict", it) },
+                fail = { fail(it) },
+                useLoc = { loc, slot, prefer -> strictUseLoc(loc, slot, prefer) },
+                useNpc = { edge -> strictUseNpc(edge) },
+                teleportAreas = playthrough.strictTeleports,
+                useTeleport = { edge -> strictTeleport(edge) },
+                lastMessages = { driveMessages.toList() },
+            )
+        } else {
+            null
+        }
+
     /** The quest state when the last action step began (for "state unchanged" failures). */
     private var lastActionState: Int? = null
 
@@ -162,7 +268,21 @@ class PlaythroughRunner(
     /** A step done again after an interruption: menus may differ (see [PlaythroughMode]). */
     private var lenientRedo = false
 
+    /** Quest temp npcs an automatic mid-sequence relog already covered (one relog per npc). */
+    private val midRelogged = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Npc, Boolean>())
+
+    /** Mid-sequence relogs done (declared [PlaythroughStep.RelogHere] + automatic). */
+    private var midRelogs = 0
+
     fun run() {
+        try {
+            runSteps()
+        } finally {
+            if (strict) StrictInterceptors.restore()
+        }
+    }
+
+    private fun runSteps() {
         PlaythroughMode.capture?.let {
             it += playthrough
             return
@@ -177,17 +297,26 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         scope.advance()
+        if (strict) strictStart()
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
             stepIndex = index + 1
             currentStep = step
             val before = state()
+            if (strict) {
+                StrictProblems.lines.clear()
+                StrictProblems.clearDedupe()
+                driveSawDialogue = false
+            }
             when {
+                strict && step is PlaythroughStep.WalkTalk ->
+                    log("step $stepIndex", "skipped in strict mode (a dialogue walk, not a playthrough step)")
                 PlaythroughMode.interrupt && interruptible(step) ->
                     interruptStep(step, expectsAfter(index))
                 PlaythroughMode.swallowFailures && step.isAction() -> tolerant(step)
                 else -> execute(step)
             }
+            if (strict) strictChecks(step, index)
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
@@ -195,9 +324,265 @@ class PlaythroughRunner(
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
                 autoRelog(after)
             }
+            // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
+            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
+                step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
+            ) {
+                autoMidRelog(step)
+            }
         }
         PlaythroughMode.finalItems = items()
-        log("done", "state ${state()} (complete=${player.isQuestComplete(quest)})")
+        recordStrict()
+        log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
+    }
+
+    /* Strict mode */
+
+    private fun recordStrict() {
+        val w = walker ?: return
+        PlaythroughMode.strictTicks += w.ticks - recordedTicks
+        PlaythroughMode.strictTransports += w.transportsUsed - recordedTransports
+        recordedTicks = w.ticks
+        recordedTransports = w.transportsUsed
+    }
+
+    private var recordedTicks = 0
+    private var recordedTransports = 0
+
+    /**
+     * Strict mode's start: a real tile near the quest start ([Playthrough.strictStart], else next
+     * to the first step's target), the one placement strict mode makes.
+     */
+    private fun strictStart() {
+        val w = walker ?: fail("[SETUP] strict mode needs the booted server's real map (loc registry + collision)")
+        val declared = playthrough.strictStart
+        val target = declared ?: firstTarget()
+        if (target == null) {
+            log("strict start", "no step names a place; starting at $STAGING")
+            w.loadAround(STAGING, STRICT_START_RADIUS)
+            return
+        }
+        w.loadAround(target, STRICT_START_RADIUS)
+        val start = declared ?: nearestWalkable(target)
+        with(scope) { player.teleport(start) }
+        scope.advance()
+        val why = if (declared != null) "declared strictStart" else "next to the first step's target $target"
+        log("strict start", "$why: ${player.coords}")
+    }
+
+    /** The first place a step needs the player (npc spawn, loc, tile), for the default start. */
+    private fun firstTarget(): CoordGrid? {
+        for (step in playthrough.steps) {
+            val target =
+                when (step) {
+                    is PlaythroughStep.NpcOp -> step.from ?: npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.UseOnNpc -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.Interrupt -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.Kill -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.NpcKilled -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.LocOp -> step.from ?: step.near
+                    is PlaythroughStep.UseOnLoc -> step.from ?: step.near
+                    is PlaythroughStep.LocOpUntil -> step.near
+                    is PlaythroughStep.UseOnEachLoc -> step.near
+                    is PlaythroughStep.PickUp -> step.near
+                    is PlaythroughStep.StandAt -> step.coords
+                    else -> null
+                }
+            if (target != null) return target
+        }
+        return null
+    }
+
+    private fun npcSpawnTile(name: String, at: CoordGrid?, scripted: Boolean): CoordGrid? {
+        if (scripted) return at
+        val id = PlaythroughNames.npcOrNull(name) ?: return at
+        val centre = at ?: player.coords
+        val showing = spawnsShowing(id).filter { (_, c) -> c.level == centre.level }
+        val pick =
+            if (at != null) {
+                showing
+                    .filter { (_, c) -> c.chebyshevDistance(at) <= NPC_SPAWN_RADIUS }
+                    .minByOrNull { (_, c) -> c.chebyshevDistance(at) }
+            } else {
+                showing.minByOrNull { (_, c) -> c.chebyshevDistance(centre) }
+            }
+        return pick?.second ?: at
+    }
+
+    /** The nearest tile to [target] (not on it) that is walkable in the real map. */
+    /**
+     * The nearest walkable tile around [target] from which the target is reached on foot without
+     * a door (StrictWalker.reachesOnFoot). The first walkable ring tile used to win, even boxed in
+     * by furniture (Gertrude: a 1-tile pocket between her table, chair and stool) or across a
+     * locked door (Achietties: inside the Heroes' Guild). Falls back to the first walkable tile.
+     */
+    private fun nearestWalkable(target: CoordGrid): CoordGrid {
+        val real = realCollision ?: return target
+        var fallback: CoordGrid? = null
+        for (r in 1..STRICT_START_RADIUS) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(abs(dx), abs(dz)) != r) continue
+                    val c = target.translate(dx, dz)
+                    if (!real.isZoneAllocated(c.x, c.z, c.level) || !walkable(real, c)) continue
+                    if (fallback == null) fallback = c
+                    if (walker?.reachesOnFoot(c, target) != false) return c
+                }
+            }
+        }
+        return fallback ?: target
+    }
+
+    /**
+     * After each strict step: a gameplay-problems line logged during it fails it, and so does a
+     * dialogue that ended without the state the Expect* steps right after it want.
+     */
+    private fun strictChecks(step: PlaythroughStep, index: Int) {
+        recordStrict()
+        val problems = StrictProblems.lines.toList()
+        val first = problems.firstOrNull()
+        if (first != null) {
+            val more = if (problems.size > 1) " (+${problems.size - 1} more: ${problems.drop(1).take(3)})" else ""
+            fail("[${StrictProblems.kind(first)}] $first$more")
+        }
+        if (!driveSawDialogue || !step.isAction()) return
+        val expects = expectsAfter(index)
+        if (expects.isEmpty() || reached(expects)) return
+        val missing = expects.filter { !reached(listOf(it)) }.map { it.desc }
+        fail("[NO_STATE_CHANGE] the dialogue closed without $missing (state ${state()})")
+    }
+
+    private fun strictWalk(goal: StrictGoal) {
+        val w = walker ?: fail("[SETUP] strict mode needs the booted server's real map")
+        closeIdleModal()
+        w.walkTo(goal)
+        recordStrict()
+    }
+
+    /** A door / ladder / stairs op for the strict walker: the op packet, then its dialogue driven. */
+    private fun strictUseLoc(loc: BoundLocInfo, slot: Int, prefer: List<String>) {
+        val saw = driveSawDialogue
+        closeIdleModal()
+        scope.client.clearOutgoing()
+        with(scope) {
+            when (slot) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+        }
+        drive(emptyList(), expectDialogue = false, chooser = preferChooser(prefer)) { "strict walk: loc at ${loc.coords}" }
+        driveSawDialogue = saw
+    }
+
+    /** Menus pick the first of [prefer] (in order) a label contains, else the first label. */
+    private fun preferChooser(prefer: List<String>): (List<String>) -> Int = { shown ->
+        // A paged menu (jewellery past 5 destinations, charters): page on with "More..." until
+        // the wanted label shows (round 6's skills necklace picked page 1's Fishing Guild).
+        prefer.asSequence()
+            .map { want -> shown.indexOfFirst { it.contains(want, ignoreCase = true) } }
+            .firstOrNull { it >= 0 }
+            ?: shown.indexOfFirst { prefer.isNotEmpty() && it.startsWith("More", ignoreCase = true) }.takeIf { it >= 0 }
+            ?: 0
+    }
+
+    /** The game messages the last [drive] saw (the strict walker reads a transport's refusal). */
+    private var driveMessages: List<String> = emptyList()
+
+    /**
+     * A teleport edge for the strict walker, through the real input: a spell is the magic tab's
+     * button (If3Button through the handler; runes and Magic level granted if missing, the level
+     * restored after), jewellery the inventory Rub click and its destination menu (the item granted
+     * if not carried, removed after). Every grant is logged as a WARN.
+     */
+    private fun strictTeleport(edge: TeleportEdge) {
+        val saw = driveSawDialogue
+        closeIdleModal()
+        val before = items()
+        val obj = edge.obj
+        if (obj != null) {
+            val type = objType(obj)
+            if (player.inv.count(type) == 0) {
+                log("step $stepIndex WARN", "granted $obj for ${edge.desc}")
+                launch { invAdd(inv, type, 1) }
+            }
+            val (held, slot) = heldSlot(obj)
+            val index = held.iop.indexOfFirst { it.equals("Rub", ignoreCase = true) }
+            if (index !in 0..4) fail("[TRANSPORT_BROKEN] $obj has no Rub op (iops=${held.iop.toList()})")
+            scope.client.clearOutgoing()
+            val event = IfOverlayButton(player, components.inv_items, slot, held, HELD_BUTTON_OPS[index])
+            if (!scope.eventBus.publish(event)) fail("[TRANSPORT_BROKEN] no inv_items button handler for Rub on $obj")
+            drive(emptyList(), expectDialogue = false, chooser = preferChooser(listOfNotNull(edge.label))) { "strict walk: ${edge.desc}" }
+        } else {
+            val magic = deps.statTypes.types[PlaythroughNames.stat("magic")] ?: fail("no magic stat type")
+            val base = player.statBase(magic)
+            val current = player.stat(magic)
+            if (base < edge.magic) {
+                log("step $stepIndex WARN", "granted Magic ${edge.magic} (was $base) for ${edge.desc}")
+                with(scope) {
+                    player.setBaseLevel(magic, edge.magic)
+                    player.setCurrentLevel(magic, edge.magic)
+                }
+            }
+            for ((rune, count) in edge.runes) {
+                val type = objType(rune)
+                val have = player.inv.count(type)
+                if (have < count) {
+                    log("step $stepIndex WARN", "granted ${count - have} x $rune for ${edge.desc}")
+                    launch { invAdd(inv, type, count - have) }
+                }
+            }
+            if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+                with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            }
+            val packed = PlaythroughNames.component(edge.component!!)
+            scope.client.clearOutgoing()
+            scope.client.queue(deps.if3Button, If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), -1, obj = -1, op = 1))
+            drive(emptyList(), expectDialogue = false) { "strict walk: ${edge.desc}" }
+            if (base < edge.magic) {
+                with(scope) {
+                    player.setBaseLevel(magic, base)
+                    player.setCurrentLevel(magic, current)
+                }
+            }
+        }
+        // Take back what was granted and is left over (the used jewellery, spare runes).
+        val after = items()
+        for ((id, count) in after) {
+            val extra = count - (before[id] ?: 0)
+            val type = scope.objTypes.types[id] ?: continue
+            if (extra > 0 && player.inv.count(type) >= extra) launch { invDel(inv, type, extra) }
+        }
+        driveSawDialogue = saw
+    }
+
+    /**
+     * An npc travel edge for the strict walker: the world-spawned npc's real op (the fare topped up
+     * first, logged), then its menus. A missing op or npc fails as the plain runner would.
+     */
+    private fun strictUseNpc(edge: TransportEdge.Npc) {
+        val saw = driveSawDialogue
+        if (edge.fare > 0) {
+            val coins = objType("coins")
+            val held = player.inv.count(coins)
+            if (held < edge.fare) {
+                log("step $stepIndex WARN", "gave ${edge.fare - held} coins for the fare (${edge.desc})")
+                closeIdleModal()
+                launch { invAdd(inv, coins, edge.fare - held) }
+            }
+        }
+        val npc = spawnFor(edge.npc, edge.origin, scripted = false, lenient = true)
+        clickNpc(npc, edge.op)
+        drive(emptyList(), expectDialogue = false, chooser = preferChooser(edge.prefer)) { "strict walk: ${edge.desc}" }
+        driveSawDialogue = saw
+    }
+
+    /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    private fun prepareZone(coords: CoordGrid) {
+        walker?.loadAround(coords, STRICT_ZONE_RADIUS)
+        scope.allocZoneCollision(coords)
     }
 
     /**
@@ -220,6 +605,104 @@ class PlaythroughRunner(
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
         }
+    }
+
+    /**
+     * The quest's temp npcs (fight opponents, followers/tails, cutscene actors: spawned with a
+     * finite lifespan) around the player. The runner's own staged npcs are permanent, so every
+     * temp npc here is one the quest spawned for this player.
+     */
+    private fun questTempNpcs(): List<Npc> {
+        val at = player.coords
+        return deps.npcList.filter { npc ->
+            npc.lifecycleDelCycle != -1 &&
+                npc.coords.level == at.level &&
+                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS
+        }
+    }
+
+    /**
+     * Quest DoD #2, mid-sequence: the state-change [autoRelog] never fires inside a sequence (a
+     * fight, a follower, a cutscene), where Children of the Sun lost its tail. After any action
+     * step that leaves a new quest temp npc alive near the player, log out and back in on a new
+     * slot ([midRelog], npcs kept: a live relog) once per npc. Then resume as a player would: if
+     * the quest's npcs are still there, carry on (the rest of the run proves the sequence still
+     * finishes with the new `uid`); if the quest cleared them on logout / login, do [step] again
+     * (talk to the npc again, re-enter) and it must bring the sequence back. Quests in
+     * [MID_RELOG_BASELINE] are skipped (known failures, that file only shrinks). Off with
+     * PLAYTHROUGH_MID_RELOG=0.
+     */
+    private fun autoMidRelog(step: PlaythroughStep) {
+        if (!MID_RELOG || quest.name in midRelogBaseline) return
+        // The interruption / tolerant modes replay steps themselves: one disruption at a time.
+        if (PlaythroughMode.interrupt || PlaythroughMode.swallowFailures) return
+        val fresh = questTempNpcs().filter { it !in midRelogged }
+        if (fresh.isEmpty()) return
+        midRelogged += fresh
+        val why = "auto: quest temp npc ${fresh.joinToString { describe(it) }} alive"
+        midRelog(why, restart = false)
+        val gone = fresh.filter { deps.npcList[it.slotId] !== it }
+        if (gone.isEmpty()) return
+        if (!redoable(step)) {
+            fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
+        }
+        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${step.desc}' again")
+        val stateBefore = state()
+        lenientRedo = true
+        try {
+            execute(step)
+        } catch (e: PlaythroughFailure) {
+            fail("MID-RELOG ($why): redoing the step after the relog failed: ${e.message?.substringAfter(": ")}")
+        } catch (e: RedoUnavailable) {
+            fail("MID-RELOG ($why): the step can't be done again after the relog: ${e.message}")
+        } finally {
+            lenientRedo = false
+        }
+        val back = questTempNpcs().filter { it !in midRelogged }
+        if (back.isEmpty()) {
+            fail("MID-RELOG ($why): '${step.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
+        }
+        midRelogged += back
+    }
+
+    /** Steps a player can simply do again after a relog to restart a sequence. */
+    private fun redoable(step: PlaythroughStep): Boolean =
+        step is PlaythroughStep.NpcOp ||
+            step is PlaythroughStep.LocOp ||
+            step is PlaythroughStep.UseOnNpc ||
+            step is PlaythroughStep.UseOnLoc ||
+            step is PlaythroughStep.NpcOpFrom
+
+    /**
+     * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
+     * doesn't wait for idle), saved and loaded onto a NEW slot (a new `uid`, a new [Player], as
+     * live), so script state keyed by the old player is gone. [restart]: a server restart, the
+     * quest's temp npcs around the player are despawned too.
+     */
+    private fun midRelog(why: String, restart: Boolean) {
+        val temps = questTempNpcs()
+        val oldSlot = player.slotId
+        player.clearInteraction()
+        try {
+            relog(auto = true, mid = true)
+        } catch (e: PlaythroughFailure) {
+            fail("MID-RELOG ($why): ${e.message?.substringAfter(": ")}")
+        }
+        var despawned = 0
+        if (restart) {
+            for (npc in temps) {
+                if (deps.npcList[npc.slotId] !== npc) continue
+                deps.npcRepo.del(npc, Int.MAX_VALUE)
+                despawned++
+            }
+            scope.advance()
+        }
+        midRelogs++
+        log(
+            "step $stepIndex mid-relog",
+            "$why; slot $oldSlot -> ${player.slotId}" +
+                (if (restart) "; server restart: $despawned quest temp npc(s) despawned" else "")
+        )
     }
 
     /* Interruptions (PlaythroughMode.interrupt) */
@@ -487,6 +970,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
+            is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
@@ -551,7 +1035,12 @@ class PlaythroughRunner(
 
     private fun standAt(step: PlaythroughStep.StandAt) {
         closeIdleModal()
-        scope.allocZoneCollision(step.coords)
+        if (strict && !step.teleport) {
+            strictWalk(StrictGoal(step.coords, exact = true))
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
+            return
+        }
+        prepareZone(step.coords)
         with(scope) { player.teleport(step.coords) }
         scope.advance()
         if (player.coords != step.coords) fail("the player stands at ${player.coords}")
@@ -641,6 +1130,10 @@ class PlaythroughRunner(
                 at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
                 at.z in step.coords.z - step.radius..step.coords.z + step.radius
         if (!near) fail("expected within ${step.radius} of ${step.coords}, at $at")
+        if (!step.walkable) return
+        val real = realCollision ?: fail("no real collision loaded to check $at is walkable")
+        if (!real.isZoneAllocated(at.x, at.z, at.level)) fail("the real map has no collision at $at")
+        if (!walkable(real, at)) fail("landed on $at, which the real map blocks (wall or loc)")
     }
 
     /* Relog */
@@ -650,21 +1143,25 @@ class PlaythroughRunner(
      * when it is a declared [LoginRelocation]; after an [auto] relog the player is then put back
      * at the saved coords so the playthrough's route continues.
      */
-    private fun relog(auto: Boolean = false) {
+    private fun relog(auto: Boolean = false, mid: Boolean = false) {
         closeIdleModal()
-        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+        if (!mid && (!isIdle() || player.ui.modals.isNotEmpty())) {
             fail("can't relog: the player is busy (interaction or modal open)")
         }
         val before = snapshot(player)
-        val loaded = scope.relog()
+        val loaded = scope.relog(newSlot = mid)
         if (scope.player !== loaded) fail("the scope still points at the logged-out player")
         scope.advance()
         val after = snapshot(player)
 
         val lost = ArrayList<String>()
+        // Mid-sequence, a quest may rightly reset a Perm var on login (an "in fight" / "followed"
+        // flag whose npc is gone) or move the player out of an instance: logged, not failed
+        // (persistence of every Perm var is proven by the state-change relogs).
+        val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
-            if (now != value) lost += "varp ${varpName(varp)} $value -> $now"
+            if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
             val now = after.permInvs[inv].orEmpty()
@@ -677,7 +1174,7 @@ class PlaythroughRunner(
         val relocation =
             playthrough.loginRelocations.firstOrNull { it.covers(before.coords) && after.coords == it.to }
         if (after.coords != before.coords && relocation == null) {
-            lost += "coords ${before.coords} -> ${after.coords}"
+            (if (mid) reset else lost) += "coords ${before.coords} -> ${after.coords}"
         }
         // String varps are not persisted at all yet (no table; V12 reserved for devops): any
         // quest that starts using one fails here until persistence is built.
@@ -686,10 +1183,12 @@ class PlaythroughRunner(
             if (now != value) lost += "string varp ${varpName(varp)} '$value' -> '$now' (not persisted)"
         }
         if (lost.isNotEmpty()) fail("lost on relog: ${lost.joinToString("; ")}")
+        if (reset.isNotEmpty()) log("step $stepIndex relog", "changed on login (mid-sequence): ${reset.joinToString("; ")}")
         if (relocation != null && after.coords != before.coords) {
             log("step $stepIndex relog", "relocation accepted (${relocation.reason}): ${before.coords} -> ${after.coords}")
             if (auto) {
-                scope.allocZoneCollision(before.coords)
+                // Teleport-allowed in strict mode too: undoes a relog's relocation (runner-made).
+                prepareZone(before.coords)
                 with(scope) { player.teleport(before.coords) }
                 scope.advance()
                 if (player.coords != before.coords) fail("couldn't return to ${before.coords} after the relocation")
@@ -721,7 +1220,7 @@ class PlaythroughRunner(
         val perm = HashMap<Int, Int>()
         val temp = HashMap<Int, Int>()
         for ((id, value) in player.vars) {
-            val saved = deps.varpTypes[id]?.scope == VarpLifetime.Perm
+            val saved = deps.varpTypes[id]?.let(VarpSaveRules::isSaved) == true
             if (saved) perm[id] = value else temp[id] = value
         }
         val permInvs = HashMap<String, List<String>>()
@@ -785,6 +1284,7 @@ class PlaythroughRunner(
                 .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
                 ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
         // The test world has no map collision: allocate the zones the npc may move through.
+        walker?.loadAround(npc.coords, NPC_OP_FROM_RADIUS)
         for (dx in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
             for (dz in -NPC_OP_FROM_RADIUS..NPC_OP_FROM_RADIUS step 8) {
                 scope.allocZoneCollision(npc.coords.translate(dx, dz))
@@ -792,8 +1292,12 @@ class PlaythroughRunner(
         }
         val stand = npc.coords.translate(step.dx, step.dz)
         closeIdleModal()
-        with(scope) { player.teleport(stand) }
-        scope.advance()
+        if (strict) {
+            strictWalk(StrictGoal(stand, exact = true, desc = "$stand next to ${describe(npc)}"))
+        } else {
+            with(scope) { player.teleport(stand) }
+            scope.advance()
+        }
         if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
         val spell = step.spell
         val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
@@ -860,8 +1364,7 @@ class PlaythroughRunner(
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
         val from = step.from
         if (from != null) {
-            with(scope) { player.teleport(from) }
-            scope.advance()
+            moveTo(from)
         } else {
             approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags, side = step.side)
         }
@@ -957,8 +1460,7 @@ class PlaythroughRunner(
         val type = scope.locTypes[loc]
         val hasTrigger = locUBound(loc, type, objType)
         if (from != null) {
-            with(scope) { player.teleport(from) }
-            scope.advance()
+            moveTo(from)
         } else {
             approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         }
@@ -1227,6 +1729,7 @@ class PlaythroughRunner(
         var interrupted = false
         val pending = ArrayDeque(options)
         val seen = ArrayList<String>()
+        driveMessages = seen
         var sawDialogue = false
         var labels: List<String>? = null
         var idleTicks = 0
@@ -1264,6 +1767,7 @@ class PlaythroughRunner(
             }
             idleTicks = 0
             sawDialogue = true
+            driveSawDialogue = true
             if (closed) {
                 fail(
                     "dialogue '${dialogue.name}' reopened after the close; last lines: " +
@@ -1554,6 +2058,31 @@ class PlaythroughRunner(
             }
 
             override fun anyPathMoves(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): Boolean = walkPaths(npc, quest, maxPaths, restore)
+
+            override fun walkForced(
+                npc: String,
+                quest: org.rsmod.content.quests.framework.QuestDef,
+                maxPaths: Int,
+                restore: () -> Unit,
+            ): ForcedWalk {
+                val sections = LinkedHashSet<Pair<org.rsmod.content.quests.framework.QuestDialogue, String>>()
+                org.rsmod.content.quests.framework.QuestTalk.forced = quest.name
+                org.rsmod.content.quests.framework.QuestDialogue.recorder = { d, title -> sections += d to title }
+                try {
+                    val moved = walkPaths(npc, quest, maxPaths, restore)
+                    return ForcedWalk(sections.toList(), moved)
+                } finally {
+                    org.rsmod.content.quests.framework.QuestTalk.forced = null
+                    org.rsmod.content.quests.framework.QuestDialogue.recorder = null
+                }
+            }
+
+            private fun walkPaths(
                 npc: String,
                 quest: org.rsmod.content.quests.framework.QuestDef,
                 maxPaths: Int,
@@ -1850,11 +2379,14 @@ class PlaythroughRunner(
             if (base.id != type.id) {
                 log("step $stepIndex", "'$name' is shown by the world-spawned base ${base.internalName} at $coords")
             }
-            scope.allocZoneCollision(coords)
+            prepareZone(coords)
             return scope.spawnNpc(coords, base).also { worldSpawned[key] = it }
         }
-        val coords = at ?: STAGING.translateX(2)
-        scope.allocZoneCollision(coords)
+        // Strict mode: a quest-spawned npc appears where the step says, or beside the player
+        // (not back at the staging tile, which the player would have to walk to).
+        val coords = at ?: if (strict) player.coords.translateX(1) else STAGING.translateX(2)
+        if (strict) log("step $stepIndex WARN", "npc '$name' is quest-spawned (not a world spawn); staged at $coords")
+        prepareZone(coords)
         return scope.spawnNpc(coords, type)
     }
 
@@ -1924,11 +2456,26 @@ class PlaythroughRunner(
         if (real != null && real.isZoneAllocated(from.x, from.z, from.level) && !walkable(real, from)) {
             fail("from $from (to reach $target) is not a walkable tile in the real map")
         }
-        scope.allocZoneCollision(from)
         closeIdleModal()
+        if (strict) {
+            strictWalk(StrictGoal(from, exact = true, desc = "$from (to reach $target)"))
+        } else {
+            scope.allocZoneCollision(from)
+            with(scope) { player.teleport(from) }
+            scope.advance()
+        }
+        if (player.coords != from) fail("could not stand at $from to reach $target")
+    }
+
+    /** A step's `from` tile: walked to in strict mode, else stood on directly. */
+    private fun moveTo(from: CoordGrid) {
+        if (strict) {
+            closeIdleModal()
+            strictWalk(StrictGoal(from, exact = true))
+            return
+        }
         with(scope) { player.teleport(from) }
         scope.advance()
-        if (player.coords != from) fail("could not stand at $from to reach $target")
     }
 
     /**
@@ -1991,9 +2538,20 @@ class PlaythroughRunner(
         if (nearest != null) {
             fail("loc '$name' not within $radius of $near; the nearest real one is at ${nearest.coords}")
         }
+        // Not in the cache map anywhere near: in the live game nothing is there unless a script
+        // spawns it, which the test world would already hold (Monk's Friend's stone circle ladder
+        // and Rag and Bone Man's removed pot-boiler both "worked" here as stand-ins while Ryan saw
+        // nothing). Known offenders are in [STAND_IN_BASELINE], which only shrinks.
+        if ("${quest.name}\t$name" !in standInBaseline) {
+            fail(
+                "loc '$name' is not in the real map within $WIDE_RADIUS of $near and no script placed " +
+                    "it: the client shows nothing there. Spawn it in the quest script, use the real " +
+                    "loc, or placeLoc() it if the quest itself adds it"
+            )
+        }
         log(
             "step $stepIndex WARN",
-            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there",
+            "loc '$name' not in the real map within $WIDE_RADIUS of $near; placing it there (baseline)",
         )
         return scope.placeMapLoc(near, locType(id))
     }
@@ -2080,6 +2638,19 @@ class PlaythroughRunner(
         side: Side? = null,
         npcTarget: Boolean = false,
     ) {
+        if (strict) {
+            val sideOk: ((Int, Int) -> Boolean)? =
+                when (side) {
+                    null -> null
+                    Side.West -> { x, _ -> x < target.x }
+                    Side.East -> { x, _ -> x >= target.x + width }
+                    Side.South -> { _, z -> z < target.z }
+                    Side.North -> { _, z -> z >= target.z + length }
+                }
+            val what = if (npcTarget) "npc at $target" else "${width}x$length target at $target"
+            strictWalk(StrictGoal(target, width, length, shape, angle, blockAccess, side = sideOk, desc = what))
+            return
+        }
         val ring =
             (1..2).asSequence().flatMap { gap ->
                 sequence {
@@ -2338,12 +2909,17 @@ class PlaythroughRunner(
         val line = "PLAYTHROUGH ${quest.name} $where: $text"
         println(line)
         PlaythroughMode.lines += line
+        if (strict && ("WARN" in where || text.startsWith("WARN"))) PlaythroughMode.strictWarns += line
     }
 
     private fun fail(what: String): Nothing {
         val step = currentStep
         val at = if (step != null) "step $stepIndex ${step.desc}" else "setup"
         val recent = if (closes.isEmpty()) "" else "; last closes: ${closes.takeLast(LINES_SHOWN)}"
+        if (strict) {
+            if (PlaythroughMode.strictFailStep == null) PlaythroughMode.strictFailStep = at
+            recordStrict()
+        }
         throw PlaythroughFailure("PLAYTHROUGH ${quest.name} $at: $what$recent")
     }
 
@@ -2360,13 +2936,32 @@ class PlaythroughRunner(
         const val WIDE_RADIUS = 96
         val AUTO_RELOG: Boolean = System.getenv("PLAYTHROUGH_AUTO_RELOG") != "0"
         const val AUTO_RELOG_BASELINE = "content/quests/src/integration/resources/auto-relog-baseline.txt"
-        val autoRelogBaseline: Set<String> by lazy {
+        val autoRelogBaseline: Set<String> by lazy { baseline(AUTO_RELOG_BASELINE) }
+        val MID_RELOG: Boolean = System.getenv("PLAYTHROUGH_MID_RELOG") != "0"
+        const val MID_RELOG_BASELINE = "content/quests/src/integration/resources/mid-relog-baseline.txt"
+        val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
+        /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
+        const val MID_RELOG_RADIUS = 32
+
+        /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */
+        fun baseline(path: String): Set<String> {
             val root =
                 generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
                     .firstOrNull { java.io.File(it, "content/quests").isDirectory }
-            java.io.File(root ?: java.io.File("."), AUTO_RELOG_BASELINE)
+            return java.io.File(root ?: java.io.File("."), path)
                 .takeIf { it.isFile }?.readLines()
-                ?.map { it.substringBefore('#').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?.map { it.substringBefore('#').substringBefore('\t').trim() }?.filter { it.isNotEmpty() }?.toSet()
+                ?: emptySet()
+        }
+        /** `quest name<TAB>loc` pairs a playthrough may still stand in (see [locFor]); only shrinks. */
+        const val STAND_IN_BASELINE = "content/quests/src/integration/resources/loc-standin-baseline.txt"
+        val standInBaseline: Set<String> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            java.io.File(root ?: java.io.File("."), STAND_IN_BASELINE)
+                .takeIf { it.isFile }?.readLines()
+                ?.map { it.substringBefore('#').trimEnd() }?.filter { it.isNotBlank() }?.toSet()
                 ?: emptySet()
         }
         /** A walked conversation longer than this is a loop. */
@@ -2394,6 +2989,9 @@ class PlaythroughRunner(
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
         const val PICKUP_DURATION = 500
+        /** Strict mode: tiles around the start / a spawn whose zones get the real map. */
+        const val STRICT_START_RADIUS = 8
+        const val STRICT_ZONE_RADIUS = 8
         const val MAX_STAT_LEVEL = 99
     }
 }

@@ -119,8 +119,7 @@ constructor(
             if (random.of(gemChance) == 0) {
                 rollGemTable()
             } else if (statRandom(stats.mining, low, high, invisibleLvls)) {
-                mineOre(rock, type, ore)
-                return
+                if (mineOre(rock, type, ore)) return
             }
             actionDelay = mapClock + rollTicks(pickaxeType)
         }
@@ -147,19 +146,22 @@ constructor(
         rock: BoundLocInfo,
         type: UnpackedLocType,
         ore: UnpackedObjType,
-    ) {
+    ): Boolean {
         val xp = type.rockXp * xpMods.get(player, stats.mining)
         spam("You manage to mine some ${ore.oreName()}.")
         statAdvance(stats.mining, xp)
         invAddGathered(ore)
         rollCompanionOre(ore)
         rollMinerals(rock, ore)
+        // Resources never deplete (feature toggle, default on): the rock stays, keep mining.
+        if (player.isFeatureOn(Feature.ResourcesNeverDeplete)) return false
 
         // Mining Guild: respawns halved (Wiki; runite 12 -> 6 minutes).
         val respawn = if (MiningGuild.contains(rock.coords)) maxOf(1, type.rockRespawnTime / 2) else type.rockRespawnTime
         locRepo.change(rock, type.rockEmpty, respawn)
         resetAnim()
         queueResume(rock, type, respawn)
+        return true
     }
 
     /** Doric companion perk ([CompanionPerks]): a % chance of one extra ore (no xp). */

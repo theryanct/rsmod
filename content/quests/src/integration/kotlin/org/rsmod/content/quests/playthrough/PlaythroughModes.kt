@@ -38,6 +38,35 @@ object PlaythroughMode {
     /** The step log lines of the last run (println isn't shown for passing tests). */
     val lines: ArrayList<String> = ArrayList()
 
+    /**
+     * Strict mode (README "Strict mode"): no teleports (the player walks to every step with the
+     * engine's route finder, through real doors and transports), and a gameplay-problems line
+     * (REACH_REFUSED, NOTHING, NOOP, UNHANDLED, SCRIPT_ERROR) or a dialogue ending without its
+     * step's expected state fails the step. Report-only: [StrictQuestReportTest].
+     */
+    var strict: Boolean = false
+
+    /** Strict mode: game ticks the last run spent walking. */
+    var strictTicks: Int = 0
+
+    /** Strict mode: transports (ladders, stairs...) the last run used. */
+    var strictTransports: Int = 0
+
+    /** Strict mode: the failing step of the last run ("step 3 Talk-to cook"), if it failed. */
+    var strictFailStep: String? = null
+
+    /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
+    val strictWarns: ArrayList<String> = ArrayList()
+
+    /** Strict mode: which script set the last run's test world had ("all N live scripts" / FALLBACK). */
+    var strictScope: String = "-"
+
+    /** Strict mode: set once the test world was built (a later failure isn't a scope failure). */
+    var strictScopeBuilt: Boolean = false
+
+    /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
+    val strictTeleportsUsed: ArrayList<String> = ArrayList()
+
     fun reset() {
         interrupt = false
         lenientOptions = false
@@ -45,6 +74,14 @@ object PlaythroughMode {
         capture = null
         finalItems = null
         lines.clear()
+        strict = false
+        strictTicks = 0
+        strictTransports = 0
+        strictFailStep = null
+        strictWarns.clear()
+        strictTeleportsUsed.clear()
+        strictScope = "-"
+        strictScopeBuilt = false
     }
 }
 

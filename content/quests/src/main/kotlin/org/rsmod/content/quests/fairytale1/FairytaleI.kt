@@ -95,6 +95,8 @@ constructor(
     }
 
     /** Each player's Tanglefoot, by player uid. */
+    // transient: the Tanglefoot (temp npc); progress is the Perm quest state, and entering the
+    // grove at SECATEURS spawns one for the (new) uid.
     private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
@@ -129,7 +131,7 @@ constructor(
             register(npcTypes, FtNpcs.nuff, FAIRYTALE_I, wants = { wantsNuff() }) { talkNuff(it) }
             register(npcTypes, FtNpcs.zandar, FAIRYTALE_I, wants = { state == LIST }) { talkZandar(it) }
             onOpNpcU(FtNpcs.zandar, FtObjs.symptoms) { questTalk(it.npc, FtNpcs.zandar) }
-            register(npcTypes, FtNpcs.malignius, FAIRYTALE_I, wants = { state >= ZANDAR }) {
+            register(npcTypes, FtNpcs.malignius, FAIRYTALE_I, wants = { state in ZANDAR until COMPLETE }) {
                 talkMalignius(it)
             }
             onOpNpcU(FtNpcs.malignius, FtObjs.skull) { questTalk(it.npc, FtNpcs.malignius) }

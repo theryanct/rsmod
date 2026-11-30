@@ -1,15 +1,20 @@
 package org.rsmod.content.other.pets
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.player.features.FollowerRegistry
+import org.rsmod.api.player.features.FollowerVarps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -94,6 +99,171 @@ class PetFollowersTest {
                 "The puppy was not picked up."
             }
         }
+
+    /**
+     * Ryan's find (can't Pick-up his cat): every follower form in pet_forms.tsv (base pets and
+     * their metamorph/ore forms, kittens, grown/overgrown/lazy/wily cats and hellcats, dogs and
+     * puppies, the toy cat) is let out with its Drop/Release and picked back up with its npc's
+     * cache Pick-up op (op 1 on the cats, op 3 or 4 on most pets), returning that form's item.
+     */
+    @Test
+    fun GameTestState.`every follower form picks up and returns its item`() =
+        runGameTest(Pets::class) {
+            val start = CoordGrid(0, 50, 50, 21, 18)
+            allocZoneCollision(start)
+            val problems = mutableListOf<String>()
+            var checked = 0
+            for (form in PetForms.forms) {
+                val item = cacheTypes.objs.getValue(PetFormObjs.byName.getValue(form.item).id)
+                val npcType = cacheTypes.npcs.getValue(PetFormNpcs.byName.getValue(form.npc).id)
+                val label = "${form.item} (${item.id}) -> ${form.npc} (${npcType.id})"
+                val pickUp = npcType.op.indexOfFirst { it.equals("Pick-up", ignoreCase = true) } + 1
+                if (pickUp == 0) {
+                    problems += "$label: npc has no Pick-up op ${npcType.op.toList()}"
+                    continue
+                }
+                player.teleport(start)
+                player.clearInv()
+                player.inv[0] = InvObj(item)
+                val before = nearbyNpcs(start).toSet()
+                val letOut = PetForms.letOutOp(item.iop)
+                player.withProtectedAccess {
+                    when (letOut) {
+                        1 -> opHeld1(0)
+                        2 -> opHeld2(0)
+                        3 -> opHeld3(0)
+                        4 -> opHeld4(0)
+                        else -> opHeld5(0)
+                    }
+                }
+                advance(ticks = 2)
+                val follower = nearbyNpcs(start).firstOrNull { it !in before && it.id == npcType.id && it.isSlotAssigned }
+                if (follower == null) {
+                    problems += "$label: no follower after op$letOut (${messages()})"
+                    resetFollower()
+                    continue
+                }
+                player.clearInv()
+                client.clear()
+                when (pickUp) {
+                    1 -> player.opNpc1(follower)
+                    2 -> player.opNpc2(follower)
+                    3 -> player.opNpc3(follower)
+                    4 -> player.opNpc4(follower)
+                    else -> player.opNpc5(follower)
+                }
+                advance(ticks = 4)
+                checked++
+                val back = player.inv.count { it?.id == item.id }
+                val others = player.inv.filterNotNull().filter { it.id != item.id }.map { it.id }
+                if (back != 1 || others.isNotEmpty() || follower.isSlotAssigned) {
+                    problems +=
+                        "$label: Pick-up op$pickUp gave $back of the item, others $others, " +
+                            "follower still out ${follower.isSlotAssigned} at ${follower.coords} " +
+                            "(player ${player.coords}; ${messages()})"
+                    resetFollower()
+                }
+            }
+            println("PET PICKUP: ${PetForms.forms.size} forms, $checked picked up, ${problems.size} problems")
+            problems.forEach { println("PET PICKUP PROBLEM: $it") }
+            assertTrue(checked >= MIN_FOLLOWER_NPCS) { "Only $checked forms checked." }
+            assertTrue(problems.isEmpty()) { "Follower forms that don't pick up:" + problems.joinToString("\n", prefix = "\n") }
+        }
+
+    /** A kitten that grew up out in the world is a cat whose Pick-up (op 1) returns the cat item. */
+    @Test
+    fun GameTestState.`a kitten that grew into a cat picks up as the cat`() =
+        runGameTest(Pets::class) {
+            val kitten = cacheTypes.objs.getValue(BROWN_KITTEN_OBJ)
+            player.setVarp(KittenVarps.state, KittenCare.pack(KittenCare.GROWN - 1, 0, 0, 0))
+            dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
+            advance(ticks = KittenCare.TICK * KittenCare.GROWTH_FIRES + 5)
+            val cat = nearbyNpcs(player.coords).single { it.id == BROWN_CAT_NPC && it.isSlotAssigned }
+            // The client only gives its own follower's ops priority (left-click Pick-up on cats).
+            val varp = FollowerVarps.follower_npc
+            println("PET FOLLOWER VARP ${varp.id} transmit ${varp.transmit}: ${player.vars[varp]} cat slot ${cat.slotId}")
+            assertEquals(cat.slotId, player.vars[varp])
+            player.clearInv()
+            client.clear()
+            player.opNpc1(cat)
+            advance(ticks = 4)
+            assertEquals(FollowerRegistry.NO_FOLLOWER, player.vars[varp])
+            val item = PetFormObjs.byName.getValue("growncatobject_brown")
+            assertTrue(player.inv.count { it?.id == item.id } == 1) {
+                "Grown cat not picked up: inv ${player.inv.filterNotNull().map { it.id }}, cat out " +
+                    "${cat.isSlotAssigned} at ${cat.coords}, player ${player.coords} (${messages()})"
+            }
+            assertTrue(!cat.isSlotAssigned) { "Grown cat still out after Pick-up" }
+        }
+
+    /** The same after a relog: the saved cat comes back at login and picks up. */
+    @Test
+    fun GameTestState.`a cat restored at login picks up`() =
+        runGameTest(Pets::class) {
+            val catItem = cacheTypes.objs.getValue(PetFormObjs.byName.getValue("growncatobject_brown").id)
+            dropAndExpectFollower(catItem, BROWN_CAT_NPC)
+            relog()
+            advance(ticks = 3)
+            val cat = nearbyNpcs(player.coords).single { it.id == BROWN_CAT_NPC && it.isSlotAssigned }
+            // follower_npc is a client slot pointer: never saved, set again by the restore.
+            assertTrue(!VarpSaveRules.isSaved(FollowerVarps.follower_npc)) { "follower_npc would be saved" }
+            assertEquals(cat.slotId, player.vars[FollowerVarps.follower_npc])
+            player.clearInv()
+            client.clear()
+            player.opNpc1(cat)
+            advance(ticks = 4)
+            assertTrue(player.inv.count { it?.id == catItem.id } == 1) {
+                "Restored cat not picked up: inv ${player.inv.filterNotNull().map { it.id }}, cat out " +
+                    "${cat.isSlotAssigned} at ${cat.coords}, player ${player.coords} (${messages()})"
+            }
+        }
+
+    /**
+     * Live-like pick-ups: right after walking (the cat trails, often diagonal) and while the player
+     * is still walking (the cat keeps moving onto the tile the player leaves).
+     */
+    @Test
+    fun GameTestState.`a trailing cat picks up after and during a walk`() =
+        runGameTest(Pets::class) {
+            for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
+            val catItem = cacheTypes.objs.getValue(PetFormObjs.byName.getValue("growncatobject_brown").id)
+            val results = mutableListOf<String>()
+            for ((label, whileWalking) in listOf("after a diagonal walk" to false, "while walking" to true)) {
+                val cat = dropAndExpectFollower(catItem, BROWN_CAT_NPC)
+                player.teleport(FOLLOW_START)
+                advance(ticks = 3)
+                player.moveGameClick(FOLLOW_START.translate(4, 4))
+                advance(ticks = if (whileWalking) 2 else 8)
+                println("PET PICKUP walk $label: cat ${cat.coords} player ${player.coords}")
+                player.clearInv()
+                client.clear()
+                player.opNpc1(cat)
+                var picked = false
+                for (tick in 0 until 10) {
+                    advance()
+                    if (player.inv.count { it?.id == catItem.id } == 1) {
+                        picked = true
+                        break
+                    }
+                }
+                if (!picked || cat.isSlotAssigned) {
+                    results +=
+                        "$label: not picked up (cat out ${cat.isSlotAssigned} at ${cat.coords}, player " +
+                            "${player.coords}; ${messages()})"
+                    resetFollower()
+                }
+            }
+            assertTrue(results.isEmpty()) { results.joinToString("\n") }
+        }
+
+    private fun GameTestScope.messages(): List<String> =
+        client.filterIsInstance<MessageGame>().map { it.message }
+
+    /** Logout handlers put the follower away, so the next form can be let out. */
+    private fun GameTestScope.resetFollower() {
+        eventBus.publish(SessionStateEvent.Logout(player))
+        advance(ticks = 1)
+    }
 
     @Test
     fun GameTestState.`a kitten out for its last growth cycle grows into a cat`() =

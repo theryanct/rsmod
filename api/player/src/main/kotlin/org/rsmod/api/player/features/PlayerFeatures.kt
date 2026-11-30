@@ -72,6 +72,26 @@ public enum class Feature(
         defaultOn = true,
         slot = 11,
         declaredCategory = FeatureCategory.Loot,
+    ),
+
+    /**
+     * Gathered nodes (trees, rocks, ...) skip their deplete/stump/despawn step, so the player can
+     * keep gathering the same node. XP and resource rolls are unchanged.
+     */
+    ResourcesNeverDeplete(
+        "nodeplete",
+        "Resources never deplete",
+        defaultOn = true,
+        slot = 12,
+        declaredCategory = FeatureCategory.Skilling,
+    ),
+    /** OSRS aggression: monsters the Wiki marks aggressive attack players up to 2x their level. */
+    MonsterAggression(
+        "aggression",
+        "Monster aggression",
+        defaultOn = true,
+        slot = 13,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

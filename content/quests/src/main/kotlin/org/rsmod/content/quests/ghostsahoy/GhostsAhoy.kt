@@ -66,7 +66,7 @@ constructor(
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(GaNpcs.necrovarus, GaObjs.petition) { talkNecrovarus(it.npc) }
         with(QuestTalk) {
-            register(npcTypes, GaNpcs.crone, GHOSTS_AHOY, wants = { questStarted() }) {
+            register(npcTypes, GaNpcs.crone, GHOSTS_AHOY, wants = { gaState() >= DISCIPLE }) {
                 talkCrone(it)
             }
             for (handIn in listOf(GaObjs.ghostspeak, GaObjs.cup_tea_milky)) {
@@ -87,8 +87,6 @@ constructor(
         onOpHeldU(GaObjs.milk, GaObjs.cup_tea) { addMilk(GaObjs.cup_tea, GaObjs.cup_tea_milky) }
         onOpHeldU(GaObjs.milk, GaObjs.bowl_tea) { addMilk(GaObjs.bowl_tea, GaObjs.bowl_tea_milky) }
     }
-
-    private fun ProtectedAccess.questStarted(): Boolean = player.questState(GHOSTS_AHOY) > 0
 
     /* Velorina */
 

@@ -165,7 +165,8 @@ constructor(
 private data class ExternalNpcConfig(
     val npc: String?,
     val id: Int?,
-    val examine: String,
+    // Optional: anim-only blocks (tools/quest-check/npc_anim_skeletons.py --fix) carry no examine.
+    val examine: String?,
     val attackType: String?,
     val respawnRate: Int?,
     val bonusXp: Double?,

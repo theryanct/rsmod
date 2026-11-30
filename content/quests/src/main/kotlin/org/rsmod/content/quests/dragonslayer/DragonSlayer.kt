@@ -32,7 +32,6 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
@@ -109,8 +108,7 @@ constructor(
         }
         onNpcOpLabel(npcTypes, Ds1Npcs.wormbrain, "Talk-to") { talkWormbrain(it) }
         // Wormbrain is locked in a Port Sarim cell: OSRS talks to him through the bars (no tile
-        // reaches him by walking; NpcReachSweepTest).
-        onNpcApLabel(npcTypes, Ds1Npcs.wormbrain, "Talk-to") { talkWormbrain(it) }
+        // reaches him by walking; npc_barriers.tsv, NpcReachSweepTest).
         onNpcOpLabel(npcTypes, Ds1Npcs.klarense, "Talk-to") { talkKlarense(it) }
         with(QuestTalk) {
             register(npcTypes, Ds1Npcs.ned, DRAGON_SLAYER, wants = { wantsNed() }) { talkNed(it) }

@@ -99,8 +99,14 @@ constructor(
     }
 
     /** Per player (uid): the Jossik / dagannoth / mother spawned for them in the cave. */
+    // transient: the cave's injured Jossik (temp npc); the cave ladder spawns him per the Perm
+    // quest state for the (new) uid.
     private val jossiks = HashMap<Int, Npc>()
+    // transient: the dagannoth (temp npc); the kill is the Perm quest state, and the ladder or
+    // Jossik's chat spawns one for the (new) uid.
     private val babies = HashMap<Int, Npc>()
+    // transient: the dagannoth mother (temp npc); the ladder or Jossik's chat spawns one for the
+    // (new) uid at BABY_DEAD.
     private val mothers = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

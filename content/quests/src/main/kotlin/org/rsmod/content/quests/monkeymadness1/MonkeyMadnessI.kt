@@ -124,6 +124,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
 
     /** Each player's Jungle Demon, by player uid. */
+    // transient: the Jungle Demon (temp npc); the kill is the Perm DEMON_DEAD flag, and wearing the
+    // sigil again spawns one for the (new) uid.
     private val demons = HashMap<Int, Npc>()
 
     private val speakers: Map<String, NpcType> by lazy {

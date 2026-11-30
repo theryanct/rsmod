@@ -3,9 +3,12 @@ package org.rsmod.content.quests.monksfriend
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -20,8 +23,11 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -38,6 +44,7 @@ class MonksFriend
 constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
+    private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonksFriend::class.java, "monks_friend") }
@@ -54,6 +61,19 @@ constructor(
         onNpcOpLabel(npcTypes, MonksNpcs.cedric, "Talk-to") { talkCedric(it) }
         onOpNpcU(MonksNpcs.cedric, MonksObjs.jug_water) { talkCedric(it.npc) }
         onOpNpcU(MonksNpcs.omad, MonksObjs.blanket) { talkOmad(it.npc) }
+        onPlayerLogin { placeHideoutLadder() }
+    }
+
+    /**
+     * Ryan: the ladder down to the thieves' hideout was missing. The cache map has no loc at the
+     * stone circle's centre (OSRS adds it by script: "When inside the ring, a ladder will
+     * appear"), only its pair below (ladder_from_cellar at 2561,9622). This server keeps it there
+     * for good; the generic ladder fallback climbs it down to the hideout and the pair back up.
+     */
+    private fun placeHideoutLadder() {
+        if (locRepo.findExact(HIDEOUT_LADDER, MonksLocs.hideout_ladder) != null) return
+        val ladder = MonksLocs.hideout_ladder
+        locRepo.add(HIDEOUT_LADDER, ladder, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
     }
 
     private val ProtectedAccess.state: Int
@@ -158,6 +178,9 @@ constructor(
         const val CART_FIXED = 70
         const val COMPLETE = 80
 
+        /** The stone circle west of the monastery (Wiki map 2561,3221), above the hideout's ladder. */
+        val HIDEOUT_LADDER: CoordGrid = CoordGrid(2561, 3222, 0)
+
         private const val LAW_RUNES = 8
         private const val WOODCUTTING_XP = 2000.0
 
@@ -202,6 +225,11 @@ internal object MonksObjs : ObjReferences() {
     val logs = find("logs")
     val plank = find("woodplank")
     val law_rune = find("lawrune")
+}
+
+internal object MonksLocs : LocReferences() {
+    /** "Ladder" (Climb-down), the cache's partner of the hideout's ladder_from_cellar. */
+    val hideout_ladder = find("ladder_cellar")
 }
 
 internal object MonksVarps : VarpReferences() {

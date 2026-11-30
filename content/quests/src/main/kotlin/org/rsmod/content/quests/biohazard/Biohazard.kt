@@ -79,6 +79,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(Biohazard::class.java, "biohazard") }
 
     /** Per player: bird feed thrown at the watchtower this visit. */
+    // transient: 'bird feed thrown' for the pigeon release; lost on a relog, the player is given
+    // new feed and throws it again.
     private val fed = HashSet<Int>()
 
     override fun ScriptContext.startup() {

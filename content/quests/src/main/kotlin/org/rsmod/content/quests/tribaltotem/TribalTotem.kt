@@ -61,6 +61,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(TribalTotem::class.java, "tribal_totem") }
 
     /** Players who have spotted the stairs' trap this login, by uid. */
+    // transient: the stairs' trap disarmed; lost on a relog, investigating the stairs again disarms
+    // it.
     private val disarmed = HashSet<Int>()
 
     override fun ScriptContext.startup() {
@@ -248,7 +250,11 @@ constructor(
 
         /** Cromperty's teleport crates (depot 2650,3271 / mansion 2638,3320) and the stairs. */
         private val DEPOT_CRATE = CoordGrid(2650, 3270, 0)
-        private val MANSION_CRATE = CoordGrid(2638, 3319, 0)
+        /*
+         * Inside the crate's room, north of the crate (2638,3320). 2638,3319 was south of the
+         * mansion's south wall, outdoors: the player had to find a way in to the combination door.
+         */
+        private val MANSION_CRATE = CoordGrid(2638, 3321, 0)
         private val STAIRS_TOP = CoordGrid(2632, 3322, 1)
         private val STAIRS_FALL = CoordGrid(2631, 3320, 0)
 

@@ -30,6 +30,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye playthrough`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 requirements()
                 toIncantation()
                 toPortal()
@@ -46,6 +47,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye needs 10 runecraft`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 9)
                 completeOtherQuest(ENTER_THE_ABYSS)
                 talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
@@ -59,6 +61,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye needs enter the abyss`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 10)
                 talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
                 expectState(0)
@@ -71,6 +74,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye starts at 10 runecraft`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 requirements()
                 talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = START)
                 expectState(TempleOfTheEye.AMULET)
@@ -87,6 +91,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye close at the tea hand-in`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 requirements()
                 toTea()
                 useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW), closeAt = CloseAt.Box)
@@ -107,6 +112,7 @@ class TempleOfTheEyePlaythroughTest {
     fun GameTestState.`temple of the eye close at the incantation hand-in`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 requirements()
                 toIncantation()
                 useOnNpc(

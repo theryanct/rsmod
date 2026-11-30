@@ -1,0 +1,212 @@
+package org.rsmod.content.quests.playthrough
+
+import java.io.File
+import java.lang.reflect.Method
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assumptions
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.testing.GameTestState
+
+/**
+ * REPORT-ONLY strict run (README "Strict mode"): every `*PlaythroughTest` class's main
+ * playthrough (its enabled test whose playthrough ends complete with the most steps) is played
+ * with [PlaythroughMode.strict] on. Never fails the build: per quest it records pass/fail, the
+ * first failing step and why (with a failure class), ticks walked and transports used, and writes
+ * `build/reports/strict-quest-report.md` + `.tsv` (rewritten after every quest).
+ *
+ * Off unless `STRICT_QUESTS=1` (env) or `-Pstrict=true` (system property `strict`). Env:
+ * `STRICT_FILTER=Cook,Demon` (class-name substrings), `STRICT_SHARDS=n` + `STRICT_SHARD=i`
+ * (0-based; every n-th class from i, report files suffixed `-shard<i>`).
+ */
+@Isolated
+@Execution(ExecutionMode.SAME_THREAD)
+class StrictQuestReportTest {
+    private class Row(
+        val quest: String,
+        val test: String,
+        val result: String,
+        val step: String,
+        val kind: String,
+        val reason: String,
+        val ticks: Int,
+        val transports: Int,
+        val warns: Int,
+        val ms: Long,
+        val teleports: List<String> = emptyList(),
+        val scope: String = "-",
+    )
+
+    @Test
+    fun GameTestState.`strict quest report`() {
+        val enabled = System.getenv("STRICT_QUESTS") == "1" || System.getProperty("strict") == "true"
+        Assumptions.assumeTrue(enabled, "strict report off (STRICT_QUESTS=1 or -Pstrict=true)")
+        val shards = System.getenv("STRICT_SHARDS")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+        val shard = System.getenv("STRICT_SHARD")?.toIntOrNull()?.coerceIn(0, shards - 1) ?: 0
+        val filter = System.getenv("STRICT_FILTER")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val classes =
+            playthroughTestClasses()
+                .filter { cls -> filter == null || filter.any { cls.simpleName!!.contains(it, ignoreCase = true) } }
+                .filterIndexed { i, _ -> i % shards == shard }
+        val suffix = if (shards > 1) "-shard$shard" else ""
+        val hooked = StrictProblems.install()
+        // The one-pass probe of every live script (also covers the custom-scope wrappers).
+        PlaythroughMode.strict = true
+        runCatching { StrictScripts.probe(this) }
+        PlaythroughMode.reset()
+        val rows = ArrayList<Row>()
+        val started = System.nanoTime()
+        try {
+            for (cls in classes) {
+                rows += runCatching { runOne(cls) }.getOrElse { e ->
+                    Row(cls.simpleName!!, "-", "ERROR", "-", "RUNNER", oneLine(e.toString()), 0, 0, 0, 0)
+                }
+                runCatching { write(rows, suffix, hooked, classes.size, System.nanoTime() - started) }
+            }
+        } finally {
+            PlaythroughMode.reset()
+            StrictProblems.uninstall()
+            runCatching { write(rows, suffix, hooked, classes.size, System.nanoTime() - started) }
+        }
+        val failed = rows.count { it.result != "PASS" }
+        println("STRICT-QUESTS ${rows.size} quests, ${rows.size - failed} pass, $failed fail (report only)")
+    }
+
+    private fun GameTestState.runOne(cls: KClass<*>): Row {
+        val name = cls.simpleName!!.removeSuffix("PlaythroughTest")
+        val main = mainTest(cls) ?: return Row(name, "-", "SKIP", "-", "NO_TEST", "no enabled playthrough test", 0, 0, 0, 0)
+        val started = System.nanoTime()
+        PlaythroughMode.reset()
+        PlaythroughMode.strict = true
+        try {
+            invokePlaythroughTest(main)
+            val ms = (System.nanoTime() - started) / 1_000_000
+            return Row(
+                name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
+                PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
+                PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
+            )
+        } catch (e: Throwable) {
+            val ms = (System.nanoTime() - started) / 1_000_000
+            val message = oneLine(e.message ?: e.toString())
+            val step = PlaythroughMode.strictFailStep ?: "-"
+            val reason = message.substringAfter("$step: ", message)
+            return Row(
+                name, main.name, "FAIL", step, kind(message, e), reason, PlaythroughMode.strictTicks,
+                PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
+                PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
+            )
+        } finally {
+            PlaythroughMode.reset()
+        }
+    }
+
+    /** The enabled test whose (captured) playthrough ends complete with the most steps. */
+    private fun GameTestState.mainTest(cls: KClass<*>): Method? {
+        val tests = enabledPlaythroughTests(cls)
+        if (tests.isEmpty()) return null
+        return tests.maxByOrNull { test ->
+            val captured = runCatching { capturePlaythroughs(test) }.getOrDefault(emptyList())
+            val complete = captured.any { p -> p.steps.lastOrNull { it.isExpect() } is PlaythroughStep.ExpectComplete }
+            val steps = captured.sumOf { it.steps.size }
+            (if (complete) 1_000_000 else 0) + steps
+        }
+    }
+
+    private fun PlaythroughStep.isExpect(): Boolean =
+        this is PlaythroughStep.ExpectComplete || this is PlaythroughStep.ExpectState
+
+    private fun kind(message: String, e: Throwable): String {
+        TAG.find(message)?.let { return it.groupValues[1] }
+        return when {
+            e !is PlaythroughFailure -> "CRASH"
+            "not world-spawned" in message -> "NPC_SPAWN"
+            "can't reach that" in message -> "REACH_REFUSED"
+            "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
+            "dialogue never opened" in message -> "NO_DIALOGUE"
+            "option" in message -> "OPTIONS"
+            else -> "OTHER"
+        }
+    }
+
+    private fun write(rows: List<Row>, suffix: String, hooked: Boolean, total: Int, nanos: Long) {
+        val dir = File("build/reports").apply { mkdirs() }
+        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\n")
+        for (r in rows) {
+            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms).joinToString("\t") { it.toString().replace('\t', ' ') })
+            tsv.append('\n')
+        }
+        File(dir, "strict-quest-report$suffix.tsv").writeText(tsv.toString())
+
+        val pass = rows.count { it.result == "PASS" }
+        val fail = rows.count { it.result == "FAIL" || it.result == "ERROR" }
+        val md = StringBuilder()
+        md.append("# Strict quest report$suffix\n\n")
+        md.append("Report only (never fails the build). Strict mode: no teleports (walked with the engine's route finder, ")
+        md.append("real doors / ladders / stairs), world-spawned npcs only, and any REACH_REFUSED / NOTHING / NOOP / ")
+        md.append("UNHANDLED / SCRIPT_ERROR line or a dialogue ending without its expected state fails the step.\n\n")
+        md.append("- quests: ${rows.size} of $total run, **$pass pass**, **$fail fail**, ${rows.count { it.result == "SKIP" }} skipped\n")
+        md.append("- runtime: ${nanos / 1_000_000_000}s; ticks walked: ${rows.sumOf { it.ticks }}; transports used: ${rows.sumOf { it.transports }}\n")
+        md.append("- gameplay-problems hook: ${if (hooked) "listening (logback appender)" else "NOT installed (no logback binding)"}\n\n")
+        md.append("## Failure classes\n\n| class | quests |\n|---|---|\n")
+        rows.filter { it.result == "FAIL" || it.result == "ERROR" }.groupingBy { it.kind }.eachCount()
+            .entries.sortedByDescending { it.value }
+            .forEach { (k, n) -> md.append("| $k | $n |\n") }
+        md.append("\n## Quests\n\n| quest | result | first failing step | class | reason | ticks | transports | ms |\n|---|---|---|---|---|---|---|---|\n")
+        for (r in rows) {
+            val reason = r.reason.take(REASON_CHARS).replace("|", "\\|")
+            md.append("| ${r.quest} | ${r.result} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
+        }
+        md.append("\n## Strict test-world probe (every live script, one pass)\n\n")
+        md.append("- all-modules child module: ${StrictScripts.moduleError ?: "ok"}\n")
+        md.append("- scripts left out: ${StrictScripts.probeFailures.size} (static exclusions: ${StrictScripts.EXCLUDED.size} scripts, ${StrictScripts.EXCLUDED_MODULES.size} modules)\n")
+        for ((name, why) in StrictScripts.probeFailures) md.append("  - `$name`: ${why.replace("|", "\\|")}\n")
+        md.append("\n## Test-world script sets\n\n")
+        rows.groupingBy { if (it.scope.startsWith("FALLBACK")) "FALLBACK" else it.scope }.eachCount()
+            .forEach { (k, n) -> md.append("- $k: $n quest(s)\n") }
+        rows.filter { it.scope.startsWith("FALLBACK") }.take(10)
+            .forEach { md.append("  - ${it.quest}: ${it.scope.take(REASON_CHARS).replace("|", "\\|")}\n") }
+        md.append("\n## Declared quest-only-area teleports (teleport-allowed)\n\n")
+        val used = rows.flatMap { r -> r.teleports.map { "| ${r.quest} | ${it.replace("|", "\\|")} |" } }
+        if (used.isEmpty()) md.append("none\n") else md.append("| quest | teleport (from -> to: reason) |\n|---|---|\n").append(used.joinToString("\n")).append('\n')
+        File(dir, "strict-quest-report$suffix.md").writeText(md.toString())
+    }
+
+    private fun oneLine(text: String): String = text.replace('\n', ' ').replace('\r', ' ').take(MAX_CHARS)
+
+    private companion object {
+        val TAG = Regex("""\[([A-Z_]+)\]""")
+        const val REASON_CHARS = 300
+        const val MAX_CHARS = 2000
+        const val PACKAGE = "org.rsmod.content.quests.playthrough"
+
+        /** Every `*PlaythroughTest` class in this package, by name. */
+        fun playthroughTestClasses(): List<KClass<*>> {
+            val path = PACKAGE.replace('.', '/')
+            val loader = Thread.currentThread().contextClassLoader ?: StrictQuestReportTest::class.java.classLoader
+            val names = sortedSetOf<String>()
+            for (url in loader.getResources(path).toList()) {
+                when (url.protocol) {
+                    "file" ->
+                        File(url.toURI()).listFiles()?.forEach { f ->
+                            if (f.isFile && f.name.endsWith("PlaythroughTest.class")) names += f.name.removeSuffix(".class")
+                        }
+                    "jar" -> {
+                        val jar = (url.openConnection() as java.net.JarURLConnection).jarFile
+                        for (entry in jar.entries()) {
+                            val n = entry.name.removePrefix("$path/")
+                            if (entry.name.startsWith("$path/") && '/' !in n && n.endsWith("PlaythroughTest.class")) {
+                                names += n.removeSuffix(".class")
+                            }
+                        }
+                    }
+                }
+            }
+            return names
+                .filter { '$' !in it }
+                .mapNotNull { runCatching { Class.forName("$PACKAGE.$it", false, loader).kotlin }.getOrNull() }
+        }
+    }
+}

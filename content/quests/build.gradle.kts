@@ -31,6 +31,9 @@ dependencies {
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
     integrationImplementation(projects.content.generic.genericLocs)
+    // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
+    integrationImplementation(projects.content.generic.genericShops)
+    integrationImplementation(projects.content.skills.construction)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
@@ -48,4 +51,16 @@ dependencies {
     integrationImplementation(projects.api.type.typeSymbols)
     integrationImplementation(projects.engine.module)
     integrationImplementation(projects.server.shared)
+    // Strict playthrough mode: the gameplay-problems listener is a logback appender.
+    integrationImplementation(libs.logback.classic)
+    // Strict mode's planner uses the charter ships (TransportGraph).
+    integrationImplementation(projects.content.travel.charter)
+    // Strict mode loads every live PluginScript (StrictScripts: the server's ClassGraph scan;
+    // server:shared already puts every content/api plugin module on this classpath).
+    integrationImplementation(libs.classgraph)
+}
+
+// Strict quest report (StrictQuestReportTest): `-Pstrict=true` turns it on (or env STRICT_QUESTS=1).
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("strict").orNull?.let { systemProperty("strict", it) }
 }

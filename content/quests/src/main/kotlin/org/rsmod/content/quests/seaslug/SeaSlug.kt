@@ -20,7 +20,6 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
@@ -96,9 +95,7 @@ constructor(
         onNpcOpLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
         onNpcOpLabel(npcTypes, SsNpcs.sea_slug, "Take") { takeSlug() }
         // Kent (on the island) and the platform's sea slug have no walkable neighbour in our map
-        // collision, but are in sight from 2 tiles: talk/take from there (NpcReachSweepTest).
-        onNpcApLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
-        onNpcApLabel(npcTypes, SsNpcs.sea_slug, "Take") { takeSlug() }
+        // collision, but are in sight from 2 tiles: their ops run from there (npc_barriers.tsv).
 
         onLocOpLabel(locTypes, SsLocs.ladder, "Climb-up") { climbUp() }
         onLocOpLabel(locTypes, SsLocs.ladder_top, "Climb-down") {

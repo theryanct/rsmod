@@ -3,6 +3,7 @@ package org.rsmod.content.quests.ragandboneman
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -12,7 +13,6 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -28,8 +28,10 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -41,12 +43,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 1 the Odd Old Man (Silvarea, east of Varrock) wants eight bones: goblin, bear, big frog, ram,
  *   unicorn, monkey, giant rat and giant bat (each a guaranteed drop while needed). Fortunato, the
  *   Draynor wine merchant, sells jugs of vinegar; vinegar into an empty pot, the bone into the pot,
- *   and the pot on the Odd Old Man's pot-boiler (with logs and a tinderbox) polishes it.
+ *   and a potted bone used on any fire or range polishes every potted bone held, one by one (Wiki,
+ *   since the 18 November 2026 update removed the Odd Old Man's pot-boiler: the map now holds a
+ *   plain fire there, so binding the old `rag_multi_potboiler` left the bones uncleanable).
  * - Polished bones are handed in as you go (server varp `rb_progress`, one bit per bone); the last
  *   one -> 4: 1 QP, 500 Cooking and 500 Prayer XP.
  *
- * Simplified: the pot-boiler boils every potted bone in one go (one log per batch) instead of
- * showing the pot and fire stages of the `rag_multi_potboiler` multiloc.
  */
 class RagAndBoneManI
 @Inject
@@ -54,6 +56,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
+    private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RagAndBoneManI::class.java, "rag_and_bone_man_1") }
@@ -75,7 +78,7 @@ constructor(
         onOpHeldU(RbObjs.vinegar, RbObjs.pot_empty) { fillPot() }
         for (bone in BONES) {
             onOpHeldU(bone.raw, RbObjs.pot_vinegar) { potBone(bone) }
-            for (boiler in RbLocs.boilers) onOpLocU(boiler, bone.potted) { boil() }
+            onPottedBoneOnHeat(locTypes, bone.potted) { boil() }
         }
     }
 
@@ -174,7 +177,7 @@ constructor(
         runQuestSection(npc, dialogue, "Need more vinegar", hooks)
     }
 
-    /* Pots, vinegar and the pot-boiler */
+    /* Pots, vinegar and boiling */
 
     private fun ProtectedAccess.fillPot() {
         invDel(inv, RbObjs.vinegar)
@@ -190,12 +193,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.boil() {
-        if (!carries(RbObjs.logs) || !carries(RbObjs.tinderbox)) {
-            mes("You need some logs and a tinderbox to light the pot-boiler.") // Authored (not Wiki).
-            return
-        }
-        invDel(inv, RbObjs.logs)
-        mes("You light the logs under the pot-boiler.") // Authored (not Wiki).
         for (bone in BONES) {
             while (carries(bone.potted)) {
                 delay(BOIL_TICKS)
@@ -279,17 +276,27 @@ internal object RbNpcs : NpcReferences() {
     val fortunato = find("rag_wine_merchant")
 }
 
-internal object RbLocs : LocReferences() {
-    /** The pot-boiler multiloc by the Odd Old Man and its stage children. */
-    val boilers =
-        listOf(
-            find("rag_multi_potboiler"),
-            find("rag_potboiler_nopot"),
-            find("rag_potboiler_nologs"),
-            find("rag_potboiler_with_pot"),
-            find("rag_potboiler_onfire"),
-            find("rag_potboiler_with_pot_boiled"),
-        )
+/** Loc names a potted bone can be boiled on (Wiki: "a fire or a range"; Cooking's heat sources). */
+private val HEAT_NAMES = setOf("fire", "range", "cooking range", "stove", "clay oven")
+
+/**
+ * Binds [potted] used on every fire and range (by name, or any loc with a "Cook" op). A pair some
+ * other script already claims is left to it.
+ */
+internal fun ScriptContext.onPottedBoneOnHeat(
+    locTypes: LocTypeList,
+    potted: ObjType,
+    action: suspend ProtectedAccess.() -> Unit,
+) {
+    for (type in locTypes.values) {
+        val heat =
+            type.name.trim().lowercase() in HEAT_NAMES ||
+                type.op.any { it?.trim().equals("Cook", ignoreCase = true) }
+        if (!heat) continue
+        val key = EventBus.composeLongKey(type.id, potted.id)
+        if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
+        onOpLocU(type, potted) { action() }
+    }
 }
 
 internal object RbObjs : ObjReferences() {

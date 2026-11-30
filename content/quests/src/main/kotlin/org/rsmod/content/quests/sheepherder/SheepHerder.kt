@@ -46,7 +46,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   `sheepherder_sheep_a..d`: 1 penned (the enclosure multinpc then shows it), 2 poisoned (its
  *   bones taken), 3 burned in the incinerator. 3 complete with all four burned: 4 QP, 3,100 coins.
  *
- * Simplified: one prod sends a sheep straight over the gate (OSRS herds it step by step).
+ * Simplified on purpose (RYAN DECISION 2026-11-29, keep it): one prod sends a sheep straight over
+ * the gate. OSRS herds it step by step; Ryan does not want that, so do not "fix" it toward OSRS.
  */
 class SheepHerder
 @Inject
@@ -166,7 +167,7 @@ constructor(
 
     /* The sheep */
 
-    private fun inPen(coords: CoordGrid): Boolean = coords.x < PEN_EDGE_X && coords.z in PEN_Z
+    private fun inPen(coords: CoordGrid): Boolean = coords.x in PEN_X && coords.z in PEN_Z
 
     private suspend fun ProtectedAccess.prod(npc: Npc, index: Int) {
         when {
@@ -230,9 +231,14 @@ constructor(
         private const val SUIT_PRICE = 100
         private const val REWARD_COINS = 3100
         private const val HIDE_TICKS = 300
-        /** The enclosure west of its gate (2594,3361-3362): the sheep pens at 2596-2598,3359-3362. */
-        private const val PEN_EDGE_X = 2600
-        private val PEN_Z = 3355..3366
+        /**
+         * The fenced enclosure (cache `fencing`: west edge x 2595 with the gate at 2594,3361-3362,
+         * south z 3351, north z 3364, east x 2609; the incinerator hut is inside). The enclosure
+         * multinpcs stand at 2596-2598,3359-3362. It was `x < 2600, z 3355..3366`, which also
+         * counted the field west of the gate and north of the fence.
+         */
+        private val PEN_X = 2595..2609
+        private val PEN_Z = 3351..3364
 
         val SHEEP_HERDER =
             QuestDef(

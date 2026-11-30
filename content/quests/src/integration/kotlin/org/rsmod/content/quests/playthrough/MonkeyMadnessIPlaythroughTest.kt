@@ -276,6 +276,9 @@ class MonkeyMadnessIPlaythroughTest {
         talk("mm_elder_guard_1", at = ELDER_GUARD)
         talk("mm_kruk_multi", at = KRUK)
         expectNear(THRONE_ROOM, radius = 3)
+        // A server restart after Kruk's escort: still in the throne room, the audience goes on.
+        relogHere()
+        expectNear(THRONE_ROOM, radius = 3)
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
         // The zoo's monkey minder; a caged monkey jumps into the backpack.
         talk("mm_monkey_minder", at = MONKEY_MINDER)
@@ -293,6 +296,8 @@ class MonkeyMadnessIPlaythroughTest {
     /** Quick guide "The final battle". */
     private fun PlaythroughBuilder.finalBattle() {
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
+        // A relog between the fight's start and the kill (the demon stays): the kill still counts.
+        relogHere(restart = false)
         npcKilled("mm_demon", at = PLANTATION)
         expectState(STATE_SIGIL)
         talk("grandtree_narnode_2ops", at = NARNODE)

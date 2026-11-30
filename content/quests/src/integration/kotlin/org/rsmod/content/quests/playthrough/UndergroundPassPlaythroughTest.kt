@@ -186,6 +186,12 @@ class UndergroundPassPlaythroughTest {
             npcKilled("upass_paladin${index + 1}", at = at)
             pickUp("paladinbadge${index + 1}", near = at, radius = 2)
             expectCarrying("paladinbadge${index + 1}")
+            // A server restart halfway through the paladins: the badges taken so far are kept.
+            if (index == 1) {
+                relogHere()
+                expectCarrying("paladinbadge1")
+                expectCarrying("paladinbadge2")
+            }
         }
         // The doors stay shut until all four are in the well.
         locOp("cavetempledoor2l", "Open", near = IBAN_DOORS, radius = 1)
@@ -253,10 +259,16 @@ class UndergroundPassPlaythroughTest {
     /** Quick guide "Iban's cavern" 8-12 and "Kalrag & the Soulless": the doll's four parts. */
     private fun PlaythroughBuilder.dollParts() {
         // Iban's shadow: the three demons' amulets in the chest north of Doomion.
-        for ((demon, at) in DEMONS) {
+        for ((index, entry) in DEMONS.withIndex()) {
+            val (demon, at) = entry
             npcKilled(demon, at = at)
             pickUp("${demon}_amulet", near = at, radius = 2)
             expectCarrying("${demon}_amulet")
+            // A server restart between the demons: the first amulet is still carried.
+            if (index == 0) {
+                relogHere()
+                expectCarrying("${demon}_amulet")
+            }
         }
         locOp("upassshutchest1", "Open", near = SHADOW_CHEST, radius = 0, expectDialogue = true)
         for ((demon, _) in DEMONS) expectNotCarrying("${demon}_amulet")

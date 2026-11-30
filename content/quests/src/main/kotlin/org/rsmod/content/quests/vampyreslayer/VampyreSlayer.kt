@@ -67,6 +67,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(VampyreSlayer::class.java, "vampyre_slayer") }
 
     /** The Count each player woke, so the coffin can't spawn a crowd. */
+    // transient: Count Draynor (temp npc); progress is the Perm quest state (2), and opening the
+    // coffin again wakes him for the (new) uid.
     private val awake = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

@@ -27,6 +27,7 @@ class RumDealPlaythroughTest {
     fun GameTestState.`rum deal start`() =
         runPlaythrough(
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
+                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 // Requirements: Zogre Flesh Eaters, Priest in Peril, 42 Slayer.
                 completeOtherQuest(ZOGRE)
                 completeOtherQuest(PRIEST_IN_PERIL)
@@ -48,6 +49,7 @@ class RumDealPlaythroughTest {
     fun GameTestState.`rum deal playthrough`() =
         runPlaythrough(
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
+                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 setLevel("farming", 40)
                 setLevel("fishing", 50)
                 setLevel("prayer", 47)
@@ -122,6 +124,7 @@ class RumDealPlaythroughTest {
     fun GameTestState.`rum deal evil spirit`() =
         runPlaythrough(
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
+                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 // Seeded: the lever pulled (controls possessed) and the wrench blessed.
                 forceState(8)
                 setVarbit("deal_multi_hopper", 1)
@@ -144,6 +147,7 @@ class RumDealPlaythroughTest {
     fun GameTestState.`rum deal after the evil spirit`() =
         runPlaythrough(
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
+                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 // Seeded: the evil spirit banished; the holy wrench and the water bucket kept.
                 forceState(9)
                 give("deal_wrench_blessed")

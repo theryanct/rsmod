@@ -12,7 +12,7 @@ import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_
 
 /**
  * Rag and Bone Man II, one step per OSRS Wiki Quick guide step: the Odd Old Man's wish list, the
- * 27 bones cleaned in vinegar on his pot-boiler, and the hand-ins (a partial one, then the rest).
+ * 27 bones cleaned in vinegar on a fire, and the hand-ins (a partial one, then the rest).
  *
  * The bones are given raw (each is a random 1 in 4 drop from its monster while still wanted; the
  * roll isn't under test). The first six go through the real pot-and-boil route; the other 21 are
@@ -112,25 +112,25 @@ class RagAndBoneManIIPlaythroughTest {
         expectState(RagAndBoneManII.STARTED)
     }
 
-    /** Six raw bones into pots of vinegar, then one fire on the pot-boiler cleans them all. */
+    /** Six raw bones into pots of vinegar, then one use on a fire cleans them one by one (Wiki). */
     private fun PlaythroughBuilder.boilFirstBatch() {
-        give("logs")
-        give("tinderbox")
         for (bone in FIRST_BATCH) {
             give("rag_pot_vinegar")
             give("rag_${bone}_bone")
             useOnHeld("rag_${bone}_bone", "rag_pot_vinegar")
             expectCarrying("rag_pot_${bone}_bone")
         }
-        useOnLoc("rag_pot_${FIRST_BATCH.first()}_bone", "rag_multi_potboiler", near = BOILER)
+        useOnLoc("rag_pot_${FIRST_BATCH.first()}_bone", "fire", near = FIRE, radius = 0)
         for (bone in FIRST_BATCH) expectCarrying("rag_polished_${bone}_bone")
-        expectNotCarrying("logs")
     }
 
     private companion object {
-        /** World spawn (`rag_odd_old_man`, 3360,3504) and his pot-boiler north of him. */
+        /**
+         * World spawn (`rag_odd_old_man`, 3360,3504) and the fire north of him, where his pot-boiler
+         * stood until the 18 November 2026 update.
+         */
         val OLD_MAN = coords("0_52_54_32_48")
-        val BOILER = coords("0_52_54_32_49")
+        val FIRE = coords("0_52_54_32_49")
 
         val FIRST_BATCH = listOf("wolf", "bat", "rat", "snake", "zombie", "rabbit")
         val REST =

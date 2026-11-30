@@ -11,10 +11,10 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -77,6 +77,8 @@ constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     /** Each player's challenged warlord (player uid -> its personal combat warlord). */
+    // transient: the challenged warlord (a temp npc); the progress is the Perm quest state, the
+    // fight flag is reset on login and logout, and talking to him again sends a new one.
     private val warlords = HashMap<Int, Npc>()
 
     private val dialogue by lazy {
@@ -125,15 +127,17 @@ constructor(
         for ((index, tracker) in TgvNpcs.trackers.withIndex()) {
             onNpcOpLabel(npcTypes, tracker, "Talk-to") { talkTracker(it, index) }
             // Tracker gnome 2 is jailed: OSRS talks to him through the cell bars (blockwalk, not
-            // blockrange), so no tile reaches him by walking. An ap trigger (range + line of
-            // sight) does it; "I can't reach that!" otherwise (Ryan, live b95).
-            onApNpc1(tracker) { if (isWithinApRange(it.npc, THROUGH_BARS_RANGE)) talkTracker(it.npc, index) }
+            // blockrange), so no tile reaches him by walking; npc_barriers.tsv runs his ops from
+            // 2 tiles with line of sight ("I can't reach that!" otherwise, Ryan, live b95).
         }
         onNpcOpLabel(npcTypes, TgvNpcs.warlord_chat, "Talk-to") { talkWarlord(it) }
         onEvent<NpcKilledEvent> { warlordKilled(this) }
         onPlayerSoftTimer(TgvTimers.warlord_watch) { watchWarlord(player) }
         // The varbit hides the Talk-to warlord: never let it outlive the fight (it is saved).
         onPlayerLogin { endWarlordFight(player, despawn = true) }
+        // A relog gets a new uid: despawn his warlord while this one still finds it, so the
+        // challenge can simply be made again (no orphaned warlord the new login can't claim).
+        onPlayerLogout { endWarlordFight(player, despawn = true) }
 
         onLocOpLabel(locTypes, TgvLocs.ballista, "Fire") { fireBallista() }
         onLocOpLabel(locTypes, TgvLocs.crumbled_wall, "Climb-over") { climbWall(it) }
@@ -515,8 +519,6 @@ constructor(
         const val COMPLETE = 9
 
         private const val LOGS_NEEDED = 6
-        /** Talking through the jail bars: across the bar tile, checked with line of sight. */
-        private const val THROUGH_BARS_RANGE = 2
         private const val REWARD_XP = 11450.0
         private const val CHEST_TICKS = 200
         private const val ORBS_DROP_TICKS = 200

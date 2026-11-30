@@ -26,7 +26,23 @@ class Playthrough(
     val scripts: List<KClass<out PluginScript>>,
     val steps: List<PlaythroughStep>,
     val loginRelocations: List<LoginRelocation> = emptyList(),
+    /**
+     * Strict mode ([PlaythroughMode.strict]) only: where the player is placed before the first step
+     * (a real tile near the quest start, e.g. the nearest bank). Null: next to the first step's
+     * target (logged).
+     */
+    val strictStart: CoordGrid? = null,
+    /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
+    val strictTeleports: List<StrictTeleportArea> = emptyList(),
 )
+
+/**
+ * A quest-only area (an instance, a cutscene map) strict mode may not walk into or out of: a walk
+ * that starts or ends inside the box and finds no route teleports instead, logged with [reason].
+ */
+class StrictTeleportArea(val x: IntRange, val z: IntRange, val level: Int?, val reason: String) {
+    fun covers(c: CoordGrid): Boolean = (level == null || c.level == level) && c.x in x && c.z in z
+}
 
 /**
  * A login relocation the quest does on purpose (declared with
@@ -45,7 +61,10 @@ fun playthrough(
 ): Playthrough {
     require(scripts.isNotEmpty()) { "${quest.name}: pass the quest's PluginScript class(es)." }
     val builder = PlaythroughBuilder().apply(block)
-    return Playthrough(quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList())
+    return Playthrough(
+        quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
+        builder.strictTeleports.toList(),
+    )
 }
 
 /** Parses the `level_mx_mz_lx_lz` coords format used by the `npcs.toml` spawn files. */
@@ -285,11 +304,12 @@ sealed class PlaythroughStep {
 
     /**
      * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
-     * stands, such as a spade dig.
+     * stands, such as a spade dig. Strict mode walks there, unless [teleport]: OSRS itself moves
+     * the player there (a quest teleport or cutscene the runner can't trigger).
      */
-    class StandAt(val coords: CoordGrid) : PlaythroughStep() {
+    class StandAt(val coords: CoordGrid, val teleport: Boolean = false) : PlaythroughStep() {
         override val desc: String
-            get() = "stand at $coords"
+            get() = if (teleport) "teleport to $coords" else "stand at $coords"
     }
 
     /** Sets [varbit] to [value]: progress a skill tracks outside the quest (e.g. catches). */
@@ -425,6 +445,19 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * A logout in the middle of a sequence (during a follower/tail, between a fight's start and
+     * the kill, inside a cutscene or instance): the player is dropped even if busy (a disconnect
+     * doesn't wait), saved, and logged back in on a NEW slot, so per-player script state keyed by
+     * the old `uid` / `Player` is gone, as it is live. [restart]: also a server restart: the
+     * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
+     * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
+     */
+    class RelogHere(val restart: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = if (restart) "relog here (server restart)" else "relog here"
+    }
+
+    /**
      * [op] on an npc the quest itself spawned (e.g. a trolley), the closest of type [npc]; the
      * player first stands at its tile + ([dx], [dz]) (which side matters for a push).
      */
@@ -508,9 +541,11 @@ sealed class PlaythroughStep {
             get() = "expect not carrying $obj"
     }
 
-    class ExpectNear(val coords: CoordGrid, val radius: Int) : PlaythroughStep() {
+    /** [walkable]: the player's tile must also be walkable in the real map's collision. */
+    class ExpectNear(val coords: CoordGrid, val radius: Int, val walkable: Boolean = false) :
+        PlaythroughStep() {
         override val desc: String
-            get() = "expect within $radius of $coords"
+            get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
     }
 
     /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
@@ -531,6 +566,20 @@ sealed class PlaythroughStep {
 class PlaythroughBuilder {
     internal val steps = mutableListOf<PlaythroughStep>()
     internal val loginRelocations = mutableListOf<LoginRelocation>()
+
+    /** Strict mode: the start tile (see [Playthrough.strictStart]). */
+    var strictStart: CoordGrid? = null
+
+    internal val strictTeleports = mutableListOf<StrictTeleportArea>()
+
+    /**
+     * Strict mode: the box [x] x [z] (on [level], any if null) is a quest-only area (an instance, a
+     * cutscene map) the quest itself teleports into or out of. A walk that starts or ends in it and
+     * finds no route teleports, logged with [reason] and listed in the strict report.
+     */
+    fun strictTeleportArea(x: IntRange, z: IntRange, reason: String, level: Int? = null) {
+        strictTeleports += StrictTeleportArea(x, z, level, reason)
+    }
 
     /**
      * Declares (for the whole playthrough, not a step) that logging in inside the box [x] x [z]
@@ -720,9 +769,12 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Interrupt(npc, "Talk-to", at, options, closeAfter, scripted)
     }
 
-    /** Moves the player to [coords] (travel is not under test), e.g. a dig spot. */
-    fun standAt(coords: CoordGrid) {
-        steps += PlaythroughStep.StandAt(coords)
+    /**
+     * Moves the player to [coords] (travel is not under test), e.g. a dig spot. Strict mode walks
+     * there; [teleport] marks a move OSRS itself makes by teleport (strict mode teleports too).
+     */
+    fun standAt(coords: CoordGrid, teleport: Boolean = false) {
+        steps += PlaythroughStep.StandAt(coords, teleport)
     }
 
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
@@ -824,6 +876,14 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Relog
     }
 
+    /**
+     * A mid-sequence logout ([PlaythroughStep.RelogHere]): new slot, busy or not; [restart] also
+     * despawns the quest's temp npcs. The steps after it must resume as a player would.
+     */
+    fun relogHere(restart: Boolean = true) {
+        steps += PlaythroughStep.RelogHere(restart)
+    }
+
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
     fun npcOpFrom(
         npc: String,
@@ -889,9 +949,12 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ExpectHeard(text, heard = false)
     }
 
-    /** Asserts the player stands within [radius] tiles of [coords] (a teleport landed). */
-    fun expectNear(coords: CoordGrid, radius: Int = 3) {
-        steps += PlaythroughStep.ExpectNear(coords, radius)
+    /**
+     * Asserts the player stands within [radius] tiles of [coords] (a teleport landed); with
+     * [walkable], on a tile the real map lets them walk on (not inside a wall or loc).
+     */
+    fun expectNear(coords: CoordGrid, radius: Int = 3, walkable: Boolean = false) {
+        steps += PlaythroughStep.ExpectNear(coords, radius, walkable)
     }
 
     private companion object {
@@ -899,6 +962,23 @@ class PlaythroughBuilder {
         const val DEFAULT_ATTEMPTS = 30
     }
 }
+
+/**
+ * Whether strict mode lets this step move the player without walking: steps that change no
+ * position (state, vars, levels, items), a forced state, server setup, a relog, and a [standAt]
+ * marked `teleport = true` (OSRS teleports the player there). Every other step that needs the
+ * player somewhere walks there with the real route finder.
+ */
+val PlaythroughStep.teleportAllowed: Boolean
+    get() =
+        when (this) {
+            is PlaythroughStep.StandAt -> teleport
+            is PlaythroughStep.ForceState,
+            is PlaythroughStep.Server,
+            is PlaythroughStep.Relog,
+            is PlaythroughStep.WalkTalk -> true
+            else -> false
+        }
 
 /** Which side of a loc the runner stands on before using it (a wall crossed one way only). */
 enum class Side {
@@ -936,4 +1016,17 @@ interface PlaythroughProbe {
      * when one of them moved [quest]'s state off the state [restore] set.
      */
     fun anyPathMoves(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): Boolean
+
+    /**
+     * [anyPathMoves] with [npc]'s Talk-to forced into [quest]'s QuestTalk conversation (whatever
+     * its wants say): the transcript sections it opened on those paths, and whether one moved
+     * [quest]'s state.
+     */
+    fun walkForced(npc: String, quest: QuestDef, maxPaths: Int, restore: () -> Unit): ForcedWalk
 }
+
+/** What [PlaythroughProbe.walkForced] saw: (dialogue, section title) pairs, in order. */
+class ForcedWalk(
+    val sections: List<Pair<org.rsmod.content.quests.framework.QuestDialogue, String>>,
+    val moved: Boolean,
+)

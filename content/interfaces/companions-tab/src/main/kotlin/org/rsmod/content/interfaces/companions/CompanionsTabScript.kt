@@ -182,6 +182,8 @@ constructor(
             c.journal_scrollbar.packed,
             c.journal_textlayer.packed,
         )
+        // Scroll height from the line count (the window-size call alone never makes it scroll).
+        ClientScripts.questJournalLines(player, minOf(lines.size, c.journal_lines.size))
     }
 
     /** The original chat-channel panel, on its Grouping tab (as its tab_3 button does). */

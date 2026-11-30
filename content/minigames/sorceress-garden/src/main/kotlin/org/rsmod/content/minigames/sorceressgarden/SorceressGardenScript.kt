@@ -133,6 +133,7 @@ constructor(
         val patrols = ArrayList<Patrol>()
     }
 
+    // transient: the garden visit; logout ends it (endVisit) and login resumes it (resumeVisit).
     private val visits = WeakHashMap<Player, Visit>()
 
     override fun ScriptContext.startup() {

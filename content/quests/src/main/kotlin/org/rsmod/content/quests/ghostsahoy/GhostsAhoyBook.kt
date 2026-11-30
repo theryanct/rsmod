@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -56,9 +57,16 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
 ) : PluginScript() {
+    // transient: the chest's giant lobster (temp npc), despawned on logout; the kill is saved in
+    // the killed_lobster varbit, and opening the chest again sends a new lobster.
     private val lobsters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // A relog gets a new uid: only the player's own lobster counts (lobsterKilled), so an
+        // orphan's kill would be wasted. Despawn it on logout; the chest sends a new one.
+        onPlayerLogout {
+            lobsters.remove(player.uid.packed)?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
+        }
         onOpHeld1(GaObjs.toy_boat) { repairBoat() }
         for (tool in listOf(GaObjs.silk, GaObjs.needle, GaObjs.thread, GaObjs.knife)) {
             onOpHeldU(GaObjs.toy_boat, tool) { repairBoat() }

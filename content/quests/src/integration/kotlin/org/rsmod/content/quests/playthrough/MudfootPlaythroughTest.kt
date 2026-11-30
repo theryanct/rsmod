@@ -98,6 +98,6 @@ class MudfootPlaythroughTest {
         val WINDMILL_OUTLAW = coords("0_49_51_38_36")
         val MUDFOOT_WOODS = coords("0_49_50_42_50")
         val WOODS_OUTLAW = coords("0_49_50_44_48")
-        val GRAVEYARD_OUTLAW = coords("0_50_49_43_12")
+        val GRAVEYARD_OUTLAW = coords("0_50_49_43_61") // 3243,3197: Lumbridge graveyard
     }
 }

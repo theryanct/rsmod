@@ -3,16 +3,12 @@ package org.rsmod.content.quests.framework
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onApNpc1
-import org.rsmod.api.script.onApNpc2
-import org.rsmod.api.script.onApNpc3
-import org.rsmod.api.script.onApNpc4
-import org.rsmod.api.script.onApNpc5
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -46,6 +42,24 @@ public object QuestTalk {
     )
 
     private val handlers = HashMap<Int, MutableList<Handler>>()
+
+    /**
+     * The event bus the state below was bound on. This object outlives a game: a new one (each
+     * integration test scope builds its own bus) starts from empty state, or a later scope would
+     * skip binding Talk-to ([bindOnce]) and trip the "two default conversations" check
+     * (CallFollowerTest's companion case). One bus in the live server: never resets there.
+     */
+    private var boundBus: EventBus? = null
+
+    @Synchronized
+    private fun ScriptContext.sameGame() {
+        if (boundBus === eventBus) return
+        boundBus = eventBus
+        handlers.clear()
+        defaults.clear()
+        defaultQuests.clear()
+        forwarded.clear()
+    }
     private val defaults = HashMap<Int, suspend ProtectedAccess.(Npc) -> Unit>()
 
     public fun ScriptContext.register(
@@ -55,6 +69,7 @@ public object QuestTalk {
         wants: ProtectedAccess.() -> Boolean,
         talk: suspend ProtectedAccess.(Npc) -> Unit,
     ) {
+        sameGame()
         bindOnce(npcTypes, npc)
         handlers.getValue(npc.id) += Handler(quest, wants, talk)
         QuestAudit.record(QuestAudit.Kind.Npc, npc, "QuestTalk.register", quest)
@@ -72,6 +87,7 @@ public object QuestTalk {
         wants: (ProtectedAccess.() -> Boolean)? = null,
         talk: suspend ProtectedAccess.(Npc) -> Unit,
     ) {
+        sameGame()
         require((quest == null) == (wants == null)) {
             "QuestTalk: default for npc ${npc.id} needs both quest and wants, or neither"
         }
@@ -100,6 +116,13 @@ public object QuestTalk {
     public fun clearLastDispatch() {
         lastDispatch = null
     }
+
+    /**
+     * Test-only (SharedNpcTalkTest): the quest name whose conversation a Talk-to runs (on an npc
+     * that has one) regardless of its wants, to see what it says at a state it isn't offered.
+     * Null outside that test (set and cleared around one probe).
+     */
+    @Volatile public var forced: String? = null
 
     /** The quest a tagged [default] belongs to, if it named one. */
     public fun defaultQuest(npc: Int): QuestDef? = defaultQuests[npc]
@@ -133,6 +156,7 @@ public object QuestTalk {
      * [vis]'s conversations from it. Safe to call from several quests.
      */
     public fun ScriptContext.forwardBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType) {
+        sameGame()
         if (!forwarded.add(base.id)) return
         bindOnce(npcTypes, vis)
         QuestAudit.record(QuestAudit.Kind.Npc, base, "QuestTalk.forwardBase -> ${vis.internalName}")
@@ -147,36 +171,28 @@ public object QuestTalk {
         }
     }
 
-    private val apBound = HashSet<Int>()
-
     /**
-     * Also runs [npc]'s shared Talk-to from up to [range] tiles with line of sight (an ap trigger),
-     * for an npc talked to over a rail/counter or through bars that no tile reaches by walking
-     * (NpcReachSweepTest). Safe to call from several quests.
+     * Also runs [npc]'s shared Talk-to, and every other op of [npc], from up to [range] tiles with
+     * line of sight, for an npc talked to over a rail/counter or through bars that no tile reaches
+     * by walking (NpcReachSweepTest): flags it in [NpcBarriers] (engine-side, per npc). Safe to
+     * call from several quests.
      */
     public fun ScriptContext.overBarrier(npcTypes: NpcTypeList, npc: NpcType, range: Int = 2) {
+        sameGame()
         bindOnce(npcTypes, npc)
-        if (!apBound.add(npc.id)) return
-        onNpcApLabel(npcTypes, npc, "Talk-to", range) { target -> dispatch(target, npc.id) }
+        NpcBarriers.across(npc, range)
     }
 
     /**
      * [overBarrier] for a world-spawned op-less multinpc [base] whose [vis] child carries Talk-to
-     * (op/ap events key on the spawned base): binds the base's ap at [vis]'s Talk-to slot and runs
-     * [vis]'s conversations from it (PiP's Drezel behind his cell bars, Ryan: REACH_REFUSED).
+     * (op events key on the spawned base): forwards the base's Talk-to to [vis]'s conversations
+     * ([forwardBase]) and flags both across the barrier (PiP's Drezel behind his cell bars, Ryan:
+     * REACH_REFUSED).
      */
     public fun ScriptContext.overBarrierBase(npcTypes: NpcTypeList, base: NpcType, vis: NpcType, range: Int = 2) {
         overBarrier(npcTypes, vis, range)
-        if (!apBound.add(base.id)) return
-        val action: suspend ProtectedAccess.(Npc) -> Unit = { target -> dispatch(target, vis.id) }
-        when (npcTypes[vis].op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) } + 1) {
-            1 -> onApNpc1(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            2 -> onApNpc2(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            3 -> onApNpc3(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            4 -> onApNpc4(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            5 -> onApNpc5(base) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-            else -> error("QuestTalk: npc ${vis.id} has no Talk-to op to forward")
-        }
+        forwardBase(npcTypes, base, vis)
+        NpcBarriers.across(base, range)
     }
 
     private fun ScriptContext.bindOnce(npcTypes: NpcTypeList, npc: NpcType) {
@@ -186,6 +202,15 @@ public object QuestTalk {
     }
 
     private suspend fun ProtectedAccess.dispatch(npc: Npc, id: Int) {
+        val force = forced
+        if (force != null) {
+            val handler = handlers[id].orEmpty().firstOrNull { it.quest.name == force }
+            if (handler != null) {
+                lastDispatch = Dispatch(id, emptyList(), handler.quest.name)
+                handler.talk(this, npc)
+                return
+            }
+        }
         val order = BuiltQuests.all
         val wanted =
             handlers[id].orEmpty().filter { it.wants(this) }.sortedBy { order.indexOf(it.quest) }

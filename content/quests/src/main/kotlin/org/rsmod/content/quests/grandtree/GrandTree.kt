@@ -95,7 +95,11 @@ constructor(
     }
 
     /** Each player's black demon / tunnel King, by player uid. */
+    // transient: Glough's demon (temp npc); progress is the Perm quest state (TRAPDOOR), and
+    // climbing down the trapdoor spawns one for the (new) uid.
     private val demons = HashMap<Int, Npc>()
+    // transient: the tunnel King Narnode (temp npc); at DEMON the trapdoor brings him back, and the
+    // Grand Tree's Narnode has the same chat.
     private val tunnelKings = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
@@ -588,6 +592,8 @@ constructor(
 
     private suspend fun ProtectedAccess.enterTunnel() {
         telejump(TUNNEL_ARRIVAL)
+        // After a relog / restart the tunnel king (temp) is gone: climbing down brings him back.
+        if (state == DEMON) spawnTunnelKing(player)
         if (state != TRAPDOOR) return
         val current = demons[player.uid.packed]
         if (current != null && current.isSlotAssigned) return

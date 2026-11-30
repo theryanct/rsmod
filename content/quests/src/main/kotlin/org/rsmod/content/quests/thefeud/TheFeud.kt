@@ -113,7 +113,11 @@ constructor(
     private val villagerIds by lazy {
         (FeudNpcs.villagers + FeudNpcs.villager_multis).mapTo(HashSet()) { it.id }
     }
+    // transient: the Tough Guy (temp npc); progress is the Perm quest state, and the step's chat
+    // spawns one for the (new) uid.
     private val toughGuys = HashMap<Int, Npc>()
+    // transient: the Menaphite champion (temp npc); progress is the Perm quest state, and the
+    // step's chat spawns one for the (new) uid.
     private val champions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

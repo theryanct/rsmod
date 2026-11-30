@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -120,6 +121,10 @@ constructor(
         onLocOpLabel(locTypes, ElidLocs.genie_door, "Open") { passThroughWall(it) }
         onOpHeldU(ElidObjs.knife, ElidObjs.shoes) { cutShoes() }
         onOpLocU(ElidLocs.plinth, ElidObjs.statuette) { placeStatuette() }
+        // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
+        with(HandIns) {
+            useOnTalk(ElidNpcs.genie, ElidObjs.sole)
+        }
     }
 
     private val ProtectedAccess.stage: Int

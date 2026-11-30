@@ -42,6 +42,33 @@ constructor(
         }
     }
 
+    /**
+     * The equipment tab's "Call follower" (OSRS Wiki "Call follower"): [npc] appears on the open
+     * tile next to [target] it would follow to (the trailing tile, else the nearest open
+     * neighbour), never on [target]'s own tile. False when every neighbour is blocked.
+     */
+    public fun callTo(npc: Npc, target: Player): Boolean {
+        val dest = npc.followTile(target) ?: return false
+        npc.routeDestination.clear()
+        if (npc.coords != dest) npc.teleport(collision, dest)
+        return true
+    }
+
+    /**
+     * Wiki: a call only works when the follower is 5 or more tiles away or an unwalkable tile is
+     * in its way (a fence, a cliff); else "Your follower is already close enough." Another plane
+     * also counts as away.
+     */
+    public fun needsCall(npc: Npc, target: Player): Boolean {
+        if (npc.coords.level != target.coords.level) return true
+        if (npc.coords.chebyshevDistance(target.coords) >= CALL_DISTANCE) return true
+        val dest = npc.followTile(target) ?: return false
+        if (npc.coords == dest) return false
+        val strategy = npc.collisionStrategy ?: CollisionStrategy.Normal
+        val route = routeFactory.create(npc.avatar, dest, strategy)
+        return route.failed || route.alternative
+    }
+
     private fun Npc.inValidDistance(target: Player): Boolean =
         coords.level == target.coords.level && isWithinDistance(target, VALID_DISTANCE)
 
@@ -107,6 +134,9 @@ constructor(
     public companion object {
         /** Followers further than this (Chebyshev) teleport next to their player. */
         public const val VALID_DISTANCE: Int = 10
+
+        /** Wiki "Call follower": followers this many tiles away (Chebyshev) or more can be called. */
+        public const val CALL_DISTANCE: Int = 5
 
         private val NEIGHBOURS =
             listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
