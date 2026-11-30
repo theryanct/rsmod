@@ -152,7 +152,8 @@ sealed class PlaythroughStep {
      * Takes (op3) the ground [obj] nearest [near] within [radius]; if none is in the test world
      * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
      */
-    class PickUp(val obj: String, val near: CoordGrid, val radius: Int) : PlaythroughStep() {
+    /** [from]: the tile to take it from (an obj on a table: one orthogonal side without a wall). */
+    class PickUp(val obj: String, val near: CoordGrid, val radius: Int, val from: CoordGrid? = null) : PlaythroughStep() {
         override val desc: String
             get() = "take $obj near $near"
     }
@@ -514,6 +515,24 @@ sealed class PlaythroughStep {
     class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
 
     /**
+     * A spellbook [spell] (`interface:component`) cast on the ground [obj] nearest [near], from
+     * [from] (Telekinetic Grab from outside a room), as the client's OpObjT sends it.
+     */
+    class CastOnObjFrom(
+        val spell: String,
+        val obj: String,
+        val near: CoordGrid,
+        val from: CoordGrid,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $obj"
+    }
+
+    /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
+    class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
+
+    /**
      * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
      * the playthrough quest's state is put back afterwards.
      */
@@ -680,8 +699,8 @@ class PlaythroughBuilder {
             )
     }
 
-    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
-        steps += PlaythroughStep.PickUp(obj, near, radius)
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null) {
+        steps += PlaythroughStep.PickUp(obj, near, radius, from)
     }
 
     fun locOp(
@@ -965,6 +984,16 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Server(desc, action)
     }
 
+    /** Casts [spell] on the ground [obj] nearest [near], standing at [from]. */
+    fun castOnObjFrom(spell: String, obj: String, near: CoordGrid, from: CoordGrid, expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.CastOnObjFrom(spell, obj, near, from, expectDialogue)
+    }
+
+    /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
+    fun pinRandom(vararg values: Int) {
+        steps += PlaythroughStep.PinRandom(values.toList())
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -1030,6 +1059,8 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.StandAt -> teleport
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
+            is PlaythroughStep.PinRandom,
+            is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,
             is PlaythroughStep.WalkTalk -> true
             else -> false

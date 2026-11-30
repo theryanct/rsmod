@@ -139,11 +139,24 @@ constructor(
         logger.info { "MagicUtility: bound $bound more teleport spells." }
     }
 
+    /**
+     * Line of sight to a ground item, as OSRS judges telegrab: the item's own tile may hold a loc
+     * that blocks projectiles (Dromund's display table, the Wine of Zamorak's altar), so a clear
+     * line to its nearer neighbour tile counts too.
+     */
+    private fun ProtectedAccess.canSeeObj(at: CoordGrid): Boolean {
+        if (lineOfSight(player.coords, at)) return true
+        val near = player.coords.chebyshevDistance(at)
+        return listOf(at.translate(1, 0), at.translate(-1, 0), at.translate(0, 1), at.translate(0, -1))
+            .filter { it.chebyshevDistance(player.coords) < near || it == player.coords }
+            .any { it == player.coords || lineOfSight(player.coords, it) }
+    }
+
     private suspend fun ProtectedAccess.telegrab(obj: Obj) {
         if (vetoed(obj)) return
         if (player.coords.chebyshevDistance(obj.coords) > TELEGRAB_RANGE ||
             player.level != obj.coords.level ||
-            !lineOfSight(player.coords, obj.coords)
+            !canSeeObj(obj.coords)
         ) {
             // Tagged so input.log shows why (Ryan's Varrock mark of grace: OpObjT logged OK, nothing
             // happened; the mark sat on a roof-slate tile no line of sight reaches).

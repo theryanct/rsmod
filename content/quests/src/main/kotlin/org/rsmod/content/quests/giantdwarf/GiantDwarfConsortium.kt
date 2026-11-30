@@ -212,12 +212,14 @@ constructor(private val npcTypes: NpcTypeList, private val random: GameRandom) :
             directorTurnIn(npc, company, errand)
             return
         }
-        val label = rewrites(company, errand ?: offer(company, director = true))
-        runGd(npc, dialogue.section("Talking to a company director").prepared(random, label), directorHooks(company, errand))
+        // One offer drives both the text and "I'll take it." (two draws named one errand and
+        // accepted another).
+        val offer = offer(company, director = true)
+        val label = rewrites(company, errand ?: offer)
+        runGd(npc, dialogue.section("Talking to a company director").prepared(random, label), directorHooks(company, errand, offer))
     }
 
-    private fun ProtectedAccess.directorHooks(company: Int, current: Errand?): SimpleQuestHooks {
-        val offer = offer(company, director = true)
+    private fun ProtectedAccess.directorHooks(company: Int, current: Errand?, offer: Errand): SimpleQuestHooks {
         val score = scoreFor(company)
         val joined = joined(company)
         val vouch = "Yes! Long live the ${GD_COMPANIES[company - 1]}!"
@@ -272,8 +274,8 @@ constructor(private val npcTypes: NpcTypeList, private val random: GameRandom) :
         runGd(npc, nodes, hooks)
         val follow = next ?: return
         val rest = dialogue.branch("Talking to a company director", follow)
-        val label = rewrites(company, offer(company, director = true))
-        runGd(npc, rest.prepared(random, label), directorHooks(company, null))
+        val offer = offer(company, director = true)
+        runGd(npc, rest.prepared(random, rewrites(company, offer)), directorHooks(company, null, offer))
     }
 
     private companion object {

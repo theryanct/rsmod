@@ -1,0 +1,102 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.hauntedmine.HauntedMine
+import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.map.CoordGrid
+
+/**
+ * Haunted Mine, one step per OSRS Wiki Quick guide step (DoD full runner: state 0 to complete).
+ * Loc spots are from the rev 243 map (the mine's levels); the runner stands the player by each.
+ *
+ * Given: the chisel. Treus Dayth's death is published as a kill (combat isn't under test).
+ * The points levers start pinned all down, then 1, 3, 4, 6, 8 are pulled (the quest's TARGET 1 0 1 1 0 1 0 1).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class HauntedMinePlaythroughTest {
+    @Test
+    fun GameTestState.`haunted mine playthrough`() =
+        runPlaythrough(
+            playthrough(HAUNTED_MINE, HauntedMine::class) {
+                // Requirements: Priest in Peril; 15 Agility, 35 Crafting.
+                completeOtherQuest(PRIEST_IN_PERIL)
+                setLevel("agility", 15)
+                setLevel("crafting", 35)
+                // Quick guide 1: the Zealot outside the Abandoned Mine.
+                talk(
+                    "saradominist_zealot",
+                    at = ZEALOT,
+                    options =
+                        listOf(
+                            "I follow the path of Saradomin.",
+                            "I come seeking challenges and quests.",
+                            "Yes.",
+                            "I must be going now.",
+                        ),
+                )
+                expectState(HauntedMine.STARTED)
+                // Quick guide 2: his key, by pickpocket.
+                npcOp("saradominist_zealot", "Pickpocket", at = ZEALOT, expectDialogue = false)
+                expectCarrying("hauntedmine_lift_key")
+                // Quick guide 3: over the mine cart and down the cart tunnel.
+                locOp("hauntedmine_obstacle_cart", "Climb-over", near = OBSTACLE_CART)
+                locOp("hauntedmine_secondary_entrance", "Crawl-down", near = SECONDARY_ENTRANCE)
+                expectState(HauntedMine.INSIDE)
+                // Quick guide 4-5: a glowing fungus into the cart, the points set, Start.
+                locOp("glowing_mushroom", "Pick", near = FUNGUS)
+                expectCarrying("glowing_fungus")
+                // The first Check scrambles each player's levers (pinned here to all down); an empty
+                // cart sent on wrong points just sinks.
+                pinRandom(0, 0, 0, 0, 0, 0, 0, 0)
+                locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
+                for (lever in listOf(1, 3, 4, 6, 8)) {
+                    locOp("hauntedmine_point_lever$lever", "Pull", near = LEVERS, radius = 12)
+                }
+                useOnLoc("glowing_fungus", "hauntedmine_puzzle_cart", near = START_CART)
+                locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
+                locOp("hauntedmine_puzzle_cart", "Search", near = END_CART, options = listOf("Take it."), expectDialogue = true)
+                expectCarrying("glowing_fungus")
+                // Quick guide 6: the zealot's key on the water valve, then down the lift.
+                useOnLoc("hauntedmine_lift_key", "hauntedmine_lift_valve", near = LIFT_VALVE, expectDialogue = true)
+                locOp("lift_side_l", "Go-down", near = LIFT_VALVE, expectDialogue = true)
+                expectState(HauntedMine.LIFT)
+                // Quick guide 7: the crane chamber's innocent-looking key raises Treus Dayth.
+                locOp("hauntedmine_boss_door", "Open", near = BOSS_DOOR)
+                npcOp("hauntedmine_boss_key", "Take", at = BOSS_KEY, expectDialogue = true)
+                expectState(HauntedMine.ENCOUNTERED)
+                npcKilled("hauntedmine_boss_ghost", at = BOSS_KEY)
+                expectState(HauntedMine.KILLED)
+                npcOp("hauntedmine_boss_key", "Take", at = BOSS_KEY, expectDialogue = false)
+                expectCarrying("hauntedmine_reward_key")
+                // Quick guide 8: through the key's doors and the dark stairs (the fungus lights
+                // them) to the crystals; a chiselled shard completes the quest.
+                give("chisel")
+                locOp("hauntedmine_rewarddoor_l", "Open", near = REWARD_DOORS)
+                locOp("hauntedmine_dark_stairs_top", "Walk-down", near = DARK_STAIRS)
+                locOp("largecrystals", "Cut", near = CRYSTALS, expectDialogue = true)
+                expectComplete()
+                expectCarrying("crystalshard_necklace_unstrung")
+            }
+        )
+
+    private companion object {
+        val ZEALOT = coords("0_53_50_52_58")
+        val OBSTACLE_CART = CoordGrid(3445, 3236, 0)
+        val SECONDARY_ENTRANCE = CoordGrid(3440, 3232, 0)
+        val FUNGUS = CoordGrid(2778, 4486, 0)
+        val START_CART = CoordGrid(2778, 4506, 0)
+        val END_CART = CoordGrid(2774, 4537, 0)
+        val LEVERS = CoordGrid(2777, 4525, 0)
+        val POINTS_INFO = CoordGrid(2769, 4522, 0)
+        val LIFT_VALVE = CoordGrid(2808, 4496, 0)
+        val BOSS_DOOR = CoordGrid(2799, 4453, 0)
+        val BOSS_KEY = coords("0_43_69_36_39")
+        val REWARD_DOORS = CoordGrid(2773, 4450, 0)
+        val DARK_STAIRS = CoordGrid(2692, 4436, 0)
+        val CRYSTALS = CoordGrid(2789, 4427, 0)
+    }
+}

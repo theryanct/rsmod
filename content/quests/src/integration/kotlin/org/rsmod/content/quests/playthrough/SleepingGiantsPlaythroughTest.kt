@@ -6,15 +6,17 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants
 import org.rsmod.content.quests.sleepinggiants.SleepingGiants.Companion.SLEEPING_GIANTS
+import org.rsmod.content.quests.sleepinggiants.SgVarBits
 
 /**
- * Sleeping Giants, one step per OSRS Wiki Quick guide step, from Kovac's "Strike" to the preform
- * in hand (the refinement explained). Kovac's spawns are the multinpcs `npcs.toml` places outside
+ * Sleeping Giants, one step per OSRS Wiki Quick guide step, from Kovac's "Strike" to the sword
+ * handed in (DoD full runner: state 0 to complete). Kovac's spawns are the multinpcs `npcs.toml` places outside
  * and inside the foundry; the foundry's locs are searched around Kovac's inside spawn.
  *
- * Not driven: the refinement itself. The lava pool and the waterfall heat or cool until the player
- * stops them (each Heat/Cool op loops to 0 or 1000), and the grindstone wants 343-656, so it needs
- * an op cut short after N ticks, which the runner can't do yet.
+ * Refinement: the lava pool, the waterfall and the tools each loop until a walk click stops them
+ * (locOpFor). The tutorial sword (difficulty 16) wants the heat >= 676 at the trip hammer, 343-656
+ * at the grindstone and 10-323 at the polishing wheel; a hit's heat is checked right after it, so
+ * each hold stops one hit inside the band. Hammer 17 hits, grind 33, polish 34 (see ROUNDS).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SleepingGiantsPlaythroughTest {
@@ -172,6 +174,34 @@ class SleepingGiantsPlaythroughTest {
                 talk("giants_foundry_kovac_multi")
                 expectVarbit("sleeping_giants_tutorial", 22)
                 expectState(20)
+                // Quick guide: refine the preform. Hammer hot (two dunks), grind in the middle
+                // band (three rounds, cooled between), polish cold (three rounds, warmed between).
+                for (round in 1..2) {
+                    hold("giants_foundry_lava_pool", "Dunk-preform", "heat 1000") { temp(it) >= 1000 }
+                    hold("giants_foundry_trip_hammer", "Use", "hammered or cooling past 720", ticks = 100) {
+                        done(it) >= HAMMERED || temp(it) < 720
+                    }
+                }
+                expectVarbit("giants_foundry_preform_completion", 340)
+                for (round in 1..3) {
+                    hold("giants_foundry_waterfall", "Cool-preform", "heat <= 440") { temp(it) <= 440 }
+                    hold("giants_foundry_grindstone", "Use", "ground or heat 628+", ticks = 60) {
+                        done(it) >= GROUND || temp(it) >= 628
+                    }
+                }
+                expectVarbit("giants_foundry_preform_completion", 670)
+                hold("giants_foundry_waterfall", "Cool-preform", "heat <= 300") { temp(it) <= 300 }
+                for (round in 1..3) {
+                    if (round > 1) hold("giants_foundry_lava_pool", "Heat-preform", "heat >= 270") { temp(it) >= 270 }
+                    hold("giants_foundry_polishing_wheel", "Use", "polished or heat < 60", ticks = 60) {
+                        done(it) >= 1000 || temp(it) < 60
+                    }
+                }
+                expectVarbit("giants_foundry_preform_completion", 1000)
+                expectVarbit("sleeping_giants_tutorial", 23)
+                // Quick guide: hand the sword to Kovac.
+                talk("giants_foundry_kovac_multi")
+                expectComplete()
             }
         )
 
@@ -191,7 +221,23 @@ class SleepingGiantsPlaythroughTest {
             }
         )
 
+    /** Holds a looping foundry op until [until] (then a walk click stops it). */
+    private fun PlaythroughBuilder.hold(
+        loc: String,
+        op: String,
+        desc: String,
+        ticks: Int = 80,
+        until: (org.rsmod.game.entity.Player) -> Boolean,
+    ) = locOpFor(loc, op, near = KOVAC_INSIDE, ticks = ticks, radius = FOUNDRY, untilDesc = desc, until = until)
+
+    private fun temp(player: org.rsmod.game.entity.Player): Int = player.vars[SgVarBits.temperature]
+
+    private fun done(player: org.rsmod.game.entity.Player): Int = player.vars[SgVarBits.completion]
+
     private companion object {
+        /** Completion where the hammer's / grindstone's third ends (1000 / 3 sections). */
+        const val HAMMERED = 334
+        const val GROUND = 667
         val KOVAC_OUTSIDE = coords("0_52_49_35_12")
         val KOVAC_INSIDE = coords("0_52_179_43_30")
         /** The foundry's locs all lie within this many tiles of Kovac. */
