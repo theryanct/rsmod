@@ -1354,6 +1354,8 @@ class PlaythroughRunner(
             deps.npcList
                 .filter { it.type.id == id }
                 .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
+                // A world spawn (not live in the test world yet): staged like a Talk-to's npc.
+                ?: runCatching { npcFor(step.npc, null) }.getOrNull()
                 ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
         // The test world has no map collision: allocate the zones the npc may move through.
         walker?.loadAround(npc.coords, NPC_OP_FROM_RADIUS)

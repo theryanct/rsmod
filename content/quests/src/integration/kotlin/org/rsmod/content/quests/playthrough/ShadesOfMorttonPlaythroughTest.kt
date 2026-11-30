@@ -105,6 +105,8 @@ class ShadesOfMorttonPlaythroughTest {
                 )
                 expectCarrying("oliveoil3")
                 expectState(ShadesOfMortton.REPAIRED)
+                // The earlier segments' leftovers banked: the repairs need ~20 free slots.
+                server("bank the leftovers") { p -> p.inv.fillNulls() }
                 // The walls decay while the player is at the temple: every 30 ticks a random
                 // standing piece (MorttonTemple.decayWalls) loses 2 of its 10 stages. Pinned to 0,
                 // each decay hits the lowest-index standing piece and the repairs run from the

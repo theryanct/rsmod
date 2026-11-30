@@ -195,7 +195,7 @@ class ColdWarPlaythroughTest {
                 expectNotCarrying("peng_report_1")
                 expectNotCarrying("peng_report_2")
                 expectNotCarrying("peng_report_3")
-                npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
+                // Still in the suit from the base (one run: no re-suit here).
                 expectVarbit("peng_transmog", 1)
                 // The course's obstacles fail at random: the first lap's flag is seeded.
                 setVarbit("peng_pong_chat", 1)
@@ -228,7 +228,7 @@ class ColdWarPlaythroughTest {
                 expectNotCarrying("peng_bongos")
                 expectNotCarrying("peng_cowbell")
                 expectVarbit("peng_multi_kgp", 2)
-                npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
+                // Still in the suit from the performance.
                 expectVarbit("peng_transmog", 1)
                 locOp("peng_base_booth_front", "Use", near = BOOTH_AGENT, radius = 12)
                 expectState(ColdWar.real(ColdWar.CAUGHT))

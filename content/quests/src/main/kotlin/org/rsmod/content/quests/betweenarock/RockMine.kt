@@ -161,6 +161,22 @@ constructor(
     }
 
     private fun loginOutside(player: Player) {
+        // A relog mid-trip: the old avatar (and its fight, keyed by the old login's uid) is gone
+        // with the old session.
+        val stale = fights.entries.filter { it.value.player.username == player.username }
+        for ((uid, fight) in stale) {
+            fights.remove(uid)
+            if (fight.npc.isSlotAssigned) npcRepo.del(fight.npc, Int.MAX_VALUE)
+        }
+        // Still on the quest trip (Assembled, inside, helmet on): stay in the rock, the timer
+        // re-armed, so "Talk-to" the flames summons the avatar again. Otherwise back outside.
+        val onTrip =
+            player.rockState == ASSEMBLED && player.rockFlag(RockFlags.INSIDE) && player.coords.inRockMine() &&
+                RockObjs.helmet in player.worn
+        if (onTrip) {
+            player.timer(RockTimers.inside, 1)
+            return
+        }
         if (player.coords.inRockMine()) player.coords = collision.nearestWalkable(OUTSIDE)
         if (player.rockFlag(RockFlags.INSIDE)) {
             player.setRockFlag(RockFlags.INSIDE, on = false)
