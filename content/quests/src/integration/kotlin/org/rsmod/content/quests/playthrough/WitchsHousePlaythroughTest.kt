@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
@@ -102,16 +103,29 @@ class WitchsHousePlaythroughTest {
         expectCarrying("witches_shedkey")
         // 3: the key on the shed door (the experiment's first form spawns inside).
         useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
-        // 4: the experiment's four forms (each death brings the next).
-        kill("shapeshifterglob", at = EXPERIMENT, scripted = true)
-        kill("shapeshifterspider", at = EXPERIMENT, scripted = true)
-        kill("shapeshifterbear", at = EXPERIMENT, scripted = true)
+        // 4: the experiment's four forms, the ones the quest spawns (each death brings the next
+        // where the last one fell).
+        killSpawned("shapeshifterglob", near = EXPERIMENT)
+        killSpawned("shapeshifterspider", near = EXPERIMENT)
+        killSpawned("shapeshifterbear", near = EXPERIMENT)
         expectState(WitchsHouse.DOOR_UNLOCKED)
-        kill("shapeshifterwolf", at = EXPERIMENT, scripted = true)
+        killSpawned("shapeshifterwolf", near = EXPERIMENT)
         expectState(WitchsHouse.DEFEATED)
+        expectJournal("Take the ball.")
         // Finishing up 1: take the ball.
         pickUp("ball", near = BALL, radius = 3)
         expectCarrying("ball")
+    }
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, WITCHS_HOUSE.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
     }
 
     private companion object {
