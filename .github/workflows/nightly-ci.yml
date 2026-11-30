@@ -10,13 +10,17 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
 
 concurrency:
   group: integration-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel a superseded run on worker branches only; main and integ batches always finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
-# Sharded (Ryan 2026-11-29, batch cycle time): 4 parallel shards (tools/ci/integ_shard.sh) + the
-# report-only strict runner, then one report job that merges every shard's JUnit XML and applies the
+# Sharded (Ryan 2026-11-29, batch cycle time): 6 parallel shards (tools/ci/integ_shard.sh) (the
+# report-only strict runner is its own workflow, strict-quests.yml), then one report job that merges every shard's JUnit XML and applies the
 # gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
 jobs:
   shard:
@@ -27,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -48,8 +52,8 @@ jobs:
       - name: Keep ephemeral ports clear of the game port
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
-      - name: Set up RS Mod
-        run: ./gradlew install --console=plain
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
 
       - name: Run integration shard ${{ matrix.shard }}
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
@@ -71,48 +75,6 @@ jobs:
           name: junit-shard-${{ matrix.shard }}-${{ github.sha }}
           path: ci-xml
           retention-days: 3
-          if-no-files-found: warn
-
-  # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
-  # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. REPORT-ONLY: its own job, never gates.
-  strict:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    continue-on-error: true
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout sources
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
-
-      - name: Keep ephemeral ports clear of the game port
-        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
-
-      - name: Set up RS Mod
-        run: ./gradlew install --console=plain
-
-      - name: Strict quest report (report only, never fails)
-        continue-on-error: true
-        env:
-          STRICT_QUESTS: '1'
-        run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
-
-      - name: Upload strict quest report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: strict-quest-report-${{ github.sha }}
-          path: build/reports/strict-quest-report*
-          retention-days: 14
           if-no-files-found: warn
 
   report:

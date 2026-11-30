@@ -4,10 +4,14 @@
 # fixed cost (each module's integration task starts its own JVM and boots a game state, ~20 s; ~37
 # small modules => ~12 min when one shard ran them all, b109 cycle-time run). So the heavy quest
 # classes and agility are pinned to shards, and every small module is dealt round-robin.
-# Usage: tools/ci/integ_shard.sh <1-4>. Every command runs; the first failure's code is returned.
+# b111 timings (warm): content:quests pieces 58-111 s each, agility 85 s, and the small modules ~20 s
+# each (9 per shard = 2-3.5 min, the biggest cost). 6 shards: 1-5 each own one heavy piece plus ~5
+# small modules; 6 owns no heavy piece and takes two slots of small modules (7 slots in all).
+# Usage: tools/ci/integ_shard.sh <1-6>. Every command runs; the first failure's code is returned.
 set -u
 shard=${1:?shard number}
-SHARDS=4
+SHARDS=6
+SLOTS=7 # shard 6 takes slots 6 and 7
 G="./gradlew --continue --console=plain"
 heavy="*DialogueTreeWalkTest*,*InterruptionTest*,*SharedNpcTalkTest*,*RequirementsTest*,*QuestJournalCoverageTest*"
 rc=0
@@ -17,16 +21,17 @@ run() { "$@" || rc=$?; }
 # sorted so every shard computes the same split.
 small=$(find api content engine server -type d -path '*/src/integration' 2>/dev/null \
   | sed 's#/src/integration$##' | grep -vxE 'content/quests|content/skills/agility' | sort \
-  | awk -v n="$SHARDS" -v k="$shard" '(NR - 1) % n == k - 1 { gsub("/", ":"); printf ":%s:integration ", $0 }')
+  | awk -v n="$SLOTS" -v k="$shard" '{ slot = (NR - 1) % n + 1; if (slot > 6) slot = 6 } slot == k { gsub("/", ":"); printf ":%s:integration ", $0 }')
 echo "shard $shard small modules: ${small:-none}"
 
 case "$shard" in
   1) run $G :content:quests:integration --tests '*DialogueTreeWalkTest*' ;;
   2) run $G :content:quests:integration --tests '*InterruptionTest*' --tests '*SharedNpcTalkTest*' ;;
-  3) run $G :content:skills:agility:integration
-     run $G :content:quests:integration --tests '*RequirementsTest*' --tests '*QuestJournalCoverageTest*' ;;
-  4) # every other content:quests class (playthroughs, sweeps)
+  3) run $G :content:skills:agility:integration ;;
+  4) run $G :content:quests:integration --tests '*RequirementsTest*' --tests '*QuestJournalCoverageTest*' ;;
+  5) # every other content:quests class (playthroughs, sweeps)
      ( export INTEG_EXCLUDE="$heavy"; $G :content:quests:integration ) || rc=$? ;;
+  6) ;; # small modules only
   *) echo "unknown shard $shard"; exit 2 ;;
 esac
 # shellcheck disable=SC2086
