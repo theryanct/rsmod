@@ -375,7 +375,7 @@ constructor(
                 spendSanctity(player, cost)
                 made++
                 hud(player)
-                delay(1)
+                weakDelay(1)
             }
         }
         if (made == 0) return
@@ -404,7 +404,7 @@ constructor(
                 spendSanctity(player, cost)
                 made++
                 hud(player)
-                delay(1)
+                weakDelay(1)
             }
         }
         if (made > 0) mes("You carefully sanctify the serum in the sacred flame.") // Authored (not Wiki).

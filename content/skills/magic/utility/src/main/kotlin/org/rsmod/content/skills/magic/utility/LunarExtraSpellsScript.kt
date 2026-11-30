@@ -121,7 +121,7 @@ constructor(
         if (!cast(LunarExtraObjs.spell_dream)) return
         anim(LunarExtraSeqs.dream)
         while (stat(stats.hitpoints) < statBase(stats.hitpoints)) {
-            delay(DREAM_HEAL_TICKS)
+            weakDelay(DREAM_HEAL_TICKS)
             statHeal(stats.hitpoints, 1, 0)
         }
         mes("You wake up feeling refreshed.") // Authored (not Wiki).

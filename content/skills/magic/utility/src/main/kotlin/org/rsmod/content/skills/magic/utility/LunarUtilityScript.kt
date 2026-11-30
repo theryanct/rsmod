@@ -136,7 +136,7 @@ constructor(
             inv[slot] = InvObj(LunarObjs.amulets.getValue(unstrung))
             skillXp(stats.crafting, 4.0)
             done++
-            delay(CAST_DELAY)
+            weakDelay(CAST_DELAY)
         }
         if (done == 0) mes("You don't have any unstrung amulets to string.")
     }
@@ -151,7 +151,7 @@ constructor(
             inv[slot] = InvObj(LunarObjs.pies.getValue(raw))
             skillXp(stats.cooking, PIE_XP)
             done++
-            delay(CAST_DELAY)
+            weakDelay(CAST_DELAY)
         }
         if (done == 0) mes("You don't have any uncooked pies to bake.")
     }
