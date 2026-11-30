@@ -64,7 +64,7 @@ line
 line	<str>Go west and open the door.</str>
 line	
 line	<col=000080>Click on the large golden bird to reset the puzzle until it lands on the solution shown in the image on this page. Then click the tiles indicated on the picture.</col>
-step	8	4	Quick guide step 8
+step	8	5	Quick guide step 8
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -80,7 +80,7 @@ line
 line	<str>Click on the large golden bird to reset the puzzle until it lands on the solution shown in the image on this page. Then click the tiles indicated on the picture.</str>
 line	
 line	<col=000080>Drop your cat and talk to the <col=800000>Sphinx</col>, ask for help.</col>
-step	9	4	Quick guide step 9
+step	9	5	Quick guide step 9
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -98,7 +98,7 @@ line
 line	<str>Drop your cat and talk to the Sphinx, ask for help.</str>
 line	
 line	<col=000080>Riddle answer: 9. (if you give the wrong answer your cat will disappear)</col>
-step	10	5	Quick guide step 10
+step	10	6	Quick guide step 10
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -118,7 +118,7 @@ line
 line	<str>Riddle answer: 9. (if you give the wrong answer your cat will disappear)</str>
 line	
 line	<col=000080>Talk to the <col=800000>High Priest</col> to the south-west.</col>
-step	11	6	Quick guide step 11
+step	11	7	Quick guide step 11
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to the High Priest to the south-west.</str>
 line	
 line	<col=000080>Return to the pyramid (right-click door and open) and jump the pit again to trigger the next flashback.</col>
-step	12	8	Quick guide step 12
+step	12	9	Quick guide step 12
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -164,7 +164,7 @@ line
 line	<str>Return to the pyramid (right-click door and open) and jump the pit again to trigger the next flashback.</str>
 line	
 line	<col=000080>Open the western door (directly south of you) and take the canopic jar back (you can only pick up the correct one).</col>
-step	13	8	Quick guide step 13
+step	13	9	Quick guide step 13
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -190,7 +190,7 @@ line
 line	<str>Open the western door (directly south of you) and take the canopic jar back (you can only pick up the correct one).</str>
 line	
 line	<col=000080>A level 75 or 81 enemy (see the guardians in the info box above) will appear, kill it and take the jar.</col>
-step	14	10	Quick guide step 14
+step	14	11	Quick guide step 14
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -218,7 +218,7 @@ line
 line	<str>A level 75 or 81 enemy (see the guardians in the info box above) will appear, kill it and take the jar.</str>
 line	
 line	<col=000080>Leave the room and jump across the pit.</col>
-step	15	11	Quick guide step 15
+step	15	12	Quick guide step 15
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -248,7 +248,7 @@ line
 line	<str>Leave the room and jump across the pit.</str>
 line	
 line	<col=000080>Jump back across the pit.</col>
-step	16	11	Quick guide step 16
+step	16	12	Quick guide step 16
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -280,7 +280,7 @@ line
 line	<str>Jump back across the pit.</str>
 line	
 line	<col=000080>Solve the western door puzzle and drop the jar where you found it.</col>
-step	17	12	Quick guide step 17
+step	17	14	Quick guide step 17
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -314,7 +314,7 @@ line
 line	<str>Solve the western door puzzle and drop the jar where you found it.</str>
 line	
 line	<col=000080>Leave the room again and jump across the pit once more.</col>
-step	18	12	Quick guide step 18
+step	18	14	Quick guide step 18
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -350,7 +350,7 @@ line
 line	<str>Leave the room again and jump across the pit once more.</str>
 line	
 line	<col=000080>Exit the pyramid via the entrance ladder.</col>
-step	19	12	Quick guide step 19
+step	19	14	Quick guide step 19
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -388,7 +388,7 @@ line
 line	<str>Exit the pyramid via the entrance ladder.</str>
 line	
 line	<col=000080>Talk to the High Priest.</col>
-step	20	13	Quick guide step 20
+step	20	15	Quick guide step 20
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>
@@ -428,7 +428,7 @@ line
 line	<str>Talk to the High Priest.</str>
 line	
 line	<col=000080>Go to the house south of the church and talk to the <col=800000>Embalmer</col> to give him the linen, salt, and sap.</col>
-step	21	13	Quick guide step 21
+step	21	15	Quick guide step 21
 line	<str>Talk to the Wanderer north-east of Sophanem (see picture) and ask why she has a problem with your cat.</str>
 line	
 line	<str>Talk to the Wanderer again to give her a tinderbox and waterskin(4).</str>

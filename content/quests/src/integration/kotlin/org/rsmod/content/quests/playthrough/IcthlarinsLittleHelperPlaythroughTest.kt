@@ -15,10 +15,11 @@ import org.rsmod.map.CoordGrid
  * embalmer's salt, sap and linen, the carpenter's holy symbol, the possessed priest and the
  * rewards.
  *
- * The quest's private stages are literal ints (IcthlarinsLittleHelper.Companion): 2 hypnotised, 3
- * flashback 1, 4 remembered, 5 token, 6 return the jar, 7 in the pyramid, 8 flashback 2, 9 guardian
- * dead, 10 jar taken, 11 put it back, 12 jar returned, 13 preparations, 16 ceremony, 17 flashback
- * 3, 18 symbol hidden, 19 possessed, 23 saved, 24 thanked, 25 Icthlarin.
+ * The quest's private stages are literal ints (IcthlarinsLittleHelper.Companion, the real OSRS
+ * values per Quest Helper): 2 hypnotised, 3 flashback 1, 5 remembered (the Sphinx), 6 token, 7
+ * return the jar, 8 in the pyramid, 9 flashback 2, 10 guardian dead, 11 jar taken, 12 put it back,
+ * 14 jar returned, 15 preparations, 16 ceremony, 17 flashback 3, 18 symbol hidden, 19 possessed,
+ * 23 saved, 24 thanked, 25 Icthlarin.
  *
  * The cat is a carried cat obj (the quest's simplification). Default stats make the jar the liver
  * (Het, melee). The tree sap is given (a knife and bucket on a tree; no tree in Sophanem), the salt
@@ -208,16 +209,16 @@ class IcthlarinsLittleHelperPlaythroughTest {
     private companion object {
         const val HYPNOTISED = 2
         const val FLASHBACK1 = 3
-        const val REMEMBERED = 4
-        const val TOKEN = 5
-        const val RETURN_JAR = 6
-        const val IN_PYRAMID = 7
-        const val FLASHBACK2 = 8
-        const val GUARDIAN_DEAD = 9
-        const val JAR_TAKEN = 10
-        const val PUT_BACK = 11
-        const val JAR_RETURNED = 12
-        const val PREPARATIONS = 13
+        const val REMEMBERED = 5
+        const val TOKEN = 6
+        const val RETURN_JAR = 7
+        const val IN_PYRAMID = 8
+        const val FLASHBACK2 = 9
+        const val GUARDIAN_DEAD = 10
+        const val JAR_TAKEN = 11
+        const val PUT_BACK = 12
+        const val JAR_RETURNED = 14
+        const val PREPARATIONS = 15
         const val CEREMONY = 16
         const val FLASHBACK3 = 17
         const val SYMBOL_HIDDEN = 18
