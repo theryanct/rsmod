@@ -782,7 +782,9 @@ class PlaythroughRunner(
             step is PlaythroughStep.LocOp ||
             step is PlaythroughStep.UseOnNpc ||
             step is PlaythroughStep.UseOnLoc ||
-            step is PlaythroughStep.NpcOpFrom
+            step is PlaythroughStep.NpcOpFrom ||
+            // A held op that summoned the npc (Wanted!'s crystal ball Scan): a player operates it again.
+            step is PlaythroughStep.HeldOp
 
     /**
      * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
