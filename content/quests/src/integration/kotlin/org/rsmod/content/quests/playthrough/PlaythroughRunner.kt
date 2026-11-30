@@ -1805,7 +1805,8 @@ class PlaythroughRunner(
             if1Button(step, packed, comp)
             return
         }
-        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // A modal, or an overlay tab (the penguin emote tab): both take If3Button clicks.
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to click ${step.component}")
         // The server drops a click on a button with no static or server-set events: fail here
         // instead of "state unchanged" later.
         val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
