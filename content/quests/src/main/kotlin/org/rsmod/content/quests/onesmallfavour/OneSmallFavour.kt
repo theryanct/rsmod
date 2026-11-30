@@ -1122,7 +1122,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
          * Our stage -> the value stored, Quest Helper's (QH sync). Ours name the favour just
          * agreed or done; QH's value names the step to do next (its steps.put(N, step)), so most
          * of ours shift (e.g. our BRIAN 15 = QH 20 'talk to Aggie'). Untracked QH values: 15,
-         * 30-40 (Johanhus), 63, 81-84 (brewing the tea), 130, 155, 165/170, 176, 215/220, 225.
+         * 30-40 (Johanhus), 63, 81-84 (brewing the tea), 125, 155, 165/170, 176, 215/220, 225.
          * Our exact stage is kept in the server varp `osf_step`.
          */
         fun real(stage: Int): Int =
@@ -1149,7 +1149,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 TINDEL -> 110
                 RANTZ -> 115
                 GNORMADIUM -> 120
-                LIGHTS_DONE -> 125
+                // Set by "I've fixed all the lights!" to Gnormadium: QH 130 (return to Rantz); 125 is
+                // QH's lights-full-but-not-told value (untracked).
+                LIGHTS_DONE -> 130
                 COMFY -> 135
                 OXIDE -> 140
                 SCROLL -> 145
