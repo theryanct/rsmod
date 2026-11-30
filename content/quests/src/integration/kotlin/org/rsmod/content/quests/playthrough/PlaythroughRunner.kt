@@ -44,6 +44,7 @@ import org.rsmod.content.generic.locs.ladders.LadderScript
 import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
@@ -323,6 +324,7 @@ class PlaythroughRunner(
             if (strict) strictChecks(step, index)
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
+            if (after != before) qhTrace(step, before, after)
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
             // sync re-derives peng_var bits a real state change would already have set).
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
@@ -338,6 +340,50 @@ class PlaythroughRunner(
         PlaythroughMode.finalItems = items()
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
+    }
+
+    /* Quest Helper sync trace (tools/quest-check/qh_semantic.py reads it from the JUnit XML) */
+
+    /**
+     * One `QH-TRACE` stdout line per state change: quest, before, after, the step's kind and
+     * targets (npc/loc/obj names: Quest Helper's gameval names, lowercased), the player's tile, and
+     * the journal's current line after the change. The checker matches each `before -> after` to
+     * Quest Helper's `steps.put(before, ...)` targets (the meaning check).
+     */
+    private fun qhTrace(step: PlaythroughStep, before: Int, after: Int) {
+        if (step is PlaythroughStep.ForceState || step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
+        val targets =
+            when (step) {
+                is PlaythroughStep.NpcOp -> step.npc
+                is PlaythroughStep.NpcOpFrom -> step.npc
+                is PlaythroughStep.LocOp -> step.loc
+                is PlaythroughStep.LocOpUntil -> step.loc
+                is PlaythroughStep.UseOnLoc -> "${step.obj}>${step.loc}"
+                is PlaythroughStep.UseOnEachLoc -> "${step.obj}>${step.loc}"
+                is PlaythroughStep.UseOnNpc -> "${step.obj}>${step.npc}"
+                is PlaythroughStep.UseOnHeld -> "${step.obj}>${step.target}"
+                is PlaythroughStep.HeldOp -> step.obj
+                is PlaythroughStep.HeldSubOp -> step.obj
+                is PlaythroughStep.PickUp -> step.obj
+                is PlaythroughStep.Kill -> step.npc
+                is PlaythroughStep.KillSpawned -> step.npc
+                is PlaythroughStep.NpcKilled -> step.npc
+                else -> ""
+            }
+        val journal =
+            runCatching {
+                    QuestJournalText.render(player, quest.listRow)
+                        .lastOrNull { it.startsWith("<col=000080>") }
+                        ?.replace(Regex("<[^>]+>"), "")
+                        .orEmpty()
+                }
+                .getOrDefault("")
+        val c = player.coords
+        val kind = step::class.simpleName.orEmpty()
+        println(
+            listOf("QH-TRACE", quest.name, before, after, kind, targets, "${c.x},${c.z},${c.level}", journal)
+                .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
+        )
     }
 
     /* Strict mode */
