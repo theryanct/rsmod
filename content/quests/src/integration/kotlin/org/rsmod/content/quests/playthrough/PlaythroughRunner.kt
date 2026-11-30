@@ -822,9 +822,13 @@ class PlaythroughRunner(
         val first = closeSnapshot()
         firstAttempt = first
         redoPicked.clear()
+        // A step pinned by the pinRandom just before it rolls again when it is done again (an
+        // offer re-made after a close): queue the same values for every redo.
+        val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
         while (true) {
             val before = closeSnapshot()
+            if (pages > 0 && pins != null) for (value in pins) scope.random.then = value
             softCloseAfter = pages
             softClosed = false
             lenientRedo = pages > 0

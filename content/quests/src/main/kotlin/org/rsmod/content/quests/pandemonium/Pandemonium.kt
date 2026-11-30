@@ -142,7 +142,7 @@ constructor(
         }
         if (!isLocOpBound(PanLocs.shipyard_portal, 1)) onOpLoc1(PanLocs.shipyard_portal) { leaveShipyard() }
 
-        SailingLedgerHooks.register(SailingLedgerHooks.Hook(handle = { port -> ledger(port) }, carrying = { carriesCrate() }))
+        SailingLedgerHooks.register("pandemonium", SailingLedgerHooks.Hook(handle = { port -> ledger(port) }, carrying = { carriesCrate() }))
     }
 
     private val ProtectedAccess.state: Int
