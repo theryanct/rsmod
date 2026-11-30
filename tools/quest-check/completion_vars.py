@@ -18,7 +18,9 @@ either:
 Each case must be declared in the quest's completionVars, or listed in
 tools/quest-check/completion_vars_allow.tsv (quest_dir, var, owner, reason) with why it doesn't
 need a post-quest value; other owners' undone cases sit there with reason "PENDING: ...". That
-file should only shrink. Exit 1 on any unexplained case.
+file should only shrink. Exit 1 on any unexplained case. Limitation: a write is found only when
+the ref is followed by a value argument (`set(player, X.v, 1)`, `setVar(X.v, 1)`, `vars[X.v] =`);
+single-argument helpers such as `setBit(X.v)` are not seen.
 
 Usage: python3 -I tools/quest-check/completion_vars.py [--table] [--cache DIR] [--symbols DIR]
   --table  print every case (declared / allowlisted / unexplained) instead of only violations.
