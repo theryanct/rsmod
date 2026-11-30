@@ -142,9 +142,12 @@ constructor(
             register(npcTypes, WantedNpcs.daquarius, WANTED, wants = { briefed() || stage in HUNT..DEFEATED }) {
                 talkDaquarius(it)
             }
-            for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock, WantedNpcs.mage_chapel)) {
+            for (mage in listOf(WantedNpcs.mage_wild, WantedNpcs.mage_varrock)) {
                 register(npcTypes, mage, WANTED, wants = { briefed() }) { talkMage(it) }
             }
+            // The Varrock chapel mage (edgeb) runs the Wilderness mage's conversations, as Enter the
+            // Abyss forwards it (shared, idempotent): a register here would double-bind its Talk-to.
+            forwardBase(npcTypes, WantedNpcs.mage_chapel, WantedNpcs.mage_wild)
         }
         // QUEST BLOCK 4: using the ale or Solus' hat on Sir Amik runs his Talk-to (hand-in).
         with(HandIns) { useOnTalk(WantedNpcs.amik, WantedObjs.ale, WantedObjs.hat) }
