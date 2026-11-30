@@ -350,7 +350,7 @@ line
 line	<str>Talk to Drezel.</str>
 line	
 line	<col=000080>Use the <col=800000>blessed bucket of water</col> on the <col=800000>coffin</col>.</col>
-step	19	7	Quick guide step 19
+step	19	8	Quick guide step 19
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Use the blessed bucket of water on the coffin.</str>
 line	
 line	<col=000080>Talk to <col=800000>Drezel</col> again.</col>
-step	20	7	Quick guide step 20
+step	20	8	Quick guide step 20
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Talk to Drezel again.</str>
 line	
 line	<col=000080>Go back down the trapdoor, through the monument room, and proceed through the eastern door. Talk to <col=800000>Drezel</col>.</col>
-step	21	8	Quick guide step 21
+step	21	9	Quick guide step 21
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>

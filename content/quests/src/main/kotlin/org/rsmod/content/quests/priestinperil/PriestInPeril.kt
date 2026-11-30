@@ -491,12 +491,13 @@ constructor(
         const val ASKED = 2
         const val DOG_DEAD = 3
         // Quest Helper's values (QH sync; Ryan completed it, 60 unchanged: no migration): 4 Drezel,
-        // 5 the golden key, 6 the blessed water, 7 Drezel after the coffin, 8-9 down to Drezel.
+        // 5 the golden key, 6 the blessed water, 8-9 down to Drezel (the cache shows him underground
+        // from 8; QH 7, Drezel still in the cell after the coffin, isn't a stage of ours).
         const val SENT_BACK = 4
         const val MET_DREZEL = 5
         const val UNLOCKED = 6
-        const val SEALED = 7
-        const val BARRIER = 8
+        const val SEALED = 8
+        const val BARRIER = 9
         const val COMPLETE = 60
 
         private const val RECOMMENDED_COMBAT = 15

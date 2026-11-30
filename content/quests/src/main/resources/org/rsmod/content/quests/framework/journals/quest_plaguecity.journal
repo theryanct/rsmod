@@ -514,7 +514,7 @@ line
 line	<str>:He will give you a scruffy note for a hangover cure.</str>
 line	
 line	<col=000080>Use the hangover cure on Bravek; he will give you a <col=800000>warrant</col>.</col>
-step	23	28	Quick guide step 23
+step	23	27	Quick guide step 23
 line	<str>Speak to Edmond.</str>
 line	
 line	<str>Speak to Alrena inside or near the house.</str>
@@ -560,7 +560,7 @@ line
 line	<str>Use the hangover cure on Bravek; he will give you a warrant.</str>
 line	
 line	<col=000080>Return to the <col=800000>Mourner</col> house, the one with "X" on the doors and the stairwell.</col>
-step	24	28	Quick guide step 24
+step	24	27	Quick guide step 24
 line	<str>Speak to Edmond.</str>
 line	
 line	<str>Speak to Alrena inside or near the house.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Return to the Mourner house, the one with "X" on the doors and the stairwell.</str>
 line	
 line	<col=000080>Search the <col=800000>barrel</col> west of the staircase for <col=800000>a small key</col>.</col>
-step	25	28	Quick guide step 25
+step	25	27	Quick guide step 25
 line	<str>Speak to Edmond.</str>
 line	
 line	<str>Speak to Alrena inside or near the house.</str>

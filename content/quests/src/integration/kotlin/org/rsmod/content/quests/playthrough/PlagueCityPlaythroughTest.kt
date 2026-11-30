@@ -136,7 +136,7 @@ class PlagueCityPlaythroughTest {
                 expectCarrying("hangover_cure")
                 // 14: the cure to Bravek, then his warrant.
                 talk("bravek", at = bravek, options = listOf("They won't listen to me!"))
-                expectState(28)
+                expectState(27) // QH 27: the warrant, Elena still in the plague house
                 expectNotCarrying("hangover_cure")
                 expectCarrying("warrant")
                 // 15: past the mourner with the warrant; the key in the barrel west of the stairs

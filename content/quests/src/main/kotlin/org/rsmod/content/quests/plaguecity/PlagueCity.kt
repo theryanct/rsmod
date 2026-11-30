@@ -168,7 +168,7 @@ constructor(
      */
     private fun journalStep(player: Player): Int? {
         val here = player.coords
-        return when (logical(player.questState(PLAGUE_CITY), player.vars[PcVarBits.elena_home])) {
+        return when (logical(player.questState(PLAGUE_CITY), PcObjs.warrant in player.inv)) {
             MASK -> if (PcObjs.picture in player.inv) 4 else 3
             DUG -> if (player.vars[PcVarBits.checked_grill] != 0) 9 else 7
             GRILL_OFF -> if (player.vars[PcVarBits.edmond_below] == 0) 12 else 11
@@ -186,7 +186,7 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = logical(player.questState(PLAGUE_CITY), player.vars[PcVarBits.elena_home])
+        get() = logical(player.questState(PLAGUE_CITY), PcObjs.warrant in player.inv)
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(PLAGUE_CITY, real(value))
@@ -703,7 +703,8 @@ constructor(
          * Our stage -> the value stored, Quest Helper's (QH sync; Ryan completed it, 29 unchanged: no
          * migration). From the book on ours named the step done, QH's value the step to do next: 20
          * Martha's house, 21 Martha, 22 Milli, 23 the plague house, 24 the clerk, 25 Bravek, 26 the
-         * hangover cure, 27 Bravek again, 28 Edmond (Elena freed = plaguecity_elena_at_home 1).
+         * hangover cure, 27 Bravek again and the warrant (Elena still in the plague house: the cache
+         * hides her there from 28), 28 Edmond once she's freed.
          */
         fun real(stage: Int): Int =
             when (stage) {
@@ -713,13 +714,13 @@ constructor(
                 REFUSED -> 24
                 CLERK -> 25
                 NOTE -> 26
-                CURED -> 27
-                WARRANT, FREED -> 28
+                CURED, WARRANT -> 27
+                FREED -> 28
                 else -> stage
             }
 
-        /** The stored value (+ `plaguecity_elena_at_home`) -> our stage. */
-        fun logical(stored: Int, elenaHome: Int): Int =
+        /** The stored value (+ the warrant in hand) -> our stage. */
+        fun logical(stored: Int, hasWarrant: Boolean): Int =
             when (stored) {
                 20 -> BOOK
                 21, 22 -> BOOK_BACK
@@ -727,8 +728,8 @@ constructor(
                 24 -> REFUSED
                 25 -> CLERK
                 26 -> NOTE
-                27 -> CURED
-                28 -> if (elenaHome != 0) FREED else WARRANT
+                27 -> if (hasWarrant) WARRANT else CURED
+                28 -> FREED
                 else -> stored
             }
 
