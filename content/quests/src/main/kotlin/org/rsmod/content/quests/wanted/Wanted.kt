@@ -299,8 +299,9 @@ constructor(
 
     /* Sir Amik Varze (White Knights' Castle) */
 
+    // Tiffy starts the quest; before that Amik has nothing for it (SharedNpcTalk "over" at 0).
     private fun ProtectedAccess.wantsAmik(): Boolean =
-        player.isQuestComplete(RECRUITMENT_DRIVE) && !player.isQuestComplete(WANTED)
+        stage >= STARTED && !player.isQuestComplete(WANTED)
 
     private suspend fun ProtectedAccess.talkAmik(npc: Npc) {
         when (stage) {

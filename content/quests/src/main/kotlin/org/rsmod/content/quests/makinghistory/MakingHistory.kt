@@ -93,8 +93,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, MhNpcs.jorral, MAKING_HISTORY, wants = { stage < COMPLETE }) { talkJorral(it) }
-            register(npcTypes, MhNpcs.erin, MAKING_HISTORY, wants = { stage >= STARTED && trader < DELIVERED }) {
+            register(npcTypes, MhNpcs.jorral, MAKING_HISTORY, wants = { true }) { talkJorral(it) }
+            register(npcTypes, MhNpcs.erin, MAKING_HISTORY, wants = { stage in STARTED until COMPLETE && trader < DELIVERED }) {
                 talkErin(it)
             }
             register(npcTypes, MhNpcs.droalak, MAKING_HISTORY, wants = { stage >= STARTED }) { talkDroalak(it) }
@@ -164,6 +164,7 @@ constructor(
                     if (handed && !carries(MhObjs.letter1)) give(MhObjs.letter1)
                 }
             KING_LETTER -> finishWithJorral(npc)
+            else -> section(npc, "After Making History")
         }
     }
 
