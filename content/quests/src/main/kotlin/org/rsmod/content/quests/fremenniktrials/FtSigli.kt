@@ -24,6 +24,8 @@ import kotlin.math.abs
  */
 internal class FtSigli(private val ft: FtContext) {
     /** Each hunter's Draugen (uid.packed is an Int). */
+    // transient: the Draugen (temp npc); the capture is the Perm sigli varp, and the hunt spawns
+    // one for the (new) uid.
     private val draugens = HashMap<Int, Npc>()
 
     fun ScriptContext.bind() {

@@ -70,7 +70,10 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MudfootsBigAdventure::class.java, "mudfoots_big_adventure") }
 
+    // transient: Mudfoot's follower is cosmetic (despawned on logout); the gate is the Perm quest
+    // state FOLLOWING.
     private val followers = HashMap<Int, Npc>()
+    // transient: a claim cooldown (rate limit only).
     private val lastClaim = HashMap<Int, Long>()
 
     private val speakers: Map<String, NpcType> by lazy {

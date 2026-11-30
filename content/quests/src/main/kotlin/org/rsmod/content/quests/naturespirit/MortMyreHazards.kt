@@ -166,6 +166,7 @@ constructor(
 
 /** Each player's running swamp decay timer (cancelled by Nature Spirit's north gate). */
 internal object SwampDecay {
+    // transient: swamp decay ticking (a hazard, restarted on the next step in the swamp).
     val active = HashSet<Int>()
 
     fun cancel(player: Player) {
@@ -175,6 +176,7 @@ internal object SwampDecay {
 }
 
 /** The visible ghast hunting each player (one at a time), by player uid. */
+// transient: a visible ghast hunting the player (hazard only).
 internal val ghastHunters = HashMap<Int, Npc>()
 
 private const val VISIBLE_GHAST_TICKS = 200

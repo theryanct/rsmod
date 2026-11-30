@@ -97,7 +97,6 @@ internal object InternalNpcHeadbars {
         )
     }
 
-    private fun calculateFill(segments: Int, currHp: Int, maxHp: Int): Int {
-        return (currHp * segments) / maxHp
-    }
+    private fun calculateFill(segments: Int, currHp: Int, maxHp: Int): Int =
+        headbarFill(segments, currHp, maxHp)
 }

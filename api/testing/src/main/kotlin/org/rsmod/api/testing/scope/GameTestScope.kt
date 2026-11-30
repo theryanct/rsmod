@@ -317,8 +317,12 @@ constructor(
      *
      * Only what the production save writes survives: `Perm` varps, `Perm` invs (inv, worn, bank),
      * stats, coords, run energy and the account/collection log/GE/social rows.
+     *
+     * [newSlot]: log back in on another free slot, as a live relog or a server restart usually
+     * does, so `player.uid` changes and per-player script state keyed by the old uid (or the old
+     * [Player] object) is no longer found. Same slot (the default) keeps the uid.
      */
-    public fun relog(player: Player = this.player): Player {
+    public fun relog(player: Player = this.player, newSlot: Boolean = false): Player {
         val slot = player.slotId
         val uuid = player.uuid
         // PlayerLogoutProcessor: the logout handlers run first, then the account save is queued.
@@ -329,7 +333,14 @@ constructor(
         // InvMapInitScript does this on onPlayerInit for a real login: put the default invs the
         // save didn't have and cache `inv` / `worn` (registerPlayer skips it: invMap isn't empty).
         invMapInit.init(loaded)
-        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
+        val into =
+            if (!newSlot) {
+                slot
+            } else {
+                (1 until players.capacity).firstOrNull { it != slot && players[it] == null }
+                    ?: error("No other free slot to relog into.")
+            }
+        registerPlayer(loaded.coords, loaded, into, CaptureClient(), uuid)
         if (mainPlayer === player) mainPlayer = loaded
         return loaded
     }

@@ -93,6 +93,8 @@ constructor(
     }
 
     /** The guardian each player woke, so re-entering doesn't spawn a second one. */
+    // transient: the ruins' guardian (temp npc); progress is the Perm quest state, and entering the
+    // ruins at RUINS_OPEN spawns one for the (new) uid.
     private val guardians = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {

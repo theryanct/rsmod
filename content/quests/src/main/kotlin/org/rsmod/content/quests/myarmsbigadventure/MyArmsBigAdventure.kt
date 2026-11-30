@@ -103,7 +103,11 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MyArmsBigAdventure::class.java, "my_arms_big_adventure") }
 
+    // transient: the baby roc (temp npc); progress is the Perm quest state (BABY_ROC), and My Arm's
+    // chat spawns one for the (new) uid.
     private val babyRocs = HashMap<Int, Npc>()
+    // transient: the giant roc (temp npc); progress is the Perm quest state (GIANT_ROC), and My
+    // Arm's chat spawns one for the (new) uid.
     private val giantRocs = HashMap<Int, Npc>()
     private var manualReadable = true
 

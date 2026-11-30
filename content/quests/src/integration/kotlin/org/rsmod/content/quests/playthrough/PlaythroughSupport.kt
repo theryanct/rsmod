@@ -19,6 +19,7 @@ import org.rsmod.api.player.interact.NpcUInteractions
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
@@ -64,6 +65,7 @@ constructor(
     val statTypes: StatTypeList,
     val objRegistry: ObjRegistry,
     val objRepo: ObjRepository,
+    val npcRepo: NpcRepository,
 )
 
 /** Sym name -> id, read from the same `.sym` files the server resolves `find()` with. */

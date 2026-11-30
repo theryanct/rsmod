@@ -75,6 +75,8 @@ constructor(
     }
 
     /** Each player's current arena opponent, by player uid. */
+    // transient: the current arena opponent (temp npc); progress is the Perm quest state, each kill
+    // (hero) sends the next, and the arena step spawns one for the (new) uid.
     private val opponents = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
