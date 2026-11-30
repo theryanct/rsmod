@@ -33,6 +33,11 @@ class SouthWestDiaryEasyTest {
         }
     }
 
+    /** Combat level well over 40 (Mazchna's 20, the novice lander's 40). */
+    private fun PlaythroughBuilder.combatStats() {
+        for (stat in listOf("attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer")) setLevel(stat, 99)
+    }
+
     private fun GameTestState.task(
         vararg scripts: KClass<out PluginScript>,
         block: PlaythroughBuilder.() -> Unit,
@@ -84,7 +89,7 @@ class SouthWestDiaryEasyTest {
     @Test
     fun GameTestState.`morytania a task from mazchna`() =
         task(org.rsmod.content.skills.slayer.Slayer::class) {
-            maxStats()
+            combatStats()
             npcOp("slayer_master_2_mazchna", "Assignment", at = MAZCHNA)
             expectOnlyBit(DiaryRegion.Morytania, 3)
         }
@@ -165,7 +170,7 @@ class SouthWestDiaryEasyTest {
 
     @Test
     fun GameTestState.`western boarding the novice pest control lander`() = task(SouthWestEasyScript::class) {
-        maxStats()
+        combatStats()
         locOp("pest_lander_gangplank", "Cross", near = NOVICE_GANGPLANK, radius = 3)
         expectOnlyBit(DiaryRegion.Western, 2)
     }
