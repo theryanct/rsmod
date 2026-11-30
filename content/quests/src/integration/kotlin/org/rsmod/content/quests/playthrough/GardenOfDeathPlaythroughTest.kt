@@ -16,14 +16,9 @@ import org.rsmod.map.CoordGrid
  * The Garden of Death, one step per OSRS Wiki Quick guide step: the tent, the journal, the four
  * holes and their stone tablets, the vines, the warning note.
  *
- * Seeded: each garden's translation. "Attempt translation" asks for the words in a string input
- * dialogue the runner can't type into, so the state is forced to that garden's "translated"
- * stage (15 / 29 / 39 / 49) where the guide types the words. The Wiki main walkthrough's
- * searches for carvings (which only reveal words to type) are left out with it; the Lake Molch
- * boaty is skipped (the runner teleports to each hole).
- *
- * Segments: the full route, then each garden from the state the previous one ends on, so a
- * failure in one garden doesn't hide the later ones.
+ * Each garden's words are found (carvings, chest and vase labels, the compass), inspected and
+ * typed into the translations note's "Attempt translation" string input, 0 to complete in one
+ * test. The Lake Molch boaty is skipped (the runner teleports to each hole).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GardenOfDeathPlaythroughTest {
@@ -34,40 +29,6 @@ class GardenOfDeathPlaythroughTest {
                 campsite()
                 molchIsland()
                 xericsShrine()
-                ruinsOfMorra()
-            }
-        )
-
-    /** From the first garden's words translated (state 15): the Molch Island hole on. */
-    @Test
-    fun GameTestState.`garden of death from molch island`() =
-        runPlaythrough(
-            playthrough(GARDEN_OF_DEATH, GardenOfDeath::class) {
-                forceState(G1_DONE)
-                give("secateurs")
-                molchIsland()
-                xericsShrine()
-                ruinsOfMorra()
-            }
-        )
-
-    /** From the second garden's words translated (state 29): Xeric's Shrine on. */
-    @Test
-    fun GameTestState.`garden of death from xerics shrine`() =
-        runPlaythrough(
-            playthrough(GARDEN_OF_DEATH, GardenOfDeath::class) {
-                forceState(G2_DONE)
-                xericsShrine()
-                ruinsOfMorra()
-            }
-        )
-
-    /** From the third garden's words translated (state 39): the Ruins of Morra and the note. */
-    @Test
-    fun GameTestState.`garden of death from the ruins of morra`() =
-        runPlaythrough(
-            playthrough(GARDEN_OF_DEATH, GardenOfDeath::class) {
-                forceState(G3_DONE)
                 ruinsOfMorra()
             }
         )
@@ -85,6 +46,13 @@ class GardenOfDeathPlaythroughTest {
         )
 
     /** State 0 -> 15: the campsite and the first garden. */
+    /** Reads the translations note and types each of [words] ("Attempt translation." then Yes / No). */
+    private fun PlaythroughBuilder.translate(vararg words: String) {
+        val answers = mutableListOf("Attempt translation.")
+        words.forEachIndexed { i, w -> answers += "\$$w"; answers += if (i == words.lastIndex) "No." else "Yes." }
+        heldOp("tgod_translations", "Read", options = answers, expectDialogue = true)
+    }
+
     private fun PlaythroughBuilder.campsite() {
         // Requirement: 20 Farming.
         setLevel("farming", 20)
@@ -116,8 +84,15 @@ class GardenOfDeathPlaythroughTest {
         heldOp("tgod_tablet_1", "Read", options = listOf("Yes."), expectDialogue = true)
         expectState(GardenOfDeath.G1_OPEN)
         expectCarrying("tgod_translations")
-        // Translate Island, Water, Time, Vessel, North (string input: seeded, see the class doc).
-        forceState(G1_DONE)
+        // The garden's words: search for the carvings and labels, inspect each carving, then
+        // type every word's translation (the translations note's string input).
+        locOp("tgod_garden_1_lake_map_table", "Search", near = GARDEN_1, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_1_plant_diagram_table", "Search", near = GARDEN_1, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_1_hourglass_chest", "Search", near = GARDEN_1, radius = GARDEN_RADIUS, expectDialogue = true)
+        heldOp("tgod_garden_1_lake_map", "Inspect")
+        heldOp("tgod_garden_1_plant_diagram", "Inspect")
+        translate("island", "water", "time", "vessel", "garden", "north")
+        expectState(G1_DONE)
         // Climb up the rope.
         locOp("tgod_garden_1_exit", "Climb-up", near = GARDEN_1, radius = GARDEN_RADIUS)
         expectState(G1_DONE)
@@ -147,8 +122,19 @@ class GardenOfDeathPlaythroughTest {
         expectCarrying("tgod_tablet_2")
         heldOp("tgod_tablet_2", "Read", expectDialogue = true)
         expectState(GardenOfDeath.G2_OPEN)
-        // Translate West, Poison, Body, Food, Earth (seeded).
-        forceState(G2_DONE)
+        // The garden's words: search for the carvings and labels, inspect each carving, then
+        // type every word's translation (the translations note's string input).
+        locOp("tgod_garden_2_forest_map_table", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_2_poison_diagram_vase", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_2_rune_diagram_rubble", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_2_compost_vase", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_2_rune_chest", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_2_poison_chest", "Search", near = GARDEN_2, radius = GARDEN_RADIUS, expectDialogue = true)
+        heldOp("tgod_garden_2_forest_map", "Inspect")
+        heldOp("tgod_garden_2_poison_diagram", "Inspect")
+        heldOp("tgod_garden_2_rune_diagram", "Inspect")
+        translate("west", "poison", "animal", "body", "food", "earth", "air", "fire")
+        expectState(G2_DONE)
         locOp("tgod_garden_2_exit", "Climb-up", near = GARDEN_2, radius = GARDEN_RADIUS)
         expectState(G2_DONE)
     }
@@ -168,8 +154,20 @@ class GardenOfDeathPlaythroughTest {
         expectCarrying("tgod_tablet_3")
         heldOp("tgod_tablet_3", "Read", expectDialogue = true)
         expectState(GardenOfDeath.G3_OPEN)
-        // Translate Make, Yes, No, Move, Arrive, East, South (seeded).
-        forceState(G3_DONE)
+        // The garden's words: search for the carvings and labels, inspect each carving, then
+        // type every word's translation (the translations note's string input).
+        locOp("tgod_garden_3_bucket_diagram_table", "Search", near = GARDEN_3, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_3_carving_diagram_table", "Search", near = GARDEN_3, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_3_package_diagram_vase", "Search", near = GARDEN_3, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_3_transfer_diagram_mushroom", "Search", near = GARDEN_3, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_3_compass_chest", "Search", near = GARDEN_3, radius = GARDEN_RADIUS, expectDialogue = true)
+        heldOp("tgod_garden_3_bucket_diagram", "Inspect")
+        heldOp("tgod_garden_3_carving_diagram", "Inspect")
+        heldOp("tgod_garden_3_package_diagram", "Inspect")
+        heldOp("tgod_garden_3_transfer_diagram", "Inspect")
+        heldOp("tgod_garden_3_compass", "Inspect", expectDialogue = true)
+        translate("make", "yes", "no", "move", "arrive", "east", "south")
+        expectState(G3_DONE)
         locOp("tgod_garden_3_exit", "Climb-up", near = GARDEN_3, radius = GARDEN_RADIUS)
         expectState(G3_DONE)
     }
@@ -199,8 +197,21 @@ class GardenOfDeathPlaythroughTest {
         )
         expectState(GardenOfDeath.G4_OPEN)
         expectCarrying("tgod_strangle_note")
-        // Translate Few, Big, Sun, Moon, Life, Death, Mind, Home, Air, Fire (seeded).
-        forceState(G4_DONE)
+        // The garden's words: search for the carvings and labels, inspect each carving, then
+        // type every word's translation (the translations note's string input).
+        locOp("tgod_garden_4_creature_diagram_table", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_4_recycling_diagram_table", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_4_light_diagram_chest", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_4_rune_diagram_vase", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_4_delivery_diagram_rubble", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        locOp("tgod_garden_4_teleport_chest", "Search", near = GARDEN_4, radius = GARDEN_RADIUS, expectDialogue = true)
+        heldOp("tgod_garden_4_creature_diagram", "Inspect")
+        heldOp("tgod_garden_4_recycling_diagram", "Inspect")
+        heldOp("tgod_garden_4_light_diagram", "Inspect")
+        heldOp("tgod_garden_4_rune_diagram", "Inspect")
+        heldOp("tgod_garden_4_delivery_diagram", "Inspect")
+        translate("few", "big", "sun", "moon", "life", "mind", "home")
+        expectState(G4_DONE)
         // Read the tablet again: take the warning note.
         heldOp("tgod_tablet_4", "Read", options = listOf("Yes."), expectDialogue = true)
         expectState(GardenOfDeath.WARNING)
