@@ -36,7 +36,7 @@ class HazeelCultPlaythroughTest {
                     at = CLIVET,
                     options = listOf("Alright, I've made my decision.", "I won't help you."),
                 )
-                expectState(3)
+                expectState(4)
                 expectVarbit("hazeelcult_given_poison", 0)
                 expectVarbit("hazeelcult_clivet_location", 1)
                 // 4: set the valves (only the first turns left) and ride the raft to the hideout.
@@ -48,10 +48,11 @@ class HazeelCultPlaythroughTest {
                 expectVarbit("hazeelcult_alomone_met", 1)
                 locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
                 expectState(4)
+                expectVarbit("hazeelcult_found_armour", 1)
                 expectCarrying("carnillean_armour")
                 // 6: the armour back to Ceril (5 coins; nobody believes Jones is a cultist).
                 talk("sir_ceril_carnillean", at = CERIL)
-                expectState(5)
+                expectState(7)
                 expectNotCarrying("carnillean_armour")
                 expectCarrying("coins", 5)
                 // 7: the poison and amulet in the cupboard upstairs unmask Jones.
@@ -80,12 +81,12 @@ class HazeelCultPlaythroughTest {
                             "Alright, how do I do it?",
                         ),
                 )
-                expectState(3)
+                expectState(4)
                 expectVarbit("hazeelcult_given_poison", 1)
                 expectCarrying("poison")
                 // 4: the poison into the soup on the Carnilleans' kitchen range.
                 useOnLoc("poison", "carnilleanrange", near = KITCHEN, options = listOf("Yes."))
-                expectState(4)
+                expectState(5)
                 expectNotCarrying("poison")
                 // 5: back to Clivet for his amulet (the valve pattern).
                 talk("clivet_hazeel_cultist", at = CLIVET)

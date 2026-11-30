@@ -58,14 +58,16 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Nature Spirit (OSRS Wiki). Cache quest varp `druidspirit`, end state 110:
- * - 5 Drezel's pies for Filliman Tarlock in Mort Myre (through Ulizius's gate, over the broken
- *   bridge to the grotto island); 10 his ghost won't believe he's dead; 15 the mirror under the
- *   washing bowl convinces him; 20 his journal (in the grotto tree) reminds him of his plan, and
- *   "How can I help?" gets the druidic spell (25); 30 Drezel blesses you; 40 a bloomed fungus
- *   shown to Filliman (the puzzle: the fungus on the brown nature stone, the used spell on the
- *   grey spirit stone, and you on the orange faith stone); 50 the grove opens; 60 searching the
- *   grotto turns him into a nature spirit; 70 he blesses your silver sickle and gives a druid
- *   pouch; 75 / 80 / 90 one, two, three ghasts killed; 110 complete: 3,000 Crafting, 2,000
+ * - Values follow Quest Helper's (NatureSpirit.java; re-synced 2026-11-30, 110 unchanged so no
+ *   migration): 5 Drezel's pies for Filliman Tarlock in Mort Myre (through Ulizius's gate, over the
+ *   broken bridge to the grotto island); 20 his ghost won't believe he's dead (show him his
+ *   reflection); 25 the mirror under the washing bowl convinced him, find his journal (in the
+ *   grotto tree); 30 the journal reminds him of his plan, "How can I help?" gets the druidic spell
+ *   (35); 40 Drezel blesses you; 50 a bloomed fungus shown to Filliman (the puzzle: the fungus on the
+ *   brown nature stone, the used spell on the grey spirit stone, and you on the orange faith
+ *   stone); 60 the grove opens; 65 searching the grotto turned him into a nature spirit; 75 he
+ *   blessed your silver sickle and gave a druid pouch; 80 / 85 one, two ghasts killed; 105 the
+ *   third (QH "finish off"); 110 complete: 3,000 Crafting, 2,000
  *   Defence and 2,000 Hitpoints xp, 2 QP, and Bloom with the blessed sickle.
  * - Bloom (the spell, or the blessed sickle's Cast Bloom; 1-6 Prayer) makes adjacent rotting logs,
  *   branches and bushes bloom into fungi, budding branches and golden pears for 100 ticks. Filling
@@ -763,9 +765,10 @@ constructor(
 
     companion object {
         const val STARTED = 5
-        const val MET = 10
-        const val MIRROR = 15
-        const val JOURNAL = 20
+        // QH (NatureSpirit.java): 20 show him his reflection, 25 find the journal, 30 offer help.
+        const val MET = 20
+        const val MIRROR = 25
+        const val JOURNAL = 30
         const val GIVE_JOURNAL = "You give the journal to Filliman Tarlock."
         /** Item-use sections share their heading with Talk-to: the talk conds must not win. */
         val NOT_TALKING: Map<String, () -> Boolean> =
@@ -782,10 +785,11 @@ constructor(
         const val PUZZLE = 50
         const val GROVE = 60
         const val TRANSFORMED = 65
-        const val SICKLE = 70
-        const val KILLED_1 = 75
-        const val KILLED_2 = 80
-        const val KILLED_ALL = 90
+        const val SICKLE = 75
+        const val KILLED_1 = 80
+        const val KILLED_2 = 85
+        /** QH 75-100 is "kill the ghasts", 105 "finish off": the third ghast moves to 105. */
+        const val KILLED_ALL = 105
         const val COMPLETE = 110
 
         private const val PIES = 3

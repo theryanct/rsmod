@@ -42,19 +42,21 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Hazeel Cult (OSRS Wiki). `hazeelcultquest` varp (cache db end state 9). Both sides share our
- * step numbers; `hazeelcult_given_poison` marks the Hazeel side:
- * - 1 Ceril's stolen armour; Clivet in the cave under the city offers the choice.
- * - Carnillean side: 2 refused (Clivet flees to the hideout), 3 the armour (Alomone killed, his
- *   chest), 4 the false ending (armour returned, 5 coins, nobody believes Jones is a cultist),
- *   9 the cupboard's poison and amulet unmask Jones (he's jailed).
- * - Hazeel side: 2 joined (Clivet's poison), 3 the soup poisoned (Scruffy dies instead), 4 Clivet's
- *   amulet (the valve pattern), 5 met Alomone in the hideout, 6 the scroll of restoration (crate
- *   key, the knock-at wall, the hidden chest), 9 Hazeel restored.
+ * Hazeel Cult (OSRS Wiki). `hazeelcultquest` varp (cache db end state 9), on Quest Helper's values
+ * (HazeelCult.java, re-synced 2026-11-30; 9 unchanged, no migration). `hazeelcult_given_poison`
+ * marks the Hazeel side:
+ * - 2 Ceril's stolen armour; Clivet in the cave under the city offers the choice.
+ * - 4 a side chosen. Carnillean: Clivet flees to the hideout, Alomone killed, his chest's armour
+ *   (`hazeelcult_found_armour`, still 4); 7 the false ending (armour returned, 5 coins, nobody
+ *   believes Jones is a cultist); 9 the cupboard's poison and amulet unmask Jones (he's jailed).
+ * - Hazeel: 4 joined (Clivet's poison); 5 the soup poisoned (Scruffy dies instead), then Clivet's
+ *   amulet (the valve pattern; `hazeel_valves` bit 8, still 5); 6 met Alomone in the hideout; 7 the
+ *   scroll of restoration (crate key, the knock-at wall, the hidden chest); 9 Hazeel restored.
  * Reward either way: 1,500 Thieving xp, 2,000 coins, 1 QP (Hazeel's side keeps his mark).
  *
  * The sewer raft reaches the hideout only with the five valves set (left, right, right, right,
- * right); server varp `hazeel_valves` (65779) holds them, bit n set = valve n+1 turned left.
+ * right); server varp `hazeel_valves` (65779) holds them, bit n set = valve n+1 turned left (bit 8:
+ * Clivet's amulet talk).
  *
  * Not done: the resurrection is the transcript's lines, not a staged cutscene; Kudos.
  */
@@ -155,16 +157,24 @@ constructor(
                 player.vars[HcVarBits.alomone_vis] == ALOMONE_FIGHT ||
                     player.vars[HcVarBits.alomone_killed] == 1
             return when (state) {
-                SIDED -> if (metAlomone) 9 else 8
-                C_ARMOUR -> 10
+                SIDED ->
+                    when {
+                        player.vars[HcVarBits.found_armour] == 1 -> 10
+                        metAlomone -> 9
+                        else -> 8
+                    }
                 C_FALSE_END -> 12
                 else -> null
             }
         }
         return when (state) {
             SIDED -> if (player.vars[HcVarBits.got_poison] == 0) 13 else 14
-            H_POISONED -> if (player.vars[HcVarBits.told_ceril] == 1) 20 else 19
-            H_AMULET -> 21
+            H_POISONED ->
+                when {
+                    player.vars[HcVarps.valves] and AMULET_TALKED != 0 -> 21
+                    player.vars[HcVarBits.told_ceril] == 1 -> 20
+                    else -> 19
+                }
             H_MET_ALOMONE -> if (HcObjs.chest_key in player.inv) 28 else 25
             H_SCROLL -> 30
             else -> null
@@ -173,6 +183,14 @@ constructor(
 
     private val ProtectedAccess.state: Int
         get() = player.questState(HAZEEL_CULT)
+
+    /** Carnillean side, the armour taken from Alomone's chest (QH: still stage 4). */
+    private val ProtectedAccess.cArmour: Boolean
+        get() = carnilleanSide && state == SIDED && bit(HcVarBits.found_armour) == 1
+
+    /** Hazeel side, Clivet's amulet talk done (QH: still stage 5). */
+    private val ProtectedAccess.hAmulet: Boolean
+        get() = state == H_POISONED && player.vars[HcVarps.valves] and AMULET_TALKED != 0
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(HAZEEL_CULT, value)
@@ -223,7 +241,7 @@ constructor(
                         // The armour, the reward and the state together (a chat closed after this
                         // box used to keep the armour's loss without the reward).
                         "You give the armour to Ceril." to {
-                            if (invDel(inv, HcObjs.armour).success && state == C_ARMOUR) {
+                            if (invDel(inv, HcObjs.armour).success && cArmour) {
                                 invAddOrDrop(objRepo, HcObjs.coins, FALSE_REWARD)
                                 setVar(HcVarBits.given_armour, 1)
                                 setState(C_FALSE_END)
@@ -236,15 +254,15 @@ constructor(
             when {
                 state == 0 -> "Starting off"
                 state == COMPLETE -> if (hazeelSide) "Talking to Ceril (3)" else "Talking to Ceril"
-                carnilleanSide && state == C_ARMOUR && carries(HcObjs.armour) ->
+                cArmour && carries(HcObjs.armour) ->
                     "Returning the armour"
                 carnilleanSide && state == C_FALSE_END -> "Talking to Cecil"
                 !hazeelSide -> "Talking to Ceril again"
                 state == SIDED -> "Talking to Ceril (2)"
+                hAmulet || state == H_MET_ALOMONE -> "Talking to Ceril again (2)"
                 state == H_POISONED && bit(HcVarBits.told_ceril) == 0 ->
                     "Talking to Ceril after the poisoning"
                 state == H_POISONED -> "Talking to Ceril again after the poisoning"
-                state in H_AMULET..H_MET_ALOMONE -> "Talking to Ceril again (2)"
                 else -> "Talking to Ceril after obtaining the scroll"
             }
         runQuestSection(npc, dialogue, section, hooks, speakers)
@@ -269,7 +287,7 @@ constructor(
                 carnilleanSide && state < C_FALSE_END -> "Talking to Butler Jones (2)"
                 carnilleanSide -> "Talking to Butler Jones (3)"
                 state == SIDED -> "Talking to Butler Jones (4)"
-                state in H_POISONED..H_AMULET -> "Talking to Butler Jones after the poisoning"
+                state == H_POISONED -> "Talking to Butler Jones after the poisoning"
                 state == H_MET_ALOMONE && !carries(HcObjs.scroll) -> "Talking to Butler Jones (5)"
                 else -> "Talking to Jones after obtaining the scroll"
             }
@@ -287,7 +305,7 @@ constructor(
                 c -> FAMILY_FALSE_END[who]
                 state == SIDED -> FAMILY_JOINED[who]
                 state == H_SCROLL -> FAMILY_SCROLL[who]
-                who == CLAUS && state > H_POISONED -> "Talking to Claus again"
+                who == CLAUS && (state > H_POISONED || hAmulet) -> "Talking to Claus again"
                 else -> FAMILY_POISONED[who]
             }
         runQuestSection(npc, dialogue, section, speakers = speakers)
@@ -402,11 +420,11 @@ constructor(
                 state < SIDED -> "Confronting the Hazeel Cult"
                 state == SIDED && bit(HcVarBits.got_poison) == 0 -> POISON_RETRY
                 state == SIDED -> "Talking to Clivet again"
-                state == H_POISONED -> "Talking to Clivet (2)"
-                state == H_AMULET && !carries(HcObjs.mark) && bit(HcVarBits.given_amulet) == 0 ->
+                state == H_POISONED && !hAmulet -> "Talking to Clivet (2)"
+                hAmulet && !carries(HcObjs.mark) && bit(HcVarBits.given_amulet) == 0 ->
                     AMULET_RETRY
-                state == H_AMULET && !carries(HcObjs.mark) -> "Reclaiming a lost amulet"
-                state == H_AMULET -> "Talking to Clivet again (2)"
+                hAmulet && !carries(HcObjs.mark) -> "Reclaiming a lost amulet"
+                hAmulet -> "Talking to Clivet again (2)"
                 else -> "Talking to Clivet again (3)"
             }
         val full = inv.isFull()
@@ -424,7 +442,7 @@ constructor(
             section == POISON_RETRY || section == "Talking to Clivet again" ->
                 if (!full && !carries(HcObjs.poison)) givePoison()
             section == "Talking to Clivet (2)" -> {
-                setState(H_AMULET)
+                VarPlayerIntMapSetter.set(player, HcVarps.valves, player.vars[HcVarps.valves] or AMULET_TALKED)
                 if (!full) giveAmulet()
             }
             section == AMULET_RETRY || section == "Reclaiming a lost amulet" ->
@@ -450,7 +468,9 @@ constructor(
     private suspend fun ProtectedAccess.talkAlomone(npc: Npc) {
         if (!hazeelSide) {
             runQuestSection(npc, dialogue, "Talking to Alomone", speakers = speakers)
-            if (carnilleanSide && state < C_ARMOUR) setVar(HcVarBits.alomone_vis, ALOMONE_FIGHT)
+            if (carnilleanSide && state == SIDED && bit(HcVarBits.found_armour) == 0) {
+                setVar(HcVarBits.alomone_vis, ALOMONE_FIGHT)
+            }
             return
         }
         val has = carries(HcObjs.scroll)
@@ -462,13 +482,13 @@ constructor(
                         "If the player does not have the scroll in their inventory:" to { !has },
                     )
             )
-        when (state) {
-            H_AMULET -> {
+        when {
+            hAmulet -> {
                 runQuestSection(npc, dialogue, "Talking to Alomone (2)", speakers = speakers)
                 setState(H_MET_ALOMONE)
             }
-            H_MET_ALOMONE -> runQuestSection(npc, dialogue, "Talking to Alomone again")
-            H_SCROLL -> {
+            state == H_MET_ALOMONE -> runQuestSection(npc, dialogue, "Talking to Alomone again")
+            state == H_SCROLL -> {
                 runQuestSection(npc, dialogue, ALOMONE_SCROLL, hooks, speakers)
                 if (!has) return
                 invDel(inv, HcObjs.scroll)
@@ -488,7 +508,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchHideoutChest() {
-        if (!carnilleanSide || state != SIDED) {
+        if (!carnilleanSide || state != SIDED || bit(HcVarBits.found_armour) == 1) {
             mes("The chest is empty.")
             return
         }
@@ -500,8 +520,8 @@ constructor(
         runQuestSection(null, dialogue, "If Alomone is killed first", invHooks())
         if (full) return
         invAdd(inv, HcObjs.armour)
+        // QH keeps stage 4 while the armour is carried back to Ceril: found_armour marks it.
         setVar(HcVarBits.found_armour, 1)
-        setState(C_ARMOUR)
     }
 
     /* Valves and the raft */
@@ -536,7 +556,7 @@ constructor(
             telejump(SEWER_ENTRANCE)
             return
         }
-        if (state < SIDED || (hazeelSide && state < H_AMULET)) {
+        if (state < SIDED || (hazeelSide && state <= H_POISONED && !hAmulet)) {
             runQuestSection(null, dialogue, "Trying to use the raft", speakers = speakers)
             return
         }
@@ -556,17 +576,20 @@ constructor(
     }
 
     companion object {
-        // Quest Helper's values (QH sync; Ryan completed it, 9 unchanged: no migration): 2-3 Clivet,
-        // then each side one on (our 1-6 -> 2-7).
+        // Quest Helper's meanings (HazeelCult.java; re-synced 2026-11-30, 9 unchanged: no migration):
+        // 2-3 go to Clivet; 4 a side chosen (Carnillean: the whole hunt for the armour, found or
+        // not = `hazeelcult_found_armour`); Carnillean 7 the false ending (QH "onStep7": the
+        // cupboard); Hazeel 5 the soup poisoned (Clivet's amulet talk too, marked in
+        // `hazeel_valves` bit 8), 6 met Alomone, 7 the scroll.
         const val STARTED = 2
-        const val SIDED = 3
-        const val C_ARMOUR = 4
-        const val C_FALSE_END = 5
-        const val H_POISONED = 4
-        const val H_AMULET = 5
+        const val SIDED = 4
+        const val C_FALSE_END = 7
+        const val H_POISONED = 5
         const val H_MET_ALOMONE = 6
         const val H_SCROLL = 7
         const val COMPLETE = 9
+        /** `hazeel_valves` bit: Clivet's second talk (the amulet) done, still QH stage 5. */
+        private const val AMULET_TALKED = 1 shl 8
 
         private const val RECOMMENDED_COMBAT = 10
         private const val REWARD_XP = 1500.0

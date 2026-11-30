@@ -88,7 +88,7 @@ class EnterTheAbyssPlaythroughTest {
                 strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
                 talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Alright, I'll go."))
                 talk("rcu_zammy_mage1_edge", at = VARROCK_MAGE, options = DEAL.dropLast(1) + "I need to think about it.")
-                expectState(EnterTheAbyss.THINKING)
+                expectState(EnterTheAbyss.MET)
                 talk("rcu_zammy_mage1_edge", options = listOf("Deal."))
                 expectState(EnterTheAbyss.ORB)
                 expectCarrying("scrying_orb_empty")
@@ -107,7 +107,7 @@ class EnterTheAbyssPlaythroughTest {
                 meetAndGetOrb()
                 chargeOrb()
                 talk("rcu_zammy_mage1_edge", closeAt = CloseAt.Box)
-                expectState(EnterTheAbyss.ORB)
+                expectState(EnterTheAbyss.CHARGED)
                 expectCarrying("scrying_orb_full")
                 talk("rcu_zammy_mage1_edge", options = listOf("I'd better be off."))
                 expectComplete()
@@ -188,6 +188,8 @@ class EnterTheAbyssPlaythroughTest {
         npcOp("cromperty_pre_diary", "Teleport", at = CROMPERTY, expectDialogue = false)
         expectVarbit("rcu_essencespot_cromperty", 1)
         expectCarrying("scrying_orb_full")
+        // QH 3: the full orb moves the miniquest on.
+        expectState(EnterTheAbyss.CHARGED)
     }
 
     private fun runeMysteries(scope: GameTestScope) {
