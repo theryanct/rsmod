@@ -48,11 +48,8 @@ class UiPlaythroughTest {
      * [1,2,3,5,6,7], index 5 = Ms. Hynn Terprett), Hynn's riddle (of(1, 5) = 4, the death-sentence
      * one, a chatbox menu), the room after Hynn (pick of [1,2,3,5,6], index 2 = Sir Kuam Ferentse).
      *
-     * The script stops in Sir Kuam's room: Sir Leye must be killed (the runner's `kill` needs
-     * api:death-plugin's NpcDeathScript, which isn't on content:quests' classpath), and the other
-     * two rooms needed for five are Sir Ren Itchood's (string input), Lady Table's and Sir
-     * Spishyus' (multiloc statues / creatures whose shown variants can't be checked without the
-     * cache) or Miss Cheevers' long chemistry chain. Completion is not faked.
+     * Then Sir Leye's kill (no blade), Lady Table (layout 1, rd_statue_multi_6) and Sir Spishyus'
+     * crossing make five rooms, and the last exit completes the quest.
      */
     @Test
     fun GameTestState.`recruitment drive playthrough`() =
@@ -85,7 +82,32 @@ class UiPlaythroughTest {
                 // Talking to Sir Kuam before beating Sir Leye repeats his instructions.
                 talk("rd_observer_room_3", at = coords("0_38_77_25_38"))
                 expectState(RecruitmentDrive.STARTED)
-                // Stops here: see the comment above (Sir Leye's kill, the remaining rooms).
+                // Sir Leye beaten without a blade (no weapon), then Sir Kuam's door: Lady Table.
+                npcKilled("rd_combat_npc_room_3", at = LEYE)
+                locOp("rd_room3_exitdoor", "Open", near = KUAM_ARRIVAL, radius = 16, expectDialogue = true)
+                expectState(RecruitmentDrive.STARTED)
+                // Lady Table: statue layout 1 hides rd_statue_multi_6 (rd_2b); after the wait all
+                // twelve are back and that one is touched.
+                talk("rd_observer_room_2", at = TABLE_ARRIVAL)
+                locOp("rd_statue_multi_6", "Touch", near = TABLE_ARRIVAL, radius = 12, expectDialogue = true)
+                locOp("rd_room2_exitdoor", "Open", near = TABLE_ARRIVAL, radius = 16, expectDialogue = true)
+                // Sir Spishyus: the chicken over, back, the fox over, the chicken back, the grain
+                // over, back, the chicken over.
+                locOp("rd_room2_chicken_multi", "Pick-up", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_left", "Cross", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_right", "Cross", near = SPISHYUS_ARRIVAL, radius = 16)
+                locOp("rd_room2_fox_multi", "Pick-up", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_left", "Cross", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_room2_chicken_multi_right", "Pick-up", near = BRIDGE_WEST, radius = 12)
+                locOp("rd_bridge_right", "Cross", near = BRIDGE_WEST, radius = 12)
+                locOp("rd_room2_grain_multi", "Pick-up", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_left", "Cross", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_right", "Cross", near = BRIDGE_WEST, radius = 12)
+                locOp("rd_room2_chicken_multi", "Pick-up", near = SPISHYUS_ARRIVAL, radius = 12)
+                locOp("rd_bridge_left", "Cross", near = SPISHYUS_ARRIVAL, radius = 12)
+                // Five rooms: the exit finishes the run in Falador Park.
+                locOp("rd_room1_exitdoor", "Open", near = BRIDGE_WEST, radius = 16, expectDialogue = true)
+                expectComplete()
             },
             rdSetup,
         )
@@ -165,6 +187,9 @@ class UiPlaythroughTest {
         random.then = 5 // After Tinley: Ms. Hynn Terprett.
         random.then = 4 // Hynn's riddle 4 (the death sentence).
         random.then = 2 // After Hynn: Sir Kuam Ferentse.
+        random.then = 1 // After Kuam (of 1, 2, 5, 6): Lady Table.
+        random.then = 1 // Lady Table's statue layout 1 (rd_statue_multi_6 missing).
+        random.then = 0 // After Lady Table (of 1, 5, 6): Sir Spishyus.
     }
 
     /* The Writing's on the Wall */
@@ -661,6 +686,12 @@ class UiPlaythroughTest {
         /** RecruitmentDrive.ARRIVALS (one step inside each room's entrance portal). */
         val TINLEY_ARRIVAL = CoordGrid(2472, 4956, 0)
         val HYNN_ARRIVAL = CoordGrid(2451, 4936, 0)
+        /** RecruitmentDrive.kt: Sir Leye's spawn, the room arrivals, the west end of the bridge. */
+        val LEYE = CoordGrid(2460, 4963, 0)
+        val KUAM_ARRIVAL = CoordGrid(2456, 4964, 0)
+        val TABLE_ARRIVAL = CoordGrid(2459, 4979, 0)
+        val SPISHYUS_ARRIVAL = CoordGrid(2489, 4972, 0)
+        val BRIDGE_WEST = CoordGrid(2476, 4972, 0)
 
         /* The Writing's on the Wall */
         val BETTY_LANDS_END = coords("0_23_53_46_45")
