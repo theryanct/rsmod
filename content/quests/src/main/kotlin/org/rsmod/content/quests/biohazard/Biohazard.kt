@@ -88,7 +88,11 @@ constructor(
         // Old saves (our own numbers before the real OSRS values): translated once at login.
         QuestStateMigrations.register(BIOHAZARD, bit = 0, OLD_TO_REAL)
         // Then our 3 ('Omart met') -> the real 2; the real 3 is the feed thrown (2026-11-30).
-        QuestStateMigrations.register(BIOHAZARD, bit = 1, OMART_TO_REAL)
+        QuestStateMigrations.register(BIOHAZARD, bit = 1, OMART_TO_REAL) { player, _ ->
+            // Our 3 meant "Omart met": keep that, so the journal doesn't send him back to Omart.
+            val flags = player.vars[BioVarps.progress]
+            VarPlayerIntMapSetter.set(player, BioVarps.progress, flags or (1 shl OMART_MET))
+        }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BIOHAZARD) {
             statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))

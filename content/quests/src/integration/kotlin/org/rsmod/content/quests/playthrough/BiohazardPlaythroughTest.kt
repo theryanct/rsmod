@@ -89,10 +89,18 @@ class BiohazardPlaythroughTest {
     fun GameTestState.`biohazard omart-met saves go back to 2 at login`() =
         runPlaythrough(
             playthrough(BIOHAZARD, Biohazard::class, QuestStateMigrationScript::class) {
+                // Ryan's save (2026-11-30): varp 68 = 3, 65706 = 1, at the watchtower with feed.
                 setVarp("biohazard", 3)
                 setVarp("quest_state_migrations", 1) // b117: bit 0 applied
+                give("birdfeed")
+                give("pigeons")
+                standAt(WATCHTOWER_TILE)
                 relogHere(restart = false)
                 expectState(Biohazard.JERICO)
+                expectJournal("Stand in the corner")
+                // Away from the tower the Omart bit shows: the watchtower step, not Omart again.
+                standAt(coords("0_40_51_0_2")) // Omart, 2560,3266
+                expectJournal("Go north to the small watchtower")
                 relogHere(restart = false)
                 expectState(Biohazard.JERICO)
             }
