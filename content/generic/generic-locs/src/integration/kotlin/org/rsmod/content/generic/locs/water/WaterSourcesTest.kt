@@ -38,6 +38,23 @@ class WaterSourcesTest {
             }
         }
 
+    /** Ryan's log: a jug on the Lumbridge kitchen sink (14868) and the Varrock square fountain (7143) did nothing. */
+    @Test
+    fun GameTestState.`jugs and buckets fill at the Lumbridge kitchen sink and the Varrock fountain`() =
+        runInjectedGameTest(Deps::class, null, WaterSources::class, LocUOpScript::class) { deps ->
+            for (id in listOf(LUMBRIDGE_KITCHEN_SINK, VARROCK_SQUARE_FOUNTAIN)) {
+                val type = findLocTypes { it.id == id }.single()
+                val loc = placeMapLoc(SQUARE, type)
+                player.teleport(loc.coords.translateX(-1))
+                for (fill in listOf(WaterObjs.fills.first { it.empty == WaterObjs.jug_empty }, WaterObjs.fills.first { it.empty == WaterObjs.bucket_empty })) {
+                    player.clearInv()
+                    player.inv[0] = InvObj(fill.empty)
+                    deps.locT.interact(player, loc, type, fill.empty, components.inv_items, 0)
+                    advanceUntil({ player.count(fill.full) == 1 }, timeoutTicks = 20)
+                }
+            }
+        }
+
     @Test
     fun GameTestState.`a well doesn't fill vials, jugs or bowls`() =
         runInjectedGameTest(Deps::class, null, WaterSources::class, LocUOpScript::class) { deps ->
@@ -98,6 +115,8 @@ class WaterSourcesTest {
         /** A normal, empty map square (not the instance region at 100,100). */
         val SQUARE = CoordGrid(0, 50, 50, 34, 31)
         const val COUNT = 3
+        const val LUMBRIDGE_KITCHEN_SINK = 14868
+        const val VARROCK_SQUARE_FOUNTAIN = 7143
         const val MANY = 20
         val WELL_KINDS = setOf(WaterSources.Kind.Bucket, WaterSources.Kind.Cup, WaterSources.Kind.WateringCan)
     }
