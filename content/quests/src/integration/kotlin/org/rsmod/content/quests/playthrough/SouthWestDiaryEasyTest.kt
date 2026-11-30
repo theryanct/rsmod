@@ -10,6 +10,7 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.SouthWestEasyScript
@@ -222,6 +223,31 @@ class SouthWestDiaryEasyTest {
         }
 
     @Test
+    fun GameTestState.`morytania a snelm chiselled in canifis`() =
+        task(org.rsmod.content.skills.crafting.Crafting::class) {
+            setLevel("crafting", 99)
+            give("chisel")
+            give("shellpoint_blue")
+            standAt(CANIFIS, teleport = true)
+            useOnHeld("chisel", "shellpoint_blue")
+            idle(6)
+            expectCarrying("snelm_point_blue")
+            expectOnlyBit(DiaryRegion.Morytania, 1)
+        }
+
+    @Test
+    fun GameTestState.`morytania prayer restored at the nature altar`() =
+        task(org.rsmod.content.skills.prayer.scripts.AltarPraying::class) {
+            setLevel("prayer", 50)
+            server("drain prayer") {
+                it.statSub(org.rsmod.api.config.refs.stats.prayer, constant = 40, percent = 0)
+            }
+            locOp("druidic_spirit_grotto_naturealtar", "Pray-at", near = NATURE_ALTAR, radius = 3)
+            idle(3)
+            expectOnlyBit(DiaryRegion.Morytania, 11)
+        }
+
+    @Test
     fun GameTestState.`a canifis citizen killed without the wolfbane sets nothing`() =
         task(SouthWestEasyScript::class) {
             npcKilled("canafis_man1", at = CANIFIS)
@@ -256,6 +282,19 @@ class SouthWestDiaryEasyTest {
         expectCarrying("iron_ore")
         expectOnlyBit(DiaryRegion.Western, 3)
     }
+
+    @Test
+    fun GameTestState.`western an oak shortbow strung in the gnome stronghold`() =
+        task(org.rsmod.content.skills.fletching.Fletching::class) {
+            setLevel("fletching", 99)
+            give("bow_string")
+            give("unstrung_oak_shortbow")
+            standAt(STRONGHOLD, teleport = true)
+            useOnHeld("bow_string", "unstrung_oak_shortbow")
+            idle(6)
+            expectCarrying("oak_shortbow")
+            expectOnlyBit(DiaryRegion.Western, 10)
+        }
 
     @Test
     fun GameTestState.`western brimstail's essence mine teleport`() =
@@ -313,6 +352,8 @@ class SouthWestDiaryEasyTest {
                 CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
             )
         val ZAHUR = CoordGrid(3425, 2908, 0)
+        val NATURE_ALTAR = CoordGrid(3441, 9740, 1)
+        val STRONGHOLD = CoordGrid(2465, 3495, 0)
         val VULTURES = CoordGrid(3217, 2845, 0)
         val ECTOFUNTUS = CoordGrid(3658, 3518, 0)
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
