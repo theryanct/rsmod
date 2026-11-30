@@ -307,8 +307,8 @@ class NorthWestDiaryEasyTest {
         val CUSTOMS = CoordGrid(2950, 3151, 0)
         val SEAWEED = CoordGrid(2755, 3049, 0)
         val POTHOLE_JOGRE = CoordGrid(2831, 9515, 0)
-        /** Open ground by Musa Point (staged: outside the Pothole). */
-        val SURFACE_JOGRE = CoordGrid(2945, 3150, 0)
+        /** A Karamja jungle jogre's world spawn (outside the Pothole). */
+        val SURFACE_JOGRE = CoordGrid(2916, 3062, 0)
         /** Pirate Jackie the Fruit, Brimhaven Agility Arena (Wiki 2809,3193). */
         val JACKIE = CoordGrid(2809, 3193, 0)
 
