@@ -337,14 +337,10 @@ class PlaythroughRunner(
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
             // sync re-derives peng_var bits a real state change would already have set).
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
-                autoRelog(after)
+                autoRelog(after, step)
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
-            if (step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
-                step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
-            ) {
-                autoMidRelog(step)
-            }
+            if (midRelogs(step)) autoMidRelog(step)
         }
         PlaythroughMode.finalItems = items()
         recordStrict()
@@ -684,12 +680,19 @@ class PlaythroughRunner(
      * [AUTO_RELOG_BASELINE] (known failures; that file only shrinks). Off with
      * PLAYTHROUGH_AUTO_RELOG=0.
      */
-    private fun autoRelog(state: Int) {
+    /** The steps [autoMidRelog] runs after (shared with [autoRelog]'s deferral). */
+    private fun midRelogs(step: PlaythroughStep): Boolean =
+        step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
+            step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
+
+    private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
         // A state change that starts a sequence (a fight's TempSpawn, a follower) is the mid-relog
         // check's: it relogs AND redoes the step when the logout cleared the npc, as a player would
         // (What Lies Below's "Bring it on!" at 115). A plain relog here would leave the run without it.
-        if (MID_RELOG && quest.name !in midRelogBaseline && questTempNpcs().any { it !in midRelogged }) {
+        // Only for an action step: autoMidRelog runs for those alone (world review), so deferring a
+        // Server/SetVar/Give change would leave that state with no relog at all.
+        if (MID_RELOG && quest.name !in midRelogBaseline && midRelogs(step) && questTempNpcs().any { it !in midRelogged }) {
             log("step $stepIndex auto-relog", "deferred to mid-relog at state $state (quest temp npc alive)")
             return
         }
@@ -1162,9 +1165,9 @@ class PlaythroughRunner(
                 delay(1)
                 telejump(step.coords)
             }
-            repeat(2) { scope.advance() }
-            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
+            // drive advances the ticks itself, so the scene's first page/menu is read as it is sent.
             drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
             return
         }
         with(scope) { player.teleport(step.coords) }
