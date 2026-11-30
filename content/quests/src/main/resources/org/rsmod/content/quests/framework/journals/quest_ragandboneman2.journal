@@ -10,19 +10,19 @@ before	<col=000080>Requirements:</col>
 req	Level 40 Slayer
 req	Level 20 Defence
 req	Creature of Fenkenstrain
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to the <col=800000>Odd Old Man</col> north of the <col=800000>Digsite</col>, north of the <col=800000>Limestone mine</col></col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to the Odd Old Man north of the Digsite, north of the Limestone mine</str>
 line	
 line	<col=000080>Talk to <col=800000>Fortunato</col> located in <col=800000>Draynor</col> marketplace and buy 27 <col=800000>jug of vinegar</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to the Odd Old Man north of the Digsite, north of the Limestone mine</str>
 line	
 line	<str>Talk to Fortunato located in Draynor marketplace and buy 27 jug of vinegar.</str>
 line	
 line	<col=000080>Use all of the <col=800000>jugs of vinegar</col> with all the pots to make 27 <col=800000>pots of vinegar</col>.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to the Odd Old Man north of the Digsite, north of the Limestone mine</str>
 line	
 line	<str>Talk to Fortunato located in Draynor marketplace and buy 27 jug of vinegar.</str>
@@ -30,7 +30,7 @@ line
 line	<str>Use all of the jugs of vinegar with all the pots to make 27 pots of vinegar.</str>
 line	
 line	<col=000080>Use all of the bones with your pots of vinegar to get 27 <col=800000>bones in vinegar</col>.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to the Odd Old Man north of the Digsite, north of the Limestone mine</str>
 line	
 line	<str>Talk to Fortunato located in Draynor marketplace and buy 27 jug of vinegar.</str>
@@ -40,7 +40,7 @@ line
 line	<str>Use all of the bones with your pots of vinegar to get 27 bones in vinegar.</str>
 line	
 line	<col=000080>Return back to the <col=800000>Odd Old Man</col> and use the bones on the <col=800000>fire</col> next to him to clean them.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to the Odd Old Man north of the Digsite, north of the Limestone mine</str>
 line	
 line	<str>Talk to Fortunato located in Draynor marketplace and buy 27 jug of vinegar.</str>

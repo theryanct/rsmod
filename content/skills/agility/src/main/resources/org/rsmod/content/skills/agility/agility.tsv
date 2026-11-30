@@ -41,7 +41,7 @@ obstacle	alkharid	6	rooftops_kharid_wallclimb_2	20	6	climb	human_reachforladder	
 obstacle	alkharid	7	rooftops_kharid_tightrope_4	20	18	walk	human_walk_logbalance	11	3302,3186,3	-
 obstacle	alkharid	8	rooftops_kharid_leapdown	20	36	climb	agility_shortcut_wall_jumpdown	2	3299,3194,0	-
 
-course	varrock	Varrock Rooftop Course	0	4	3205,3417,3
+course	varrock	Varrock Rooftop Course	0	4	3205,3414,3
 obstacle	varrock	1	rooftops_varrock_wallclimb	30	13.5	climb	human_reachforladder	2	3219,3414,3	-
 obstacle	varrock	2	rooftops_varrock_clothesline	30	23	walk	human_walk_logbalance	5	3208,3414,3	-
 obstacle	varrock	3	rooftops_varrock_leaptoruins	30	19	climb	agility_shortcut_wall_jump	2	3197,3416,1	-

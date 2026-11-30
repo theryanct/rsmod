@@ -89,8 +89,6 @@ Pirate's Treasure # PENDING world: 16/16 journal steps unpinned (quest_piratestr
 Plague City # PENDING world: 26/26 journal steps unpinned (quest_plaguecity.journal: pin each step to its quest state)
 Priest in Peril # PENDING world: 21/21 journal steps unpinned (quest_priestinperil.journal: pin each step to its quest state)
 Prince Ali Rescue # PENDING world: 16/16 journal steps unpinned (quest_princealirescue.journal: pin each step to its quest state)
-Rag and Bone Man I # PENDING world: 18/18 journal steps unpinned (quest_ragandboneman1.journal: pin each step to its quest state)
-Rag and Bone Man II # PENDING world: 6/6 journal steps unpinned (quest_ragandboneman2.journal: pin each step to its quest state)
 Romeo & Juliet # PENDING world: 8/8 journal steps unpinned (quest_romeoandjuliet.journal: pin each step to its quest state)
 Rune Mysteries # PENDING world: 6/6 journal steps unpinned (quest_runemysteries.journal: pin each step to its quest state)
 Scorpion Catcher # PENDING world: 15/15 journal steps unpinned (quest_scorpioncatcher.journal: pin each step to its quest state)
