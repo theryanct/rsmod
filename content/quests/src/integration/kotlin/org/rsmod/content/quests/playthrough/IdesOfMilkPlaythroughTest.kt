@@ -33,6 +33,7 @@ class IdesOfMilkPlaythroughTest {
                 // Quick guide 3: Seth in the farmhouse.
                 talk("favour_seth_groats", at = SETH)
                 expectVarbit("cowquest_seth_information", 1)
+                expectState(IdesOfMilk.SETH_TOLD)
                 // Quick guide 4: the shelf on the southern wall.
                 locOp("cowquest_seth_shelf", "Search", near = SHELF, radius = 4)
                 expectCarrying("cowquest_husbandry_book")
@@ -51,9 +52,10 @@ class IdesOfMilkPlaythroughTest {
                 talk("gillie_the_milkmaid")
                 expectState(IdesOfMilk.GILLIE_ASKED)
                 heldOp("cowquest_milk_sample_2", "Drink")
-                expectState(IdesOfMilk.BULL_TASK)
+                expectState(IdesOfMilk.BULL_TALK)
                 // Quick guide 9: release and defeat Brutus (released from Gillie's chat here).
                 talk("gillie_the_milkmaid", options = listOf("Yes."))
+                expectState(IdesOfMilk.BULL_TASK)
                 npcKilled("cowboss", at = BULL, scripted = true)
                 expectState(IdesOfMilk.BULL_KILLED)
                 // Quick guide 10: Gillie about the bull.
