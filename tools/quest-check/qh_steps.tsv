@@ -19883,3 +19883,78 @@ zogreflesheaters	10	climbBarricadeForBoss	ObjectStep	zogre_multi_blocking_barric
 zogreflesheaters	12	returnArtefactToGrish	NpcStep	zogre_ogre_shaman	2447,3049,0	Return to Grish with the ogre artefact.	zogre_artifacts
 zogreflesheaters	12	pickUpOgreArtefact	ItemStep			Pick up the ogre artefact.	zogre_artifacts
 zogreflesheaters	-	killZombie	NpcStep	zogre_human_brentle_vahn	2442,9459,2	Kill the zombie which appeared, and pick up the ruined backpack that appeared.	
+creatureoffenkenstrain@fenk_quest	0	getPickledBrain	DetailedQuestStep		3492,3474,0	Head to the Canifis bar and either buy the pickled brain for 50 coins, or telegrab it.	airrune,lawrune
+creatureoffenkenstrain@fenk_quest	0	talkToFrenkenstrain	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Talk to Dr. Fenkenstrain to start the quest.	
+creatureoffenkenstrain@fenk_quest	1	goUpstairsForStar	ObjectStep	fenk_stairs_lv1	3560,3552,0	Go up the staircase to grab the items you will need.	
+creatureoffenkenstrain@fenk_quest	1	deliverBodyParts	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Deliver the body parts to Dr. Fenkenstrain, use a teleport to Fenkenstrain's castle or run back through	
+creatureoffenkenstrain@fenk_quest	1	getLeg	DigStep		3505,3576,0	Use your spade on this tile to get legs.	
+creatureoffenkenstrain@fenk_quest	1	getArm	DigStep		3504,3576,0	Use your spade on this tile to get arms.	
+creatureoffenkenstrain@fenk_quest	1	getTorso	DigStep		3503,3576,0	Use your spade on this tile to get the torso.	
+creatureoffenkenstrain@fenk_quest	1	leaveExperimentCave	ObjectStep	ladder_from_cellar_directional	3504,9970,0	Leave the caves by going north-west, be sure to pick up the key from the level 51 experiment.	
+creatureoffenkenstrain@fenk_quest	1	pickupKey	ItemStep			Pick up the key.	fenk_mausoleum_key
+creatureoffenkenstrain@fenk_quest	1	killExperiment	NpcStep	fenk_experiment_1	3557,9946,0	Kill the level 51 Experiment north-west of the ladder to get a key.	
+creatureoffenkenstrain@fenk_quest	1	enterExperimentCave	ObjectStep	fenk_coffin	3578,3528,0	Push the memorial south east of the castle.	
+creatureoffenkenstrain@fenk_quest	1	useStarOnGrave	ObjectStep	fenk_coffin	3578,3528,0	Use the Star Amulet on the memorial and push it to go in the caves.	
+creatureoffenkenstrain@fenk_quest	1	combinedHead	ItemStep			Use the decapitated head on the pickled brain to create a decapitated head.	
+creatureoffenkenstrain@fenk_quest	1	getPickledBrain	DetailedQuestStep		3492,3474,0	Head to the Canifis bar and either buy the pickled brain for 50 coins, or telegrab it.	airrune,lawrune
+creatureoffenkenstrain@fenk_quest	1	goToHeadGrave	DigStep		3608,3490,0	Go to the grave of the gardener and dig for his head.	
+creatureoffenkenstrain@fenk_quest	1	goDownstairsForStar	ObjectStep	fenk_stairs_lv1_top	3537,3553,1	Go back to the ground floor.	
+creatureoffenkenstrain@fenk_quest	1	talkToGardenerForHead	NpcStep	fenk_gardener	3548,3562,0	Talk to the Gardener Ghost while wearing your Ghostspeak amulet.	
+creatureoffenkenstrain@fenk_quest	1	combineAmulet	ItemStep			Combine the two amulet by using one on the other.	
+creatureoffenkenstrain@fenk_quest	1	getBook2	ObjectStep	fenk_bookcase	3542,3558,1	Search the west bookcase for The Joy of Grave Digging.	
+creatureoffenkenstrain@fenk_quest	1	getBook1	ObjectStep	fenk_bookcase	3555,3558,1	Search the nearby bookcase for Handy Maggot Avoidance Techniques.	
+creatureoffenkenstrain@fenk_quest	2	gatherNeedleAndThread	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Get a needle and 5 threads and deliver them to Dr. Fenkenstrain.	needle,thread
+creatureoffenkenstrain@fenk_quest	3	talkToGardenerForKey	NpcStep	fenk_gardener	3548,3562,0	Talk to the Gardener Ghost and ask for the shed key.	bronzecraftwire,silver_bar
+creatureoffenkenstrain@fenk_quest	3	repairConductor	ObjectStep	fenk_conductor_broken	3549,3537,2	Repair the lightning Conductor.	
+creatureoffenkenstrain@fenk_quest	3	goUpTowerLadder	ObjectStep	ladder	3548,3539,1	Go up to the third floor using the ladder in the middle of the castle.	
+creatureoffenkenstrain@fenk_quest	3	goUpWestStairs	ObjectStep	fenk_stairs_lv1	3538,3552,0	Go up to the second floor of the castle.	
+creatureoffenkenstrain@fenk_quest	3	makeLightningRod	DetailedQuestStep			Go to any furnace make a lightning rod.	fenk_lightning_mould,silver_bar
+creatureoffenkenstrain@fenk_quest	3	searchFirePlace	ObjectStep	fenk_fireplace	3544,3555,1	Use the extended brush on the fireplace to get the conductor mould.	
+creatureoffenkenstrain@fenk_quest	3	extendBrush	DetailedQuestStep			Use 3 canes on the brush one at a time.	bronzecraftwire,silver_bar
+creatureoffenkenstrain@fenk_quest	3	grabCanes	ObjectStep	fenk_canepile	3551,3564,0	Grab 3 canes from the pile.	bronzecraftwire,silver_bar
+creatureoffenkenstrain@fenk_quest	3	searchForBrush	ObjectStep	fenk_broomcupboard	3546,3564,0	Open the cupboard and search it for a brush.	bronzecraftwire,silver_bar
+creatureoffenkenstrain@fenk_quest	4	goBackToFirstFloor	DetailedQuestStep			Go back to the first floor of the castle and talk to Dr.	
+creatureoffenkenstrain@fenk_quest	4	talkToFenkenstrainAfterFixingRod	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Go back to the first floor of the castle and talk to Dr. Fenkenstrain.	
+creatureoffenkenstrain@fenk_quest	5	goToMonsterFloor1	ObjectStep	fenk_stairs_lv1	3538,3552,0	Go up to the second floor to confront Fenkenstrain's monster.	
+creatureoffenkenstrain@fenk_quest	5	talkToMonster	NpcStep	fenk_creature_model	3548,3555,2	Talk to Fenkenstrain's monster.	
+creatureoffenkenstrain@fenk_quest	5	goToMonsterFloor2	ObjectStep	ladder	3548,3554,1	Go up the ladder.	
+creatureoffenkenstrain@fenk_quest	5	openLockedDoor	ObjectStep	fenk_tower_door	3548,3551,1	Use the Tower Key on the door.	
+creatureoffenkenstrain@fenk_quest	6	pickPocketFenkenstrain	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Go back to Dr. Fenkenstrain, instead of talking to him right click and pickpocket him.	
+shieldofarrav@phoenixgang	0	startQuest	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo in the Varrock Castle library.	
+shieldofarrav@phoenixgang	1	searchBookcase	ObjectStep	questbookcase	3212,3493,0	Search the marked bookcase for a book, then read it.	
+shieldofarrav@phoenixgang	2	talkToReldoAgain	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo again.	
+shieldofarrav@phoenixgang	3	talkToBaraek	NpcStep	baraek	3218,3435,0	Talk to Baraek in the Varrock Square.	
+shieldofarrav@phoenixgang	4	goDownToPhoenixGang	ObjectStep	fai_varrock_ladder_deep	3244,3383,0	Head into the Phoenix Gang's base in south Varrock.	
+shieldofarrav@phoenixgang	4	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
+shieldofarrav@phoenixgang	8	killJonny	NpcStep	jonny_the_beard_2op	3222,3395,0	Kill Jonny the Beard in the Blue Moon Inn in Varrock.	
+shieldofarrav@phoenixgang	8	talkToStravenAgain	NpcStep	straven	3247,9781,0	Talk to Straven again.	
+shieldofarrav@phoenixgang	8	returnDownLadder	ObjectStep	fai_varrock_ladder_deep	3244,3383,0	Return to the Phoenix Gang's base.	
+shieldofarrav@phoenixgang	8	pickupIntelReport	DetailedQuestStep			Pick up the Intel Report.	intelligence_report
+shieldofarrav@phoenixgang	8	goUpFromPhoenixGang	ObjectStep	phoenixladder	3244,9783,0	Go back up to the surface.	
+shieldofarrav@phoenixgang	9	returnDownLadder	ObjectStep	fai_varrock_ladder_deep	3244,3383,0	Return to the Phoenix Gang's base.	
+shieldofarrav@phoenixgang	9	talkToRoald	NpcStep	king_roald_cutscene	3222,3473,0	Talk to King Roald in Varrock Castle to finish the quest.	arravcertificate
+shieldofarrav@phoenixgang	9	combineCertificate	DetailedQuestStep			Use the two certificate halves together to create the certificate.	arravcertificate,arravcertificate_lft,arravcertificate_rht
+shieldofarrav@phoenixgang	9	tradeCertificateHalf	DetailedQuestStep			Trade one of your certificate halves for the other half with another player. If you cannot trade, use	
+shieldofarrav@phoenixgang	9	leaveAfterGettingShieldHalf	ObjectStep	phoenixladder	3244,9783,0	Go back up to the surface.	
+shieldofarrav@phoenixgang	9	talkToHaig	NpcStep	curator	3255,3449,0	Trade your weapon store key to your partner. If you can't trade, use the key on them to drop it at their feet.	arravshield1
+shieldofarrav@phoenixgang	9	getShieldHalf1	ObjectStep	phoenixopenchest	3235,9761,0	Search the chest in the Phoenix base for half of the Shield of Arrav.	
+shieldofarrav@phoenixgang	9	getShieldHalf	ObjectStep	phoenixshutchest	3235,9761,0	Search the chest in the Phoenix base for half of the Shield of Arrav.	
+shieldofarrav@blackarmgang	0	startQuest	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo in the Varrock Castle library.	
+shieldofarrav@blackarmgang	0	talkToReldoAgain	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo again.	
+shieldofarrav@blackarmgang	0	searchBookcase	ObjectStep	questbookcase	3212,3493,0	Search the marked bookcase for a book, then read it.	
+shieldofarrav@blackarmgang	1	talkToCharlie	NpcStep	tramppg	3208,3392,0	To start the quest as the Black Arm Gang, talk to Charlie the Tramp in south Varrock to start.	
+shieldofarrav@blackarmgang	1	talkToKatrine	NpcStep	katrine	3185,3385,0	Talk to Katrine down the alley to the west.	
+shieldofarrav@blackarmgang	2	getWeaponStoreKey	DetailedQuestStep			Get the weapon storeroom key from another player. If you cannot trade, have them use the key on you to drop it at your feet.	
+shieldofarrav@blackarmgang	2	goDownFromWeaponStore	ObjectStep	fai_varrock_ladder_taller_top	3252,3384,1	Go back down from the storeroom.	phoenix_crossbow
+shieldofarrav@blackarmgang	2	returnToKatrine	NpcStep	katrine	3185,3385,0	Return to Katrine with the crossbows.	phoenix_crossbow
+shieldofarrav@blackarmgang	2	killWeaponsMaster	NpcStep	weaponsmaster_vis	3247,3384,1	Kill the Weaponsmaster, or have someone else kill him.	
+shieldofarrav@blackarmgang	2	pickupTwoCrossbows	DetailedQuestStep			Pick up TWO phoenix crossbows	phoenix_crossbow
+shieldofarrav@blackarmgang	2	goUpToWeaponStore	ObjectStep	fai_varrock_ladder	3252,3384,0	Go up the ladder in south east Varrock to the Phoenix Weapon Storeroom.	phoenixkey2
+shieldofarrav@blackarmgang	3	goUpstairsInBase	ObjectStep	fai_varrock_stairs	3189,3390,0	Go up the stairs in the Black Arm Gang base.	
+shieldofarrav@blackarmgang	3	talkToRoald	NpcStep	king_roald	3222,3473,0	Talk to King Roald in Varrock Castle to finish the quest.	arravcertificate
+shieldofarrav@blackarmgang	3	combineCertificate	DetailedQuestStep			Use the two certificate halves together to create the certificate.	arravcertificate,arravcertificate_lft,arravcertificate_rht
+shieldofarrav@blackarmgang	3	tradeCertificateHalf	DetailedQuestStep			Trade one of your certificate halves for the other half with another player. If you cannot trade, use the certificate on them to drop it at their feet. They can do the same for you.	
+shieldofarrav@blackarmgang	3	goDownstairsInBase	ObjectStep	fai_varrock_stairs_top	3189,3391,1	Go back downstairs.	
+shieldofarrav@blackarmgang	3	talkToHaig	NpcStep	curator	3255,3449,0	Talk to Curator Haig in the Varrock Museum.	arravshield2
+shieldofarrav@blackarmgang	3	getShieldFromCupboard1	ObjectStep	blackarmcupboardopen	3189,3386,1	Search the cupboard for half of the Shield of Arrav.	
+shieldofarrav@blackarmgang	3	getShieldFromCupboard	ObjectStep	blackarmcupboardshut	3189,3386,1	Search the cupboard for half of the Shield of Arrav.	

@@ -1,0 +1,12 @@
+# Quest Helper helpers whose progress var (QuestHelperQuest.java: QuestVarPlayer / QuestVarbits, mapped to our .sym
+# names by id or VarbitID/VarPlayerID gameval) differs from our QuestDef's var. qh_steps.tsv keeps each such helper
+# class under <helper_dir>@<var> as well; PlaythroughRunner traces changes of these vars as `Quest Name@var` and
+# qh_semantic.py compares those lines on that helper (SPLIT-VAR). Read by the runner as a repo file (CI offline).
+# Regenerate: python -I tools/quest-check/qh_semantic.py --regen --qh ~/code/quest-helper
+# our_dir	our QuestDef name (the runner matches its quest by it)	our_var	helper_dir	helper_class	qh_var
+barcrawl	Alfred Grimhand's Barcrawl	varbit:barcrawl_progress	alfredgrimhandsbarcrawl	AlfredGrimhandsBarcrawl	varp:barcrawl
+elementalworkshop1	Elemental Workshop I	varbit:elementalworkshop	elementalworkshopi	ElementalWorkshopI	varp:elemental_workshop_bits
+enchantedkey	The Enchanted Key	varbit:enchantedkey	enchantedkey	EnchantedKey	varbit:makinghistory_locstatus
+fenkenstrain	Creature of Fenkenstrain	varbit:creatureoffenkenstrain	creatureoffenkenstrain	CreatureOfFenkenstrain	varp:fenk_quest
+shieldofarrav	Shield of Arrav	varbit:shieldofarrav	shieldofarrav	ShieldOfArravPhoenixGang	varp:phoenixgang
+shieldofarrav	Shield of Arrav	varbit:shieldofarrav	shieldofarrav	ShieldOfArravBlackArmGang	varp:blackarmgang
