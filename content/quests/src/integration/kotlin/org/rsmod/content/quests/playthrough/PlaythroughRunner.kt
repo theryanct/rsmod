@@ -1781,7 +1781,9 @@ class PlaythroughRunner(
         }
         fail(
             "${describe(npc)} did not die within $KILL_TICKS ticks of a $KILL_DAMAGE hit " +
-                "(load the npc death script, e.g. NpcDeathScript, with the quest)"
+                "(load the npc death script, e.g. NpcDeathScript, with the quest); " +
+                "hp=${npc.hitpoints} delayed=${npc.isDelayed} delay=${npc.delay} visible=${npc.isVisible} " +
+                "queues=${npc.queueList} interaction=${npc.interaction} face=${npc.faceEntity}"
         )
     }
 

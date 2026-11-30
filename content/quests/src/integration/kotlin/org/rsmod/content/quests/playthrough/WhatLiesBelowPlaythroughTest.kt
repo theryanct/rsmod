@@ -159,7 +159,7 @@ class WhatLiesBelowPlaythroughTest {
                     val s = scope ?: error("no scope")
                     val id = PlaythroughNames.npc(KING)
                     val kings = s.npcRepo.findAll(ZoneKey.from(player.coords), KING_ZONES).filter { it.type.id == id }.toList()
-                    val desc = kings.joinToString { "slot=${it.slotId} hp=${it.hitpoints} at=${it.coords} del=${it.lifecycleDelCycle}" }
+                    val desc = kings.joinToString { "slot=${it.slotId} hp=${it.hitpoints} at=${it.coords} del=${it.lifecycleDelCycle} delayed=${it.isDelayed} visible=${it.isVisible} queues=${it.queueList} interaction=${it.interaction} face=${it.faceEntity}" }
                     check(kings.any { it.hitpoints < 5 }) { "kings: [$desc] player uid=${player.uid} slot=${player.slotId}" }
                 }
                 heldOp("surok_ring", "Operate", expectDialogue = true)
