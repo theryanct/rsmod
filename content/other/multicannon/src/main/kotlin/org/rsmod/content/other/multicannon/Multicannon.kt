@@ -14,6 +14,7 @@ import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
@@ -97,6 +98,7 @@ constructor(
     private val hitModifier: StandardNpcHitModifier,
     private val projTypes: ProjAnimTypeList,
     private val rayCast: RayCastValidator,
+    private val npcInteractions: NpcInteractions,
 ) : PluginScript() {
     private class Cannon(
         val owner: Long,
@@ -316,7 +318,7 @@ constructor(
 
         cannon.dir = (cannon.dir + 1) % DIRECTIONS
         val loc = locAt(cannon.origin, CannonLocs.cannon)
-        val target = findTarget(cannon)
+        val target = findTarget(cannon, owner)
         if (target == null) {
             worldRepo.locAnim(loc, CannonSeqs.turn[cannon.dir])
             return
@@ -330,7 +332,8 @@ constructor(
         cannon.player = null
     }
 
-    private fun findTarget(cannon: Cannon): Npc? {
+    /** The Attack op is the one [owner] sees: a multinpc base (Elvarg) is op-less itself. */
+    private fun findTarget(cannon: Cannon, owner: Player): Npc? {
         val centre = cannon.centre
         return npcRepo
             .findAll(ZoneKey.from(centre), 1)
@@ -340,7 +343,7 @@ constructor(
                     npc.coords.level == centre.level &&
                     sector(centre, npc.coords) == cannon.dir &&
                     npc.isValidTarget() &&
-                    npc.visType.hasOp(InteractionOp.Op2) &&
+                    npcInteractions.hasOp(npc, owner.vars, InteractionOp.Op2) &&
                     rayCast.hasLineOfSight(centre, npc.coords, extraFlag = BLOCK_PLAYERS)
             }
             .minByOrNull { it.coords.chebyshevDistance(centre) }

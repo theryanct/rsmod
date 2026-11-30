@@ -22,6 +22,14 @@ public object NpcHuntRules {
         ranges = ranges.with(typeId, range)
     }
 
+    /** Drops the override for [typeId] (tests that set one restore the cache hunt). */
+    @Synchronized
+    public fun clearHunt(typeId: Int) {
+        if (typeId < 0 || typeId >= modes.size) return
+        modes = modes.with(typeId, NONE)
+        ranges = ranges.with(typeId, NONE)
+    }
+
     /** The override for [typeId], or [default] (the cache hunt mode) if none is set. */
     public fun huntMode(typeId: Int, default: Int?): Int? {
         val current = modes

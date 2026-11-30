@@ -12,6 +12,7 @@ import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.isInPvnCombat
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.isInPvpCombat
 import org.rsmod.api.script.advanced.onDefaultAiApPlayer2
 import org.rsmod.api.script.advanced.onDefaultAiOpPlayer2
@@ -27,6 +28,7 @@ constructor(
     private val combat: NvPCombat,
     private val dragonfire: Dragonfire,
     private val areaChecker: AreaChecker,
+    private val npcInteractions: NpcInteractions,
 ) : PluginScript() {
     private val rangedMagic by lazy { NpcRangedMagicData.attacks.associateBy { it.npc } }
 
@@ -42,11 +44,15 @@ constructor(
             return
         }
         // Opt-in dragonfire (dragonfire.tsv): some attacks are a breath instead of melee.
-        if (dragonfire.shouldBreathe(this)) {
+        if (dragonfire.shouldBreathe(this, target)) {
             dragonfire.breathe(this, target)
             return
         }
-        val rangedMagic = npc.visType.internalName?.let(rangedMagic::get)
+        // The npc the target sees (multinpc child) first, then the spawned type.
+        val seen = npcInteractions.multiNpc(npc.visType, target.vars)
+        val rangedMagic =
+            seen?.internalName?.let(rangedMagic::get)
+                ?: npc.visType.internalName?.let(rangedMagic::get)
         if (rangedMagic != null) {
             combat.attack(this, target, rangedMagic)
             return

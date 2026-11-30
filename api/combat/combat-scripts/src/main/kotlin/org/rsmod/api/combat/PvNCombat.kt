@@ -306,14 +306,20 @@ constructor(
 
         // The type THIS player sees: a multinpc base (Elvarg on varp dragonquest) has no ops of its
         // own; its child does (Ryan: "You can't attack this npc." at Elvarg).
-        val hasAttackOp = npcVisType(npc).hasOp(InteractionOp.Op2)
+        val seen = npcVisType(npc)
+        val hasAttackOp = seen.hasOp(InteractionOp.Op2)
         if (!hasAttackOp) {
             mes("You can't attack this npc.")
             return false
         }
 
-        // Slayer monsters can't be wounded below their Slayer level (OSRS Wiki slayer_level).
-        val slayerReq = npc.visType.param(params.slayer_levelrequire)
+        // Slayer monsters can't be wounded below their Slayer level (OSRS Wiki slayer_level); the
+        // child this player sees may carry it where the multinpc base doesn't (or vice versa).
+        val slayerReq =
+            maxOf(
+                npc.visType.param(params.slayer_levelrequire),
+                seen.param(params.slayer_levelrequire),
+            )
         if (slayerReq > 1 && player.slayerLvl < slayerReq) {
             mes("You need a higher Slayer level to know how to wound this monster.")
             return false

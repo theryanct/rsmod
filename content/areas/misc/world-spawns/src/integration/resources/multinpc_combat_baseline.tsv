@@ -1,0 +1,2 @@
+# MultiNpcCombatTest known exceptions: npc<TAB>multivar value<TAB>check (attack|aggro)<TAB>reason.
+# Only shrinks: the test fails on a new failure AND on a row here that now passes (remove it).

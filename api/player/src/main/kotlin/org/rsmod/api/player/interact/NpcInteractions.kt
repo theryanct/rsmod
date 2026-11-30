@@ -140,6 +140,9 @@ constructor(
         return range
     }
 
+    /** The npc type [id], or `null` if there is none (a multinpc "none" child is -1/65535). */
+    public fun npcType(id: Int): UnpackedNpcType? = if (id < 0) null else npcTypes[id]
+
     public fun multiNpc(type: UnpackedNpcType, vars: VarPlayerIntMap): UnpackedNpcType? {
         if (type.multiNpc.isEmpty() && type.multiNpcDefault <= 0) {
             return null
