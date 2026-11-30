@@ -15,6 +15,8 @@ internal object DiaryVarps : VarpReferences() {
     val varrock2 = find("varrock_achievement_diary2")
     val falador1 = find("falador_achievement_diary")
     val falador2 = find("falador_achievement_diary2")
+    /** Counted varp-bit tasks' progress, 4 bits per [AchievementDiaries.COUNTED] slot. */
+    val counts = find("diary_counts")
     val kandarin1 = find("kandarin_achievement_diary")
     val kandarin2 = find("kandarin_achievement_diary2")
     val fremennik1 = find("fremennik_achievement_diary")

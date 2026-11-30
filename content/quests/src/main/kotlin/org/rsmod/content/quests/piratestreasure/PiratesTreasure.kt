@@ -2,6 +2,8 @@ package org.rsmod.content.quests.piratestreasure
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -22,9 +24,9 @@ import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -74,6 +76,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(PiratesTreasure::class.java, "pirates_treasure")
@@ -534,7 +537,9 @@ constructor(
 
     /** The 30-coin boat (content/travel/ships). */
     private suspend fun ProtectedAccess.sail(dest: CoordGrid, place: String) {
-        sailTo(dest, FARE, "You pay $FARE coins and board the ship to $place.", collision)
+        val sailed = sailTo(dest, FARE, "You pay $FARE coins and board the ship to $place.", collision)
+        // Karamja Easy: "Travel to Port Sarim via the dock, east of Musa Point."
+        if (sailed && dest == TO_PORT_SARIM) diaries.complete(player, DiaryTask.KaramjaBoatSarim)
     }
 
     companion object {

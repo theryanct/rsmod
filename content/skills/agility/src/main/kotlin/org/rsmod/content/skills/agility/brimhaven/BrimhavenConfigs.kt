@@ -184,6 +184,8 @@ internal object BrimhavenNpcs : NpcReferences() {
 }
 
 internal object BrimhavenObjs : ObjReferences() {
+    val karamja_gloves_1 = find("atjun_gloves_easy")
+    val karamja_easy_lamp = find("atjun_easy_lamp")
     val coins = find("coins")
     val ticket = find("agilityarena_ticket_new")
     val voucher = find("agilityarena_voucher")

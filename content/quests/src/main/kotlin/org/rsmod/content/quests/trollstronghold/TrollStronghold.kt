@@ -3,6 +3,8 @@ package org.rsmod.content.quests.trollstronghold
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -75,6 +77,7 @@ constructor(
     private val random: GameRandom,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TrollStronghold::class.java, "troll_stronghold") }
 
@@ -328,6 +331,8 @@ constructor(
     private fun ProtectedAccess.enterStronghold() {
         if (state in STARTED until COMPLETE) setFlag(TsVarBits.entered_stronghold)
         telejump(STRONGHOLD_INSIDE)
+        // Fremennik Easy: "Enter the Troll Stronghold."
+        diaries.complete(player, DiaryTask.FremennikTrollStronghold)
     }
 
     private suspend fun ProtectedAccess.prisonDoor(door: BoundLocInfo) {

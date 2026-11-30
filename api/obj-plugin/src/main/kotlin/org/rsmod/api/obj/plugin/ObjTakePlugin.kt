@@ -53,6 +53,7 @@ public class ObjTakePlugin @Inject constructor(private val repo: ObjRepository) 
             mes(Constants.dm_take_invspace)
         } else {
             take.commitAll()
+            ObjTakeHooks.notify(this, obj.type, obj.coords, obj.count)
         }
     }
 

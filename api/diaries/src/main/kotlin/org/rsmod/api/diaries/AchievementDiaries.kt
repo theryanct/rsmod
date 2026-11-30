@@ -53,6 +53,28 @@ public class AchievementDiaries @Inject constructor() {
         }
     }
 
+    /**
+     * One step of a counted varp-bit task ("Kill 5 Rock crabs"): a saved 4-bit counter in
+     * `diary_counts` (one slot per [COUNTED] task); the [need]th step completes the task.
+     */
+    public fun progress(player: Player, task: DiaryTask, need: Int) {
+        if (isDone(player, task)) return
+        val slot = COUNTED.indexOf(task)
+        require(slot >= 0) { "$task has no counter slot" }
+        val shift = slot * COUNTER_BITS
+        val value = player.vars[DiaryVarps.counts]
+        val count = minOf(need, ((value ushr shift) and COUNTER_MASK) + 1)
+        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (count shl shift))
+        if (count >= need) complete(player, task)
+    }
+
+    /** A counted task's steps so far (tests). */
+    public fun progressOf(player: Player, task: DiaryTask): Int {
+        val slot = COUNTED.indexOf(task)
+        if (slot < 0) return 0
+        return (player.vars[DiaryVarps.counts] ushr (slot * COUNTER_BITS)) and COUNTER_MASK
+    }
+
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
     public fun isDone(player: Player, task: DiaryTask): Boolean {
         val counter = DiaryVars.taskVarbits[task]
@@ -111,8 +133,14 @@ public class AchievementDiaries @Inject constructor() {
         if (player.vars[vars.complete] != done) VarPlayerIntMapSetter.set(player, vars.complete, done)
     }
 
-    private companion object {
-        const val BITS = 32
+    public companion object {
+        private const val BITS = 32
+        private const val COUNTER_BITS = 4
+        private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
+
+        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved). */
+        public val COUNTED: List<DiaryTask> =
+            listOf(DiaryTask.FremennikRockCrabs, DiaryTask.FremennikSnapeGrass, DiaryTask.KandarinFlax)
     }
 }
 
@@ -164,7 +192,7 @@ public enum class DiaryRegion(
     ),
     Kandarin(
         "Kandarin",
-        "Speak to the Seer in Seers' Village to claim your reward.",
+        "Speak to The 'Wedge' outside Camelot to claim your reward.",
         areaIndex = 4,
     ),
     Fremennik(
