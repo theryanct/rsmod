@@ -103,3 +103,5 @@ ragandboneman	TRACE-JOURNAL	1:Talk to Fortunato located in Draynor mar	Rag and B
 throneofmiscellania	TRACE-JOURNAL	90:Buy Mixed flowers from Flower Girl. (Thi	Quick guide 36-40 are the ways to raise approval: QH 90 get75Support (a DetailedQuestStep with no text) before talking to King Vargas
 treegnomevillage	TRACE-JOURNAL	5:Walk north to the stronghold (building w	Quick guide 9-11 (over the crumbled wall, the ladder, the chest) are QH 5 climbTheLadder/getOrbFromChest; the wall is the walk there
 treegnomevillage	TRACE-JOURNAL	6:Exit the stronghold through the front do	Quick guide 12-14 (out of the stronghold, Elkoy, Bolren) are QH 6 elkoySkip/talkToKingBolrenFirstOrb; leaving is the walk there
+undergroundpass	TRACE-JOURNAL	2:Enter the cave and run south at the first	Quick guide 3-6 (into the cave, Koftik's cloth, the fire arrow, the guide rope) are QH 2; QH's text leads with its cumulative re-entry steps (enterTheDungeon, rockslides)
+undergroundpass	TRACE-JOURNAL	7:Talk to Klank the dwarf. (Make sure to h	QH 7 is talkToKlankForGauntlets (no text) then the witch's cat and chest, as Quick guide 38-42 at 7; the same text-less Klank step repeats at 8
