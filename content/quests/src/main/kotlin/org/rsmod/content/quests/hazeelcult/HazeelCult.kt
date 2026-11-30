@@ -220,8 +220,14 @@ constructor(
                 options = mapOf("Yes." to { joined = true }),
                 boxes =
                     mapOf(
+                        // The armour, the reward and the state together (a chat closed after this
+                        // box used to keep the armour's loss without the reward).
                         "You give the armour to Ceril." to {
-                            invDel(inv, HcObjs.armour)
+                            if (invDel(inv, HcObjs.armour).success && state == C_ARMOUR) {
+                                invAddOrDrop(objRepo, HcObjs.coins, FALSE_REWARD)
+                                setVar(HcVarBits.given_armour, 1)
+                                setState(C_FALSE_END)
+                            }
                             false
                         }
                     ),
@@ -244,11 +250,6 @@ constructor(
         runQuestSection(npc, dialogue, section, hooks, speakers)
         when (section) {
             "Starting off" -> if (joined) setState(STARTED)
-            "Returning the armour" -> {
-                invAddOrDrop(objRepo, HcObjs.coins, FALSE_REWARD)
-                setVar(HcVarBits.given_armour, 1)
-                setState(C_FALSE_END)
-            }
             "Talking to Ceril after the poisoning" -> setVar(HcVarBits.told_ceril, 1)
         }
     }

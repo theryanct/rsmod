@@ -124,6 +124,12 @@ jobs:
           done < tools/ci/report_inputs.tsv
           exit $miss
 
+      # REPORT-ONLY: swallowed SCRIPT_ERRORs and unhandled queue entries per test class (a test can
+      # pass while a script throws). Fail mode comes once the count is 0 or baselined.
+      - name: Swallowed script errors (report)
+        continue-on-error: true
+        run: python3 -I tools/ci/script_errors.py ci-xml
+
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
         run: python3 tools/ci/integ_summary.py
