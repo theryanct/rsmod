@@ -776,7 +776,7 @@ class PlaythroughRunner(
             is PlaythroughStep.UseOnLoc -> step.closeAt == null
             is PlaythroughStep.LocOp -> true
             is PlaythroughStep.UseOnHeld -> true
-            is PlaythroughStep.HeldOp -> step.settle
+            is PlaythroughStep.HeldOp -> step.settle && step.closeAt == null
             is PlaythroughStep.NpcKilled -> true
             else -> false
         }
@@ -1687,7 +1687,7 @@ class PlaythroughRunner(
             repeat(SETTLE_TICKS) { scope.advance() }
             return
         }
-        drive(step.options, step.expectDialogue) { "held op $op on ${step.obj}" }
+        drive(step.options, step.expectDialogue, closeAt = step.closeAt) { "held op $op on ${step.obj}" }
     }
 
     private fun kill(step: PlaythroughStep.Kill) {

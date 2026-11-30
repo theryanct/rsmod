@@ -298,9 +298,11 @@ sealed class PlaythroughStep {
          * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
          */
         val click: Boolean = false,
+        /** Closes the dialogue part-way, as for [NpcOp] (the interruption case). */
+        val closeAt: CloseAt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory${if (click) " click" else ""})"
+            get() = "$op $obj (inventory${if (click) " click" else ""})${closeAt.suffix()}"
     }
 
     /**
@@ -769,8 +771,9 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         settle: Boolean = true,
         click: Boolean = false,
+        closeAt: CloseAt? = null,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click, closeAt)
     }
 
     /**
