@@ -1,8 +1,15 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.curePoison
+import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
@@ -12,6 +19,8 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -22,13 +31,20 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   (Wiki "Larder space", "Shelf space", "Tool space"). Kitchen shelves give the tier's tea cup.
  * - Portal room portals: "Enter" teleports to the portal's city (the magic module's landing
  *   tiles). Directing portals at the teleport focus lives in [Construction] (it saves state).
+ * - Superior garden pools (P2a utilities, Wiki "Restoration pool" .. "Ornate rejuvenation pool"):
+ *   "Drink" restores, by tier: special attack; + run energy; + prayer; + reduced stats except
+ *   Hitpoints; + Hitpoints and cures poison and venom. Boosted stats are left as they are.
  * - Chapel lamps: "Light" with a tinderbox (incense burners also take a clean marrentill each);
  *   they stay lit. Bone offering on POH altars is Prayer's AltarOffering (gilded-altar rate on
  *   every altar, Ryan's local tweak), so lit burners are cosmetic here.
  */
 class PohFurniture
 @Inject
-constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepository) :
+constructor(
+    private val objTypes: ObjTypeList,
+    private val locRepo: LocRepository,
+    private val statTypes: StatTypeList,
+) :
     PluginScript() {
     override fun ScriptContext.startup() {
         for ((loc, items) in PohFurnitureData.larders) bindOp1(loc) { search("larder", items) }
@@ -36,6 +52,9 @@ constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepositor
         for ((loc, items) in PohFurnitureData.toolStores) bindOp1(loc) { search("tool store", items) }
         for ((loc, dest) in PohFurnitureData.portals) bindOp1(loc) { enterPortal(dest) }
         for ((unlit, lit) in PohFurnitureData.lamps) bindOp1(unlit) { light(it, unlit, lit) }
+        for ((tier, pool) in PohPoolLocs.pools.withIndex()) {
+            if (!isLocOpBound(pool, 1)) onOpLoc1(pool) { drinkPool(tier + 1) }
+        }
     }
 
     private fun ScriptContext.bindOp1(name: String, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -54,6 +73,27 @@ constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepositor
         val picked = menu("Take what from the $what?", hotkeys = true, choices = labels + "Nothing")
         val type: ObjType = types.getOrNull(picked) ?: return
         invAdd(inv, type)
+    }
+
+    /** [tier] 1..5: restoration, revitalisation, rejuvenation, fancy, ornate. */
+    private fun ProtectedAccess.drinkPool(tier: Int) {
+        VarPlayerIntMapSetter.set(player, varps.sa_energy, SPECIAL_MAX)
+        if (tier >= 2) player.runEnergy = constants.run_max_energy
+        if (tier >= 3) restoreReduced(stats.prayer)
+        if (tier >= 4) {
+            for (stat in statTypes.types.values) if (stat.id != stats.hitpoints.id) restoreReduced(stat)
+        }
+        if (tier >= 5) {
+            restoreReduced(stats.hitpoints)
+            player.curePoison()
+            player.cureVenom()
+        }
+        mes("You drink from the pool and feel refreshed.") // Authored (not Wiki).
+    }
+
+    /** Raises [stat] back to its base level if drained; boosts are kept. */
+    private fun ProtectedAccess.restoreReduced(stat: StatType) {
+        if (stat(stat) < statBase(stat)) statRestore(stat)
     }
 
     private fun ProtectedAccess.enterPortal(dest: String) {
@@ -199,6 +239,18 @@ internal object PohFurnitureLocs : LocReferences() {
             .associateWith { find(it) }
 }
 
+/** Superior garden pools, tier order (cache builddata: restoration .. "regeneration" = ornate). */
+internal object PohPoolLocs : LocReferences() {
+    val pools =
+        listOf(
+            find("poh_pool_restoration"),
+            find("poh_pool_revitalisation"),
+            find("poh_pool_rejuvenation"),
+            find("poh_pool_recovery"),
+            find("poh_pool_regeneration"),
+        )
+}
+
 internal object PohFurnitureObjs : ObjReferences() {
     val tinderbox = find("tinderbox")
     val marrentill = find("marentill")
@@ -211,3 +263,5 @@ internal object PohFurnitureObjs : ObjReferences() {
             .distinct()
             .associateWith { find(it) }
 }
+
+private const val SPECIAL_MAX = 1000

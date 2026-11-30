@@ -55,6 +55,9 @@ internal object ConstructionData {
             "chapel" to 6,
             "portal" to 7,
             "hall" to 8,
+            // P2a utilities (appended; saved in poh_layout_N, never renumber).
+            "superior" to 9,
+            "gallery" to 10,
         )
 
     private val lines: List<List<String>> by lazy {

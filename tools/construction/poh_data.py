@@ -38,6 +38,33 @@ ROOMS = {
     "chapel": ("poh_dummy_chapel", "chapel", "poh_chapel_"),
     "portal": ("poh_dummy_portalroom", "portal", "poh_teleroom_"),
     "hall": ("poh_dummy_hall1", "hall", "poh_hall1_"),
+    # P2a utilities (appended: room ids 9+ are saved in poh_layout_N). Hotspots named by role,
+    # mapped to their poh_room hotspot index in SPOT_NAMES.
+    "superior": ("poh_dummy_superior_garden", "superior", None),
+    "gallery": ("poh_dummy_achievement_gallery", "gallery", None),
+}
+
+# Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
+# hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
+# removed outside build mode; only FAMILIES groups get build options.
+SPOT_NAMES = {
+    "superior": {
+        "poh_superior_garden_hotspot_treering": 0,
+        "poh_superior_garden_hotspot_topiary": 1,
+        "poh_superior_garden_hotspot_pool": 2,
+        "poh_superior_garden_hotspot_theme": 3,
+        "poh_superior_garden_hotspot_fence": 4,
+        "poh_superior_garden_hotspot_seating_a": 5,
+        "poh_superior_garden_hotspot_seating_b": 6,
+    },
+    "gallery": {
+        "poh_achievement_hotspot_altar": 0,
+        "poh_achievement_hotspot_log": 1,
+        "poh_achievement_hotspot_jewellerybox": 2,
+        "poh_achievement_hotspot_lair": 3,
+        "poh_achievement_hotspot_display": 4,
+        "poh_achievement_hotspot_questlist": 5,
+    },
 }
 
 
@@ -82,6 +109,12 @@ FAMILIES = {
     "statue_hotspot": lambda t, s: ["poh_statue_monk", "poh_statue_angel", "poh_statue_saradomin"][t - 1],
     "chapel_instrument_hotspot": n("poh_musical_thing_{n}"),
     "portal_hotspot": lambda t, s: ["poh_portal_teak_empty", "poh_portal_mag_empty", "poh_portal_marble_empty"][t - 1] if t <= 3 else None,
+    # P2a utilities (built locs by tier, cache builddata order).
+    "garden_teleport_hotspot": lambda t, s: ["poh_spirit_tree", "poh_fairy_ring", "poh_spirit_ring", "poh_wilderness_obelisk"][t - 1] if not s and t <= 4 else None,
+    "restoration_pool_hotspot": lambda t, s: ["poh_pool_restoration", "poh_pool_revitalisation", "poh_pool_rejuvenation",
+                                              "poh_pool_recovery", "poh_pool_regeneration"][t - 1] if not s and t <= 5 else None,
+    "jewllerybox_hotspot": lambda t, s: f"poh_jewellery_box_{t}" if not s and t <= 3 else None,
+    "spell_altar_hotspot": lambda t, s: ["poh_altar_ancient", "poh_altar_lunar", "poh_altar_dark", "poh_altar_occult"][t - 1] if not s and t <= 4 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
 }
 
@@ -125,6 +158,10 @@ WIKI_TITLES = {
     "Chef's Delight": "Chef's delight barrel",
     "Gnome Child icon": "Gnome child icon (Construction)",
     "Medium statues": "Medium statue",
+    "Spirit tree": "Spirit tree (Construction)",
+    "Fairy ring": "Fairy ring (Construction)",
+    "Obelisk": "Obelisk (Construction)",
+    "Dark altar": "Dark altar (Construction)",
 }
 
 
@@ -155,11 +192,15 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
     name = d["name_uppercase"][0]
     level = int(d["level_requirement"][0].split(",")[1])
     lines.append(["room", room, name, level, int(d["cost"][0]), zone[0], zone[1], ",".join(map(str, sorted(edges)))])
-    if prefix is None:
+    if prefix is None and room not in SPOT_NAMES:
         continue
     remap = SPOT_GROUPS.get(room, {})
-    spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
-                    for m in [re.match(re.escape(prefix) + r"(\d+)(.*)$", nm)] if m})
+    if room in SPOT_NAMES:
+        spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed
+                        for start, group in SPOT_NAMES[room].items() if nm.startswith(start)})
+    else:
+        spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
+                        for m in [re.match(re.escape(prefix) + r"(\d+)(.*)$", nm)] if m})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}
@@ -170,6 +211,8 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
         if rule is None or group not in suffixes:
             continue
         for tier, option in enumerate(rows[hotspot]["data"].get("builddata", []), 1):
+            if "league" in option:
+                continue
             od = rows[option]["data"]
             fname = od["name"][0]
             xp, ids = wiki.get(wiki_title(fname).lower(), (None, []))
