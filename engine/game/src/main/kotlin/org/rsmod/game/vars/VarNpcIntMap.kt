@@ -44,7 +44,7 @@ public value class VarNpcIntMap(public val backing: Int2IntMap = Int2IntOpenHash
     private companion object {
         private fun assertVarnBitBounds(varn: VarnBitType, value: Int) {
             val maxValue = varn.maxValue()
-            require(value in 0..maxValue) {
+            VarBitOverflowException.check(value, maxValue) {
                 "Varnbit overflow on varnbit ${varn.internalId} " +
                     "Value $value is outside the range 0-$maxValue (type=$varn)"
             }

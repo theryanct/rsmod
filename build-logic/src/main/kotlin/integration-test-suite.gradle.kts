@@ -25,6 +25,9 @@ testing.suites {
                 // PlayerTeleportTest). The game itself runs on one thread, so tests do too.
                 systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
                 systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "same_thread")
+                // Script-error recovery rethrows varbit overflows here so they fail the test (live
+                // logs a loud SCRIPT_ERROR and recovers). See VarBitOverflowException.
+                systemProperty("rsmod.strictScriptErrors", "true")
                 // CI sharding (tools/ci/integ_shard.sh): INTEG_EXCLUDE=pattern,pattern skips test
                 // classes another shard runs (Gradle's --tests can only include).
                 System.getenv("INTEG_EXCLUDE")

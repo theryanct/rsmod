@@ -44,7 +44,7 @@ public value class VarConIntMap(public val backing: Int2IntMap = Int2IntOpenHash
     private companion object {
         private fun assertVarConBitBounds(varcon: VarConBitType, value: Int) {
             val maxValue = varcon.maxValue()
-            require(value in 0..maxValue) {
+            VarBitOverflowException.check(value, maxValue) {
                 "Varconbit overflow on varconbit ${varcon.internalId} " +
                     "Value $value is outside the range 0-$maxValue (type=$varcon)"
             }
