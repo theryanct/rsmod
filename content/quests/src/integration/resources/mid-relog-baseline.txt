@@ -5,3 +5,4 @@
 # Format: quest name<TAB>owner<TAB>status.
 Garden of Tranquillity	skilling	PENDING: GotqStatues.trolleys (WeakHashMap<Player, Transit>) loses the statue in transit on a relog (garden_king_statue_varbit stays 0)
 Mudfoot's Big Adventure	world	PENDING (b109: follower npc mid-relog; step can't be redone after relog)
+Demon Slayer	world	BY DESIGN: logout despawns (weakened) Delrith (OSRS: the fight restarts by re-entering the stone circle); a one-step redo cannot replay "re-enter, kill again"
