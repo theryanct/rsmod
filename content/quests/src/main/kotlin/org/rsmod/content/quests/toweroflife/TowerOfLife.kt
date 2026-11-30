@@ -165,17 +165,21 @@ constructor(
             STARTED,
             OUTFIT -> authoredEffigy(npc, "Have you spoken to Bonafido yet? He's the head builder, over by the tower.")
             BUILDER -> section(npc, "Talking to Effigy again")
-            INSIDE -> section(npc, "Talking to Effigy after entering the Tower")
-            FIXED -> {
-                section(npc, "Returning to the alchemists")
-                setState(TOLD_EFFIGY)
-            }
+            // QH 8: fixing the machines; Effigy sends you up (QH 10) once the tower works.
+            INSIDE ->
+                if (allFixed()) {
+                    section(npc, "Returning to the alchemists")
+                    setState(TOLD_EFFIGY)
+                } else {
+                    section(npc, "Talking to Effigy after entering the Tower")
+                }
             TOLD_EFFIGY -> authoredEffigy(npc, "To the top of the tower! Hurry, you'll miss it!")
             CREATED -> {
                 section(npc, "Effigy")
                 setState(SENT_TO_HOMUNCULUS)
             }
-            SENT_TO_HOMUNCULUS -> section(npc, "Talking to Effigy again (2)")
+            SENT_TO_HOMUNCULUS,
+            HOMUNCULUS_TALKED -> section(npc, "Talking to Effigy again (2)")
             MIND_FIXED -> {
                 section(npc, "Effigy (2)")
                 setVarbit(TolVarbits.homunculus_present, 1)
@@ -196,7 +200,8 @@ constructor(
                 0 -> "Talking to 'Transmute' The Alchemist before starting"
                 in 1..BUILDER -> "Talking to 'Transmute' The Alchemist after starting"
                 CREATED -> "'Transmute' the Alchemist"
-                SENT_TO_HOMUNCULUS -> "Talking to 'Transmute' the Alchemist again"
+                SENT_TO_HOMUNCULUS,
+                HOMUNCULUS_TALKED -> "Talking to 'Transmute' the Alchemist again"
                 MIND_FIXED -> "'Transmute' the Alchemist (2)"
                 else -> "Talking to 'Transmute' the Alchemist after entering the Tower"
             }
@@ -209,7 +214,8 @@ constructor(
                 0 -> "Talking to 'Currency' the Alchemist before starting"
                 in 1..BUILDER -> "Talking to 'Currency' the Alchemist"
                 CREATED -> "'Currency' the Alchemist"
-                SENT_TO_HOMUNCULUS -> "Talking to 'Currency' the Alchemist again"
+                SENT_TO_HOMUNCULUS,
+                HOMUNCULUS_TALKED -> "Talking to 'Currency' the Alchemist again"
                 MIND_FIXED -> "'Currency' the Alchemist (2)"
                 else -> "Talking to 'Currency' the Alchemist after entering the Tower"
             }
@@ -235,11 +241,11 @@ constructor(
                     ),
                 )
             BUILDER -> section(npc, "Talking to Bonafido again")
-            INSIDE,
-            FIXED -> section(npc, "Talking to Bonafido after entering the Tower")
+            INSIDE -> section(npc, "Talking to Bonafido after entering the Tower")
             TOLD_EFFIGY -> section(npc, "Talking to Bonafido")
             CREATED,
-            SENT_TO_HOMUNCULUS -> section(npc, "Talking to Bonafido again (2)")
+            SENT_TO_HOMUNCULUS,
+            HOMUNCULUS_TALKED -> section(npc, "Talking to Bonafido again (2)")
             else -> section(npc, "Talking to Bonafido again (3)")
         }
     }
@@ -548,13 +554,15 @@ constructor(
         checkAllFixed()
     }
 
+    /** QH 8 -> 10: all three machines fixed (`tol_cage_state` = 1 is QH's "tower fixed"). */
+    private fun ProtectedAccess.allFixed(): Boolean =
+        varbit(TolVarbits.pressure_prog) >= MACHINE_WORKING &&
+            varbit(TolVarbits.pipe_prog) >= MACHINE_WORKING &&
+            varbit(TolVarbits.cage_state) == 1
+
     private suspend fun ProtectedAccess.checkAllFixed() {
-        val done =
-            varbit(TolVarbits.pressure_prog) >= MACHINE_WORKING &&
-                varbit(TolVarbits.pipe_prog) >= MACHINE_WORKING &&
-                varbit(TolVarbits.cage_state) == 1
-        if (done && state == INSIDE) {
-            setState(FIXED)
+        // The state stays at QH 8 (INSIDE); Effigy moves it on.
+        if (allFixed() && state == INSIDE) {
             startDialogue { mesbox("The tower should be in working order now! Best go and tell Effigy!") }
         }
     }
@@ -718,12 +726,15 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCagedHomunculus(npc: Npc) {
         when (state) {
-            CREATED -> section(npc, "Leaving and talking to the Homunculus before helping it")
-            SENT_TO_HOMUNCULUS -> {
+            // QH 12 (sent) / 14 (spoken to it, mind not fixed yet): both the caged Homunculus step.
+            SENT_TO_HOMUNCULUS,
+            HOMUNCULUS_TALKED -> {
+                if (state == SENT_TO_HOMUNCULUS) setState(HOMUNCULUS_TALKED)
                 var fixed = false
                 var magic = false
                 section(
                     npc,
+                    // Both values replay the questions (the Wiki's "Leaving..." section reruns them).
                     "Returning to it",
                     object : QuestDialogueHooks {
                         override fun condition(text: String): Boolean = text == "When the Homunculus' mind is fixed:" && fixed
@@ -798,13 +809,15 @@ constructor(
 
     companion object {
         private const val STARTED = 2
-        private const val OUTFIT = 3
-        private const val BUILDER = 4
-        private const val INSIDE = 6
-        private const val FIXED = 8
-        private const val TOLD_EFFIGY = 11
-        private const val CREATED = 12
-        private const val SENT_TO_HOMUNCULUS = 14
+        // Real OSRS values (Quest Helper TowerOfLife 0..18; QH sync 2026-11-30). Ryan has it complete (18,
+        // unchanged): no save migration.
+        private const val OUTFIT = 4
+        private const val BUILDER = 6
+        private const val INSIDE = 8
+        private const val TOLD_EFFIGY = 10
+        private const val CREATED = 11
+        private const val SENT_TO_HOMUNCULUS = 12
+        private const val HOMUNCULUS_TALKED = 14
         private const val MIND_FIXED = 16
         private const val SCARED = 17
         private const val COMPLETE = 18
