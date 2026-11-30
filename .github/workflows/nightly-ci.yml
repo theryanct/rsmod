@@ -110,6 +110,20 @@ jobs:
           if [ -d ci-xml ]; then cp -r ci-xml/. .; fi
           echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
 
+      # False-green guard: every file a test writes for this job (tools/ci/report_inputs.tsv) must have
+      # arrived from the shards (the journal ratchet was inert b110-b127 because one never did).
+      - name: Report inputs present
+        id: inputs
+        continue-on-error: true
+        run: |
+          miss=0
+          while IFS= read -r line; do
+            case "$line" in ''|'#'*) continue;; esac
+            f=$(printf '%s' "$line" | cut -f1)
+            if [ -s "$f" ]; then echo "ok   $f"; else echo "::error::missing report input $f ($(printf '%s' "$line" | cut -f2))"; miss=1; fi
+          done < tools/ci/report_inputs.tsv
+          exit $miss
+
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
         run: python3 tools/ci/integ_summary.py
@@ -203,7 +217,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}"
           exit 1
