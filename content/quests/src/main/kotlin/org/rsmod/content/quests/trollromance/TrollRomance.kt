@@ -96,7 +96,7 @@ constructor(
             default(npcTypes, TrNpcs.arrg) { talkArrg(it) }
             // Only while you still need his directions, so his boot sale (Troll Stronghold's
             // default) stays reachable.
-            register(npcTypes, TrNpcs.tenzing, TROLL_ROMANCE, wants = { state == FLOWER_HUNT }) {
+            register(npcTypes, TrNpcs.tenzing, TROLL_ROMANCE, wants = { state == TALKED_AGA }) {
                 talkTenzing(it)
             }
             register(npcTypes, TrNpcs.dunstan, TROLL_ROMANCE, wants = { wantsDunstan() }) { talkDunstan(it) }
@@ -158,13 +158,11 @@ constructor(
         when {
             state == 0 -> startQuest(npc)
             state == STARTED -> runQuestSection(npc, dialogue, "Talking to Ug again")
-            state == TALKED_AGA -> {
-                runQuestSection(npc, dialogue, "Returning to Ug")
-                setState(FLOWER_HUNT)
-            }
-            state < SLED || (state == SLED && !carries(TrObjs.rare_flower)) ->
+            // QH: Aga's talk (5 -> 10) sends you to Tenzing; this visit doesn't advance (QH has no value).
+            state == TALKED_AGA -> runQuestSection(npc, dialogue, "Returning to Ug")
+            state < FLOWER || (state == FLOWER && !carries(TrObjs.rare_flower)) ->
                 runQuestSection(npc, dialogue, "Talking to Ug (2)")
-            state == SLED -> {
+            state == FLOWER -> {
                 runQuestSection(npc, dialogue, "Talking to Ug (3)")
                 invDel(inv, TrObjs.rare_flower)
                 setState(FLOWER_GIVEN)
@@ -267,7 +265,7 @@ constructor(
         var sled = false
         val hooks = SimpleQuestHooks(options = mapOf("What would I need to make such a sled?" to { sled = true }))
         runQuestBranch(npc, dialogue, "Talking to Tenzing", "Do you know where I can find Trollweiss?", hooks)
-        if (sled && state == FLOWER_HUNT) setState(TENZING)
+        if (sled && state == TALKED_AGA) setState(TENZING)
     }
 
     /**
@@ -370,6 +368,7 @@ constructor(
         // The transcript's "slex" is a typo; the Wax item page quotes "You wax the sled.".
         val hooks = SimpleQuestHooks(rewrites = { it.replace("slex", "sled") })
         runQuestSection(null, dialogue, "Waxing the sled", hooks)
+        if (state == SLED) setState(WAXED)
     }
 
     private suspend fun ProtectedAccess.slide(slope: BoundLocInfo) {
@@ -404,17 +403,20 @@ constructor(
         }
         give(TrObjs.rare_flower)
         mes("You pick some Trollweiss.") // Authored (not Wiki).
+        if (state == WAXED) setState(FLOWER)
     }
 
     companion object {
-        const val STARTED = 10
-        const val TALKED_AGA = 20
-        const val FLOWER_HUNT = 25
-        const val TENZING = 30
-        const val MATERIALS = 32
-        const val SLED = 35
-        const val FLOWER_GIVEN = 40
-        const val ARRG_DEAD = 42
+        // Real OSRS values (Quest Helper TrollRomance steps 0-45; QH sync 2026-11-30, Ryan unstarted: no migration).
+        const val STARTED = 5
+        const val TALKED_AGA = 10
+        const val TENZING = 15
+        const val MATERIALS = 20
+        const val SLED = 22
+        const val WAXED = 25
+        const val FLOWER = 30
+        const val FLOWER_GIVEN = 35
+        const val ARRG_DEAD = 40
         const val COMPLETE = 45
 
         private const val AGILITY_LEVEL = 28
