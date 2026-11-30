@@ -119,7 +119,7 @@ line
 line	<str>Ring the bell just outside the Wizards' Guild and talk to Zavistic Rarve again to receive a magical orb.</str>
 line	
 line	<col=000080>Talk to <col=800000>Zavistic Rarve</col> again. He will offer to teleport you to Port Sarim. ( if started <col=800000>Zogre Flesh Eaters</col>)</col>
-step	11	80	Quick guide step 11
+step	11	70	Quick guide step 11
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Talk to Zavistic Rarve again. He will offer to teleport you to Port Sarim. ( if started Zogre Flesh Eaters)</str>
 line	
 line	<col=000080>Talk to <col=800000>Betty</col> in Port Sarim Magic shop for a <col=800000>bottled water</col>.</col>
-step	12	80	Quick guide step 12
+step	12	70	Quick guide step 12
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Talk to Betty in Port Sarim Magic shop for a bottled water.</str>
 line	
 line	<col=000080>First add <col=800000>redberries</col>, then <col=800000>white berries</col> to the bottled water in order to get a <col=800000>pink dye</col>.</col>
-step	13	80	Quick guide step 13
+step	13	70	Quick guide step 13
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>
@@ -191,7 +191,7 @@ line
 line	<str>First add redberries, then white berries to the bottled water in order to get a pink dye.</str>
 line	
 line	<col=000080>Dye the <col=800000>lantern lens</col> to get a <col=800000>rose-tinted lens</col>.</col>
-step	14	80	Quick guide step 14
+step	14	70	Quick guide step 14
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>
@@ -219,7 +219,7 @@ line
 line	<str>Dye the lantern lens to get a rose-tinted lens.</str>
 line	
 line	<col=000080>Talk to Betty again so she puts the vial on the counter.</col>
-step	15	80	Quick guide step 15
+step	15	70	Quick guide step 15
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>
@@ -249,7 +249,7 @@ line
 line	<str>Talk to Betty again so she puts the vial on the counter.</str>
 line	
 line	<col=000080>Go stand in the doorway and "use" the lens on the counter to get a <col=800000>truth serum</col>.</col>
-step	16	80	Quick guide step 16
+step	16	70	Quick guide step 16
 line	<str>Talk to Bert in Yanille, in the house next to the POH Portal to get a Sandy hand.</str>
 line	
 line	<str>Go to the Dragon Inn pub south of Bert's house. Buy a beer from the bartender (if you don't have one) and give the beer to the Guard Captain.</str>

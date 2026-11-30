@@ -32,7 +32,7 @@ line
 line	<str>Climb down 2 ladders and search the far north-west bush to find fingernails.</str>
 line	
 line	<col=000080>Talk to the Watchtower Wizard.</col>
-step	5	3	Quick guide step 5
+step	5	2	Quick guide step 5
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -42,7 +42,7 @@ line
 line	<str>Talk to the Watchtower Wizard.</str>
 line	
 line	<col=000080>Talk to <col=800000>Og</col> north-west of Yanille to receive <col=800000>Toban's key</col>.</col>
-step	6	3	Quick guide step 6
+step	6	2	Quick guide step 6
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -54,7 +54,7 @@ line
 line	<str>Talk to Og north-west of Yanille to receive Toban's key.</str>
 line	
 line	<col=000080>Head south and get onto the island by using a rope with the branch (not the tree) of the long-branched tree that is west of the island.</col>
-step	7	3	Quick guide step 7
+step	7	2	Quick guide step 7
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -68,7 +68,7 @@ line
 line	<str>Head south and get onto the island by using a rope with the branch (not the tree) of the long-branched tree that is west of the island.</str>
 line	
 line	<col=000080>Talk to <col=800000>Grew</col>.</col>
-step	8	3	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -84,7 +84,7 @@ line
 line	<str>Talk to Grew.</str>
 line	
 line	<col=000080>Enter the hole south of <col=800000>Gu'Tanoth</col> (the "Tunnel to Toban" on map above, dungeon icon south of <col=800000>Jiggig</col>, and north-west of some ruins).</col>
-step	9	3	Quick guide step 9
+step	9	2	Quick guide step 9
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -102,7 +102,7 @@ line
 line	<str>Enter the hole south of Gu'Tanoth (the "Tunnel to Toban" on map above, dungeon icon south of Jiggig, and north-west of some ruins).</str>
 line	
 line	<col=000080>Kill <col=800000>Gorad</col> and take his tooth (be sure to have room in your inventory or you won't receive the tooth).</col>
-step	10	3	Quick guide step 10
+step	10	2	Quick guide step 10
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -122,7 +122,7 @@ line
 line	<str>Kill Gorad and take his tooth (be sure to have room in your inventory or you won't receive the tooth).</str>
 line	
 line	<col=000080>Talk to <col=800000>Toban</col>.</col>
-step	11	3	Quick guide step 11
+step	11	2	Quick guide step 11
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -144,7 +144,7 @@ line
 line	<str>Talk to Toban.</str>
 line	
 line	<col=000080>Talk to Toban again with <col=800000>dragon bones</col> in your inventory to receive <col=800000>Relic part 3</col>.</col>
-step	12	3	Quick guide step 12
+step	12	2	Quick guide step 12
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -168,7 +168,7 @@ line
 line	<str>Talk to Toban again with dragon bones in your inventory to receive Relic part 3.</str>
 line	
 line	<col=000080>Search the chest and take <col=800000>Toban's stolen gold</col>.</col>
-step	13	3	Quick guide step 13
+step	13	2	Quick guide step 13
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -194,7 +194,7 @@ line
 line	<str>Search the chest and take Toban's stolen gold.</str>
 line	
 line	<col=000080>Talk to Grew back on the Jangerberry island.</col>
-step	14	3	Quick guide step 14
+step	14	2	Quick guide step 14
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -222,7 +222,7 @@ line
 line	<str>Talk to Grew back on the Jangerberry island.</str>
 line	
 line	<col=000080>Go back and talk to Og.</col>
-step	15	3	Quick guide step 15
+step	15	2	Quick guide step 15
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
@@ -1904,7 +1904,7 @@ line
 line	<str>Use your nightshade on an Enclave guard to enter the cave again.</str>
 line	
 line	<col=000080>Use the magic ogre potion on all 6 <col=800000>ogre shaman</col>s to get the 3rd crystal.</col>
-step	44	11	Quick guide step 44
+step	44	10	Quick guide step 44
 line	<str>Enter the top floor of the Watchtower.</str>
 line	
 line	<str>Talk to the Watchtower Wizard.</str>
