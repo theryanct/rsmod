@@ -73,7 +73,67 @@ class SouthWestDiaryEasyTest {
         expectOnlyBit(DiaryRegion.Desert, 2)
     }
 
+    @Test
+    fun GameTestState.`desert kalphite hive by rope and five potato cacti`() =
+        task(org.rsmod.content.other.diaries.KalphiteLairScript::class, org.rsmod.content.generic.locs.transports.TransportFallback::class) {
+            give("rope")
+            useOnLoc("rope", "kalphite_burrow_entrance", near = KALPHITE_ENTRANCE, radius = 3)
+            expectNotCarrying("rope")
+            expectVarbit("kalphite_rope_1", 1)
+            locOp("kalphite_burrow_entrance", "Climb-down", near = KALPHITE_ENTRANCE, radius = 3)
+            expectNear(KALPHITE_LANDING, radius = 3)
+            expectOnlyBit(DiaryRegion.Desert, 3)
+            for (pin in QUEEN_CACTI) pickUp("cactus_potato", near = pin, radius = 1)
+            server("hive + 5 cacti (bits 3, 7)") { p ->
+                assertEquals((1L shl 3) or (1L shl 7), AchievementDiaries().taskBits(p, DiaryRegion.Desert), "bits")
+            }
+        }
+
+    @Test
+    fun GameTestState.`desert zahur cleans a herb`() = task(org.rsmod.content.skills.herblore.Zahur::class) {
+        give("unidentified_guam")
+        give("coins", 200)
+        talk("elid_herbalist", at = ZAHUR, options = listOf("Please clean all my herbs."))
+        expectCarrying("guam_leaf")
+        expectNotCarrying("coins")
+        expectOnlyBit(DiaryRegion.Desert, 6)
+    }
+
+    @Test
+    fun GameTestState.`desert simon templeton buys artefacts`() =
+        task(org.rsmod.content.skills.agility.pyramid.Pyramid::class) {
+            give("ntk_ivory_comb")
+            give("ntk_seal_gold")
+            talk("agility_pyramid_simon", at = SIMON, options = listOf("Yes, show me the money."))
+            expectNotCarrying("ntk_ivory_comb")
+            expectCarrying("coins", 800)
+            expectOnlyBit(DiaryRegion.Desert, 8)
+        }
+
+    @Test
+    fun GameTestState.`desert magic carpet from the shantay pass to pollnivneach`() =
+        task(org.rsmod.content.travel.carpets.MagicCarpets::class) {
+            give("coins", 200)
+            talk("magic_carpet_seller1", at = SHANTAY_RUGS, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
+            idle(8)
+            expectNear(POLLNIVNEACH_NORTH, radius = 5)
+            expectNotCarrying("coins")
+            expectOnlyBit(DiaryRegion.Desert, 11)
+        }
+
     // --- Morytania ------------------------------------------------------------------------
+
+    @Test
+    fun GameTestState.`morytania thin snail on the port phasmatys range`() =
+        task(org.rsmod.content.skills.cooking.scripts.Cooking::class) {
+            setLevel("cooking", 99)
+            give("snail_corpse1")
+            standAt(PHASMATYS_KITCHEN, teleport = true)
+            useOnLoc("snail_corpse1", "ahoy_range", near = PHASMATYS_RANGE, radius = 4)
+            idle(10)
+            expectCarrying("snail_corpse_cooked1")
+            expectOnlyBit(DiaryRegion.Morytania, 2)
+        }
 
     @Test
     fun GameTestState.`morytania sbott tans a hide`() =
@@ -197,6 +257,20 @@ class SouthWestDiaryEasyTest {
 
     private companion object {
         val UZER_CLAY = CoordGrid(3419, 3166, 0)
+        val KALPHITE_ENTRANCE = CoordGrid(3227, 3108, 0)
+        val KALPHITE_LANDING = CoordGrid(3483, 9510, 2)
+        /** Wiki "Potato cactus" spawns in the Kalphite Queen's chamber. */
+        val QUEEN_CACTI =
+            listOf(
+                CoordGrid(3179, 9421, 0), CoordGrid(3182, 9428, 0), CoordGrid(3186, 9437, 0),
+                CoordGrid(3191, 9411, 0), CoordGrid(3198, 9445, 0),
+            )
+        val ZAHUR = CoordGrid(3425, 2908, 0)
+        val SIMON = CoordGrid(3344, 2828, 0)
+        val SHANTAY_RUGS = CoordGrid(3311, 3109, 0)
+        val POLLNIVNEACH_NORTH = CoordGrid(3352, 3002, 0)
+        val PHASMATYS_KITCHEN = CoordGrid(3675, 3466, 0)
+        val PHASMATYS_RANGE = CoordGrid(3676, 3467, 0)
         val SBOTT = CoordGrid(3488, 3500, 0)
         val MAZCHNA = CoordGrid(3511, 3509, 0)
         /** mortmyre_metalgateclosed_l (3444,3458); the Canifis side is north. */
