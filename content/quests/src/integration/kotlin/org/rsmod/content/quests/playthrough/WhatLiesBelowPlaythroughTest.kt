@@ -155,6 +155,13 @@ class WhatLiesBelowPlaythroughTest {
                     with(s) { king.queueHit(player, 1, HitType.Typeless, BIG_HIT) }
                 }
                 idle(HIT_TICKS)
+                server("King Roald is below 5 hitpoints") { player ->
+                    val s = scope ?: error("no scope")
+                    val id = PlaythroughNames.npc(KING)
+                    val kings = s.npcRepo.findAll(ZoneKey.from(player.coords), KING_ZONES).filter { it.type.id == id }.toList()
+                    val desc = kings.joinToString { "slot=${it.slotId} hp=${it.hitpoints} at=${it.coords} del=${it.lifecycleDelCycle}" }
+                    check(kings.any { it.hitpoints < 5 }) { "kings: [$desc] player uid=${player.uid} slot=${player.slotId}" }
+                }
                 heldOp("surok_ring", "Operate", expectDialogue = true)
                 expectState(WhatLiesBelow.DEFEATED)
                 expectNpc(KING, near = KING_SPOT, present = false)
