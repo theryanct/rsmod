@@ -32,6 +32,10 @@ internal class TaskmasterText(
     /** The transcript's reclaim option and box when they aren't "another X" (Wedge, Thorodin). */
     val anotherAsk: String = "Can I have another $rewardNoun?",
     val anotherBox: String = "$npcName gives you another $rewardNoun.",
+    /** The transcript's greeting and goodbye, and the diary's name in "my X Achievement Diary". */
+    val greeting: String = "Hello!",
+    val byeLine: String = "See you later.",
+    val claimName: String = region.areaName,
 )
 
 /**
@@ -52,7 +56,7 @@ internal class DiaryTaskmaster(
             return
         }
         startDialogue(npc) {
-            chatNpc(happy, "Hello!")
+            chatNpc(happy, text.greeting)
             mainMenu()
         }
     }
@@ -69,7 +73,7 @@ internal class DiaryTaskmaster(
         startDialogue(npc) {
             chatPlayer(
                 happy,
-                "I've completed all of the easy tasks in my ${text.region.areaName} Achievement Diary!",
+                "I've completed all of the easy tasks in my ${text.claimName} Achievement Diary!",
             )
             chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
             chatPlayer(happy, "Yes please!")
@@ -167,7 +171,7 @@ internal class DiaryTaskmaster(
 
     private suspend fun Dialogue.bye() {
         chatPlayer(happy, "Bye!")
-        chatNpc(happy, "See you later.")
+        chatNpc(happy, text.byeLine)
     }
 
     private companion object {
