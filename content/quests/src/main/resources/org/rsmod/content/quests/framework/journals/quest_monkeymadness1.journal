@@ -50,7 +50,7 @@ line
 line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<col=000080>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</col>
-step	7	3	Quick guide step 7
+step	7	2	Quick guide step 7
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
 line	<col=000080>Talk to <col=800000>Daero</col> in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</col>
-step	8	4	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<col=000080>Talk (not "travel") to <col=800000>Daero</col> again inside the hangar.</col>
-step	9	4	Quick guide step 9
+step	9	2	Quick guide step 9
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
 line	<col=000080>Click the panel in the south-eastern region of the hangar and solve the sliding puzzle. (guide <col=800000>here</col>)</col>
-step	10	5	Quick guide step 10
+step	10	2	Quick guide step 10
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Click the panel in the south-eastern region of the hangar and solve the sliding puzzle. (guide here)</str>
 line	
 line	<col=000080>Watch the cutscene. Talk to Daero, then <col=800000>Waydar</col> to fly to Crash Island.</col>
-step	11	5	Quick guide step 11
+step	11	2	Quick guide step 11
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Watch the cutscene. Talk to Daero, then Waydar to fly to Crash Island.</str>
 line	
 line	<col=000080>Talk to <col=800000>Lumdo</col>.</col>
-step	12	5	Quick guide step 12
+step	12	2	Quick guide step 12
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Talk to Lumdo.</str>
 line	
 line	<col=000080>Talk (not "travel") to Waydar twice, who will convince Lumdo to follow orders.</col>
-step	13	5	Quick guide step 13
+step	13	3	Quick guide step 13
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Talk (not "travel") to Waydar twice, who will convince Lumdo to follow orders.</str>
 line	
 line	<col=000080>Talk to Lumdo again to travel west to Ape Atoll.</col>
-step	14	6	Quick guide step 14
+step	14	3	Quick guide step 14
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Talk to Lumdo again to travel west to Ape Atoll.</str>
 line	
 line	<col=000080>On the island, follow the red path on the map into the valley. You will be shot and arrested.</col>
-step	15	6	Quick guide step 15
+step	15	3	Quick guide step 15
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -248,7 +248,7 @@ line
 line	<str>On the island, follow the red path on the map into the valley. You will be shot and arrested.</str>
 line	
 line	<col=000080>Watch the guards' pattern, pick the lock on your cell door and escape the prison.</col>
-step	16	6	Quick guide step 16
+step	16	3	Quick guide step 16
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Watch the guards' pattern, pick the lock on your cell door and escape the prison.</str>
 line	
 line	<col=000080>Follow the green path and talk to <col=800000>Garkor</col> (Complete dialogue or Zooknock will not give you the m'speak amulet).</col>
-step	17	6	Quick guide step 17
+step	17	3	Quick guide step 17
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Follow the green path and talk to Garkor (Complete dialogue or Zooknock will not give you the m'speak amulet).</str>
 line	
 line	<col=000080>Follow the blue path to the U-shaped building and enter through the southern door.</col>
-step	18	6	Quick guide step 18
+step	18	3	Quick guide step 18
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Follow the blue path to the U-shaped building and enter through the southern door.</str>
 line	
 line	<col=000080>Search the stacked crates on the light brown floor for <col=800000>Monkey dentures</col>. (Complete the dialogue)</col>
-step	19	6	Quick guide step 19
+step	19	3	Quick guide step 19
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Search the stacked crates on the light brown floor for Monkey dentures. (Complete the dialogue)</str>
 line	
 line	<col=000080>Search the south-eastern crate to fall into a cave.</col>
-step	20	6	Quick guide step 20
+step	20	3	Quick guide step 20
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Search the south-eastern crate to fall into a cave.</str>
 line	
 line	<col=000080>Search the crates in the north-west for a <col=800000>M'amulet mould</col>.</col>
-step	21	6	Quick guide step 21
+step	21	3	Quick guide step 21
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Search the crates in the north-west for a M'amulet mould.</str>
 line	
 line	<col=000080>You may now teleport away.</col>
-step	22	6	Quick guide step 22
+step	22	3	Quick guide step 22
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -514,7 +514,7 @@ line
 line	<str>You may now teleport away.</str>
 line	
 line	<col=000080>Now is an ideal time to resupply at a bank before heading into the <col=800000>Ape Atoll Dungeon</col>.</col>
-step	23	6	Quick guide step 23
+step	23	3	Quick guide step 23
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -560,7 +560,7 @@ line
 line	<str>Now is an ideal time to resupply at a bank before heading into the Ape Atoll Dungeon.</str>
 line	
 line	<col=000080>Return to Ape Atoll by talking to <col=800000>Daero</col>, <col=800000>Waydar</col>, and <col=800000>Lumdo</col>.</col>
-step	24	6	Quick guide step 24
+step	24	3	Quick guide step 24
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Return to Ape Atoll by talking to Daero, Waydar, and Lumdo.</str>
 line	
 line	<col=000080>Follow the yellow path west and climb down the ladder into the <col=800000>Ape Atoll Dungeon</col>.</col>
-step	25	6	Quick guide step 25
+step	25	3	Quick guide step 25
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -658,7 +658,7 @@ line
 line	<str>Follow the yellow path west and climb down the ladder into the Ape Atoll Dungeon.</str>
 line	
 line	<col=000080>Run to the end of the dungeon.</col>
-step	26	6	Quick guide step 26
+step	26	3	Quick guide step 26
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -710,7 +710,7 @@ line
 line	<str>Run to the end of the dungeon.</str>
 line	
 line	<col=000080>Talk to <col=800000>Zooknock</col>.</col>
-step	27	6	Quick guide step 27
+step	27	3	Quick guide step 27
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -764,7 +764,7 @@ line
 line	<str>Talk to Zooknock.</str>
 line	
 line	<col=000080>Use your <col=800000>Monkey dentures</col>, <col=800000>M'amulet mould</col>, and <col=800000>Gold bar</col> on <col=800000>Zooknock</col>.</col>
-step	28	6	Quick guide step 28
+step	28	3	Quick guide step 28
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -820,7 +820,7 @@ line
 line	<str>Use your Monkey dentures, M'amulet mould, and Gold bar on Zooknock.</str>
 line	
 line	<col=000080>Teleport away, then return by talking to <col=800000>Daero</col>, <col=800000>Waydar</col>, and <col=800000>Lumdo</col>.</col>
-step	29	6	Quick guide step 29
+step	29	3	Quick guide step 29
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -878,7 +878,7 @@ line
 line	<str>Teleport away, then return by talking to Daero, Waydar, and Lumdo.</str>
 line	
 line	<col=000080>Follow the red path, get arrested, escape, then follow the pink path to the temple.</col>
-step	30	6	Quick guide step 30
+step	30	3	Quick guide step 30
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -938,7 +938,7 @@ line
 line	<str>Follow the red path, get arrested, escape, then follow the pink path to the temple.</str>
 line	
 line	<col=000080>(Note: bearded guards cannot be walked through!) Enter the <col=800000>trapdoor</col>. You may need to climb up the ladder to the south then down in the east to avoid the gorillas.</col>
-step	31	6	Quick guide step 31
+step	31	3	Quick guide step 31
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1000,7 +1000,7 @@ line
 line	<str>(Note: bearded guards cannot be walked through!) Enter the trapdoor. You may need to climb up the ladder to the south then down in the east to avoid the gorillas.</str>
 line	
 line	<col=000080>With a <col=800000>M'amulet mould</col> in your inventory, use the <col=800000>Enchanted bar</col> with a wall of flames, then string it with your <col=800000>Ball of wool</col> to create the <col=800000>M'speak amulet</col>.</col>
-step	32	6	Quick guide step 32
+step	32	3	Quick guide step 32
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1064,7 +1064,7 @@ line
 line	<str>With a M'amulet mould in your inventory, use the Enchanted bar with a wall of flames, then string it with your Ball of wool to create the M'speak amulet.</str>
 line	
 line	<col=000080>Optional: If you plan on doing the <col=800000>Freeing King Awowogei</col> section of <col=800000>Recipe for Disaster</col>:</col>
-step	33	6	Quick guide step 33
+step	33	3	Quick guide step 33
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1130,7 +1130,7 @@ line
 line	<str>Optional: If you plan on doing the Freeing King Awowogei section of Recipe for Disaster:</str>
 line	
 line	<col=000080>Follow the pink path back to the jail, then the cyan path to the <col=800000>Monkey child</col>'s house.</col>
-step	34	6	Quick guide step 34
+step	34	3	Quick guide step 34
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1198,7 +1198,7 @@ line
 line	<str>Follow the pink path back to the jail, then the cyan path to the Monkey child's house.</str>
 line	
 line	<col=000080>Equip your <col=800000>M'speak amulet</col> and talk to the monkey child.</col>
-step	35	6	Quick guide step 35
+step	35	3	Quick guide step 35
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1268,7 +1268,7 @@ line
 line	<str>Equip your M'speak amulet and talk to the monkey child.</str>
 line	
 line	<col=000080>Talk to the monkey child twice more.</col>
-step	36	6	Quick guide step 36
+step	36	3	Quick guide step 36
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1340,7 +1340,7 @@ line
 line	<str>Talk to the monkey child twice more.</str>
 line	
 line	<col=000080>Pick 5 <col=800000>Banana</col>s from the trees in the garden.</col>
-step	37	6	Quick guide step 37
+step	37	3	Quick guide step 37
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1414,7 +1414,7 @@ line
 line	<str>Pick 5 Bananas from the trees in the garden.</str>
 line	
 line	<col=000080>Talk to the monkey child to give him the bananas.</col>
-step	38	6	Quick guide step 38
+step	38	3	Quick guide step 38
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1490,7 +1490,7 @@ line
 line	<str>Talk to the monkey child to give him the bananas.</str>
 line	
 line	<col=000080>Leave the garden and wait for the aunt to pass through.</col>
-step	39	6	Quick guide step 39
+step	39	3	Quick guide step 39
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1568,7 +1568,7 @@ line
 line	<str>Leave the garden and wait for the aunt to pass through.</str>
 line	
 line	<col=000080>Talk to the monkey child to get a <col=800000>Monkey talisman</col>.</col>
-step	40	6	Quick guide step 40
+step	40	3	Quick guide step 40
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1648,7 +1648,7 @@ line
 line	<str>Talk to the monkey child to get a Monkey talisman.</str>
 line	
 line	<col=000080>Optional: If you plan on doing the <col=800000>Freeing King Awowogei</col> section of <col=800000>Recipe for Disaster</col>:</col>
-step	41	6	Quick guide step 41
+step	41	3	Quick guide step 41
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1730,7 +1730,7 @@ line
 line	<str>Optional: If you plan on doing the Freeing King Awowogei section of Recipe for Disaster:</str>
 line	
 line	<col=000080>Teleport away, then return by talking to <col=800000>Daero</col>, <col=800000>Waydar</col>, and <col=800000>Lumdo</col>.</col>
-step	42	6	Quick guide step 42
+step	42	3	Quick guide step 42
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1814,7 +1814,7 @@ line
 line	<str>Teleport away, then return by talking to Daero, Waydar, and Lumdo.</str>
 line	
 line	<col=000080>Follow the yellow path west and climb down the ladder.</col>
-step	43	6	Quick guide step 43
+step	43	3	Quick guide step 43
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1900,7 +1900,7 @@ line
 line	<str>Follow the yellow path west and climb down the ladder.</str>
 line	
 line	<col=000080>Run to the end of the dungeon.</col>
-step	44	6	Quick guide step 44
+step	44	3	Quick guide step 44
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -1988,7 +1988,7 @@ line
 line	<str>Run to the end of the dungeon.</str>
 line	
 line	<col=000080>Give Zooknock your <col=800000>Monkey talisman</col> and <col=800000>Monkey bones</col> (make sure these are bones from the regular monkeys; examine Text: These are small monkey bones.). After a moment he will give you a <col=800000>Greegree</col>.</col>
-step	45	6	Quick guide step 45
+step	45	3	Quick guide step 45
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2078,7 +2078,7 @@ line
 line	<str>Give Zooknock your Monkey talisman and Monkey bones (make sure these are bones from the regular monkeys; examine Text: These are small monkey bones.). After a moment he will give you a Greegree.</str>
 line	
 line	<col=000080>Optional: If you plan on doing the <col=800000>Freeing King Awowogei</col> section of <col=800000>Recipe for Disaster</col>:</col>
-step	46	6	Quick guide step 46
+step	46	4	Quick guide step 46
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2170,7 +2170,7 @@ line
 line	<str>Optional: If you plan on doing the Freeing King Awowogei section of Recipe for Disaster:</str>
 line	
 line	<col=000080>Note: Teleporting while wielding the Greegree will force it into your inventory. If your inventory is full then it will be dropped. If unnoticed, the Greegree can be lost.</col>
-step	47	6	Quick guide step 47
+step	47	4	Quick guide step 47
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2264,7 +2264,7 @@ line
 line	<str>Note: Teleporting while wielding the Greegree will force it into your inventory. If your inventory is full then it will be dropped. If unnoticed, the Greegree can be lost.</str>
 line	
 line	<col=000080>Head to the <col=800000>Ardougne Zoo</col> and equip your <col=800000>Karamjan monkey greegree</col>, then talk to the <col=800000>Monkey minder</col>. If you haven't talked to him before, click through his dialogue (ask any question), then equip the <col=800000>Karamjan monkey greegree</col>.</col>
-step	48	6	Quick guide step 48
+step	48	4	Quick guide step 48
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2360,7 +2360,7 @@ line
 line	<str>Head to the Ardougne Zoo and equip your Karamjan monkey greegree, then talk to the Monkey minder. If you haven't talked to him before, click through his dialogue (ask any question), then equip the Karamjan monkey greegree.</str>
 line	
 line	<col=000080>Equip your <col=800000>M'speak amulet</col> and talk to a monkey, it will <col=800000>jump in your bag</col>.</col>
-step	49	6	Quick guide step 49
+step	49	4	Quick guide step 49
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2458,7 +2458,7 @@ line
 line	<str>Equip your M'speak amulet and talk to a monkey, it will jump in your bag.</str>
 line	
 line	<col=000080>Remove your greegree and talk to the minder again.</col>
-step	50	6	Quick guide step 50
+step	50	4	Quick guide step 50
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2558,7 +2558,7 @@ line
 line	<str>Remove your greegree and talk to the minder again.</str>
 line	
 line	<col=000080>Travel by foot (walk or run) back to the Grand Tree, then return to Ape Atoll by talking to <col=800000>Daero</col>, <col=800000>Waydar</col>, and <col=800000>Lumdo</col>. Do not use any means of teleportation.</col>
-step	51	6	Quick guide step 51
+step	51	4	Quick guide step 51
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2660,7 +2660,7 @@ line
 line	<str>Travel by foot (walk or run) back to the Grand Tree, then return to Ape Atoll by talking to Daero, Waydar, and Lumdo. Do not use any means of teleportation.</str>
 line	
 line	<col=000080>Equip your <col=800000>M'speak amulet</col> and <col=800000>Karamjan monkey greegree</col>. Ape Atoll is no longer your enemy when wearing a greegree!</col>
-step	52	6	Quick guide step 52
+step	52	4	Quick guide step 52
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2764,7 +2764,7 @@ line
 line	<str>Equip your M'speak amulet and Karamjan monkey greegree. Ape Atoll is no longer your enemy when wearing a greegree!</str>
 line	
 line	<col=000080>If you want to skip going to talk to <col=800000>Kruk</col> and you brought mithril seeds or tinderbox and logs you can stand on the east side of the <col=800000>Elder Guard</col> and plant the <col=800000>mithril seeds</col> or light a fire to be force moved one tile west and thus bypass needing to talk to <col=800000>Kruk</col> or to <col=800000>Garkor</col>.</col>
-step	53	6	Quick guide step 53
+step	53	4	Quick guide step 53
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2870,7 +2870,7 @@ line
 line	<str>If you want to skip going to talk to Kruk and you brought mithril seeds or tinderbox and logs you can stand on the east side of the Elder Guard and plant the mithril seeds or light a fire to be force moved one tile west and thus bypass needing to talk to Kruk or to Garkor.</str>
 line	
 line	<col=000080>Follow the red path, go through the gates, then walk east to the coast and talk to <col=800000>Garkor</col>.</col>
-step	54	7	Quick guide step 54
+step	54	4	Quick guide step 54
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -2978,7 +2978,7 @@ line
 line	<str>Follow the red path, go through the gates, then walk east to the coast and talk to Garkor.</str>
 line	
 line	<col=000080>Talk to the nearby <col=800000>Elder Guard</col>.</col>
-step	55	7	Quick guide step 55
+step	55	4	Quick guide step 55
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3088,7 +3088,7 @@ line
 line	<str>Talk to the nearby Elder Guard.</str>
 line	
 line	<col=000080>Head to the west coast of the island (orange path), then climb up the hill to the south.</col>
-step	56	7	Quick guide step 56
+step	56	4	Quick guide step 56
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3200,7 +3200,7 @@ line
 line	<str>Head to the west coast of the island (orange path), then climb up the hill to the south.</str>
 line	
 line	<col=000080>Climb the ladder, walk across the bridge, climb down, and talk to <col=800000>Kruk</col>.</col>
-step	57	7	Quick guide step 57
+step	57	4	Quick guide step 57
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3314,7 +3314,7 @@ line
 line	<str>Climb the ladder, walk across the bridge, climb down, and talk to Kruk.</str>
 line	
 line	<col=000080>Talk to <col=800000>Awowogei</col>.</col>
-step	58	7	Quick guide step 58
+step	58	4	Quick guide step 58
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3430,7 +3430,7 @@ line
 line	<str>Talk to Awowogei.</str>
 line	
 line	<col=000080>Talk to Awowogei again. Then talk to the Elder Guard again to be let out.</col>
-step	59	7	Quick guide step 59
+step	59	4	Quick guide step 59
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3548,7 +3548,7 @@ line
 line	<str>Talk to Awowogei again. Then talk to the Elder Guard again to be let out.</str>
 line	
 line	<col=000080>Talk to Garkor and watch the cutscene.</col>
-step	60	8	Quick guide step 60
+step	60	5	Quick guide step 60
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3668,7 +3668,7 @@ line
 line	<str>Talk to Garkor and watch the cutscene.</str>
 line	
 line	<col=000080>Talk to Garkor again to get the <col=800000>10th squad sigil</col>.</col>
-step	61	8	Quick guide step 61
+step	61	5	Quick guide step 61
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3790,7 +3790,7 @@ line
 line	<str>Talk to Garkor again to get the 10th squad sigil.</str>
 line	
 line	<col=000080>Prepare for final battle.</col>
-step	62	8	Quick guide step 62
+step	62	5	Quick guide step 62
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -3914,7 +3914,7 @@ line
 line	<str>Prepare for final battle.</str>
 line	
 line	<col=000080>Equip the <col=800000>10th squad sigil</col> when you are ready to fight the <col=800000>Jungle Demon</col>.</col>
-step	63	8	Quick guide step 63
+step	63	5	Quick guide step 63
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
@@ -4040,7 +4040,7 @@ line
 line	<str>Equip the 10th squad sigil when you are ready to fight the Jungle Demon.</str>
 line	
 line	<col=000080>Kill the Jungle Demon.</col>
-step	64	8	Quick guide step 64
+step	64	6	Quick guide step 64
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
 line	<str>Climb up the tree and take the glider to Gandius.</str>
