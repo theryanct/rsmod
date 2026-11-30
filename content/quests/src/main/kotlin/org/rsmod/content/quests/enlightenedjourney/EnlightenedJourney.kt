@@ -576,7 +576,8 @@ constructor(
 
     private suspend fun ProtectedAccess.useEntranaBasket() {
         when {
-            state == BASKET -> firstFlight()
+            // Wiki Quick guide / QH 90: the first flight starts by talking to Auguste ("Okay.").
+            state == BASKET -> mes("You should speak to Auguste before taking off.") // Authored (not Wiki).
             state >= COMPLETE -> with(balloons) { travelMenu(null) }
             // Authored (not Wiki): the balloon isn't ready before the quest gets this far.
             else -> mes("The balloon isn't ready to fly yet.")
