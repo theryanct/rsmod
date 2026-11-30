@@ -38,6 +38,7 @@ class FremennikTrialsPlaythroughTest {
                 navigatorTrial()
                 seerTrial()
                 warriorTrial()
+                expectState(STARTED + 7)
                 // Finishing up: seven votes, Brundt names you.
                 talk("viking_brundt")
                 expectComplete()
@@ -59,7 +60,8 @@ class FremennikTrialsPlaythroughTest {
                 expectCarrying("viking_draugen_talisman")
                 talk("viking_sigli")
                 expectNotCarrying("viking_draugen_talisman")
-                expectState(STARTED)
+                // Sigli's vote: viking counts votes (Quest Helper 1-7 trials, 8 all seven).
+                expectState(STARTED + 1)
             }
         )
 

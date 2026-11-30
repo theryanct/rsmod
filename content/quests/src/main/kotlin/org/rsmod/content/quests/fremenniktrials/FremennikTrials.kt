@@ -144,8 +144,8 @@ constructor(
     }
 
     /**
-     * Journal: the whole quest is `viking` 1; the trials live in the server varps (FtState.kt). The
-     * quick guide (steps 3-68) runs Manni / Sigli / Olaf interleaved, then Sigmund's chain, Swensen's
+     * Journal: the whole quest is `viking` 1-8 (1 + the votes); the trials live in the server
+     * varps (FtState.kt). The quick guide (steps 3-68) runs Manni / Sigli / Olaf interleaved, then Sigmund's chain, Swensen's
      * maze inside it, Thorvald and Peer. A step shows only once every step before it is done; a
      * vote implies its trial's earlier milestones, and notes, walks and "bring this" steps count as
      * done once the step after them is. `null`: the pinned stage.

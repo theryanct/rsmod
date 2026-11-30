@@ -9,12 +9,14 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.varp.VarpType
 
 /*
- * The Fremennik Trials' state. The cache quest varp `viking` only holds 0 / 1 (started) / 10
- * (dbrow quest_fremenniktrials endstate); everything else is in server varps 65955-65962:
+ * The Fremennik Trials' state. The cache quest varp `viking`: 0, 1 started, 1 + the votes earned
+ * (Quest Helper: steps.put(1..7, trials), 8 finishQuest = all seven, talk to Brundt), 10 (dbrow
+ * quest_fremenniktrials endstate); everything else is in server varps 65955-65962:
  * - ft_votes: bits 0-6 the seven votes (Trial.bit), 7-13 each trial accepted, 14-17 / 18-21 the
  *   Fremennik name's prefix / suffix, 22 the name assigned.
  * - ft_manni: 0 lost the first contest, 1 lit object in the pipe, 2 keg switched.
@@ -84,7 +86,10 @@ internal fun Player.voted(trial: Trial): Boolean = ftHas(FtVarps.votes, trial.vo
 
 internal fun Player.accept(trial: Trial) = ftSet(FtVarps.votes, trial.acceptMask)
 
-internal fun Player.giveVote(trial: Trial) = ftSet(FtVarps.votes, trial.voteMask or trial.acceptMask)
+internal fun Player.giveVote(trial: Trial) {
+    ftSet(FtVarps.votes, trial.voteMask or trial.acceptMask)
+    if (ftStarted) setQuestState(FremennikTrials.FREMENNIK_TRIALS, FT_STARTED + voteCount)
+}
 
 internal val Player.voteCount: Int
     get() = Trial.entries.count { voted(it) }
