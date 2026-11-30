@@ -280,8 +280,9 @@ constructor(
             val space = inv.hasFreeSpace()
             val hooks = slugHooks(conditions = mapOf(NO_SPACE to { !space }, SPACE to { space }))
             section(npc, "Talking to Sir Tiffy Cashien after losing the commorb", hooks)
-            if (space && !hasAnywhere(SlugObjs.orb)) invAddOrDrop(objRepo, SlugObjs.orb)
-            return
+            if (!space) return
+            if (!hasAnywhere(SlugObjs.orb)) invAddOrDrop(objRepo, SlugObjs.orb)
+            // Wiki: "Continues with standard dialogue." (at 0 that's the quest start).
         }
         when {
             stage == 0 && !eligible() -> section(npc, "Talking to Sir Tiffy Cashien without the requirements")

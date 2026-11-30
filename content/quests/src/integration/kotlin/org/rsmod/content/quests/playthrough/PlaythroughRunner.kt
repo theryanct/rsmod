@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import java.lang.AssertionError
 import kotlin.math.abs
+import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
@@ -27,30 +28,29 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import kotlin.reflect.KClass
 import org.rsmod.content.generic.locs.doors.DoorFallback
 import org.rsmod.content.generic.locs.doors.DoorScript
-import org.rsmod.content.generic.locs.ladders.LadderFallback
-import org.rsmod.content.generic.locs.transports.TransportFallback
-import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.content.generic.locs.doors.DoubleDoorScript
 import org.rsmod.content.generic.locs.gate.PicketGate
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
+import org.rsmod.content.generic.locs.ladders.LadderFallback
 import org.rsmod.content.generic.locs.ladders.LadderScript
 import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
-import org.rsmod.content.quests.framework.isQuestComplete
-import org.rsmod.content.quests.lostcity.LostCity
-import org.rsmod.content.quests.piratestreasure.PiratesTreasure
-import org.rsmod.content.travel.charter.Charter
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
-import org.rsmod.content.skills.magic.utility.MagicUtilityScript
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.lostcity.LostCity
+import org.rsmod.content.quests.piratestreasure.PiratesTreasure
+import org.rsmod.content.skills.magic.utility.MagicUtilityScript
+import org.rsmod.content.travel.charter.Charter
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -64,11 +64,12 @@ import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
-import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -2023,6 +2024,12 @@ class PlaythroughRunner(
             override fun reset() {
                 closeIdleModal()
                 with(scope) { player.ifClose() }
+                // A probe loads only quest scripts, so ShopScript's on-close (which un-caches the
+                // shop's shared inv) never runs: the next shop open threw on every later click.
+                player.openedShop?.let { shop ->
+                    player.stopInvTransmit(shop.inv)
+                    player.openedShop = null
+                }
                 with(scope) { player.clearInv() }
                 settleAfterClose()
             }
@@ -2035,6 +2042,9 @@ class PlaythroughRunner(
                 player.questState(quest)
 
             override fun maxStats() {
+                // "Every requirement met" includes quest points (Wanted! needs 32): stats alone
+                // left Tiffy's start hidden.
+                setQuestPoints(MAX_QUEST_POINTS)
                 for (type in deps.statTypes.types.values) {
                     if (type.unreleased) continue
                     val level = runCatching { type.maxLevel }.getOrDefault(MAX_STAT_LEVEL)
@@ -2998,6 +3008,7 @@ class PlaythroughRunner(
         /** Strict mode: tiles around the start / a spawn whose zones get the real map. */
         const val STRICT_START_RADIUS = 8
         const val STRICT_ZONE_RADIUS = 8
+        const val MAX_QUEST_POINTS = 1000
         const val MAX_STAT_LEVEL = 99
     }
 }
