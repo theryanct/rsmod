@@ -89,21 +89,23 @@ class GrandTreePlaythroughTest {
         expectState(GrandTree.TRANSLATED)
         talk("grandtree_glough", at = GLOUGH)
         expectState(GrandTree.GLOUGH)
-        // Investigation: the King, Charlie in the top-floor cell, the King again.
+        // Investigation: the King sends you to Charlie in the top-floor cell; the King again is optional.
         talk(KING)
-        talk("grandtree_charlie_multi", at = CHARLIE)
         expectState(GrandTree.CHARLIE)
+        talk("grandtree_charlie_multi", at = CHARLIE)
+        expectState(GrandTree.INTERROGATED)
         talk(KING)
-        expectState(GrandTree.REPORTED)
+        expectState(GrandTree.INTERROGATED)
         locOp("grandtree_cupboardclosed", "Open", near = CUPBOARD, radius = 4)
         expectCarrying("grandtree_journal")
         expectState(GrandTree.JOURNAL)
-        // Glough has you arrested; Charlie gives the password, the King lets you out.
+        // Glough has you arrested; Charlie gives the password, the King lets you out (70 -> 80).
         talk("grandtree_glough")
         expectState(GrandTree.FREED)
-        // Errdo's glider on top of the Grand Tree crashes in Karamja.
+        // Errdo's glider on top of the Grand Tree crashes in Karamja (no state: OSRS stays at 80).
         talk("pilot_grand_tree", at = ERRDO, options = listOf("Take me to Karamja please!"))
-        expectState(GrandTree.CRASHED)
+        expectState(GrandTree.FREED)
+        expectNear(CRASH_SITE, 3)
         // Karamja: the shipyard gate (from the west, outside), then the Foreman.
         standAt(OUTSIDE_GATE)
         locOp(
@@ -122,19 +124,23 @@ class GrandTreePlaythroughTest {
         )
         expectState(GrandTree.ORDER)
         expectCarrying("grandtree_order")
-        // The King doubts the order.
+        // The King doubts the order (no state); Charlie points to Anita (QH 90 -> 100).
         talk(KING)
-        expectState(GrandTree.PLANS)
-        // Tuzo: Charlie, Anita's key, Glough's chest, the plans to the King.
+        expectState(GrandTree.ORDER)
         talk("grandtree_charlie_multi")
+        expectState(GrandTree.CHEST)
+        // Tuzo: Anita's key, Glough's chest (100 -> 110), the plans to the King (110 -> 120).
         talk("grandtree_anita", at = ANITA, options = listOf("I suppose so."))
         expectCarrying("grandtree_gloughskey")
+        expectState(GrandTree.CHEST)
         locOp("grandtree_chestclosed", "Open", near = CUPBOARD, radius = 8, expectDialogue = true)
         expectCarrying("grandtree_invasionplans")
         expectNotCarrying("grandtree_gloughskey")
+        expectState(GrandTree.PLANS)
         talk(KING)
         expectNotCarrying("grandtree_invasionplans")
         for (twig in TWIGS) expectCarrying("grandtree_twig$twig")
+        expectState(GrandTree.TWIGS)
         // The watchtower: T, U, Z, O on the four pillars opens the trapdoor.
         locOp("grandtree_climbtree", "Climb-up", near = GLOUGH_HOUSE, radius = 10)
         expectLevel(2)
@@ -184,6 +190,8 @@ class GrandTreePlaythroughTest {
         val TUNNEL_ARRIVAL = CoordGrid(2491, 9864, 0)
         val DEMON_SPOT = CoordGrid(2482, 9864, 0)
         val TUNNEL_KING = CoordGrid(2464, 9897, 0)
+        /** Errdo's crash site west of the Karamja shipyard (GrandTree.CRASH_SITE). */
+        val CRASH_SITE = CoordGrid(2917, 3053, 0)
         /** The shipyard gate on Karamja (west fence, by the gate worker's spawn 2944,3040). */
         val SHIPYARD_GATE = CoordGrid(2945, 3040, 0)
         val OUTSIDE_GATE = CoordGrid(2941, 3040, 0)

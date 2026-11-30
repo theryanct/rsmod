@@ -111,7 +111,7 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
 
-      # Quest Helper semantic sync (world; WARN mode = findings are report-only). The EVIDENCE is
+      # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
       # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the
       # playthrough runner), or it did not really run.
       - name: QH semantic sync (report) + evidence (gate)
@@ -125,6 +125,17 @@ jobs:
           traces=$(grep -rhoE 'QH-TRACE' ci-xml 2>/dev/null | wc -l)
           echo "evidence: quests=${quests:-0} (need >= 125), QH-TRACE lines=$traces (need > 2000)"
           [ "${quests:-0}" -ge 125 ] && [ "$traces" -gt 2000 ] || { echo "::error::QH semantic check did not really run"; exit 1; }
+          # Per-category fail mode (manager 2026-11-30): these QH-SEMANTIC counts must be 0. A category
+          # moves here once its backlog is drained (next: meaning); the others stay report-only.
+          fail=0
+          for cat in $QH_FAIL_ON; do
+            n=$(echo "$line" | grep -oE "(^| )$cat=[0-9]+" | cut -d= -f2)
+            [ -n "$n" ] || { echo "::error::QH-SEMANTIC line has no $cat= count"; fail=1; continue; }
+            [ "$n" -eq 0 ] || { echo "::error::QH $cat=$n (must be 0; see qh-semantic.tsv)"; fail=1; }
+          done
+          exit $fail
+        env:
+          QH_FAIL_ON: coord endstate
 
       # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
       - name: Quest DoD report

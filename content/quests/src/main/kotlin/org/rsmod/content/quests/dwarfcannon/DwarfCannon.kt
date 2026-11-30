@@ -206,12 +206,11 @@ constructor(
                 )
                 setState(SENT_TO_TOWER)
             }
-            SENT_TO_TOWER ->
-                runQuestSection(npc, dialogue, LAWGOF_NO_TOWER, hooks(), speakers)
-            REMAINS_TAKEN -> {
+            // QH sync: Quest Helper keeps 3 while the remains are fetched (the item tells), 4 is
+            // 'find Lollk' once they're handed over.
+            SENT_TO_TOWER -> {
                 if (!carries(DcObjs.remains)) {
-                    runQuestSection(npc, dialogue, LAWGOF_LOST_REMAINS, hooks(), speakers)
-                    setState(SENT_TO_TOWER)
+                    runQuestSection(npc, dialogue, LAWGOF_NO_TOWER, hooks(), speakers)
                     return
                 }
                 runQuestSection(
@@ -386,7 +385,6 @@ constructor(
         runQuestSection(null, dialogue, "Picking up the remains", hooks)
         if (has || state != SENT_TO_TOWER) return
         invAddOrDrop(objRepo, DcObjs.remains)
-        setState(REMAINS_TAKEN)
     }
 
     private suspend fun ProtectedAccess.searchCrate() {
@@ -583,8 +581,9 @@ constructor(
         const val STARTED = 1
         const val RAILINGS_FIXED = 2
         const val SENT_TO_TOWER = 3
-        const val REMAINS_TAKEN = 4
-        const val REMAINS_GIVEN = 5
+        // Quest Helper's values (QH sync; Ryan completed it, 11 unchanged: no migration): 2-3 the
+        // remains (taken = carried, still 3), 4-5 find Lollk, 6 Lawgof after Lollk.
+        const val REMAINS_GIVEN = 4
         const val LOLLK_FOUND = 6
         const val TOOLKIT = 7
         const val CANNON_FIXED = 8

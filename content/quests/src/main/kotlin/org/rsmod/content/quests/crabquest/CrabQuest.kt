@@ -693,7 +693,9 @@ constructor(
         const val STARTED = 5
         // Quest Helper: 25 is collecting the shells, 35 making the instrument (shells handed in).
         const val INSTRUMENT = 35
-        const val PRACTISING = 45
+        // Quest Helper: 45 talk to the crab after the instrument, 47 recruit the crabs (ours, written on
+        // the hand-in), 50-60 back to the beach.
+        const val PRACTISING = 47
         const val ENOUGH_LEADERS = 50
         const val ALL_LEADERS = 55
         const val CEREMONY = 60

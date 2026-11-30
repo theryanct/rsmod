@@ -62,7 +62,7 @@ class HolyGrailPlaythroughTest {
                     at = coords("0_40_54_53_21"), // 2613,3477
                     options = listOf("Do you get lonely here on your own?"),
                 )
-                expectState(HolyGrail.NAPKIN)
+                expectState(HolyGrail.PRIEST)
                 expectCarrying("holy_table_napkin")
                 // 5: two magic whistles (Draynor Manor); through the pillars to the Fisher Realm,
                 // where the Black Knight Titan only falls to Excalibur.
@@ -70,8 +70,9 @@ class HolyGrailPlaythroughTest {
                 setLevel("attack", 20)
                 wear("excalibur")
                 kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
-                expectState(HolyGrail.TITAN)
-                // 6: the Fisher King, inside the castle.
+                // OSRS writes no state for the Titan (the kill lasts this visit only).
+                expectState(HolyGrail.PRIEST)
+                // 6: the Fisher King, inside the castle; both talks (Grail, health): 4 -> 8.
                 talk(
                     "fisher_king",
                     at = coords("1_43_73_11_15"), // 2763,4687,1
@@ -80,7 +81,7 @@ class HolyGrailPlaythroughTest {
                 expectState(HolyGrail.KING)
                 // 7: King Arthur's magic golden feather.
                 talk("king_arthur", at = arthur)
-                expectState(HolyGrail.FEATHER)
+                expectState(HolyGrail.KING)
                 expectCarrying("magic_golden_feather")
                 // 8: Sir Percival in the sacks in Goblin Village; he takes a whistle.
                 locOp(

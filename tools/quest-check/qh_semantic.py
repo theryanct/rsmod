@@ -60,15 +60,23 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
    `fun real(stage)` mapping) skip only the static MEANING check, their traces read the real varp.
    Names relate across multinpc/variant tokens (_multi, _vis, _parent/_child, _afflicted, _Nop(s), digits).
 
-Offline by default: the checks read the committed qh_steps.tsv (CI has no Quest Helper checkout) and never
-rewrite it. --regen re-parses Quest Helper (--qh PATH) and rewrites qh_steps.tsv first.
+5. END-STATE (every quest dir, Quest Helper match or not): each QuestDef(complete = X) must equal the
+   cache's quest:endstate (dbtable `quest` column 19) of its listRow (default `quest_` + lowercased name),
+   and its varp/varbit must be the var cs2 [proc,quest_progress_get] reads for that row (the client's
+   quest list, [proc,quest_status_get], shows complete when that var >= endstate). Keys: <row>:complete,
+   <row>:var, <row>:row (listRow not in the table). Source: the committed quest_end_states.tsv.
+
+Offline by default: the checks read the committed qh_steps.tsv and quest_end_states.tsv (CI has no Quest
+Helper checkout or cache) and never rewrite them. --regen re-parses Quest Helper (--qh PATH) and rewrites
+qh_steps.tsv first; --regen-endstates re-reads the vanilla cache (--cache DIR) and rewrites quest_end_states.tsv.
 
 Usage (repo root):
   python -I tools/quest-check/qh_semantic.py [--quest DIR ...] [--trace DIR] [--out PATH] [--strict]
   python -I tools/quest-check/qh_semantic.py --regen [--qh ~/code/quest-helper]
-  --strict: exit 1 on any unsuppressed COORD/MEANING/TRACE-MEANING/TRACE-COORD line (TRACE-JOURNAL never
-  fails). Report TSV: --out (default .data/quest-check/qh_semantic.tsv). Last line, for the CI gate:
-  QH-SEMANTIC quests=<n> coord=<n> meaning=<n> trace=<n> unchecked=<n> journal=<n>
+  python -I tools/quest-check/qh_semantic.py --regen-endstates [--cache ~/code/rsmod/.data/cache/vanilla]
+  --strict: exit 1 on any unsuppressed COORD/MEANING/TRACE-MEANING/TRACE-COORD/END-STATE line (TRACE-JOURNAL
+  never fails). Report TSV: --out (default .data/quest-check/qh_semantic.tsv). Last line, for the CI gate:
+  QH-SEMANTIC quests=<n> coord=<n> meaning=<n> trace=<n> unchecked=<n> journal=<n> endstate=<n>
 """
 import argparse
 import glob
@@ -927,7 +935,224 @@ def qd_for(d, qh_all, alias=ALIAS):
     return alias.get(k) if alias.get(k) in qh_all else best(k, list(qh_all))
 
 
-GATING = ('COORD-MISMATCH', 'MEANING-MISMATCH', 'TRACE-MEANING', 'TRACE-COORD')
+# ---------------------------------------------------------------- END-STATE: QuestDef.complete vs the cache
+
+ENDSTATES_TSV = os.path.join(HERE, 'quest_end_states.tsv')
+QUEST_TABLE = 0          # dbtable `quest` (miniquest_* rows live in it too)
+COL_UNSTARTED, COL_END = 18, 19  # quest:unstartedstate (dbtable default 0), quest:endstate
+PROGRESS_PROC = 'quest_progress_get'  # cs2 proc: switch(dbrow) { case row: return(%varp / %varbit) }
+ENDSTATE_HEADER = [
+    '# Each OSRS quest dbrow\'s progress var and end/unstarted state, from the vanilla cache (offline copy for CI).',
+    '# end = dbtable quest column 19 quest:endstate; unstarted = column 18 quest:unstartedstate (dbtable default 0).',
+    '# var = what cs2 [proc,quest_progress_get] returns for the row (push_varp / push_varbit in its switch on the',
+    '# dbrow); [proc,quest_status_get] calls it and reports complete when progress >= endstate.',
+    '# Regenerate: python -I tools/quest-check/qh_semantic.py --regen-endstates [--cache ~/code/rsmod/.data/cache/vanilla]',
+    '# base = for a varbit, the varp and bits holding it (varp:name:lsb-msb, config group 14).',
+    '# dbrow\tquest_id\tvar\tend\tunstarted\tbase',
+]
+
+
+def _sym(kind, symdir):
+    out = {}
+    for line in open(os.path.join(symdir, kind + '.sym'), encoding='utf-8'):
+        p = line.rstrip('\n').split('\t')
+        if len(p) >= 2:
+            out[p[0]] = p[1]
+    return out
+
+
+def regen_endstates(cache_dir, symdir):
+    """Decode dbtable `quest` rows (config group 38) and cs2 quest_progress_get (index 12) -> ENDSTATES_TSV."""
+    import io
+    import struct
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'npc-anims'))
+    from jagcache import Cache
+    cache = Cache(os.path.expanduser(cache_dir))
+
+    def usmart(b):
+        x = b.read(1)[0]
+        return x if x < 128 else ((x << 8) | b.read(1)[0]) - 32768
+
+    def varint(b):
+        v = 0
+        while True:
+            x = b.read(1)[0]
+            v = (v << 7) | (x & 0x7f)
+            if x < 128:
+                return v
+
+    def cstr(b):
+        s = bytearray()
+        while (c := b.read(1)[0]) != 0:
+            s.append(c)
+        return s.decode('latin-1')
+
+    def dbrow(data):
+        b, cols, table = io.BytesIO(data), {}, None
+        while (op := b.read(1)) and op[0] != 0:
+            if op[0] == 3:
+                b.read(1)
+                while (c := b.read(1)[0]) != 255:
+                    types = [usmart(b) for _ in range(b.read(1)[0])]
+                    vals = []
+                    for _ in range(usmart(b)):
+                        vals += [cstr(b) if t == 36 else struct.unpack('>i', b.read(4))[0] for t in types]
+                    cols[c] = vals
+            elif op[0] == 4:
+                table = varint(b)
+            else:
+                raise IOError(f'dbrow opcode {op[0]}')
+        return table, cols
+
+    def cs2(data):
+        swlen = struct.unpack('>H', data[-2:])[0]
+        end = len(data) - 2 - swlen - 16  # header: int ops, short locals int/str, args int/str
+        sw = io.BytesIO(data[len(data) - 2 - swlen:len(data) - 2])
+        tabs = []
+        for _ in range(sw.read(1)[0] if swlen else 0):
+            n = struct.unpack('>H', sw.read(2))[0]
+            tabs.append([struct.unpack('>ii', sw.read(8)) for _ in range(n)])
+        b = io.BytesIO(data)
+        cstr(b)  # script name (empty)
+        ins = []
+        while b.tell() < end:
+            op = struct.unpack('>H', b.read(2))[0]
+            if op == 3:
+                a = cstr(b)
+            elif op >= 100 or op in (21, 38, 39):
+                a = b.read(1)[0]
+            else:
+                a = struct.unpack('>i', b.read(4))[0]
+            ins.append((op, a))
+        return ins, tabs
+
+    rows, varps, varbits = _sym('dbrow', symdir), _sym('varp', symdir), _sym('varbit', symdir)
+    procs = {v: k for k, v in _sym('clientscript', symdir).items()}
+    pid = int(procs[f'[proc,{PROGRESS_PROC}]'])
+    ins, tabs = cs2(next(iter(cache.group_files(12, pid).values())))
+    sw = [i for i, (op, _) in enumerate(ins) if op == 60]
+    if len(sw) != 1 or len(tabs) != 1:
+        sys.exit(f'qh_semantic: {PROGRESS_PROC} is no longer one switch ({len(sw)} switches); update regen_endstates')
+    vb_files = cache.group_files(2, 14)
+
+    def varbit_base(vid):
+        b = vb_files.get(vid, b'')
+        if len(b) >= 5 and b[0] == 1:
+            base = (b[1] << 8) | b[2]
+            return f'varp:{varps.get(str(base), base)}:{b[3]}-{b[4]}'
+        return '?'
+
+    var_of = {}
+    for key, off in tabs[0]:
+        (op, arg), (op2, _) = ins[sw[0] + 1 + off], ins[sw[0] + 2 + off]
+        if op == 1 and op2 == 21:
+            var_of[key] = (f'varp:{varps.get(str(arg), arg)}', '')
+        elif op == 25 and op2 == 21:
+            var_of[key] = (f'varbit:{varbits.get(str(arg), arg)}', varbit_base(arg))
+        else:
+            var_of[key] = ('complex', '')
+    out = []
+    for fid, data in sorted(cache.group_files(2, 38).items()):
+        table, cols = dbrow(data)
+        if table != QUEST_TABLE:
+            continue
+        end = cols.get(COL_END, [''])[0]
+        unst = cols.get(COL_UNSTARTED, [0])[0]
+        var, base = var_of.get(fid, ('none', ''))
+        out.append((rows.get(str(fid), str(fid)), cols.get(0, [''])[0], var, end, unst, base))
+    with open(ENDSTATES_TSV, 'w', encoding='utf-8', newline='\n') as w:
+        w.write('\n'.join(ENDSTATE_HEADER) + '\n')
+        for r in sorted(out):
+            w.write('\t'.join(str(x) for x in r) + '\n')
+    print(f'qh_semantic: wrote {os.path.relpath(ENDSTATES_TSV)} ({len(out)} quest rows, '
+          f'{sum(1 for r in out if r[2] not in ("none", "complex"))} with a plain progress var)')
+
+
+def load_endstates():
+    out = {}
+    if os.path.exists(ENDSTATES_TSV):
+        for line in open(ENDSTATES_TSV, encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            row, qid, var, end, unst, base = (line.rstrip('\n').split('\t') + [''])[:6]
+            out[row] = (var, int(end) if end.lstrip('-').isdigit() else None, unst, base)
+    return out
+
+
+def quest_defs(qdir):
+    """Our QuestDef(..) calls in a quest dir -> [(name, 'varp:x'|'varbit:x'|None, complete|token|None, listRow)].
+    `complete = CONST` resolves in the QuestDef's own file first, then anywhere in the dir."""
+    files = sorted(glob.glob(os.path.join(qdir, '**', '*.kt'), recursive=True))
+    srcs = [re.sub(r'//[^\n]*', '', read(f)) for f in files]
+    alls = '\n'.join(srcs)
+
+    def consts_of(text):
+        c = {}
+        for m in re.finditer(r'const val ([A-Z_0-9]+)(?::\s*Int)?\s*=\s*(\d+)\b', text):
+            c.setdefault(m.group(1), int(m.group(2)))
+        return c
+    dir_consts = consts_of(alls)
+
+    def var_name(obj, field, depth=0):
+        """Obj.field -> its find("name"), following `val field get() = Other.f` / `val field = Other.f`."""
+        om = re.search(r'object\s+' + obj + r'\b', alls)
+        if not om or depth > 3:
+            return field
+        fm = re.search(r'\bval\s+' + field + r'\b\s*(?::\s*[\w.<>?]+\s*)?(?:get\(\)\s*)?=\s*'
+                       r'(?:find\(\s*"([^"]+)"|(\w+)\.(\w+))', alls[om.end():])
+        if not fm:
+            return field
+        return fm.group(1) if fm.group(1) else var_name(fm.group(2), fm.group(3), depth + 1)
+
+    out = []
+    for src in srcs:
+        file_consts = consts_of(src)
+        for m in re.finditer(r'\bQuestDef\(', src):
+            args = src[m.end():match_close(src, m.end() - 1)]
+            kv = {}
+            for a in split_args(args):
+                mm = re.match(r'\s*(\w+)\s*=\s*(.*)$', a, re.S)
+                if mm:
+                    kv[mm.group(1)] = mm.group(2).strip()
+            name = re.match(r'"((?:[^"\\]|\\.)*)"', kv.get('name', ''))
+            if not name:
+                continue
+            name = name.group(1).replace('\\', '')
+            tok = kv.get('complete', '').split('.')[-1]
+            comp = int(tok) if tok.isdigit() else file_consts.get(tok, dir_consts.get(tok, tok or None))
+            var = None
+            for kind in ('varp', 'varbit'):
+                vm = re.match(r'\{\s*(\w+)\.(\w+)\s*\}', kv.get(kind, ''))
+                if vm:
+                    var = f'{kind}:{var_name(vm.group(1), vm.group(2))}'
+            lr = re.match(r'"([^"]+)"', kv.get('listRow', ''))
+            row = lr.group(1) if lr else 'quest_' + ''.join(c for c in name.lower() if c.isalnum())
+            out.append((name, var, comp, row))
+    return out
+
+
+def check_endstates(d, cache, emit, stats):
+    for name, var, comp, row in quest_defs(os.path.join(QUESTS, d)):
+        stats['end-defs'] += 1
+        ent = cache.get(row)
+        if not ent:
+            emit('END-STATE', f'{row}:row', f'ours listRow {row} vs cache: no dbtable quest row ({name})')
+            continue
+        cvar, cend, _, base = ent
+        if not isinstance(comp, int):
+            emit('END-STATE', f'{row}:complete', f'ours {comp} (unresolved) vs cache {cend} ({name}, {row})')
+        elif comp != cend:
+            emit('END-STATE', f'{row}:complete', f'ours {comp} vs cache {cend} ({name}, {row}; ours {var}, cache {cvar})')
+        else:
+            stats['end-ok'] += 1
+        if cvar not in ('none', 'complex') and var and var != cvar:
+            why = ''
+            if base.count(':') == 2 and var == 'varp:' + base.split(':')[1]:
+                why = f'; the cache varbit is bits {base.split(":")[2]} of our varp'
+            emit('END-STATE', f'{row}:var', f'ours {var} vs cache {cvar} ({name}, {row}{why})')
+
+
+GATING = ('COORD-MISMATCH', 'MEANING-MISMATCH', 'TRACE-MEANING', 'TRACE-COORD', 'END-STATE')
 
 
 def main():
@@ -938,10 +1163,19 @@ def main():
     ap.add_argument('--trace', help='dir of JUnit XML (TEST-*.xml) with QH-TRACE stdout lines')
     ap.add_argument('--out', default=REPORT_TSV, help='report TSV path')
     ap.add_argument('--strict', action='store_true')
+    ap.add_argument('--regen-endstates', action='store_true',
+                    help='re-read quest end states from the cache and rewrite quest_end_states.tsv')
+    ap.add_argument('--cache', default='~/code/rsmod/.data/cache/vanilla', help='vanilla cache (--regen-endstates)')
+    ap.add_argument('--symbols', default=None, help='symbol dir (--regen-endstates; default .data/symbols)')
     a = ap.parse_args()
     t0 = time.time()
     if a.regen:
         regen(a.qh)
+    if a.regen_endstates:
+        symdir = a.symbols or os.path.join(ROOT, '.data', 'symbols')
+        if not os.path.exists(os.path.join(symdir, 'dbrow.sym')):
+            symdir = os.path.expanduser('~/code/rsmod/.data/symbols')
+        regen_endstates(a.cache, os.path.expanduser(symdir))
     if not os.path.exists(STEPS_TSV):
         sys.exit(f'qh_semantic: {STEPS_TSV} missing; run with --regen --qh <quest-helper checkout>')
     qh_all = load_steps()
@@ -953,7 +1187,9 @@ def main():
     refs_all = load_refs(QUESTS)
     allow = load_allow()
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
-             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0}
+             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0,
+             'end-defs': 0, 'end-ok': 0}
+    endstates = load_endstates()
     own_numbers, translated = [], []
     counts = {c: 0 for c in GATING + ('TRACE-JOURNAL',)}
     suppressed, compared, unchecked, coords_linked = 0, 0, [], 0
@@ -979,6 +1215,8 @@ def main():
         return emit
 
     for d in ours:
+        if endstates:
+            check_endstates(d, endstates, emit_for(d), stats)
         qd = qd_for(d, qh_all)
         ent = qh_all.get(qd) if qd else None
         if not ent or not ent[0]:
@@ -1019,6 +1257,11 @@ def main():
         print(f'  TRACE: {stats["trace-lines"]} QH-TRACE lines ({stats["trace-unmatched"]} unmatched quest/value), '
               f'{stats["trace-checked"]} checked ({stats["trace-own"]} on own numbers skipped, {stats["trace-far"]} TRACE-COORD > {FAR} tiles skipped), {counts["TRACE-MEANING"]} TRACE-MEANING, '
               f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only)')
+    if endstates:
+        print(f'  END-STATE: {stats["end-defs"]} QuestDefs vs {os.path.relpath(ENDSTATES_TSV)}, {stats["end-ok"]} complete '
+              f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
+    else:
+        print(f'  END-STATE: skipped, {os.path.relpath(ENDSTATES_TSV)} missing (run --regen-endstates)')
     print(f'  suppressed by qh_semantic_allow.tsv: {suppressed}; per-line report: {os.path.relpath(a.out)}')
     for ln in lines:
         print(ln)
@@ -1026,7 +1269,7 @@ def main():
         print('  UNCHECKED: ' + ' '.join(unchecked))
     trace = counts['TRACE-MEANING'] + counts['TRACE-COORD']
     print(f'QH-SEMANTIC quests={compared} coord={counts["COORD-MISMATCH"]} meaning={counts["MEANING-MISMATCH"]} '
-          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]}')
+          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]}')
     return 1 if a.strict and any(counts[c] for c in GATING) else 0
 
 

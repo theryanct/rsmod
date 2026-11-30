@@ -344,7 +344,9 @@ constructor(
     companion object {
         const val STARTED = 1
         const val DOOR_UNLOCKED = 2
-        const val DEFEATED = 3
+        // Quest Helper (QH sync; Ryan completed it, 7 unchanged): 3-5 the experiment fight, 6 the ball back
+        // to the boy (our DEFEATED, written when the last form dies).
+        const val DEFEATED = 6
         const val COMPLETE = 7
 
         private const val RECOMMENDED_COMBAT = 10

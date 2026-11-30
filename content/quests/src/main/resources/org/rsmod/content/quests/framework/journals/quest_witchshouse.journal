@@ -218,7 +218,7 @@ line
 line	<str>Go to the shed on the east and use the key on the door.</str>
 line	
 line	<col=000080>Kill the Witch's experiment in all four forms.</col>
-step	15	3	Quick guide step 15
+step	15	6	Quick guide step 15
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Kill the Witch's experiment in all four forms.</str>
 line	
 line	<col=000080>Take the <col=800000>ball</col>.</col>
-step	16	3	Quick guide step 16
+step	16	6	Quick guide step 16
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Take the ball.</str>
 line	
 line	<col=000080>Leave the Witch's house by teleporting out, or by exiting through the garden then the front door.</col>
-step	17	3	Quick guide step 17
+step	17	6	Quick guide step 17
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>

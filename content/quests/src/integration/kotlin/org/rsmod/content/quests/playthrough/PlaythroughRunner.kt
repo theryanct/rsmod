@@ -695,6 +695,14 @@ class PlaythroughRunner(
         midRelog(why, restart = false)
         val gone = fresh.filter { deps.npcList[it.slotId] !== it }
         if (gone.isEmpty()) return
+        // A persisted follower (Followers.persist) is re-created on login: already restored, no
+        // redo (redoing would re-click an npc that is following, and has no Talk-to, now).
+        val recreated = questTempNpcs().filter { it !in midRelogged }
+        if (recreated.isNotEmpty()) {
+            midRelogged += recreated
+            log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")
+            return
+        }
         if (!redoable(step)) {
             fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
         }
