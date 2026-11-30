@@ -437,14 +437,16 @@ internal class JournalBook(val before: List<Before>, val steps: List<Step>, val 
      * [stepFor]'s lines, with the current lines of every earlier step pinned to the same stage shown
      * current again (dark blue, not struck): a stage the Wiki splits into several snapshots showed only
      * its last one, the earlier ones struck through as if done (Tale of the Righteous 3: "Investigate the
-     * skeleton" while the device was still to push; 56 such steps in 7 journals, 2026-11-30).
+     * skeleton" while the device was still to push; 56 such steps in 7 journals, 2026-11-30). Step 1
+     * stays struck: its line is the start action (Queen of Thieves pins steps 1 and 2 to 1).
      */
     fun linesFor(state: Int, complete: Int): List<String>? {
         val step = stepFor(state, complete) ?: return null
         val pin = step.pinned ?: return step.lines
         val index = steps.indexOf(step)
         var first = index
-        while (first > 0 && steps[first - 1].pinned == pin) first--
+        // Not step 1: its line is the start action, done once the quest is started (pins start at 1).
+        while (first > 1 && steps[first - 1].pinned == pin) first--
         if (first == index) return step.lines
         val current = HashMap<String, String>()
         for (k in first until index) {

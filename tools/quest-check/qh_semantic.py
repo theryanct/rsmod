@@ -986,7 +986,7 @@ def journal_block(rows, text, hooked=False):
             blue = [plain(x) for x in lines if x.startswith('<col=000080>')]
             if t in blue:
                 first = i
-                while not hooked and pin is not None and first > 0 and steps[first - 1][0] == pin:
+                while not hooked and pin is not None and first > 1 and steps[first - 1][0] == pin:  # not step 1 (start)
                     first -= 1
                 same = [plain(x) for _, ls in steps[first:i] for x in ls if x.startswith('<col=000080>')]
                 return ' '.join(same + blue)
