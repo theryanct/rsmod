@@ -19,6 +19,17 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FightArenaPlaythroughTest {
+    /** silent_progress_npcs.py: before the Head Guard mentions Khali brew the barman said nothing. */
+    @Test
+    fun GameTestState.`the khazard barman talks before the khali brew stage`() =
+        runPlaythrough(
+            playthrough(FIGHT_ARENA, FightArena::class) {
+                forceState(FightArena.STARTED)
+                talk("khazard_barman", at = BARMAN, options = listOf("I'm good, thanks."))
+                expectState(FightArena.STARTED)
+            }
+        )
+
     @Test
     fun GameTestState.`fight arena playthrough`() =
         runPlaythrough(

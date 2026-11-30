@@ -1,5 +1,5 @@
 # silent_progress_npcs.py baseline: known silent Talk-to cases (world). quest, npc, states, why, class.
-# Shrinks as cases are fixed (--write-baseline); a new case fails batch-boot.
+# Shrinks as cases are fixed (--write-baseline); a case outside these rows fails batch-boot.
 A Porcine of Interest	farming_shopkeeper_1	0,40	window: no registration wants this state and no default	cosmetic
 A Soul's Bane	soulbane_tolna	0,13	empty: branch shows nothing	cosmetic
 A Soul's Bane	soulbane_tolna	1-4,6,8,10,12	empty: branch shows nothing	progress
@@ -8,31 +8,13 @@ Alfred Grimhand's Barcrawl	bar.npc()	1	window: no registration wants this state 
 Big Chompy Bird Hunting	bugs	65	window: no registration wants this state and no default	cosmetic
 Big Chompy Bird Hunting	fycie	65	window: no registration wants this state and no default	cosmetic
 Big Chompy Bird Hunting	rantz	65	window: no registration wants this state and no default	cosmetic
-Biohazard	bionurse	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	bionurse	1-4	window: no registration wants this state and no default	progress
-Biohazard	boy.first	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	boy.first	1-8,12,14	window: no registration wants this state and no default	progress
-Biohazard	boy.second	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	boy.second	1-8,12,14	window: no registration wants this state and no default	progress
-Biohazard	chemist	0	window: no registration wants this state and no default	cosmetic
-Biohazard	chemist	1-8	window: no registration wants this state and no default	progress
-Biohazard	elena2_vis	0,16	window: no registration wants this state and no default	cosmetic
+Biohazard	elena2_vis	0	empty: branch shows nothing (when !player.isQuestComplete(PLAGUE_CITY))	cosmetic
 Biohazard	guidor	0	window: no registration wants this state and no default	cosmetic
 Biohazard	guidor	1-8	window: no registration wants this state and no default	progress
-Biohazard	guidors_wife	0	window: no registration wants this state and no default	cosmetic
-Biohazard	guidors_wife	1-8	window: no registration wants this state and no default	progress
 Biohazard	jerico	0,16	window: no registration wants this state and no default	cosmetic
 Biohazard	kilron_vis	0	window: no registration wants this state and no default	cosmetic
 Biohazard	kilron_vis	1-4	window: no registration wants this state and no default	progress
-Biohazard	mourner	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	mourner	1-4	window: no registration wants this state and no default	progress
-Biohazard	mournerstew1_vis	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	mournerstew1_vis	1-6	window: no registration wants this state and no default	progress
-Biohazard	mournerstew3_vis	0,16	window: no registration wants this state and no default	cosmetic
-Biohazard	mournerstew3_vis	1-6,8-9,11-12,14	window: no registration wants this state and no default	progress
-Biohazard	omart_vis	0,16	window: no registration wants this state and no default	cosmetic
-Children of the Sun	guard	0,24	empty: branch shows nothing	cosmetic
-Children of the Sun	guard	2,8,10,16,22	empty: branch shows nothing	progress
+Biohazard	omart_vis	0	window: no registration wants this state and no default	cosmetic
 Daddy's Home	marlo	0,13	window: no registration wants this state and no default	cosmetic
 Daddy's Home	poh_sawmill_opp	0,13	window: no registration wants this state and no default	cosmetic
 Daddy's Home	poh_sawmill_opp	1-2,4,11	window: no registration wants this state and no default	progress
@@ -42,15 +24,8 @@ Death Plateau	death_headservant	0,80	window: no registration wants this state an
 Death Plateau	death_hermit	0	window: no registration wants this state and no default	cosmetic
 Death Plateau	death_hermit	10,20,30	window: no registration wants this state and no default	progress
 Death Plateau	death_ig_commander	80	window: no registration wants this state and no default	cosmetic
-Demon Slayer	traiborn	0,3	empty: branch shows nothing (when !section == null)	cosmetic
-Demon Slayer	traiborn	1-2	empty: branch shows nothing (when !section == null)	progress
 Doric's Quest	doric	0,100	window: no registration wants this state and no default	cosmetic
 Doric's Quest	doric	10	window: no registration wants this state and no default	progress
-Eadgar's Ruse	troll_eadgar	50	empty: branch shows nothing	progress
-Eadgar's Ruse	troll_eadgar	50	empty: branch shows nothing (when !carries(ErObjs.logs) && !hasFlag(LOGS))	progress
-Eadgar's Ruse	troll_eadgar	50	empty: branch shows nothing (when !hasFlag(LOGS))	progress
-Eadgar's Ruse	troll_eadgar	50	empty: branch shows nothing (when !hasFlag(ROBE) && !takeChickens > 0)	progress
-Eadgar's Ruse	troll_eadgar	50	empty: branch shows nothing (when !takeChickens > 0)	progress
 Fairytale I - Growing Pains	elemental_wizard_boss	0,90	window: no registration wants this state and no default	cosmetic
 Fairytale I - Growing Pains	elemental_wizard_boss	10,20,30,40	window: no registration wants this state and no default	progress
 Fairytale I - Growing Pains	fairy_godfather	0,90	window: no registration wants this state and no default	cosmetic
@@ -62,14 +37,8 @@ Fairytale I - Growing Pains	zandar_horfyre	0,90	window: no registration wants th
 Fairytale I - Growing Pains	zandar_horfyre	10,20,30,50,60,70,80	window: no registration wants this state and no default	progress
 Fight Arena	arena_guard2	0,14	window: no registration wants this state and no default	cosmetic
 Fight Arena	hengrad	0,14	window: no registration wants this state and no default	cosmetic
-Fight Arena	khazard_barman	0,14	window: no registration wants this state and no default	cosmetic
-Fight Arena	khazard_barman	1-2	window: no registration wants this state and no default	progress
 Fight Arena	lady_servil_vis	14	window: no registration wants this state and no default	cosmetic
 Fight Arena	sammy_servil_vis	0,14	window: no registration wants this state and no default	cosmetic
-Ghosts Ahoy	ahoy_crone	0,8	empty: branch shows nothing	cosmetic
-Ghosts Ahoy	ahoy_crone	1-7	empty: branch shows nothing	progress
-Ghosts Ahoy	ahoy_necrovarus	0,8	empty: branch shows nothing	cosmetic
-Ghosts Ahoy	ahoy_necrovarus	1-7	empty: branch shows nothing	progress
 Heroes' Quest	achietties	15	empty: branch shows nothing (when !npc != null)	cosmetic
 Holy Grail	brother_galahad	0,10	window: no registration wants this state and no default	cosmetic
 Holy Grail	fisher_king	0,10	window: no registration wants this state and no default	cosmetic
@@ -91,7 +60,6 @@ Merlin's Crystal	arhein	1-2,4-6	window: no registration wants this state and no 
 Merlin's Crystal	candle_maker	0	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	candle_maker	1-3	window: no registration wants this state and no default	progress
 Merlin's Crystal	king_arthur	7	window: no registration wants this state and no default	cosmetic
-Merlin's Crystal	knight	2-5	no-branch: when has no branch for this state (when !name ==)	progress
 Merlin's Crystal	knight	0,7	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	knight	6	window: no registration wants this state and no default	progress
 Merlin's Crystal	ladyofthelake	0	window: no registration wants this state and no default	cosmetic
@@ -103,32 +71,17 @@ Merlin's Crystal	morgan_le_faye	1-6	window: no registration wants this state and
 Monkey Madness I	grandtree_foreman	0,9	window: no registration wants this state and no default	cosmetic
 Monkey Madness I	king	0,9	window: no registration wants this state and no default	cosmetic
 Monkey Madness I	mm_caranock	0,9	window: no registration wants this state and no default	cosmetic
-Monkey Madness I	mm_kruk_multi	0,9	empty: branch shows nothing (when !understands())	cosmetic
-Mudfoot's Big Adventure	mba_mudfoot_follower	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_mudfoot_graveyard	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_mudfoot_ruined_building	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_mudfoot_windmill	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_mudfoot_woods	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_outlaw_magic_woods	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_outlaw_magic_woods	2,6,10	empty: branch shows nothing	progress
-Mudfoot's Big Adventure	mba_outlaw_melee_graveyard	0,32	empty: branch shows nothing	cosmetic
-Mudfoot's Big Adventure	mba_outlaw_melee_graveyard	2,6,10	empty: branch shows nothing	progress
 My Arm's Big Adventure	myarm_fixed	0,320	window: no registration wants this state and no default	cosmetic
-Nature Spirit	PipNpcs.drezel	5,10,15,20,30,40,50,60	empty: branch shows nothing	progress
 Nature Spirit	PipNpcs.drezel	0,110	window: no registration wants this state and no default	cosmetic
 Nature Spirit	PipNpcs.drezel	5,10,15,20,25,30,40,50,60,70	window: no registration wants this state and no default	progress
 Nature Spirit	filliman_tarlock_ns	0	placeholder: chatNpc "..." only	cosmetic
 Nature Spirit	filliman_tarlock_ns	5,10,15,20,25,30,40,50	placeholder: chatNpc "..." only	progress
-Nature Spirit	filliman_tarlock_spirit	110	empty: branch shows nothing	cosmetic
-Nature Spirit	filliman_tarlock_spirit	10,15,50,60,70	empty: branch shows nothing	progress
 Observatory Quest	observatory_professor	7	window: no registration wants this state and no default	cosmetic
 Observatory Quest	qip_obs_proffesors_assistant	0,7	window: no registration wants this state and no default	cosmetic
 Olaf's Quest	olaf_ingrid	0,80	window: no registration wants this state and no default	cosmetic
 Olaf's Quest	olaf_ingrid	10,20,30,40,50,60	window: no registration wants this state and no default	progress
 Olaf's Quest	olaf_volf_multi	0,80	window: no registration wants this state and no default	cosmetic
 Olaf's Quest	olaf_volf_multi	10,20,30,40,50,60	window: no registration wants this state and no default	progress
-Pirate's Treasure	luthas	0,4	empty: branch shows nothing (when !bananas < CRATE_SIZE)	cosmetic
-Pirate's Treasure	luthas	1-3	empty: branch shows nothing (when !bananas < CRATE_SIZE)	progress
 Plague City	milli	0	placeholder: chatNpc "..." only	cosmetic
 Plague City	milli	1-3,8-10	placeholder: chatNpc "..." only	progress
 Scorpion Catcher	seer	0,6	window: no registration wants this state and no default	cosmetic
@@ -136,20 +89,6 @@ Scorpion Catcher	thormac	6	window: no registration wants this state and no defau
 Sheep Herder	councillor_halgrive_vis	3	window: no registration wants this state and no default	cosmetic
 Sheep Herder	doctor_orbon	0,3	window: no registration wants this state and no default	cosmetic
 Sheep Herder	farmer_brumty	0,3	window: no registration wants this state and no default	cosmetic
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !blackArm >= BLACKARM_JOINED && !flag(CERTS_GIVEN))	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !blackArm >= BLACKARM_JOINED && !flag(CERTS_GIVEN))	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !blackArm >= BLACKARM_JOINED && !lostCertificates(own))	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !blackArm >= BLACKARM_JOINED && !lostCertificates(own))	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !flag(CERTS_GIVEN) && !phoenix >= PHOENIX_JOINED)	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !flag(CERTS_GIVEN) && !phoenix >= PHOENIX_JOINED)	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !flag(CERTS_GIVEN) && !shield != null)	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !flag(CERTS_GIVEN) && !shield != null)	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !lostCertificates(own))	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !lostCertificates(own))	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !lostCertificates(own) && !phoenix >= PHOENIX_JOINED)	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !lostCertificates(own) && !phoenix >= PHOENIX_JOINED)	progress
-Shield of Arrav	curator	0,2	no-branch: when has no branch for this state (when !lostCertificates(own) && !shield != null)	cosmetic
-Shield of Arrav	curator	1	no-branch: when has no branch for this state (when !lostCertificates(own) && !shield != null)	progress
 Temple of the Eye	apprentice	0,130	window: no registration wants this state and no default	cosmetic
 Temple of the Eye	apprentice	10,20,30,40,50,60,62	window: no registration wants this state and no default	progress
 Temple of the Eye	rcu_zammy_mage2	0,130	window: no registration wants this state and no default	cosmetic
@@ -160,14 +99,7 @@ Temple of the Eye	tote_persten_alkharid_child	130	window: no registration wants 
 Temple of the Eye	tote_persten_alkharid_child	62,70,80,85,100	window: no registration wants this state and no default	progress
 Temple of the Eye	tote_persten_tower_child	0,130	window: no registration wants this state and no default	cosmetic
 Temple of the Eye	tote_persten_tower_child	10,20,30,40,50,60,62,70,80	window: no registration wants this state and no default	progress
-The Corsair Curse	corscurs_navigator	50	empty: branch shows nothing	progress
 The Corsair Curse	corscurs_navigator	60	no-branch: when has no branch for this state	cosmetic
-The Corsair Curse	corscurs_navigator	52,55	no-branch: when has no branch for this state	progress
-The Corsair Curse	corscurs_navigator	20	section: "Talking to Ithoi during the investigation of the \" not in the .dialogue	progress
-The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosmetic
-The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
-The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
-The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	progress
 The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	errdo	10,20,30,40,50,60,70,80,100,110,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
@@ -186,12 +118,9 @@ The Lost Tribe	mistag	1,3-7	window: no registration wants this state and no defa
 The Lost Tribe	sigmund	11	window: no registration wants this state and no default	cosmetic
 The Lost Tribe	witness.second	0,11	window: no registration wants this state and no default	cosmetic
 The Lost Tribe	witness.second	3-10	window: no registration wants this state and no default	progress
-Throne of Miscellania	misc_advisor_ghrim_1op	0,100	empty: branch shows nothing	cosmetic
 Tribal Totem	cromperty	0,5	window: no registration wants this state and no default	cosmetic
 Tribal Totem	horacio	0,5	window: no registration wants this state and no default	cosmetic
 Tribal Totem	kangai_mau	5	window: no registration wants this state and no default	cosmetic
 Tribal Totem	rpdt_employee	0,5	window: no registration wants this state and no default	cosmetic
 Troll Stronghold	death_ig_commander	0,50	window: no registration wants this state and no default	cosmetic
 Troll Stronghold	death_ig_commander	1-4	window: no registration wants this state and no default	progress
-Underground Pass	cavewitchcat	11	empty: branch shows nothing (when !full && !holding)	cosmetic
-Underground Pass	cavewitchcat	7-10	empty: branch shows nothing (when !full && !holding)	progress

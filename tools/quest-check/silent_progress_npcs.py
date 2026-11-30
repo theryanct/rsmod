@@ -3,9 +3,10 @@
 
 Ryan (Plague City, elenaquest 11): Milli Rehnison said only "..." and gave no hint, so she looked
 like a silent npc; the real next step was another npc. This static scan walks every world-owned
-quest's Talk-to conversations (QuestTalk.register / QuestTalk.default / onNpcOpLabel "Talk-to" /
-onOpNpc1) and, for each quest state the quest's own code can reach (values written by
-setState / setQuestState / advance, plus 0 and the complete value), simulates which branch runs:
+quest's Talk-to conversations (QuestTalk.register / QuestTalk.default / onNpcOpLabel "Talk-to";
+not onOpNpcN, whose op may be Pick-up) and, for each quest state the quest's own code can reach
+(values written by setState / setQuestState / advance, plus 0 and complete), simulates which
+branch runs:
 
   window       no registration of this quest wants the player at that state and the npc has no
                QuestTalk.default anywhere: the shared Talk-to does nothing at all
@@ -20,7 +21,8 @@ only opens when the player lacks an item is still found ("when !carries(x)"). St
 are `progress` (mid-quest: the player may well be sent there); 0 and >= complete are `cosmetic`.
 
 Known cases sit in silent_progress_npcs_baseline.tsv (quest, npc, states, why, class); no line
-numbers, so edits don't churn it. Exit 1 only on a NEW case (not in the baseline); a baseline row
+numbers, so edits don't churn it. Exit 1 only on a NEW case (a state no baseline row with the same
+quest, npc, why and class covers); a baseline row
 no longer found is a warning (shrink it with --write-baseline). This is looser than
 inline_rewards.py (stale rows don't fail) on purpose: the scan is heuristic.
 
@@ -58,16 +60,17 @@ NEUTRAL = {
     "to", "invReplace", "invClear", "setVarp", "setVarbit", "vars", "varbit", "varp", "coerceAtLeast",
     "coerceAtMost", "maxOf", "minOf", "random", "toInt", "toString", "isQuestComplete", "questState",
     "anim", "spotanim", "faceNpc", "faceLoc", "delay", "playSound", "soundSynth", "midiJingle",
-    "opPlayer2", "freeSpace", "isNotEmpty", "isEmpty", "any", "all", "none", "filter", "map",
+    "freeSpace", "isNotEmpty", "isEmpty", "any", "all", "none", "filter", "map",
     "first", "firstOrNull", "count", "sum", "plus", "minus", "and", "or", "shl", "shr", "inv",
     "contentEquals", "equals", "hashCode", "lazy", "repeat", "require", "requireNotNull",
 }
 OUTPUT = re.compile(
     r"\b(?:runQuestSection|runQuestBranch|startDialogue|chatNpc|chatPlayer|chatNpcNoTurn|mes|"
     r"objbox|doubleobjbox|messageBox|mesbox|talkAs|questTalk|talkDefault|completeQuest|"
-    r"choice\d|menu|ifOpenMain|openJournal|scroll|npcSay|say)\s*\("
+    r"choice\d|menu|opPlayer2|ifOpenMain|openJournal|scroll|npcSay|say)\s*\("
 )
 CALL = re.compile(r"(?<![\w.])([a-z]\w*)\s*\(")
+QUALIFIED = re.compile(r"\b[A-Z]\w*\.([a-z]\w*)\s*\(")
 
 
 def read(path):
@@ -182,8 +185,8 @@ class Pkg:
         for path, (text, code) in files.items():
             for m in re.finditer(r"(?:const\s+)?val\s+([A-Za-z_]\w*)\s*(?::\s*Int)?\s*=\s*(-?\d+)[ \t]*$", code, re.M):
                 self.consts.setdefault(m.group(1), int(m.group(2)))
-            for m in re.finditer(r"const\s+val\s+([A-Za-z_]\w*)\s*(?::\s*String)?\s*=\s*\n?\s*\"([^\"\n]*)\"", text):
-                self.strconsts.setdefault(m.group(1), m.group(2))
+            for m in re.finditer(r"const\s+val\s+([A-Za-z_]\w*)\s*(?::\s*String)?\s*=\s*\n?\s*\"((?:[^\"\\\n]|\\.)*)\"", text):
+                self.strconsts.setdefault(m.group(1), m.group(2).replace('\\"', '"'))
             for m in re.finditer(r"val\s+([A-Z][A-Z0-9_]*)\s*=\s*QuestDef\(", code):
                 close = match_close(code, code.index("(", m.end() - 1))
                 body = text[m.end():close]
@@ -213,7 +216,7 @@ class Pkg:
         for path, (text, code) in files.items():
             for m in re.finditer(
                 r"(?:val|fun)\s+(?:[A-Z]\w*\.)?(\w+)\s*(?:\(\s*\))?\s*(?::\s*Int)?\s*(?:get\(\)\s*)?=\s*"
-                r"(?:player\.|it\.|p\.)?questState\(\s*([A-Z]\w*)\s*\)",
+                r"(?:player\.|it\.|p\.)?questState\(\s*(?:[A-Z]\w*\.)*([A-Z][A-Z0-9_]*)\s*\)",
                 code,
             ):
                 self.getters[m.group(1)] = m.group(2)
@@ -262,13 +265,14 @@ class Sim:
         self.p, self.q, self.s, self.assign, self.sections = pkg, quest, state, assign, sections
         self.locals = dict(local_state)  # local val name -> True for state aliases
         self.depth = 0
+        self.asked = set()  # unknown conditions consulted so far
 
     # ---- conditions -------------------------------------------------------------------------
     def is_state(self, e):
         e = e.strip()
         if e in self.locals:
             return True
-        m = re.fullmatch(r"(?:player\.|it\.)?questState\(\s*([A-Z]\w*)\s*\)", e)
+        m = re.fullmatch(r"(?:player\.|it\.)?questState\(\s*(?:[A-Z]\w*\.)*([A-Z][A-Z0-9_]*)\s*\)", e)
         if m:
             return m.group(1) == self.q
         m = re.fullmatch(r"(\w+)(?:\(\s*\))?", e)
@@ -281,6 +285,7 @@ class Sim:
             neg, t = not neg, t[1:].strip()
         if t in ("true", "false"):
             return (t == "true") != neg
+        self.asked.add(t)
         if t not in self.assign:
             raise Need(t)
         return self.assign[t] != neg
@@ -402,7 +407,9 @@ class Sim:
             return ("out", "")
         for m in CALL.finditer(seg):
             name = m.group(1)
-            if name in NEUTRAL or name in ("if", "when", "for", "while", "return", "listOf"):
+            if name in ("if", "when", "for", "while", "return", "listOf"):
+                continue
+            if name in NEUTRAL and name not in self.p.funs:
                 continue
             if name in self.p.funs:
                 if self.depth < 6:
@@ -411,7 +418,17 @@ class Sim:
                         return r
                 continue
             return ("out", "")  # unknown external call: assume it shows something
+        for m in QUALIFIED.finditer(seg):
+            if m.group(1) not in NEUTRAL:
+                return ("out", "")  # another object's helper (GhostsAhoyRobes.x): assume it shows
         return None
+
+    def talky(self, text):
+        """Does a condition call something that may itself show a dialogue?"""
+        for m in CALL.finditer(text):
+            if m.group(1) not in NEUTRAL and m.group(1) not in ("hasFlag", "flag", "bit", "hasBit", "wears"):
+                return True
+        return any(m.group(1) not in NEUTRAL for m in QUALIFIED.finditer(text))
 
     def call(self, name):
         path, a, b, is_expr, _ = self.p.funs[name]
@@ -423,17 +440,17 @@ class Sim:
         finally:
             self.depth -= 1
 
-    def expr(self, path, a, b):
-        """An expression used as a statement / branch body."""
+    def expr(self, path, a, b, empty=("silent", "empty branch")):
+        """An expression used as a statement / branch body ([empty]: what an empty block means)."""
         code = self.p.files[path][1]
         a = skip_ws(code, a)
         seg = code[a:b].strip()
         if seg == "" or seg in ("Unit", "{}"):
-            return ("silent", "empty branch")
+            return empty
         if code[a] == "{" and match_close(code, a) >= b - 1 - (len(code[a:b]) - len(code[a:b].rstrip())):
             e = match_close(code, a)
             r = self.block(path, a + 1, e)
-            return r if r is not None else ("silent", "empty branch")
+            return r if r is not None else empty
         return self.stmt(path, a, b)
 
     def stmt(self, path, a, b):
@@ -457,7 +474,7 @@ class Sim:
             if re.match(r"(?:when|if)\b", m.group(2)):
                 return None  # a computed value (often a section title): treat as neutral
             r = self.produces(path, vstart, b)
-            return r if r is not None and r[0] != "silent" else None
+            return r if r is not None and r[0] == "out" else None  # a computed value, not a talk
         if s.startswith("when"):
             return self.when(path, a, b)
         if re.match(r"if\s*\(", s):
@@ -487,10 +504,13 @@ class Sim:
         rest = skip_ws(code, te)
         has_else = code.startswith("else", rest) and rest < b
         if self.cond(code[o + 1:c]):
-            r = self.expr(path, k, te)
+            # an if used as a statement: an empty / state-only body just carries on
+            r = self.expr(path, k, te, empty=None)
+            if r is not None and r[0] == "ret" and self.talky(code[o + 1:c]):
+                return ("out", "")  # `if (petitionTalk(..)) return`: the call did the talking
             return r
         if has_else:
-            return self.expr(path, rest + 4, b)
+            return self.expr(path, rest + 4, b, empty=None)
         return None  # if without else, condition false: nothing yet
 
     def when(self, path, a, b):
@@ -549,6 +569,8 @@ class Sim:
             if hit:
                 return self.branch_body(path, arrow + 2, bb, head)
         if not has_else:
+            if subj is not None and not state_subj:
+                return ("out", "")  # `when (name)` over a loop's own values: can't tell, assume covered
             return ("nobranch", "no-branch: when has no branch for this state")
         return None
 
@@ -563,7 +585,7 @@ def handlers(pkg):
     """(kind, npc expr, quest, wants text or None, path, body start, body end) per Talk-to."""
     out = []
     for path, (text, code) in pkg.files.items():
-        for m in re.finditer(r"\b(register|default|onNpcOpLabel|onOpNpc1)\s*\(", code):
+        for m in re.finditer(r"\b(register|default|onNpcOpLabel)\s*\(", code):
             kind = m.group(1)
             po = m.end() - 1
             pc = match_close(code, po)
@@ -668,12 +690,13 @@ def scan(pkg, owner_of, defaulted, others):
                         sim = Sim(pkg, q, s, assign, sections, {})
                         if kind == "register" and wants is not None and not sim.cond(wants):
                             continue
-                        if kind == "default" and wants is None and any(h[0] == "register" for h in mine):
-                            # the default runs only when no registration wants the player
-                            pass
+                        opaque = bool(sim.asked)  # wants hinges on a non-state test (wantsCurator())
                         r = sim.block(path, a, b)
                         if r is None:
                             r = ("silent", "empty branch")
+                        if opaque and r[0] == "nobranch":
+                            # the body's `when` most likely mirrors that test: can't tell, assume covered
+                            r = ("out", "")
                         if kind == "default":
                             if outcome is None:
                                 outcome = r
@@ -710,6 +733,17 @@ def ranges(states):
     if start is not None:
         out.append((start, prev))
     return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+def expand(text):
+    out = set()
+    for part in text.split(","):
+        if "-" in part.strip("-"):
+            a, b = part.split("-", 1)
+            out.update(range(int(a), int(b) + 1))
+        elif part:
+            out.add(int(part))
+    return out
 
 
 def main():
@@ -755,20 +789,25 @@ def main():
     for (qname, npc, why, cond, cls), (owner, states, also) in sorted(grouped.items()):
         rows.append((qname, npc, ranges(states), why + (f" ({cond})" if cond else ""), cls, owner, also))
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "silent_progress_npcs.tsv"), "w", encoding="utf-8") as f:
-        f.write("quest\tnpc\tstates\twhy\tclass\towner\n")
+    with open(os.path.join(OUT, "silent_progress_npcs.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("quest\tnpc\tstates\twhy\tclass\towner\talso_registered_by\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
     base_rows = [r for r in rows if r[5] == "world"]
     key = lambda r: tuple(r[:5])  # noqa: E731
     if WRITE:
-        with open(BASELINE, "w", encoding="utf-8") as f:
+        with open(BASELINE, "w", encoding="utf-8", newline="\n") as f:
             f.write("# silent_progress_npcs.py baseline: known silent Talk-to cases (world). quest, npc, states, why, class.\n")
-            f.write("# Shrinks as cases are fixed (--write-baseline); a new case fails batch-boot.\n")
+            f.write("# Shrinks as cases are fixed (--write-baseline); a case outside these rows fails batch-boot.\n")
             for r in base_rows:
                 f.write("\t".join(r[:5]) + "\n")
     base = {tuple(r[:5]) for r in load_tsv(BASELINE) if len(r) >= 5}
-    new = [r for r in base_rows if key(r) not in base]
+    # A case is known when a baseline row with the same quest, npc, why and class covers all of
+    # its states (a partly fixed range is not new).
+    known = {}
+    for r in base:
+        known.setdefault((r[0], r[1], r[3], r[4]), set()).update(expand(r[2]))
+    new = [r for r in base_rows if not expand(r[2]) <= known.get((r[0], r[1], r[3], r[4]), set())]
     stale = base - {key(r) for r in base_rows}
     if TABLE:
         for r in rows:

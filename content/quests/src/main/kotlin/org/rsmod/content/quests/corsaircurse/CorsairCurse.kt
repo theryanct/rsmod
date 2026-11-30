@@ -74,6 +74,11 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(CorsairCurse::class.java, "corsair_curse") }
 
+    /** Per player: the combat Ithoi spawned for the fight. */
+    // transient: only the spawned npc handle; the fight's stage is the quest varp (FIGHTING), and a
+    // lost handle just lets Talk-to spawn him again.
+    private val fighters = HashMap<Int, Npc>()
+
     override fun ScriptContext.startup() {
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(CORSAIR_CURSE) {
@@ -228,12 +233,22 @@ constructor(
             state == CONFESSED -> runQuestSection(npc, dialogue, "Talking to Ithoi again", hooks)
             state == DRIFTWOOD_LIT ->
                 runQuestSection(npc, dialogue, "Talking to Ithoi again (2)", hooks)
-            state == KILL_ORDER -> {
+            // FIGHTING too: a fight left (run off, died, or he timed out) said nothing and the quest
+            // stuck at 52 (silent_progress_npcs.py). He attacks again; one fighter per player.
+            state == KILL_ORDER || state == FIGHTING -> {
                 setState(FIGHTING)
+                val existing = fighters[player.uid.packed]
+                if (existing != null && existing.isSlotAssigned) {
+                    existing.opPlayer2(player, aiInteractions)
+                    return
+                }
                 val ithoi = Npc(npcTypes[CorsairNpcs.ithoi_combat], player.coords.translate(1, 0))
                 npcRepo.add(ithoi, ITHOI_TICKS)
+                fighters[player.uid.packed] = ithoi
                 ithoi.opPlayer2(player, aiInteractions)
             }
+            // Authored (not Wiki): his body was the fighter; the standing navigator said nothing.
+            state == ITHOI_DEAD -> mes("Ithoi is dead. You should tell Captain Tock.")
         }
     }
 

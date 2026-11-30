@@ -77,6 +77,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(Biohazard::class.java, "biohazard") }
+    private val chemistDialogue by lazy { QuestDialogue.load(Biohazard::class.java, "chemist") }
 
     /** Per player: bird feed thrown at the watchtower this visit. */
     // transient: 'bird feed thrown' for the pigeon release; lost on a relog, the player is given
@@ -95,7 +96,8 @@ constructor(
             register(npcTypes, BioNpcs.jerico, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
                 talkJerico(it)
             }
-            register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
+            // After the quest too: his Wiki "after returning the distillator" line (he said nothing).
+            register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state >= STARTED }) {
                 talkOmart(it)
             }
             register(npcTypes, BioNpcs.kilron, BIOHAZARD, wants = { state >= OVER_WALL }) {
@@ -105,19 +107,31 @@ constructor(
             register(npcTypes, BioNpcs.nurse, BIOHAZARD, wants = { state in OVER_WALL until COMPLETE }) {
                 runQuestSection(it, dialogue, "Talking to Nurse Sarah")
             }
+            // Outside the quest's window these npcs said nothing (silent_progress_npcs.py): each now
+            // falls back to its plain Wiki line (Nurse Sarah's chat has no quest content).
+            default(npcTypes, BioNpcs.nurse) { runQuestSection(it, dialogue, "Talking to Nurse Sarah") }
             for (mourner in BioNpcs.outside_mourners) {
                 register(npcTypes, mourner, BIOHAZARD, wants = { state in OVER_WALL until COMPLETE }) {
                     talkOutsideMourner(it)
                 }
+                default(npcTypes, mourner) {
+                    runQuestSection(it, dialogue, "Talking to Mourner outside Mourner Headquarters")
+                }
             }
             register(npcTypes, BioNpcs.inside_mourner, BIOHAZARD, wants = { state in GOWN until COMPLETE }) {
-                runQuestSection(it, dialogue, "Talking to Mourner inside Mourner Headquarters")
+                talkInsideMourner(it)
             }
+            default(npcTypes, BioNpcs.inside_mourner) { talkInsideMourner(it) }
             register(npcTypes, BioNpcs.sick_mourner, BIOHAZARD, wants = { state == GOWN }) {
                 runQuestSection(it, dialogue, "Talking to sickest Mourner upstairs")
                 it.opPlayer2(player, aiInteractions)
             }
+            // Wiki: his line once the key has dropped (he no longer fights).
+            default(npcTypes, BioNpcs.sick_mourner) {
+                runQuestSection(it, dialogue, "Talking to sickest Mourner again while holding the key")
+            }
             register(npcTypes, BioNpcs.chemist, BIOHAZARD, wants = { state >= SAMPLES }) { talkChemist(it) }
+            default(npcTypes, BioNpcs.chemist) { talkChemistStandard(it) }
             for ((name, boy) in BioNpcs.errand_boys) {
                 register(npcTypes, boy.first, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
                     talkErrandBoy(it, name, varrock = false)
@@ -125,10 +139,29 @@ constructor(
                 register(npcTypes, boy.second, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
                     talkErrandBoy(it, name, varrock = true)
                 }
+                // Their Wiki "before talking to the Chemist" line is their everyday chat.
+                default(npcTypes, boy.first) {
+                    runQuestSection(it, dialogue, "Talking to $name in Rimmington before talking to the Chemist")
+                }
+                default(npcTypes, boy.second) {
+                    runQuestSection(it, dialogue, "Talking to $name in Varrock before talking to the Chemist")
+                }
             }
             register(npcTypes, BioNpcs.julie, BIOHAZARD, wants = { state >= SAMPLES }) {
-                val section = if (state >= GUIDOR) "Talking to Julie after talking to Guido" else "Talking to Julie after talking to the Chemist"
+                val section =
+                    when {
+                        state >= COMPLETE -> "Talking to Julie after finishing the quest"
+                        state >= GUIDOR -> "Talking to Julie after talking to Guido"
+                        else -> "Talking to Julie after talking to the Chemist"
+                    }
                 runQuestSection(it, dialogue, section)
+            }
+            default(npcTypes, BioNpcs.julie) {
+                runQuestSection(it, dialogue, "Talking to Julie before talking to the Chemist")
+            }
+            // Elena isn't wanted once the quest is done (wantsElena): her Wiki post-quest chat.
+            default(npcTypes, BioNpcs.elena) {
+                if (state >= COMPLETE) runQuestSection(it, dialogue, "Talking to Elena after finishing the quest")
             }
             register(npcTypes, BioNpcs.guidor, BIOHAZARD, wants = { state >= SAMPLES }) { talkGuidor(it) }
             onOpNpcU(BioNpcs.guidor, BioObjs.ethenea) { questTalk(it.npc, BioNpcs.guidor) }
@@ -404,7 +437,25 @@ constructor(
         }
     }
 
+    /** Inside the HQ: the Wiki's line changes once the distillator is found. */
+    private suspend fun ProtectedAccess.talkInsideMourner(npc: Npc) {
+        val section =
+            if (state >= DISTILLATOR) "Talking to Mourner inside Mourner Headquarters after getting distillator"
+            else "Talking to Mourner inside Mourner Headquarters"
+        runQuestSection(npc, dialogue, section)
+    }
+
     /* The Chemist, his errand boys and Varrock */
+
+    /**
+     * The Chemist outside Biohazard: his Wiki standard dialogue (Transcript:Chemist, in
+     * chemist.dialogue). He said nothing before the samples stage. The impling-jar branch (a
+     * sieve, Puro-Puro) isn't built, so it is hidden.
+     */
+    private suspend fun ProtectedAccess.talkChemistStandard(npc: Npc) {
+        val hooks = SimpleQuestHooks(visibility = mapOf("No, I'm more interested in impling jars." to { false }))
+        runQuestSection(npc, chemistDialogue, "Standard dialogue", hooks)
+    }
 
     private suspend fun ProtectedAccess.talkChemist(npc: Npc) {
         if (!carries(BioObjs.touch_paper) && state == SAMPLES && !hasFlag(CHEMIST_MET)) {
@@ -538,6 +589,12 @@ constructor(
     private suspend fun ProtectedAccess.guidorDoor(door: BoundLocInfo) {
         val dressed = wearing(BioObjs.priest_top) && wearing(BioObjs.priest_bottom)
         val outside = !sameSideOfWall(door, player.coords, GUIDOR_BED)
+        // Wiki "Entering Guidor's room before talking to the Chemist": the player won't go in
+        // without a reason (it was open, and Guidor then had nothing to say).
+        if (state < SAMPLES && outside) {
+            runQuestSection(null, dialogue, "Entering Guidor's room before talking to the Chemist")
+            return
+        }
         if (state >= SAMPLES && !dressed && outside) {
             val section =
                 if (hasFlag(CHEMIST_MET)) "Entering Guidor's room after talking to the Chemist"

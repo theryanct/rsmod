@@ -97,6 +97,12 @@ constructor(
             register(npcTypes, FaNpcs.barman, FIGHT_ARENA, wants = { state >= HEARD_BREW && state < COMPLETE }) {
                 talkBarman(it)
             }
+            // Before the Head Guard mentions it (and after the quest) the barman said nothing: the
+            // same Wiki bar chat, without the Khali brew option.
+            default(npcTypes, FaNpcs.barman) {
+                val noBrew = SimpleQuestHooks(visibility = mapOf("I'd like a Khali brew please." to { false }))
+                runQuestSection(it, dialogue, "Talking to Khazard barman after learning about the Khali brew", noBrew)
+            }
             register(npcTypes, FaNpcs.sammy, FIGHT_ARENA, wants = { state in STARTED until COMPLETE }) {
                 runQuestSection(it, dialogue, "Talking to Sammy Servil")
             }

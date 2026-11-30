@@ -23,6 +23,22 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BiohazardPlaythroughTest {
+    /**
+     * silent_progress_npcs.py: before the samples stage the Chemist, his errand boys and Guidor's
+     * wife said nothing at all (Talk-to did nothing). Each now has its Wiki line; no state moves.
+     */
+    @Test
+    fun GameTestState.`biohazard npcs talk before the samples stage`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class) {
+                forceState(Biohazard.OMART)
+                talk("chemist", at = coords("0_45_50_52_10"), options = listOf("No.")) // 2932,3210
+                talk("gambler1", at = coords("0_45_50_48_20")) // 2928,3220
+                talk("guidors_wife", at = coords("0_51_52_17_54")) // 3281,3382
+                expectState(Biohazard.OMART)
+            }
+        )
+
     @Test
     fun GameTestState.`biohazard playthrough`() =
         runPlaythrough(
