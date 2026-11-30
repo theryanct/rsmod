@@ -3,13 +3,10 @@
 # Unpinned journals (QuestJournalCoverageTest pinned check, 2026-11-29): one line per quest, by owner.
 Pandemonium # PENDING skilling: no not-started text and step 1 (After quest start) has no lines; the Wiki puts both in ===variants=== (regenerate with journals_from_wiki.py --variants); also 1/1 journal steps unpinned (quest_pandemonium.journal: pin each step to its quest state)
 The Dig Site # PENDING skilling: journal has no not-started text and step 7 (Making a discovery) has no lines (Wiki ===variants===; regenerate with journals_from_wiki.py --variants); also 8/8 journal steps unpinned (quest_digsite.journal: pin each step to its quest state)
-Bear Your Soul # PENDING skilling: 7/7 journal steps unpinned (miniquest_bearyoursoul.journal: pin each step to its quest state)
 Tears of Guthix # PENDING skilling: 7/7 journal steps unpinned (quest_tearsofguthix.journal: pin each step to its quest state)
 The Birds and the Wasps # PENDING skilling: 8/8 journal steps unpinned (quest_birdsandthewasps.journal: pin each step to its quest state)
 The Garden of Death # PENDING skilling: 24/24 journal steps unpinned (quest_gardenofdeath.journal: pin each step to its quest state)
 The Giant Dwarf # PENDING skilling: 30/30 journal steps unpinned (quest_giantdwarf.journal: pin each step to its quest state)
-The Tourist Trap # PENDING skilling: 34/34 journal steps unpinned (quest_touristtrap.journal: pin each step to its quest state)
-Zogre Flesh Eaters # PENDING skilling: 39/39 journal steps unpinned (quest_zogreflesheaters.journal: pin each step to its quest state)
 Family Crest # PENDING ui: 21/21 journal steps unpinned (quest_familycrest.journal: pin each step to its quest state)
 Haunted Mine # PENDING ui: 36/36 journal steps unpinned (quest_hauntedmine.journal: pin each step to its quest state)
 Mage Arena I # PENDING ui: 10/10 journal steps unpinned (miniquest_magearena1.journal: pin each step to its quest state)

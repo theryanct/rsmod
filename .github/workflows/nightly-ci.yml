@@ -56,6 +56,8 @@ jobs:
         uses: ./.github/actions/rsmod-install
 
       - name: Run integration shard ${{ matrix.shard }}
+        # A hang fails the step (log + watchdog thread dumps kept) instead of the 60-min job cancel.
+        timeout-minutes: 25
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
 
       # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
@@ -67,6 +69,13 @@ jobs:
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
             | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
           echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) result files"
+          # Report files a test writes itself (QuestJournalCoverageTest -> journal-coverage.tsv,
+          # SharedNpcTalkTest -> shared-npc-menu.tsv). Since sharding (b110) they never reached the
+          # report job, so the DoD journal column read not-run and its ratchet was inert.
+          if ls .data/integ/*.tsv >/dev/null 2>&1; then
+            mkdir -p ci-xml/.data/integ && cp .data/integ/*.tsv ci-xml/.data/integ/
+            echo "test report files: $(ls ci-xml/.data/integ | tr '\n' ' ')"
+          fi
 
       - name: Upload shard JUnit XML
         if: always()
@@ -74,6 +83,7 @@ jobs:
         with:
           name: junit-shard-${{ matrix.shard }}-${{ github.sha }}
           path: ci-xml
+          include-hidden-files: true
           retention-days: 3
           if-no-files-found: warn
 
@@ -99,6 +109,20 @@ jobs:
         run: |
           if [ -d ci-xml ]; then cp -r ci-xml/. .; fi
           echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
+
+      # False-green guard: every file a test writes for this job (tools/ci/report_inputs.tsv) must have
+      # arrived from the shards (the journal ratchet was inert b110-b127 because one never did).
+      - name: Report inputs present
+        id: inputs
+        continue-on-error: true
+        run: |
+          miss=0
+          while IFS= read -r line; do
+            case "$line" in ''|'#'*) continue;; esac
+            f=$(printf '%s' "$line" | cut -f1)
+            if [ -s "$f" ]; then echo "ok   $f"; else echo "::error::missing report input $f ($(printf '%s' "$line" | cut -f2))"; miss=1; fi
+          done < tools/ci/report_inputs.tsv
+          exit $miss
 
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
@@ -150,7 +174,19 @@ jobs:
           python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
           cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
           python3 -I tools/quest-check/real_state_values.py > .data/integ/real-state-values.txt || true
-          python3 -I tools/ci/quest_dod.py
+          # Report-only (skilling, 2026-11-30): hand-ins that remove an item, then run a closable chat,
+          # then commit progress (closing the chat loses the item). Heuristic; owners triage rows.
+          if [ -f tools/quest-check/itemloss_scan.py ]; then
+            python3 -I tools/quest-check/itemloss_scan.py . tools/quest-check/quest_owners.tsv | tee .data/integ/itemloss.txt || true
+          fi
+          # DoD #1 full runner (from0 -> complete in one class's QH-TRACE). Its own shrink-only gap
+          # ratchet fails this step on a NEW gap; quest_dod.py then requires it for `done`.
+          rc=0
+          if [ -f tools/ci/full_runner.py ]; then
+            python3 -I tools/ci/full_runner.py --trace ci-xml --out .data/integ/full-runner.tsv || rc=1
+          fi
+          python3 -I tools/ci/quest_dod.py || rc=1
+          exit $rc
 
       - name: Upload integration report
         if: always()
@@ -186,7 +222,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}"
           exit 1

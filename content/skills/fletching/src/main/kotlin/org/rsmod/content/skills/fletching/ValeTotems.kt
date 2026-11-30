@@ -257,7 +257,7 @@ constructor(
             }
             if (animal !in 0 until ANIMALS) return
             anim(VtSeqs.fletching)
-            delay(2)
+            weakDelay(2)
             // The site may have changed while the menu was open (another click, a collapse).
             if (player.bit(site.parts[section]) !in 1..6 || player.wood(site) != wood) return
             player.setBit(site.parts[section], ANIMAL_PART_OFFSET + animal)

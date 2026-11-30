@@ -2764,7 +2764,7 @@ line
 line	<str>Kill a disciple of Iban in the middle of the maze and pick up his robes.</str>
 line	
 line	<col=000080>Equip the robes. (Following updates prior to the release of the <col=800000>Song of the Elves</col> quest, you only need to equip the robes to enter the doors)</col>
-step	53	8	Quick guide step 53
+step	53	9	Quick guide step 53
 line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>

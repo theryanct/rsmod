@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
 import org.rsmod.map.CoordGrid
@@ -208,9 +209,24 @@ class TempleOfTheEyePlaythroughTest {
         // Traiborn's riddle: his menu, then an "Enter amount:" count dialog answered 11.
         talk("traiborn", at = TRAIBORN, options = listOf("I think I know what a thingummywut is!", "#11"))
         expectState(TempleOfTheEye.RIDDLE)
-        // Sedridor (or Persten) in the basement: the incantation cutscene opens the portal.
+        // Sedridor (or Persten) in the basement: "Not yet." first (state 90, the incantation is
+        // ready), then the incantation cutscene opens the portal.
+        talk("head_wizard", options = listOf("Not yet."))
+        expectState(TempleOfTheEye.READY)
+        expectJournal("Speak to Archmage Sedridor or Wizard Persten in the basement.")
         talk("head_wizard", options = listOf("Let's do it."))
         expectState(TempleOfTheEye.PORTAL)
+    }
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, TEMPLE_OF_THE_EYE.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
     }
 
     private companion object {

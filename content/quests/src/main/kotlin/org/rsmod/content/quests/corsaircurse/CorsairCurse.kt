@@ -526,7 +526,7 @@ constructor(
                 delay(1)
             }
         // Not seen (refused before it began): light it again.
-        setState(if (seen) PROVEN else CONFESSED)
+        if (seen) setState(PROVEN) else setState(CONFESSED)
     }
 
     companion object {

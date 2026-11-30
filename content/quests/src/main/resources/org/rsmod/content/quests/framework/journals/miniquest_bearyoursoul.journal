@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Find and read the book <col=800000>Soul Journey</col> in the <col=800000>Arceuus Library</col>. fairy code CIS.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<col=000080>Talk to <col=800000>Aretha</col> at the <col=800000>Soul Altar (Kourend)</col>.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<str>Talk to Aretha at the Soul Altar (Kourend).</str>
 line	
 line	<col=000080>Go to the Arceuus church east of the library and climb up a staircase to get inside.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<str>Talk to Aretha at the Soul Altar (Kourend).</str>
@@ -28,7 +28,7 @@ line
 line	<str>Go to the Arceuus church east of the library and climb up a staircase to get inside.</str>
 line	
 line	<col=000080>Climb down the inner staircase to the courtyard in the centre.</col>
-step	5	-	Quick guide step 5
+step	5	2	Quick guide step 5
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<str>Talk to Aretha at the Soul Altar (Kourend).</str>
@@ -38,7 +38,7 @@ line
 line	<str>Climb down the inner staircase to the courtyard in the centre.</str>
 line	
 line	<col=000080>Dig anywhere to get the <col=800000>Damaged soul bearer</col>.</col>
-step	6	-	Quick guide step 6
+step	6	2	Quick guide step 6
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<str>Talk to Aretha at the Soul Altar (Kourend).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Dig anywhere to get the Damaged soul bearer.</str>
 line	
 line	<col=000080>Speak to the <col=800000>Key Master</col>, who is found in <col=800000>Cerberus' Lair</col> within the <col=800000>Taverley Dungeon</col>.</col>
-step	7	-	Quick guide step 7
+step	7	2	Quick guide step 7
 line	<str>Find and read the book Soul Journey in the Arceuus Library. fairy code CIS.</str>
 line	
 line	<str>Talk to Aretha at the Soul Altar (Kourend).</str>

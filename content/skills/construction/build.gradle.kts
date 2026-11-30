@@ -12,5 +12,6 @@ dependencies {
     integrationImplementation(projects.api.spellsRunes)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
+    implementation(projects.content.other.pets)
     implementation(projects.content.quests)
 }

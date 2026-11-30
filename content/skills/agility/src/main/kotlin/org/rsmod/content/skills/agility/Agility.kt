@@ -224,6 +224,18 @@ constructor(
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
         }
+        // Varrock Easy: "Jump over the fence south of Varrock." (3240,3334-3335)
+        if ("lumbridge_sc_fencejump" in shortcut.locs && a.x in 3235..3245 && a.z in 3330..3340) {
+            diaries.complete(player, DiaryTask.VarrockFence)
+        }
+        // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
+        if ("mine_log_balance1" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.KandarinLogShortcut)
+        }
+        // Falador Easy: "Climb over the western Falador wall." (the crumbling wall, 2935,3355)
+        if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
+            diaries.complete(player, DiaryTask.FaladorWall)
+        }
     }
 
     /** Tiles from the player to the nearer side of [row]. */

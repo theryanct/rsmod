@@ -2,6 +2,8 @@ package org.rsmod.content.generic.locs.transports
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.GameplayLog
@@ -34,6 +36,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val statTypes: StatTypeList,
     private val locInteractions: LocInteractions,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -70,6 +73,17 @@ constructor(
             GameplayLog.transport(player) { "data loc=${type.id} '$label' at=${loc.coords} ${player.coords} -> ${row.dest}" }
             delay(1)
             telejump(row.dest)
+            // Varrock Easy: "Enter the second level of the Stronghold of Security." (the Vault of
+            // Famine, map square 31_81: the War ladder's sos_war_ladd_down lands at 2042,5245).
+            val d = row.dest
+            if (d.level == 0 && d.x in 1984..2047 && d.z in 5184..5247) {
+                diaries.complete(player, DiaryTask.VarrockStronghold)
+            }
+            // Karamja Easy: "Use the rope swing to travel to the small island north-west of
+            // Karamja, where the moss giants are." (the swing at 2709,3209 lands at 2704,3209)
+            if (label.equals("Swing-on", ignoreCase = true) && d.level == 0 && d.x in 2700..2706 && d.z in 3200..3212) {
+                diaries.complete(player, DiaryTask.KaramjaRopeSwing)
+            }
         }
     }
 }

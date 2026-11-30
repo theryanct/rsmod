@@ -11,6 +11,16 @@ internal object DiaryVarps : VarpReferences() {
     val ardougne2 = find("ardounge_achievement_diary2")
     val lumbridge1 = find("lumb_dray_achievement_diary")
     val lumbridge2 = find("lumb_dray_achievement_diary2")
+    val varrock1 = find("varrock_achievement_diary")
+    val varrock2 = find("varrock_achievement_diary2")
+    val falador1 = find("falador_achievement_diary")
+    val falador2 = find("falador_achievement_diary2")
+    /** Counted varp-bit tasks' progress, 4 bits per [AchievementDiaries.COUNTED] slot. */
+    val counts = find("diary_counts")
+    val kandarin1 = find("kandarin_achievement_diary")
+    val kandarin2 = find("kandarin_achievement_diary2")
+    val fremennik1 = find("fremennik_achievement_diary")
+    val fremennik2 = find("fremennik_achievement_diary2")
 }
 
 internal object DiaryVarBits : VarBitReferences() {
@@ -37,6 +47,56 @@ internal object DiaryVarBits : VarBitReferences() {
     val lumbridge_elite_count = find("lumbridge_elite_count")
     val lumbridge_elite_complete = find("lumbridge_diary_elite_complete")
     val lumbridge_elite_reward = find("lumbridge_elite_reward")
+    val varrock_started = find("started_varrock_diary")
+    val varrock_easy_count = find("varrock_easy_count")
+    val varrock_easy_complete = find("varrock_diary_easy_complete")
+    val varrock_easy_reward = find("varrock_easy_reward")
+    val varrock_med_count = find("varrock_med_count")
+    val varrock_medium_complete = find("varrock_diary_medium_complete")
+    val varrock_medium_reward = find("varrock_medium_reward")
+    val varrock_hard_count = find("varrock_hard_count")
+    val varrock_hard_complete = find("varrock_diary_hard_complete")
+    val varrock_hard_reward = find("varrock_hard_reward")
+    val varrock_elite_count = find("varrock_elite_count")
+    val varrock_elite_complete = find("varrock_diary_elite_complete")
+    val varrock_elite_reward = find("varrock_elite_reward")
+    val falador_started = find("started_falador_diary")
+    val falador_easy_count = find("falador_easy_count")
+    val falador_easy_complete = find("falador_diary_easy_complete")
+    val falador_easy_reward = find("falador_easy_reward")
+    val falador_med_count = find("falador_med_count")
+    val falador_medium_complete = find("falador_diary_medium_complete")
+    val falador_medium_reward = find("falador_medium_reward")
+    val falador_hard_count = find("falador_hard_count")
+    val falador_hard_complete = find("falador_diary_hard_complete")
+    val falador_hard_reward = find("falador_hard_reward")
+    val falador_elite_count = find("falador_elite_count")
+    val falador_elite_complete = find("falador_diary_elite_complete")
+    val falador_elite_reward = find("falador_elite_reward")
+    // Karamja: the cache names its tier flags atjun_* (count is karamja_easy_count).
+    val karamja_started = find("atjun_started")
+    val karamja_easy_count = find("karamja_easy_count")
+    val karamja_easy_complete = find("atjun_easy_done")
+    val karamja_easy_reward = find("atjun_easy_reward")
+    val kandarin_started = find("started_kandarin_diary")
+    val kandarin_easy_count = find("kandarin_easy_count")
+    val kandarin_easy_complete = find("kandarin_diary_easy_complete")
+    val kandarin_easy_reward = find("kandarin_easy_reward")
+    val fremennik_started = find("started_fremennik_diary")
+    val fremennik_easy_count = find("fremennik_easy_count")
+    val fremennik_easy_complete = find("fremennik_diary_easy_complete")
+    val fremennik_easy_reward = find("fremennik_easy_reward")
+    /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
+    val atjun_easy_banana = find("atjun_easy_banana")
+    val atjun_easy_swing = find("atjun_easy_swing")
+    val atjun_easy_gold = find("atjun_easy_gold")
+    val atjun_easy_boat_sarim = find("atjun_easy_boat_sarim")
+    val atjun_easy_boat_ardy = find("atjun_easy_boat_ardy")
+    val atjun_easy_cairn = find("atjun_easy_cairn")
+    val atjun_easy_fishing = find("atjun_easy_fishing")
+    val atjun_easy_seaweed = find("atjun_easy_seaweed")
+    val atjun_easy_tzhaar = find("atjun_easy_tzhaar")
+    val atjun_easy_jogre = find("atjun_easy_jogre")
 }
 
 internal object DiaryVars {
@@ -44,12 +104,36 @@ internal object DiaryVars {
         mapOf(
             DiaryRegion.Ardougne to listOf(DiaryVarps.ardougne1, DiaryVarps.ardougne2),
             DiaryRegion.Lumbridge to listOf(DiaryVarps.lumbridge1, DiaryVarps.lumbridge2),
+            DiaryRegion.Varrock to listOf(DiaryVarps.varrock1, DiaryVarps.varrock2),
+            DiaryRegion.Falador to listOf(DiaryVarps.falador1, DiaryVarps.falador2),
+            DiaryRegion.Kandarin to listOf(DiaryVarps.kandarin1, DiaryVarps.kandarin2),
+            DiaryRegion.Fremennik to listOf(DiaryVarps.fremennik1, DiaryVarps.fremennik2),
+        )
+
+    /** Tasks stored as their own varbit instead of a task-varp bit (Karamja). */
+    val taskVarbits: Map<DiaryTask, VarBitType> =
+        mapOf(
+            DiaryTask.KaramjaBananas to DiaryVarBits.atjun_easy_banana,
+            DiaryTask.KaramjaRopeSwing to DiaryVarBits.atjun_easy_swing,
+            DiaryTask.KaramjaGold to DiaryVarBits.atjun_easy_gold,
+            DiaryTask.KaramjaBoatSarim to DiaryVarBits.atjun_easy_boat_sarim,
+            DiaryTask.KaramjaBoatArdougne to DiaryVarBits.atjun_easy_boat_ardy,
+            DiaryTask.KaramjaCairn to DiaryVarBits.atjun_easy_cairn,
+            DiaryTask.KaramjaFishing to DiaryVarBits.atjun_easy_fishing,
+            DiaryTask.KaramjaSeaweed to DiaryVarBits.atjun_easy_seaweed,
+            DiaryTask.KaramjaTzhaar to DiaryVarBits.atjun_easy_tzhaar,
+            DiaryTask.KaramjaJogre to DiaryVarBits.atjun_easy_jogre,
         )
 
     val started: Map<DiaryRegion, VarBitType> =
         mapOf(
             DiaryRegion.Ardougne to DiaryVarBits.ardougne_started,
             DiaryRegion.Lumbridge to DiaryVarBits.lumbridge_started,
+            DiaryRegion.Varrock to DiaryVarBits.varrock_started,
+            DiaryRegion.Falador to DiaryVarBits.falador_started,
+            DiaryRegion.Karamja to DiaryVarBits.karamja_started,
+            DiaryRegion.Kandarin to DiaryVarBits.kandarin_started,
+            DiaryRegion.Fremennik to DiaryVarBits.fremennik_started,
         )
 
     val tiers: Map<DiaryRegion, Map<DiaryTier, DiaryTierVars>> =
@@ -73,6 +157,60 @@ internal object DiaryVars {
                             DiaryVarBits.ardougne_hard_count,
                             DiaryVarBits.ardougne_hard_complete,
                             DiaryVarBits.ardougne_hard_reward,
+                        ),
+                ),
+            DiaryRegion.Varrock to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.varrock_easy_count,
+                            DiaryVarBits.varrock_easy_complete,
+                            DiaryVarBits.varrock_easy_reward,
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.varrock_med_count,
+                            DiaryVarBits.varrock_medium_complete,
+                            DiaryVarBits.varrock_medium_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.varrock_hard_count,
+                            DiaryVarBits.varrock_hard_complete,
+                            DiaryVarBits.varrock_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.varrock_elite_count,
+                            DiaryVarBits.varrock_elite_complete,
+                            DiaryVarBits.varrock_elite_reward,
+                        ),
+                ),
+            DiaryRegion.Falador to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.falador_easy_count,
+                            DiaryVarBits.falador_easy_complete,
+                            DiaryVarBits.falador_easy_reward,
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.falador_med_count,
+                            DiaryVarBits.falador_medium_complete,
+                            DiaryVarBits.falador_medium_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.falador_hard_count,
+                            DiaryVarBits.falador_hard_complete,
+                            DiaryVarBits.falador_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.falador_elite_count,
+                            DiaryVarBits.falador_elite_complete,
+                            DiaryVarBits.falador_elite_reward,
                         ),
                 ),
             DiaryRegion.Lumbridge to
@@ -101,6 +239,33 @@ internal object DiaryVars {
                             DiaryVarBits.lumbridge_elite_complete,
                             DiaryVarBits.lumbridge_elite_reward,
                         ),
+                ),
+            DiaryRegion.Karamja to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.karamja_easy_count,
+                            DiaryVarBits.karamja_easy_complete,
+                            DiaryVarBits.karamja_easy_reward,
+                        )
+                ),
+            DiaryRegion.Kandarin to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.kandarin_easy_count,
+                            DiaryVarBits.kandarin_easy_complete,
+                            DiaryVarBits.kandarin_easy_reward,
+                        )
+                ),
+            DiaryRegion.Fremennik to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.fremennik_easy_count,
+                            DiaryVarBits.fremennik_easy_complete,
+                            DiaryVarBits.fremennik_easy_reward,
+                        )
                 ),
         )
 }

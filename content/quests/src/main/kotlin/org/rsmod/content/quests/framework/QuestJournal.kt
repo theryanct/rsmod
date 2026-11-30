@@ -38,7 +38,8 @@ private val logger = InlineLogger()
  * - in progress: every step so far, the finished ones struck through and the current one in the
  *   journal's colours (dark blue text, dark red names and places). The Wiki records one snapshot
  *   per milestone; the snapshot shown is the last one whose stage the quest has reached (a stage
- *   pinned in the file, else the snapshots are spread evenly over the quest's states);
+ *   pinned in the file, else the snapshots are spread evenly over the quest's states; the current
+ *   lines of earlier snapshots pinned to that same stage stay current, not struck);
  * - complete: the finished story, "QUEST COMPLETE!" and the rewards.
  * A built quest without a Wiki journal shows a short summary (and is logged once).
  */
@@ -286,11 +287,34 @@ public object QuestJournalText {
                 val done = own ?: book.done.ifEmpty { listOf("<col=ff0000>QUEST COMPLETE!</col>") }
                 done + listOf("", "<col=000080>Rewards:</col>") + quest.rewards.map { "<col=800000>$it</col>" }
             }
-            else -> {
-                val custom = JournalStages.snapshotFor(quest, this)
-                val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
-                (step?.lines ?: summary(quest)) + JournalStages.extraFor(quest, this)
-            }
+            else -> (snapshot(quest, book, state) ?: summary(quest)) + JournalStages.extraFor(quest, this)
+        }
+    }
+
+    /** The in-progress snapshot's lines: the quest's own pick ([JournalStages.register]), else by pins. */
+    private fun Player.snapshot(quest: QuestDef, book: JournalBook, state: Int): List<String>? {
+        val custom = JournalStages.snapshotFor(quest, this)?.let { book.steps.getOrNull(it - 1) }
+        return custom?.lines ?: book.linesFor(state, quest.complete)
+    }
+
+    /**
+     * The in-progress snapshot's current text: every unstruck dark-blue line of it, tags removed,
+     * joined; not the [JournalStages.registerExtra] lines (Dragon Slayer's checklist) and blank when
+     * not started or complete (no "Rewards:"). The playthrough runner's QH-TRACE line carries it
+     * (tools/quest-check/qh_semantic.py TRACE-JOURNAL); it used to take the page's last dark-blue
+     * line, which was a checklist entry, "Rewards:" or the last of a multi-line step.
+     */
+    public fun currentText(player: Player, row: String): String {
+        val quest = BuiltQuests.all.firstOrNull { it.listRow == row } ?: return ""
+        val book = JournalBook.forRow(row) ?: return ""
+        return with(player) {
+            val state = questState(quest)
+            if (state <= 0 || state >= quest.complete) return ""
+            val lines = snapshot(quest, book, state) ?: return ""
+            lines
+                .filter { it.startsWith("<col=000080>") }
+                .joinToString(" ") { it.replace(Regex("<[^>]+>"), "").trim() }
+                .trim()
         }
     }
 
@@ -409,8 +433,36 @@ internal class JournalBook(val before: List<Before>, val steps: List<Step>, val 
         return current
     }
 
+    /**
+     * [stepFor]'s lines, with the current lines of every earlier step pinned to the same stage shown
+     * current again (dark blue, not struck): a stage the Wiki splits into several snapshots showed only
+     * its last one, the earlier ones struck through as if done (Tale of the Righteous 3: "Investigate the
+     * skeleton" while the device was still to push; 56 such steps in 7 journals, 2026-11-30). Steps
+     * pinned to 1 stay struck: the start actions (Queen of Thieves pins steps 1 and 2 to 1, Tale of
+     * the Righteous's step 2 "Speak to Phileas Rimor" is pinned 1). Checked on the 7 journals: every
+     * other earlier same-pin step whose text QH matches is pending at that stage (none only done).
+     */
+    fun linesFor(state: Int, complete: Int): List<String>? {
+        val step = stepFor(state, complete) ?: return null
+        // Not the stage-1 group: its earlier steps are the start actions, done once the quest is started.
+        val pin = step.pinned?.takeIf { it > 1 } ?: return step.lines
+        val index = steps.indexOf(step)
+        var first = index
+        while (first > 0 && steps[first - 1].pinned == pin) first--
+        if (first == index) return step.lines
+        val current = HashMap<String, String>()
+        for (k in first until index) {
+            for (line in steps[k].lines) if (line.startsWith(CURRENT)) current[plain(line)] = line
+        }
+        return step.lines.map { line -> if (line.startsWith("<str>")) current[plain(line)] ?: line else line }
+    }
+
     companion object {
+        private const val CURRENT = "<col=000080>"
+        private val TAG = Regex("<[^>]+>")
         private val cache = HashMap<String, JournalBook?>()
+
+        private fun plain(line: String): String = line.replace(TAG, "").trim()
 
         fun forRow(row: String): JournalBook? =
             synchronized(cache) { cache.getOrPut(row) { load(row) } }

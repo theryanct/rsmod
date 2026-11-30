@@ -27,9 +27,17 @@ public class AchievementDiaries @Inject constructor() {
     public fun complete(player: Player, task: DiaryTask) {
         if (isDone(player, task)) return
         val region = task.region
-        val varp = region.taskVarp(task.bit)
-        val value = player.vars[varp] or (1 shl (task.bit % BITS))
-        VarPlayerIntMapSetter.set(player, varp, value)
+        val counter = DiaryVars.taskVarbits[task]
+        if (counter != null) {
+            // Karamja's tasks are one cache varbit each; counted ones (5 bananas) step up to
+            // their target and only the last step completes the task.
+            VarPlayerIntMapSetter.set(player, counter, minOf(task.target, player.vars[counter] + 1))
+            if (!isDone(player, task)) return
+        } else {
+            val varp = region.taskVarp(task.bit)
+            val value = player.vars[varp] or (1 shl (task.bit % BITS))
+            VarPlayerIntMapSetter.set(player, varp, value)
+        }
         if (player.vars[region.started] == 0) VarPlayerIntMapSetter.set(player, region.started, 1)
         // OSRS game messages (the chat lines RuneLite's diary tracking reads).
         player.mes(
@@ -45,12 +53,48 @@ public class AchievementDiaries @Inject constructor() {
         }
     }
 
-    public fun isDone(player: Player, task: DiaryTask): Boolean =
-        player.vars[task.region.taskVarp(task.bit)] and (1 shl (task.bit % BITS)) != 0
+    /**
+     * One step of a counted varp-bit task ("Kill 5 Rock crabs"): a saved 4-bit counter in
+     * `diary_counts` (one slot per [COUNTED] task); the [need]th step completes the task.
+     */
+    public fun progress(player: Player, task: DiaryTask, need: Int) {
+        if (isDone(player, task)) return
+        val slot = COUNTED.indexOf(task)
+        require(slot >= 0) { "$task has no counter slot" }
+        val shift = slot * COUNTER_BITS
+        val value = player.vars[DiaryVarps.counts]
+        val count = minOf(need, ((value ushr shift) and COUNTER_MASK) + 1)
+        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (count shl shift))
+        if (count >= need) complete(player, task)
+    }
 
-    /** [region]'s raw task bits (both task varps, the second shifted by 32): tests pin them. */
+    /** A counted task's steps so far (tests). */
+    public fun progressOf(player: Player, task: DiaryTask): Int {
+        val slot = COUNTED.indexOf(task)
+        if (slot < 0) return 0
+        return (player.vars[DiaryVarps.counts] ushr (slot * COUNTER_BITS)) and COUNTER_MASK
+    }
+
+    /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
+    public fun isDone(player: Player, task: DiaryTask): Boolean {
+        val counter = DiaryVars.taskVarbits[task]
+        if (counter != null) return player.vars[counter] >= task.target
+        return player.vars[task.region.taskVarp(task.bit)] and (1 shl (task.bit % BITS)) != 0
+    }
+
+    /** A varbit task's raw value (Karamja: the cache varbit), for tests; null for varp-bit tasks. */
+    public fun taskValue(player: Player, task: DiaryTask): Int? = DiaryVars.taskVarbits[task]?.let { player.vars[it] }
+
+    /**
+     * [region]'s raw task bits (both task varps, the second shifted by 32): tests pin them. For a
+     * region whose tasks are varbits (Karamja) this is SYNTHETIC: `1 shl bit` for each done task;
+     * tests of those assert [taskValue] (the real varbit) too.
+     */
     public fun taskBits(player: Player, region: DiaryRegion): Long {
-        val varps = DiaryVars.taskVarps.getValue(region)
+        val varps = DiaryVars.taskVarps[region]
+            ?: return DiaryTask.entries
+                .filter { it.region == region && isDone(player, it) }
+                .fold(0L) { acc, t -> acc or (1L shl t.bit) }
         return varps.foldIndexed(0L) { i, acc, varp ->
             acc or ((player.vars[varp].toLong() and 0xFFFFFFFFL) shl (i * BITS))
         }
@@ -89,8 +133,14 @@ public class AchievementDiaries @Inject constructor() {
         if (player.vars[vars.complete] != done) VarPlayerIntMapSetter.set(player, vars.complete, done)
     }
 
-    private companion object {
-        const val BITS = 32
+    public companion object {
+        private const val BITS = 32
+        private const val COUNTER_BITS = 4
+        private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
+
+        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved). */
+        public val COUNTED: List<DiaryTask> =
+            listOf(DiaryTask.FremennikRockCrabs, DiaryTask.FremennikSnapeGrass, DiaryTask.KandarinFlax)
     }
 }
 
@@ -124,6 +174,31 @@ public enum class DiaryRegion(
         "Lumbridge & Draynor",
         "Speak to Mikasi in Lumbridge to claim your reward.",
         areaIndex = 6,
+    ),
+    Varrock(
+        "Varrock",
+        "Speak to Toby in Varrock to claim your reward.",
+        areaIndex = 8,
+    ),
+    Falador(
+        "Falador",
+        "Speak to Sir Rebral in the courtyard of the White Knights' Castle to claim your reward.",
+        areaIndex = 2,
+    ),
+    Karamja(
+        "Karamja",
+        "Speak to Pirate Jackie the Fruit in Brimhaven to claim your reward.",
+        areaIndex = 0,
+    ),
+    Kandarin(
+        "Kandarin",
+        "Speak to The 'Wedge' outside Camelot to claim your reward.",
+        areaIndex = 4,
+    ),
+    Fremennik(
+        "Fremennik",
+        "Speak to Thorodin south of Rellekka to claim your reward.",
+        areaIndex = 3,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -143,6 +218,8 @@ public enum class DiaryTask(
     public val tier: DiaryTier,
     public val bit: Int,
     public val text: String,
+    /** A varbit task's done value (Karamja's 5 bananas / seaweed); 1 otherwise. */
+    public val target: Int = 1,
 ) {
     // Ardougne Easy (OSRS Wiki "Ardougne Diary" order; bits = real varp bits per Quest Helper ArdougneEasy).
     ArdyCromperty(DiaryRegion.Ardougne, DiaryTier.Easy, 0, "Have Wizard Cromperty teleport you to the Rune Essence mine."),
@@ -167,7 +244,69 @@ public enum class DiaryTask(
     LumbAnchovies(DiaryRegion.Lumbridge, DiaryTier.Easy, 9, "Catch some Anchovies in Al Kharid."),
     LumbBread(DiaryRegion.Lumbridge, DiaryTier.Easy, 10, "Bake some Bread on the Lumbridge kitchen range."),
     LumbIron(DiaryRegion.Lumbridge, DiaryTier.Easy, 11, "Mine some Iron ore at the Al Kharid mine."),
-    LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout.");
+    LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout."),
+    // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
+    VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
+    VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
+    VarrockIron(DiaryRegion.Varrock, DiaryTier.Easy, 3, "Mine some Iron in the south-east mining patch near Varrock."),
+    VarrockPlank(DiaryRegion.Varrock, DiaryTier.Easy, 4, "Make a normal plank at the Sawmill."),
+    VarrockStronghold(DiaryRegion.Varrock, DiaryTier.Easy, 5, "Enter the second level of the Stronghold of Security."),
+    VarrockFence(DiaryRegion.Varrock, DiaryTier.Easy, 6, "Jump over the fence south of Varrock."),
+    VarrockDyingTree(DiaryRegion.Varrock, DiaryTier.Easy, 7, "Chop down a dying tree in the Lumber Yard."),
+    VarrockNewspaper(DiaryRegion.Varrock, DiaryTier.Easy, 8, "Buy a newspaper."),
+    VarrockDogBone(DiaryRegion.Varrock, DiaryTier.Easy, 9, "Give a dog a bone!"),
+    VarrockBowl(DiaryRegion.Varrock, DiaryTier.Easy, 10, "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian Village."),
+    VarrockKudos(DiaryRegion.Varrock, DiaryTier.Easy, 11, "Speak to Haig Halen after obtaining at least 50 Kudos."),
+    VarrockEarthRunes(DiaryRegion.Varrock, DiaryTier.Easy, 12, "Craft some Earth runes from Essence."),
+    VarrockTrout(DiaryRegion.Varrock, DiaryTier.Easy, 13, "Catch some trout in the River Lum at Barbarian Village."),
+    VarrockTeaStall(DiaryRegion.Varrock, DiaryTier.Easy, 14, "Steal from the Tea stall in Varrock."),
+    // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
+    FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
+    FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
+    FaladorSarah(DiaryRegion.Falador, DiaryTier.Easy, 2, "Browse Sarah's farm shop."),
+    FaladorHaircut(DiaryRegion.Falador, DiaryTier.Easy, 3, "Get a Haircut or a Shave from the Falador Hairdresser."),
+    FaladorPump(DiaryRegion.Falador, DiaryTier.Easy, 4, "Fill a bucket from the pump north of Falador west bank."),
+    FaladorDuck(DiaryRegion.Falador, DiaryTier.Easy, 5, "Kill a duck in Falador Park."),
+    FaladorMindTiara(DiaryRegion.Falador, DiaryTier.Easy, 6, "Make a mind tiara."),
+    FaladorEntrana(DiaryRegion.Falador, DiaryTier.Easy, 7, "Take the boat to Entrana."),
+    FaladorStrut(DiaryRegion.Falador, DiaryTier.Easy, 8, "Repair a broken strut in the Motherlode Mine."),
+    FaladorSecurityBook(DiaryRegion.Falador, DiaryTier.Easy, 9, "Claim a security book from the Security guard at Port Sarim jail."),
+    FaladorBluriteLimbs(DiaryRegion.Falador, DiaryTier.Easy, 10, "Smith some Blurite Limbs on Doric's anvil."),
+    // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
+    // KaramjaEasy); [bit] only orders them (synthetic taskBits).
+    KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
+    KaramjaRopeSwing(DiaryRegion.Karamja, DiaryTier.Easy, 1, "Use the rope swing to travel to the small island north-west of Karamja, where the moss giants are."),
+    KaramjaGold(DiaryRegion.Karamja, DiaryTier.Easy, 2, "Mine some gold from the rocks on the north-west peninsula of Karamja."),
+    KaramjaBoatSarim(DiaryRegion.Karamja, DiaryTier.Easy, 3, "Travel to Port Sarim via the dock, east of Musa Point."),
+    KaramjaBoatArdougne(DiaryRegion.Karamja, DiaryTier.Easy, 4, "Travel to Ardougne via the port near Brimhaven."),
+    KaramjaCairn(DiaryRegion.Karamja, DiaryTier.Easy, 5, "Explore Cairn Island to the west of Karamja."),
+    KaramjaFishing(DiaryRegion.Karamja, DiaryTier.Easy, 6, "Use the Fishing spots north of the banana plantation."),
+    KaramjaSeaweed(DiaryRegion.Karamja, DiaryTier.Easy, 7, "Collect 5 seaweed from anywhere on Karamja.", target = 5),
+    KaramjaTzhaar(DiaryRegion.Karamja, DiaryTier.Easy, 8, "Attempt the TzHaar Fight Pits or Fight Cave."),
+    KaramjaJogre(DiaryRegion.Karamja, DiaryTier.Easy, 9, "Kill a Jogre in the Pothole dungeon."),
+    // Kandarin Easy (Wiki order; real bits 1-11 per Quest Helper KandarinEasy).
+    KandarinMackerel(DiaryRegion.Kandarin, DiaryTier.Easy, 1, "Catch a Mackerel at Catherby."),
+    KandarinCandle(DiaryRegion.Kandarin, DiaryTier.Easy, 2, "Buy a candle from the candle maker in Catherby."),
+    KandarinFlax(DiaryRegion.Kandarin, DiaryTier.Easy, 3, "Collect 5 flax from the Seers' Village flax field."),
+    KandarinOrgan(DiaryRegion.Kandarin, DiaryTier.Easy, 4, "Play the church organ in the Seers' Village church."),
+    KandarinJute(DiaryRegion.Kandarin, DiaryTier.Easy, 5, "Plant jute seeds in the farming patch north of McGrubor's Wood."),
+    KandarinTea(DiaryRegion.Kandarin, DiaryTier.Easy, 6, "Have Galahad make you a cup of tea."),
+    KandarinElementals(DiaryRegion.Kandarin, DiaryTier.Easy, 7, "Defeat one of each elemental in the workshop."),
+    KandarinPetFish(DiaryRegion.Kandarin, DiaryTier.Easy, 8, "Get a pet fish from Harry in Catherby."),
+    KandarinStew(DiaryRegion.Kandarin, DiaryTier.Easy, 9, "Buy a stew from the Seers' Village pub."),
+    KandarinSherlock(DiaryRegion.Kandarin, DiaryTier.Easy, 10, "Speak to Sherlock between the Sorcerer's Tower and Keep Le Faye."),
+    KandarinLogShortcut(DiaryRegion.Kandarin, DiaryTier.Easy, 11, "Cross the Coal truck log shortcut."),
+    // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
+    FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
+    FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),
+    FremennikRockCrabs(DiaryRegion.Fremennik, DiaryTier.Easy, 3, "Kill 5 Rock crabs."),
+    FremennikTiara(DiaryRegion.Fremennik, DiaryTier.Easy, 4, "Craft a tiara from scratch in Rellekka."),
+    FremennikStonemason(DiaryRegion.Fremennik, DiaryTier.Easy, 5, "Browse the Stonemason's shop."),
+    FremennikSnapeGrass(DiaryRegion.Fremennik, DiaryTier.Easy, 6, "Collect 5 Snape grass on Waterbirth Island."),
+    FremennikStall(DiaryRegion.Fremennik, DiaryTier.Easy, 7, "Steal from the Keldagrim crafting or baker's stall."),
+    FremennikBucket(DiaryRegion.Fremennik, DiaryTier.Easy, 8, "Fill a bucket with water at the Rellekka well."),
+    FremennikTrollStronghold(DiaryRegion.Fremennik, DiaryTier.Easy, 9, "Enter the Troll Stronghold."),
+    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

@@ -27,6 +27,9 @@ internal object TftStage {
     const val STARTED = 2
     /** Undor asked for Dinh's hammer: the tower's four puzzles. */
     const val HAMMER_HUNT = 3
+    /** In the tower (the display case inspected): QH 4, then 5-7 with 1-3 puzzles solved. */
+    const val IN_TOWER = 4
+    const val LAST_PUZZLE = 7
     /** All four display case locks are green: the case can be searched. */
     const val CASE_OPEN = 8
     const val HAMMER_TAKEN = 9

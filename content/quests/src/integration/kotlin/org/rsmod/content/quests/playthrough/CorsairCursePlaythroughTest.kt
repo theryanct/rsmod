@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.map.CoordGrid
 
 /**
@@ -54,6 +55,21 @@ class CorsairCursePlaythroughTest {
                 talk("ogress_tess", options = listOf(RETURN_RELIC))
                 expectNotCarrying("corscurs_relic")
                 expectVarbit("corscurs_thief", THIEF_RETURNED)
+            }
+        )
+
+    /**
+     * The driftwood cutscene cut short by a logout leaves 49 (OSRS: the cache burns the driftwood
+     * at 49); Ithoi and Tock take 49 like 50, so the quest still completes.
+     */
+    @Test
+    fun GameTestState.`corsair curse driftwood cutscene cut short by a logout`() =
+        runPlaythrough(
+            playthrough(CORSAIR_CURSE, *SCRIPTS) {
+                toRelic()
+                talk("ogress_tess", at = TESS, options = listOf(RETURN_RELIC))
+                debunkAndTraitor()
+                confessionAndKill(cutShort = true)
             }
         )
 
@@ -133,7 +149,7 @@ class CorsairCursePlaythroughTest {
     }
 
     /** Quick guide 3.2-3.12: the dinner, Ithoi's confession, the driftwood, the kill and Tock. */
-    private fun PlaythroughBuilder.confessionAndKill() {
+    private fun PlaythroughBuilder.confessionAndKill(cutShort: Boolean = false) {
         // Quick guide 3.2: Gnocchi says Ithoi cooked (25 -> 30).
         // The dinner line is his only option at this stage: auto-picked.
         talk("corscurs_cook_sick")
@@ -170,11 +186,22 @@ class CorsairCursePlaythroughTest {
         // Quick guide 3.7: a tinderbox on the driftwood under his hut; he runs out (the cutscene
         // is 49, its end 50).
         give("tinderbox")
-        useOnLoc("tinderbox", "corscurs_driftwood_dry", near = DRIFTWOOD, radius = 3)
-        expectState(CorsairCurse.PROVEN)
+        if (cutShort) {
+            useOnLoc(
+                "tinderbox",
+                "corscurs_driftwood_dry",
+                near = DRIFTWOOD,
+                radius = 3,
+                relogWhen = { it.questState(CORSAIR_CURSE) == CorsairCurse.DRIFTWOOD_LIT },
+            )
+            expectState(CorsairCurse.DRIFTWOOD_LIT)
+        } else {
+            useOnLoc("tinderbox", "corscurs_driftwood_dry", near = DRIFTWOOD, radius = 3)
+            expectState(CorsairCurse.PROVEN)
+        }
         // Quick guide 3.8: tell Ithoi you saw him running.
         talk("corscurs_navigator_sick", options = listOf("I saw you running around! You're not sick!"))
-        expectState(CorsairCurse.PROVEN)
+        expectState(if (cutShort) CorsairCurse.DRIFTWOOD_LIT else CorsairCurse.PROVEN)
         // Quick guide 3.9: Tock orders Ithoi's death (50 -> 52); Ithoi's combat form waits in his
         // hut (the cache hides the sick navigator from 52).
         talk(

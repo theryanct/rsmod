@@ -45,10 +45,26 @@ ROOMS = {
     "gallery": ("poh_dummy_achievement_gallery", "gallery", None),
     "nexus": ("poh_dummy_portalnexus", "nexus", None),
     "questhall": ("poh_dummy_hall2", "questhall", "poh_hall2_"),
+    "costume": ("poh_dummy_costume_room", "costume", None),
+    "bedroom": ("poh_dummy_bedroom", "bedroom", "poh_bedroom_"),
+    "study": ("poh_dummy_study", "study", "poh_study_"),
+    "games": ("poh_dummy_games_room", "games_room", "poh_games_room_"),
+    "throne": ("poh_dummy_throneroom", "throneroom", "poh_throne_room_"),
+    # Basement (dungeon) rooms: hotspots under several numbered prefixes, each number its group + 1.
+    "oubliette": ("poh_dummy_oubliette", "oubliette", ("poh_oubliette_", "poh_dungeon_")),
+    "corridor": ("poh_dummy_dungeon_corridor", "dungeon_corridor", ("poh_dungeon_",)),
+    "junction": ("poh_dummy_dungeon_cross", "dungeon_cross", ("poh_dungeon_",)),
+    "dstairs": ("poh_dummy_dungeon_stairs", "dungeon_stairs", ("poh_dungeon_stairs_", "poh_dungeon_", "poh_hall1_")),
+    "treasure": ("poh_dummy_dungeon_treasure", "dungeon_treasure", ("poh_dungeon_treasure_", "poh_dungeon_")),
+    "menagerie": ("poh_dummy_menagerie_indoors", "menagerie_indoors", None),
+    "menagerie_out": ("poh_dummy_menagerie_outdoors", "menagerie_outdoors", None),
+    "combat": ("poh_dummy_combat_room", "combat_room", None),
+    "formal": ("poh_dummy_formal_garden", "formal_garden", None),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall"}
+RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
+            "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out", "combat", "formal"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -71,6 +87,50 @@ SPOT_NAMES = {
         "poh_achievement_hotspot_display": 4,
         "poh_achievement_hotspot_questlist": 5,
     },
+    "costume": {
+        "poh_cos_room_cape_rack_hotspot": 0,
+        "poh_cos_room_magic_wardrobe_hotspot": 1,
+        "poh_cos_room_toy_box_hotspot": 3,
+        "poh_cos_room_tresure_chest_hotspot": 4,
+        "poh_cos_room_fancy_dress_box_hotspot": 5,
+        "poh_cos_room_armour_case_hotspot": 6,
+    },
+    "menagerie": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+    },
+    # Combat room: the ring's floor / wall tiles are one group (suffix = the tile's role).
+    "combat": {
+        "poh_gr_1_": 0,
+        "poh_combat_room_4": 3,
+        "poh_combat_room_5": 4,
+        "poh_combat_room_6": 5,
+    },
+    # Formal garden (loc names: Centrepiece / Fencing / Hedging / Big plant / Big plant 2 / Small
+    # plant / Small plant 2 / Tip jar space).
+    "formal": {
+        "poh_posh_garden_1": 0,
+        "poh_posh_garden_4": 1,
+        "poh_posh_garden_5": 2,
+        "poh_posh_garden_2": 3,
+        "poh_posh_garden_3": 4,
+        "poh_posh_garden_6": 5,
+        "poh_posh_garden_7": 6,
+        "poh_garden_8": 7,
+    },
+    "menagerie_out": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+        "poh_menagerie_habitat_": 2,
+    },
     "nexus": {
         "poh_telenexus_1": 0,
         "poh_telenexus_2": 1,
@@ -91,6 +151,74 @@ def n(fmt):
 
 
 # hotspot dbrow -> rule(tier, suffix) -> built loc name (None = leave the hotspot)
+# Furniture whose built loc is named after its option dbrow (skill hall trophies): the dbrow name,
+# or with its default material / tier suffix.
+DBROW = "dbrow"
+
+
+DBROW_LOCS = {
+    "poh_trophy_armour_mithril": "poh_armour_mithril_5",
+    "poh_trophy_armour_adamant": "poh_armour_adamant_5",
+    "poh_trophy_armour_rune": "poh_armour_rune_5",
+    "poh_trophy_castlewars_1": "poh_armour_castlewars_red_6",
+    "poh_trophy_castlewars_2": "poh_armour_castlewars_white_6",
+    "poh_trophy_castlewars_3": "poh_armour_castlewars_gold_6",
+}
+
+# Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
+# space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
+XP_OVERRIDES = {
+    "Crawling hand": 31, "Cockatrice head": 44, "Basilisk head": 63, "Kurask head": 77, "Abyssal head": 109,
+    "KBD heads": 223, "KQ head": 223, "Vorkath's Head": 223, "Alchemical Hydra head": 223,
+    "Teak display": 180, "Mahogany display": 280, "Gilded display": 600, "Oak display": 120,
+    "Mounted Bass": 31, "Mounted Swordfish": 50, "Mounted Harpoonfish": 59, "Mounted Giant Blue Krill": 70,
+    "Mounted Golden Haddock": 70, "Mounted Orangefin": 70, "Mounted Shark": 70, "Mounted Huge Halibut": 74,
+    "Mounted Purplefin": 77, "Mounted Swift Marlin": 80,
+    "Mithril armour": 135, "Adamantite armour": 150, "Runite armour": 165,
+    "CW armour 1": 135, "CW armour 2": 150, "CW armour 3": 165,
+    # Formal garden (Wiki "Formal garden" tables; the infoboxes have none for these).
+    "Thorny hedge ": 70, "Thorny hedge": 70, "Rosemary": 70, "Marigolds": 100,
+}
+
+
+def resolve_dbrow(option):
+    if option in DBROW_LOCS:
+        return DBROW_LOCS[option]
+    for name in (option, option + "_teak", option + "_oak", option + "_mahogany",
+                 option.removesuffix("_head") + "_gilded", option + "_gilded"):
+        if name in loc_names:
+            return name
+    return option
+
+
+_BOX_WALL = {1: "poh_boxing_ringwall_white", 2: "poh_fencing_ringwall", 3: "poh_combat_ringwall",
+             4: "poh_invisible_type8", 5: "poh_invisible_type8"}
+_NONE = "poh_invisible_type8"
+COMBAT_RING = {
+    "wall_combat": _BOX_WALL,
+    "wall_cobat_corner": {**_BOX_WALL, 1: "poh_boxing_ringwall_corner"},
+    "wall_combat_agility_corner": {**_BOX_WALL, 1: "poh_boxing_ringwall_corner"},
+    "wall_redcorner": {**_BOX_WALL, 1: "poh_boxing_ringwall_red"},
+    "wall_bluecorner": {**_BOX_WALL, 1: "poh_boxing_ringwall_blue"},
+    "wall_combat_agility": _BOX_WALL,
+    "wall_everything": {**_BOX_WALL, 4: "poh_magic_circle_wall"},
+    "wall_ranging_combat": {**_BOX_WALL, 4: "poh_magic_circle_wall"},
+    "wall_ranging": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+    "wall_ranging_agility": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+    "wall_agility": {1: _NONE, 2: _NONE, 3: _NONE, 4: "poh_magic_circle_wall", 5: _NONE},
+}
+for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _NONE),
+                                 ("floor_ne", "corner", "poh_balancebeam_endr", _NONE),
+                                 ("floor_nw", "corner", "poh_balancebeam_endl", "poh_magic_circle_mat"),
+                                 ("floor_side", "side", _NONE, _NONE),
+                                 ("floor_middle", "middle", _NONE, _NONE),
+                                 ("floor_s", "side", _NONE, _NONE),
+                                 ("floor_sw", "corner", _NONE, _NONE),
+                                 ("floor_se", "corner", _NONE, "poh_magic_circle_mat")):
+    COMBAT_RING[_role] = {1: f"poh_boxing_ring_mat_{_mat}", 2: f"poh_fencing_ring_mat_{_mat}",
+                          3: f"poh_combat_mat_{_mat}", 4: _ped, 5: _beam}
+
+
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
 FAMILIES = {
     "armchair_hotspot": n("poh_chair{n}"),
@@ -138,10 +266,69 @@ FAMILIES = {
     "quest_trophy_hotspot": lambda t, s: ['poh_trophy_antidragonbreath_4', 'poh_trophy_amuletofglory_4', 'poh_trophy_legendscape_4', 'poh_trophy_mythical_cape'][t - 1] if not s and t <= 4 else None,
     "sword_trophy_hotspot": lambda t, s: ['poh_trophy_silverlight_5', 'poh_trophy_excalibur_5', 'poh_trophy_darklight_5'][t - 1] if not s and t <= 3 else None,
     "map_trophy_hotspot": lambda t, s: ['poh_wall_map_freearea', 'poh_wall_map_world', 'poh_wall_map_world+underground'][t - 1] if not s and t <= 3 else None,
+    # Costume room (P2a): storage furniture, built closed (op 1 Open / Search opens the store).
+    "cape_rack_hotspot": lambda t, s: ['poh_cos_room_cape_rack_oak', 'poh_cos_room_cape_rack_teak', 'poh_cos_room_cape_rack_mahogany', 'poh_cos_room_cape_rack_mahogany_gilded', 'poh_cos_room_cape_rack_marble', 'poh_cos_room_cape_rack_magic_stone'][t - 1] if not s and t <= 6 else None,
+    "magic_wardrobe_hotspot": lambda t, s: ['poh_cos_room_magic_wardrobe_oak', 'poh_cos_room_magic_wardrobe_carved_oak', 'poh_cos_room_magic_wardrobe_teak', 'poh_cos_room_magic_wardrobe_carved_teak', 'poh_cos_room_magic_wardrobe_mahogany', 'poh_cos_room_magic_wardrobe_mahogany_gilded', 'poh_cos_room_magic_wardrobe_marble'][t - 1] if not s and t <= 7 else None,
+    "toy_box_hotspot": lambda t, s: ['poh_cos_room_toy_box_oak', 'poh_cos_room_toy_box_teak', 'poh_cos_room_toy_box_mahogany'][t - 1] if not s and t <= 3 else None,
+    "treasure_chest_hotspot": lambda t, s: ['poh_cos_room_tresure_chest_oak', 'poh_cos_room_tresure_chest_teak', 'poh_cos_room_tresure_chest_mahogany'][t - 1] if not s and t <= 3 else None,
+    "fancy_dress_box_hotspot": lambda t, s: ['poh_cos_room_fancy_dress_box_oak', 'poh_cos_room_fancy_dress_box_teak', 'poh_cos_room_fancy_dress_box_mahogany'][t - 1] if not s and t <= 3 else None,
+    "armour_case_box_hotspot": lambda t, s: ['poh_cos_room_armour_case_oak', 'poh_cos_room_armour_case_teak', 'poh_cos_room_armour_case_mahogany'][t - 1] if not s and t <= 3 else None,
+    # Bedroom (P2a): beds (servants need two), wardrobes, dressers, clocks and the servant's money bag.
+    "bed_hotspot": lambda t, s: f"poh_bed_{t}" if t <= 7 else None,
+    "wardrobe_hotspot": lambda t, s: f"poh_wardrobe_{t}" if not s and t <= 7 else None,
+    "mirror_hotspot": lambda t, s: f"poh_mirror_{t}" if not s and t <= 7 else None,
+    "clock_hotspot": lambda t, s: (f"poh_clock_{t}" if t <= 3 else "poh_servant_moneybag" if t == 4 else None) if not s else None,
+    # Skill hall trophies (P2a): built locs named after their options.
+    "monster_trophy_hotspot": DBROW,
+    "fish_trophy_hotspot": DBROW,
+    "armour_trophy_hotspot": DBROW,
+    "castlewars_trophy_hotspot": DBROW,
+    "runecrafting_trophy_hotspot": DBROW,
+    # The menagerie's pet arena is a multi-tile layout (not yet): no options, bits reserved.
+    "pet_combatring_hotspot": lambda t, s: None,
+    # Combat room ring (tile role -> built loc per option; tiers: boxing, fencing, combat ring,
+    # ranging pedestals, balance beam). A shared reference server's table, matched by materials
+    # (its pedestal / beam columns are swapped against the cache's option order).
+    "combat_ring_hotspot": lambda t, s: COMBAT_RING.get(s, {}).get(t),
+    "weapon_rack_hotspot": lambda t, s: ["poh_weapons_rack_gloves", "poh_weapons_rack_gloves+woodenstuff",
+                                         "poh_weapons_rack_gloves+woodenstuff+pugels"][t - 1] if not s and t <= 3 else None,
+    "combat_dummy_hotspot": lambda t, s: ["poh_combat_dummy", "poh_combat_dummy_undeadslayer",
+                                          "poh_combat_dummy_upgraded_1_undead"][t - 1] if not s and t <= 3 else None,
+    # Formal garden. Centrepieces not mapped yet (bits reserved); hedges by tile role.
+    "formal_garden_centerpiece_hotspot": lambda t, s: None,
+    "fencing_1_hotspot": lambda t, s: f"poh_fencing{t}" if not s and t <= 7 else None,
+    "hedge_hotspot": lambda t, s: f"poh_hedge{ {'cor': 'corner', 'end': 'end', 'mid': 'middle'}[s]}{t}" if s in ("cor", "end", "mid") and t <= 7 else None,
+    "flower_1_hotspot": lambda t, s: f"poh_flowera{t}_big" if not s and t <= 3 else None,
+    "flower_2_hotspot": lambda t, s: f"poh_flowerb{t}_big" if not s and t <= 3 else None,
+    "flower_1_noextras_hotspot": lambda t, s: f"poh_flowera{t}_small" if not s and t <= 3 else None,
+    "flower_2_noextras_hotspot": lambda t, s: f"poh_flowerb{t}_small" if not s and t <= 3 else None,
+    "tipjar_hotspot": lambda t, s: "poh_tipjar" if not s and t == 1 else None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
 }
+
+# Flatpacks (Wiki "Flatpack": made at a workbench, built without materials or xp): hotspot -> tier
+# -> the cache flatpack obj (the last column of an option row; empty = no flatpack).
+_NUM = lambda base: (lambda t: f"poh_flatpack_{base}{t}")
+_SUFFIX = lambda base: (lambda t: f"poh_flatpack_{base}" if t == 1 else f"poh_flatpack_{base}{t}")
+FLATPACKS = {
+    "armchair_hotspot": _NUM("armchair"), "bookcase_hotspot": _NUM("bookcase"), "barrel_hotspot": _NUM("beerbarrel"),
+    "kitchen_table_hotspot": _NUM("kitchentable"), "dining_table_hotspot": _NUM("diningtable"),
+    "dining_chairs_hotspot": _NUM("diningchair"), "bed_hotspot": _NUM("bed"), "clock_hotspot": _NUM("clock"),
+    "mirror_hotspot": _NUM("dresser"), "wardrobe_hotspot": _NUM("wardrobe"), "lectern_hotspot": _NUM("lecturn"),
+    "globe_hotspot": _NUM("globe"), "crystalball_hotspot": _NUM("crystalball"), "telescope_hotspot": _NUM("telescope"),
+    "cape_rack_hotspot": _SUFFIX("cape_rack"), "magic_wardrobe_hotspot": _SUFFIX("magic_wardrobe"),
+    "toy_box_hotspot": _SUFFIX("toy_box"), "treasure_chest_hotspot": _SUFFIX("treasure_chest"),
+    "fancy_dress_box_hotspot": _SUFFIX("fancy_dress_box"), "armour_case_box_hotspot": _SUFFIX("armour_case"),
+}
+
+
+def flatpack(hotspot, tier):
+    rule = FLATPACKS.get(hotspot)
+    name = rule(tier) if rule else None
+    return name if name in obj_names else ""
+
 
 # Wiki infobox: xp + built loc ids per furniture name.
 API = "https://oldschool.runescape.wiki/api.php"
@@ -207,16 +394,23 @@ WIKI_TITLES = {
     "Darklight": "Darklight (mounted)",
 }
 
+# Per-room page names: the costume room's magic wardrobes share names with the bedroom wardrobes.
+ROOM_TITLES = {
+    ("costume", n): f"{n.rsplit(' ', 1)[0]} magic wardrobe"
+    for n in ("Oak wardrobe", "Carved oak wardrobe", "Teak wardrobe", "Carved teak wardrobe",
+              "Mahogany wardrobe", "Gilded wardrobe", "Marble wardrobe")
+}
 
-def wiki_title(name):
-    return WIKI_TITLES.get(name, name)
+
+def wiki_title(name, room=None):
+    return ROOM_TITLES.get((room, name)) or WIKI_TITLES.get(name, name)
 
 
 all_options = []
 for room, (dbrow, _, _) in ROOMS.items():
     for hotspot in rows[dbrow]["data"]["hotspot"]:
-        all_options += rows[hotspot]["data"].get("builddata", [])
-wiki = wiki_infoboxes([wiki_title(furniture_name(o)) for o in all_options if o in rows])
+        all_options += [(room, o) for o in rows[hotspot]["data"].get("builddata", [])]
+wiki = wiki_infoboxes([wiki_title(furniture_name(o), r) for r, o in all_options if o in rows])
 
 lines, warnings = [], []
 for room, (dbrow, scan_key, prefix) in ROOMS.items():
@@ -250,15 +444,18 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
         spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed
                         for start, group in SPOT_NAMES[room].items() if nm.startswith(start)})
     else:
+        prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
         spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
-                        for m in [re.match(re.escape(prefix) + r"(\d+)(.*)$", nm)] if m})
+                        for m in [next((x for x in (re.match(re.escape(p) + r"(\d+)(.*)$", nm) for p in prefixes) if x), None)]
+                        if m})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}
     for nm, group, suffix in spots:
         suffixes.setdefault(group, set()).add(suffix)
     for group, hotspot in enumerate(d["hotspot"]):
-        rule = FAMILIES.get(hotspot)
+        # P2a rooms (reserved bits): furniture without a family rule is named after its option.
+        rule = FAMILIES.get(hotspot) or (DBROW if room in RESERVED else None)
         if rule is None or group not in suffixes:
             continue
         for tier, option in enumerate(rows[hotspot]["data"].get("builddata", []), 1):
@@ -266,11 +463,13 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 continue
             od = rows[option]["data"]
             fname = od["name"][0]
-            xp, ids = wiki.get(wiki_title(fname).lower(), (None, []))
+            xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
+            if xp is None:
+                xp = XP_OVERRIDES.get(fname)
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
-                built = rule(tier, suffix)
+                built = (resolve_dbrow(option) if not suffix else None) if rule == DBROW else rule(tier, suffix)
                 # Single-tile furniture: the Wiki's built loc wins over the family guess
                 # (crests pick the Saradomin variant to match the altars).
                 if built is not None and not suffix and wiki_locs and built not in wiki_locs:
@@ -300,7 +499,8 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 else:
                     warnings.append(f"{fname}: unknown material {obj}")
             icon = od["model_obj"][0].strip(chr(34))
-            lines.append(["option", room, group, tier, fname, level, f"{xp:g}", ",".join(materials), nails, icon, ";".join(locs)])
+            lines.append(["option", room, group, tier, fname, level, f"{xp:g}", ",".join(materials), nails, icon, ";".join(locs),
+                          flatpack(hotspot, tier)])
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated by tools/construction/poh_data.py (cache poh_room/poh_hotspot/furniture dbrows,\n")

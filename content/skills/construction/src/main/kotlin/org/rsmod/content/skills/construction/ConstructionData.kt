@@ -37,6 +37,8 @@ internal object ConstructionData {
         val nails: Int,
         val icon: String,
         val locs: Map<String, String>,
+        /** The cache flatpack obj made of this furniture at a workbench (null: none). */
+        val flatpack: String? = null,
     )
 
     const val EDGE_NORTH = 0
@@ -60,6 +62,21 @@ internal object ConstructionData {
             "gallery" to 10,
             "nexus" to 11,
             "questhall" to 12,
+            "costume" to 13,
+            "bedroom" to 14,
+            "study" to 15,
+            "games" to 16,
+            "throne" to 17,
+            // Basement rooms.
+            "oubliette" to 18,
+            "corridor" to 19,
+            "junction" to 20,
+            "dstairs" to 21,
+            "treasure" to 22,
+            "menagerie" to 23,
+            "menagerie_out" to 24,
+            "combat" to 25,
+            "formal" to 26,
         )
 
     private val lines: List<List<String>> by lazy {
@@ -121,6 +138,7 @@ internal object ConstructionData {
                         p[10].split(';').filter { it.isNotEmpty() }.associate {
                             it.substringBefore('=') to it.substringAfter('=')
                         },
+                    flatpack = p.getOrNull(11)?.takeIf { it.isNotEmpty() },
                 )
             }
     }

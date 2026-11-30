@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.map.CoordGrid
@@ -30,11 +31,16 @@ class BigChompyBirdHuntingPlaythroughTest {
     fun GameTestState.`big chompy bird hunting playthrough`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
-                toCook()
+                toCook(realLure = true)
                 setLevel("cooking", 30)
                 cookAndHandIn()
             }
-        )
+        ) {
+            // Every roll the test random hands out reads 1: the lure's 1-in-4 failure
+            // (`random.of(0, 3) == 0`, BigChompy.placeBait) doesn't come up, so Rantz's miss
+            // (state 40) is played, not forced.
+            repeat(SEEDED_ROLLS) { random.next = 1 }
+        }
 
     /**
      * Interruption: closing at "Rantz takes six ogre arrows off you." and talking again must end
@@ -71,7 +77,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         )
 
     /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
-    private fun PlaythroughBuilder.toCook() {
+    private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
         // Quick guide 1: Rantz, south of Gu'Tanoth.
         talk("rantz", at = RANTZ, options = listOf("Yes."))
         expectState(BigChompy.STARTED)
@@ -95,8 +101,15 @@ class BigChompyBirdHuntingPlaythroughTest {
         standAt(BAIT_CENTRE)
         heldOp("bloated_toad", "Drop")
         expectNotCarrying("bloated_toad")
-        // The lure fails 1 time in 4 (BigChompy.placeBait): past that roll.
-        forceState(BigChompy.MISSED)
+        if (realLure) {
+            // Rantz shoots at the chompy the bait drew and misses.
+            expectState(BigChompy.MISSED)
+            expectJournal("After Rantz fires his bow, talk to him to receive an ogre bow.")
+        } else {
+            // The lure fails 1 time in 4 (BigChompy.placeBait; the other tests don't seed the
+            // test random): past that roll.
+            forceState(BigChompy.MISSED)
+        }
         // Quick guide 8: offer to shoot; Rantz lends his ogre bow.
         talk(
             "rantz",
@@ -110,6 +123,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectCarrying("ogre_bow")
         // Quick guide 9: kill a chompy (ogre bow) and pluck it.
         npcKilled("chompybird", at = CHOMPY)
+        expectState(BigChompy.KILLED)
         npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
         expectCarrying("raw_chompy")
         // Quick guide 10: Rantz wants it cooked with the family's ingredients.
@@ -128,7 +142,21 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectNotCarrying("cooked_s_chompy")
     }
 
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, BIG_CHOMPY.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
+    }
+
     private companion object {
+        /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
+        const val SEEDED_ROLLS = 128
+
         /** npcs_members_infobox.toml (Wiki 2630,2981). */
         val RANTZ = coords("0_41_46_6_37")
         /** The swamp toad spawn nearest the bubbles (quests npcs.toml: 2593,2962). */

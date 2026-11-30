@@ -114,6 +114,8 @@ class SwanSongPlaythroughTest {
                 expectNotCarrying("swan_monkfish")
                 // 14-15: Franklin, then the Wise Old Man and Herman.
                 talk("swan_franklin")
+                // QH 80: both jobs done, back to Herman.
+                expectState(80)
                 talk("swan_wom_office", at = WOM_OFFICE)
                 expectState(90)
                 // 16: Wizard Frumscone (walked away from once).
@@ -146,6 +148,9 @@ class SwanSongPlaythroughTest {
                 expectCarrying("swan_army")
                 expectNear(CoordGrid(2349, 3679, 0), radius = 3)
                 // 21-22: the final battle and the Sea Troll Queen.
+                // QH 150: Herman told, but not ready yet.
+                talk("swan_herman", options = listOf("I'd like to get some stuff together first."))
+                expectState(150)
                 talk("swan_herman", options = listOf("I'm ready. Let's fight!"))
                 expectState(170)
                 expectNotCarrying("swan_army")

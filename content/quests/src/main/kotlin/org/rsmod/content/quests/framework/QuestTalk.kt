@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework
 
+import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -59,6 +60,7 @@ public object QuestTalk {
         defaults.clear()
         defaultQuests.clear()
         forwarded.clear()
+        observers.clear()
     }
     private val defaults = HashMap<Int, suspend ProtectedAccess.(Npc) -> Unit>()
 
@@ -149,6 +151,27 @@ public object QuestTalk {
 
     private val forwarded = HashSet<Int>()
 
+    private val observers = HashMap<Int, MutableList<ProtectedAccess.(Npc) -> Unit>>()
+    private val observerLogger = InlineLogger()
+
+    /**
+     * Runs [action] on every Talk-to with [npc], before whichever conversation the dispatch picks
+     * (quest entry, menu or default): for a side effect of merely speaking to the npc, e.g. the
+     * Varrock diary's "Speak to Haig Halen after obtaining at least 50 Kudos". No dialogue of its
+     * own; safe to call from several modules. It binds nothing (world review): the npc must have a
+     * QuestTalk register/default of its own ([unboundObservers] is checked in CI), so an observer can
+     * never make a silent Talk-to. [npc] is the dispatch id (the spawned base, keyed like the
+     * handlers): a multinpc child id never fires; register on the base or use [forwardBase].
+     */
+    @Suppress("UNUSED_PARAMETER")
+    public fun ScriptContext.onTalk(npcTypes: NpcTypeList, npc: NpcType, action: ProtectedAccess.(Npc) -> Unit) {
+        sameGame()
+        observers.getOrPut(npc.id) { ArrayList() } += action
+    }
+
+    /** Observed npc ids with no QuestTalk handler/default bound (must be empty after startup). */
+    public fun unboundObservers(): List<Int> = observers.keys.filter { it !in handlers }
+
     /**
      * Npc op events key on the spawned (base) npc's id, so a multinpc base with no ops of its own
      * (e.g. `kinglathas`, whose `kinglathas_vis` child carries Talk-to) never reaches the
@@ -202,6 +225,11 @@ public object QuestTalk {
     }
 
     private suspend fun ProtectedAccess.dispatch(npc: Npc, id: Int) {
+        // Each observer is isolated (world review): a diary bug never stops the conversation.
+        observers[id]?.forEach { observer ->
+            runCatching { observer(this, npc) }
+                .onFailure { e -> observerLogger.error(e) { "SCRIPT_ERROR phase=quest-ontalk npc=${npc.id} ex=${e::class.simpleName}: ${e.message}" } }
+        }
         val force = forced
         if (force != null) {
             val handler = handlers[id].orEmpty().firstOrNull { it.quest.name == force }

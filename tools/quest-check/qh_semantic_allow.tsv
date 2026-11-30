@@ -1,20 +1,17 @@
 # Known-OK qh_semantic.py lines (tools/quest-check/qh_semantic.py). Columns: quest dir, check (COORD-MISMATCH|MEANING-MISMATCH|TRACE-*),
 # key exactly as in the report TSV (.data/quest-check/qh_semantic.tsv) column 4, note (why it is fine). Remove a row when the line stops appearing.
-biohazard	MEANING-MISMATCH	10->12	the boys' 10->12 runs only after the Chemist is met, which already sets 12 (unreachable fallback)
+biohazard	MEANING-MISMATCH	10->12	QH 10 = the Chemist step (chemist + vials); our boys' 10->12 write runs only after chemistMet(), which already sets 12 at the Chemist (Biohazard.kt): unreachable fallback
 ascentofarceuus	MEANING-MISMATCH	5->7	at 5 OSRS has you talk to Asteros upstairs (Wiki quick guide + transcript); QH's step names Lord Trobin (focus) next to him; 6 is mid-dialogue
 childrenofthesun	MEANING-MISMATCH	0->2	Noah and Alina share talkNoah (both registered); QH lists Alina
 childrenofthesun	MEANING-MISMATCH	16->22	roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)
 golem	MEANING-MISMATCH	5->6	entering the throne room: our golem_demon_door_always_open op vs QH golem_portal (same transition 5->6, throne room seen)
 heroesquest	MEANING-MISMATCH	0->1	the Heroes' Guild door at state <COMPLETE runs talkAchietties (Achietties stops you), same conversation as QH's talkToAchietties
 horrorfromthedeep	MEANING-MISMATCH	1->2	Larrissa unlocks the door when you return with the key + repaired bridge (Wiki transcript 'Returning with the key or door unlocked and the bridge repaired'); the lighthouse door + key route also writes 2
-icthlarinslittlehelper	MEANING-MISMATCH	0->1	ics_little_multi_wanderer is the multinpc base of the Wanderer (QH ics_little_redheadlady variant)
-icthlarinslittlehelper	MEANING-MISMATCH	1->2	same as 0->1 (Wanderer multinpc base)
 losttribe	MEANING-MISMATCH	0->1	Sigmund: our handler is registered for both lost_tribe_sigmund and lost_tribe_sigmund_ham_there (QH lost_tribe_sigmund_there)
 losttribe	MEANING-MISMATCH	3->4	pickaxe on the cellar rubble: our lost_tribe_cellar_hole_blocking vs QH lost_tribe_cellar_wall (same rubble, different id)
 misthalinmystery	MEANING-MISMATCH	0->10	Abigale and Hewey share talkLumbridge (both registered); QH lists Abigale
 misthalinmystery	MEANING-MISMATCH	111->120	QH 110/111 'reflect the knives' is the mirror puzzle (DetailedQuestStep, no ids); pushing mistmyst_mirror_movable is that step (ours skips the 115 reveal value, see trace)
 mountaindaughter	MEANING-MISMATCH	10->20	listening to the Shining Pool: our mdaughter_poolwater op vs QH mdaughter_sulphar_gas (same pool; ours registers both)
-porcine	MEANING-MISMATCH	20->25	slayer_master_9 is Spria's npc (Draynor slayer master); QH names the porcine_spria variant
 seaslug	MEANING-MISMATCH	8->9	kicking the badly repaired wall: our seaslug_wall_closed vs QH slug_breakable_panel; 8 -> 9 matches OSRS
 sleepinggiants	MEANING-MISMATCH	5->10	Kovac: our giants_foundry_kovac_1op / _fake_attack variants and the foundry entrance vs QH giants_foundry_kovac_quest (same npc, quest variant)
 elementalworkshop2	COORD-MISMATCH	GANTRY_EAST_TOP	gantry climb destination (telejump(when{..})), QH marks the stairs
@@ -42,34 +39,49 @@ ascentofarceuus	TRACE-MEANING	3->4:NpcOp:arceuus_towerguardian	the tower guardia
 ascentofarceuus	TRACE-MEANING	5->7:NpcOp:asteros_arceuus	Asteros is who you talk to at 5 (Wiki); QH names Lord Trobin (see the static row)
 ascentofarceuus	TRACE-MEANING	7->8:NpcOp:tasakaal_xil	Wiki quick guide says speak to Kaal-Xil-Dar (ours tasakaal_xil); QH names Kaal-Ket-Jor
 ascentofarceuus	TRACE-MEANING	11->12:NpcOp:tasakaal_xil	Kaal-Xil-Dar per the Wiki (as 7->8)
-eaglespeak	TRACE-MEANING	25->30:NpcOp:eaglepeak_nickolaus_campsite	Nickolaus at the campsite (location variant of eaglepeak_nickolaus_normal)
 dwarfcannon	TRACE-MEANING	3->4:LocOp:mcannonremains_location	cannon remains: mcannonremains_location vs QH mcannonremains_multiloc (same loc)
-dragonslayer	TRACE-MEANING	7->8:NpcOp:dragonslayer_ned_on_ship	Ned on the ship vs QH ned_1op: same Ned, location variant
 fairytale1	TRACE-COORD	30->40:NpcOp:fairy_nuff	QH's Fairytale I puts Fairy Nuff at 2386,4472, its Fairytale II at 2355,4455 (where ours is)
-gardenoftranquillity	TRACE-MEANING	10->20:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc
-gardenoftranquillity	TRACE-COORD	50->60:NpcOp:king_roald	King Roald wanders: 12 tiles from QH's point inside the palace
-gardenoftranquillity	TRACE-MEANING	10->18:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc
 horrorfromthedeep	TRACE-MEANING	1->2:NpcOp:horror_girlfriend_prequest	Larrissa unlocks the door on return with key + bridge (see the static row)
 horrorfromthedeep	TRACE-MEANING	4->5:UseOnLoc:bronze_arrow>horror_mid_left_door	strange-wall puzzle: our door slot vs QH's listed slot, same 4->5 step
-merlinscrystal	TRACE-MEANING	3->4:NpcOp:morgan_le_faye	Morgan le Faye appears once Mordred is beaten: QH's kill-Mordred step
 piratestreasure	TRACE-MEANING	3->4:HeldOp:spade	dig with the spade (QH DigStep has no ids; the gardener is only the hint)
-porcine	TRACE-MEANING	20->25:NpcOp:slayer_master_9	slayer_master_9 is Spria (see the static row)
-porcine	TRACE-MEANING	35->40:NpcOp:slayer_master_9	slayer_master_9 is Spria
-princeali	TRACE-MEANING	50->100:NpcOp:prince_ali_prison	freeing Prince Ali: our prince_ali_prison vs QH's prince_ali_vis_* variants
-magearena	TRACE-MEANING	1->2:NpcKilled:kolhuman	Kolodion's forms (kolhuman..koldemon) vs QH's base Kolodion npc (arenamage2)
-magearena	TRACE-MEANING	2->3:NpcKilled:kologre	Kolodion form kill
-magearena	TRACE-MEANING	3->4:NpcKilled:kolspider	Kolodion form kill
-magearena	TRACE-MEANING	4->5:NpcKilled:kolethereal	Kolodion form kill
-magearena	TRACE-MEANING	5->6:NpcKilled:koldemon	Kolodion form kill
-undergroundpass	TRACE-COORD	4->5:NpcOp:boulder_upass	the boulder sits 11 tiles from QH's approximate point
 childrenofthesun	TRACE-MEANING	16->22:NpcOp:vmq1_itzla	same as the static 16->22 allow row: roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)
-golem	TRACE-MEANING	5->6:LocOp:golem_demon_door	same as the static 5->6 allow row: entering the throne room: our golem_demon_door_always_open op vs QH golem_portal (same transition 5->6, throne room seen)
-icthlarinslittlehelper	TRACE-MEANING	0->1:NpcOp:ics_little_multi_wanderer	same as the static 0->1 allow row: ics_little_multi_wanderer is the multinpc base of the Wanderer (QH ics_little_redheadlady variant)
-icthlarinslittlehelper	TRACE-MEANING	1->2:NpcOp:ics_little_multi_wanderer	same as the static 1->2 allow row: same as 0->1 (Wanderer multinpc base)
-losttribe	TRACE-MEANING	3->4:UseOnLoc:bronze_pickaxe>lost_tribe_cellar_hole_blocking	same as the static 3->4 allow row: pickaxe on the cellar rubble: our lost_tribe_cellar_hole_blocking vs QH lost_tribe_cellar_wall (same rubble, different id)
 misthalinmystery	TRACE-MEANING	111->120:NpcOp:mistmyst_mirror	same as the static 111->120 allow row: QH 110/111 'reflect the knives' is the mirror puzzle (DetailedQuestStep, no ids); pushing mistmyst_mirror_movable is that step (ours skips the 115 reveal value, see trace)
 seaslug	TRACE-MEANING	8->9:LocOp:seaslug_wall_closed	same as the static 8->9 allow row: kicking the badly repaired wall: our seaslug_wall_closed vs QH slug_breakable_panel; 8 -> 9 matches OSRS
 templeoftheeye	MEANING-MISMATCH	35->40	QH 35 touchRunes is a RuneEnergyStep with no ids, so the step falls back to its ConditionalStep default (the Wilderness mage); touching the energies is the real action
 templeoftheeye	MEANING-MISMATCH	85->90	gate() runs for Sedridor (QH head_wizard_2op) and Persten's tower variant (cache-visible from 85) alike (Wiki: "Speak to Archmage Sedridor or Wizard Persten")
-templeoftheeye	MEANING-MISMATCH	10->15	talkMage returns early for the Wilderness mages (TeNpcs.mages) below 25; at 10 only the Varrock mage (rcu_zammy_mage1_edgeb, QH) moves it, via onOpNpcU(varrock_mage/base, amulet)
 fightarena	COORD-MISMATCH	CELL	CELL 2600,3144 is inside the cell behind arena_prisondoor 2600,3142 (map); QH getCellKeys is the key guard arena_guard2 at 2615,3143, another entity
+belowicemountain	MULTIVAR-GAP	bim_willow_outside_entrace:bim_willow	setRecruit stores 15 and 20 (QH's Marley/Willow-at-the-ruins values) through a computed `next`, which the static write scan can't resolve; 15-29 is reached
+corsaircurse	TRACE-MEANING	10->15:NpcOp:corsair_ferry_rimmington	corsair_ferry_rimmington is the multinpc whose child at 10 is corsair_captain_1op (qvar.py corscurs_progress): QH's Tock at Rimmington
+corsaircurse	TRACE-MEANING	20->25:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
+corsaircurse	TRACE-MEANING	50->52:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
+corsaircurse	TRACE-MEANING	55->60:NpcOp:corsair_ferry_covedocks	corsair_ferry_covedocks is the multinpc whose child from 15 is corsair_captain_2ops (qvar.py corscurs_progress): QH's Tock on the ship
+icthlarinslittlehelper	TRACE-MEANING	9->10:NpcKilled:ics_little_het	the Het apparition is what QH 9's pickUpHetJar text says to kill ("kill Apparition (level 81) when they appear"); QH lists only the jar loc
+icthlarinslittlehelper	TRACE-MEANING	12->14:LocOp:icthalarins_ancient_temple_door_1	QH 12 returnTheJar is solvePuzzleAgain (a PuzzleWrapperStep on this west door, no ids) then drop the jar; the quest skips the puzzle and returns the jar on entering
+icthlarinslittlehelper	TRACE-MEANING	24->25:LocOp:icthalarins_ancient_temple_door_2	Wiki transcript section "Flashback 4: Leaving the ceremonial room" triggers it at this door; QH 24 is the same walk out (leavePyramidToFinish)
+icthlarinslittlehelper	MEANING-MISMATCH	1->3	ics_little_multi_wanderer's child at 0-2 is ics_little_redheadlady (qvar.py ics_little_var): QH 1's Wanderer; her hypnosis writes 2 then 3 on waking
+templeoftheeye	TRACE-MEANING	35->40:LocOp:tote_abyssal_energy_fire_vis	QH 35 goTouchRunes is touchRunes (a RuneEnergyStep: the rift energies, no ids) once in the Abyss; the listed mage/amulet are its not-in-Abyss default
+templeoftheeye	TRACE-JOURNAL	35:Now there will be runic energies surroun	QH 35 in the Abyss is touchRunes (touch the energies); the compared text is its not-in-Abyss default (talk to the Wilderness mage)
+junglepotion	TRACE-MEANING	10->12:NpcOp:trufitus	QH 10 is getReturnHerbStep (clean, then return to Trufitus: built in a helper, opaque to the parser); only its extra climb-out step is seen
+junglepotion	TRACE-JOURNAL	10:In the cave, head south, look for green 	Quick guide step 15 is "search them and clean the herb": at 10 with the grimy rogue's purse the cleaning is QH 10's clean-and-return; step 16 (Trufitus) follows once cleaned (journalStep)
+witchshouse	TRACE-JOURNAL	1:Head west, then north to the front door 	Quick guide step 2 (walk to the house) is the travel half of QH 1's getKey ("Look under the potted plant just outside the witch's house"); journalStep shows step 3 once the key is held
+princeali	TRACE-MEANING	20->30:NpcOp:osman	Wiki transcript: "You give Osman the imprint along with a bronze bar." (he has the key made); QH 20 lists the items and a furnace, not Osman
+shieldofarrav	TRACE-MEANING	1->2:NpcOp:king_roald	our quest var is the quest-list varbit shieldofarrav (1 started, 2 complete): King Roald completes it; QH keys are the gang varps phoenixgang/blackarmgang
+dwarfcannon	TRACE-JOURNAL	1:Fix the six bent railings of the west an	QH 1 is the railings (inspectRailings1-6 on mcannon_railing*_multiloc: ObjectSteps with no text) then Lawgof; the compared text is only the Lawgof steps
+dwarfcannon	TRACE-JOURNAL	7:Use the toolkit you got from Captain Law	QH 7 is actuallyUseToolkit on mcannon_cannon_multiloc (no text) plus the toolkit widget clicks: the same step
+fairytale1	TRACE-JOURNAL	10:Talk to 5 Group of Advanced Gardeners me	same step as QH 10 talkToFarmers ("Talk to 5 farmers, then return to Martin"): the Wiki says Group of Advanced Gardeners members, QH says farmers
+fremenniktrials	TRACE-JOURNAL	1:The trials may be done in any order, how	at 1 (just started, no trial accepted) Quick guide step 2 is the any-order note before Manni; QH 1's compared text is its "open the Quest Journal to sync" prompt plus the Peer step
+grandtree	TRACE-JOURNAL	40:Return to King Shareen, and he will tell	same step as QH 40 talkToKingNarnodeAfterGlough ("Talk to King Narnode again"); the Wiki line also names Glough
+grandtree	TRACE-JOURNAL	60:Go to Glough's house. Search the cupboar	same step as QH 60 findGloughJournal (grandtree_cupboardclosed, no text); the compared text is its travel step
+grandtree	TRACE-JOURNAL	90:Take the lumber order to the king. (Tele	the Foreman's order writes 90; Quick guide 15-16 (the order to the king, then Charlie) are both current there; QH 90 talkToCharlie has no text
+grandtree	TRACE-JOURNAL	140:Talk to the king, and he will ask you to	same step as QH 140 talkToKingAfterFight ("Talk to King Narnode deeper in the cave", the king sends you to the daconia rock: 150)
+holygrail	TRACE-JOURNAL	9:Travel back to the Fisher Realm (via Bri	same step as QH 9 goToTeleportLocation2/blowWhistle2 (the tower west of Brimhaven, the whistle to the Fisher Realm); the compared text leads with the finishing King Arthur step
+observatory	TRACE-JOURNAL	6:Head back into the goblin dungeon.	same step as QH 6 enterDungeonAgain ("Enter the dungeon east of the Professor"); a 6-word line scores low on overlap
+ragandboneman	TRACE-JOURNAL	1:Talk to Fortunato located in Draynor mar	Rag and Bone Man II's journal at 1 of its own varbit (Rb2VarBits.quest: collecting); QH's RagAndBoneManII keys the shared rag_quest var (0-3 finish part I, 4 collect), so its 1 is the part-I text
+throneofmiscellania	TRACE-JOURNAL	90:Buy Mixed flowers from Flower Girl. (Thi	Quick guide 36-40 are the ways to raise approval: QH 90 get75Support (a DetailedQuestStep with no text) before talking to King Vargas
+treegnomevillage	TRACE-JOURNAL	5:Walk north to the stronghold (building w	Quick guide 9-11 (over the crumbled wall, the ladder, the chest) are QH 5 climbTheLadder/getOrbFromChest; the wall is the walk there
+treegnomevillage	TRACE-JOURNAL	6:Exit the stronghold through the front do	Quick guide 12-14 (out of the stronghold, Elkoy, Bolren) are QH 6 elkoySkip/talkToKingBolrenFirstOrb; leaving is the walk there
+undergroundpass	TRACE-JOURNAL	2:Enter the cave and run south at the first	Quick guide 3-6 (into the cave, Koftik's cloth, the fire arrow, the guide rope) are QH 2; QH's text leads with its cumulative re-entry steps (enterTheDungeon, rockslides)
+undergroundpass	TRACE-JOURNAL	7:Talk to Klank the dwarf. (Make sure to h	QH 7 is talkToKlankForGauntlets (no text) then the witch's cat and chest, as Quick guide 38-42 at 7; the same text-less Klank step repeats at 8
+childrenofthesun	TRACE-MEANING	0->6:NpcOp:vmq1_noah	Noah and Alina share talkNoah (static 0->2 row); QH 0, 2, 4 and 6 are all "talk to Alina": one dialogue writes 2 then 6
+golem	TRACE-MEANING	0->1:NpcOp:golem_golem	golem_golem is the Golem's base id (multinpc on a non-quest var, not in quest_multivars.tsv); QH names its golem_broken_golem form
+idesofmilk	TRACE-COORD	18->20:NpcKilled:cowboss	runner kill-from-afar: Brutus spawns at BULL_SPAWN 3263,3297 (QH 3262,3294); the trace tile is the player's, by Gillie

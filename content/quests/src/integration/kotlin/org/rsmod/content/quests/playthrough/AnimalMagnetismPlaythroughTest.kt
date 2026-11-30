@@ -124,18 +124,31 @@ class AnimalMagnetismPlaythroughTest {
         talk(MALCOLM, options = listOf("Okay, you need it more than I do, I suppose."))
         expectState(AnimalMagnetism.AMULET_GIVEN)
         expectNotCarrying("amulet_of_humanspeak")
-        // Undead chickens 7: Malcolm again, then his chicken chase (80 -> 90 -> 100).
+        // Undead chickens 7: Malcolm again, then his chicken chase (80 -> 90 -> 100). Cut short
+        // mid-chase (5 pages of "Speaking to Malcolm again", then the chase) it stays at 90 and
+        // the next talk runs the chase again (QH 90: talk to Malcolm again).
+        talkAndClose(MALCOLM, closeAfter = 7)
+        expectState(AnimalMagnetism.CATCHING)
         talk(MALCOLM)
         expectState(AnimalMagnetism.CHICKENS)
-        // Undead chickens 8: two undead chickens for 20 ecto-tokens.
+        // Undead chickens 8 / Magnet 1: one undead chicken at a time (10 ecto-tokens each) to
+        // Ava: the first 100 -> 110, the second 110 -> 120.
         give("ectotoken", 20)
         talk(
             MALCOLM,
-            options = listOf("Could I buy those chickens now, then?", "Could I buy 2 chickens?"),
+            options = listOf("Could I buy those chickens now, then?", "Could I buy 1 chicken now?"),
         )
-        expectCarrying("anma_chicken_sack_full", 2)
+        expectCarrying("anma_chicken_sack_full", 1)
+        expectCarrying("ectotoken", 10)
+        talk(AVA)
+        expectState(AnimalMagnetism.ONE_CHICKEN)
+        expectNotCarrying("anma_chicken_sack_full")
+        talk(
+            MALCOLM,
+            options = listOf("Could I buy those chickens now, then?", "Could I buy 1 chicken now?"),
+        )
+        expectCarrying("anma_chicken_sack_full", 1)
         expectNotCarrying("ectotoken")
-        // Magnet 1: both chickens to Ava.
         talk(AVA)
         expectState(AnimalMagnetism.BOTH_CHICKENS)
         expectNotCarrying("anma_chicken_sack_full")

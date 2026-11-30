@@ -247,6 +247,21 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Varrock Easy: "Catch some trout in the River Lum at Barbarian Village." (authored
+            // bounds: the two rod spots at 3104,3424 and 3110,3434 and their bank tiles).
+            if (catch.fish == fishing_objs.raw_trout && c.x in 3098..3116 && c.z in 3418..3440) {
+                diaries.complete(player, DiaryTask.VarrockTrout)
+            }
+            // Kandarin Easy: "Catch a Mackerel at Catherby." (authored bounds: Catherby's shore
+            // spots, 2836-2861 x 3420-3436).
+            if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
+                diaries.complete(player, DiaryTask.KandarinMackerel)
+            }
+            // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
+            // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
+            if (c.x in 2915..2932 && c.z in 3168..3188) {
+                diaries.complete(player, DiaryTask.KaramjaFishing)
+            }
             advanceLesson(method)
             return
         }

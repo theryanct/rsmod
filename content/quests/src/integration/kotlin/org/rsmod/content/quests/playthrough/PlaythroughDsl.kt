@@ -207,9 +207,14 @@ sealed class PlaythroughStep {
         val closeAt: CloseAt? = null,
         /** Stand on exactly this tile instead (an item used from a distance through an ap trigger). */
         val from: CoordGrid? = null,
+        /**
+         * Log out and back in (the real save pipeline) on the first tick this holds while the action
+         * still runs: a cutscene or sequence cut short by a logout (Corsair Curse 49).
+         */
+        val relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "use $obj on $loc${closeAt.suffix()}"
+            get() = "use $obj on $loc${closeAt.suffix()}" + if (relogWhen != null) " (relog mid-action)" else ""
     }
 
     /**
@@ -236,6 +241,8 @@ sealed class PlaythroughStep {
      * A looping loc op (Sleeping Giants' Heat-preform / grindstone): click it, let it run up to [ticks]
      * ticks or until [until] holds, then cancel it as a walk click would (clearPendingAction, once the
      * player isn't delayed). Fails when [until] is given and never holds.
+     * The action must be cancellable: a weak queue or a pending action. A hard `delay()` loop keeps the
+     * player delayed, so neither this step nor a real walk click can stop it (Sleeping Giants, 2026-11-30).
      */
     class LocOpFor(
         val loc: String,
@@ -299,9 +306,11 @@ sealed class PlaythroughStep {
          * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
          */
         val click: Boolean = false,
+        /** Closes the dialogue part-way, as for [NpcOp] (the interruption case). */
+        val closeAt: CloseAt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory${if (click) " click" else ""})"
+            get() = "$op $obj (inventory${if (click) " click" else ""})${closeAt.suffix()}"
     }
 
     /**
@@ -435,7 +444,8 @@ sealed class PlaythroughStep {
      * Clicks button [component] (`interface:component` sym name) on the open modal interface;
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
-    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1) : PlaythroughStep() {
+    /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
+    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1, val obj: String? = null) : PlaythroughStep() {
         override val desc: String
             get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
     }
@@ -736,9 +746,10 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         closeAt: CloseAt? = null,
         from: CoordGrid? = null,
+        relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
     ) {
         steps +=
-            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from)
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from, relogWhen)
     }
 
     fun useOnEachLoc(
@@ -792,8 +803,9 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         settle: Boolean = true,
         click: Boolean = false,
+        closeAt: CloseAt? = null,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click, closeAt)
     }
 
     /**
@@ -913,8 +925,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
-    fun ifButton(component: String, sub: Int = -1, op: Int = 1) {
-        steps += PlaythroughStep.IfButton(component, sub, op)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null) {
+        steps += PlaythroughStep.IfButton(component, sub, op, obj)
     }
 
     fun unequip(obj: String) {

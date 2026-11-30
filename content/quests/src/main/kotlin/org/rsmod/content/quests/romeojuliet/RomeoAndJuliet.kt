@@ -37,7 +37,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Romeo & Juliet (OSRS Wiki). `rjquest` varp (cache db end state 100): 0, 10 Romeo asked you to
  * find Juliet, 20 Juliet's message, 30 message delivered (see Father Lawrence), 40 Lawrence's
- * plan (Cadava potion from the Apothecary: cadava berries), 60 Juliet drank it (she's hidden via
+ * plan (Cadava potion from the Apothecary: cadava berries), 50 the Apothecary made it (QH 50:
+ * bring the potion to Juliet), 60 Juliet drank it (she's hidden via
  * `romjul_juliet_visible`), 100 complete after the crypt cutscene (5 QP).
  *
  * The crypt scene is the first user of the cutscene framework: an instance of the R&J crypt
@@ -86,17 +87,12 @@ constructor(
     }
 
     /**
-     * Quick guide steps 5-7 all sit at [LAWRENCE]: berries in hand mean step 6 (to the Apothecary),
-     * the cadava potion step 7 (to Juliet). `null`: the pinned step.
+     * Quick guide steps 5-6 sit at [LAWRENCE]: berries in hand mean step 6 (to the Apothecary).
+     * Step 7 (the potion to Juliet) is pinned to [POTION_MADE]. `null`: the pinned step.
      */
     private fun journalStep(player: Player): Int? =
         when (player.questState(ROMEO_AND_JULIET)) {
-            LAWRENCE ->
-                when {
-                    RjObjs.potion in player.inv -> 7
-                    RjObjs.berries in player.inv -> 6
-                    else -> 5
-                }
+            LAWRENCE -> if (RjObjs.berries in player.inv) 6 else 5
             else -> null
         }
 
@@ -141,7 +137,8 @@ constructor(
             STARTED -> runQuestSection(npc, dialogue, "Talking to Romeo again", hooks)
             MESSAGE -> runQuestSection(npc, dialogue, "Talking to Romeo (2)", hooks)
             DELIVERED -> runQuestSection(npc, dialogue, "Talking to Romeo again (2)", hooks)
-            LAWRENCE ->
+            LAWRENCE,
+            POTION_MADE ->
                 if (carries(potion)) {
                     runQuestSection(npc, dialogue, "Talking to Romeo (3)", hooks)
                 } else {
@@ -223,8 +220,8 @@ constructor(
                 state == STARTED -> "Talking to Juliet"
                 state == MESSAGE -> "Talking to Juliet again"
                 state < LAWRENCE -> "Talking to Juliet (2)"
-                state == LAWRENCE && carries(RjObjs.potion) -> "Talking to Juliet (3)"
-                state == LAWRENCE -> JULIET_AFTER_LAWRENCE
+                state in LAWRENCE..POTION_MADE && carries(RjObjs.potion) -> "Talking to Juliet (3)"
+                state in LAWRENCE..POTION_MADE -> JULIET_AFTER_LAWRENCE
                 else -> null
             }
         if (section == null) {
@@ -268,7 +265,7 @@ constructor(
         val section =
             when {
                 state >= POTION_GIVEN -> "Talking to Draul Leptoc (4)"
-                state == LAWRENCE -> "Talking to Draul Leptoc (3)"
+                state in LAWRENCE..POTION_MADE -> "Talking to Draul Leptoc (3)"
                 state == DELIVERED -> "Talking to Draul Leptoc (2)"
                 state == MESSAGE -> DRAUL_MESSAGE
                 else -> "Talking to Draul Leptoc"
@@ -295,9 +292,9 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Father Lawrence", hooks)
                 setState(LAWRENCE)
             }
-            state == LAWRENCE && carries(RjObjs.potion) ->
+            state in LAWRENCE..POTION_MADE && carries(RjObjs.potion) ->
                 runQuestSection(npc, dialogue, "Talking to Father Lawrence (2)", hooks)
-            state == LAWRENCE -> runQuestSection(npc, dialogue, LAWRENCE_AGAIN, hooks)
+            state in LAWRENCE..POTION_MADE -> runQuestSection(npc, dialogue, LAWRENCE_AGAIN, hooks)
             else ->
                 // authored: fallback line, the Wiki transcript has none
                 startDialogue(npc) { chatNpc(neutral, "Saradomin be with you, my child.") }
@@ -340,6 +337,7 @@ constructor(
         if (made && carries(berries)) {
             invDel(inv, berries)
             invAddOrDrop(objRepo, RjObjs.potion)
+            if (state == LAWRENCE) setState(POTION_MADE)
         }
     }
 
@@ -348,6 +346,8 @@ constructor(
         const val MESSAGE = 20
         const val DELIVERED = 30
         const val LAWRENCE = 40
+        /** The Apothecary's Cadava potion made: to Juliet. */
+        const val POTION_MADE = 50
         const val POTION_GIVEN = 60
         const val COMPLETE = 100
 

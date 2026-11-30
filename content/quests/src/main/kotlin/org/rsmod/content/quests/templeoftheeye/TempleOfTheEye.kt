@@ -115,7 +115,7 @@ constructor(
                     talkSedridor(it)
                 }
             }
-            register(npcTypes, TeNpcs.persten_tower, TEMPLE_OF_THE_EYE, wants = { state in RIDDLE until COMPLETE }) {
+            register(npcTypes, TeNpcs.persten_tower, TEMPLE_OF_THE_EYE, wants = { state in RIDDLE..READY }) {
                 gate(it)
             }
             register(npcTypes, TeNpcs.traiborn, TEMPLE_OF_THE_EYE, wants = { state in SEDRIDOR until COMPLETE }) {

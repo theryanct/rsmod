@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.sheepherder.SheepHerder
 import org.rsmod.content.quests.sheepherder.SheepHerder.Companion.SHEEP_HERDER
 
@@ -47,6 +48,9 @@ class SheepHerderPlaythroughTest {
                 expectCarrying("plague_jacket")
                 expectCarrying("plague_trousers")
                 expectNotCarrying("coins")
+                // Quest Helper's 2 ("burn the sheep"): the suit is bought.
+                expectState(SheepHerder.GEARED)
+                expectJournal("Put on the plague jacket and trousers")
                 wear("plague_jacket")
                 wear("plague_trousers")
                 // 3: the cattleprod by the incinerator (world obj spawn 2604,3357).
@@ -66,12 +70,15 @@ class SheepHerderPlaythroughTest {
             }
         )
 
-    /** Mid-quest (red already penned before the fix): feed it in the pen, then prod the rest. */
+    /**
+     * Mid-quest (red already penned before the fix): feed it in the pen, then prod the rest. The
+     * suit is bought, so the state is Orbon's 2 (QH 2: burn the sheep; 1 is talk to Orbon).
+     */
     @Test
     fun GameTestState.`sheep herder resumes with a sheep already penned`() =
         runPlaythrough(
             playthrough(SHEEP_HERDER, SheepHerder::class) {
-                forceState(1)
+                forceState(SheepHerder.GEARED)
                 give("poisoned_feed")
                 give("plague_jacket")
                 give("plague_trousers")
@@ -89,6 +96,17 @@ class SheepHerderPlaythroughTest {
                 expectComplete()
             }
         )
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, SHEEP_HERDER.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
+    }
 
     private fun PlaythroughBuilder.feedAndBurn(n: Int, s: Sheep) {
         useOnNpc("poisoned_feed", "herder_plaguesheep_${n}_enclosure", at = coords(s.pen), expectDialogue = false)

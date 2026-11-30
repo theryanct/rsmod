@@ -1993,6 +1993,23 @@ public class ProtectedAccess(
     }
 
     /**
+     * Waits [cycles] without delaying the [player]: a walk click (or any new click) cancels the
+     * script during the wait, as it does a dialogue. For repeated actions the player can walk
+     * away from (make-X loops, heating, crafting until out of items), where [delay] would hold the
+     * player until the loop ends on its own.
+     *
+     * @throws ProtectedAccessLostException if the player could not retain protected access after
+     *   the coroutine suspension.
+     */
+    public suspend fun weakDelay(cycles: Int = 1) {
+        require(cycles > 0) { "`cycles` must be greater than 0. (cycles=$cycles)" }
+        val modal = player.ui.getModalOrNull(components.mainmodal)
+        val until = mapClock + cycles
+        coroutine.pause { mapClock >= until }
+        resumeWithMainModalProtectedAccess(Unit, modal)
+    }
+
+    /**
      * Delays the [player] for a single cycle **only if** they moved in the previous cycle.
      *
      * @throws ProtectedAccessLostException if [regainProtectedAccess] returns `false` after

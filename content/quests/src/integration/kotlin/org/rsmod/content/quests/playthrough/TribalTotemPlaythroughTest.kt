@@ -11,7 +11,7 @@ import org.rsmod.map.CoordGrid
 /**
  * Tribal Totem, one step per Quick guide step.
  *
- * Not covered: Horacio and the G.P.D.T. employees (optional chat), the mansion's front door, the
+ * Not covered: Horacio, the mansion's front door, the
  * trap on the stairs when they aren't investigated first, and the boat to Brimhaven (the runner
  * teleports next to each target). The combination door only shows its four dials when the runner
  * places the player outside it (east of the door); from inside it just opens.
@@ -38,6 +38,9 @@ class TribalTotemPlaythroughTest {
                 useOnLoc("tribal_totem_label", "teleportcrate", near = depot)
                 expectState(2)
                 expectNotCarrying("tribal_totem_label")
+                // The G.P.D.T. employee sends the crate on (Wiki transcript; QH 2 -> 3).
+                talk("rpdt_employee", at = coords("0_41_51_23_7"), options = listOf("So, when are you going to deliver this crate?"))
+                expectState(3)
                 // 4: Cromperty (north-east Ardougne) teleports you, crate and all, to the mansion.
                 talk(
                     "cromperty_pre_diary",

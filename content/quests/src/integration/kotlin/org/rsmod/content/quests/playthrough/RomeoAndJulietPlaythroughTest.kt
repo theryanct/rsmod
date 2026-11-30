@@ -79,6 +79,7 @@ class RomeoAndJulietPlaythroughTest {
         )
         expectCarrying("cadava")
         expectNotCarrying("cadavaberries")
+        expectState(RomeoAndJuliet.POTION_MADE)
         // Quick guide 7: the potion to Juliet.
         talk("juliet_multi_visible")
         expectState(RomeoAndJuliet.POTION_GIVEN)

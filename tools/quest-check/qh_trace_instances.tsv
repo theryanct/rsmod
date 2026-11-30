@@ -1,0 +1,4 @@
+# Quest instance tile ranges for qh_semantic.py TRACE-COORD (INSTANCE): a trace tile inside one is an instance copy,
+# not the spot Quest Helper marks. quest dir (or *), x0-x1, z0-z1 (inclusive, any level), reason.
+# quest	x	z	reason
+forgettabletale	1860-1915	4950-4985	story-train instance area (the train cart / story exits; QH points at its own copy)

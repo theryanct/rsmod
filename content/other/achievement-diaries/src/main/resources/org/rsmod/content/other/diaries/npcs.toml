@@ -1,0 +1,44 @@
+# Diary npcs no other module spawns (OSRS Wiki infobox {{Map}} point of their page; the wiki-spawns
+# import skips both as "special/runtime ids only", tools/wiki-spawns/npc_spawns_infobox.tsv).
+
+# Benny (Varrock Square, near Baraek's fur stall): Wiki map x=3220 y=3431 r=5.
+[[spawn]]
+npc = 'qip_soa_newspaperseller'
+coords = '0_50_53_20_39'
+
+# Sir Renitee (White Knights' Castle, 1st floor, east end): Wiki map x=2982 y=3341 plane=1.
+[[spawn]]
+npc = 'poh_herald_of_falador'
+coords = '1_46_52_38_13'
+
+# The Varrock Museum cleaning area's six archaeologists (MuseumCleaningScript): Wiki infobox
+# {{Map}} points; the wiki-spawns import skips them as "special/runtime ids only" (*_npc_dummy).
+# Barnabus Hurma: Wiki map x=3254 y=3445 r=1.
+[[spawn]]
+npc = 'vm_archaeologist1_npc_dummy'
+coords = '0_50_53_54_53'
+
+# Marius Giste: Wiki map x=3255 y=3445 r=1.
+[[spawn]]
+npc = 'vm_archaeologist2_npc_dummy'
+coords = '0_50_53_55_53'
+
+# Caden Azro: Wiki map x=3256 y=3444 r=1.
+[[spawn]]
+npc = 'vm_archaeologist3_npc_dummy'
+coords = '0_50_53_56_52'
+
+# Thias Leacke: Wiki map x=3256 y=3444 r=1 (the same pin as Caden Azro).
+[[spawn]]
+npc = 'vm_archaeologist4_npc_dummy'
+coords = '0_50_53_56_52'
+
+# Sinco Doar: Wiki map x=3266 y=3445 r=1.
+[[spawn]]
+npc = 'vm_archaeologist5_npc_dummy'
+coords = '0_51_53_2_53'
+
+# Tinse Torpe: Wiki map x=3266 y=3445 r=1 (the same pin as Sinco Doar).
+[[spawn]]
+npc = 'vm_archaeologist6_npc_dummy'
+coords = '0_51_53_2_53'

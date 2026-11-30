@@ -16,9 +16,10 @@ import org.rsmod.map.CoordGrid
  * rewards.
  *
  * The quest's private stages are literal ints (IcthlarinsLittleHelper.Companion, the real OSRS
- * values per Quest Helper): 2 hypnotised, 3 flashback 1, 5 remembered (the Sphinx), 6 token, 7
+ * values per Quest Helper): 2 hypnotised, 3 woken, 4 flashback 1, 5 remembered (the Sphinx), 6 token, 7
  * return the jar, 8 in the pyramid, 9 flashback 2, 10 guardian dead, 11 jar taken, 12 put it back,
- * 14 jar returned, 15 preparations, 16 ceremony, 17 flashback 3, 18 symbol hidden, 19 possessed,
+ * 14 jar returned, 15 preparations, 16 ceremony, 17 flashback 3, 18 symbol hidden, 19 flashback 3
+ * over (left the east room; the possessed priest on entering again),
  * 23 saved, 24 thanked, 25 Icthlarin.
  *
  * The cat is a carried cat obj (the quest's simplification). Default stats make the jar the liver
@@ -112,7 +113,7 @@ class IcthlarinsLittleHelperPlaythroughTest {
         give("tinderbox")
         // She hypnotises you; you wake outside Klenter's Pyramid with a burial jar.
         talk("ics_little_multi_wanderer")
-        expectState(HYPNOTISED)
+        expectState(WOKEN)
         expectNotCarrying("water_skin4")
         expectNotCarrying("tinderbox")
         expectCarrying(JAR)
@@ -190,8 +191,13 @@ class IcthlarinsLittleHelperPlaythroughTest {
         useOnLoc("ics_little_unholy_symbol", "ics_sarcophigi_door_2_op", near = CEREMONY_ROOM, radius = 20)
         expectState(SYMBOL_HIDDEN)
         expectNotCarrying("ics_little_unholy_symbol")
+        // Quick guide: "Exit the room." (QH 18: leave the east room): flashback 3 ends.
+        locOp("icthalarins_ancient_temple_door_2", "Open", near = CEREMONY_ROOM, radius = 20, side = Side.South)
+        expectState(POSSESSED)
+        // "...enter the eastern room again": the ceremony, the Devourer possesses a priest.
         locOp("icthalarins_ancient_temple_door_2", "Open", near = CEREMONY_ROOM, radius = 20, side = Side.North)
         expectState(POSSESSED)
+        expectNpc("ics_little_possessedpriest", near = CEREMONY_ROOM, radius = 20)
         npcKilled("ics_little_possessedpriest", at = CEREMONY_ROOM)
         expectState(SAVED)
         talk("ics_little_hipriest_ceremony", at = CEREMONY_PRIEST)
@@ -207,8 +213,8 @@ class IcthlarinsLittleHelperPlaythroughTest {
     }
 
     private companion object {
-        const val HYPNOTISED = 2
-        const val FLASHBACK1 = 3
+        const val WOKEN = 3
+        const val FLASHBACK1 = 4
         const val REMEMBERED = 5
         const val TOKEN = 6
         const val RETURN_JAR = 7

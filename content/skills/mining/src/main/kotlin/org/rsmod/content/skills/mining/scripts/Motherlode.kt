@@ -3,6 +3,8 @@ package org.rsmod.content.skills.mining.scripts
 import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
@@ -69,6 +71,7 @@ constructor(
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private var initialised = false
 
@@ -350,6 +353,8 @@ constructor(
             setStrut(index, fixed = true)
             statAdvance(stats.smithing, 1.5 * level * xpMods.get(player, stats.smithing))
             mes("You repair the strut.")
+            // Falador Easy: "Repair a broken strut in the Motherlode Mine."
+            diaries.complete(player, DiaryTask.FaladorStrut)
             flush()
             return
         }

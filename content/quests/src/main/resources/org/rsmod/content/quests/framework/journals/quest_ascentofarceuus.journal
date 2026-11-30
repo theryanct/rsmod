@@ -140,7 +140,7 @@ line
 line	<str>Speak to Kaal-Xil-Dar.</str>
 line	
 line	<col=000080>Exit to the south and head to the grave located south-east of the mountain, just west of the Battlefront. It is south of the water source. (By the <col=800000>Battlefront teleport</col> tablet or Arceuus spell location.)</col>
-step	12	8	Quick guide step 12
+step	12	9	Quick guide step 12
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
 line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>

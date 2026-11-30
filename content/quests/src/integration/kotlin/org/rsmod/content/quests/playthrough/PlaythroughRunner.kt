@@ -77,6 +77,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.loc.LocShapeConstants
 import org.rsmod.routefinder.reach.ReachStrategy
 
 /** A playthrough step failed; the message names the quest, the step and what happened. */
@@ -318,6 +319,8 @@ class PlaythroughRunner(
             stepIndex = index + 1
             currentStep = step
             val before = state()
+            val beforeTile = player.coords
+            val splitBefore = qhSplitVars.map { it.second() }
             if (strict) {
                 StrictProblems.lines.clear()
                 StrictProblems.clearDedupe()
@@ -334,7 +337,11 @@ class PlaythroughRunner(
             if (strict) strictChecks(step, index)
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
-            if (after != before) qhTrace(step, before, after)
+            if (after != before) qhTrace(step, before, after, beforeTile)
+            for ((i, split) in qhSplitVars.withIndex()) {
+                val now = split.second()
+                if (now != splitBefore[i]) qhTrace(step, splitBefore[i], now, beforeTile, "${quest.name}@${split.first}")
+            }
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
             // sync re-derives peng_var bits a real state change would already have set).
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
@@ -357,11 +364,21 @@ class PlaythroughRunner(
     /**
      * One `QH-TRACE` stdout line per state change: quest, before, after, the step's kind and
      * targets (npc/loc/obj names: Quest Helper's gameval names, lowercased), the player's tile, and
-     * the journal's current line after the change. The checker matches each `before -> after` to
-     * Quest Helper's `steps.put(before, ...)` targets (the meaning check).
+     * the journal's current text after the change ([QuestJournalText.currentText]), then the player's
+     * tile before the step (travel steps: the checker compares it instead of the arrival tile). The
+     * checker matches each `before -> after` to Quest Helper's `steps.put(before, ...)` targets (the
+     * meaning check). [questField] `Quest Name@var` marks a change of one of [qhSplitVars].
      */
-    private fun qhTrace(step: PlaythroughStep, before: Int, after: Int) {
-        if (step is PlaythroughStep.ForceState || step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
+    private fun qhTrace(
+        step: PlaythroughStep,
+        before: Int,
+        after: Int,
+        beforeTile: CoordGrid,
+        questField: String = quest.name,
+    ) {
+        // A forced state is still a stage the journal renders: traced (kind ForceState) for the journal check
+        // only; qh_semantic skips it for meaning/coords.
+        if (step is PlaythroughStep.Relog || step is PlaythroughStep.RelogHere) return
         val targets =
             when (step) {
                 is PlaythroughStep.NpcOp -> step.npc
@@ -382,19 +399,40 @@ class PlaythroughRunner(
                 else -> ""
             }
         val journal =
-            runCatching {
-                    QuestJournalText.render(player, quest.listRow)
-                        .lastOrNull { it.startsWith("<col=000080>") }
-                        ?.replace(Regex("<[^>]+>"), "")
-                        .orEmpty()
-                }
-                .getOrDefault("")
+            if (questField != quest.name) {
+                "" // the journal follows the quest-list var: checked on the main line only
+            } else {
+                runCatching { QuestJournalText.currentText(player, quest.listRow) }.getOrDefault("")
+            }
         val c = player.coords
+        val b = beforeTile
         val kind = step::class.simpleName.orEmpty()
         println(
-            listOf("QH-TRACE", quest.name, before, after, kind, targets, "${c.x},${c.z},${c.level}", journal)
+            listOf(
+                    "QH-TRACE", questField, before, after, kind, targets, "${c.x},${c.z},${c.level}", journal,
+                    "${b.x},${b.z},${b.level}",
+                )
                 .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
         )
+    }
+
+    /**
+     * The vars Quest Helper keys this quest's helpers on instead of our QuestDef var
+     * (tools/quest-check/qh_helper_vars.tsv, e.g. Shield of Arrav's gang varps): name + reader.
+     */
+    private val qhSplitVars: List<Pair<String, () -> Int>> by lazy {
+        qhHelperVars.filter { it.first == quest.name }.mapNotNull { (_, v) ->
+            val name = v.substringAfter(':')
+            runCatching {
+                if (v.startsWith("varp:")) {
+                    val type = deps.varpTypes[PlaythroughNames.varp(name)] ?: return@runCatching null
+                    name to { player.vars[type] }
+                } else {
+                    val type = deps.varBitTypes.types[PlaythroughNames.varbit(name)] ?: return@runCatching null
+                    name to { player.vars[type] }
+                }
+            }.getOrNull()
+        }
     }
 
     /* Strict mode */
@@ -784,7 +822,7 @@ class PlaythroughRunner(
             is PlaythroughStep.UseOnLoc -> step.closeAt == null
             is PlaythroughStep.LocOp -> true
             is PlaythroughStep.UseOnHeld -> true
-            is PlaythroughStep.HeldOp -> step.settle
+            is PlaythroughStep.HeldOp -> step.settle && step.closeAt == null
             is PlaythroughStep.NpcKilled -> true
             else -> false
         }
@@ -1540,8 +1578,17 @@ class PlaythroughRunner(
 
     private fun useOnLoc(step: PlaythroughStep.UseOnLoc) {
         val loc = locFor(step.loc, step.near, step.radius)
-        useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
+        relogWhen = step.relogWhen
+        try {
+            useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
+            if (relogWhen != null) fail("relogWhen never held during '${step.desc}'")
+        } finally {
+            relogWhen = null
+        }
     }
+
+    /** [PlaythroughStep.UseOnLoc.relogWhen] of the running step: checked every [drive] tick. */
+    private var relogWhen: ((Player) -> Boolean)? = null
 
     private fun useOnEachLoc(step: PlaythroughStep.UseOnEachLoc) {
         val locs = allLocsFor(step.loc, step.near, step.radius)
@@ -1733,7 +1780,7 @@ class PlaythroughRunner(
             repeat(SETTLE_TICKS) { scope.advance() }
             return
         }
-        drive(step.options, step.expectDialogue) { "held op $op on ${step.obj}" }
+        drive(step.options, step.expectDialogue, closeAt = step.closeAt) { "held op $op on ${step.obj}" }
     }
 
     private fun kill(step: PlaythroughStep.Kill) {
@@ -1826,7 +1873,7 @@ class PlaythroughRunner(
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =
-            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = -1, op = step.op)
+            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = step.obj?.let { objType(it).id } ?: -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
     }
@@ -1902,6 +1949,13 @@ class PlaythroughRunner(
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
+            val cut = relogWhen
+            if (cut != null && cut(player)) {
+                relogWhen = null
+                log("step $stepIndex relog", "logging out mid-action (state ${state()})")
+                midRelog("relogWhen", restart = false)
+                return
+            }
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
             seen += texts
             heard += scope.client.filterIsInstance<IfSetText>().map { it.text }
@@ -2160,13 +2214,16 @@ class PlaythroughRunner(
                     log("step $stepIndex WARN", "no ${step.obj} within ${step.radius} of ${step.near}; placing one")
                     deps.objRepo.add(type, step.near, PICKUP_DURATION)
                 }
+        // The engine reaches objs with a 1x1 rectangle (BoundValidator.touches(Obj): CENTREPIECE_STRAIGHT):
+        // on a blocked tile (an item on a table) only an orthogonal neighbour without the facing wall
+        // works. The default shape (-1) never reached, so the runner stood on a walled tile (Giant Dwarf).
         val from = step.from
         if (from != null && !strict) {
             scope.allocZoneCollision(from)
             with(scope) { player.teleport(from) }
             scope.advance()
         } else {
-            approach(obj.coords, 1, 1)
+            approach(obj.coords, 1, 1, shape = LocShapeConstants.CENTREPIECE_STRAIGHT)
         }
         val before = player.inv.count(type)
         beginAction()
@@ -3144,6 +3201,22 @@ class PlaythroughRunner(
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
         const val MID_RELOG_RADIUS = 32
+
+        /** Quest Helper split vars: tools/quest-check/qh_helper_vars.tsv (written by qh_semantic.py --regen). */
+        const val QH_HELPER_VARS = "tools/quest-check/qh_helper_vars.tsv"
+
+        /** (our QuestDef name, `varp:x` / `varbit:x`) per [QH_HELPER_VARS] row. */
+        val qhHelperVars: List<Pair<String, String>> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            java.io.File(root ?: java.io.File("."), QH_HELPER_VARS)
+                .takeIf { it.isFile }?.readLines()
+                ?.filter { it.isNotBlank() && !it.startsWith("#") }
+                ?.map { it.split('\t') }?.filter { it.size >= 6 }
+                ?.map { it[1] to it[5] }?.distinct()
+                ?: emptyList()
+        }
 
         /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */
         fun baseline(path: String): Set<String> {
