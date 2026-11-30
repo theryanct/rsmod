@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
+import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.ui.FurnitureMenuEntry
@@ -662,7 +663,10 @@ constructor(
                     obj = ConstructionObjs.byName.getValue(furniture.icon),
                     level = furniture.level,
                     materials = materialLines(furniture),
-                    available = player.constructionLvl >= furniture.level && hasMaterials(furniture),
+                    available =
+                        player.constructionLvl >= furniture.level &&
+                            player.farmingLvl >= farmingNeeded(furniture) &&
+                            hasMaterials(furniture),
                 )
             }
         val index = furnitureMenu(entries) ?: return null
@@ -694,6 +698,10 @@ constructor(
         } && nailCount() >= furniture.nails
 
     private fun ProtectedAccess.canBuild(furniture: Option): Boolean {
+        if (player.farmingLvl < farmingNeeded(furniture)) {
+            mes("You need a Farming level of ${farmingNeeded(furniture)} to build that.")
+            return
+        }
         if (player.constructionLvl < furniture.level) {
             mes("You need a Construction level of ${furniture.level} to build that.")
             return false
@@ -770,3 +778,9 @@ private const val TELEPORT_SPOT_HEIGHT = 92
 
 /** Beside the Rimmington house portal (the tablet's "Outside"). */
 private val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
+
+/** The cache's second level requirement on some furniture (the POH spirit trees: Farming 83). */
+private fun farmingNeeded(furniture: Option): Int =
+    if (furniture.name.startsWith("Spirit tree", ignoreCase = true)) SPIRIT_TREE_FARMING else 0
+
+private const val SPIRIT_TREE_FARMING = 83
