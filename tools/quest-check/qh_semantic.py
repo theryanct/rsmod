@@ -54,7 +54,18 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
                     StandAt, Expect*, Server, SetVar* skipped);
      TRACE-COORD    the trace tile is > 10 (and <= 400, FAR) tiles from every WorldPoint of QH's matching
                     step at `before` (farther = an instance copy, underground counterpart or post-travel tile);
-     TRACE-JOURNAL  report-only: < 20% of the journal line's words appear in QH's step text at `after`.
+     TRACE-JOURNAL  report-only: the journal's current text at `after` (journalLine; an old trace's single
+                    last dark-blue line is widened to its snapshot's whole current block from the journal
+                    file) vs QH's leaves at `after` (all texts + target/item names as words, stemmed):
+                    flagged when it names an npc QH points at only at other values and none QH has at
+                    `after` (unless >= 50% of its words are QH's; a Wiki/QH step-order difference can trip
+                    it: Biohazard meets Omart at 2, QH's Omart step is 4), or when it names nothing QH's
+                    `after` names and fits QH's neighbouring value >= 50% and twice as well (a step
+                    behind/ahead: Biohazard a5ae5d771^ at 3 "Use bird feed on the watchtower fence", 75% at
+                    2), or when < 20% of its words (best of whole / without (notes) / first sentence)
+                    appear in QH's. Quests on
+                    their own numbers are skipped here too (`after` is not QH's value), and journals that
+                    are the Wiki's transcript of the OSRS journal (narrative, "I spoke to ...": OSRS's words).
    Identical lines are deduped; the allow TSV applies (key as printed). Quests still on their own numbers
    (see MEANING) skip TRACE-MEANING/TRACE-COORD (real_state_values.py backlog); TRANSLATED quests (a
    `fun real(stage)` mapping) skip only the static MEANING check, their traces read the real varp.
@@ -829,17 +840,187 @@ def load_steps():
 
 # ---------------------------------------------------------------- trace mode
 
-SKIP_KINDS = re.compile(r'^(Give|StandAt|Expect\w*|Server|SetVar\w*)$')
+SKIP_KINDS = re.compile(r'^(Give|StandAt|Expect\w*|Server|SetVar\w*|ForceState)$')
 TRACE_RADIUS = 10
 JOURNAL_MIN = 0.2
+JOURNAL_NAMED_OK = 0.5  # names an npc of another value: flagged unless half its words are QH's at `after`
 JSTOP = set('''that this with your have from then they them their there what when where will into about after
 before again must need needs should would could just more some also been were said tell told talk speak find
 make take give back over only very well like know get got going'''.split())
 
 
+JOURNALS = 'content/quests/src/main/resources/org/rsmod/content/quests/framework/journals'
+JOURNAL_NOISE = re.compile(r'File:\S+\.png|\b\w+=\w+\b')  # Wiki template leftovers in the quick guides
+
+
+def jstem(w):
+    """Light stemmer: searched/searching/searches -> search, bodies -> body, used/use -> us."""
+    w = w.lower().replace("'", '')
+    for suf, rep, keep in (('ies', 'y', 4), ('ing', '', 5), ('ed', '', 5), ('es', '', 5), ('s', '', 4)):
+        if w.endswith(suf) and len(w) >= keep and not w.endswith('ss'):
+            w = w[:len(w) - len(suf)] + rep
+            break
+    return w.rstrip('e') if len(w) > 4 else w
+
+
 def jtokens(t):
-    t = re.sub(r'<[^>]+>', ' ', t)
-    return {w.rstrip('s') for w in re.findall(r'[a-z]{4,}', t.lower()) if w not in JSTOP}
+    t = JOURNAL_NOISE.sub(' ', re.sub(r'<[^>]+>', ' ', t))
+    return {jstem(w) for w in re.findall(r"[a-z][a-z']{3,}", t.lower()) if w not in JSTOP} - JSTOP
+
+
+def qh_tokens(leaves):
+    """QH's words at one value: every leaf's text plus its target/item names as words
+    (omart_vis -> omart, jericoscupboardopen -> jericoscupboard, gasmask -> gasmask)."""
+    out = jtokens(' '.join(lf['text'] for lf in leaves))
+    for lf in leaves:
+        for n in lf['targets'] + lf['items']:
+            out |= {jstem(w) for w in vstem(n).split('_') if len(w) >= 4 and not VARIANT_TOK.match(w)}
+    return out
+
+
+def npc_words(leaves):
+    """The npcs QH's NpcSteps at one value point at, as words (elena2_vis -> elena)."""
+    return {jstem(w) for lf in leaves if lf['cls'] == 'NpcStep' for n in lf['targets']
+            for w in vstem(n).split('_') if len(w) >= 4 and not VARIANT_TOK.match(w)}
+
+
+def proper_nouns(t):
+    """Capitalised words not starting a sentence (Razmire, Lazim, Duke Horacio), stemmed: the names in a line."""
+    t = JOURNAL_NOISE.sub(' ', re.sub(r'<[^>]+>', ' ', t))
+    out = set()
+    for sent in re.split(r'(?<=[.!?:;])\s+|\(|\)', t):
+        for w in re.findall(r"[A-Za-z][A-Za-z']*", sent)[1:]:
+            if w[0].isupper() and len(w) >= 4 and w.lower() not in JSTOP:
+                out.add(jstem(w))
+    return out
+
+
+NPC_WORD_QUESTS = {}  # npc word -> how many QH helpers have it; in >= 3 it's generic (captain, white wolf, kharid)
+
+
+def count_npc_words(qh_all):
+    NPC_WORD_QUESTS.clear()
+    for ent in qh_all.values():
+        if ent:
+            for w in set().union(*(npc_words(lv) for lv in ent[0].values())):
+                NPC_WORD_QUESTS[w] = NPC_WORD_QUESTS.get(w, 0) + 1
+
+
+def journal_score(journal, byv, a):
+    """(score, journal words, why) for the journal's current text at QH value `a`. Names are the line's
+    capitalised words (proper_nouns); npcs are QH NpcStep target words at any value (npc_words).
+    - it names an npc QH points at at another value (a word of < 3 helpers' npcs, not white/wolf/captain) and
+      no npc QH has at `a` (by target or text), and under half its words are QH's at `a`: 0.0 (a step behind/ahead;
+      also trips on Wiki/QH step-order differences: Biohazard meets Omart at 2, QH's Omart step is 4);
+    - else it names anything QH's steps at `a` name (npc, place, item): 1.0;
+    - else it fits QH's neighbouring value (the one before or after `a`) >= 50% and at least twice as well
+      as `a`: 0.0 (a step behind/ahead: Biohazard a5ae5d771^ at 3 "Use bird feed on the watchtower
+      fence", QH 3 = open the pigeon cage; 25% at 3, 75% at 2);
+    - else the share of its words QH says at `a` (text + target/item names, stemmed), best of the whole
+      text, the text without its (notes) and its first sentence (the quick guide's action; the rest is advice)."""
+    leaves = byv[a]
+    qtok = qh_tokens(leaves)
+    here = npc_words(leaves) | qtok
+    npcs = {w for w in set().union(*(npc_words(lv) for lv in byv.values())) if NPC_WORD_QUESTS.get(w, 0) < 3}
+    full = jtokens(journal)
+    bare = re.sub(r'\([^()]*\)', ' ', journal)
+    proper = proper_nouns(bare)  # not the (notes): "(By the ... Arceuus spell location.)"
+    parts = (full, jtokens(bare), jtokens(re.split(r'(?<=[.!?:])\s', bare.strip(), 1)[0]))
+
+    def overlap(tok):
+        sc = [len(jt & tok) / len(jt) for jt in parts if len(jt) >= 2 and tok]
+        return max(sc) if sc else None
+    score = overlap(qtok)
+    elsewhere = (proper & npcs) - here
+    if elsewhere and not (proper & npcs & here) and (score is None or score < JOURNAL_NAMED_OK):
+        return 0.0, full, 'names ' + ','.join(sorted(elsewhere)) + ' (QH: other values)'
+    if proper & here:
+        return 1.0, full, ''
+    if score is not None and score < JOURNAL_NAMED_OK:
+        keys = sorted(byv)
+        i = keys.index(a) if a in keys else -1
+        for v in (keys[i - 1] if i > 0 else None, keys[i + 1] if 0 <= i < len(keys) - 1 else None):
+            fit = overlap(qh_tokens(byv[v])) if v is not None else None
+            if fit is not None and fit >= JOURNAL_NAMED_OK and fit >= 2 * score:
+                return 0.0, full, f'fits QH {v} ({fit:.0%}) not {a} ({score:.0%})'
+    return score, full, ''
+
+
+_journal_cache = {}
+
+
+def journal_steps(row):
+    """quest_<row>.journal -> [(pin|None, [line])] (the in-progress snapshots)."""
+    if row not in _journal_cache:
+        steps = []
+        path = os.path.join(JOURNALS, row + '.journal')
+        if os.path.exists(path):
+            for raw in open(path, encoding='utf-8'):
+                p = raw.rstrip('\n').split('\t')
+                if p[0] == 'step':
+                    pin = p[2] if len(p) > 2 else ''
+                    steps.append((int(pin) if pin.isdigit() else None, []))
+                elif p[0] == 'line' and steps:
+                    steps[-1][1].append(p[1] if len(p) > 1 else '')
+        _journal_cache[row] = steps
+    return _journal_cache[row]
+
+
+def journal_is_transcript(row):
+    """The journal file is the Wiki's transcript of the OSRS journal (narrative: "I spoke to Reldo..."),
+    not a quick guide (instructions, QH-like): word overlap with QH means nothing there."""
+    path = os.path.join(JOURNALS, row + '.journal')
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding='utf-8') as fh:
+        return '"Transcript:' in fh.readline()
+
+
+def plain(line):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', line)).strip()
+
+
+_rows_cache = {}
+
+
+def rows_for(d):
+    """Our quest dir -> its QuestDefs' list rows (the journal file names)."""
+    if d not in _rows_cache:
+        qdir = os.path.join(QUESTS, d)
+        _rows_cache[d] = [r for _, _, _, r in quest_defs(qdir)] if os.path.isdir(qdir) else []
+    return _rows_cache[d]
+
+
+def journal_block(rows, text, hooked=False):
+    """The traced journal line (the snapshot's LAST dark-blue line, PlaythroughRunner before the capture fix)
+    -> that snapshot's whole current block (every unstruck dark-blue line), from the journal files; for a
+    quest without a JournalStages hook also the current lines of earlier steps pinned to the same stage
+    (the renderer keeps them current: JournalBook.linesFor)."""
+    t = plain(text)
+    for row in rows:
+        steps = journal_steps(row)
+        for i, (pin, lines) in enumerate(steps):
+            blue = [plain(x) for x in lines if x.startswith('<col=000080>')]
+            if t in blue:
+                first = i
+                while not hooked and pin is not None and pin > 1 and first > 0 and steps[first - 1][0] == pin:  # not the start group
+                    first -= 1
+                same = [plain(x) for _, ls in steps[first:i] for x in ls if x.startswith('<col=000080>')]
+                return ' '.join(same + blue)
+    return text
+
+
+def journal_hooked(d):
+    """The quest picks its journal snapshot in code (JournalStages.register)."""
+    if d not in _hook_cache:
+        src = ''
+        for f in glob.glob(os.path.join(QUESTS, d, '**', '*.kt'), recursive=True):
+            src += read(f)
+        _hook_cache[d] = 'JournalStages.register(' in src
+    return _hook_cache[d]
+
+
+_hook_cache = {}
 
 
 def read_traces(trace_dir):
@@ -863,6 +1044,7 @@ def read_traces(trace_dir):
 
 def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(), only=None):
     seen = set()
+    count_npc_words(qh_all)
     for quest, before, after, kind, targets, tile, journal in read_traces(trace_dir):
         stats['trace-lines'] += 1
         k = norm(quest)
@@ -907,15 +1089,51 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
                             emit('TRACE-COORD', f'{b}->{a}:{kind}:{targets}',
                                  f'{b}->{a} {kind} on {targets} at {c[0]},{c[1]},{c[2]} vs QH {p[0]},{p[1]},{p[2]} '
                                  f'({dist} tiles)')
-        if a in byv and journal.strip():
-            jt = jtokens(journal)
+        if d in own_dirs and a in byv and journal.strip():
+            stats['trace-journal-own'] += 1  # `after` is our own number: QH's text there is another step
+        elif a in byv and journal.strip() and any(journal_is_transcript(r) for r in rows_for(d)):
+            stats['trace-journal-transcript'] += 1  # OSRS's own narrative journal: its words are not QH's
+        elif a in byv and journal.strip():
+            journal = journal_block(rows_for(d), journal, journal_hooked(d))
             qtext = ' '.join(lf['text'] for lf in byv[a])
-            qtok = jtokens(qtext)
-            if len(jt) >= 3 and qtok:
-                score = len(jt & qtok) / len(jt)
+            score, jt, why = journal_score(journal, byv, a)
+            if len(jt) >= 3 and score is not None:
                 if score < JOURNAL_MIN:
                     emit('TRACE-JOURNAL', f'{a}:{clean(journal, 40)}',
-                         f'at {a} journal "{clean(journal, 80)}" vs QH "{clean(qtext, 100)}" (overlap {score:.0%})')
+                         f'at {a} journal "{clean(journal, 80)}" vs QH "{clean(qtext, 100)}" ({why or f"overlap {score:.0%}"})')
+
+
+def check_journal_blocks(d, byv, emit, stats):
+    """JOURNAL-BLOCK (report-only): steps that share one pin P form a block the renderer keeps current at P
+    (same-stage rule), so the block's FIRST step stays shown at P. Flag a first step whose line fits QH's value
+    just BEFORE P better (the action that writes P: already done at P). Real case: Grand Tree step 8 "Talk to
+    Glough and wait to be arrested" pinned 70 with Charlie/King (fixed: 60)."""
+    keys = sorted(byv)
+    for row in rows_for(d):
+        if journal_is_transcript(row):
+            continue
+        steps = journal_steps(row)
+        for i, (pin, lines) in enumerate(steps):
+            if pin is None or pin <= 1 or pin not in byv or i == 0 or steps[i - 1][0] == pin:
+                continue
+            if i + 1 >= len(steps) or steps[i + 1][0] != pin:
+                continue  # one step at this stage: no block (TRACE-JOURNAL covers it)
+            blue = [plain(x) for x in lines if x.startswith('<col=000080>')]
+            prev = [k for k in keys if k < pin]
+            if not blue or not prev:
+                continue
+            stats['jblock-checked'] = stats.get('jblock-checked', 0) + 1
+            first = blue[-1]
+            jt = jtokens(first)
+            if len(jt) < 3:
+                continue
+            # Direct fit, no name shortcut: an npc QH names at both values (Glough at 60 and 70) decides nothing.
+            at = len(jt & qh_tokens(byv[pin])) / len(jt)
+            before = len(jt & qh_tokens(byv[prev[-1]])) / len(jt)
+            if before >= JOURNAL_NAMED_OK and before >= 2 * at:
+                emit('JOURNAL-BLOCK', f'{row}:{i + 1}',
+                     f'step {i + 1} pinned {pin} starts a same-stage block but reads as QH {prev[-1]} '
+                     f'({before:.0%} vs {at:.0%} at {pin}): "{clean(first, 80)}"; pin it {prev[-1]}?')
 
 
 # ---------------------------------------------------------------- main
@@ -1710,14 +1928,14 @@ def main():
     refs_all = load_refs(QUESTS)
     allow = load_allow()
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
-             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0,
+             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0, 'trace-journal-own': 0, 'trace-journal-transcript': 0,
              'end-defs': 0, 'end-ok': 0, 'mv-novar': 0, 'mv-noref': 0, 'mv-quests': 0, 'mv-checked': 0,
              'mv-elsewhere': 0, 'mv-wants-open': 0, 'mv-gap': 0, 'mv-shared': 0}
     endstates = load_endstates()
     multivars = load_multivars()
     spawned = npc_spawn_names() if multivars else set()
     own_numbers, translated = [], []
-    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL', 'MULTIVAR-GAP')}
+    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL', 'MULTIVAR-GAP', 'JOURNAL-BLOCK')}
     suppressed, compared, unchecked, coords_linked = 0, 0, [], 0
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     rep = open(a.out, 'w', encoding='utf-8', newline='\n')
@@ -1766,6 +1984,8 @@ def main():
             own_numbers.append(f'{d}{own[:6]}'.replace(' ', ''))
         else:
             check_meaning(q, byv, emit, stats)
+        if not own and not journal_hooked(d):
+            check_journal_blocks(d, byv, emit, stats)
         del q
     if a.trace:
         own_dirs = {o.split('[')[0] for o in own_numbers}
@@ -1786,7 +2006,8 @@ def main():
     if a.trace:
         print(f'  TRACE: {stats["trace-lines"]} QH-TRACE lines ({stats["trace-unmatched"]} unmatched quest/value), '
               f'{stats["trace-checked"]} checked ({stats["trace-own"]} on own numbers skipped, {stats["trace-far"]} TRACE-COORD > {FAR} tiles skipped), {counts["TRACE-MEANING"]} TRACE-MEANING, '
-              f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only)')
+              f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only; {stats["trace-journal-own"]} on own numbers, '
+              f'{stats["trace-journal-transcript"]} on OSRS journal transcripts skipped)')
     if endstates:
         print(f'  END-STATE: {stats["end-defs"]} QuestDefs vs {os.path.relpath(ENDSTATES_TSV)}, {stats["end-ok"]} complete '
               f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
@@ -1807,7 +2028,7 @@ def main():
         print('  UNCHECKED: ' + ' '.join(unchecked))
     trace = counts['TRACE-MEANING'] + counts['TRACE-COORD']
     print(f'QH-SEMANTIC quests={compared} coord={counts["COORD-MISMATCH"]} meaning={counts["MEANING-MISMATCH"]} '
-          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]} multivar={counts["MULTIVAR"]}')
+          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]} multivar={counts["MULTIVAR"]} jblock={counts["JOURNAL-BLOCK"]}')
     return 1 if a.strict and any(counts[c] for c in GATING) else 0
 
 
