@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Lady Vulcana Lovakengj</col> in the <col=800000>Lovakengj Assembly</col> building to the west of the southern bank. (<col=800000>Xeric's Talisman</col>, Xeric's Inferno)</col>
-step	2	-	Quick guide step 2
+step	2	2	Quick guide step 2
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<col=000080>Go to the <col=800000>Wintertodt</col> camp (<col=800000>Games necklace</col> teleport).</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
 line	
 line	<col=000080>Talk to the dwarf <col=800000>Undor</col> inside the camp.</col>
-step	4	-	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to the dwarf Undor inside the camp.</str>
 line	
 line	<col=000080>Go to <col=800000>The Forsaken Tower</col> to the east of <col=800000>Mount Karuulm</col>, west of <col=800000>Lovakengj</col> (north-east of fairy ring CIR, <col=800000>Battlefront Teleport</col> or <col=800000>Skills necklace</col> to Farming Guild).</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -38,7 +38,7 @@ line
 line	<str>Go to The Forsaken Tower to the east of Mount Karuulm, west of Lovakengj (north-east of fairy ring CIR, Battlefront Teleport or Skills necklace to Farming Guild).</str>
 line	
 line	<col=000080>Inspect the Display Case.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Inspect the Display Case.</str>
 line	
 line	<col=000080>Go down the ladder behind the Display Case and open the north-eastern door.</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go down the ladder behind the Display Case and open the north-eastern door.</str>
 line	
 line	<col=000080>Search the north-north-east crate for a <col=800000>generator crank</col>.</col>
-step	8	-	Quick guide step 8
+step	8	3	Quick guide step 8
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -80,7 +80,7 @@ line
 line	<str>Search the north-north-east crate for a generator crank.</str>
 line	
 line	<col=000080>Inspect the steam generator in the south.</col>
-step	9	-	Quick guide step 9
+step	9	3	Quick guide step 9
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -98,7 +98,7 @@ line
 line	<str>Inspect the steam generator in the south.</str>
 line	
 line	<col=000080>Inspect the Power Grid.</col>
-step	10	-	Quick guide step 10
+step	10	3	Quick guide step 10
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -118,7 +118,7 @@ line
 line	<str>Inspect the Power Grid.</str>
 line	
 line	<col=000080>Go up the ladder and then into the northern room. Search the cupboards for a <col=800000>tinderbox</col>, <col=800000>5-gallon jug</col>, and <col=800000>8-gallon jug</col>.</col>
-step	11	-	Quick guide step 11
+step	11	3	Quick guide step 11
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -140,7 +140,7 @@ line
 line	<str>Go up the ladder and then into the northern room. Search the cupboards for a tinderbox, 5-gallon jug, and 8-gallon jug.</str>
 line	
 line	<col=000080>If doing the diary task, smelt the <col=800000>adamantite bar</col> now.</col>
-step	12	-	Quick guide step 12
+step	12	3	Quick guide step 12
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -164,7 +164,7 @@ line
 line	<str>If doing the diary task, smelt the adamantite bar now.</str>
 line	
 line	<col=000080>Go upstairs.</col>
-step	13	-	Quick guide step 13
+step	13	3	Quick guide step 13
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -190,7 +190,7 @@ line
 line	<str>Go upstairs.</str>
 line	
 line	<col=000080>Open the door, then take the notes from the eastern cupboard.</col>
-step	14	-	Quick guide step 14
+step	14	3	Quick guide step 14
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -218,7 +218,7 @@ line
 line	<str>Open the door, then take the notes from the eastern cupboard.</str>
 line	
 line	<col=000080>Take the cleansing fluid from the northern table. The position will be random for everyone. Look at the notes to see the riddle: the fluids are listed in order of 1-2-3-4-5 (e.g. if cleansing fluid is the second potion mentioned in the fourth sentence, it is number 5).</col>
-step	15	-	Quick guide step 15
+step	15	3	Quick guide step 15
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -248,7 +248,7 @@ line
 line	<str>Take the cleansing fluid from the northern table. The position will be random for everyone. Look at the notes to see the riddle: the fluids are listed in order of 1-2-3-4-5 (e.g. if cleansing fluid is the second potion mentioned in the fourth sentence, it is number 5).</str>
 line	
 line	<col=000080>Use the cleansing fluid on the refinery to the south, then activate it</col>
-step	16	-	Quick guide step 16
+step	16	3	Quick guide step 16
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -280,7 +280,7 @@ line
 line	<str>Use the cleansing fluid on the refinery to the south, then activate it</str>
 line	
 line	<col=000080>Go up the ladder.</col>
-step	17	-	Quick guide step 17
+step	17	3	Quick guide step 17
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -314,7 +314,7 @@ line
 line	<str>Go up the ladder.</str>
 line	
 line	<col=000080>There are four discs. In the following order, remove a disc from a pylon and place it on another pylon:</col>
-step	18	-	Quick guide step 18
+step	18	8	Quick guide step 18
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -350,7 +350,7 @@ line
 line	<str>There are four discs. In the following order, remove a disc from a pylon and place it on another pylon:</str>
 line	
 line	<col=000080>Go downstairs and get Dinh's hammer from the display case.</col>
-step	19	-	Quick guide step 19
+step	19	9	Quick guide step 19
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -388,7 +388,7 @@ line
 line	<str>Go downstairs and get Dinh's hammer from the display case.</str>
 line	
 line	<col=000080>Return to <col=800000>Wintertodt Camp</col>.</col>
-step	20	-	Quick guide step 20
+step	20	9	Quick guide step 20
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
@@ -428,7 +428,7 @@ line
 line	<str>Return to Wintertodt Camp.</str>
 line	
 line	<col=000080>Use the hammer on <col=800000>Undor</col>.</col>
-step	21	-	Quick guide step 21
+step	21	10	Quick guide step 21
 line	<str>Talk to Lady Vulcana Lovakengj in the Lovakengj Assembly building to the west of the southern bank. (Xeric's Talisman, Xeric's Inferno)</str>
 line	
 line	<str>Go to the Wintertodt camp (Games necklace teleport).</str>
