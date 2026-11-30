@@ -11,6 +11,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -183,7 +184,10 @@ constructor(
         onLocOpLabel(locTypes, BioLocs.jerico_cupboard_open, "Search") { searchJericoCupboard() }
         onHeldOpLabel(objTypes, BioObjs.birdfeed, "Throw") { throwFeed() }
         // The Quick guide's way: bird feed used on the watchtower fence.
-        for (tower in BioLocs.watchtower) onOpLocU(tower, BioObjs.birdfeed) { throwFeed() }
+        // The fence can't be walked up to (spiked); OSRS throws it from the corner tile in range.
+        for (tower in BioLocs.watchtower) {
+            onApLocU(tower, BioObjs.birdfeed) { if (isWithinApRange(it.loc, WATCHTOWER_RANGE)) throwFeed() }
+        }
         onHeldOpLabel(objTypes, BioObjs.pigeons, "Open") { releasePigeons() }
         onOpLocU(BioLocs.cauldron, BioObjs.rotten_apple) { poisonStew() }
         onLocOpLabel(locTypes, BioLocs.nurse_cupboard, "Open") { searchNurseCupboard() }
