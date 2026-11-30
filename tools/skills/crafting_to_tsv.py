@@ -50,7 +50,22 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+# Wiki names whose item ids the bucket lookup misses (versioned pages): straight to the cache sym.
+OBJ_ALIAS = {
+    "Myre snelm": "snelm_round_swamp", "Pointed myre snelm": "snelm_point_swamp",
+    "Blood'n'tar snelm": "snelm_round_red+black", "Pointed blood'n'tar snelm": "snelm_point_red+black",
+    "Ochre snelm": "snelm_round_yellow", "Pointed ochre snelm": "snelm_point_yellow",
+    "Bruise blue snelm": "snelm_round_blue", "Pointed bruise blue snelm": "snelm_point_blue",
+    "Blamish myre shell (round)": "shellround_swamp", "Blamish myre shell (pointed)": "shellpoint_swamp",
+    "Blamish red shell (round)": "shellround_red+black", "Blamish red shell (pointed)": "shellpoint_red+black",
+    "Blamish ochre shell (round)": "shellround_yellow", "Blamish ochre shell (pointed)": "shellpoint_yellow",
+    "Blamish blue shell (round)": "shellround_blue", "Blamish blue shell (pointed)": "shellpoint_blue",
+}
+
+
 def obj_name(item):
+    if item in OBJ_ALIAS and OBJ_ALIAS[item] in obj_sym.values():
+        return OBJ_ALIAS[item]
     ids = [i for i in item_ids.get(item, []) if i in obj_sym]
     if not ids:
         return None
@@ -181,6 +196,9 @@ for r in recipes:
         emit("needle", "Needle", product, count, lvl, xp, ticks or 3, ANIM["needle"], "-", leather)
     elif tools.strip() == "Chisel" and product in GEM_ANIM and len(mats) == 1 and mats[0][0].startswith("Uncut"):
         emit("chisel", "Chisel", product, count, lvl, xp, ticks or 2, GEM_ANIM[product], "-", mats)
+    elif tools.strip() == "Chisel" and product.endswith("snelm") and len(mats) == 1 and mats[0][0].startswith("Blamish"):
+        # Snelms: a chisel on a Mort Myre snail's shell (Wiki "Snelm").
+        emit("chisel", "Chisel", product, count, lvl, xp, ticks or 2, "human_opalcutting", "-", mats)
     elif tools.strip() == "Glassblowing pipe" and product in PIPE_PRODUCTS:
         emit("pipe", "Glassblowing pipe", product, count, lvl, xp, ticks or 3, ANIM["pipe"], "-", mats)
     elif not tools.strip() and "Battlestaff" in mat_names and len(mats) == 2 and mat_names & BATTLESTAFF_ORBS:

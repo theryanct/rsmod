@@ -2,6 +2,15 @@
 recipe	chisel	chisel	opal	1	1	15.0	2	human_opalcutting	-	uncut_opal	1
 recipe	chisel	chisel	jade	1	13	20.0	2	human_jadecutting	-	uncut_jade	1
 recipe	chisel	chisel	red_topaz	1	16	25.0	2	human_redtopazcutting	-	uncut_red_topaz	1
+recipe	chisel	chisel	snelm_point_blue	1	15	32.5	2	human_opalcutting	-	shellpoint_blue	1
+recipe	chisel	chisel	snelm_point_red+black	1	15	32.5	2	human_opalcutting	-	shellpoint_red+black	1
+recipe	chisel	chisel	snelm_point_swamp	1	15	32.5	2	human_opalcutting	-	shellpoint_swamp	1
+recipe	chisel	chisel	snelm_point_yellow	1	15	32.5	2	human_opalcutting	-	shellpoint_yellow	1
+recipe	chisel	chisel	snelm_round_blue	1	15	32.5	2	human_opalcutting	-	shellround_blue	1
+recipe	chisel	chisel	snelm_round_orange	1	15	32.5	2	human_opalcutting	-	shellround_orange	1
+recipe	chisel	chisel	snelm_round_red+black	1	15	32.5	2	human_opalcutting	-	shellround_red+black	1
+recipe	chisel	chisel	snelm_round_swamp	1	15	32.5	2	human_opalcutting	-	shellround_swamp	1
+recipe	chisel	chisel	snelm_round_yellow	1	15	32.5	2	human_opalcutting	-	shellround_yellow	1
 recipe	chisel	chisel	sapphire	1	20	50.0	2	human_sapphirecutting	-	uncut_sapphire	1
 recipe	chisel	chisel	emerald	1	27	67.5	2	human_emeraldcutting	-	uncut_emerald	1
 recipe	chisel	chisel	ruby	1	34	85.0	2	human_rubycutting	-	uncut_ruby	1
