@@ -169,6 +169,9 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     fun play(extra: List<KClass<out PluginScript>>, child: com.google.inject.AbstractModule?) {
+        // A queued npc event nothing handles fails the playthrough (live only logs it): the
+        // kill-after-relog class (no NpcHitScript loaded, hits silently dropped).
+        org.rsmod.api.game.process.npc.UnhandledNpcQueues.strict = true
         val scripts = (playthrough.scripts + INV_U_BRIDGES + extra).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, child, *scripts) { deps ->
             PlaythroughMode.strictScopeBuilt = true
@@ -178,6 +181,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
             try {
                 PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
             } finally {
+                org.rsmod.api.game.process.npc.UnhandledNpcQueues.strict = false
                 characterDatabase.close()
             }
         }

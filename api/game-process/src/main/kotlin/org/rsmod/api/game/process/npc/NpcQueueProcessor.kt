@@ -82,7 +82,14 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
  * (GameTestState) so it fails the test instead of dropping the entry silently.
  */
 public object UnhandledNpcQueues {
-    @Volatile public var strict: Boolean = false
+    /**
+     * Per thread: playthroughs (which load the full script set) turn it on; unit tests that load
+     * only the scripts under test (no NpcRetaliateScript...) leave it off, so parallel tests don't leak.
+     */
+    private val strictFlag = ThreadLocal.withInitial { false }
+    public var strict: Boolean
+        get() = strictFlag.get()
+        set(value) = strictFlag.set(value)
     private val logged = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
 
     public fun report(npc: Npc, queueId: Int) {

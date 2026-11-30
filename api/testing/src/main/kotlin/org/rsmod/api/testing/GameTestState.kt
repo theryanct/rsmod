@@ -27,11 +27,6 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.server.app.GameServer
 
 public class GameTestState {
-    init {
-        // A queued npc event nothing handles fails the test (live only logs it).
-        org.rsmod.api.game.process.npc.UnhandledNpcQueues.strict = true
-    }
-
     public val collision: CollisionFlagMap by lazy { injected.collision }
     public val routeFactory: RouteFactory by lazy { injected.routeFactory }
     public val rayCastFactory: RayCastFactory by lazy { injected.rayCastFactory }
