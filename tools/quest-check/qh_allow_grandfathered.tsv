@@ -1,0 +1,15 @@
+# qh_semantic_allow.tsv rows from before the evidence rule (2026-11-30). Shrink-only: backfill a QH/Wiki/cache note or drop the row, then remove its line here.
+# quest dir	check	key
+biohazard	MEANING-MISMATCH	10->12
+icthlarinslittlehelper	MEANING-MISMATCH	1->2
+eaglespeak	TRACE-MEANING	25->30:NpcOp:eaglepeak_nickolaus_campsite
+gardenoftranquillity	TRACE-MEANING	10->20:NpcOp:wom_multi
+gardenoftranquillity	TRACE-MEANING	10->18:NpcOp:wom_multi
+horrorfromthedeep	TRACE-MEANING	1->2:NpcOp:horror_girlfriend_prequest
+porcine	TRACE-MEANING	20->25:NpcOp:slayer_master_9
+porcine	TRACE-MEANING	35->40:NpcOp:slayer_master_9
+magearena	TRACE-MEANING	2->3:NpcKilled:kologre
+magearena	TRACE-MEANING	3->4:NpcKilled:kolspider
+magearena	TRACE-MEANING	4->5:NpcKilled:kolethereal
+magearena	TRACE-MEANING	5->6:NpcKilled:koldemon
+icthlarinslittlehelper	TRACE-MEANING	1->2:NpcOp:ics_little_multi_wanderer
