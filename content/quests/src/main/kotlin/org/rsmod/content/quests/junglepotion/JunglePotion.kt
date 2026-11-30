@@ -91,8 +91,8 @@ constructor(
      */
     private fun journalStep(player: Player): Int? {
         val state = player.questState(JUNGLE_POTION)
-        if (state !in STARTED..LAST_HERB_STATE || state % 2 == 0) return null
-        val index = state / 2
+        if (state !in STARTED..LAST_HERB_STATE + 1) return null
+        val index = (state - 1) / 2
         val herb = HERBS[index]
         val first = 3 * index + 2
         val here = player.coords
@@ -114,7 +114,7 @@ constructor(
 
     /** The herb Trufitus currently wants (0..4), or -1. */
     private val ProtectedAccess.wanted: Int
-        get() = if (state in STARTED..LAST_HERB_STATE && state % 2 == 1) state / 2 else -1
+        get() = if (state in STARTED..LAST_HERB_STATE + 1) (state - 1) / 2 else -1
 
     private suspend fun ProtectedAccess.talkTrufitus(npc: Npc) {
         if (state == 0) {
@@ -169,7 +169,7 @@ constructor(
                 if (index == HERBS.lastIndex) {
                     completeQuest(JUNGLE_POTION) // Rewards come from the reward hook.
                 } else {
-                    setState(state + 2)
+                    setState(2 * index + 3) // the next herb (QH's odd 'get' value)
                 }
             }
         }
@@ -187,6 +187,8 @@ constructor(
         }
         runQuestSection(null, dialogue, herb.search)
         invAdd(inv, herb.grimy())
+        // QH sync: Quest Helper's even values are 'clean and return the herb' (it's been found).
+        if (state % 2 == 1) setState(state + 1)
         locRepo.change(loc, herb.empty(), REGROW_TICKS)
     }
 
