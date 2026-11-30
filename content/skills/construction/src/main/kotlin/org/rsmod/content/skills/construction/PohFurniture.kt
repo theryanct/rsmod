@@ -1,17 +1,37 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.curePoison
+import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.tools.hasTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -22,13 +42,35 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   (Wiki "Larder space", "Shelf space", "Tool space"). Kitchen shelves give the tier's tea cup.
  * - Portal room portals: "Enter" teleports to the portal's city (the magic module's landing
  *   tiles). Directing portals at the teleport focus lives in [Construction] (it saves state).
+ * - Superior garden pools (P2a utilities, Wiki "Restoration pool" .. "Ornate rejuvenation pool"):
+ *   "Drink" restores, by tier: special attack; + run energy; + prayer; + reduced stats except
+ *   Hitpoints; + Hitpoints and cures poison and venom. Boosted stats are left as they are.
+ * - Achievement gallery spellbook altars (Wiki "Ancient altar", "Lunar altar", "Dark altar",
+ *   "Occult altar"): "Venerate" on the ancient / lunar / dark altar swaps between that spellbook and
+ *   the standard one; the occult altar's Venerate offers the other three, and its ops 2-4 (named
+ *   after a book) switch straight to it. Not quest-gated: Desert Treasure and Lunar Diplomacy
+ *   aren't in the game here.
+ * - Superior garden obelisk (Wiki "Obelisk (Construction)"): Activate teleports instantly to a
+ *   random Wilderness obelisk; Set destination picks one and Teleport to destination goes there.
+ *   The Wiki keeps choosing for the hard Wilderness Diary, which isn't in the game here, so it's
+ *   open. Each asks first (the Wiki's warning before a Wilderness teleport).
+ * - Portal nexus (Wiki "Portal nexus"): Configuration adds a teleport for 1,000 times its spell's
+ *   runes (no xp, the spell's Magic level, no refund on removal) or removes one; Teleport / Teleport
+ *   Menu go to an added one. Marble holds 4, gilded 8, crystalline 41. The teleports are every
+ *   cache teleport spell with a fixed destination (the Wiki's list is 41 of them).
  * - Chapel lamps: "Light" with a tinderbox (incense burners also take a clean marrentill each);
  *   they stay lit. Bone offering on POH altars is Prayer's AltarOffering (gilded-altar rate on
  *   every altar, Ryan's local tweak), so lit burners are cosmetic here.
  */
 class PohFurniture
 @Inject
-constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepository) :
+constructor(
+    private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
+    private val locRepo: LocRepository,
+    private val statTypes: StatTypeList,
+    private val spells: MagicSpellRegistry,
+) :
     PluginScript() {
     override fun ScriptContext.startup() {
         for ((loc, items) in PohFurnitureData.larders) bindOp1(loc) { search("larder", items) }
@@ -36,6 +78,35 @@ constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepositor
         for ((loc, items) in PohFurnitureData.toolStores) bindOp1(loc) { search("tool store", items) }
         for ((loc, dest) in PohFurnitureData.portals) bindOp1(loc) { enterPortal(dest) }
         for ((unlit, lit) in PohFurnitureData.lamps) bindOp1(unlit) { light(it, unlit, lit) }
+        for ((altar, book) in PohAltarLocs.single) {
+            if (!isLocOpBound(altar, 1)) onOpLoc1(altar) { venerate(book) }
+        }
+        for (variant in PohAltarLocs.occult) {
+            val ops = locTypes[variant].op
+            if (!isLocOpBound(variant, 1)) onOpLoc1(variant) { venerateOccult() }
+            for (op in 2..4) {
+                val book = BOOKS[ops.getOrNull(op - 1)?.lowercase()] ?: continue
+                if (isLocOpBound(variant, op)) continue
+                when (op) {
+                    2 -> onOpLoc2(variant) { switchBook(book) }
+                    3 -> onOpLoc3(variant) { switchBook(book) }
+                    else -> onOpLoc4(variant) { switchBook(book) }
+                }
+            }
+        }
+        for ((tier, nexus) in PohNexusLocs.nexuses.withIndex()) {
+            val slots = NEXUS_SLOTS[tier]
+            if (!isLocOpBound(nexus, 1)) onOpLoc1(nexus) { nexusTeleport() }
+            if (!isLocOpBound(nexus, 2)) onOpLoc2(nexus) { nexusTeleport() }
+            if (!isLocOpBound(nexus, 3)) onOpLoc3(nexus) { nexusConfigure(slots) }
+        }
+        val obelisk = PohObeliskLocs.obelisk
+        if (!isLocOpBound(obelisk, 1)) onOpLoc1(obelisk) { obeliskTeleport(OBELISKS.indices.random()) }
+        if (!isLocOpBound(obelisk, 2)) onOpLoc2(obelisk) { obeliskToDestination() }
+        if (!isLocOpBound(obelisk, 3)) onOpLoc3(obelisk) { obeliskSetDestination() }
+        for ((tier, pool) in PohPoolLocs.pools.withIndex()) {
+            if (!isLocOpBound(pool, 1)) onOpLoc1(pool) { drinkPool(tier + 1) }
+        }
     }
 
     private fun ScriptContext.bindOp1(name: String, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
@@ -54,6 +125,169 @@ constructor(private val objTypes: ObjTypeList, private val locRepo: LocRepositor
         val picked = menu("Take what from the $what?", hotkeys = true, choices = labels + "Nothing")
         val type: ObjType = types.getOrNull(picked) ?: return
         invAdd(inv, type)
+    }
+
+    /** Ancient / lunar / dark altar: that book, or back to the standard one if already on it. */
+    private fun ProtectedAccess.venerate(book: Spellbook) {
+        val current = Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard
+        switchBook(if (current == book) Spellbook.Standard else book)
+    }
+
+    private suspend fun ProtectedAccess.venerateOccult() {
+        val current = Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard
+        val others = Spellbook.entries.filter { it != current }
+        val book =
+            choice3(
+                BOOK_NAMES.getValue(others[0]), others[0],
+                BOOK_NAMES.getValue(others[1]), others[1],
+                BOOK_NAMES.getValue(others[2]), others[2],
+                title = "Select a spellbook", // Authored title (not Wiki).
+            )
+        switchBook(book)
+    }
+
+    private fun ProtectedAccess.switchBook(book: Spellbook) {
+        if ((Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard) == book) return
+        VarPlayerIntMapSetter.set(player, varbits.spellbook, book.varValue)
+        mes("You feel a change in your magical knowledge: ${BOOK_NAMES.getValue(book).lowercase()} spellbook.") // Authored.
+    }
+
+    /** A teleport the nexus can hold: a cache teleport spell with a fixed destination. */
+    private class NexusTeleport(val spell: MagicSpell, val dest: CoordGrid)
+
+    /**
+     * Every teleport spell (all four books) whose cache obj has a real spell_telecoord, in obj id
+     * order (the saved bit order: keep it stable). Not the house teleport (no coord).
+     */
+    private val nexusTeleports: List<NexusTeleport> by lazy {
+        objTypes.values
+            .sortedBy { it.id }
+            .mapNotNull { type ->
+                val dest = type.paramOrNull(params.spell_telecoord) ?: return@mapNotNull null
+                if (dest.x == 0 && dest.z == 0) return@mapNotNull null
+                val spell = spells.getObjSpell(type) ?: return@mapNotNull null
+                NexusTeleport(spell, dest)
+            }
+            .take(NEXUS_BITS)
+    }
+
+    private fun ProtectedAccess.nexusBit(i: Int): Boolean {
+        val varp = PohNexusVarps.destinations[i / BITS_PER_VARP]
+        return (vars[varp] ushr (i % BITS_PER_VARP)) and 1 == 1
+    }
+
+    private fun ProtectedAccess.nexusAdded(): List<NexusTeleport> =
+        nexusTeleports.filterIndexed { i, _ -> nexusBit(i) }
+
+    private fun ProtectedAccess.setNexusBit(teleport: NexusTeleport, on: Boolean) {
+        val i = nexusTeleports.indexOf(teleport)
+        val varp = PohNexusVarps.destinations[i / BITS_PER_VARP]
+        val bit = 1 shl (i % BITS_PER_VARP)
+        val bits = vars[varp]
+        VarPlayerIntMapSetter.set(player, varp, if (on) bits or bit else bits and bit.inv())
+    }
+
+    private suspend fun ProtectedAccess.nexusTeleport() {
+        val added = nexusAdded()
+        if (added.isEmpty()) {
+            mes("The portal nexus has no teleports yet. Add some with Configuration.") // Authored.
+            return
+        }
+        val picked = menu("Teleport where?", hotkeys = true, choices = added.map { it.spell.nexusName() } + "Cancel")
+        val teleport = added.getOrNull(picked) ?: return
+        telejump(teleport.dest)
+    }
+
+    private suspend fun ProtectedAccess.nexusConfigure(slots: Int) {
+        val add = choice3("Add a teleport", 1, "Remove a teleport", 2, "Cancel", 0, title = "Portal nexus") // Authored.
+        when (add) {
+            1 -> nexusAdd(slots)
+            2 -> {
+                val added = nexusAdded()
+                if (added.isEmpty()) return
+                val picked = menu("Remove which teleport?", hotkeys = true, choices = added.map { it.spell.nexusName() } + "Cancel")
+                val teleport = added.getOrNull(picked) ?: return
+                setNexusBit(teleport, on = false)
+                mes("You remove ${teleport.spell.nexusName()} from the portal nexus.") // Authored.
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.nexusAdd(slots: Int) {
+        val added = nexusAdded()
+        if (added.size >= slots) {
+            mes("Your portal nexus can't hold any more teleports.") // Authored.
+            return
+        }
+        val free = nexusTeleports.filter { it !in added }
+        if (free.isEmpty()) return
+        val picked = menu("Add which teleport?", hotkeys = true, choices = free.map { it.spell.nexusName() } + "Cancel")
+        val teleport = free.getOrNull(picked) ?: return
+        val spell = teleport.spell
+        if (player.magicLvl < spell.levelReq) {
+            mes("You need a Magic level of ${spell.levelReq} to add that teleport.") // Authored.
+            return
+        }
+        // Wiki: 1,000 times the spell's runes; no staves, combination runes or rune pouch.
+        val cost = spell.objReqs.map { it.obj to it.count * NEXUS_CASTS }
+        if (cost.any { (rune, n) -> invTotal(inv, rune) < n }) {
+            mes("You need " + cost.joinToString(", ") { (rune, n) -> "%,d x ${objTypes[rune].name.lowercase()}".format(n) } + ".")
+            return
+        }
+        for ((rune, n) in cost) invDel(inv, rune, count = n, strict = false)
+        setNexusBit(teleport, on = true)
+        mes("You add ${spell.nexusName()} to the portal nexus.") // Authored.
+    }
+
+    private fun MagicSpell.nexusName(): String = name.removeSuffix(" Teleport").removeSuffix(" teleport")
+
+    private suspend fun ProtectedAccess.obeliskTeleport(index: Int) {
+        val sure =
+            choice2(
+                "Yes, teleport me into the Wilderness.", true,
+                "No.", false,
+                title = "Teleport into the Wilderness?", // Authored (the Wiki shows a warning box).
+            )
+        if (!sure) return
+        telejump(OBELISKS[index].second)
+        mes("Ancient magic teleports you somewhere in the Wilderness!")
+    }
+
+    private suspend fun ProtectedAccess.obeliskToDestination() {
+        val chosen = vars[PohObeliskVarps.destination]
+        if (chosen !in 1..OBELISKS.size) {
+            mes("You haven't set a destination for the obelisk.") // Authored.
+            return
+        }
+        obeliskTeleport(chosen - 1)
+    }
+
+    private suspend fun ProtectedAccess.obeliskSetDestination() {
+        val picked = menu("Set the obelisk's destination", hotkeys = true, choices = OBELISKS.map { it.first } + "Cancel")
+        if (picked !in OBELISKS.indices) return
+        VarPlayerIntMapSetter.set(player, PohObeliskVarps.destination, picked + 1)
+        mes("The obelisk will now take you to ${OBELISKS[picked].first}.") // Authored.
+    }
+
+    /** [tier] 1..5: restoration, revitalisation, rejuvenation, fancy, ornate. */
+    private fun ProtectedAccess.drinkPool(tier: Int) {
+        VarPlayerIntMapSetter.set(player, varps.sa_energy, SPECIAL_MAX)
+        if (tier >= 2) player.runEnergy = constants.run_max_energy
+        if (tier >= 3) restoreReduced(stats.prayer)
+        if (tier >= 4) {
+            for (stat in statTypes.types.values) if (stat.id != stats.hitpoints.id) restoreReduced(stat)
+        }
+        if (tier >= 5) {
+            restoreReduced(stats.hitpoints)
+            player.curePoison()
+            player.cureVenom()
+        }
+        mes("You drink from the pool and feel refreshed.") // Authored (not Wiki).
+    }
+
+    /** Raises [stat] back to its base level if drained; boosts are kept. */
+    private fun ProtectedAccess.restoreReduced(stat: StatType) {
+        if (stat(stat) < statBase(stat)) statRestore(stat)
     }
 
     private fun ProtectedAccess.enterPortal(dest: String) {
@@ -199,6 +433,86 @@ internal object PohFurnitureLocs : LocReferences() {
             .associateWith { find(it) }
 }
 
+internal object PohNexusLocs : LocReferences() {
+    /** Marble, gilded, crystalline. */
+    val nexuses = listOf(find("poh_nexus_portal_1"), find("poh_nexus_portal_2"), find("poh_nexus_portal_3"))
+}
+
+internal object PohNexusVarps : VarpReferences() {
+    /** One bit per nexus teleport (PohFurniture.nexusTeleports order), 31 per varp. */
+    val destinations = listOf(find("poh_nexus_destinations"), find("poh_nexus_destinations_2"))
+}
+
+private const val BITS_PER_VARP = 31
+private const val NEXUS_BITS = 62
+
+/** Teleports each nexus tier holds (Wiki: 4, 8, 41). */
+private val NEXUS_SLOTS = listOf(4, 8, 41)
+
+/** Wiki: adding a teleport costs 1,000 times its runes. */
+private const val NEXUS_CASTS = 1000
+
+internal object PohObeliskLocs : LocReferences() {
+    val obelisk = find("poh_wilderness_obelisk")
+}
+
+internal object PohObeliskVarps : VarpReferences() {
+    val destination = find("poh_obelisk_destination")
+}
+
+/** The six Wilderness obelisks' centre tiles (Wiki "Wilderness Obelisk"), by level. */
+private val OBELISKS =
+    listOf(
+        "Level 13 Wilderness" to CoordGrid(3156, 3620, 0),
+        "Level 19 Wilderness" to CoordGrid(3227, 3667, 0),
+        "Level 27 Wilderness" to CoordGrid(3035, 3732, 0),
+        "Level 35 Wilderness" to CoordGrid(3106, 3794, 0),
+        "Level 44 Wilderness" to CoordGrid(2980, 3866, 0),
+        "Level 50 Wilderness" to CoordGrid(3307, 3916, 0),
+    )
+
+/** Achievement gallery spellbook altars. */
+internal object PohAltarLocs : LocReferences() {
+    val single =
+        listOf(
+            find("poh_altar_ancient") to Spellbook.Ancients,
+            find("poh_altar_lunar") to Spellbook.Lunars,
+            find("poh_altar_dark") to Spellbook.Arceuus,
+        )
+
+    /** The occult altar's multiloc variants (one per current spellbook; ops 2-4 = the others). */
+    val occult =
+        listOf(
+            find("poh_altar_occult_standard"),
+            find("poh_altar_occult_ancient"),
+            find("poh_altar_occult_lunar"),
+            find("poh_altar_occult_arceuus"),
+        )
+}
+
+private val BOOK_NAMES =
+    mapOf(
+        Spellbook.Standard to "Standard",
+        Spellbook.Ancients to "Ancient",
+        Spellbook.Lunars to "Lunar",
+        Spellbook.Arceuus to "Arceuus",
+    )
+
+/** The occult altar's op labels -> book. */
+private val BOOKS = BOOK_NAMES.entries.associate { (book, name) -> name.lowercase() to book }
+
+/** Superior garden pools, tier order (cache builddata: restoration .. "regeneration" = ornate). */
+internal object PohPoolLocs : LocReferences() {
+    val pools =
+        listOf(
+            find("poh_pool_restoration"),
+            find("poh_pool_revitalisation"),
+            find("poh_pool_rejuvenation"),
+            find("poh_pool_recovery"),
+            find("poh_pool_regeneration"),
+        )
+}
+
 internal object PohFurnitureObjs : ObjReferences() {
     val tinderbox = find("tinderbox")
     val marrentill = find("marentill")
@@ -211,3 +525,5 @@ internal object PohFurnitureObjs : ObjReferences() {
             .distinct()
             .associateWith { find(it) }
 }
+
+private const val SPECIAL_MAX = 1000

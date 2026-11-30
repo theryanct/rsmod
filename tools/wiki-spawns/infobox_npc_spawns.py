@@ -81,6 +81,8 @@ OVERRIDES = {
     "High Priest (Sophanem)": ("ics_little_hipriest_town", None),
     "Priest (Sophanem)": ("ics_little_priest", None),
     "Wanderer": ("ics_little_multi_wanderer", None),
+    # Wiki tile is on a fish barrel (blocks the tile); Quest Helper talkToBarnaby 2683,3275.
+    "Captain Barnaby": (None, "0_41_51_59_11"),
 }
 
 

@@ -33,6 +33,11 @@ testing.suites {
                     ?.filter(String::isNotEmpty)
                     ?.forEach { filter.excludeTestsMatching(it) }
                 filter.isFailOnNoMatchingTests = false
+                // CI logs show each failure's message + stack (was only "X > name FAILED").
+                testLogging {
+                    events(org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED)
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
             }
         }
     }

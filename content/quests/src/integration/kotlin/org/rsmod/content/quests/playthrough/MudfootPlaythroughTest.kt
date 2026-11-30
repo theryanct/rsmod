@@ -1,5 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.content.quests.framework.blocks.FollowersScript
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -23,7 +25,7 @@ class MudfootPlaythroughTest {
     @Test
     fun GameTestState.`mudfoots big adventure playthrough`() =
         runPlaythrough(
-            playthrough(MUDFOOT, MudfootsBigAdventure::class) {
+            playthrough(MUDFOOT, MudfootsBigAdventure::class, TempSpawnsScript::class, FollowersScript::class) {
                 toAllBeaten()
                 // Quick guide 7: back to Harlan with Mudfoot.
                 talk("captain_harlan", options = listOf(DEALT_WITH))
@@ -37,7 +39,7 @@ class MudfootPlaythroughTest {
     @Test
     fun GameTestState.`mudfoots big adventure close the bounty then talk again`() =
         runPlaythrough(
-            playthrough(MUDFOOT, MudfootsBigAdventure::class) {
+            playthrough(MUDFOOT, MudfootsBigAdventure::class, TempSpawnsScript::class, FollowersScript::class) {
                 toAllBeaten()
                 talk("captain_harlan", options = listOf(DEALT_WITH), closeAt = CloseAt.Box)
                 expectNotCarrying("mba_lamp")
@@ -56,7 +58,7 @@ class MudfootPlaythroughTest {
             at = HARLAN,
             options = listOf("Do you need help with anything?", "Yes."),
         )
-        expectState(MudfootsBigAdventure.STARTED)
+        expectState(MudfootsBigAdventure.SENT) // Quest Helper 4: Harlan sends you to Mudfoot
         // Quick guide 2: Mudfoot, in the ruined building south of the cow field.
         talk("mba_mudfoot_ruined_building", at = MUDFOOT_HOUSE)
         expectState(MudfootsBigAdventure.FOLLOWING)

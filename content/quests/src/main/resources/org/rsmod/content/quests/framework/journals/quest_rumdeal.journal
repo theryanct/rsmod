@@ -12,19 +12,19 @@ req	Level 40 Farming
 req	Level 47 Prayer
 req	Level 42 Slayer
 req	Level 50 Fishing
-step	1	-	Quick guide step 1
+step	1	3	Quick guide step 1
 line	<col=000080>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</col>
-step	2	-	Quick guide step 2
+step	2	3	Quick guide step 2
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<col=000080>Talk to <col=800000>Pirate Pete</col> on the dock north-east of the Ectofuntus, decline the money.</col>
-step	3	-	Quick guide step 3
+step	3	3	Quick guide step 3
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
 line	
 line	<col=000080>Finish talking to <col=800000>Captain Braindeath</col>. Make sure you have at least one inventory space available to get the Blindweed seed (don't cancel the dialogue after the cutscene).</col>
-step	4	-	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -32,7 +32,7 @@ line
 line	<str>Finish talking to Captain Braindeath. Make sure you have at least one inventory space available to get the Blindweed seed (don't cancel the dialogue after the cutscene).</str>
 line	
 line	<col=000080>If you still do not have a rake and a seed dibber, go down the ladder in the north-west corner. Head south-east past the spiders, and search the <col=800000>cupboard</col> there for the tools. Go back upstairs.</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -42,7 +42,7 @@ line
 line	<str>If you still do not have a rake and a seed dibber, go down the ladder in the north-west corner. Head south-east past the spiders, and search the cupboard there for the tools. Go back upstairs.</str>
 line	
 line	<col=000080>Leave the building to the south, down the stairs.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -54,7 +54,7 @@ line
 line	<str>Leave the building to the south, down the stairs.</str>
 line	
 line	<col=000080>Go south past the zombies and plant the blindweed in the south-eastern-most patch.</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -68,7 +68,7 @@ line
 line	<str>Go south past the zombies and plant the blindweed in the south-eastern-most patch.</str>
 line	
 line	<col=000080>Wait about 5 minutes (or a few seconds) for it to grow. (Warning: Nearby Zombie swabs can attack low and mid-levelled players. You can simply log out while waiting.) You'll receive an in-game message when it finishes growing. Pick the plant.</col>
-step	8	-	Quick guide step 8
+step	8	5	Quick guide step 8
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -84,7 +84,7 @@ line
 line	<str>Wait about 5 minutes (or a few seconds) for it to grow. (Warning: Nearby Zombie swabs can attack low and mid-levelled players. You can simply log out while waiting.) You'll receive an in-game message when it finishes growing. Pick the plant.</str>
 line	
 line	<col=000080>Talk to Captain Braindeath.</col>
-step	9	-	Quick guide step 9
+step	9	5	Quick guide step 9
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -102,7 +102,7 @@ line
 line	<str>Talk to Captain Braindeath.</str>
 line	
 line	<col=000080>Climb-up the ladder in the south-east corner of the big room.</col>
-step	10	-	Quick guide step 10
+step	10	6	Quick guide step 10
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -122,7 +122,7 @@ line
 line	<str>Climb-up the ladder in the south-east corner of the big room.</str>
 line	
 line	<col=000080>Put the blindweed in the hopper (next to the pressure barrel) in the north-west corner of the room.</col>
-step	11	-	Quick guide step 11
+step	11	7	Quick guide step 11
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -144,7 +144,7 @@ line
 line	<str>Put the blindweed in the hopper (next to the pressure barrel) in the north-west corner of the room.</str>
 line	
 line	<col=000080>Talk to Captain Braindeath. You will automatically get a bucket in your inventory if you don't have one.</col>
-step	12	-	Quick guide step 12
+step	12	7	Quick guide step 12
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -168,7 +168,7 @@ line
 line	<str>Talk to Captain Braindeath. You will automatically get a bucket in your inventory if you don't have one.</str>
 line	
 line	<col=000080>Leave the building using the stairs to the south, head west to the bridge, and open the gate north of <col=800000>50% Luke</col>.</col>
-step	13	-	Quick guide step 13
+step	13	8	Quick guide step 13
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -194,7 +194,7 @@ line
 line	<str>Leave the building using the stairs to the south, head west to the bridge, and open the gate north of 50% Luke.</str>
 line	
 line	<col=000080>Head north to the water source on the map, and fill the bucket with stagnant water.</col>
-step	14	-	Quick guide step 14
+step	14	8	Quick guide step 14
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -222,7 +222,7 @@ line
 line	<str>Head north to the water source on the map, and fill the bucket with stagnant water.</str>
 line	
 line	<col=000080>Return to the brewery and add the stagnant water to the hopper. (Ectophial and talking to Pirate Pete is faster than walking back.)</col>
-step	15	-	Quick guide step 15
+step	15	10	Quick guide step 15
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -252,7 +252,7 @@ line
 line	<str>Return to the brewery and add the stagnant water to the hopper. (Ectophial and talking to Pirate Pete is faster than walking back.)</str>
 line	
 line	<col=000080>Talk to Captain Braindeath.</col>
-step	16	-	Quick guide step 16
+step	16	10	Quick guide step 16
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -284,7 +284,7 @@ line
 line	<str>Talk to Captain Braindeath.</str>
 line	
 line	<col=000080>Fish 5 sluglings. Fishing spots can be found east, south-east, and west of the farming patch. (Note: do not untangle the Fishbowl and net, if you do then use one on the other to retangle.)</col>
-step	17	-	Quick guide step 17
+step	17	10	Quick guide step 17
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -318,7 +318,7 @@ line
 line	<str>Fish 5 sluglings. Fishing spots can be found east, south-east, and west of the farming patch. (Note: do not untangle the Fishbowl and net, if you do then use one on the other to retangle.)</str>
 line	
 line	<col=000080>Put the sluglings in the pressure barrel by the hopper.</col>
-step	18	-	Quick guide step 18
+step	18	10	Quick guide step 18
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -354,7 +354,7 @@ line
 line	<str>Put the sluglings in the pressure barrel by the hopper.</str>
 line	
 line	<col=000080>Pull the lever.</col>
-step	19	-	Quick guide step 19
+step	19	10	Quick guide step 19
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -392,7 +392,7 @@ line
 line	<str>Pull the lever.</str>
 line	
 line	<col=000080>Talk to Captain Braindeath.</col>
-step	20	-	Quick guide step 20
+step	20	13	Quick guide step 20
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -432,7 +432,7 @@ line
 line	<str>Talk to Captain Braindeath.</str>
 line	
 line	<col=000080>Talk to Davey in the room to the west, with all the bunk beds. (Note: He will only bless the wrench if you have 47 or more Prayer points)</col>
-step	21	-	Quick guide step 21
+step	21	13	Quick guide step 21
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -474,7 +474,7 @@ line
 line	<str>Talk to Davey in the room to the west, with all the bunk beds. (Note: He will only bless the wrench if you have 47 or more Prayer points)</str>
 line	
 line	<col=000080>Use the holy wrench on the shaking brewing control.</col>
-step	22	-	Quick guide step 22
+step	22	13	Quick guide step 22
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -518,7 +518,7 @@ line
 line	<str>Use the holy wrench on the shaking brewing control.</str>
 line	
 line	<col=000080>Kill the level 150 <col=800000>Evil spirit</col>. (Can be safespotted)</col>
-step	23	-	Quick guide step 23
+step	23	13	Quick guide step 23
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -564,7 +564,7 @@ line
 line	<str>Kill the level 150 Evil spirit. (Can be safespotted)</str>
 line	
 line	<col=000080>Talk to Captain Braindeath. (Complete the dialogue or the fever spider corpse won't drop)</col>
-step	24	-	Quick guide step 24
+step	24	13	Quick guide step 24
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -612,7 +612,7 @@ line
 line	<str>Talk to Captain Braindeath. (Complete the dialogue or the fever spider corpse won't drop)</str>
 line	
 line	<col=000080>Climb down the nearby ladder.</col>
-step	25	-	Quick guide step 25
+step	25	15	Quick guide step 25
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -662,7 +662,7 @@ line
 line	<str>Climb down the nearby ladder.</str>
 line	
 line	<col=000080>Kill a fever spider (can be safespotted by standing north-west of the ladder)</col>
-step	26	-	Quick guide step 26
+step	26	15	Quick guide step 26
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -714,7 +714,7 @@ line
 line	<str>Kill a fever spider (can be safespotted by standing north-west of the ladder)</str>
 line	
 line	<col=000080>Put its body in the hopper on the top floor.</col>
-step	27	-	Quick guide step 27
+step	27	16	Quick guide step 27
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -768,7 +768,7 @@ line
 line	<str>Put its body in the hopper on the top floor.</str>
 line	
 line	<col=000080>Talk to Captain Braindeath.</col>
-step	28	-	Quick guide step 28
+step	28	17	Quick guide step 28
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -824,7 +824,7 @@ line
 line	<str>Talk to Captain Braindeath.</str>
 line	
 line	<col=000080>Collect some 'Unsanitary Swill' from the output tap (south end of the brewing machine) using the bucket used for the stagnant water. (if you dropped the first one, he will give you a second one here)</col>
-step	29	-	Quick guide step 29
+step	29	17	Quick guide step 29
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>
@@ -882,7 +882,7 @@ line
 line	<str>Collect some 'Unsanitary Swill' from the output tap (south end of the brewing machine) using the bucket used for the stagnant water. (if you dropped the first one, he will give you a second one here)</str>
 line	
 line	<col=000080>Give it to <col=800000>Captain Donnie</col> outside, amongst the protesters.</col>
-step	30	-	Quick guide step 30
+step	30	17	Quick guide step 30
 line	<str>Take a rake and a seed dibber from the leprechaun if you haven't got one already.</str>
 line	
 line	<str>Talk to Pirate Pete on the dock north-east of the Ectofuntus, decline the money.</str>

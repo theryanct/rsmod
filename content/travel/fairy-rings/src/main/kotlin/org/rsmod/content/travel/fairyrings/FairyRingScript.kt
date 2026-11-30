@@ -76,6 +76,12 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
             if (!isLocOpBound(ring, 3)) onOpLoc3(ring) { lastDestination() }
             if (!isLocOpBound(ring, 4)) onOpLoc4(ring) { configure() }
         }
+        // POH spirit tree & fairy ring (Construction P2a): op 1 is the tree (farming's SpiritTrees);
+        // Ring-Zanaris, Ring-configure, Ring-last-destination are ops 2-4.
+        val both = FairyRingLocs.poh_spirit_ring
+        if (!isLocOpBound(both, 2)) onOpLoc2(both) { travelTo(ZANARIS_STATE) }
+        if (!isLocOpBound(both, 3)) onOpLoc3(both) { configure() }
+        if (!isLocOpBound(both, 4)) onOpLoc4(both) { lastDestination() }
         val hub = FairyRingLocs.home_hub
         if (!isLocOpBound(hub, 2)) onOpLoc2(hub) { configure() }
         if (!isLocOpBound(hub, 3)) onOpLoc3(hub) { lastDestination() }
@@ -186,6 +192,7 @@ internal object FairyRingLocs : LocReferences() {
     /** The Zanaris hub ring (no op1). */
     val home_hub = find("fairyring_homehub")
     val poh_ring = find("poh_fairy_ring")
+    val poh_spirit_ring = find("poh_spirit_ring")
 }
 
 internal object FairyRingDbTables : DbTableReferences() {

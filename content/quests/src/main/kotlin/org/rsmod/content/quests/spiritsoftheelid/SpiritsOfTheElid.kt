@@ -178,6 +178,8 @@ constructor(
             SimpleQuestHooks(options = mapOf("River spirits, what are they?" to { ballad = true }))
         runQuestSection(npc, dialogue, "Talking to Ghaslor the Elder", hooks)
         if (ballad && !carries(ElidObjs.ballad)) invAddOrDrop(objRepo, ElidObjs.ballad)
+        // QH 10 -> 20: Ghaslor's ballad.
+        if (ballad && stage >= STARTED) advance(BALLAD)
     }
 
     private suspend fun ProtectedAccess.talkShiratti(npc: Npc) {
@@ -221,6 +223,7 @@ constructor(
         // Authored line (not Wiki).
         mes("You tie the rope to the root and climb down into the cave.")
         telejump(CAVE_INSIDE)
+        if (stage >= STARTED) advance(IN_CAVE) // QH 20 -> 25
     }
 
     private suspend fun ProtectedAccess.openRobeDoor(door: BoundLocInfo) {
@@ -239,6 +242,7 @@ constructor(
         }
         runQuestSection(null, dialogue, "Opening the door with the robes equipped")
         passThroughWall(door)
+        if (stage >= STARTED) advance(ROBE_DOOR) // QH 25 -> 27
     }
 
     private suspend fun ProtectedAccess.openGolemDoor(door: BoundLocInfo, golem: VarBitType) {
@@ -300,6 +304,7 @@ constructor(
             return
         }
         passThroughWall(door)
+        if (open && stage >= STARTED) advance(LAKE) // QH 27 -> 30
     }
 
     private suspend fun ProtectedAccess.talkSpirits(npc: Npc) {
@@ -377,7 +382,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.cutShoes() {
-        if (stage < DEAL) {
+        // QH 40: the sole is cut before the Genie's deal.
+        if (stage < CREVICE) {
             mes("You'd better not ruin the mayor's shoes.") // Authored (not Wiki).
             return
         }
@@ -403,9 +409,15 @@ constructor(
     }
 
     companion object {
+        // Real OSRS values (Quest Helper SpiritsOfTheElid; the fountain multiloc's exact set). Ryan
+        // unstarted: no migration.
         const val STARTED = 10
-        const val SPIRITS = 40
-        const val CREVICE = 45
+        const val BALLAD = 20
+        const val IN_CAVE = 25
+        const val ROBE_DOOR = 27
+        const val LAKE = 30
+        const val SPIRITS = 35
+        const val CREVICE = 40
         const val DEAL = 50
         const val STATUETTE = 55
         const val COMPLETE = 60
