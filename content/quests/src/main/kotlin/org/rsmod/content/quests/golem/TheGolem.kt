@@ -77,7 +77,7 @@ constructor(
                 register(npcTypes, golem, THE_GOLEM, wants = { true }) { talkGolem(it) }
             }
             register(npcTypes, GolemNpcs.elissa, THE_GOLEM, wants = { state in 2 until 10 }) { talkElissa(it) }
-            register(npcTypes, GolemNpcs.curator, THE_GOLEM, wants = { state == NOTES && !retrieved() }) {
+            register(npcTypes, GolemNpcs.curator, THE_GOLEM, wants = { notesRead() && state < PLACED && !retrieved() }) {
                 talkCurator(it)
             }
         }
@@ -184,22 +184,28 @@ constructor(
 
     private suspend fun ProtectedAccess.talkElissa(npc: Npc) {
         when {
-            state == REPAIRED ->
+            state == REPAIRED && side() < SIDE_ELISSA ->
                 runQuestSection(
                     npc,
                     dialogue,
                     "Talking to Elissa in the Digsite",
                     SimpleQuestHooks(
-                        options = mapOf("I found a letter in the desert with your name on." to { setState(ELISSA) }),
+                        options =
+                            mapOf(
+                                "I found a letter in the desert with your name on." to {
+                                    if (side() < SIDE_ELISSA) setVarbit(GolemVarbits.side, SIDE_ELISSA)
+                                }
+                            ),
                     ),
                 )
-            state == ELISSA -> runQuestSection(npc, dialogue, "Talking to Elissa again after learning where the notes are")
+            state == REPAIRED && side() == SIDE_ELISSA ->
+                runQuestSection(npc, dialogue, "Talking to Elissa again after learning where the notes are")
             else -> runQuestSection(npc, dialogue, "Talking to Elissa after reading Varmen's notes")
         }
     }
 
     private fun ProtectedAccess.searchBookcase() {
-        if (state < ELISSA || carries(GolemObjs.notes)) {
+        if (state < REPAIRED || (state == REPAIRED && side() < SIDE_ELISSA) || carries(GolemObjs.notes)) {
             mes("You search the bookcase but find nothing of interest.")
             return
         }
@@ -213,11 +219,18 @@ constructor(
     private fun ProtectedAccess.readNotes() {
         // Authored summary (not Wiki): the notes' full text isn't in the transcript.
         mes("Varmen writes of a clay statuette taken from Uzer to the Varrock Museum.")
-        if (state == ELISSA) setState(NOTES)
+        if (state == REPAIRED && side() == SIDE_ELISSA) setVarbit(GolemVarbits.side, SIDE_NOTES)
     }
+
+    private fun ProtectedAccess.side(): Int = varbit(GolemVarbits.side)
+
+    /** Varmen's notes read (QH 2 + golem_b >= 3) or later, up to the portal. */
+    private fun ProtectedAccess.notesRead(): Boolean =
+        (state == REPAIRED && side() >= SIDE_NOTES) || state in STATUETTE..PLACED
 
     private suspend fun ProtectedAccess.talkCurator(npc: Npc) {
         runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
+        if (state == REPAIRED && side() == SIDE_NOTES) setVarbit(GolemVarbits.side, SIDE_CURATOR)
     }
 
     /** Pickpocketing the curator during the quest gives the display cabinet key. */
@@ -225,7 +238,9 @@ constructor(
         override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
             op == InteractionOp.Op3 &&
                 (npc.id == GolemNpcs.curator.id || npc.visType.id == GolemNpcs.curator.id) &&
-                player.questState(THE_GOLEM) == NOTES &&
+                player.questState(THE_GOLEM).let {
+                    (it == REPAIRED && player.vars[GolemVarbits.side] >= SIDE_NOTES) || it == STATUETTE
+                } &&
                 player.inv.none { it?.id == GolemObjs.case_key.id }
 
         override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
@@ -234,13 +249,16 @@ constructor(
                 return
             }
             invAdd(inv, GolemObjs.case_key, 1)
+            // QH 2 -> 3: the statuette hunt starts with the cabinet key.
+            if (state == REPAIRED) setState(STATUETTE)
             runQuestSection(npc, dialogue, "Pickpocketing Curator Haig")
             statAdvance(stats.thieving, PICKPOCKET_XP * xpMods.get(player, stats.thieving))
         }
     }
 
     private suspend fun ProtectedAccess.openCase() {
-        if (state != NOTES || retrieved()) {
+        val asked = state == REPAIRED && side() >= SIDE_CURATOR
+        if ((state != STATUETTE && !asked) || retrieved()) {
             mes("There's nothing in this case you need.")
             return
         }
@@ -251,6 +269,7 @@ constructor(
         invDel(inv, GolemObjs.case_key, 1)
         invAdd(inv, GolemObjs.statuette, 1)
         setVarbit(GolemVarbits.retrieved_statuette, 1)
+        if (state == REPAIRED) setState(STATUETTE)
         runQuestSection(null, dialogue, "Opening the display case")
     }
 
@@ -264,6 +283,7 @@ constructor(
         invDel(inv, GolemObjs.statuette, 1)
         setVarbit(GolemVarbits.statues[index], FACING_RIGHT)
         mes("You place the statuette in the alcove.")
+        if (state == STATUETTE) setState(PLACED) // QH 3 -> 4: turn the statuettes
     }
 
     private suspend fun ProtectedAccess.turnStatue(index: Int) {
@@ -279,7 +299,7 @@ constructor(
         }
         val next = if (index == EMPTY_ALCOVE) (if (current == FACING_LEFT_D) FACING_RIGHT_D else FACING_LEFT_D) else 1 - current
         setVarbit(GolemVarbits.statues[index], next)
-        if (allLeft() && state == NOTES && retrieved()) {
+        if (allLeft() && state == PLACED) {
             setState(PORTAL_OPEN)
             runQuestSection(null, dialogue, "Unlocking the door with statuettes")
         }
@@ -386,8 +406,13 @@ constructor(
     companion object {
         private const val STARTED = 1
         private const val REPAIRED = 2
-        private const val ELISSA = 3
-        private const val NOTES = 4
+        // Real OSRS values (Quest Helper TheGolem 0..7, 10); Elissa/notes/Curator are golem_b side
+        // progress at 2 (QH questSideState 2/3/4). Ryan unstarted: no migration.
+        private const val STATUETTE = 3
+        private const val PLACED = 4
+        private const val SIDE_ELISSA = 2
+        private const val SIDE_NOTES = 3
+        private const val SIDE_CURATOR = 4
         private const val PORTAL_OPEN = 5
         private const val THRONE_SEEN = 6
         private const val NEEDS_PROGRAM = 7
@@ -479,6 +504,8 @@ internal object GolemObjs : ObjReferences() {
 
 internal object GolemVarbits : VarBitReferences() {
     val quest = find("golem_a")
+    /** Quest Helper's questSideState: 2 Elissa, 3 notes read, 4 Curator asked. */
+    val side = find("golem_b")
     val clay = find("golem_clay")
     val retrieved_statuette = find("golem_retrieved_statuette")
     val head_open = find("golem_head_open")

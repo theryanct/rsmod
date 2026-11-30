@@ -30,7 +30,7 @@ class GolemPlaythroughTest {
                 // Interruption: log out and back in with the statuette in the alcove: the quest
                 // state, the alcove and the held items survive.
                 relog()
-                expectState(NOTES)
+                expectState(PLACED)
                 expectVarbit("golem_statuettestatusd", STATUE_D_RIGHT)
                 expectCarrying("golem_golemkey")
                 expectCarrying("golem_mushroom")
@@ -100,11 +100,13 @@ class GolemPlaythroughTest {
             at = ELISSA,
             options = listOf("I found a letter in the desert with your name on."),
         )
-        expectState(ELISSA_TOLD)
+        expectState(REPAIRED)
+        expectVarbit("golem_b", 2) // QH questSideState: Elissa
         locOp("golem_bookcase", "Search", near = EXAM_CENTRE, radius = 24)
         expectCarrying("golem_notes")
         heldOp("golem_notes", "Read")
-        expectState(NOTES)
+        expectState(REPAIRED)
+        expectVarbit("golem_b", 3) // notes read
         talk(
             "curator",
             at = CURATOR,
@@ -114,7 +116,8 @@ class GolemPlaythroughTest {
                     "I want to open a portal to the lair of an elder-demon.",
                 ),
         )
-        expectState(NOTES)
+        expectState(REPAIRED)
+        expectVarbit("golem_b", 4) // Curator asked
         // Pickpocketing the curator is a Thieving roll: hand over the display cabinet key.
         give("golem_statuettekey")
         useOnLoc(
@@ -127,6 +130,7 @@ class GolemPlaythroughTest {
         expectCarrying("golem_statuette")
         expectNotCarrying("golem_statuettekey")
         expectVarbit("golem_retrieved_statuette", 1)
+        expectState(STATUETTE)
         // Quick guide "The portal": back under Uzer, the statuette into the empty alcove.
         locOp("golem_insidestairs_top", "Climb-down", near = GOLEM, radius = 24)
         useOnLoc("golem_statuette", "golem_statuetted", near = ALCOVES, radius = 24)
@@ -139,7 +143,7 @@ class GolemPlaythroughTest {
         for (statue in listOf("a", "b", "c")) {
             locOp("golem_statuette$statue", "Turn", near = ALCOVES, radius = 24)
             expectVarbit("golem_statuettestatus$statue", STATUE_LEFT)
-            expectState(NOTES)
+            expectState(PLACED)
         }
         locOp("golem_statuetted", "Turn", near = ALCOVES, radius = 24)
         expectVarbit("golem_statuettestatusd", STATUE_LEFT)
@@ -174,8 +178,9 @@ class GolemPlaythroughTest {
     private companion object {
         const val STARTED = 1
         const val REPAIRED = 2
-        const val ELISSA_TOLD = 3
-        const val NOTES = 4
+        // Real OSRS values (Quest Helper TheGolem); 2 also covers Elissa/notes/Curator (golem_b).
+        const val STATUETTE = 3
+        const val PLACED = 4
         const val PORTAL_OPEN = 5
         const val THRONE_SEEN = 6
         const val NEEDS_PROGRAM = 7
