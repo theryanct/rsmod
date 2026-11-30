@@ -1,11 +1,14 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.BELOW_ICE_MOUNTAIN
@@ -17,6 +20,8 @@ import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -146,6 +151,178 @@ class F2pPart2PlaythroughTest {
                 elvargToOziach()
             }
         )
+
+    /**
+     * Dragon Slayer I map pieces before the Guildmaster's briefing (Ryan's live save: state 2, no
+     * briefing topics, the magic door's items already used). OSRS Wiki: the Oracle has no map
+     * option until the Guildmaster is asked about Thalzar's piece, and Wormbrain can't be fought
+     * until he's asked about Lozar's. Every source points at the Guildmaster instead of saying
+     * "empty"; after the briefing the same chests give their pieces and the re-killed Wormbrain
+     * drops his.
+     */
+    @Test
+    fun GameTestState.`dragon slayer map pieces before the briefing`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) {
+                forceState(DragonSlayer.TASK)
+                for (item in listOf("silk", "wizards_mind_bomb", "bowl_unfired", "lobster_pot")) {
+                    setVarbit("dragonslayer_used_$item", 1)
+                }
+                // The Oracle: only her standard answer (no map option yet).
+                talk("oracle", at = ORACLE)
+                expectHeard("Can you impart your wise knowledge to me, O Oracle?")
+                expectNotHeard("The map's behind a door below")
+                // Thalzar's chest behind the opened door: a hint, not "empty", and no piece.
+                locOp("dragon_slayer_qip_magic_door", "Open", near = MAGIC_DOOR, radius = 2)
+                locOp(
+                    "oraclechestshut",
+                    "Open",
+                    near = ORACLE_CHEST,
+                    radius = 2,
+                    expectDialogue = true,
+                )
+                expectHeard(DragonSlayer.HINT_GUILDMASTER)
+                expectNotCarrying("mappart2")
+                // Melzar's chest: the same hint.
+                give("melzarkey")
+                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 2)
+                give("greenkey")
+                locOp("greendoor", "Open", near = GREEN_DOOR, radius = 2)
+                locOp("funchestshut", "Open", near = MAZE_CHEST, radius = 2, expectDialogue = true)
+                expectHeard(DragonSlayer.HINT_GUILDMASTER)
+                expectNotCarrying("mappart1")
+                // Wormbrain: no deal on offer, and killing him drops nothing but says why.
+                give("coins", 10000)
+                talk(
+                    "wormbrain",
+                    at = WORMBRAIN,
+                    options =
+                        listOf(
+                            "I believe you've got a piece of map that I need.",
+                            "I'm not going to do anything for you. Forget it.",
+                        ),
+                )
+                expectNotHeard("Me not stoopid, it worth at least 10,000 coins!")
+                expectCarrying("coins", 10000)
+                killSpawned("wormbrain", near = WORMBRAIN, mes = DragonSlayer.HINT_GUILDMASTER)
+                expectNotCarrying("mappart3")
+                // The briefing, then the same chests and a re-killed Wormbrain give the pieces.
+                talk("guildmaster", at = GUILDMASTER, options = GUILDMASTER_BRIEFING)
+                expectState(DragonSlayer.EXPLAINED)
+                locOp("dragon_slayer_qip_magic_door", "Open", near = MAGIC_DOOR, radius = 2)
+                locOp(
+                    "oraclechestshut",
+                    "Open",
+                    near = ORACLE_CHEST,
+                    radius = 2,
+                    expectDialogue = true,
+                )
+                expectCarrying("mappart2")
+                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 2)
+                give("greenkey")
+                locOp("greendoor", "Open", near = GREEN_DOOR, radius = 2)
+                locOp("funchestshut", "Open", near = MAZE_CHEST, radius = 2, expectDialogue = true)
+                expectCarrying("mappart1")
+                talk(
+                    "wormbrain",
+                    at = WORMBRAIN,
+                    options = listOf("Sorry, thought this was a zoo."),
+                )
+                killSpawned(
+                    "wormbrain",
+                    near = WORMBRAIN,
+                    mes = "Wormbrain drops a map piece on the floor.",
+                )
+            }
+        )
+
+    /**
+     * Melzar's Maze colour doors step the player to the FAR side and only then eat the key (Ryan:
+     * the red door took his key and left him on his own side). The engine reaches a straight
+     * door from the door tile, the tile across it and the two tiles along it; the along-wall
+     * tiles used to tie and land the player on the door tile. Red door 2926,3253: west edge.
+     * Green door 2936,9655: north edge.
+     */
+    @Test
+    fun GameTestState.`melzar maze colour doors step to the far side`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) {
+                forceState(DragonSlayer.EXPLAINED)
+                val east = CoordGrid(2926, 3253, 0)
+                val west = CoordGrid(2925, 3253, 0)
+                // Along the wall (the old tie), from the door tile, and back from inside.
+                val cases = listOf(CoordGrid(2926, 3252, 0) to west, east to west, west to east)
+                for ((from, to) in cases) {
+                    give("redkey")
+                    locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = from)
+                    expectNear(to, radius = 0)
+                    expectNotCarrying("redkey")
+                    idle(3)
+                    expectNear(to, radius = 0)
+                }
+                // No key: locked, nobody moves.
+                locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = east)
+                expectNear(east, radius = 0)
+                give("greenkey")
+                locOp(
+                    "greendoor",
+                    "Open",
+                    near = GREEN_DOOR,
+                    radius = 0,
+                    from = CoordGrid(2937, 9655, 0),
+                )
+                expectNear(CoordGrid(2936, 9656, 0), radius = 0)
+                expectNotCarrying("greenkey")
+            }
+        )
+
+    /**
+     * The Guildmaster's "hands you a key" box gives the maze key as it shows: closing the chat
+     * right there (his map-piece submenu has no exit option) still leaves the key in the pack.
+     */
+    @Test
+    fun GameTestState.`dragon slayer maze key survives closing the chat`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) {
+                forceState(DragonSlayer.TASK)
+                talk(
+                    "guildmaster",
+                    at = GUILDMASTER,
+                    options =
+                        listOf(
+                            "I talked to Oziach...",
+                            "Where can I find a map to Crandor?",
+                            "Where is Melzar's map piece?",
+                        ),
+                    closeAt = CloseAt.Box,
+                )
+                expectCarrying("melzarkey")
+                expectState(DragonSlayer.EXPLAINED)
+            }
+        )
+
+    /**
+     * Wormbrain is a map spawn (`npcs.toml`), added as permanent like every map npc
+     * (GameMapDecoder: duration Int.MAX_VALUE), so a kill despawns him and he comes back after his
+     * respawn rate: a player who killed him at a gated state can kill him again.
+     */
+    @Test
+    fun GameTestState.`wormbrain respawns after a kill`() =
+        runGameTest(NpcHitScript::class, NpcDeathScript::class) {
+            assertTrue(WorldNpcSpawns.byNpc["wormbrain"].orEmpty().isNotEmpty(), "wormbrain spawn")
+            val type = npcTypes.values.first { it.internalName == "wormbrain" }
+            assertTrue(type.respawnRate in 1..1000, "respawn rate ${type.respawnRate}")
+            val npc = Npc(type, player.coords.translateX(2))
+            npcRepo.add(npc, Int.MAX_VALUE)
+            assertTrue(npc.respawns)
+            npc.heroPoints(player, 100)
+            npc.queueHit(player, 1, HitType.Typeless, 100)
+            var ticks = 0
+            while (npc.isValidTarget() && ticks++ < 30) advance()
+            assertFalse(npc.isValidTarget(), "wormbrain died")
+            advance(ticks = type.respawnRate + 20)
+            assertTrue(npc.isValidTarget(), "wormbrain respawned")
+        }
 
     /** Below Ice Mountain: Willow's crew (Checkal, Marley, Burntof), the break-in, the guardian. */
     @Test
@@ -322,6 +499,7 @@ class F2pPart2PlaythroughTest {
         /* Loc tiles (cache map). */
         val MELZAR_DOOR = CoordGrid(2941, 3248, 0)
         val GREEN_DOOR = CoordGrid(2936, 9655, 0)
+        val RED_DOOR = CoordGrid(2926, 3253, 0)
         val MAZE_CHEST = CoordGrid(2935, 9657, 0)
         val MAGIC_DOOR = CoordGrid(3050, 9839, 0)
         val ORACLE_CHEST = CoordGrid(3057, 9841, 0)
