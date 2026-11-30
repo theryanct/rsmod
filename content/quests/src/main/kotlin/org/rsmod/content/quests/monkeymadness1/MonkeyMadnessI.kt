@@ -27,6 +27,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -1229,6 +1230,13 @@ constructor(
                     ),
                 scrollObj = { MmObjs.sigil },
                 listRow = "quest_monkeymadness1",
+                completionVars =
+                    listOf(
+                        // Travel to Ape Atoll (Daero, Waydar, Lumdo) is set mid-quest.
+                        CompletionVar({ MmVarBits.daero }, DAERO_TRAVEL),
+                        CompletionVar({ MmVarBits.waydar }, WAYDAR_TRAVEL),
+                        CompletionVar({ MmVarBits.lumdo }, LUMDO_TRAVEL),
+                    ),
             )
     }
 }

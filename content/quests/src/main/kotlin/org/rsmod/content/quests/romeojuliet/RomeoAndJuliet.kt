@@ -10,6 +10,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -333,6 +334,7 @@ constructor(
         const val COMPLETE = 100
 
         private const val JULIET_HIDDEN = 1
+        private const val JULIET_BACK = 2
 
         private const val ROMEO_AFTER_LAWRENCE = "Talking to Romeo after Father Lawrence"
         private const val JULIET_AFTER_LAWRENCE = "Talking to Juliet after Father Lawrence"
@@ -367,6 +369,12 @@ constructor(
                 questPoints = 5,
                 rewards = emptyList(),
                 scrollObj = { RjObjs.potion },
+                completionVars =
+                    listOf(
+                        // Juliet is back in her room after the quest (juliet_multi_visible's child 2;
+                        // 1 hides her from the potion to the crypt).
+                        CompletionVar({ RjVarBits.juliet_visible }, JULIET_BACK),
+                    ),
             )
     }
 }

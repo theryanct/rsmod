@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -528,6 +529,11 @@ constructor(
                 questPoints = 1,
                 rewards = listOf("2,000 coins", "1,200 Mining XP", "Flex emote"),
                 scrollObj = { BimObjs.sandwich },
+                completionVars =
+                    listOf(
+                        // The Flex emote (unlocked mid-quest, training with Atlas).
+                        CompletionVar({ BimVarBits.emote_flex }, 1),
+                    ),
             )
     }
 }

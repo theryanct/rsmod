@@ -12,6 +12,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -387,6 +388,11 @@ constructor(
                 rewards = listOf("Two antique lamps (500 XP each)", "Kharedst's memoirs"),
                 scrollObj = { CokObjs.orb },
                 listRow = "quest_clientofkourend",
+                completionVars =
+                    listOf(
+                        // Veos at Port Piscarilius.
+                        CompletionVar({ CokVarBits.pisc_vis }, PISC_SHOWN),
+                    ),
             )
     }
 }
