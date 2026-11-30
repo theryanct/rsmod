@@ -188,7 +188,7 @@ class PetFollowersTest {
             assertTrue(plain?.parent == CHAT_RIGHT) { "Without catspeak the player should speak first: ${plain?.parent}" }
             player.ifClose(eventBus)
             advance(ticks = 1)
-            player.worn[AMULET_SLOT] = InvObj(CATSPEAK_AMULET, 1)
+            player.worn[AMULET_SLOT] = InvObj(cacheTypes.objs.getValue(CATSPEAK_AMULET))
             player.opNpc3(follower)
             advance(ticks = 3)
             val catspeak = player.ui.getModalOrNull(components.chatbox_chatmodal)
