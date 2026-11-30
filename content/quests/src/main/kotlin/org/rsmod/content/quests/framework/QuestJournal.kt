@@ -216,7 +216,7 @@ public object QuestJournalText {
             else -> {
                 val custom = JournalStages.snapshotFor(quest, this)
                 val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
-                step?.lines ?: summary(quest)
+                (step?.lines ?: summary(quest)) + JournalStages.extraFor(quest, this)
             }
         }
     }
@@ -281,6 +281,7 @@ public object QuestJournalText {
 public object JournalStages {
     private val hooks = HashMap<String, (Player) -> Int?>()
     private val doneHooks = HashMap<String, (Player) -> Int?>()
+    private val extraHooks = HashMap<String, (Player) -> List<String>>()
 
     /**
      * The latest registration wins: a quest script's `startup()` runs again on every test scope
@@ -298,7 +299,19 @@ public object JournalStages {
         doneHooks[quest.listRow] = snapshot
     }
 
+    /**
+     * Live lines added under the in-progress snapshot (not the not-started or completed pages),
+     * e.g. Rag and Bone Man's wish list: every bone with its creature and place, struck once
+     * handed in, as the OSRS journal lists them.
+     */
+    public fun registerExtra(quest: QuestDef, lines: (Player) -> List<String>) {
+        extraHooks[quest.listRow] = lines
+    }
+
     internal fun snapshotFor(quest: QuestDef, player: Player): Int? = hooks[quest.listRow]?.invoke(player)
+
+    internal fun extraFor(quest: QuestDef, player: Player): List<String> =
+        extraHooks[quest.listRow]?.invoke(player) ?: emptyList()
 
     internal fun doneFor(quest: QuestDef, player: Player): Int? = doneHooks[quest.listRow]?.invoke(player)
 }

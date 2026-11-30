@@ -15,6 +15,7 @@ import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -62,6 +63,8 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, RbNpcs.odd_old_man, RAG_AND_BONE_MAN_II, wants = { wants() }) { talkOldMan(it) }
         }
+        JournalStages.register(RAG_AND_BONE_MAN_II) { journalStep(it) }
+        JournalStages.registerExtra(RAG_AND_BONE_MAN_II) { wishList(it) }
         onEvent<NpcKilledEvent> { npcKilled(this) }
         for (bone in Rb2Objs.bones) {
             onOpHeldU(bone.raw, RbObjs.pot_vinegar) { potBone(bone) }
@@ -76,6 +79,33 @@ constructor(
         get() = player.questState(RAG_AND_BONE_MAN_II)
 
     private fun Player.handed(): Int = vars[Rb2Varps.progress]
+
+    /**
+     * The journal step at state 1 (every step is pinned there; the quest has no other in-progress
+     * state): 2 Fortunato's vinegar, 3 the pots, 4 the bones into the pots, 5 the fire, 6 the Old
+     * Man. The earliest step a carried, still-wanted bone needs; while hunting with none, how far
+     * the vinegar has got. The wish list below says which bones are left.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(RAG_AND_BONE_MAN_II) != STARTED) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val left = Rb2Objs.bones.filter { player.handed() and (1 shl it.index) == 0 }
+        val vinegar =
+            when {
+                has(RbObjs.pot_vinegar) -> 4
+                has(RbObjs.vinegar) -> 3
+                else -> 2
+            }
+        return when {
+            left.any { has(it.raw) } -> vinegar
+            left.any { has(it.potted) } -> 5
+            left.isEmpty() || left.any { has(it.polished) } -> 6
+            else -> vinegar
+        }
+    }
+
+    private fun wishList(player: Player): List<String> =
+        boneChecklist(Rb2Objs.bones.map { it.wish to (player.handed() and (1 shl it.index) != 0) })
 
     private fun ProtectedAccess.isHanded(bone: Rb2Bone): Boolean = (player.handed() and (1 shl bone.index)) != 0
 
@@ -194,7 +224,43 @@ internal class Rb2Bone(
     val raw: ObjType,
     val potted: ObjType,
     val polished: ObjType,
-)
+) {
+    /** The journal's wish-list line (OSRS Wiki, Rag and Bone Man II bone table). */
+    val wish: WishBone
+        get() = RB2_WISH_LIST[index]
+}
+
+/** The wish list by [Rb2Bone.index]: item, creature, where (the Wiki's preferred places, shortened). */
+private val RB2_WISH_LIST =
+    listOf(
+        WishBone("Wolf bone", "Wolf (level 64)", "Feldip Hills or Rellekka"),
+        WishBone("Bat wing", "Bat", "the limestone quarry by the Odd Old Man"),
+        WishBone("Rat bone", "Rat", "Varrock Sewers or Lumbridge Castle"),
+        WishBone("Baby dragon bone", "Baby blue dragon", "Taverley Dungeon"),
+        WishBone("Ogre ribs", "Ogre", "Feldip Hills"),
+        WishBone("Jogre bone", "Jogre", "Karamja, east of Tai Bwo Wannai"),
+        WishBone("Zogre bone", "Zogre", "Jiggig, south of Castle Wars"),
+        WishBone("Mogre bone", "Mogre", "Mudskipper Point (fishing explosive)"),
+        WishBone("Dagannoth ribs", "Dagannoth", "the Lighthouse basement or Waterbirth Island"),
+        WishBone("Snake spine", "Snake", "Karamja or the Kharidian Desert"),
+        WishBone("Zombie bone", "Zombie", "Varrock Sewers or Edgeville Dungeon"),
+        WishBone("Werewolf bone", "Werewolf", "Canifis"),
+        WishBone("Moss giant bone", "Moss giant", "Varrock Sewers or west of the Fishing Guild"),
+        WishBone("Fire giant bone", "Fire giant", "Waterfall Dungeon or Brimhaven Dungeon"),
+        WishBone("Ice giant ribs", "Ice giant", "Asgarnian Ice Dungeon or White Wolf Mountain"),
+        WishBone("Terrorbird wing", "Terrorbird", "the Tree Gnome Stronghold pen"),
+        WishBone("Ghoul bone", "Ghoul", "the graveyard west of Canifis"),
+        WishBone("Troll bone", "Troll", "Trollheim or Death Plateau"),
+        WishBone("Seagull wing", "Seagull", "the Port Sarim docks"),
+        WishBone("Undead cow ribs", "Undead cow", "the farm north-west of Port Phasmatys"),
+        WishBone("Experiment bone", "Experiment", "under the grave east of Fenkenstrain's Castle"),
+        WishBone("Rabbit bone", "Rabbit", "south-east of Rellekka or Miscellania"),
+        WishBone("Basilisk bone", "Basilisk", "the Fremennik Slayer Dungeon"),
+        WishBone("Desert lizard bone", "Lizard (level 42)", "north of Nardah (ice coolers)"),
+        WishBone("Cave goblin skull", "Cave goblin", "the Lumbridge Swamp Caves or Dorgesh-Kaan mines"),
+        WishBone("Vulture wing", "Vulture", "south-west of Nardah"),
+        WishBone("Jackal bone", "Jackal", "the Kharidian Desert, north of Nardah"),
+    )
 
 internal object Rb2Objs : ObjReferences() {
     val helm = find("rag_ram_helm")
