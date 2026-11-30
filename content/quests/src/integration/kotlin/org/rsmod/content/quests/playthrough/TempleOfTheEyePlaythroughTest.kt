@@ -85,8 +85,8 @@ class TempleOfTheEyePlaythroughTest {
 
     /**
      * Interruption at the tea hand-in: closing at "The Mage of Zamorak takes the strong cup of
-     * tea..." keeps the hand-in (the tea is gone, the stage is 40, commitOnClose) without the
-     * teleport; the Mage offers the one-time Abyss teleport again.
+     * tea..." keeps the hand-in (the tea is gone, the stage is Quest Helper's 20,
+     * finishTalkToMage2) without the teleport; the next talk finishes (25) with the teleport.
      */
     @Test
     fun GameTestState.`temple of the eye close at the tea hand-in`() =
@@ -96,7 +96,7 @@ class TempleOfTheEyePlaythroughTest {
                 requirements()
                 toTea()
                 useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW), closeAt = CloseAt.Box)
-                expectState(TempleOfTheEye.ABYSS)
+                expectState(TempleOfTheEye.TEA_GIVEN)
                 expectNotCarrying("tote_cup_of_tea_strong")
                 // His Talk-to is Enter the Abyss's (not loaded here); the amulet use runs the same chat.
                 useOnNpc("tote_amulet", MAGE, options = listOf(HELP_NOW, "Yes."))
@@ -107,7 +107,7 @@ class TempleOfTheEyePlaythroughTest {
 
     /**
      * Interruption: closing at "You give the incantation to Sedridor." saves the hand-in with the
-     * stage (the scroll is gone and Sedridor has it).
+     * stage (the scroll is gone and Sedridor has it); talking again finishes.
      */
     @Test
     fun GameTestState.`temple of the eye close at the incantation hand-in`() =
@@ -123,8 +123,11 @@ class TempleOfTheEyePlaythroughTest {
                     options = listOf(HELP_INCANTATION),
                     closeAt = CloseAt.Box,
                 )
-                expectState(TempleOfTheEye.SEDRIDOR)
+                // Quest Helper 65 finishTalkingToArchmage1: the next talk finishes (70).
+                expectState(TempleOfTheEye.INCANTATION_GIVEN)
                 expectNotCarrying("tote_incantation")
+                talk("head_wizard", at = SEDRIDOR, options = listOf(HELP_INCANTATION))
+                expectState(TempleOfTheEye.SEDRIDOR)
             }
         )
 

@@ -20,7 +20,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -52,6 +51,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   opens in the basement; through it, the Temple of the Eye: the cutscenes and the Guardians of
  *   the Rift tutorial are played as dialogue (ui owns the GotR mechanics); 130 complete: 1 QP,
  *   5,000 Runecraft xp, a medium pouch.
+ *
+ * Quest Helper's in-between values are written where its steps say: 5 Persten's start talk
+ * (finishTalkToPersten1), 20 the tea handed over (finishTalkToMage2), 30 the Dark Mage's bucket
+ * talk (finishTalkToDarkMage1), 55 the amulet back to Persten (finishTalkToPersten2), 65 the
+ * incantation to Sedridor (finishTalkingToArchmage1): each a talk closed part-way, finished by
+ * the next one. 95 the incantation cutscene (templeCutscene1; the portal "before finishing the
+ * cutscene"); in the temple 105 Persten and the vision, 110 the debrief, 115 the tutorial, 120 the
+ * Great Guardian, 125 Sedridor to finish; re-entering resumes there. 50 is never written (QH's
+ * talkToPersten2 at both 45 and 50).
  *
  * Simplified: the runic energies may be touched in any order, the Abyss teleport lands beside the
  * Dark Mage and the tutorial has no mechanics. Starting needs 10 Runecraft and Enter the Abyss.
@@ -142,13 +150,12 @@ constructor(
 
     /**
      * The journal snapshot (journals/quest_templeoftheeye.journal step) within a stage: the strong
-     * tea carried. The temple and its tutorial (steps 14-45) are one dialogue run with no
-     * stages, so the portal stage shows step 14. `null`: the pinned stage.
+     * tea carried. The temple and its tutorial (steps 14-45) are pinned to Quest Helper's temple
+     * values (100, 105, 115, 125). `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? =
         when (player.questState(TEMPLE_OF_THE_EYE)) {
             SHOWN -> if (TeObjs.tea in player.inv) 4 else 3
-            PORTAL -> 14
             else -> null
         }
 
@@ -210,36 +217,39 @@ constructor(
     private suspend fun ProtectedAccess.talkPersten(npc: Npc) {
         when {
             state == 0 -> {
-                var start = false
-                val hooks = invHooks(options = mapOf("Yes." to { start = true }))
-                runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
                 val eligible = statBase(stats.runecrafting) >= 10 && EnterTheAbyss.isComplete(player)
-                if (start && eligible) {
+                // QH 5 finishTalkToPersten1: the start is taken mid-talk, the amulet at its end.
+                val hooks = invHooks(options = mapOf("Yes." to { if (eligible) setState(STARTING) }))
+                runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
+                if (state == STARTING) {
                     setState(AMULET)
                     give(TeObjs.amulet)
                 }
             }
+            state == STARTING -> {
+                runQuestSection(npc, dialogue, "Talking to Wizard Persten again before getting the amulet", invHooks())
+                setState(AMULET)
+                give(TeObjs.amulet)
+            }
             state in AMULET until INCANTATION ->
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten again", invHooks())
-            state == INCANTATION -> {
+            state == INCANTATION || state == AMULET_RETURNED -> {
                 var teleport = false
-                var handed = false
-                // She takes the amulet back (or, if it was lost, keeps the one she found).
+                // She takes the amulet back (or, if it was lost, keeps the one she found): QH 55
+                // finishTalkToPersten2, a closed chat finishes on the next talk.
                 val hooks =
                     invHooks(
                         options = mapOf("Yes." to { teleport = true }),
                         extraBoxes =
                             mapOf(
                                 "You give the amulet back to Persten." to {
-                                    invDel(inv, TeObjs.amulet)
-                                    handed = true
+                                    if (carries(TeObjs.amulet)) invDel(inv, TeObjs.amulet)
+                                    if (state == INCANTATION) setState(AMULET_RETURNED)
                                     false
                                 }
                             ),
                     )
-                commitOnClose({ if (handed) setState(TOWER) }) {
-                    runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
-                }
+                runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
                 setState(TOWER)
                 if (teleport) telejump(TOWER_BASEMENT)
             }
@@ -262,17 +272,15 @@ constructor(
             }
             SHOWN ->
                 if (carries(TeObjs.tea)) {
-                    var teleport = false
+                    // The tea is handed over first (QH 20 finishTalkToMage2): a closed chat keeps it
+                    // and the next talk finishes.
                     invDel(inv, TeObjs.tea)
-                    val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
-                    // The tea is handed over above: a closed chat still saves the state.
-                    commitOnClose({ setState(ABYSS) }) {
-                        runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
-                    }
-                    if (teleport) telejump(ABYSS_ARRIVAL)
+                    setState(TEA_GIVEN)
+                    teaTalk(npc)
                 } else {
                     runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again", invHooks())
                 }
+            TEA_GIVEN -> teaTalk(npc)
             ABYSS -> {
                 var teleport = false
                 // The offer's menu sits under the amulet + bucket conditions (unknown ones are
@@ -293,6 +301,14 @@ constructor(
             }
             else -> runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the incantation")
         }
+    }
+
+    private suspend fun ProtectedAccess.teaTalk(npc: Npc) {
+        var teleport = false
+        val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
+        runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
+        setState(ABYSS)
+        if (teleport) telejump(ABYSS_ARRIVAL)
     }
 
     private suspend fun ProtectedAccess.talkTeaSeller(npc: Npc) {
@@ -317,12 +333,14 @@ constructor(
         val ready = carries(TeObjs.amulet) && carries(TeObjs.bucket_water)
         when {
             state == ABYSS && ready -> {
-                runQuestSection(npc, dialogue, "Talking to the Dark Mage", invHooks())
+                // The water is used first (QH 30 finishTalkToDarkMage1): a closed chat finishes on
+                // the next talk.
                 invDel(inv, TeObjs.bucket_water)
                 invAdd(inv, TeObjs.bucket)
-                for (energy in TeVarBits.energies) setBit(energy, ENERGY_VISIBLE)
-                setState(ENERGIES)
+                setState(DARK_MAGE_TALK)
+                darkMageEnergies(npc)
             }
+            state == DARK_MAGE_TALK -> darkMageEnergies(npc)
             state == ABYSS -> runQuestSection(npc, dialogue, "Talking to the Dark Mage", invHooks())
             state == ENERGIES_DONE -> {
                 runQuestSection(npc, dialogue, "Obtaining the incantation", invHooks())
@@ -335,6 +353,12 @@ constructor(
                 give(TeObjs.incantation)
             }
         }
+    }
+
+    private suspend fun ProtectedAccess.darkMageEnergies(npc: Npc) {
+        runQuestSection(npc, dialogue, "Talking to the Dark Mage", invHooks())
+        for (energy in TeVarBits.energies) setBit(energy, ENERGY_VISIBLE)
+        setState(ENERGIES)
     }
 
     private fun ProtectedAccess.touchEnergy(index: Int) {
@@ -350,19 +374,25 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSedridor(npc: Npc) {
         when {
-            state == TOWER && carries(TeObjs.incantation) -> {
-                var gave = false
+            (state == TOWER && carries(TeObjs.incantation)) || state == INCANTATION_GIVEN -> {
+                // Saved with the incantation (QH 65 finishTalkingToArchmage1): a closed chat
+                // finishes on the next talk.
                 val hooks = SimpleQuestHooks(
-                    boxes = mapOf("You give the incantation to Sedridor." to { invDel(inv, TeObjs.incantation); gave = true; false })
+                    boxes =
+                        mapOf(
+                            "You give the incantation to Sedridor." to {
+                                if (carries(TeObjs.incantation)) invDel(inv, TeObjs.incantation)
+                                if (state == TOWER) setState(INCANTATION_GIVEN)
+                                false
+                            }
+                        )
                 )
-                // Saved with the incantation (a closed chat lost it, not the state).
-                commitOnClose({ if (gave) setState(SEDRIDOR) }) {
-                    runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
-                }
+                runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", hooks)
                 setState(SEDRIDOR)
             }
             state == TOWER -> runQuestSection(npc, dialogue, "Talking to Archmage Sedridor", invHooks())
             state in SEDRIDOR until RIDDLE -> runQuestSection(npc, dialogue, "Talking to Sedridor again")
+            state == FINISH -> finish()
             state in RIDDLE until COMPLETE -> gate(npc)
         }
     }
@@ -413,6 +443,10 @@ constructor(
     /** Sedridor or Persten in the basement: the incantation opens the portal (85, 90 -> 100). */
     private suspend fun ProtectedAccess.gate(npc: Npc) {
         if (state == RIDDLE) setState(READY)
+        if (state == CUTSCENE) {
+            incantationCutscene()
+            return
+        }
         if (state != READY) {
             runQuestSection(npc, dialogue, "Talking to Archmage Sedridor after entering the portal", speakers = speakers)
             return
@@ -421,6 +455,12 @@ constructor(
         val hooks = SimpleQuestHooks(options = mapOf("Let's do it." to { go = true }))
         runQuestSection(npc, dialogue, "Talking to Sedridor or Persten", hooks, speakers)
         if (!go) return
+        setState(CUTSCENE)
+        incantationCutscene()
+    }
+
+    /** QH 95 templeCutscene1: the cutscene, then the portal (100). */
+    private suspend fun ProtectedAccess.incantationCutscene() {
         runQuestSection(null, dialogue, "Incantation cutscene", speakers = speakers)
         setState(PORTAL)
     }
@@ -436,31 +476,56 @@ constructor(
             telejump(TEMPLE)
             return
         }
+        if (state == FINISH) {
+            finish()
+            return
+        }
         telejump(TEMPLE)
-        for (section in TEMPLE_SEQUENCE) {
+        // Re-entering resumes at the current value's first section.
+        val from = TEMPLE_CHECKPOINTS.entries.filter { it.value <= state }.maxOfOrNull { it.key } ?: 0
+        for ((index, section) in TEMPLE_SEQUENCE.withIndex()) {
+            if (index < from) continue
+            TEMPLE_CHECKPOINTS[index]?.let { value -> if (state < value) setState(value) }
             runQuestSection(null, dialogue, section, speakers = speakers)
         }
+        setState(FINISH)
+        finish()
+    }
+
+    /** QH 125 finishQuest: Sedridor in the basement. */
+    private suspend fun ProtectedAccess.finish() {
         telejump(TOWER_BASEMENT)
         runQuestSection(null, dialogue, "Sedridor cutscene", speakers = speakers)
         completeQuest(TEMPLE_OF_THE_EYE) // Rewards come from the reward hook.
     }
 
     companion object {
-        /* Real OSRS `tote` values (RuneLite Quest Helper); the 5s between are mid-dialogue. */
+        /* Real OSRS `tote` values (RuneLite Quest Helper; see the class doc for the in-between ones). */
+        const val STARTING = 5
         const val AMULET = 10
         const val SHOWN = 15
+        const val TEA_GIVEN = 20
         const val ABYSS = 25
+        const val DARK_MAGE_TALK = 30
         const val ENERGIES = 35
         const val ENERGIES_DONE = 40
         const val INCANTATION = 45
+        const val AMULET_RETURNED = 55
         const val TOWER = 60
+        const val INCANTATION_GIVEN = 65
         const val SEDRIDOR = 70
         const val MET_TRAIBORN = 75
         const val RIDDLES_SEEN = 80
         const val RIDDLE = 85
         const val READY = 90
+        const val CUTSCENE = 95
         /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
         const val PORTAL = 100
+        const val VISION = 105
+        const val DEBRIEF = 110
+        const val TUTORIAL = 115
+        const val GUARDIAN = 120
+        const val FINISH = 125
         const val COMPLETE = 130
 
         private const val ENERGY_VISIBLE = 1
@@ -501,6 +566,16 @@ constructor(
                 "Talking to Tamara after constructing the medium elemental guardian",
                 "Placing the medium cell",
                 "Closing the rift",
+            )
+
+        /** TEMPLE_SEQUENCE index -> the value written as it starts (Quest Helper 105-120). */
+        private val TEMPLE_CHECKPOINTS =
+            mapOf(
+                0 to PORTAL,
+                TEMPLE_SEQUENCE.indexOf("Talking to Wizard Persten after speaking with the apprentices") to VISION,
+                TEMPLE_SEQUENCE.indexOf("Great Guardian cutscene") to DEBRIEF,
+                TEMPLE_SEQUENCE.indexOf("Talking to Felix") to TUTORIAL,
+                TEMPLE_SEQUENCE.indexOf("Closing the rift") to GUARDIAN,
             )
 
         val TEMPLE_OF_THE_EYE =

@@ -84,11 +84,11 @@ Sheep Herder	councillor_halgrive_vis	3	window: no registration wants this state 
 Sheep Herder	doctor_orbon	0,3	window: no registration wants this state and no default	cosmetic
 Sheep Herder	farmer_brumty	0,3	window: no registration wants this state and no default	cosmetic
 Temple of the Eye	apprentice	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	apprentice	10,15,25,35,40,45,60	window: no registration wants this state and no default	progress
+Temple of the Eye	apprentice	5,10,15,20,25,30,35,40,45,55,60,65	window: no registration wants this state and no default	progress
 Temple of the Eye	rcu_zammy_mage2	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	rcu_zammy_mage2	10,15,60,70,75,80,85,90,100	window: no registration wants this state and no default	progress
+Temple of the Eye	rcu_zammy_mage2	5,10,15,20,55,60,65,70,75,80,85,90,95,100,125	window: no registration wants this state and no default	progress
 Temple of the Eye	tea_seller	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	tea_seller	10,25,35,40,45,60,70,75,80,85,90,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tea_seller	5,10,20,25,30,35,40,45,55,60,65,70,75,80,85,90,95,100,125	window: no registration wants this state and no default	progress
 The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
 The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
