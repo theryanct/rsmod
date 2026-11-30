@@ -1915,6 +1915,19 @@ class PlaythroughRunner(
                 idleTicks = 0
                 continue
             }
+            // A string input ("Enter a possible translation..."): answered with the next `$<text>`
+            // option, through the real ResumePStringDialog handler.
+            if (player.activeCoroutine?.isAwaiting(org.rsmod.api.player.input.ResumePStringDialogInput::class) == true) {
+                val text = pending.firstOrNull()?.takeIf { it.startsWith("$") }?.let { pending.removeFirst().drop(1) }
+                    ?: fail("a string input is open but no `\$<text>` option is queued")
+                log("step $stepIndex string", "typed \"$text\"")
+                scope.client.queue(deps.resumeString, net.rsprot.protocol.game.incoming.resumed.ResumePStringDialog(text))
+                sawDialogue = true
+                driveSawDialogue = true
+                stuckTicks = 0
+                idleTicks = 0
+                continue
+            }
             val dialogue = openDialogue()
             if (dialogue == null) {
                 stuckTicks = 0

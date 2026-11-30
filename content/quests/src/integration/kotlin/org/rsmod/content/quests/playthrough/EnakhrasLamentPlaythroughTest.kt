@@ -16,9 +16,9 @@ import org.rsmod.plugin.scripts.PluginScript
  * barrier) and the top floor (the Boneguards and the wall). The full route plus segments seeded
  * at the start of each floor, so a failure on one floor still runs the others.
  *
- * Not driven (harness: no spell-cast step): Fire bolt on the crust of ice, Wind bolt on the
- * furnace (their room varbits are set) and Crumble undead on the first Boneguard (the state is
- * forced to 50). The ladders between floors aren't the quest's script (the steps just go on).
+ * Not driven: Fire bolt on the crust of ice and Wind bolt on the furnace (their room varbits are
+ * set). Crumble undead on the first Boneguard is cast. The ladders between floors aren't the
+ * quest's script (the steps just go on).
  * Mining the sandstone and granite isn't under test (given).
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -377,8 +377,14 @@ class EnakhrasLamentPlaythroughTest {
 
         /** The top floor (stages 40-70). */
         fun PlaythroughBuilder.topFloor() {
-            // Cast crumble undead on the Boneguard. Harness: no spell-cast step.
-            forceState(EnakhrasLament.real(EnakhrasLament.BONEGUARD_FREED))
+            // Cast crumble undead on the Boneguard (Magic 39: 2 air, 2 earth, 1 chaos).
+            setLevel("magic", 39)
+            give("airrune", 2)
+            give("earthrune", 2)
+            give("chaosrune", 1)
+            castOnNpcFrom("magic_spellbook:crumble_undead", "enakh_boneguard_multinpc", dx = 0, dz = -3, expectDialogue = true)
+            expectState(EnakhrasLament.real(EnakhrasLament.BONEGUARD_FREED))
+            expectCarrying("big_bones", 5)
             // Climb down the stone ladder; Protect from Melee on, talk to the new Boneguard.
             setVarbit("prayer_protectfrommelee", 1)
             talk(
