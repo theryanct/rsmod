@@ -124,8 +124,7 @@ constructor(
         val upstairs = onPlatform && here.level == 1
         val carried = { obj: ObjType -> obj in player.inv }
         return when (player.questState(SEA_SLUG)) {
-            BOAT_FIXED,
-            BAILEY ->
+            BOAT_FIXED ->
                 when {
                     upstairs -> 7
                     carried(SsObjs.broken_glass) && carried(SsObjs.damp_sticks) -> 6
@@ -285,7 +284,8 @@ constructor(
             )
         runQuestSection(npc, dialogue, section, hooks)
         when (section) {
-            "Talking to Bailey" -> if (state == BOAT_FIXED) setState(BAILEY)
+            // QH 3 has no Bailey value: talking to him doesn't advance (Kennith does).
+            "Talking to Bailey" -> {}
             "Talking to Bailey (2)" -> {
                 invAddOrDrop(objRepo, SsObjs.torch_unlit)
                 if (state == KENT) setState(TORCH)
@@ -296,7 +296,7 @@ constructor(
     private suspend fun ProtectedAccess.talkKennith(npc: Npc) {
         when {
             // Bailey is optional (the Wiki Quick guide goes straight to Kennith).
-            state == BOAT_FIXED || state == BAILEY -> {
+            state == BOAT_FIXED -> {
                 runQuestSection(npc, dialogue, "Talking to Kennith")
                 setState(KENNITH)
             }
@@ -403,11 +403,12 @@ constructor(
         const val STARTED = 1
         const val ASKED_PASTE = 2
         const val BOAT_FIXED = 3
-        const val BAILEY = 4
-        const val KENNITH = 5
-        const val SAILED = 6
-        const val KENT = 7
-        const val TORCH = 8
+        // Real OSRS values (Quest Helper SeaSlug 0..11): 4 Holgart to the island, 5 Kent, 6 torch,
+        // 7 free Kennith. Ryan unstarted: no migration.
+        const val KENNITH = 4
+        const val SAILED = 5
+        const val KENT = 6
+        const val TORCH = 7
         const val WALL_BROKEN = 9
         const val TOLD_KENNITH = 10
         const val RESCUED = 11
