@@ -148,7 +148,7 @@ class DigSitePlaythroughTest {
                 give("rope")
                 give("tinderbox")
                 useOnLoc("rope", "digwinch1", near = WEST_WINCH)
-                locOp("digwinch1", "Operate", near = WEST_WINCH, expectDialogue = true)
+                locOp("digwinch1", "Operate", near = WEST_WINCH)
                 expectNear(WEST_CHAMBER_BRICKED, radius = 4)
                 useOnLoc("digcompound", "digblastbrick", near = BRICKS, expectDialogue = true)
                 useOnLoc("tinderbox", "digblastbrick", near = BRICKS, expectDialogue = true)

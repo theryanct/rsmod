@@ -178,7 +178,9 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         }
     }
     if (!PlaythroughMode.strict) {
-        play(emptyList(), null)
+        // Magic scripts read MagicSpellRegistry, which only MagicSpellModule's provider fills.
+        val magic = playthrough.scripts.any { it.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") }
+        play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
     // One probe pass first: scripts that can't be injected / started in a test world are listed

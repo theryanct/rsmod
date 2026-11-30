@@ -672,7 +672,7 @@ constructor(
             runQuestSection(null, dialogue, "Using the finished sword on any tool after its finished")
             return
         }
-        nextHit(tool)
+        nextHit(tool, fromQueue = false)
     }
 
     /**
@@ -680,7 +680,7 @@ constructor(
      * queue, so a walk click (clearPendingAction -> ifClose) stops the work, as in OSRS; a hard
      * delay loop couldn't be left until the heat drifted out of the band.
      */
-    private suspend fun ProtectedAccess.nextHit(tool: Tool) {
+    private suspend fun ProtectedAccess.nextHit(tool: Tool, fromQueue: Boolean) {
         val required = requiredTool()
         if (tool != required) {
             damage()
@@ -715,7 +715,7 @@ constructor(
             kovacSection(section)
             return
         }
-        weakQueue(SgQueues.work, tool.interval, tool)
+        weakQueue(SgQueues.work, tool.interval + queueLag(fromQueue), tool)
     }
 
     private suspend fun ProtectedAccess.hit(tool: Tool) {
@@ -734,8 +734,14 @@ constructor(
             mes("That part of the sword is done; it needs a different tool now.") // Authored (not Wiki).
             return
         }
-        nextHit(tool)
+        nextHit(tool, fromQueue = true)
     }
+
+    /**
+     * A weak queue added from inside a queue handler counts the current tick down too (it fired
+     * a tick early: a 1-tick heat step chained to 1000 in one tick, in CI), so it takes one more.
+     */
+    private fun queueLag(fromQueue: Boolean): Int = if (fromQueue) 1 else 0
 
     private fun ProtectedAccess.damage() {
         // The tutorial sword is never junked: Kovac takes it at any quality (the hand-in's 0 branch).
@@ -762,7 +768,7 @@ constructor(
         val next = (temp + rate.step).coerceIn(0, TEMP_MAX)
         setBit(SgVarBits.temperature, next)
         if (next == 0 || next == TEMP_MAX) return
-        weakQueue(SgQueues.heat, 1, HeatRate(rate.step + rate.accel, rate.accel))
+        weakQueue(SgQueues.heat, 1 + queueLag(fromQueue = true), HeatRate(rate.step + rate.accel, rate.accel))
     }
 
     /* Scores */

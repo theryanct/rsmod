@@ -30,7 +30,7 @@ class SlugMenacePlaythroughTest {
                 completeOtherQuest(SEA_SLUG)
                 for (skill in listOf("runecrafting", "slayer", "crafting", "thieving")) setLevel(skill, 30)
                 // Quick guide 1: Sir Tiffy in Falador Park hands over a Commorb v2 and the mission.
-                talk("rd_teleporter_guy", at = TIFFY, options = listOf("Do you have any jobs for me yet?", "Yes."))
+                talk("rd_teleporter_guy", at = TIFFY, options = listOf("Do you have any jobs for me yet?", "Yes.", "Goodbye."))
                 expectState(SlugMenace.STARTED)
                 expectCarrying("slug2_crystal_ball")
                 // Quick guide 2: Col. O'Niall on Witchaven's pier.

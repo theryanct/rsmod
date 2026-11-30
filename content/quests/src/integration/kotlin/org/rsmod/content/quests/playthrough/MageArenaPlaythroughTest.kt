@@ -31,7 +31,14 @@ class MageArenaPlaythroughTest {
                 // restarts the duel at the current form, as in game. Each next form spawns on the kill.
                 npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
                 idle(2)
-                for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
+                for ((index, form) in FORMS.withIndex()) {
+                    // Each new form's relog (DoD mid-relog) despawns it: Kolodion restarts the duel.
+                    if (index > 0) {
+                        npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
+                        idle(2)
+                    }
+                    npcKilled(form, at = FORM_SPAWN, scripted = true)
+                }
                 expectState(MageArena.DEFEATED)
                 locOp("magearena_waterportal1", "Step-into", near = BANK)
                 locOp("magearena_statue_saradomin", "Pray-at", near = SARADOMIN_STATUE)
