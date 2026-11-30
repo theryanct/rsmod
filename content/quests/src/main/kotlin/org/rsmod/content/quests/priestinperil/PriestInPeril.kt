@@ -344,10 +344,9 @@ constructor(
             return
         }
         runQuestSection(npc, dialogue, section, hooks)
-        when {
-            section == "Meeting Drezel" -> setState(MET_DREZEL)
-            section == DREZEL_IRON_KEY && state == MET_DREZEL -> setState(UNLOCKED)
-        }
+        // With the iron key he says "try it on the gate": QH 5 openDoor (the key on pip_prisondoor)
+        // writes 6, his talk doesn't.
+        if (section == "Meeting Drezel") setState(MET_DREZEL)
     }
 
     private suspend fun ProtectedAccess.cellGate(gate: BoundLocInfo) {

@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -65,6 +66,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FightArena::class.java, "fight_arena") }
 
@@ -111,6 +113,10 @@ constructor(
             }
             register(npcTypes, FaNpcs.hengrad, FIGHT_ARENA, wants = { state in STARTED until COMPLETE }) {
                 talkHengrad(it)
+            }
+            // QH 8 talkToKhazard: General Khazard (shadow_maj_khazard, 2605,3153) after the ogre.
+            register(npcTypes, FaNpcs.khazard_intro, FIGHT_ARENA, wants = { state == OGRE_DOWN }) {
+                meetKhazard()
             }
         }
         onLocOpLabel(locTypes, FaLocs.chest, "Search") { searchChest() }
@@ -259,13 +265,16 @@ constructor(
 
     private suspend fun ProtectedAccess.arenaDoor(door: BoundLocInfo) {
         val inside = player.coords.x < door.coords.x
+        if (state == OGRE_DOWN) {
+            // Khazard blocks the way until you've talked to him (he's back after a relog), from
+            // either side of the door: outside, you're back on the arena floor.
+            if (!inside) telejump(ARENA)
+            spawnKhazard(player)
+            // Authored (not Wiki): the door at 8, the Wiki has Khazard's talk right after the ogre.
+            mes("General Khazard is waiting for you by the door.")
+            return
+        }
         if (inside) {
-            if (state == OGRE_DOWN) {
-                telejumpNear(CELL)
-                // QH sync: Quest Helper's 9 starts in the cell (Hengrad, then the scorpion).
-                setState(JAILED)
-                return
-            }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
                 runQuestSection(null, dialogue, "Trying to exit the arena through the door")
                 return
@@ -299,10 +308,24 @@ constructor(
         npc.opPlayer2(player, aiInteractions)
     }
 
+    /** QH 8 -> 9: Khazard's "Guards, take [him] to the cells." (Wiki: upon killing the Khazard Ogre). */
+    private suspend fun ProtectedAccess.meetKhazard() {
+        val npc = spawns.active(player, KHAZARD_KEY)
+        runQuestSection(npc, dialogue, "Upon killing the Khazard Ogre", speakers = speakers)
+        if (state != OGRE_DOWN) return
+        spawns.despawn(player, KHAZARD_KEY)
+        telejumpNear(CELL)
+        // Quest Helper's 9 starts in the cell (Hengrad, then the scorpion).
+        setState(JAILED)
+    }
+
+    private fun spawnKhazard(player: Player) {
+        spawns.spawn(player, KHAZARD_KEY, FaNpcs.khazard_intro, KHAZARD_AT, OPPONENT_TICKS)
+    }
+
     private suspend fun ProtectedAccess.talkHengrad(npc: Npc) {
-        if (state == OGRE_DOWN || (state == JAILED && player.coords.chebyshevDistance(CELL) <= CELL_RADIUS)) {
+        if (state == JAILED && player.coords.chebyshevDistance(CELL) <= CELL_RADIUS) {
             runQuestSection(npc, dialogue, "Talking to Hengrad in the jail cell", speakers = speakers)
-            if (state == OGRE_DOWN) setState(JAILED)
             enterArena()
             return
         }
@@ -323,10 +346,7 @@ constructor(
         opponents.remove(player.uid.packed)
         player.setQuestState(FIGHT_ARENA, next)
         when (next) {
-            OGRE_DOWN -> {
-                // Authored line (not Wiki): Khazard's guards lead you to the cells.
-                player.mes("Khazard's guards are waiting at the arena door to take you to the cells.")
-            }
+            OGRE_DOWN -> spawnKhazard(player)
             SCORPION_DOWN, BOUNCER_DOWN -> {
                 // Authored line (not Wiki): Khazard's next beast is released straight away.
                 player.mes("General Khazard sends in another opponent!")
@@ -363,6 +383,9 @@ constructor(
         private val ARENA = CoordGrid(2602, 3155, 0)
         private val ARENA_OPPONENT = CoordGrid(2597, 3156, 0)
         private val CELL = CoordGrid(2600, 3144, 0)
+        /** Quest Helper's talkToKhazard tile. */
+        private val KHAZARD_AT = CoordGrid(2605, 3153, 0)
+        private const val KHAZARD_KEY = "fightarena_khazard"
 
         val FIGHT_ARENA =
             QuestDef(
@@ -390,6 +413,7 @@ internal object FaNpcs : NpcReferences() {
     val bouncer = find("arena_bouncer")
     val khazard = find("general_khazard")
     val khazard_talk = find("general_khazard_vis")
+    val khazard_intro = find("shadow_maj_khazard")
 }
 
 internal object FaLocs : LocReferences() {
