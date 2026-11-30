@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	2	Quick guide step 1
 line	<col=000080>Talk to either <col=800000>Noah</col> or <col=800000>Alina</col> east of <col=800000>Varrock Square</col>. Ask when the delegation will arrive.</col>
-step	2	-	Quick guide step 2
+step	2	2	Quick guide step 2
 line	<str>Talk to either Noah or Alina east of Varrock Square. Ask when the delegation will arrive.</str>
 line	
 line	<col=000080>Follow the guard without being seen by him:</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to either Noah or Alina east of Varrock Square. Ask when the delegation will arrive.</str>
 line	
 line	<str>Follow the guard without being seen by him:</str>
 line	
 line	<col=000080>Return to Varrock Square and talk to the <col=800000>Sergeant Tobyn</col> by the castle wall.</col>
-step	4	-	Quick guide step 4
+step	4	12	Quick guide step 4
 line	<str>Talk to either Noah or Alina east of Varrock Square. Ask when the delegation will arrive.</str>
 line	
 line	<str>Follow the guard without being seen by him:</str>
@@ -28,7 +28,7 @@ line
 line	<str>Return to Varrock Square and talk to the Sergeant Tobyn by the castle wall.</str>
 line	
 line	<col=000080>Identify the bandits posing as guards. Click on these guards to 'mark' them. They are in the following locations:</col>
-step	5	-	Quick guide step 5
+step	5	12	Quick guide step 5
 line	<str>Talk to either Noah or Alina east of Varrock Square. Ask when the delegation will arrive.</str>
 line	
 line	<str>Follow the guard without being seen by him:</str>

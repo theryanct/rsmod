@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -23,6 +24,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -51,6 +53,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(GertrudesCat::class.java, "gertrudes_cat") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(GERTRUDES_CAT) { journalStep(it) }
         // Gertrude is shared (QuestTalk): A Ruff Situation talks to her too.
         with(QuestTalk) {
             default(npcTypes, GcNpcs.gertrude, GERTRUDES_CAT, wants = { state < COMPLETE }) { talkGertrude(it) }
@@ -76,6 +79,23 @@ constructor(
         onLocOpLabel(locTypes, GcLocs.fence, "Climb-over") { climbFence(it) }
         onLocOpLabel(locTypes, GcLocs.crate, "Search") { searchCrate() }
         onLocOpLabel(locTypes, GcLocs.barrel, "Search") { mes("The barrel is empty.") }
+    }
+
+    /**
+     * Quick guide steps that share a state: the seasoned sardine (step 2), the Lumber Yard's upper
+     * floor where Fluffs sits (step 5; the yard itself is not told apart, so step 3 until then) and
+     * Fluffs' kitten in hand (step 7). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        // Around Fluffs' spawn (3310,3508, level 1).
+        val upstairs =
+            player.coords.level == 1 && player.coords.x in 3304..3316 && player.coords.z in 3502..3514
+        return when (player.questState(GERTRUDES_CAT)) {
+            STARTED -> if (GcObjs.seasoned_sardine in player.inv) 2 else 1
+            TOLD -> if (upstairs) 5 else 3
+            FED -> if (GcObjs.kitten in player.inv) 7 else 6
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

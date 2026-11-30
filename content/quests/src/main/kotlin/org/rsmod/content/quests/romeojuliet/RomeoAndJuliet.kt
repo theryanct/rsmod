@@ -10,6 +10,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -24,6 +25,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -65,6 +67,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(ROMEO_AND_JULIET) { journalStep(it) }
         onNpcOpLabel(npcTypes, RjNpcs.romeo, "Talk-to") { talkRomeo(it) }
         onOpNpcU(RjNpcs.romeo, RjObjs.message) { talkRomeo(it.npc) }
         onNpcOpLabel(npcTypes, RjNpcs.juliet, "Talk-to") { talkJuliet(it) }
@@ -80,6 +83,21 @@ constructor(
             runQuestSection(null, dialogue, "Attempting to drink the potion elsewhere")
         }
     }
+
+    /**
+     * Quick guide steps 5-7 all sit at [LAWRENCE]: berries in hand mean step 6 (to the Apothecary),
+     * the cadava potion step 7 (to Juliet). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(ROMEO_AND_JULIET)) {
+            LAWRENCE ->
+                when {
+                    RjObjs.potion in player.inv -> 7
+                    RjObjs.berries in player.inv -> 6
+                    else -> 5
+                }
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(ROMEO_AND_JULIET)

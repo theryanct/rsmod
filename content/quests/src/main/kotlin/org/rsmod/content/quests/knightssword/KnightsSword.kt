@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -62,6 +64,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(KnightsSword::class.java, "knights_sword") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(KNIGHTS_SWORD) { journalStep(it) }
         onNpcOpLabel(npcTypes, KnightsSwordNpcs.squire, "Talk-to") { talkSquire(it) }
         // Thurgo's Talk-to goes through QuestTalk so The Giant Dwarf can add its axe branch.
         // Tagged: while The Giant Dwarf wants Thurgo, his pie / portrait / sword steps stay offered.
@@ -94,6 +97,27 @@ constructor(
             if (type.contentGroup == -1 && !eventBus.isClaimed(event, rock.id)) {
                 onLocOpLabel(locTypes, rock, "Mine") { mineBlurite() }
             }
+        }
+    }
+
+    /**
+     * Quick guide steps that share a state: at 4 the portrait in hand is step 7 (the second Thurgo
+     * talk and the Squire visit set nothing, so step 4 until then); at 5 the blurite ore is step 10
+     * and the Asgarnian Ice Dungeon step 9. `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        // The Ice Dungeon's map squares (its ice giants and warriors spawn in 46_149).
+        val inDungeon =
+            player.coords.level == 0 && player.coords.x in 2944..3071 && player.coords.z in 9536..9599
+        return when (player.questState(KNIGHTS_SWORD)) {
+            4 -> if (KnightsSwordObjs.portrait in player.inv) 7 else 4
+            5 ->
+                when {
+                    KnightsSwordObjs.blurite_ore in player.inv -> 10
+                    inDungeon -> 9
+                    else -> 8
+                }
+            else -> null
         }
     }
 

@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -39,10 +40,13 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -92,6 +96,7 @@ constructor(
     private val demons = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DEMON_SLAYER) { journalStep(it) }
         // A relog gets a new uid: banish() only answers the player's own (weakened) Delrith, so an
         // orphan would ignore them. Despawn it on logout; entering the circle again sends a new one.
         onPlayerLogout {
@@ -116,6 +121,35 @@ constructor(
         onModifyNpcHit(DsNpcs.delrith) { silverlightOnly(hit) }
         onEvent<NpcKilledEvent> { delrithDown(this) }
         onNpcOpLabel(npcTypes, DsNpcs.weakened, "Banish") { banish(it) }
+    }
+
+    /**
+     * Quick guide steps 2-13 all sit at [STARTED]; the guide's order is walked as a chain, so a
+     * later key only counts once the earlier ones are done (never striking a key not yet found):
+     * Rovin's key (step 5), the drain key washed down (7) and picked up (9), 25 bones carried
+     * (10), bones given to Traiborn (12) and his key (13). Sir Prysin's first talk and the travel
+     * steps set nothing. At [SWORD] the summoning cutscene seen is step 15. `null`: the pin.
+     */
+    private fun journalStep(player: Player): Int? {
+        fun count(obj: ObjType): Int =
+            player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(obj) }?.count ?: 0 }
+        return when (player.questState(DEMON_SLAYER)) {
+            STARTED -> {
+                val drain = player.vars[DsVarBits.drain_key]
+                val bonesGiven = player.vars[DsVarps.traiborn_bones]
+                when {
+                    DsObjs.keys[0] !in player.inv -> 2
+                    drain == 0 -> 5
+                    drain == IN_MUD -> 7
+                    DsObjs.keys[2] in player.inv || bonesGiven >= BONES_NEEDED -> 13
+                    bonesGiven > 0 -> 12
+                    count(DsObjs.bones) >= BONES_NEEDED -> 10
+                    else -> 9
+                }
+            }
+            SWORD -> if (player.vars[DsVarBits.seen_summoning] == 1) 15 else 14
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
