@@ -91,6 +91,14 @@ jobs:
             python3 -I tools/quest-check/transient_state.py
           else echo "transient state check not present yet"; fi
 
+      # Quest npcs whose Talk-to shows nothing (or only "...") at a reachable quest state (world;
+      # Ryan's Milli at elenaquest 11). Fails only on a NEW case; baseline rows no longer found warn.
+      - name: Silent quest npc check
+        run: |
+          if [ -f tools/quest-check/silent_progress_npcs.py ]; then
+            python3 -I tools/quest-check/silent_progress_npcs.py
+          else echo "silent quest npc check not present yet"; fi
+
       # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
       # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.
       - name: Npc anim skeleton check
