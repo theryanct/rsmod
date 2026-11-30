@@ -66,17 +66,38 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
    quest list, [proc,quest_status_get], shows complete when that var >= endstate). Keys: <row>:complete,
    <row>:var, <row>:row (listRow not in the table). Source: the committed quest_end_states.tsv.
 
-Offline by default: the checks read the committed qh_steps.tsv and quest_end_states.tsv (CI has no Quest
-Helper checkout or cache) and never rewrite them. --regen re-parses Quest Helper (--qh PATH) and rewrites
-qh_steps.tsv first; --regen-endstates re-reads the vanilla cache (--cache DIR) and rewrites quest_end_states.tsv.
+6. MULTIVAR (every quest dir): the cache's multinpc/multiloc tables keyed on the quest's progress var (QuestDef
+   varp/varbit, or the cache row's var) say which npc/loc child shows at each value (kids[v], else the
+   default or nothing; a child with no ops counts as not shown). For each trigger whose targets (npcs/locs of
+   the quest's own refs, list fields expanded) are in such a table, at every stage V it acts on (the guard
+   values around its state writes, followed into callees like MEANING, plus `if (state != X) { ..return }`,
+   and a `wants = { state == A || state in B until C }` lambda; open-ended wants like `state < COMPLETE`
+   are skipped) the cache must show one of the targets at V. A base target must show a child with ops; a
+   child target must be shown by one of its bases. When a child sits under several bases (Drezel: cell and
+   mausoleum) and a function on the call chain is named for one base's ref field (talkDrezelMausoleum ->
+   drezel_mausoleum), only that base counts. TRANSLATED quests map V through `fun real(stage)`. Key
+   <name>@<stored V>. Skipped (counted): children also in a table on another var or spawned on their own
+   (content npc TOMLs); a write at V that another trigger whose target shows at V also reaches (shared
+   helper). Writers here are wider than MEANING's (any local fun passing its Int on to a writer, Obj.CONST).
+   MULTIVAR-GAP (report-only): a child our code uses that a table shows only at values we never store
+   (a cache stage we skip); key <base>:<child>. Source: the committed quest_multivars.tsv.
+
+Offline by default: the checks read the committed qh_steps.tsv, quest_end_states.tsv and quest_multivars.tsv
+(CI has no Quest Helper checkout or cache) and never rewrite them. --regen re-parses Quest Helper (--qh PATH)
+and rewrites qh_steps.tsv first; --regen-endstates re-reads the vanilla cache (--cache DIR) and rewrites
+quest_end_states.tsv; --regen-multivars re-reads the cache's npc/loc configs and rewrites quest_multivars.tsv
+(run it after --regen-endstates, it reads the quest vars from that file).
 
 Usage (repo root):
   python -I tools/quest-check/qh_semantic.py [--quest DIR ...] [--trace DIR] [--out PATH] [--strict]
   python -I tools/quest-check/qh_semantic.py --regen [--qh ~/code/quest-helper]
   python -I tools/quest-check/qh_semantic.py --regen-endstates [--cache ~/code/rsmod/.data/cache/vanilla]
-  --strict: exit 1 on any unsuppressed COORD/MEANING/TRACE-MEANING/TRACE-COORD/END-STATE line (TRACE-JOURNAL
-  never fails). Report TSV: --out (default .data/quest-check/qh_semantic.tsv). Last line, for the CI gate:
-  QH-SEMANTIC quests=<n> coord=<n> meaning=<n> trace=<n> unchecked=<n> journal=<n> endstate=<n>
+  python -I tools/quest-check/qh_semantic.py --regen-multivars [--cache ~/code/rsmod/.data/cache/vanilla]
+  --quests ROOT: read quest dirs from ROOT instead (e.g. a scratch copy of an old revision's quest files).
+  --strict: exit 1 on any unsuppressed COORD/MEANING/TRACE-MEANING/TRACE-COORD/END-STATE/MULTIVAR line
+  (TRACE-JOURNAL and MULTIVAR-GAP never fail). Report TSV: --out (default .data/quest-check/qh_semantic.tsv).
+  Last line, for the CI gate:
+  QH-SEMANTIC quests=<n> coord=<n> meaning=<n> trace=<n> unchecked=<n> journal=<n> endstate=<n> multivar=<n>
 """
 import argparse
 import glob
@@ -377,11 +398,18 @@ def load_refs(quest_root):
             body = src[i + 1:match_close(src, i, '{', '}')]
             fields = {}
             parts = re.split(r'\n\s*(?:(?:private|internal)\s+)?val\s+', '\n' + body)
+            raw = {}
             for p in parts[1:]:
                 fm = re.match(r'(\w+)', p)
                 names = re.findall(r'find\(\s*"([^"]+)"', p)
                 if fm and names:
                     fields[fm.group(1)] = (REF_KIND[m.group(2)], names)
+                    raw[fm.group(1)] = p[fm.end():]
+            # listOf(malcolm, find("x")): a bare sibling field inside a list field adds its names
+            for fld, text in raw.items():
+                for sib in re.findall(r'(?<![."\w])([a-z]\w*)\b(?!\s*\()', text):
+                    if sib != fld and sib in fields:
+                        fields[fld][1].extend(n for n in fields[sib][1] if n not in fields[fld][1])
             refs.setdefault(d, {}).setdefault(m.group(1), {}).update(fields)
     return refs
 
@@ -392,6 +420,7 @@ class OurQuest:
         self.files = sorted(glob.glob(os.path.join(path, '**', '*.kt'), recursive=True))
         self.srcs = {f: re.sub(r'//[^\n]*', '', read(f)) for f in self.files}
         local = refs_all.get(self.dir, {})
+        self.local_refs = local
         self.refs = {}
         for d, objs in refs_all.items():
             for o, fl in objs.items():
@@ -534,7 +563,7 @@ DEST_RE = re.compile(TELEPORT_RE.pattern + r'|\b(boat|sail|climbTo|pullLever|lea
 
 
 def triggers(q):
-    """(label, targets, file, body_start, body_end) for each trigger with a trailing lambda."""
+    """(label, targets, file, body_start, body_end, args) for each trigger with a trailing lambda."""
     out = []
     for f, src in q.srcs.items():
         for m in TRIGGER_RE.finditer(src):
@@ -566,7 +595,7 @@ def triggers(q):
                     for (ff, _, b, ee) in q.funcs.get(cm.group(1), []):
                         targets += q.ref_names(q.srcs[ff][b:ee], ('npc',))
             label = m.group(1) + '(' + ','.join(sorted(set(targets)))[:60] + ')'
-            out.append((label, sorted(set(targets)), f, k, e))
+            out.append((label, sorted(set(targets)), f, k, e, args))
     return out
 
 
@@ -681,7 +710,7 @@ def check_coords(q, steps, emit, stats):
 
 def check_meaning(q, byv, emit, stats):
     bad = {}
-    for label, targets, f, b, e in triggers(q):
+    for label, targets, f, b, e, _ in triggers(q):
         if not targets:
             continue
         ws = []
@@ -1152,7 +1181,492 @@ def check_endstates(d, cache, emit, stats):
             emit('END-STATE', f'{row}:var', f'ours {var} vs cache {cvar} ({name}, {row}{why})')
 
 
-GATING = ('COORD-MISMATCH', 'MEANING-MISMATCH', 'TRACE-MEANING', 'TRACE-COORD', 'END-STATE')
+# ---------------------------------------------------------------- MULTIVAR: our stages vs the cache's multinpc/multiloc
+
+MULTIVARS_TSV = os.path.join(HERE, 'quest_multivars.tsv')
+MULTIVAR_HEADER = [
+    '# multinpc/multiloc tables keyed on each quest progress var, from the vanilla cache (offline copy for CI).',
+    '# npc config op 106/118, loc op 77/92/97/98: the shown child is kids[value] for value 0..n, else the default',
+    '# (op 118/92/98) or nothing (106/77/97). child = the shown npc/loc, hidden = none; noop = the child has no ops.',
+    '# hi empty = open-ended (value lo and up). var = a quest progress var (quest_end_states.tsv var column or',
+    '# our QuestDef varp/varbit); rows with another var are other tables (any var) holding one of those children,',
+    '# kept so the check knows a child can show by another var (it then skips that child).',
+    '# Regenerate: python -I tools/quest-check/qh_semantic.py --regen-multivars [--cache ~/code/rsmod/.data/cache/vanilla]',
+    '# var\tkind\tbase\tlo\thi\tchild\tnoop',
+]
+
+
+def _cfg_decoders():
+    """Npc/loc config decoders (ported from rsmod-build-scripts/qvar.py): -> {'ops': [..], 'multi': (vb, vp, dflt, kids)}."""
+    import struct
+
+    class R:
+        def __init__(s, b):
+            s.b, s.i = b, 0
+
+        def u8(s):
+            s.i += 1
+            return s.b[s.i - 1]
+
+        def u16(s):
+            s.i += 2
+            return (s.b[s.i - 2] << 8) | s.b[s.i - 1]
+
+        def u24(s):
+            s.i += 3
+            return int.from_bytes(s.b[s.i - 3:s.i], 'big')
+
+        def i32(s):
+            s.i += 4
+            return struct.unpack('>i', s.b[s.i - 4:s.i])[0]
+
+        def st(s):
+            e = s.b.index(0, s.i)
+            v = s.b[s.i:e].decode('latin1')
+            s.i = e + 1
+            return v
+
+        def params(s):
+            for _ in range(s.u8()):
+                isstr = s.u8()
+                s.u24()
+                s.st() if isstr else s.i32()
+
+        def subop(s):
+            s.u8(); s.u8(); s.st()
+
+        def condop(s):
+            s.u8(); s.u16(); s.u16(); s.i32(); s.i32(); s.st()
+
+        def condsub(s):
+            s.u8(); s.u16(); s.u16(); s.u16(); s.i32(); s.i32(); s.st()
+
+        def nsmart(s):
+            s.i += 4 if s.b[s.i] & 0x80 else 2
+
+        def smallsmart(s):
+            s.i += 1 if s.b[s.i] < 128 else 2
+
+    def multi(r, op, wide_dflt, wide_kids, has_dflt):
+        vb, vp = r.u16(), r.u16()
+        d = (r.u24() if wide_dflt else r.u16()) if has_dflt else None
+        n = r.u8()
+        kids = [r.u24() if wide_kids else r.u16() for _ in range(n + 1)]
+        return (vb, vp, d, kids)
+
+    def npc(b):
+        r, out = R(b), {'ops': [None] * 5}
+        while r.i < len(b):
+            op = r.u8()
+            if op == 0:
+                break
+            if op in (1, 60): [r.u16() for _ in range(r.u8())]
+            elif op in (61, 62): [r.i32() for _ in range(r.u8())]
+            elif op in (2, 3): out['name' if op == 2 else 'desc'] = r.st()
+            elif op == 12: r.u8()
+            elif op in (13, 14, 15, 16, 18): r.u16()
+            elif op == 17: [r.u16() for _ in range(4)]
+            elif 30 <= op < 35:
+                o = r.st()
+                out['ops'][op - 30] = None if o.lower() == 'hidden' else o
+            elif op in (40, 41): [r.u16() for _ in range(2 * r.u8())]
+            elif 74 <= op <= 79: r.u16()
+            elif op in (93, 99, 107, 109, 111, 122, 123, 129, 130, 145, 147): pass
+            elif op in (95, 97, 98, 103, 114, 124, 126, 146): r.u16()
+            elif op in (100, 101, 125, 128): r.u8()
+            elif op == 102:
+                bits = r.u8(); t = bits; k = 0
+                while t:
+                    if bits & (1 << k):
+                        r.nsmart(); r.smallsmart()
+                    t >>= 1; k += 1
+            elif op in (106, 118): out['multi'] = multi(r, op, False, False, op == 118)
+            elif op in (115, 117): [r.u16() for _ in range(4)]
+            elif op == 116: r.u16()
+            elif op == 249: r.params()
+            elif op == 251: r.subop()
+            elif op == 252: r.condop()
+            elif op == 253: r.condsub()
+            else:
+                out['stop'] = op
+                break
+        return out
+
+    def loc(b):
+        r, out = R(b), {'ops': [None] * 5}
+        while r.i < len(b):
+            op = r.u8()
+            if op == 0:
+                break
+            if op == 1: [(r.u16(), r.u8()) for _ in range(r.u8())]
+            elif op == 5: [r.u16() for _ in range(r.u8())]
+            elif op == 6: [(r.i32(), r.u8()) for _ in range(r.u8())]
+            elif op == 7: [r.i32() for _ in range(r.u8())]
+            elif op in (2, 3): out['name' if op == 2 else 'desc'] = r.st()
+            elif op in (14, 15, 19, 28, 29, 39, 69, 75, 81, 91, 95, 96): r.u8()
+            elif op in (17, 18, 21, 22, 23, 27, 62, 64, 73, 74, 89, 90, 94): pass
+            elif op in (24, 61, 65, 66, 67, 68, 70, 71, 72, 82, 200): r.u16()
+            elif 30 <= op < 35:
+                o = r.st()
+                out['ops'][op - 30] = None if o.lower() == 'hidden' else o
+            elif op in (40, 41): [r.u16() for _ in range(2 * r.u8())]
+            elif op in (77, 92): out['multi'] = multi(r, op, False, False, op == 92)
+            elif op in (97, 98): out['multi'] = multi(r, op, True, True, op == 98)
+            elif op == 78: r.u16(); r.u8(); r.u8()
+            elif op == 79: r.u16(); r.u16(); r.u8(); r.u8(); [r.u16() for _ in range(r.u8())]
+            elif op == 93: r.u8(); r.u16(); r.u8(); r.u16()
+            elif op == 100: r.subop()
+            elif op == 101: r.condop()
+            elif op == 102: r.condsub()
+            elif op == 249: r.params()
+            else:
+                out['stop'] = op
+                break
+        return out
+    return npc, loc
+
+
+def regen_multivars(cache_dir, symdir):
+    """Every npc (config group 9) / loc (group 6) multi keyed on a quest progress var -> MULTIVARS_TSV."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'npc-anims'))
+    from jagcache import Cache
+    cache = Cache(os.path.expanduser(cache_dir))
+    npc_dec, loc_dec = _cfg_decoders()
+    varps, varbits = _sym('varp', symdir), _sym('varbit', symdir)
+    quest_vars = {v for v, *_ in load_endstates().values() if v.startswith(('varp:', 'varbit:'))}
+    for d in os.listdir(QUESTS):
+        if os.path.isdir(os.path.join(QUESTS, d)) and d != 'framework':
+            quest_vars |= {var for _, var, _, _ in quest_defs(os.path.join(QUESTS, d)) if var}
+    out, stops, tables = [], 0, []
+    for kind, grp, dec in (('npc', 9, npc_dec), ('loc', 6, loc_dec)):
+        names = _sym(kind, symdir)
+        cfg = {}
+        for fid, data in cache.group_files(2, grp).items():
+            try:
+                cfg[fid] = dec(data)
+            except Exception:
+                cfg[fid] = {'ops': [], 'stop': -1}
+            stops += 'stop' in cfg[fid]
+        none = 0xFFFFFF if kind == 'loc' else 0xFFFF
+        for fid, c in sorted(cfg.items()):
+            m = c.get('multi')
+            if not m:
+                continue
+            vb, vp, dflt, kids = m
+            var = f'varbit:{varbits.get(str(vb), vb)}' if vb != 0xFFFF else f'varp:{varps.get(str(vp), vp)}'
+            full = kids + [dflt if dflt is not None else none]
+
+            def child(i):
+                if i in (none, 0xFFFF, 0xFFFFFF, -1) or i not in cfg:
+                    return 'hidden', ''
+                return names.get(str(i), str(i)), '' if any(cfg[i].get('ops') or []) else 'noop'
+            ranges = []
+            for v, k in enumerate(full):
+                ch = child(k)
+                if ranges and ranges[-1][2] == ch:
+                    ranges[-1][1] = v
+                else:
+                    ranges.append([v, v, ch])
+            ranges[-1][1] = None  # the last entry (default / none) holds for every value above n
+            tables.append((var, kind, names.get(str(fid), str(fid)), ranges))
+    quest_children = {r[2][0] for var, _, _, rs in tables if var in quest_vars for r in rs}
+    for var, kind, base, ranges in tables:
+        mine = var in quest_vars
+        if not mine and not any(r[2][0] in quest_children for r in ranges if r[2][0] != 'hidden'):
+            continue
+        for lo, hi, (ch, noop) in ranges:
+            out.append((0 if mine else 1, var, kind, base, lo, '' if hi is None else hi, ch, noop))
+    with open(MULTIVARS_TSV, 'w', encoding='utf-8', newline='\n') as w:
+        w.write('\n'.join(MULTIVAR_HEADER) + '\n')
+        for r in sorted(out, key=lambda r: (r[0], r[1], r[2], r[3], r[4])):
+            w.write('\t'.join(str(x) for x in r[1:]) + '\n')
+    nq = len({(r[1], r[2], r[3]) for r in out if r[0] == 0})
+    print(f'qh_semantic: wrote {os.path.relpath(MULTIVARS_TSV)} ({nq} tables on {len(quest_vars)} quest vars, '
+          f'{len(out)} rows; {stops} configs hit an unknown opcode)')
+
+
+def load_multivars():
+    """-> {(kind, base): (var, [(lo, hi|None, child|None, noop)])}"""
+    out = {}
+    if os.path.exists(MULTIVARS_TSV):
+        for line in open(MULTIVARS_TSV, encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            var, kind, base, lo, hi, ch, noop = (line.rstrip('\n').split('\t') + [''])[:7]
+            ent = out.setdefault((kind, base), (var, []))
+            ent[1].append((int(lo), int(hi) if hi else None, None if ch == 'hidden' else ch, noop == 'noop'))
+    return out
+
+
+def mv_at(ranges, v):
+    for lo, hi, ch, noop in ranges:
+        if v >= lo and (hi is None or v <= hi):
+            return ch, noop
+    return None, False
+
+
+def mv_ranges_of(ranges, name):
+    return ','.join(f'{lo}' + ('-' if hi is None else '' if hi == lo else f'-{hi}')
+                    for lo, hi, ch, _ in ranges if ch == name) or 'never'
+
+
+def real_map(q):
+    """`fun real(stage: Int): Int = when (stage) { A, B -> 20 ... else -> stage }` -> {logical: stored}."""
+    for src in q.srcs.values():
+        m = re.search(r'\bfun\s+(?:\w+\.)?real\s*\([^)]*\)[^{=]*=?\s*(?:\{\s*return\s+)?when\s*\(\s*\w+\s*\)\s*\{', src)
+        if not m:
+            continue
+        body = src[m.end():match_close(src, m.end() - 1, '{', '}')]
+        out = {}
+        for am in re.finditer(r'^\s*([A-Z0-9_][\w\s,]*?)\s*->\s*(\d+|[A-Z][A-Z_0-9]*)\s*$', body, re.M):
+            to = q.val(am.group(2))
+            for t in am.group(1).split(','):
+                v = q.val(t.strip())
+                if v is not None and to is not None:
+                    out[v] = to
+        return out
+    return None
+
+
+EARLY_RETURN = re.compile(r'if\s*\(\s*' + STATE_VAR + r'\s*!=\s*([A-Z][A-Z_0-9]*|\d+)\s*\)\s*\{(?:[^{}]|\{[^{}]*\})*?\breturn\b(?:[^{}]|\{[^{}]*\})*\}')
+
+
+def guard_mv(q, src, start, pos):
+    """find_guard, plus `if (state != X) { ..; return }` blocks earlier in the function (MULTIVAR only)."""
+    g = find_guard(q, src, start, pos)
+    if g:
+        return g
+    ms = list(EARLY_RETURN.finditer(src, start, pos))
+    if ms and q.val(ms[-1].group(1)) is not None:
+        return [q.val(ms[-1].group(1))]
+    return None
+
+
+def writes_chain(q, f, start, end, inherited, depth, chain, out):
+    """writes_from, keeping the call chain (function names) to each write: [(guard, to, chain, (file, pos))]."""
+    src = q.srcs[f]
+    for m in q.write_re.finditer(src, start, end):
+        to = q.val(m.group(1))
+        if to is None:
+            continue
+        out.append((guard_mv(q, src, start, m.start()) or inherited, to, tuple(chain), (f, m.start())))
+    if depth >= 4:
+        return
+    for m in re.finditer(r'(?<![.\w])([a-z]\w*)\s*\(', src[start:end]):
+        name = m.group(1)
+        if name in q.funcs and name not in chain and name not in q.writers:
+            g = guard_mv(q, src, start, start + m.start()) or inherited
+            for (ff, _, b, e) in q.funcs[name]:
+                writes_chain(q, ff, b, e, g, depth + 1, chain + [name], out)
+
+
+WANTS_TERM = re.compile(STATE_VAR + r'\s*(?:==\s*([A-Z][A-Z_0-9]*|\d+)|in\s+([A-Z][A-Z_0-9]*|\d+)\s*(until|\.\.)\s*([A-Z][A-Z_0-9]*|\d+))\s*$')
+
+
+def wants_values(q, expr):
+    """`wants = { state == A || state in B until C }` -> logical values, or None (open-ended or other forms)."""
+    vals = []
+    for term in re.split(r'\|\|', expr):
+        m = WANTS_TERM.match(term.strip().strip('()').strip())
+        if not m:
+            return None
+        if m.group(1):
+            v = q.val(m.group(1))
+            if v is None:
+                return None
+            vals.append(v)
+        else:
+            a, b = q.val(m.group(2)), q.val(m.group(4))
+            if a is None or b is None:
+                return None
+            vals += range(a, b if m.group(3) == 'until' else b + 1)
+    return vals
+
+
+def npc_spawn_names():
+    """npc names spawned directly by a content spawn TOML (a child spawned on its own is always shown)."""
+    out = set()
+    for f in glob.glob(os.path.join(ROOT, 'content', '**', '*.toml'), recursive=True):
+        if 'npc' in os.path.basename(f):
+            out |= set(re.findall(r"^npc\s*=\s*'([^']+)'", read(f), re.M))
+    return out
+
+
+def check_multivars(q, defs, endstates, mv, spawned, emit, stats):
+    """MULTIVAR: at each stage our handler acts on an npc/loc, the cache must show it (keyed on the quest var).
+    MULTIVAR-GAP (report-only): a range of such a table that no value we store ever reaches."""
+    qvars, ends = set(), []
+    for name, var, comp, row in defs:
+        if var:
+            qvars.add(var)
+        ent = endstates.get(row)
+        if ent:
+            if ent[0].startswith(('varp:', 'varbit:')):
+                qvars.add(ent[0])
+            if ent[1] is not None:
+                ends.append(ent[1])
+        if isinstance(comp, int):
+            ends.append(comp)
+    tables = {kb: t for kb, t in mv.items() if t[0] in qvars}
+    if not tables:
+        stats['mv-novar'] += 1
+        return
+    as_child = {}
+    for (kind, base), (var, rs) in mv.items():
+        for r in rs:
+            if r[2]:
+                as_child.setdefault(r[2], set()).add((kind, base))
+    # our refs to names in these tables (field -> names); the quest's own dir only
+    fields = {}
+    for obj, fl in q.local_refs.items():
+        for fld, (kind, names) in fl.items():
+            for n in names:
+                if (kind, n) in tables or any(kb in tables for kb in as_child.get(n, ())):
+                    fields.setdefault(n, set()).add(fld)
+    if not fields:
+        stats['mv-noref'] += 1
+        return
+    stats['mv-quests'] += 1
+    rm = real_map(q)
+    real = (lambda v: rm.get(v, v)) if rm is not None else (lambda v: v)
+    # writers, wider than MEANING's: any local function that passes its argument on to a writer
+    # (raiseState(v) { if (state < v) setState(v) }), and Obj.CONST arguments
+    grew = True
+    while grew:
+        grew = False
+        for fn, lst in q.funcs.items():
+            if fn in q.writers:
+                continue
+            for (ff, _, b, e) in lst:
+                hm = re.match(r'\s*\(\s*(\w+)\s*:\s*Int\s*\)', q.srcs[ff][q.srcs[ff].find('(', _):b])
+                if hm and re.search(r'\b(?:' + '|'.join(sorted(q.writers)) + r')\(\s*(?:[^,()\n]+,\s*)?'
+                                    + hm.group(1) + r'\s*\)', q.srcs[ff][b:e]):
+                    q.writers.add(fn)
+                    grew = True
+                    break
+    q.write_re = re.compile(r'\b(?:' + '|'.join(sorted(q.writers)) + r')\(\s*(?:[^,()\n]+,\s*)?'
+                            r'(?:[A-Z]\w*\.)?([A-Z][A-Z_0-9]*|\d+)\s*\)')
+    alls = '\n'.join(q.srcs.values())
+    written = {q.val(t) for t in q.write_re.findall(alls)} - {None}
+    logical = written | {0}
+    stored = {real(v) for v in logical} | {v for _, _, c, _ in defs if isinstance(c, int) for v in [c]}
+    inv_const = {}
+    for k, v in q.consts.items():
+        inv_const.setdefault(v, k)
+
+    def show(v):
+        return f'{real(v)}' + (f' ({inv_const[v]}={v})' if rm is not None and real(v) != v and v in inv_const
+                               else f' ({inv_const[v]})' if v in inv_const else '')
+
+    def look(t, sv, chain):
+        """-> None (shown, or can't tell) or (key, why) when the cache doesn't show t at stored value sv."""
+        kind = 'loc' if ('loc', t) in tables or any(k == 'loc' for k, _ in as_child.get(t, ())) else 'npc'
+        if (kind, t) in tables:  # a base: what does it show at sv?
+            ch, noop = mv_at(tables[(kind, t)][1], sv)
+            if ch is None or noop:
+                return f'{t}@{sv}', f'{t} shows {"hidden" if ch is None else ch + " (no ops)"}'
+            return None
+        bases = as_child.get(t, set())
+        if any(kb not in tables for kb in bases) or (kind == 'npc' and t in spawned):
+            stats['mv-elsewhere'] += 1  # shown by a table on another var, or spawned on its own
+            return None
+        bases = sorted(bases)
+        pick = None
+        # a handler shared by several bases (forwardBase): the chain function named for one base picks it
+        if len(bases) > 1:
+            btok = {kb: {w for fld in fields.get(kb[1], ()) for w in words(fld)} for kb in bases}
+            common = set.intersection(*btok.values())
+            for fn in reversed(chain):
+                hit = [kb for kb, tk in btok.items() if (tk - common) & set(words(fn))]
+                if len(hit) == 1:
+                    pick = hit[0]
+                    break
+        use = [pick] if pick else bases
+        if any(mv_at(tables[kb][1], sv)[0] == t for kb in use):
+            return None
+        shown = '; '.join(f'{b} shows {mv_at(tables[(k, b)][1], sv)[0] or "hidden"} ({t} at '
+                          f'{mv_ranges_of(tables[(k, b)][1], t)})' for k, b in use)
+        return f'{use[0][1] if pick else t}@{sv}', (f'via {chain[-1]}: ' if pick else '') + shown
+
+    def check(tg, v, chain):
+        """The trigger's targets are alternatives (one handler over a list of variants): None when one shows,
+        else [(target, (key, why))]."""
+        bad = []
+        for t in tg:
+            r = look(t, real(v), chain)
+            if r is None:
+                return None
+            bad.append((t, r))
+        return bad
+
+    names = set(fields)
+    var = next(iter(tables.values()))[0]
+    found, ok_sites = [], set()
+    for label, targets, f, b, e, args in triggers(q):
+        if not targets:
+            continue
+        tg = [t for t in targets if t in names]
+        lab = label.split('(')[0]
+        wm = re.search(r'\bwants\s*=\s*\{(.*?)\}\s*(?:,|$)', args, re.S)
+        if wm and tg:
+            wv = wants_values(q, wm.group(1))
+            if wv is None:
+                stats['mv-wants-open'] += 1
+            else:
+                for v in sorted(set(wv) & logical):
+                    stats['mv-checked'] += 1
+                    bad = check(tg, v, ())
+                    if bad:
+                        found.append((lab, v, 'wants', None, bad))
+        ws = []
+        writes_chain(q, f, b, e, None, 0, [], ws)
+        for g, to, chain, site in ws:
+            if g is None:
+                continue
+            for v in sorted(set(g) & logical):
+                if v == to:
+                    continue
+                bad = check(tg, v, chain) if tg else None
+                stats['mv-checked'] += bool(tg)
+                if bad:
+                    found.append((lab, v, f'guard -> {real(to)}', (site, v), bad))
+                else:
+                    ok_sites.add((site, v))  # this trigger's npc/loc shows when it reaches the write at v
+    for lab, v, how, site, bad in found:
+        if site in ok_sites:
+            stats['mv-shared'] += 1  # a shared helper: another trigger whose target shows reaches it at v
+            continue
+        emit('MULTIVAR', bad[0][1][0], f'{lab} acts on {"/".join(t for t, _ in bad)[:80]} at {show(v)} ({how}); '
+             f'cache {var}: ' + ' | '.join(r[1] for _, r in bad)[:300])
+    # GAP: a range (child switch) of a table we use that no stored value reaches
+    end = max(ends) if ends else max(stored)
+    used = set()
+    for n in names:
+        for kind in ('npc', 'loc'):
+            if (kind, n) in tables:
+                used.add((kind, n))
+        used |= {kb for kb in as_child.get(n, ()) if kb in tables}
+    for kb in sorted(used):
+        var, rs = tables[kb]
+        shown, miss = set(), {}
+        for lo, hi, ch, noop in rs:
+            if ch not in names or lo > end:
+                continue  # only a child our code uses, within the quest's values
+            top = end if hi is None else min(hi, end)
+            if any(lo <= v <= top for v in stored):
+                shown.add(ch)
+            else:
+                miss.setdefault(ch, []).append((lo, top, noop))
+        for ch, rr in miss.items():
+            if ch in shown:
+                continue  # shown at some value we store: the other ranges are the cache's per-value variants
+            stats['mv-gap'] += 1
+            at = ','.join(f'{lo}' if lo == top else f'{lo}-{top}' for lo, top, _ in rr)[:80]
+            emit('MULTIVAR-GAP', f'{kb[1]}:{ch}', f'{kb[1]} ({var}) shows {ch}{" (no ops)" if rr[0][2] else ""} '
+                 f'only at {at}; we store no value there, so this {ch} (our code uses it) never shows here '
+                 f'(ours: {",".join(str(v) for v in sorted(stored))[:80]})')
+
+GATING = ('COORD-MISMATCH', 'MEANING-MISMATCH', 'TRACE-MEANING', 'TRACE-COORD', 'END-STATE', 'MULTIVAR')
 
 
 def main():
@@ -1166,16 +1680,25 @@ def main():
     ap.add_argument('--regen-endstates', action='store_true',
                     help='re-read quest end states from the cache and rewrite quest_end_states.tsv')
     ap.add_argument('--cache', default='~/code/rsmod/.data/cache/vanilla', help='vanilla cache (--regen-endstates)')
-    ap.add_argument('--symbols', default=None, help='symbol dir (--regen-endstates; default .data/symbols)')
+    ap.add_argument('--symbols', default=None, help='symbol dir (--regen-endstates/--regen-multivars; default .data/symbols)')
+    ap.add_argument('--regen-multivars', action='store_true',
+                    help='re-read the multinpc/multiloc tables keyed on quest vars from the cache; rewrite quest_multivars.tsv')
+    ap.add_argument('--quests', default=None, help='quest source root (default: this repo); e.g. a scratch copy of old revisions')
     a = ap.parse_args()
+    global QUESTS
+    if a.quests:
+        QUESTS = a.quests
     t0 = time.time()
     if a.regen:
         regen(a.qh)
-    if a.regen_endstates:
+    if a.regen_endstates or a.regen_multivars:
         symdir = a.symbols or os.path.join(ROOT, '.data', 'symbols')
         if not os.path.exists(os.path.join(symdir, 'dbrow.sym')):
             symdir = os.path.expanduser('~/code/rsmod/.data/symbols')
-        regen_endstates(a.cache, os.path.expanduser(symdir))
+        if a.regen_endstates:
+            regen_endstates(a.cache, os.path.expanduser(symdir))
+        if a.regen_multivars:
+            regen_multivars(a.cache, os.path.expanduser(symdir))
     if not os.path.exists(STEPS_TSV):
         sys.exit(f'qh_semantic: {STEPS_TSV} missing; run with --regen --qh <quest-helper checkout>')
     qh_all = load_steps()
@@ -1188,10 +1711,13 @@ def main():
     allow = load_allow()
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
              'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0,
-             'end-defs': 0, 'end-ok': 0}
+             'end-defs': 0, 'end-ok': 0, 'mv-novar': 0, 'mv-noref': 0, 'mv-quests': 0, 'mv-checked': 0,
+             'mv-elsewhere': 0, 'mv-wants-open': 0, 'mv-gap': 0, 'mv-shared': 0}
     endstates = load_endstates()
+    multivars = load_multivars()
+    spawned = npc_spawn_names() if multivars else set()
     own_numbers, translated = [], []
-    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL',)}
+    counts = {c: 0 for c in GATING + ('TRACE-JOURNAL', 'MULTIVAR-GAP')}
     suppressed, compared, unchecked, coords_linked = 0, 0, [], 0
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     rep = open(a.out, 'w', encoding='utf-8', newline='\n')
@@ -1217,6 +1743,10 @@ def main():
     for d in ours:
         if endstates:
             check_endstates(d, endstates, emit_for(d), stats)
+        if multivars:  # cache-only, like END-STATE: every quest dir, Quest Helper match or not
+            mq = OurQuest(os.path.join(QUESTS, d), refs_all)
+            check_multivars(mq, quest_defs(os.path.join(QUESTS, d)), endstates, multivars, spawned, emit_for(d), stats)
+            del mq
         qd = qd_for(d, qh_all)
         ent = qh_all.get(qd) if qd else None
         if not ent or not ent[0]:
@@ -1262,6 +1792,14 @@ def main():
               f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
     else:
         print(f'  END-STATE: skipped, {os.path.relpath(ENDSTATES_TSV)} missing (run --regen-endstates)')
+    if multivars:
+        print(f'  MULTIVAR: {stats["mv-quests"]} quests use a multinpc/multiloc on their progress var, '
+              f'{stats["mv-checked"]} (handler, stage) visibility checks, {counts["MULTIVAR"]} MULTIVAR, '
+              f'{counts["MULTIVAR-GAP"]} MULTIVAR-GAP (report-only) (skipped: {stats["mv-novar"]} no table on the var, '
+              f'{stats["mv-noref"]} no ref to one, {stats["mv-elsewhere"]} children also shown by another var/spawn, '
+              f'{stats["mv-wants-open"]} open-ended wants, {stats["mv-shared"]} shared-helper writes a shown handler reaches)')
+    else:
+        print(f'  MULTIVAR: skipped, {os.path.relpath(MULTIVARS_TSV)} missing (run --regen-multivars)')
     print(f'  suppressed by qh_semantic_allow.tsv: {suppressed}; per-line report: {os.path.relpath(a.out)}')
     for ln in lines:
         print(ln)
@@ -1269,7 +1807,7 @@ def main():
         print('  UNCHECKED: ' + ' '.join(unchecked))
     trace = counts['TRACE-MEANING'] + counts['TRACE-COORD']
     print(f'QH-SEMANTIC quests={compared} coord={counts["COORD-MISMATCH"]} meaning={counts["MEANING-MISMATCH"]} '
-          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]}')
+          f'trace={trace} unchecked={len(unchecked)} journal={counts["TRACE-JOURNAL"]} endstate={counts["END-STATE"]} multivar={counts["MULTIVAR"]}')
     return 1 if a.strict and any(counts[c] for c in GATING) else 0
 
 
