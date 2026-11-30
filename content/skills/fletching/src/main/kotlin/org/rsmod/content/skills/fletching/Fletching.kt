@@ -3,6 +3,8 @@ package org.rsmod.content.skills.fletching
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.fletchingLvl
@@ -38,7 +40,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class Fletching
 @Inject
-constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) : PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         val byPair = LinkedHashMap<Pair<String, String>, MutableList<Recipe>>()
         for (recipe in FletchingData.recipes) {
@@ -220,6 +226,12 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         }
         invAdd(inv, product, made)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
+        // Western Provinces Easy: "Fletch an Oak Shortbow in the Gnome Stronghold." (cut or strung;
+        // the Stronghold, 2380-2500 x 3380-3520)
+        val c = player.coords
+        if (recipe.product in OAK_SHORTBOWS && c.x in 2380..2500 && c.z in 3380..3520) {
+            diaries.complete(player, DiaryTask.WesternOakShortbow)
+        }
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
 
         val remaining = job.remaining - 1
@@ -270,3 +282,5 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         const val MAX_PRODUCTS = 10
     }
 }
+
+private val OAK_SHORTBOWS = setOf("unstrung_oak_shortbow", "oak_shortbow")

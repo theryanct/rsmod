@@ -1,6 +1,8 @@
 package org.rsmod.content.travel.minigames
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -37,7 +39,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class MinigameTeleportScript
 @Inject
-constructor(private val eventBus: EventBus, private val protectedAccess: ProtectedAccessLauncher) :
+constructor(
+    private val eventBus: EventBus,
+    private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
+) :
     PluginScript() {
     private class Minigame(val name: String, val spots: List<Pair<String, CoordGrid>>)
 
@@ -133,6 +139,8 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         player.lastMinute = currentMinute()
         telejump(spot)
         resetAnim()
+        // Western Provinces Easy: "Teleport to Pest Control using the Minigame Teleport."
+        if (minigame.name == "Pest Control") diaries.complete(player, DiaryTask.WesternPestControlTeleport)
     }
 
     private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()
