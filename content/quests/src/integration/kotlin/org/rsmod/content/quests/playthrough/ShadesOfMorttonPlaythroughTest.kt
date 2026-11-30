@@ -147,6 +147,8 @@ class ShadesOfMorttonPlaythroughTest {
                 useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
                 expectState(ShadesOfMortton.SACRED)
                 expectCarrying("sacred_oil3")
+                // The wall-decay pins the repairs didn't use must not steer the pyre's reward roll.
+                clearPins()
                 setLevel("firemaking", 5)
                 give("sacred_oil4")
                 give("logs")

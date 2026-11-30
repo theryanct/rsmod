@@ -179,7 +179,12 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     }
     if (!PlaythroughMode.strict) {
         // Magic scripts read MagicSpellRegistry, which only MagicSpellModule's provider fills.
-        val magic = playthrough.scripts.any { it.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") }
+        // (Also quest scripts that inject the registry themselves, e.g. Enakhra's ElTemple casts.)
+        val magic =
+            playthrough.scripts.any { script ->
+                script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
+                    script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
+            }
         play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
@@ -1043,6 +1048,7 @@ class PlaythroughRunner(
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
+            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
