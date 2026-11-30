@@ -65,6 +65,8 @@ def obj_name(item):
     return obj_sym[min(exact or clean or ids)]
 
 
+# Thin snail: one hand-added heat row in cooking.tsv (Wiki "Thin snail meat" chart; the snails'
+# versioned item names defeat the id lookup). Re-add it after a regen.
 SKIP = re.compile(
     r"crunch|batta|gnomebowl|bowl \(|half baked|half made|unfinished|chambers of xeric|pysk|suphi|"
     r"leckish|brawk|mycil|roqed|kyren|undead|cocktail|drunk dragon|saturday|blurberry|"

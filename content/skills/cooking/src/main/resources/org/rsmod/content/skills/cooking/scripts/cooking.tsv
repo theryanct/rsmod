@@ -28,6 +28,7 @@ heat	raw_sardine	sardine	burntfish5	1	40.0	1	118	492	128	512	-	-	130	504	-
 heat	raw_seaturtle	seaturtle	burnt_seaturtle	82	211.3	1	1	222	-	-	-	-	13	234	-
 heat	raw_shark	shark	burnt_shark	80	210.0	1	1	232	-	-	15	270	13	244	-
 heat	raw_shrimp	shrimp	burnt_shrimp	1	30.0	1	128	512	138	532	-	-	140	524	-
+heat	snail_corpse1	snail_corpse_cooked1	burnt_snail	12	70.0	1	93	444	103	464	-	-	105	456	-
 heat	mort_slimey_eel	mort_slimey_eel_cooked	burnt_eel	28	95.0	1	63	382	-	-	-	-	75	394	-
 heat	uncooked_summer_pie	summer_pie	burnt_pie	95	260.0	0	1	212	-	-	-	-	13	224	-
 heat	raw_swordfish	swordfish	burnt_swordfish	45	140.0	1	18	292	-	-	30	310	42	322	-
