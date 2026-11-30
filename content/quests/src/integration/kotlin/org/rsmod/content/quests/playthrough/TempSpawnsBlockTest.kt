@@ -37,8 +37,14 @@ class TempSpawnsBlockTest {
                     options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
                 )
                 expectState(MageArena.FIRST_FORM)
-                // scripted: the quest's own spawn (TempSpawns credits that npc, not a stand-in).
-                for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
+                for (form in FORMS) {
+                    // The runner relogs after each state change; logging out ends the duel (the
+                    // owner's temp spawns despawn), and talking to Kolodion again resumes it at the
+                    // current form, as in OSRS (spawn is idempotent if it's still up).
+                    npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
+                    // scripted: the quest's own spawn (TempSpawns credits that npc, not a stand-in).
+                    npcKilled(form, at = FORM_SPAWN, scripted = true)
+                }
                 expectState(MageArena.DEFEATED)
             }
         )
