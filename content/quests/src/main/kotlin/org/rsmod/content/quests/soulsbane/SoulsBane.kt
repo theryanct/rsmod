@@ -58,8 +58,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * `soulbane_hope_bridgepres`; `soulbane_tolna_pres` shows Tolna on the surface afterwards.
  * Stages are ours:
  * - 1 Launa (the rift east of Varrock) asks you to find her son and husband; a rope on the rift's
- *   edge (2). 3 Rage: the rack's anger weapons each hurt only one kind of angry creature; enough
- *   kills fill the rage (4). Fear: dark holes hide fear reapers; five killed (6). Confusion: only one
+ *   edge (2). Rage, still at 2 (Quest Helper's firstRoomSteps are 1 and 2; its 3 is the fear
+ *   room's step, telling anyone still in the anger room to leave): the rack's anger weapons each
+ *   hurt only one kind of angry creature; enough kills fill the rage (4). Fear: dark holes hide fear reapers; five killed (6). Confusion: only one
  *   of the beasts is real; five real kills open the last door (8). Hopelessness: five hopeless
  *   creatures (10). Tolna's body in three forms (11); human Tolna again (12) returns to the
  *   surface; 13 Tolna's thanks: 1 QP, 500 Defence and 500 Hitpoints XP, 500 coins.
@@ -127,6 +128,8 @@ constructor(
         val here = player.coords
         val near = { spot: CoordGrid -> here.level == spot.level && here.chebyshevDistance(spot) <= ROOM_RADIUS }
         return when (player.questState(SOULS_BANE)) {
+            // Rope tied (step 2) until you're in the anger room or have a kill there (step 3).
+            ROPE -> if (player.vars[SbVarps.rage_kills] > 0 || near(RAGE_START)) 3 else 2
             RAGE_DONE ->
                 when {
                     player.vars[SbVarBits.fear_kills] > 0 -> 7
@@ -185,7 +188,6 @@ constructor(
         when {
             state < ROPE -> mes("You should speak to Launa first.") // Authored (not Wiki).
             state < RAGE_DONE -> {
-                if (state == ROPE) player.setQuestState(SOULS_BANE, RAGE)
                 telejump(RAGE_START)
                 runQuestSection(null, dialogue, "Room of Rage", speakers = speakers)
             }
@@ -293,7 +295,7 @@ constructor(
         val state = player.questState(SOULS_BANE)
         val id = event.npc.type.id
         when {
-            state == RAGE && SbNpcs.angry.any { it.first.id == id } -> {
+            state == ROPE && SbNpcs.angry.any { it.first.id == id } -> {
                 val kills = player.vars[SbVarps.rage_kills] + 1
                 VarPlayerIntMapSetter.set(player, SbVarps.rage_kills, kills)
                 if (kills >= RAGE_KILLS) {
@@ -375,7 +377,9 @@ constructor(
     companion object {
         const val STARTED = 1
         const val ROPE = 2
-        const val RAGE = 3
+        /* Quest Helper pairs every room's values (1-2, 3-4, 5-6, 7-8, 9-10 share one step each)
+         * and nothing in it, the Wiki or the cache (no multinpc/multiloc on soulbane_prog) says
+         * which action writes the first of a pair: 3, 5, 7 and 9 are not written. */
         const val RAGE_DONE = 4
         const val FEAR_DONE = 6
         const val CONFUSION_DONE = 8

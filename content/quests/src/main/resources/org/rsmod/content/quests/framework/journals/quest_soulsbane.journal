@@ -14,7 +14,7 @@ step	2	1	Quick guide step 2
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<col=000080>Enter the rift with your rope.</col>
-step	3	3	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>

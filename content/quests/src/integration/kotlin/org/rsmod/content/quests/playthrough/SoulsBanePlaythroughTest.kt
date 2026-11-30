@@ -43,7 +43,7 @@ class SoulsBanePlaythroughTest {
                 expectNotCarrying("rope")
                 expectJournal("Enter the rift with your rope.")
                 locOp("soulbane_falloff2_rope", "Enter", near = RIFT_EDGE, radius = 0, expectDialogue = true)
-                expectState(SoulsBane.RAGE)
+                expectState(SoulsBane.ROPE)
                 expectJournal("Use weapons from the rack to kill monsters")
                 // Room 1, Anger: a weapon from the rack, then six angry creatures.
                 locOp("soulbane_rack_all", "Take-from", near = RACK, radius = 1, options = listOf("The Sword"), expectDialogue = true)
@@ -53,7 +53,7 @@ class SoulsBanePlaythroughTest {
                 npcKilled("soulbane_anger_rat", at = RAT)
                 npcKilled("soulbane_anger_goblin", at = GOBLIN)
                 npcKilled("soulbane_anger_unicorn", at = UNICORN)
-                expectState(SoulsBane.RAGE)
+                expectState(SoulsBane.ROPE)
                 npcKilled("soulbane_anger_bear", at = BEAR)
                 expectState(SoulsBane.RAGE_DONE)
                 expectJournal("Head east to the next cave.")
