@@ -8,7 +8,8 @@ import org.rsmod.game.entity.Player
  * "Handled but nothing happened" detector (Ryan 2026-11-29: no silent failures). Around every op
  * trigger it snapshots cheap state; if the script finished without suspending (no delay, no
  * dialogue) and nothing changed - no packet to the player (message, varp, interface, sound...),
- * no inv/worn change, no move/anim, no loc/obj/npc change - it logs one WARN line
+ * no inv/worn change, no move/anim, no loc/obj/npc change, no new interaction queued (a skilling
+ * loop's wait tick re-ops its target: `opLoc1` / `opNpc1`) - it logs one WARN line
  * `NOOP <op> handler=<event>` (gameplay-problems.log), once per op key per server run.
  *
  * Off with -Drsmod.noop.detect=false.
@@ -33,6 +34,7 @@ public object NoopDetector {
         public val modals: Int,
         public val vars: Int,
         public val invs: Int,
+        public val interaction: Any?,
     )
 
     public fun snapshot(player: Player): Snapshot =
@@ -44,6 +46,7 @@ public object NoopDetector {
             modals = player.ui.modals.backing.hashCode() * 31 + player.ui.overlays.backing.hashCode(),
             vars = player.vars.backing.hashCode(),
             invs = invHash(player),
+            interaction = player.interaction,
         )
 
     private fun invHash(player: Player): Int {
@@ -66,7 +69,8 @@ public object NoopDetector {
                 after.seq != before.seq ||
                 after.modals != before.modals ||
                 after.vars != before.vars ||
-                after.invs != before.invs
+                after.invs != before.invs ||
+                after.interaction !== before.interaction
         if (changed) return
         val key = "$handler|$op".substringBefore(" at=")
         if (reported.size >= MAX_KEYS || !reported.add(key)) return
