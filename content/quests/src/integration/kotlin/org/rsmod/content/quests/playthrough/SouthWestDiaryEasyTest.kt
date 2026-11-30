@@ -37,6 +37,10 @@ class SouthWestDiaryEasyTest {
     /** Combat level well over 40 (Mazchna's 20, the novice lander's 40). */
     private fun PlaythroughBuilder.combatStats() {
         for (stat in listOf("attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer")) setLevel(stat, 99)
+        // setLevel doesn't refresh the appearance's cached combat level (the login script does).
+        server("combat level from the stats") { p ->
+            p.appearance.combatLevel = org.rsmod.api.player.stat.PlayerSkillXP.calculateCombatLevel(p)
+        }
     }
 
     private fun GameTestState.task(
@@ -99,14 +103,16 @@ class SouthWestDiaryEasyTest {
             }
             standAt(SHANTAY_GATE_NORTH, teleport = true)
             locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            expectHeard("You'll need a Shantay pass to go through the gate into the desert.")
             expectNear(SHANTAY_GATE_NORTH, radius = 1)
             give("coins", 5)
             npcOp("shantay", "Buy-pass", at = SHANTAY)
             expectCarrying("shantay_pass")
             standAt(SHANTAY_GATE_NORTH, teleport = true)
             locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
-            expectNear(CoordGrid(3304, 3115, 0), radius = 1)
+            expectHeard("You hand your Shantay pass to the guard and go through the gate.")
             expectNotCarrying("shantay_pass")
+            expectNear(CoordGrid(3304, 3115, 0), radius = 1)
             expectOnlyBit(DiaryRegion.Desert, 4)
         }
 
