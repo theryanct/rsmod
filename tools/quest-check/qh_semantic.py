@@ -54,7 +54,14 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
                     StandAt, Expect*, Server, SetVar* skipped);
      TRACE-COORD    the trace tile is > 10 (and <= 400, FAR) tiles from every WorldPoint of QH's matching
                     step at `before` (farther = an instance copy, underground counterpart or post-travel tile);
-     TRACE-JOURNAL  report-only: < 20% of the journal line's words appear in QH's step text at `after`.
+     TRACE-JOURNAL  report-only: the journal's current text at `after` (journalLine; an old trace's single
+                    last dark-blue line is widened to its snapshot's whole current block from the journal
+                    file) vs QH's leaves at `after` (all texts + target/item names as words, stemmed):
+                    flagged when it names an npc QH points at only at other values and none QH has at
+                    `after` (a step behind/ahead, e.g. Biohazard "speak to Omart" at 2; unless >= 50% of
+                    its words are QH's), else when it names nothing QH's `after` names and < 20% of its
+                    words (best of whole / without (notes) / first sentence) appear in QH's. Quests on
+                    their own numbers are skipped here too (`after` is not QH's value).
    Identical lines are deduped; the allow TSV applies (key as printed). Quests still on their own numbers
    (see MEANING) skip TRACE-MEANING/TRACE-COORD (real_state_values.py backlog); TRANSLATED quests (a
    `fun real(stage)` mapping) skip only the static MEANING check, their traces read the real varp.
@@ -832,14 +839,129 @@ def load_steps():
 SKIP_KINDS = re.compile(r'^(Give|StandAt|Expect\w*|Server|SetVar\w*)$')
 TRACE_RADIUS = 10
 JOURNAL_MIN = 0.2
+JOURNAL_NAMED_OK = 0.5  # names an npc of another value: flagged unless half its words are QH's at `after`
 JSTOP = set('''that this with your have from then they them their there what when where will into about after
 before again must need needs should would could just more some also been were said tell told talk speak find
 make take give back over only very well like know get got going'''.split())
 
 
+JOURNALS = 'content/quests/src/main/resources/org/rsmod/content/quests/framework/journals'
+JOURNAL_NOISE = re.compile(r'File:\S+\.png|\b\w+=\w+\b')  # Wiki template leftovers in the quick guides
+
+
+def jstem(w):
+    """Light stemmer: searched/searching/searches -> search, bodies -> body, used/use -> us."""
+    w = w.lower().replace("'", '')
+    for suf, rep, keep in (('ies', 'y', 4), ('ing', '', 5), ('ed', '', 4), ('es', '', 5), ('s', '', 4)):
+        if w.endswith(suf) and len(w) >= keep and not w.endswith('ss'):
+            w = w[:len(w) - len(suf)] + rep
+            break
+    return w.rstrip('e') if len(w) > 4 else w
+
+
 def jtokens(t):
-    t = re.sub(r'<[^>]+>', ' ', t)
-    return {w.rstrip('s') for w in re.findall(r'[a-z]{4,}', t.lower()) if w not in JSTOP}
+    t = JOURNAL_NOISE.sub(' ', re.sub(r'<[^>]+>', ' ', t))
+    return {jstem(w) for w in re.findall(r"[a-z][a-z']{3,}", t.lower()) if w not in JSTOP} - JSTOP
+
+
+def qh_tokens(leaves):
+    """QH's words at one value: every leaf's text plus its target/item names as words
+    (omart_vis -> omart, jericoscupboardopen -> jericoscupboard, gasmask -> gasmask)."""
+    out = jtokens(' '.join(lf['text'] for lf in leaves))
+    for lf in leaves:
+        for n in lf['targets'] + lf['items']:
+            out |= {jstem(w) for w in vstem(n).split('_') if len(w) >= 4 and not VARIANT_TOK.match(w)}
+    return out
+
+
+def npc_words(leaves):
+    """The npcs QH's NpcSteps at one value point at, as words (elena2_vis -> elena)."""
+    return {jstem(w) for lf in leaves if lf['cls'] == 'NpcStep' for n in lf['targets']
+            for w in vstem(n).split('_') if len(w) >= 4 and not VARIANT_TOK.match(w)}
+
+
+def proper_nouns(t):
+    """Capitalised words not starting a sentence (Razmire, Lazim, Duke Horacio), stemmed: the names in a line."""
+    t = JOURNAL_NOISE.sub(' ', re.sub(r'<[^>]+>', ' ', t))
+    out = set()
+    for sent in re.split(r'(?<=[.!?:;])\s+|\(|\)', t):
+        for w in re.findall(r"[A-Za-z][A-Za-z']*", sent)[1:]:
+            if w[0].isupper() and len(w) >= 4 and w.lower() not in JSTOP:
+                out.add(jstem(w))
+    return out
+
+
+def journal_score(journal, byv, a):
+    """(score, journal words, why) for the journal's current text at QH value `a`. Names are the line's
+    capitalised words (proper_nouns); npcs are QH NpcStep target words at any value (npc_words).
+    - it names an npc QH points at at another value and no npc QH has at `a` (by target or text), and under
+      half its words are QH's at `a`: 0.0 (a step behind/ahead: Biohazard's "speak to Omart" at 2);
+    - else it names anything QH's steps at `a` name (npc, place, item): 1.0;
+    - else the share of its words QH says at `a` (text + target/item names, stemmed), best of the whole
+      text, the text without its (notes) and its first sentence (the quick guide's action; the rest is advice)."""
+    leaves = byv[a]
+    qtok = qh_tokens(leaves)
+    here = npc_words(leaves) | qtok
+    npcs = set().union(*(npc_words(lv) for lv in byv.values()))
+    full = jtokens(journal)
+    bare = re.sub(r'\([^()]*\)', ' ', journal)
+    proper = proper_nouns(journal)
+    parts = (full, jtokens(bare), jtokens(re.split(r'(?<=[.!?:])\s', bare.strip(), 1)[0]))
+    scores = [len(jt & qtok) / len(jt) for jt in parts if len(jt) >= 2 and qtok]
+    score = max(scores) if scores else None
+    elsewhere = (proper & npcs) - here
+    if elsewhere and not (proper & npcs & here) and (score is None or score < JOURNAL_NAMED_OK):
+        return 0.0, full, 'names ' + ','.join(sorted(elsewhere)) + ' (QH: other values)'
+    if proper & here:
+        return 1.0, full, ''
+    return score, full, ''
+
+
+_journal_cache = {}
+
+
+def journal_steps(row):
+    """quest_<row>.journal -> [(pin|None, [line])] (the in-progress snapshots)."""
+    if row not in _journal_cache:
+        steps = []
+        path = os.path.join(JOURNALS, row + '.journal')
+        if os.path.exists(path):
+            for raw in open(path, encoding='utf-8'):
+                p = raw.rstrip('\n').split('\t')
+                if p[0] == 'step':
+                    pin = p[2] if len(p) > 2 else ''
+                    steps.append((int(pin) if pin.isdigit() else None, []))
+                elif p[0] == 'line' and steps:
+                    steps[-1][1].append(p[1] if len(p) > 1 else '')
+        _journal_cache[row] = steps
+    return _journal_cache[row]
+
+
+def plain(line):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', line)).strip()
+
+
+_rows_cache = {}
+
+
+def rows_for(d):
+    """Our quest dir -> its QuestDefs' list rows (the journal file names)."""
+    if d not in _rows_cache:
+        qdir = os.path.join(QUESTS, d)
+        _rows_cache[d] = [r for _, _, _, r in quest_defs(qdir)] if os.path.isdir(qdir) else []
+    return _rows_cache[d]
+
+
+def journal_block(rows, text):
+    """The traced journal line (the snapshot's LAST dark-blue line, PlaythroughRunner before the capture fix)
+    -> that snapshot's whole current block (every unstruck dark-blue line), from the journal files."""
+    t = plain(text)
+    for row in rows:
+        for _, lines in journal_steps(row):
+            blue = [plain(x) for x in lines if x.startswith('<col=000080>')]
+            if t in blue:
+                return ' '.join(blue)
+    return text
 
 
 def read_traces(trace_dir):
@@ -907,15 +1029,16 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
                             emit('TRACE-COORD', f'{b}->{a}:{kind}:{targets}',
                                  f'{b}->{a} {kind} on {targets} at {c[0]},{c[1]},{c[2]} vs QH {p[0]},{p[1]},{p[2]} '
                                  f'({dist} tiles)')
-        if a in byv and journal.strip():
-            jt = jtokens(journal)
+        if d in own_dirs and a in byv and journal.strip():
+            stats['trace-journal-own'] += 1  # `after` is our own number: QH's text there is another step
+        elif a in byv and journal.strip():
+            journal = journal_block(rows_for(d), journal)
             qtext = ' '.join(lf['text'] for lf in byv[a])
-            qtok = jtokens(qtext)
-            if len(jt) >= 3 and qtok:
-                score = len(jt & qtok) / len(jt)
+            score, jt, why = journal_score(journal, byv, a)
+            if len(jt) >= 3 and score is not None:
                 if score < JOURNAL_MIN:
                     emit('TRACE-JOURNAL', f'{a}:{clean(journal, 40)}',
-                         f'at {a} journal "{clean(journal, 80)}" vs QH "{clean(qtext, 100)}" (overlap {score:.0%})')
+                         f'at {a} journal "{clean(journal, 80)}" vs QH "{clean(qtext, 100)}" ({why or f"overlap {score:.0%}"})')
 
 
 # ---------------------------------------------------------------- main
@@ -1710,7 +1833,7 @@ def main():
     refs_all = load_refs(QUESTS)
     allow = load_allow()
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
-             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0,
+             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0, 'trace-journal-own': 0,
              'end-defs': 0, 'end-ok': 0, 'mv-novar': 0, 'mv-noref': 0, 'mv-quests': 0, 'mv-checked': 0,
              'mv-elsewhere': 0, 'mv-wants-open': 0, 'mv-gap': 0, 'mv-shared': 0}
     endstates = load_endstates()
@@ -1786,7 +1909,7 @@ def main():
     if a.trace:
         print(f'  TRACE: {stats["trace-lines"]} QH-TRACE lines ({stats["trace-unmatched"]} unmatched quest/value), '
               f'{stats["trace-checked"]} checked ({stats["trace-own"]} on own numbers skipped, {stats["trace-far"]} TRACE-COORD > {FAR} tiles skipped), {counts["TRACE-MEANING"]} TRACE-MEANING, '
-              f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only)')
+              f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only; {stats["trace-journal-own"]} on own numbers skipped)')
     if endstates:
         print(f'  END-STATE: {stats["end-defs"]} QuestDefs vs {os.path.relpath(ENDSTATES_TSV)}, {stats["end-ok"]} complete '
               f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
