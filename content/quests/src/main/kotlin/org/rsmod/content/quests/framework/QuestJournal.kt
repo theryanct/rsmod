@@ -286,11 +286,35 @@ public object QuestJournalText {
                 val done = own ?: book.done.ifEmpty { listOf("<col=ff0000>QUEST COMPLETE!</col>") }
                 done + listOf("", "<col=000080>Rewards:</col>") + quest.rewards.map { "<col=800000>$it</col>" }
             }
-            else -> {
-                val custom = JournalStages.snapshotFor(quest, this)
-                val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
-                (step?.lines ?: summary(quest)) + JournalStages.extraFor(quest, this)
-            }
+            else -> (snapshot(quest, book, state) ?: summary(quest)) + JournalStages.extraFor(quest, this)
+        }
+    }
+
+    /** The in-progress snapshot's lines: the quest's own pick ([JournalStages.register]), else by pins. */
+    private fun Player.snapshot(quest: QuestDef, book: JournalBook, state: Int): List<String>? {
+        val custom = JournalStages.snapshotFor(quest, this)
+        val step = custom?.let { book.steps.getOrNull(it - 1) } ?: book.stepFor(state, quest.complete)
+        return step?.lines
+    }
+
+    /**
+     * The in-progress snapshot's current text: every unstruck dark-blue line of it, tags removed,
+     * joined; not the [JournalStages.registerExtra] lines (Dragon Slayer's checklist) and blank when
+     * not started or complete (no "Rewards:"). The playthrough runner's QH-TRACE line carries it
+     * (tools/quest-check/qh_semantic.py TRACE-JOURNAL); it used to take the page's last dark-blue
+     * line, which was a checklist entry, "Rewards:" or the last of a multi-line step.
+     */
+    public fun currentText(player: Player, row: String): String {
+        val quest = BuiltQuests.all.firstOrNull { it.listRow == row } ?: return ""
+        val book = JournalBook.forRow(row) ?: return ""
+        return with(player) {
+            val state = questState(quest)
+            if (state <= 0 || state >= quest.complete) return ""
+            val lines = snapshot(quest, book, state) ?: return ""
+            lines
+                .filter { it.startsWith("<col=000080>") }
+                .joinToString(" ") { it.replace(Regex("<[^>]+>"), "").trim() }
+                .trim()
         }
     }
 
