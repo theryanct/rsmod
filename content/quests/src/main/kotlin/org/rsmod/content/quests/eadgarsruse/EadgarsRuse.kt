@@ -53,19 +53,20 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Eadgar's Ruse (OSRS Wiki). Cache quest varp `eadgar_quest`, end state 110 (needs Druidic Ritual,
- * Troll Stronghold and 31 Herblore, boostable). No cache multis key on the varp, so the stages are
- * ours; supplies and side flags live in server varp `er_progress`:
+ * Troll Stronghold and 31 Herblore, boostable). The stages are the real OSRS values (Quest Helper's
+ * EadgarsRuse; no cache multis key on the varp); supplies and side flags live in server varp
+ * `er_progress`:
  * - 10 Sanfew (Taverley) wants the trolls' goutweed; his friend Eadgar lives in a cave at the top of
- *   Trollheim. 20 Burntmeat, the stronghold's head cook, wants a tasty human for his stew. 30 Eadgar
- *   has a plan and needs a parrot.
+ *   Trollheim (15 once met). Burntmeat, the stronghold's head cook, wants a tasty human for his
+ *   stew (25 after Eadgar, 20 if the cook came first). 30 Eadgar has a plan and needs a parrot.
  * - Pineapple chunks on vodka make alco-chunks (after Parroty Pete, Ardougne Zoo, says what they
- *   eat); on the aviary they catch a drunk parrot. 40 Eadgar explains the fake man: logs, 10
+ *   eat); on the aviary they catch a drunk parrot. 50 Eadgar explains the fake man: logs, 10
  *   grain, 5 raw chickens, dirty clothes (Sanfew sends you to Tegid's laundry), and the parrot must
- *   learn what humans say: 50 hidden under the torture rack in the troll prison.
- * - Supplies handed over (any order, partial hand-ins kept) -> 60: the troll truth potion. A troll
+ *   learn what humans say: 60 hidden under the torture rack in the troll prison.
+ * - Supplies handed over (any order, partial hand-ins kept) -> 80: the troll truth potion. A troll
  *   thistle (Trollheim's grass), dried on a fire, ground with a pestle and mortar, into a ranarr
- *   potion (unf) at 31 Herblore -> 70 given to Eadgar. 80 the parrot fetched back from the rack;
- *   90 Eadgar hands over the fake man; 100 Burntmeat takes it (burnt meat) and tells of the key in
+ *   potion (unf) at 31 Herblore -> 85 given to Eadgar. 86 the parrot fetched back from the rack;
+ *   87 Eadgar hands over the fake man; 90 Burntmeat takes it (burnt meat) and tells of the key in
  *   the kitchen drawers' false bottom. The storeroom key opens the storeroom; the goutweed crate
  *   is watched by guards (caught: a rock and back to the door).
  * - 110 the goutweed to Sanfew: 1 QP, 11,000 Herblore XP.
@@ -125,7 +126,7 @@ constructor(
                 npcTypes,
                 ErNpcs.burntmeat,
                 EADGARS_RUSE,
-                wants = { state == STARTED || (state == FAKE_MAN && carries(ErObjs.fake_man)) },
+                wants = { state == STARTED || state == MET_EADGAR || (state == FAKE_MAN && carries(ErObjs.fake_man)) },
             ) {
                 talkBurntmeat(it)
             }
@@ -171,9 +172,9 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
 
     /**
      * The journal snapshot (journals/quest_eadgarsruse.journal step) within a stage, from er_progress
-     * (Eadgar met, Pete asked, robe handed over) and the quest items. The Wiki's two routes to
-     * Burntmeat (steps 2-8, 8-12) meet at PARROT. Walks with no trace show the stage's first step.
-     * `null`: the pinned stage.
+     * (Pete asked, robe handed over) and the quest items. The Wiki's two routes to Burntmeat (steps
+     * 2-7 via Eadgar: MET_EADGAR, RETURN; 8-12 cook first: BURNTMEAT) meet at PARROT. Walks with no
+     * trace show the stage's first step. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
         val carrying = { obj: ObjType -> obj in player.inv }
@@ -182,10 +183,11 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         return when (player.questState(EADGARS_RUSE)) {
             STARTED ->
                 when {
-                    flags and MET_EADGAR != 0 -> 5
                     here.level == CAVE_INSIDE.level && here.chebyshevDistance(CAVE_INSIDE) <= 10 -> 3
                     else -> 2
                 }
+            MET_EADGAR -> 5
+            BURNTMEAT -> 12
             PARROT ->
                 when {
                     carrying(ErObjs.drunk_parrot) -> 16
@@ -305,15 +307,16 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         when {
             state == 0 -> // Authored (not Wiki): the quest's own lines start with it.
                 startDialogue(npc) { chatNpc(neutral, "Human go away. Burntmeat busy cooking.") }
-            state == STARTED -> {
+            state == STARTED || state == MET_EADGAR -> {
                 runQuestSection(npc, dialogue, "Talking to Burntmeat")
-                setState(BURNTMEAT)
+                // QH 10 -> 20 (cook before Eadgar) / 15 -> 25.
+                setState(if (state == MET_EADGAR) RETURN else BURNTMEAT)
             }
             state == FAKE_MAN && carries(ErObjs.fake_man) -> {
                 runQuestSection(npc, dialogue, "Talking to Burntmeat while holding the fake man", speakers = speakers)
                 invDel(inv, ErObjs.fake_man)
                 give(ErObjs.burnt_meat)
-                setState(GIVEN)
+                setState(GIVEN) // QH 87 -> 90.
             }
             state >= GIVEN -> runQuestSection(npc, dialogue, "Talking to Burntmeat after giving him the fake man")
             else -> runQuestSection(npc, dialogue, "Talking to Burntmeat again")
@@ -324,12 +327,14 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
 
     private suspend fun ProtectedAccess.talkEadgar(npc: Npc) {
         when (state) {
-            STARTED -> {
+            STARTED,
+            MET_EADGAR -> {
                 runQuestSection(npc, dialogue, "Taking to Eadgar before talking to Burntmeat")
-                setFlag(MET_EADGAR)
+                if (state == STARTED) setState(MET_EADGAR) // QH 10 -> 15.
             }
-            BURNTMEAT -> {
-                val met = hasFlag(MET_EADGAR)
+            BURNTMEAT,
+            RETURN -> {
+                val met = state == RETURN
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -339,12 +344,12 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                             )
                     )
                 runQuestSection(npc, dialogue, "Taking to Eadgar after talking to Burntmeat", hooks)
-                setState(PARROT)
+                setState(PARROT) // QH 20/25 -> 30.
             }
             PARROT ->
                 if (carries(ErObjs.drunk_parrot)) {
                     runQuestSection(npc, dialogue, "Talking to Eadgar while holding the parrot", speakers = speakers)
-                    setState(SHOWN)
+                    setState(SHOWN) // QH 30 -> 50.
                 } else {
                     runQuestSection(npc, dialogue, "Taking to Eadgar again before getting a parrot")
                 }
@@ -362,7 +367,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                 if (carries(ErObjs.troll_potion)) {
                     runQuestSection(npc, dialogue, "Talking to Eadgar with the troll potion")
                     invDel(inv, ErObjs.troll_potion)
-                    setState(POTION)
+                    setState(POTION) // QH 80 -> 85.
                 } else {
                     runQuestSection(npc, dialogue, "Talking to Eadgar after learning to make troll potion")
                 }
@@ -377,7 +382,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                 runQuestSection(npc, dialogue, "Talking to Eadgar after taking the parrot out from the rack", hooks, speakers)
                 if (has) invDel(inv, ErObjs.drunk_parrot)
                 give(ErObjs.fake_man)
-                setState(FAKE_MAN)
+                setState(FAKE_MAN) // QH 86 -> 87.
             }
             FAKE_MAN -> {
                 val has = carries(ErObjs.fake_man)
@@ -435,7 +440,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                 rewrites = rewrites,
             )
         runQuestSection(npc, dialogue, "Talking to Eadgar with the supplies", hooks)
-        if (done) setState(SUPPLIES)
+        if (done) setState(SUPPLIES) // QH 60 -> 80 (70 is the same hand-in step).
     }
 
     private fun ProtectedAccess.suppliesDone(): Boolean =
@@ -502,7 +507,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         }
         invDel(inv, ErObjs.drunk_parrot)
         mes("You hide the parrot under the torture rack.")
-        setState(HIDDEN)
+        setState(HIDDEN) // QH 50 -> 60.
     }
 
     private suspend fun ProtectedAccess.searchRack() {
@@ -515,7 +520,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
             POTION -> {
                 runQuestSection(null, dialogue, "Taking the parrot from under the rack", speakers = speakers)
                 give(ErObjs.drunk_parrot)
-                setState(PARROT_BACK)
+                setState(PARROT_BACK) // QH 85 -> 86.
             }
             else -> runQuestSection(null, dialogue, "Searching the rack")
         }
@@ -613,20 +618,27 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
     }
 
     companion object {
+        // Real OSRS values (Quest Helper EadgarsRuse; endstate 110). Ryan unstarted: no migration.
+        // QH steps: 0 Sanfew, 10 Eadgar, 15 Burntmeat, 20 Eadgar (cook first), 25 Eadgar, 30 the
+        // parrot (Pete, the hatch, Eadgar), 50 the rack, 60/70 the supplies (Tegid, Eadgar), 80 the
+        // troll potion, 85 the parrot from the rack, 86 Eadgar, 87 Burntmeat with the fake man, 90
+        // Burntmeat, the drawers, the storeroom and Sanfew, 100 the storeroom or Sanfew (not written:
+        // QH 90 already covers the goutweed run).
         const val STARTED = 10
+        const val MET_EADGAR = 15
         const val BURNTMEAT = 20
+        const val RETURN = 25
         const val PARROT = 30
-        const val SHOWN = 40
-        const val HIDDEN = 50
-        const val SUPPLIES = 60
-        const val POTION = 70
-        const val PARROT_BACK = 80
-        const val FAKE_MAN = 90
-        const val GIVEN = 100
+        const val SHOWN = 50
+        const val HIDDEN = 60
+        const val SUPPLIES = 80
+        const val POTION = 85
+        const val PARROT_BACK = 86
+        const val FAKE_MAN = 87
+        const val GIVEN = 90
         const val COMPLETE = 110
 
-        // er_progress bits.
-        private const val MET_EADGAR = 1 shl 0
+        // er_progress bits (bit 0, the old met-Eadgar flag, is now the MET_EADGAR stage).
         private const val LOGS = 1 shl 1
         private const val CHICKEN_SHIFT = 2 // bits 2-4: raw chickens handed over (0-5)
         private const val CHICKEN_MASK = 7
