@@ -120,19 +120,20 @@ constructor(
 
     private val doorIds by lazy {
         setOf(
-            locTypes[ConstructionLocs.door_left].id,
-            locTypes[ConstructionLocs.door_right].id,
             locTypes[ConstructionLocs.door_dungeon].id,
-        )
+        ) + EstateAgentLocs.doors.map { locTypes[it].id }
     }
 
     override fun ScriptContext.startup() {
-        onLocOp(ConstructionLocs.rimmington_portal, "enter") { enterHouse(buildMode = false) }
-        onLocOp(ConstructionLocs.rimmington_portal, "home") { enterHouse(buildMode = false) }
-        onLocOp(ConstructionLocs.rimmington_portal, "build mode") { enterHouse(buildMode = true) }
+        // Every town's house portal; only the house's own town lets you in (the estate agent moves it).
+        for (town in PohHouse.LOCATIONS) {
+            val portal = town.portal()
+            onLocOp(portal, "enter") { townPortal(town, buildMode = false) }
+            onLocOp(portal, "home") { townPortal(town, buildMode = false) }
+            onLocOp(portal, "build mode") { townPortal(town, buildMode = true) }
+        }
         onLocOp(ConstructionLocs.exit_portal, "enter") { leaveHouse() }
-        onLocOp(ConstructionLocs.door_left, "build") { doorway(it) }
-        onLocOp(ConstructionLocs.door_right, "build") { doorway(it) }
+        for (door in EstateAgentLocs.doors) onLocOp(door, "build") { doorway(it) }
         onLocOp(ConstructionLocs.door_dungeon, "build") { doorway(it) }
 
         for (hotspot in ConstructionData.spots.map { it.hotspot }.distinct()) {
@@ -274,12 +275,13 @@ constructor(
 
     /* House instance */
 
-    private fun template(rooms: List<Placed>): RegionTemplate =
+    /** [rooms] from the [style]'s room templates (the estate agent's redecoration). */
+    private fun template(rooms: List<Placed>, style: PohHouse.Style): RegionTemplate =
         RegionTemplate.create {
             val used = HashSet<Pair<Int, Int>>()
             val usedAt = HashSet<Triple<Int, Int, Int>>()
             for (placed in rooms) {
-                val zone = ZoneKey(placed.room.zoneX, placed.room.zoneZ, 0)
+                val zone = ZoneKey(placed.room.zoneX + style.dx, placed.room.zoneZ, style.plane)
                 val level = planeOf(placed.floor)
                 when (placed.rotation) {
                     1 -> this[placed.x, placed.z, level] = zone.rotate90()
@@ -324,7 +326,7 @@ constructor(
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)
         resetAnim()
-        if (outside) telejump(RIMMINGTON_OUTSIDE) else enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
     }
 
     private fun ProtectedAccess.enterHouse(buildMode: Boolean) {
@@ -350,7 +352,7 @@ constructor(
     /** Builds the player's house region; null (with a message) when no region is free. */
     private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean): House? {
         val rooms = layout(player)
-        val region = regionRepo.add(template(rooms))
+        val region = regionRepo.add(template(rooms, PohHouse.style(player)))
         if (region == null) {
             mes("Your house can't be loaded right now. Try again in a few seconds.")
             return null
@@ -456,17 +458,25 @@ constructor(
     private fun Region.zoneSw(placed: Placed): CoordGrid =
         southWest.translate(placed.x * 8, placed.z * 8, planeOf(placed.floor) - southWest.level)
 
+    private fun ProtectedAccess.townPortal(town: PohHouse.Location, buildMode: Boolean) {
+        if (PohHouse.location(player) != town) {
+            mes("Your house isn't in ${town.label}.") // Authored (not Wiki).
+            return
+        }
+        enterHouse(buildMode)
+    }
+
     private fun ProtectedAccess.leaveHouse() {
         houses.remove(player.uid.packed)
         for (hook in PohHouseApi.onLeave) hook(player)
-        telejump(PohTemplates.rimmington)
+        telejump(PohHouse.location(player).outside)
     }
 
     private fun moveOutOfHouse(player: Player) {
         houses.remove(player.uid.packed)
         for (hook in PohHouseApi.onLeave) hook(player)
         if (RegionRegistry.inWorkingArea(player.coords)) {
-            player.coords = PohTemplates.rimmington
+            player.coords = PohHouse.location(player).outside
         }
     }
 
@@ -909,7 +919,6 @@ private const val TELEPORT_DELAY = 3
 private const val TELEPORT_SPOT_HEIGHT = 92
 
 /** Beside the Rimmington house portal (the tablet's "Outside"). */
-private val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
 
 /** The cache's second level requirement on some furniture (the POH spirit trees: Farming 83). */
 private fun farmingNeeded(furniture: Option): Int =
@@ -955,7 +964,7 @@ private fun floorBelow(floor: Int): Int? =
     }
 
 private val DUNGEON_ROOMS = setOf("oubliette", "corridor", "junction", "dstairs", "treasure")
-private val GARDENS = setOf("garden", "superior", "menagerie_out")
+private val GARDENS = setOf("garden", "superior", "menagerie_out", "formal")
 
 private fun roomFitsFloor(room: Room, floor: Int): Boolean =
     when (floor) {

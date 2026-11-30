@@ -70,6 +70,8 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // varp). Skilling 65688-65689.
         build("poh_nexus_destinations")
         build("poh_nexus_destinations_2")
+        // P2a: the estate agent's house town (bits 0-3) and style (4-7). Skilling 65696.
+        build("poh_house_location")
     }
 }
 
