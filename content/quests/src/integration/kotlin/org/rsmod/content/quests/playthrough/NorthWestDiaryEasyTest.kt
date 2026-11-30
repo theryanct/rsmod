@@ -478,6 +478,21 @@ class NorthWestDiaryEasy2Test {
     }
 
     @Test
+    fun GameTestState.`fremennik a tiara at the rellekka furnace`() =
+        task(org.rsmod.content.skills.crafting.Crafting::class) {
+            setLevel("crafting", 23)
+            give("tiara_mould")
+            give("silver_bar")
+            // Used on the furnace with only the tiara mould: the menu lists the tiara alone.
+            useOnLoc("silver_bar", "viking_furnace", near = RELLEKKA_FURNACE, radius = 3)
+            idle(10)
+            expectCarrying("tiara")
+            server("Fremennik task varps == QH bit 4 only") { p ->
+                assertEquals(1L shl 4, AchievementDiaries().taskBits(p, DiaryRegion.Fremennik), "bits")
+            }
+        }
+
+    @Test
     fun GameTestState.`kandarin speaking to sherlock`() = task(NorthWestEasyScript::class) {
         talk("sherlock", at = SHERLOCK)
         expectKandarinBit(10)
@@ -500,6 +515,8 @@ class NorthWestDiaryEasy2Test {
         val BARTENDER = CoordGrid(2692, 3496, 0)
         val SHERLOCK = CoordGrid(2733, 3413, 0)
         val HARRY = CoordGrid(2833, 3444, 0)
+        /** viking_furnace (2616,3666), Rellekka. */
+        val RELLEKKA_FURNACE = CoordGrid(2616, 3666, 0)
         val YRSA = CoordGrid(2624, 3674, 0)
         /** aquarium (2830-2831 x 3442-3446) in Harry's Fishing Shop. */
         val AQUARIUM = CoordGrid(2831, 3443, 0)
