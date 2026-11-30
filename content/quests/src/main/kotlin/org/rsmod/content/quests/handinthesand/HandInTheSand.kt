@@ -290,6 +290,7 @@ constructor(
             stage < SCROLL -> zavistic(npc, "Talking to Zavistic afterwards", SimpleQuestHooks())
             stage == SCROLL -> {
                 if (!carries(HandObjs.scroll)) {
+                    zavistic(npc, "Talking to Zavistic afterwards", SimpleQuestHooks())
                     // Authored line (not Wiki).
                     mes("You should bring Zavistic the scroll Bert gave you.")
                     return
@@ -339,6 +340,7 @@ constructor(
                 // Wiki destroy note: "Speak to Zavistic Rarve to replace your magical orb."
                 invAddOrDrop(objRepo, HandObjs.orb)
                 mes("Zavistic hands you a new magical scrying orb.") // Authored (not Wiki).
+                zavistic(npc, "Talking to Zavistic Rarve again", SimpleQuestHooks())
             }
             stage < RECORDED -> zavistic(npc, "Talking to Zavistic Rarve again", SimpleQuestHooks())
             stage == RECORDED -> {

@@ -44,7 +44,9 @@
        on disk. Non-OK outcomes are WARN, so gameplay-problems.log gets them too. -->
   <appender name="INPUT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <file>.data/logs/input.log</file>
-    <immediateFlush>false</immediateFlush>
+    <!-- Flush every line (2026-11-29): with an 8 KB buffer, Ryan's last clicks were not on disk when
+         he said "check the logs". The AsyncAppender below does the write off the game thread. -->
+    <immediateFlush>true</immediateFlush>
     <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
       <fileNamePattern>.data/logs/input.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
       <maxFileSize>20MB</maxFileSize>

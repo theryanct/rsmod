@@ -605,3 +605,7 @@
 1	line	Droalak	Bye!
 1	action	Drolak disappears.
 1	action	end
+# Transcript:Jorral "After Making History" (fetched 2026-11-29, ~/code/wiki-cache/Transcript_Jorral.wiki)
+0	section	After completing Making History
+1	line	Jorral	Thanks for the help again. Feel free to browse the room next door!
+1	action	end

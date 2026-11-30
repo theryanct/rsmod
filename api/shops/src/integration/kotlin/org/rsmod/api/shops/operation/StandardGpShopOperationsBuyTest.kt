@@ -1,10 +1,12 @@
 package org.rsmod.api.shops.operation
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.currencies
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.shops.ShopBuyGates
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.shops.config.ShopComponents
@@ -144,6 +146,31 @@ class StandardGpShopOperationsBuyTest {
 
             buyStock(shop, objs.cooking_skillcape, OP_BUY1)
             assertEquals(1, player.count(objs.cooking_skillcape))
+        }
+
+    class GateDeps @Inject constructor(val gates: ShopBuyGates)
+
+    /** QUEST BLOCK 6b: a gated item stays on the shelf; buying it shows the refusal. */
+    @Test
+    fun GameTestState.`a quest-gated item is refused until the gate allows it`() =
+        runInjectedGameTest(GateDeps::class, null, ShopScript::class) { deps ->
+            var allowed = false
+            deps.gates.register(objs.newcomer_map) { if (allowed) null else "You need a quest." }
+            val shop = openGeneralShop()
+            player.inv[0] = InvObj(objs.coins, 50)
+            shop.inv[0] = InvObj(objs.newcomer_map, 5)
+
+            buyStock(shop, objs.newcomer_map, OP_BUY1)
+            assertEquals(0, player.count(objs.newcomer_map))
+            assertMessageSent("You need a quest.")
+
+            // Every buy amount goes through the same gate (buy-50 too).
+            buyStock(shop, objs.newcomer_map, OP_BUY50)
+            assertEquals(0, player.count(objs.newcomer_map))
+
+            allowed = true
+            buyStock(shop, objs.newcomer_map, OP_BUY1)
+            assertEquals(1, player.count(objs.newcomer_map))
         }
 
     private fun GameTestScope.buyStock(shop: Shop, obj: ObjType, op: IfButtonOp) {

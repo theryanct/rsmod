@@ -23,9 +23,11 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -84,6 +86,17 @@ constructor(
         // Using the remains on him hands them in too (Ryan, live: "NOTHING npcU ... use=0").
         onOpNpcU(DcNpcs.lawgof, DcObjs.remains) { talkLawgof(it.npc) }
         onNpcOpLabel(npcTypes, DcNpcs.nulodion, "Talk-to") { talkNulodion(it) }
+        // Wiki (Multicannon parts for sale): "The Dwarf Cannon quest must be completed to access
+        // the store." Ryan bought a cannon from Trade before the quest.
+        ShopGates.register(DcNpcs.nulodion) {
+            if (player.isQuestComplete(DWARF_CANNON)) {
+                true
+            } else {
+                // Authored (not Wiki).
+                mes("Nulodion won't sell you cannon parts until you've helped the dwarves.")
+                false
+            }
+        }
         for ((index, railing) in DcLocs.railings.withIndex()) {
             onLocOpLabel(locTypes, railing, "Inspect") { fixRailing(index) }
         }
