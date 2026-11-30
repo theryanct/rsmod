@@ -53,7 +53,7 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       - name: Set up RS Mod
-        run: ./gradlew install --console=plain
+        run: bash tools/ci/gradle_retry.sh install --console=plain
 
       - name: Run integration shard ${{ matrix.shard }}
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
@@ -102,7 +102,7 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       - name: Set up RS Mod
-        run: ./gradlew install --console=plain
+        run: bash tools/ci/gradle_retry.sh install --console=plain
 
       - name: Strict quest report (report only, never fails)
         continue-on-error: true

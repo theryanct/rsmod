@@ -44,7 +44,7 @@ jobs:
 
       # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
       - name: Install (cache download + packCache)
-        run: ./gradlew install --console=plain
+        run: bash tools/ci/gradle_retry.sh install --console=plain
 
       - name: Build server install
         run: ./gradlew :server:app:installDist --console=plain
