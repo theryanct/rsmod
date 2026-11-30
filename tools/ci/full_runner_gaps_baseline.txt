@@ -2,17 +2,13 @@
 # tools/ci/full_runner.py fails on a gap NOT listed here. Generated from b125 (run 46385837784), 2026-11-30.
 betweenarock
 bigchompy
-blackknights
 childrenofthesun
-clientofkourend
 coldwar
 deathplateau
-demonslayer
 digsite
 enakhraslament
 familycrest
 fenkenstrain
-fishingcontest
 gardenofdeath
 giantdwarf
 goblindiplomacy
@@ -29,7 +25,6 @@ shadesofmortton
 shilovillage
 sleepinggiants
 slugmenace
-soulsbane
 spiritsoftheelid
 taibwowannaitrio
 touristtrap
@@ -39,5 +34,4 @@ wanted
 watchtower
 whatliesbelow
 writingsonthewall
-xmarksthespot
 zogre
