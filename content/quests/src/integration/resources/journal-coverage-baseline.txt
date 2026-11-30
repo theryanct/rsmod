@@ -24,7 +24,6 @@ The Garden of Death # PENDING skilling: 24/24 journal steps unpinned (quest_gard
 The Giant Dwarf # PENDING skilling: 30/30 journal steps unpinned (quest_giantdwarf.journal: pin each step to its quest state)
 The Tourist Trap # PENDING skilling: 34/34 journal steps unpinned (quest_touristtrap.journal: pin each step to its quest state)
 Zogre Flesh Eaters # PENDING skilling: 39/39 journal steps unpinned (quest_zogreflesheaters.journal: pin each step to its quest state)
-A Ruff Situation # PENDING ui: 12/12 journal steps unpinned (quest_ruffsituation.journal: pin each step to its quest state)
 Elemental Workshop II # PENDING ui: 49/49 journal steps unpinned (quest_elementalworkshop2.journal: pin each step to its quest state)
 Family Crest # PENDING ui: 21/21 journal steps unpinned (quest_familycrest.journal: pin each step to its quest state)
 Haunted Mine # PENDING ui: 36/36 journal steps unpinned (quest_hauntedmine.journal: pin each step to its quest state)

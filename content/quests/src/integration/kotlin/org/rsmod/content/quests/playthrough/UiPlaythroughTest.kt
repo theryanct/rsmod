@@ -377,7 +377,9 @@ class UiPlaythroughTest {
                 useOnHeld("grain", "fur", options = listOf("Yes."), expectDialogue = true)
                 expectCarrying("dogq_stuffed_dog")
                 expectCarrying("needle")
-                // The goblins take it and let the second puppy go.
+                // The goblins take it, then (talked to again) let the second puppy go.
+                talk("dogq_goblin_picklenose_multi")
+                expectState(RuffSituation.TRADED)
                 talk("dogq_goblin_picklenose_multi")
                 expectState(RuffSituation.PUPPY_TWO_FREE)
                 npcOp(
@@ -401,12 +403,14 @@ class UiPlaythroughTest {
                     at = coords("0_48_53_63_46"),
                 )
                 expectState(RuffSituation.OUTLAWS)
-                // At the outlaw camp: the outlaws (spawned by the quest) attack.
+                // At the outlaw camp: the cutscene, then the outlaws (spawned by the quest) attack.
                 npcOp(
                     "dogq_varrock_stray_dog_multi_quest_outlaw",
                     "Interact",
                     at = coords("0_49_54_6_10"),
                 )
+                expectState(RuffSituation.FIGHTING)
+                npcOp("dogq_varrock_stray_dog_multi_quest_outlaw", "Interact")
                 expectState(RuffSituation.FIGHTING)
                 // Stops here: see above (the outlaws must die).
             },
@@ -415,7 +419,7 @@ class UiPlaythroughTest {
 
     /**
      * Interruption: decline the stuffed-dog craft (nothing used up), make it, hand it to the
-     * goblins, then talk to them again (the trade isn't repeated, the stage doesn't move twice).
+     * goblins, then talk to them again (the trade isn't repeated; QH 66 -> 70 frees puppy two).
      */
     @Test
     fun GameTestState.`a ruff situation decline the craft then trade`() =
@@ -434,8 +438,9 @@ class UiPlaythroughTest {
                 expectCarrying("thread")
                 useOnHeld("grain", "fur", options = listOf("Yes."), expectDialogue = true)
                 expectCarrying("dogq_stuffed_dog")
+                expectState(RuffSituation.STUFFED)
                 talk("dogq_goblin_picklenose_multi")
-                expectState(RuffSituation.PUPPY_TWO_FREE)
+                expectState(RuffSituation.TRADED)
                 talk("dogq_goblin_picklenose_multi")
                 expectState(RuffSituation.PUPPY_TWO_FREE)
                 expectCarrying("dogq_puppy_one_object")
@@ -470,7 +475,7 @@ class UiPlaythroughTest {
         talk("dogq_talia", at = TALIA, options = listOf("Yes."))
         expectState(RuffSituation.STARTED)
         talk("dogq_talia")
-        expectState(RuffSituation.STARTED)
+        expectState(RuffSituation.TALIA_AGAIN)
         // Gertrude, west of Varrock.
         talk("gertrude", at = coords("0_49_53_15_17"), options = listOf("Ask about lost dogs."))
         expectState(RuffSituation.STRAY)
@@ -483,15 +488,19 @@ class UiPlaythroughTest {
         locOp("dogq_den_scraps", "Inspect", near = den, radius = 10, expectDialogue = true)
         locOp("dogq_den_box", "Inspect", near = den, radius = 10, expectDialogue = true)
         locOp("dogq_den_bed", "Inspect", near = den, radius = 10, expectDialogue = true)
-        expectState(RuffSituation.DEN)
-        npcOp("dogq_varrock_stray_dog_multi_quest_den", "Interact")
         expectState(RuffSituation.DEN_DONE)
-        // She leads you north of the Cooks' Guild: Picklenose drops a puppy.
         npcOp("dogq_varrock_stray_dog_multi_quest_den", "Interact")
+        expectState(RuffSituation.DOG_AT_GUILD)
+        // She leads you north of the Cooks' Guild: Picklenose drops a puppy.
+        val guild = coords("0_48_53_62_45")
+        npcOp("dogq_varrock_stray_dog_multi_quest_goblin", "Interact", at = guild)
         expectState(RuffSituation.GOBLINS)
         npcOp("dogq_puppy_one_multi", "Pick-up", at = coords("0_49_53_9_63"), expectDialogue = false)
         expectState(RuffSituation.PUPPY_ONE)
         expectCarrying("dogq_puppy_one_object")
+        // She follows you to the goblins.
+        npcOp("dogq_varrock_stray_dog_multi_quest_goblin", "Interact", at = guild)
+        expectState(RuffSituation.DOG_FOLLOWS)
         // The goblins want a guard dog.
         talk("dogq_goblin_picklenose_multi", at = coords("0_48_53_60_44"))
         expectState(RuffSituation.GOBLINS_MET)
