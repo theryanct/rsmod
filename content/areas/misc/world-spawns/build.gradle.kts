@@ -13,4 +13,5 @@ dependencies {
     // MultiNpcCombatTest: the real player hunt and the npc registry.
     integrationImplementation(projects.api.gameProcess)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(libs.fastutil)
 }
