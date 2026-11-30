@@ -19,6 +19,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, "full_runner_gaps_baseline.txt")
+# quest dir<TAB>reason: may START its chain with a traced ForceState 0>N (an unbuildable prereq, e.g.
+# Biohazard needs Plague City's elenaquest). Any other ForceState breaks the chain.
+FORCE_ALLOW = os.path.join(HERE, "full_runner_forcestate_allow.tsv")
 
 _spec = importlib.util.spec_from_file_location("qh_semantic", os.path.join(ROOT, "tools", "quest-check", "qh_semantic.py"))
 qh = importlib.util.module_from_spec(_spec)
@@ -44,17 +47,26 @@ def traces_by_file(trace_dir):
                             continue
                         f = seg[i:].rstrip("\r").split("\t")
                         if len(f) >= 4 and f[2].strip().isdigit() and f[3].strip().isdigit():
-                            rows.append((qh.norm(f[1]), int(f[2]), int(f[3])))
+                            kind = f[4].strip() if len(f) > 4 else ""
+                            rows.append((qh.norm(f[1]), int(f[2]), int(f[3]), kind))
             if rows:
                 out[path] = rows
     return out
 
 
-def chains(rows, name):
-    """(from0 seen, max value reached by an unbroken chain from 0) for one quest in one file."""
+def chains(rows, name, force_ok=False):
+    """(from0 seen, max value reached by an unbroken chain from 0) for one quest in one file.
+    A ForceState line starts a chain only at before=0 and only when force_ok; otherwise it breaks it."""
     from0, best, cur = False, -1, None
-    for q, b, a in rows:
+    for q, b, a, kind in rows:
         if q != name:
+            continue
+        if kind == "ForceState":
+            if b == 0 and force_ok:
+                from0, cur = True, a
+                best = max(best, a)
+            else:
+                cur = None
             continue
         if b == 0:
             from0, cur = True, 0
@@ -82,6 +94,9 @@ def main():
             if isinstance(comp, int):
                 quests.setdefault(qh.norm(name), (d, name, comp))
 
+    force_ok = set()
+    if os.path.exists(FORCE_ALLOW):
+        force_ok = {l.split("	")[0].strip() for l in open(FORCE_ALLOW, encoding="utf-8") if l.strip() and not l.startswith("#")}
     files = traces_by_file(a.trace)
     if not files:
         print("FULL-RUNNER: no QH-TRACE lines found (did the playthroughs run?)")
@@ -91,7 +106,7 @@ def main():
         from0 = False
         reach = -1
         for frows in files.values():
-            f0, best = chains(frows, key)
+            f0, best = chains(frows, key, d in force_ok)
             from0 |= f0
             if f0:
                 reach = max(reach, best)
