@@ -691,7 +691,8 @@ constructor(
 
     companion object {
         const val STARTED = 5
-        const val INSTRUMENT = 25
+        // Quest Helper: 25 is collecting the shells, 35 making the instrument (shells handed in).
+        const val INSTRUMENT = 35
         const val PRACTISING = 45
         const val ENOUGH_LEADERS = 50
         const val ALL_LEADERS = 55

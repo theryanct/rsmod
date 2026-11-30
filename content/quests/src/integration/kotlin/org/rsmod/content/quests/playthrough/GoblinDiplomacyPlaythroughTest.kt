@@ -21,15 +21,15 @@ class GoblinDiplomacyPlaythroughTest {
         runPlaythrough(
             playthrough(GOBLIN_DIPLOMACY, GoblinDiplomacy::class) {
                 val bentnoze = coords("0_46_54_15_57")
-                forceState(1)
+                forceState(3)
                 // Quick guide: orange armour first, then dark blue, then plain (brown) armour.
                 give("goblin_armour_orange")
                 talk("general_bentnoze_red", at = bentnoze)
-                expectState(3)
+                expectState(4)
                 expectNotCarrying("goblin_armour_orange")
                 give("goblin_armour_darkblue")
                 talk("general_bentnoze_red")
-                expectState(4)
+                expectState(5)
                 give("goblin_armour")
                 talk("general_bentnoze_red")
                 expectComplete()

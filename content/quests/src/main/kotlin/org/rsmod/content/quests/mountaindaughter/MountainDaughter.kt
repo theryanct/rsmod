@@ -189,7 +189,10 @@ constructor(
     /* State */
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(MOUNTAIN_DAUGHTER)
+        get() {
+            val stored = player.questState(MOUNTAIN_DAUGHTER)
+            return if (stored == TASKS && relations >= RELATIONS_DONE && food >= FOOD_DONE) TASKS_DONE else stored
+        }
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(MOUNTAIN_DAUGHTER, value)
@@ -345,7 +348,7 @@ constructor(
     }
 
     private fun ProtectedAccess.checkTasksDone() {
-        if (state == TASKS && relations >= RELATIONS_DONE && food >= FOOD_DONE) setState(TASKS_DONE)
+        // TASKS_DONE is derived (QH keeps 20; both cache vars full), so nothing is stored here.
     }
 
     private suspend fun ProtectedAccess.hamalKendal(npc: Npc) {
@@ -1122,8 +1125,11 @@ constructor(
     companion object {
         const val STARTED = 10
         const val TASKS = 20
-        const val TASKS_DONE = 30
-        const val CONVINCE = 40
+        // Quest Helper's values (QH sync): 20 is the camp tasks AND going back to the pool (tasks done
+        // = both cache vars full, our TASKS_DONE, stored as 20), 30 enter the cave and talk to Kendal
+        // (our CONVINCE, was 40), 40 kill him, 50 the corpse back, 60 bury it.
+        const val TASKS_DONE = 25
+        const val CONVINCE = 30
         const val KENDAL_DEAD = 50
         const val BURIAL = 60
         const val COMPLETE = 70

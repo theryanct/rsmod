@@ -113,7 +113,7 @@ constructor(
             }
             default(npcTypes, TdodNpcs.son_caves) { arturStandard(it) }
 
-            register(npcTypes, TdodNpcs.son, DEPTHS_OF_DESPAIR, wants = { state == ARTUR_HOME }) {
+            register(npcTypes, TdodNpcs.son, DEPTHS_OF_DESPAIR, wants = { arturHome }) {
                 runQuestSection(it, dialogue, "Talking to Artur")
             }
             default(npcTypes, TdodNpcs.son) { arturStandard(it) }
@@ -161,6 +161,14 @@ constructor(
     private val ProtectedAccess.state: Int
         get() = player.questState(DEPTHS_OF_DESPAIR)
 
+    /** Artur went home: QH's 10 with `hosidiusquest_artur_vis` 1 (our old 10). */
+    private val ProtectedAccess.arturHome: Boolean
+        get() = state == ACCORD && player.vars[TdodVarBits.artur_vis] == 1
+
+    /** Before Artur is home (and the quest not done). */
+    private val ProtectedAccess.beforeHome: Boolean
+        get() = state < ACCORD || (state == ACCORD && !arturHome)
+
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(DEPTHS_OF_DESPAIR, value)
     }
@@ -175,7 +183,7 @@ constructor(
     private suspend fun ProtectedAccess.talkLord(npc: Npc) {
         when {
             state == 0 -> offerQuest(npc)
-            state < ARTUR_HOME -> runQuestSection(npc, dialogue, "Talking to Lord Hosidius again")
+            beforeHome -> runQuestSection(npc, dialogue, "Talking to Lord Hosidius again")
             else -> handInAccord(npc)
         }
     }
@@ -207,7 +215,7 @@ constructor(
                     mapOf(
                         "If the player doesn't have the accord in their inventory:" to { !has },
                         "If the player has the accord in their inventory:" to {
-                            if (has && !handed && state == ARTUR_HOME) {
+                            if (has && !handed && arturHome) {
                                 invDel(inv, TdodObjs.accord, 1)
                                 handed = true
                             }
@@ -255,7 +263,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Chef Olivia")
                 if (state == STARTED) setState(OLIVIA)
             }
-            state < ARTUR_HOME -> runQuestSection(npc, dialogue, "Talking to Chef Olivia again")
+            beforeHome -> runQuestSection(npc, dialogue, "Talking to Chef Olivia again")
             else -> runQuestSection(npc, dialogue, "Talking to Chef Olivia after Artur returns")
         }
     }
@@ -269,7 +277,7 @@ constructor(
         val section =
             when {
                 state == STARTED -> "Talking to Butler Jarvis"
-                state < ARTUR_HOME -> "Talking to Butler Jarvis again"
+                beforeHome -> "Talking to Butler Jarvis again"
                 else -> "Talking to Butler Jarvis after Artur returns"
             }
         runQuestSection(npc, dialogue, section)
@@ -281,7 +289,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkElena(npc: Npc) {
-        val section = if (state < ARTUR_HOME) "Talking to Elena Hosidius" else "Talking to Elena Hosidius after Artur returns"
+        val section = if (beforeHome) "Talking to Elena Hosidius" else "Talking to Elena Hosidius after Artur returns"
         runQuestSection(npc, dialogue, section)
     }
 
@@ -418,17 +426,16 @@ constructor(
             }
             state == ARTUR -> runQuestSection(npc, dialogue, "Talking to Artur Hosidius again")
             state == SNAKE_DEAD -> runQuestSection(npc, dialogue, "Talking to Artur Hosidius after killing the snake")
-            state == ACCORD && !carries(TdodObjs.accord) ->
+            state == ACCORD && !arturHome && !carries(TdodObjs.accord) ->
                 runQuestSection(npc, dialogue, "Talking to Artur Hosidius after killing the snake")
-            state == ACCORD -> sendArturHome(npc)
+            state == ACCORD && !arturHome -> sendArturHome(npc)
             else -> runQuestSection(npc, dialogue, "Talking to Artur")
         }
     }
 
     private suspend fun ProtectedAccess.sendArturHome(npc: Npc) {
         val home: suspend () -> Unit = {
-            if (state == ACCORD) {
-                setState(ARTUR_HOME)
+            if (state == ACCORD && !arturHome) {
                 VarPlayerIntMapSetter.set(player, TdodVarBits.artur_vis, 1)
             }
         }
@@ -500,12 +507,14 @@ constructor(
         const val OLIVIA = 2
         const val GALANA = 3
         const val READ = 4
-        const val ENTERED = 5
-        const val DOWN = 6
-        const val ARTUR = 7
-        const val SNAKE_DEAD = 8
-        const val ACCORD = 9
-        const val ARTUR_HOME = 10
+        // Quest Helper's values (QH sync): 6 in the Crabclaw Caves (to the rope), 7 down it (talk
+        // to Artur), 8 kill the Sand Snake, 9 search the chest, 10 back to Lord Kandur; Artur gone
+        // home is 10 with `hosidiusquest_artur_vis` 1 ([arturHome]).
+        const val ENTERED = 6
+        const val DOWN = 7
+        const val ARTUR = 8
+        const val SNAKE_DEAD = 9
+        const val ACCORD = 10
         const val COMPLETE = 11
 
         private const val AGILITY_REQ = 18

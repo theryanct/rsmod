@@ -46,28 +46,29 @@ class DepthsOfDespairPlaythroughTest {
                 expectState(4)
                 // 6: the Crabclaw Caves, south of the Woodcutting Guild.
                 locOp("hosidiusquest_cave_entrance", "Enter", near = CAVE_ENTRANCE)
-                expectState(5)
+                expectState(6)
                 expectNear(CoordGrid(1646, 9848, 0), radius = 1)
                 caves()
                 // 7: down the tunnel entrance.
                 locOp("hosidiusquest_rope_top", "Climb-down", near = ROPE_TOP, from = CoordGrid(1673, 9799, 0))
-                expectState(6)
+                expectState(7)
                 expectNear(CoordGrid(1678, 9746, 0), radius = 1)
                 // 8: Artur.
                 talk("hosidiusquest_son_caves", at = ARTUR)
-                expectState(7)
+                expectState(8)
                 // 9: over the rocks, the Sand Snake.
                 locOp("hosidiusquest_rock_snake", "Climb", near = SNAKE_ROCK, from = CoordGrid(1686, 9755, 0))
                 expectNear(CoordGrid(1688, 9755, 0), radius = 1)
                 kill("hosidiusquest_snake", at = SNAKE)
-                expectState(8)
+                expectState(9)
                 // 10: the chest.
                 locOp("hosidiusquest_chest", "Search", near = CHEST, expectDialogue = true)
-                expectState(9)
+                expectState(10)
                 expectCarrying("hosidiusquest_accord")
                 // Artur heads home (the transcript's talk after emptying the chest).
                 talk("hosidiusquest_son_caves", options = listOf("I won't. Now let's get going."))
                 expectState(10)
+                expectVarbit("hosidiusquest_artur_vis", 1)
                 expectVarbit("hosidiusquest_artur_vis", 1)
                 // 11: back to Lord Kandur. Interruption: closed part-way through the hand-in.
                 // The Accord changed hands at the "has the accord" branch: the close still completes.

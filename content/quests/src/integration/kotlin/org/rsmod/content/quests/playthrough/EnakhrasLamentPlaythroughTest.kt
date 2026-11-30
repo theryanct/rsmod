@@ -39,7 +39,7 @@ class EnakhrasLamentPlaythroughTest {
     fun GameTestState.`enakhras lament from the bottom floor`() =
         runPlaythrough(
             playthrough(ENAKHRAS_LAMENT, *SCRIPTS) {
-                forceState(EnakhrasLament.FALLEN)
+                forceState(EnakhrasLament.real(EnakhrasLament.FALLEN))
                 setVarbit("enakh_where_is_lazim", 1)
                 setVarbit("enakh_choose_statue_head", CAMEL)
                 give("chisel")
@@ -55,7 +55,8 @@ class EnakhrasLamentPlaythroughTest {
     fun GameTestState.`enakhras lament from the middle floor`() =
         runPlaythrough(
             playthrough(ENAKHRAS_LAMENT, *SCRIPTS) {
-                forceState(EnakhrasLament.IN_TEMPLE)
+                forceState(EnakhrasLament.real(EnakhrasLament.IN_TEMPLE))
+                setVarbit("enakh_lazim_reallyamage", 1)
                 setVarbit("enakh_where_is_lazim", 1)
                 setVarbit("enakh_choose_statue_head", CAMEL)
                 setVarbit("enakh_lazim_handedoverhead", 1)
@@ -75,7 +76,7 @@ class EnakhrasLamentPlaythroughTest {
     fun GameTestState.`enakhras lament from the top floor`() =
         runPlaythrough(
             playthrough(ENAKHRAS_LAMENT, *SCRIPTS) {
-                forceState(EnakhrasLament.HEAD_PLACED)
+                forceState(EnakhrasLament.real(EnakhrasLament.HEAD_PLACED))
                 setVarbit("enakh_where_is_lazim", 2)
                 setVarbit("enakh_pedestal_head", 1)
                 for (room in ROOMS) setVarbit(room, 1)
@@ -93,7 +94,7 @@ class EnakhrasLamentPlaythroughTest {
     fun GameTestState.`enakhras lament from the wall`() =
         runPlaythrough(
             playthrough(ENAKHRAS_LAMENT, *SCRIPTS) {
-                forceState(EnakhrasLament.HELPING)
+                forceState(EnakhrasLament.real(EnakhrasLament.HELPING))
                 setVarbit("enakh_player_seen_larger_boneguard", 1)
                 setVarbit("enakh_player_helps_akthanakos", 1)
                 give("chisel")
@@ -148,7 +149,7 @@ class EnakhrasLamentPlaythroughTest {
                 at = LAZIM,
                 options = listOf("Of course!", "Okay, I'll get on with it."),
             )
-            expectState(EnakhrasLament.STARTED)
+            expectState(EnakhrasLament.real(EnakhrasLament.STARTED))
             // Bring him 32 kg of sandstone; big pieces can be broken down with a chisel.
             give("chisel")
             give("enakh_sandstone_large", 3)
@@ -170,7 +171,7 @@ class EnakhrasLamentPlaythroughTest {
                         "Here's a small 2 kg block.",
                     ),
             )
-            expectState(EnakhrasLament.BASE_BLOCK)
+            expectState(EnakhrasLament.real(EnakhrasLament.BASE_BLOCK))
             expectNotCarrying("enakh_sandstone_large")
             expectCarrying("enakh_sandstone_huge_base+legs")
             // Use your chisel on the sandstone (32 kg).
@@ -182,7 +183,7 @@ class EnakhrasLamentPlaythroughTest {
                 "enakh_statue_east_multiloc",
                 near = LAZIM,
             )
-            expectState(EnakhrasLament.BASE_PLACED)
+            expectState(EnakhrasLament.real(EnakhrasLament.BASE_PLACED))
             expectVarbit("enakh_statue_multivar", EnakhrasLament.STATUE_BASE)
             // Repeat the process for a 20 kg body.
             give("enakh_sandstone_large", 2)
@@ -196,21 +197,21 @@ class EnakhrasLamentPlaythroughTest {
                         "Here's a large 10 kg block.",
                     ),
             )
-            expectState(EnakhrasLament.BODY_BLOCK)
+            expectState(EnakhrasLament.real(EnakhrasLament.BODY_BLOCK))
             useOnHeld("chisel", "enakh_sandstone_huge_body", expectDialogue = true)
             expectCarrying("enakh_sandstone_crafted_body")
             useOnLoc("enakh_sandstone_crafted_body", "enakh_statue_east_multiloc", near = LAZIM)
-            expectState(EnakhrasLament.BODY_PLACED)
+            expectState(EnakhrasLament.real(EnakhrasLament.BODY_PLACED))
             expectVarbit("enakh_statue_multivar", EnakhrasLament.STATUE_BODY)
             // Use your chisel on the statue.
             useOnLoc("chisel", "enakh_statue_east_multiloc", near = LAZIM)
-            expectState(EnakhrasLament.CHISELLED)
+            expectState(EnakhrasLament.real(EnakhrasLament.CHISELLED))
             // Talk to Lazim and pick any head (the camel).
             talk(
                 "enakh_lazim_statue_east_multinpc",
                 options = listOf("I think it should have a camel's head."),
             )
-            expectState(EnakhrasLament.HEAD_CHOSEN)
+            expectState(EnakhrasLament.real(EnakhrasLament.HEAD_CHOSEN))
             expectVarbit("enakh_choose_statue_head", CAMEL)
             // Two 5 kg pieces of granite; make the head you chose (the other is used later).
             give("enakh_granite_medium", 2)
@@ -224,14 +225,14 @@ class EnakhrasLamentPlaythroughTest {
             expectCarrying("enakh_granite_medium")
             // Talk to him (he approves the head), then the head goes on and you fall in.
             talk("enakh_lazim_statue_east_multinpc")
-            expectState(EnakhrasLament.HEAD_CONFIRMED)
+            expectState(EnakhrasLament.real(EnakhrasLament.HEAD_CONFIRMED))
             useOnLoc(
                 "enakh_statue_head_camel",
                 "enakh_statue_east_multiloc",
                 near = LAZIM,
                 expectDialogue = true,
             )
-            expectState(EnakhrasLament.FALLEN)
+            expectState(EnakhrasLament.real(EnakhrasLament.FALLEN))
             expectVarbit("enakh_where_is_lazim", 1)
             expectNotCarrying("enakh_statue_head_camel")
         }
@@ -240,7 +241,7 @@ class EnakhrasLamentPlaythroughTest {
         fun PlaythroughBuilder.bottomFloor() {
             // Talk to Lazim.
             talk("enakh_lazim_fallen_statue_east_multinpc", at = LAZIM_TEMPLE)
-            expectState(EnakhrasLament.IN_TEMPLE)
+            expectState(EnakhrasLament.real(EnakhrasLament.IN_TEMPLE))
             // Use your chisel on the fallen statue four times to get all its limbs.
             useOnLoc(
                 "chisel",
@@ -300,7 +301,7 @@ class EnakhrasLamentPlaythroughTest {
             for (sigil in listOf("m", "r", "k", "z")) {
                 openDoor("enakh_door_${sigil}_sigil", "enakh_sigil_$sigil", "enakh_${sigil}_door")
             }
-            expectState(EnakhrasLament.IN_TEMPLE)
+            expectState(EnakhrasLament.real(EnakhrasLament.IN_TEMPLE))
         }
 
         fun PlaythroughBuilder.openDoor(door: String, key: String, lock: String) {
@@ -331,7 +332,7 @@ class EnakhrasLamentPlaythroughTest {
                 near = LAZIM_PEDESTAL,
                 expectDialogue = true,
             )
-            expectState(EnakhrasLament.HEAD_PLACED)
+            expectState(EnakhrasLament.real(EnakhrasLament.HEAD_PLACED))
             expectVarbit("enakh_pedestal_head", 1)
             expectVarbit("enakh_where_is_lazim", 2)
             // North-west: bread for Pentyn.
@@ -377,7 +378,7 @@ class EnakhrasLamentPlaythroughTest {
         /** The top floor (stages 40-70). */
         fun PlaythroughBuilder.topFloor() {
             // Cast crumble undead on the Boneguard. Harness: no spell-cast step.
-            forceState(EnakhrasLament.BONEGUARD_FREED)
+            forceState(EnakhrasLament.real(EnakhrasLament.BONEGUARD_FREED))
             // Climb down the stone ladder; Protect from Melee on, talk to the new Boneguard.
             setVarbit("prayer_protectfrommelee", 1)
             talk(
@@ -385,7 +386,7 @@ class EnakhrasLamentPlaythroughTest {
                 at = AKTHANAKOS,
                 options = listOf("Of course, I'll help you out.", "Okay, I'll start building."),
             )
-            expectState(EnakhrasLament.HELPING)
+            expectState(EnakhrasLament.real(EnakhrasLament.HELPING))
             expectVarbit("enakh_player_helps_akthanakos", 1)
             setVarbit("prayer_protectfrommelee", 0)
             buildWall()
@@ -415,7 +416,7 @@ class EnakhrasLamentPlaythroughTest {
                 expectVarbit("enakh_largewall_needs_trimming", 0)
                 expectVarbit("enakh_largewall_multivar", load)
             }
-            expectState(EnakhrasLament.WALL_BUILT)
+            expectState(EnakhrasLament.real(EnakhrasLament.WALL_BUILT))
             // Talk to the Boneguard again: Akthanakos is freed, the Camulet, the cutscene.
             talk(
                 "enakh_akthanakos_boneguard_multinpc",

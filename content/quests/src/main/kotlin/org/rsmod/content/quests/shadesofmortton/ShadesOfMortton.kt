@@ -201,9 +201,9 @@ constructor(
         if (SmNpcs.loar_shade.id !in ids && SmNpcs.loar_shadow.id !in ids) return
         val player = event.hero
         val state = player.questState(SHADES_OF_MORTTON)
-        if (state !in KILLS until KILLS + KILLS_NEEDED) return
-        val kills = state - KILLS + 1
-        player.setQuestState(SHADES_OF_MORTTON, state + 1)
+        if (state !in KILLS until KILLS_DONE) return
+        val kills = (state - KILLS) / KILL_STEP + 1
+        player.setQuestState(SHADES_OF_MORTTON, state + KILL_STEP)
         player.mes(KILL_MES[kills - 1]) // Wiki {{mes}}
     }
 
@@ -229,10 +229,10 @@ constructor(
         }
         when {
             st < KILLS -> acceptKills(npc, "Talking to him again before accepting to kill shades")
-            st < KILLS + KILLS_NEEDED -> section(npc, "Returning before killing 5 shade remains")
-            st == KILLS + KILLS_NEEDED && !carries(SmObjs.remains[0], KILLS_NEEDED) ->
+            st < KILLS_DONE -> section(npc, "Returning before killing 5 shade remains")
+            st == KILLS_DONE && !carries(SmObjs.remains[0], KILLS_NEEDED) ->
                 section(npc, "Returning without the five shade remains")
-            st == KILLS + KILLS_NEEDED -> giveRazmireRemains(npc)
+            st == KILLS_DONE -> giveRazmireRemains(npc)
             st >= BURNED -> razmireStores(npc, SmDialogue.quest, "Returning to Razmire after burning shade remains")
             st == REPAIRED -> razmireStores(npc, SmDialogue.quest, "Returning to Razmire before making sacred oil")
             else -> razmireStores(npc, SmDialogue.quest, "Talking to Razmire again")
@@ -254,7 +254,7 @@ constructor(
                         "Razmire takes two Shade remains." to {
                             if (carries(SmObjs.remains[0], RAZMIRE_TAKES)) {
                                 invDel(inv, SmObjs.remains[0], RAZMIRE_TAKES)
-                                if (state == KILLS + KILLS_NEEDED) setState(GAVE_RAZMIRE)
+                                if (state == KILLS_DONE) setState(GAVE_RAZMIRE)
                             }
                             false
                         }
@@ -443,7 +443,7 @@ constructor(
                 section(npc, "Curing Ulsquire")
             }
             st < KILLS -> section(npc, "Talking to him again")
-            st <= KILLS + KILLS_NEEDED -> section(npc, "Talking to Ulsquire before giving Razmire 5 shade remains")
+            st <= KILLS_DONE -> section(npc, "Talking to Ulsquire before giving Razmire 5 shade remains")
             st == GAVE_RAZMIRE && carries(SmObjs.remains[0]) -> showRemains(npc)
             st == GAVE_RAZMIRE -> section(npc, "Going to Ulsquire without remains")
             st < REPAIRED -> askAboutTemple(npc)
@@ -620,10 +620,15 @@ constructor(
     companion object {
         const val READ = 5
         const val MADE_SERUM = 10
-        const val KILLS = 20
+        // Quest Helper's values (QH sync; Ryan hadn't started it, so no migration): 15 + 5 per
+        // Loar shade killed (15 = none yet, 35 = one left), 40 all five (Razmire with the remains),
+        // 45 Ulsquire, 47 Ulsquire again.
+        const val KILLS = 15
         const val KILLS_NEEDED = 5
-        const val GAVE_RAZMIRE = 30
-        const val SHOWED_ULSQUIRE = 40
+        const val KILL_STEP = 5
+        const val KILLS_DONE = KILLS + KILL_STEP * KILLS_NEEDED
+        const val GAVE_RAZMIRE = 45
+        const val SHOWED_ULSQUIRE = 47
         const val TEMPLE = 50
         const val REPAIRED = 55
         const val SACRED = 60

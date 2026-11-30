@@ -261,6 +261,8 @@ constructor(
         if (inside) {
             if (state == OGRE_DOWN) {
                 telejumpNear(CELL)
+                // QH sync: Quest Helper's 9 starts in the cell (Hengrad, then the scorpion).
+                setState(JAILED)
                 return
             }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
@@ -297,9 +299,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkHengrad(npc: Npc) {
-        if (state == OGRE_DOWN) {
+        if (state == OGRE_DOWN || (state == JAILED && player.coords.chebyshevDistance(CELL) <= CELL_RADIUS)) {
             runQuestSection(npc, dialogue, "Talking to Hengrad in the jail cell", speakers = speakers)
-            setState(JAILED)
+            if (state == OGRE_DOWN) setState(JAILED)
             enterArena()
             return
         }
@@ -346,6 +348,8 @@ constructor(
         const val SAMMY_FREE = 6
         const val OGRE_DOWN = 8
         const val JAILED = 9
+        /** In the cell with Hengrad (his jail-cell talk sends in the scorpion). */
+        private const val CELL_RADIUS = 6
         const val SCORPION_DOWN = 10
         const val BOUNCER_DOWN = 11
         const val KHAZARD_DOWN = 13

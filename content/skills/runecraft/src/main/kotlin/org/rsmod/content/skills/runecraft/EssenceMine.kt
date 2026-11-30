@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.runecraft
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -34,7 +36,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the mine's portals always return to Aubury's shop (OSRS: back to the teleporter).
  */
-class EssenceMine @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class EssenceMine
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         bindTeleport(EssenceMineNpcs.sedridor, EssenceSpot.WizardsTower)
         for (cromperty in EssenceMineNpcs.crompertys) bindTeleport(cromperty, EssenceSpot.Cromperty)
@@ -55,7 +59,13 @@ class EssenceMine @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
                 else -> error("EssenceMine: ${npc.internalName} has no Teleport op")
             }
         if (eventBus.isClaimed(event, npc.id)) return
-        val action: suspend ProtectedAccess.(Npc) -> Unit = { teleportToEssenceMine(it, spot) }
+        val action: suspend ProtectedAccess.(Npc) -> Unit = {
+            val went = teleportToEssenceMine(it, spot)
+            // Ardougne Easy: "Have Wizard Cromperty teleport you to the Rune Essence mine."
+            if (went && spot == EssenceSpot.Cromperty) diaries.complete(player, DiaryTask.ArdyCromperty)
+            // Lumbridge & Draynor Easy: "Have Sedridor teleport you to the Rune essence mine."
+            if (went && spot == EssenceSpot.WizardsTower) diaries.complete(player, DiaryTask.LumbSedridor)
+        }
         when (op) {
             1 -> onOpNpc1(npc) { action(it.npc) }
             2 -> onOpNpc2(npc) { action(it.npc) }
@@ -87,12 +97,13 @@ internal fun ProtectedAccess.passesRuneMysteriesGate(): Boolean {
 }
 
 /** [npc]'s incantation and the teleport to the rune essence mine (charges a scrying orb). */
-internal suspend fun ProtectedAccess.teleportToEssenceMine(npc: Npc, spot: EssenceSpot) {
-    if (!passesRuneMysteriesGate()) return
+internal suspend fun ProtectedAccess.teleportToEssenceMine(npc: Npc, spot: EssenceSpot): Boolean {
+    if (!passesRuneMysteriesGate()) return false
     npc.say("Senventior Disthine Molenko!")
     delay(2)
     telejump(RunecraftData.essenceMine)
     chargeScryingOrb(spot)
+    return true
 }
 
 private fun ProtectedAccess.chargeScryingOrb(spot: EssenceSpot) {

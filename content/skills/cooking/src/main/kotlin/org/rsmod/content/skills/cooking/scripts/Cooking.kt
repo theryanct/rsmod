@@ -3,6 +3,8 @@ package org.rsmod.content.skills.cooking.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -53,6 +55,7 @@ constructor(
     private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -276,6 +279,11 @@ constructor(
             invAdd(inv, job.cooked)
             statAdvance(stats.cooking, job.xp * xpMods.get(player, stats.cooking))
             spam("You successfully cook the $name.")
+            // Lumbridge & Draynor Easy: "Bake some Bread on the Lumbridge kitchen range."
+            val lumbridgeRange = job.heat == HeatSource.Range && job.bonus == RangeBonus.Lumbridge
+            if (lumbridgeRange && job.cooked == cooking_objs.bread) {
+                diaries.complete(player, DiaryTask.LumbBread)
+            }
         } else {
             invAdd(inv, job.burnt!!)
             spam("You accidentally burn the $name.")

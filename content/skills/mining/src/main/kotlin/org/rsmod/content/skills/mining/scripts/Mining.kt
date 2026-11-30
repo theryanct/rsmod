@@ -7,6 +7,8 @@ import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.CompanionPerks
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
@@ -70,6 +72,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(mining_content.rock) { mine(it.loc, it.type) }
@@ -151,6 +154,12 @@ constructor(
         spam("You manage to mine some ${ore.oreName()}.")
         statAdvance(stats.mining, xp)
         invAddGathered(ore)
+        // Lumbridge & Draynor Easy: "Mine some Iron ore at the Al Kharid mine." (authored bounds:
+        // the Al Kharid mine, map squares 51_51 + 51_50 east side).
+        val c = player.coords
+        if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3315 && c.z in 3260..3325) {
+            diaries.complete(player, DiaryTask.LumbIron)
+        }
         rollCompanionOre(ore)
         rollMinerals(rock, ore)
         // Resources never deplete (feature toggle, default on): the rock stays, keep mining.

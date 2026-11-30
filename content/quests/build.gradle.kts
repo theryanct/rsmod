@@ -30,6 +30,9 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
+    integrationImplementation(projects.content.other.achievementDiaries)
+    // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
+    integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)

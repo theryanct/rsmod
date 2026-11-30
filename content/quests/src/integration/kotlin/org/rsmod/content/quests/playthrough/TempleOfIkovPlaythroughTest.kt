@@ -35,7 +35,7 @@ class TempleOfIkovPlaythroughTest {
                     at = LUCIEN_PUB,
                     options = listOf("Why can't you get it yourself?", "Yes."),
                 )
-                expectState(1)
+                expectState(10)
                 expectCarrying("ikov_pendantoflucien")
                 // The boots of lightness (see the class doc: given) and the pendant worn.
                 give("ikov_bootsoflightness")
@@ -50,18 +50,18 @@ class TempleOfIkovPlaythroughTest {
                 useOnLoc("ikov_lever", "ikov_leverbracket", near = BRACKET, expectDialogue = true)
                 expectNotCarrying("ikov_lever")
                 locOp("ikov_mendedlever", "Pull", near = BRACKET, expectDialogue = true)
-                expectState(2)
+                expectState(20)
                 // Ice arrows from the chests (random: given).
                 give("ice_arrow", 20)
                 // Killing the Fire Warrior: the trap lever (42 Thieving), then the warrior.
                 locOp("ikov_traplever", "Search for traps", near = TRAP_LEVER, expectDialogue = true)
                 locOp("ikov_traplever", "Pull", near = TRAP_LEVER)
                 npcKilled("ikov_firewarrior", at = WARRIOR, scripted = true)
-                expectState(3)
+                expectState(40)
                 // Winelda takes 20 limpwurt roots and teleports you over the lava.
                 give("limpwurt_root", 20)
                 talk("ikov_winelda", at = WINELDA)
-                expectState(4)
+                expectState(60)
                 expectNotCarrying("limpwurt_root")
                 // Good path: pendant off, a guardian cleanses you.
                 unequip("ikov_pendantoflucien")
@@ -76,7 +76,7 @@ class TempleOfIkovPlaythroughTest {
                             "Ok! I'll help!",
                         ),
                 )
-                expectState(5)
+                expectState(70)
                 expectCarrying("ikov_pendantofarmardyl")
                 expectVarbit("ikov_lucien_vis", 2)
                 // Kill Lucien at his house wearing the Armadyl pendant.
@@ -92,7 +92,7 @@ class TempleOfIkovPlaythroughTest {
     fun GameTestState.`temple of ikov evil path`() =
         runPlaythrough(
             playthrough(TEMPLE_OF_IKOV, TempleOfIkov::class, IkovDungeon::class) {
-                forceState(4)
+                forceState(60)
                 npcKilled("ikov_guardianmale", at = GUARDIAN)
                 pickUp("ikov_staffofarmardyl", near = STAFF_TABLE, radius = 1)
                 expectCarrying("ikov_staffofarmardyl")

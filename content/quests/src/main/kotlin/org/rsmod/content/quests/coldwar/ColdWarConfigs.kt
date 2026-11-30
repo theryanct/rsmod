@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.coldwar
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -8,6 +9,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 
 // Every cache ref Cold War and the Penguin Agility Course use (re-check after cache updates).
 
@@ -155,4 +157,15 @@ internal object CwVarBits : VarBitReferences() {
 internal object CwTimers : TimerReferences() {
     /** Custom timer (65525): Larry's spell breaks away from his areas. */
     val suit = find("cold_war_suit")
+}
+
+internal object CwVarps : VarpReferences() {
+    /** Server varp (65685): our exact Cold War stage while the quest varbit holds QH's (QH sync). */
+    val step = find("cold_war_step")
+}
+
+internal object CwVarpBuilds : VarpBuilder() {
+    init {
+        build("cold_war_step")
+    }
 }

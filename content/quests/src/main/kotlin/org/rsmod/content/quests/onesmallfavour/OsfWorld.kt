@@ -3,6 +3,8 @@ package org.rsmod.content.quests.onesmallfavour
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -79,6 +81,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(OneSmallFavour::class.java, "one_small_favour") }
 
@@ -143,10 +146,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(ONE_SMALL_FAVOUR)
+        get() = player.osfState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(ONE_SMALL_FAVOUR, value)
+        player.setOsfState(value)
     }
 
     private suspend fun ProtectedAccess.section(title: String) {
@@ -159,6 +162,8 @@ constructor(
         // Simplified: the lock always gives (Wiki: a thieving roll, better with a lockpick).
         mes("You climb down through the trapdoor.")
         telejump(collision.nearestWalkable(HAM_INSIDE, 3))
+        // Lumbridge & Draynor Easy: "Enter the H.A.M. Hideout."
+        diaries.complete(player, DiaryTask.LumbHam)
     }
 
     /* Goblin Cave */
@@ -220,12 +225,12 @@ constructor(
     private fun killed(event: NpcKilledEvent) {
         val player = event.hero
         val id = event.npc.type.id
-        val state = player.questState(ONE_SMALL_FAVOUR)
+        val state = player.osfState
         when {
             state == GANG && OsfNpcs.gang.any { it.id == id } -> OsfFight.killed(player)
             state == SLAGILITH && id == OsfNpcs.slagilith.id -> {
                 slagiliths.remove(player.uid.packed)
-                player.setQuestState(ONE_SMALL_FAVOUR, SLAGILITH_DEAD)
+                player.setOsfState(SLAGILITH_DEAD)
             }
         }
     }

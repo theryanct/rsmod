@@ -64,6 +64,11 @@ def ours(path):
     return vals
 
 
+def translated_stages(path):
+    src = '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in glob.glob(os.path.join(path, '*.kt')))
+    return re.search(r'fun real\(stage: Int\): Int', src) is not None
+
+
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == '--regen':
         regen(os.path.expanduser(sys.argv[2]))
@@ -76,7 +81,7 @@ def main():
                 continue
             p = line.rstrip('\n').split('\t')
             base[p[0]] = p[1] if len(p) > 1 else ''
-    new, fixed, unchecked = [], [], []
+    new, fixed, unchecked, translated = [], [], [], []
     seen = set()
     for d in sorted(os.listdir(QUESTS)):
         path = os.path.join(QUESTS, d)
@@ -84,6 +89,11 @@ def main():
             continue
         vals = ours(path)
         if not vals:
+            continue
+        if translated_stages(path):
+            # QH sync: the quest keeps its own stage names and stores Quest Helper's value via
+            # real() (the exact stage in a server varp), so its consts aren't stored values.
+            translated.append(d)
             continue
         k = norm(d)
         cand = [q for q in qh if q == k or q.startswith(k) or k.startswith(q)]
@@ -105,6 +115,8 @@ def main():
         print(f'  FIXED (remove from real_state_values_baseline.tsv): {d}')
     for row in new:
         print(f'  NEW: {row}')
+    if translated:
+        print('  TRANSLATED (stored via real()): ' + ' '.join(translated))
     if unchecked:
         print('  UNCHECKED: ' + ' '.join(unchecked))
     return 1 if new else 0

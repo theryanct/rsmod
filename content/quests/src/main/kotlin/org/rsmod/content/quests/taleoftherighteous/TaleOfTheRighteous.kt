@@ -279,9 +279,11 @@ constructor(
         const val STARTED = 1
         const val PRISON = 2
         const val CLEANSED = 3
-        const val SKELETON = 4
-        const val TOLD_PHILEAS = 5
-        const val APPROVED = 6
+        // Quest Helper's values (QH sync): 4 investigate the skeleton, 5 report to Phileas, 6 Shiro,
+        // 7 Duffy. Ours named the step done (skeleton = 5, Phileas told = 6, Shiro approved = 7).
+        const val SKELETON = 5
+        const val TOLD_PHILEAS = 6
+        const val APPROVED = 7
         const val DUFFY = 8
         /** Cache: `shayzienquest_cave` shows the roped crevice from 9. */
         const val ROPE = 9
@@ -295,6 +297,7 @@ constructor(
         const val REPORTED = 15
         const val HOUSE_SEEN = 16
         const val COMPLETE = 17
+
 
         const val START_STRENGTH = 16
         const val START_MINING = 10

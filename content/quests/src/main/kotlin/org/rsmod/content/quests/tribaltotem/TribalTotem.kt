@@ -86,6 +86,7 @@ constructor(
                     if (state >= LABELLED) "Talking to GPDT employee after using the address label on the crate"
                     else "Talking to a GPDT employee"
                 runQuestSection(it, dialogue, section)
+                if (state == LABELLED) setState(EMPLOYEE)
             }
             for (cromperty in TtNpcs.crompertys) {
                 register(npcTypes, cromperty, TRIBAL_TOTEM, wants = { state in STARTED until COMPLETE }) {
@@ -119,8 +120,10 @@ constructor(
         when (player.questState(TRIBAL_TOTEM)) {
             STARTED -> if (TtObjs.label in player.inv) 4 else 2
             LABELLED -> 5
+            EMPLOYEE -> 6
             MANSION ->
                 when {
+                    TtObjs.totem in player.inv -> 10
                     player.coords.level == 1 && player.coords.chebyshevDistance(STAIRS_TOP) <= 10 -> 9
                     player.uid.packed in disarmed -> 8
                     else -> 7
@@ -184,7 +187,7 @@ constructor(
         val hooks = SimpleQuestHooks(options = mapOf("Yes, that sounds good. Teleport me!" to { teleport = true }))
         runQuestSection(npc, dialogue, "Talking to Wizard Cromperty", hooks)
         if (!teleport) return
-        if (state == LABELLED) {
+        if (state == LABELLED || state == EMPLOYEE) {
             setState(MANSION)
             telejump(MANSION_CRATE)
         } else {
@@ -196,7 +199,7 @@ constructor(
 
     private suspend fun ProtectedAccess.comboDoor(door: BoundLocInfo) {
         val inside = !sameSideOfWall(door, player.coords, MANSION_CRATE)
-        if (inside || state > MANSION) {
+        if (inside || state > MANSION || carries(TtObjs.totem)) {
             passThroughWall(door)
             return
         }
@@ -253,7 +256,10 @@ constructor(
     companion object {
         const val STARTED = 1
         const val LABELLED = 2
-        const val MANSION = 3
+        // Quest Helper's values (QH sync; Ryan completed it, 5 unchanged: no migration): 2 the GPDT
+        // employee, 3 Wizard Cromperty, 4 the mansion: stairs, chest, Kangai (totem in hand = ours TOTEM).
+        const val EMPLOYEE = 3
+        const val MANSION = 4
         const val TOTEM = 4
         const val COMPLETE = 5
 

@@ -44,7 +44,7 @@ class CrabQuestPlaythroughTest {
                 give("crab_shell_bad1")
                 give("crab_shell_bad2")
                 talk("crab_maincrab")
-                expectState(25)
+                expectState(35)
                 for (shell in 1..7) expectVarbit("crab_seashell_$shell", 1)
                 expectNotCarrying("crab_shell_1")
                 expectNotCarrying("crab_shell_bad1")

@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
@@ -51,6 +53,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -238,6 +241,12 @@ constructor(
             }
             val count = if (catch.perLevels > 0) player.fishingLvl / catch.perLevels + 1 else 1
             invAddGathered(objTypes[catch.fish], count)
+            // Lumbridge & Draynor Easy: "Catch some Anchovies in Al Kharid." (authored bounds:
+            // the Al Kharid shore net spots, map square 51_49).
+            val c = player.coords
+            if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
+                diaries.complete(player, DiaryTask.LumbAnchovies)
+            }
             advanceLesson(method)
             return
         }

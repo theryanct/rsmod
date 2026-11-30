@@ -158,11 +158,14 @@ internal object OsfVarps : VarpReferences() {
     val quest = find("onesmallfavour")
     /** Custom (65992): the steel key ring's keys, one bit per [OsfObjs.ring_keys] entry. */
     val keyring = find("osf_keyring")
+    /** Custom (65684): our exact stage while the quest varp holds Quest Helper's (QH sync). */
+    val step = find("osf_step")
 }
 
 internal object OsfVarpBuilds : VarpBuilder() {
     init {
         build("osf_keyring")
+        build("osf_step")
     }
 }
 

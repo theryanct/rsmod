@@ -3,7 +3,9 @@ package org.rsmod.content.skills.magic.utility
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.poison.curePoison
@@ -78,6 +80,8 @@ constructor(
             return
         }
         if (!cast(objs.spell_plank_make)) return
+        // OSRS: back to the spellbook once the item spell is cast (see MagicUtilityScript).
+        ClientScripts.toplevelSidebuttonSwitch(player, Constants.toplevel_magic)
         invDel(inv, ExtraObjs.coins, cost)
         anim(LunarSeqs.cast)
         inv[slot] = InvObj(product)

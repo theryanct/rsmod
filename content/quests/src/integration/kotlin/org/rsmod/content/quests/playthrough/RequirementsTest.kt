@@ -293,7 +293,7 @@ class RequirementsTest {
                             "Yes, I'm really sure!",
                         ),
                 )
-                expectState(1)
+                expectState(2) // QH 2: see the guard
             },
         )
 

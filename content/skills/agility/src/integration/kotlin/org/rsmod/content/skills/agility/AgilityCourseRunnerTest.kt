@@ -3,11 +3,14 @@ package org.rsmod.content.skills.agility
 import jakarta.inject.Inject
 import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.minigamePoints
@@ -82,6 +85,18 @@ class AgilityCourseRunnerTest {
     }
 
     class GroundDeps @Inject constructor(val objs: ObjRegistry)
+
+    /** Lumbridge & Draynor Easy (QH LumbridgeEasy notDrayAgi = bit 1): the real lap sets only it. */
+    @Test
+    fun GameTestState.`a draynor lap sets only the lumbridge diary agility bit`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        runGameTest(Agility::class, GenericObstacles::class) {
+            CourseRun(this, map, mapLocs, "draynor", types).lap()
+            assertEquals(1L shl 1, AchievementDiaries().taskBits(player, DiaryRegion.Lumbridge))
+        }
+    }
 
     @Test fun GameTestState.`al kharid rooftop course`() = runCourse("alkharid")
 

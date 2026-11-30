@@ -111,6 +111,21 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
 
+      # Quest Helper semantic sync (world; WARN mode = findings are report-only). The EVIDENCE is
+      # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the
+      # playthrough runner), or it did not really run.
+      - name: QH semantic sync (report) + evidence (gate)
+        id: qh
+        continue-on-error: true
+        run: |
+          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "qh_semantic not present yet"; exit 0; fi
+          python3 -I tools/quest-check/qh_semantic.py --trace ci-xml --out .data/integ/qh-semantic.tsv | tee .data/integ/qh-semantic.txt || true
+          line=$(grep -E '^QH-SEMANTIC ' .data/integ/qh-semantic.txt | tail -1)
+          quests=$(echo "$line" | grep -oE 'quests=[0-9]+' | cut -d= -f2)
+          traces=$(grep -rhoE 'QH-TRACE' ci-xml 2>/dev/null | wc -l)
+          echo "evidence: quests=${quests:-0} (need >= 125), QH-TRACE lines=$traces (need > 2000)"
+          [ "${quests:-0}" -ge 125 ] && [ "$traces" -gt 2000 ] || { echo "::error::QH semantic check did not really run"; exit 1; }
+
       # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
       - name: Quest DoD report
         id: dod
@@ -160,7 +175,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}"
           exit 1

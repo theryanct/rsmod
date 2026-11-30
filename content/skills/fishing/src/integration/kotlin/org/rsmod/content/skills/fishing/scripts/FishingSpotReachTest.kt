@@ -146,6 +146,6 @@ class FishingSpotReachTest {
          * (2026-11-29): Wiki pins with no valid tile close by, left where the Wiki puts them.
          */
         val REVIEWED: Map<String, String> =
-            mapOf("2390,3407,0" to "Wiki pin, Gnome Stronghold: no valid tile within 6; to move (manager 2026-11-29)")
+            emptyMap()
     }
 }
