@@ -70,12 +70,15 @@ class SheepHerderPlaythroughTest {
             }
         )
 
-    /** Mid-quest (red already penned before the fix): feed it in the pen, then prod the rest. */
+    /**
+     * Mid-quest (red already penned before the fix): feed it in the pen, then prod the rest. The
+     * suit is bought, so the state is Orbon's 2 (QH 2: burn the sheep; 1 is talk to Orbon).
+     */
     @Test
     fun GameTestState.`sheep herder resumes with a sheep already penned`() =
         runPlaythrough(
             playthrough(SHEEP_HERDER, SheepHerder::class) {
-                forceState(1)
+                forceState(SheepHerder.GEARED)
                 give("poisoned_feed")
                 give("plague_jacket")
                 give("plague_trousers")
