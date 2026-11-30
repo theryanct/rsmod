@@ -100,6 +100,10 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 give("tbwt_raw_karambwanji")
                 useOnHeld("pestle_and_mortar", "tbwt_raw_karambwanji")
                 useOnHeld("tbwt_raw_karambwanji_paste", "tbwt_burnt_jogre_bones")
+                // Cooked on a fire: "You marinate the burnt bones perfectly."
+                placeLoc("fire", at = TINSAY_FIRE)
+                useOnLoc("tbwt_burnt_jogre_bones_in_raw_karambwanji_paste", "fire", near = TINSAY_FIRE, radius = 2)
+                expectCarrying("tbwt_burnt_jogre_bones_marinated_in_karambwanji")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
                 // A vessel on Tinsay: his crafting manual, for Tiadeche. Tiadeche kept the loaded
                 // one; Lubufu hands out another (given here).
@@ -120,5 +124,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
         val TIADECHE = coords("0_45_48_32_46")
         val TAMAYU = coords("0_44_47_22_36")
         val TINSAY = coords("0_43_46_16_31")
+        /** A fire placed by Tinsay on Cairn Isle (the marinade cooks on any heat source). */
+        val TINSAY_FIRE = coords("0_43_46_18_31")
     }
 }
