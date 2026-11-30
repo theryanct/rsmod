@@ -2,20 +2,17 @@ package org.rsmod.content.quests.recruitmentdrive
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -26,6 +23,7 @@ import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RI
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -98,11 +96,10 @@ class RecruitmentDrive
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
-    private val aiInteractions: AiPlayerInteractions,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(RecruitmentDrive::class.java, "recruitment_drive")
@@ -123,13 +120,14 @@ constructor(
     }
 
     /* Per-player, in-memory state for the current run (cleared whenever a run starts or ends). */
-    private val leyes = HashMap<Player, Npc>()
     private val bladeFinish = HashSet<Player>()
     private val tableMissing = HashMap<Player, Int>()
     private val renSecondClue = HashSet<Player>()
     private val talks = HashMap<Player, Int>()
 
     override fun ScriptContext.startup() {
+        // A relog in Sir Kuam's room (Sir Leye left with the old session): he is back on login.
+        onPlayerLogin { if (inKuamFight(player)) spawnLeye(player) }
         with(QuestTalk) {
             register(npcTypes, RdNpcs.amik, RECRUITMENT_DRIVE, wants = { wantsAmik() }) { talkAmik(it) }
             // Sir Tiffy's default conversation (Wanted! registers him while it wants the player).
@@ -204,7 +202,6 @@ constructor(
         }
         onOpLocU(RdLocs.exit_doors[CHEEVERS - 1], RdObjs.key) { unlockCheeversDoor() }
 
-        onEvent<NpcKilledEvent> { leyeKilled(this) }
     }
 
     /** Binds [loc]'s [label] op unless another script already handles it (a duplicate crashes boot). */
@@ -540,24 +537,26 @@ constructor(
         section(ENTER_KUAM, hooks)
     }
 
+    /**
+     * Sir Leye is a personal temp spawn (QUEST BLOCK 2): one per player, credited to its owner and
+     * despawned on logout, so a relog mid-fight leaves no stray Leye; Kuam spawns a fresh one.
+     */
     private fun spawnLeye(player: Player) {
-        val current = leyes[player]
-        if (current != null && current.isSlotAssigned) return
-        val leye = Npc(npcTypes[RdNpcs.leye], LEYE_SPOT)
-        npcRepo.add(leye, LEYE_TICKS)
-        leyes[player] = leye
-        leye.opPlayer2(player, aiInteractions)
+        spawns.spawn(player, LEYE_KEY, RdNpcs.leye, LEYE_SPOT, LEYE_TICKS, attack = true, onKilled = ::leyeKilled)
     }
+
+    private fun inKuamFight(player: Player): Boolean =
+        player.questState(RECRUITMENT_DRIVE) == STARTED &&
+            player.vars[RdVarbits.room_complete[KUAM - 1]] == 0 &&
+            player !in bladeFinish &&
+            player.coords.level == KUAM_ROOM.level &&
+            player.coords.chebyshevDistance(KUAM_ROOM) <= KUAM_ROOM_RADIUS
 
     private fun despawnLeye(player: Player) {
-        val leye = leyes.remove(player) ?: return
-        if (leye.isSlotAssigned) npcRepo.del(leye, Int.MAX_VALUE)
+        spawns.despawn(player, LEYE_KEY)
     }
 
-    private fun leyeKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != RdNpcs.leye.id) return
-        val player = event.hero
-        leyes.remove(player)
+    private fun leyeKilled(player: Player) {
         if (player.questState(RECRUITMENT_DRIVE) != STARTED) return
         val weapon = player.righthand
         if (weapon == null || weapon.isType(RdObjs.warhammer)) {
@@ -917,6 +916,10 @@ constructor(
 
         /* Room 3 */
         private const val LEYE_TICKS = 500
+        private const val LEYE_KEY = "rd_leye"
+        /** Sir Kuam's room: around the arrival tile (the next rooms are 15+ tiles off). */
+        private val KUAM_ROOM = CoordGrid(2457, 4964, 0)
+        private const val KUAM_ROOM_RADIUS = 7
         private const val ROOM_ITEM_TICKS = 1000
         private val LEYE_SPOT = CoordGrid(2460, 4963, 0)
         /** On Sir Kuam's two tables (rd_wooden_table 2458,4967 and 2460,4967, 2x1 each). */

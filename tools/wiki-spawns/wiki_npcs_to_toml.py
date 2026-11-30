@@ -17,7 +17,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import locline_pins, mismatch, region_table, relocated_pin  # noqa: E402
+from spawn_region_check import locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -205,6 +205,7 @@ for title, text in sorted(pages.items()):
                 stats["quest"] += len(pts); log.append((title, location, "quest npc", v["quest"])); continue
             stats["match_" + how] += len(pts)
             for x, z in pts:
+                x, z = translate_pin(map_id[0] if map_id else None, x, z)
                 pl = plane
                 # Wiki maps that draw far-away areas at made-up tiles (Waterbirth sub-levels over
                 # the Goblin Cave): never spawn there. spawn_region_check.py audits the output.

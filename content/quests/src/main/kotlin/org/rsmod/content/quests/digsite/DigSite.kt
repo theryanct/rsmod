@@ -612,27 +612,16 @@ constructor(
     private suspend fun ProtectedAccess.turnIn(npc: Npc) {
         if (digStage != BLOWN || !carries(DigObjs.tablet)) return
         invDel(inv, DigObjs.tablet)
-        val hooks =
-            DigHooks(
-                this,
-                boxes =
-                    mapOf(
-                        "The expert gives you 2 gold bars as payment." to {
-                            player.invAddOrDrop(objRepo, DigObjs.gold_bar, GOLD_BARS)
-                            false
-                        }
-                    ),
-            )
-        section(npc, "Turning in the stone table", hooks)
+        // Committed before the chat: a chat closed part-way (the tablet already handed over) used
+        // to leave the quest at "blown" with no tablet to hand in again.
         finish()
+        section(npc, "Turning in the stone table")
     }
 
     private fun ProtectedAccess.finish() {
         if (digStage >= COMPLETE) return
-        if (invTotal(inv, DigObjs.gold_bar) < GOLD_BARS) {
-            // The dialogue was cut short before the payment box.
-            player.invAddOrDrop(objRepo, DigObjs.gold_bar, GOLD_BARS)
-        }
+        // The payment ("The expert gives you 2 gold bars as payment.").
+        player.invAddOrDrop(objRepo, DigObjs.gold_bar, GOLD_BARS)
         statAdvance(stats.mining, MINING_XP * xpMods.get(player, stats.mining))
         statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
         completeQuest(DIG_SITE)

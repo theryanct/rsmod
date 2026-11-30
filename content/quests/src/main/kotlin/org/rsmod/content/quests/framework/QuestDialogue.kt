@@ -349,7 +349,7 @@ public class QuestDialogueRunner(
         // Wiki "Dialogue 1..N" sub-headings are random variants of one chat (General Bentnoze's
         // arguments), not choices: play one at random, no menu.
         if (all.size > 1 && all.all { VARIANT_LABEL.matches(it.label) }) {
-            val picked = all[kotlin.random.Random.nextInt(all.size)]
+            val picked = all[DialogueVariants.fixed?.coerceIn(all.indices) ?: kotlin.random.Random.nextInt(all.size)]
             with(hooks) { onOption(picked.label) }
             return when (val flow = runNodes(picked.children, menuTitle = null)) {
                 Flow.End, Flow.Initial -> flow
@@ -600,3 +600,12 @@ private val SPEAKER_NUMBER = Regex(""" \(\d+\)$""")
 private val PIPE_PAIR = Regex("""\[([^\]|/]+)\|([^\]|/]+)]""")
 
 private val GENDERED = Regex("""\[([A-Za-z' ]+)/([A-Za-z' ]+)(?:/([A-Za-z' ]+))?]""")
+
+/**
+ * Random "Dialogue 1..N" variants: [fixed] (0-based) plays that variant instead of a random one, so
+ * playthrough tests can drive a quest start that opens with a random chat (Goblin Diplomacy). Tests
+ * set it back to null.
+ */
+public object DialogueVariants {
+    @Volatile public var fixed: Int? = null
+}

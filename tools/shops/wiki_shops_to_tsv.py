@@ -218,6 +218,11 @@ def owner_coords(page):
     z = round(sum(p[1] for p in pts) / len(pts))
     pm = re.search(r"\bplane\s*=\s*(\d)", body)
     plane = int(pm.group(1)) if pm else 0
+    # Wiki maps drawn at an offset from their real tiles (same table as tools/wiki-spawns/
+    # spawn_region_check.py MAP_OFFSETS): The Warrens (mapID 32) is drawn 64 tiles east.
+    mm = re.search(r"\bmapID\s*=\s*(\d+)", body)
+    dx, dz = {32: (-64, 0)}.get(int(mm.group(1)) if mm else None, (0, 0))
+    x, z = x + dx, z + dz
     return f"{plane}_{x >> 6}_{z >> 6}_{x & 63}_{z & 63}"
 
 

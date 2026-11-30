@@ -254,11 +254,13 @@ coords = '0_27_58_57_45'
 
 [[spawn]]
 npc = 'warrens_fishmonger'
-coords = '0_28_158_33_33'
+# Hand-moved: the Wiki pin (mapID 32, The Warrens) is drawn 64 tiles east of the real tile; the map's fishing_store_icon 1761,10145, fish_stall_warrens 1762,10145.
+coords = '0_27_158_33_33'
 
 [[spawn]]
 npc = 'warrens_shopkeeper'
-coords = '0_28_158_49_35'
+# Hand-moved: the Wiki pin (mapID 32, The Warrens) is drawn 64 tiles east of the real tile; the map's general_store_icon 1776,10146.
+coords = '0_27_158_49_35'
 
 [[spawn]]
 npc = 'piscarilius_generalstore_keeper'

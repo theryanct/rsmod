@@ -173,6 +173,8 @@ constructor(
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(CrestNpcs.avan, CrestObjs.necklace, CrestObjs.ring)
+            // Avan's (Man) form takes them too once the boots are done (talkMan -> talkAvan).
+            useOnTalk(CrestNpcs.avan_man, CrestObjs.necklace, CrestObjs.ring)
             useOnTalk(CrestNpcs.caleb, CrestObjs.fish)
             useOnTalk(
                 CrestNpcs.dimintheis,
@@ -373,6 +375,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkMan(npc: Npc) {
+        if (stage >= AVAN) {
+            talkAvan(npc)
+            return
+        }
         if (stage != GEM_TRADER) {
             runQuestSection(npc, dialogue, "Talking to Avan (Man) before talking to the Gem trader")
             return

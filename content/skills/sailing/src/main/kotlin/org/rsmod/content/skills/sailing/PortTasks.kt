@@ -141,17 +141,17 @@ constructor(
     /* Ledger table ---------------------------------------------------------------------------- */
 
     private suspend fun ProtectedAccess.ledger(port: String, deposit: Boolean) {
-        // Quest cargo (e.g. Pandemonium's crate of ship parts) goes first.
-        if (SailingLedgerHooks.handle(this, port)) {
+        // The table's Deposit / Take form follows the cargo held, also when a chat about it is
+        // closed part-way (the cancelled script skipped the update: Pandemonium's crate was held
+        // but the Pandemonium's table offered only Take-cargo).
+        try {
+            // Quest cargo (e.g. Pandemonium's crate of ship parts) goes first.
+            if (SailingLedgerHooks.handle(this, port)) return
+            if (deposit && deposit(port)) return
+            take(port)
+        } finally {
             updateCarrying()
-            return
         }
-        if (deposit && deposit(port)) {
-            updateCarrying()
-            return
-        }
-        take(port)
-        updateCarrying()
     }
 
     /** Hands in held crates for tasks ending here; returns `false` when there was nothing to give. */

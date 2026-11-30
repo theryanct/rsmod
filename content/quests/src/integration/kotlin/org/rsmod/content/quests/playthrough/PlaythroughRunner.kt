@@ -6,6 +6,7 @@ import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
+import net.rsprot.protocol.game.incoming.objs.OpObjT
 import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
@@ -169,6 +170,9 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     // The client sends use-item-on-npc/loc/player/item as an inv_items "T" op; these bridges
     // turn it into the OpU events quests bind (without them every OpU step reads bound=false).
     fun play(extra: List<KClass<out PluginScript>>, child: com.google.inject.AbstractModule?) {
+        // A queued npc event nothing handles fails the playthrough (live only logs it): the
+        // kill-after-relog class (no NpcHitScript loaded, hits silently dropped).
+        org.rsmod.api.game.process.npc.UnhandledNpcQueues.strict = true
         val scripts = (playthrough.scripts + INV_U_BRIDGES + extra).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, child, *scripts) { deps ->
             PlaythroughMode.strictScopeBuilt = true
@@ -178,12 +182,20 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
             try {
                 PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
             } finally {
+                org.rsmod.api.game.process.npc.UnhandledNpcQueues.strict = false
                 characterDatabase.close()
             }
         }
     }
     if (!PlaythroughMode.strict) {
-        play(emptyList(), null)
+        // Magic scripts read MagicSpellRegistry, which only MagicSpellModule's provider fills.
+        // (Also quest scripts that inject the registry themselves, e.g. Enakhra's ElTemple casts.)
+        val magic =
+            playthrough.scripts.any { script ->
+                script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
+                    script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
+            }
+        play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
     // One probe pass first: scripts that can't be injected / started in a test world are listed
@@ -875,9 +887,13 @@ class PlaythroughRunner(
         val first = closeSnapshot()
         firstAttempt = first
         redoPicked.clear()
+        // A step pinned by the pinRandom just before it rolls again when it is done again (an
+        // offer re-made after a close): queue the same values for every redo.
+        val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
         while (true) {
             val before = closeSnapshot()
+            if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
             softCloseAfter = pages
             softClosed = false
             lenientRedo = pages > 0
@@ -1091,6 +1107,9 @@ class PlaythroughRunner(
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
+            is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
+            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
+            is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
                 step.action(player)
@@ -1419,6 +1438,8 @@ class PlaythroughRunner(
             deps.npcList
                 .filter { it.type.id == id }
                 .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
+                // A world spawn (not live in the test world yet): staged like a Talk-to's npc.
+                ?: runCatching { npcFor(step.npc, null) }.getOrNull()
                 ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
         // The test world has no map collision: allocate the zones the npc may move through.
         walker?.loadAround(npc.coords, NPC_OP_FROM_RADIUS)
@@ -1439,6 +1460,35 @@ class PlaythroughRunner(
         val spell = step.spell
         val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
         drive(step.options, step.expectDialogue) { diagnosis }
+    }
+
+    private fun castOnObjFrom(step: PlaythroughStep.CastOnObjFrom) {
+        val type = objType(step.obj)
+        val obj =
+            zonesAround(step.near, CAST_OBJ_RADIUS)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { it.type == type.id }
+                .minByOrNull { it.coords.chebyshevDistance(step.near) }
+                ?: run {
+                    log("step $stepIndex WARN", "no ${step.obj} within $CAST_OBJ_RADIUS of ${step.near}; placing one")
+                    deps.objRepo.add(type, step.near, PICKUP_DURATION)
+                }
+        closeIdleModal()
+        scope.allocZoneCollision(step.from)
+        with(scope) { player.teleport(step.from) }
+        scope.advance()
+        if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
+        val packed = PlaythroughNames.component(step.spell)
+        beginAction()
+        scope.client.clearOutgoing()
+        val message = OpObjT(type.id, obj.coords.x, obj.coords.z, false, CombinedId(packed ushr 16, packed and 0xFFFF), -1, -1)
+        scope.client.queue(deps.opObjT, message)
+        drive(emptyList(), step.expectDialogue) {
+            "cast ${step.spell} on ${step.obj} at ${obj.coords} from ${step.from} (held: ${player.inv.count(type)})"
+        }
     }
 
     /** A spellbook spell cast on [npc], as the client's spell-on-npc targeting sends it. */
@@ -1851,7 +1901,8 @@ class PlaythroughRunner(
             if1Button(step, packed, comp)
             return
         }
-        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // A modal, or an overlay tab (the penguin emote tab): both take If3Button clicks.
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to click ${step.component}")
         // The server drops a click on a button with no static or server-set events: fail here
         // instead of "state unchanged" later.
         val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
@@ -1962,6 +2013,19 @@ class PlaythroughRunner(
                 val count = pending.firstOrNull()?.takeIf { it.startsWith("#") }?.let { pending.removeFirst().drop(1).toInt() } ?: 1
                 log("step $stepIndex count", "entered $count")
                 scope.client.queue(deps.resumeCount, ResumePCountDialog(count))
+                sawDialogue = true
+                driveSawDialogue = true
+                stuckTicks = 0
+                idleTicks = 0
+                continue
+            }
+            // A string input ("Enter a possible translation..."): answered with the next `$<text>`
+            // option, through the real ResumePStringDialog handler.
+            if (player.activeCoroutine?.isAwaiting(org.rsmod.api.player.input.ResumePStringDialogInput::class) == true) {
+                val text = pending.firstOrNull()?.takeIf { it.startsWith("$") }?.let { pending.removeFirst().drop(1) }
+                    ?: fail("a string input is open but no `\$<text>` option is queued")
+                log("step $stepIndex string", "typed \"$text\"")
+                scope.client.queue(deps.resumeString, net.rsprot.protocol.game.incoming.resumed.ResumePStringDialog(text))
                 sawDialogue = true
                 driveSawDialogue = true
                 stuckTicks = 0
@@ -2194,7 +2258,14 @@ class PlaythroughRunner(
         // The engine reaches objs with a 1x1 rectangle (BoundValidator.touches(Obj): CENTREPIECE_STRAIGHT):
         // on a blocked tile (an item on a table) only an orthogonal neighbour without the facing wall
         // works. The default shape (-1) never reached, so the runner stood on a walled tile (Giant Dwarf).
-        approach(obj.coords, 1, 1, shape = LocShapeConstants.CENTREPIECE_STRAIGHT)
+        val from = step.from
+        if (from != null && !strict) {
+            scope.allocZoneCollision(from)
+            with(scope) { player.teleport(from) }
+            scope.advance()
+        } else {
+            approach(obj.coords, 1, 1, shape = LocShapeConstants.CENTREPIECE_STRAIGHT)
+        }
         val before = player.inv.count(type)
         beginAction()
         with(scope) { player.opObj3(obj) }
@@ -2645,13 +2716,17 @@ class PlaythroughRunner(
         val centre = at ?: player.coords
         fun distance(coords: CoordGrid): Int =
             (if (coords.level != centre.level) DIFFERENT_LEVEL else 0) + coords.chebyshevDistance(centre)
+        // Two bases can show one child at different var values (Fenkenstrain's Gardener Ghost: the
+        // world's follower base at 1, the quest's stationary base at 0): the one showing it NOW wins.
+        fun hidden(base: UnpackedNpcType): Int =
+            if (base.id == id || deps.npcInteractions.multiNpc(base, player.vars)?.id == id) 0 else 1
         val pick =
             if (at != null) {
                 showing
                     .filter { (_, c) -> c.level == at.level && c.chebyshevDistance(at) <= NPC_SPAWN_RADIUS }
-                    .minByOrNull { (_, c) -> c.chebyshevDistance(at) }
+                    .minWithOrNull(compareBy({ hidden(it.first) }, { it.second.chebyshevDistance(at) }))
             } else {
-                showing.minByOrNull { (_, c) -> distance(c) }
+                showing.minWithOrNull(compareBy({ hidden(it.first) }, { distance(it.second) }))
             }
         if (pick != null) return pick
         val nearest = showing.minByOrNull { (_, c) -> distance(c) }
@@ -3151,6 +3226,8 @@ class PlaythroughRunner(
     private companion object {
         /** [locOpFor]: ticks to wait for a delay to end before the cancel click. */
         const val MAX_DELAY_WAIT = 10
+        /** [castOnObjFrom]: how far from its `near` the ground obj may lie. */
+        const val CAST_OBJ_RADIUS = 6
         /** A walkable tile east of Lumbridge (the woodcutting tests' spot). */
         val STAGING = CoordGrid(0, 50, 50, 34, 31)
 

@@ -1,23 +1,2 @@
 # Quest dirs WITHOUT a full runner (unbroken QH-TRACE chain 0 -> complete in one class); shrink-only.
 # tools/ci/full_runner.py fails on a gap NOT listed here. Generated from b125 (run 46385837784), 2026-11-30.
-betweenarock
-coldwar
-digsite
-enakhraslament
-familycrest
-gardenofdeath
-giantdwarf
-goblindiplomacy
-hauntedmine
-magearena
-naturespirit
-pandemonium
-recruitmentdrive
-rumdeal
-shadesofmortton
-shilovillage
-sleepinggiants
-slugmenace
-taibwowannaitrio
-touristtrap
-zogre

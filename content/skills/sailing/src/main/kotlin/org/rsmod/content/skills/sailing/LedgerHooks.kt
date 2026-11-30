@@ -15,14 +15,15 @@ public object SailingLedgerHooks {
         public val carrying: ProtectedAccess.() -> Boolean,
     )
 
-    private val hooks = ArrayList<Hook>()
+    /** By owner: a re-boot (a new script instance, e.g. the next test) replaces its hook. */
+    private val hooks = LinkedHashMap<String, Hook>()
 
-    public fun register(hook: Hook) {
-        hooks += hook
+    public fun register(owner: String, hook: Hook) {
+        hooks[owner] = hook
     }
 
     internal suspend fun handle(access: ProtectedAccess, port: String): Boolean =
-        hooks.any { hook -> hook.handle(access, port) }
+        hooks.values.any { hook -> hook.handle(access, port) }
 
-    internal fun carrying(access: ProtectedAccess): Boolean = hooks.any { hook -> hook.carrying(access) }
+    internal fun carrying(access: ProtectedAccess): Boolean = hooks.values.any { hook -> hook.carrying(access) }
 }

@@ -7,11 +7,13 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -120,6 +122,9 @@ constructor(
         onOpLocU(SgLocs.waterfall) { fillBucket(it.objType) }
         onLocOpLabel(locTypes, SgLocs.storage_empty, "Store-preform") { storePreform() }
         onLocOpLabel(locTypes, SgLocs.storage_full, "Take-preform") { takePreform() }
+
+        onPlayerQueueWithArgs<HeatRate>(SgQueues.heat) { heatTick(it.args) }
+        onPlayerQueueWithArgs<Tool>(SgQueues.work) { hit(it.args) }
 
         onPlayerLogout { hudOpen.remove(player.uid.packed) }
     }
@@ -667,58 +672,76 @@ constructor(
             runQuestSection(null, dialogue, "Using the finished sword on any tool after its finished")
             return
         }
-        while (true) {
-            val required = requiredTool()
-            if (tool != required) {
-                damage()
-                val section =
-                    when {
-                        required.ordinal < tool.ordinal && required == Tool.Hammer ->
-                            "Using a preform that has not been completely hammered on the grindstone or polishing wheel"
-                        required.ordinal < tool.ordinal ->
-                            "Using a preform that has not been completely ground on the grindstone on the polishing wheel"
-                        tool == Tool.Hammer -> "Using a preform on the trip hammer after its been hammered enough"
-                        else -> "Using a preform on the grindstone after its been ground enough"
-                    }
-                kovacSection(section)
-                return
-            }
-            val temp = bit(SgVarBits.temperature)
-            val window = window(tool)
-            // The transcript has no "too hot" for the trip hammer: only too cold damages there.
-            val wrongHeat = if (tool == Tool.Hammer) temp < window.first else temp !in window
-            if (wrongHeat) {
-                damage()
-                val hot = temp > window.last
-                val section =
-                    when (tool) {
-                        Tool.Hammer -> "Using a preform that is too cold on the trip hammer"
-                        Tool.Grind ->
-                            if (hot) "Using a preform that is too hot on the grindstone" else "Using a preform that is too cold on the grindstone"
-                        Tool.Polish ->
-                            if (hot) "Using a preform that is too hot on the polishing wheel"
-                            else "Using a preform that is too cold on the polishing wheel"
-                    }
-                kovacSection(section)
-                return
-            }
-            delay(tool.interval)
-            if (!holdsPreform()) return
-            val before = bit(SgVarBits.completion)
-            val after = minOf(COMPLETION_MAX, before + tool.progress)
-            setBit(SgVarBits.completion, after)
-            setBit(SgVarBits.temperature, (temp + tool.heat).coerceIn(0, TEMP_MAX))
-            if (after >= COMPLETION_MAX) {
-                raiseTutorial(T_FINISHED)
-                runQuestSection(null, dialogue, "After polishing it enough")
-                return
-            }
-            if (requiredTool() != tool) {
-                mes("That part of the sword is done; it needs a different tool now.") // Authored (not Wiki).
-                return
-            }
-        }
+        nextHit(tool, fromQueue = false)
     }
+
+    /**
+     * Checks the tool and the heat, then queues the next hit [Tool.interval] ticks on. A weak
+     * queue, so a walk click (clearPendingAction -> ifClose) stops the work, as in OSRS; a hard
+     * delay loop couldn't be left until the heat drifted out of the band.
+     */
+    private suspend fun ProtectedAccess.nextHit(tool: Tool, fromQueue: Boolean) {
+        val required = requiredTool()
+        if (tool != required) {
+            damage()
+            val section =
+                when {
+                    required.ordinal < tool.ordinal && required == Tool.Hammer ->
+                        "Using a preform that has not been completely hammered on the grindstone or polishing wheel"
+                    required.ordinal < tool.ordinal ->
+                        "Using a preform that has not been completely ground on the grindstone on the polishing wheel"
+                    tool == Tool.Hammer -> "Using a preform on the trip hammer after its been hammered enough"
+                    else -> "Using a preform on the grindstone after its been ground enough"
+                }
+            kovacSection(section)
+            return
+        }
+        val temp = bit(SgVarBits.temperature)
+        val window = window(tool)
+        // The transcript has no "too hot" for the trip hammer: only too cold damages there.
+        val wrongHeat = if (tool == Tool.Hammer) temp < window.first else temp !in window
+        if (wrongHeat) {
+            damage()
+            val hot = temp > window.last
+            val section =
+                when (tool) {
+                    Tool.Hammer -> "Using a preform that is too cold on the trip hammer"
+                    Tool.Grind ->
+                        if (hot) "Using a preform that is too hot on the grindstone" else "Using a preform that is too cold on the grindstone"
+                    Tool.Polish ->
+                        if (hot) "Using a preform that is too hot on the polishing wheel"
+                        else "Using a preform that is too cold on the polishing wheel"
+                }
+            kovacSection(section)
+            return
+        }
+        weakQueue(SgQueues.work, tool.interval + queueLag(fromQueue), tool)
+    }
+
+    private suspend fun ProtectedAccess.hit(tool: Tool) {
+        if (!holdsPreform()) return
+        val temp = bit(SgVarBits.temperature)
+        val before = bit(SgVarBits.completion)
+        val after = minOf(COMPLETION_MAX, before + tool.progress)
+        setBit(SgVarBits.completion, after)
+        setBit(SgVarBits.temperature, (temp + tool.heat).coerceIn(0, TEMP_MAX))
+        if (after >= COMPLETION_MAX) {
+            raiseTutorial(T_FINISHED)
+            runQuestSection(null, dialogue, "After polishing it enough")
+            return
+        }
+        if (requiredTool() != tool) {
+            mes("That part of the sword is done; it needs a different tool now.") // Authored (not Wiki).
+            return
+        }
+        nextHit(tool, fromQueue = true)
+    }
+
+    /**
+     * A weak queue added from inside a queue handler counts the current tick down too (it fired
+     * a tick early: a 1-tick heat step chained to 1000 in one tick, in CI), so it takes one more.
+     */
+    private fun queueLag(fromQueue: Boolean): Int = if (fromQueue) 1 else 0
 
     private fun ProtectedAccess.damage() {
         // The tutorial sword is never junked: Kovac takes it at any quality (the hand-in's 0 branch).
@@ -735,16 +758,17 @@ constructor(
             return
         }
         openHud()
-        var step = rate.step
-        while (true) {
-            delay(1)
-            if (!holdsPreform()) return
-            val temp = bit(SgVarBits.temperature)
-            val next = (temp + step).coerceIn(0, TEMP_MAX)
-            setBit(SgVarBits.temperature, next)
-            if (next == 0 || next == TEMP_MAX) return
-            step += rate.accel
-        }
+        weakQueue(SgQueues.heat, 1, rate)
+    }
+
+    /** One tick at the lava or the waterfall; re-queued (weak: a walk click stops it) until 0 / max. */
+    private fun ProtectedAccess.heatTick(rate: HeatRate) {
+        if (!holdsPreform()) return
+        val temp = bit(SgVarBits.temperature)
+        val next = (temp + rate.step).coerceIn(0, TEMP_MAX)
+        setBit(SgVarBits.temperature, next)
+        if (next == 0 || next == TEMP_MAX) return
+        weakQueue(SgQueues.heat, 1 + queueLag(fromQueue = true), HeatRate(rate.step + rate.accel, rate.accel))
     }
 
     /* Scores */
@@ -1023,7 +1047,12 @@ internal object SgInterfaces : InterfaceReferences() {
     val hud = find("giants_foundry_hud")
 }
 
-internal object SgVarBits : VarBitReferences() {
+internal object SgQueues : QueueReferences() {
+    val heat = find("sleeping_giants_heat")
+    val work = find("sleeping_giants_work")
+}
+
+object SgVarBits : VarBitReferences() {
     val quest = find("sleeping_giants")
     val tutorial = find("sleeping_giants_tutorial")
     val repair_hammer = find("sleeping_giants_repair_hammer")
