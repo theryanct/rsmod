@@ -5,6 +5,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.varp.VarpType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -26,59 +27,80 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The latest registration wins (a quest's `startup()` runs again on every test scope).
  */
 public object QuestStateMigrations {
-    private class Migration(val quest: QuestDef, val bit: Int, val oldToNew: Map<Int, Int>)
+    private class Migration(
+        val quest: QuestDef,
+        val bit: Int,
+        val oldToNew: Map<Int, Int>,
+        val after: ((Player, Int) -> Unit)?,
+    )
 
     // transient: the migration tables registered at startup (config, not per-player state).
     private val migrations = LinkedHashMap<Int, Migration>()
 
-    /** Bits in use: 0 Biohazard. */
-    public const val BITS: String = "0 Biohazard"
+    /**
+     * Bits 0..63: 0-31 in varp `quest_state_migrations`, 32-63 in `quest_state_migrations_2`.
+     * Ranges: 0-9 world, 10-19 ui, 20-29 skilling, 30-31 and 32-63 ask world (the manager).
+     */
+    public const val BITS: String = "0 Biohazard, 1 Biohazard (Omart)"
 
-    public fun register(quest: QuestDef, bit: Int, oldToNew: Map<Int, Int>) {
-        require(bit in 0..31) { "migration bit $bit out of range" }
+    /** The varp holding [bit], and its mask there. */
+    private fun slot(bit: Int): Pair<VarpType, Int> =
+        (if (bit < 32) QuestMigrationVarps.migrations else QuestMigrationVarps.migrations2) to (1 shl (bit and 31))
+
+    private fun isDone(player: Player, bit: Int): Boolean {
+        val (varp, mask) = slot(bit)
+        return player.vars[varp] and mask != 0
+    }
+
+    private fun markDone(player: Player, bit: Int) {
+        val (varp, mask) = slot(bit)
+        val done = player.vars[varp]
+        if (done and mask == 0) VarPlayerIntMapSetter.set(player, varp, done or mask)
+    }
+
+    /**
+     * [after] runs once a save is translated, with its old value: for meaning the old value held
+     * outside the quest varp (e.g. a progress bit the new code keeps separately).
+     */
+    public fun register(
+        quest: QuestDef,
+        bit: Int,
+        oldToNew: Map<Int, Int>,
+        after: ((Player, Int) -> Unit)? = null,
+    ) {
+        require(bit in 0..63) { "migration bit $bit out of range" }
         val other = migrations[bit]
         require(other == null || other.quest.listRow == quest.listRow) {
             "migration bit $bit already used by ${other?.quest}"
         }
-        migrations[bit] = Migration(quest, bit, oldToNew)
+        migrations[bit] = Migration(quest, bit, oldToNew, after)
     }
 
     /** Applies every migration [player] hasn't had yet. Returns the quests whose state changed. */
     public fun migrate(player: Player): List<QuestDef> {
-        var done = player.vars[QuestMigrationVarps.migrations]
         val changed = mutableListOf<QuestDef>()
         for (m in migrations.values) {
-            val mask = 1 shl m.bit
-            if (done and mask != 0) continue
+            if (isDone(player, m.bit)) continue
             val old = player.questState(m.quest)
             val new = m.oldToNew[old]
             if (new != null && new != old) {
                 player.setQuestState(m.quest, new)
+                m.after?.invoke(player, old)
                 changed += m.quest
             }
-            done = done or mask
-        }
-        if (done != player.vars[QuestMigrationVarps.migrations]) {
-            VarPlayerIntMapSetter.set(player, QuestMigrationVarps.migrations, done)
+            markDone(player, m.bit)
         }
         return changed
     }
 
     /** [setQuestState] calls this: progress written by current code is never translated. */
     internal fun markQuest(player: Player, quest: QuestDef) {
-        if (migrations.isEmpty()) return
-        var done = player.vars[QuestMigrationVarps.migrations]
-        for (m in migrations.values) if (m.quest.listRow == quest.listRow) done = done or (1 shl m.bit)
-        if (done != player.vars[QuestMigrationVarps.migrations]) {
-            VarPlayerIntMapSetter.set(player, QuestMigrationVarps.migrations, done)
-        }
+        for (m in migrations.values) if (m.quest.listRow == quest.listRow) markDone(player, m.bit)
     }
 
     /** Marks [player] as already on the real values for every registered migration (tests). */
     public fun markCurrent(player: Player) {
-        var done = player.vars[QuestMigrationVarps.migrations]
-        for (m in migrations.values) done = done or (1 shl m.bit)
-        VarPlayerIntMapSetter.set(player, QuestMigrationVarps.migrations, done)
+        for (m in migrations.values) markDone(player, m.bit)
     }
 }
 
@@ -92,10 +114,13 @@ public class QuestStateMigrationScript : PluginScript() {
 internal object QuestMigrationVarps : VarpReferences() {
     /** Server varp (65706): bit per applied [QuestStateMigrations] migration. */
     val migrations = find("quest_state_migrations")
+    /** Server varp (65707): bits 32-63. */
+    val migrations2 = find("quest_state_migrations_2")
 }
 
 internal object QuestMigrationVarpBuilds : VarpBuilder() {
     init {
         build("quest_state_migrations")
+        build("quest_state_migrations_2")
     }
 }

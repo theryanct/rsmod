@@ -1,0 +1,66 @@
+name: Focused integration
+
+# ONE job (Ryan 2026-11-29, runner budget): WIP pushes run just their own test classes. The full
+# "Integration Tests" (6 shards) runs once, right before QUEUE. Not a gate: devops only queues tips
+# with a green full run.
+#   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:integration -f tests='*BiohazardPlaythroughTest*'
+#   several patterns: -f tests='*FooTest*,*BarTest*'   several modules: -f module=':a:integration :b:integration'
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: "Gradle integration task(s), space separated"
+        required: true
+        default: ':content:quests:integration'
+      tests:
+        description: "Comma-separated --tests patterns (empty = the whole module)"
+        required: false
+        default: ''
+
+concurrency:
+  group: focused-integ-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          validate-wrappers: true
+
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
+
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
+
+      - name: Run focused tests
+        env:
+          MODULES: ${{ inputs.module }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          args=()
+          IFS=',' read -ra pats <<< "$TESTS"
+          for p in "${pats[@]}"; do p=$(echo "$p" | xargs); [ -n "$p" ] && args+=(--tests "$p"); done
+          # shellcheck disable=SC2086
+          ./gradlew $MODULES --continue --console=plain "${args[@]}"
+
+      - name: Test summary
+        if: always()
+        uses: test-summary/action@v2
+        with:
+          paths: '**/test-results/integration/TEST-*.xml'

@@ -64,5 +64,6 @@ internal object VarpBuilds : VarpBuilder() {
         build("feature_skillxp_sailing")
         build("feature_slayer_points")
         build("feature_minigame_points")
+        build("feature_thieving_success")
     }
 }

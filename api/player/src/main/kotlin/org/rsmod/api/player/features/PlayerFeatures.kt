@@ -92,6 +92,18 @@ public enum class Feature(
         defaultOn = true,
         slot = 13,
         declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * Ryan (QoL): every completed rooftop lap puts marks of grace straight into the inventory (else
+     * the bank, else the floor), 1 x the minigame point multiplier. Off = the OSRS chance of one
+     * appearing on the course.
+     */
+    MarksOfGracePerLap(
+        "marksperlap",
+        "Marks of grace per lap",
+        defaultOn = true,
+        slot = 14,
+        declaredCategory = FeatureCategory.Skilling,
     );
 
     /**
@@ -222,6 +234,43 @@ public fun Player.minigamePoints(base: Int): Int {
 
 public const val MAX_MINIGAME_POINT_MULTIPLIER: Int = 1000
 
+/**
+ * Ryan (QoL): "Thieving success" multiplier in tenths (10 = 1x, 15 = 1.5x); default 1x (every
+ * multiplier defaults to 1x). [THIEVING_NEVER_FAIL] means every thieving roll succeeds.
+ */
+public val Player.thievingSuccessTenths: Int
+    get() = vars[FeatureVarps.thievingSuccess].takeIf { it > 0 } ?: THIEVING_SUCCESS_DEFAULT
+
+/** Sets (or with `null`, resets to 1x) the thieving success multiplier, in tenths. */
+public fun Player.setThievingSuccessTenths(tenths: Int?) {
+    val value = tenths?.coerceIn(1, THIEVING_NEVER_FAIL) ?: 0
+    VarPlayerIntMapSetter.set(this, FeatureVarps.thievingSuccess, value)
+}
+
+/** True when the player picked "never fail". */
+public val Player.thievingNeverFails: Boolean
+    get() = thievingSuccessTenths >= THIEVING_NEVER_FAIL
+
+/**
+ * A thieving success chance (0..1, already including gloves/cape/diary boosts) with the player's
+ * multiplier applied, capped at 100%. Every thieving roll goes through this.
+ */
+public fun Player.thievingChance(chance: Double): Double =
+    if (thievingNeverFails) 1.0 else (chance * thievingSuccessTenths / 10.0).coerceIn(0.0, 1.0)
+
+/** Readable multiplier: "1x", "1.5x", "never fail". */
+public val Player.thievingSuccessLabel: String
+    get() =
+        if (thievingNeverFails) {
+            "never fail"
+        } else {
+            val tenths = thievingSuccessTenths
+            if (tenths % 10 == 0) "${tenths / 10}x" else "${tenths / 10}.${tenths % 10}x"
+        }
+
+public const val THIEVING_SUCCESS_DEFAULT: Int = 10
+public const val THIEVING_NEVER_FAIL: Int = 9999
+
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
 public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, 0)
@@ -230,6 +279,7 @@ public fun Player.resetAllFeatures() {
     }
     VarPlayerIntMapSetter.set(this, FeatureVarps.slayerPoints, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.minigamePoints, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.thievingSuccess, 0)
     syncFeatureClientVars()
 }
 
@@ -269,6 +319,8 @@ internal object FeatureVarps : VarpReferences() {
     val flags = find("feature_flags")
     val slayerPoints = find("feature_slayer_points")
     val minigamePoints = find("feature_minigame_points")
+    /** Custom varp (65001, skilling range): the thieving success multiplier in tenths. */
+    val thievingSuccess = find("feature_thieving_success")
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 

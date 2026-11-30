@@ -219,7 +219,7 @@ constructor(
         if (player.worn.any { it.isType(PickpocketBoostObjs.gloves_of_silence) }) rate *= 1.05
         if (PickpocketBoostObjs.capes.any { cape -> player.worn.any { it.isType(cape) } }) rate *= 1.10
         if (ardougneDiaryBoost()) rate *= 1.10
-        return rate.coerceAtMost(1.0) > random.randomDouble()
+        return with(ThievingHooks) { succeeds(rate) }
     }
 
     /** Hook for the Ardougne diary (medium in Ardougne / hard anywhere) once diaries exist. */
