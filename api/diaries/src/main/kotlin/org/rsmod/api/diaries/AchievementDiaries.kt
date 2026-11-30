@@ -12,7 +12,8 @@ import org.rsmod.game.type.varp.VarpType
  * Achievement Diaries (Ryan 2026-11-29, P2b: Easy tiers, Ardougne first).
  *
  * Per-task progress lives in each region's cache task varps (`ardounge_achievement_diary`, sic:
- * server-only, no cs2 reads them, saved as Perm varps); the bit layout is ours ([DiaryTask.bit]).
+ * server-only, no cs2 reads them, saved as Perm varps); [DiaryTask.bit] is the real OSRS bit
+ * (Quest Helper diary helpers).
  * The client's diary tab draws from the per-tier count varbits (`ardougne_easy_count`, out of the
  * cs2 `diary_completion_info` totals) and the reward varbits; [complete] keeps both in step and
  * [recount] rebuilds them from the task bits (login), so they can't drift.
@@ -127,17 +128,17 @@ public enum class DiaryTask(
     public val bit: Int,
     public val text: String,
 ) {
-    // Ardougne Easy (OSRS Wiki "Ardougne Diary", in its order).
+    // Ardougne Easy (OSRS Wiki "Ardougne Diary" order; bits = real varp bits per Quest Helper ArdougneEasy).
     ArdyCromperty(DiaryRegion.Ardougne, DiaryTier.Easy, 0, "Have Wizard Cromperty teleport you to the Rune Essence mine."),
     ArdyCake(DiaryRegion.Ardougne, DiaryTier.Easy, 1, "Steal a cake from the Ardougne market stalls."),
     ArdySilk(DiaryRegion.Ardougne, DiaryTier.Easy, 2, "Sell silk to the Silk trader in Ardougne for 60 coins each."),
-    ArdyAltar(DiaryRegion.Ardougne, DiaryTier.Easy, 3, "Use the altar in East Ardougne's church."),
-    ArdyTrawler(DiaryRegion.Ardougne, DiaryTier.Easy, 4, "Go out fishing on the Fishing Trawler."),
-    ArdyTrainingCamp(DiaryRegion.Ardougne, DiaryTier.Easy, 5, "Enter the Combat Training Camp north of W. Ardougne."),
-    ArdyTindel(DiaryRegion.Ardougne, DiaryTier.Easy, 6, "Have Tindel Marchant identify a rusted sword for you."),
-    ArdyLever(DiaryRegion.Ardougne, DiaryTier.Easy, 7, "Use the Ardougne lever to teleport to the Wilderness."),
-    ArdyAleck(DiaryRegion.Ardougne, DiaryTier.Easy, 8, "View Aleck's Hunter Emporium in Yanille."),
-    ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 9, "Check what pets you have insured with Probita in Ardougne.");
+    ArdyAltar(DiaryRegion.Ardougne, DiaryTier.Easy, 4, "Use the altar in East Ardougne's church."),
+    ArdyTrawler(DiaryRegion.Ardougne, DiaryTier.Easy, 5, "Go out fishing on the Fishing Trawler."),
+    ArdyTrainingCamp(DiaryRegion.Ardougne, DiaryTier.Easy, 6, "Enter the Combat Training Camp north of W. Ardougne."),
+    ArdyTindel(DiaryRegion.Ardougne, DiaryTier.Easy, 7, "Have Tindel Marchant identify a rusted sword for you."),
+    ArdyLever(DiaryRegion.Ardougne, DiaryTier.Easy, 9, "Use the Ardougne lever to teleport to the Wilderness."),
+    ArdyAleck(DiaryRegion.Ardougne, DiaryTier.Easy, 11, "View Aleck's Hunter Emporium in Yanille."),
+    ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 12, "Check what pets you have insured with Probita in Ardougne.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
