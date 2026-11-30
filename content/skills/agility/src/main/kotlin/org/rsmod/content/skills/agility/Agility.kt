@@ -5,6 +5,9 @@ import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.repo.obj.ObjRepository
@@ -160,11 +163,34 @@ constructor(
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }
         mes("You complete a lap of the ${course.title}.")
+        if (course.markChance <= 0) {
+            return
+        }
+        if (player.isFeatureOn(Feature.MarksOfGracePerLap)) {
+            awardLapMarks()
+            return
+        }
         val markSpawn = course.markSpawn
-        if (course.markChance > 0 && markSpawn != null && random.of(course.markChance) == 0) {
+        if (markSpawn != null && random.of(course.markChance) == 0) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
             mes("A Mark of Grace appears on the course.")
         }
+    }
+
+    /**
+     * Ryan's "Marks of grace per lap" (::features, default on): 1 x the minigame point multiplier
+     * per lap, into the inventory; with no room, on the floor at the player's feet (Ryan
+     * 2026-11-29: drop at feet, not the bank). No mark spawns on the course. // authored
+     */
+    private fun ProtectedAccess.awardLapMarks() {
+        val marks = player.minigamePoints(1)
+        val mark = AgilityObjs.mark_of_grace
+        if (!invAdd(inv, mark, marks).success) {
+            objRepo.add(mark, player.coords, MARK_DURATION, player, count = marks)
+            mes("Your inventory is full, so the marks drop at your feet.") // authored
+        }
+        val word = if (marks == 1) "Mark" else "Marks"
+        mes("You receive $marks $word of Grace for the lap.")
     }
 
     private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {
