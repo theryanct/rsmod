@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -23,6 +24,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * variant's "Teleport Menu" opens the menu (pick the jewellery, then where), and a variant's other
  * op that names a destination goes straight there. Destinations, anim and the move are the teleport
  * jewellery ones (jewellery.tsv); the house is never in the Wilderness, so there's no level check.
+ *
+ * The portal nexus room's amulet mounts (Wiki "Mounted xeric's talisman", "Mounted digsite
+ * pendant") work the same way, unlimited: Teleport menu (and Configuration) list the amulet's
+ * places, and each variant's op 1 (Look out, Glade, ..., Digsite, ...) goes straight there.
  */
 class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -42,6 +47,31 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
                 }
             }
         }
+        val digsite = JewelleryData.families["digsite_pendant"]?.dests.orEmpty()
+        bindMount(JewelleryBoxLocs.xeric, JewelleryBoxLocs.xericVariants, XERIC)
+        bindMount(JewelleryBoxLocs.digsite, JewelleryBoxLocs.digsiteVariants, digsite)
+    }
+
+    /** [variants] are in [dests] order; each one's op 1 is that destination. */
+    private fun ScriptContext.bindMount(mount: LocType, variants: List<LocType>, dests: List<JewelleryDest>) {
+        if (dests.isEmpty()) return
+        for (type in listOf(mount) + variants) {
+            val ops = locTypes[type.id]?.op ?: continue
+            for ((index, label) in ops.withIndex()) {
+                if (label.equals("Teleport menu", ignoreCase = true) || label.equals("Configuration", ignoreCase = true)) {
+                    bind(type, index + 1) { mountMenu(dests) }
+                }
+            }
+        }
+        for ((i, type) in variants.withIndex()) {
+            val dest = dests.getOrNull(i) ?: continue
+            bind(type, 1) { go(dest) }
+        }
+    }
+
+    private suspend fun ProtectedAccess.mountMenu(dests: List<JewelleryDest>) {
+        val dest = pick(dests.map { it.label to it }, "Where would you like to teleport to?") as? JewelleryDest ?: return
+        go(dest)
     }
 
     private fun ScriptContext.bind(type: LocType, op: Int, action: suspend ProtectedAccess.() -> Unit) {
@@ -119,6 +149,17 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
                 listOf("amulet_of_glory", "ring_of_wealth"),
             )
 
+        /** Xeric's talisman (Wiki map pins): Lookout, Glade, Inferno, Heart, Honour. */
+        val XERIC =
+            listOf(
+                JewelleryDest("Xeric's Lookout", CoordGrid(1579, 3530, 0), MAX_WILDERNESS),
+                JewelleryDest("Xeric's Glade", CoordGrid(1752, 3566, 0), MAX_WILDERNESS),
+                JewelleryDest("Xeric's Inferno", CoordGrid(1504, 3815, 0), MAX_WILDERNESS),
+                JewelleryDest("Xeric's Heart", CoordGrid(1644, 3673, 0), MAX_WILDERNESS),
+                JewelleryDest("Xeric's Honour", CoordGrid(1254, 3560, 0), MAX_WILDERNESS),
+            )
+        const val MAX_WILDERNESS = 30
+
         val FAMILY_NAMES =
             mapOf(
                 "ring_of_dueling" to "Ring of dueling",
@@ -134,4 +175,16 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
 internal object JewelleryBoxLocs : LocReferences() {
     /** Basic, fancy, ornate (the built multiloc parents). */
     val boxes = listOf(find("poh_jewellery_box_1"), find("poh_jewellery_box_2"), find("poh_jewellery_box_3"))
+
+    val xeric = find("poh_amulet_xeric")
+    val xericVariants =
+        listOf(
+            find("poh_amulet_xeric_lookout"),
+            find("poh_amulet_xeric_glade"),
+            find("poh_amulet_xeric_inferno"),
+            find("poh_amulet_xeric_heart"),
+            find("poh_amulet_xeric_honour"),
+        )
+    val digsite = find("poh_amulet_digsite")
+    val digsiteVariants = listOf(find("poh_amulet_dig_digsite"), find("poh_amulet_dig_fossil"), find("poh_amulet_dig_lithkren"))
 }
