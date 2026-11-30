@@ -42,19 +42,19 @@ Fight Arena	sammy_servil_vis	0,14	window: no registration wants this state and n
 Heroes' Quest	achietties	15	empty: branch shows nothing (when !npc != null)	cosmetic
 Holy Grail	brother_galahad	0,10	window: no registration wants this state and no default	cosmetic
 Holy Grail	fisher_king	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	fisher_king	1-4	window: no registration wants this state and no default	progress
+Holy Grail	fisher_king	2-4	window: no registration wants this state and no default	progress
 Holy Grail	grail_fisherman	0	window: no registration wants this state and no default	cosmetic
-Holy Grail	grail_fisherman	1-3	window: no registration wants this state and no default	progress
+Holy Grail	grail_fisherman	2-3	window: no registration wants this state and no default	progress
 Holy Grail	high_priest_of_entrana	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	high_priest_of_entrana	1,3-8	window: no registration wants this state and no default	progress
+Holy Grail	high_priest_of_entrana	2,4,8-9	window: no registration wants this state and no default	progress
 Holy Grail	king_arthur	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	king_arthur	1-8	window: no registration wants this state and no default	progress
+Holy Grail	king_arthur	2-4,8-9	window: no registration wants this state and no default	progress
 Holy Grail	king_percival	0	window: no registration wants this state and no default	cosmetic
-Holy Grail	king_percival	1-7	window: no registration wants this state and no default	progress
+Holy Grail	king_percival	2-4,8	window: no registration wants this state and no default	progress
 Holy Grail	knight	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	knight	6-8	window: no registration wants this state and no default	progress
+Holy Grail	knight	8-9	window: no registration wants this state and no default	progress
 Holy Grail	merlin2	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	merlin2	2-8	window: no registration wants this state and no default	progress
+Holy Grail	merlin2	3-4,8-9	window: no registration wants this state and no default	progress
 Merlin's Crystal	arhein	0,7	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	arhein	1-2,4-6	window: no registration wants this state and no default	progress
 Merlin's Crystal	candle_maker	0	window: no registration wants this state and no default	cosmetic

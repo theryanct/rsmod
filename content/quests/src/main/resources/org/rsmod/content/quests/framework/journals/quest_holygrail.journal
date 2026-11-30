@@ -164,7 +164,7 @@ line
 line	<str>Stand under the tower and blow a magic whistle to be teleported to the Fisher Realm.</str>
 line	
 line	<col=000080>Fight the <col=800000>Black Knight Titan</col> nearby on the bridge and kill the titan with <col=800000>Excalibur</col>. See the in-depth quest guide for details.</col>
-step	13	7	Quick guide step 13
+step	13	4	Quick guide step 13
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Fight the Black Knight Titan nearby on the bridge and kill the titan with Excalibur. See the in-depth quest guide for details.</str>
 line	
 line	<col=000080>Head south along the river and talk to the <col=800000>fisherman</col>.</col>
-step	14	7	Quick guide step 14
+step	14	4	Quick guide step 14
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Head south along the river and talk to the fisherman.</str>
 line	
 line	<col=000080>Head to the castle, south-west of the fisherman, pick up the <col=800000>Grail bell</col> from the ground and ring it. (You must stand in front of the bricks to gain access to the castle. Make sure NOT to use the <col=800000>Magic Whistle</col> or you will be teleported outside and you will have to fight the Black Knight Titan again.)</col>
-step	15	7	Quick guide step 15
+step	15	4	Quick guide step 15
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>

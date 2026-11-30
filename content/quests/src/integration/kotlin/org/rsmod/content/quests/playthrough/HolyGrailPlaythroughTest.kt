@@ -70,8 +70,9 @@ class HolyGrailPlaythroughTest {
                 setLevel("attack", 20)
                 wear("excalibur")
                 kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
-                expectState(HolyGrail.TITAN)
-                // 6: the Fisher King, inside the castle.
+                // OSRS writes no state for the Titan (the kill lasts this visit only).
+                expectState(HolyGrail.PRIEST)
+                // 6: the Fisher King, inside the castle; both talks (Grail, health): 4 -> 8.
                 talk(
                     "fisher_king",
                     at = coords("1_43_73_11_15"), // 2763,4687,1
