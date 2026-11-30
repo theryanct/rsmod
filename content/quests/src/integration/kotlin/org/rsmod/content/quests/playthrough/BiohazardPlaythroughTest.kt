@@ -8,6 +8,7 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.map.CoordGrid
 
@@ -23,6 +24,25 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BiohazardPlaythroughTest {
+    /** Ryan (live): just after starting, the journal struck "Speak to Jerico" (one step ahead). */
+    @Test
+    fun GameTestState.`biohazard journal after starting shows jerico as the current step`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class) {
+                forceState(Biohazard.STARTED)
+                server("journal: Jerico current, not struck") { player ->
+                    val lines = QuestJournalText.render(player, BIOHAZARD.listRow)
+                    check(lines.any { it.startsWith("<col=000080>Speak to <col=800000>Jerico") }) { "$lines" }
+                    check(lines.none { it.startsWith("<str>Speak to Jerico") }) { "$lines" }
+                }
+                forceState(Biohazard.JERICO)
+                server("journal: Jerico struck at 2") { player ->
+                    val lines = QuestJournalText.render(player, BIOHAZARD.listRow)
+                    check(lines.any { it.startsWith("<str>Speak to Jerico") }) { "$lines" }
+                }
+            }
+        )
+
     /**
      * Real OSRS values (2026-11-29): an old save is translated once at login (old 11 vials -> 12),
      * and a second login doesn't translate it again (12 would otherwise become 14).
