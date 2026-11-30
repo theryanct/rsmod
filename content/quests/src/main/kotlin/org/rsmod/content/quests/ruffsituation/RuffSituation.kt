@@ -102,7 +102,8 @@ constructor(
             }
             register(npcTypes, RuffNpcs.guard, A_RUFF_SITUATION, wants = { true }) { talkGuard(it) }
             register(npcTypes, RuffNpcs.picklenose, A_RUFF_SITUATION, wants = { true }) { talkGoblins(it) }
-            register(npcTypes, RuffNpcs.toetaller, A_RUFF_SITUATION, wants = { stage in GOBLINS until PUPPY_TWO }) {
+            // The cache shows Toetaller (dogq_goblin_toetaller_multi) only at 45-66.
+            register(npcTypes, RuffNpcs.toetaller, A_RUFF_SITUATION, wants = { stage in GOBLINS..TRADED }) {
                 talkGoblins(it)
             }
         }
