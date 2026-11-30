@@ -828,7 +828,7 @@ class PlaythroughRunner(
         var pages = 0
         while (true) {
             val before = closeSnapshot()
-            if (pages > 0 && pins != null) for (value in pins) scope.random.then = value
+            if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
             softCloseAfter = pages
             softClosed = false
             lenientRedo = pages > 0

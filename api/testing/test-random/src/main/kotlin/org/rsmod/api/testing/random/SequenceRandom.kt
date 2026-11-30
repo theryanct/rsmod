@@ -72,6 +72,9 @@ public class SequenceRandom(private val sequence: MutableList<Int>) : GameRandom
     public var next: Int
         get() = sequence[readerIndex]
         set(value) {
+            // Everything queued was consumed: start over at slot 0 (a long run pins far more than
+            // the buffer's size over its life).
+            if (readerIndex == writerIndex) reset()
             sequence[writerIndex++] = value
         }
 
@@ -88,6 +91,9 @@ public class SequenceRandom(private val sequence: MutableList<Int>) : GameRandom
     public var then: Int
         get() = sequence[readerIndex]
         set(value) {
+            // Everything queued was consumed: start over at slot 0 (a long run pins far more than
+            // the buffer's size over its life).
+            if (readerIndex == writerIndex) reset()
             sequence[writerIndex++] = value
         }
 
