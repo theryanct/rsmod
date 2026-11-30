@@ -442,6 +442,16 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCat(npc: Npc) {
         if (!ownsCat(npc)) return
+        // Ryan: without an amulet of catspeak a cat only meows; with one it talks (Wiki
+        // Transcript:Kitten / Transcript:Cat, "With a catspeak amulet").
+        if (CatspeakObjs.amulets.any { it in player.worn }) {
+            when {
+                CatspeakObjs.ears.any { it in player.worn } -> catEars(npc)
+                isKitten(npc) -> kittenCatspeak(npc)
+                else -> catCatspeak(npc)
+            }
+            return
+        }
         // Wiki transcripts, without a catspeak amulet.
         if (isKitten(npc)) {
             chatPlayer(mesanims.happy, "Hey kitty. What's new?")
@@ -451,6 +461,118 @@ constructor(
             chatNpc(npc, mesanims.happy, "Purr!")
         }
     }
+
+    /** Wiki: "With a catspeak amulet and cat ears" (kitten and cat alike). */
+    private suspend fun ProtectedAccess.catEars(npc: Npc) {
+        chatNpc(npc, mesanims.neutral, "Sorry human, but what are you wearing?")
+        chatPlayer(mesanims.happy, "I got some cat ears made for me, don't they look meeeeeeeooooowvalous.")
+        mesbox("The cat looks you dead in the eye, unblinking.")
+        chatNpc(npc, mesanims.neutral, "Am I a joke to you?")
+        chatPlayer(mesanims.happy, "UwU?")
+        chatNpc(npc, mesanims.neutral, "Why are you doing this?")
+        chatPlayer(mesanims.neutral, "I thought it'd be cute and funny.")
+        chatNpc(npc, mesanims.neutral, "It's not, take them off now human, before I get myself a pair of human ears to wear.")
+    }
+
+    /** Wiki Transcript:Kitten, "With a catspeak amulet": the menu comes back after each answer. */
+    private suspend fun ProtectedAccess.kittenCatspeak(npc: Npc) {
+        val state = player.vars[KittenVarps.state]
+        while (true) {
+            val picked =
+                choice4("How are you doing?", 1, "How old are you now?", 2, "Where do you want to go?", 3, "What do you want to do now?", 4)
+            when (picked) {
+                1 -> {
+                    chatPlayer(mesanims.neutral, "How are you doing?")
+                    when {
+                        KittenCare.hunger(state) >= KittenCare.VERY_HUNGRY ->
+                            chatNpc(npc, mesanims.sad, "I'm really hungry, do you have any fish, meeaow?")
+                        KittenCare.attention(state) >= KittenCare.LONELY ->
+                            chatNpc(npc, mesanims.sad, "You don't think I'm cute and cuddly any more, do you? Is there another cat you like?")
+                        else -> chatNpc(npc, mesanims.happy, "Meeow I'm happy.")
+                    }
+                }
+                2 -> {
+                    chatPlayer(mesanims.neutral, "How old are you now?")
+                    val growth = KittenCare.growth(state)
+                    // Growth steps of TICK game ticks (0.6 s each), in minutes.
+                    val age = growth * KittenCare.TICK * 3 / 5 / 60
+                    val left = (KittenCare.GROWN - growth).coerceAtLeast(0) * KittenCare.TICK * 3 / 5 / 60
+                    when {
+                        age < 15 -> chatNpc(npc, mesanims.happy, "I'm less than a month old.")
+                        age < 30 -> chatNpc(npc, mesanims.happy, "I'm just a month old.")
+                        left > 30 -> chatNpc(npc, mesanims.happy, "I'm ${age / 15} months old.")
+                        else -> chatNpc(npc, mesanims.happy, "I'm almost fully grown!")
+                    }
+                    mesbox(
+                        "Age of your kitten: ${age / 60} hour(s) ${age % 60} minutes. Approximate time until fully " +
+                            "adult: ${left / 60} hour(s) ${left % 60} minutes, assuming you look after it."
+                    )
+                }
+                3 -> {
+                    chatPlayer(mesanims.neutral, "Where do you want to go?")
+                    if (inVarrockSewers()) {
+                        chatNpc(npc, mesanims.happy, "Can we stay here in the sewers and hunt rats? That would be fun.")
+                    } else {
+                        when (catRoll(3)) {
+                            0 -> chatNpc(npc, mesanims.happy, "Can we go visit Gertrude, I'd like to see her again, she's very nice.")
+                            1 -> chatNpc(npc, mesanims.happy, "Let's go to the ratpits in Ardougne. I think I fancy a fight!")
+                            else -> chatNpc(npc, mesanims.happy, "Lets go to the sewers of Varrock.")
+                        }
+                    }
+                }
+                else -> {
+                    chatPlayer(mesanims.neutral, "What do you want to do now?")
+                    if (catRoll(2) == 0) {
+                        chatNpc(npc, mesanims.happy, "I want to chase things.")
+                    } else {
+                        chatNpc(npc, mesanims.neutral, "I'm tired, I'd like to have a nap.")
+                    }
+                }
+            }
+        }
+    }
+
+    /** Wiki Transcript:Cat, "With catspeak" (adult cats): the menu comes back after each answer. */
+    private suspend fun ProtectedAccess.catCatspeak(npc: Npc) {
+        while (true) {
+            val picked =
+                choice4("How are you doing?", 1, "How old are you now?", 2, "Where do you want to go?", 3, "What do you want to do now?", 4)
+            when (picked) {
+                1 -> {
+                    chatPlayer(mesanims.neutral, "How are you doing?")
+                    if (invTotal(inv, CatspeakObjs.medal) > 0 || invTotal(bank, CatspeakObjs.medal) > 0) {
+                        chatNpc(npc, mesanims.happy, "I'm good. But could we go adventuring soon, I'm tired of talking, meeoow?")
+                    } else {
+                        chatNpc(
+                            npc,
+                            mesanims.happy,
+                            "Good but could we go hunting again soon? One of my friends got a medal from Gertrude for catching lots of mice.",
+                        )
+                    }
+                }
+                2 -> {
+                    chatPlayer(mesanims.neutral, "How old are you now?")
+                    chatNpc(npc, mesanims.happy, "I'm not too old, and not too young. In fact I think I'm just right.")
+                }
+                3 -> {
+                    chatPlayer(mesanims.neutral, "Where do you want to go?")
+                    if (inVarrockSewers()) {
+                        chatNpc(npc, mesanims.happy, "Here's as good a spot as any for some hunting.")
+                    } else {
+                        chatNpc(npc, mesanims.happy, "Can we go to Varrock sewers and chase some rats?")
+                    }
+                }
+                else -> {
+                    chatPlayer(mesanims.neutral, "What do you want to do now?")
+                    chatNpc(npc, mesanims.happy, "I want to go chase things kill them and then eat them, purrr.")
+                }
+            }
+        }
+    }
+
+    /** The Varrock Sewers (the Wiki map's 3150-3300, 9850-9920). */
+    private fun ProtectedAccess.inVarrockSewers(): Boolean =
+        player.coords.level == 0 && player.coords.x in 3150..3300 && player.coords.z in 9850..9920
 
     private suspend fun ProtectedAccess.interactCat(npc: Npc) {
         if (!ownsCat(npc)) return
@@ -557,6 +679,9 @@ constructor(
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
     private fun catches(odds: Int): Boolean = random.of(odds) == 0
+
+    /** 0 until [n] from the injected [random] (catspeak's random replies). */
+    private fun catRoll(n: Int): Int = random.of(n)
 
     private suspend fun ProtectedAccess.useOnCat(npc: Npc, item: ObjType, slot: Int) {
         if (!ownsCat(npc)) return
@@ -753,4 +878,13 @@ internal object PetVarps : VarpReferences() {
     val activeForm = find("pets_active_form")
     /** 31 obtained flags per varp, in [PetData.pets] order. */
     val obtained = listOf(find("pets_obtained_1"), find("pets_obtained_2"))
+}
+
+/** Catspeak gear (Wiki): either amulet of catspeak; the cat ears get their own reply. */
+internal object CatspeakObjs : ObjReferences() {
+    val amulets = listOf(find("twocats_amuletofcatspeak"), find("ics_little_amulet_of_catspeak"))
+    val ears = listOf(find("osb7_cat_ears"), find("osb7_reward_cat_ears"), find("osb7_reward_hellcat_ears"))
+
+    /** Gertrude's cat training medal. */
+    val medal = find("felinemedal")
 }
