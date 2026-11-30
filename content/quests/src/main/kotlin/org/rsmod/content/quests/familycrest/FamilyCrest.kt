@@ -108,6 +108,12 @@ constructor(
             register(npcTypes, CrestNpcs.johnathon, FAMILY_CREST, wants = { true }) {
                 talkJohnathon(it)
             }
+            // The brothers spawn as op-less multinpc bases (op events key on the base): forward
+            // their Talk-to. Avan's base shows "Man" below stage 6 and Avan after; talkMan hands
+            // the later stages on to talkAvan.
+            forwardBase(npcTypes, CrestNpcs.caleb_base, CrestNpcs.caleb)
+            forwardBase(npcTypes, CrestNpcs.avan_base, CrestNpcs.avan_man)
+            forwardBase(npcTypes, CrestNpcs.johnathon_base, CrestNpcs.johnathon)
             register(npcTypes, CrestNpcs.gem_trader, FAMILY_CREST, wants = { seeksAvan() }) {
                 talkGemTrader(it)
             }
@@ -373,6 +379,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkMan(npc: Npc) {
+        if (stage >= AVAN) {
+            talkAvan(npc)
+            return
+        }
         if (stage != GEM_TRADER) {
             runQuestSection(npc, dialogue, "Talking to Avan (Man) before talking to the Gem trader")
             return
@@ -768,6 +778,10 @@ private class CrestHooks(
 
 internal object CrestNpcs : NpcReferences() {
     val dimintheis = find("dimintheis")
+    /** The spawned multinpc bases (no ops of their own). */
+    val caleb_base = find("caleb_fitzharmon")
+    val avan_base = find("avan")
+    val johnathon_base = find("johnathon_fitzharmon")
     /** Children of the `caleb_fitzharmon` multinpc (crestquest 0-10, 11-12). */
     val caleb = find("caleb_fitzharmon_1op")
     val caleb_after = find("caleb_fitzharmon_2ops")
