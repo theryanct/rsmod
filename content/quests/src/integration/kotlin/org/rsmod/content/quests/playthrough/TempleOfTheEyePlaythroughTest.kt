@@ -126,7 +126,7 @@ class TempleOfTheEyePlaythroughTest {
                 // Quest Helper 65 finishTalkingToArchmage1: the next talk finishes (70).
                 expectState(TempleOfTheEye.INCANTATION_GIVEN)
                 expectNotCarrying("tote_incantation")
-                talk("head_wizard", at = SEDRIDOR, options = listOf(HELP_INCANTATION))
+                talk("head_wizard", at = SEDRIDOR, options = listOf(HELP_INCANTATION, "Okay, thanks."))
                 expectState(TempleOfTheEye.SEDRIDOR)
             }
         )
