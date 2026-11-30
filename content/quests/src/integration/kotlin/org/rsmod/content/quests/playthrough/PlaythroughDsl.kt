@@ -496,6 +496,21 @@ sealed class PlaythroughStep {
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
     class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
 
+    /**
+     * A spellbook [spell] (`interface:component`) cast on the ground [obj] nearest [near], from
+     * [from] (Telekinetic Grab from outside a room), as the client's OpObjT sends it.
+     */
+    class CastOnObjFrom(
+        val spell: String,
+        val obj: String,
+        val near: CoordGrid,
+        val from: CoordGrid,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $obj"
+    }
+
     /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
@@ -944,6 +959,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Server(desc, action)
     }
 
+    /** Casts [spell] on the ground [obj] nearest [near], standing at [from]. */
+    fun castOnObjFrom(spell: String, obj: String, near: CoordGrid, from: CoordGrid, expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.CastOnObjFrom(spell, obj, near, from, expectDialogue)
+    }
+
     /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
     fun pinRandom(vararg values: Int) {
         steps += PlaythroughStep.PinRandom(values.toList())
@@ -1015,6 +1035,7 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
+            is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,
             is PlaythroughStep.WalkTalk -> true
             else -> false

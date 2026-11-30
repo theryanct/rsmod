@@ -6,6 +6,7 @@ import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
+import net.rsprot.protocol.game.incoming.objs.OpObjT
 import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
@@ -1036,6 +1037,7 @@ class PlaythroughRunner(
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
+            is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
                 step.action(player)
@@ -1366,6 +1368,32 @@ class PlaythroughRunner(
         val spell = step.spell
         val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
         drive(step.options, step.expectDialogue) { diagnosis }
+    }
+
+    private fun castOnObjFrom(step: PlaythroughStep.CastOnObjFrom) {
+        val type = objType(step.obj)
+        val obj =
+            zonesAround(step.near, CAST_OBJ_RADIUS)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { it.type == type.id }
+                .minByOrNull { it.coords.chebyshevDistance(step.near) }
+                ?: fail("no ${step.obj} on the ground within $CAST_OBJ_RADIUS of ${step.near}")
+        closeIdleModal()
+        scope.allocZoneCollision(step.from)
+        with(scope) { player.teleport(step.from) }
+        scope.advance()
+        if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
+        val packed = PlaythroughNames.component(step.spell)
+        beginAction()
+        scope.client.clearOutgoing()
+        val message = OpObjT(type.id, obj.coords.x, obj.coords.z, false, CombinedId(packed ushr 16, packed and 0xFFFF), -1, -1)
+        scope.client.queue(deps.opObjT, message)
+        drive(emptyList(), step.expectDialogue) {
+            "cast ${step.spell} on ${step.obj} at ${obj.coords} from ${step.from} (held: ${player.inv.count(type)})"
+        }
     }
 
     /** A spellbook spell cast on [npc], as the client's spell-on-npc targeting sends it. */
@@ -3058,6 +3086,8 @@ class PlaythroughRunner(
     private companion object {
         /** [locOpFor]: ticks to wait for a delay to end before the cancel click. */
         const val MAX_DELAY_WAIT = 10
+        /** [castOnObjFrom]: how far from its `near` the ground obj may lie. */
+        const val CAST_OBJ_RADIUS = 6
         /** A walkable tile east of Lumbridge (the woodcutting tests' spot). */
         val STAGING = CoordGrid(0, 50, 50, 34, 31)
 
