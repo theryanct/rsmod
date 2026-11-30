@@ -156,12 +156,11 @@ constructor(
                                 "If the player does not have the totem in their inventory:" to { !has },
                                 "If the player has the totem in their inventory:" to { has },
                             ),
-                        boxes = mapOf("You hand over the Tribal Totem." to { invDel(inv, TtObjs.totem); false }),
                     )
+                // The totem and the completion first, then the chat (a chat closed after the hand-
+                // over box used to take the totem without completing). Rewards: the reward hook.
+                if (has && invDel(inv, TtObjs.totem).success) completeQuest(TRIBAL_TOTEM)
                 runQuestSection(npc, dialogue, "Returning back to Kangai Mau", hooks)
-                if (has) {
-                    completeQuest(TRIBAL_TOTEM) // Rewards come from the reward hook.
-                }
             }
         }
     }

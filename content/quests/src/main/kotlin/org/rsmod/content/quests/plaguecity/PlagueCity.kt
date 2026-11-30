@@ -263,15 +263,17 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkAlrena(npc: Npc) {
-        var masked = false
         val hooks =
             SimpleQuestHooks(
                 boxes =
                     mapOf(
+                        // The berries, the mask and the state together (a chat closed after this
+                        // box used to keep the berries' loss without the mask).
                         "Alrena has given you a gas mask." to {
                             if (carries(PcObjs.dwellberries)) {
                                 invDel(inv, PcObjs.dwellberries)
-                                masked = true
+                                invAddOrDrop(objRepo, PcObjs.gas_mask)
+                                if (state == STARTED) setState(MASK)
                             }
                             false
                         },
@@ -307,10 +309,6 @@ constructor(
             return
         }
         runQuestSection(npc, dialogue, section, hooks)
-        if (masked) {
-            invAddOrDrop(objRepo, PcObjs.gas_mask)
-            if (state == STARTED) setState(MASK)
-        }
     }
 
     private suspend fun ProtectedAccess.searchCupboard() {
