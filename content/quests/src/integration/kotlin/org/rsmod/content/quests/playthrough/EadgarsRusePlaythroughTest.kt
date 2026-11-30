@@ -58,6 +58,21 @@ class EadgarsRusePlaythroughTest {
             }
         )
 
+    /** The cook first (QH 20): Burntmeat before meeting Eadgar, then Eadgar sets the parrot task. */
+    @Test
+    fun GameTestState.`eadgars ruse burntmeat before eadgar`() =
+        runPlaythrough(
+            playthrough(EADGARS_RUSE, EadgarsRuse::class) {
+                requirements()
+                talk("sanfew", at = SANFEW, options = listOf("Ask general questions.", "Yes."))
+                expectState(EadgarsRuse.STARTED)
+                talk("eadgar_troll_chief_cook", at = BURNTMEAT)
+                expectState(EadgarsRuse.BURNTMEAT)
+                talk("troll_eadgar", at = EADGAR, options = listOf(NO_THANKS))
+                expectState(EadgarsRuse.PARROT)
+            }
+        )
+
     /**
      * Requirements: Sanfew turns you away before Troll Stronghold and below 31 Herblore, and the
      * troll potion needs 31 Herblore to mix.
@@ -102,9 +117,9 @@ class EadgarsRusePlaythroughTest {
         expectState(EadgarsRuse.STARTED)
         // Eadgar in his cave at the top of Trollheim, then Burntmeat, then Eadgar again.
         talk("troll_eadgar", at = EADGAR, options = listOf("I need to find some goutweed."))
-        expectState(EadgarsRuse.STARTED)
+        expectState(EadgarsRuse.MET_EADGAR)
         talk("eadgar_troll_chief_cook", at = BURNTMEAT)
-        expectState(EadgarsRuse.BURNTMEAT)
+        expectState(EadgarsRuse.RETURN)
         talk("troll_eadgar", at = EADGAR, options = listOf(NO_THANKS))
         expectState(EadgarsRuse.PARROT)
         // The parrot: Parroty Pete, alco-chunks, the aviary hatch.

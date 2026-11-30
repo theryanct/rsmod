@@ -43,18 +43,21 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Death Plateau (OSRS Wiki). Cache quest varp `death_equiproom`, end state 80:
- * - 10 Denulth (Burthorpe) needs the equipment room's combination; 20 Eohric points to Harold,
- *   last night's guard, in the Toad and Chicken; 30 an Asgarnian ale gets him talking; gambling
- *   (dice) until he's out of money wins his IOU, which holds the combination; 40 the five stone balls
- *   on the castle's mechanism (blue bottom-left, yellow bottom-right, red middle-left, purple
+ * Death Plateau (OSRS Wiki). Cache quest varp `death_equiproom`, end state 80 (the real OSRS values
+ * Quest Helper reads):
+ * - 10 Denulth (Burthorpe) needs the equipment room's combination: ask Eohric; 20 Eohric points to
+ *   Harold, last night's guard, in the Toad and Chicken; 30 Harold won't talk: back to Eohric; 40
+ *   Eohric tells of his weakness: an Asgarnian ale gets him talking; 50 gambling (dice) until he's
+ *   out of money wins his IOU; 55 read the IOU: it holds the combination; 60 the five stone balls on
+ *   the castle's mechanism (blue bottom-left, yellow bottom-right, red middle-left, purple
  *   middle-right, green top-right) open the equipment room.
- * - 50 Saba (hermit cave) and Tenzing the Sherpa: his climbing boots; 60 Dunstan spikes them (an
- *   iron bar) if his son can join the Imperial Guard (Denulth's certificate); 70 Tenzing, given the
- *   spiked boots, 10 bread and 10 trout, hands over the map of the secret way; 80 Denulth takes the
- *   map and the combination: 1 QP, 3,000 Attack xp, steel claws.
- * - Server varp `dp_progress` (65793): bits 0-4 the balls placed, 5 IOU read, 6 Harold drunk,
- *   8-15 Harold's money lost (coins).
+ * - 70 Saba (hermit cave) and Tenzing the Sherpa: his climbing boots; Dunstan spikes them (an iron
+ *   bar) if his son can join the Imperial Guard (Denulth's certificate); Tenzing, given the spiked
+ *   boots, 10 bread and 10 trout, hands over the map of the secret way; Denulth takes the map and
+ *   the combination (80): 1 QP, 3,000 Attack xp, steel claws.
+ * - Server varp `dp_progress` (65793): bits 0-4 the balls placed, 5 IOU read, 6 Harold drunk, 7
+ *   Tenzing's boots given, 8-15 Harold's money lost (coins); at 70 (OSRS has no values in between)
+ *   16 Saba talked to, 17 the boots spiked, 18 Tenzing's map given.
  *
  * Simplified: the dice are a coin flip (Harold drunk: you always win), and walking up the trail is
  * not required before Denulth.
@@ -92,15 +95,15 @@ constructor(
             }
             register(npcTypes, DpNpcs.saba, DEATH_PLATEAU, wants = { state >= EQUIPMENT }) {
                 runQuestSection(it, dialogue, "Talking to Saba")
-                if (state == EQUIPMENT) setState(SABA)
+                if (state == EQUIPMENT) setFlag(SABA_TALKED) // QH 70: sub-progress (was our 40 -> 50).
             }
-            register(npcTypes, DpNpcs.tenzing, DEATH_PLATEAU, wants = { state >= SABA && state < COMPLETE }) {
+            register(npcTypes, DpNpcs.tenzing, DEATH_PLATEAU, wants = { state == EQUIPMENT && hasFlag(SABA_TALKED) }) {
                 talkTenzing(it)
             }
             for (handIn in listOf(DpObjs.bread, DpObjs.spiked_boots, DpObjs.trout)) {
                 onOpNpcU(DpNpcs.tenzing, handIn) { questTalk(it.npc, DpNpcs.tenzing) }
             }
-            register(npcTypes, DpNpcs.dunstan, DEATH_PLATEAU, wants = { state >= SABA && state < COMPLETE }) {
+            register(npcTypes, DpNpcs.dunstan, DEATH_PLATEAU, wants = { state == EQUIPMENT && hasFlag(SABA_TALKED) }) {
                 talkDunstan(it)
             }
             for (handIn in listOf(DpObjs.climbing_boots, DpObjs.certificate, DpObjs.iron_bar)) {
@@ -118,31 +121,25 @@ constructor(
     }
 
     /**
-     * The journal snapshot within a stage, from `dp_progress` and what you carry: at [HAROLD] the
-     * drink, a won bet, the IOU (read, or a ball placed); at [SABA] Tenzing's boots and Denulth's
-     * certificate. Talking to Eohric again, the cave and the trail leave no trace (earliest step).
-     * `null`: the pins.
+     * The journal snapshot within a stage, from `dp_progress` and what you carry: at [ALE] a won
+     * bet; at [EQUIPMENT] Saba, Tenzing's boots, Denulth's certificate, the spiked boots and the
+     * map. The cave and the trail leave no trace (earliest step). `null`: the pins.
      */
     private fun journalStep(player: Player): Int? {
         val flags = player.vars[DpVarps.progress]
         val flag = { bit: Int -> (flags and (1 shl bit)) != 0 }
         val carried = { obj: ObjType -> obj in player.inv }
         return when (player.questState(DEATH_PLATEAU)) {
-            HAROLD ->
+            ALE -> if (((flags shr LOST_SHIFT) and LOST_MASK) > 0) 8 else 7
+            EQUIPMENT ->
                 when {
-                    flag(IOU_READ) || DpObjs.balls.indices.any { flag(it) } -> 9
-                    carried(DpObjs.iou) || ((flags shr LOST_SHIFT) and LOST_MASK) > 0 -> 8
-                    flag(DRUNK) -> 7
-                    else -> 4
-                }
-            EQUIPMENT -> 10
-            SABA ->
-                when {
+                    flag(MAP_GIVEN) -> 18
+                    flag(BOOTS_SPIKED) -> 17
                     carried(DpObjs.certificate) -> 16
                     flag(BOOTS_GIVEN) || carried(DpObjs.climbing_boots) -> 14
-                    else -> 12
+                    flag(SABA_TALKED) -> 12
+                    else -> 10
                 }
-            TENZING_MAP -> 18
             else -> null
         }
     }
@@ -178,12 +175,12 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Denulth", hooks)
             }
             state < EQUIPMENT -> runQuestSection(npc, dialogue, "Talking to Denulth again")
-            state == SABA && carries(DpObjs.climbing_boots) && !carries(DpObjs.certificate) -> {
+            !hasFlag(MAP_GIVEN) && hasFlag(SABA_TALKED) && carries(DpObjs.climbing_boots) && !carries(DpObjs.certificate) -> {
                 val hooks =
                     SimpleQuestHooks(boxes = mapOf("Denulth has given you a certificate." to { give(DpObjs.certificate); false }))
                 runQuestSection(npc, dialogue, "Talking to Denulth after talking to Dunstan", hooks)
             }
-            state == TENZING_MAP -> {
+            hasFlag(MAP_GIVEN) -> {
                 val hasMap = carries(DpObjs.map)
                 val hasCombination = carries(DpObjs.iou) || carries(DpObjs.combination)
                 val hooks =
@@ -216,7 +213,12 @@ constructor(
                 setState(EOHRIC)
             }
             EOHRIC -> runQuestSection(npc, dialogue, "Talking to Eohric again")
-            HAROLD -> runQuestSection(npc, dialogue, "Talking to Eohric after talking to Harold")
+            HAROLD -> {
+                runQuestSection(npc, dialogue, "Talking to Eohric after talking to Harold")
+                setState(WEAKNESS) // QH 30 -> 40 (was: no change at our 30).
+            }
+            in WEAKNESS until EQUIPMENT ->
+                runQuestSection(npc, dialogue, "Talking to Eohric again after learning Harold's weakness")
             else -> runQuestSection(npc, dialogue, "Talking to Eohric after opening the equipment room")
         }
     }
@@ -238,7 +240,8 @@ constructor(
             setState(HAROLD)
             return
         }
-        if (state != HAROLD) {
+        // 30: he won't talk until Eohric names his weakness (40); after the equipment room, likewise.
+        if (state !in WEAKNESS until EQUIPMENT) {
             runQuestSection(npc, dialogue, "Talking to Harold again")
             return
         }
@@ -256,7 +259,11 @@ constructor(
                 options = mapOf("Would you like to gamble?" to { gamble = true }),
                 boxes =
                     mapOf(
-                        "You give Harold an Asgarnian Ale." to { invDel(inv, DpObjs.ale); false },
+                        "You give Harold an Asgarnian Ale." to {
+                            invDel(inv, DpObjs.ale)
+                            if (state == WEAKNESS) setState(ALE) // QH 40 -> 50 (was: no change at our 30).
+                            false
+                        },
                         "You give Harold a Blurberry Special." to {
                             val drink = DpObjs.blurberries.first { carries(it) }
                             invDel(inv, drink)
@@ -310,7 +317,11 @@ constructor(
                             invAdd(inv, objs.coins, (HAROLD_PURSE - lostBefore).coerceAtLeast(1))
                             false
                         },
-                        "Harold has given you an IOU scribbled on some paper." to { give(DpObjs.iou); false },
+                        "Harold has given you an IOU scribbled on some paper." to {
+                            give(DpObjs.iou)
+                            if (state == ALE) setState(IOU) // QH 50 -> 55 (was: no change at our 30).
+                            false
+                        },
                     ),
             )
         runQuestSection(npc, dialogue, "Finishing a gamble", hooks)
@@ -324,12 +335,13 @@ constructor(
     private suspend fun ProtectedAccess.readIou() {
         runQuestSection(null, dialogue, "Reading the IOU")
         setFlag(IOU_READ)
+        if (state == IOU) setState(COMBINATION) // QH 55 -> 60 (was: a flag at our 30).
     }
 
     /* The stone balls and the equipment room */
 
     private fun ProtectedAccess.placeBall(index: Int, stone: CoordGrid) {
-        if (state != HAROLD || hasFlag(index)) return
+        if (state !in HAROLD until EQUIPMENT || hasFlag(index)) return
         val spot = BALL_SPOTS[index]
         if (stone != spot) {
             mes("That doesn't seem to be the right place for this ball.")
@@ -342,10 +354,10 @@ constructor(
 
     private suspend fun ProtectedAccess.equipmentDoor(door: BoundLocInfo) {
         val solved = DpObjs.balls.indices.all { hasFlag(it) } && hasFlag(IOU_READ)
-        if (state >= EQUIPMENT || (state == HAROLD && solved)) {
-            if (state == HAROLD) {
+        if (state >= EQUIPMENT || (state == COMBINATION && solved)) {
+            if (state == COMBINATION) {
                 runQuestSection(null, dialogue, "Completing the ball combination")
-                setState(EQUIPMENT)
+                setState(EQUIPMENT) // QH 60 -> 70 (was our 30 -> 40).
             }
             passThroughWall(door)
             return
@@ -360,7 +372,7 @@ constructor(
         val bread = invTotal(inv, DpObjs.bread) >= SUPPLIES
         val trout = invTotal(inv, DpObjs.trout) >= SUPPLIES
         when {
-            state == SABA && !carries(DpObjs.climbing_boots) && !boots && !hasFlag(BOOTS_GIVEN) -> {
+            !hasFlag(MAP_GIVEN) && !carries(DpObjs.climbing_boots) && !boots && !hasFlag(BOOTS_GIVEN) -> {
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
@@ -374,7 +386,7 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Talking to Tenzing", hooks)
             }
-            state == SPIKED || (state == SABA && boots) -> {
+            !hasFlag(MAP_GIVEN) && (hasFlag(BOOTS_SPIKED) || boots) -> {
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -397,14 +409,14 @@ constructor(
                                 },
                                 "Tenzing has given you a map of the secret way!" to {
                                     give(DpObjs.map)
-                                    setState(TENZING_MAP)
+                                    setFlag(MAP_GIVEN) // QH 70: sub-progress (was our 60 -> 70).
                                     false
                                 },
                             ),
                     )
                 runQuestSection(npc, dialogue, "Talking to Tenzing while holding climbing or spiked boots", hooks)
             }
-            state == TENZING_MAP && !carries(DpObjs.map) -> {
+            hasFlag(MAP_GIVEN) && !carries(DpObjs.map) -> {
                 runQuestSection(npc, dialogue, "Talking to Tenzing after losing the map")
                 give(DpObjs.map)
             }
@@ -434,26 +446,28 @@ constructor(
                                     invDel(inv, DpObjs.climbing_boots)
                                     invDel(inv, DpObjs.iron_bar)
                                     give(DpObjs.spiked_boots)
-                                    setState(SPIKED)
+                                    setFlag(BOOTS_SPIKED) // QH 70: sub-progress (was our 50 -> 60).
                                     false
                                 },
                             ),
                     )
                 runQuestSection(npc, dialogue, "Talking to Dunstan while holding the certificate", hooks)
             }
-            state == SPIKED -> runQuestSection(npc, dialogue, "Talking to Dunstan after getting the spiked boots")
+            hasFlag(BOOTS_SPIKED) -> runQuestSection(npc, dialogue, "Talking to Dunstan after getting the spiked boots")
             else -> runQuestSection(npc, dialogue, "Talking to Dunstan")
         }
     }
 
     companion object {
-        const val STARTED = 10
-        const val EOHRIC = 20
-        const val HAROLD = 30
-        const val EQUIPMENT = 40
-        const val SABA = 50
-        const val SPIKED = 60
-        const val TENZING_MAP = 70
+        // Real OSRS values (Quest Helper DeathPlateau; endstate 80). Ryan unstarted: no migration.
+        const val STARTED = 10 // Ask Eohric.
+        const val EOHRIC = 20 // Talk to Harold.
+        const val HAROLD = 30 // Talk to Eohric again.
+        const val WEAKNESS = 40 // Harold, with an Asgarnian ale.
+        const val ALE = 50 // Blurberry special and the gamble.
+        const val IOU = 55 // Read the IOU.
+        const val COMBINATION = 60 // Place the stone balls.
+        const val EQUIPMENT = 70 // Saba, Tenzing, Dunstan, Denulth (sub-progress: dp_progress bits).
         const val COMPLETE = 80
 
         private const val IOU_READ = 5
@@ -461,6 +475,9 @@ constructor(
         private const val BOOTS_GIVEN = 7
         private const val LOST_SHIFT = 8
         private const val LOST_MASK = 0xFF
+        private const val SABA_TALKED = 16
+        private const val BOOTS_SPIKED = 17
+        private const val MAP_GIVEN = 18
         private const val HAROLD_PURSE = 200
         private const val MAX_BET = 1000
         private const val SUPPLIES = 10

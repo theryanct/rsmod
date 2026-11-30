@@ -190,10 +190,10 @@ coords = '0_40_48_46_30'
 npc = 'rooftops_bigredjapan'
 coords = '0_41_51_33_31'
 
-# Captain Barnaby
+# Captain Barnaby (QH My Arm's Big Adventure talkToBarnaby 2683,3275; 2680,3274 is on a fish barrel)
 [[spawn]]
 npc = 'myarm_barnaby'
-coords = '0_41_51_56_10'
+coords = '0_41_51_59_11'
 
 # Tramp (pillory)
 [[spawn]]

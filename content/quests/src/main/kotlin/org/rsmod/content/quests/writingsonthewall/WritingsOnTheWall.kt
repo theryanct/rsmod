@@ -96,10 +96,10 @@ constructor(
             register(npcTypes, WotwNpcs.hugor, WRITINGS_ON_THE_WALL, wants = { stage in DETECTIVE until LANDS_END_DONE }) {
                 interview(it, "Talking to Hugor", mapOf(SEE_OR_HEAR to WotwVarBits.hugor_alibi))
             }
-            register(npcTypes, WotwNpcs.monk, WRITINGS_ON_THE_WALL, wants = { stage in INSIDE until PISCARILIUS }) {
+            register(npcTypes, WotwNpcs.monk, WRITINGS_ON_THE_WALL, wants = { stage in INSIDE until JAILED }) {
                 interview(it, "Talking to the monk", mapOf(ODD to WotwVarBits.hos_confrontation))
             }
-            register(npcTypes, WotwNpcs.joyce, WRITINGS_ON_THE_WALL, wants = { stage in INSIDE until PISCARILIUS }) {
+            register(npcTypes, WotwNpcs.joyce, WRITINGS_ON_THE_WALL, wants = { stage in INSIDE until JAILED }) {
                 interview(it, "Talking to Joyce", mapOf(ODD to WotwVarBits.hos_stranger))
             }
             register(npcTypes, WotwNpcs.kyle, WRITINGS_ON_THE_WALL, wants = { stage in SHAYZIEN until LAIR }) {
@@ -162,7 +162,7 @@ constructor(
         // Shayzien and the lair
         onLocOpLabel(locTypes, WotwLocs.shay_shelves, "Search") {
             runQuestSection(null, dialogue, "Searching the shelves")
-            if (stage >= SHAYZIEN) setFlag(WotwVarBits.shay_shelves, 1)
+            if (stage >= TO_SHAYZIEN) setFlag(WotwVarBits.shay_shelves, 1)
         }
         onLocOpLabel(locTypes, WotwLocs.edwards, "Inspect") { inspectEdwards() }
         onLocOpLabel(locTypes, WotwLocs.shay_blood, "Inspect") { inspectShayzienBlood() }
@@ -261,17 +261,25 @@ constructor(
                 advance(AT_HOUSE)
             }
             stage == AT_HOUSE -> section(npc, "Talking to Betty again (3)")
-            stage < PISCARILIUS && all(HOSIDIUS_CLUES) -> {
+            stage in INSIDE until JAILED && all(HOSIDIUS_CLUES) -> {
                 var go = false
-                val hooks = SimpleQuestHooks(options = mapOf("Let's get going." to { go = true }))
+                val hooks = SimpleQuestHooks(options = mapOf(
+                        "Let's get going." to {
+                            go = true
+                            // QH 20 -> 22: the trip to Port Piscarilius (Hudson and Betty's Piscarilius
+                            // children show at 22), then the cell (24).
+                            advance(PISCARILIUS)
+                        }
+                    ))
                 section(npc, if (flag(WotwVarBits.hos_notify) == 1) HOS_AGAIN else HOS_ALL_CLUES, hooks)
                 setFlag(WotwVarBits.hos_notify, 1)
+                advance(READY) // QH 18 -> 20
                 if (go) {
                     advance(JAILED)
                     telejump(CELL)
                 }
             }
-            stage < PISCARILIUS -> {
+            stage < JAILED -> {
                 val some = any(HOSIDIUS_CLUES)
                 val hooks =
                     SimpleQuestHooks(
@@ -285,8 +293,12 @@ constructor(
                             ),
                     )
                 section(npc, "Talking to Betty in her uncle's basement", hooks)
+                if (stage == INSIDE) advance(BASEMENT_TALK) // QH 16 -> 18
             }
-            stage == JAILED && flag(WotwVarBits.plank_removed) == 0 -> section(npc, "Talking to Betty (4)")
+            stage in JAILED..ESCAPE_PLAN && flag(WotwVarBits.plank_removed) == 0 -> {
+                section(npc, "Talking to Betty (4)")
+                advance(ESCAPE_PLAN) // QH 24 -> 26
+            }
             stage < CELL_BLOOD -> section(npc, "Talking to Betty after escaping")
             else -> section(npc, "Talking to Betty after escaping")
         }
@@ -306,15 +318,15 @@ constructor(
                 section(npc, "Talking to Sergeant Hudson")
                 advance(HOSIDIUS)
             }
-            stage == SHAYZIEN -> {
+            stage == TO_SHAYZIEN -> {
                 section(npc, "Approaching the war tent", SimpleQuestHooks(rewrites = { it.replace("[him/her/them]", "them") }))
-                advance(SHAYZIEN_HOUSE)
+                advance(SHAYZIEN)
             }
-            stage == SHAYZIEN_HOUSE && all(SHAYZIEN_CLUES) -> {
+            stage in SHAYZIEN..SHAY_BODY && all(SHAYZIEN_CLUES) -> {
                 section(npc, "Talking to Sergeant Hudson after finding all the clues")
                 advance(LAIR)
             }
-            stage == SHAYZIEN_HOUSE -> {
+            stage in SHAYZIEN..SHAY_BODY -> {
                 val hooks =
                     SimpleQuestHooks(
                         options =
@@ -326,6 +338,8 @@ constructor(
                     advance(LAIR)
                 }
             }
+            // QH 44: Hudson at the hideout finishes it (an interrupted lair scene replays here).
+            stage == REVEALED -> finishLair()
             stage in LAIR until COMPLETE -> section(npc, "Talking to Sergeant Hudson again")
             else ->
                 startDialogue(npc) {
@@ -499,6 +513,7 @@ constructor(
         val hooks = SimpleQuestHooks(options = mapOf("Climb through the gap." to { climb = true }))
         runQuestSection(null, dialogue, "Removing the plank from the wall", hooks)
         setFlag(WotwVarBits.plank_removed, 1)
+        if (stage in JAILED until ESCAPED) advance(ESCAPED) // QH 26 -> 28
         if (climb) climbCellWall()
     }
 
@@ -522,6 +537,7 @@ constructor(
                     )
             )
         section(null, "Inspecting Jensen's body", hooks)
+        if (stage == ESCAPED) advance(PISC_BODY) // QH 28 -> 30
         checkPiscarilius()
     }
 
@@ -561,7 +577,7 @@ constructor(
         // Authored line (not Wiki): with the key from the drawers, the note can be read.
         mes("With the key from Jensen's drawers you translate the bloody note: the killer's next target is a Shayzien leader.")
         mes("You should get to the war tent in the Shayzien Encampment.")
-        advance(SHAYZIEN)
+        advance(TO_SHAYZIEN) // QH 32 -> 34
     }
 
     /* Shayzien and the lair */
@@ -576,10 +592,11 @@ constructor(
                     )
             )
         section(null, "Inspecting Edwards' body", hooks)
+        if (stage == SHAYZIEN) advance(SHAY_BODY) // QH 36 -> 38
     }
 
     private fun ProtectedAccess.inspectShayzienBlood() {
-        if (stage >= SHAYZIEN) setFlag(WotwVarBits.shay_wall, 1)
+        if (stage >= TO_SHAYZIEN) setFlag(WotwVarBits.shay_wall, 1)
         // Authored line (not Wiki).
         mes("More of the killer's symbols, written in blood. This time you can read them: 'Where it all began.'")
     }
@@ -600,6 +617,11 @@ constructor(
 
     private suspend fun ProtectedAccess.inspectLairBlood() {
         if (stage < IN_LAIR || complete) return
+        advance(REVEALED) // QH 42 -> 44 as the scene starts: Hudson's hideout child shows at 44
+        finishLair()
+    }
+
+    private suspend fun ProtectedAccess.finishLair() {
         section(null, "Inspecting the blood in the lair")
         statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
         statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
@@ -614,14 +636,22 @@ constructor(
         const val LANDS_END_DONE = 8
         const val HOSIDIUS = 12
         const val AT_HOUSE = 14
+        // Real OSRS values (Quest Helper WritingsOnTheWall; endstate 48). Ryan unstarted: no migration.
         const val INSIDE = 16
+        const val BASEMENT_TALK = 18
+        const val READY = 20
         const val PISCARILIUS = 22
         const val JAILED = 24
+        const val ESCAPE_PLAN = 26
+        const val ESCAPED = 28
+        const val PISC_BODY = 30
         const val CELL_BLOOD = 32
+        const val TO_SHAYZIEN = 34
         const val SHAYZIEN = 36
-        const val SHAYZIEN_HOUSE = 37
-        const val LAIR = 38
-        const val IN_LAIR = 40
+        const val SHAY_BODY = 38
+        const val LAIR = 40
+        const val IN_LAIR = 42
+        const val REVEALED = 44
         const val COMPLETE = 48
 
         private const val AGILITY_REQUIRED = 22

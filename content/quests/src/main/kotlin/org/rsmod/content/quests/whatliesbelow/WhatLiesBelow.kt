@@ -424,7 +424,7 @@ constructor(
             WlbObjs.diary ->
                 branch(npc, "Talking to Rat Burgiss with the infused wand/diary", "If the player uses the diary on Rat Burgiss:")
             else ->
-                if (stage in RING..FIGHT) ratOrders(npc, used = obj)
+                if (stage in RING..TOO_SOON) ratOrders(npc, used = obj)
                 else mes("Nothing interesting happens.") // Authored (not Wiki).
         }
     }
@@ -883,16 +883,18 @@ constructor(
 
     companion object {
         const val STARTED = 10
-        const val LETTER = 20
-        const val LETTER_GIVEN = 25
-        const val WAND = 30
-        const val INFUSED = 40
-        const val SUROK_LETTER = 50
-        const val SEE_ZAFF = 60
-        const val RING = 70
-        const val TOO_SOON = 75
-        const val FIGHT = 80
-        const val DEFEATED = 90
+        // Real OSRS values (Quest Helper WhatLiesBelow; endstate 150): 110 ring ready, 115 fighting,
+        // 120 summoned too soon (QH's one Surok step). Ryan unstarted: no migration.
+        const val LETTER = 25
+        const val LETTER_GIVEN = 30
+        const val WAND = 50
+        const val INFUSED = 55
+        const val SUROK_LETTER = 60
+        const val SEE_ZAFF = 80
+        const val RING = 110
+        const val FIGHT = 115
+        const val TOO_SOON = 120
+        const val DEFEATED = 140
         const val COMPLETE = 150
 
         private const val RUNECRAFT_REQUIRED = 35

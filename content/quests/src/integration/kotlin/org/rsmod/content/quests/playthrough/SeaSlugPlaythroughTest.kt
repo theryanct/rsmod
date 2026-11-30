@@ -69,7 +69,7 @@ class SeaSlugPlaythroughTest {
         // Not in the Quick guide: SeaSlug.kt only lets Kennith talk once Bailey has (3 -> 4);
         // the transcript has Bailey's first chat under "At the Fishing Platform".
         talk("bailey", at = BAILEY)
-        expectState(SeaSlug.BAILEY)
+        expectState(SeaSlug.BOAT_FIXED) // Quest Helper 3: Bailey doesn't advance
         // 6 + Upper platform: up the ladder, Kennith in the west cabin.
         locOp("seaslug_ladder", "Climb-up", near = DAMP_STICKS, radius = 6)
         talk("kennith", at = KENNITH)

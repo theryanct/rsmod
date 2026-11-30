@@ -1778,20 +1778,33 @@ coords = '0_48_53_59_46'
 npc = 'dogq_varrock_stray_dog_multi_quest_goblin_post'
 coords = '0_48_53_63_46'
 
-# the dog at the outlaw camp
+# the dog at the gap in the wall north of the Cooks' Guild (QH followStrayDogToWall 3136,3467)
 [[spawn]]
 npc = 'dogq_varrock_stray_dog_multi_quest_outlaw'
-coords = '0_49_54_6_10'
+coords = '0_49_54_0_11'
 
-# the dog after the outlaws
+# the dog in the outlaw camp after the fight (QH talkToStrayDogAfterCollectingLastPuppy 3136,3477)
 [[spawn]]
 npc = 'dogq_varrock_stray_dog_multi_quest_outlaw_post'
-coords = '0_49_54_5_12'
+coords = '0_49_54_0_21'
 
-# the third puppy
+# the third puppy, in the outlaw camp by the dog (QH has no tile; next to its 3136,3477)
 [[spawn]]
 npc = 'dogq_puppy_three_multi'
-coords = '0_49_54_3_16'
+coords = '0_48_54_63_20'
+
+# the puppies waiting at the den (dogq_puppy_*_den = 1; QH pickupPuppy1-3FromDen)
+[[spawn]]
+npc = 'dogq_puppy_one_multi_den'
+coords = '0_49_53_59_23'
+
+[[spawn]]
+npc = 'dogq_puppy_two_multi_den'
+coords = '0_49_53_60_24'
+
+[[spawn]]
+npc = 'dogq_puppy_three_multi_den'
+coords = '0_49_53_60_21'
 
 # Eagles' Peak: Nickolaus in the giant eagle's nest (shout-to / disguised multinpc) and the
 # eyrie eagles (Quick-travel once the quest is complete): three at the peak, one in each remote eyrie.
@@ -2245,15 +2258,22 @@ coords = '1_33_73_33_49'
 npc = 'myarm_multi_kitchen'
 coords = '1_44_157_27_6'
 
-# My Arm's Big Adventure: My Arm just east of Jiminua's Jungle Store (multinpc bases; shows at
-# myarm 160, then 170-210).
+# My Arm's Big Adventure: My Arm on Ardougne dock beside Captain Barnaby (multinpc base; shows
+# at myarm 150 and 220). QH has no My Arm point there: next to its talkToBarnaby 2683,3275.
+[[spawn]]
+npc = 'myarm_multi_ardougne'
+coords = '0_41_51_60_11'
+
+# My Arm on Brimhaven dock (multinpc base; shows at myarm 160; QH talkAfterBoat 2772,3223).
 [[spawn]]
 npc = 'myarm_multi_brimhaven'
-coords = '0_43_48_23_50'
+coords = '0_43_50_20_23'
 
+# My Arm east of the Tai Bwo Wannai general store (multinpc base; shows at myarm 170-210; QH
+# talkToMyArmAtTai 2781,3123).
 [[spawn]]
 npc = 'myarm_multi_village'
-coords = '0_43_48_23_50'
+coords = '0_43_48_29_51'
 
 # Temple of Ikov: Lucien in the Flying Horse Inn (dbrow startcoord) and at his house (Wiki 3122,3483).
 [[spawn]]

@@ -102,7 +102,7 @@ constructor(
 
     /** Quick guide step 5 (back to the sergeant) once the four bandits are marked. `null`: the pin. */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(CHILDREN_OF_THE_SUN) != MARKING) return null
+        if (player.questState(CHILDREN_OF_THE_SUN) !in MARKING..REPORT) return null
         val marked = CotsVarBits.guards.indices.filter { player.vars[CotsVarBits.guards[it]] == MARKED }
         return if (marked.toSet() == BANDITS) 5 else 4
     }
@@ -258,8 +258,12 @@ constructor(
 
     private fun finishTail(player: Player) {
         endTail(player)
-        player.setQuestState(CHILDREN_OF_THE_SUN, OVERHEARD)
-        protectedAccess.launch(player) { overhearMeeting() }
+        // QH 6 -> 8: at the hideout (the cutscene), then 10 once it has played.
+        player.setQuestState(CHILDREN_OF_THE_SUN, ENTER_HOUSE)
+        protectedAccess.launch(player) {
+            overhearMeeting()
+            setState(OVERHEARD)
+        }
     }
 
     /** The bandits' meeting, overheard from the hideout's doorstep (the cutscene's dialogue). */
@@ -288,14 +292,15 @@ constructor(
      */
     private inner class HideoutDoorClaim : OpInterceptors.LocOp {
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
-            loc.id == CotsLocs.hideout_door.id && player.questState(CHILDREN_OF_THE_SUN) == TAILING
+            loc.id == CotsLocs.hideout_door.id && player.questState(CHILDREN_OF_THE_SUN) in TAILING..ENTER_HOUSE
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
-            if (state != TAILING) return
+            if (state !in TAILING..ENTER_HOUSE) return
             endTail(player)
             player.clearSoftTimer(CotsTimers.tail)
-            setState(OVERHEARD)
+            setState(ENTER_HOUSE)
             overhearMeeting()
+            setState(OVERHEARD)
         }
     }
 
@@ -309,7 +314,8 @@ constructor(
                 for (guard in CotsVarBits.guards) VarPlayerIntMapSetter.set(player, guard, UNMARKED)
                 setState(MARKING)
             }
-            MARKING ->
+            MARKING,
+            REPORT ->
                 if (marked().size < BANDITS.size) {
                     runQuestSection(npc, dialogue, "Talking to Sergeant Tobyn again")
                 } else {
@@ -350,10 +356,11 @@ constructor(
             mes("You should speak to Sergeant Tobyn first.") // Authored (not Wiki).
             return
         }
-        if (state != MARKING) return
+        if (state !in MARKING..REPORT) return
         val varbit = CotsVarBits.guards[index]
         if (player.vars[varbit] == MARKED) {
             VarPlayerIntMapSetter.set(player, varbit, UNMARKED)
+            if (state == REPORT) setState(MARKING)
             runQuestSection(null, dialogue, "Unmarking a guard")
             return
         }
@@ -361,6 +368,8 @@ constructor(
         val hooks = SimpleQuestHooks(conditions = mapOf("If four guards are already marked:" to { full }))
         runQuestSection(null, dialogue, "Marking a guard", hooks)
         if (!full) VarPlayerIntMapSetter.set(player, varbit, MARKED)
+        // QH 12 -> 14: four guards marked, report back to Tobyn.
+        if (marked().size >= BANDITS.size) setState(REPORT)
     }
 
     /* The palace roof */
@@ -389,9 +398,13 @@ constructor(
 
     companion object {
         const val STARTED = 2
-        const val TAILING = 8
+        // Real OSRS values (Quest Helper ChildrenOfTheSun: 6 tail, 8 the hideout cutscene, 14 report).
+        // Ryan has it complete (24, unchanged): no migration.
+        const val TAILING = 6
+        const val ENTER_HOUSE = 8
         const val OVERHEARD = 10
         const val MARKING = 12
+        const val REPORT = 14
         const val ROOF = 16
         const val ITZLA_LEFT = 22
         const val COMPLETE = 24

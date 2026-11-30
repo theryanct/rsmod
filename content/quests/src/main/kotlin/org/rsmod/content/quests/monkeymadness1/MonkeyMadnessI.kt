@@ -70,29 +70,32 @@ import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Monkey Madness I (OSRS Wiki). Cache quest varp `mm_main`, end state 9 (dbrow
- * `quest_monkeymadness1` column 19); 1-8 are ours. Needs The Grand Tree and Tree Gnome Village.
+ * `quest_monkeymadness1` column 19); 1-6 are the real OSRS values Quest Helper reads (7, also
+ * "talk to Narnode", isn't written here). Needs The Grand Tree and Tree Gnome Village.
  * Rewards: 3 QP, 10,000 coins and 3 diamonds from King Narnode, then Daero's training (35,000 xp
  * in Attack and Defence and 20,000 in Strength and Hitpoints, or the other way round) and Daga's
  * dragon scimitars (his shop opens once the quest is complete).
  * Stages:
  * - 1 King Narnode gives the royal seal; the shipyard foreman points to G.L.O. Caranock (2).
- * - 3 Narnode writes orders for Daero (Grand Tree, by the bar); 4 Daero decodes them and
- *   blindfolds you to the Underground Military Glider Hangar, where Waydar waits for the
- *   reinitialisation code (the Reinitialisation Panel); 5 the code is in and Waydar flies you to
- *   Crash Island; Lumdo refuses to row until Waydar orders him.
- * - 6 Lumdo rows you to Ape Atoll. Without a disguise the Bamboo Gate gets you knocked out and
+ * - 2 (the whole trip, sub-progress in the `mm_gnomes` varbits): Narnode writes orders for Daero
+ *   (Grand Tree, by the bar; `mm_narnode` 7); Daero decodes them and blindfolds you to the
+ *   Underground Military Glider Hangar (`mm_daero` 4, 5 once he explains), where Waydar waits for
+ *   the reinitialisation code (the Reinitialisation Panel; `mm_daero` 6, 7 after Daero again);
+ *   Waydar flies you to Crash Island; Lumdo refuses to row until Waydar orders him (3).
+ * - 3 Lumdo rows you to Ape Atoll. Without a disguise the Bamboo Gate gets you knocked out and
  *   jailed (Pick-lock the cell door). Garkor wants a monkey insider; Zooknock (end of the Ape Atoll
  *   dungeon) takes the m'amulet mould (crate under the crate over the hole), the monkey dentures
  *   (denture crate) and a gold bar, and returns an enchanted bar for the Wall of flame (Temple of
  *   Marimbo dungeon) -> unstrung m'speak amulet -> ball of wool. The Monkey Child lends his
- *   talisman (you're his uncle; five bananas); the talisman and monkey remains make a greegree.
- * - 7 Garkor sees you as a Karamjan monkey; Kruk escorts you to Awowogei (the throne), who wants a
- *   captive from Ardougne Zoo (the monkey minder); 8 Garkor hears Awowogei's deal with Caranock and
- *   Waydar and gives you the 10th squad sigil. Wearing it takes you to the Jungle Demon (spawned
- *   for you); after it dies Zooknock sends you back to Ape Atoll and Narnode finishes the quest (9).
+ *   talisman (you're his uncle; five bananas); the talisman and monkey remains make a greegree (4).
+ * - 4 Garkor sees you as a Karamjan monkey (`mm_garkor` 3); Kruk escorts you to Awowogei (the
+ *   throne), who wants a captive from Ardougne Zoo (the monkey minder); 5 Garkor hears Awowogei's
+ *   deal with Caranock and Waydar and gives you the 10th squad sigil. Wearing it takes you to the
+ *   Jungle Demon (spawned for you); 6 it's dead, Zooknock sends you back to Ape Atoll and Narnode
+ *   finishes the quest (9).
  * - Server varp `mm1_progress` (65811): the flag bits in the companion (0-25, 30), bits 26-29 the
  *   remains handed to Zooknock (index into [MonkeyRemains] + 1).
- * - Cache varbits on `mm_gnomes` drive the Travel ops: `mm_daero` 4 (Daero's 2-op child),
+ * - Cache varbits on `mm_gnomes` drive the Travel ops: `mm_daero` 4 (Daero's 2-op child, 4-8),
  *   `mm_waydar` 1 and `mm_lumdo` 3.
  *
  * Simplified: no cutscenes or chapter scrolls (their lines play as dialogue); the shipyard gate is
@@ -263,11 +266,11 @@ constructor(
     /* Vars */
 
     /**
-     * Quick guide steps that share a stage, from the `progress` flags, the items and two code pins
-     * ([CRASH_ISLAND], [MOULD_CAVERN]); later progress implies the earlier items (the amulet parts
-     * go to Zooknock). Travel, resupply and optional steps set nothing (the step before stays). This
-     * script gets the zoo monkey after Awowogei asks for one, so at [DISGUISED] the guide's zoo
-     * steps are passed over. `null`: the pinned step.
+     * Quick guide steps that share a stage, from the `progress` flags, the `mm_gnomes` varbits, the
+     * items and two code pins ([CRASH_ISLAND], [MOULD_CAVERN]); later progress implies the earlier
+     * items (the amulet parts go to Zooknock). Travel, resupply and optional steps set nothing (the
+     * step before stays). This script gets the zoo monkey after Awowogei asks for one, so at
+     * [DISGUISED] the guide's zoo steps are passed over. `null`: the pinned step.
      */
     private fun journalStep(player: Player): Int? {
         val has = { obj: ObjType -> obj in player.inv || obj in player.worn }
@@ -275,14 +278,20 @@ constructor(
             player.coords.level == pin.level && player.coords.chebyshevDistance(pin) <= range
         return when (player.questState(MONKEY_MADNESS_I)) {
             STARTED -> if (player.flag(FOREMAN_MET)) 5 else 2
-            HANGAR -> if (player.flag(HANGAR_INTRO)) 9 else 8
-            PUZZLE ->
+            TRIP -> {
+                val daero = player.vars[MmVarBits.daero]
                 when {
-                    player.flag(LUMDO_ORDERED) -> 13
-                    player.flag(LUMDO_REFUSED) -> 12
-                    player.flag(DAERO_POST) && near(CRASH_ISLAND, 20) -> 11
-                    else -> 10
+                    daero >= DAERO_SOLVED ->
+                        when {
+                            player.flag(LUMDO_REFUSED) -> 12
+                            player.flag(DAERO_POST) && near(CRASH_ISLAND, 20) -> 11
+                            else -> 10
+                        }
+                    daero >= DAERO_TRAVEL -> if (player.flag(HANGAR_INTRO)) 9 else 8
+                    player.vars[MmVarBits.narnode] >= NARNODE_ORDERS -> 7
+                    else -> 6
                 }
+            }
             ATOLL -> {
                 val bar = has(MmObjs.enchanted_bar) || has(MmObjs.amulet_unstrung) || has(MmObjs.amulet)
                 val dentures = has(MmObjs.dentures) || player.flag(DENTURES_GIVEN) || bar
@@ -293,7 +302,6 @@ constructor(
                         player.inv[slot]?.takeIf { it.isType(MmObjs.banana) }?.count ?: 0
                     }
                 when {
-                    player.flag(GREEGREE_MADE) -> 45
                     player.flag(TALISMAN_TAKEN) || player.flag(TALISMAN_GIVEN) -> 40
                     player.flag(BANANAS_GIVEN) -> 38
                     player.flag(CHILD_UNCLE) && bananas >= BANANAS -> 37
@@ -307,11 +315,13 @@ constructor(
                     garkor && dentures -> 19
                     garkor -> 17
                     player.flag(JAILED) -> 15
+                    near(CRASH_ISLAND, 20) -> 13 // Lumdo ordered, not yet rowed across.
                     else -> 14
                 }
             }
             DISGUISED ->
                 when {
+                    player.vars[MmVarBits.garkor] < GARKOR_DISGUISE -> 45 // The greegree is made.
                     player.flag(MONKEY_DELIVERED) -> 59
                     player.flag(AWOWOGEI_ASKED) -> 58
                     player.flag(KRUK_DONE) -> 57
@@ -320,7 +330,6 @@ constructor(
                 }
             SIGIL ->
                 when {
-                    player.flag(DEMON_DEAD) -> 64
                     demons[player.uid.packed]?.isSlotAssigned == true -> 63
                     else -> 61
                 }
@@ -355,6 +364,22 @@ constructor(
     private fun ProtectedAccess.setGnomeVar(varbit: VarBitType, value: Int) {
         if (player.vars[varbit] < value) VarPlayerIntMapSetter.set(player, varbit, value)
     }
+
+    /* Sub-progress at [TRIP] (OSRS keeps the whole trip at 1-2), in the real `mm_gnomes` varbits. */
+
+    private fun ProtectedAccess.ordersWritten(): Boolean = player.vars[MmVarBits.narnode] >= NARNODE_ORDERS
+
+    private fun ProtectedAccess.ordersHanded(): Boolean = player.vars[MmVarBits.daero] >= DAERO_TRAVEL
+
+    private fun ProtectedAccess.puzzleSolved(): Boolean = player.vars[MmVarBits.daero] >= DAERO_SOLVED
+
+    /** Daero's hangar task not yet given ("before being tasked with aligning it"). */
+    private fun ProtectedAccess.beforeHangarTask(): Boolean =
+        state < TRIP || (state == TRIP && (!ordersHanded() || (!puzzleSolved() && !flag(HANGAR_INTRO))))
+
+    /** Garkor has seen the Karamjan monkey disguise (OSRS `mm_garkor` 3, within [DISGUISED]). */
+    private fun ProtectedAccess.sawDisguise(): Boolean =
+        state > DISGUISED || (state == DISGUISED && player.vars[MmVarBits.garkor] >= GARKOR_DISGUISE)
 
     private fun ProtectedAccess.wears(obj: ObjType): Boolean = invTotal(worn, obj) > 0
 
@@ -449,19 +474,20 @@ constructor(
                     val hooks = mmHooks(boxes = mapOf(SEAL_BOX to { invAddOrDrop(objRepo, MmObjs.seal); false }))
                     talk(npc, "Talking to King Narnode after losing the royal seal", hooks)
                 }
-            state == CARANOCK -> {
+            state == TRIP && !ordersWritten() -> {
                 val hooks = mmHooks(boxes = mapOf(ORDERS_BOX to { giveIfMissing(MmObjs.orders); false }))
                 talk(npc, "Returning to King Narnode", hooks)
-                setStage(ORDERS)
+                setGnomeVar(MmVarBits.narnode, NARNODE_ORDERS) // QH 2: mm_narnode 7 (was our 2 -> 3).
             }
-            state == SIGIL && flag(DEMON_DEAD) -> finishQuest(npc)
-            state in ORDERS until COMPLETE -> {
+            state in DEMON_SLAIN until COMPLETE -> finishQuest(npc) // QH 6/7 -> 9.
+            state in TRIP until COMPLETE -> {
+                val handed = state > TRIP || ordersHanded()
                 val hooks =
                     mmHooks(
                         conds =
                             mapOf(
-                                "If you still have the orders:" to { state > ORDERS || has(MmObjs.orders) },
-                                "If you lost the orders:" to { state == ORDERS && !has(MmObjs.orders) },
+                                "If you still have the orders:" to { handed || has(MmObjs.orders) },
+                                "If you lost the orders:" to { !handed && !has(MmObjs.orders) },
                             ),
                         boxes = mapOf(ORDERS_BOX to { giveIfMissing(MmObjs.orders); false }),
                     )
@@ -498,7 +524,7 @@ constructor(
     private suspend fun ProtectedAccess.talkCaranock(npc: Npc) {
         if (state == STARTED) {
             talk(npc, "Talking to G.L.O. Caranock")
-            setStage(CARANOCK)
+            setStage(TRIP)
         } else {
             talk(npc, "Talking to Caranock again")
         }
@@ -512,10 +538,10 @@ constructor(
             return
         }
         when {
-            state < ORDERS -> startDialogue(npc) {
+            state < TRIP || (state == TRIP && !ordersWritten()) -> startDialogue(npc) {
                 chatNpc(neutral, "Greetings, adventurer. I am rather busy attending to the tree.") // Authored (not Wiki).
             }
-            state == ORDERS -> daeroOrders(npc)
+            state == TRIP && !ordersHanded() -> daeroOrders(npc)
             state < COMPLETE -> {
                 var go = false
                 talk(npc, "Talking to Daero outside of the bunker", mmHooks(boxes = mapOf(BLINDFOLD_BOX to { go = true; false })))
@@ -546,10 +572,8 @@ constructor(
             )
         // The orders leave the inventory in a box: closing after it must still advance the stage.
         commitOnClose({
-            if (handed) {
-                setStage(HANGAR)
-                setGnomeVar(MmVarBits.daero, DAERO_TRAVEL)
-            }
+            // QH 2: mm_daero 4 (was our 3 -> 4).
+            if (handed) setGnomeVar(MmVarBits.daero, DAERO_TRAVEL)
         }) {
             talk(npc, "Speaking to Daero", hooks)
         }
@@ -561,15 +585,18 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkDaeroHangar(npc: Npc) {
+        val hangar = state == TRIP && ordersHanded() && !puzzleSolved()
         when {
-            state == HANGAR && !flag(HANGAR_INTRO) -> {
+            hangar && !flag(HANGAR_INTRO) -> {
                 talk(npc, "Speaking to Daero in the underground hangar")
                 setFlag(HANGAR_INTRO)
+                setGnomeVar(MmVarBits.daero, DAERO_PUZZLE)
             }
-            state == HANGAR -> talk(npc, "Talking to Daero in the hangar before completing the puzzle")
-            state == PUZZLE && !flag(DAERO_POST) -> {
+            hangar -> talk(npc, "Talking to Daero in the hangar before completing the puzzle")
+            state == TRIP && puzzleSolved() && !flag(DAERO_POST) -> {
                 talk(npc, "Speaking to Daero in the underground hangar after the puzzle is complete")
                 setFlag(DAERO_POST)
+                setGnomeVar(MmVarBits.daero, DAERO_POST_PUZZLE)
                 setGnomeVar(MmVarBits.waydar, WAYDAR_TRAVEL)
             }
             else -> talk(npc, "Talking to Daero again")
@@ -580,7 +607,7 @@ constructor(
         if (inHangar()) {
             talk(null, "Selecting Travel at Daero when in the hangar")
             travel(GRAND_TREE_DAERO)
-        } else if (state >= HANGAR) {
+        } else if (state > TRIP || ordersHanded()) {
             mes(BLINDFOLD_BOX)
             toHangar()
         }
@@ -618,12 +645,11 @@ constructor(
 
     private suspend fun ProtectedAccess.operatePanel() {
         when {
-            state < HANGAR || (state == HANGAR && !flag(HANGAR_INTRO)) ->
-                talk(null, "Interacting with the panel before being tasked with aligning it")
-            state == HANGAR -> {
+            beforeHangarTask() -> talk(null, "Interacting with the panel before being tasked with aligning it")
+            state == TRIP && !puzzleSolved() -> {
                 // Simplified: the sliding puzzle is taken as solved.
                 talk(null, "Upon solving the puzzle")
-                setStage(PUZZLE)
+                setGnomeVar(MmVarBits.daero, DAERO_SOLVED) // QH 2: mm_daero 6 (was our 4 -> 5).
             }
             else -> mes("The hangar has already been reinitialised.") // Authored (not Wiki).
         }
@@ -645,19 +671,19 @@ constructor(
     private suspend fun ProtectedAccess.talkWaydar(npc: Npc) {
         if (inHangar()) {
             when {
-                state < HANGAR || (state == HANGAR && !flag(HANGAR_INTRO)) -> talk(npc, "Talking to Waydar before Daero")
-                state == HANGAR -> talk(npc, "Talking to Waydar before completing the puzzle")
-                state == PUZZLE && !flag(DAERO_POST) -> talk(npc, "Speaking to Waydar after solving the puzzle")
+                beforeHangarTask() -> talk(npc, "Talking to Waydar before Daero")
+                state == TRIP && !puzzleSolved() -> talk(npc, "Talking to Waydar before completing the puzzle")
+                state == TRIP && !flag(DAERO_POST) -> talk(npc, "Speaking to Waydar after solving the puzzle")
                 else -> {
                     var go = false
-                    val section = if (state == PUZZLE && !flag(LUMDO_REFUSED)) "Travelling with Waydar" else "Talking to Waydar in the bunker"
+                    val section = if (state == TRIP && !flag(LUMDO_REFUSED)) "Travelling with Waydar" else "Talking to Waydar in the bunker"
                     talk(npc, section, mmHooks(options = mapOf("Yes" to { go = true })))
                     if (go) flyToCrashIsland()
                 }
             }
             return
         }
-        if (state == PUZZLE && !flag(LUMDO_ORDERED)) {
+        if (state == TRIP && puzzleSolved()) {
             if (!flag(LUMDO_REFUSED)) {
                 talk(npc, "Speaking to Waydar on Crash Island")
                 return
@@ -683,12 +709,13 @@ constructor(
     private fun ProtectedAccess.orderLumdo() {
         setFlag(LUMDO_ORDERED)
         setGnomeVar(MmVarBits.lumdo, LUMDO_TRAVEL)
+        if (state == TRIP) setStage(ATOLL) // QH 2 -> 3 (was our 5 -> 6, on Lumdo's rowing).
     }
 
     private suspend fun ProtectedAccess.travelWaydar() {
         when {
             !inHangar() -> flyHome()
-            state > PUZZLE || (state == PUZZLE && flag(DAERO_POST)) -> flyToCrashIsland()
+            state > TRIP || (state == TRIP && flag(DAERO_POST)) -> flyToCrashIsland()
             else -> talk(null, "Speaking to Waydar after solving the puzzle")
         }
     }
@@ -710,12 +737,12 @@ constructor(
             return
         }
         when {
-            state < PUZZLE -> talk(npc, "Talking to Lumbo again")
-            state == PUZZLE && !flag(LUMDO_REFUSED) -> {
+            state < TRIP || (state == TRIP && !puzzleSolved()) -> talk(npc, "Talking to Lumbo again")
+            state == TRIP && !flag(LUMDO_REFUSED) -> {
                 talk(npc, "Speaking to Lumdo", mmHooks(conds = mapOf("If the player still has the royal seal:" to { has(MmObjs.seal) })))
                 setFlag(LUMDO_REFUSED)
             }
-            state == PUZZLE && !flag(LUMDO_ORDERED) -> talk(npc, "Talking to Lumbo again")
+            state == TRIP -> talk(npc, "Talking to Lumbo again")
             else -> {
                 talk(npc, "Talking to Lumbo on Crash Island")
                 rowToAtoll()
@@ -726,14 +753,13 @@ constructor(
     private suspend fun ProtectedAccess.travelLumdo() {
         when {
             !onCrashIsland() -> travel(CRASH_ISLAND)
-            state > PUZZLE || flag(LUMDO_ORDERED) -> rowToAtoll()
+            state >= ATOLL || flag(LUMDO_ORDERED) -> rowToAtoll()
             else -> talk(null, "Talking to Lumbo again")
         }
     }
 
     private suspend fun ProtectedAccess.rowToAtoll() {
-        if (!travel(APE_ATOLL, "Lumdo rows you across to the atoll.")) return // Authored (not Wiki).
-        if (state == PUZZLE) setStage(ATOLL)
+        travel(APE_ATOLL, "Lumdo rows you across to the atoll.") // Authored (not Wiki).
     }
 
     /* Ape Atoll: the gate and the jail */
@@ -767,11 +793,11 @@ constructor(
         when {
             state >= COMPLETE || flag(DEMON_DEAD) -> talk(npc, "Garkor")
             state < ATOLL -> talk(npc, "Talking to Garkor again")
-            state == ATOLL && !flag(GARKOR_MET) -> {
+            state <= DISGUISED && !flag(GARKOR_MET) -> {
                 talk(npc, "Talking to Garkor")
                 setFlag(GARKOR_MET)
             }
-            state == ATOLL && wearsGreegree() -> {
+            state <= DISGUISED && !sawDisguise() && wearsGreegree() -> {
                 val section = if (flag(PLAN_HEARD)) "Returning to Garkor after hearing his plan" else "Talking to Garkor while disguised"
                 val hooks =
                     mmHooks(
@@ -783,9 +809,10 @@ constructor(
                     )
                 talk(npc, section, hooks)
                 setFlag(PLAN_HEARD)
-                if (isKaramjan()) setStage(DISGUISED)
+                // QH 4: mm_garkor 3 (was our 6 -> 7; OSRS is at 4 from the greegree on).
+                if (isKaramjan() && state == DISGUISED) setGnomeVar(MmVarBits.garkor, GARKOR_DISGUISE)
             }
-            state == ATOLL && flag(GREEGREE_MADE) -> talk(npc, "Talking to Garkor while not disguised")
+            state <= DISGUISED && !sawDisguise() && flag(GREEGREE_MADE) -> talk(npc, "Talking to Garkor while not disguised")
             state == ATOLL -> talk(npc, "Talking to Garkor again")
             state == DISGUISED && !flag(MONKEY_DELIVERED) ->
                 talk(npc, "Talking to Garkor again after showing him a Karamjan monkey disguise")
@@ -794,7 +821,7 @@ constructor(
                 val hooks = mmHooks(boxes = mapOf("Garkor hands you some kind of medallion." to { giveIfMissing(MmObjs.sigil); false }))
                 talk(npc, "Chapter 4", hooks)
                 giveIfMissing(MmObjs.sigil)
-                setStage(SIGIL)
+                setStage(SIGIL) // QH 4 -> 5 (was our 7 -> 8).
             }
             else -> talk(npc, "Talking to Garkor again (2)")
         }
@@ -921,6 +948,7 @@ constructor(
         give()
         resetHandIns()
         setFlag(GREEGREE_MADE)
+        if (state == ATOLL) setStage(DISGUISED) // QH 3 -> 4 (was: a flag at our 6).
     }
 
     private suspend fun ProtectedAccess.talkWaymottin(npc: Npc) {
@@ -1040,7 +1068,7 @@ constructor(
     private suspend fun ProtectedAccess.talkElderGuard(npc: Npc) {
         if (!understands()) return
         when {
-            state < DISGUISED || !disguised() -> talk(npc, "Talking to an Elder Guard early")
+            !sawDisguise() || !disguised() -> talk(npc, "Talking to an Elder Guard early")
             !flag(KRUK_DONE) && !flag(ELDER_TOLD) -> {
                 talk(npc, "Talking to an Elder Guard")
                 setFlag(ELDER_TOLD)
@@ -1058,7 +1086,7 @@ constructor(
         if (!understands()) return
         when {
             flag(KRUK_DONE) || state >= SIGIL -> talk(npc, "Talking to Kruk (2)")
-            state < DISGUISED || !disguised() -> talk(npc, "Talking to Kruk early")
+            !sawDisguise() || !disguised() -> talk(npc, "Talking to Kruk early")
             else -> krukAudience(npc)
         }
     }
@@ -1086,7 +1114,7 @@ constructor(
             return
         }
         when {
-            state < DISGUISED || !flag(KRUK_DONE) -> mes("Awowogei ignores you.") // Authored (not Wiki).
+            !sawDisguise() || !flag(KRUK_DONE) -> mes("Awowogei ignores you.") // Authored (not Wiki).
             !flag(AWOWOGEI_ASKED) -> {
                 talk(null, "Talking to Awowogei")
                 setFlag(AWOWOGEI_ASKED)
@@ -1106,7 +1134,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkMinder(npc: Npc) {
-        val wanted = state == DISGUISED && flag(AWOWOGEI_ASKED) && !flag(MONKEY_DELIVERED) && !carries(MmObjs.monkey)
+        val wanted = sawDisguise() && state == DISGUISED && flag(AWOWOGEI_ASKED) && !flag(MONKEY_DELIVERED) && !carries(MmObjs.monkey)
         if (!wanted || !disguised()) {
             talk(npc, "Talking to the monkey minder")
             return
@@ -1158,6 +1186,7 @@ constructor(
             demons.remove(player.uid.packed)
             if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
             player.setFlag(DEMON_DEAD)
+            player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
             launcher.launch(player) { afterBattle() }
             return
         }
@@ -1198,14 +1227,13 @@ constructor(
     companion object {
         private val logger = InlineLogger()
 
-        const val STARTED = 1
-        private const val CARANOCK = 2
-        private const val ORDERS = 3
-        private const val HANGAR = 4
-        private const val PUZZLE = 5
-        private const val ATOLL = 6
-        private const val DISGUISED = 7
-        private const val SIGIL = 8
+        // Real OSRS values (Quest Helper MonkeyMadnessI; endstate 9). Ryan unstarted: no migration.
+        const val STARTED = 1 // The shipyard: G.L.O. Caranock.
+        const val TRIP = 2 // Narnode's orders, Daero, the hangar puzzle, Waydar, Lumdo (mm_gnomes varbits).
+        const val ATOLL = 3 // Lumdo rows you over: Garkor, the amulet, the talisman, the greegree.
+        const val DISGUISED = 4 // Garkor (mm_garkor 3), Kruk, Awowogei, the zoo monkey.
+        const val SIGIL = 5 // The 10th squad sigil and the Jungle Demon.
+        const val DEMON_SLAIN = 6 // Back to King Narnode (OSRS 6 and 7).
         const val COMPLETE = 9
 
         /* mm1_progress bits */
@@ -1243,6 +1271,13 @@ constructor(
         private const val DAERO_TRAVEL = 4
         private const val WAYDAR_TRAVEL = 1
         private const val LUMDO_TRAVEL = 3
+
+        /* mm_gnomes varbit values Quest Helper reads (sub-progress within TRIP and DISGUISED). */
+        private const val NARNODE_ORDERS = 7
+        private const val DAERO_PUZZLE = 5
+        private const val DAERO_SOLVED = 6
+        private const val DAERO_POST_PUZZLE = 7
+        private const val GARKOR_DISGUISE = 3
 
         private const val REWARD_COINS = 10_000
         private const val REWARD_DIAMONDS = 3
@@ -1426,9 +1461,11 @@ internal object MmVarps : VarpReferences() {
 }
 
 internal object MmVarBits : VarBitReferences() {
+    val narnode = find("mm_narnode")
     val daero = find("mm_daero")
     val waydar = find("mm_waydar")
     val lumdo = find("mm_lumdo")
+    val garkor = find("mm_garkor")
 }
 
 internal object MmVarpBuilds : VarpBuilder() {

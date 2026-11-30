@@ -80,6 +80,7 @@ class UiFeaturePersistenceTest {
                 "gotr_searches",
                 "feature_minigame_points",
                 "crest_progress",
+                "watchtower_progress",
             )
     }
 }

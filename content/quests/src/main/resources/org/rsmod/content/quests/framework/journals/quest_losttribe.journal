@@ -142,7 +142,7 @@ line
 line	<str>Search the northern bookcase on the west wall for goblin symbol book.</str>
 line	
 line	<col=000080>Read through the book.</col>
-step	12	7	Quick guide step 12
+step	12	6	Quick guide step 12
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
@@ -166,7 +166,7 @@ line
 line	<str>Read through the book.</str>
 line	
 line	<col=000080>Go to <col=800000>Goblin Village</col> and talk to the generals, and mediate for them until you learn goblin emotes.</col>
-step	13	8	Quick guide step 13
+step	13	7	Quick guide step 13
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
@@ -192,7 +192,7 @@ line
 line	<str>Go to Goblin Village and talk to the generals, and mediate for them until you learn goblin emotes.</str>
 line	
 line	<col=000080>Go back to the Lumbridge Castle cellar and follow the map in the image on this page through the caves. Don't stray from it! (Clicking on the minimap also auto-paths the correct path)</col>
-step	14	8	Quick guide step 14
+step	14	7	Quick guide step 14
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
@@ -220,7 +220,7 @@ line
 line	<str>Go back to the Lumbridge Castle cellar and follow the map in the image on this page through the caves. Don't stray from it! (Clicking on the minimap also auto-paths the correct path)</str>
 line	
 line	<col=000080>At the end of the cave talk to <col=800000>Mistag</col>, and do your <col=800000>Goblin Bow</col> in front of him.</col>
-step	15	9	Quick guide step 15
+step	15	8	Quick guide step 15
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
@@ -250,7 +250,7 @@ line
 line	<str>At the end of the cave talk to Mistag, and do your Goblin Bow in front of him.</str>
 line	
 line	<col=000080>Talk to Mistag then let him take you back to Lumbridge.</col>
-step	16	9	Quick guide step 16
+step	16	8	Quick guide step 16
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
@@ -282,7 +282,7 @@ line
 line	<str>Talk to Mistag then let him take you back to Lumbridge.</str>
 line	
 line	<col=000080>Talk to the duke. He won't believe you. or</col>
-step	17	9	Quick guide step 17
+step	17	8	Quick guide step 17
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>

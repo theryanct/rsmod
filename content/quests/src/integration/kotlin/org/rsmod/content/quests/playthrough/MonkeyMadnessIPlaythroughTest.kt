@@ -142,14 +142,16 @@ class MonkeyMadnessIPlaythroughTest {
         // The shipyard: the foreman, then G.L.O. Caranock in the building south of the gate.
         talk("grandtree_foreman", at = FOREMAN)
         talk("mm_caranock", at = CARANOCK)
-        expectState(STATE_CARANOCK)
+        expectState(STATE_TRIP)
         // Back to Narnode: his handwritten orders.
         talk("grandtree_narnode_2ops", at = NARNODE)
-        expectState(STATE_ORDERS)
+        expectState(STATE_TRIP) // OSRS keeps the trip at 2: sub-progress in mm_gnomes.
+        expectVarbit("mm_narnode", 7)
         expectCarrying("mm_narnode_orders")
         // Daero in the Grand Tree's bar decodes them and blindfolds you to the hangar.
         talk("mm_daero", at = DAERO_TREE, options = listOf("Leave...", "Who is it?"))
-        expectState(STATE_HANGAR)
+        expectState(STATE_TRIP)
+        expectVarbit("mm_daero", 4)
         expectNotCarrying("mm_narnode_orders")
         expectNear(HANGAR_ARRIVAL, radius = 4)
         // Talk (not Travel) to Daero inside the hangar (see the class doc for the kill).
@@ -157,7 +159,8 @@ class MonkeyMadnessIPlaythroughTest {
         talk("mm_daero", at = DAERO_HANGAR)
         // The reinitialisation panel (the quest takes the sliding puzzle as solved).
         locOp("bunker_controlpanal", "Operate", near = HANGAR_ARRIVAL, radius = 24)
-        expectState(STATE_PUZZLE)
+        expectState(STATE_TRIP)
+        expectVarbit("mm_daero", 6)
         // Daero, then Waydar flies you to Crash Island.
         talk("mm_daero")
         talk("mm_waydar", at = WAYDAR_HANGAR, options = listOf("Yes"))
@@ -170,6 +173,7 @@ class MonkeyMadnessIPlaythroughTest {
             at = WAYDAR_CRASH,
             options = listOf("I cannot convince Lumdo to take us to the island..."),
         )
+        expectState(STATE_ATOLL) // QH 2 -> 3: Waydar orders Lumdo.
         talk("mm_lumdo")
         expectState(STATE_ATOLL)
         expectNear(APE_ATOLL, radius = 4)
@@ -263,6 +267,7 @@ class MonkeyMadnessIPlaythroughTest {
         useOnNpc("mm_normal_monkey_bones", "mm_zooknock")
         expectNotCarrying("mm_monkey_talisman")
         expectCarrying("mm_monkey_greegree_for_normal_monkey")
+        expectState(STATE_DISGUISED) // QH 3 -> 4: the greegree.
     }
 
     /** Quick guide "An audience with King Awowogei". */
@@ -273,6 +278,7 @@ class MonkeyMadnessIPlaythroughTest {
         // Garkor sees a Karamjan monkey; the Elder Guard; Kruk escorts you to the throne.
         talk("mm_garkor")
         expectState(STATE_DISGUISED)
+        expectVarbit("mm_garkor", 3)
         talk("mm_elder_guard_1", at = ELDER_GUARD)
         talk("mm_kruk_multi", at = KRUK)
         expectNear(THRONE_ROOM, radius = 3)
@@ -299,7 +305,7 @@ class MonkeyMadnessIPlaythroughTest {
         // A relog between the fight's start and the kill (the demon stays): the kill still counts.
         relogHere(restart = false)
         npcKilled("mm_demon", at = PLANTATION)
-        expectState(STATE_SIGIL)
+        expectState(STATE_DEMON_SLAIN)
         talk("grandtree_narnode_2ops", at = NARNODE)
         expectComplete()
         expectCarrying("coins", 10_000)
@@ -307,13 +313,12 @@ class MonkeyMadnessIPlaythroughTest {
     }
 
     private companion object {
-        const val STATE_CARANOCK = 2
-        const val STATE_ORDERS = 3
-        const val STATE_HANGAR = 4
-        const val STATE_PUZZLE = 5
-        const val STATE_ATOLL = 6
-        const val STATE_DISGUISED = 7
-        const val STATE_SIGIL = 8
+        /** Real OSRS values (Quest Helper MonkeyMadnessI). */
+        const val STATE_TRIP = 2
+        const val STATE_ATOLL = 3
+        const val STATE_DISGUISED = 4
+        const val STATE_SIGIL = 5
+        const val STATE_DEMON_SLAIN = 6
 
         /** Zooknock's first talk: ask about the amulet, then leave. */
         val ZOOKNOCK_MENU = listOf("What do we need for the monkey amulet?", "I'll be back later.")
