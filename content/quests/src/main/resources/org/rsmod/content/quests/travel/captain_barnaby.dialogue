@@ -1,0 +1,104 @@
+# Generated from the OSRS Wiki page "Transcript:Captain Barnaby" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	If the player is on the dock in East Ardougne
+1	line	Captain Barnaby	Hello there. Would you like to travel somewhere? I can take you to Rimmington or Brimhaven for 30 coins.
+1	select	Select an Option
+1	option	I'd like to go to Rimmington.
+2	line	Player	I'd like to go to Rimmington.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Rimmington.
+2	action	end
+1	option	I'd like to go to Brimhaven.
+2	line	Player	I'd like to go to Brimhaven.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Brimhaven.
+2	action	end
+1	option	I'm good thanks.
+2	line	Player	I'm good thanks.
+2	action	end
+1	cond	If wearing the Ring of Charos(a):
+1	option	[Charm] Or I could pay you nothing at all...
+2	line	Player	Or I could pay you nothing at all...
+2	line	Captain Barnaby	Well that seems totally reasonable. Where would you like to go?
+2	select	Select an option
+2	option	Rimmington.
+3	box	You board the ship and sail to Rimmington.
+3	action	end
+2	option	Brimhaven.
+3	box	You board the ship and sail to Brimhaven.
+3	action	end
+2	option	Nowhere.
+3	action	end
+0	section	If the player is on the dock in Rimmington
+1	line	Captain Barnaby	Hello there. Would you like to travel somewhere? I can take you to Ardougne or Brimhaven for 30 coins.
+1	select	Select an Option
+1	option	I'd like to go to Ardougne.
+2	line	Player	I'd like to go to Ardougne.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Ardougne.
+2	action	end
+1	option	I'd like to go to Brimhaven.
+2	line	Player	I'd like to go to Brimhaven.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Brimhaven.
+2	action	end
+1	option	I'm good thanks.
+2	line	Player	I'm good thanks.
+2	action	end
+1	cond	If wearing the Ring of Charos(a):
+1	option	[Charm] Or I could pay you nothing at all...
+2	line	Player	Or I could pay you nothing at all...
+2	line	Captain Barnaby	Well that seems totally reasonable. Where would you like to go?
+2	select	Select an option
+2	option	Ardougne.
+3	box	You board the ship and sail to Ardougne.
+3	action	end
+2	option	Brimhaven.
+3	box	You board the ship and sail to Brimhaven.
+3	action	end
+2	option	Nowhere.
+3	action	end
+0	section	If the player is on the dock in Brimhaven
+1	line	Captain Barnaby	Hello there. Would you like to travel somewhere? I can take you to Rimmington or Ardougne for 30 coins.
+1	select	Select an Option
+1	option	I'd like to go to Rimmington.
+2	line	Player	I'd like to go to Rimmington.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Rimmington.
+2	action	end
+1	option	I'd like to go to Ardougne.
+2	line	Player	I'd like to go to Ardougne.
+2	cond	If the player does not have 30 coins:
+3	line	Captain Barnaby	Come back when you've got 30 coins for me.
+2	box	You board the ship and sail to Ardougne.
+2	action	end
+1	option	I'm good thanks.
+2	line	Player	I'm good thanks.
+2	action	end
+1	cond	If wearing the Ring of Charos(a):
+1	option	[Charm] Or I could pay you nothing at all...
+2	line	Player	Or I could pay you nothing at all...
+2	line	Captain Barnaby	Well that seems totally reasonable. Where would you like to go?
+2	select	Select an option
+2	option	Rimmington.
+3	box	You board the ship and sail to Rimmington.
+3	action	end
+2	option	Ardougne.
+3	box	You board the ship and sail to Ardougne.
+3	action	end
+2	option	Nowhere.
+3	action	end
+0	section	If the player is in a free-to-play world and on the dock in Rimmington
+1	line	Player	Is this your ship?
+1	line	Captain Barnaby	It is indeed, and what a fine ship she is.
+1	line	Player	She sure is. Where do you sail to?
+1	line	Captain Barnaby	I sail to Brimhaven on the island of Karamja, or Ardougne in the Kingdom of Kandarin.
+1	line	Player	Could you take me somewhere?
+1	line	Captain Barnaby	Not at the moment I'm afraid. Come back another time and maybe I'll be able to.
+1	box	Prompt to sign up for membership appears.
+1	action	end
