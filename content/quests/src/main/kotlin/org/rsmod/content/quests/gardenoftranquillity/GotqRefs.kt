@@ -26,7 +26,8 @@ internal object GotqStage {
     /** The diplomacy test was failed (it can be retaken). */
     const val QUIZ_FAILED = 18
     /** Ring of Charos(a): gather the seeds and statues, plant the garden. */
-    const val RING_ACTIVE = 20
+    // Quest Helper (QH sync; unstarted for Ryan): 10-30 the Wise Old Man, 40 making the garden.
+    const val RING_ACTIVE = 40
     /** Everything grown and placed: fetch King Roald. */
     const val FETCH_ROALD = 50
     const val COMPLETE = 60

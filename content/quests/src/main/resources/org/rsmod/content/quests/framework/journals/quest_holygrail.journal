@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 20 Attack
-step	1	1	Quick guide step 1
+step	1	2	Quick guide step 1
 line	<col=000080>Talk to <col=800000>King Arthur</col>.</col>
-step	2	1	Quick guide step 2
+step	2	2	Quick guide step 2
 line	<str>Talk to King Arthur.</str>
 line	
 line	<col=000080>Talk to <col=800000>Merlin</col>.</col>
-step	3	2	Quick guide step 3
+step	3	3	Quick guide step 3
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
 line	
 line	<col=000080>Bank all weapons and armour. Travel to <col=800000>Entrana</col>.</col>
-step	4	2	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Bank all weapons and armour. Travel to Entrana.</str>
 line	
 line	<col=000080>Talk to the <col=800000>High Priest</col> in the chapel.</col>
-step	5	3	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Talk to the High Priest in the chapel.</str>
 line	
 line	<col=000080>Travel to <col=800000>Galahad</col>'s house west of <col=800000>McGrubor's Wood</col> (<col=800000>fairy ring</col> code ALS) or <col=800000>combat bracelet</col> to <col=800000>Ranging Guild</col>.</col>
-step	6	3	Quick guide step 6
+step	6	4	Quick guide step 6
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Stand under the tower and blow a magic whistle to be teleported to the Fisher Realm.</str>
 line	
 line	<col=000080>Fight the <col=800000>Black Knight Titan</col> nearby on the bridge and kill the titan with <col=800000>Excalibur</col>. See the in-depth quest guide for details.</col>
-step	13	5	Quick guide step 13
+step	13	4	Quick guide step 13
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Fight the Black Knight Titan nearby on the bridge and kill the titan with Excalibur. See the in-depth quest guide for details.</str>
 line	
 line	<col=000080>Head south along the river and talk to the <col=800000>fisherman</col>.</col>
-step	14	5	Quick guide step 14
+step	14	4	Quick guide step 14
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Head south along the river and talk to the fisherman.</str>
 line	
 line	<col=000080>Head to the castle, south-west of the fisherman, pick up the <col=800000>Grail bell</col> from the ground and ring it. (You must stand in front of the bricks to gain access to the castle. Make sure NOT to use the <col=800000>Magic Whistle</col> or you will be teleported outside and you will have to fight the Black Knight Titan again.)</col>
-step	15	5	Quick guide step 15
+step	15	4	Quick guide step 15
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Head to the castle, south-west of the fisherman, pick up the Grail bell from the ground and ring it. (You must stand in front of the bricks to gain access to the castle. Make sure NOT to use the Magic Whistle or you will be teleported outside and you will have to fight the Black Knight Titan again.)</str>
 line	
 line	<col=000080>Take the stairs to the south, and talk to the <col=800000>Fisher King</col>. (Make sure to talk to him about both options or you will have to kill the <col=800000>Black Knight Titan</col> again if you leave.)</col>
-step	16	6	Quick guide step 16
+step	16	8	Quick guide step 16
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Take the stairs to the south, and talk to the Fisher King. (Make sure to talk to him about both options or you will have to kill the Black Knight Titan again if you leave.)</str>
 line	
 line	<col=000080>Travel to <col=800000>Camelot</col> and talk to King Arthur. Make sure to have 1 empty slot in your inventory for <col=800000>Magic gold feather</col> he gives you.</col>
-step	17	7	Quick guide step 17
+step	17	8	Quick guide step 17
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Travel to Camelot and talk to King Arthur. Make sure to have 1 empty slot in your inventory for Magic gold feather he gives you.</str>
 line	
 line	<col=000080>Travel to <col=800000>Goblin Village</col>.</col>
-step	18	7	Quick guide step 18
+step	18	8	Quick guide step 18
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Travel to Goblin Village.</str>
 line	
 line	<col=000080>Use the Open option on the sacks in the house in the east side of Goblin Village.</col>
-step	19	8	Quick guide step 19
+step	19	9	Quick guide step 19
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Use the Open option on the sacks in the house in the east side of Goblin Village.</str>
 line	
 line	<col=000080>Talk to Sir Percival, he will take your <col=800000>magic whistle</col>. Make sure you have another to get to the <col=800000>Fisher Realm</col> yourself.</col>
-step	20	8	Quick guide step 20
+step	20	9	Quick guide step 20
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Talk to Sir Percival, he will take your magic whistle. Make sure you have another to get to the Fisher Realm yourself.</str>
 line	
 line	<col=000080>Travel back to the Fisher Realm (via Brimhaven or using the <col=800000>fairy ring</col> code BJR. You do not need to fight the Titan again either way)</col>
-step	21	8	Quick guide step 21
+step	21	9	Quick guide step 21
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Travel back to the Fisher Realm (via Brimhaven or using the fairy ring code BJR. You do not need to fight the Titan again either way)</str>
 line	
 line	<col=000080>Head to the top floor of the castle's eastern tower and take the <col=800000>Holy grail</col>.</col>
-step	22	8	Quick guide step 22
+step	22	9	Quick guide step 22
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Merlin.</str>

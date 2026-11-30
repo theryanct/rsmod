@@ -7,7 +7,6 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -47,19 +46,22 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Holy Grail (OSRS Wiki). Cache quest varp `grail`, end state 10 (needs Merlin's Crystal):
- * - 1 King Arthur sends you after the Grail; 2 Merlin (workshop) points to Entrana and Galahad;
- *   3 the High Priest of Entrana tells of the Fisher King; 4 Galahad (west of McGrubor's Wood)
- *   gives his holy table napkin; the magic whistles lie on the table in Draynor Manor's top floor.
+ * Holy Grail (OSRS Wiki). Cache quest varp `grail`, end state 10 (needs Merlin's Crystal); the
+ * values are Quest Helper's (2, 3, 4, 8, 9):
+ * - 2 King Arthur sent you to Merlin; 3 Merlin (workshop) points to Entrana and Galahad; 4 the
+ *   High Priest of Entrana tells of the Fisher King; Galahad (west of McGrubor's Wood) gives his
+ *   holy table napkin; the magic whistles lie on the table in Draynor Manor's top floor.
  * - A magic whistle blown between the Brimhaven pillars takes you to the withered Fisher Realm
  *   (back again from inside). The Black Knight Titan (spawned for you) can only be beaten with
- *   Excalibur (5); the Grail bell, rung by the castle's broken bricks, lets you in; 6 the Fisher
- *   King asks for his son.
- * - 7 King Arthur's magic gold feather points to the sacks in Goblin Village; 8 Sir Percival takes
+ *   Excalibur; the Grail bell, rung by the castle's broken bricks, lets you in; 8 the Fisher King
+ *   (both talks: the Grail, then his health) asks for his son. The Titan writes no state: Quest
+ *   Helper keys 4 and 7 to one step and tells them apart by zone (past the bridge), no npc or loc
+ *   in the cache changes on the `grail` varp, and the Wiki has you fight him again if you leave
+ *   before the Fisher King's talks. So the kill is transient ([titansBeaten], one visit).
+ * - King Arthur's magic gold feather points to the sacks in Goblin Village; 9 Sir Percival takes
  *   a whistle home, and the realm is restored (whistles now go to its restored twin, 128 tiles
  *   west); the Holy grail (a ground item in the eastern tower) goes back to King Arthur: 10
  *   complete, 11,000 Prayer and 15,300 Defence xp, 2 QP.
- * - Server varp `hg_progress` (65791): bit 0 the Titan beaten.
  *
  * Simplified: the castle's inside is reached by a telejump, the Titan isn't instanced.
  */
@@ -86,9 +88,13 @@ constructor(
     }
 
     /** Each player's Black Knight Titan, by player uid. */
-    // transient: the Black Knight Titan (temp npc); the kill is a Perm quest flag, and the step
-    // spawns one for the (new) uid.
+    // transient: the Black Knight Titan (temp npc); blowing the whistle into the realm spawns one
+    // for the (new) uid.
     private val titans = HashMap<Int, Npc>()
+    /** Players who beat the Titan on this visit to the Fisher Realm, by player uid. */
+    // transient: OSRS keeps no state for the kill (Wiki: leave before the Fisher King's talks and
+    // you fight him again); each whistle into the realm at PRIEST clears it.
+    private val titansBeaten = HashSet<Int>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
@@ -119,10 +125,10 @@ constructor(
                     runQuestSection(it, dialogue, title)
                 }
             }
-            register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= NAPKIN }) {
+            register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= PRIEST }) {
                 runQuestSection(it, dialogue, "Talking to the Fisherman")
             }
-            register(npcTypes, HgNpcs.fisher_king, HOLY_GRAIL, wants = { state in TITAN until COMPLETE }) {
+            register(npcTypes, HgNpcs.fisher_king, HOLY_GRAIL, wants = { fisherKingReady() }) {
                 talkFisherKing(it)
             }
             register(npcTypes, HgNpcs.titan, HOLY_GRAIL, wants = { true }) { talkTitan(it) }
@@ -152,17 +158,21 @@ constructor(
         return when (player.questState(HOLY_GRAIL)) {
             STARTED -> 2
             MERLIN -> 3
-            PRIEST -> 5
-            NAPKIN ->
+            PRIEST ->
                 when {
+                    HgObjs.whistle !in player.inv && HgObjs.napkin !in player.inv -> 5
                     HgObjs.whistle !in player.inv -> 7
+                    inRealm && player.uid.packed in titansBeaten -> 13
                     inRealm -> 12
                     c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
                     else -> 8
                 }
-            TITAN -> 13
-            KING -> 16
-            FEATHER -> if (c.chebyshevDistance(SACKS) <= FEATHER_CLOSE) 18 else 17
+            KING ->
+                when {
+                    HgObjs.feather !in player.inv -> 16
+                    c.chebyshevDistance(SACKS) <= FEATHER_CLOSE -> 18
+                    else -> 17
+                }
             PERCIVAL ->
                 when {
                     HgObjs.grail in player.inv -> 22
@@ -199,7 +209,7 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Starting off", hooks)
             }
-            state == KING || (state == FEATHER && !carries(HgObjs.feather)) -> {
+            state == KING && !carries(HgObjs.feather) -> {
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -213,7 +223,6 @@ constructor(
                             mapOf(
                                 "King Arthur gives you a feather." to {
                                     invAddOrDrop(objRepo, HgObjs.feather)
-                                    if (state == KING) setState(FEATHER)
                                     false
                                 }
                             ),
@@ -239,7 +248,6 @@ constructor(
                     mapOf(
                         "Galahad reluctantly passes you a small cloth." to {
                             if (!carries(HgObjs.napkin)) invAddOrDrop(objRepo, HgObjs.napkin)
-                            if (state == PRIEST) setState(NAPKIN)
                             false
                         }
                     ),
@@ -257,11 +265,13 @@ constructor(
     private suspend fun ProtectedAccess.blowWhistle() {
         when {
             inRealm() -> telejump(BRIMHAVEN)
-            player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= NAPKIN -> {
+            player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= PRIEST -> {
                 if (state >= PERCIVAL) {
                     telejumpNear(RESTORED_ARRIVAL)
                 } else {
                     telejump(DEAD_ARRIVAL)
+                    // A new visit: the Titan guards the bridge again until the Fisher King's talks.
+                    if (state == PRIEST) titansBeaten.remove(player.uid.packed)
                     summonTitan()
                 }
             }
@@ -282,7 +292,7 @@ constructor(
     }
 
     private fun ProtectedAccess.summonTitan() {
-        if (hasTitanFlag()) return
+        if (titanBeaten()) return
         val current = titans[player.uid.packed]
         if (current != null && current.isSlotAssigned) return
         val titan = Npc(npcTypes[HgNpcs.titan], TITAN_SPOT)
@@ -290,11 +300,15 @@ constructor(
         titans[player.uid.packed] = titan
     }
 
-    private fun ProtectedAccess.hasTitanFlag(): Boolean =
-        (player.vars[HgVarps.progress] and (1 shl TITAN_BEATEN)) != 0
+    /** Past the Titan: beaten on this visit, or the Fisher King already talked to (8+). */
+    private fun ProtectedAccess.titanBeaten(): Boolean =
+        state > PRIEST || player.uid.packed in titansBeaten
+
+    private fun ProtectedAccess.fisherKingReady(): Boolean =
+        state in KING until COMPLETE || (state == PRIEST && player.uid.packed in titansBeaten)
 
     private suspend fun ProtectedAccess.talkTitan(npc: Npc) {
-        if (hasTitanFlag()) {
+        if (titanBeaten()) {
             runQuestSection(npc, dialogue, "Attempting to talk to the Black Knight Titan again after his defeat")
             return
         }
@@ -319,9 +333,7 @@ constructor(
         if (event.npc.type.id != HgNpcs.titan.id) return
         val player = event.hero
         titans.remove(player.uid.packed)
-        val progress = player.vars[HgVarps.progress]
-        VarPlayerIntMapSetter.set(player, HgVarps.progress, progress or (1 shl TITAN_BEATEN))
-        if (player.questState(HOLY_GRAIL) == NAPKIN) player.setQuestState(HOLY_GRAIL, TITAN)
+        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.uid.packed
     }
 
     private suspend fun ProtectedAccess.ringBell() {
@@ -340,8 +352,21 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkFisherKing(npc: Npc) {
+        // Both talks (Wiki): the Grail, then his health (he asks for his son): 4 -> 8.
+        var grail = false
         val hooks =
-            SimpleQuestHooks(options = mapOf("I seek the Holy Grail." to { if (state == TITAN) setState(KING) }))
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "I seek the Holy Grail." to { grail = true },
+                        "You don't look too well." to {
+                            if (grail && state == PRIEST) {
+                                titansBeaten.remove(player.uid.packed)
+                                setState(KING)
+                            }
+                        },
+                    )
+            )
         runQuestSection(npc, dialogue, "Talking to The Fisher King", hooks)
     }
 
@@ -376,7 +401,7 @@ constructor(
         )
 
     private suspend fun ProtectedAccess.openSacks() {
-        if (state != FEATHER || !carries(HgObjs.feather)) {
+        if (state != KING || !carries(HgObjs.feather)) {
             // Authored line (not Wiki): the sacks before Arthur's feather.
             mes("You open the sacks but find only old rags.")
             return
@@ -390,17 +415,17 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val MERLIN = 2
-        const val PRIEST = 3
-        const val NAPKIN = 4
-        const val TITAN = 5
-        const val KING = 6
-        const val FEATHER = 7
-        const val PERCIVAL = 8
+        /* Real OSRS values (RuneLite Quest Helper). Galahad's napkin (4) and Arthur's feather (8)
+         * are items within a stage, not stages; 1, 5, 6 and 7 are never written (7 shares QH's
+         * Fisher King step with 4, and nothing in the cache or the Wiki says what sets it). */
+        const val STARTED = 2
+        const val MERLIN = 3
+        /** The High Priest: Galahad, the whistles, the Titan and the Fisher King. */
+        const val PRIEST = 4
+        const val KING = 8
+        const val PERCIVAL = 9
         const val COMPLETE = 10
 
-        private const val TITAN_BEATEN = 0
         private const val TITAN_TICKS = 1000
         private const val PILLAR_RANGE = 4
         private const val BELL_RANGE = 4
@@ -481,7 +506,7 @@ internal object HgObjs : ObjReferences() {
 internal object HgVarps : VarpReferences() {
     val quest = find("grail")
 
-    /** Server varp (65791): bit 0 the Black Knight Titan beaten. */
+    /** Server varp (65791): unused since the Titan's kill went transient (kept: the id stays). */
     val progress = find("hg_progress")
 }
 

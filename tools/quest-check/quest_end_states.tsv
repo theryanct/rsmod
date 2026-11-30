@@ -1,0 +1,231 @@
+# Each OSRS quest dbrow's progress var and end/unstarted state, from the vanilla cache (offline copy for CI).
+# end = dbtable quest column 19 quest:endstate; unstarted = column 18 quest:unstartedstate (dbtable default 0).
+# var = what cs2 [proc,quest_progress_get] returns for the row (push_varp / push_varbit in its switch on the
+# dbrow); [proc,quest_status_get] calls it and reports complete when progress >= endstate.
+# Regenerate: python -I tools/quest-check/qh_semantic.py --regen-endstates [--cache ~/code/rsmod/.data/cache/vanilla]
+# base = for a varbit, the varp and bits holding it (varp:name:lsb-msb, config group 14).
+# dbrow	quest_id	var	end	unstarted	base
+miniquest_barbariantraining	187	varbit:brut_miniquest	10	0	varp:brut_base_3:2-7
+miniquest_barcrawl	23	varbit:barcrawl_progress	2	0	varp:scorpcatcher_secondary:0-1
+miniquest_bearyoursoul	138	varbit:arceuus_soulbearer_story	3	0	varp:millcheck_multi:30-31
+miniquest_curseoftheemptylord	89	varbit:curseofzaros	6	0	varp:dagganoth_area_project:15-17
+miniquest_enchantedkey	98	varbit:enchantedkey	2	0	varp:scorpcatcher_secondary:8-9
+miniquest_entertheabyss	85	varp:abyssal_miniquest	4	0	
+miniquest_familypest	140	varbit:family_quest_progress	3	0	varp:family_quest_varp:0-2
+miniquest_fracturedarchive	217	varbit:tfa_miniquest	8	0	varp:tfa_miniquest_main:0-7
+miniquest_frozendoor	165	varbit:frozen_door	10	0	varp:nex_perm:0-5
+miniquest_generalsshadow	128	varbit:shadow_maj_main	30	0	varp:shadow_maj:0-5
+miniquest_hisfaithfulservants	184	varbit:hfs	10	0	varp:hfs_primary:0-5
+miniquest_hopespearswill	167	varbit:hopespear	2	0	varp:hopespear_base:0-2
+miniquest_insearchofknowledge	155	varbit:hosdun_knowledge_search	3	0	varp:hosdun_status:18-19
+miniquest_intothetombs	181	varbit:itt	24	0	varp:itt_primary:0-7
+miniquest_lairoftarnrazorlor	125	varbit:lotr_instance_entered	3	0	varp:lotr_region:0-1
+miniquest_magearena1	52	varp:magearena	8	0	
+miniquest_magearena2	146	varbit:ma2_progress	4	0	varp:ma2_perm_2:11-13
+miniquest_skippyandthemogres	94	varbit:skippy_state	3	0	varp:rimmington_extras_var:0-2
+miniquest_valetotems	204	varbit:ent_totems_intro	100	0	varp:ent_totems:0-6
+quest_animalmagnetism	123	varbit:anma_main	240	0	varp:anma_base_1:0-7
+quest_anothersliceofham	133	varbit:slice_quest	11	0	varp:slice_base:0-10
+quest_ascentofarceuus	152	varbit:arcquest	14	0	varp:arcquest_main:0-5
+quest_atfirstlight	191	varbit:afl	12	0	varp:afl_main:0-4
+quest_belowicemountain	162	varbit:bim	120	0	varp:bim_main:0-6
+quest_beneathcursedsands	169	varbit:bcs	108	0	varp:bcs_primary:0-8
+quest_betweenarock	76	varbit:dwarfrock_quest	110	0	varp:dwarfrock_main:0-7
+quest_bigchompybirdhunting	54	varp:chompybird	65	0	
+quest_biohazard	39	varp:biohazard	16	0	
+quest_birdsandthewasps	221	varbit:baw	55	0	varp:baw_primary:0-6
+quest_blackknightsfortress	12	varp:spy	4	0	
+quest_bloodmoonrises	213	varbit:myq6	178	0	varp:myq6_primary:0-8
+quest_bonevoyage	143	varbit:fossilquest_progress	50	0	varp:fossilquest_main:0-8
+quest_burialatsea	211	varbit:bas	48	0	varp:bas_primary:0-5
+quest_cabinfever	104	varp:fever_quest	140	0	
+quest_childrenofthesun	137	varbit:vmq1	24	0	varp:vmq1_primary:0-6
+quest_clientofkourend	142	varbit:veos_progress	7	0	varp:veos_quest:0-5
+quest_clocktower	29	varp:cogquest	8	0	
+quest_coldwar	126	varbit:peng_quest	135	0	varp:peng_var:0-7
+quest_contact	124	varbit:contact	130	0	varp:contact_master:0-7
+quest_cooksassistant	1	varp:cookquest	2	0	
+quest_corsaircurse	147	varbit:corscurs_progress	60	0	varp:corscurs:0-5
+quest_crabquest	216	varbit:crab_main	63	0	varp:crab:0-5
+quest_creatureoffenkenstrain	71	varbit:creatureoffenkenstrain	9	0	varp:scorpcatcher_secondary:2-5
+quest_currentaffairs	208	varbit:current_affairs	45	0	varp:current_affairs_main:0-6
+quest_curseofarrav	198	varbit:coa	60	0	varp:coa_primary:0-8
+quest_daddyshome	159	varbit:daddyshome_status	13	0	varp:karam_dungeon_varbit:19-22
+quest_darknessofhallowvale	117	varbit:myq3_main_quest	320	0	varp:myreque_3_main_var:0-8
+quest_deathontheisle	195	varbit:doti	50	0	varp:doti_main:0-6
+quest_deathplateau	58	varp:death_equiproom	80	0	
+quest_deathtothedorgeshuun	113	varbit:dttd_main	13	0	varp:dttd_base:0-10
+quest_defenderofvarrock	188	varbit:dov	56	0	varp:dov_primary:0-8
+quest_demonslayer	2	varbit:demonslayer_main	3	0	varp:demonstart:0-4
+quest_depthsofdespair	145	varbit:hosidiusquest	11	0	varp:hosidiusquest_main:0-5
+quest_deserttreasure	79	varbit:deserttreasure	15	0	varp:deserttreasuremain:0-14
+quest_deserttreasure2	185	varbit:dt2	118	0	varp:dt2_primary:0-8
+quest_deviousminds	101	varbit:devious_main	80	0	varp:devious_base:0-7
+quest_digsite	49	varp:itexamlevel	9	0	
+quest_dorics	11	varp:doricquest	100	0	
+quest_dragonslayer1	17	varp:dragonquest	10	0	
+quest_dragonslayer2	148	varbit:ds2	215	0	varp:dragonslayer2_main:0-8
+quest_dreammentor	134	varbit:dream_prog	28	0	varp:dream_main:0-5
+quest_druidicritual	18	varp:druidquest	4	0	
+quest_dwarfcannon	47	varp:mcannon	11	0	
+quest_eadgarsruse	62	varp:eadgar_quest	110	0	
+quest_eaglespeak	122	varbit:eaglepeak_quest	40	0	varp:eaglepeak:0-5
+quest_elementalworkshop1	55	varbit:elementalworkshop	2	0	varp:scorpcatcher_secondary:10-14
+quest_elementalworkshop2	119	varbit:elemental_quest_2_main	11	0	varp:elemental_quest_2_bits:0-4
+quest_enakhraslament	103	varbit:enakh_quest	70	0	varp:enakh_quest_expositbits:0-6
+quest_enlightenedjourney	121	varbit:zep_quest	200	0	varp:zep_var:0-7
+quest_ernestthechicken	7	varp:haunted	3	0	
+quest_ethicallyacquiredantiquities	197	varbit:eaa	38	0	varp:eaa_primary:0-6
+quest_existentialcrisis	202	varbit:aec	28	0	varp:aec_primary:0-6
+quest_eyesofglouphrie	116	varbit:eyeglo_quest	60	0	varp:eyeglo_var1:0-5
+quest_fairytale1	105	varbit:fairy_farmers_quest	90	0	varp:fairytale_multi:0-6
+quest_fairytale2	114	varbit:fairy2_queencure_quest	90	10	varp:queencure_multi:0-6
+quest_fallenfromgrace	214	varbit:ffg	20	0	varp:ffg_primary:0-6
+quest_familycrest	25	varp:crestquest	11	0	
+quest_feud	77	varbit:feud_var	28	0	varp:main_feud_var:0-5
+quest_fightarena	33	varp:arenaquest	14	0	
+quest_finaldawn	199	varbit:vmq4	68	0	varp:vmq4_primary:0-6
+quest_fishingcontest	27	varp:fishingcompo	5	0	
+quest_forgettabletale	88	varbit:forget_quest	140	0	varp:forget_main_var:0-7
+quest_forsakentower	153	varbit:lovaquest	11	0	varp:lovaquest_main:0-3
+quest_fremennikexiles	157	varbit:vikingexile	130	0	varp:quest_vikingexile:0-8
+quest_fremennikisles	127	varbit:fris_quest	340	0	varp:fris_r1:0-9
+quest_fremenniktrials	64	varp:viking	10	0	
+quest_gardenofdeath	182	varbit:tgod	56	0	varp:tgod_primary:0-8
+quest_gardenoftranquillity	90	varbit:garden_quest	60	0	varp:garden_varp_1:0-5
+quest_gertrudescat	50	varp:fluffs	6	0	
+quest_gettingahead	161	varbit:ga	34	0	varp:ga_main:0-5
+quest_ghostsahoy	73	varbit:ahoy_questvar	8	0	varp:ahoy_varbits_1:28-31
+quest_giantdwarf	84	varbit:giantdwarf_quest	50	0	varp:giantdwarf_main:0-6
+quest_goblindiplomacy	15	varbit:gobdip_main	6	0	varp:goblinquest:0-5
+quest_golem	78	varbit:golem_a	10	0	varp:golem_quest:0-4
+quest_grandtree	41	varp:grandtree	160	0	
+quest_graveyard	224	varbit:graveyard	68	0	varp:graveyard_primary:0-7
+quest_greatbrainrobbery	130	varp:brain_quest_var	130	0	
+quest_grimtales	135	varbit:grim_quest	60	0	varp:grim_main:0-7
+quest_handinthesand	102	varbit:handsand_quest	160	0	varp:handsand:0-8
+quest_hauntedmine	68	varp:hauntedmine	11	0	
+quest_hazeelcult	34	varp:hazeelcultquest	9	0	
+quest_heartofdarkness	194	varbit:vmq3	76	0	varp:vmq3_primary:0-6
+quest_heroes	22	varp:heroquest	15	0	
+quest_holygrail	31	varp:grail	10	0	
+quest_horrorfromthedeep	65	varbit:horrorquest	10	0	varp:deephorror:0-10
+quest_icthlarinslittlehelper	80	varbit:ics_little_var	26	0	varp:main_ics_var:0-4
+quest_idesofmilk	212	varbit:cowquest	22	0	varp:cowquest_main:0-6
+quest_impcatcher	9	varp:imp	2	0	
+quest_impendingchaos	203	varbit:ic	28	0	varp:ic_primary:0-6
+quest_inaidofthemyreque	107	varbit:myreque_2_quest	430	0	varp:myreque2_multivar:0-8
+quest_insearchofthemyreque	70	varp:routequest	105	0	
+quest_junglepotion	40	varp:junglepotion	12	0	
+quest_kingdomdivided	164	varbit:akd	150	0	varp:akd_primary:0-8
+quest_kingsransom	136	varbit:kr_quest	90	0	varp:kr_varp1:0-7
+quest_knightssword	14	varp:squire	7	0	
+quest_landofthegoblins	166	varbit:lotg	56	0	varp:lotg_base:0-8
+quest_learningtheropes	205	varp:tutorial	671	0	
+quest_legends	51	varp:legendsquest	75	0	
+quest_lostcity	19	varp:zanaris	6	0	
+quest_losttribe	83	varbit:lost_tribe_quest	11	0	varp:lost_tribe:0-10
+quest_lunardiplomacy	115	varbit:lunar_quest_main	190	0	varp:lunar_quest:0-19
+quest_makingfriendswithmyarm	151	varbit:my2arm_status	200	0	varp:my2arm_perm_1:0-7
+quest_makinghistory	97	varbit:makinghistory_prog	4	0	varp:makinghistory:0-2
+quest_meatandgreet	196	varbit:mag	26	0	varp:mag_primary:0-6
+quest_merlinscrystal	21	varp:arthur	7	0	
+quest_misthalinmystery	141	varbit:mistmyst_progress	135	0	varp:mistmyst_main:0-7
+quest_monkeymadness1	67	varp:mm_main	9	0	
+quest_monkeymadness2	139	varbit:mm2_progress	195	0	varp:mm2_quest:0-8
+quest_monksfriend	28	varp:drunkmonkquest	80	0	
+quest_mountaindaughter	75	varbit:mdaughter_quest_var	70	0	varp:mdaughter_var:0-7
+quest_mourningsendpart1	87	varp:mourning_quest	9	0	
+quest_mourningsendpart2	93	varbit:mourning_quest_main	60	0	varp:mourning_quest_part2:0-7
+quest_mudfootsbigadventure	218	varbit:mba	32	0	varp:mba_primary:0-8
+quest_murdermystery	48	varp:murderquest	2	0	
+quest_myarmsbigadventure	120	varbit:myarm	320	0	varp:myarm_quest:0-9
+quest_naturespirit	57	varp:druidspirit	110	0	
+quest_newleaf	222	varbit:anl	60	0	varp:anl_primary:0-6
+quest_nightatthetheatre	163	varbit:tobquest	86	0	varp:tobquest_main:8-14
+quest_observatory	44	varp:itgronigen	7	0	
+quest_olafs	132	varbit:olaf_quest_var	80	0	varp:olaf_var:0-10
+quest_onesmallfavour	74	varp:onesmallfavour	285	0	
+quest_pandemonium	206	varbit:sailing_intro	50	0	varp:sailing_intro_primary:0-5
+quest_pathofglouphrie	186	varbit:pog	50	0	varp:pog_primary:0-8
+quest_perilousmoons	192	varbit:pmoon_quest	36	0	varp:pmoon_main:0-5
+quest_piratestreasure	16	varp:hunt	4	0	
+quest_plaguecity	36	varp:elenaquest	29	0	
+quest_porcineofinterest	160	varbit:porcine	40	0	varp:porcine_main:0-5
+quest_priestinperil	56	varp:priestperil	60	0	
+quest_princealirescue	10	varp:princequest	110	0	
+quest_pryingtimes	207	varbit:quest_pry	35	0	varp:pry_main:0-6
+quest_queenofthieves	144	varbit:piscquest	13	0	varp:piscquest_main:0-5
+quest_ragandboneman1	109	varp:rag_quest	4	0	
+quest_ragandboneman2	110	varbit:rag_quest_2	2	0	varp:rag_quest_2_primary:0-5
+quest_ragandboneman3	223	varbit:rag_quest_3	30	0	varp:rag_quest_3_primary:0-8
+quest_ratcatchers	99	varbit:ratcatch_var	127	0	varp:main_ratcatch_var:0-7
+quest_recipefordisaster	106	varbit:hundred_main_quest_var	5	0	varp:100intro:0-6
+quest_recruitmentdrive	86	varbit:rd_main	2	0	varp:recruitmentdrive:0-2
+quest_redreef	210	varbit:trr	42	0	varp:trr_primary:0-5
+quest_regicide	61	varp:regicide_quest	15	0	
+quest_restlessghost	3	varp:prieststart	5	0	
+quest_ribbitingtale	193	varbit:frog_quest	32	0	varp:frog_quest_primary:0-6
+quest_romeoandjuliet	4	varp:rjquest	100	0	
+quest_rovingelves	72	varp:roving_elves_quest	6	0	
+quest_royaltrouble	112	varbit:royal_quest	30	0	varp:royal_questvarbits:0-9
+quest_ruffsituation	215	varbit:dogquest	120	1	varp:dogquest_main:0-6
+quest_rumdeal	95	varp:deal_quest	19	0	
+quest_runemysteries	53	varp:runemysteries	6	0	
+quest_scorpioncatcher	24	varp:scorpcatcher	6	0	
+quest_scrambled	201	varbit:scrambled	30	0	varp:scrambled_primary:0-6
+quest_seaslug	37	varp:seaslugquest	12	0	
+quest_secretsofthenorth	183	varbit:sotn	90	0	varp:sotn_primary:0-8
+quest_shadesofmortton	63	varp:morttonquest	85	0	
+quest_shadowofthestorm	96	varbit:agrith_quest	125	0	varp:agrith_quest_varp:0-6
+quest_shadowsofcustodia	200	varbit:soc	24	0	varp:soc_main:0-5
+quest_sheepherder	35	varp:sheepherderquest	3	0	
+quest_sheepshearer	5	varp:sheep	21	0	
+quest_shellofafriend	220	varbit:snailquest	24	0	varp:snailquest_primary:0-6
+quest_shieldofarrav	6	varbit:shieldofarrav	2	0	varp:scorpcatcher_secondary:6-7
+quest_shilovillage	42	varp:zombiequeen	15	0	
+quest_sinsofthefather	158	varbit:myq5	138	0	varp:myq5_main:0-8
+quest_sleepinggiants	170	varbit:sleeping_giants	30	0	varp:giants_foundry_main:0-5
+quest_slugmenace	118	varbit:slug2_main	14	0	varp:quest_slug2:0-7
+quest_songoftheelves	156	varbit:sote	200	0	varp:sote_primary:0-8
+quest_soulsbane	108	varbit:soulbane_prog	13	0	varp:soulbane:0-4
+quest_spiritsoftheelid	100	varbit:elidquest	60	0	varp:elid_main:0-6
+quest_swansong	111	varbit:swansong	200	0	varp:swansong_quest:0-8
+quest_taibwowannaitrio	60	varp:tbwt_main	6	2	
+quest_tailoftwocats	91	varbit:twocats_quest	70	0	varp:twocats_varbit:0-6
+quest_taleoftherighteous	149	varbit:shayzienquest	17	0	varp:shayzienquest_main:0-5
+quest_tasteofhope	150	varbit:myq4	165	0	varp:myq4_main:0-8
+quest_tearsofguthix	81	varbit:tog_juna_bowl	2	0	varp:tog_minigame:0-1
+quest_templeofikov	30	varp:ikov	80	0	
+quest_templeoftheeye	168	varbit:tote	130	0	varp:tote_primary:0-8
+quest_throneofmiscellania	66	varp:misc_quest	100	0	
+quest_touristtrap	45	varp:desertrescue	30	0	
+quest_toweroflife	129	varbit:tol_prog	18	0	varp:tol_main:0-4
+quest_treegnomevillage	32	varp:treequest	9	0	
+quest_tribaltotem	26	varp:totemquest	5	0	
+quest_trollromance	69	varp:troll_love	45	0	
+quest_trollstronghold	59	varp:troll_quest	50	0	
+quest_troubledtortugans	209	varbit:tt	44	0	varp:tt_primary:0-5
+quest_twilightspromise	190	varbit:vmq2	50	0	varp:vmq2_primary:0-6
+quest_undergroundpass	43	varp:upass	11	0	
+quest_vampyreslayer	8	varp:vampire	3	0	
+quest_wanted	92	varbit:wanted_main	11	0	varp:quest_wanted:0-10
+quest_watchtower	46	varp:itwatchtower	13	0	
+quest_waterfall	38	varp:waterfall_quest	10	0	
+quest_whatliesbelow	131	varbit:surok_quest	150	0	varp:surok_main:0-7
+quest_whileguthixsleeps	189	varbit:wgs	900	0	varp:wgs_primary:0-9
+quest_witchshouse	20	varp:ballquest	7	0	
+quest_witchspotion	13	varp:hetty	3	0	
+quest_writingsonthewall	219	varbit:wotw	48	0	varp:wotw_primary:0-8
+quest_xmarksthespot	154	varbit:cluequest	8	0	varp:cluequest_main:0-5
+quest_zogreflesheaters	82	varbit:zogre	14	0	varp:zombie_ogre:0-4
+subquest_rfd_amikvarze	178	varbit:chickenquest	20	0	varp:100_ogre:19-25
+subquest_rfd_dwarf	172	varbit:hundred_dwarf_quest	60	0	varp:hundred_dwarf:0-10
+subquest_rfd_evildave	176	varbit:hundred_dave_main	5	0	varp:hundred_dave:0-2
+subquest_rfd_finale	180	varbit:hundred_main_quest_var	5	3	varp:100intro:0-6
+subquest_rfd_goblins	173	varbit:100goblin	40	0	varp:100council:9-14
+subquest_rfd_intro	171	varbit:hundred_main_quest_var	2	0	varp:100intro:0-6
+subquest_rfd_lumbridgeguide	175	varbit:100guide_prog	5	0	varp:100_pirate_quest:12-15
+subquest_rfd_monkey	179	varbit:hundred_ilm_quest	50	0	varp:hundred_ilm_var_1:0-6
+subquest_rfd_ogre	177	varbit:100_ogre_prog	170	0	varp:100_ogre:3-10
+subquest_rfd_pirate	174	varbit:100_pirate_quest_var	110	0	varp:100_pirate_quest:0-11

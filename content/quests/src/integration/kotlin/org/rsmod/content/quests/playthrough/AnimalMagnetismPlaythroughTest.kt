@@ -21,8 +21,9 @@ import org.rsmod.map.CoordGrid
  * (`anma_assistant_multi`, `anma_witch_multi`, `anma_ghost_farmer_multi`); the quest binds their
  * children.
  *
- * Not driven: the ecto-tokens (Ectofuntus; given), the undead tree chop (a 1 in 3 roll on the
- * `nasty_tree` multinpc; the twigs are given), facing north in the mine (not tracked).
+ * Not driven: the ecto-tokens (Ectofuntus; given), the blessed-axe chop (a 1 in 3 roll on the
+ * `nasty_tree` multinpc; the twigs are given), facing north in the mine (not tracked). The mithril
+ * axe's bounce (150 -> 160) is driven.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -94,10 +95,11 @@ class AnimalMagnetismPlaythroughTest {
         talk(AVA, at = AVA_SPAWN, options = listOf("Yes."))
         expectState(AnimalMagnetism.STARTED)
         // Undead chickens 2-3: Alice and Malcolm (ghostspeak amulet on), four times between them.
+        // Alice's first talk only sends you to Malcolm (OSRS: Malcolm is 10 -> 20).
         give("amulet_of_ghostspeak")
         wear("amulet_of_ghostspeak")
         talk(ALICE, at = ALICE_SPAWN, options = listOf(QUEST))
-        expectState(AnimalMagnetism.LOVE)
+        expectState(AnimalMagnetism.STARTED)
         talk(MALCOLM, at = MALCOLM_SPAWN)
         expectState(AnimalMagnetism.LOVE_ANSWER)
         talk(ALICE, options = listOf(QUEST))
@@ -111,9 +113,9 @@ class AnimalMagnetismPlaythroughTest {
         talk(ALICE, options = listOf(QUEST))
         expectState(AnimalMagnetism.CRONE_ASKED)
         // Undead chickens 4-5: the old crone, east of the Slayer Tower. The first talk takes
-        // Alice's hair; the second ("Speaking to the old crone again") makes the amulet.
+        // Alice's hair (70 -> 73); the second ("Speaking to the old crone again") makes the amulet.
         talk("ahoy_crone", at = CRONE_SPAWN)
-        expectState(AnimalMagnetism.CRONE_ASKED)
+        expectState(AnimalMagnetism.CRONE_TALKED)
         expectNotCarrying("amulet_of_humanspeak")
         talk("ahoy_crone")
         expectState(AnimalMagnetism.AMULET_MADE)
@@ -122,7 +124,10 @@ class AnimalMagnetismPlaythroughTest {
         talk(MALCOLM, options = listOf("Okay, you need it more than I do, I suppose."))
         expectState(AnimalMagnetism.AMULET_GIVEN)
         expectNotCarrying("amulet_of_humanspeak")
-        // Undead chickens 7-8: two undead chickens for 20 ecto-tokens.
+        // Undead chickens 7: Malcolm again, then his chicken chase (80 -> 90 -> 100).
+        talk(MALCOLM)
+        expectState(AnimalMagnetism.CHICKENS)
+        // Undead chickens 8: two undead chickens for 20 ecto-tokens.
         give("ectotoken", 20)
         talk(
             MALCOLM,
@@ -135,10 +140,11 @@ class AnimalMagnetismPlaythroughTest {
         expectState(AnimalMagnetism.BOTH_CHICKENS)
         expectNotCarrying("anma_chicken_sack_full")
         // Magnet 2-3: the Witch takes five iron bars for her selected iron.
-        // The first Witch chat ("Helpful Witch") asks for the bars; the next one trades them.
+        // The first Witch chat ("Helpful Witch", 120 -> 130) asks for the bars; the next one
+        // trades them.
         give("iron_bar", 5)
         talk(WITCH, at = WITCH_SPAWN)
-        expectState(AnimalMagnetism.BOTH_CHICKENS)
+        expectState(AnimalMagnetism.MET_WITCH)
         expectCarrying("iron_bar", 5)
         talk(WITCH)
         expectState(AnimalMagnetism.IRON_GIVEN)
@@ -154,11 +160,20 @@ class AnimalMagnetismPlaythroughTest {
 
     /** Undead twigs 1-10: the blessed axe, the twigs, the notes and the container. */
     private fun PlaythroughBuilder.toComplete() {
-        // Undead twigs 3-4: a mithril axe and a holy symbol on Turael (his Talk-to is the Slayer
-        // module's): the blessed axe.
+        // Undead twigs 1-2: the mithril axe bounces off an undead tree (150 -> 160); Ava
+        // points to Turael.
         give("mithril_axe")
         give("blessedstar")
+        npcOp("nasty_tree", "Chop", at = UNDEAD_TREE, expectDialogue = false)
+        expectState(AnimalMagnetism.TREE_TRIED)
+        talk(AVA)
+        expectState(AnimalMagnetism.TREE_TRIED)
+        // Undead twigs 3-4: a mithril axe and a holy symbol on Turael (his Talk-to is the Slayer
+        // module's): he explains (160 -> 170), then the blessed axe (170 -> 180).
         useOnNpc("mithril_axe", TURAEL, at = TURAEL_SPAWN)
+        expectState(AnimalMagnetism.ASKED_TURAEL)
+        expectCarrying("mithril_axe")
+        useOnNpc("mithril_axe", TURAEL, options = listOf("I'd love one, thanks."))
         expectState(AnimalMagnetism.BLESSED_AXE)
         expectCarrying("anma_axe")
         expectNotCarrying("mithril_axe")
@@ -167,16 +182,21 @@ class AnimalMagnetismPlaythroughTest {
         // TODO: the chop succeeds 1 time in 3 (random.of(1, 3)) and the runner has no npc-op
         //  retry; the twigs are given.
         give("anma_wood")
-        // Undead twigs 6-7: the twigs to Ava; her garbled research notes.
+        // Undead twigs 6-7: the twigs to Ava (180 -> 190); asked again, her garbled research
+        // notes (190 -> 200).
         talk(AVA)
         expectState(AnimalMagnetism.TWIGS_GIVEN)
         expectNotCarrying("anma_wood")
+        expectNotCarrying("anma_garb_notes")
+        talk(AVA)
+        expectState(AnimalMagnetism.NOTES_HANDED)
         expectCarrying("anma_garb_notes")
-        // Translate: every orb off except the 2nd, 5th and 9th.
+        // Translate: every orb off except the 2nd, 5th and 9th (200 -> 210).
         heldOp("anma_garb_notes", "Translate")
         for (orb in ORBS_OFF) ifButton("anma_rgb:anma_buton_${orb}_on")
         expectNotCarrying("anma_garb_notes")
         expectCarrying("anma_trans_notes")
+        expectState(AnimalMagnetism.TRANSLATED)
         // Undead twigs 8: the notes to Ava; her pattern.
         talk(AVA)
         expectState(AnimalMagnetism.NOTES_GIVEN)
@@ -188,6 +208,7 @@ class AnimalMagnetismPlaythroughTest {
         useOnHeld("anma_pattern", "hard_leather")
         expectCarrying("anma_container")
         expectNotCarrying("anma_pattern")
+        expectState(AnimalMagnetism.CONTAINER_MADE)
         // Undead twigs 10: the container to Ava (30 Ranged: the attractor).
         talk(AVA)
         expectComplete()
@@ -224,6 +245,9 @@ class AnimalMagnetismPlaythroughTest {
         val MALCOLM_SPAWN = coords("0_56_55_45_8")
         val CRONE_SPAWN = coords("0_54_55_7_38")
         val TURAEL_SPAWN = coords("0_45_55_51_16")
+
+        /** An undead tree (nasty_tree spawn) in front of Draynor Manor. */
+        val UNDEAD_TREE = coords("0_48_52_36_15")
 
         /** The centre of Rimmington mine (Wiki quick guide map 2979,3240). */
         val RIMMINGTON_MINE = CoordGrid(2979, 3240, 0)

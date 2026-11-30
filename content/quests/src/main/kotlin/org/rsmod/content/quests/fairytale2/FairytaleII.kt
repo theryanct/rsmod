@@ -134,7 +134,7 @@ constructor(
             register(npcTypes, Ft2Npcs.advisor, FAIRYTALE_II, wants = { state >= MET_NUFF }) { talkAdvisor(it) }
             forwardBase(npcTypes, Ft2Npcs.queen_multi2, Ft2Npcs.queen2)
             forwardBase(npcTypes, Ft2Npcs.queen_multi3, Ft2Npcs.queen2)
-            register(npcTypes, Ft2Npcs.queen2, FAIRYTALE_II, wants = { state == LAMP_OWED }) {
+            register(npcTypes, Ft2Npcs.queen2, FAIRYTALE_II, wants = { state >= COMPLETE && player.vars[Ft2VarBits.reward_given] == 0 }) {
                 talkQueen(it)
             }
             forwardBase(npcTypes, Ft2Npcs.fairy_multi, Ft2Npcs.fairy)
@@ -404,7 +404,7 @@ constructor(
     /* The hideout */
 
     /** The hideout's Fairy Nuff (her grotto spawn is a multinpc that hides from 20). */
-    private fun ProtectedAccess.wantsNuff(): Boolean = state in PERMISSION until LAMP_OWED
+    private fun ProtectedAccess.wantsNuff(): Boolean = state in PERMISSION until COMPLETE
 
     private suspend fun ProtectedAccess.talkNuff(npc: Npc) {
         when {
@@ -634,7 +634,7 @@ constructor(
             mes("The potion has no effect on the sleeping queen.")
             return
         }
-        if (state in SECATEURS_GIVEN until LAMP_OWED) cureScene(dose)
+        if (state in SECATEURS_GIVEN until COMPLETE) cureScene(dose)
     }
 
     private fun ProtectedAccess.drinkDose(dose: ObjType) {
@@ -676,9 +676,12 @@ constructor(
                     ),
             )
         val commit: ProtectedAccess.() -> Unit = {
-            if ((lamp || noRoom) && state in SECATEURS_GIVEN until LAMP_OWED && carries(dose)) {
+            if ((lamp || noRoom) && state in SECATEURS_GIVEN until COMPLETE && carries(dose)) {
                 drinkDose(dose)
-                if (lamp) finish() else setState(LAMP_OWED)
+                // QH sync / cache endstate 90: curing completes the quest; the lamp follows
+                // (fairy2_rewardgiven), now or when there's room.
+                cured()
+                if (lamp) giveLamp()
             }
         }
         commitOnClose(commit) {
@@ -687,18 +690,19 @@ constructor(
     }
 
     private fun ProtectedAccess.giveLamp() {
+        if (player.vars[Ft2VarBits.reward_given] != 0) return
         if (inv.freeSpace() == 0) {
             // authored: still no room for the lamp
             mes("You don't have enough inventory space for the lamp.")
             return
         }
-        finish()
-    }
-
-    private fun ProtectedAccess.finish() {
-        if (state >= COMPLETE) return
         invAdd(inv, Ft2Objs.lamp)
         setBit(Ft2VarBits.reward_given)
+    }
+
+    /** The Queen cured: the quest completes (cache endstate 90) with its XP; the lamp is separate. */
+    private fun ProtectedAccess.cured() {
+        if (state >= COMPLETE) return
         statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
         statAdvance(stats.thieving, THIEVING_XP * xpMods.get(player, stats.thieving))
         completeQuest(FAIRYTALE_II)
@@ -715,8 +719,9 @@ constructor(
         // the gorak claw and the essence, 75-80 the Queen.
         const val SECATEURS_GIVEN = 65
         const val INGREDIENTS = 70
-        const val LAMP_OWED = 90
-        const val COMPLETE = 100
+
+        // Cache endstate (dbtable quest col 19) 90: the Queen cured; the lamp is fairy2_rewardgiven.
+        const val COMPLETE = 90
 
 
         /** ft2_flags bits. */
