@@ -2131,7 +2131,14 @@ class PlaythroughRunner(
                     log("step $stepIndex WARN", "no ${step.obj} within ${step.radius} of ${step.near}; placing one")
                     deps.objRepo.add(type, step.near, PICKUP_DURATION)
                 }
-        approach(obj.coords, 1, 1)
+        val from = step.from
+        if (from != null && !strict) {
+            scope.allocZoneCollision(from)
+            with(scope) { player.teleport(from) }
+            scope.advance()
+        } else {
+            approach(obj.coords, 1, 1)
+        }
         val before = player.inv.count(type)
         beginAction()
         with(scope) { player.opObj3(obj) }

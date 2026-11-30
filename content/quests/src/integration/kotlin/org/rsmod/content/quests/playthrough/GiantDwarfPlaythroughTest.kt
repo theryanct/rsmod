@@ -103,7 +103,7 @@ class GiantDwarfPlaythroughTest {
                 talk("dwarf_city_excentric_dwarf", at = DROMUND)
                 setLevel("thieving", 14)
                 pinRandom(1)
-                pickUp("dwarf_perfect_left_boot", near = LEFT_BOOT, radius = 2)
+                pickUp("dwarf_perfect_left_boot", near = LEFT_BOOT, radius = 2, from = LEFT_BOOT.translate(0, 1))
                 expectCarrying("dwarf_perfect_left_boot")
                 setLevel("magic", 33)
                 give("airrune")

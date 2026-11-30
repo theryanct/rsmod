@@ -152,7 +152,8 @@ sealed class PlaythroughStep {
      * Takes (op3) the ground [obj] nearest [near] within [radius]; if none is in the test world
      * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
      */
-    class PickUp(val obj: String, val near: CoordGrid, val radius: Int) : PlaythroughStep() {
+    /** [from]: the tile to take it from (an obj on a table: one orthogonal side without a wall). */
+    class PickUp(val obj: String, val near: CoordGrid, val radius: Int, val from: CoordGrid? = null) : PlaythroughStep() {
         override val desc: String
             get() = "take $obj near $near"
     }
@@ -681,8 +682,8 @@ class PlaythroughBuilder {
             )
     }
 
-    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10) {
-        steps += PlaythroughStep.PickUp(obj, near, radius)
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null) {
+        steps += PlaythroughStep.PickUp(obj, near, radius, from)
     }
 
     fun locOp(
