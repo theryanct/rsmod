@@ -163,7 +163,7 @@ class GiantDwarfPlaythroughTest {
                     expectNotCarrying("copper_ore")
                 }
                 repeat(2) {
-                    pinRandom(0, 2, 0, 2)
+                    pinRandom(0, 2)
                     talk(DIRECTOR, at = PEWTER, options = listOf("Do you have any more tasks for me?", "I'll take it."))
                     give("bronze_bar", 2)
                     talk(DIRECTOR, at = PEWTER, options = listOf("Thank you for your time."))

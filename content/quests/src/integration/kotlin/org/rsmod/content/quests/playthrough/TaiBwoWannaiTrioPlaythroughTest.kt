@@ -75,6 +75,9 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 give("4dose1agility")
                 useOnNpc("4dose1agility", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
                 useOnNpc("tbwt_iron_spear_kp", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
+                // Join his next hunt with both: he slays the Shaikahan (Tamayu home: state 3).
+                talk("tbwt_tamayu_multinpc_jungle", options = listOf("When will you succeed?", "Yes"))
+                expectState(3)
                 // He skins a monkey corpse for the sandwich.
                 give("tbwt_monkey_corpse")
                 useOnNpc("tbwt_monkey_corpse", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
