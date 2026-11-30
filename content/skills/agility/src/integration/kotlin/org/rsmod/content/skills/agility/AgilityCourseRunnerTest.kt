@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.agility
 
+import jakarta.inject.Inject
 import kotlin.math.abs
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Disabled
@@ -8,19 +9,18 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.hit.plugin.PlayerHitScript
-import org.rsmod.api.player.stat.hitpoints
-import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.obj.ObjRegistry
-import org.rsmod.game.inv.InvObj
-import jakarta.inject.Inject
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.agility.pyramid.PyramidBlockClock
 import org.rsmod.content.skills.agility.pyramid.PyramidHazardTick
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
@@ -28,6 +28,7 @@ import org.rsmod.game.loc.LocZoneKey
 import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.reach.ReachStrategy
 
@@ -68,8 +69,15 @@ class AgilityCourseRunnerTest {
             player.setFeature(Feature.MarksOfGracePerLap, true)
             for (slot in 0 until player.inv.size) player.inv[slot] = InvObj(filler)
             CourseRun(this, map, mapLocs, "draynor", types, marksPerLap = false).lap()
-            val dropped = deps.objs.findAll(player.coords).filter { it.type == AgilityObjs.mark_of_grace.id }.sumOf { it.count }
-            check(dropped == player.minigamePoints(1)) { "AGILITY draynor full inventory: $dropped marks at ${player.coords}" }
+            // lap() ends by walking the roof to the course mark tile: look where the lap finished
+            // (the crate jump-down, 3103,3261,0, or its roof side), not under the player.
+            val zones =
+                listOf(0, 3).flatMap { level ->
+                    (-8..8 step 8).flatMap { dx -> (-8..8 step 8).map { dz -> ZoneKey.from(CoordGrid(3103 + dx, 3261 + dz, level)) } }
+                }.toSet()
+            val dropped =
+                zones.flatMap { deps.objs.findAll(it).toList() }.filter { it.type == AgilityObjs.mark_of_grace.id }.sumOf { it.count }
+            check(dropped == player.minigamePoints(1)) { "AGILITY draynor full inventory: $dropped marks by the finish" }
         }
     }
 
