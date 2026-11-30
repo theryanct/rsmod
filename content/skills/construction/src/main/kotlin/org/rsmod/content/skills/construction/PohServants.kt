@@ -462,7 +462,7 @@ internal object PohServantNpcs : NpcReferences() {
     val chief = find("poh_chief_servant")
 }
 
-internal object PohServantLocs : LocReferences() {
+object PohServantLocs : LocReferences() {
     val bellpulls = listOf(find("poh_bellpull_1"), find("poh_bellpull_2"), find("poh_bellpull_3"))
     val moneybag = find("poh_servant_moneybag")
 }

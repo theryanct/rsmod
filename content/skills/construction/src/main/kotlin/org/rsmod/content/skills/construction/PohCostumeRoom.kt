@@ -95,7 +95,7 @@ constructor(private val objTypes: ObjTypeList, private val invTypes: InvTypeList
     }
 }
 
-internal object PohCostumeData {
+object PohCostumeData {
     /** (furniture, min tier, obj sym) rows from poh_costume.tsv. */
     private val rows: List<Triple<String, Int, String>> by lazy {
         val stream = PohCostumeData::class.java.getResourceAsStream("poh_costume.tsv") ?: error("poh_costume.tsv")
@@ -117,7 +117,7 @@ internal object PohCostumeObjs : ObjReferences() {
 }
 
 /** Built costume room furniture by kind, per tier: the closed loc and (if any) the open one. */
-internal object PohCostumeLocs : LocReferences() {
+object PohCostumeLocs : LocReferences() {
     private fun tiers(kind: String, materials: List<String>, open: Boolean): List<List<LocType>> =
         materials.map { m ->
             listOfNotNull(find("poh_cos_room_${kind}_$m"), if (open) find("poh_cos_room_${kind}_open_$m") else null)
