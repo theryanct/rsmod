@@ -171,8 +171,9 @@ internal constructor(
 
     suspend fun teleport(real: CoordGrid) {
         access.telejump(at(real))
-        // Camera coords are relative to the build area, which only moves after the rebuild.
-        access.delay(1)
+        // Camera coords are relative to the build area, which only moves after the rebuild: wait
+        // for the client's MapBuildComplete (up to 10 ticks), not just one tick (QUEST BLOCK 3).
+        access.loadDelay()
     }
 
     suspend fun delay(ticks: Int) = access.delay(ticks)
