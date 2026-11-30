@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 35 Runecraft
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Rat Burgiss</col> at the crossing south of <col=800000>Varrock</col>.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<col=000080>Kill 5 <col=800000>Outlaw</col>s just west of the <col=800000>Grand Exchange</col> (from Grand Exchange, use the <col=800000>tunnel</col> and walk south) and collect 5 <col=800000>rat's paper</col>.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
 line	
 line	<col=000080>Fill the folder with 5 papers.</col>
-step	4	-	Quick guide step 4
+step	4	25	Quick guide step 4
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Fill the folder with 5 papers.</str>
 line	
 line	<col=000080>Return the folder to <col=800000>Rat Burgiss</col>.</col>
-step	5	-	Quick guide step 5
+step	5	25	Quick guide step 5
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Return the folder to Rat Burgiss.</str>
 line	
 line	<col=000080>Talk to <col=800000>Surok Magis</col> in the Varrock library (the northern-most room in Varrock Palace).</col>
-step	6	-	Quick guide step 6
+step	6	30	Quick guide step 6
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Talk to Surok Magis in the Varrock library (the northern-most room in Varrock Palace).</str>
 line	
 line	<col=000080>Read <col=800000>Sin'keth's diary</col>.</col>
-step	7	-	Quick guide step 7
+step	7	50	Quick guide step 7
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Read Sin'keth's diary.</str>
 line	
 line	<col=000080>Enter the <col=800000>Chaos Altar</col> and use the wand on the altar with 15 chaos runes in your inventory.</col>
-step	8	-	Quick guide step 8
+step	8	55	Quick guide step 8
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Enter the Chaos Altar and use the wand on the altar with 15 chaos runes in your inventory.</str>
 line	
 line	<col=000080>Return to Surok Magis with the infused wand and an empty bowl.</col>
-step	9	-	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Return to Surok Magis with the infused wand and an empty bowl.</str>
 line	
 line	<col=000080>Talk to Rat Burgiss.</col>
-step	10	-	Quick guide step 10
+step	10	80	Quick guide step 10
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Talk to Rat Burgiss.</str>
 line	
 line	<col=000080>Talk to <col=800000>Zaff</col>.</col>
-step	11	-	Quick guide step 11
+step	11	110	Quick guide step 11
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to Zaff.</str>
 line	
 line	<col=000080>Talk to Surok Magis.</col>
-step	12	-	Quick guide step 12
+step	12	115	Quick guide step 12
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Talk to Surok Magis.</str>
 line	
 line	<col=000080>Bring <col=800000>King Roald</col> to low health (2 hitpoints or less) then operate the <col=800000>Beacon ring</col>. Your chatbox will show "Now would be a good time to summon Zaff!" when the ring is ready to be operated. (Instanced)</col>
-step	13	-	Quick guide step 13
+step	13	140	Quick guide step 13
 line	<str>Talk to Rat Burgiss at the crossing south of Varrock.</str>
 line	
 line	<str>Kill 5 Outlaws just west of the Grand Exchange (from Grand Exchange, use the tunnel and walk south) and collect 5 rat's paper.</str>
