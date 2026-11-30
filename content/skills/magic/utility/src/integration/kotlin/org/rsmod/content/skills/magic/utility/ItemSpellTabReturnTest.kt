@@ -27,6 +27,7 @@ import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.ui.Component
@@ -41,18 +42,21 @@ import org.rsmod.map.CoordGrid
 class ItemSpellTabReturnTest {
     class Deps @Inject constructor()
 
+    /** Resolved on the test state (the scope has no cache type lists or event bus of its own). */
+    private class Cast(val bus: EventBus, val spell: Component, val inv: Component)
+
     @Test
-    fun GameTestState.`high alchemy switches back to the spellbook`() = runSpellTest {
+    fun GameTestState.`high alchemy switches back to the spellbook`() = runSpellTest { cast ->
         prepare(withRunes = true)
-        val switches = castHighAlch()
+        val switches = castHighAlch(cast)
         assertTrue(switches.isNotEmpty()) { "no toplevel_sidebutton_switch after High Alchemy" }
         assertEquals(listOf<Any>(Constants.toplevel_magic), switches.last().values)
     }
 
     @Test
-    fun GameTestState.`a failed cast leaves the side panel alone`() = runSpellTest {
+    fun GameTestState.`a failed cast leaves the side panel alone`() = runSpellTest { cast ->
         prepare(withRunes = false)
-        assertTrue(castHighAlch().isEmpty()) { "the panel switched although the cast failed" }
+        assertTrue(castHighAlch(cast).isEmpty()) { "the panel switched although the cast failed" }
     }
 
     private fun GameTestScope.prepare(withRunes: Boolean) {
@@ -70,13 +74,9 @@ class ItemSpellTabReturnTest {
     }
 
     /** Casts High Alchemy on inventory slot 0 the way the client does; returns the tab switches. */
-    private fun GameTestScope.castHighAlch(): List<RunClientScript> {
-        val spell = cacheTypes.components.values.first { it.internalName == "magic_spellbook:high_alchemy" }
-        val inv = cacheTypes.components.values.first { it.internalName == "inventory:items" }
+    private fun GameTestScope.castHighAlch(cast: Cast): List<RunClientScript> {
         client.clearOutgoing()
-        eventBus.publish(
-            IfOverlayButtonT(player, -1, null, 0, target(), Component(spell.packed), Component(inv.packed))
-        )
+        cast.bus.publish(IfOverlayButtonT(player, -1, null, 0, target(), cast.spell, cast.inv))
         // advance() clears the capture at the start of each tick: read before and after.
         val sent = client.filterIsInstance<RunClientScript>().toMutableList()
         advance()
@@ -88,7 +88,10 @@ class ItemSpellTabReturnTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    private fun GameTestState.runSpellTest(body: GameTestScope.() -> Unit) =
+    private fun GameTestState.runSpellTest(body: GameTestScope.(Cast) -> Unit) {
+        val spell = cacheTypes.components.values.first { it.internalName == "magic_spellbook:high_alchemy" }
+        val inv = cacheTypes.components.values.first { it.internalName == "inventory:items" }
+        val cast = Cast(eventBus, Component(spell.interfaceId, spell.component), Component(inv.interfaceId, inv.component))
         runInjectedGameTest(
             Deps::class,
             SpellTestModule,
@@ -100,8 +103,9 @@ class ItemSpellTabReturnTest {
             RuneSubstituteScript::class,
             UnlimitedRuneScript::class,
         ) {
-            body()
+            body(cast)
         }
+    }
 
     private object SpellTestModule : AbstractModule() {
         override fun configure() {
