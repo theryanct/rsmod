@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -56,7 +57,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   puppies to Talia. 1 QP, 1,000 Crafting xp.
  *
  * Simplified (Authored, not Wiki): the dog doesn't follow you; she waits at each next spot (the
- * cache's multinpcs) and you interact with her there. No pets-out check. The spawn spots are best
+ * cache's multinpcs) and you interact with her there. The spawn spots are best
  * guesses (Ryan-test).
  */
 class RuffSituation
@@ -68,6 +69,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
+    private val followers: Followers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RuffSituation::class.java, "a_ruff_situation") }
 
@@ -233,12 +235,14 @@ constructor(
                 advance(GOBLINS)
             }
             stage in GOBLINS until PUPPY_TWO -> {
+                // QUEST BLOCK 1: a real follower check (a pet, a cat or a quest follower out).
+                val hasFollower = followers.has(player)
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
-                                "If the player does not have a follower:" to { true },
-                                "If the player currently has a follower:" to { false },
+                                "If the player does not have a follower:" to { !hasFollower },
+                                "If the player currently has a follower:" to { hasFollower },
                             )
                     )
                 section(npc, "After the cutscene", hooks)
