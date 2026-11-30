@@ -126,7 +126,7 @@ class PandemoniumPlaythroughTest {
         val JIM = coords("0_47_46_50_35")
         val JIM_SHIPYARD = coords("0_32_42_37_33")
         /** The docks' gangplanks (docks.tsv); each ledger table is on that dock. */
-        val SARIM_DOCK = CoordGrid(3051, 3193, 0)
+        val SARIM_DOCK = coords("0_47_49_20_58")
         val PANDEMONIUM_DOCK = CoordGrid(3070, 2987, 0)
         /** Port Sarim (3046,3180) to the wreck (3031,3035): 6 x 25 tiles south arrive within 15. */
         const val LEGS_SOUTH = 6

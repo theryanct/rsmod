@@ -53,9 +53,8 @@ class UiPlaythroughTest {
      * crossing make five rooms, and the last exit completes the quest.
      */
     /**
-     * Relog during Sir Kuam's room: Sir Leye (a personal temp spawn) leaves with the session, so no
-     * stray Leye is left behind; talking to Sir Kuam brings a fresh one, and beating him opens the
-     * door as before.
+     * Relog during Sir Kuam's room: Sir Leye (a personal temp spawn) leaves with the session and
+     * comes back on login (no stray second Leye); beating him opens the door as before.
      */
     @Test
     fun GameTestState.`recruitment drive relog in kuam's room leaves no stray leye`() =
@@ -67,7 +66,8 @@ class UiPlaythroughTest {
                 locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
                 expectNpc("rd_combat_npc_room_3", near = LEYE)
                 relog()
-                expectNpc("rd_combat_npc_room_3", near = LEYE, present = false)
+                // He left with the old session and is back on login (one Leye, not two).
+                expectNpc("rd_combat_npc_room_3", near = LEYE)
                 talk("rd_observer_room_3", at = coords("0_38_77_25_38"))
                 expectNpc("rd_combat_npc_room_3", near = LEYE)
                 npcKilled("rd_combat_npc_room_3", at = LEYE, scripted = true)

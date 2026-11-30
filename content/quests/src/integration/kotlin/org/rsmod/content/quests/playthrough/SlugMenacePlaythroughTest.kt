@@ -38,7 +38,7 @@ class SlugMenacePlaythroughTest {
                 expectState(SlugMenace.MET_ONIALL)
                 // Quick guide 3: Holgart, Brother Maledict and Mayor Hobb; scan the Mayor.
                 talk("holgartland", at = HOLGART)
-                talk("slug2_maledict", at = MALEDICT)
+                talk("slug2_maledict", at = MALEDICT, options = listOf("That's enough for now."))
                 talk("slug2_hobb", at = HOBB)
                 heldOp("slug2_crystal_ball", "Scan", expectDialogue = true)
                 expectVarbit("slug2_scan_mayor", 1)

@@ -56,7 +56,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 expectState(TaiBwoWannaiTrio.TAUGHT)
                 expectCarrying("tbwt_karambwan_vessel")
                 // Quick guide 3: Tiadeche catches a karambwan with a loaded vessel.
-                talk("tbwt_tiadeche_multinpc_shore", at = TIADECHE, options = listOf("When will you be finished?"))
+                talk("tbwt_tiadeche_multinpc_shore", at = TIADECHE, options = listOf("Is there anything I can do to help?"))
                 useOnHeld("tbwt_karambwan_vessel", "tbwt_raw_karambwanji")
                 expectCarrying("tbwt_karambwan_vessel_loaded_with_karambwanji")
                 useOnNpc("tbwt_karambwan_vessel_loaded_with_karambwanji", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)

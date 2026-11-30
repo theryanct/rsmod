@@ -154,7 +154,7 @@ class DigSitePlaythroughTest {
                 useOnLoc("tinderbox", "digblastbrick", near = BRICKS, expectDialogue = true)
                 expectState(DigSite.BLOWN)
                 // The stone tablet in the opened chamber, back up the rope, and to Terry.
-                locOp("qip_digsite_zaros_stone_tablet_01", "Take", near = WEST_CHAMBER_OPEN, radius = 16)
+                locOp("qip_digsite_zaros_stone_tablet_01", "Take", near = TABLET)
                 expectCarrying("zarosstonetablet")
                 locOp("winchladder2", "Climb-up", near = WEST_CHAMBER_OPEN, radius = 16)
                 talk("archaeological_expert", at = TERRY)
@@ -184,6 +184,8 @@ class DigSitePlaythroughTest {
         val STUDENT_CUP = coords("0_52_53_42_24")
         val TERRY = coords("0_52_52_25_7")
         val WORKMAN = coords("0_52_53_37_37")
+        /** The Zaros stone tablet in the opened chamber (map). */
+        val TABLET = coords("0_52_152_45_18")
         /** Wiki map / DigSiteActivities: the west winch, the bricked chamber, the opened one. */
         val WEST_WINCH = coords("0_52_53_24_24")
         val WEST_CHAMBER_BRICKED = coords("0_52_153_41_35")

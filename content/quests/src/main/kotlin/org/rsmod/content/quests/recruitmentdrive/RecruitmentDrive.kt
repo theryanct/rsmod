@@ -12,6 +12,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -125,6 +126,8 @@ constructor(
     private val talks = HashMap<Player, Int>()
 
     override fun ScriptContext.startup() {
+        // A relog in Sir Kuam's room (Sir Leye left with the old session): he is back on login.
+        onPlayerLogin { if (inKuamFight(player)) spawnLeye(player) }
         with(QuestTalk) {
             register(npcTypes, RdNpcs.amik, RECRUITMENT_DRIVE, wants = { wantsAmik() }) { talkAmik(it) }
             // Sir Tiffy's default conversation (Wanted! registers him while it wants the player).
@@ -542,6 +545,13 @@ constructor(
         spawns.spawn(player, LEYE_KEY, RdNpcs.leye, LEYE_SPOT, LEYE_TICKS, attack = true, onKilled = ::leyeKilled)
     }
 
+    private fun inKuamFight(player: Player): Boolean =
+        player.questState(RECRUITMENT_DRIVE) == STARTED &&
+            player.vars[RdVarbits.room_complete[KUAM - 1]] == 0 &&
+            player !in bladeFinish &&
+            player.coords.level == KUAM_ROOM.level &&
+            player.coords.chebyshevDistance(KUAM_ROOM) <= KUAM_ROOM_RADIUS
+
     private fun despawnLeye(player: Player) {
         spawns.despawn(player, LEYE_KEY)
     }
@@ -907,6 +917,9 @@ constructor(
         /* Room 3 */
         private const val LEYE_TICKS = 500
         private const val LEYE_KEY = "rd_leye"
+        /** Sir Kuam's room: around the arrival tile (the next rooms are 15+ tiles off). */
+        private val KUAM_ROOM = CoordGrid(2457, 4964, 0)
+        private const val KUAM_ROOM_RADIUS = 7
         private const val ROOM_ITEM_TICKS = 1000
         private val LEYE_SPOT = CoordGrid(2460, 4963, 0)
         /** On Sir Kuam's two tables (rd_wooden_table 2458,4967 and 2460,4967, 2x1 each). */

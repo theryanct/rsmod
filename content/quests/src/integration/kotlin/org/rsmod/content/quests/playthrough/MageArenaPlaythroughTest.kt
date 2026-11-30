@@ -47,7 +47,7 @@ class MageArenaPlaythroughTest {
                 expectState(MageArena.STAFF)
                 expectCarrying("saradomin_staff")
                 locOp("magearena_waterportal2", "Step-into", near = CHAMBER, radius = 16)
-                talk("arenamage1", at = KOLODION)
+                talk("arenamage1", at = KOLODION, options = listOf("I think I've had enough for now."))
                 expectComplete()
             }
         )
