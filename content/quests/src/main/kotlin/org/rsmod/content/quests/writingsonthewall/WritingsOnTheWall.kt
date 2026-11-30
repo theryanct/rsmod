@@ -263,7 +263,14 @@ constructor(
             stage == AT_HOUSE -> section(npc, "Talking to Betty again (3)")
             stage in INSIDE until JAILED && all(HOSIDIUS_CLUES) -> {
                 var go = false
-                val hooks = SimpleQuestHooks(options = mapOf("Let's get going." to { go = true }))
+                val hooks = SimpleQuestHooks(options = mapOf(
+                        "Let's get going." to {
+                            go = true
+                            // QH 20 -> 22: the trip to Port Piscarilius (Hudson and Betty's Piscarilius
+                            // children show at 22), then the cell (24).
+                            advance(PISCARILIUS)
+                        }
+                    ))
                 section(npc, if (flag(WotwVarBits.hos_notify) == 1) HOS_AGAIN else HOS_ALL_CLUES, hooks)
                 setFlag(WotwVarBits.hos_notify, 1)
                 advance(READY) // QH 18 -> 20
@@ -331,6 +338,8 @@ constructor(
                     advance(LAIR)
                 }
             }
+            // QH 44: Hudson at the hideout finishes it (an interrupted lair scene replays here).
+            stage == REVEALED -> finishLair()
             stage in LAIR until COMPLETE -> section(npc, "Talking to Sergeant Hudson again")
             else ->
                 startDialogue(npc) {
@@ -608,8 +617,12 @@ constructor(
 
     private suspend fun ProtectedAccess.inspectLairBlood() {
         if (stage < IN_LAIR || complete) return
+        advance(REVEALED) // QH 42 -> 44 as the scene starts: Hudson's hideout child shows at 44
+        finishLair()
+    }
+
+    private suspend fun ProtectedAccess.finishLair() {
         section(null, "Inspecting the blood in the lair")
-        advance(REVEALED) // QH 42 -> 44
         statAdvance(stats.agility, REWARD_XP * xpMods.get(player, stats.agility))
         statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
         invAddOrDrop(objRepo, WotwObjs.amulet)
@@ -627,6 +640,7 @@ constructor(
         const val INSIDE = 16
         const val BASEMENT_TALK = 18
         const val READY = 20
+        const val PISCARILIUS = 22
         const val JAILED = 24
         const val ESCAPE_PLAN = 26
         const val ESCAPED = 28
