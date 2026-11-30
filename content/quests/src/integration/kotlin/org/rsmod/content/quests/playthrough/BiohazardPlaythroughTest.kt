@@ -34,7 +34,7 @@ class BiohazardPlaythroughTest {
                 NpcDeathScript::class,
                 GenericObstacles::class,
             ) {
-                val elena = coords("0_40_52_10_5") // 2570,3333
+                val elena = coords("0_40_52_32_8") // 2592,3336
                 val omart = coords("0_40_51_0_2") // 2560,3266
                 // Requirement: Plague City (Elena is home); see the KDoc for the start.
                 setVarbit("plaguecity_elena_at_home", 1)

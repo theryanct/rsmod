@@ -470,7 +470,9 @@ coords = '0_40_52_13_5'
 
 [[spawn]]
 npc = 'elena2'
-coords = '0_40_52_10_5'
+# Her house west of the northern Ardougne bank (Wiki Elena map1 2592,3336; Quest Helper's
+# Biohazard steps). It was on her parents' tile at 2570,3333, so Ryan found nobody at her house.
+coords = '0_40_52_32_8'
 
 [[spawn]]
 npc = 'mourner1'
