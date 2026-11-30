@@ -423,6 +423,24 @@ class NorthWestDiaryEasy2Test {
     }
 
     @Test
+    fun GameTestState.`kandarin a pet fish from harry's aquarium`() =
+        task(GenericShopsScript::class, org.rsmod.content.skills.fishing.scripts.PetFish::class) {
+            setLevel("fishing", 10)
+            give("fishbowl_water")
+            give("seaweed")
+            give("coins", 10)
+            useOnHeld("seaweed", "fishbowl_water")
+            expectCarrying("fishbowl_water_weed")
+            talk("harry", at = HARRY, options = listOf("Can I get a fish for this bowl?", "I'll take it!"))
+            expectCarrying("tiny_net")
+            expectNotCarrying("coins")
+            locOp("aquarium", "Fish-in", near = AQUARIUM, radius = 3)
+            idle(6)
+            expectNotCarrying("fishbowl_water_weed")
+            expectKandarinBit(8)
+        }
+
+    @Test
     fun GameTestState.`kandarin speaking to sherlock`() = task(NorthWestEasyScript::class) {
         talk("sherlock", at = SHERLOCK)
         expectKandarinBit(10)
@@ -440,6 +458,9 @@ class NorthWestDiaryEasy2Test {
         val GALAHAD = CoordGrid(2613, 3477, 0)
         val BARTENDER = CoordGrid(2692, 3496, 0)
         val SHERLOCK = CoordGrid(2733, 3413, 0)
+        val HARRY = CoordGrid(2833, 3444, 0)
+        /** aquarium (2830-2831 x 3442-3446) in Harry's Fishing Shop. */
+        val AQUARIUM = CoordGrid(2831, 3443, 0)
     }
 }
 
