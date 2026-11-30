@@ -1,16 +1,21 @@
 package org.rsmod.content.areas.city.lumbridge.npcs
 
+import jakarta.inject.Inject
 import org.rsmod.api.config.constants
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ClientScripts.toplevelSidebuttonSwitch
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.areas.city.lumbridge.configs.lumbridge_npcs
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class HatiusCosaintus : PluginScript() {
+class HatiusCosaintus @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(lumbridge_npcs.mikasi) { startDialogue(it.npc) }
         onOpNpc1(lumbridge_npcs.hatius_cosaintus) { hatius(it.npc) }
@@ -36,20 +41,67 @@ class HatiusCosaintus : PluginScript() {
             chatPlayer(neutral, "Alright...")
         }
 
-    private suspend fun ProtectedAccess.startDialogue(npc: Npc) =
-        startDialogue(npc) {
-            chatNpc(happy, "Good day.")
-            mainMenu()
+    /** Transcript:Mikasi ("Easy tasks completed", standard dialogue). */
+    private suspend fun ProtectedAccess.startDialogue(npc: Npc) {
+        val region = DiaryRegion.Lumbridge
+        if (diaries.tierComplete(player, region, DiaryTier.Easy) &&
+            !diaries.claimed(player, region, DiaryTier.Easy)) {
+            if (inv.freeSpace() < 2) {
+                mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+                return
+            }
+            startDialogue(npc) {
+                chatPlayer(happy, "I've completed all of the easy tasks in my Lumbridge & Draynor Achievement Diary!")
+                chatNpc(neutral, "Quite... You'll be wanting a reward then.")
+                chatPlayer(happy, "Yes please!")
+            }
+            invAdd(inv, MikasiObjs.explorers_ring_1)
+            invAdd(inv, MikasiObjs.easy_lamp)
+            diaries.setClaimed(player, region, DiaryTier.Easy)
+            startDialogue(npc) {
+                chatNpc(
+                    happy,
+                    "This ring is a symbol of your exploration of Lumbridge and Draynor. It can " +
+                        "recharge half of your run energy twice per day and cast low level alchemy " +
+                        "without runes 30 times per day.",
+                )
+                chatPlayer(happy, "Wow, thanks!")
+                chatNpc(neutral, "If you ever lose your ring, come back to me to reclaim it.")
+            }
+            return
         }
+        val ring = MikasiObjs.explorers_ring_1
+        val lostRing = diaries.claimed(player, region, DiaryTier.Easy) &&
+            invTotal(inv, ring) == 0 && invTotal(bank, ring) == 0 && invTotal(worn, ring) == 0
+        startDialogue(npc) { mainMenu(lostRing) }
+    }
 
-    private suspend fun Dialogue.mainMenu() {
+    private suspend fun Dialogue.mainMenu(lostRing: Boolean = false) {
         val choice =
-            choice3("Who are you?", 1, "I have a question about my Achievement Diary", 2, "Bye!", 3)
+            if (lostRing) {
+                choice4(
+                    "Can I have another ring?", 4,
+                    "Who are you?", 1,
+                    "I have a question about my Achievement Diary", 2,
+                    "Bye!", 3,
+                )
+            } else {
+                choice3("Who are you?", 1, "I have a question about my Achievement Diary", 2, "Bye!", 3)
+            }
         when (choice) {
             1 -> interrogate()
             2 -> achievementDiaryQuestion()
             3 -> bye()
+            4 -> anotherRing()
         }
+    }
+
+    private suspend fun Dialogue.anotherRing() {
+        chatPlayer(quiz, "Can I have another ring?")
+        if (access.inv.isFull()) return
+        access.invAdd(access.inv, MikasiObjs.explorers_ring_1)
+        objbox(MikasiObjs.explorers_ring_1, "Mikasi gives you another ring.")
+        mainMenu()
     }
 
     private suspend fun Dialogue.interrogate() {
@@ -202,6 +254,11 @@ class HatiusCosaintus : PluginScript() {
 
     private suspend fun Dialogue.bye() {
         chatPlayer(happy, "Bye!")
-        chatNpc(happy, "Toodles.")
+        chatNpc(happy, "See you later.")
     }
+}
+
+internal object MikasiObjs : ObjReferences() {
+    val explorers_ring_1 = find("lumbridge_ring_easy")
+    val easy_lamp = find("diary_easy_lamp")
 }

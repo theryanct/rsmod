@@ -28,6 +28,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.ArdyLever, "notWildyLever", 9, "lever"),
             Row(DiaryTask.ArdyAleck, "notAlecksEmporium", 11, "Aleck"),
             Row(DiaryTask.ArdyProbita, "notProbitaPet", 12, "Probita"),
+            // QH LumbridgeEasy (LUMB_DRAY_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.LumbDraynorAgility, "notDrayAgi", 1, "Draynor Village agility"),
+            Row(DiaryTask.LumbCaveBug, "notKillCaveBug", 2, "Cave bug"),
+            Row(DiaryTask.LumbSedridor, "notSedridor", 3, "Sedridor"),
+            Row(DiaryTask.LumbWaterRunes, "notWaterRune", 4, "water runes"),
+            Row(DiaryTask.LumbHans, "notHans", 5, "Hans"),
+            Row(DiaryTask.LumbPickpocket, "notPickpocket", 6, "Pickpocket"),
+            Row(DiaryTask.LumbOak, "notOak", 7, "oak logs"),
+            Row(DiaryTask.LumbZombie, "notKillZombie", 8, "Zombie"),
+            Row(DiaryTask.LumbAnchovies, "notFishAnchovies", 9, "Anchovies"),
+            Row(DiaryTask.LumbBread, "notBread", 10, "Bread"),
+            Row(DiaryTask.LumbIron, "notIron", 11, "Iron ore"),
+            Row(DiaryTask.LumbHam, "notEnterHAM", 12, "H.A.M."),
         )
 
     @Test

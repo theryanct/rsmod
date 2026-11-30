@@ -202,6 +202,10 @@ constructor(
             mes("You pick the $name's pocket.")
             giveLoot(pickpocket.loot, pouch)
             statAdvance(stats.thieving, pickpocket.xp * xpMods.get(player, stats.thieving))
+            // Lumbridge & Draynor Easy: "Pickpocket a man or woman in Lumbridge."
+            if ((name == "man" || name == "woman") && inLumbridge()) {
+                diaries.complete(player, DiaryTask.LumbPickpocket)
+            }
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }
@@ -404,6 +408,13 @@ internal object PickpocketBoostObjs : ObjReferences() {
 }
 
 private val ARDOUGNE_X = 2496..2687
+
+/** Lumbridge town (castle, church, shops, farms west to the swamp road); authored bounds. */
+private val LUMBRIDGE_X = 3136..3263
+private val LUMBRIDGE_Z = 3190..3299
+
+private fun ProtectedAccess.inLumbridge(): Boolean =
+    player.coords.x in LUMBRIDGE_X && player.coords.z in LUMBRIDGE_Z
 private val ARDOUGNE_Z = 3200..3327
 
 internal object ThievingDiaryLocs : LocReferences() {

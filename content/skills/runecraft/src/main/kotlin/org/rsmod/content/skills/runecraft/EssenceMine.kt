@@ -63,6 +63,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
             val went = teleportToEssenceMine(it, spot)
             // Ardougne Easy: "Have Wizard Cromperty teleport you to the Rune Essence mine."
             if (went && spot == EssenceSpot.Cromperty) diaries.complete(player, DiaryTask.ArdyCromperty)
+            // Lumbridge & Draynor Easy: "Have Sedridor teleport you to the Rune essence mine."
+            if (went && spot == EssenceSpot.WizardsTower) diaries.complete(player, DiaryTask.LumbSedridor)
         }
         when (op) {
             1 -> onOpNpc1(npc) { action(it.npc) }

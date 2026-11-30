@@ -1,6 +1,8 @@
 package org.rsmod.content.areas.city.lumbridge.npcs
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc3
@@ -11,7 +13,10 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class Hans @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class Hans
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) :
+    PluginScript() {
     override fun ScriptContext.startup() {
         // Talk-to is shared with quests (The Lost Tribe): this is the default conversation.
         with(QuestTalk) { default(npcTypes, lumbridge_npcs.hans) { hansDialogue(it) } }
@@ -81,5 +86,7 @@ class Hans @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript
             "You've spent 0 days, 0 hours, 0 minutes in the " +
                 "world since you arrived 0 days ago.",
         )
+        // Lumbridge & Draynor Easy: "Learn your age from Hans in Lumbridge."
+        diaries.complete(player, DiaryTask.LumbHans)
     }
 }

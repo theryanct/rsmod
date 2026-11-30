@@ -3,6 +3,8 @@ package org.rsmod.content.skills.firemaking.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
@@ -64,6 +66,7 @@ constructor(
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
     private val objTypes: ObjTypeList,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Fires lit by players: tile -> burn state (for feeding). Stale entries drop on lookup. */
     private val litFires = HashMap<CoordGrid, LitFire>()
@@ -94,6 +97,13 @@ constructor(
                 is FmJob.Light -> lightRoll(job)
             }
         }
+    }
+
+    /** Lumbridge & Draynor Easy: "Chop and burn some oak logs in Lumbridge." (authored bounds) */
+    private fun ProtectedAccess.lumbridgeOakDiary(log: ObjType) {
+        if (log != firemaking_objs.oak_logs) return
+        if (player.coords.x !in 3136..3263 || player.coords.z !in 3190..3299) return
+        diaries.complete(player, DiaryTask.LumbOak)
     }
 
     private fun ProtectedAccess.feed(
@@ -127,6 +137,7 @@ constructor(
         extendBurn(tile, current)
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
+        lumbridgeOakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -233,6 +244,7 @@ constructor(
         val xp = log.xp * xpMods.get(player, stats.firemaking)
         statAdvance(stats.firemaking, xp)
         mes("The fire catches and the logs begin to burn.")
+        lumbridgeOakDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)

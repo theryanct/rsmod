@@ -48,6 +48,14 @@ public class AchievementDiaries @Inject constructor() {
     public fun isDone(player: Player, task: DiaryTask): Boolean =
         player.vars[task.region.taskVarp(task.bit)] and (1 shl (task.bit % BITS)) != 0
 
+    /** [region]'s raw task bits (both task varps, the second shifted by 32): tests pin them. */
+    public fun taskBits(player: Player, region: DiaryRegion): Long {
+        val varps = DiaryVars.taskVarps.getValue(region)
+        return varps.foldIndexed(0L) { i, acc, varp ->
+            acc or ((player.vars[varp].toLong() and 0xFFFFFFFFL) shl (i * BITS))
+        }
+    }
+
     public fun doneCount(player: Player, region: DiaryRegion, tier: DiaryTier): Int =
         DiaryTask.of(region, tier).count { isDone(player, it) }
 
@@ -104,14 +112,18 @@ public enum class DiaryRegion(
     public val areaName: String,
     /** The tier-complete message's second sentence (where to claim). */
     public val claimHint: String,
+    /** cs2 `diary_completion_info`'s area index (the diary tab's area_task:taskbox comsub). */
+    public val areaIndex: Int,
 ) {
     Ardougne(
         "Ardougne",
         "Speak to Two-pints at the Flying Horse Inn in East Ardougne to claim your reward.",
+        areaIndex = 1,
     ),
     Lumbridge(
         "Lumbridge & Draynor",
         "Speak to Mikasi in Lumbridge to claim your reward.",
+        areaIndex = 6,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]

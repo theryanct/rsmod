@@ -1,7 +1,6 @@
 package org.rsmod.content.other.diaries
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -9,14 +8,8 @@ import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.script.onIfOpen
-import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpNpcU
-import org.rsmod.api.script.onPlayerLogin
-import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -25,12 +18,9 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
-import org.rsmod.content.quests.framework.openTextJournal
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.interf.IfButtonOp
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -63,18 +53,8 @@ constructor(
     private val locTypes: LocTypeList,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
-    private val protectedAccess: ProtectedAccessLauncher,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onPlayerLogin { diaries.recount(player) }
-        // The cs2 builds the 12 area rows as dynamic children: enable their ops (as the quest list).
-        onIfOpen(interfaces.area_task) { player.ifSetEvents(ArdyComponents.taskbox, 0..AREAS, IfEvent.Op1) }
-        // The diary tab's "Open <area> Journal" (area_task:taskbox, comsub = the cs2's area index).
-        onIfOverlayButton(ArdyComponents.taskbox) {
-            if (op == IfButtonOp.Op1 && comsub == ARDOUGNE_AREA) {
-                protectedAccess.launch(player) { ardougneJournal() }
-            }
-        }
         with(QuestTalk) {
             default(npcTypes, ArdyNpcs.silk_merchant) { silkMerchant(it) }
             default(npcTypes, ArdyNpcs.tindel) { tindel(it) }
@@ -85,21 +65,6 @@ constructor(
         onNpcOpLabel(npcTypes, ArdyNpcs.probita, "Check") { checkInsured(it, fromMenu = false) }
         for (gate in ArdyLocs.camp_gates) onLocOpLabel(locTypes, gate, "Open") { campGate(it) }
         onLocOpLabel(locTypes, ArdyLocs.trawler_gangplank, "Cross") { boardTrawler() }
-    }
-
-    /** The Ardougne task list: done tasks struck through (the tiers built so far). */
-    private fun ProtectedAccess.ardougneJournal() {
-        val lines = ArrayList<String>()
-        for (tier in DiaryTier.entries) {
-            val tasks = DiaryTask.of(DiaryRegion.Ardougne, tier)
-            if (tasks.isEmpty()) continue
-            if (lines.isNotEmpty()) lines += ""
-            lines += "<col=800000>${tier.name}</col>"
-            for (task in tasks) {
-                lines += if (diaries.isDone(player, task)) "<str>${task.text}</str>" else task.text
-            }
-        }
-        openTextJournal("Achievement Diary - Ardougne", lines)
     }
 
     /* Silk merchant (East Ardougne market) */
@@ -384,10 +349,6 @@ constructor(
     private class SwordOutcome(val weight: Int, val result: ObjType?, val said: String = "")
 
     private companion object {
-        /** diary_completion_info's index for Ardougne (the taskbox child's comsub). */
-        const val ARDOUGNE_AREA = 1
-        /** build_achievement_list's highest child index (12 areas, 2 children each, plus extras). */
-        const val AREAS = 200
         const val SILK_TASK_PRICE = 60
         const val TINDEL_FEE = 100
         const val SWORD_TABLE_TOTAL = 100
@@ -442,8 +403,4 @@ internal object ArdyObjs : ObjReferences() {
 internal object ArdyLocs : LocReferences() {
     val camp_gates = listOf(find("lathastraining_gatel"), find("lathastraining_gater"))
     val trawler_gangplank = find("trawler_gangplank")
-}
-
-internal object ArdyComponents : ComponentReferences() {
-    val taskbox = find("area_task:taskbox")
 }
