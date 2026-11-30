@@ -8,6 +8,9 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.content.travel.ships.sailTo
@@ -23,7 +26,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * Captain Barnaby's ships between East Ardougne, Rimmington and Brimhaven (Transcript:Captain
  * Barnaby): 30 coins a trip, 15 between Brimhaven and Ardougne wearing Karamja gloves (Wiki
  * "Karamja gloves": "Brimhaven–Ardougne ... 15 coins instead of 30"). Talk-to offers the two other
- * docks; the Brimhaven / Rimmington / Ardougne ops sail straight there. Karamja Easy: "Travel to
+ * docks (the transcript's lines, `captain_barnaby.dialogue`); the Brimhaven / Rimmington / Ardougne
+ * ops sail straight there. Karamja Easy: "Travel to
  * Ardougne via the port near Brimhaven." Not built: the Ring of Charos(a) [Charm] option.
  *
  * The Ardougne Barnaby is `captain_barnaby` (its visible child `captain_barnaby_ardougne_model`
@@ -37,11 +41,13 @@ constructor(
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
-    private enum class Dock(val label: String, val arrival: CoordGrid) {
-        Ardougne("Ardougne", CoordGrid(2683, 3268, 0)),
-        Rimmington("Rimmington", CoordGrid(2913, 3225, 0)),
-        Brimhaven("Brimhaven", CoordGrid(2772, 3227, 0)),
+    private enum class Dock(val label: String, val arrival: CoordGrid, val section: String) {
+        Ardougne("Ardougne", CoordGrid(2683, 3268, 0), "East Ardougne"),
+        Rimmington("Rimmington", CoordGrid(2913, 3225, 0), "Rimmington"),
+        Brimhaven("Brimhaven", CoordGrid(2772, 3227, 0), "Brimhaven"),
     }
+
+    private val dialogue by lazy { QuestDialogue.load(BarnabyShips::class.java, "captain_barnaby") }
 
     override fun ScriptContext.startup() {
         val captains =
@@ -61,29 +67,35 @@ constructor(
         }
     }
 
+    /** Transcript:Captain Barnaby, "If the player is on the dock in <here>". */
     private suspend fun ProtectedAccess.talk(npc: Npc, here: Dock) {
-        val (a, b) = (Dock.entries - here).let { it[0] to it[1] }
         var dest: Dock? = null
-        startDialogue(npc) {
-            chatNpc(
-                happy,
-                "Hello there. Would you like to travel somewhere? I can take you to ${a.label} or ${b.label} for 30 coins.",
+        // The option picked in this conversation (the coin condition reads it).
+        var pending: Dock? = null
+        val others = Dock.entries - here
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player does not have 30 coins:" to { pending?.let { !canPay(here, it) } ?: false },
+                        // Not built: the Ring of Charos(a) [Charm] option.
+                        "If wearing the Ring of Charos(a):" to { false },
+                    ),
+                options = others.associate { dock -> "I'd like to go to ${dock.label}." to suspend { pending = dock } },
+                // The sail itself prints this box's message (sailTo) once the fare is paid.
+                boxes =
+                    others.associate { dock ->
+                        "You board the ship and sail to ${dock.label}." to suspend {
+                            if (canPay(here, dock)) dest = dock
+                            true
+                        }
+                    },
             )
-            val pick =
-                choice3("I'd like to go to ${a.label}.", a, "I'd like to go to ${b.label}.", b, "I'm good thanks.", null)
-            if (pick == null) {
-                chatPlayer(neutral, "I'm good thanks.")
-                return@startDialogue
-            }
-            chatPlayer(neutral, "I'd like to go to ${pick.label}.")
-            if (access.invTotal(access.inv, objs.coins) < fare(here, pick)) {
-                chatNpc(neutral, "Come back when you've got 30 coins for me.")
-                return@startDialogue
-            }
-            dest = pick
-        }
+        runQuestSection(npc, dialogue, "If the player is on the dock in ${here.section}", hooks)
         dest?.let { sail(here, it) }
     }
+
+    private fun ProtectedAccess.canPay(from: Dock, to: Dock): Boolean = invTotal(inv, objs.coins) >= fare(from, to)
 
     private fun ProtectedAccess.fare(from: Dock, to: Dock): Int {
         val karamjaRoute = setOf(from, to) == setOf(Dock.Brimhaven, Dock.Ardougne)

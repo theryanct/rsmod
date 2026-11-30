@@ -37,6 +37,10 @@ class SouthWestDiaryEasyTest {
     /** Combat level well over 40 (Mazchna's 20, the novice lander's 40). */
     private fun PlaythroughBuilder.combatStats() {
         for (stat in listOf("attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer")) setLevel(stat, 99)
+        // setLevel doesn't refresh the appearance's cached combat level (the login script does).
+        server("combat level from the stats") { p ->
+            p.appearance.combatLevel = org.rsmod.api.player.stat.PlayerSkillXP.calculateCombatLevel(p)
+        }
     }
 
     private fun GameTestState.task(
@@ -98,15 +102,15 @@ class SouthWestDiaryEasyTest {
                 wear(robe)
             }
             standAt(SHANTAY_GATE_NORTH, teleport = true)
-            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3, side = Side.North)
             expectNear(SHANTAY_GATE_NORTH, radius = 1)
             give("coins", 5)
             npcOp("shantay", "Buy-pass", at = SHANTAY)
             expectCarrying("shantay_pass")
             standAt(SHANTAY_GATE_NORTH, teleport = true)
-            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
-            expectNear(CoordGrid(3304, 3115, 0), radius = 1)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3, side = Side.North)
             expectNotCarrying("shantay_pass")
+            expectNear(CoordGrid(3304, 3115, 0), radius = 1)
             expectOnlyBit(DiaryRegion.Desert, 4)
         }
 
@@ -187,6 +191,7 @@ class SouthWestDiaryEasyTest {
     fun GameTestState.`morytania a task from mazchna`() =
         task(org.rsmod.content.skills.slayer.Slayer::class) {
             combatStats()
+            setLevel("slayer", 99)
             npcOp("slayer_master_2_mazchna", "Assignment", at = MAZCHNA)
             expectOnlyBit(DiaryRegion.Morytania, 3)
         }
@@ -194,8 +199,15 @@ class SouthWestDiaryEasyTest {
     @Test
     fun GameTestState.`morytania entering mort myre`() =
         task(org.rsmod.content.quests.naturespirit.NatureSpirit::class) {
-            standAt(MORT_MYRE_NORTH, teleport = true)
-            locOp("mortmyre_metalgateclosed_l", "Open", near = MORT_MYRE_GATE, radius = 2, options = listOf("Enter the swamp."))
+            locOp(
+                "mortmyre_metalgateclosed_l",
+                "Open",
+                near = MORT_MYRE_GATE,
+                radius = 1,
+                options = listOf("Enter the swamp."),
+                expectDialogue = true,
+                side = Side.North,
+            )
             expectOnlyBit(DiaryRegion.Morytania, 6)
         }
 
@@ -359,7 +371,8 @@ class SouthWestDiaryEasyTest {
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
         val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
-        val SHANTAY_GATE_NORTH = CoordGrid(3304, 3118, 0)
+        // The test map has no doorway collision: the ops click from the north side explicitly.
+        val SHANTAY_GATE_NORTH = CoordGrid(3303, 3117, 0)
         val SIMON = CoordGrid(3344, 2828, 0)
         val SHANTAY_RUGS = CoordGrid(3311, 3109, 0)
         val POLLNIVNEACH_NORTH = CoordGrid(3352, 3002, 0)
@@ -369,7 +382,6 @@ class SouthWestDiaryEasyTest {
         val MAZCHNA = CoordGrid(3511, 3509, 0)
         /** mortmyre_metalgateclosed_l (3444,3458); the Canifis side is north. */
         val MORT_MYRE_GATE = CoordGrid(3444, 3458, 0)
-        val MORT_MYRE_NORTH = CoordGrid(3444, 3460, 0)
         val GHOUL = CoordGrid(3412, 3512, 0)
         val BANSHEE = CoordGrid(3436, 3559, 0)
         val CANIFIS = CoordGrid(3489, 3490, 0)
@@ -378,7 +390,7 @@ class SouthWestDiaryEasyTest {
         val BRIMSTAIL = CoordGrid(2409, 9817, 0)
         val TERRORBIRDS = CoordGrid(2378, 3431, 0)
         val SWAMP_PEN = CoordGrid(2412, 3514, 0)
-        val NOVICE_GANGPLANK = CoordGrid(2658, 2639, 1)
+        val NOVICE_GANGPLANK = CoordGrid(2658, 2639, 0)
         val JARR = CoordGrid(3302, 3122, 0)
         val ELDER = CoordGrid(2467, 3459, 0)
     }
