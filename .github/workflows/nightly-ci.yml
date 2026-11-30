@@ -104,6 +104,13 @@ jobs:
       - name: Integration report
         run: python3 tools/ci/integ_summary.py
 
+      # False-green guard: every integration test file must have a JUnit result with >= 1 case
+      # (a class that never compiled, or was filtered out of every shard, fails the gate).
+      - name: Test evidence
+        id: evidence
+        continue-on-error: true
+        run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
+
       # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
       - name: Quest DoD report
         id: dod
@@ -153,7 +160,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}"
           exit 1

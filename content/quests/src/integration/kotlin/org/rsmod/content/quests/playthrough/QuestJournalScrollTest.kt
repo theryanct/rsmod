@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -10,6 +11,7 @@ import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.framework.QuestJournal
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.ui.Component
 
@@ -31,6 +33,8 @@ class QuestJournalScrollTest {
             CooksAssistant::class,
         ) { deps ->
             val list = deps.componentTypes[Component(PlaythroughNames.component("questlist:list"))]
+            // Started: a quest not started opens its overview instead (OSRS).
+            player.setQuestState(CooksAssistant.COOKS_ASSISTANT, 1)
             client.clearOutgoing()
             // Journal id 1 = Cook's Assistant (quest_ids.txt).
             eventBus.publish(IfOverlayButton(player, list, 1, null, IfButtonOp.Op1))
@@ -56,7 +60,48 @@ class QuestJournalScrollTest {
         }
     }
 
+    /**
+     * Ryan 2026-11-29: the overview lists requirements. A quest not started opens
+     * questjournal_overview (the client's cs2 6821 renders the cache quest row's requirements);
+     * Switch View goes journal <-> overview once it's started.
+     */
+    @Test
+    fun GameTestState.`an unstarted quest opens its overview and switch view toggles`() {
+        resetQuestTalk()
+        runInjectedGameTest(
+            PlaythroughDeps::class,
+            null,
+            QuestJournal::class,
+            CooksAssistant::class,
+        ) { deps ->
+            fun comp(name: String) = deps.componentTypes[Component(PlaythroughNames.component(name))]
+            fun sentNow(): List<RunClientScript> {
+                val sent = client.filterIsInstance<RunClientScript>().toMutableList()
+                advance()
+                sent += client.filterIsInstance<RunClientScript>()
+                return sent
+            }
+            client.clearOutgoing()
+            eventBus.publish(IfOverlayButton(player, comp("questlist:list"), 1, null, IfButtonOp.Op1))
+            val setup = sentNow().lastOrNull { it.id == OVERVIEW_SETUP }
+            assertNotNull(setup, "questjournal_overview_setup (cs2 $OVERVIEW_SETUP) was not sent")
+            val args = setup!!.values
+            assertEquals(10, args.size, "overview setup: dbrow, start text, 7 components, combat")
+            assertTrue((args[1] as String).startsWith("talking to the"), "start text: ${args[1]}")
+
+            // Started: the list opens the journal; its Switch View opens the overview again.
+            player.setQuestState(CooksAssistant.COOKS_ASSISTANT, 1)
+            eventBus.publish(IfOverlayButton(player, comp("questlist:list"), 1, null, IfButtonOp.Op1))
+            assertTrue(sentNow().any { it.id == JOURNAL_LINES }, "started quest: journal not opened")
+            player.ifButton(comp("questjournal:switch"), op = IfButtonOp.Op1)
+            assertTrue(sentNow().any { it.id == OVERVIEW_SETUP }, "journal Switch View: no overview")
+            player.ifButton(comp("questjournal_overview:switch"), op = IfButtonOp.Op1)
+            assertTrue(sentNow().any { it.id == JOURNAL_LINES }, "overview Switch View: no journal")
+        }
+    }
+
     private companion object {
+        const val OVERVIEW_SETUP = 6821
         const val JOURNAL_SIZE = 6923
         const val JOURNAL_LINES = 2523
     }

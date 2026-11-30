@@ -196,6 +196,23 @@ public object ClientScripts {
         player.runClientScript(2523, if (toTop) 1 else 0, lineCount)
     }
 
+    /**
+     * Rev 243 `questjournal_overview_setup` (cs2 6821): fills the quest overview from the cache
+     * quest [dbrow] (difficulty, length, series, release, requirements / recommendations coloured
+     * met or unmet) after "I can start this quest by " + [startText]. [components]: universe,
+     * content_inner, content_outer, scrollbar, inner, container, scroll (packed), in that order.
+     */
+    public fun questJournalOverview(
+        player: Player,
+        dbrow: Int,
+        startText: String,
+        components: List<Int>,
+        combatLevel: Int,
+    ) {
+        require(components.size == 7) { "questjournal_overview_setup takes 7 components" }
+        player.runClientScript(6821, listOf<Any>(dbrow, startText) + components + combatLevel)
+    }
+
     public fun examineItem(
         player: Player,
         obj: Int,
