@@ -117,7 +117,7 @@ class GolemPlaythroughTest {
                 ),
         )
         expectState(REPAIRED)
-        expectVarbit("golem_b", 4) // Curator asked
+        expectVarbit("golem_b", 3) // 2-bit varbit: notes read stays the side value
         // Pickpocketing the curator is a Thieving roll: hand over the display cabinet key.
         give("golem_statuettekey")
         useOnLoc(
