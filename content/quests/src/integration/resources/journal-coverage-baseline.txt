@@ -39,7 +39,6 @@ Tai Bwo Wannai Trio # PENDING ui: 37/37 journal steps unpinned (quest_taibwowann
 The Golem # PENDING ui: 28/28 journal steps unpinned (quest_golem.journal: pin each step to its quest state)
 The Hand in the Sand # PENDING ui: 22/22 journal steps unpinned (quest_handinthesand.journal: pin each step to its quest state)
 The Slug Menace # PENDING ui: 24/24 journal steps unpinned (quest_slugmenace.journal: pin each step to its quest state)
-Tower of Life # PENDING ui: 23/23 journal steps unpinned (quest_toweroflife.journal: pin each step to its quest state)
 Wanted! # PENDING ui: 19/19 journal steps unpinned (quest_wanted.journal: pin each step to its quest state)
 Watchtower # PENDING ui: 46/46 journal steps unpinned (quest_watchtower.journal: pin each step to its quest state)
 What Lies Below # PENDING ui: 13/13 journal steps unpinned (quest_whatliesbelow.journal: pin each step to its quest state)
