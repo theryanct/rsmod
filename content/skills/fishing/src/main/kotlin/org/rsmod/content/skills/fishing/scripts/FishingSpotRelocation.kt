@@ -3,6 +3,8 @@ package org.rsmod.content.skills.fishing.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.npc.events.AiTimerEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.script.onAiTimer
@@ -12,14 +14,12 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.interact.InteractionNpc
-import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * OSRS fishing spots hop to a nearby water tile when a hidden timer expires (OSRS Wiki "Fishing
@@ -27,10 +27,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * anglerfish 8-830).
  *
  * No per-spot data: every spawned spot npc gets a random ai timer; on expiry it teleports to a
- * random water tile within [RADIUS] of its ORIGINAL spawn tile that touches walkable land and holds
- * no other npc. Its `spawnCoords` then follows it, so the stationary wander rule
+ * random water tile within [RADIUS] of its ORIGINAL spawn tile with a reachable cardinal shore tile
+ * ([ShoreWater]) that holds no other npc. Its `spawnCoords` then follows it, so the stationary wander rule
  * ([org.rsmod.game.entity.npc.NpcWanderRules]) keeps it on the new tile. Players fishing the spot
- * stop, as they do in OSRS.
+ * stop, as they do in OSRS. With "Resources never deplete" on (any online player), spots never move.
  */
 class FishingSpotRelocation
 @Inject
@@ -49,6 +49,11 @@ constructor(
 
     /** Each spot npc's original spawn tile, so relocation never drifts away from it. */
     private val origins = HashMap<Npc, CoordGrid>()
+
+    /** Valid relocation tiles per origin (water with a reachable cardinal shore; Ryan's rule). */
+    private val pools = HashMap<CoordGrid, List<CoordGrid>>()
+
+    private val shore by lazy { ShoreWater(collision) }
 
     override fun ScriptContext.startup() {
         for (type in npcTypes.values) {
@@ -91,6 +96,11 @@ constructor(
         if (!isVisible) {
             return
         }
+        // Ryan: "Resources never deplete" (default on) keeps spots on their spawn tile for good.
+        // Spots are shared world npcs: any online player with it on keeps them static.
+        if (playerList.any { it.isFeatureOn(Feature.ResourcesNeverDeplete) }) {
+            return
+        }
         val origin = origins.getOrPut(this) { spawnCoords }
         val dest = pickTile(origin, coords) ?: return
         stopFishers()
@@ -99,40 +109,13 @@ constructor(
     }
 
     private fun pickTile(origin: CoordGrid, current: CoordGrid): CoordGrid? {
-        val candidates = ArrayList<CoordGrid>()
-        for (dx in -RADIUS..RADIUS) {
-            for (dz in -RADIUS..RADIUS) {
-                val tile = origin.translate(dx, dz)
-                if (tile == current) {
-                    continue
-                }
-                if (isWater(tile) && touchesLand(tile) && !isOccupied(tile)) {
-                    candidates += tile
-                }
-            }
-        }
+        val pool = pools.getOrPut(origin) { (shore.pool(origin, RADIUS) + origin).filter(shore::isValidSpot) }
+        val candidates = pool.filter { it != current && !isOccupied(it) }
         if (candidates.isEmpty()) {
             return null
         }
         return candidates[random.of(maxExclusive = candidates.size)]
     }
-
-    /** Water: walk-blocked, but not by a loc. */
-    private fun isWater(tile: CoordGrid): Boolean {
-        if (!collision.isZoneValid(tile)) {
-            return false
-        }
-        val flags = collision[tile.x, tile.z, tile.level]
-        return flags and CollisionFlag.BLOCK_WALK != 0 && flags and CollisionFlag.LOC == 0
-    }
-
-    /** At least one of the 4 neighbours is walkable land, so players can reach the spot. */
-    private fun touchesLand(tile: CoordGrid): Boolean =
-        NEIGHBOURS.any { (dx, dz) ->
-            val n = tile.translate(dx, dz)
-            collision.isZoneValid(n) &&
-                collision[n.x, n.z, n.level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0
-        }
 
     private fun isOccupied(tile: CoordGrid): Boolean {
         // Npcs can sit in the zone index of their previous tile for a cycle, so check the
@@ -182,8 +165,6 @@ constructor(
         const val RADIUS = 5
 
         const val ZONE_SIZE = 8
-
-        val NEIGHBOURS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
 
         /**
          * Spots that never move: minigame/quest-owned (Tempoross, Fishing Contest, Tai Bwo Wannai
