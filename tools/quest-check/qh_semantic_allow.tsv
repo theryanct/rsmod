@@ -1,0 +1,3 @@
+# Known-OK qh_semantic.py lines (tools/quest-check/qh_semantic.py). Columns: quest dir, check (COORD-MISMATCH|MEANING-MISMATCH|TRACE-*),
+# key exactly as in the report TSV (.data/quest-check/qh_semantic.tsv) column 4, note (why it is fine). Remove a row when the line stops appearing.
+biohazard	MEANING-MISMATCH	10->12	the boys' 10->12 runs only after the Chemist is met, which already sets 12 (unreachable fallback)
