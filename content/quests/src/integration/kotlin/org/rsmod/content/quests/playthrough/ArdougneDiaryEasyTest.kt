@@ -69,8 +69,8 @@ class ArdougneDiaryEasyTest {
     fun GameTestState.`two-pints gives the easy rewards once all tasks are done`() =
         runPlaythrough(
             playthrough(BIOHAZARD, Biohazard::class, ArdougneEasyScript::class) {
-                // All ten Easy task bits (0-9).
-                setVarp("ardounge_achievement_diary", 0x3FF)
+                // All ten Easy task bits (real OSRS bits 0,1,2,4,5,6,7,9,11,12).
+                setVarp("ardounge_achievement_diary", 0x1AF7)
                 talk("ardy_twopints_diary")
                 expectCarrying("ardy_cape_easy")
                 expectCarrying("diary_easy_lamp")
