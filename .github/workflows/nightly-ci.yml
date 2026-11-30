@@ -19,7 +19,7 @@ concurrency:
   # Cancel a superseded run on worker branches only; main and integ batches always finish.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
-# Sharded (Ryan 2026-11-29, batch cycle time): 4 parallel shards (tools/ci/integ_shard.sh) (the
+# Sharded (Ryan 2026-11-29, batch cycle time): 6 parallel shards (tools/ci/integ_shard.sh) (the
 # report-only strict runner is its own workflow, strict-quests.yml), then one report job that merges every shard's JUnit XML and applies the
 # gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
 jobs:
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
