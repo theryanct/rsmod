@@ -12,8 +12,10 @@ import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHIL
  * and the roof cell are multinpc bases whose visible children carry the ops.
  *
  * The tail (a soft timer that checks the player's distance to a walking guard every tick) is a
- * movement minigame the runner can't drive: the test asserts the tail starts (state 8), then sets
- * the overheard state (10) the successful tail sets.
+ * movement minigame the runner can't drive. The playthrough (one chain 0 -> 24 for
+ * tools/ci/full_runner.py) takes the real lost-tail path instead: the relog after Noah drops the
+ * tail (state stays 6) and Open on the hideout door plays the overheard meeting (6 -> 8 -> 10,
+ * ChildrenOfTheSun.HideoutDoorClaim). The side tests still set 10 directly (startAndOverhear).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -23,17 +25,32 @@ class ChildrenOfTheSunPlaythroughTest {
     fun GameTestState.`children of the sun playthrough`() =
         runPlaythrough(
             playthrough(CHILDREN_OF_THE_SUN, ChildrenOfTheSun::class) {
-                startAndOverhear()
+                // Quick guide 1-2: Noah in Varrock Square starts the quest (0 -> 2) and the tail
+                // (2 -> 6) in one conversation.
+                talk("vmq1_noah", at = NOAH, options = listOf("Yes.", "When will this delegation arrive?"))
+                expectState(ChildrenOfTheSun.TAILING)
+                // The logout drops the tail (onPlayerLogout endTail); the state stays 6.
+                relog()
+                expectState(ChildrenOfTheSun.TAILING)
+                // Quick guide 3: at the hideout the meeting is overheard (6 -> 8 -> 10, one op).
+                locOp("vmq1_bandit_door", "Open", near = HIDEOUT_DOOR, expectDialogue = true)
+                expectState(ChildrenOfTheSun.OVERHEARD)
+                relog()
                 // Quick guide 4: Sergeant Tobyn, then mark the four disguised bandits.
                 talk("vmq1_guard_sergeant", at = SERGEANT)
                 expectState(ChildrenOfTheSun.MARKING)
+                relog()
                 for (guard in BANDITS) mark(guard)
+                expectState(ChildrenOfTheSun.REPORT)
+                relog()
                 // Quick guide 5: report back; Tobyn takes you to the palace roof.
                 talk("vmq1_guard_sergeant")
                 expectState(ChildrenOfTheSun.ROOF)
+                relog()
                 // Quick guide 6: Prince Itzla questions the bandit, then Tobyn.
                 talk("vmq1_itzla", at = ITZLA)
                 expectState(ChildrenOfTheSun.ITZLA_LEFT)
+                relog()
                 talk("vmq1_guard_sergeant_roof", at = SERGEANT_ROOF)
                 expectComplete()
             }
