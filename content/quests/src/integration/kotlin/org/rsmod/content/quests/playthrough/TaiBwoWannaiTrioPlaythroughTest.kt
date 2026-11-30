@@ -98,7 +98,9 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 useOnHeld("pestle_and_mortar", "tbwt_raw_karambwanji")
                 useOnHeld("tbwt_raw_karambwanji_paste", "tbwt_burnt_jogre_bones")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
-                // A vessel on Tinsay: his crafting manual, for Tiadeche.
+                // A vessel on Tinsay: his crafting manual, for Tiadeche. Tiadeche kept the loaded
+                // one; Lubufu hands out another (given here).
+                give("tbwt_karambwan_vessel")
                 useOnNpc("tbwt_karambwan_vessel", "tbwt_tinsay_multinpc_island", at = TINSAY)
                 expectCarrying("tbwt_crafting_manual")
                 useOnNpc("tbwt_crafting_manual", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)
