@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.blocks.Followers
+import org.rsmod.content.quests.framework.blocks.FollowersScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.game.entity.npc.NpcMode
 
@@ -55,6 +56,32 @@ class FollowersBlockTest {
             advance()
             assertFalse(npc.isSlotAssigned, "despawned on logout")
             assertFalse(deps.followers.has(loaded), "the relogged player has no stale follower")
+        }
+    }
+
+    /** world review (Mudfoot case): a persistent quest follower comes back after a relog. */
+    @Test
+    fun GameTestState.`a persistent follower comes back for the relogged player and follows`() {
+        resetQuestTalk()
+        val scripts = arrayOf(TempSpawnsScript::class, FollowersScript::class)
+        runInjectedGameTest(Deps::class, null, *scripts) { deps ->
+            val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
+            var wanted = true
+            deps.followers.persist("dog", dog) { wanted }
+            val before = deps.followers.start(player, "dog", dog)
+            val loaded = relog(newSlot = true)
+            advance()
+            assertFalse(before.isSlotAssigned, "the old follower went with the logout")
+            val after = deps.followers.active(loaded, "dog")
+            assertTrue(after != null && after.isSlotAssigned, "back for the new player object")
+            assertEquals(NpcMode.PlayerFollow, after!!.mode, "and following")
+            assertTrue(deps.followers.has(loaded, "dog"))
+            assertSame(after, deps.registry.current(loaded), "re-registered with the registry")
+            // No longer wanted (e.g. the quest stage moved on): not restored.
+            wanted = false
+            val again = relog(newSlot = true)
+            advance()
+            assertFalse(deps.followers.has(again, "dog"))
         }
     }
 }
