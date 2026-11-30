@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.currencies
 import org.rsmod.api.player.output.ClientScripts.interfaceInvInit
 import org.rsmod.api.player.output.ClientScripts.shopMainInit
 import org.rsmod.api.player.startInvTransmit
+import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.ifOpenMainSidePair
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.ui.ifSetText
@@ -85,10 +86,11 @@ constructor(private val invTypes: InvTypeList, private val eventBus: EventBus) {
         changePercentage: Double,
         subtext: String,
     ) {
-        player.openedShop = Shop(shopInv, currency, buyPercentage, sellPercentage, changePercentage)
-
-        player.startInvTransmit(shopInv)
-        player.startInvTransmit(sideInv)
+        // Reopening a shop that is still open (a dialogue branch that opens it again, 2026-11-30:
+        // Shades of Mort'ton, What Lies Below, Enter the Abyss) used to throw in startInvTransmit
+        // ("`inv` should have previously been removed from cached inv map"). Close the old one
+        // first, then open the interface (its close hook then finds no shop), then register the new.
+        closeOpenShop(player, shopInv)
         player.ifOpenMainSidePair(
             main = ShopInterfaces.shop_main,
             side = ShopInterfaces.shop_side,
@@ -96,6 +98,9 @@ constructor(private val invTypes: InvTypeList, private val eventBus: EventBus) {
             transparency = -1,
             eventBus = eventBus,
         )
+        player.openedShop = Shop(shopInv, currency, buyPercentage, sellPercentage, changePercentage)
+        player.startInvTransmit(shopInv)
+        player.startInvTransmit(sideInv)
         // Rev 243 removed the shop subtext component (shopmain:desktop_instructions).
         shopMainInit(player, shopInv.type, title)
 
@@ -160,6 +165,18 @@ constructor(private val invTypes: InvTypeList, private val eventBus: EventBus) {
             "`shopInv` must not have shared scope. (shopInv=$unpacked)"
         }
         return player.invMap.getOrPut(unpacked)
+    }
+
+    /** Stops the still-open shop's inv transmit (and any stale cached copy of [next]'s shared inv). */
+    private fun closeOpenShop(player: Player, next: Inventory) {
+        player.openedShop?.let { open ->
+            player.stopInvTransmit(open.inv)
+            player.openedShop = null
+        }
+        if (next.type.scope == InvScope.Shared) {
+            val stale = player.invMap[next.type]
+            if (stale != null) player.stopInvTransmit(stale)
+        }
     }
 
     public companion object {
