@@ -1,0 +1,12 @@
+# Diary npcs no other module spawns (OSRS Wiki infobox {{Map}} point of their page; the wiki-spawns
+# import skips both as "special/runtime ids only", tools/wiki-spawns/npc_spawns_infobox.tsv).
+
+# Benny (Varrock Square, near Baraek's fur stall): Wiki map x=3220 y=3431 r=5.
+[[spawn]]
+npc = 'qip_soa_newspaperseller'
+coords = '0_50_53_20_39'
+
+# Sir Renitee (White Knights' Castle, 1st floor, east end): Wiki map x=2982 y=3341 plane=1.
+[[spawn]]
+npc = 'poh_herald_of_falador'
+coords = '1_46_52_38_13'

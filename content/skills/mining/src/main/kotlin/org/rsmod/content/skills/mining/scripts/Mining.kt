@@ -165,6 +165,7 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {
             diaries.complete(player, DiaryTask.VarrockIron)
         }
+        rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)
         rollMinerals(rock, ore)
         // Resources never deplete (feature toggle, default on): the rock stays, keep mining.
@@ -176,6 +177,23 @@ constructor(
         resetAnim()
         queueResume(rock, type, respawn)
         return true
+    }
+
+    /**
+     * Varrock armour (Wiki "Varrock armour 1"): worn, a 10% chance of mining 2 ores at once,
+     * granting experience for both, up to gold for armour 1 (mithril / adamantite / runite for
+     * 2-4, as Toby says for those tiers). Only ore rocks reach here (no gem rocks, essence or
+     * pay-dirt: the Wiki's exceptions).
+     */
+    private fun ProtectedAccess.rollVarrockArmour(ore: UnpackedObjType, xp: Double) {
+        val body = player.worn[Wearpos.Torso.slot] ?: return
+        val tier = VarrockArmours.tiers.indexOfFirst { objTypes[it].id == body.id }
+        if (tier == -1) return
+        val ores = VarrockArmours.easyOres + VarrockArmours.higherOres.take(tier)
+        if (ores.none { ore.isType(it) }) return
+        if (random.of(VARROCK_ARMOUR_CHANCE) != 0) return
+        if (!invAddGatheredOrDrop(objTypes, objRepo, ore)) return
+        statAdvance(stats.mining, xp)
     }
 
     /** Doric companion perk ([CompanionPerks]): a % chance of one extra ore (no xp). */
@@ -256,6 +274,8 @@ constructor(
     companion object {
         private const val GEM_TABLE_CHANCE = 256
         private const val GLORY_GEM_TABLE_CHANCE = 86
+        /** Wiki "Varrock armour 1": a 10% chance of a second ore. */
+        private const val VARROCK_ARMOUR_CHANCE = 10
         private val MINERAL_CHANCES =
             mapOf(
                 "iron_ore" to 100,
@@ -298,6 +318,29 @@ internal object MiningQueues : QueueReferences() {
     val resume = find("mining_resume")
     /** Motherlode strut repair attempts (weak: a walk or click stops them). */
     val strut_repair = find("mining_strut_repair")
+}
+
+/** Varrock armour 1-4 (Varrock Diary rewards) and the ores each tier doubles. */
+internal object VarrockArmours : ObjReferences() {
+    val tiers =
+        listOf(
+            find("varrock_armour_easy"),
+            find("varrock_armour_medium"),
+            find("varrock_armour_hard"),
+            find("varrock_armour_elite"),
+        )
+    val easyOres =
+        listOf(
+            find("clay"),
+            find("copper_ore"),
+            find("tin_ore"),
+            find("iron_ore"),
+            find("silver_ore"),
+            find("coal"),
+            find("gold_ore"),
+        )
+    /** Added by armour 2, 3 and 4 in turn. */
+    val higherOres = listOf(find("mithril_ore"), find("adamantite_ore"), find("runite_ore"))
 }
 
 internal object MiningGlories : ObjReferences() {

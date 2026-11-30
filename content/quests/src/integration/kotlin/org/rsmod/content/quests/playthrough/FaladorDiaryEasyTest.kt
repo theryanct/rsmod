@@ -2,11 +2,15 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.generic.shops.GenericShopsScript
@@ -26,7 +30,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * varps must hold exactly that task's QH bit (FaladorEasy: bits 0-10) and nothing else. The
  * Motherlode strut (8) is hooked in Motherlode.strutRoll but not driven here: struts only break
  * at random on a hopper deposit (1 in 30) and the fixed/broken state is private. Not built yet (no
- * test): Sir Renitee's crest (0), the hairdresser (3), the security book (9), blurite limbs (10).
+ * test): blurite limbs (10), so only the claim test (all bits set) completes the tier.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FaladorDiaryEasyTest {
@@ -47,6 +51,106 @@ class FaladorDiaryEasyTest {
                 *scripts, block = block,
             )
         )
+
+    @Test
+    fun GameTestState.`0 sir renitee tells your family crest`() = task {
+        setLevel("construction", 16)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options =
+                listOf("I don't know, what can you do for me?", "Can you see if I have a family crest?", "Thanks!"),
+        )
+        expectHeard("According to my records, your crest is")
+        expectOnlyBit(0)
+    }
+
+    @Test
+    fun GameTestState.`closing sir renitee's crest chat early gives no credit`() = task {
+        // Wiki: "You must finish the dialogue".
+        setLevel("construction", 16)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options = listOf("I don't know, what can you do for me?", "Can you see if I have a family crest?"),
+            closeAt = CloseAt.AfterPages(3),
+        )
+        server("no Falador bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Falador)) }
+    }
+
+    @Test
+    fun GameTestState.`sir renitee won't look up a crest below construction 16`() = task {
+        setLevel("construction", 15)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options = listOf("I don't know, what can you do for me?", "Can you see if I have a family crest?"),
+        )
+        expectHeard("You should train construction")
+        server("no Falador bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Falador)) }
+    }
+
+    @Test
+    fun GameTestState.`3 a haircut from the falador hairdresser`() = task {
+        talk("hairdresser", at = HAIRDRESSER, options = listOf("I'd like a haircut please."))
+        expectOnlyBit(3)
+    }
+
+    @Test
+    fun GameTestState.`3 a shave from the hairdresser's shave op`() = task {
+        npcOp("hairdresser", "Shave", at = HAIRDRESSER, expectDialogue = false)
+        expectOnlyBit(3)
+    }
+
+    @Test
+    fun GameTestState.`no haircut with a hat on`() = task {
+        give("bronze_med_helm")
+        wear("bronze_med_helm")
+        talk("hairdresser", at = HAIRDRESSER, options = listOf("I'd like a haircut please."))
+        expectHeard("You should take off your hat if you want to get a haircut!")
+        server("no Falador bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Falador)) }
+    }
+
+    @Test
+    fun GameTestState.`9 a security book from the port sarim jail guard`() = task {
+        talk(
+            "sos_guard",
+            at = SECURITY_GUARD,
+            options = listOf("If you're a security guard, let's talk about security.", "I'll be off now."),
+        )
+        expectCarrying("sos_security_book")
+        expectOnlyBit(9)
+    }
+
+    @Test
+    fun GameTestState.`sir rebral gives falador shield 1 once all easy tasks are done`() = task {
+        // QH FaladorEasy bits 0-10.
+        setVarp("falador_achievement_diary", 0x7FF)
+        talk("white_knight_diary", at = SIR_REBRAL, options = listOf("Bye!"))
+        expectCarrying("falador_shield_easy")
+        expectCarrying("diary_easy_lamp")
+        expectVarbit("falador_easy_reward", 1)
+        // A relog: the task varp is saved and the login recount rebuilds the tab's count.
+        relog()
+        expectVarbit("falador_easy_count", 11)
+        expectVarbit("falador_diary_easy_complete", 1)
+        expectVarbit("falador_easy_reward", 1)
+    }
+
+    @Test
+    fun GameTestState.`falador shield 1 restores a quarter of prayer once a day`() = task {
+        setLevel("prayer", 40)
+        give("falador_shield_easy")
+        server("drain prayer") { it.statSub(stats.prayer, constant = 40, percent = 0) }
+        heldOp("falador_shield_easy", "Recharge-prayer")
+        server("25% of 40 restored") { assertEquals(10, it.prayerLvl, "prayer") }
+        server("drain prayer") { it.statSub(stats.prayer, constant = 40, percent = 0) }
+        heldOp("falador_shield_easy", "Recharge-prayer")
+        server("no second recharge today") { assertTrue(it.prayerLvl == 0, "${it.prayerLvl}") }
+        // The day's use is saved (Perm varbit) across a relog.
+        relog()
+        expectVarbit("falador_shield_recharge", 1)
+    }
 
     @Test
     fun GameTestState.`1 climbing over the western falador wall`() = task(Agility::class) {
@@ -108,6 +212,12 @@ class FaladorDiaryEasyTest {
     }
 
     private companion object {
+        /** Sir Renitee (diaries npcs.toml, Wiki map 2982,3341 plane 1). */
+        val RENITEE = CoordGrid(2982, 3341, 1)
+        /** World-spawns npcs_infobox.toml: the hairdresser, the jail's Security Guard, Sir Rebral. */
+        val HAIRDRESSER = CoordGrid(2945, 3380, 0)
+        val SECURITY_GUARD = CoordGrid(3013, 3192, 1)
+        val SIR_REBRAL = CoordGrid(2978, 3347, 0)
         /** The crumbling wall (2935,3355); agility.tsv sides 2934,3355 / 2936,3355. */
         val WALL = CoordGrid(2935, 3355, 0)
         val WALL_WEST = CoordGrid(2934, 3355, 0)

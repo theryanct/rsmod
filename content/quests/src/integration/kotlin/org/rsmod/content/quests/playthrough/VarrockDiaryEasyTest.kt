@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.other.diaries.VarrockEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
@@ -31,7 +32,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * P2b Achievement Diaries: Varrock Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
  * runs through its REAL hook (the npc op / loc op / skill action), then the region's task varps
  * must hold exactly that task's QH bit (VarrockEasy: bits 1-14) and nothing else. Not built yet
- * (no test): Benny's newspaper (8), a bone for a dog (9), Haig Halen's Kudos (11).
+ * (no test): Haig Halen's Kudos (11), so only the claim test (all bits set) completes the tier.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VarrockDiaryEasyTest {
@@ -126,6 +127,59 @@ class VarrockDiaryEasyTest {
     }
 
     @Test
+    fun GameTestState.`8 buying a newspaper from benny`() = task(VarrockEasyScript::class) {
+        give("coins", 50)
+        talk(
+            "qip_soa_newspaperseller",
+            at = BENNY,
+            options = listOf("Can I have a newspaper, please?", "Sure, here you go..."),
+        )
+        expectCarrying("qip_soa_newspaper2")
+        expectNotCarrying("coins")
+        expectOnlyBit(8)
+    }
+
+    @Test
+    fun GameTestState.`benny sells no paper without 50 coins`() = task(VarrockEasyScript::class) {
+        give("coins", 49)
+        talk("qip_soa_newspaperseller", at = BENNY, options = listOf("How much does a paper cost?"))
+        expectHeard("Well, no cash, no paper. Live in ignorance.")
+        expectNotCarrying("qip_soa_newspaper2")
+        server("no Varrock bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Varrock)) }
+    }
+
+    @Test
+    fun GameTestState.`9 giving a stray dog a bone`() = task(VarrockEasyScript::class) {
+        give("bones")
+        useOnNpc("bones", "dog_stray", at = STRAY_DOG, expectDialogue = false)
+        expectNotCarrying("bones")
+        expectOnlyBit(9)
+    }
+
+    @Test
+    fun GameTestState.`meat feeds a stray dog but isn't a bone`() = task(VarrockEasyScript::class) {
+        give("cooked_meat")
+        useOnNpc("cooked_meat", "dog_stray", at = STRAY_DOG, expectDialogue = false)
+        expectNotCarrying("cooked_meat")
+        server("no Varrock bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Varrock)) }
+    }
+
+    @Test
+    fun GameTestState.`toby gives varrock armour 1 once all easy tasks are done`() = task(VarrockEasyScript::class) {
+        // QH VarrockEasy bits 1-14.
+        setVarp("varrock_achievement_diary", 0x7FFE)
+        talk("toby_varrock_diary", at = TOBY, options = listOf("Bye!"))
+        expectCarrying("varrock_armour_easy")
+        expectCarrying("diary_easy_lamp")
+        expectVarbit("varrock_easy_reward", 1)
+        // A relog: the task varp is saved and the login recount rebuilds the tab's count.
+        relog()
+        expectVarbit("varrock_easy_count", 14)
+        expectVarbit("varrock_diary_easy_complete", 1)
+        expectVarbit("varrock_easy_reward", 1)
+    }
+
+    @Test
     fun GameTestState.`10 firing a bowl in the barbarian village oven`() = task(Crafting::class) {
         setLevel("crafting", 99)
         give("bowl_unfired")
@@ -189,6 +243,11 @@ class VarrockDiaryEasyTest {
     }
 
     private companion object {
+        /** Benny (diaries npcs.toml, Wiki map 3220,3431) and Toby (world-spawns, 3225,3415). */
+        val BENNY = CoordGrid(3220, 3431, 0)
+        val TOBY = CoordGrid(3225, 3415, 0)
+        /** A Varrock stray dog spawn (world-spawns npcs.toml 0_50_53_0_7; Wiki x:3200,y:3399). */
+        val STRAY_DOG = CoordGrid(3200, 3399, 0)
         val THESSALIA = CoordGrid(3206, 3416, 0)
         val AUBURY = CoordGrid(3253, 3402, 0)
         /** South-east Varrock mine: ironrock1 at 3285,3369 (cache map), a free tile beside it. */
