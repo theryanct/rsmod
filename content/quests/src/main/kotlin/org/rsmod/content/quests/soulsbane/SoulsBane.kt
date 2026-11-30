@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -395,6 +396,11 @@ constructor(
                 rewards = listOf("500 Defence XP", "500 Hitpoints XP", "500 coins", "Tolna's rift for training"),
                 scrollObj = { SbObjs.coins },
                 listRow = "quest_soulsbane",
+                completionVars =
+                    listOf(
+                        // Tolna on the surface by the rift.
+                        CompletionVar({ SbVarBits.tolna_surface }, 1),
+                    ),
             )
     }
 }
