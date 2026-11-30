@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: batch-boot-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel integ/main runs (Ryan 2026-11-29): each one is a deploy candidate.
+  cancel-in-progress: false
 
 jobs:
   boot:

@@ -11,11 +11,16 @@ on:
       - 'perf/**'
       - 'chore/**'
       - 'integ/**'
+    # Doc-only pushes (handoffs, backlog, READMEs) need no compile.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
   group: branch-compile-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel a superseded run on worker branches only; integ batches always finish.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
   compile:

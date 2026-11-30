@@ -10,10 +10,14 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
 
 concurrency:
   group: integration-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel a superseded run on worker branches only; main and integ batches always finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 # Sharded (Ryan 2026-11-29, batch cycle time): 4 parallel shards (tools/ci/integ_shard.sh) + the
 # report-only strict runner, then one report job that merges every shard's JUnit XML and applies the
