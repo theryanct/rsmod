@@ -1,0 +1,81 @@
+package org.rsmod.content.quests.playthrough
+
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.ArdougneEasyScript
+import org.rsmod.content.quests.biohazard.Biohazard
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.magearena.WildernessAccess
+import org.rsmod.map.CoordGrid
+
+/** P2b Achievement Diaries: Ardougne Easy (Ryan 2026-11-29). */
+@Execution(ExecutionMode.SAME_THREAD)
+class ArdougneDiaryEasyTest {
+    class Deps @Inject constructor(val diaries: AchievementDiaries)
+
+    @Test
+    fun GameTestState.`a task completes once and the tier completes after all ten`() {
+        resetQuestTalk()
+        runInjectedGameTest(Deps::class, null) { deps ->
+            val d = deps.diaries
+            d.complete(player, DiaryTask.ArdyLever)
+            d.complete(player, DiaryTask.ArdyLever)
+            assertEquals(1, d.doneCount(player, DiaryRegion.Ardougne, DiaryTier.Easy), "idempotent")
+            for (task in DiaryTask.of(DiaryRegion.Ardougne, DiaryTier.Easy)) d.complete(player, task)
+            assertEquals(10, d.doneCount(player, DiaryRegion.Ardougne, DiaryTier.Easy))
+            assertTrue(d.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Easy))
+            // Medium has no tasks yet: never complete (the Thieving boost stays dormant).
+            assertTrue(!d.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Medium))
+        }
+    }
+
+    @Test
+    fun GameTestState.`haggling silk to 60 coins each completes the task`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, ArdougneEasyScript::class) {
+                give("silk", 2)
+                talk("silk_merchant", options = listOf("120 coins.", "I'll give it to you for 60."))
+                expectNotCarrying("silk")
+                expectCarrying("coins")
+                expectVarbit("ardougne_easy_count", 1)
+            }
+        )
+
+    @Test
+    fun GameTestState.`the ardougne lever completes the task`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, WildernessAccess::class, ArdougneEasyScript::class) {
+                locOp("wildinlever", "Pull", near = LEVER)
+                expectVarbit("ardougne_easy_count", 1)
+            }
+        )
+
+    @Test
+    fun GameTestState.`two-pints gives the easy rewards once all tasks are done`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, ArdougneEasyScript::class) {
+                // All ten Easy task bits (0-9).
+                setVarp("ardounge_achievement_diary", 0x3FF)
+                talk("ardy_twopints_diary")
+                expectCarrying("ardy_cape_easy")
+                expectCarrying("diary_easy_lamp")
+                expectVarbit("ardougne_easy_reward", 1)
+                // The login recount (the runner relogs) rebuilds the tab's count and flag.
+                expectVarbit("ardougne_easy_count", 10)
+                expectVarbit("ardougne_diary_easy_complete", 1)
+            }
+        )
+
+    private companion object {
+        val LEVER = CoordGrid(2561, 3311, 0)
+    }
+}

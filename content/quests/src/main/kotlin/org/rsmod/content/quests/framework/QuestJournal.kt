@@ -80,7 +80,7 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
         JournalComponents.resizeScroll(player, minOf(lines.size, JournalComponents.lines.size))
     }
 
-    private companion object {
+    internal companion object {
         const val MAX_QUEST_ID = 300
         /** Visible characters per journal line (the qj components' width in the p12 font). */
         const val LINE_WIDTH = 56
@@ -431,4 +431,18 @@ internal object JournalComponents : ComponentReferences() {
     }
 
     private const val LINES = 206
+}
+
+/**
+ * Opens the quest journal window with [title] and [text] (wrapped like a quest's journal), for
+ * other journals that use it: the Achievement Diary task lists.
+ */
+public fun ProtectedAccess.openTextJournal(title: String, text: List<String>) {
+    val lines = text.flatMap { QuestJournal.wrap(it) }
+    ifOpenMainModal(JournalInterfaces.questjournal)
+    ifSetText(JournalComponents.title, title)
+    for ((index, component) in JournalComponents.lines.withIndex()) {
+        ifSetText(component, lines.getOrElse(index) { "" })
+    }
+    JournalComponents.resizeScroll(player, minOf(lines.size, JournalComponents.lines.size))
 }
