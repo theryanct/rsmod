@@ -28,7 +28,6 @@ A Ruff Situation # PENDING ui: 12/12 journal steps unpinned (quest_ruffsituation
 Elemental Workshop II # PENDING ui: 49/49 journal steps unpinned (quest_elementalworkshop2.journal: pin each step to its quest state)
 Family Crest # PENDING ui: 21/21 journal steps unpinned (quest_familycrest.journal: pin each step to its quest state)
 Haunted Mine # PENDING ui: 36/36 journal steps unpinned (quest_hauntedmine.journal: pin each step to its quest state)
-In Search of the Myreque # PENDING ui: 18/18 journal steps unpinned (quest_insearchofthemyreque.journal: pin each step to its quest state)
 Mage Arena I # PENDING ui: 10/10 journal steps unpinned (miniquest_magearena1.journal: pin each step to its quest state)
 Making History # PENDING ui: 14/14 journal steps unpinned (quest_makinghistory.journal: pin each step to its quest state)
 Recruitment Drive # PENDING ui: 4/4 journal steps unpinned (quest_recruitmentdrive.journal: pin each step to its quest state)
