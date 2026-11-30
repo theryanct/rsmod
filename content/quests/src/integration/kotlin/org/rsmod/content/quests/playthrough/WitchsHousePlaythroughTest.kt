@@ -103,13 +103,12 @@ class WitchsHousePlaythroughTest {
         expectCarrying("witches_shedkey")
         // 3: the key on the shed door (the experiment's first form spawns inside).
         useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
-        // 4: the experiment's four forms, the ones the quest spawns (each death brings the next
-        // where the last one fell).
-        killSpawned("shapeshifterglob", near = EXPERIMENT)
-        killSpawned("shapeshifterspider", near = EXPERIMENT)
-        killSpawned("shapeshifterbear", near = EXPERIMENT)
+        // 4: the experiment's four forms (each death brings the next).
+        kill("shapeshifterglob", at = EXPERIMENT, scripted = true)
+        kill("shapeshifterspider", at = EXPERIMENT, scripted = true)
+        kill("shapeshifterbear", at = EXPERIMENT, scripted = true)
         expectState(WitchsHouse.DOOR_UNLOCKED)
-        killSpawned("shapeshifterwolf", near = EXPERIMENT)
+        kill("shapeshifterwolf", at = EXPERIMENT, scripted = true)
         expectState(WitchsHouse.DEFEATED)
         expectJournal("Take the ball.")
         // Finishing up 1: take the ball.
