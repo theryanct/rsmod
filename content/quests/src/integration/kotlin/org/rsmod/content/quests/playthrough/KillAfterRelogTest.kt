@@ -25,11 +25,21 @@ class KillAfterRelogTest {
     @Test
     fun GameTestState.`a queued hit kills an npc after a relog onto a new slot`() = kill(newSlot = true)
 
-    private fun GameTestState.kill(newSlot: Boolean) =
+    /** The quest case: the npc is attacking the player when the player logs out (Troll Romance, WLB). */
+    @Test
+    fun GameTestState.`a queued hit kills an npc that targeted the player before a relog onto a new slot`() =
+        kill(newSlot = true, attacking = true)
+
+    @Test
+    fun GameTestState.`a queued hit kills an npc that targeted the player before a same-slot relog`() =
+        kill(newSlot = false, attacking = true)
+
+    private fun GameTestState.kill(newSlot: Boolean, attacking: Boolean = false) =
         runInjectedGameTest(Deps::class, null, NpcHitScript::class, NpcDeathScript::class) { deps ->
             val type = npcTypes.values.first { it.internalName == "man" }
             allocZoneCollision(player.coords)
             val npc = spawnNpc(player.coords.translate(1, 0), type)
+            if (attacking) npc.opPlayer2(player)
             advance()
             val before = player.slotId
             relog(newSlot = newSlot)
@@ -40,7 +50,7 @@ class KillAfterRelogTest {
             val state =
                 "slot $before -> ${player.slotId}; npc hp=${npc.hitpoints} delayed=${npc.isDelayed} " +
                     "visible=${npc.isVisible} queues=${npc.queueList} interaction=${npc.interaction}"
-            println("KILL-AFTER-RELOG newSlot=$newSlot: $state")
+            println("KILL-AFTER-RELOG newSlot=$newSlot attacking=$attacking: $state")
             check(npc.hitpoints < type.hitpoints || deps.npcList[npc.slotId] !== npc) { "hit never landed: $state" }
         }
 }
