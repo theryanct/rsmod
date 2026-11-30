@@ -37,9 +37,22 @@ public class GameTestExtension :
         lock.lock()
         try {
             val store = context.root.getStore(namespace)
+            // A failed game boot is remembered: every later class fails at once with the same cause
+            // instead of booting (and leaking) another game state each time (2026-11-30: one boot
+            // conflict became ~20 leaked states and an OOM timeout in a focused run).
+            (store.get(BOOT_FAILURE) as? Throwable)?.let { first ->
+                throw IllegalStateException("Game test boot already failed in this JVM: ${first.message}", first)
+            }
             val initializeSharedState = store.get(GameTestState::class) == null
             if (initializeSharedState) {
-                val state = GameTestState().apply { initialize() }
+                val state = GameTestState()
+                try {
+                    state.initialize()
+                } catch (e: Throwable) {
+                    store.put(BOOT_FAILURE, e)
+                    runCatching { state.finalize() }
+                    throw e
+                }
                 store.put(GameTestState::class, state)
                 setSharedState(state, context.root.getStore(ExtensionContext.Namespace.GLOBAL))
             }
@@ -75,6 +88,10 @@ public class GameTestExtension :
         if (::sharedState.isInitialized) {
             sharedState.finalize()
         }
+    }
+
+    private companion object {
+        private const val BOOT_FAILURE = "game-test-boot-failure"
     }
 
     private fun setSharedState(state: GameTestState, store: ExtensionContext.Store) {
