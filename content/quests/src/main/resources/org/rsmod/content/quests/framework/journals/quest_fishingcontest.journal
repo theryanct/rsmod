@@ -64,7 +64,7 @@ line
 line	<str>Enter Hemenster with the Fishing pass in your inventory.</str>
 line	
 line	<col=000080>Put a <col=800000>Garlic</col> in the pipes to the north. Make sure to finish the dialogue.</col>
-step	8	1	Quick guide step 8
+step	8	3	Quick guide step 8
 line	<str>Speak to either dwarves on either side of the White Wolf Mountain. Note: Starting on the west side makes travelling by foot easier.</str>
 line	
 line	<str>If you need garlic, go to Seers' Village and take it from the house south-west of the bank (it spawns on the table).</str>
@@ -80,7 +80,7 @@ line
 line	<str>Put a Garlic in the pipes to the north. Make sure to finish the dialogue.</str>
 line	
 line	<col=000080>Pay Bonzo 5 coins. Wait for the <col=800000>Sinister Stranger</col> to move away from the pipes. Start fishing and wait for the contest to end.</col>
-step	9	3	Quick guide step 9
+step	9	4	Quick guide step 9
 line	<str>Speak to either dwarves on either side of the White Wolf Mountain. Note: Starting on the west side makes travelling by foot easier.</str>
 line	
 line	<str>If you need garlic, go to Seers' Village and take it from the house south-west of the bank (it spawns on the table).</str>

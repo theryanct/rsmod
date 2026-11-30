@@ -47,7 +47,8 @@ class FishingContestPlaythroughTest {
                 expectJournal("Pay Bonzo 5 coins.")
                 // 8: Bonzo's fee; the Sinister Stranger leaves the pipe spot.
                 talk("bonzo", at = BONZO, options = listOf("I'll enter the competition please."))
-                expectState(1)
+                // Quest Helper 3 (fishNearPipes): paid with the garlic already in.
+                expectState(FishingContest.PIPES)
                 npcOp("0_41_53_sinisterfishspot", "Bait", at = PIPE_SPOT, expectDialogue = false)
                 // The 1-in-3 carp roll isn't driven: the catch is given.
                 give("raw_giant_carp")
@@ -59,6 +60,35 @@ class FishingContestPlaythroughTest {
                 talk("tunnel_dwarf1", at = VESTRI)
                 expectComplete()
                 expectNotCarrying("hemenster_fishing_trophy")
+            }
+        )
+
+    /**
+     * Quest Helper's order: Bonzo's fee first (2, putGarlicInPipe), then the garlic (3,
+     * fishNearPipes), which moves the Sinister Stranger off the pipe spot.
+     */
+    @Test
+    fun GameTestState.`fishing contest fee before the garlic`() =
+        runPlaythrough(
+            playthrough(FISHING_CONTEST, FishingContest::class) {
+                setLevel("fishing", 10)
+                talk("tunnel_dwarf1", at = VESTRI, options = START)
+                expectState(1)
+                give("garlic")
+                give("red_vine_worm", 2)
+                give("fishing_rod")
+                give("coins", 5)
+                locOp("fishinggateclosedr", "Open", near = GATE, radius = 1, side = Side.East)
+                talk("bonzo", at = BONZO, options = listOf("I'll enter the competition please."))
+                expectState(FishingContest.PAID)
+                expectJournal("Put a Garlic in the pipes")
+                useOnLoc("garlic", "garlicpipe", near = WEST_PIPE, radius = 0, expectDialogue = true)
+                expectState(FishingContest.PIPES)
+                expectJournal("Pay Bonzo 5 coins.")
+                npcOp("0_41_53_sinisterfishspot", "Bait", at = PIPE_SPOT, expectDialogue = false)
+                give("raw_giant_carp")
+                useOnNpc("raw_giant_carp", "bonzo", at = BONZO)
+                expectState(FishingContest.TROPHY)
             }
         )
 

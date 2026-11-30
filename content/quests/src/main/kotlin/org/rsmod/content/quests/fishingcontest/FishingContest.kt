@@ -134,9 +134,11 @@ constructor(
     }
 
     /**
-     * Quick guide steps 2-8 all sit at state 1: garlic in the pipes is step 8 (the fee alone is not),
+     * Quick guide steps 2-8 sit at state 1 until Bonzo's fee: garlic in the pipes is step 8,
      * garlic and red vine worms in hand step 4, garlic alone step 3. The trip to Hemenster, the rod
-     * and the gate are not told apart (step 4 until the pipes). `null`: the pinned step.
+     * and the gate are not told apart (step 4 until the pipes). After the fee the pins take over
+     * (Quest Helper's values: 2 paid, garlic still to place = step 7; 3 paid + garlic = step 8; 4
+     * the trophy = step 9). `null`: the pinned step.
      */
     private fun journalStep(player: Player): Int? {
         if (player.questState(FISHING_CONTEST) != 1) return null
@@ -234,6 +236,12 @@ constructor(
                 }
                 invDel(inv, FcObjs.coins, ENTRY_FEE)
                 setBit(FcVarBits.paid)
+                // Quest Helper: 2 = entered (putGarlicInPipe), 3 = garlic in too (fishNearPipes).
+                if (bit(FcVarBits.garlic)) {
+                    player.setQuestState(FISHING_CONTEST, PIPES)
+                } else {
+                    player.setQuestState(FISHING_CONTEST, PAID)
+                }
                 // Paid above: a closed chat still moves the stranger off the pipes.
                 commitOnClose({
                     if (bit(FcVarBits.garlic)) {
@@ -283,7 +291,16 @@ constructor(
         }
         invDel(inv, FcObjs.garlic)
         setBit(FcVarBits.garlic)
+        // Paid first (Quest Helper's order: 2 putGarlicInPipe -> 3 fishNearPipes): the garlic
+        // moves the Sinister Stranger off the pipe spot as the fee does when the garlic is in.
+        // Written before the chat, so closing it can't lose the step.
+        val paidFirst = state == PAID
+        if (paidFirst) {
+            setBit(FcVarBits.stranger)
+            player.setQuestState(FISHING_CONTEST, PIPES)
+        }
         runQuestSection(null, dialogue, "Putting the garlic into the wall pipe")
+        if (paidFirst) mes("Your fishing competition spot is now beside the pipes.")
     }
 
     /** The contest spots: the pipe spot (garlic + paid) gives the giant carp, the rest sardines. */
@@ -314,7 +331,9 @@ constructor(
     }
 
     companion object {
-        const val TROPHY = 3
+        const val PAID = 2
+        const val PIPES = 3
+        const val TROPHY = 4
         const val COMPLETE = 5
 
         private const val REQUIRED_FISHING = 10
