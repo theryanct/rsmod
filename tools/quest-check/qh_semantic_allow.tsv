@@ -93,3 +93,7 @@ dwarfcannon	TRACE-JOURNAL	1:Fix the six bent railings of the west an	QH 1 is the
 dwarfcannon	TRACE-JOURNAL	7:Use the toolkit you got from Captain Law	QH 7 is actuallyUseToolkit on mcannon_cannon_multiloc (no text) plus the toolkit widget clicks: the same step
 fairytale1	TRACE-JOURNAL	10:Talk to 5 Group of Advanced Gardeners me	same step as QH 10 talkToFarmers ("Talk to 5 farmers, then return to Martin"): the Wiki says Group of Advanced Gardeners members, QH says farmers
 fremenniktrials	TRACE-JOURNAL	1:The trials may be done in any order, how	at 1 (just started, no trial accepted) Quick guide step 2 is the any-order note before Manni; QH 1's compared text is its "open the Quest Journal to sync" prompt plus the Peer step
+grandtree	TRACE-JOURNAL	40:Return to King Shareen, and he will tell	same step as QH 40 talkToKingNarnodeAfterGlough ("Talk to King Narnode again"); the Wiki line also names Glough
+grandtree	TRACE-JOURNAL	60:Go to Glough's house. Search the cupboar	same step as QH 60 findGloughJournal (grandtree_cupboardclosed, no text); the compared text is its travel step
+grandtree	TRACE-JOURNAL	90:Take the lumber order to the king. (Tele	the Foreman's order writes 90; Quick guide 15-16 (the order to the king, then Charlie) are both current there; QH 90 talkToCharlie has no text
+grandtree	TRACE-JOURNAL	140:Talk to the king, and he will ask you to	same step as QH 140 talkToKingAfterFight ("Talk to King Narnode deeper in the cave", the king sends you to the daconia rock: 150)
