@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.advanced.onDefaultOpObj3
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.obj.Obj
@@ -16,7 +17,9 @@ import org.rsmod.objtx.TransactionResultList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-public class ObjTakePlugin @Inject constructor(private val repo: ObjRepository) : PluginScript() {
+public class ObjTakePlugin
+@Inject
+constructor(private val repo: ObjRepository, private val events: EventBus) : PluginScript() {
     override fun ScriptContext.startup() {
         onDefaultOpObj3 { triggerTake(it.obj) }
     }
@@ -53,7 +56,7 @@ public class ObjTakePlugin @Inject constructor(private val repo: ObjRepository) 
             mes(Constants.dm_take_invspace)
         } else {
             take.commitAll()
-            ObjTakeHooks.notify(this, obj.type, obj.coords, obj.count)
+            events.publish(ObjTakenEvent(this, obj.type, obj.coords, obj.count))
         }
     }
 

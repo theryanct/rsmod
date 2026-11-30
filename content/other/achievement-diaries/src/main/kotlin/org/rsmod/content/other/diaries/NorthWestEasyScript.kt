@@ -5,7 +5,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
-import org.rsmod.api.obj.plugin.ObjTakeHooks
+import org.rsmod.api.obj.plugin.ObjTakenEvent
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -19,7 +19,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Karamja, Kandarin and Fremennik Achievement Diaries, Easy tier (P2b, skilling): the kill and
- * pickup tasks, and the Kandarin / Fremennik taskmasters' claims (The 'Wedge', Thorodin; their
+ * pickup tasks (ObjTakenEvent), and the Kandarin / Fremennik taskmasters' claims (The 'Wedge', Thorodin; their
  * Wiki transcripts). Karamja's claim is in Pirate Jackie the Fruit's Brimhaven Arena talk
  * (BrimhavenArena). The other tasks are hooked where their content is (Fishing, Mining,
  * Firemaking, Thieving, Agility, TransportFallback, WaterSources, GenericShopsScript, Pickable,
@@ -43,7 +43,7 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
             default(npcTypes, NorthWestNpcs.thorodin) { with(thorodin) { talk(it) } }
         }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        ObjTakeHooks.register { player, obj, at, _ -> taken(player, obj, at) }
+        onEvent<ObjTakenEvent> { taken(player, obj, at) }
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -137,6 +137,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                             "5% more marks of grace on Seers' rooftop agility course.",
                     ),
                 easyClaimedAfterThanks = "If you ever lose your headgear, come back to me to reclaim it.",
+                anotherAsk = "Can I have some more headgear?",
+                anotherBox = "The 'Wedge' gives you some more headgear.",
             )
 
         /** Transcript:Thorodin (the Easy pages; other tiers' text for the rewards menu). */
@@ -197,6 +199,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                         "charge.",
                     ),
                 easyClaimedAfterThanks = "If you ever lose your boots, come back to me to reclaim them.",
+                anotherAsk = "Can I have some more boots?",
+                anotherBox = "Thorodin gives you another pair of boots.",
             )
     }
 }

@@ -29,6 +29,9 @@ internal class TaskmasterText(
     val claimSpaceLine: String?,
     val easyClaimed: List<String>,
     val easyClaimedAfterThanks: String?,
+    /** The transcript's reclaim option and box when they aren't "another X" (Wedge, Thorodin). */
+    val anotherAsk: String = "Can I have another $rewardNoun?",
+    val anotherBox: String = "$npcName gives you another $rewardNoun.",
 )
 
 /**
@@ -85,7 +88,7 @@ internal class DiaryTaskmaster(
     }
 
     private suspend fun Dialogue.mainMenu() {
-        val another = "Can I have another ${text.rewardNoun}?"
+        val another = text.anotherAsk
         val question = "I have a question about my Achievement Diary"
         val choice =
             if (access.lostReward()) {
@@ -102,13 +105,13 @@ internal class DiaryTaskmaster(
     }
 
     private suspend fun Dialogue.another() {
-        chatPlayer(quiz, "Can I have another ${text.rewardNoun}?")
+        chatPlayer(quiz, text.anotherAsk)
         if (access.inv.isFull()) {
             mesbox("You don't have enough inventory space.") // Authored (not Wiki).
             return
         }
         access.invAdd(access.inv, easyReward)
-        objbox(easyReward, "${text.npcName} gives you another ${text.rewardNoun}.")
+        objbox(easyReward, text.anotherBox)
         mainMenu()
     }
 
