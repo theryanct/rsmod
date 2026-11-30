@@ -165,11 +165,31 @@ public fun ScriptContext.onHeldOpLabel(
  * edge, 1 north, 2 east, 3 south), for quest doors that never visibly open.
  */
 public suspend fun ProtectedAccess.passThroughWall(door: BoundLocInfo) {
+    stepThroughWall(door)
+}
+
+/**
+ * [passThroughWall] that reports whether the player landed on the far side (a door that eats a
+ * key takes it only then). A straight wall picks the far tile by the player's side, not by
+ * distance: the engine also reaches it from the two tiles along the wall, which are as close to
+ * either tile, and the old distance tie put the player on the door tile on their own side
+ * (Melzar's Maze red door: key gone, player not through).
+ */
+public suspend fun ProtectedAccess.stepThroughWall(door: BoundLocInfo): Boolean {
     val (a, b) = wallTiles(door)
     val here = player.coords
-    val dest = if (here.chebyshevDistance(a) <= here.chebyshevDistance(b)) b else a
+    val dest =
+        if (door.shapeId == 0) {
+            if (onDoorTileSide(door, here) == onDoorTileSide(door, a)) b else a
+        } else if (here.chebyshevDistance(a) <= here.chebyshevDistance(b)) {
+            b
+        } else {
+            a
+        }
     telejump(dest)
+    val moved = player.coords == dest
     delay(1)
+    return moved
 }
 
 /**

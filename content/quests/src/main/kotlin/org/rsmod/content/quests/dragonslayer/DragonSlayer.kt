@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.dragonslayer
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -38,7 +39,9 @@ import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.framework.stepThroughWall
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -313,21 +316,29 @@ constructor(
     /* Melzar's Maze */
 
     private suspend fun ProtectedAccess.mazeDoor(door: BoundLocInfo) {
-        if (!carries(Ds1Objs.maze_key) && player.coords.x > door.coords.x) {
+        // Outside is the door tile's side (the door sits on the west edge of its own tile, so the
+        // old `x > door.x` check never fired from the outside tile and the maze was unlocked).
+        val outside = sameSideOfWall(door, player.coords, door.coords)
+        if (!carries(Ds1Objs.maze_key) && outside) {
             mes("This door is locked.")
             return
         }
         passThroughWall(door)
     }
 
+    /** Each colour door eats its key, only once the player is through (Wiki transcript line). */
     private suspend fun ProtectedAccess.colourDoor(door: BoundLocInfo, key: ObjType) {
         if (!carries(key)) {
             mes("This door is locked.")
             return
         }
+        val start = player.coords
+        if (!stepThroughWall(door)) {
+            logger.warn { "DS1 maze door ${door.coords} angle=${door.angleId}: stuck at $start" }
+            return
+        }
         invDel(inv, key)
-        mes("The key disappears as you open the door.")
-        passThroughWall(door)
+        mes("The key disintegrates as it unlocks the door.")
     }
 
     private suspend fun ProtectedAccess.searchWardrobe() {
@@ -703,6 +714,8 @@ constructor(
         )
 
     companion object {
+        private val logger = InlineLogger()
+
         const val TO_OZIACH = 1
         const val TASK = 2
         const val EXPLAINED = 3

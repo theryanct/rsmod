@@ -237,6 +237,46 @@ class F2pPart2PlaythroughTest {
         )
 
     /**
+     * Melzar's Maze colour doors step the player to the FAR side and only then eat the key (Ryan:
+     * the red door took his key and left him on his own side). The engine reaches a straight
+     * door from the door tile, the tile across it and the two tiles along it; the along-wall
+     * tiles used to tie and land the player on the door tile. Red door 2926,3253: west edge.
+     * Green door 2936,9655: north edge.
+     */
+    @Test
+    fun GameTestState.`melzar maze colour doors step to the far side`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, *DS1_SCRIPTS) {
+                forceState(DragonSlayer.EXPLAINED)
+                val east = CoordGrid(2926, 3253, 0)
+                val west = CoordGrid(2925, 3253, 0)
+                // Along the wall (the old tie), from the door tile, and back from inside.
+                val cases = listOf(CoordGrid(2926, 3252, 0) to west, east to west, west to east)
+                for ((from, to) in cases) {
+                    give("redkey")
+                    locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = from)
+                    expectNear(to, radius = 0)
+                    expectNotCarrying("redkey")
+                    idle(3)
+                    expectNear(to, radius = 0)
+                }
+                // No key: locked, nobody moves.
+                locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = east)
+                expectNear(east, radius = 0)
+                give("greenkey")
+                locOp(
+                    "greendoor",
+                    "Open",
+                    near = GREEN_DOOR,
+                    radius = 0,
+                    from = CoordGrid(2937, 9655, 0),
+                )
+                expectNear(CoordGrid(2936, 9656, 0), radius = 0)
+                expectNotCarrying("greenkey")
+            }
+        )
+
+    /**
      * The Guildmaster's "hands you a key" box gives the maze key as it shows: closing the chat
      * right there (his map-piece submenu has no exit option) still leaves the key in the pack.
      */
@@ -459,6 +499,7 @@ class F2pPart2PlaythroughTest {
         /* Loc tiles (cache map). */
         val MELZAR_DOOR = CoordGrid(2941, 3248, 0)
         val GREEN_DOOR = CoordGrid(2936, 9655, 0)
+        val RED_DOOR = CoordGrid(2926, 3253, 0)
         val MAZE_CHEST = CoordGrid(2935, 9657, 0)
         val MAGIC_DOOR = CoordGrid(3050, 9839, 0)
         val ORACLE_CHEST = CoordGrid(3057, 9841, 0)
