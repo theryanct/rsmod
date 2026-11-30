@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -38,6 +39,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -86,6 +88,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BIG_CHOMPY) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BIG_CHOMPY) {
             statAdvance(stats.fletching, FLETCHING_XP * xpMods.get(player, stats.fletching))
@@ -126,6 +129,52 @@ constructor(
             onOpHeldU(BcObjs.raw_chompy, ingredient) {
                 runQuestSection(null, dialogue, "Attempting to use the ingredients on the raw chompy")
             }
+        }
+    }
+
+    /**
+     * The journal snapshot within a stage, from `bc_progress` and what you carry: six ogre arrows,
+     * the bellows (empty, charged) and bloated toads, the placed bait, your own kill and its raw
+     * chompy, the three ordered ingredients and the seasoned chompy. Making the arrows' parts,
+     * Rantz's questions, the cave and the children's orders leave no trace (earliest step).
+     * `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val progress = player.vars[BcVarps.progress]
+        val flag = { bit: Int -> (progress and bit) != 0 }
+        val carried = { obj: ObjType -> obj in player.inv }
+        val arrowId = BcObjs.ogre_arrow.id
+        val arrows = player.inv.objs.sumOf { obj -> obj?.takeIf { it.id == arrowId }?.count ?: 0 }
+        return when (player.questState(BIG_CHOMPY)) {
+            STARTED -> if (arrows >= ARROWS_NEEDED) 8 else 2
+            ARROWS ->
+                when {
+                    carried(BcObjs.bloated_toad) -> 14
+                    BcObjs.chargedBellows.any(carried) -> 13
+                    carried(BcObjs.empty_bellows) -> 12
+                    else -> 9
+                }
+            SPOT -> if (flag(BAIT_PLACED)) 16 else 15
+            BOW ->
+                when {
+                    flag(KILLED_OWN) && carried(BcObjs.raw_chompy) -> 20
+                    flag(KILLED_OWN) -> 19
+                    else -> 18
+                }
+            COOK -> {
+                val wanted =
+                    listOf(
+                        BcObjs.rantzIngredients[progress and 1],
+                        BcObjs.fycieIngredients[(progress shr 1) and 1],
+                        BcObjs.bugsIngredients[(progress shr 2) and 1],
+                    )
+                when {
+                    carried(BcObjs.seasoned_chompy) -> 24
+                    wanted.all(carried) -> 23
+                    else -> 21
+                }
+            }
+            else -> null
         }
     }
 

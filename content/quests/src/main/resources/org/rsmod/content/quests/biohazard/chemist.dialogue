@@ -1,0 +1,71 @@
+# Generated from the OSRS Wiki page "Transcript:Chemist" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	select	Do you want to talk about lamps?
+1	option	Yes.
+2	line	Player	Hi, I need fuel for a lamp.
+2	line	Chemist	Hello there, the fuel you need is lamp oil, do you need help making it?
+2	select	Select an Option
+2	option	Yes please.
+3	line	Player	Yes please.
+3	line	Chemist	It's really quite simple. You use the small still in here. It's all set up, so there's no fiddling around with dials...
+3	line	Chemist	Just put ordinary swamp tar in, and then use a lantern or lamp to get the oil out.
+3	line	Player	Thanks.
+3	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	action	end
+1	option	No.
+2	line	Player	Hello.
+2	line	Chemist	Oh.. hello, how's it going?
+2	line	Player	Good thanks.
+2	line	Chemist	Good to hear, sorry but I have a few things to do right now.
+2	line	Player	Well I'd better let you get on then.
+2	action	end
+1	option	No, I'm more interested in impling jars.
+2	line	Player	I have a slightly odd question.
+2	line	Chemist	Jolly good, the odder the better. I like oddities.
+2	line	Player	Do you know how I might distil a mix of anchovy oil and flowers so that it forms a layer on the inside of a butterfly jar?
+2	line	Chemist	That is an odd question. I commend you for it. Why would you want to do that?
+2	line	Player	Apparently, if I can make a jar like this it will be useful for storing implings in.
+2	line	Chemist	So, do you have any of this fish-and-flower flavoured oil and a butterfly jar then?
+2	cond	If the player has Imp repellent and a butterfly jar in their inventory:
+3	line	Player	As it happens, I do.
+3	line	Chemist	Well then. Hmmm. My lamp oil still may be able to do what you want. Give it a go and see if it works.
+3	line	Player	Thanks!
+3	action	end
+2	line	Player	Actually, no.
+2	line	Chemist	If you go and get them then I may be able to help you. I'm better at coming up with answers if the questions are in my hands.
+2	select	Is there anything else you want to ask?
+2	option	So how do you make anchovy oil?
+3	line	Player	So, how do you make anchovy oil?
+3	line	Chemist	Anchovies are pretty oily fish. I'd have thought you could just grind them up and sieve out the bits. You'd probably want to remove any water first - Cooking should do that pretty well.
+3	action	other
+2	option	Do you have a sieve I can use?
+3	line	Player	Do you have a sieve I can use?
+3	cond	If the player has a sieve in their inventory:
+4	line	Chemist	Errm, yes. But you already have one. Two sieves is a bit excessive, don't you think?
+4	action	end
+3	cond	If the player has a sieve in their bank:
+4	line	Chemist	Are you sure you don't already have one?
+4	box	You already have a sieve that will do the job in your bank.
+4	action	end
+3	line	Chemist	Errm, yes. Here, have this one. It's only been used for sieving dead rats out of sewer water.
+3	line	Player	Err, why? Actually, on second thoughts I don't want to know.
+3	line	Chemist	Well, it should be ideally suited to your task.
+3	line	Player	Fair enough.
+3	action	end
+2	option	I'd better go and get the repellent.
+3	line	Player	I'd better go and get the repellent.
+3	line	Player	I think so.
+3	action	end
+0	section	Treasure Trails
+0	section	Easy
+1	line	Chemist	Well done, have this.
+1	cond	If the reward is another clue scroll:
+2	action	
+2	box	You've found another clue!
+2	action	end
+1	cond	If the reward is a casket:
+2	action	
+2	box	You've obtained a casket!
+2	action	end

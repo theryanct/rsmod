@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Plague City
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>To begin speak to <col=800000>Elena</col> in <col=800000>East Ardougne</col> (directly west of <col=800000>shortcut</col> log).</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<col=000080>Speak to <col=800000>Jerico</col> in the house just south of the northern <col=800000>Ardougne</col> <col=800000>bank</col> (The house with pigeon cages in the backyard).</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
 line	
 line	<col=000080>Search the <col=800000>cupboard</col> to obtain <col=800000>bird feed</col> (click continue or the bird feed won't be added to your inventory).</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -28,7 +28,7 @@ line
 line	<str>Search the cupboard to obtain bird feed (click continue or the bird feed won't be added to your inventory).</str>
 line	
 line	<col=000080>Grab a <col=800000>pigeon cage</col> from the backyard (note: if you are planning on doing <col=800000>One Small Favour</col>, grab an extra 5 pigeon cages).</col>
-step	5	-	Quick guide step 5
+step	5	2	Quick guide step 5
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -38,7 +38,7 @@ line
 line	<str>Grab a pigeon cage from the backyard (note: if you are planning on doing One Small Favour, grab an extra 5 pigeon cages).</str>
 line	
 line	<col=000080>Go south-west of <col=800000>Ardougne Castle</col> and speak to <col=800000>Omart</col>.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go south-west of Ardougne Castle and speak to Omart.</str>
 line	
 line	<col=000080>Go north to the small watchtower along the wall, in front of the gates to <col=800000>West Ardougne</col>.</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go north to the small watchtower along the wall, in front of the gates to West Ardougne.</str>
 line	
 line	<col=000080>Stand in the corner where the two spiked fences meet.</col>
-step	8	-	Quick guide step 8
+step	8	3	Quick guide step 8
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -80,7 +80,7 @@ line
 line	<str>Stand in the corner where the two spiked fences meet.</str>
 line	
 line	<col=000080>Use <col=800000>bird feed</col> on the watchtower fence.</col>
-step	9	-	Quick guide step 9
+step	9	3	Quick guide step 9
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -98,7 +98,7 @@ line
 line	<str>Use bird feed on the watchtower fence.</str>
 line	
 line	<col=000080>Click open on the <col=800000>pigeon cage</col> in your inventory.</col>
-step	10	-	Quick guide step 10
+step	10	4	Quick guide step 10
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -118,7 +118,7 @@ line
 line	<str>Click open on the pigeon cage in your inventory.</str>
 line	
 line	<col=000080>Equip your <col=800000>gas mask</col>.</col>
-step	11	-	Quick guide step 11
+step	11	4	Quick guide step 11
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -140,7 +140,7 @@ line
 line	<str>Equip your gas mask.</str>
 line	
 line	<col=000080>Run south from the watchtower and speak to <col=800000>Omart</col>. After a slight delay, you will arrive in West Ardougne.</col>
-step	12	-	Quick guide step 12
+step	12	5	Quick guide step 12
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -164,7 +164,7 @@ line
 line	<str>Run south from the watchtower and speak to Omart. After a slight delay, you will arrive in West Ardougne.</str>
 line	
 line	<col=000080>Head around the <col=800000>headquarters</col> to the north-eastern area with the vat and mangle.</col>
-step	13	-	Quick guide step 13
+step	13	5	Quick guide step 13
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -190,7 +190,7 @@ line
 line	<str>Head around the headquarters to the north-eastern area with the vat and mangle.</str>
 line	
 line	<col=000080>Squeeze through the <col=800000>fence</col> into the backyard.</col>
-step	14	-	Quick guide step 14
+step	14	5	Quick guide step 14
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -218,7 +218,7 @@ line
 line	<str>Squeeze through the fence into the backyard.</str>
 line	
 line	<col=000080>Pick up the <col=800000>rotten apple</col>.</col>
-step	15	-	Quick guide step 15
+step	15	5	Quick guide step 15
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -248,7 +248,7 @@ line
 line	<str>Pick up the rotten apple.</str>
 line	
 line	<col=000080>Use the <col=800000>rotten apple</col> on the cauldron.</col>
-step	16	-	Quick guide step 16
+step	16	6	Quick guide step 16
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -280,7 +280,7 @@ line
 line	<str>Use the rotten apple on the cauldron.</str>
 line	
 line	<col=000080>Go back through the fence.</col>
-step	17	-	Quick guide step 17
+step	17	6	Quick guide step 17
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -314,7 +314,7 @@ line
 line	<str>Go back through the fence.</str>
 line	
 line	<col=000080>Go to <col=800000>Nurse Sarah</col>'s house, south-west of the West Ardougne church.</col>
-step	18	-	Quick guide step 18
+step	18	6	Quick guide step 18
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -350,7 +350,7 @@ line
 line	<str>Go to Nurse Sarah's house, south-west of the West Ardougne church.</str>
 line	
 line	<col=000080>Search <col=800000>cupboard</col> in northern part of the house for a <col=800000>medical gown</col>.</col>
-step	19	-	Quick guide step 19
+step	19	6	Quick guide step 19
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -388,7 +388,7 @@ line
 line	<str>Search cupboard in northern part of the house for a medical gown.</str>
 line	
 line	<col=000080>Equip the <col=800000>medical gown</col>, go back to the headquarters and open the door.</col>
-step	20	-	Quick guide step 20
+step	20	6	Quick guide step 20
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -428,7 +428,7 @@ line
 line	<str>Equip the medical gown, go back to the headquarters and open the door.</str>
 line	
 line	<col=000080>Go upstairs and kill a <col=800000>mourner</col>. A <col=800000>key</col> will automatically be placed in your inventory.</col>
-step	21	-	Quick guide step 21
+step	21	6	Quick guide step 21
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -470,7 +470,7 @@ line
 line	<str>Go upstairs and kill a mourner. A key will automatically be placed in your inventory.</str>
 line	
 line	<col=000080>Use the key on the <col=800000>gate</col> to get into the caged room.</col>
-step	22	-	Quick guide step 22
+step	22	6	Quick guide step 22
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -514,7 +514,7 @@ line
 line	<str>Use the key on the gate to get into the caged room.</str>
 line	
 line	<col=000080>Search the <col=800000>crate</col> third from the left on the northern wall to find <col=800000>Elena</col>'s <col=800000>distillator</col>.</col>
-step	23	-	Quick guide step 23
+step	23	7	Quick guide step 23
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -560,7 +560,7 @@ line
 line	<str>Search the crate third from the left on the northern wall to find Elena's distillator.</str>
 line	
 line	<col=000080>With 3 empty inventory spaces, return to Elena and give her the distillator (via <col=800000>Ardougne Teleport</col>, <col=800000>Skills necklace</col> teleport to the <col=800000>Fishing Guild</col>, over the wall by <col=800000>Kilron</col>, or via the sewers from the <col=800000>Plague City</col> quest).</col>
-step	24	-	Quick guide step 24
+step	24	10	Quick guide step 24
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -608,7 +608,7 @@ line
 line	<str>With 3 empty inventory spaces, return to Elena and give her the distillator (via Ardougne Teleport, Skills necklace teleport to the Fishing Guild, over the wall by Kilron, or via the sewers from the Plague City quest).</str>
 line	
 line	<col=000080>Go to the <col=800000>Chemist</col> in south-western <col=800000>Rimmington</col> (you can take a ship from <col=800000>Captain Barnaby</col> at the Ardougne Dock directly to Rimmington for 30gp or use a teleport as the vials won't break upon teleportation anymore)</col>
-step	25	-	Quick guide step 25
+step	25	10	Quick guide step 25
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -658,7 +658,7 @@ line
 line	<str>Go to the Chemist in south-western Rimmington (you can take a ship from Captain Barnaby at the Ardougne Dock directly to Rimmington for 30gp or use a teleport as the vials won't break upon teleportation anymore)</str>
 line	
 line	<col=000080>Speak to the <col=800000>Chemist</col>. He will give you the <col=800000>touch paper</col>.</col>
-step	26	-	Quick guide step 26
+step	26	10	Quick guide step 26
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -710,7 +710,7 @@ line
 line	<str>Speak to the Chemist. He will give you the touch paper.</str>
 line	
 line	<col=000080>You will find <col=800000>Chancy</col>, <col=800000>Da Vinci</col> and <col=800000>Hops</col> around a fire outside the <col=800000>Chemist</col>'s house.</col>
-step	27	-	Quick guide step 27
+step	27	10	Quick guide step 27
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -764,7 +764,7 @@ line
 line	<str>You will find Chancy, Da Vinci and Hops around a fire outside the Chemist's house.</str>
 line	
 line	<col=000080>Give Chancy the Liquid honey.</col>
-step	28	-	Quick guide step 28
+step	28	10	Quick guide step 28
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -820,7 +820,7 @@ line
 line	<str>Give Chancy the Liquid honey.</str>
 line	
 line	<col=000080>Give Da Vinci the Ethenea.</col>
-step	29	-	Quick guide step 29
+step	29	10	Quick guide step 29
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -878,7 +878,7 @@ line
 line	<str>Give Da Vinci the Ethenea.</str>
 line	
 line	<col=000080>Give Hops the Sulphuric broline.</col>
-step	30	-	Quick guide step 30
+step	30	10	Quick guide step 30
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -938,7 +938,7 @@ line
 line	<str>Give Hops the Sulphuric broline.</str>
 line	
 line	<col=000080>Teleport or travel to <col=800000>Varrock</col>.</col>
-step	31	-	Quick guide step 31
+step	31	10	Quick guide step 31
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1000,7 +1000,7 @@ line
 line	<str>Teleport or travel to Varrock.</str>
 line	
 line	<col=000080>Travel to the fenced area to the south-east of the bank (south-eastern Varrock). The guard will search you, but you will be able to pass freely with the plague sample and touch paper in your inventory.</col>
-step	32	-	Quick guide step 32
+step	32	10	Quick guide step 32
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1064,7 +1064,7 @@ line
 line	<str>Travel to the fenced area to the south-east of the bank (south-eastern Varrock). The guard will search you, but you will be able to pass freely with the plague sample and touch paper in your inventory.</str>
 line	
 line	<col=000080>(Optional) Speak to <col=800000>Asyff</col>, the <col=800000>Fancy dress shop owner</col>, in the building south-east, to get a free <col=800000>priest gown</col> (top and bottom) and equip it. Alternatively, purchase a priest gown (top and bottom) from him and equip it.</col>
-step	33	-	Quick guide step 33
+step	33	10	Quick guide step 33
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1130,7 +1130,7 @@ line
 line	<str>(Optional) Speak to Asyff, the Fancy dress shop owner, in the building south-east, to get a free priest gown (top and bottom) and equip it. Alternatively, purchase a priest gown (top and bottom) from him and equip it.</str>
 line	
 line	<col=000080>Go to the <col=800000>Dancing Donkey Inn</col>.</col>
-step	34	-	Quick guide step 34
+step	34	10	Quick guide step 34
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1198,7 +1198,7 @@ line
 line	<str>Go to the Dancing Donkey Inn.</str>
 line	
 line	<col=000080>Talk to <col=800000>Hops</col>, <col=800000>Da Vinci</col> and <col=800000>Chancy</col> to get the vials back. Make sure you have the free inventory space.</col>
-step	35	-	Quick guide step 35
+step	35	12	Quick guide step 35
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1268,7 +1268,7 @@ line
 line	<str>Talk to Hops, Da Vinci and Chancy to get the vials back. Make sure you have the free inventory space.</str>
 line	
 line	<col=000080>With your <col=800000>Priest gown</col> equipped head to <col=800000>Guidor</col>'s house in the south-east of the fenced area.</col>
-step	36	-	Quick guide step 36
+step	36	12	Quick guide step 36
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1340,7 +1340,7 @@ line
 line	<str>With your Priest gown equipped head to Guidor's house in the south-east of the fenced area.</str>
 line	
 line	<col=000080>Speak to <col=800000>Guidor</col>, tell him <col=800000>Elena</col> has sent a sample that needs to be processed.</col>
-step	37	-	Quick guide step 37
+step	37	14	Quick guide step 37
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -1414,7 +1414,7 @@ line
 line	<str>Speak to Guidor, tell him Elena has sent a sample that needs to be processed.</str>
 line	
 line	<col=000080>Return to <col=800000>Ardougne</col> and speak to <col=800000>Elena</col>.</col>
-step	38	-	Quick guide step 38
+step	38	15	Quick guide step 38
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>

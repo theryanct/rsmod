@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Speak with <col=800000>Aris</col> in her tent in <col=800000>Varrock Square</col> and give her 1 gp. , or if you've started <col=800000>Recipe for Disaster</col></col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<col=000080>Speak to <col=800000>Sir Prysin</col> on the uk=0 at the south-west corner of <col=800000>Varrock palace</col></col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
 line	
 line	<col=000080>Go to north-west corner of the palace and go up two flights of stairs.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -28,7 +28,7 @@ line
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
 line	<col=000080>Speak to <col=800000>Captain Rovin</col> in the north-west tower on the uk=2 about the demon.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -38,7 +38,7 @@ line
 line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
 line	
 line	<col=000080>Go to the kitchen to the north-east, on the uk=0.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
 line	
 line	<col=000080>Use a bucket of water on the <col=800000>drain</col> outside of the eastern kitchen wall.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -64,7 +64,7 @@ line
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
 line	<col=000080>Climb down the <col=800000>manhole</col> east of the palace, just outside the wall near the tree patch.</col>
-step	8	-	Quick guide step 8
+step	8	1	Quick guide step 8
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -80,7 +80,7 @@ line
 line	<str>Climb down the manhole east of the palace, just outside the wall near the tree patch.</str>
 line	
 line	<col=000080>Take the north-west path down to the end and take the rusty Silverlight key from the floor. (It does not appear on the minimap)</col>
-step	9	-	Quick guide step 9
+step	9	1	Quick guide step 9
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -98,7 +98,7 @@ line
 line	<str>Take the north-west path down to the end and take the rusty Silverlight key from the floor. (It does not appear on the minimap)</str>
 line	
 line	<col=000080>Take 25 un-noted bones from your bank.</col>
-step	10	-	Quick guide step 10
+step	10	1	Quick guide step 10
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -118,7 +118,7 @@ line
 line	<str>Take 25 un-noted bones from your bank.</str>
 line	
 line	<col=000080>Go to <col=800000>Wizards' Tower</col> (south of <col=800000>Draynor Village</col>) (<col=800000>fairy ring</col> code DIS).</col>
-step	11	-	Quick guide step 11
+step	11	1	Quick guide step 11
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -140,7 +140,7 @@ line
 line	<str>Go to Wizards' Tower (south of Draynor Village) (fairy ring code DIS).</str>
 line	
 line	<col=000080>Climb up the stairs and talk to <col=800000>Wizard Traiborn</col>.</col>
-step	12	-	Quick guide step 12
+step	12	1	Quick guide step 12
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -164,7 +164,7 @@ line
 line	<str>Climb up the stairs and talk to Wizard Traiborn.</str>
 line	
 line	<col=000080>He will ask for 25 <col=800000>bones</col> (noted will not work); bring him these and he will give you his key.</col>
-step	13	-	Quick guide step 13
+step	13	1	Quick guide step 13
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -190,7 +190,7 @@ line
 line	<str>He will ask for 25 bones (noted will not work); bring him these and he will give you his key.</str>
 line	
 line	<col=000080>Return to Sir Prysin (south-west room of Varrock Castle) and give him the keys.</col>
-step	14	-	Quick guide step 14
+step	14	2	Quick guide step 14
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
@@ -218,7 +218,7 @@ line
 line	<str>Return to Sir Prysin (south-west room of Varrock Castle) and give him the keys.</str>
 line	
 line	<col=000080>Wield Silverlight and go to the <col=800000>Dark wizard</col>s by Varrock's south entrance. A cutscene will occur.</col>
-step	15	-	Quick guide step 15
+step	15	2	Quick guide step 15
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
 line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>

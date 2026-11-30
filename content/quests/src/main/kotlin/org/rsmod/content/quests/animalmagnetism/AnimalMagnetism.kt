@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -35,8 +36,11 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -77,6 +81,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(ANIMAL_MAGNETISM) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(ANIMAL_MAGNETISM) {
             val ranged = statBase(stats.ranged) >= ACCUMULATOR_RANGED
@@ -122,6 +127,31 @@ constructor(
         onOpHeldU(AmObjs.pattern, AmObjs.buttons) { makeContainer() }
         onOpHeldU(AmObjs.buttons, AmObjs.hard_leather) {
             runQuestSection(null, dialogue, NO_PATTERN)
+        }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_animalmagnetism.journal step) within a stage, from the
+     * anma_progress flags (crone's first talk, Witch's first chat, Turael asked) and the item each
+     * step makes; talks with no trace (Malcolm's cutscene, Ava before the axe) show the stage's
+     * first step. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[AmVarps.progress]
+        val chickens =
+            player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(AmObjs.chicken) }?.count ?: 0 }
+        return when (player.questState(ANIMAL_MAGNETISM)) {
+            CRONE_ASKED -> if (flags and CRONE_HAIR != 0) 5 else 4
+            AMULET_GIVEN -> if (chickens >= 2) 9 else 7
+            ONE_CHICKEN -> 9
+            BOTH_CHICKENS -> if (flags and MET_WITCH != 0) 11 else 10
+            IRON_GIVEN -> if (carrying(AmObjs.magnet)) 13 else 12
+            MAGNET_GIVEN -> if (flags and ASKED_TURAEL != 0) 17 else 14
+            BLESSED_AXE -> if (carrying(AmObjs.twigs)) 19 else 18
+            TWIGS_GIVEN -> if (carrying(AmObjs.translated_notes)) 21 else 20
+            NOTES_GIVEN -> if (carrying(AmObjs.container)) 23 else 22
+            else -> null
         }
     }
 

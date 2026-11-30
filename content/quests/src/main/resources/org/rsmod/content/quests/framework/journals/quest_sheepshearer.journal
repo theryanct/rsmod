@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Fred the Farmer</col> north of <col=800000>Lumbridge</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<col=000080>Fred takes the 20 <col=800000>balls of wool</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>
 line	
 line	<col=000080>Talk to <col=800000>Fred the Farmer</col> north of <col=800000>Lumbridge</col>.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<col=000080>Enter the sheep pen to the east, connected to his house and shear sheep for 20 <col=800000>wool</col>.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 line	
 line	<col=000080>Go to the uk=1 of <col=800000>Lumbridge Castle</col>.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go to the uk=1 of Lumbridge Castle.</str>
 line	
 line	<col=000080>Click on the <col=800000>spinning wheel</col> in the southern room to spin the wool.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Click on the spinning wheel in the southern room to spin the wool.</str>
 line	
 line	<col=000080>With 20 un-noted <col=800000>balls of wool</col>, return to <col=800000>Fred the Farmer</col>.</col>
-step	8	-	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Fred takes the 20 balls of wool.</str>

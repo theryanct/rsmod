@@ -94,6 +94,8 @@ public fun Player.setQuestState(quest: QuestDef, state: Int) {
     } else {
         VarPlayerIntMapSetter.set(this, checkNotNull(quest.varp)(), state)
     }
+    // Written by current code: it's on the real values, so a login migration must not touch it.
+    QuestStateMigrations.markQuest(this, quest)
 }
 
 /** Total quest points (the cache `qp` varp shown in the quest tab). */

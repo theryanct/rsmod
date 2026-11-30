@@ -12,6 +12,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -25,6 +26,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -60,6 +62,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(LostCity::class.java, "lost_city") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(LOST_CITY) { journalStep(it) }
         // ::questcomplete only: the dramen staff is crafted mid-quest; fairy rings need it.
         QuestRewards.keepItems(LOST_CITY, QuestRewards.KeptItem(LcObjs.dramen_staff))
         for ((index, adventurer) in LcNpcs.adventurers.withIndex()) {
@@ -87,6 +90,33 @@ constructor(
         onEvent<NpcKilledEvent> { spiritKilled(this) }
         onOpHeldU(LcObjs.knife, LcObjs.dramen_branch) { carveStaff() }
         onLocOpLabel(locTypes, LcLocs.shed_door, "Open") { shedDoor(it) }
+    }
+
+    /**
+     * The journal snapshot within a stage: [STARTED] waits for the leprechaun tree (Shamus is
+     * only a temporary spawn), [MET_SHAMUS] follows the trip (Port Sarim docks by the monks'
+     * landing, Entrana, its dungeon, an axe there, which can only be a zombie drop as the monks
+     * refuse arms), [SPIRIT_DEAD] the carved staff. `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val at = player.coords
+        val onEntrana = at.level == 0 && at.x in 2795..2875 && at.z in 3320..3395
+        val inDungeon = at.x in 2800..2880 && at.z in 9720..9800
+        val atDocks = at.level == 0 && at.x in 3040..3056 && at.z in 3226..3242
+        val carried = player.worn.objs.filterNotNull() + player.inv.objs.filterNotNull()
+        return when (player.questState(LOST_CITY)) {
+            STARTED -> 2
+            MET_SHAMUS ->
+                when {
+                    inDungeon && carried.any { objTypes[it].internalName.orEmpty().endsWith("_axe") } -> 9
+                    inDungeon -> 8
+                    onEntrana -> 7
+                    atDocks -> 6
+                    else -> 4
+                }
+            SPIRIT_DEAD -> if (LcObjs.dramen_staff in player.inv || LcObjs.dramen_staff in player.worn) 12 else 11
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

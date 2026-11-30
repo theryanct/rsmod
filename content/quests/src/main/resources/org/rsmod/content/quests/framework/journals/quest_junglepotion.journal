@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Druidic Ritual
 req	Level 3 Herblore
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Trufitus</col> in his house located north-east of <col=800000>Tai Bwo Wannai</col>. Everytime you gather a new herb you need to go show it to <col=800000>Trufitus</col> before being able to get a new kind of a herb.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<col=000080>Go south-west of Tai Bwo Wannai until green and yellow vines labelled '<col=800000>marshy jungle vine</col>' are seen.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
 line	
 line	<col=000080>Search the vines and clean the herb. Your character may spend several minutes finding a herb.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -29,7 +29,7 @@ line
 line	<str>Search the vines and clean the herb. Your character may spend several minutes finding a herb.</str>
 line	
 line	<col=000080>Talk to Trufitus. Make sure you cleaned the herb.</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -39,7 +39,7 @@ line
 line	<str>Talk to Trufitus. Make sure you cleaned the herb.</str>
 line	
 line	<col=000080>Head north-east from Trufitus. There will be <col=800000>Harpie Bug Swarms</col> and palm trees.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -51,7 +51,7 @@ line
 line	<str>Head north-east from Trufitus. There will be Harpie Bug Swarms and palm trees.</str>
 line	
 line	<col=000080>Search the <col=800000>palm trees</col> and clean the herb.</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -65,7 +65,7 @@ line
 line	<str>Search the palm trees and clean the herb.</str>
 line	
 line	<col=000080>Talk to Trufitus.</col>
-step	8	-	Quick guide step 8
+step	8	5	Quick guide step 8
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -81,7 +81,7 @@ line
 line	<str>Talk to Trufitus.</str>
 line	
 line	<col=000080>To the direct south of Tai Bwo Wannai Village is a patch of <col=800000>scorched earth</col>.</col>
-step	9	-	Quick guide step 9
+step	9	5	Quick guide step 9
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -99,7 +99,7 @@ line
 line	<str>To the direct south of Tai Bwo Wannai Village is a patch of scorched earth.</str>
 line	
 line	<col=000080>Search the scorched earth (the squares immediately next to the fire) for the herb and clean it.</col>
-step	10	-	Quick guide step 10
+step	10	5	Quick guide step 10
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -119,7 +119,7 @@ line
 line	<str>Search the scorched earth (the squares immediately next to the fire) for the herb and clean it.</str>
 line	
 line	<col=000080>Talk to Trufitus.</col>
-step	11	-	Quick guide step 11
+step	11	7	Quick guide step 11
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Talk to Trufitus.</str>
 line	
 line	<col=000080>Go south-east from Trufitus until you reach the <col=800000>Karamja Jungle mine</col>, marked with a <col=800000>File:Mining site icon.png</col> pickaxe on minimap.</col>
-step	12	-	Quick guide step 12
+step	12	7	Quick guide step 12
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Go south-east from Trufitus until you reach the Karamja Jungle mine, marked with a File:Mining site icon.png pickaxe on minimap.</str>
 line	
 line	<col=000080>Search the <col=800000>rocks</col> for the herb and clean it.</col>
-step	13	-	Quick guide step 13
+step	13	7	Quick guide step 13
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -191,7 +191,7 @@ line
 line	<str>Search the rocks for the herb and clean it.</str>
 line	
 line	<col=000080>Talk to Trufitus.</col>
-step	14	-	Quick guide step 14
+step	14	9	Quick guide step 14
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -219,7 +219,7 @@ line
 line	<str>Talk to Trufitus.</str>
 line	
 line	<col=000080>Go back by the Harpie Bug Swarms and head north-west until a cave is seen over the cavern. Search the <col=800000>rocks</col> and enter the cave.</col>
-step	15	-	Quick guide step 15
+step	15	9	Quick guide step 15
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>
@@ -249,7 +249,7 @@ line
 line	<str>Go back by the Harpie Bug Swarms and head north-west until a cave is seen over the cavern. Search the rocks and enter the cave.</str>
 line	
 line	<col=000080>In the cave, head south, look for green spots on the wall labelled '<col=800000>Fungus covered Cavern wall</col>', then search them and clean the herb. This process may take up to a minute. Do not try to use a Rogue's purse dropped by a Jogre. It must be obtained via searching the wall.</col>
-step	16	-	Quick guide step 16
+step	16	9	Quick guide step 16
 line	<str>Talk to Trufitus in his house located north-east of Tai Bwo Wannai. Everytime you gather a new herb you need to go show it to Trufitus before being able to get a new kind of a herb.</str>
 line	
 line	<str>Go south-west of Tai Bwo Wannai until green and yellow vines labelled 'marshy jungle vine' are seen.</str>

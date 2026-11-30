@@ -147,7 +147,7 @@ internal class FtSigli(private val ft: FtContext) {
         player.mes("You absorb the Draugen's essence into your talisman.")
     }
 
-    private companion object {
+    internal companion object {
         const val SPOT_PICKED = 1 shl 3
         const val CAPTURED = 1 shl 4
         const val FOUND_RADIUS = 3

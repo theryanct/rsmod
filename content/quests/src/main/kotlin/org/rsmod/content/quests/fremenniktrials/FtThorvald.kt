@@ -154,7 +154,7 @@ internal class FtThorvald(private val ft: FtContext) {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val PASSED = 1 shl 3
         const val KOSCHEI_DELAY = 5
         const val KOSCHEI_TICKS = 1000

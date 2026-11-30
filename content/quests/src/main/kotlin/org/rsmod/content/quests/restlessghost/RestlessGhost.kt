@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -60,6 +62,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(RESTLESS_GHOST) { journalStep(it) }
         // ::questcomplete only: Father Urhney gives the ghostspeak amulet mid-quest.
         QuestRewards.keepItems(RESTLESS_GHOST, QuestRewards.KeptItem(RestlessGhostObjs.amulet))
         // The real ending and ::questcomplete both grant through this.
@@ -209,6 +212,23 @@ constructor(
                 spawnSkeleton()
             }
             else -> mes("You search the altar but find nothing of interest.")
+        }
+    }
+
+    /**
+     * Journal: each state covers a task plus the walk to the next one; the walk is only told apart
+     * for the Wizards' Tower basement (step 7: the box around the basement spot 3104,9571 that
+     * GotrScript's TOWER_BASEMENT uses). `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val c = player.coords
+        val inTowerBasement = c.level == 0 && c.x in 3085..3130 && c.z in 9545..9595
+        return when (player.questState(RESTLESS_GHOST)) {
+            STARTED -> 2
+            HAS_AMULET -> 4
+            SPOKE_TO_GHOST -> if (inTowerBasement) 7 else 6
+            HAS_SKULL -> 8
+            else -> null
         }
     }
 

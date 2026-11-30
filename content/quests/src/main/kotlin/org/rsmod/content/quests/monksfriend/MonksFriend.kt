@@ -12,6 +12,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -23,6 +24,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.npc.NpcType
@@ -52,6 +54,7 @@ constructor(
     private val speakers: Map<String, NpcType> by lazy { mapOf("Monk" to MonksNpcs.monk) }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MONKS_FRIEND) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(MONKS_FRIEND) {
             invAddOrDrop(objRepo, MonksObjs.law_rune, LAW_RUNES)
@@ -74,6 +77,23 @@ constructor(
         if (locRepo.findExact(HIDEOUT_LADDER, MonksLocs.hideout_ladder) != null) return
         val ladder = MonksLocs.hideout_ladder
         locRepo.add(HIDEOUT_LADDER, ladder, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
+    }
+
+    /**
+     * Stage [BLANKET] spans the Wiki's steps 2-4: to the stone circle, in the hideout (around the
+     * ladder_from_cellar at 2561,9622), then back to Omad with the blanket. `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val inHideout = player.coords.x in 2530..2600 && player.coords.z in 9590..9660
+        return when (player.questState(MONKS_FRIEND)) {
+            BLANKET ->
+                when {
+                    MonksObjs.blanket in player.inv -> 4
+                    inHideout -> 3
+                    else -> 2
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

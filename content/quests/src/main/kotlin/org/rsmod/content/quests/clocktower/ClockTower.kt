@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocType
@@ -66,6 +68,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ClockTower::class.java, "clock_tower") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(CLOCK_TOWER) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(CLOCK_TOWER) {
             invAddOrDrop(objRepo, CtObjs.coins, REWARD_COINS)
@@ -93,6 +96,33 @@ constructor(
         }
         onLocOpLabel(locTypes, CtLocs.rat_gate_c, "Go-through") { farGate(it) }
         onLocOpLabel(locTypes, CtLocs.secret_wall, "Push") { passThroughWall(it) }
+    }
+
+    /**
+     * The quest state only counts the cogs placed, in any order; the Wiki walks red, blue, black,
+     * white. So the first of those not yet on its spindle (`clocktower_progress`) picks the step,
+     * with the cog carried and, for the white one, the poison, levers and dead rats. The tunnels
+     * themselves leave no trace (earliest step). `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(CLOCK_TOWER) !in STARTED until COMPLETE) return null
+        val progress = player.vars[CtVarps.progress]
+        val flag = { bit: Int -> (progress and (1 shl bit)) != 0 }
+        val carried = { index: Int -> CtObjs.cogs[index] in player.inv }
+        return when {
+            !flag(RED) -> if (carried(RED)) 7 else 2
+            !flag(BLUE) -> if (carried(BLUE)) 13 else 9
+            !flag(BLACK) -> if (carried(BLACK)) 18 else 16
+            !flag(WHITE) ->
+                when {
+                    carried(WHITE) -> 28
+                    flag(RATS_POISONED) -> 26
+                    flag(LEVER_A) && flag(LEVER_B) -> 24
+                    CtObjs.rat_poison in player.inv -> 22
+                    else -> 20
+                }
+            else -> 31
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -248,6 +278,9 @@ constructor(
         const val COMPLETE = 8
 
         private const val COGS = 4
+        private const val RED = 0
+        private const val BLUE = 1
+        private const val WHITE = 2
         private const val BLACK = 3
         private const val LEVER_A = 4
         private const val LEVER_B = 5

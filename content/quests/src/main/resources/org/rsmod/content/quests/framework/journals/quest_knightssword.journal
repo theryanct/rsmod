@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 10 Mining
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to the <col=800000>Squire</col> in the <col=800000>White Knights' Castle</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<col=000080>Talk to <col=800000>Reldo</col> in the library of <col=800000>Varrock Palace</col>. ( if <col=800000>Shield of Arrav</col> not started.) Skip this step if you already met Thurgo during <col=800000>The Giant Dwarf</col>.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
 line	
 line	<col=000080>Talk to <col=800000>Thurgo</col> south of <col=800000>Port Sarim</col> (by the anvil, north of the <col=800000>fairy ring</col> AIQ) and give him a <col=800000>redberry pie</col>. ( if <col=800000>The Giant Dwarf</col> quest is in progress.)</col>
-step	4	-	Quick guide step 4
+step	4	4	Quick guide step 4
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Thurgo south of Port Sarim (by the anvil, north of the fairy ring AIQ) and give him a redberry pie. ( if The Giant Dwarf quest is in progress.)</str>
 line	
 line	<col=000080>Talk to him again.</col>
-step	5	-	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Talk to him again.</str>
 line	
 line	<col=000080>Go back and talk to the Squire.</col>
-step	6	-	Quick guide step 6
+step	6	4	Quick guide step 6
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go back and talk to the Squire.</str>
 line	
 line	<col=000080>Climb-up the ladder on the eastern side of the castle to the uk=1. Go west and climb-up the eastern staircase. Search the <col=800000>cupboard</col> in <col=800000>Sir Vyvin</col>'s bedroom for a <col=800000>portrait</col>. He must not be looking at you.</col>
-step	7	-	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Climb-up the ladder on the eastern side of the castle to the uk=1. Go west and climb-up the eastern staircase. Search the cupboard in Sir Vyvin's bedroom for a portrait. He must not be looking at you.</str>
 line	
 line	<col=000080>Proceed back to <col=800000>Thurgo</col> and give him the <col=800000>portrait</col>. Bring iron bars with you.</col>
-step	8	-	Quick guide step 8
+step	8	5	Quick guide step 8
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Proceed back to Thurgo and give him the portrait. Bring iron bars with you.</str>
 line	
 line	<col=000080>Go to the <col=800000>Asgarnian Ice Dungeon</col> using the trapdoor to the east of <col=800000>Thurgo</col>.</col>
-step	9	-	Quick guide step 9
+step	9	5	Quick guide step 9
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Go to the Asgarnian Ice Dungeon using the trapdoor to the east of Thurgo.</str>
 line	
 line	<col=000080>Once inside, follow the path west, north, and then east. Keep along the southern wall in the icy area and mine a <col=800000>blurite ore</col>. Mine another if planning on doing the <col=800000>Falador Easy Diary</col>.</col>
-step	10	-	Quick guide step 10
+step	10	5	Quick guide step 10
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Once inside, follow the path west, north, and then east. Keep along the southern wall in the icy area and mine a blurite ore. Mine another if planning on doing the Falador Easy Diary.</str>
 line	
 line	<col=000080>Talk to Thurgo with your <col=800000>iron bar</col>s and <col=800000>blurite ore</col>.</col>
-step	11	-	Quick guide step 11
+step	11	6	Quick guide step 11
 line	<str>Talk to the Squire in the White Knights' Castle.</str>
 line	
 line	<str>Talk to Reldo in the library of Varrock Palace. ( if Shield of Arrav not started.) Skip this step if you already met Thurgo during The Giant Dwarf.</str>

@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -31,9 +32,11 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -69,6 +72,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DeathPlateau::class.java, "death_plateau") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DEATH_PLATEAU) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(DEATH_PLATEAU) {
             statAdvance(stats.attack, 3000.0 * xpMods.get(player, stats.attack))
@@ -111,6 +115,36 @@ constructor(
             for (stone in DpLocs.mechanism) onOpLocU(stone, ball) { placeBall(index, it.loc.coords) }
         }
         onLocOpLabel(locTypes, DpLocs.equipment_door, "Open") { equipmentDoor(it) }
+    }
+
+    /**
+     * The journal snapshot within a stage, from `dp_progress` and what you carry: at [HAROLD] the
+     * drink, a won bet, the IOU (read, or a ball placed); at [SABA] Tenzing's boots and Denulth's
+     * certificate. Talking to Eohric again, the cave and the trail leave no trace (earliest step).
+     * `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val flags = player.vars[DpVarps.progress]
+        val flag = { bit: Int -> (flags and (1 shl bit)) != 0 }
+        val carried = { obj: ObjType -> obj in player.inv }
+        return when (player.questState(DEATH_PLATEAU)) {
+            HAROLD ->
+                when {
+                    flag(IOU_READ) || DpObjs.balls.indices.any { flag(it) } -> 9
+                    carried(DpObjs.iou) || ((flags shr LOST_SHIFT) and LOST_MASK) > 0 -> 8
+                    flag(DRUNK) -> 7
+                    else -> 4
+                }
+            EQUIPMENT -> 10
+            SABA ->
+                when {
+                    carried(DpObjs.certificate) -> 16
+                    flag(BOOTS_GIVEN) || carried(DpObjs.climbing_boots) -> 14
+                    else -> 12
+                }
+            TENZING_MAP -> 18
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

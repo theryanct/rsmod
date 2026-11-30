@@ -11,6 +11,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -24,7 +25,10 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -43,6 +47,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DoricsQuest::class.java, "dorics_quest") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DORICS_QUEST) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(DORICS_QUEST) {
             statAdvance(stats.mining, 1300.0 * xpMods.get(player, stats.mining))
@@ -68,6 +73,16 @@ constructor(
             onOpNpcU(DoricsQuestNpcs.doric, DoricsQuestObjs.iron_ore) {
                 questTalk(it.npc, DoricsQuestNpcs.doric)
             }
+        }
+    }
+
+    /** Quick guide step 2 once all the materials are carried (the hand-in itself completes). */
+    private fun journalStep(player: Player): Int? {
+        fun count(obj: ObjType): Int =
+            player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(obj) }?.count ?: 0 }
+        return when (player.questState(DORICS_QUEST)) {
+            STARTED -> if (DoricsQuestObjs.materials.all { (obj, n) -> count(obj) >= n }) 2 else 1
+            else -> null
         }
     }
 

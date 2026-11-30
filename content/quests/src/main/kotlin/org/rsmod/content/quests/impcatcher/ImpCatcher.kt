@@ -9,6 +9,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -20,6 +21,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -39,6 +41,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ImpCatcher::class.java, "imp_catcher") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(IMP_CATCHER) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(IMP_CATCHER) {
             invAddOrDrop(objRepo, ImpCatcherObjs.amulet_of_accuracy)
@@ -54,6 +57,13 @@ constructor(
             onOpNpcU(mizgog, ImpCatcherObjs.yellow_bead) { talk(it.npc) }
         }
     }
+
+    /** Journal: step 2 once all four beads are carried (they stay at state 1 until handed in). */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(IMP_CATCHER)) {
+            1 -> if (ImpCatcherObjs.beads.all { it in player.inv }) 2 else 1
+            else -> null
+        }
 
     private fun ProtectedAccess.hasBeads(): Boolean = ImpCatcherObjs.beads.all { carries(it) }
 

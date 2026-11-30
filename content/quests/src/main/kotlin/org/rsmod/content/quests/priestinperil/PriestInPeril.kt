@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -34,6 +35,8 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -74,6 +77,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(PRIEST_IN_PERIL) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(PRIEST_IN_PERIL) {
             invAddOrDrop(objRepo, PipObjs.wolfbane)
@@ -168,6 +172,41 @@ constructor(
         }
         onOpLocU(PipLocs.well, PipObjs.bucket) { fillBucket() }
         onLocOpLabel(locTypes, PipLocs.barrier, "Pass-through") { passBarrier(it) }
+    }
+
+    /**
+     * Quick guide steps that share a state. [ASKED]: below the temple is step 6. [SENT_BACK]: 25
+     * essence and a bucket in hand is step 9. [MET_DREZEL] as a chain on the keys and water: the
+     * golden key (step 11), the iron key (14), plus the murky or blessed water (15) and the
+     * temple's top floor with both (16); the monument room is not told apart from the guardian's.
+     * [UNLOCKED]: blessed water in hand (step 18). The weapon, travel and the second Drezel talk
+     * set nothing (steps 2 and 19 until the next state). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val c = player.coords
+        // The trapdoor lands at MAUSOLEUM, the Temple Guardian's room.
+        val underTemple = c.level == 0 && c.z > UNDERGROUND_Z && c.chebyshevDistance(MAUSOLEUM) <= 20
+        val topFloor = c.level == 2 && c.x in TEMPLE_X && c.z in TEMPLE_Z
+        val water = PipObjs.murky_water in player.inv || PipObjs.blessed_water in player.inv
+        fun essence(): Int =
+            player.inv.indices.sumOf { slot ->
+                player.inv[slot]?.takeIf { obj -> PipObjs.essences.any { obj.isType(it) } }?.count ?: 0
+            }
+        return when (player.questState(PRIEST_IN_PERIL)) {
+            STARTED -> 2
+            ASKED -> if (underTemple) 6 else 5
+            SENT_BACK -> if (essence() >= ESSENCE_NEEDED / 2 && PipObjs.bucket in player.inv) 9 else 8
+            MET_DREZEL ->
+                when {
+                    PipObjs.iron_key in player.inv && water -> if (topFloor) 16 else 15
+                    PipObjs.iron_key in player.inv -> 14
+                    PipObjs.golden_key in player.inv -> 11
+                    else -> 10
+                }
+            UNLOCKED -> if (PipObjs.blessed_water in player.inv) 18 else 17
+            SEALED -> 19
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

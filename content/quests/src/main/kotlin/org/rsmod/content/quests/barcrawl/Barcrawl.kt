@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -27,6 +28,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -54,6 +56,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     private val dialogue by lazy { QuestDialogue.load(Barcrawl::class.java, "barcrawl") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BARCRAWL) { journalStep(it) }
         // ::questcomplete only: the barbarian guard hands out the barcrawl card.
         QuestRewards.keepItems(BARCRAWL, QuestRewards.KeptItem(BarObjs.card))
         // The guard is a multinpc with no ops of its own, so its Talk-to is bound directly.
@@ -67,6 +70,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
             }
         }
     }
+
+    /** Journal: step 2 is the finished page, so the whole crawl (STARTED) shows step 1. */
+    private fun journalStep(player: Player): Int? = if (player.questState(BARCRAWL) == STARTED) 1 else null
 
     private val ProtectedAccess.state: Int
         get() = player.questState(BARCRAWL)

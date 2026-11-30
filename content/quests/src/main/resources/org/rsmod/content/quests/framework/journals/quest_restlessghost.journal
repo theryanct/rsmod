@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Father Aereck</col> in the <col=800000>Lumbridge</col> church. (<col=800000>Lumbridge teleport</col> can be used for quick travel to <col=800000>Lumbridge</col>)</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<col=000080>Go through the <col=800000>graveyard's</col> southern exit and head to the hut west of <col=800000>Lumbridge Swamp</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>
 line	
 line	<col=000080>Talk to <col=800000>Father Urhney</col> inside the hut.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Father Urhney inside the hut.</str>
 line	
 line	<col=000080>Head to the small room in the Lumbridge graveyard south of the church.</col>
-step	5	-	Quick guide step 5
+step	5	2	Quick guide step 5
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Head to the small room in the Lumbridge graveyard south of the church.</str>
 line	
 line	<col=000080>Equip the <col=800000>Ghostspeak amulet</col> and click the coffin, talk to the ghost.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Equip the Ghostspeak amulet and click the coffin, talk to the ghost.</str>
 line	
 line	<col=000080>Head to the <col=800000>Wizards' Tower</col>, and climb down the ladder to the basement. (Use <col=800000>Necklace of passage</col> to teleport to <col=800000>Wizards' Tower</col> if you have one.)</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Head to the Wizards' Tower, and climb down the ladder to the basement. (Use Necklace of passage to teleport to Wizards' Tower if you have one.)</str>
 line	
 line	<col=000080>Search the altar, and you will receive a <col=800000>ghost's skull</col>. A level 13 <col=800000>skeleton</col> will appear, you don't have to kill it, just leave.</col>
-step	8	-	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Talk to Father Aereck in the Lumbridge church. (Lumbridge teleport can be used for quick travel to Lumbridge)</str>
 line	
 line	<str>Go through the graveyard's southern exit and head to the hut west of Lumbridge Swamp.</str>

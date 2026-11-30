@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -26,10 +27,12 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -71,6 +74,7 @@ constructor(
         get() = progress() and FOUNTAIN_BIT != 0
 
     override fun ScriptContext.startup() {
+        JournalStages.register(ERNEST) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(ERNEST) {
             invAddOrDrop(objRepo, ErnestObjs.coins, 300)
@@ -120,6 +124,34 @@ constructor(
         }
     }
 
+
+    /**
+     * Journal: the guide's steps 2-17 are all STARTED (parts can be gathered before meeting the
+     * professor). A step shows only once every step before it is done: carried items and the
+     * `ernest_progress` bits are the signals, and a walk counts as done once the step after it is.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(ERNEST)
+        if (state != STARTED && state != MET_PROFESSOR) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val bits = player.vars[ErnestVarps.progress]
+        val gauge = has(ErnestObjs.pressure_gauge) || bits and 1 != 0
+        val tube = has(ErnestObjs.rubber_tube) || bits and 2 != 0
+        val oil = has(ErnestObjs.oil_can) || bits and 4 != 0
+        val fountain = bits and FOUNTAIN_BIT != 0 || gauge
+        val key = has(ErnestObjs.closet_key) || tube
+        val spade = has(ErnestObjs.spade) || key
+        val poisoned = has(ErnestObjs.poisoned_fish_food) || fountain
+        val food = has(ErnestObjs.poison) && has(ErnestObjs.fish_food) || poisoned
+        val poison = has(ErnestObjs.poison) || food
+        val met = state == MET_PROFESSOR
+        // Steps 3-18 in order: done once the step's milestone is.
+        val done =
+            listOf(poison, poison, food, poisoned, oil, oil, spade, spade) +
+                listOf(key, key, key, fountain, gauge, tube, met, met)
+        return 2 + done.takeWhile { it }.size
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(ERNEST)

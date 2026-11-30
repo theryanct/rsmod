@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -89,6 +91,7 @@ constructor(
     private val titans = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(HOLY_GRAIL) { journalStep(it) }
         // ::questcomplete only: a magic whistle reaches the Fisher Realm after the quest.
         QuestRewards.keepItems(HOLY_GRAIL, QuestRewards.KeptItem(HgObjs.whistle))
         // The real ending and ::questcomplete both grant through this.
@@ -136,6 +139,38 @@ constructor(
         onLocOpLabel(locTypes, HgLocs.sacks, "Open") { openSacks() }
         onModifyNpcHit(HgNpcs.titan) { excaliburOnly(hit) }
         onEvent<NpcKilledEvent> { titanDown(this) }
+    }
+
+    /**
+     * Journal: each state shows the first step it reaches, moved on by the whistle / Grail carried
+     * and the spots the code already knows (the Brimhaven pillars, the Fisher Realm, Percival's
+     * sacks). The fisherman and the walks with no spot stay on the step before. `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val c = player.coords
+        val inRealm = c.z in REALM_Z && (c.x in DEAD_X || c.x in RESTORED_X)
+        return when (player.questState(HOLY_GRAIL)) {
+            STARTED -> 2
+            MERLIN -> 3
+            PRIEST -> 5
+            NAPKIN ->
+                when {
+                    HgObjs.whistle !in player.inv -> 7
+                    inRealm -> 12
+                    c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
+                    else -> 8
+                }
+            TITAN -> 13
+            KING -> 16
+            FEATHER -> if (c.chebyshevDistance(SACKS) <= FEATHER_CLOSE) 18 else 17
+            PERCIVAL ->
+                when {
+                    HgObjs.grail in player.inv -> 22
+                    inRealm -> 21
+                    else -> 20
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
