@@ -25,7 +25,7 @@ class FollowersBlockTest {
     class Deps @Inject constructor(val followers: Followers, val registry: FollowerRegistry)
 
     @Test
-    fun GameTestState.`start follows, registers, and is idempotent; stop cleans up`() {
+    fun GameTestState.`start follows, registers and is idempotent, stop cleans up`() {
         resetQuestTalk()
         runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
             val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
