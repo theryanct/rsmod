@@ -30,6 +30,7 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
+    integrationImplementation(projects.content.other.achievementDiaries)
     integrationImplementation(projects.content.generic.genericLocs)
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)
