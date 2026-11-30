@@ -113,7 +113,7 @@ class GiantDwarfPlaythroughTest {
                     "dwarf_perfect_right_boot",
                     near = RIGHT_BOOT,
                     // Authored: from inside the house (the runner has no window line of sight outside).
-                    from = RIGHT_BOOT.translate(2, -2),
+                    from = RIGHT_BOOT.translate(1, 0),
                     expectDialogue = true,
                 )
                 expectCarrying("dwarf_perfect_pair_of_boots")

@@ -93,6 +93,8 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 give("tbwt_jogre_bones")
                 give("tinderbox")
                 useOnHeld("tinderbox", "tbwt_jogre_bones")
+                // The 20 went to Lubufu and one into the vessel: one more for the paste.
+                give("tbwt_raw_karambwanji")
                 useOnHeld("pestle_and_mortar", "tbwt_raw_karambwanji")
                 useOnHeld("tbwt_raw_karambwanji_paste", "tbwt_burnt_jogre_bones")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
