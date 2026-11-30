@@ -9,6 +9,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.constants
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.fishingLvl
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.testing.GameTestState
@@ -121,7 +123,9 @@ class LumbridgeDiaryEasyTest {
     fun GameTestState.`9 netting anchovies in al kharid`() = task(Fishing::class) {
         setLevel("fishing", 99)
         give("net")
-        // Spots never deplete: a nearly full inventory ends the auto-repeat (4 free slots).
+        // Spots never deplete: a nearly full inventory ends the auto-repeat (4 free slots;
+        // noted gathering off, else a full inventory keeps noting).
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         give("bronze_bar", 23)
         standAt(AL_KHARID_SPOT_STAND, teleport = true)
         npcOp("0_51_49_saltfish", "Small Net", at = AL_KHARID_SPOT, expectDialogue = false)
@@ -145,7 +149,8 @@ class LumbridgeDiaryEasyTest {
     fun GameTestState.`11 mining iron at the al kharid mine`() = task(Mining::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
-        // Rocks never deplete: one free slot ends the auto-repeat after one ore.
+        // Rocks never deplete: one free slot ends the auto-repeat after one ore (noted gathering off).
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         give("bronze_bar", 26)
         standAt(AL_KHARID_IRON, teleport = true)
         locOp("ironrock1", "Mine", near = AL_KHARID_IRON, radius = 14)
@@ -198,9 +203,9 @@ class LumbridgeDiaryEasyTest {
         server("empty run energy") { it.runEnergy = 0 }
         heldOp("lumbridge_ring_easy", "Energy")
         server("no third restore today") { assertTrue(it.runEnergy <= REGEN_SLACK, "${it.runEnergy}") }
+        // The day's uses are saved (Perm varbit) across a relog.
         relog()
-        heldOp("lumbridge_ring_easy", "Check")
-        expectHeard("0 run energy restores")
+        expectVarbit("lumbridge_energy_restore", 2)
     }
 
     @Test
