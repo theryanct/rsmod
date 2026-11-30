@@ -8,6 +8,7 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fightarena.FightArena
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -38,6 +39,7 @@ class FightArenaPlaythroughTest {
                 FightArena::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,
+                TempSpawnsScript::class,
             ) {
                 // Starting the quest: Lady Servil, north-east of the gnome maze.
                 talk("lady_servil", at = LADY, options = listOf("Yes."))
@@ -79,7 +81,13 @@ class FightArenaPlaythroughTest {
                 // The battles: the Khazard Ogre.
                 kill("arena_ogre", at = OPPONENT)
                 expectState(FightArena.OGRE_DOWN)
-                // Locked up again: Hengrad starts the next fight.
+                // QH 8 talkToKhazard: General Khazard appears by the arena door (the auto-relog
+                // despawned him: the door brings him back) and has you taken to the cells.
+                locOp("fightarena_door2", "Open", near = ARENA_DOOR)
+                expectState(FightArena.OGRE_DOWN)
+                talk("shadow_maj_khazard", at = KHAZARD, scripted = true)
+                expectState(FightArena.JAILED)
+                // In the cell: Hengrad starts the next fight.
                 talk("hengrad", at = HENGRAD)
                 expectState(FightArena.JAILED)
                 kill("arena_scorpion", at = OPPONENT)
@@ -104,6 +112,9 @@ class FightArenaPlaythroughTest {
         val CHEST = CoordGrid(2613, 3190, 0)
         /** Sammy's cell, the north-eastern one (Wiki map). */
         val SAMMY_CELL = CoordGrid(2616, 3168, 0)
+        /** Quest Helper's talkToKhazard tile, and the arena door (cache map). */
+        val KHAZARD = CoordGrid(2605, 3153, 0)
+        val ARENA_DOOR = CoordGrid(2606, 3152, 0)
         /** Where the quest spawns each arena opponent. */
         val OPPONENT = CoordGrid(2597, 3156, 0)
     }

@@ -167,8 +167,8 @@ constructor(
         if (stored !in STARTED until RUINS_OPEN) return
         val next =
             when {
-                recruited() == BimVarBits.recruits.size -> 20
-                recruit(BimVarBits.checkal) >= RECRUITED -> 15
+                recruited() == BimVarBits.recruits.size -> ALL_RECRUITED
+                recruit(BimVarBits.checkal) >= RECRUITED -> CHECKAL_RECRUITED
                 else -> STARTED
             }
         if (next > stored) player.setQuestState(BELOW_ICE_MOUNTAIN, next)
@@ -199,8 +199,7 @@ constructor(
                         "Yes." to {
                             when {
                                 state == 0 -> player.setQuestState(BELOW_ICE_MOUNTAIN, STARTED)
-                                state == STARTED && recruited() == BimVarBits.recruits.size ->
-                                    breakIn = true
+                                player.questState(BELOW_ICE_MOUNTAIN) == ALL_RECRUITED -> breakIn = true
                             }
                         },
                     ),
@@ -221,7 +220,8 @@ constructor(
                 }
                 runQuestSection(npc, dialogue, "Talking to Willow", hooks)
             }
-            state == STARTED && recruited() == BimVarBits.recruits.size -> {
+            // QH 20 goToDungeon: the last recruit wrote 20, Willow takes the team in (-> 30).
+            player.questState(BELOW_ICE_MOUNTAIN) == ALL_RECRUITED -> {
                 runQuestSection(npc, dialogue, "Talking to Willow (2)", hooks, speakers)
                 if (breakIn && breakInScene()) {
                     player.setQuestState(BELOW_ICE_MOUNTAIN, RUINS_OPEN)
@@ -524,6 +524,9 @@ constructor(
 
     companion object {
         const val STARTED = 10
+        /** QH 15 (Checkal recruited: Marley and Burntof next) and 20 (the whole team: Willow). */
+        const val CHECKAL_RECRUITED = 15
+        const val ALL_RECRUITED = 20
         const val RUINS_OPEN = 30
         const val GUARDIAN_DEAD = 40
         const val COMPLETE = 120
