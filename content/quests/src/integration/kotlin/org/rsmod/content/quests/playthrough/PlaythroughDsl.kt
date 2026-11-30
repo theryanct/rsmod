@@ -235,6 +235,8 @@ sealed class PlaythroughStep {
      * A looping loc op (Sleeping Giants' Heat-preform / grindstone): click it, let it run up to [ticks]
      * ticks or until [until] holds, then cancel it as a walk click would (clearPendingAction, once the
      * player isn't delayed). Fails when [until] is given and never holds.
+     * The action must be cancellable: a weak queue or a pending action. A hard `delay()` loop keeps the
+     * player delayed, so neither this step nor a real walk click can stop it (Sleeping Giants, 2026-11-30).
      */
     class LocOpFor(
         val loc: String,
