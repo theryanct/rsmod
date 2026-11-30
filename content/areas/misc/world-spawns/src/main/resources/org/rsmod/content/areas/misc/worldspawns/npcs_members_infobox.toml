@@ -5764,11 +5764,6 @@ coords = '0_40_51_54_54'
 npc = 'jerico'
 coords = '0_40_51_55_61'
 
-# Councillor Halgrive
-[[spawn]]
-npc = 'vc_partyguests_councillor_halgrive'
-coords = '0_40_51_57_36'
-
 # Doctor Orbon
 [[spawn]]
 npc = 'doctor_orbon'
