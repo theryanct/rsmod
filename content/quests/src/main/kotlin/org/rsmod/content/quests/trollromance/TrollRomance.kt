@@ -372,10 +372,11 @@ constructor(
         anim(TrSeqs.waxing)
         invDel(inv, TrObjs.wax)
         invReplace(inv, TrObjs.sled, 1, TrObjs.sled_waxed)
+        // Commit before the (closable) chat: the sled is already waxed.
+        if (state == SLED) setState(WAXED)
         // The transcript's "slex" is a typo; the Wax item page quotes "You wax the sled.".
         val hooks = SimpleQuestHooks(rewrites = { it.replace("slex", "sled") })
         runQuestSection(null, dialogue, "Waxing the sled", hooks)
-        if (state == SLED) setState(WAXED)
     }
 
     private fun ProtectedAccess.rideSled() {

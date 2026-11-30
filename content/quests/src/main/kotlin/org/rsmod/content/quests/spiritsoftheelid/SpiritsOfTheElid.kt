@@ -400,8 +400,10 @@ constructor(
 
     private suspend fun ProtectedAccess.placeStatuette() {
         if (stage < STATUETTE) return
-        invDel(inv, ElidObjs.statuette)
+        // The scene first, then item + rewards + completion together: closing the scene keeps the
+        // statuette (place it again), never takes it without the quest (itemloss sweep, Dig Site class).
         runQuestSection(null, dialogue, "Using the statuette on the plinth")
+        if (invDel(inv, ElidObjs.statuette).failure) return
         statAdvance(stats.prayer, PRAYER_XP * xpMods.get(player, stats.prayer))
         statAdvance(stats.thieving, OTHER_XP * xpMods.get(player, stats.thieving))
         statAdvance(stats.magic, OTHER_XP * xpMods.get(player, stats.magic))

@@ -170,10 +170,11 @@ constructor(
                 3 -> "After using the third soft clay"
                 else -> "After using the fourth soft clay"
             }
-        runQuestSection(npc, dialogue, section, speakers = speakers)
+        // Commit before the (closable) chat: the fourth clay is gone either way.
         if (clay >= CLAY_NEEDED) {
             setState(REPAIRED)
         }
+        runQuestSection(npc, dialogue, section, speakers = speakers)
     }
 
     /* Elissa, the notes and the museum */
