@@ -14,13 +14,13 @@ step	2	10	Quick guide step 2
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<col=000080>Go to the <col=800000>Mage of Zamorak</col> at the <col=800000>Altar of Chaos</col> in south-eastern Varrock; use the eye amulet on him.</col>
-step	3	20	Quick guide step 3
+step	3	15	Quick guide step 3
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
 line	
 line	<col=000080>Speak to the <col=800000>Tea Seller</col> at the eastern entrance to Varrock.</col>
-step	4	30	Quick guide step 4
+step	4	15	Quick guide step 4
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Speak to the Tea Seller at the eastern entrance to Varrock.</str>
 line	
 line	<col=000080>Use the strong cup of tea on the Mage of Zamorak, and accept the teleport to the Abyss.</col>
-step	5	40	Quick guide step 5
+step	5	25	Quick guide step 5
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Use the strong cup of tea on the Mage of Zamorak, and accept the teleport to the Abyss.</str>
 line	
 line	<col=000080>Use the eye amulet on the <col=800000>Dark Mage</col>.</col>
-step	6	50	Quick guide step 6
+step	6	35	Quick guide step 6
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Use the eye amulet on the Dark Mage.</str>
 line	
 line	<col=000080>Now there will be runic energies surrounding the rift. Touch each colour until they all turn white; the order is random for every player. Remember the order as you try out different combinations as it will reset with each failed order.</col>
-step	7	50	Quick guide step 7
+step	7	40	Quick guide step 7
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Now there will be runic energies surrounding the rift. Touch each colour until they all turn white; the order is random for every player. Remember the order as you try out different combinations as it will reset with each failed order.</str>
 line	
 line	<col=000080>Speak to the Dark Mage to receive an <col=800000>abyssal incantation</col>.</col>
-step	8	60	Quick guide step 8
+step	8	45	Quick guide step 8
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Speak to the Dark Mage to receive an abyssal incantation.</str>
 line	
 line	<col=000080>Go back to <col=800000>Wizard Persten</col> in Al Kharid (Recommend exiting the abyss via Fire Altar, will place you just east of Persten) talk to him and accept the teleport to the <col=800000>Wizards' Tower</col>.</col>
-step	9	62	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go to the basement and use the abyssal incantation on Archmage Sedridor.</str>
 line	
 line	<col=000080>Climb up the ladder and stairs once, then speak to <col=800000>Wizard Traiborn</col>.</col>
-step	11	70	Quick guide step 11
+step	11	75	Quick guide step 11
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Climb up the ladder and stairs once, then speak to Wizard Traiborn.</str>
 line	
 line	<col=000080>Speak with the three apprentice wizards on the uk=1 of the wizards tower, <col=800000>Apprentice Felix</col>, <col=800000>Tamara</col>, and <col=800000>Cordelia</col>, in no particular order and view their riddles.</col>
-step	12	70	Quick guide step 12
+step	12	80	Quick guide step 12
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Speak with the three apprentice wizards on the uk=1 of the wizards tower, Apprentice Felix, Tamara, and Cordelia, in no particular order and view their riddles.</str>
 line	
 line	<col=000080>Speak to Traiborn, and answer 11 when prompted.</col>
-step	13	80	Quick guide step 13
+step	13	85	Quick guide step 13
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Speak to Traiborn, and answer 11 when prompted.</str>
 line	
 line	<col=000080>Speak to Archmage Sedridor or Wizard Persten in the basement.</col>
-step	14	85	Quick guide step 14
+step	14	90	Quick guide step 14
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>

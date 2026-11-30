@@ -42,13 +42,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Temple of the Eye (OSRS Wiki). Cache quest varbit `tote`, end state 130 (the Guardians of the
  * Rift gate, ui's GotR checks tote >= 130). Persten's Al Kharid multinpc shows 0-60, the tower
  * apprentices 70-90 and Persten's tower variant 85-90, so:
- * - 10 Wizard Persten (Al Kharid) lends the eye amulet; 20 the Mage of Zamorak (Varrock) sees it;
- *   30 the Tea Seller's strong cup of tea; 40 the Mage drinks it and teleports you (once) to the
- *   Abyss; 50 a bucket of water and the amulet on the Dark Mage raise six runic energies; touching
- *   all six empowers them; 60 the Dark Mage's abyssal incantation.
- * - 62 Persten copies it and teleports you (once) to the Wizards' Tower; 70 Sedridor takes the
- *   incantation; Traiborn sends you to his apprentices' three riddles (cache varbits
- *   tote_spoken_to_*); 80 the answer is 11; 85 Sedridor agrees to the incantation; 100 the portal
+ * - 10 Wizard Persten (Al Kharid) lends the eye amulet; 15 the Mage of Zamorak (Varrock) sees it
+ *   and wants the Tea Seller's strong cup of tea; 25 the Mage drinks it and teleports you (once)
+ *   to the Abyss; 35 a bucket of water and the amulet on the Dark Mage raise six runic energies;
+ *   40 all six touched; 45 the Dark Mage's abyssal incantation.
+ * - 60 Persten copies it and teleports you (once) to the Wizards' Tower; 70 Sedridor takes the
+ *   incantation; 75 Traiborn sends you to his apprentices' three riddles (cache varbits
+ *   tote_spoken_to_*); 80 all heard; 85 the answer is 11; 90 Sedridor agrees to the incantation; 100 the portal
  *   opens in the basement; through it, the Temple of the Eye: the cutscenes and the Guardians of
  *   the Rift tutorial are played as dialogue (ui owns the GotR mechanics); 130 complete: 1 QP,
  *   5,000 Runecraft xp, a medium pouch.
@@ -103,7 +103,7 @@ constructor(
                     talkMage(it)
                 }
             }
-            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN || state == TEA }) {
+            register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN }) {
                 talkTeaSeller(it)
             }
             register(npcTypes, TeNpcs.dark_mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS..INCANTATION }) {
@@ -140,21 +140,13 @@ constructor(
     }
 
     /**
-     * The journal snapshot (journals/quest_templeoftheeye.journal step) within a stage: the six
-     * runic energies empowered, Traiborn met (tote_pre_story) and the three riddles heard
-     * (tote_spoken_to_*). The temple and its tutorial (steps 14-45) are one dialogue run with no
+     * The journal snapshot (journals/quest_templeoftheeye.journal step) within a stage: the strong
+     * tea carried. The temple and its tutorial (steps 14-45) are one dialogue run with no
      * stages, so the portal stage shows step 14. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? =
         when (player.questState(TEMPLE_OF_THE_EYE)) {
-            ENERGIES -> if (TeVarBits.energies.all { player.vars[it] == ENERGY_EMPOWERED }) 7 else 6
-            SEDRIDOR ->
-                when {
-                    TeVarBits.spoken.all { player.vars[it] == 1 } -> 12
-                    player.vars[TeVarBits.pre_story] == 1 -> 11
-                    else -> 10
-                }
-            LEGACY_PORTAL,
+            SHOWN -> if (TeObjs.tea in player.inv) 4 else 3
             PORTAL -> 14
             else -> null
         }
@@ -259,7 +251,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak", invHooks())
                 setState(SHOWN)
             }
-            SHOWN, TEA ->
+            SHOWN ->
                 if (carries(TeObjs.tea)) {
                     var teleport = false
                     invDel(inv, TeObjs.tea)
@@ -308,7 +300,6 @@ constructor(
             ),
         )
         give(TeObjs.tea)
-        if (state == SHOWN) setState(TEA)
     }
 
     /* The Abyss */
@@ -324,7 +315,7 @@ constructor(
                 setState(ENERGIES)
             }
             state == ABYSS -> runQuestSection(npc, dialogue, "Talking to the Dark Mage", invHooks())
-            state == ENERGIES && TeVarBits.energies.all { player.vars[it] == ENERGY_EMPOWERED } -> {
+            state == ENERGIES_DONE -> {
                 runQuestSection(npc, dialogue, "Obtaining the incantation", invHooks())
                 give(TeObjs.incantation)
                 setState(INCANTATION)
@@ -343,6 +334,7 @@ constructor(
         if (player.vars[varbit] == ENERGY_EMPOWERED) return
         setBit(varbit, ENERGY_EMPOWERED)
         mes("The energy glows white.")
+        if (TeVarBits.energies.all { player.vars[it] == ENERGY_EMPOWERED }) setState(ENERGIES_DONE)
     }
 
     /* The Wizards' Tower */
@@ -367,13 +359,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkTraiborn(npc: Npc) {
-        val seen = TeVarBits.spoken.all { player.vars[it] == 1 }
         when {
-            state == SEDRIDOR && !hasMet() -> {
+            state == SEDRIDOR -> {
                 runQuestSection(npc, dialogue, "Talking to Wizard Traiborn")
                 setBit(TeVarBits.pre_story, 1)
+                setState(MET_TRAIBORN)
             }
-            state == SEDRIDOR && seen -> {
+            state == RIDDLES_SEEN -> {
                 // His menu first; the number is asked after "Oh? Do tell." (Wiki).
                 val section = "Talking to Traiborn after seeing all three riddles"
                 val guess = "I think I know what a thingummywut is!"
@@ -388,31 +380,29 @@ constructor(
                 startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
                 if (answer == RIDDLE_ANSWER) setState(RIDDLE)
             }
-            state == SEDRIDOR -> runQuestSection(npc, dialogue, "Talking to Traiborn again")
+            state == MET_TRAIBORN -> runQuestSection(npc, dialogue, "Talking to Traiborn again")
             else -> runQuestSection(npc, dialogue, "Talking to Traiborn")
         }
     }
-
-    private fun ProtectedAccess.hasMet(): Boolean = player.vars[TeVarBits.pre_story] == 1
 
     private suspend fun ProtectedAccess.talkApprentice(npc: Npc, name: String) {
         val index = TeNpcs.apprentices.indexOfFirst { it.first == name }
         val spoken = TeVarBits.spoken[index]
         when {
-            state == SEDRIDOR && !hasMet() -> runQuestSection(npc, dialogue, name)
-            state == SEDRIDOR && player.vars[spoken] == 0 -> {
+            state == SEDRIDOR -> runQuestSection(npc, dialogue, name)
+            state == MET_TRAIBORN && player.vars[spoken] == 0 -> {
                 runQuestSection(npc, dialogue, "$name (2)")
                 setBit(spoken, 1)
+                if (TeVarBits.spoken.all { player.vars[it] == 1 }) setState(RIDDLES_SEEN)
             }
-            state == SEDRIDOR -> runQuestSection(npc, dialogue, "Talking to $name again")
+            state == MET_TRAIBORN || state == RIDDLES_SEEN ->
+                runQuestSection(npc, dialogue, "Talking to $name again")
             else -> runQuestSection(npc, dialogue, "Talking to Apprentice $name")
         }
     }
 
-    /** Sedridor or Persten in the basement: the incantation opens the portal (85, 90). */
+    /** Sedridor or Persten in the basement: the incantation opens the portal (85, 90 -> 100). */
     private suspend fun ProtectedAccess.gate(npc: Npc) {
-        // Saves from when PORTAL was 90 (its Enter child stayed hidden): talking here opens it.
-        if (state == LEGACY_PORTAL) setState(PORTAL)
         if (state == RIDDLE) setState(READY)
         if (state != READY) {
             runQuestSection(npc, dialogue, "Talking to Archmage Sedridor after entering the portal", speakers = speakers)
@@ -447,19 +437,21 @@ constructor(
     }
 
     companion object {
+        /* Real OSRS `tote` values (RuneLite Quest Helper); the 5s between are mid-dialogue. */
         const val AMULET = 10
-        const val SHOWN = 20
-        const val TEA = 30
-        const val ABYSS = 40
-        const val ENERGIES = 50
-        const val INCANTATION = 60
-        const val TOWER = 62
+        const val SHOWN = 15
+        const val ABYSS = 25
+        const val ENERGIES = 35
+        const val ENERGIES_DONE = 40
+        const val INCANTATION = 45
+        const val TOWER = 60
         const val SEDRIDOR = 70
-        const val RIDDLE = 80
-        const val READY = 85
+        const val MET_TRAIBORN = 75
+        const val RIDDLES_SEEN = 80
+        const val RIDDLE = 85
+        const val READY = 90
         /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
         const val PORTAL = 100
-        private const val LEGACY_PORTAL = 90
         const val COMPLETE = 130
 
         private const val ENERGY_VISIBLE = 1

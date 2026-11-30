@@ -173,6 +173,7 @@ class TempleOfTheEyePlaythroughTest {
             locOp("tote_abyssal_energy_${energy}_vis", "Touch", near = DARK_MAGE, radius = 12)
             expectVarbit("tote_abyssal_energy_$energy", 2)
         }
+        expectState(TempleOfTheEye.ENERGIES_DONE)
         talk("rcu_zammy_mage2")
         expectState(TempleOfTheEye.INCANTATION)
         expectCarrying("tote_incantation")
@@ -195,6 +196,7 @@ class TempleOfTheEyePlaythroughTest {
         expectNotCarrying("tote_incantation")
         talk("traiborn", at = TRAIBORN, options = listOf("I need your apprentices to help with an incantation."))
         expectVarbit("tote_pre_story", 1)
+        expectState(TempleOfTheEye.MET_TRAIBORN)
         // The three apprentices' riddles, any order.
         talk("tote_felix_wizard_tower_parent", at = FELIX)
         expectVarbit("tote_spoken_to_felix", 1)
@@ -202,6 +204,7 @@ class TempleOfTheEyePlaythroughTest {
         expectVarbit("tote_spoken_to_tamara", 1)
         talk("tote_cordelia_wizard_tower_parent", at = CORDELIA)
         expectVarbit("tote_spoken_to_cordelia", 1)
+        expectState(TempleOfTheEye.RIDDLES_SEEN)
         // TODO(runner): Traiborn opens an "Enter amount:" count dialog (answer 11) that the runner
         // can't answer; skip the riddle by setting its stage.
         forceState(TempleOfTheEye.RIDDLE)
