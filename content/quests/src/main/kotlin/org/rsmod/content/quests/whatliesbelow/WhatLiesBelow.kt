@@ -2,7 +2,6 @@ package org.rsmod.content.quests.whatliesbelow
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -33,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -114,6 +114,7 @@ constructor(
     private val shops: Shops,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val drops: QuestDrops,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(WhatLiesBelow::class.java, "what_lies_below") }
 
@@ -149,7 +150,13 @@ constructor(
         for (obj in listOf(WlbObjs.folder_empty, WlbObjs.folder_used, WlbObjs.folder_full, WlbObjs.paper)) {
             onHeldOpLabel(objTypes, obj, "Read") { readDocument(obj) }
         }
-        onEvent<NpcKilledEvent> { outlawKilled(this) }
+        // QUEST BLOCK 6: an outlaw drops one of the five papers while you still need them.
+        drops.register(
+            WlbNpcs.outlaws,
+            WlbObjs.paper,
+            eligible = { it.questState(WHAT_LIES_BELOW) == STARTED && it.pagesFound() < PAGES },
+            ticks = DROP_TICKS,
+        )
 
         // Items used on the npcs.
         onOpNpcU(WlbNpcs.rat, WlbObjs.paper) { useOnRat(WlbObjs.paper, it.npc) }
@@ -429,14 +436,6 @@ constructor(
         val full = if (inv.any { it?.id == WlbObjs.folder_full.id }) PAGES else 0
         val loose = inv.sumOf { obj -> obj?.takeIf { o -> o.id == WlbObjs.paper.id }?.count ?: 0 }
         return maxOf(inFolder, full) + loose
-    }
-
-    private fun outlawKilled(event: NpcKilledEvent) {
-        if (WlbNpcs.outlaws.none { it.id == event.npc.type.id }) return
-        val player = event.hero
-        if (player.questState(WHAT_LIES_BELOW) != STARTED) return
-        if (player.pagesFound() >= PAGES) return
-        objRepo.add(WlbObjs.paper, event.npc.coords, DROP_TICKS, player)
     }
 
     private suspend fun ProtectedAccess.addPage() {
