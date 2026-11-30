@@ -91,8 +91,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - 4 Garkor sees you as a Karamjan monkey (`mm_garkor` 3); Kruk escorts you to Awowogei (the
  *   throne), who wants a captive from Ardougne Zoo (the monkey minder); 5 Garkor hears Awowogei's
  *   deal with Caranock and Waydar and gives you the 10th squad sigil. Wearing it takes you to the
- *   Jungle Demon (spawned for you); 6 it's dead, Zooknock sends you back to Ape Atoll and Narnode
- *   finishes the quest (9).
+ *   Jungle Demon (spawned for you); 6 it's dead, Zooknock sends you back to Ape Atoll; Narnode
+ *   hears the report and sees the sigil (7), then pays out (9).
  * - Server varp `mm1_progress` (65811): the flag bits in the companion (0-25, 30), bits 26-29 the
  *   remains handed to Zooknock (index into [MonkeyRemains] + 1).
  * - Cache varbits on `mm_gnomes` drive the Travel ops: `mm_daero` 4 (Daero's 2-op child, 4-8),
@@ -509,7 +509,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.finishQuest(npc: Npc) {
-        talk(npc, "Returning to King Narnode (2)", mmHooks())
+        // QH 6 -> 7: the report given, the sigil shown (both QH talkToNarnodeToFinish); a close
+        // before the reward leaves 7, and Narnode again pays out.
+        val hooks =
+            mmHooks(boxes = mapOf(SIGIL_SHOWN_BOX to { if (state == DEMON_SLAIN) setStage(REPORTED); false }))
+        talk(npc, "Returning to King Narnode (2)", hooks)
         completeQuest(MONKEY_MADNESS_I) // 10,000 coins and 3 diamonds come from the reward hook.
     }
 
@@ -1233,7 +1237,8 @@ constructor(
         const val ATOLL = 3 // Lumdo rows you over: Garkor, the amulet, the talisman, the greegree.
         const val DISGUISED = 4 // Garkor (mm_garkor 3), Kruk, Awowogei, the zoo monkey.
         const val SIGIL = 5 // The 10th squad sigil and the Jungle Demon.
-        const val DEMON_SLAIN = 6 // Back to King Narnode (OSRS 6 and 7).
+        const val DEMON_SLAIN = 6 // Back to King Narnode.
+        const val REPORTED = 7 // Narnode heard the report and saw the sigil; the reward is next.
         const val COMPLETE = 9
 
         /* mm1_progress bits */
@@ -1296,6 +1301,7 @@ constructor(
         private const val OTHERWISE = "Otherwise:"
         private const val SEAL_BOX = "Narnode hands you a copy of the Royal Seal."
         private const val ORDERS_BOX = "Narnode hands you some handwritten orders."
+        private const val SIGIL_SHOWN_BOX = "You show King Narnode your sigil."
         private const val BLINDFOLD_BOX = "You wear the blindfold Daero hands you."
         private const val KNOCKED_OUT_BOX = "You have been hit by poisoned arrows and knocked out!"
         private const val TALISMAN_BOX = "The monkey child gives you some kind of talisman."

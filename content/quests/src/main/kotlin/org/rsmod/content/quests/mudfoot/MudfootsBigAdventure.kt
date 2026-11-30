@@ -173,13 +173,25 @@ constructor(
         when (state) {
             0 -> {
                 var start = false
-                runQuestSection(npc, dialogue, "Starting off", SimpleQuestHooks(options = mapOf("Yes." to { start = true })))
-                if (start) {
-                    setState(STARTED)
-                    setMudfoot(AT_HOUSE)
-                    // QH 2 -> 4: Harlan's start chat over, talk to Mudfoot across the river.
-                    setState(SENT)
-                }
+                val hooks =
+                    SimpleQuestHooks(
+                        options =
+                            mapOf(
+                                // QH 0 -> 2 on "Yes.": a close before Harlan's last line leaves 2.
+                                "Yes." to {
+                                    start = true
+                                    setState(STARTED)
+                                    setMudfoot(AT_HOUSE)
+                                }
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Starting off", hooks)
+                // QH 2 -> 4: Harlan's start chat over, talk to Mudfoot across the river.
+                if (start && state == STARTED) setState(SENT)
+            }
+            STARTED -> {
+                runQuestSection(npc, dialogue, "Talking to Harlan again after starting the quest")
+                if (state == STARTED) setState(SENT) // QH 2 -> 4.
             }
             in STARTED until FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Harlan again after starting the quest")
             FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Captain Harlan", speakers = speakers)

@@ -116,3 +116,5 @@ childrenofthesun	MEANING-MISMATCH	0->6	same as the 0->2 row after the QH renumbe
 handinthesand	MEANING-MISMATCH	60->70	QH 60 = ring the Wizards' Guild bell (zogre_outdoor_bell) to talk to Zavistic: our bell Ring (HandInTheSand.ringBell) and Zavistic's Talk-to run the same conversation (Wiki: he answers the bell)
 handinthesand	MEANING-MISMATCH	120->130	same bell/Zavistic conversation as 60->70 (QH 120 bell step + the sand/earth rune items the talk takes)
 handinthesand	MEANING-MISMATCH	130->140	same bell/Zavistic conversation as 60->70 (QH 130 bell step + items the talk takes)
+eadgarsruse	MEANING-MISMATCH	90->100	the key opening the storeroom door writes 100: QH 100 drops the drawers/key steps (goDownToStoreroom, getGoutweed, Sanfew) and QH EadgarsRuse.java enterStoreroomDoor is this door (not in its 90 tree); Wiki transcript "Using the key on the storeroom door", then Eadgar "I can get into the storeroom now"
+eadgarsruse	TRACE-MEANING	90->100:LocOp:eadgar_storeroomdoor	same as MEANING 90->100: QH enterStoreroomDoor (EadgarsRuse.java) is this door; QH 100 drops the key/drawers steps (Wiki: the key opens the storeroom)

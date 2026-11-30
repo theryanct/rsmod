@@ -53,12 +53,16 @@ class MudfootPlaythroughTest {
 
     /** Quick guide 1-6: Harlan's bounty, Mudfoot, the store, the windmill, woods and graveyard. */
     private fun PlaythroughBuilder.toAllBeaten() {
-        // Quick guide 1: Captain Harlan.
+        // Quick guide 1: Captain Harlan. Walking off right after "Yes." leaves Quest Helper 2
+        // (talk to Harlan); talking to him again finishes his chat.
         talk(
             "captain_harlan",
             at = HARLAN,
             options = listOf("Do you need help with anything?", "Yes."),
+            closeAt = CloseAt.AfterPages(0),
         )
+        expectState(MudfootsBigAdventure.STARTED)
+        talk("captain_harlan", options = listOf("Could you remind me where those stolen goods were seen?"))
         expectState(MudfootsBigAdventure.SENT) // Quest Helper 4: Harlan sends you to Mudfoot
         // Quick guide 2: Mudfoot, in the ruined building south of the cow field.
         talk("mba_mudfoot_ruined_building", at = MUDFOOT_HOUSE)

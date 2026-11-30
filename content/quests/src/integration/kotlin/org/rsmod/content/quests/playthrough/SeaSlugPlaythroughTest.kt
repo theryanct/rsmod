@@ -54,9 +54,12 @@ class SeaSlugPlaythroughTest {
         // The platform 1: Caroline in Witchaven.
         talk("caroline", at = CAROLINE, options = listOf("Yes."))
         expectState(SeaSlug.STARTED)
-        // 2: Holgart takes the swamp paste and fixes his boat.
-        give("swamppaste")
+        // 2: Holgart asks for swamp paste first (Quest Helper 2: give him some), then takes it
+        // and fixes his boat.
         talk("holgartland", at = HOLGART)
+        expectState(SeaSlug.ASKED_PASTE)
+        give("swamppaste")
+        talk("holgartland")
         expectState(SeaSlug.BOAT_FIXED)
         expectNotCarrying("swamppaste")
         // 3: to the platform. The Quick guide right-clicks Travel; only Talk-to is bound on land
