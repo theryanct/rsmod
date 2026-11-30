@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -46,18 +47,21 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Animal Magnetism (OSRS Wiki). `anma_main` varbit (cache db end state 240; the cache gives Malcolm
- * his amulet from 80 and makes the undead trees choppable from 150, so our steps follow its scale):
+ * Animal Magnetism (OSRS Wiki). `anma_main` varbit, on the real OSRS values (RuneLite Quest Helper;
+ * the cache's multinpcs show only these: Malcolm's amulet child from 80, the undead trees
+ * choppable from 150, Ava's comfortable bed from 180; db end state 240):
  * - 10 Ava wants two undead chickens; 10-60 the ghost farm's quarrel (Malcolm and his living wife
  *   Alice, in turns from Malcolm: love, savings, bank accounts); 70 the old crone asked for a
- *   crone-made amulet, 76 got it, 80 Malcolm has it (he sells undead chickens).
- * - 90 / 100 one / both chickens to Ava (she wants a magnet); 110 the witch's selected iron (five
- *   iron bars), hammered into a bar magnet in the Rimmington mine; 150 magnet to Ava (50 Crafting
- *   xp; she wants undead twigs); 160 Turael's blessed axe (for a mithril axe and a holy symbol).
- * - 170 twigs delivered (garbled research notes), 180 translated, 190 handed in (a pattern), 240
- *   complete: the container (pattern, hard leather, polished buttons). Rewards: 1,000 Crafting,
- *   1,000 Fletching, 1,000 Slayer and 2,500 Woodcutting xp, Ava's attractor (accumulator at 50
- *   Ranged), 1 QP.
+ *   crone-made amulet, 73 she took Alice's hair, 76 got it, 80 Malcolm has it; 90 he catches the
+ *   chickens (cutscene); 100 he sells undead chickens.
+ * - 100 / 110 the first / second chicken to Ava (she wants a magnet); 120 the Witch asks for five
+ *   iron bars, 130 trades them for her selected iron, 140 hammered into a bar magnet in the
+ *   Rimmington mine; 150 magnet to Ava (50 Crafting xp; try the undead trees); 160 the mithril axe
+ *   bounced off; 170 Turael asked; 180 his blessed axe (for a mithril axe and a holy symbol).
+ * - 190 twigs delivered, 200 Ava's garbled research notes, 210 translated, 220 handed in (a
+ *   pattern), 230 the container made (pattern, hard leather, polished buttons), 240 complete.
+ *   Rewards: 1,000 Crafting, 1,000 Fletching, 1,000 Slayer and 2,500 Woodcutting xp, Ava's
+ *   attractor (accumulator at 50 Ranged), 1 QP.
  *
  * Malcolm sells chickens for ecto-tokens (Ectofuntus, Prayer module); Ava's devices are her
  * generic shop; the research notes are translated on their orb interface. Not here: the
@@ -132,25 +136,17 @@ constructor(
 
     /**
      * The journal snapshot (journals/quest_animalmagnetism.journal step) within a stage, from the
-     * anma_progress flags (crone's first talk, Witch's first chat, Turael asked) and the item each
-     * step makes; talks with no trace (Malcolm's cutscene, Ava before the axe) show the stage's
-     * first step. `null`: the pinned stage.
+     * item each step makes (the chickens bought, the magnet, the twigs); every other step is
+     * pinned to its own OSRS value. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
         val carrying = { obj: ObjType -> obj in player.inv }
-        val flags = player.vars[AmVarps.progress]
         val chickens =
             player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.isType(AmObjs.chicken) }?.count ?: 0 }
         return when (player.questState(ANIMAL_MAGNETISM)) {
-            CRONE_ASKED -> if (flags and CRONE_HAIR != 0) 5 else 4
-            AMULET_GIVEN -> if (chickens >= 2) 9 else 7
-            ONE_CHICKEN -> 9
-            BOTH_CHICKENS -> if (flags and MET_WITCH != 0) 11 else 10
+            CHICKENS -> if (chickens >= 2) 9 else 8
             IRON_GIVEN -> if (carrying(AmObjs.magnet)) 13 else 12
-            MAGNET_GIVEN -> if (flags and ASKED_TURAEL != 0) 17 else 14
             BLESSED_AXE -> if (carrying(AmObjs.twigs)) 19 else 18
-            TWIGS_GIVEN -> if (carrying(AmObjs.translated_notes)) 21 else 20
-            NOTES_GIVEN -> if (carrying(AmObjs.container)) 23 else 22
             else -> null
         }
     }
@@ -186,8 +182,11 @@ constructor(
                 if (start) setState(STARTED)
             }
             state < AMULET_GIVEN -> runQuestSection(npc, dialogue, "Talking to Ava again")
-            state == AMULET_GIVEN || state == ONE_CHICKEN -> handChickens(npc)
-            state == BOTH_CHICKENS && hasFlag(MET_WITCH) ->
+            // Malcolm hasn't caught them yet: none to hand over.
+            state < CHICKENS ->
+                runQuestSection(npc, dialogue, "Speaking to Ava without undead chickens")
+            state == CHICKENS || state == ONE_CHICKEN -> handChickens(npc)
+            state == MET_WITCH ->
                 runQuestSection(npc, dialogue, "Talking to Ava before giving the iron bars to the Witch")
             state == BOTH_CHICKENS -> runQuestSection(npc, dialogue, AVA_BEFORE_WITCH)
             state == IRON_GIVEN && carries(AmObjs.magnet) -> {
@@ -196,32 +195,51 @@ constructor(
                 statAdvance(stats.crafting, MAGNET_XP * xpMods.get(player, stats.crafting))
                 setState(MAGNET_GIVEN)
             }
-            state == IRON_GIVEN -> 
+            state == IRON_GIVEN ->
                 runQuestSection(npc, dialogue, "Talking to Ava before making the magnet")
-            state == MAGNET_GIVEN -> runQuestSection(npc, dialogue, AVA_BEFORE_AXE)
+            state == MAGNET_GIVEN ->
+                runQuestSection(npc, dialogue, "Talking to Ava before chopping at undead trees")
+            // The axe bounced off: Ava points to Turael (no state; QH 160 is Turael).
+            state == TREE_TRIED -> runQuestSection(npc, dialogue, "Returning to Ava")
+            state == ASKED_TURAEL -> runQuestSection(npc, dialogue, AVA_BEFORE_AXE)
             state == BLESSED_AXE && carries(AmObjs.twigs) -> {
                 runQuestSection(npc, dialogue, "Delivering the twigs")
                 invDel(inv, AmObjs.twigs)
-                invAddOrDrop(objRepo, AmObjs.garbled_notes)
                 setState(TWIGS_GIVEN)
             }
             state == BLESSED_AXE -> runQuestSection(npc, dialogue, AVA_AFTER_AXE)
-            state == TWIGS_GIVEN && carries(AmObjs.translated_notes) -> {
+            // "Just ask me for a copy": the notes are a second talk (QH 190 -> 200).
+            state == TWIGS_GIVEN -> {
+                runQuestSection(npc, dialogue, "Talking to Ava again (2)")
+                invAddOrDrop(objRepo, AmObjs.garbled_notes)
+                setState(NOTES_HANDED)
+            }
+            state == NOTES_HANDED && !carries(AmObjs.garbled_notes) -> {
+                runQuestSection(npc, dialogue, "Talking to Ava after losing the research notes")
+                invAddOrDrop(objRepo, AmObjs.garbled_notes)
+            }
+            state == NOTES_HANDED -> runQuestSection(npc, dialogue, "Talking to Ava with the notes")
+            state == TRANSLATED && carries(AmObjs.translated_notes) -> {
                 runQuestSection(npc, dialogue, "Handing in the notes")
                 invDel(inv, AmObjs.translated_notes)
                 invAddOrDrop(objRepo, AmObjs.pattern)
                 setState(NOTES_GIVEN)
             }
-            state == TWIGS_GIVEN && !carries(AmObjs.garbled_notes) -> {
-                runQuestSection(npc, dialogue, "Talking to Ava after losing the research notes")
-                invAddOrDrop(objRepo, AmObjs.garbled_notes)
+            state == TRANSLATED -> {
+                runQuestSection(npc, dialogue, "Talking to Ava after losing the translated notes")
+                if (!carries(AmObjs.garbled_notes)) invAddOrDrop(objRepo, AmObjs.garbled_notes)
             }
-            state == TWIGS_GIVEN -> runQuestSection(npc, dialogue, "Talking to Ava with the notes")
-            state == NOTES_GIVEN && carries(AmObjs.container) -> deliverContainer(npc)
             state == NOTES_GIVEN && carries(AmObjs.pattern) ->
                 runQuestSection(npc, dialogue, "Talking to Ava again with the pattern")
             state == NOTES_GIVEN -> {
                 runQuestSection(npc, dialogue, "Talking to Ava after losing the pattern")
+                invAddOrDrop(objRepo, AmObjs.pattern)
+            }
+            state == CONTAINER_MADE && carries(AmObjs.container) -> deliverContainer(npc)
+            state == CONTAINER_MADE && carries(AmObjs.pattern) ->
+                runQuestSection(npc, dialogue, "Talking to Ava after she gives you another pattern")
+            state == CONTAINER_MADE -> {
+                runQuestSection(npc, dialogue, CONTAINER_LOST)
                 invAddOrDrop(objRepo, AmObjs.pattern)
             }
             else -> runQuestSection(npc, dialogue, "Talking to Ava again (2)")
@@ -241,20 +259,20 @@ constructor(
                 runQuestSection(npc, dialogue, AVA_WIELDING, hooks)
                 if (give) {
                     invDel(worn, AmObjs.chicken)
-                    setState(if (state == AMULET_GIVEN) ONE_CHICKEN else BOTH_CHICKENS)
+                    setState(if (state == CHICKENS) ONE_CHICKEN else BOTH_CHICKENS)
                 }
             }
-            have == 0 && state == AMULET_GIVEN ->
+            have == 0 && state == CHICKENS ->
                 runQuestSection(npc, dialogue, "Speaking to Ava without undead chickens")
             have == 0 -> runQuestSection(npc, dialogue, AVA_ANOTHER)
-            state == AMULET_GIVEN && have == 1 -> {
+            state == CHICKENS && have == 1 -> {
                 runQuestSection(npc, dialogue, "Speaking to Ava with one undead chicken")
                 invDel(inv, AmObjs.chicken)
                 setState(ONE_CHICKEN)
             }
             else -> {
                 runQuestSection(npc, dialogue, "Handing over the second chicken to Ava")
-                invDel(inv, AmObjs.chicken, if (state == AMULET_GIVEN) 2 else 1)
+                invDel(inv, AmObjs.chicken, if (state == CHICKENS) 2 else 1)
                 setState(BOTH_CHICKENS)
             }
         }
@@ -283,7 +301,8 @@ constructor(
                 SAVINGS_ANSWER -> "Talking to Alice (2)"
                 BANKS -> "Talking to Alice again before talking to her husband again (2)"
                 BANKS_ANSWER -> "Talking to Alice again (2)"
-                CRONE_ASKED -> "Talking to Alice before obtaining the amulet"
+                CRONE_ASKED,
+                CRONE_TALKED -> "Talking to Alice before obtaining the amulet"
                 AMULET_MADE -> "Speaking to Alice"
                 else -> "Speaking to Alice again"
             }
@@ -316,7 +335,8 @@ constructor(
                 setState(BANKS_ANSWER)
             }
             BANKS_ANSWER -> runQuestSection(npc, dialogue, MALCOLM_BEFORE_ALICE_AGAIN_2)
-            CRONE_ASKED -> 
+            CRONE_ASKED,
+            CRONE_TALKED ->
                 runQuestSection(npc, dialogue, "Talking to Malcolm before obtaining the amulet")
             AMULET_MADE -> {
                 var give = false
@@ -337,8 +357,22 @@ constructor(
                     setState(AMULET_GIVEN)
                 }
             }
+            // The amulet on: he goes to catch the chickens (QH 80 and 90, the cutscene).
+            AMULET_GIVEN -> {
+                runQuestSection(npc, dialogue, "Speaking to Malcolm again")
+                setState(CATCHING)
+                catchChickens()
+            }
+            CATCHING -> catchChickens()
             0 -> startDialogue(npc) { chatNpc(neutral, "Talk to my wife and I'll think about it.") }
             else -> sellChickens(npc)
+        }
+    }
+
+    /** Malcolm's chicken chase (a cutscene in OSRS); its end lets him sell them (90 -> 100). */
+    private suspend fun ProtectedAccess.catchChickens() {
+        commitOnClose({ if (state == CATCHING) setState(CHICKENS) }) {
+            runQuestSection(null, dialogue, "Catching the chicken", speakers = speakers)
         }
     }
 
@@ -370,8 +404,9 @@ constructor(
                 runQuestSection(npc, dialogue, CRONE_AFTER)
             state == AMULET_MADE && carries(AmObjs.crone_amulet) ->
                 runQuestSection(npc, dialogue, CRONE_BEFORE_ALICE)
-            // First talk: she takes Alice's hair and asks for a ghostspeak amulet and space (Wiki).
-            state == CRONE_ASKED && !hasFlag(CRONE_HAIR) -> {
+            // First talk: she takes Alice's hair and asks for a ghostspeak amulet and space (Wiki;
+            // QH 70 -> 73, the crone talked to twice).
+            state == CRONE_ASKED -> {
                 val ahoyDone = player.isQuestComplete(GHOSTS_AHOY)
                 val hooks =
                     SimpleQuestHooks(
@@ -379,11 +414,11 @@ constructor(
                             mapOf("If the player has completed Ghosts Ahoy:" to { ahoyDone })
                     )
                 runQuestSection(npc, dialogue, "Speaking to the old crone", hooks)
-                setFlag(CRONE_HAIR)
+                setState(CRONE_TALKED)
             }
-            !ghostspeak -> 
+            !ghostspeak ->
                 runQuestSection(npc, dialogue, CRONE_NO_GHOSTSPEAK)
-            inv.isFull() -> 
+            inv.isFull() ->
                 runQuestSection(npc, dialogue, "Speaking to the old crone without inventory space")
             else -> {
                 val section =
@@ -402,16 +437,16 @@ constructor(
         when {
             // authored: fallback line, the Wiki transcript has none
             state < BOTH_CHICKENS -> startDialogue(npc) { chatNpc(neutral, "Shoo, I'm busy.") }
-            // First chat (Wiki "Helpful Witch"): she asks for the 5 iron bars.
-            state == BOTH_CHICKENS && !hasFlag(MET_WITCH) -> {
-                runQuestSection(npc, dialogue, "Helpful Witch")
-                setFlag(MET_WITCH)
-            }
-            state == BOTH_CHICKENS && bars == 0 ->
-                runQuestSection(npc, dialogue, "Talking to the Witch again without iron bars")
-            state == BOTH_CHICKENS && bars < IRON_BARS ->
-                runQuestSection(npc, dialogue, "Talking to the Witch with less than five iron bars")
+            // First chat (Wiki "Helpful Witch"): she asks for the 5 iron bars (QH 120 -> 130).
             state == BOTH_CHICKENS -> {
+                runQuestSection(npc, dialogue, "Helpful Witch")
+                setState(MET_WITCH)
+            }
+            state == MET_WITCH && bars == 0 ->
+                runQuestSection(npc, dialogue, "Talking to the Witch again without iron bars")
+            state == MET_WITCH && bars < IRON_BARS ->
+                runQuestSection(npc, dialogue, "Talking to the Witch with less than five iron bars")
+            state == MET_WITCH -> {
                 runQuestSection(npc, dialogue, "Talking to the Witch again")
                 invDel(inv, AmObjs.iron_bar, IRON_BARS)
                 invAddOrDrop(objRepo, AmObjs.selected_iron)
@@ -423,9 +458,9 @@ constructor(
             }
             state == IRON_GIVEN && carries(AmObjs.magnet) ->
                 runQuestSection(npc, dialogue, "Talking to the Witch after creating the magnet")
-            state == IRON_GIVEN -> 
+            state == IRON_GIVEN ->
                 runQuestSection(npc, dialogue, "Talking to the Witch before making the magnet")
-            else -> 
+            else ->
                 runQuestSection(npc, dialogue, "Talking to the Witch after handing over the magnet")
         }
     }
@@ -442,7 +477,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.askTurael(npc: Npc) {
-        if (state < MAGNET_GIVEN) {
+        // Ava sends you to Turael once the mithril axe has bounced off (QH 160).
+        if (state < TREE_TRIED) {
             mes("Turael has no use for that.")
             return
         }
@@ -464,12 +500,12 @@ constructor(
                     )
             )
         when {
-            state == MAGNET_GIVEN && !askedTurael() -> {
+            // The first ask only explains (Wiki: "talk to Turael again" for the axe; 160 -> 170).
+            state == TREE_TRIED -> {
                 runQuestBranch(npc, dialogue, "Turael", "I'm here about a quest.", hooks)
-                setAskedTurael()
-                if (axe && symbol) exchange()
+                setState(ASKED_TURAEL)
             }
-            state == MAGNET_GIVEN -> {
+            state == ASKED_TURAEL -> {
                 runQuestBranch(npc, dialogue, TURAEL_AGAIN, TREES_AGAIN, hooks)
                 if (axe && symbol) exchange()
             }
@@ -486,27 +522,13 @@ constructor(
         invDel(inv, AmObjs.mithril_axe)
         invDel(inv, AmObjs.holy_symbol)
         invAdd(inv, AmObjs.blessed_axe)
-        if (state == MAGNET_GIVEN) setState(BLESSED_AXE)
-    }
-
-    private fun ProtectedAccess.hasFlag(flag: Int): Boolean = player.vars[AmVarps.progress] and flag != 0
-
-    private fun ProtectedAccess.setFlag(flag: Int) {
-        VarPlayerIntMapSetter.set(player, AmVarps.progress, player.vars[AmVarps.progress] or flag)
-    }
-
-    private fun ProtectedAccess.askedTurael(): Boolean =
-        player.vars[AmVarps.progress] and ASKED_TURAEL != 0
-
-    private fun ProtectedAccess.setAskedTurael() {
-        val flags = player.vars[AmVarps.progress] or ASKED_TURAEL
-        VarPlayerIntMapSetter.set(player, AmVarps.progress, flags)
+        if (state == ASKED_TURAEL) setState(BLESSED_AXE)
     }
 
     private suspend fun ProtectedAccess.chopTree() {
         val blessed = carries(AmObjs.blessed_axe) || invTotal(worn, AmObjs.blessed_axe) > 0
         when {
-            blessed && state >= MAGNET_GIVEN -> {
+            blessed && state >= BLESSED_AXE -> {
                 if (random.of(1, CHOP_ODDS) != 1) {
                     runQuestSection(null, dialogue, "Failing to chop an undead tree")
                     return
@@ -514,7 +536,12 @@ constructor(
                 runQuestSection(null, dialogue, "Successfully chopping an undead tree")
                 invAddOrDrop(objRepo, AmObjs.twigs)
             }
-            carries(AmObjs.mithril_axe) -> runQuestSection(null, dialogue, CHOP_MITHRIL)
+            // The axe bounces off: report to Ava (QH 150 -> 160). The Wiki section is a mes only.
+            carries(AmObjs.mithril_axe) -> {
+                runQuestSection(null, dialogue, CHOP_MITHRIL)
+                mes("The axe bounces off the undead wood. You should report this to Ava.")
+                if (state == MAGNET_GIVEN) setState(TREE_TRIED)
+            }
             else -> runQuestSection(null, dialogue, CHOP_NO_AXE)
         }
     }
@@ -555,6 +582,7 @@ constructor(
         ifClose()
         invDel(inv, AmObjs.garbled_notes)
         invAdd(inv, AmObjs.translated_notes)
+        if (state == NOTES_HANDED) setState(TRANSLATED)
         runQuestSection(null, dialogue, "Successfully translating the notes")
     }
 
@@ -584,14 +612,14 @@ constructor(
                 invDel(inv, AmObjs.hard_leather)
                 invDel(inv, AmObjs.buttons)
                 invAdd(inv, AmObjs.container)
+                if (state == NOTES_GIVEN) setState(CONTAINER_MADE)
                 mes("You make a container for the undead chicken.")
             }
         }
     }
 
     companion object {
-        /* 10..80 are the real OSRS values (RuneLite Quest Helper); 73 (the crone's first talk) is
-         * the CRONE_HAIR flag here. TODO(qh): 80..230 are still our own block, see the triage. */
+        /* The real OSRS values (RuneLite Quest Helper, the anma_main multinpcs). */
         const val STARTED = 10
         const val LOVE_ANSWER = 20
         const val SAVINGS = 30
@@ -599,22 +627,42 @@ constructor(
         const val BANKS = 50
         const val BANKS_ANSWER = 60
         const val CRONE_ASKED = 70
+        /** The crone took Alice's hair: talk to her again for the amulet. */
+        const val CRONE_TALKED = 73
         const val AMULET_MADE = 76
+        /** Malcolm has the amulet: talk to him again (he goes to catch the chickens). */
         const val AMULET_GIVEN = 80
-        const val ONE_CHICKEN = 90
-        const val BOTH_CHICKENS = 100
-        const val IRON_GIVEN = 110
+        /** Malcolm's chicken chase (the cutscene). */
+        const val CATCHING = 90
+        /** Malcolm sells undead chickens: two to Ava. */
+        const val CHICKENS = 100
+        const val ONE_CHICKEN = 110
+        /** Both chickens given: talk to the Witch. */
+        const val BOTH_CHICKENS = 120
+        /** The Witch wants five iron bars. */
+        const val MET_WITCH = 130
+        /** The selected iron: hammer it in the Rimmington mine, the magnet to Ava. */
+        const val IRON_GIVEN = 140
+        /** The magnet given: try an undead tree with a mithril axe. */
         const val MAGNET_GIVEN = 150
-        const val BLESSED_AXE = 160
-        const val TWIGS_GIVEN = 170
-        const val NOTES_GIVEN = 190
+        /** The axe bounced off: ask Turael. */
+        const val TREE_TRIED = 160
+        /** Turael explained: talk to him again with a mithril axe and a holy symbol. */
+        const val ASKED_TURAEL = 170
+        /** The blessed axe: undead twigs to Ava. */
+        const val BLESSED_AXE = 180
+        /** Twigs given: ask Ava for the research notes. */
+        const val TWIGS_GIVEN = 190
+        /** The garbled notes: translate them. */
+        const val NOTES_HANDED = 200
+        /** Translated: the notes to Ava. */
+        const val TRANSLATED = 210
+        /** The pattern: make the container. */
+        const val NOTES_GIVEN = 220
+        /** The container made: to Ava. */
+        const val CONTAINER_MADE = 230
         const val COMPLETE = 240
 
-        private const val ASKED_TURAEL = 1
-        /** [AmVarps.progress] bit 10: the Witch's first chat ("Helpful Witch") was had. */
-        private const val MET_WITCH = 1 shl 10
-        /** [AmVarps.progress] bit 11: the crone has taken Alice's hair (her first talk). */
-        private const val CRONE_HAIR = 1 shl 11
         private const val ORBS = 9
         private const val ORB_MASK = (1 shl ORBS) - 1
 
@@ -663,6 +711,8 @@ constructor(
             "Speaking to the old crone after losing the ghostspeak amulet"
         private const val HAMMER_WRONG_PLACE =
             "Using hammer on selected iron without being in Rimmington mine"
+        private const val CONTAINER_LOST =
+            "Talking to Ava having lost the container (or having it in the bank)"
         private const val TURAEL_AGAIN = "Talking to Turael or Aya again"
         private const val TURAEL_REPLACE = "Asking for a replacement blessed axe"
         private const val CHOP_MITHRIL = "Trying to chop an undead tree with mithril axe or better"
