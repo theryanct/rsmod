@@ -43,7 +43,7 @@ class JewelleryBoxTest {
             player.opLoc2(box)
             advance(ticks = 4)
             val modal = player.ui.getModalOrNull(components.chatbox_chatmodal)
-            assertTrue(modal?.parent == CHATMENU) { "Teleport Menu should open the menu: ${modal?.parent}" }
+            assertTrue(modal?.packed == CHATMENU) { "Teleport Menu should open the menu: ${modal?.packed}" }
         }
 
     private fun GameTestState.loc(name: String): UnpackedLocType =
