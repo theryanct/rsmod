@@ -169,10 +169,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(SHILO_VILLAGE)
+        get() = player.shiloState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(SHILO_VILLAGE, value)
+        player.setShiloState(value)
     }
 
     private fun ProtectedAccess.wearsBeads(): Boolean = invTotal(worn, SvObjs.dead_beads) > 0
@@ -708,8 +708,8 @@ constructor(
         if (form < 0) return
         val player = event.hero
         fighters.remove(player.uid.packed)
-        if (player.questState(SHILO_VILLAGE) != BONE_3 + form) return
-        player.setQuestState(SHILO_VILLAGE, NAZ_1 + form)
+        if (player.shiloState != BONE_3 + form) return
+        player.setShiloState(NAZ_1 + form)
         when (form) {
             0 -> {
                 player.mes(

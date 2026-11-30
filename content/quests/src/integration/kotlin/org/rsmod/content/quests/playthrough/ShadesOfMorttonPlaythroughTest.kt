@@ -73,7 +73,7 @@ class ShadesOfMorttonPlaythroughTest {
                 expectCarrying("mort_serum2")
                 // Five Loar Shades (kill events) and their remains (given).
                 repeat(ShadesOfMortton.KILLS_NEEDED) { npcKilled("shade_level1", at = SHADE) }
-                expectState(ShadesOfMortton.KILLS + ShadesOfMortton.KILLS_NEEDED)
+                expectState(ShadesOfMortton.KILLS_DONE)
                 give("shade_bones1", 5)
                 // Back to Razmire with the remains: he takes two and opens his stores.
                 talk("razmire_keelgan_afflicted", options = listOf("Ok, thanks."))

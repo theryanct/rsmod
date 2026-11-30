@@ -146,10 +146,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(ONE_SMALL_FAVOUR)
+        get() = player.osfState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(ONE_SMALL_FAVOUR, value)
+        player.setOsfState(value)
     }
 
     private suspend fun ProtectedAccess.section(title: String) {
@@ -225,12 +225,12 @@ constructor(
     private fun killed(event: NpcKilledEvent) {
         val player = event.hero
         val id = event.npc.type.id
-        val state = player.questState(ONE_SMALL_FAVOUR)
+        val state = player.osfState
         when {
             state == GANG && OsfNpcs.gang.any { it.id == id } -> OsfFight.killed(player)
             state == SLAGILITH && id == OsfNpcs.slagilith.id -> {
                 slagiliths.remove(player.uid.packed)
-                player.setQuestState(ONE_SMALL_FAVOUR, SLAGILITH_DEAD)
+                player.setOsfState(SLAGILITH_DEAD)
             }
         }
     }

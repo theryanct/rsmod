@@ -44,7 +44,7 @@ class MountainDaughterPlaythroughTest {
         runPlaythrough(
             playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
                 setLevel("agility", 20)
-                forceState(MountainDaughter.TASKS_DONE)
+                forceState(MountainDaughter.TASKS) // + both cache vars full = tasks done (QH 20)
                 setVarbit("mdaughter_relations_var", 8)
                 setVarbit("mdaughter_food_var", 3)
                 kendalToBurial()
@@ -216,7 +216,7 @@ class MountainDaughterPlaythroughTest {
             talk("mdaughter_hamal", options = listOf("About your food supplies..."))
             expectNotCarrying("mdaughter_white_pearl_seed")
             expectVarbit("mdaughter_food_var", 3)
-            expectState(MountainDaughter.TASKS_DONE)
+            expectState(MountainDaughter.TASKS) // QH keeps 20 once both tasks are done
         }
 
         fun PlaythroughBuilder.kendalToBurial() {

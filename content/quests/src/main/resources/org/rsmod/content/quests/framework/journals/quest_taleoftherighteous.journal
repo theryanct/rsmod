@@ -99,7 +99,7 @@ line
 line	<str>Push the strange device all the way east. From the south side, attack using ranged.</str>
 line	
 line	<col=000080>Investigate the skeleton in the northern cell.</col>
-step	10	4	Quick guide step 10
+step	10	5	Quick guide step 10
 line	<str>Go to the house west of the The Cloak and Stagger tavern in Shayzien. (Xeric's Talisman - 1. Xeric's Lookout and run north-west, or Fairy Ring DJR)</str>
 line	
 line	<str>Speak to Phileas Rimor, and agree to help him.</str>
@@ -119,7 +119,7 @@ line
 line	<str>Investigate the skeleton in the northern cell.</str>
 line	
 line	<col=000080>Return to the quest start and talk to <col=800000>Phileas Rimor</col> (<col=800000>Xeric's Talisman</col> - 1. Xeric's Lookout and run north-west).</col>
-step	11	5	Quick guide step 11
+step	11	6	Quick guide step 11
 line	<str>Go to the house west of the The Cloak and Stagger tavern in Shayzien. (Xeric's Talisman - 1. Xeric's Lookout and run north-west, or Fairy Ring DJR)</str>
 line	
 line	<str>Speak to Phileas Rimor, and agree to help him.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Return to the quest start and talk to Phileas Rimor (Xeric's Talisman - 1. Xeric's Lookout and run north-west).</str>
 line	
 line	<col=000080>Go north-west to the <col=800000>War Tent</col> in the south-west corner of the <col=800000>Shayzien Encampment</col>. Go upstairs and speak to <col=800000>Lord Shiro Shayzien</col>.</col>
-step	12	6	Quick guide step 12
+step	12	7	Quick guide step 12
 line	<str>Go to the house west of the The Cloak and Stagger tavern in Shayzien. (Xeric's Talisman - 1. Xeric's Lookout and run north-west, or Fairy Ring DJR)</str>
 line	
 line	<str>Speak to Phileas Rimor, and agree to help him.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Go north-west to the War Tent in the south-west corner of the Shayzien Encampment. Go upstairs and speak to Lord Shiro Shayzien.</str>
 line	
 line	<col=000080>Travel to the summit of <col=800000>Mount Quidamortem</col>. (<col=800000>Lovakengj Minecart Network</col> or <col=800000>Xeric's Talisman</col> - 5. Xeric's Honour if it is unlocked) or Fairy ring BLS (if unlocked)</col>
-step	13	6	Quick guide step 13
+step	13	7	Quick guide step 13
 line	<str>Go to the house west of the The Cloak and Stagger tavern in Shayzien. (Xeric's Talisman - 1. Xeric's Lookout and run north-west, or Fairy Ring DJR)</str>
 line	
 line	<str>Speak to Phileas Rimor, and agree to help him.</str>

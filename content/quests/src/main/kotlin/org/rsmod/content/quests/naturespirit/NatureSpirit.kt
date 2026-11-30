@@ -775,11 +775,13 @@ constructor(
                     false
                 },
             )
-        const val HELP = 25
-        const val BLESSED = 30
-        const val PUZZLE = 40
-        const val GROVE = 50
-        const val TRANSFORMED = 60
+        // Quest Helper's values (QH sync; Ryan completed it, 110 unchanged: no migration): 35
+        // Drezel's blessing, 40-55 the druidic ritual, 60 the grotto, 65-70 bless the sickle.
+        const val HELP = 35
+        const val BLESSED = 40
+        const val PUZZLE = 50
+        const val GROVE = 60
+        const val TRANSFORMED = 65
         const val SICKLE = 70
         const val KILLED_1 = 75
         const val KILLED_2 = 80

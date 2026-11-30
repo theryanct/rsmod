@@ -814,15 +814,19 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 10
-        const val MATERIALS = 20
-        const val ORIGAMI = 30
+        // Quest Helper's values: 5 blueprint shown, 10 asked for the materials, 20 making the
+        // origami balloon, 40 first test done, 60 second test (flash mob), 70 gathering the final
+        // materials, 80 all handed in (basket next), 90 basket built (flight), 100 landed.
+        const val STARTED = 5
+        const val MATERIALS = 10
+        const val ORIGAMI = 20
         const val FIRST_TEST = 40
-        const val SECOND_TEST = 50
-        const val EXPEDITION = 60
-        const val HANDED_IN = 70
-        const val BASKET = 80
+        const val SECOND_TEST = 60
+        const val EXPEDITION = 70
+        const val HANDED_IN = 80
+        const val BASKET = 90
         const val LANDED = 100
+
         /** dbrow `quest_enlightenedjourney` endstate. */
         const val COMPLETE = 200
 

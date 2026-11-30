@@ -88,7 +88,7 @@ constructor(
             mes("You need to be in your penguin suit to use the course.") // Authored (not Wiki).
             return false
         }
-        if (player.questState(COLD_WAR) < DEBRIEFED) {
+        if (player.cwState < DEBRIEFED) {
             mes("You haven't been cleared to use the course yet.") // Authored (not Wiki).
             return false
         }
@@ -241,15 +241,15 @@ constructor(
         laps.remove(player.uid.packed)
         xp(GATE_XP)
         mes("You complete a lap of the Penguin Agility Course.") // Authored (not Wiki).
-        if (player.questState(COLD_WAR) == DEBRIEFED) VarPlayerIntMapSetter.set(player, CwVarBits.first_lap, 1)
+        if (player.cwState == DEBRIEFED) VarPlayerIntMapSetter.set(player, CwVarBits.first_lap, 1)
     }
 
     private suspend fun ProtectedAccess.talkInstructor(npc: Npc) {
-        val state = player.questState(COLD_WAR)
+        val state = player.cwState
         when {
             state == DEBRIEFED && player.vars[CwVarBits.first_lap] == 1 -> {
                 runQuestSection(npc, dialogue, "Finishing the agility course")
-                player.setQuestState(COLD_WAR, COURSE_DONE)
+                player.setCwState(COURSE_DONE)
             }
             state == DEBRIEFED ->
                 startDialogue(npc) { chatNpc(neutral, "Get going on the course, soldier! Down the steps by the water.") } // Authored (not Wiki).

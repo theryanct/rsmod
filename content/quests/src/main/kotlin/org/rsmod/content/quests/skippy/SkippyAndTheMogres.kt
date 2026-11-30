@@ -15,6 +15,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.plaguecity.PlagueCity
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.NOTE
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.game.entity.Npc
@@ -118,7 +119,7 @@ class SkippyAndTheMogres @Inject constructor(private val npcTypes: NpcTypeList) 
             talk(npc)
             return
         }
-        val learned = player.questState(PLAGUE_CITY) >= NOTE
+        val learned = player.questState(PLAGUE_CITY) >= PlagueCity.real(NOTE)
         val hooks =
             SimpleQuestHooks(
                 conditions =

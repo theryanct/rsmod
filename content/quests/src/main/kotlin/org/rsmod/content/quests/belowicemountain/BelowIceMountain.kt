@@ -137,7 +137,7 @@ constructor(
      * `null`: the pins.
      */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(BELOW_ICE_MOUNTAIN) != STARTED) return null
+        if (player.questState(BELOW_ICE_MOUNTAIN) !in STARTED until RUINS_OPEN) return null
         val checkal = player.vars[BimVarBits.checkal]
         val marley = player.vars[BimVarBits.marley]
         val burntof = player.vars[BimVarBits.burntof]
@@ -154,13 +154,24 @@ constructor(
         }
     }
 
+    // QH sync: Quest Helper's 10 is Checkal/Atlas, 15 Marley/Burntof, 20-25 Willow at the ruins: all
+    // of it is our STARTED (the recruits are the cache varbits), the stored value follows them.
     private val ProtectedAccess.state: Int
-        get() = player.questState(BELOW_ICE_MOUNTAIN)
+        get() = player.questState(BELOW_ICE_MOUNTAIN).let { if (it in STARTED until RUINS_OPEN) STARTED else it }
 
     private fun ProtectedAccess.recruit(varbit: VarBitType): Int = player.vars[varbit]
 
     private fun ProtectedAccess.setRecruit(varbit: VarBitType, value: Int) {
         VarPlayerIntMapSetter.set(player, varbit, value)
+        val stored = player.questState(BELOW_ICE_MOUNTAIN)
+        if (stored !in STARTED until RUINS_OPEN) return
+        val next =
+            when {
+                recruited() == BimVarBits.recruits.size -> 20
+                recruit(BimVarBits.checkal) >= RECRUITED -> 15
+                else -> STARTED
+            }
+        if (next > stored) player.setQuestState(BELOW_ICE_MOUNTAIN, next)
     }
 
     private fun ProtectedAccess.recruited(): Int =

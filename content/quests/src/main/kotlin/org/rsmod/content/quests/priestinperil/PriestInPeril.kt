@@ -92,7 +92,7 @@ constructor(
                 npcTypes,
                 PipNpcs.roald,
                 PRIEST_IN_PERIL,
-                wants = { state == 0 || state == DOG_DEAD || state == TOLD_MONKS },
+                wants = { state == 0 || state == DOG_DEAD },
             ) {
                 talkRoald(it)
             }
@@ -238,8 +238,7 @@ constructor(
                 0 -> "Starting the quest"
                 STARTED -> "Talking to King Roald again"
                 ASKED -> "Talking to King Roald after accepting to kill the dog"
-                DOG_DEAD,
-                TOLD_MONKS -> "Talking to King Roald about the now dead dog"
+                DOG_DEAD -> "Talking to King Roald about the now dead dog"
                 SENT_BACK -> "Talking to him again"
                 MET_DREZEL,
                 UNLOCKED -> "Updating King Roald"
@@ -250,7 +249,7 @@ constructor(
         runQuestSection(npc, dialogue, section, hooks)
         when {
             section == "Starting the quest" && accepted -> setState(STARTED)
-            state == DOG_DEAD || state == TOLD_MONKS -> setState(SENT_BACK)
+            state == DOG_DEAD -> setState(SENT_BACK)
         }
     }
 
@@ -270,11 +269,8 @@ constructor(
             }
             state == ASKED ->
                 runQuestSection(null, dialogue, KNOCK_AFTER_DOG_JOB)
-            state == DOG_DEAD -> {
-                runQuestSection(null, dialogue, "Letting the monks know you did the deed")
-                setState(TOLD_MONKS)
-            }
-            state == TOLD_MONKS -> runQuestSection(null, dialogue, "Talking to the monks again")
+            // QH sync: telling the monks isn't a stage (QH 3 is 'report to King Roald').
+            state == DOG_DEAD -> runQuestSection(null, dialogue, "Letting the monks know you did the deed")
             else -> passThroughWall(door)
         }
     }
@@ -494,10 +490,12 @@ constructor(
         const val STARTED = 1
         const val ASKED = 2
         const val DOG_DEAD = 3
-        const val TOLD_MONKS = 4
-        const val SENT_BACK = 5
-        const val MET_DREZEL = 6
-        const val UNLOCKED = 7
+        // Quest Helper's values (QH sync; Ryan completed it, 60 unchanged: no migration): 4 Drezel,
+        // 5 the golden key, 6 the blessed water, 8-9 down to Drezel (the cache shows him underground
+        // from 8; QH 7, Drezel still in the cell after the coffin, isn't a stage of ours).
+        const val SENT_BACK = 4
+        const val MET_DREZEL = 5
+        const val UNLOCKED = 6
         const val SEALED = 8
         const val BARRIER = 9
         const val COMPLETE = 60

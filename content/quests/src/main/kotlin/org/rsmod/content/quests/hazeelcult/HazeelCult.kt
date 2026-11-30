@@ -555,14 +555,16 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val SIDED = 2
-        const val C_ARMOUR = 3
-        const val C_FALSE_END = 4
-        const val H_POISONED = 3
-        const val H_AMULET = 4
-        const val H_MET_ALOMONE = 5
-        const val H_SCROLL = 6
+        // Quest Helper's values (QH sync; Ryan completed it, 9 unchanged: no migration): 2-3 Clivet,
+        // then each side one on (our 1-6 -> 2-7).
+        const val STARTED = 2
+        const val SIDED = 3
+        const val C_ARMOUR = 4
+        const val C_FALSE_END = 5
+        const val H_POISONED = 4
+        const val H_AMULET = 5
+        const val H_MET_ALOMONE = 6
+        const val H_SCROLL = 7
         const val COMPLETE = 9
 
         private const val RECOMMENDED_COMBAT = 10

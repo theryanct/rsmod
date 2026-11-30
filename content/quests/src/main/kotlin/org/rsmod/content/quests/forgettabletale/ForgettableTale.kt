@@ -663,6 +663,39 @@ constructor(
         const val TOLD = 135
         const val COMPLETE = 140
 
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync). QH folds several of ours into
+         * one value and reads its sub-steps from the cache varbits (forget_farming, the brewing
+         * vat, forget_boarding_removed, forget_if*): 40 the seeds to the harvest, 50 brewing, 100
+         * the first chasm. Our exact stage is kept in the server varp `forget_step`.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                DWARF_ASKED -> 20
+                BEER_GIVEN -> 30
+                SEEDS_DONE, PERMISSION, PLANTED, GROWN -> 40
+                HARVESTED, FERMENTING, STOUT_READY -> 50
+                STOUT -> 60
+                STORY -> 70
+                CONDUCTOR -> 80
+                BOARDS, TUNNEL, PART1, PART2, PART3 -> 100
+                ROOM2 -> 105
+                ROOM3 -> 110
+                ROOM4 -> 115
+                ROOM5 -> 118
+                WIPED -> 120
+                TOLD -> 130
+                else -> stage
+            }
+
+        private val STAGES =
+            listOf(STARTED, DWARF_ASKED, BEER_GIVEN, SEEDS_DONE, PERMISSION, PLANTED, GROWN, HARVESTED, FERMENTING, STOUT_READY,
+                STOUT, STORY, CONDUCTOR, BOARDS, TUNNEL, PART1, PART2, PART3, ROOM2, ROOM3, ROOM4, ROOM5, WIPED, TOLD)
+
+        /** The stored value + `forget_step` -> our stage (the first of ours for that value if they disagree). */
+        fun logical(stored: Int, step: Int): Int =
+            if (step in STAGES && real(step) == stored) step else STAGES.firstOrNull { real(it) == stored } ?: stored
+
         const val TASK_CARRYING = 1
         const val TASK_DELIVERED = 2
         const val TASK_DONE = 3
@@ -695,10 +728,11 @@ constructor(
 }
 
 internal val Player.ftState: Int
-    get() = questState(ForgettableTale.FORGETTABLE_TALE)
+    get() = ForgettableTale.logical(questState(ForgettableTale.FORGETTABLE_TALE), vars[FtVarps.step])
 
 internal fun Player.setFtState(value: Int) {
-    setQuestState(ForgettableTale.FORGETTABLE_TALE, value)
+    VarPlayerIntMapSetter.set(this, FtVarps.step, value)
+    setQuestState(ForgettableTale.FORGETTABLE_TALE, ForgettableTale.real(value))
 }
 
 /** Chatheads for transcript speakers other than the npc being talked to. */

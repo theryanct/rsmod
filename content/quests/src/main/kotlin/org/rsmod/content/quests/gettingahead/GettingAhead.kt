@@ -623,14 +623,16 @@ constructor(
         const val MARY = 4
         const val CATTLE = 6
         const val FLOURED = 10
-        const val KILLED = 12
-        const val REFUSED = 14
-        const val FAKE = 16
-        const val CLAY_MADE = 18
-        const val CLAY_SHOWN = 20
-        const val FUR_MADE = 22
-        const val FUR_SHOWN = 24
-        const val BLOODY_MADE = 26
+        // Quest Helper's values (QH sync; unstarted for Ryan, no migration): 6-12 kill the beast,
+        // 14 back to Gordon (our KILLED), 16 Mary, 18 the clay head ... 28 Gordon (ours were 2 behind).
+        const val KILLED = 14
+        const val REFUSED = 16
+        const val FAKE = 18
+        const val CLAY_MADE = 20
+        const val CLAY_SHOWN = 22
+        const val FUR_MADE = 24
+        const val FUR_SHOWN = 26
+        const val BLOODY_MADE = 28
         const val MOUNT = 30
         const val MOUNTED = 32
         const val COMPLETE = 34

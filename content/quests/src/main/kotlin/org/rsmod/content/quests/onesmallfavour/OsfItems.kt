@@ -107,7 +107,7 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
     /* Guthix rest */
 
     private fun ProtectedAccess.addHerb(mix: TeaMix, herb: Herb) {
-        if (player.questState(ONE_SMALL_FAVOUR) < SANFEW) {
+        if (player.osfState < SANFEW) {
             mes("You don't know how to make that.") // Authored (not Wiki).
             return
         }

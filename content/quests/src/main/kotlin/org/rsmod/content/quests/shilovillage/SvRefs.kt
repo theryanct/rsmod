@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.shilovillage
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -103,6 +104,14 @@ internal object SvLocs : LocReferences() {
 
 internal object SvVarps : VarpReferences() {
     val zombiequeen = find("zombiequeen")
+    /** Server varp (65686): our exact Shilo Village stage while `zombiequeen` holds QH's (QH sync). */
+    val step = find("shilo_step")
+}
+
+internal object SvVarpBuilds : VarpBuilder() {
+    init {
+        build("shilo_step")
+    }
 }
 
 internal object SvVarBits : VarBitReferences() {

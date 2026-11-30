@@ -113,7 +113,8 @@ constructor(
         // is set: freeing her sets it, but a completion that skipped the step (::questcomplete) never
         // did, so Biohazard couldn't start (Ryan: elenaquest 29, bit 0). Fix it up at login.
         onPlayerLogin {
-            if (player.questState(PLAGUE_CITY) >= FREED && player.vars[PcVarBits.elena_home] == 0) {
+            // (QH sync: stored values are QH's now, so 'done' is the completion value itself.)
+            if (player.questState(PLAGUE_CITY) >= COMPLETE && player.vars[PcVarBits.elena_home] == 0) {
                 VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
             }
         }
@@ -167,7 +168,7 @@ constructor(
      */
     private fun journalStep(player: Player): Int? {
         val here = player.coords
-        return when (player.questState(PLAGUE_CITY)) {
+        return when (logical(player.questState(PLAGUE_CITY), PcObjs.warrant in player.inv)) {
             MASK -> if (PcObjs.picture in player.inv) 4 else 3
             DUG -> if (player.vars[PcVarBits.checked_grill] != 0) 9 else 7
             GRILL_OFF -> if (player.vars[PcVarBits.edmond_below] == 0) 12 else 11
@@ -185,10 +186,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(PLAGUE_CITY)
+        get() = logical(player.questState(PLAGUE_CITY), PcObjs.warrant in player.inv)
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(PLAGUE_CITY, value)
+        player.setQuestState(PLAGUE_CITY, real(value))
     }
 
     private fun ProtectedAccess.bit(varbit: VarBitType): Boolean = player.vars[varbit] != 0
@@ -697,6 +698,40 @@ constructor(
         const val WARRANT = 18
         const val FREED = 19
         const val COMPLETE = 29
+
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync; Ryan completed it, 29 unchanged: no
+         * migration). From the book on ours named the step done, QH's value the step to do next: 20
+         * Martha's house, 21 Martha, 22 Milli, 23 the plague house, 24 the clerk, 25 Bravek, 26 the
+         * hangover cure, 27 Bravek again and the warrant (Elena still in the plague house: the cache
+         * hides her there from 28), 28 Edmond once she's freed.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                BOOK -> 20
+                BOOK_BACK -> 21
+                MILLI -> 23
+                REFUSED -> 24
+                CLERK -> 25
+                NOTE -> 26
+                CURED, WARRANT -> 27
+                FREED -> 28
+                else -> stage
+            }
+
+        /** The stored value (+ the warrant in hand) -> our stage. */
+        fun logical(stored: Int, hasWarrant: Boolean): Int =
+            when (stored) {
+                20 -> BOOK
+                21, 22 -> BOOK_BACK
+                23 -> MILLI
+                24 -> REFUSED
+                25 -> CLERK
+                26 -> NOTE
+                27 -> if (hasWarrant) WARRANT else CURED
+                28 -> FREED
+                else -> stored
+            }
 
         private const val CUPBOARD_TICKS = 200
         private const val MANHOLE_TICKS = 200

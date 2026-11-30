@@ -38,6 +38,8 @@ import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -295,6 +297,8 @@ constructor(
         val x = player.coords.x.coerceIn(BARRIER_X)
         val z = if (player.coords.z <= BARRIER_Z) BARRIER_Z + 2 else BARRIER_Z
         telejump(CoordGrid(x, z, 1))
+        // Quest Helper: 30 the puzzles, 40 once they're done and the barrier is passed (top floor).
+        if (player.questState(ENAKHRAS_LAMENT) == 30) player.setQuestState(ENAKHRAS_LAMENT, 40)
     }
 
     /* Middle floor: the four rooms */

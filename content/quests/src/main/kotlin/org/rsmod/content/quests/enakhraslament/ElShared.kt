@@ -36,11 +36,21 @@ internal val elSpeakers: Map<String, NpcType> by lazy {
     )
 }
 
+/**
+ * Our stage (EnakhrasLament's consts) from Quest Helper's stored value (QH sync): 10 is the whole
+ * statue (sub-step in [ElVarps.statue_step]), 20 fallen / in the temple (`reallyamage`), 30-40 the
+ * puzzles and top floor, 60 helping Akthanakos (the wall built once `largewall` is full).
+ */
 internal val ProtectedAccess.elStage: Int
-    get() = player.questState(ENAKHRAS_LAMENT)
+    get() = EnakhrasLament.logical(player.questState(ENAKHRAS_LAMENT), vars[ElVarps.statue_step], vars[ElVarBits.reallyamage], vars[ElVarBits.largewall])
 
 internal fun ProtectedAccess.setElStage(value: Int) {
-    player.setQuestState(ENAKHRAS_LAMENT, value)
+    if (value in EnakhrasLament.STARTED..EnakhrasLament.HEAD_CONFIRMED) {
+        VarPlayerIntMapSetter.set(player, ElVarps.statue_step, value)
+    }
+    if (value == EnakhrasLament.IN_TEMPLE) VarPlayerIntMapSetter.set(player, ElVarBits.reallyamage, 1)
+    if (value == EnakhrasLament.HEAD_CHOSEN) VarPlayerIntMapSetter.set(player, ElVarBits.head_blurb, 1)
+    player.setQuestState(ENAKHRAS_LAMENT, EnakhrasLament.real(value))
 }
 
 internal fun ProtectedAccess.elVar(varbit: VarBitType): Int = vars[varbit]

@@ -70,15 +70,15 @@ class TaleOfTheRighteousPlaythroughTest {
                 expectState(3)
                 locOp("shayzienquest_prisondoor_r", "Open", near = GATE, side = Side.South)
                 locOp("shayzienquest_prison_skeleton_main", "Investigate", near = SKELETON, expectDialogue = true)
-                expectState(4)
+                expectState(5)
                 locOp("shayzienquest_prison_portal", "Enter", near = PORTAL)
                 expectNear(ARCHIVE, radius = 2)
 
                 // Another expedition: Phileas, Lord Shiro, Duffy on the summit.
                 talk("phileas_rimor")
-                expectState(5)
-                talk("shiro_shayzien", at = SHIRO)
                 expectState(6)
+                talk("shiro_shayzien", at = SHIRO)
+                expectState(7)
                 talk("raids_temple_duffy", at = SUMMIT_DUFFY)
                 expectState(8)
 

@@ -53,7 +53,7 @@ class TouristTrapPlaythroughTest {
                 )
                 expectState(2)
                 kill("desertminingcaptain")
-                expectState(3)
+                expectState(4)
                 expectCarrying("metal_key")
                 // Getting into the mine: the male slave by the mine doors.
                 talk(
@@ -68,14 +68,14 @@ class TouristTrapPlaythroughTest {
                             "It's funny you should say that...",
                         ),
                 )
-                expectState(4)
+                expectState(5)
                 // The lockpick roll (see the class doc); then trade the desert clothes.
-                forceState(5)
+                forceState(6)
                 give("desert_shirt")
                 give("desert_robe")
                 give("desert_boots")
                 talk("tourtrap_qip_mineslave_clothes_multi", options = listOf("Yes, I'll trade."))
-                expectState(6)
+                expectState(8)
                 expectCarrying("slave_shirt")
                 expectCarrying("slave_robe")
                 expectCarrying("slave_boots")
@@ -96,14 +96,14 @@ class TouristTrapPlaythroughTest {
                             "Yes sir, we understand each other perfectly.",
                         ),
                 )
-                expectState(7)
+                expectState(10)
                 // The plans: Al Shabim's key, Captain Siad distracted, the chest.
                 talk(
                     "al_shabim",
                     at = SHABIM,
                     options = listOf("I am looking for a pineapple.", "Yes, I'm interested."),
                 )
-                expectState(8)
+                expectState(11)
                 expectCarrying("thbedobinkey")
                 locOp("capt_siad_bookcase", "Search", near = SIAD, expectDialogue = true)
                 talk(
@@ -118,7 +118,7 @@ class TouristTrapPlaythroughTest {
                         ),
                 )
                 locOp("captain_siads_chest_closed", "Open", near = SIAD, expectDialogue = true)
-                expectState(9)
+                expectState(13)
                 expectCarrying("thcaptplans")
                 // Al Shabim sees the plans (the anvil needs a bar, 10 feathers and a hammer).
                 give("bronze_bar")
@@ -128,24 +128,24 @@ class TouristTrapPlaythroughTest {
                     "al_shabim",
                     options = listOf("Yes, I'm very interested.", "Yes, I'm kind of curious."),
                 )
-                expectState(10)
+                expectState(14)
                 // The anvil and the feathers (see the class doc).
                 give("thprotodart")
                 // Interruption: close the dart hand-in right after the dart is shown. The trade is
                 // whole (pineapple, darts, state) and a re-talk is the post-trade chat.
                 talkAndClose("al_shabim", closeAfter = 2)
-                expectState(11)
+                expectState(16)
                 expectNotCarrying("thprotodart")
                 expectNotCarrying("thcaptplans")
                 expectNotCarrying("thbedobinkey")
                 expectCarrying("tentipineapple")
                 expectCarrying("bronze_dart", 6)
                 talk("al_shabim", options = listOf("Goodbye!"))
-                expectState(11)
+                expectState(16)
                 expectCarrying("tentipineapple")
                 // Finding Ana: the pineapple for the guard, a barrel, Ana in the barrel.
                 useOnNpc("tentipineapple", "tourtrap_qip_desert_mining_guard_still_1")
-                expectState(12)
+                expectState(17)
                 expectNotCarrying("tentipineapple")
                 locOp(
                     "thminebarrel_empty",
@@ -157,7 +157,7 @@ class TouristTrapPlaythroughTest {
                 )
                 expectCarrying("thminebarrel_empty")
                 useOnNpc("thminebarrel_empty", "tourtrap_qip_ana_multi", at = ANA)
-                expectState(13)
+                expectState(18)
                 expectNotCarrying("thminebarrel_empty")
                 expectCarrying("thanainabarrel")
                 // Saving Ana: the eastern mine cart, the full barrel, the winch bucket.
@@ -168,7 +168,7 @@ class TouristTrapPlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(14)
+                expectState(19)
                 expectNotCarrying("thanainabarrel")
                 locOp(
                     "thminebarrel_full",
@@ -177,7 +177,7 @@ class TouristTrapPlaythroughTest {
                     radius = 10,
                     expectDialogue = true,
                 )
-                expectState(15)
+                expectState(20)
                 expectCarrying("thanainabarrel")
                 useOnLoc(
                     "thanainabarrel",
@@ -187,7 +187,7 @@ class TouristTrapPlaythroughTest {
                     options = listOf("Yes please.", "I said you were very gregarious!"),
                     expectDialogue = true,
                 )
-                expectState(16)
+                expectState(21)
                 expectNotCarrying("thanainabarrel")
                 // On the surface: the winch, the barrel beside it, the wooden cart, the driver.
                 locOp(
@@ -197,7 +197,7 @@ class TouristTrapPlaythroughTest {
                     radius = 16,
                     expectDialogue = true,
                 )
-                expectState(17)
+                expectState(22)
                 locOp(
                     "thminebarrel_ana_winchside",
                     "Search",
@@ -205,7 +205,7 @@ class TouristTrapPlaythroughTest {
                     radius = 16,
                     expectDialogue = true,
                 )
-                expectState(18)
+                expectState(23)
                 expectCarrying("thanainabarrel")
                 useOnLoc(
                     "thanainabarrel",
@@ -214,7 +214,7 @@ class TouristTrapPlaythroughTest {
                     radius = 16,
                     expectDialogue = true,
                 )
-                expectState(19)
+                expectState(24)
                 expectNotCarrying("thanainabarrel")
                 talk(
                     "mining_cart_driver",
@@ -231,7 +231,7 @@ class TouristTrapPlaythroughTest {
                             "You can't leave me here, I'll get killed!",
                         ),
                 )
-                expectState(20)
+                expectState(25)
                 locOp(
                     "tourtrap_qip_cart_normal",
                     "Search",
@@ -240,7 +240,7 @@ class TouristTrapPlaythroughTest {
                     options = listOf("Yes, I'll get on."),
                     expectDialogue = true,
                 )
-                expectState(21)
+                expectState(27)
                 expectCarrying("thanainabarrel")
                 // Back to Irena: Ana's key and the two reward skills.
                 talk("tourtrap_qip_irena_multi_sad", options = listOf("Fletching.", "Agility."))

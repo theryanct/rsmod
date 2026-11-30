@@ -288,6 +288,8 @@ constructor(
             setState(SHOWDOWN)
             return
         }
+        // Quest Helper: 80 the piano -> the emerald key -> the emerald door (85), then the diamond door.
+        if (key == MistObjs.emerald_key && state == PIANO_OPEN) setState(EMERALD_OPEN)
         passThroughWall(door)
     }
 
@@ -305,7 +307,7 @@ constructor(
      * reached ("I can't reach that!").
      */
     private suspend fun ProtectedAccess.kitchenDoor(door: BoundLocInfo) {
-        if (state == PIANO_OPEN && carries(MistObjs.emerald_key)) {
+        if (state == EMERALD_OPEN && carries(MistObjs.emerald_key)) {
             if (murderScene(MistNpcs.mandy, MANDY_SPOT, "Mandy in the kitchen")) {
                 setState(MANDY_DEAD)
                 passThroughWall(door)
@@ -562,6 +564,8 @@ constructor(
         const val LACEY_DEAD = 70
         const val NOTE_2_READ = 75
         const val PIANO_OPEN = 80
+        /** Quest Helper's 85 (QH sync): through the emerald door, Mandy's scene at the diamond door next. */
+        const val EMERALD_OPEN = 85
         const val MANDY_DEAD = 90
         const val NOTE_3_READ = 95
         const val FIREPLACE_OPEN = 100

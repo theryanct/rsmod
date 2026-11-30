@@ -739,15 +739,17 @@ constructor(
         const val REACHED = 8
         const val HOOKED = 12
         const val WASHED_UP = 16
-        const val STEVE_RIBS = 18
-        const val RIBS_TOLD = 20
-        const val STEVE_JIM = 24
+        // Quest Helper's values (QH sync; unstarted for Ryan, no migration): 18 Steve about Will and
+        // Anne, 20 Ribs, 22 find the place, 26 show the cup, 44 Junior Jim, 46 Grog.
+        const val STEVE_RIBS = 20
+        const val RIBS_TOLD = 22
+        const val STEVE_JIM = 26
         const val CUP_GIVEN = 28
         const val HOLD_BUILT = 30
         const val BACK = 32
         const val LOG_GIVEN = 34
-        const val DELIVERED = 38
-        const val GROG = 40
+        const val DELIVERED = 44
+        const val GROG = 46
         const val GROG_GONE = 48
         const val COMPLETE = 50
 

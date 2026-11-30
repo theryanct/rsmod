@@ -5,8 +5,10 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isHeldOpBound
@@ -15,7 +17,6 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
-import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -134,10 +135,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(SHILO_VILLAGE)
+        get() = player.shiloState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(SHILO_VILLAGE, value)
+        player.setShiloState(value)
     }
 
     /* Mosol Rei */
@@ -453,6 +454,38 @@ constructor(
         const val NAZ_3 = 13
         const val COMPLETE = 15
 
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync). QH: 1-3 dig the mound, 4 the
+         * torch on the fissure, 5 the rope, 6-9 the caves (scrolls, Zadimus, the bone key, the
+         * doors), 10-11 the bones on the tomb doors, 12-14 Nazastarool and the corpse. The exact
+         * stage is kept in the server varp `shilo_step`.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                FISSURE_LIT -> 5
+                ROPE_TIED -> 6
+                ZADIMUS_BURIED -> 7
+                KIN_TOLD -> 8
+                BERVIRIUS_FOUND -> 9
+                // Each bone moves the stored value (a hand-in must show as progress): 10-13 for
+                // the tomb door and its bones, 14 Nazastarool.
+                TOMB_ENTERED -> 10
+                BONE_1 -> 11
+                BONE_2 -> 12
+                BONE_3 -> 13
+                NAZ_1, NAZ_2, NAZ_3 -> 14
+                else -> stage
+            }
+
+        private val STAGES =
+            listOf(STARTED, FISSURE_LIT, ROPE_TIED, ZADIMUS_BURIED, KIN_TOLD, BERVIRIUS_FOUND, TOMB_ENTERED, BONE_1,
+                BONE_2, BONE_3, NAZ_1, NAZ_2, NAZ_3)
+
+        /** Stored value + `shilo_step` -> our stage (the first of ours for that value if they disagree). */
+        fun logical(stored: Int, step: Int): Int =
+            if (step in STAGES && real(step) == stored) step else STAGES.firstOrNull { real(it) == stored } ?: stored
+
+
         const val AGILITY_LEVEL = 32
         const val CRAFTING_LEVEL = 20
         const val REWARD_XP = 3875.0 // Cache db stat_xp_awarded crafting 38750 (tenths); Wiki 3,875.
@@ -665,3 +698,12 @@ internal val SV_MES: Set<String> =
         "You have already completed this quest.",
         "Rashiliyia's remains have been put to rest.",
     )
+
+/** Our stage (ShiloVillage's consts) from Quest Helper's stored value and `shilo_step` (QH sync). */
+internal val Player.shiloState: Int
+    get() = ShiloVillage.logical(questState(ShiloVillage.SHILO_VILLAGE), vars[SvVarps.step])
+
+internal fun Player.setShiloState(value: Int) {
+    VarPlayerIntMapSetter.set(this, SvVarps.step, value)
+    setQuestState(ShiloVillage.SHILO_VILLAGE, ShiloVillage.real(value))
+}

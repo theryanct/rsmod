@@ -27,7 +27,7 @@ class ZogreFleshEatersPlaythroughTest {
         runPlaythrough(
             playthrough(ZOGRE, ZogreFleshEaters::class) {
                 // Seed: the Ogre guard has crushed the barricade (the playthrough's first step).
-                forceState(2)
+                forceState(3)
                 setVarbit("thzfe_blocking_barricade", 1)
                 // The cave: search the skeleton by the broken lectern, kill the zombie.
                 locOp("zogre_brentle_skeleton", "Search", near = LECTERN, expectDialogue = true)
@@ -41,10 +41,10 @@ class ZogreFleshEatersPlaythroughTest {
         runPlaythrough(
             playthrough(ZOGRE, ZogreFleshEaters::class) {
                 // Grish's start (see the class doc).
-                forceState(1)
+                forceState(2)
                 // The Ogre guard crushes the barricade.
                 talk("zogre_ogre_guard", at = GUARD)
-                expectState(2)
+                expectState(3)
                 expectVarbit("thzfe_blocking_barricade", 1)
                 // The cave: the skeleton search and the zombie fight are their own
                 // segment below; seeded past them here.
@@ -73,13 +73,14 @@ class ZogreFleshEatersPlaythroughTest {
                     count = 1,
                     radius = 10,
                 )
-                expectVarbit("thzfe_prismsearch", 4)
+                expectVarbit("thzfe_prismsearch", 3)
                 // Yanille: the tankard on the Dragon Inn bartender.
                 useOnNpc("zogre_dragon_tankard", "dragon_bartender", at = BARTENDER)
                 expectVarbit("thzfe_innkeepermugshown", 1)
                 // Zavistic Rarve reads the prism and the page.
                 talk("zogre_human_zavistic_rarve", at = ZAVISTIC)
-                expectState(4)
+                expectState(3)
+                expectVarbit("thzfe_prismsearch", 4)
                 // Sithik Ints: "Do you mind if I look around?"
                 locOp(
                     "ogre_bedman_loc",
@@ -120,7 +121,7 @@ class ZogreFleshEatersPlaythroughTest {
                     "zogre_human_zavistic_rarve",
                     options = listOf("I have some items that I'd like you to look at."),
                 )
-                expectState(6)
+                expectState(4)
                 expectCarrying("zogre_ogre_trans_potion")
                 expectNotCarrying("zogre_necrobook")
                 expectNotCarrying("zogre_hambook")
@@ -128,7 +129,7 @@ class ZogreFleshEatersPlaythroughTest {
                 expectNotCarrying("zogre_sithik_portrait_signed")
                 // The potion in his tea (on the drawers).
                 useOnLoc("zogre_ogre_trans_potion", "sithiks_drawers", near = SITHIK, expectDialogue = true)
-                expectState(7)
+                expectState(6)
                 expectCarrying("empty_dye_bottle")
                 // Sithik, now an ogre, answers all three questions.
                 locOp(
@@ -144,7 +145,7 @@ class ZogreFleshEatersPlaythroughTest {
                         ),
                     expectDialogue = true,
                 )
-                expectState(9)
+                expectState(8)
                 expectVarbit("thzfe_sithik_transformed", 2)
                 expectVarbit("thzfe_makebrutalarrow", 1)
                 expectVarbit("thzfe_makecuredisease", 1)
@@ -166,7 +167,7 @@ class ZogreFleshEatersPlaythroughTest {
                 // The stand in the ceremonial chamber: Slash Bash.
                 locOp("zogre_stand", "Search", near = STAND, expectDialogue = true)
                 npcKilled("zogre_slash_bash", at = BASH, scripted = true)
-                expectState(11)
+                expectState(12)
                 // His ogre artefact (see the class doc) to Grish.
                 give("zogre_artifacts")
                 talk("zogre_ogre_shaman", options = listOf("Yeah, I have them here!"))

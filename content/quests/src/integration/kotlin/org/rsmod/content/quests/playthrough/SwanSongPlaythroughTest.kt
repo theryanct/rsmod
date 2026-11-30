@@ -53,20 +53,20 @@ class SwanSongPlaythroughTest {
                 expectNotCarrying("bloodrune")
                 // 3: back at the colony he waits by the tunnel.
                 talk("swan_multioutside", options = listOf("I'm ready to fight."))
-                expectState(40)
+                expectState(50)
                 // 4: through the tunnel, the eight sea trolls, the gate.
                 locOp("swan_hole", "Enter", near = HOLE_SOUTH, radius = 1, expectDialogue = true)
                 expectNear(CoordGrid(2344, 3656, 0), radius = 1)
                 repeat(7) { kill("swan_troll_ambush", at = AMBUSH) }
                 expectVarbit("swansong_ambush", 7)
                 kill("swan_troll_ambush", at = AMBUSH)
-                expectState(50)
+                expectState(55)
                 talk("swan_multioutside")
                 locOp("swan_door_l", "Open", near = GATE, radius = 1, from = CoordGrid(2343, 3661, 0), expectDialogue = true)
                 expectState(60)
                 // 5: Herman in his office.
                 talk("swan_herman", at = HERMAN)
-                expectState(65)
+                expectState(70)
                 // 6: Franklin, his tinderbox.
                 talk("swan_franklin", at = FRANKLIN)
                 expectVarbit("swansong_franklin", 1)
@@ -115,10 +115,10 @@ class SwanSongPlaythroughTest {
                 // 14-15: Franklin, then the Wise Old Man and Herman.
                 talk("swan_franklin")
                 talk("swan_wom_office", at = WOM_OFFICE)
-                expectState(80)
+                expectState(90)
                 // 16: Wizard Frumscone (walked away from once).
                 talk("wizard_frumscone", at = FRUMSCONE, options = listOf("Enough of this - I'm off."))
-                expectState(90)
+                expectState(95)
                 talk("wizard_frumscone", options = listOf("I'll see what the necromancer needs me to do."))
                 expectState(100)
                 // 17: Malignius Mortifer: 7 bones, the brown apron.
@@ -147,7 +147,7 @@ class SwanSongPlaythroughTest {
                 expectNear(CoordGrid(2349, 3679, 0), radius = 3)
                 // 21-22: the final battle and the Sea Troll Queen.
                 talk("swan_herman", options = listOf("I'm ready. Let's fight!"))
-                expectState(160)
+                expectState(170)
                 expectNotCarrying("swan_army")
                 kill("swan_seatroll_queen", at = QUEEN)
                 expectState(180)

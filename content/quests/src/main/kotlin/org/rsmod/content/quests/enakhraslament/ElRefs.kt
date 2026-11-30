@@ -1,11 +1,13 @@
 package org.rsmod.content.quests.enakhraslament
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 
 // Every cache ref Enakhra's Lament uses (re-check after cache updates).
 
@@ -188,6 +190,11 @@ internal object ElLocs : LocReferences() {
 }
 
 internal object ElVarBits : VarBitReferences() {
+    /** Quest Helper's statue sub-steps (QH sync): Lazim asked for the body / let you choose the head. */
+    val body_blurb = find("enakh_lazim_statue_body_blurb")
+    val head_blurb = find("enakh_lazim_statue_head_blurb")
+    /** Quest Helper's 'talked to Lazim inside the temple' (`startedTemple`). */
+    val reallyamage = find("enakh_lazim_reallyamage")
     /** The cache quest varbit (bits 0-6 of `enakh_quest_expositbits`); db end state 70. */
     val quest = find("enakh_quest")
     val carrying_stone = find("enakh_lazim_carrying_stone")
@@ -259,4 +266,19 @@ internal object ElSeqs : SeqReferences() {
     val chisel = find("enakh_player_chisel")
     val cast = find("human_caststrike")
     val teleport = find("human_castteleport")
+}
+
+internal object ElVarps : VarpReferences() {
+    /**
+     * Server varp (65682): our statue sub-step (1-8) while the quest is on Quest Helper's 10. QH
+     * reads the cache varbits (statue multivar, body/head blurbs) plus items; this keeps which
+     * block Lazim already handed over and the head being carved.
+     */
+    val statue_step = find("enakh_statue_step")
+}
+
+internal object ElVarpBuilds : VarpBuilder() {
+    init {
+        build("enakh_statue_step")
+    }
 }

@@ -10,8 +10,8 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isNpcOpBound
@@ -421,11 +421,14 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val GATE_OPEN = 2
-        const val WARRIOR_DEAD = 3
-        const val WINELDA_PAID = 4
-        const val HELPING = 5
+        // Quest Helper's values (varp 26): 10 started, 20 lever pulled, 30 fighting Lesarkus (not
+        // tracked: we go 20 -> 40), 40/50 Lesarkus dead, 60 Winelda given the limpwurts, 70 sided
+        // with the guardians, 80 complete.
+        const val STARTED = 10
+        const val GATE_OPEN = 20
+        const val WARRIOR_DEAD = 40
+        const val WINELDA_PAID = 60
+        const val HELPING = 70
         const val COMPLETE = 80
 
         const val THIEVING_LEVEL = 42

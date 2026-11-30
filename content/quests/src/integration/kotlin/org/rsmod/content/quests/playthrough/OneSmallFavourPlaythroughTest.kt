@@ -47,7 +47,8 @@ class OneSmallFavourPlaythroughTest {
     fun GameTestState.`one small favour from tassie`() =
         runPlaythrough(
             playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) {
-                forceState(OneSmallFavour.APOTHECARY)
+                forceState(OneSmallFavour.real(OneSmallFavour.APOTHECARY))
+                setVarp("osf_step", OneSmallFavour.APOTHECARY)
                 give("favour_herbal_tincture")
                 tassieToFarsight(BLEEMADGE_BESIDE)
             }
@@ -58,7 +59,8 @@ class OneSmallFavourPlaythroughTest {
     fun GameTestState.`one small favour from the sculpture`() =
         runPlaythrough(
             playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) {
-                forceState(OneSmallFavour.FARSIGHT)
+                forceState(OneSmallFavour.real(OneSmallFavour.FARSIGHT))
+                setVarp("osf_step", OneSmallFavour.FARSIGHT)
                 give("favour_herbal_tincture")
                 sculptureToScroll()
             }
@@ -69,7 +71,8 @@ class OneSmallFavourPlaythroughTest {
     fun GameTestState.`one small favour from slagilith`() =
         runPlaythrough(
             playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) {
-                forceState(OneSmallFavour.SCROLL)
+                forceState(OneSmallFavour.real(OneSmallFavour.SCROLL))
+                setVarp("osf_step", OneSmallFavour.SCROLL)
                 give("favour_herbal_tincture")
                 give("favour_animate_rock")
                 slagilithToReport()
@@ -81,7 +84,8 @@ class OneSmallFavourPlaythroughTest {
     fun GameTestState.`one small favour hand-backs`() =
         runPlaythrough(
             playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) {
-                forceState(OneSmallFavour.REPORT)
+                forceState(OneSmallFavour.real(OneSmallFavour.REPORT))
+                setVarp("osf_step", OneSmallFavour.REPORT)
                 give("favour_herbal_tincture")
                 give("favour_weather_report")
                 handBacksToYanni(BLEEMADGE_BESIDE)
@@ -160,7 +164,7 @@ class OneSmallFavourPlaythroughTest {
                         "I'll get going then!",
                     ),
             )
-            expectState(OneSmallFavour.STARTED)
+            expectState(OneSmallFavour.real(OneSmallFavour.STARTED))
             // A jungle forester south of Shilo: the blunt axe.
             talk(
                 "jungleforester_m",
@@ -171,7 +175,7 @@ class OneSmallFavourPlaythroughTest {
                         "Okay, I'll take your axe to get it sharpened.",
                     ),
             )
-            expectState(OneSmallFavour.FORESTER)
+            expectState(OneSmallFavour.real(OneSmallFavour.FORESTER))
             expectCarrying("favour_jungleforesteraxe_blunt")
             // Brian in Port Sarim takes the axe.
             talk(
@@ -184,7 +188,7 @@ class OneSmallFavourPlaythroughTest {
                         "Ok, ok, I'll do it! I'll go and see Aggie.",
                     ),
             )
-            expectState(OneSmallFavour.BRIAN)
+            expectState(OneSmallFavour.real(OneSmallFavour.BRIAN))
             expectNotCarrying("favour_jungleforesteraxe_blunt")
             // Aggie in Draynor.
             talk(
@@ -197,7 +201,7 @@ class OneSmallFavourPlaythroughTest {
                         "Oh, Ok, I'll see if I can find Jimmy.",
                     ),
             )
-            expectState(OneSmallFavour.AGGIE)
+            expectState(OneSmallFavour.real(OneSmallFavour.AGGIE))
             // Johanhus Ulsbrecht in the H.A.M. Hideout.
             talk(
                 "favour_johanhus_ulsbrecht",
@@ -209,17 +213,17 @@ class OneSmallFavourPlaythroughTest {
                         "Ok, Jimmy has to be worth more than a few scrawny chickens!",
                     ),
             )
-            expectState(OneSmallFavour.JOHANHUS)
+            expectState(OneSmallFavour.real(OneSmallFavour.JOHANHUS))
             // Fred the Farmer (the transcript's only option runs without a menu).
             talk("fred_the_farmer", at = FRED)
-            expectState(OneSmallFavour.FRED)
+            expectState(OneSmallFavour.real(OneSmallFavour.FRED))
             // Seth Groats at the chicken farm.
             talk(
                 "favour_seth_groats",
                 at = SETH,
                 options = listOf("Oh, ok! I guess it's not that much further to Varrock!"),
             )
-            expectState(OneSmallFavour.SETH)
+            expectState(OneSmallFavour.real(OneSmallFavour.SETH))
             // Horvik in Varrock takes 3 steel bars.
             give("steel_bar", 3)
             talk(
@@ -227,7 +231,7 @@ class OneSmallFavourPlaythroughTest {
                 at = HORVIK,
                 options = listOf("Ok, I guess one good turn deserves another."),
             )
-            expectState(OneSmallFavour.HORVIK)
+            expectState(OneSmallFavour.real(OneSmallFavour.HORVIK))
             expectNotCarrying("steel_bar")
             // The Apothecary: the herbal tincture and Barbarian Village.
             talk(
@@ -235,7 +239,7 @@ class OneSmallFavourPlaythroughTest {
                 at = APOTHECARY,
                 options = listOf("I guess I can go to the Barbarian Village."),
             )
-            expectState(OneSmallFavour.APOTHECARY)
+            expectState(OneSmallFavour.real(OneSmallFavour.APOTHECARY))
             expectCarrying("favour_herbal_tincture")
         }
 
@@ -246,7 +250,7 @@ class OneSmallFavourPlaythroughTest {
                 at = TASSIE,
                 options = listOf("Ok, I'll deal with Hammerspike!"),
             )
-            expectState(OneSmallFavour.TASSIE)
+            expectState(OneSmallFavour.real(OneSmallFavour.TASSIE))
             // Hammerspike Stoutbeard in the Dwarven Mine.
             talk(
                 "favour_hammerspike_stoutbeard",
@@ -258,7 +262,7 @@ class OneSmallFavourPlaythroughTest {
                         "Ok, another favour...I think I can manage that.",
                     ),
             )
-            expectState(OneSmallFavour.HAMMERSPIKE)
+            expectState(OneSmallFavour.real(OneSmallFavour.HAMMERSPIKE))
             // Sanfew in Taverley (the first question is the transcript's only option).
             talk(
                 "sanfew",
@@ -270,7 +274,7 @@ class OneSmallFavourPlaythroughTest {
                         "Yep, it's a deal.",
                     ),
             )
-            expectState(OneSmallFavour.SANFEW)
+            expectState(OneSmallFavour.real(OneSmallFavour.SANFEW))
             // The Guthix rest: hot water into a cup, then a harralander, 2 guam and a marrentill.
             setLevel("herblore", 18)
             give("bowl_hot_water")
@@ -296,7 +300,7 @@ class OneSmallFavourPlaythroughTest {
                 // After the tea (the chat closed): his menu picks up from it.
                 resume = listOf("How was that tea?"),
             )
-            expectState(OneSmallFavour.BLEEMADGE)
+            expectState(OneSmallFavour.real(OneSmallFavour.BLEEMADGE))
             expectNotCarrying("cup_guthix_rest_3")
             // Arhein on the Catherby docks.
             talk(
@@ -304,7 +308,7 @@ class OneSmallFavourPlaythroughTest {
                 at = ARHEIN,
                 options = listOf("I need to talk T.R.A.S.H. to you.", "Yes, Ok, I'll do it!"),
             )
-            expectState(OneSmallFavour.ARHEIN)
+            expectState(OneSmallFavour.real(OneSmallFavour.ARHEIN))
             // Phantuwti Fanstuwi Farsight in Seers' Village.
             talk(
                 "favour_phantuwti_farsight",
@@ -316,7 +320,7 @@ class OneSmallFavourPlaythroughTest {
                         "Yes, Ok, I'll do it.",
                     ),
             )
-            expectState(OneSmallFavour.FARSIGHT)
+            expectState(OneSmallFavour.real(OneSmallFavour.FARSIGHT))
         }
 
         fun PlaythroughBuilder.sculptureToScroll() {
@@ -328,7 +332,7 @@ class OneSmallFavourPlaythroughTest {
                 radius = 1,
                 expectDialogue = true,
             )
-            expectState(OneSmallFavour.SCULPTURE)
+            expectState(OneSmallFavour.real(OneSmallFavour.SCULPTURE))
             // Wizard Cromperty in East Ardougne.
             talk(
                 "cromperty_pre_diary",
@@ -339,7 +343,7 @@ class OneSmallFavourPlaythroughTest {
                         "Oh! Ok, one more 'small favour' isn't going to kill me...I hope!",
                     ),
             )
-            expectState(OneSmallFavour.CROMPERTY)
+            expectState(OneSmallFavour.real(OneSmallFavour.CROMPERTY))
             // Tindel Marchant in Port Khazard: the stodgy mattress.
             talk(
                 "tindel_marchant",
@@ -347,7 +351,7 @@ class OneSmallFavourPlaythroughTest {
                 options =
                     listOf("Wizard Cromperty sent me to get some iron oxide.", "Okay, I'll do it!"),
             )
-            expectState(OneSmallFavour.TINDEL)
+            expectState(OneSmallFavour.real(OneSmallFavour.TINDEL))
             expectCarrying("favour_matress_stodgy")
             // Rantz in the Feldip Hills.
             talk(
@@ -360,7 +364,7 @@ class OneSmallFavourPlaythroughTest {
                         "Ok, I'll see what I can do.",
                     ),
             )
-            expectState(OneSmallFavour.RANTZ)
+            expectState(OneSmallFavour.real(OneSmallFavour.RANTZ))
             // Gnormadium Avlafrim at the landing strip.
             talk(
                 "gnormadium_avlafrim",
@@ -371,7 +375,7 @@ class OneSmallFavourPlaythroughTest {
                         "Yes, I'll take a look at them.",
                     ),
             )
-            expectState(OneSmallFavour.GNORMADIUM)
+            expectState(OneSmallFavour.real(OneSmallFavour.GNORMADIUM))
             // Each landing light: search it for the uncut gem, cut it (given), put it back.
             for ((gem, bits, lx) in LIGHTS) {
                 for ((light, lz) in listOf(1 to 25, 2 to 30)) {
@@ -396,22 +400,22 @@ class OneSmallFavourPlaythroughTest {
                     expectVarbit("${bits}light${light}_fixed", 1)
                 }
             }
-            expectState(OneSmallFavour.GNORMADIUM)
+            expectState(OneSmallFavour.real(OneSmallFavour.GNORMADIUM))
             // Completing the favours: Gnormadium, Rantz, Tindel, Cromperty.
             talk("gnormadium_avlafrim", options = listOf("I've fixed all the lights!"))
-            expectState(OneSmallFavour.LIGHTS_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.LIGHTS_DONE))
             expectVarbit("all_lights_fixed", 1)
             talk(
                 "rantz",
                 options = listOf("Ok, I've helped that Gnome, he shouldn't bother you anymore."),
             )
-            expectState(OneSmallFavour.COMFY)
+            expectState(OneSmallFavour.real(OneSmallFavour.COMFY))
             expectCarrying("favour_matress_comfy")
             talk("tindel_marchant", options = listOf("I have the mattress."))
-            expectState(OneSmallFavour.OXIDE)
+            expectState(OneSmallFavour.real(OneSmallFavour.OXIDE))
             expectCarrying("favour_iron_oxide")
             talk("cromperty_pre_diary", options = listOf("I have that iron oxide you asked for!"))
-            expectState(OneSmallFavour.SCROLL)
+            expectState(OneSmallFavour.real(OneSmallFavour.SCROLL))
             expectNotCarrying("favour_iron_oxide")
             expectCarrying("favour_animate_rock")
         }
@@ -420,14 +424,14 @@ class OneSmallFavourPlaythroughTest {
             // Read the animate rock scroll in front of the sculpture.
             standAt(BY_SCULPTURE)
             heldOp("favour_animate_rock", "Read", expectDialogue = true)
-            expectState(OneSmallFavour.SLAGILITH)
+            expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH))
             // Kill Slagilith (by the sculpture, so the next read is in range).
             npcKilled("slagilith", at = BY_SCULPTURE.translateX(1), scripted = true)
-            expectState(OneSmallFavour.SLAGILITH_DEAD)
+            expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH_DEAD))
             // Read the scroll again to free Petra.
             standAt(BY_SCULPTURE)
             heldOp("favour_animate_rock", "Read", expectDialogue = true)
-            expectState(OneSmallFavour.PETRA)
+            expectState(OneSmallFavour.real(OneSmallFavour.PETRA))
             // Farsight: the weather vane.
             talk(
                 "favour_phantuwti_farsight",
@@ -442,7 +446,7 @@ class OneSmallFavourPlaythroughTest {
                         "What do you mean, 'special combination of items'?",
                     ),
             )
-            expectState(OneSmallFavour.VANE_TOLD)
+            expectState(OneSmallFavour.real(OneSmallFavour.VANE_TOLD))
             // Climb to the roof (36 Agility), hammer the vane, search it for the three parts.
             setLevel("agility", 36)
             locOp("favour_seer_ladder", "Climb-up", near = ROOF_LADDER, radius = 1)
@@ -455,7 +459,7 @@ class OneSmallFavourPlaythroughTest {
                 radius = 1,
                 expectDialogue = true,
             )
-            expectState(OneSmallFavour.VANE_LOOSE)
+            expectState(OneSmallFavour.real(OneSmallFavour.VANE_LOOSE))
             locOp(
                 "favour_weathervane_broken",
                 "Search",
@@ -463,7 +467,7 @@ class OneSmallFavourPlaythroughTest {
                 radius = 1,
                 expectDialogue = true,
             )
-            expectState(OneSmallFavour.PARTS_TAKEN)
+            expectState(OneSmallFavour.real(OneSmallFavour.PARTS_TAKEN))
             // Each part on the anvil with its bar (30 Smithing).
             setLevel("smithing", 30)
             give("bronze_bar")
@@ -499,7 +503,7 @@ class OneSmallFavourPlaythroughTest {
                 )
                 expectVarbit(varbit, 1)
             }
-            expectState(OneSmallFavour.VANE_FIXED)
+            expectState(OneSmallFavour.real(OneSmallFavour.VANE_FIXED))
             expectVarbit("weathervanefixed", 1)
             // Farsight's weather report.
             talk(
@@ -507,21 +511,21 @@ class OneSmallFavourPlaythroughTest {
                 at = FARSIGHT,
                 options = listOf("I've fixed the weather vane!"),
             )
-            expectState(OneSmallFavour.REPORT)
+            expectState(OneSmallFavour.real(OneSmallFavour.REPORT))
             expectCarrying("favour_weather_report")
         }
 
         fun PlaythroughBuilder.handBacksToYanni(bleemadge: CoordGrid = BLEEMADGE) {
             // Arhein in Catherby.
             talk("arhein", at = ARHEIN, options = listOf("I have the weather report for you."))
-            expectState(OneSmallFavour.ARHEIN_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.ARHEIN_DONE))
             // Captain Bleemadge.
             talk(
                 "pilot_white_wolf",
                 at = bleemadge,
                 options = listOf("Hey there, did you get your T.R.A.S.H?"),
             )
-            expectState(OneSmallFavour.BLEEMADGE_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.BLEEMADGE_DONE))
             // Sanfew.
             talk(
                 "sanfew",
@@ -529,19 +533,19 @@ class OneSmallFavourPlaythroughTest {
                 options =
                     listOf("Hi there, the Gnome Pilot has agreed to take you to see the ogres!"),
             )
-            expectState(OneSmallFavour.SANFEW_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.SANFEW_DONE))
             // Hammerspike's men attack; kill them, then talk to him again.
             talk("favour_hammerspike_stoutbeard", at = HAMMERSPIKE)
-            expectState(OneSmallFavour.GANG)
+            expectState(OneSmallFavour.real(OneSmallFavour.GANG))
             npcKilled("favour_gangster_dwarf", at = HAMMERSPIKE.translateX(1))
             npcKilled("favour_gangster_dwarf_2", at = HAMMERSPIKE.translateX(-1))
             npcKilled("favour_gangster_dwarf_3", at = HAMMERSPIKE.translateZ(1))
-            expectState(OneSmallFavour.GANG)
+            expectState(OneSmallFavour.real(OneSmallFavour.GANG))
             talk("favour_hammerspike_stoutbeard", at = HAMMERSPIKE)
-            expectState(OneSmallFavour.HAMMERSPIKE_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.HAMMERSPIKE_DONE))
             // Tassie's clay; the fired pot lid (crafting, given) on an empty pot.
             talk("favour_tassie_slipcast", at = TASSIE)
-            expectState(OneSmallFavour.CLAY)
+            expectState(OneSmallFavour.real(OneSmallFavour.CLAY))
             expectCarrying("softclay")
             give("potlid")
             give("pot_empty")
@@ -549,7 +553,7 @@ class OneSmallFavourPlaythroughTest {
             expectCarrying("favour_airtight_pot")
             // The Apothecary's breathing salts.
             talk("apothecary", at = APOTHECARY, options = listOf("Talk about One Small Favour."))
-            expectState(OneSmallFavour.SALTS)
+            expectState(OneSmallFavour.real(OneSmallFavour.SALTS))
             expectNotCarrying("favour_airtight_pot")
             expectCarrying("favour_breathing_salts")
             // Horvik: the medicine, then the five pigeon cages.
@@ -558,7 +562,7 @@ class OneSmallFavourPlaythroughTest {
                 at = HORVIK,
                 options = listOf("I have the tincture and the breathing salts."),
             )
-            expectState(OneSmallFavour.MEDICINE)
+            expectState(OneSmallFavour.real(OneSmallFavour.MEDICINE))
             expectNotCarrying("favour_herbal_tincture")
             expectNotCarrying("favour_breathing_salts")
             give("pigeoncage", 5)
@@ -566,12 +570,12 @@ class OneSmallFavourPlaythroughTest {
                 "horvik_the_armourer",
                 options = listOf("I have the five pigeon cages you asked for!"),
             )
-            expectState(OneSmallFavour.CAGES)
+            expectState(OneSmallFavour.real(OneSmallFavour.CAGES))
             expectNotCarrying("pigeoncage")
             expectCarrying("favour_chicken_cage", 5)
             // Seth Groats takes the chicken cages.
             talk("favour_seth_groats", at = SETH)
-            expectState(OneSmallFavour.SETH_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.SETH_DONE))
             expectNotCarrying("favour_chicken_cage")
             // Johanhus, Aggie, Brian, the jungle forester.
             talk(
@@ -579,18 +583,18 @@ class OneSmallFavourPlaythroughTest {
                 at = JOHANHUS,
                 options = listOf("You're in luck, I've managed to swing that chicken deal for you."),
             )
-            expectState(OneSmallFavour.JIMMY)
+            expectState(OneSmallFavour.real(OneSmallFavour.JIMMY))
             talk("aggie", at = AGGIE, options = listOf("Good news! Jimmy has been released!"))
-            expectState(OneSmallFavour.AGGIE_DONE)
+            expectState(OneSmallFavour.real(OneSmallFavour.AGGIE_DONE))
             talk("brian", at = BRIAN, options = listOf("I've returned with good news."))
-            expectState(OneSmallFavour.AXE)
+            expectState(OneSmallFavour.real(OneSmallFavour.AXE))
             expectCarrying("favour_jungleforesteraxe_sharp")
             talk(
                 "jungleforester_m",
                 at = FORESTER,
                 options = listOf("Good news, I have your sharpened axe!"),
             )
-            expectState(OneSmallFavour.LOGS)
+            expectState(OneSmallFavour.real(OneSmallFavour.LOGS))
             expectNotCarrying("favour_jungleforesteraxe_sharp")
             expectCarrying("favour_mahogany_log")
             // Yanni: the red mahogany.

@@ -40,7 +40,7 @@ class RumDealPlaythroughTest {
                     // A chat closed after the knock-out: you wake by Captain Braindeath.
                     resumeNpc = "deal_captian_braindeath" to BRAINDEATH,
                 )
-                expectState(2)
+                expectState(3)
                 expectCarrying("deal_blindweed_seed")
             }
         )
@@ -56,10 +56,10 @@ class RumDealPlaythroughTest {
                 setLevel("crafting", 42)
                 setLevel("slayer", 42)
                 // Seeded: Pete has knocked you out and rowed you over (see the class doc).
-                forceState(1)
+                forceState(2)
                 // Finish talking to Captain Braindeath: the blindweed seed.
                 talk("deal_captian_braindeath", at = BRAINDEATH)
-                expectState(2)
+                expectState(3)
                 expectCarrying("deal_blindweed_seed")
                 // Blindweed: rake, plant (rake and dibber from the leprechaun), grow, pick.
                 give("rake")
@@ -75,23 +75,23 @@ class RumDealPlaythroughTest {
                 expectCarrying("deal_blindweed")
                 expectVarbit("deal_farming", 3)
                 talk("deal_captian_braindeath")
-                expectState(2)
+                expectState(3)
                 // The blindweed in the hopper (top floor).
                 useOnLoc("deal_blindweed", "deal_hopper", near = HOPPER, expectDialogue = true)
-                expectState(3)
+                expectState(7)
                 expectNotCarrying("deal_blindweed")
                 // Stagnant water: Braindeath hands over a bucket; fill it at the lake.
                 talk("deal_captian_braindeath")
-                expectState(4)
+                expectState(8)
                 expectCarrying("bucket_empty")
                 useOnLoc("bucket_empty", "deal_stagnant", near = LAKE, expectDialogue = true)
                 expectCarrying("deal_stagnant_bucket")
                 useOnLoc("deal_stagnant_bucket", "deal_hopper", near = HOPPER, expectDialogue = true)
-                expectState(5)
+                expectState(10)
                 expectCarrying("bucket_empty")
                 // Sluglings: the fishbowl and net, five catches (given) in the pressure barrel.
                 talk("deal_captian_braindeath")
-                expectState(6)
+                expectState(11)
                 expectCarrying("fishbowl_net")
                 give("deal_slugling", 5)
                 repeat(5) {
@@ -100,16 +100,16 @@ class RumDealPlaythroughTest {
                 expectVarbit("deal_barrel", 5)
                 expectNotCarrying("deal_slugling")
                 locOp("deal_lever_up", "Pull", near = HOPPER, expectDialogue = true)
-                expectState(7)
+                expectState(12)
                 expectVarbit("deal_multi_hopper", 1)
                 // The evil spirit: the wrench, Davey's blessing, the controls, the kill.
                 talk("deal_captian_braindeath")
-                expectState(8)
+                expectState(13)
                 expectCarrying("deal_wrench")
                 talk("deal_davey", at = DAVEY)
                 expectCarrying("deal_wrench_blessed")
                 expectNotCarrying("deal_wrench")
-                expectState(8)
+                expectState(13)
                 // The holy wrench on the controls: see `rum deal evil spirit`.
             }
         )
@@ -126,7 +126,7 @@ class RumDealPlaythroughTest {
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
                 strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 // Seeded: the lever pulled (controls possessed) and the wrench blessed.
-                forceState(8)
+                forceState(13)
                 setVarbit("deal_multi_hopper", 1)
                 give("deal_wrench_blessed")
                 useOnLoc(
@@ -135,9 +135,9 @@ class RumDealPlaythroughTest {
                     near = CONTROL,
                     expectDialogue = true,
                 )
-                expectState(8)
+                expectState(13)
                 npcKilled("deal_evil_spirit", at = CONTROL, scripted = true)
-                expectState(9)
+                expectState(14)
                 expectVarbit("deal_multi_hopper", 0)
             }
         )
@@ -149,25 +149,25 @@ class RumDealPlaythroughTest {
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
                 strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
                 // Seeded: the evil spirit banished; the holy wrench and the water bucket kept.
-                forceState(9)
+                forceState(14)
                 give("deal_wrench_blessed")
                 give("bucket_empty")
                 // The spider carcass: a fever spider in the basement, its body in the hopper.
                 talk("deal_captian_braindeath", at = BRAINDEATH)
-                expectState(10)
+                expectState(15)
                 npcKilled("deal_fever_spiders1", at = FEVER_SPIDER)
                 give("deal_spider_body")
                 useOnLoc("deal_spider_body", "deal_hopper", near = HOPPER, expectDialogue = true)
-                expectState(11)
+                expectState(16)
                 expectNotCarrying("deal_spider_body")
                 // Finishing up: the 'rum' from the output tap, to Captain Donnie, back to Braindeath.
                 talk("deal_captian_braindeath")
-                expectState(12)
+                expectState(17)
                 expectCarrying("bucket_empty")
                 locOp("deal_brewvat_tap", "Turn", near = TAP, expectDialogue = true)
                 expectCarrying("deal_bucket_swill")
                 talk("deal_captian_donnie", at = DONNIE)
-                expectState(13)
+                expectState(18)
                 expectNotCarrying("deal_bucket_swill")
                 talk("deal_captian_braindeath")
                 expectComplete()

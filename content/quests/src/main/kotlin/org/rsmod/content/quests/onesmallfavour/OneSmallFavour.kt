@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -139,10 +140,10 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     /* Shared helpers */
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(ONE_SMALL_FAVOUR)
+        get() = player.osfState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(ONE_SMALL_FAVOUR, value)
+        player.setOsfState(value)
     }
 
     private fun ProtectedAccess.eligible(): Boolean =
@@ -1117,6 +1118,72 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         const val LOGS = 235
         const val COMPLETE = 285
 
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync). Ours name the favour just
+         * agreed or done; QH's value names the step to do next (its steps.put(N, step)), so most
+         * of ours shift (e.g. our BRIAN 15 = QH 20 'talk to Aggie'). Untracked QH values: 15,
+         * 30-40 (Johanhus), 63, 81-84 (brewing the tea), 130, 155, 165/170, 176, 215/220, 225.
+         * Our exact stage is kept in the server varp `osf_step`.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                STARTED -> 5
+                FORESTER -> 10
+                BRIAN -> 20
+                AGGIE -> 25
+                JOHANHUS -> 45
+                FRED -> 50
+                SETH -> 55
+                HORVIK -> 60
+                APOTHECARY_REFUSED -> 62
+                APOTHECARY -> 65
+                TASSIE -> 70
+                HAMMERSPIKE -> 75
+                SANFEW -> 80
+                TEA_GIVEN -> 86
+                BLEEMADGE -> 88
+                ARHEIN -> 90
+                FARSIGHT -> 95
+                SCULPTURE -> 100
+                CROMPERTY -> 105
+                TINDEL -> 110
+                RANTZ -> 115
+                GNORMADIUM -> 120
+                LIGHTS_DONE -> 125
+                COMFY -> 135
+                OXIDE -> 140
+                SCROLL -> 145
+                SLAGILITH -> 150
+                SLAGILITH_DEAD -> 152
+                PETRA -> 160
+                VANE_TOLD -> 175
+                VANE_LOOSE -> 177
+                PARTS_TAKEN -> 180
+                VANE_FIXED -> 185
+                REPORT -> 190
+                ARHEIN_DONE -> 195
+                BLEEMADGE_DONE -> 200
+                SANFEW_DONE -> 205
+                GANG -> 210
+                HAMMERSPIKE_DONE -> 230
+                CLAY -> 235
+                SALTS -> 240
+                MEDICINE -> 245
+                CAGES -> 250
+                SETH_DONE -> 255
+                JIMMY -> 260
+                AGGIE_DONE -> 265
+                AXE -> 270
+                LOGS -> 275
+                else -> stage
+            }
+
+        private val STAGES = listOf(STARTED, FORESTER, BRIAN, AGGIE, JOHANHUS, FRED, SETH, HORVIK, APOTHECARY_REFUSED, APOTHECARY, TASSIE, HAMMERSPIKE, SANFEW, TEA_GIVEN, BLEEMADGE, ARHEIN, FARSIGHT, SCULPTURE, CROMPERTY, TINDEL, RANTZ, GNORMADIUM, LIGHTS_DONE, COMFY, OXIDE, SCROLL, SLAGILITH, SLAGILITH_DEAD, PETRA, VANE_TOLD, VANE_LOOSE, PARTS_TAKEN, VANE_FIXED, REPORT, ARHEIN_DONE, BLEEMADGE_DONE, SANFEW_DONE, GANG, HAMMERSPIKE_DONE, CLAY, SALTS, MEDICINE, CAGES, SETH_DONE, JIMMY, AGGIE_DONE, AXE, LOGS)
+
+        /** The stored value + `osf_step` -> our stage (the first of ours for that value if they disagree). */
+        fun logical(stored: Int, step: Int): Int =
+            if (step in STAGES && real(step) == stored) step else STAGES.firstOrNull { real(it) == stored } ?: stored
+
         const val AGILITY_LEVEL = 36
         const val SMITHING_LEVEL = 30
         const val HERBLORE_LEVEL = 18
@@ -1223,3 +1290,12 @@ private val GENERIC_OPTIONS =
         "Chat about Antiques store.",
         "General conversation.",
     )
+
+/** Our stage (OneSmallFavour's consts) from Quest Helper's stored value and `osf_step` (QH sync). */
+internal val Player.osfState: Int
+    get() = OneSmallFavour.logical(questState(OneSmallFavour.ONE_SMALL_FAVOUR), vars[OsfVarps.step])
+
+internal fun Player.setOsfState(value: Int) {
+    VarPlayerIntMapSetter.set(this, OsfVarps.step, value)
+    setQuestState(OneSmallFavour.ONE_SMALL_FAVOUR, OneSmallFavour.real(value))
+}

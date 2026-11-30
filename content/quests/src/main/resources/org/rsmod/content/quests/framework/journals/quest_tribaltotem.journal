@@ -50,7 +50,7 @@ line
 line	<str>Talk to a GPDT employee.</str>
 line	
 line	<col=000080>Talk to <col=800000>Wizard Cromperty</col> in the house north-east of the Ardougne market with the checkered floor. , or if you have completed the medium or higher <col=800000>Ardougne diaries</col>.</col>
-step	7	3	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>Talk to Kangai Mau in the Brimhaven food store.</str>
 line	
 line	<str>Travel to Ardougne (you can take a ship from Brimhaven to complete an easy Karamja Diary task), and head to the GPDT depot just south of the eastern bank.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Talk to Wizard Cromperty in the house north-east of the Ardougne market with the checkered floor. , or if you have completed the medium or higher Ardougne diaries.</str>
 line	
 line	<col=000080>Go west 2 doors and enter the password KURT. If you click too quickly it will say "This combination is incorrect", try again slower.</col>
-step	8	3	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Talk to Kangai Mau in the Brimhaven food store.</str>
 line	
 line	<str>Travel to Ardougne (you can take a ship from Brimhaven to complete an easy Karamja Diary task), and head to the GPDT depot just south of the eastern bank.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Go west 2 doors and enter the password KURT. If you click too quickly it will say "This combination is incorrect", try again slower.</str>
 line	
 line	<col=000080>Right-click Investigate the <col=800000>stairs</col>, requiring 21 <col=800000>Thieving</col>, then climb them.</col>
-step	9	3	Quick guide step 9
+step	9	4	Quick guide step 9
 line	<str>Talk to Kangai Mau in the Brimhaven food store.</str>
 line	
 line	<str>Travel to Ardougne (you can take a ship from Brimhaven to complete an easy Karamja Diary task), and head to the GPDT depot just south of the eastern bank.</str>
