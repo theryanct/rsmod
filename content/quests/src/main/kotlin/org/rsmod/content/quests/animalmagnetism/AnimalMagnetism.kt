@@ -24,7 +24,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -369,11 +368,13 @@ constructor(
         }
     }
 
-    /** Malcolm's chicken chase (a cutscene in OSRS); its end lets him sell them (90 -> 100). */
+    /**
+     * Malcolm's chicken chase (a cutscene in OSRS); its end lets him sell them (90 -> 100). Cut
+     * short, it stays at 90 (QH's 90 is Talk to Malcolm again): the next talk runs the chase again.
+     */
     private suspend fun ProtectedAccess.catchChickens() {
-        commitOnClose({ if (state == CATCHING) setState(CHICKENS) }) {
-            runQuestSection(null, dialogue, "Catching the chicken", speakers = speakers)
-        }
+        runQuestSection(null, dialogue, "Catching the chicken", speakers = speakers)
+        if (state == CATCHING) setState(CHICKENS)
     }
 
     private suspend fun ProtectedAccess.sellChickens(npc: Npc) {
