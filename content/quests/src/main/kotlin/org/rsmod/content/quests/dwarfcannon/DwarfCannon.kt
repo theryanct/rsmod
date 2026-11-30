@@ -578,6 +578,9 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper sync: 5 is never written: Quest Helper's 5 is the same step as 4 (enter the goblin cave,
+         * search the crates for Lollk) and nothing in it, the Wiki or the cache says what writes
+         * it. */
         const val STARTED = 1
         const val RAILINGS_FIXED = 2
         const val SENT_TO_TOWER = 3
