@@ -61,22 +61,21 @@ constructor(
         }
     }
 
+    /**
+     * Skillcapes and hoods need 99 in their skill (trimmed: a second 99 too; wearing was already
+     * gated, buying was not); QUEST BLOCK 6b quest-gated items stay on the shelf, buying refused.
+     */
+    override fun buyRefusal(player: Player, shop: Shop, slot: Int): String? {
+        val obj = shop.inv[slot] ?: return null
+        val objType = objTypes[obj]
+        return Skillcapes.buyRefusal(player, objType) ?: buyGates.refusal(player, shop, objType)
+    }
+
     override fun shopBuy(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int) {
         val shopInv = shop.inv
         val obj = shopInv[slot] ?: return
         val objType = objTypes[obj]
 
-        // Skillcapes and hoods need 99 in their skill (trimmed: a second 99 too); wearing was
-        // already gated, buying was not.
-        Skillcapes.buyRefusal(player, objType)?.let {
-            player.mes(it)
-            return
-        }
-        // QUEST BLOCK 6b: a quest-gated item stays on the shelf; buying it is refused.
-        buyGates.refusal(player, objType)?.let {
-            player.mes(it)
-            return
-        }
 
         val initialPurchaseRequest = min(shopInv.count(obj, objType), request)
         if (initialPurchaseRequest == 0) {

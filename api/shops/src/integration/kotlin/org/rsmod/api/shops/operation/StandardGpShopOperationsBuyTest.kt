@@ -164,6 +164,10 @@ class StandardGpShopOperationsBuyTest {
             assertEquals(0, player.count(objs.newcomer_map))
             assertMessageSent("You need a quest.")
 
+            // Every buy amount goes through the same gate (buy-50 too).
+            buyStock(shop, objs.newcomer_map, OP_BUY50)
+            assertEquals(0, player.count(objs.newcomer_map))
+
             allowed = true
             buyStock(shop, objs.newcomer_map, OP_BUY1)
             assertEquals(1, player.count(objs.newcomer_map))
