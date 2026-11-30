@@ -6,13 +6,17 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
- * Ryan's rule for every fishing spot tile (spawn and relocation): the tile is WATER (walk-blocked
- * by the terrain, not by a loc: a tree, fence or rock on the bank is land) and at least one
+ * Ryan's rule for every fishing spot tile (spawn and relocation): the tile is WATER (a full
+ * water-textured map tile per [SpotWaterTable]; collision alone can't tell water from a blocked
+ * bank. Outside the table, e.g. cave pools: walk-blocked by the terrain, not by a loc) and at least one
  * cardinal neighbour is LAND a player can actually reach: walkable and walk-connected to open
  * ground (a flood of player steps from it leaves [OPEN_RADIUS] or passes [OPEN_TILES] tiles), not
  * a walkable pocket cut off by the river or a fence.
  */
-public class ShoreWater(private val collision: CollisionFlagMap) {
+public class ShoreWater(
+    private val collision: CollisionFlagMap,
+    private val table: SpotWaterTable = SpotWaterTable.default,
+) {
     private val steps = StepValidator(collision)
 
     /** Reach results per land tile (packed), shared by every spot that touches it. */
@@ -23,6 +27,10 @@ public class ShoreWater(private val collision: CollisionFlagMap) {
             return false
         }
         val flags = collision[tile.x, tile.z, tile.level]
+        if (table.covers(tile)) {
+            // Water under a pier, reeds or a rock still carries the loc flag: the map decides.
+            return table.isWater(tile) && flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) != 0
+        }
         return flags and CollisionFlag.BLOCK_WALK != 0 && flags and CollisionFlag.LOC == 0
     }
 

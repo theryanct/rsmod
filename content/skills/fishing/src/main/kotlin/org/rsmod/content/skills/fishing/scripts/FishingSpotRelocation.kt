@@ -3,6 +3,8 @@ package org.rsmod.content.skills.fishing.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.npc.events.AiTimerEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.script.onAiTimer
@@ -28,7 +30,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * random water tile within [RADIUS] of its ORIGINAL spawn tile with a reachable cardinal shore tile
  * ([ShoreWater]) that holds no other npc. Its `spawnCoords` then follows it, so the stationary wander rule
  * ([org.rsmod.game.entity.npc.NpcWanderRules]) keeps it on the new tile. Players fishing the spot
- * stop, as they do in OSRS.
+ * stop, as they do in OSRS. With "Resources never deplete" on (any online player), spots never move.
  */
 class FishingSpotRelocation
 @Inject
@@ -92,6 +94,11 @@ constructor(
         val range = timers[type.id] ?: return
         aiTimer(random.of(range))
         if (!isVisible) {
+            return
+        }
+        // Ryan: "Resources never deplete" (default on) keeps spots on their spawn tile for good.
+        // Spots are shared world npcs: any online player with it on keeps them static.
+        if (playerList.any { it.isFeatureOn(Feature.ResourcesNeverDeplete) }) {
             return
         }
         val origin = origins.getOrPut(this) { spawnCoords }

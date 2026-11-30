@@ -42,8 +42,16 @@ class FishingSpotReachTest {
                     else -> null
                 }
             val where = "${spawn.npc} ${tile.x},${tile.z},${tile.level} (${spawn.file})"
-            if (why != null) {
-                bad += "FISHING SPOT BAD $where: $why"
+            val reviewed = REVIEWED["${tile.x},${tile.z},${tile.level}"]
+            if (why != null && reviewed != null) {
+                println("ALLOWLISTED FISHING SPOT $where: $why ($reviewed)")
+            } else if (why != null) {
+                val nearest =
+                    shore.pool(tile, NEAREST_RADIUS).minByOrNull { maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.z - tile.z)) }
+                val fix =
+                    nearest?.let { "nearest valid ${it.x},${it.z},${it.level} (${maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.z - tile.z))} away)" }
+                        ?: "no valid tile within $NEAREST_RADIUS"
+                bad += "FISHING SPOT BAD $where: $why; $fix"
                 grids += grid(shore, spawn.npc, tile)
             }
             val pool = shore.pool(tile, RELOCATION_RADIUS)
@@ -115,14 +123,23 @@ class FishingSpotReachTest {
         val SPOT_NAMES = setOf("fishing spot", "rod fishing spot")
         val CARDINAL_LAND = ShoreWater.CARDINALS
         const val GRID = 6
+        const val NEAREST_RADIUS = 6
 
         /** Matches FishingSpotRelocation.RADIUS. */
         const val RELOCATION_RADIUS = 5
 
         /**
          * By design off-shore (FishingSpotTilesTest's list): Lake Molch aerial spots (the bird
-         * fishes), lava and cave fish pools (not collision-blocked in the cache).
+         * fishes), lava and cave fish pools (not collision-blocked in the cache), and the Fishing
+         * Contest spot (static, quest-owned).
          */
-        val EXEMPT = setOf("fishing_spot_aerial*", "0_42_138_lavafish", "0_45_90_cavefish")
+        val EXEMPT =
+            setOf("fishing_spot_aerial*", "0_42_138_lavafish", "0_45_90_cavefish", "0_41_53_compofishspot")
+
+        /**
+         * Spots Ryan reviewed that stay where the Wiki puts them although they fail the rule
+         * ("x,z,level" -> why), printed as ALLOWLISTED FISHING SPOT.
+         */
+        val REVIEWED: Map<String, String> = emptyMap()
     }
 }
