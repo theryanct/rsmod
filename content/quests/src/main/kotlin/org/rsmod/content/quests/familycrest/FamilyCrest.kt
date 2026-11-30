@@ -373,6 +373,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkMan(npc: Npc) {
+        if (stage >= AVAN) {
+            talkAvan(npc)
+            return
+        }
         if (stage != GEM_TRADER) {
             runQuestSection(npc, dialogue, "Talking to Avan (Man) before talking to the Gem trader")
             return

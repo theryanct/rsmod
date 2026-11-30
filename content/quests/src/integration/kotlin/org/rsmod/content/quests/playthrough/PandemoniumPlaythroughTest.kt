@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.pandemonium.Pandemonium
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
+import org.rsmod.content.skills.sailing.PortTasks
+import org.rsmod.map.CoordGrid
 
 /**
  * Pandemonium, one step per OSRS Wiki Quick guide step, from Will and Anne to Junior Jim's
@@ -14,15 +16,15 @@ import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
  *
  * Will and Anne's ship is a heading menu here: six legs south (25 tiles each) reach the wreck from
  * Port Sarim. Wind gusts are random but only relabel the menu's last option, so the headings stay
- * the same. Not driven: the cargo courier (raft voyages and the ledger tables belong to the Sailing
- * module's `PortTasks`, not loaded here) and Steve's Old Grog finale after it.
+ * the same. Then the cargo (the ledger tables are the Sailing module's `PortTasks`, loaded here; the
+ * voyage between them isn't sailed), Jim's reward and Steve's Old Grog finale (complete).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PandemoniumPlaythroughTest {
     @Test
     fun GameTestState.`pandemonium playthrough`() =
         runPlaythrough(
-            playthrough(PANDEMONIUM, Pandemonium::class) {
+            playthrough(PANDEMONIUM, Pandemonium::class, PortTasks::class) {
                 // Salvaging: Will (or Anne) on the Port Sarim docks. One conversation covers the
                 // job, the voyage south, the salvaging hook, the swim ashore and Steve's greeting.
                 talk(
@@ -71,6 +73,17 @@ class PandemoniumPlaythroughTest {
                 talk("junior_jim_shipyard")
                 expectState(34)
                 expectCarrying("sailing_log_initial")
+                // The cargo: Jim's crate of ship parts from Port Sarim's ledger table, deposited at
+                // the Pandemonium's (the voyage between is the runner standing the player there).
+                locOp("dock_loading_bay_ledger_table_port_sarim", "Take-cargo", near = SARIM_DOCK, radius = 20, expectDialogue = true)
+                expectCarrying("sailing_intro_cargo_crate")
+                locOp("dock_loading_bay_ledger_table_pandemonium", "Deposit-cargo", near = PANDEMONIUM_DOCK, radius = 20, expectDialogue = true)
+                expectState(44)
+                // Jim's repair kits and spyglass; Steve and Old Grog finish it.
+                talk("junior_jim", at = JIM)
+                expectState(46)
+                talk("steve_beanie", at = STEVE)
+                expectComplete()
             }
         )
 
@@ -112,6 +125,9 @@ class PandemoniumPlaythroughTest {
         val STEVE = coords("0_47_46_42_22")
         val JIM = coords("0_47_46_50_35")
         val JIM_SHIPYARD = coords("0_32_42_37_33")
+        /** The docks' gangplanks (docks.tsv); each ledger table is on that dock. */
+        val SARIM_DOCK = coords("0_47_49_20_58")
+        val PANDEMONIUM_DOCK = CoordGrid(3070, 2987, 0)
         /** Port Sarim (3046,3180) to the wreck (3031,3035): 6 x 25 tiles south arrive within 15. */
         const val LEGS_SOUTH = 6
     }

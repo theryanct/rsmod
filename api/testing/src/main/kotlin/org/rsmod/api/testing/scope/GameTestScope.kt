@@ -1094,6 +1094,10 @@ constructor(
         /** @see [SequenceRandom.then] */
         public var then: Int by sequence::then
 
+        /** Queued values not yet consumed. */
+        public val pending: Boolean
+            get() = sequence.hasNext
+
         public var nextBoolean: Boolean
             get() = if (sequence.hasNext) sequence.next == 0 else default.randomBoolean()
             set(value) {
