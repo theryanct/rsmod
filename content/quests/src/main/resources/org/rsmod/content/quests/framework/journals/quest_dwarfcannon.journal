@@ -50,7 +50,7 @@ line
 line	<str>Go to the tower south of the gate.</str>
 line	
 line	<col=000080>Climb up two ladders and take the <col=800000>Dwarf remains</col>.</col>
-step	7	4	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Climb up two ladders and take the Dwarf remains.</str>
 line	
 line	<col=000080>Talk to Captain Lawgof.</col>
-step	8	5	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Talk to Captain Lawgof.</str>
 line	
 line	<col=000080>Run south (or teleport to the Fishing Guild) and enter the cave at the south-east corner of the <col=800000>Fishing Guild</col>.</col>
-step	9	5	Quick guide step 9
+step	9	4	Quick guide step 9
 line	<str>Talk to Captain Lawgof by the Coal truck mining site west of Seers' Village.</str>
 line	
 line	<str>Pick up the hammer in the house to the east if you do not have one.</str>
