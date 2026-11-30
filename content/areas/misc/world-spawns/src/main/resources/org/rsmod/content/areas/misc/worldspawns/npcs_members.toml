@@ -54280,3 +54280,353 @@ coords = '0_52_46_6_12'
 [[spawn]]
 npc = 'feud_bandit_boss'
 coords = '0_52_46_27_56'
+
+# Elemental Workshop (Wiki mapID 10053) and Smoke Dungeon (10141): INSTANCE_MAP_ALLOW (spawn_region_check.py).
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_11_12'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_11_55'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_12_19'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_13_45'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_13_49'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_23_21'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_25_48'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_26_19'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_27_50'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_28_22'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_29_18'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_30_46'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_30_48'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_31_22'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_32_19'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_34_47'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_35_21'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_36_23'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_38_48'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_41_48'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_45_31'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_45_38'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_46_35'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_47_37'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_48_35'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_50_33'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_50_38'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_5_23'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_5_48'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_6_16'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_7_11'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_8_52'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_12_35'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_12_6'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_30_11'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_30_29'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_31_14'
+
+[[spawn]]
+npc = 'firegiant_big'
+coords = '0_50_146_44_12'
+
+[[spawn]]
+npc = 'firegiant_big2'
+coords = '0_50_146_44_25'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_50_146_48_30'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_50_146_49_11'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_50_58'
+
+[[spawn]]
+npc = 'firegiant_big3'
+coords = '0_50_146_52_15'
+
+[[spawn]]
+npc = 'firegiant'
+coords = '0_50_146_52_26'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_50_146_53_19'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_57_5'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_59_46'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_5_4'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_50_146_63_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_6_17'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_6_52'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_9_32'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_9_50'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_10_53'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_11_45'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_13_8'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_15_33'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_16_24'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_17_6'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_19_57'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_21_37'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_21_57'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_23_15'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_24_16'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_24_49'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_25_18'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_2_55'
+
+[[spawn]]
+npc = 'firegiant_strongholdcave_4'
+coords = '0_51_146_30_31'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_34_35'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_38_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_38_56'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_38_6'
+
+[[spawn]]
+npc = 'firegiant_strongholdcave_3'
+coords = '0_51_146_42_56'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_42_59'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_52_8'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_54_59'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_55_8'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_56_57'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_57_10'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_58_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_12'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_20'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_6_36'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_39'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_7_14'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_7_43'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_9_22'
