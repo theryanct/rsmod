@@ -56,7 +56,7 @@ class MudfootPlaythroughTest {
             at = HARLAN,
             options = listOf("Do you need help with anything?", "Yes."),
         )
-        expectState(MudfootsBigAdventure.STARTED)
+        expectState(MudfootsBigAdventure.SENT) // Quest Helper 4: Harlan sends you to Mudfoot
         // Quick guide 2: Mudfoot, in the ruined building south of the cow field.
         talk("mba_mudfoot_ruined_building", at = MUDFOOT_HOUSE)
         expectState(MudfootsBigAdventure.FOLLOWING)

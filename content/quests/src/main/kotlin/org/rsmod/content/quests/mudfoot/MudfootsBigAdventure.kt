@@ -6,7 +6,6 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
-import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -15,8 +14,6 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onPlayerLogin
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -28,6 +25,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -36,7 +34,6 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -68,13 +65,10 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
-    private val registry: FollowerRegistry,
+    private val followers: Followers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MudfootsBigAdventure::class.java, "mudfoots_big_adventure") }
 
-    // transient: Mudfoot's follower is cosmetic (despawned on logout); the gate is the Perm quest
-    // state FOLLOWING.
-    private val followers = HashMap<Int, Npc>()
     // transient: a claim cooldown (rate limit only).
     private val lastClaim = HashMap<Int, Long>()
 
@@ -108,10 +102,9 @@ constructor(
         onOpNpc1(MbaNpcs.outlaw_woods) { fight(MAGE, it.npc) }
         onOpNpc1(MbaNpcs.outlaw_graveyard) { fight(WARRIOR, it.npc) }
         onEvent<NpcKilledEvent> { outlawKilled(this) }
-        onPlayerLogout { removeFollower(player) }
-        // Still following at logout: he is with the player again at login, like a pet (authored;
-        // the Wiki doesn't cover a relog). The quest state, not the npc, is what was saved.
-        onPlayerLogin { if (player.questState(MUDFOOT) == FOLLOWING) spawnFollower(player) }
+        // QUEST BLOCK 1 (Followers): still following at logout, he is with the player again at login
+        // (authored; the Wiki doesn't cover a relog). The quest state is what was saved.
+        followers.persist(FOLLOWER_KEY, MbaNpcs.mudfoot_follower) { it.questState(MUDFOOT) == FOLLOWING }
     }
 
     /**
@@ -182,6 +175,8 @@ constructor(
                 if (start) {
                     setState(STARTED)
                     setMudfoot(AT_HOUSE)
+                    // QH 2 -> 4: Harlan's start chat over, talk to Mudfoot across the river.
+                    setState(SENT)
                 }
             }
             in STARTED until FOLLOWING -> runQuestSection(npc, dialogue, "Talking to Harlan again after starting the quest")
@@ -238,11 +233,13 @@ constructor(
 
     private suspend fun ProtectedAccess.talkMudfoot(npc: Npc) {
         when (state) {
-            STARTED -> {
+            STARTED,
+            SENT -> {
+                val other = followers.has(player)
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
-                            mapOf("If the player has a follower:" to { false }, "If the player does not have a follower:" to { true })
+                            mapOf("If the player has a follower:" to { other }, "If the player does not have a follower:" to { !other })
                     )
                 runQuestSection(npc, dialogue, "Talking to Mudfoot", hooks, speakers)
                 setMudfoot(FOLLOWING_VIS)
@@ -258,28 +255,11 @@ constructor(
     }
 
     private fun spawnFollower(player: Player) {
-        removeFollower(player)
-        val npc = Npc(npcTypes[MbaNpcs.mudfoot_follower], player.coords)
-        npcRepo.add(npc, FOLLOWER_TICKS)
-        npc.resetMovement()
-        npc.mode = NpcMode.PlayerFollow
-        npc.facePlayer(player)
-        followers[player.uid.packed] = npc
-        registry.register(player, npc) { respawnFollower(it) }
+        followers.start(player, FOLLOWER_KEY, MbaNpcs.mudfoot_follower)
     }
 
     private fun removeFollower(player: Player) {
-        val npc = followers.remove(player.uid.packed) ?: return
-        registry.unregister(player, npc)
-        if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
-    }
-
-    /** Call follower after Mudfoot left the world (his lifetime ran out) while still following. */
-    private fun respawnFollower(player: Player): Npc? {
-        val old = followers[player.uid.packed] ?: return null
-        if (old.isSlotAssigned) return null
-        spawnFollower(player)
-        return followers[player.uid.packed]
+        followers.stop(player, FOLLOWER_KEY)
     }
 
     /* The outlaws */
@@ -336,7 +316,11 @@ constructor(
     }
 
     companion object {
+        // Real OSRS values (Quest Helper MudfootsBigAdventure: 2 Harlan, 4 Mudfoot, 6 follows). Ryan
+        // unstarted: no migration.
         const val STARTED = 2
+        const val SENT = 4
+        private const val FOLLOWER_KEY = "mudfoot"
         const val FOLLOWING = 6
         const val CONFRONTED = 10
         const val RANGER_BEATEN = 14
@@ -358,7 +342,6 @@ constructor(
         private const val REWARD_COINS = 500
         private const val KIT_AMMO = 50
         private const val CLAIM_COOLDOWN_MS = 30L * 60 * 1000
-        private const val FOLLOWER_TICKS = 3000
         private const val FIGHT_TICKS = 300
         private val WINDMILL_OUTLAW = CoordGrid(3166, 3292, 0)
 
