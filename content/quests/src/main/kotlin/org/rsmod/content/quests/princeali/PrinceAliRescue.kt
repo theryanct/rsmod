@@ -498,6 +498,9 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper sync: 31, 32 and 33 are never written: Quest Helper repeats its 30 disguise step (Ned's wig,
+         * the dye, Leela's key, Aggie's paste) at 31-33; nothing in it, the Wiki or the cache says
+         * what writes them. */
         const val STARTED = 10
         const val BRIEFED = 20
         const val KEY_MADE = 30
