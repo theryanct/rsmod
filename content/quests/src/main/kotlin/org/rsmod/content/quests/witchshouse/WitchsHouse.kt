@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocTypeList
@@ -67,6 +69,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(WitchsHouse::class.java, "witchs_house") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(WITCHS_HOUSE) { journalStep(it) }
         onNpcOpLabel(npcTypes, WhNpcs.boy, "Talk-to") { talkBoy(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(WhNpcs.boy, WhObjs.ball) { talkBoy(it.npc) }
@@ -93,6 +96,30 @@ constructor(
         onOpLocU(WhLocs.shed_door, WhObjs.shed_key) { shedDoor(it.loc) }
         onOpObj3(WhObjs.ball) { takeBall(it.obj) }
         onEvent<NpcKilledEvent> { experimentKilled(this) }
+    }
+
+    /**
+     * Quick guide steps that share a state. At [STARTED]: the magnet in hand (step 8), inside the
+     * house or its basement (step 4; the diary, gate and gloves set nothing) and the door key
+     * (step 3). At [DOOR_UNLOCKED] the shed key (step 13), at [DEFEATED] the ball (step 16). The
+     * garden, shed and walk out are not told apart. `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val c = player.coords
+        val inHouse = c.level == 0 && c.x in HOUSE_X && c.z in HOUSE_Z
+        val inBasement = c.level == 0 && c.chebyshevDistance(BASEMENT) <= 10
+        return when (player.questState(WITCHS_HOUSE)) {
+            STARTED ->
+                when {
+                    WhObjs.magnet in player.inv -> 8
+                    inHouse || inBasement -> 4
+                    WhObjs.door_key in player.inv -> 3
+                    else -> 2
+                }
+            DOOR_UNLOCKED -> if (WhObjs.shed_key in player.inv) 13 else 11
+            DEFEATED -> if (WhObjs.ball in player.inv) 16 else 15
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

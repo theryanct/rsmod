@@ -10,19 +10,19 @@ before	<col=000080>Requirements:</col>
 req	Level 20 Mining
 req	Level 20 Smithing
 req	Level 20 Crafting
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>In <col=800000>Seers' Village</col>, go to the house immediately south of the anvil.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<col=000080>Search the <col=800000>bookcase</col> on the eastern wall to find a <col=800000>battered book</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
 line	
 line	<col=000080>Read the book, then use a <col=800000>knife</col> on it to get a <col=800000>Battered key</col>.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -30,7 +30,7 @@ line
 line	<str>Read the book, then use a knife on it to get a Battered key.</str>
 line	
 line	<col=000080>Go to the building with anvil and open the Odd looking wall in the north (with the key in inventory).</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -40,7 +40,7 @@ line
 line	<str>Go to the building with anvil and open the Odd looking wall in the north (with the key in inventory).</str>
 line	
 line	<col=000080>Go down the stairs.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -52,7 +52,7 @@ line
 line	<str>Go down the stairs.</str>
 line	
 line	<col=000080>Go into the room to the north.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -66,7 +66,7 @@ line
 line	<str>Go into the room to the north.</str>
 line	
 line	<col=000080>Turn the water controls east of the water wheel.</col>
-step	8	-	Quick guide step 8
+step	8	1	Quick guide step 8
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -82,7 +82,7 @@ line
 line	<str>Turn the water controls east of the water wheel.</str>
 line	
 line	<col=000080>Turn the water controls west of the water wheel.</col>
-step	9	-	Quick guide step 9
+step	9	1	Quick guide step 9
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -100,7 +100,7 @@ line
 line	<str>Turn the water controls west of the water wheel.</str>
 line	
 line	<col=000080>Pull the lever by the water wheel.</col>
-step	10	-	Quick guide step 10
+step	10	1	Quick guide step 10
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -120,7 +120,7 @@ line
 line	<str>Pull the lever by the water wheel.</str>
 line	
 line	<col=000080>(Optional) Kill one of each of the Elemental to complete Kandarin Easy Task. For the Earth Elemental, you must defeat one of the actual Elementals walking around; the rock that turns into the Elemental won't count towards the requirement.</col>
-step	11	-	Quick guide step 11
+step	11	1	Quick guide step 11
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -142,7 +142,7 @@ line
 line	<str>(Optional) Kill one of each of the Elemental to complete Kandarin Easy Task. For the Earth Elemental, you must defeat one of the actual Elementals walking around; the rock that turns into the Elemental won't count towards the requirement.</str>
 line	
 line	<col=000080>(Optional) To obtain <col=800000>leather</col>, search a <col=800000>crate</col> north of the staircase in the middle room.</col>
-step	12	-	Quick guide step 12
+step	12	1	Quick guide step 12
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -166,7 +166,7 @@ line
 line	<str>(Optional) To obtain leather, search a crate north of the staircase in the middle room.</str>
 line	
 line	<col=000080>(Optional) To obtain a <col=800000>needle</col>, search the <col=800000>two stacked crates</col> on the left as you enter the west room.</col>
-step	13	-	Quick guide step 13
+step	13	1	Quick guide step 13
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -192,7 +192,7 @@ line
 line	<str>(Optional) To obtain a needle, search the two stacked crates on the left as you enter the west room.</str>
 line	
 line	<col=000080>Go to the eastern room.</col>
-step	14	-	Quick guide step 14
+step	14	1	Quick guide step 14
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -220,7 +220,7 @@ line
 line	<str>Go to the eastern room.</str>
 line	
 line	<col=000080>With a <col=800000>needle</col>, <col=800000>thread</col>, and <col=800000>leather</col>, fix the bellows.</col>
-step	15	-	Quick guide step 15
+step	15	1	Quick guide step 15
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -250,7 +250,7 @@ line
 line	<str>With a needle, thread, and leather, fix the bellows.</str>
 line	
 line	<col=000080>Pull the lever by the bellows.</col>
-step	16	-	Quick guide step 16
+step	16	1	Quick guide step 16
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -282,7 +282,7 @@ line
 line	<str>Pull the lever by the bellows.</str>
 line	
 line	<col=000080>Go to the middle room and search the <col=800000>boxes</col> in the north-east to get <col=800000>a stone bowl</col>.</col>
-step	17	-	Quick guide step 17
+step	17	1	Quick guide step 17
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -316,7 +316,7 @@ line
 line	<str>Go to the middle room and search the boxes in the north-east to get a stone bowl.</str>
 line	
 line	<col=000080>Go to the south room.</col>
-step	18	-	Quick guide step 18
+step	18	1	Quick guide step 18
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -352,7 +352,7 @@ line
 line	<str>Go to the south room.</str>
 line	
 line	<col=000080>Use a stone bowl on the lava trough to the south.</col>
-step	19	-	Quick guide step 19
+step	19	1	Quick guide step 19
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -390,7 +390,7 @@ line
 line	<str>Use a stone bowl on the lava trough to the south.</str>
 line	
 line	<col=000080>Use the bowl of lava on the <col=800000>Furnace</col> in the room.</col>
-step	20	-	Quick guide step 20
+step	20	1	Quick guide step 20
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -430,7 +430,7 @@ line
 line	<str>Use the bowl of lava on the Furnace in the room.</str>
 line	
 line	<col=000080>Go to the western room and mine an <col=800000>elemental rock</col>.</col>
-step	21	-	Quick guide step 21
+step	21	1	Quick guide step 21
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -472,7 +472,7 @@ line
 line	<str>Go to the western room and mine an elemental rock.</str>
 line	
 line	<col=000080>Kill the <col=800000>Earth elemental</col> and pick up the <col=800000>elemental ore</col> it drops (get 2 more ores if you are planning to do <col=800000>Elemental Workshop II</col>).</col>
-step	22	-	Quick guide step 22
+step	22	1	Quick guide step 22
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>
@@ -516,7 +516,7 @@ line
 line	<str>Kill the Earth elemental and pick up the elemental ore it drops (get 2 more ores if you are planning to do Elemental Workshop II).</str>
 line	
 line	<col=000080>Use the elemental ore and four <col=800000>coal</col> on the furnace in the southern room. You will get an <col=800000>Elemental metal</col>.</col>
-step	23	-	Quick guide step 23
+step	23	1	Quick guide step 23
 line	<str>In Seers' Village, go to the house immediately south of the anvil.</str>
 line	
 line	<str>Search the bookcase on the eastern wall to find a battered book.</str>

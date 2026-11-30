@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -33,6 +34,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.varbit.VarBitType
@@ -74,6 +76,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(CorsairCurse::class.java, "corsair_curse") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(CORSAIR_CURSE) { journalStep(it) }
         for (tock in CorsairNpcs.tocks) {
             onNpcOpLabel(npcTypes, tock, "Talk-to") { talkTock(it) }
         }
@@ -93,6 +96,45 @@ constructor(
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
         QuestDigSpots.register { digDoll() }
         onEvent<NpcKilledEvent> { ithoiKilled(this) }
+    }
+
+    /**
+     * Quick guide steps that share a state, walked as the guide's chain on the crew varbits: at
+     * [THEORIES] Arsen, Colin, Gnocci (steps 5-7), Tock's relic (8), Tess (9), the doll (10), the
+     * telescope (11) and the three debunks (12-14); at [TRAITOR] Gnocchi's dinner (16) and Arsen's
+     * Francois talk (17; Colin's sets nothing). The repeat Ithoi talks set nothing (steps 19 and
+     * 21). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val thief = player.vars[CorsairVarBits.thief]
+        val boy = player.vars[CorsairVarBits.cabinboy]
+        val cook = player.vars[CorsairVarBits.cook]
+        return when (player.questState(CORSAIR_CURSE)) {
+            THEORIES -> {
+                val relic = CorsairObjs.relic in player.inv || thief >= INVESTIGATED
+                val done =
+                    listOf(
+                        thief >= STORY,
+                        boy >= STORY,
+                        cook >= STORY,
+                        relic,
+                        thief >= INVESTIGATED,
+                        cook >= INVESTIGATED,
+                        boy >= INVESTIGATED,
+                        cook >= DEBUNKED,
+                        thief >= DEBUNKED,
+                        boy >= DEBUNKED,
+                    )
+                4 + done.takeWhile { it }.size
+            }
+            TRAITOR -> {
+                val done = listOf(player.vars[CorsairVarBits.navigator] == 1, thief >= FRANCOIS)
+                15 + done.takeWhile { it }.size
+            }
+            CONFESSED -> 19
+            DRIFTWOOD_LIT -> 21
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
