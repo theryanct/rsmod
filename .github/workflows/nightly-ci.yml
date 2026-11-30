@@ -52,8 +52,8 @@ jobs:
       - name: Keep ephemeral ports clear of the game port
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
-      - name: Set up RS Mod
-        run: bash tools/ci/gradle_retry.sh install --console=plain
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
 
       - name: Run integration shard ${{ matrix.shard }}
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}

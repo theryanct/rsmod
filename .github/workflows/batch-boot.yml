@@ -43,8 +43,8 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
-      - name: Install (cache download + packCache)
-        run: bash tools/ci/gradle_retry.sh install --console=plain
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
 
       - name: Build server install
         run: ./gradlew :server:app:installDist --console=plain

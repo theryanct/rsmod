@@ -43,8 +43,8 @@ jobs:
       - name: Keep ephemeral ports clear of the game port
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
-      - name: Set up RS Mod
-        run: bash tools/ci/gradle_retry.sh install --console=plain
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
 
       - name: Strict quest report (report only, never fails)
         continue-on-error: true
