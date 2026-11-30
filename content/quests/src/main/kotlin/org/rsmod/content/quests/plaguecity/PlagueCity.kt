@@ -111,6 +111,8 @@ constructor(
 
         // West Ardougne
         onNpcOpLabel(npcTypes, PcNpcs.jethick, "Talk-to") { talkJethick(it) }
+        // Using Elena's picture on Jethick is the same as showing it in Talk-to (Ryan: NOTHING).
+        onOpNpcU(PcNpcs.jethick, PcObjs.picture) { talkJethick(it.npc) }
         onNpcOpLabel(npcTypes, PcNpcs.ted, "Talk-to") { talkTed(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(PcNpcs.ted, PcObjs.book) { talkTed(it.npc) }
@@ -443,7 +445,12 @@ constructor(
                 setState(MILLI)
             }
             state >= MILLI -> runQuestSection(npc, dialogue, MILLI_AFTER_DOOR)
-            else -> startDialogue(npc) { chatNpc(sad, "...") }
+            else -> {
+                startDialogue(npc) { chatNpc(sad, "...") }
+                // Authored (not Wiki): she only talks once her parents have the book back (Ryan
+                // was told to talk to her at 11 and got nothing).
+                if (state == BOOK) mes("Perhaps you should give Jethick's book to Ted Rehnison first.")
+            }
         }
     }
 
