@@ -378,6 +378,13 @@ constructor(
                 // Saved with the incantation (QH 65 finishTalkingToArchmage1): a closed chat
                 // finishes on the next talk.
                 val hooks = SimpleQuestHooks(
+                    // Handed over already (65): the rest of the talk finishes, it doesn't ask for it again.
+                    conditions =
+                        mapOf(
+                            "If the player doesn't have the incantation:" to {
+                                state == TOWER && !carries(TeObjs.incantation)
+                            }
+                        ),
                     boxes =
                         mapOf(
                             "You give the incantation to Sedridor." to {
