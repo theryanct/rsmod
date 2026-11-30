@@ -35,6 +35,12 @@ class ArdougneDiaryEasyTest {
             assertTrue(d.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Easy))
             // Medium has no tasks yet: never complete (the Thieving boost stays dormant).
             assertTrue(!d.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Medium))
+            // world review: a hook re-completing a done task (two hooks in one tick) sends no
+            // second "Well done" / "Congratulations".
+            client.clearOutgoing()
+            d.complete(player, DiaryTask.ArdyProbita)
+            d.complete(player, DiaryTask.ArdyLever)
+            assertNoMessageSent()
         }
     }
 
@@ -69,7 +75,8 @@ class ArdougneDiaryEasyTest {
                 expectCarrying("ardy_cape_easy")
                 expectCarrying("diary_easy_lamp")
                 expectVarbit("ardougne_easy_reward", 1)
-                // The login recount (the runner relogs) rebuilds the tab's count and flag.
+                // A relog: the task varp is saved and the login recount rebuilds the tab's count.
+                relog()
                 expectVarbit("ardougne_easy_count", 10)
                 expectVarbit("ardougne_diary_easy_complete", 1)
             }
