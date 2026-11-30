@@ -104,7 +104,7 @@ constructor(
     }
 
     private fun equipped(player: Player, wearpos: Wearpos, type: UnpackedObjType) {
-        if (wearpos != Wearpos.Back || !type.internalName.startsWith(TEAM_CAPE_PREFIX)) return
+        if (wearpos != Wearpos.Back || type.internalName?.startsWith(TEAM_CAPE_PREFIX) != true) return
         // WearposChange also fires on unequip: credit only a cape that is now worn.
         if (player.worn[Wearpos.Back.slot]?.id != type.id) return
         if (inWilderness(player.coords)) diaries.complete(player, DiaryTask.WildernessTeamCape)
