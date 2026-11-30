@@ -19,6 +19,7 @@ class FishingSpotStaticTest {
     fun GameTestState.`never deplete on keeps the spot on its spawn tile`() {
         val type = spotType()
         runGameTest(FishingSpotRelocation::class) {
+        player.placeAt(SHORE)
         player.setFeature(Feature.ResourcesNeverDeplete, true)
         val spot = spawnNpc(BARBARIAN, type)
         repeat(TICKS) { advance() }
@@ -31,6 +32,7 @@ class FishingSpotStaticTest {
         val type = spotType()
         val shore = ShoreWater(collision)
         runGameTest(FishingSpotRelocation::class) {
+        player.placeAt(SHORE)
         player.setFeature(Feature.ResourcesNeverDeplete, false)
         val spot = spawnNpc(BARBARIAN, type)
         advanceUntil({ spot.coords != BARBARIAN }, timeoutTicks = TICKS)
@@ -45,6 +47,12 @@ class FishingSpotStaticTest {
     private companion object {
         /** Barbarian Village lure/bait spot (npcs_infobox.toml). */
         val BARBARIAN = CoordGrid(3104, 3424, 0)
+
+        /**
+         * Where Ryan stood fishing it. Npcs sleep in map squares with no player nearby
+         * (NpcMainProcess), so the player must be here for the ai timer to run.
+         */
+        val SHORE = CoordGrid(3105, 3430, 0)
 
         /** Past the longest OSRS spot timer (530). */
         const val TICKS = 560

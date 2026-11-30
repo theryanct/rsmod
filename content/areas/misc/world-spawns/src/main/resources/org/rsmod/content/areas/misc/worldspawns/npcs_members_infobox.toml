@@ -4450,7 +4450,7 @@ coords = '0_37_53_14_22'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_37_53_freshfish'
-coords = '0_37_53_15_26'
+coords = '0_37_53_14_23'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -4460,7 +4460,7 @@ coords = '0_37_53_17_18'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_37_53_freshfish'
-coords = '0_37_53_17_31'
+coords = '0_37_53_19_34'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -5290,7 +5290,7 @@ coords = '0_39_53_37_18'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_39_53_freshfish'
-coords = '0_39_53_38_11'
+coords = '0_39_53_38_10'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -9906,7 +9906,7 @@ coords = '0_51_95_6_46'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_52_149_freshfish'
-coords = '0_52_149_22_31'
+coords = '0_52_149_21_31'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -10366,7 +10366,7 @@ coords = '0_54_49_23_53'
 # Fishing spot (big net, harpoon)
 [[spawn]]
 npc = '0_54_49_memberfish'
-coords = '0_54_49_26_50'
+coords = '0_54_49_27_49'
 
 # Fishing spot (big net, harpoon)
 [[spawn]]
@@ -10381,7 +10381,7 @@ coords = '0_54_49_33_48'
 # Fishing spot (big net, harpoon)
 [[spawn]]
 npc = '0_54_49_memberfish'
-coords = '0_54_49_36_45'
+coords = '0_54_49_34_47'
 
 # Fishing spot (big net, harpoon)
 [[spawn]]
@@ -10631,7 +10631,7 @@ coords = '0_55_49_11_33'
 # Fishing spot (big net, harpoon)
 [[spawn]]
 npc = '0_55_49_memberfish'
-coords = '0_55_49_14_39'
+coords = '0_55_49_12_37'
 
 # Fishing spot (big net, harpoon)
 [[spawn]]

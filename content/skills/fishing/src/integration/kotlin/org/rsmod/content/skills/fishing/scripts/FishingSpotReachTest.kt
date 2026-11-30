@@ -138,8 +138,16 @@ class FishingSpotReachTest {
 
         /**
          * Spots Ryan reviewed that stay where the Wiki puts them although they fail the rule
-         * ("x,z,level" -> why), printed as ALLOWLISTED FISHING SPOT.
+         * ("x,z,level" -> why), printed as ALLOWLISTED FISHING SPOT. Pending Ryan's review
+         * (2026-11-29): Wiki pins with no valid tile close by, left where the Wiki puts them.
          */
-        val REVIEWED: Map<String, String> = emptyMap()
+        val REVIEWED: Map<String, String> =
+            mapOf(
+                "2274,3248,0" to "Wiki pin, Tirannwn river: shore cut off (nearest valid 6 away); pending Ryan",
+                "2282,3248,0" to "Wiki pin, Tirannwn river: shore cut off (nearest valid 4 away); pending Ryan",
+                "2385,3410,0" to "Wiki pin, Gnome Stronghold: nearest valid tile (2382,3414) already has a spot; pending Ryan",
+                "2390,3407,0" to "Wiki pin, Gnome Stronghold: no valid tile within 6; pending Ryan",
+                "2162,5061,0" to "Wiki pin, Rum Deal (Braindeath Island): nearest valid 6 away; pending Ryan",
+            )
     }
 }

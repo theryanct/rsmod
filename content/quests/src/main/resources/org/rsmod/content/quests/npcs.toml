@@ -1511,7 +1511,7 @@ coords = '0_33_79_46_58'
 # Rum Deal: the island fishing spots (sluglings), OSRS Wiki pins.
 [[spawn]]
 npc = 'deal_squid'
-coords = '0_33_79_1_18'
+coords = '0_33_79_3_16'
 
 [[spawn]]
 npc = 'deal_squid'
