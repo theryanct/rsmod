@@ -231,6 +231,26 @@ sealed class PlaythroughStep {
      * [obj]: for searches and repairs that succeed at random (Gertrude's kitten crates, Dwarf
      * Cannon's railings).
      */
+    /**
+     * A looping loc op (Sleeping Giants' Heat-preform / grindstone): click it, let it run up to [ticks]
+     * ticks or until [until] holds, then cancel it as a walk click would (clearPendingAction, once the
+     * player isn't delayed). Fails when [until] is given and never holds.
+     * The action must be cancellable: a weak queue or a pending action. A hard `delay()` loop keeps the
+     * player delayed, so neither this step nor a real walk click can stop it (Sleeping Giants, 2026-11-30).
+     */
+    class LocOpFor(
+        val loc: String,
+        val op: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val ticks: Int,
+        val until: ((org.rsmod.game.entity.Player) -> Boolean)?,
+        val untilDesc: String,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $loc for up to $ticks ticks" + if (until != null) " until $untilDesc" else ""
+    }
+
     class LocOpUntil(
         val loc: String,
         val op: String,
@@ -280,9 +300,11 @@ sealed class PlaythroughStep {
          * HeldOpScript, which closes interfaces and checks busy state) instead of calling opHeldN.
          */
         val click: Boolean = false,
+        /** Closes the dialogue part-way, as for [NpcOp] (the interruption case). */
+        val closeAt: CloseAt? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "$op $obj (inventory${if (click) " click" else ""})"
+            get() = "$op $obj (inventory${if (click) " click" else ""})${closeAt.suffix()}"
     }
 
     /**
@@ -722,6 +744,19 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.LocOpUntil(loc, op, near, radius, obj, count, attempts)
     }
 
+    /** See [PlaythroughStep.LocOpFor]: hold a looping loc op, then cancel it like a walk click. */
+    fun locOpFor(
+        loc: String,
+        op: String,
+        near: CoordGrid,
+        ticks: Int,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        untilDesc: String = "",
+        until: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
+    ) {
+        steps += PlaythroughStep.LocOpFor(loc, op, near, radius, ticks, until, untilDesc)
+    }
+
     fun useOnHeld(
         obj: String,
         target: String,
@@ -738,8 +773,9 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         settle: Boolean = true,
         click: Boolean = false,
+        closeAt: CloseAt? = null,
     ) {
-        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click)
+        steps += PlaythroughStep.HeldOp(obj, op, options, expectDialogue, settle, click, closeAt)
     }
 
     /**

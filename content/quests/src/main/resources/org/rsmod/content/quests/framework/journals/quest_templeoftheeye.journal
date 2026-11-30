@@ -190,7 +190,7 @@ line
 line	<str>Speak to Traiborn, and answer 11 when prompted.</str>
 line	
 line	<col=000080>Speak to Archmage Sedridor or Wizard Persten in the basement.</col>
-step	14	90	Quick guide step 14
+step	14	100	Quick guide step 14
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>

@@ -5,3 +5,4 @@
 # Format: quest name<TAB>owner<TAB>status.
 Garden of Tranquillity	skilling	PENDING: GotqStatues.trolleys (WeakHashMap<Player, Transit>) loses the statue in transit on a relog (garden_king_statue_varbit stays 0)
 Mudfoot's Big Adventure	ui	PENDING (follower npc mid-relog: after the relog Mudfoot already follows, so the ruined-building Talk-to can't be redone; Followers block persists him)
+Demon Slayer	world	BY DESIGN: logout despawns (weakened) Delrith; the fight starts on reaching the circle (Wiki, Demon Slayer/Quick guide: "go to the Dark wizards by Varrock's south entrance. A cutscene will occur."), so a relog restarts it there. A one-step redo cannot replay "re-enter, kill again" (backlog: runner redo-from-step hook)
