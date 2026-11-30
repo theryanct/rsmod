@@ -48,14 +48,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Holy Grail (OSRS Wiki). Cache quest varp `grail`, end state 10 (needs Merlin's Crystal):
- * - 1 King Arthur sends you after the Grail; 2 Merlin (workshop) points to Entrana and Galahad;
- *   3 the High Priest of Entrana tells of the Fisher King; 4 Galahad (west of McGrubor's Wood)
+ * - 2 King Arthur sends you after the Grail; 3 Merlin (workshop) points to Entrana and Galahad;
+ *   4 the High Priest of Entrana tells of the Fisher King; Galahad (west of McGrubor's Wood)
  *   gives his holy table napkin; the magic whistles lie on the table in Draynor Manor's top floor.
  * - A magic whistle blown between the Brimhaven pillars takes you to the withered Fisher Realm
  *   (back again from inside). The Black Knight Titan (spawned for you) can only be beaten with
- *   Excalibur (5); the Grail bell, rung by the castle's broken bricks, lets you in; 6 the Fisher
+ *   Excalibur (7); the Grail bell, rung by the castle's broken bricks, lets you in; 8 the Fisher
  *   King asks for his son.
- * - 7 King Arthur's magic gold feather points to the sacks in Goblin Village; 8 Sir Percival takes
+ * - King Arthur's magic gold feather points to the sacks in Goblin Village; 9 Sir Percival takes
  *   a whistle home, and the realm is restored (whistles now go to its restored twin, 128 tiles
  *   west); the Holy grail (a ground item in the eastern tower) goes back to King Arthur: 10
  *   complete, 11,000 Prayer and 15,300 Defence xp, 2 QP.
@@ -119,7 +119,7 @@ constructor(
                     runQuestSection(it, dialogue, title)
                 }
             }
-            register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= NAPKIN }) {
+            register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= PRIEST }) {
                 runQuestSection(it, dialogue, "Talking to the Fisherman")
             }
             register(npcTypes, HgNpcs.fisher_king, HOLY_GRAIL, wants = { state in TITAN until COMPLETE }) {
@@ -152,17 +152,21 @@ constructor(
         return when (player.questState(HOLY_GRAIL)) {
             STARTED -> 2
             MERLIN -> 3
-            PRIEST -> 5
-            NAPKIN ->
+            PRIEST ->
                 when {
+                    HgObjs.whistle !in player.inv && HgObjs.napkin !in player.inv -> 5
                     HgObjs.whistle !in player.inv -> 7
                     inRealm -> 12
                     c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
                     else -> 8
                 }
             TITAN -> 13
-            KING -> 16
-            FEATHER -> if (c.chebyshevDistance(SACKS) <= FEATHER_CLOSE) 18 else 17
+            KING ->
+                when {
+                    HgObjs.feather !in player.inv -> 16
+                    c.chebyshevDistance(SACKS) <= FEATHER_CLOSE -> 18
+                    else -> 17
+                }
             PERCIVAL ->
                 when {
                     HgObjs.grail in player.inv -> 22
@@ -199,7 +203,7 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Starting off", hooks)
             }
-            state == KING || (state == FEATHER && !carries(HgObjs.feather)) -> {
+            state == KING && !carries(HgObjs.feather) -> {
                 val hooks =
                     SimpleQuestHooks(
                         conditions =
@@ -213,7 +217,6 @@ constructor(
                             mapOf(
                                 "King Arthur gives you a feather." to {
                                     invAddOrDrop(objRepo, HgObjs.feather)
-                                    if (state == KING) setState(FEATHER)
                                     false
                                 }
                             ),
@@ -239,7 +242,6 @@ constructor(
                     mapOf(
                         "Galahad reluctantly passes you a small cloth." to {
                             if (!carries(HgObjs.napkin)) invAddOrDrop(objRepo, HgObjs.napkin)
-                            if (state == PRIEST) setState(NAPKIN)
                             false
                         }
                     ),
@@ -257,7 +259,7 @@ constructor(
     private suspend fun ProtectedAccess.blowWhistle() {
         when {
             inRealm() -> telejump(BRIMHAVEN)
-            player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= NAPKIN -> {
+            player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= PRIEST -> {
                 if (state >= PERCIVAL) {
                     telejumpNear(RESTORED_ARRIVAL)
                 } else {
@@ -321,7 +323,7 @@ constructor(
         titans.remove(player.uid.packed)
         val progress = player.vars[HgVarps.progress]
         VarPlayerIntMapSetter.set(player, HgVarps.progress, progress or (1 shl TITAN_BEATEN))
-        if (player.questState(HOLY_GRAIL) == NAPKIN) player.setQuestState(HOLY_GRAIL, TITAN)
+        if (player.questState(HOLY_GRAIL) == PRIEST) player.setQuestState(HOLY_GRAIL, TITAN)
     }
 
     private suspend fun ProtectedAccess.ringBell() {
@@ -376,7 +378,7 @@ constructor(
         )
 
     private suspend fun ProtectedAccess.openSacks() {
-        if (state != FEATHER || !carries(HgObjs.feather)) {
+        if (state != KING || !carries(HgObjs.feather)) {
             // Authored line (not Wiki): the sacks before Arthur's feather.
             mes("You open the sacks but find only old rags.")
             return
@@ -390,14 +392,14 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val MERLIN = 2
-        const val PRIEST = 3
-        const val NAPKIN = 4
-        const val TITAN = 5
-        const val KING = 6
-        const val FEATHER = 7
-        const val PERCIVAL = 8
+        /* Real OSRS values (RuneLite Quest Helper). Galahad's napkin (4) and Arthur's feather (8)
+         * are items within a stage, not stages; 1, 5 and 6 are never written. */
+        const val STARTED = 2
+        const val MERLIN = 3
+        const val PRIEST = 4
+        const val TITAN = 7
+        const val KING = 8
+        const val PERCIVAL = 9
         const val COMPLETE = 10
 
         private const val TITAN_BEATEN = 0

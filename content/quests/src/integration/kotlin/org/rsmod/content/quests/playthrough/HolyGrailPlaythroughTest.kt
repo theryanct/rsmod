@@ -62,7 +62,7 @@ class HolyGrailPlaythroughTest {
                     at = coords("0_40_54_53_21"), // 2613,3477
                     options = listOf("Do you get lonely here on your own?"),
                 )
-                expectState(HolyGrail.NAPKIN)
+                expectState(HolyGrail.PRIEST)
                 expectCarrying("holy_table_napkin")
                 // 5: two magic whistles (Draynor Manor); through the pillars to the Fisher Realm,
                 // where the Black Knight Titan only falls to Excalibur.
@@ -80,7 +80,7 @@ class HolyGrailPlaythroughTest {
                 expectState(HolyGrail.KING)
                 // 7: King Arthur's magic golden feather.
                 talk("king_arthur", at = arthur)
-                expectState(HolyGrail.FEATHER)
+                expectState(HolyGrail.KING)
                 expectCarrying("magic_golden_feather")
                 // 8: Sir Percival in the sacks in Goblin Village; he takes a whistle.
                 locOp(
