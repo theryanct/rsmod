@@ -1,0 +1,25 @@
+# The Servants' Guild, East Ardougne (OSRS Wiki map: all six around 2667, 3332, r=6).
+
+[[spawn]]
+npc = 'poh_chief_servant'
+coords = '0_41_52_43_4'
+
+[[spawn]]
+npc = 'poh_servant_dogsbody'
+coords = '0_41_52_41_4'
+
+[[spawn]]
+npc = 'poh_servant_waiter_woman'
+coords = '0_41_52_45_4'
+
+[[spawn]]
+npc = 'poh_servant_cook_woman'
+coords = '0_41_52_43_2'
+
+[[spawn]]
+npc = 'poh_servant_maitre_d_man'
+coords = '0_41_52_43_6'
+
+[[spawn]]
+npc = 'poh_servant_demon'
+coords = '0_41_52_42_5'

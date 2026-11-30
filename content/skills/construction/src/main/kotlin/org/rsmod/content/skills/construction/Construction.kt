@@ -140,6 +140,11 @@ constructor(
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
         onOpHeldLabel(objTypes, tab, "Inside") { breakTab(outside = false) }
         onOpHeldLabel(objTypes, tab, "Outside") { breakTab(outside = true) }
+        // For the servants (PohServants): beds in bedrooms, whether the player is home.
+        PohHouseApi.bedroomsWithBeds = { player ->
+            layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
+        }
+        PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
         onPlayerLogout { moveOutOfHouse(player) }
         onPlayerLogin { moveOutOfHouse(player) }
     }
@@ -290,6 +295,7 @@ constructor(
             portal?.coords?.translate(-1, -1)
                 ?: house.region.zoneSw(house.rooms.first()).translate(2, 2)
         telejump(arrive)
+        for (hook in PohHouseApi.onEnter) hook(player, arrive)
     }
 
     /** Builds the player's house region; null (with a message) when no region is free. */
@@ -384,11 +390,13 @@ constructor(
 
     private fun ProtectedAccess.leaveHouse() {
         houses.remove(player.uid.packed)
+        for (hook in PohHouseApi.onLeave) hook(player)
         telejump(PohTemplates.rimmington)
     }
 
     private fun moveOutOfHouse(player: Player) {
         houses.remove(player.uid.packed)
+        for (hook in PohHouseApi.onLeave) hook(player)
         if (RegionRegistry.inWorkingArea(player.coords)) {
             player.coords = PohTemplates.rimmington
         }
@@ -399,7 +407,9 @@ constructor(
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
         val house = buildHouse(player, old.buildMode) ?: return
-        telejump(house.region.southWest.translate(dx, dz))
+        val back = house.region.southWest.translate(dx, dz)
+        telejump(back)
+        for (hook in PohHouseApi.onEnter) hook(player, back)
     }
 
     /** The room whose zone holds [coords] in [house]. */
@@ -784,3 +794,6 @@ private fun farmingNeeded(furniture: Option): Int =
     if (furniture.name.startsWith("Spirit tree", ignoreCase = true)) SPIRIT_TREE_FARMING else 0
 
 private const val SPIRIT_TREE_FARMING = 83
+
+/** The bedroom's bed space (poh_room hotspot 0). */
+private const val BED_GROUP = 0
