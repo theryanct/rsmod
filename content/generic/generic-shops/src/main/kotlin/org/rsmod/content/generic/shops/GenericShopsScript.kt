@@ -19,6 +19,8 @@ import org.rsmod.content.generic.shops.GenericShopData.VendorItem
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -56,6 +58,8 @@ constructor(
         }
         // Harry (Catherby): Talk-to is his transcript (the shop, the tiny net for a pet fish).
         with(QuestTalk) { default(npcTypes, HarryNpcs.harry) { harry(it) } }
+        // Yrsa (Rellekka): her transcript after the Fremennik Trials (clothes, the shoe makeover).
+        with(QuestTalk) { default(npcTypes, HarryNpcs.yrsa) { yrsa(it) } }
         for (vendor in GenericShopData.vendors) {
             val npc = GenericShopNpcs.byName.getValue(vendor.npc)
             // A Talk-to vendor goes through QuestTalk, so quests (e.g. the Barcrawl) can claim the
@@ -98,6 +102,7 @@ constructor(
 
     private companion object {
         const val TINY_NET_PRICE = 10
+        val YRSA_LINES = listOf("Hey! They look great!", "Nice choice!", "Good call!", "I think they suit you!")
 
         /** Diary "view this shop" tasks, by the shop's stock inv. */
         val DIARY_SHOPS =
@@ -186,6 +191,45 @@ constructor(
         if (shop) GenericShopData.shops.firstOrNull { it.inv == "fishingshop" }?.let { openShop(it) }
     }
 
+    /**
+     * Transcript:Yrsa. Before the Fremennik Trials she won't serve an outerlander. "I'd like to change
+     * my shoes" is the shoe makeover (Fremennik Easy: "Change your boots at Yrsa's Shoe Store.").
+     * Simplified (Authored, not Wiki): the makeover catalogue isn't built; the change counts as
+     * made and one of her four lines follows.
+     */
+    private suspend fun ProtectedAccess.yrsa(npc: Npc) {
+        if (!player.isQuestComplete(FremennikTrials.FREMENNIK_TRIALS)) {
+            startDialogue(npc) {
+                chatPlayer(happy, "Hello!")
+                chatNpc(neutral, "I'm sorry outerlander, I cannot sell you any clothes. Our customs forbid it.")
+            }
+            return
+        }
+        var shop = false
+        startDialogue(npc) {
+            chatNpc(happy, "Hi. You wanted to buy some clothes? Or did you want to makeover your shoes?")
+            when (choice3("I'd like to buy some clothes", 0, "I'd like to change my shoes", 1, "Neither thanks", 2)) {
+                0 -> shop = true
+                1 -> {
+                    chatNpc(
+                        happy,
+                        "It's free to change your shoes here. You can choose a colour as well as a style, since I'm also stocking boots imported from the elven lands.",
+                    )
+                    chatNpc(happy, "Just select the model you would like from this catalogue.")
+                    diaries.complete(player, DiaryTask.FremennikBoots)
+                    val line = YRSA_LINES[access.random.of(0, YRSA_LINES.size - 1)]
+                    chatNpc(happy, line)
+                    chatPlayer(happy, "Thanks!")
+                }
+                else -> {
+                    chatPlayer(neutral, "Neither thanks.")
+                    chatNpc(neutral, "As you wish.")
+                }
+            }
+        }
+        if (shop) GenericShopData.shops.firstOrNull { it.title == "Yrsa's Accoutrements" }?.let { openShop(it) }
+    }
+
     private suspend fun ProtectedAccess.vendorDialogue(npc: Npc, vendor: VendorDef) {
         val items = vendor.items
         val labels = items.map { "${it.label} - ${it.price} coin" + if (it.price == 1) "" else "s" }
@@ -239,4 +283,5 @@ internal object HarryRefs : org.rsmod.api.type.refs.obj.ObjReferences() {
 
 internal object HarryNpcs : org.rsmod.api.type.refs.npc.NpcReferences() {
     val harry = find("harry")
+    val yrsa = find("viking_clothing_shopkeeper")
 }
