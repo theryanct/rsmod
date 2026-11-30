@@ -8,6 +8,7 @@ import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
@@ -60,6 +61,12 @@ constructor(
             onIfOverlayButton(list) {
                 if (op == IfButtonOp.Op1 || op == IfButtonOp.Op2) {
                     val id = comsub
+                    // Another quest clicked while our journal / overview is open switches to it
+                    // (an open modal blocks protected access otherwise).
+                    val open = player.ui.modals.values
+                    if (JournalInterfaces.questjournal.id in open || JournalInterfaces.overview.id in open) {
+                        player.ifClose(eventBus)
+                    }
                     protectedAccess.launch(player) { openFromList(id) }
                 }
             }
