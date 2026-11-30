@@ -24,6 +24,27 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class BiohazardPlaythroughTest {
     /**
+     * Real OSRS values (2026-11-29): an old save is translated once at login (old 11 vials -> 12),
+     * and a second login doesn't translate it again (12 would otherwise become 14).
+     */
+    @Test
+    fun GameTestState.`biohazard old saves are translated once at login`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class) {
+                setVarp("biohazard", 11)
+                setVarp("quest_state_migrations", 0)
+                relogHere(restart = false)
+                expectState(Biohazard.VIALS)
+                relogHere(restart = false)
+                expectState(Biohazard.VIALS)
+                setVarp("biohazard", 9)
+                setVarp("quest_state_migrations", 0)
+                relogHere(restart = false)
+                expectState(Biohazard.SAMPLES)
+            }
+        )
+
+    /**
      * silent_progress_npcs.py: before the samples stage the Chemist, his errand boys and Guidor's
      * wife said nothing at all (Talk-to did nothing). Each now has its Wiki line; no state moves.
      */
