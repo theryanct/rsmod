@@ -69,3 +69,4 @@ icthlarinslittlehelper	TRACE-MEANING	1->2:NpcOp:ics_little_multi_wanderer	same a
 losttribe	TRACE-MEANING	3->4:UseOnLoc:bronze_pickaxe>lost_tribe_cellar_hole_blocking	same as the static 3->4 allow row: pickaxe on the cellar rubble: our lost_tribe_cellar_hole_blocking vs QH lost_tribe_cellar_wall (same rubble, different id)
 misthalinmystery	TRACE-MEANING	111->120:NpcOp:mistmyst_mirror	same as the static 111->120 allow row: QH 110/111 'reflect the knives' is the mirror puzzle (DetailedQuestStep, no ids); pushing mistmyst_mirror_movable is that step (ours skips the 115 reveal value, see trace)
 seaslug	TRACE-MEANING	8->9:LocOp:seaslug_wall_closed	same as the static 8->9 allow row: kicking the badly repaired wall: our seaslug_wall_closed vs QH slug_breakable_panel; 8 -> 9 matches OSRS
+fightarena	COORD-MISMATCH	CELL	CELL 2600,3144 is inside the cell behind arena_prisondoor 2600,3142 (map); QH getCellKeys is the key guard arena_guard2 at 2615,3143, another entity
