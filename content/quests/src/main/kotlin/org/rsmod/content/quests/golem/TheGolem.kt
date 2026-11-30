@@ -229,8 +229,9 @@ constructor(
         (state == REPAIRED && side() >= SIDE_NOTES) || state in STATUETTE..PLACED
 
     private suspend fun ProtectedAccess.talkCurator(npc: Npc) {
-        runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
+        // QH questSideState 4: the Curator asked (set as the talk starts; the dialogue may stay open).
         if (state == REPAIRED && side() == SIDE_NOTES) setVarbit(GolemVarbits.side, SIDE_CURATOR)
+        runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
     }
 
     /** Pickpocketing the curator during the quest gives the display cabinet key. */
