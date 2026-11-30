@@ -38,7 +38,7 @@ line
 line	<str>Grab a pigeon cage from the backyard (note: if you are planning on doing One Small Favour, grab an extra 5 pigeon cages).</str>
 line	
 line	<col=000080>Go south-west of <col=800000>Ardougne Castle</col> and speak to <col=800000>Omart</col>.</col>
-step	6	3	Quick guide step 6
+step	6	2	Quick guide step 6
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go south-west of Ardougne Castle and speak to Omart.</str>
 line	
 line	<col=000080>Go north to the small watchtower along the wall, in front of the gates to <col=800000>West Ardougne</col>.</col>
-step	7	3	Quick guide step 7
+step	7	2	Quick guide step 7
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go north to the small watchtower along the wall, in front of the gates to West Ardougne.</str>
 line	
 line	<col=000080>Stand in the corner where the two spiked fences meet.</col>
-step	8	3	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>To begin speak to Elena in East Ardougne (directly west of shortcut log).</str>
 line	
 line	<str>Speak to Jerico in the house just south of the northern Ardougne bank (The house with pigeon cages in the backyard).</str>

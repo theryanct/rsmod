@@ -73,11 +73,36 @@ class BiohazardPlaythroughTest {
     fun GameTestState.`biohazard npcs talk before the samples stage`() =
         runPlaythrough(
             playthrough(BIOHAZARD, Biohazard::class) {
-                forceState(Biohazard.OMART)
+                forceState(Biohazard.FEED_THROWN)
                 talk("chemist", at = coords("0_45_50_52_10"), options = listOf("No.")) // 2932,3210
                 talk("gambler1", at = coords("0_45_50_48_20")) // 2928,3220
                 talk("guidors_wife", at = coords("0_51_52_17_54")) // 3281,3382
-                expectState(Biohazard.OMART)
+                expectState(Biohazard.FEED_THROWN)
+            }
+        )
+
+    /**
+     * Ryan (live, 2026-11-30): b117's 3 meant "Omart met"; the real 3 is the bird feed thrown. A
+     * save at our 3 goes back to the real 2 at login (bit 1), keeping its bird feed.
+     */
+    @Test
+    fun GameTestState.`biohazard omart-met saves go back to 2 at login`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, QuestStateMigrationScript::class) {
+                // Ryan's save (2026-11-30): varp 68 = 3, 65706 = 1, at the watchtower with feed.
+                setVarp("biohazard", 3)
+                setVarp("quest_state_migrations", 1) // b117: bit 0 applied
+                give("birdfeed")
+                give("pigeons")
+                standAt(WATCHTOWER_TILE)
+                relogHere(restart = false)
+                expectState(Biohazard.JERICO)
+                expectJournal("Stand in the corner")
+                // Away from the tower the Omart bit shows: the watchtower step, not Omart again.
+                standAt(coords("0_40_51_0_2")) // Omart, 2560,3266
+                expectJournal("Go north to the small watchtower")
+                relogHere(restart = false)
+                expectState(Biohazard.JERICO)
             }
         )
 
@@ -109,18 +134,32 @@ class BiohazardPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectCarrying("birdfeed")
-                // 4: Omart, by the wall south of Ardougne.
-                talk("omart", at = omart)
-                expectState(Biohazard.OMART)
-                // 5: feed thrown at the watchtower fence, then the pigeons released. The door
-                // beside the watchtower (2565,3272) only puts the player within reach of it.
                 give("pigeons")
-                locOp("poshdoor", "Open", near = CoordGrid(2565, 3272, 0), radius = 0)
-                heldOp("birdfeed", "Throw", expectDialogue = true)
+                expectJournal("Go south-west of Ardougne Castle and speak to Omart")
+                // 4: Omart, by the wall south of Ardougne (OSRS keeps the state at 2).
+                talk("omart", at = omart)
+                expectState(Biohazard.JERICO)
+                expectJournal("Go north to the small watchtower")
+                // 5: at the watchtower (Ryan's tile; Quest Helper 2562,3301), bird feed used on
+                // the fence (2559,3301) -> 3, then the pigeons released -> 4.
+                standAt(WATCHTOWER_TILE)
+                expectJournal("Stand in the corner")
+                useOnLoc(
+                    "birdfeed",
+                    "biowatchtower",
+                    near = CoordGrid(2559, 3301, 0),
+                    radius = 0,
+                    expectDialogue = true,
+                    from = WATCHTOWER_TILE,
+                )
                 expectNotCarrying("birdfeed")
+                expectState(Biohazard.FEED_THROWN)
+                expectJournal("Click open on the pigeon cage")
+                standAt(WATCHTOWER_TILE)
                 heldOp("pigeons", "Open", expectDialogue = true)
                 expectState(Biohazard.DISTRACTED)
                 expectCarrying("pigeoncage")
+                expectJournal("Equip your gas mask")
                 // 6: gas mask on, Omart's rope ladder over the wall.
                 give("gasmask")
                 wear("gasmask")
@@ -249,4 +288,20 @@ class BiohazardPlaythroughTest {
                 expectComplete()
             }
         )
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, BIOHAZARD.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
+    }
+
+    private companion object {
+        /** Where Ryan stood when the cage wouldn't open (b117's watchtower was 30 tiles south). */
+        val WATCHTOWER_TILE = CoordGrid(2562, 3300, 0)
+    }
 }

@@ -26,21 +26,35 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The latest registration wins (a quest's `startup()` runs again on every test scope).
  */
 public object QuestStateMigrations {
-    private class Migration(val quest: QuestDef, val bit: Int, val oldToNew: Map<Int, Int>)
+    private class Migration(
+        val quest: QuestDef,
+        val bit: Int,
+        val oldToNew: Map<Int, Int>,
+        val after: ((Player, Int) -> Unit)?,
+    )
 
     // transient: the migration tables registered at startup (config, not per-player state).
     private val migrations = LinkedHashMap<Int, Migration>()
 
     /** Bits in use: 0 Biohazard. */
-    public const val BITS: String = "0 Biohazard"
+    public const val BITS: String = "0 Biohazard, 1 Biohazard (Omart)"
 
-    public fun register(quest: QuestDef, bit: Int, oldToNew: Map<Int, Int>) {
+    /**
+     * [after] runs once a save is translated, with its old value: for meaning the old value held
+     * outside the quest varp (e.g. a progress bit the new code keeps separately).
+     */
+    public fun register(
+        quest: QuestDef,
+        bit: Int,
+        oldToNew: Map<Int, Int>,
+        after: ((Player, Int) -> Unit)? = null,
+    ) {
         require(bit in 0..31) { "migration bit $bit out of range" }
         val other = migrations[bit]
         require(other == null || other.quest.listRow == quest.listRow) {
             "migration bit $bit already used by ${other?.quest}"
         }
-        migrations[bit] = Migration(quest, bit, oldToNew)
+        migrations[bit] = Migration(quest, bit, oldToNew, after)
     }
 
     /** Applies every migration [player] hasn't had yet. Returns the quests whose state changed. */
@@ -54,6 +68,7 @@ public object QuestStateMigrations {
             val new = m.oldToNew[old]
             if (new != null && new != old) {
                 player.setQuestState(m.quest, new)
+                m.after?.invoke(player, old)
                 changed += m.quest
             }
             done = done or mask

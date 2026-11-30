@@ -11,6 +11,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -53,8 +54,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Biohazard (OSRS Wiki). Cache quest varp `biohazard`, end state 16 (needs Plague City):
  * - 1 Elena asks for her distillator; 2 Jerico's cupboard has bird feed (his pigeon cage lies
- *   behind the house); 3 Omart wants a distraction; 4 bird feed thrown at the watchtower fence and
- *   the pigeons released; 5 Omart's rope ladder over the wall (gas mask worn; Kilron's brings you
+ *   behind the house) and Omart wants a distraction (talking to him sets no state, only the
+ *   `bio_progress` Omart bit); 3 bird feed thrown at the watchtower fence (2559,3301); 4 the
+ *   pigeons released; 5 Omart's rope ladder over the wall (gas mask worn; Kilron's brings you
  *   back); 6 a rotten apple in the Mourner HQ stew; 7 Nurse Sarah's cupboard: a medical gown; worn,
  *   the HQ's front door opens; 8 the sickest mourner upstairs (killed) drops the gate key; the crate
  *   holds the distillator.
@@ -65,7 +67,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Donkey; 12 Guidor (priest gown top and bottom worn) finds nothing; 14 Elena; 16 King Lathas:
  *   3 QP, 1,250 Thieving xp.
  * - Server varp `bio_progress` (65792): bits 0-1 Da Vinci's vial, 2-3 Chancy's, 4-5 Hops's
- *   (1 ethenea, 2 honey, 3 broline).
+ *   (1 ethenea, 2 honey, 3 broline); 6 the Chemist met; 7 Omart met.
  *
  * Simplified: no cutscenes, the watchtower check is a radius, and the vials can't break.
  */
@@ -82,15 +84,16 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(Biohazard::class.java, "biohazard") }
     private val chemistDialogue by lazy { QuestDialogue.load(Biohazard::class.java, "chemist") }
 
-    /** Per player: bird feed thrown at the watchtower this visit. */
-    // transient: 'bird feed thrown' for the pigeon release; lost on a relog, the player is given
-    // new feed and throws it again.
-    private val fed = HashSet<Int>()
-
     override fun ScriptContext.startup() {
         JournalStages.register(BIOHAZARD) { journalStep(it) }
         // Old saves (our own numbers before the real OSRS values): translated once at login.
         QuestStateMigrations.register(BIOHAZARD, bit = 0, OLD_TO_REAL)
+        // Then our 3 ('Omart met') -> the real 2; the real 3 is the feed thrown (2026-11-30).
+        QuestStateMigrations.register(BIOHAZARD, bit = 1, OMART_TO_REAL) { player, _ ->
+            // Our 3 meant "Omart met": keep that, so the journal doesn't send him back to Omart.
+            val flags = player.vars[BioVarps.progress]
+            VarPlayerIntMapSetter.set(player, BioVarps.progress, flags or (1 shl OMART_MET))
+        }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BIOHAZARD) {
             statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))
@@ -180,6 +183,11 @@ constructor(
         onLocOpLabel(locTypes, BioLocs.jerico_cupboard, "Open") { searchJericoCupboard() }
         onLocOpLabel(locTypes, BioLocs.jerico_cupboard_open, "Search") { searchJericoCupboard() }
         onHeldOpLabel(objTypes, BioObjs.birdfeed, "Throw") { throwFeed() }
+        // The Quick guide's way: bird feed used on the watchtower fence.
+        // The fence can't be walked up to (spiked); OSRS throws it from the corner tile in range.
+        for (tower in BioLocs.watchtower) {
+            onApLocU(tower, BioObjs.birdfeed) { if (isWithinApRange(it.loc, WATCHTOWER_RANGE)) throwFeed() }
+        }
         onHeldOpLabel(objTypes, BioObjs.pigeons, "Open") { releasePigeons() }
         onOpLocU(BioLocs.cauldron, BioObjs.rotten_apple) { poisonStew() }
         onLocOpLabel(locTypes, BioLocs.nurse_cupboard, "Open") { searchNurseCupboard() }
@@ -208,16 +216,14 @@ constructor(
             STARTED -> 2
             JERICO ->
                 when {
+                    player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE &&
+                        has(BioObjs.birdfeed) -> 7
+                    (flags and (1 shl OMART_MET)) != 0 -> 6
                     has(BioObjs.birdfeed) && has(BioObjs.pigeons) -> 5
                     has(BioObjs.birdfeed) -> 4
                     else -> 3
                 }
-            OMART ->
-                when {
-                    player.uid.packed in fed -> 9
-                    player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE -> 7
-                    else -> 6
-                }
+            FEED_THROWN -> 9
             DISTRACTED -> if (BioObjs.gasmask in player.worn) 11 else 10
             OVER_WALL -> if (has(BioObjs.rotten_apple)) 15 else 12
             STEW ->
@@ -327,8 +333,9 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Jerico")
                 setState(JERICO)
             }
-            state == JERICO -> runQuestSection(npc, dialogue, "Talking to Jerico again")
-            state == OMART -> runQuestSection(npc, dialogue, "Talking to Jerico after talking to Omart")
+            state == JERICO && !hasFlag(OMART_MET) -> runQuestSection(npc, dialogue, "Talking to Jerico again")
+            state == JERICO || state == FEED_THROWN ->
+                runQuestSection(npc, dialogue, "Talking to Jerico after talking to Omart")
             state == DISTRACTED -> runQuestSection(npc, dialogue, "Talking to Jerico after freeing the birds")
             else -> runQuestSection(npc, dialogue, "Talking to Jerico after entering West Ardougne")
         }
@@ -349,11 +356,11 @@ constructor(
 
     private suspend fun ProtectedAccess.talkOmart(npc: Npc) {
         when {
-            state == JERICO -> {
+            state == JERICO && !hasFlag(OMART_MET) -> {
                 runQuestSection(npc, dialogue, "Talking to Omart", spaceHooks())
-                setState(OMART)
+                setFlag(OMART_MET) // OSRS keeps `biohazard` at 2 here.
             }
-            state == OMART -> runQuestSection(npc, dialogue, "Talking to Omart again")
+            state == JERICO || state == FEED_THROWN -> runQuestSection(npc, dialogue, "Talking to Omart again")
             state == DISTRACTED -> {
                 if (!wearing(BioObjs.gasmask)) {
                     runQuestSection(npc, dialogue, "Talking to Omart after freeing the birds", spaceHooks())
@@ -384,12 +391,12 @@ constructor(
         runQuestSection(null, dialogue, "Throwing bird feed", hooks)
         if (near) {
             invDel(inv, BioObjs.birdfeed)
-            fed += player.uid.packed
+            if (state == JERICO) setState(FEED_THROWN)
         }
     }
 
     private suspend fun ProtectedAccess.releasePigeons() {
-        val ready = player.uid.packed in fed && player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE
+        val ready = state == FEED_THROWN && player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -402,8 +409,7 @@ constructor(
         if (!ready) return
         invDel(inv, BioObjs.pigeons)
         invAdd(inv, BioObjs.pigeon_cage_empty)
-        fed -= player.uid.packed
-        if (state == OMART) setState(DISTRACTED)
+        setState(DISTRACTED)
     }
 
     /* The Mourner HQ */
@@ -698,7 +704,8 @@ constructor(
     companion object {
         const val STARTED = 1
         const val JERICO = 2
-        const val OMART = 3
+        /** Bird feed thrown at the watchtower (real OSRS 3; Omart sets nothing). */
+        const val FEED_THROWN = 3
         const val DISTRACTED = 4
         const val OVER_WALL = 5
         const val STEW = 6
@@ -718,6 +725,7 @@ constructor(
         private const val BROLINE = 3
         private const val VIAL_MASK = 3
         private const val CHEMIST_MET = 6
+        private const val OMART_MET = 7
         private const val WATCHTOWER_RANGE = 3
         /** The HQ lies between its two doors (2551,3320 and 2551,3328). */
         private val HQ_INSIDE_Z = 3321..3327
@@ -726,6 +734,8 @@ constructor(
         /** The vial each boy has no reason to steal (Wiki). */
         /** Our pre-2026-11-29 values -> the real ones (7 gown folds into 6; 11 vials into 12). */
         internal val OLD_TO_REAL = mapOf(7 to 6, 8 to 7, 9 to 10, 11 to 12, 12 to 14, 14 to 15)
+        /** Our 3 was 'Omart met, feed not thrown yet': the real 2 (the feed is thrown again). */
+        internal val OMART_TO_REAL = mapOf(3 to 2)
 
         private val BOY_VIALS = mapOf("Da Vinci" to ETHENEA, "Chancy" to HONEY, "Hops" to BROLINE)
         private val VIAL_OBJS: Map<Int, () -> ObjType> =
@@ -733,8 +743,11 @@ constructor(
 
         /** Guidor in bed (his spawn): the inside of his room. */
         private val GUIDOR_BED = CoordGrid(3284, 3383, 0)
-        /** The watchtower north of Omart, and either side of the wall at Omart's ladder. */
-        private val WATCHTOWER = CoordGrid(2562, 3271, 0)
+        /**
+         * The watchtower fence (loc 2559,3301; Quest Helper's watchtower tile 2562,3301), north of
+         * Omart, then either side of the wall at Omart's ladder.
+         */
+        private val WATCHTOWER = CoordGrid(2562, 3301, 0)
         private val WEST_OF_WALL = CoordGrid(2556, 3266, 0)
         private val EAST_OF_WALL = CoordGrid(2560, 3265, 0)
 
@@ -790,6 +803,8 @@ internal object BioLocs : LocReferences() {
     val crate = find("mournercrateup")
     val varrock_gates = listOf(find("guidorgatelclosed"), find("guidorgaterclosed"))
     val guidor_door = find("guidordoor")
+    /** The watchtower fence (2559,3301) and its multiloc children. */
+    val watchtower = listOf(find("biowatchtower"), find("biowatchtower_op"), find("biowatchtower_noop"))
 }
 
 internal object BioObjs : ObjReferences() {
