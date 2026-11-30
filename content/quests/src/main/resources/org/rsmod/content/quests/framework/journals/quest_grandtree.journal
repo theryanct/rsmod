@@ -80,7 +80,7 @@ line
 line	<str>Go to Glough's house. Search the cupboard, and you will find his journal.</str>
 line	
 line	<col=000080>Talk to Glough and wait to be arrested.</col>
-step	9	80	Quick guide step 9
+step	9	70	Quick guide step 9
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Talk to Glough and wait to be arrested.</str>
 line	
 line	<col=000080>Talk to Charlie; he will tell you about the <col=800000>shipyard</col> on <col=800000>Karamja</col>; the password is Ka-Lu-Min.</col>
-step	10	90	Quick guide step 10
+step	10	70	Quick guide step 10
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Talk to Charlie; he will tell you about the shipyard on Karamja; the password is Ka-Lu-Min.</str>
 line	
 line	<col=000080><col=800000>The king</col> appears and tells you to escape using the <col=800000>gnome glider</col> on top of the tree.</col>
-step	11	90	Quick guide step 11
+step	11	80	Quick guide step 11
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -140,7 +140,7 @@ line
 line	<str>The king appears and tells you to escape using the gnome glider on top of the tree.</str>
 line	
 line	<col=000080>Travel with the glider.</col>
-step	12	100	Quick guide step 12
+step	12	80	Quick guide step 12
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Travel with the glider.</str>
 line	
 line	<col=000080>The glider will crash near the <col=800000>Ship Yard</col>. Run east past the level 53 <col=800000>jogre</col>s to the Ship Yard gate.</col>
-step	13	100	Quick guide step 13
+step	13	80	Quick guide step 13
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -190,7 +190,7 @@ line
 line	<str>The glider will crash near the Ship Yard. Run east past the level 53 jogres to the Ship Yard gate.</str>
 line	
 line	<col=000080>Open the gate and tell the <col=800000>worker</col> Glough sent you, then give the password Ka-Lu-Min.</col>
-step	14	100	Quick guide step 14
+step	14	80	Quick guide step 14
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Open the gate and tell the worker Glough sent you, then give the password Ka-Lu-Min.</str>
 line	
 line	<col=000080>Find the <col=800000>Foreman</col> on the southern dock. Kill him or talk to him to get a <col=800000>lumber order</col>.</col>
-step	15	110	Quick guide step 15
+step	15	90	Quick guide step 15
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Find the Foreman on the southern dock. Kill him or talk to him to get a lumber order.</str>
 line	
 line	<col=000080>Take the lumber order to <col=800000>the king</col>. (Teleport into the stronghold or get <col=800000>Femi</col> to sneak you in, costing 1,000 coins if you didn't help her earlier). The king will not believe you when you show him the lumber order.</col>
-step	16	120	Quick guide step 16
+step	16	90	Quick guide step 16
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Take the lumber order to the king. (Teleport into the stronghold or get Femi to sneak you in, costing 1,000 coins if you didn't help her earlier). The king will not believe you when you show him the lumber order.</str>
 line	
 line	<col=000080>Speak to <col=800000>Charlie</col> again on the top floor of the <col=800000>Grand Tree</col>.</col>
-step	17	120	Quick guide step 17
+step	17	100	Quick guide step 17
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Speak to Charlie again on the top floor of the Grand Tree.</str>
 line	
 line	<col=000080>Speak to <col=800000>Anita</col> up the stairs west of the swamp, north-west of the Grand Tree. She will give you a <col=800000>key</col>.</col>
-step	18	120	Quick guide step 18
+step	18	100	Quick guide step 18
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Speak to Anita up the stairs west of the swamp, north-west of the Grand Tree. She will give you a key.</str>
 line	
 line	<col=000080>Go to Glough's house, and use the key to open the chest and take the <col=800000>invasion plans</col>.</col>
-step	19	120	Quick guide step 19
+step	19	110	Quick guide step 19
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>

@@ -56,16 +56,18 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   None, "A man came to me with the King's seal.", "I gave the man Daconia rocks.", "And Daconia
  *   rocks will kill the tree!") and sends you to Glough; 40 Glough says humans will invade (Charlie
  *   appears in the top-floor cell); 50 Charlie blames Glough; 60 the King won't believe it; 70
- *   Glough's journal (his cupboard); 80 confronting Glough gets you jailed, Charlie gives the
- *   shipyard password (Ka-Lu-Min) and the King lets you out of the cell (90); 100 Captain Errdo's glider crashes
- *   west of the Karamja shipyard; 110 the gate worker's password and the Foreman's questions (or
- *   killing him) give the lumber order; 120 the King still doubts you, Charlie points to Anita (her
- *   key opens Glough's chest: the invasion plans; the King then gives the four twigs); 130 the twigs
- *   on the watchtower pillars (T, U, Z, O) open the trapdoor; 140 Glough's black demon (spawned for
- *   you) is killed; 150 the King in the tunnel sends you after the last Daconia rock (one random
- *   root); 160 complete: 18,400 Attack, 7,900 Agility, 2,150 Magic xp, 5 QP.
+ *   Glough's journal (his cupboard): confronting Glough gets you jailed, Charlie gives the shipyard
+ *   password (Ka-Lu-Min) in the cell and the King lets you out; 80 Captain Errdo's glider crashes
+ *   west of the Karamja shipyard, the gate worker's password and the Foreman's questions (or
+ *   killing him) give the lumber order; 90 the King still doubts you, Charlie points to Anita; 100
+ *   her key opens Glough's chest (the invasion plans); 110 the plans to the King, who gives the
+ *   four twigs; 120 the twigs on the watchtower pillars (T, U, Z, O) open the trapdoor (130); 140
+ *   Glough's black demon (spawned for you) is killed; 150 the King in the tunnel sends you after
+ *   the last Daconia rock (one random root); 160 complete: 18,400 Attack, 7,900 Agility, 2,150
+ *   Magic xp, 5 QP. These are Quest Helper's states (the arrest and the crash write none).
  * - Server varp `gt_progress` (65789): bits 0-3 the twigs placed (T, U, Z, O), bit 4 passed the
- *   shipyard gate, bits 8-11 the root holding the Daconia rock (index into [ROOTS] + 1).
+ *   shipyard gate, bit 5 twigs given, bit 6 Errdo's glider crashed, bits 8-11 the root holding the
+ *   Daconia rock (index into [ROOTS] + 1).
  *
  * Simplified: no cutscenes (the King's root tour, the arrest, the demon's entrance), Femi and the
  * front-gate guards aren't involved (the gate stays open), and Errdo's crash is a fade.
@@ -127,14 +129,19 @@ constructor(
             register(npcTypes, GtNpcs.charlie, GRAND_TREE, wants = { true }) { talkCharlie(it) }
             // Charlie is caged at the top of the Grand Tree: talked to through the bars.
             overBarrier(npcTypes, GtNpcs.charlie)
-            register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state == PLANS }) { talkAnita(it) }
-            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == CRASHED }) {
+            // At PLANS too: lost plans mean a new key from Anita (the chest took the first).
+            register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state in CHEST..PLANS }) {
+                talkAnita(it)
+            }
+            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == FREED }) {
                 talkForeman(it)
             }
             for (errdo in GtNpcs.errdos) {
-                register(npcTypes, errdo, GRAND_TREE, wants = { state == FREED }) { flee(it) }
+                register(npcTypes, errdo, GRAND_TREE, wants = { state == FREED && !hasFlag(CRASHED) }) {
+                    flee(it)
+                }
             }
-            register(npcTypes, GtNpcs.errdo_crash, GRAND_TREE, wants = { state >= CRASHED }) {
+            register(npcTypes, GtNpcs.errdo_crash, GRAND_TREE, wants = { state >= FREED && crashed() }) {
                 runQuestSection(it, dialogue, "Talking to Captain Errdo again", speakers = speakers)
             }
         }
@@ -165,20 +172,28 @@ constructor(
     }
 
     /**
-     * Journal: each state shows the first step it reaches. The arrest sets ARRESTED and FREED in one
-     * go (Charlie's password talk, step 10, has no signal); the shipyard gate is `gt_progress` bit 4;
-     * at PLANS Charlie (step 17) has none either, so the step stays 16; the daconia rock carried is
-     * step 26. `null`: the pinned stage.
+     * Journal: each state shows the first step it reaches. The arrest, Charlie's password and the
+     * King's apology (steps 8-10) are one talk at JOURNAL; at FREED the glider crash is
+     * `gt_progress` bit 6 and the shipyard gate bit 4; at ORDER the King (step 15, before Charlie)
+     * has no signal; at CHEST Anita's key is step 18; the daconia rock carried is step 26. `null`:
+     * the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
         val flags = player.vars[GtVarps.progress]
         return when (player.questState(GRAND_TREE)) {
             STARTED -> 2
             GLOUGH -> 5
-            ARRESTED,
-            FREED -> 9
-            CRASHED -> if (flags and (1 shl GATE_PASSED) != 0) 14 else 12
-            PLANS -> 16
+            JOURNAL -> 8
+            FREED ->
+                when {
+                    flags and (1 shl GATE_PASSED) != 0 -> 14
+                    flags and (1 shl CRASHED) != 0 -> 12
+                    else -> 11
+                }
+            ORDER -> 15
+            CHEST -> if (GtObjs.key in player.inv) 18 else 17
+            PLANS -> 19
+            TWIGS -> 20
             TRAPDOOR -> 21
             ROCK -> if (GtObjs.daconia in player.inv) 26 else 25
             else -> null
@@ -203,6 +218,13 @@ constructor(
     private fun ProtectedAccess.setFlag(bit: Int) {
         setFlags(flags() or (1 shl bit))
     }
+
+    /** Errdo's glider has crashed on Karamja (FREED with bit 6, or anything after). */
+    private fun ProtectedAccess.crashed(): Boolean =
+        state > FREED || (state == FREED && hasFlag(CRASHED))
+
+    /** Out of the cell and not yet flown: Errdo's glider to Karamja. */
+    private fun ProtectedAccess.inCrashFlight(): Boolean = state == FREED && !hasFlag(CRASHED)
 
     private fun ProtectedAccess.giveIfMissing(obj: ObjType) {
         if (!carries(obj)) invAddOrDrop(objRepo, obj)
@@ -267,12 +289,16 @@ constructor(
             CHARLIE -> runQuestSection(npc, dialogue, "When talking to King Narnode Shareen again")
             INTERROGATED -> runQuestSection(npc, dialogue, "Reporting back to King Narnode")
             JOURNAL -> runQuestSection(npc, dialogue, "When talking to King Narnode again")
-            ARRESTED, FREED -> runQuestSection(npc, dialogue, "When speaking to King Narnode again")
-            ORDER -> {
-                runQuestSection(npc, dialogue, "King Narnode")
-                setState(PLANS)
-            }
-            PLANS -> kingPlans(npc)
+            FREED ->
+                if (inCrashFlight()) {
+                    runQuestSection(npc, dialogue, "When speaking to King Narnode again")
+                } else {
+                    runQuestSection(npc, dialogue, "When speaking to King Narnode")
+                }
+            // The King doubts the lumber order; Charlie (QH's step at 90) moves it on.
+            ORDER -> runQuestSection(npc, dialogue, "King Narnode")
+            PLANS,
+            TWIGS -> kingPlans(npc)
             TRAPDOOR -> runQuestSection(npc, dialogue, "When talking to King Narnode without finishing the fight")
             DEMON -> {
                 runQuestSection(npc, dialogue, "The End of the Tunnel", speakers = speakers)
@@ -367,6 +393,7 @@ constructor(
         for ((i, twig) in GtObjs.twigs.withIndex()) {
             if (!hasFlag(i)) giveIfMissing(twig)
         }
+        if (state == PLANS) setState(TWIGS)
     }
 
     private suspend fun ProtectedAccess.finish(npc: Npc) {
@@ -437,8 +464,9 @@ constructor(
                 setState(GLOUGH)
             }
             state == JOURNAL -> arrest(npc)
-            state in CRASHED until PLANS -> runQuestSection(npc, dialogue, "When speaking to Glough")
-            state == PLANS -> runQuestSection(npc, dialogue, "When speaking to Glough (2)")
+            crashed() && state <= ORDER -> runQuestSection(npc, dialogue, "When speaking to Glough")
+            state in CHEST until TRAPDOOR ->
+                runQuestSection(npc, dialogue, "When speaking to Glough (2)")
             state >= COMPLETE -> runQuestSection(npc, dialogue, "Glough (2)")
             else ->
                 startDialogue(npc) {
@@ -450,7 +478,7 @@ constructor(
 
     private suspend fun ProtectedAccess.arrest(npc: Npc) {
         runQuestSection(npc, dialogue, "Suspicions", speakers = speakers)
-        setState(ARRESTED)
+        // OSRS stays at 70 in the cell (QH: Charlie, then the King outside it) until he frees you.
         telejumpNear(CELL)
         runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
         // The cell door has no ops in the cache: the King lets you out at the end of his apology.
@@ -478,7 +506,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openChest() {
-        if (state != PLANS || !carries(GtObjs.key)) {
+        if ((state != CHEST && state != PLANS) || !carries(GtObjs.key)) {
             mes("The chest is locked.")
             return
         }
@@ -489,6 +517,7 @@ constructor(
         invDel(inv, GtObjs.key)
         runQuestSection(null, dialogue, "Searching Glough's chest")
         invAddOrDrop(objRepo, GtObjs.plans)
+        if (state == CHEST) setState(PLANS)
     }
 
     /* Charlie and Anita */
@@ -499,7 +528,13 @@ constructor(
                 runQuestSection(npc, dialogue, "Interrogating the Prisoner")
                 setState(INTERROGATED)
             }
-            ARRESTED, FREED -> runQuestSection(npc, dialogue, "When speaking to Charlie again")
+            FREED -> runQuestSection(npc, dialogue, "When speaking to Charlie again")
+            // Back with the lumber order: Charlie points to Anita's key (QH 90 -> 100).
+            ORDER -> {
+                runQuestSection(npc, dialogue, "Charlie")
+                setState(CHEST)
+            }
+            CHEST -> runQuestSection(npc, dialogue, "Charlie")
             PLANS ->
                 if (carries(GtObjs.plans)) runQuestSection(npc, dialogue, "Talking to Charlie")
                 else runQuestSection(npc, dialogue, "Charlie")
@@ -536,7 +571,7 @@ constructor(
         mes("The glider shudders violently over the Karamja Volcano...")
         delay(2)
         telejump(CRASH_SITE)
-        setState(CRASHED)
+        setFlag(CRASHED)
         val errdo = Npc(npcTypes[GtNpcs.errdo_crash], CRASH_SITE.translate(1, 1))
         npcRepo.add(errdo, ERRDO_TICKS)
         runQuestSection(errdo, dialogue, "Landing (crashing) the glider", speakers = speakers)
@@ -544,11 +579,11 @@ constructor(
 
     private suspend fun ProtectedAccess.shipyardGate(gate: BoundLocInfo) {
         val inside = player.coords.x > gate.coords.x
-        if (inside || hasFlag(GATE_PASSED) || state > CRASHED) {
+        if (inside || hasFlag(GATE_PASSED) || state > FREED) {
             passThroughWall(gate)
             return
         }
-        if (state != CRASHED) {
+        if (!crashed()) {
             mes("The gate is locked from the other side.")
             return
         }
@@ -597,7 +632,7 @@ constructor(
     /* The watchtower, the tunnel and the demon */
 
     private suspend fun ProtectedAccess.placeTwig(pillar: Int, twig: Int) {
-        if (state != PLANS) return
+        if (state != TWIGS) return
         if (pillar != twig) {
             // Authored line (not Wiki): a twig on the wrong pillar.
             mes("That twig doesn't seem to fit this pillar.")
@@ -633,7 +668,7 @@ constructor(
     private fun killed(event: NpcKilledEvent) {
         if (event.npc.type.id == GtNpcs.foreman.id) {
             val player = event.hero
-            if (player.questState(GRAND_TREE) == CRASHED) {
+            if (player.questState(GRAND_TREE) == FREED) {
                 objRepo.add(Obj.fromOwner(player, event.npc.coords, GtObjs.order, 1), DROP_TICKS)
                 player.setQuestState(GRAND_TREE, ORDER)
             }
@@ -679,12 +714,18 @@ constructor(
         /** Through the cell bars: Charlie's tile is one step past the cell wall. */
         /** Charlie interrogated: search Glough's cupboard (OSRS 60). */
         const val INTERROGATED = 60
+        /** Glough's journal found: confront him, the cell (Charlie, the King) (OSRS 70). */
         const val JOURNAL = 70
-        const val ARRESTED = 80
-        const val FREED = 90
-        const val CRASHED = 100
-        const val ORDER = 110
-        const val PLANS = 120
+        /** Let out of the cell: Errdo's glider, the shipyard, the Foreman (OSRS 80). */
+        const val FREED = 80
+        /** The lumber order: the King doubts it, Charlie points to Anita (OSRS 90). */
+        const val ORDER = 90
+        /** Anita's key and Glough's chest (OSRS 100). */
+        const val CHEST = 100
+        /** The invasion plans: to the King for the twigs (OSRS 110). */
+        const val PLANS = 110
+        /** The twigs on the watchtower pillars (OSRS 120). */
+        const val TWIGS = 120
         const val TRAPDOOR = 130
         const val DEMON = 140
         const val ROCK = 150
@@ -695,6 +736,7 @@ constructor(
 
         private const val GATE_PASSED = 4
         private const val TWIGS_GIVEN = 5
+        private const val CRASHED = 6
         private const val ROOT_SHIFT = 8
         private const val ROOT_MASK = 0xF00
         private const val ERRDO_TICKS = 300
