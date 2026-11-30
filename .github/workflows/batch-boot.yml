@@ -126,6 +126,12 @@ jobs:
 
       # Constant varbit writes must fit the cache width (The Golem wrote 4 into a 2-bit varbit).
       # The runtime half: VarBitOverflowException fails any integration test that overflows.
+      # Every QH allow row must cite QH/Wiki/cache evidence (allowlist creep guard; pre-rule rows grandfathered).
+      - name: QH allow evidence check
+        run: |
+          if [ -f tools/quest-check/qh_allow_evidence.py ]; then python3 -I tools/quest-check/qh_allow_evidence.py
+          else echo "qh allow evidence check not present yet"; fi
+
       - name: Varbit width check
         run: |
           if [ -f tools/quest-check/varbit_width.py ]; then python3 -I tools/quest-check/varbit_width.py

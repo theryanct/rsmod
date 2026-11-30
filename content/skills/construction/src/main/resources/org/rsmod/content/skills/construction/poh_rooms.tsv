@@ -803,3 +803,90 @@ option	menagerie_out	5	1	Pet list	38	198	plank_oak:3,cloth:1,papyrus:1	0	poh_men
 option	menagerie_out	6	1	Oak feeder	37	182	plank_oak:3,bucket_milk:1	0	poh_menagerie_petfeeder_1	=poh_menagerie_petfeeder_1
 option	menagerie_out	6	2	Teak feeder	48	272	plank_teak:3,bucket_milk:1	0	poh_menagerie_petfeeder_2	=poh_menagerie_petfeeder_2
 option	menagerie_out	6	3	Mahogany feeder	59	862	plank_mahogany:4,bucket_milk:1,gold_leaf:1	0	poh_menagerie_petfeeder_3	=poh_menagerie_petfeeder_3
+room	combat	Combat room	32	25000	235	716	1,2,3
+reserve	combat	0	5
+reserve	combat	3	3
+reserve	combat	4	4
+reserve	combat	5	3
+spot	combat	poh_combat_room_4	3	
+spot	combat	poh_combat_room_5	4	
+spot	combat	poh_combat_room_6	5	
+spot	combat	poh_gr_1_floor_middle	0	floor_middle
+spot	combat	poh_gr_1_floor_n	0	floor_n
+spot	combat	poh_gr_1_floor_ne	0	floor_ne
+spot	combat	poh_gr_1_floor_nw	0	floor_nw
+spot	combat	poh_gr_1_floor_s	0	floor_s
+spot	combat	poh_gr_1_floor_se	0	floor_se
+spot	combat	poh_gr_1_floor_side	0	floor_side
+spot	combat	poh_gr_1_floor_sw	0	floor_sw
+spot	combat	poh_gr_1_wall_agility	0	wall_agility
+spot	combat	poh_gr_1_wall_bluecorner	0	wall_bluecorner
+spot	combat	poh_gr_1_wall_cobat_corner	0	wall_cobat_corner
+spot	combat	poh_gr_1_wall_combat	0	wall_combat
+spot	combat	poh_gr_1_wall_combat_agility	0	wall_combat_agility
+spot	combat	poh_gr_1_wall_combat_agility_corner	0	wall_combat_agility_corner
+spot	combat	poh_gr_1_wall_everything	0	wall_everything
+spot	combat	poh_gr_1_wall_ranging	0	wall_ranging
+spot	combat	poh_gr_1_wall_ranging_agility	0	wall_ranging_agility
+spot	combat	poh_gr_1_wall_ranging_combat	0	wall_ranging_combat
+spot	combat	poh_gr_1_wall_redcorner	0	wall_redcorner
+option	combat	0	1	Boxing ring	32	420	plank_oak:6,cloth:4	0	poh_combat_ring_1	floor_middle=poh_boxing_ring_mat_middle;floor_n=poh_boxing_ring_mat_side;floor_ne=poh_boxing_ring_mat_corner;floor_nw=poh_boxing_ring_mat_corner;floor_s=poh_boxing_ring_mat_side;floor_se=poh_boxing_ring_mat_corner;floor_side=poh_boxing_ring_mat_side;floor_sw=poh_boxing_ring_mat_corner;wall_agility=poh_invisible_type8;wall_bluecorner=poh_boxing_ringwall_blue;wall_cobat_corner=poh_boxing_ringwall_corner;wall_combat=poh_boxing_ringwall_white;wall_combat_agility=poh_boxing_ringwall_white;wall_combat_agility_corner=poh_boxing_ringwall_corner;wall_everything=poh_boxing_ringwall_white;wall_ranging=poh_invisible_type8;wall_ranging_agility=poh_invisible_type8;wall_ranging_combat=poh_boxing_ringwall_white;wall_redcorner=poh_boxing_ringwall_red
+option	combat	0	2	Fencing ring	41	570	plank_oak:8,cloth:6	0	poh_combat_ring_2	floor_middle=poh_fencing_ring_mat_middle;floor_n=poh_fencing_ring_mat_side;floor_ne=poh_fencing_ring_mat_corner;floor_nw=poh_fencing_ring_mat_corner;floor_s=poh_fencing_ring_mat_side;floor_se=poh_fencing_ring_mat_corner;floor_side=poh_fencing_ring_mat_side;floor_sw=poh_fencing_ring_mat_corner;wall_agility=poh_invisible_type8;wall_bluecorner=poh_fencing_ringwall;wall_cobat_corner=poh_fencing_ringwall;wall_combat=poh_fencing_ringwall;wall_combat_agility=poh_fencing_ringwall;wall_combat_agility_corner=poh_fencing_ringwall;wall_everything=poh_fencing_ringwall;wall_ranging=poh_invisible_type8;wall_ranging_agility=poh_invisible_type8;wall_ranging_combat=poh_fencing_ringwall;wall_redcorner=poh_fencing_ringwall
+option	combat	0	3	Combat ring	51	630	plank_teak:6,cloth:6	0	poh_combat_ring_3	floor_middle=poh_combat_mat_middle;floor_n=poh_combat_mat_side;floor_ne=poh_combat_mat_corner;floor_nw=poh_combat_mat_corner;floor_s=poh_combat_mat_side;floor_se=poh_combat_mat_corner;floor_side=poh_combat_mat_side;floor_sw=poh_combat_mat_corner;wall_agility=poh_invisible_type8;wall_bluecorner=poh_combat_ringwall;wall_cobat_corner=poh_combat_ringwall;wall_combat=poh_combat_ringwall;wall_combat_agility=poh_combat_ringwall;wall_combat_agility_corner=poh_combat_ringwall;wall_everything=poh_combat_ringwall;wall_ranging=poh_invisible_type8;wall_ranging_agility=poh_invisible_type8;wall_ranging_combat=poh_combat_ringwall;wall_redcorner=poh_combat_ringwall
+option	combat	0	4	Ranging pedestals	71	720	plank_teak:8	0	poh_combat_ring_4	floor_middle=poh_invisible_type8;floor_n=poh_invisible_type8;floor_ne=poh_invisible_type8;floor_nw=poh_magic_circle_mat;floor_s=poh_invisible_type8;floor_se=poh_magic_circle_mat;floor_side=poh_invisible_type8;floor_sw=poh_invisible_type8;wall_agility=poh_magic_circle_wall;wall_bluecorner=poh_invisible_type8;wall_cobat_corner=poh_invisible_type8;wall_combat=poh_invisible_type8;wall_combat_agility=poh_invisible_type8;wall_combat_agility_corner=poh_invisible_type8;wall_everything=poh_magic_circle_wall;wall_ranging=poh_magic_circle_wall;wall_ranging_agility=poh_magic_circle_wall;wall_ranging_combat=poh_magic_circle_wall;wall_redcorner=poh_invisible_type8
+option	combat	0	5	Balance beam	81	1000	plank_teak:10,steel_bar:5	0	poh_combat_ring_5	floor_middle=poh_invisible_type8;floor_n=poh_balancebeam_middle;floor_ne=poh_balancebeam_endr;floor_nw=poh_balancebeam_endl;floor_s=poh_invisible_type8;floor_se=poh_invisible_type8;floor_side=poh_invisible_type8;floor_sw=poh_invisible_type8;wall_agility=poh_invisible_type8;wall_bluecorner=poh_invisible_type8;wall_cobat_corner=poh_invisible_type8;wall_combat=poh_invisible_type8;wall_combat_agility=poh_invisible_type8;wall_combat_agility_corner=poh_invisible_type8;wall_everything=poh_invisible_type8;wall_ranging=poh_invisible_type8;wall_ranging_agility=poh_invisible_type8;wall_ranging_combat=poh_invisible_type8;wall_redcorner=poh_invisible_type8
+option	combat	3	1	Glove rack	34	120	plank_oak:2	0	poh_weapon_rack_1	=poh_weapons_rack_gloves
+option	combat	3	2	Weapons rack	44	180	plank_teak:2	0	poh_weapon_rack_2	=poh_weapons_rack_gloves+woodenstuff
+option	combat	3	3	Extra weapons rack	54	440	plank_teak:4,steel_bar:4	0	poh_weapon_rack_3	=poh_weapons_rack_gloves+woodenstuff+pugels
+option	combat	4	1	Oak decoration	16	120	plank_oak:2	0	poh_wall_crest_1	=poh_decor_oak_saradomin
+option	combat	4	2	Teak decoration	36	180	plank_teak:2	0	poh_wall_crest_2	=poh_decor_teak_saradomin
+option	combat	4	3	Gilded decoration	56	1020	plank_mahogany:3,gold_leaf:2	0	poh_wall_crest_3	=poh_decor_mahogany_saradomin
+option	combat	5	1	Combat dummy	48	660	plank_teak:5,cloth:4,bucket_sand:5	0	poh_combat_dummy	=poh_combat_dummy
+option	combat	5	2	Undead Combat dummy	53	220	harmless_black_mask:1,bucket_ectoplasm:4	0	poh_combat_dummy_undeadslayer	=poh_combat_dummy_undeadslayer
+option	combat	5	3	Ornate undead combat dummy	58	300	gold_leaf:1	0	poh_combat_dummy_upgraded_1_undead	=poh_combat_dummy_upgraded_1_undead
+room	formal	Formal garden	55	75000	234	713	0,1,2,3
+reserve	formal	0	9
+reserve	formal	1	7
+reserve	formal	2	7
+reserve	formal	3	6
+reserve	formal	4	6
+reserve	formal	5	3
+reserve	formal	6	3
+reserve	formal	7	1
+spot	formal	poh_garden_8	7	
+spot	formal	poh_posh_garden_1	0	
+spot	formal	poh_posh_garden_2	3	
+spot	formal	poh_posh_garden_3	4	
+spot	formal	poh_posh_garden_4	1	
+spot	formal	poh_posh_garden_5cor	2	cor
+spot	formal	poh_posh_garden_5end	2	end
+spot	formal	poh_posh_garden_5mid	2	mid
+spot	formal	poh_posh_garden_6	5	
+spot	formal	poh_posh_garden_7	6	
+option	formal	1	1	Boundary stones	55	100	softclay:10	0	poh_fencing1	=poh_fencing1
+option	formal	1	2	Wooden fence	59	280	woodplank:10	0	poh_fencing2	=poh_fencing2
+option	formal	1	3	Stone wall	63	200	limestonebrick:10	0	poh_fencing3	=poh_fencing3
+option	formal	1	4	Iron railings	67	220	iron_bar:10,limestonebrick:6	0	poh_fencing4	=poh_fencing4
+option	formal	1	5	Picket fence	71	640	plank_oak:10,steel_bar:2	0	poh_fencing5	=poh_fencing5
+option	formal	1	6	Garden fence	75	940	plank_teak:10,steel_bar:2	0	poh_fencing6	=poh_fencing6
+option	formal	1	7	Marble wall	79	4000	marble_block:8	0	poh_fencing7	=poh_fencing7
+option	formal	2	1	Thorny hedge 	56	70	poh_sapling_hedge1:1	0	poh_hedge1	cor=poh_hedgecorner1;end=poh_hedgeend1;mid=poh_hedgemiddle1
+option	formal	2	2	Nice hedge	60	100	poh_sapling_hedge2:1	0	poh_hedge2	cor=poh_hedgecorner2;end=poh_hedgeend2;mid=poh_hedgemiddle2
+option	formal	2	3	Small box hedge	64	122	poh_sapling_hedge3:1	0	poh_hedge3	cor=poh_hedgecorner3;end=poh_hedgeend3;mid=poh_hedgemiddle3
+option	formal	2	4	Topiary hedge	68	282	poh_sapling_hedge4:1	0	poh_hedge4	cor=poh_hedgecorner4;end=poh_hedgeend4;mid=poh_hedgemiddle4
+option	formal	2	5	Fancy hedge	72	158	poh_sapling_hedge5:1	0	poh_hedge5	cor=poh_hedgecorner5;end=poh_hedgeend5;mid=poh_hedgemiddle5
+option	formal	2	6	Tall fancy hedge	76	223	poh_sapling_hedge6:1	0	poh_hedge6	cor=poh_hedgecorner6;end=poh_hedgeend6;mid=poh_hedgemiddle6
+option	formal	2	7	Tall box hedge	80	316	poh_sapling_hedge7:1	0	poh_hedge7	cor=poh_hedgecorner7;end=poh_hedgeend7;mid=poh_hedgemiddle7
+option	formal	3	1	Sunflower	66	70	poh_sapling_flowera1:1	0	poh_flowera1	=poh_flowera1_big
+option	formal	3	2	Marigolds	71	100	poh_sapling_flowera2:1	0	poh_flowera2	=poh_flowera2_big
+option	formal	3	3	Roses	76	122	poh_sapling_flowera3:1	0	poh_flowera3	=poh_flowera3_big
+option	formal	4	1	Rosemary	66	70	poh_sapling_flowerb1:1	0	poh_flowerb1	=poh_flowerb1_big
+option	formal	4	2	Daffodils	71	100	poh_sapling_flowerb2:1	0	poh_flowerb2	=poh_flowerb2_big
+option	formal	4	3	Bluebells	76	122	poh_sapling_flowerb3:1	0	poh_flowerb3	=poh_flowerb3_big
+option	formal	5	1	Sunflower	66	70	poh_sapling_flowera1:1	0	poh_flowera1	=poh_flowera1_small
+option	formal	5	2	Marigolds	71	100	poh_sapling_flowera2:1	0	poh_flowera2	=poh_flowera2_small
+option	formal	5	3	Roses	76	122	poh_sapling_flowera3:1	0	poh_flowera3	=poh_flowera3_small
+option	formal	6	1	Rosemary	66	70	poh_sapling_flowerb1:1	0	poh_flowerb1	=poh_flowerb1_small
+option	formal	6	2	Daffodils	71	100	poh_sapling_flowerb2:1	0	poh_flowerb2	=poh_flowerb2_small
+option	formal	6	3	Bluebells	76	122	poh_sapling_flowerb3:1	0	poh_flowerb3	=poh_flowerb3_small
+option	formal	7	1	Tip jar	40	651	plank_mahogany:2,molten_glass:1,gold_leaf:1,platinum:5	0	poh_tipjar	=poh_tipjar
