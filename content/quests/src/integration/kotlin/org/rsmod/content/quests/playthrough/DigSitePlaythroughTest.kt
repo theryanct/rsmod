@@ -147,7 +147,7 @@ class DigSitePlaythroughTest {
                 // Down the west winch to the bricks; pour the compound on them and light it.
                 give("rope")
                 give("tinderbox")
-                useOnLoc("rope", "digwinch1", near = WEST_WINCH, expectDialogue = true)
+                useOnLoc("rope", "digwinch1", near = WEST_WINCH)
                 locOp("digwinch1", "Operate", near = WEST_WINCH, expectDialogue = true)
                 expectNear(WEST_CHAMBER_BRICKED, radius = 4)
                 useOnLoc("digcompound", "digblastbrick", near = BRICKS, expectDialogue = true)

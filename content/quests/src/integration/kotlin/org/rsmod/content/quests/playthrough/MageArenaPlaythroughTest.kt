@@ -27,7 +27,9 @@ class MageArenaPlaythroughTest {
                     options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
                 )
                 expectState(MageArena.FIRST_FORM)
-                // Kolodion's first form spawns a tick after the dialogue (each next one on the kill).
+                // The relog after the start despawns his form (TempSpawns); talking to him again
+                // restarts the duel at the current form, as in game. Each next form spawns on the kill.
+                npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
                 idle(2)
                 for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
                 expectState(MageArena.DEFEATED)

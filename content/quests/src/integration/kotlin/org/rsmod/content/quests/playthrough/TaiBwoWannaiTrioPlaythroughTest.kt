@@ -52,7 +52,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 )
                 give("tbwt_raw_karambwanji", 21)
                 talk("tbwt_lubufu")
-                talk("tbwt_lubufu", options = listOf("Yes!"))
+                talk("tbwt_lubufu", options = listOf("What do you use to catch Karambwan?", "Yes!"))
                 expectState(TaiBwoWannaiTrio.TAUGHT)
                 expectCarrying("tbwt_karambwan_vessel")
                 // Quick guide 3: Tiadeche catches a karambwan with a loaded vessel.
