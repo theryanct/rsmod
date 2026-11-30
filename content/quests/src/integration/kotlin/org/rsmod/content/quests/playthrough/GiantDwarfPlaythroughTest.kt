@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.giantdwarf.GiantDwarf
+import org.rsmod.content.quests.giantdwarf.GiantDwarfConsortium
 import org.rsmod.content.quests.giantdwarf.GiantDwarfItems
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 
@@ -15,14 +16,15 @@ import org.rsmod.content.skills.magic.utility.MagicUtilityScript
  * multinpc bases that the quest forwards (`QuestTalk.forwardBase`).
  *
  * Then the boots (Dromund's table, Telekinetic Grab), the axe (Thurgo at Mudskipper Point), Riki
- * and Blasidar (stage 40). Not driven yet: the Consortium's random ore and bar tasks.
+ * and Blasidar (stage 40), the Consortium (4 ore errands, 2 bar errands, joining by vouching) and
+ * Commander Veldaban's minutes (complete).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GiantDwarfPlaythroughTest {
     @Test
     fun GameTestState.`giant dwarf playthrough`() =
         runPlaythrough(
-            playthrough(GIANT_DWARF, GiantDwarf::class, GiantDwarfItems::class, MagicUtilityScript::class) {
+            playthrough(GIANT_DWARF, GiantDwarf::class, GiantDwarfItems::class, GiantDwarfConsortium::class, MagicUtilityScript::class) {
                 // Starting out: the boatman's trip ends in the statue; Commander Veldaban.
                 talk(
                     "dwarf_city_boatman_mines",
@@ -149,6 +151,41 @@ class GiantDwarfPlaythroughTest {
                 expectState(30)
                 talk("dwarf_city_shop_sculpture", at = BLASIDAR)
                 expectState(40)
+                // The Consortium: the Purple Pewter secretary's ore errands (+20 each; each offer's
+                // ore and count pinned: 3 copper ore), then the director's bar errands from 75
+                // points (+12; 2 bronze bars), to 104: join by vouching for him at the meeting.
+                repeat(4) {
+                    pinRandom(0, 3)
+                    talk(SECRETARY, at = PEWTER, options = listOf("Is there anything I can help you with?", "I'll take it."))
+                    give("copper_ore", 3)
+                    talk(SECRETARY, at = PEWTER, options = listOf("I have to go!"))
+                    expectNotCarrying("copper_ore")
+                }
+                repeat(2) {
+                    pinRandom(0, 2, 0, 2)
+                    talk(DIRECTOR, at = PEWTER, options = listOf("Do you have any more tasks for me?", "I'll take it."))
+                    give("bronze_bar", 2)
+                    talk(DIRECTOR, at = PEWTER, options = listOf("Thank you for your time."))
+                    expectNotCarrying("bronze_bar")
+                }
+                talk(
+                    DIRECTOR,
+                    at = PEWTER,
+                    options = listOf("Blasidar the sculptor has sent me.", "I would support you.", "Yes! Long live the Purple Pewter!"),
+                )
+                expectState(45)
+                // Commander Veldaban: skip the meeting, take the minutes.
+                talk(
+                    "dwarf_city_black_guard_leader",
+                    at = VELDABAN,
+                    options =
+                        listOf(
+                            "I'm ready.",
+                            "I do NOT want to attend, I don't have time to waste.",
+                            "I just have a lot of smithing to do today, I can't attend.",
+                        ),
+                )
+                expectComplete()
             }
         )
 
@@ -181,5 +218,9 @@ class GiantDwarfPlaythroughTest {
         val SANTIRI = coords("0_44_159_11_54")
         val THURGO = coords("0_46_49_57_8")
         val RIKI = coords("0_45_159_24_31")
+        val VELDABAN = coords("0_44_159_12_40")
+        val PEWTER = coords("1_44_159_54_20")
+        const val SECRETARY = "dwarf_city_secretary_purple_pewter"
+        const val DIRECTOR = "dwarf_city_director_purple_pewter"
     }
 }
