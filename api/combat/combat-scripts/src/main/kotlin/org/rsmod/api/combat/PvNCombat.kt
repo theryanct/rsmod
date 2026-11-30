@@ -304,7 +304,9 @@ constructor(
             return false
         }
 
-        val hasAttackOp = npc.visType.hasOp(InteractionOp.Op2)
+        // The type THIS player sees: a multinpc base (Elvarg on varp dragonquest) has no ops of its
+        // own; its child does (Ryan: "You can't attack this npc." at Elvarg).
+        val hasAttackOp = npcVisType(npc).hasOp(InteractionOp.Op2)
         if (!hasAttackOp) {
             mes("You can't attack this npc.")
             return false

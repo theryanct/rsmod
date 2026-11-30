@@ -36,6 +36,23 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class F2pPart2PlaythroughTest {
+    /**
+     * Ryan (live): "You can't attack this npc." at Elvarg. The world spawns the multinpc base
+     * `elvarg` (no ops; varp dragonquest picks elvarg_alive, which has Attack), and canAttack read
+     * the base type instead of the one this player sees. Uses the real Attack op, not `kill`.
+     */
+    @Test
+    fun GameTestState.`elvarg can be attacked on crandor`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, DragonSlayer::class) {
+                forceState(DragonSlayer.WRECKED)
+                npcOp("elvarg", "Attack", at = ELVARG, expectDialogue = false)
+                server("in combat with Elvarg") { player ->
+                    check(player.isFacingNpc) { "not attacking Elvarg (refused?)" }
+                }
+            }
+        )
+
     /** Doric's Quest, the Quick guide route: gather first, then one chat starts and ends it. */
     @Test
     fun GameTestState.`dorics quest playthrough`() =
