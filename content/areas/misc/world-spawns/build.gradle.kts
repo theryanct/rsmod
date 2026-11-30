@@ -14,4 +14,5 @@ dependencies {
     integrationImplementation(projects.api.gameProcess)
     integrationImplementation(projects.api.registry)
     integrationImplementation(libs.fastutil)
+    integrationImplementation(projects.api.spells)
 }

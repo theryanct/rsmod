@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.huntmodes
@@ -288,6 +289,8 @@ class MultiNpcCombatTest {
         override fun configure() {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
             bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            // PvN combat reads MagicSpellRegistry (the live server's module inits it first).
+            install(MagicSpellModule())
         }
     }
 
