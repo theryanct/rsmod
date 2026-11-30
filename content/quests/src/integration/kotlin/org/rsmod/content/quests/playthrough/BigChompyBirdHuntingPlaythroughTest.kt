@@ -123,6 +123,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectCarrying("ogre_bow")
         // Quick guide 9: kill a chompy (ogre bow) and pluck it.
         npcKilled("chompybird", at = CHOMPY)
+        expectState(BigChompy.KILLED)
         npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
         expectCarrying("raw_chompy")
         // Quick guide 10: Rantz wants it cooked with the family's ingredients.

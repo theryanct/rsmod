@@ -118,7 +118,7 @@ line
 line	<str>Drop cheese in the room and a mouse will come out.</str>
 line	
 line	<col=000080>Use the magnet on the mouse.</col>
-step	11	2	Quick guide step 11
+step	11	3	Quick guide step 11
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Use the magnet on the mouse.</str>
 line	
 line	<col=000080>Go around the garden to the <col=800000>fountain</col> without being caught by the <col=800000>Witch</col>. (Full run energy or a <col=800000>stamina potion</col> may be useful.)</col>
-step	12	2	Quick guide step 12
+step	12	3	Quick guide step 12
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Go around the garden to the fountain without being caught by the Witch. (Full run energy or a stamina potion may be useful.)</str>
 line	
 line	<col=000080>Check the fountain.</col>
-step	13	2	Quick guide step 13
+step	13	3	Quick guide step 13
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Check the fountain.</str>
 line	
 line	<col=000080>Go to the shed on the east and use the key on the door.</col>
-step	14	2	Quick guide step 14
+step	14	3	Quick guide step 14
 line	<str>Talk to the Boy south-east of the long garden in Taverley, next to the members gate.</str>
 line	
 line	<str>Head west, then north to the front door of the house, across from the player-owned house portal.</str>

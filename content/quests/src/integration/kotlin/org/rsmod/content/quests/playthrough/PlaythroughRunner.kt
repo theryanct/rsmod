@@ -1490,8 +1490,17 @@ class PlaythroughRunner(
 
     private fun useOnLoc(step: PlaythroughStep.UseOnLoc) {
         val loc = locFor(step.loc, step.near, step.radius)
-        useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
+        relogWhen = step.relogWhen
+        try {
+            useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
+            if (relogWhen != null) fail("relogWhen never held during '${step.desc}'")
+        } finally {
+            relogWhen = null
+        }
     }
+
+    /** [PlaythroughStep.UseOnLoc.relogWhen] of the running step: checked every [drive] tick. */
+    private var relogWhen: ((Player) -> Boolean)? = null
 
     private fun useOnEachLoc(step: PlaythroughStep.UseOnEachLoc) {
         val locs = allLocsFor(step.loc, step.near, step.radius)
@@ -1851,6 +1860,13 @@ class PlaythroughRunner(
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) scope.advance()
+            val cut = relogWhen
+            if (cut != null && cut(player)) {
+                relogWhen = null
+                log("step $stepIndex relog", "logging out mid-action (state ${state()})")
+                midRelog("relogWhen", restart = false)
+                return
+            }
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
             seen += texts
             heard += scope.client.filterIsInstance<IfSetText>().map { it.text }

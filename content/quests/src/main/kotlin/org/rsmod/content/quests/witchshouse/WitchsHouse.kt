@@ -45,9 +45,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Witch's House (OSRS Wiki). `ballquest` varp (cache db end state 7); our steps: 1 the boy's ball,
- * 2 the magnet on the mouse unlocked the garden door, 3 the witch's experiment beaten in her shed
- * (four forms: glob, spider, bear, wolf; each death brings the next), 7 complete (6,325 Hitpoints
- * xp, 4 QP).
+ * 3 the magnet on the mouse unlocked the garden door (QH 1-2: get the magnet, use it on the mouse;
+ * 3-5 the shed and the experiment), 6 the witch's experiment beaten in her shed (four forms: glob,
+ * spider, bear, wolf; each death brings the next), 7 complete (6,325 Hitpoints xp, 4 QP). 2 is
+ * never written (QH 2 is the same step as 1).
  *
  * The door key is under the potted plant; the basement gate shocks bare hands (worn leather
  * gloves let you through) and its cupboard holds the magnet; cheese at the mouse hole brings the
@@ -343,7 +344,8 @@ constructor(
 
     companion object {
         const val STARTED = 1
-        const val DOOR_UNLOCKED = 2
+        /** QH 3: the magnet on the mouse (QH 2's last step) unlocked the garden door. */
+        const val DOOR_UNLOCKED = 3
         // Quest Helper (QH sync; Ryan completed it, 7 unchanged): 3-5 the experiment fight, 6 the ball back
         // to the boy (our DEFEATED, written when the last form dies).
         const val DEFEATED = 6
