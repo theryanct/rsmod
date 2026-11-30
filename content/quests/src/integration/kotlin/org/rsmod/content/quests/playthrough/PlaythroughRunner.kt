@@ -360,6 +360,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.NpcOpFrom -> step.npc
                 is PlaythroughStep.LocOp -> step.loc
                 is PlaythroughStep.LocOpUntil -> step.loc
+                is PlaythroughStep.LocOpFor -> step.loc
                 is PlaythroughStep.UseOnLoc -> "${step.obj}>${step.loc}"
                 is PlaythroughStep.UseOnEachLoc -> "${step.obj}>${step.loc}"
                 is PlaythroughStep.UseOnNpc -> "${step.obj}>${step.npc}"
@@ -435,6 +436,7 @@ class PlaythroughRunner(
                     is PlaythroughStep.LocOp -> step.from ?: step.near
                     is PlaythroughStep.UseOnLoc -> step.from ?: step.near
                     is PlaythroughStep.LocOpUntil -> step.near
+                    is PlaythroughStep.LocOpFor -> step.near
                     is PlaythroughStep.UseOnEachLoc -> step.near
                     is PlaythroughStep.PickUp -> step.near
                     is PlaythroughStep.StandAt -> step.coords
@@ -1018,6 +1020,7 @@ class PlaythroughRunner(
             }
             is PlaythroughStep.UseOnEachLoc -> useOnEachLoc(step)
             is PlaythroughStep.LocOpUntil -> locOpUntil(step)
+            is PlaythroughStep.LocOpFor -> locOpFor(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
             is PlaythroughStep.HeldOp -> heldOp(step)
             is PlaythroughStep.HeldSubOp -> heldSubOp(step)
@@ -1541,6 +1544,50 @@ class PlaythroughRunner(
             "loc ${type.internalName ?: type.id} at ${loc.coords}: OpU trigger for " +
                 "$obj bound=$hasTrigger"
         }
+    }
+
+    private fun locOpFor(step: PlaythroughStep.LocOpFor) {
+        val loc = locFor(step.loc, step.near, step.radius)
+        val type = scope.locTypes[loc]
+        val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
+        val shownType = if (shown != null) scope.locTypes[shown] else type
+        val slot = opSlot(shownType.op.toList(), step.op)
+        if (slot !in 1..5) {
+            fail("loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no '${step.op}' op (ops=${shownType.op.toList()})")
+        }
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        beginAction()
+        with(scope) {
+            when (slot) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+        }
+        val until = step.until
+        var held = false
+        var ran = 0
+        for (tick in 1..step.ticks) {
+            scope.advance()
+            ran = tick
+            if (until != null && until(player)) {
+                held = true
+                break
+            }
+        }
+        if (until != null && !held) fail("'${step.untilDesc}' never held within ${step.ticks} ticks of ${step.op}")
+        // A walk click is ignored while the player is delayed (MoveGameClickHandler): wait for a free tick.
+        var waited = 0
+        while (player.isDelayed && waited < MAX_DELAY_WAIT) {
+            scope.advance()
+            waited++
+        }
+        if (player.isDelayed) fail("still delayed $MAX_DELAY_WAIT ticks after ${step.op}; can't cancel it")
+        with(scope) { player.clearPendingAction() }
+        scope.advance()
+        log("step $stepIndex hold", "${step.op} ran $ran tick(s)" + (if (waited > 0) " (+$waited delayed)" else "") + ", cancelled")
     }
 
     private fun locOpUntil(step: PlaythroughStep.LocOpUntil) {
@@ -3008,6 +3055,8 @@ class PlaythroughRunner(
     }
 
     private companion object {
+        /** [locOpFor]: ticks to wait for a delay to end before the cancel click. */
+        const val MAX_DELAY_WAIT = 10
         /** A walkable tile east of Lumbridge (the woodcutting tests' spot). */
         val STAGING = CoordGrid(0, 50, 50, 34, 31)
 
