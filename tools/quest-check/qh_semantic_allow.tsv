@@ -44,7 +44,6 @@ ascentofarceuus	TRACE-MEANING	7->8:NpcOp:tasakaal_xil	Wiki quick guide says spea
 ascentofarceuus	TRACE-MEANING	11->12:NpcOp:tasakaal_xil	Kaal-Xil-Dar per the Wiki (as 7->8)
 eaglespeak	TRACE-MEANING	25->30:NpcOp:eaglepeak_nickolaus_campsite	Nickolaus at the campsite (location variant of eaglepeak_nickolaus_normal)
 dwarfcannon	TRACE-MEANING	3->4:LocOp:mcannonremains_location	cannon remains: mcannonremains_location vs QH mcannonremains_multiloc (same loc)
-dragonslayer	TRACE-MEANING	7->8:NpcOp:dragonslayer_ned_on_ship	Ned on the ship vs QH ned_1op: same Ned, location variant
 fairytale1	TRACE-COORD	30->40:NpcOp:fairy_nuff	QH's Fairytale I puts Fairy Nuff at 2386,4472, its Fairytale II at 2355,4455 (where ours is)
 gardenoftranquillity	TRACE-MEANING	10->20:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc
 gardenoftranquillity	TRACE-COORD	50->60:NpcOp:king_roald	King Roald wanders: 12 tiles from QH's point inside the palace
@@ -55,7 +54,6 @@ merlinscrystal	TRACE-MEANING	3->4:NpcOp:morgan_le_faye	Morgan le Faye appears on
 piratestreasure	TRACE-MEANING	3->4:HeldOp:spade	dig with the spade (QH DigStep has no ids; the gardener is only the hint)
 porcine	TRACE-MEANING	20->25:NpcOp:slayer_master_9	slayer_master_9 is Spria (see the static row)
 porcine	TRACE-MEANING	35->40:NpcOp:slayer_master_9	slayer_master_9 is Spria
-princeali	TRACE-MEANING	50->100:NpcOp:prince_ali_prison	freeing Prince Ali: our prince_ali_prison vs QH's prince_ali_vis_* variants
 magearena	TRACE-MEANING	1->2:NpcKilled:kolhuman	Kolodion's forms (kolhuman..koldemon) vs QH's base Kolodion npc (arenamage2)
 magearena	TRACE-MEANING	2->3:NpcKilled:kologre	Kolodion form kill
 magearena	TRACE-MEANING	3->4:NpcKilled:kolspider	Kolodion form kill
@@ -105,3 +103,6 @@ treegnomevillage	TRACE-JOURNAL	5:Walk north to the stronghold (building w	Quick 
 treegnomevillage	TRACE-JOURNAL	6:Exit the stronghold through the front do	Quick guide 12-14 (out of the stronghold, Elkoy, Bolren) are QH 6 elkoySkip/talkToKingBolrenFirstOrb; leaving is the walk there
 undergroundpass	TRACE-JOURNAL	2:Enter the cave and run south at the first	Quick guide 3-6 (into the cave, Koftik's cloth, the fire arrow, the guide rope) are QH 2; QH's text leads with its cumulative re-entry steps (enterTheDungeon, rockslides)
 undergroundpass	TRACE-JOURNAL	7:Talk to Klank the dwarf. (Make sure to h	QH 7 is talkToKlankForGauntlets (no text) then the witch's cat and chest, as Quick guide 38-42 at 7; the same text-less Klank step repeats at 8
+childrenofthesun	TRACE-MEANING	0->6:NpcOp:vmq1_noah	Noah and Alina share talkNoah (static 0->2 row); QH 0, 2, 4 and 6 are all "talk to Alina": one dialogue writes 2 then 6
+golem	TRACE-MEANING	0->1:NpcOp:golem_golem	golem_golem is the Golem's base id (multinpc on a non-quest var, not in quest_multivars.tsv); QH names its golem_broken_golem form
+idesofmilk	TRACE-COORD	18->20:NpcKilled:cowboss	runner kill-from-afar: Brutus spawns at BULL_SPAWN 3263,3297 (QH 3262,3294); the trace tile is the player's, by Gillie

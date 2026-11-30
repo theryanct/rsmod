@@ -1042,6 +1042,83 @@ def read_traces(trace_dir):
                             yield f[1:8]
 
 
+TRACE_FILTERS = {'multi', 'door', 'merged', 'text'}  # all on; drop one to measure it (triage)
+WRITTEN = {}  # our quest dir -> the progress values its code stores (main loop; translated: real(stage) values)
+_mv_cache, _qvar_cache = [], {}
+
+
+def quest_vars(d):
+    """Our quest dir's progress vars ('varp:x' / 'varbit:x'), from its QuestDefs."""
+    if d not in _qvar_cache:
+        qdir = os.path.join(QUESTS, d)
+        _qvar_cache[d] = {v for _, v, _, _ in quest_defs(qdir) if v} if os.path.isdir(qdir) else set()
+    return _qvar_cache[d]
+
+
+def mv_shown(d, name, v):
+    """The child a multinpc/multiloc `name` keyed on quest d's progress var shows at value v (cache), else None."""
+    if not _mv_cache:
+        _mv_cache.append(load_multivars())
+    mv = _mv_cache[0]
+    for kind in ('npc', 'loc'):
+        ent = mv.get((kind, name))
+        if ent and ent[0] in quest_vars(d):
+            return mv_at(ent[1], v)[0]
+    return None
+
+
+def door_half(x, y):
+    """The two leaves of one double door/gate: names equal but for a trailing l/r (priestperiltempledoorl/r)."""
+    m = re.compile(r'^(.*(?:door|gate)\w*?)_?[lr]$')
+    mx, my = m.match(stem(x)), m.match(stem(y))
+    return bool(mx and my and mx.group(1) == my.group(1) and len(mx.group(1)) >= 6)
+
+
+def trace_filters(d, b, a, tg, leaves, byv):
+    """Noise filters for a trace action that names none of QH's targets at `b` -> (matching leaves, why):
+    multi   a multinpc/multiloc keyed on the quest's var: the child the cache shows at `b` (either side:
+            our base vs QH's child, or QH's base vs our child) relates (myarm_multi_kitchen -> myarm_fixed);
+    door    the other leaf of a double door/gate (priestperiltempledoorl vs QH ..doorr);
+    merged  one playthrough step wrote several values (b -> v -> a): the action relates to QH's step at a
+            value v strictly between b and a that our code stores (QH values we never store still flag:
+            skipped stages; values >= a never count, they'd hide an off-by-one);
+    text    QH's step at `b` has no ids (DetailedQuestStep, or an NpcStep whose id QH builds elsewhere) and
+            its text or step var (talkToPicklenose) names the action's target (a token >= 5 chars, not the
+            quest's name prefix: dogq_, elem_, ikov_)."""
+    def rel(t, x):
+        return related(t, x) or ('door' in TRACE_FILTERS and door_half(t, x))
+
+    def hits(names, lvs):
+        return [lf for lf in lvs if any(rel(t, x) for t in names for x in lf['targets'] + lf['items'])]
+    if 'multi' in TRACE_FILTERS:
+        ours = [c for c in (mv_shown(d, t, b) for t in tg) if c]
+        m = hits(ours, leaves) if ours else []
+        if not m:
+            m = [lf for lf in leaves if any(rel(t, c) for x in lf['targets']
+                                            for c in [mv_shown(d, x, b)] if c for t in tg)]
+        if m:
+            return m, 'multi'
+    if 'door' in TRACE_FILTERS:
+        m = hits(tg, leaves)
+        if m:
+            return m, 'door'
+    if 'merged' in TRACE_FILTERS and d in WRITTEN:
+        for v in sorted(byv):
+            if b < v < a and v in WRITTEN[d] and hits(tg, byv[v]):
+                return [], 'merged'  # QH's point there belongs to another value: no coord check
+    if 'text' in TRACE_FILTERS:
+        bare = [lf for lf in leaves if not lf['targets'] and (lf['text'] or lf['var'] != '(inline)')]
+        if bare:  # text + the step var's words (talkToPicklenose: an NpcStep whose id QH builds elsewhere)
+            text = ' '.join(lf['text'].lower() + ' ' + re.sub(r'([a-z])([A-Z])', r'\1 \2', lf['var']).lower()
+                            for lf in bare)
+            for t in tg:
+                toks = vstem(t).split('_')
+                toks = toks[1:] if len(toks) > 1 else toks  # quest prefix (dogq_, mm_, ikov_)
+                if any(len(w) >= 5 and re.search(r'\b' + re.escape(w), text) for w in toks):
+                    return [], 'text'
+    return [], None
+
+
 def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(), only=None):
     seen = set()
     count_npc_words(qh_all)
@@ -1074,10 +1151,15 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
             if qt:
                 stats['trace-checked'] += 1
                 match = [lf for lf in leaves if any(related(t, x) for t in tg for x in lf['targets'] + lf['items'])]
+                why = None
                 if not match:
+                    match, why = trace_filters(d, b, a, tg, leaves, byv)
+                    if why:
+                        stats['trace-f-' + why] = stats.get('trace-f-' + why, 0) + 1
+                if not match and not why:
                     emit('TRACE-MEANING', f'{b}->{a}:{kind}:{targets}',
                          f'{b}->{a} {kind} on {targets}; QH {b} targets {",".join(sorted(qt))[:120]}')
-                else:
+                elif match:
                     pts = [p for lf in match for p in lf['points']]
                     m = re.match(r'\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', tile)
                     if pts and m:
@@ -1978,6 +2060,8 @@ def main():
         alls = '\n'.join(q.srcs.values())
         written = {q.val(t) for t in q.write_re.findall(alls)} - {None}
         own = sorted(v for v in written if v <= max(byv) and v not in byv)
+        rmap = real_map(q) if re.search(r'\bfun\s+(?:\w+\.)?real\s*\(', alls) else None
+        WRITTEN[d] = {(rmap or {}).get(v, v) for v in written}  # stored values (TRACE merged-step filter)
         if re.search(r'\bfun\s+(?:\w+\.)?real\s*\(', alls):
             translated.append(d)  # stage names stored through real(stage): constants are not varp values
         elif own:
@@ -2008,6 +2092,8 @@ def main():
               f'{stats["trace-checked"]} checked ({stats["trace-own"]} on own numbers skipped, {stats["trace-far"]} TRACE-COORD > {FAR} tiles skipped), {counts["TRACE-MEANING"]} TRACE-MEANING, '
               f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only; {stats["trace-journal-own"]} on own numbers, '
               f'{stats["trace-journal-transcript"]} on OSRS journal transcripts skipped)')
+        print('    TRACE-MEANING noise filters: ' + ', '.join(
+            f'{f} {stats.get("trace-f-" + f, 0)}' for f in ('multi', 'door', 'merged', 'text')))
     if endstates:
         print(f'  END-STATE: {stats["end-defs"]} QuestDefs vs {os.path.relpath(ENDSTATES_TSV)}, {stats["end-ok"]} complete '
               f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
