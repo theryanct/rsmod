@@ -56,7 +56,12 @@ class ItemSpellTabReturnTest {
     @Test
     fun GameTestState.`a failed cast leaves the side panel alone`() = runSpellTest { cast ->
         prepare(withRunes = false)
-        assertTrue(castHighAlch(cast).isEmpty()) { "the panel switched although the cast failed" }
+        // Too low a level as well as no runes: the cast must fail whatever the test realm allows.
+        player.setBaseLevel(stats.magic, 1)
+        player.setCurrentLevel(stats.magic, 1)
+        val switches = castHighAlch(cast)
+        assertEquals(target().id, player.inv[0]?.id) { "the cast went ahead (the gold bar is gone)" }
+        assertTrue(switches.isEmpty()) { "the panel switched although the cast failed" }
     }
 
     private fun GameTestScope.prepare(withRunes: Boolean) {
