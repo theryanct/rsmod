@@ -35,7 +35,9 @@ import org.rsmod.game.entity.Player
  * Baseline (`journal-coverage-baseline.txt`, `Quest name # PENDING <owner>`): known failures of
  * other owners may keep failing; a new failure fails, and a baseline quest that now passes must be
  * removed (the file only shrinks). `-Djournal.quests=` or env JOURNAL_QUESTS limits the run.
- * Report: build/journal-coverage.txt (also printed as JOURNAL-COVERAGE lines).
+ * Report: build/journal-coverage.txt (also printed as JOURNAL-COVERAGE lines) and
+ * .data/integ/journal-coverage.tsv (the DoD table's `journal` column; tools/ci/quest_dod.py ratchets
+ * it with tools/ci/dod_journal_baseline.txt, so a quest whose journal passed can't regress).
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -55,6 +57,7 @@ class QuestJournalCoverageTest {
         val failing = HashSet<String>()
         val owners = owners()
         val unpinnedReport = ArrayList<String>()
+        val verdicts = ArrayList<String>()
         for (quest in quests) {
             val problems = ArrayList<String>()
             QuestJournalText.emptyParts(quest.listRow).mapTo(problems) { "file: $it" }
@@ -90,11 +93,13 @@ class QuestJournalCoverageTest {
                 // only the static check applies.
                 if (problems.isNotEmpty()) failing += quest.name
                 val verdict = if (problems.isEmpty()) "SKIP" else "FAIL"
+                verdicts += "${quest.name}\t${packageOf(quest)}\t$verdict"
                 report += "${quest.name}\t$verdict\tboot: " +
                     (bootError.message?.lines()?.firstOrNull() ?: bootError.toString()) +
                     problems.joinToString("") { "; $it" }
                 continue
             }
+            verdicts += "${quest.name}\t${packageOf(quest)}\t" + if (problems.isEmpty()) "OK" else "FAIL"
             if (problems.isEmpty()) {
                 report += "${quest.name}\tOK\t$rendered states"
             } else {
@@ -108,6 +113,12 @@ class QuestJournalCoverageTest {
         runCatching {
             File("build").mkdirs()
             File("build/journal-coverage.txt").writeText(text)
+        }
+        // Per-quest verdicts for the DoD table's `journal` column (tools/ci/quest_dod.py).
+        runCatching {
+            val out = File(repoRoot(), JOURNAL_TSV)
+            out.parentFile.mkdirs()
+            out.writeText("quest\tpackage\tjournal\n" + verdicts.joinToString("") { "$it\n" })
         }
         val baseline =
             File(repoRoot(), BASELINE)
@@ -231,9 +242,14 @@ class QuestJournalCoverageTest {
 
     private companion object {
         const val BASELINE = "content/quests/src/integration/resources/journal-coverage-baseline.txt"
+        /** OK / FAIL / SKIP (didn't boot) per quest, read by tools/ci/quest_dod.py (journal column). */
+        const val JOURNAL_TSV = ".data/integ/journal-coverage.tsv"
         /** Full main x branch product up to this many renders, else one branch var at a time. */
         const val MAX_PRODUCT = 4000L
         const val MAX_LISTED = 8
+
+        fun packageOf(quest: QuestDef): String =
+            quest.definedIn.substringAfter("org.rsmod.content.quests.").substringBefore('.')
 
         /** Quest name -> owner (tools/quest-check/quest_owners.tsv). */
         fun owners(): Map<String, String> =

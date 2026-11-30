@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -78,6 +80,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(PIRATES_TREASURE) { journalStep(it) }
         onNpcOpLabel(npcTypes, PirateNpcs.frank, "Talk-to") { talkFrank(it) }
         onOpNpcU(PirateNpcs.frank, PirateObjs.rum) { talkFrank(it.npc) }
         onOpNpcU(PirateNpcs.frank, PirateObjs.casket) { casketOnFrank(it.npc) }
@@ -121,6 +124,47 @@ constructor(
             onNpcOpLabel(npcTypes, customs, "Talk-to") { talkCustoms(it) }
             onNpcOpLabel(npcTypes, customs, "Travel") { customsFare() }
             onNpcOpLabel(npcTypes, customs, "Port Sarim") { customsFare() }
+        }
+    }
+
+    /**
+     * The journal snapshot within a stage: stage 1 is the whole smuggling run, read off
+     * `pirate_progress` (job, rum in the crate, crate shipped, Wydin's job) and the carried rum,
+     * bananas and apron; stage 3 the dig (the gardener flag, near the treasure spot).
+     * `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val progress = player.vars[PirateVarps.progress]
+        val flag = { bit: Int -> progress and bit != 0 }
+        val here = player.coords
+        val inSarim = here.level == 0 && here.x in 3008..3062 && here.z in 3195..3265
+        val rum = PirateObjs.rum in player.inv
+        val apron = PirateObjs.white_apron in player.inv || PirateObjs.white_apron in player.worn
+        val bananas = player.inv.objs.count { it?.id == PirateObjs.banana.id }
+        return when (player.questState(PIRATES_TREASURE)) {
+            1 ->
+                when {
+                    flag(RUM_AT_WYDIN) ->
+                        when {
+                            flag(WYDIN_JOB) -> 11
+                            apron -> 10
+                            inSarim -> 9
+                            else -> 8
+                        }
+                    rum && inSarim && flag(EMPLOYED) && flag(WYDIN_JOB) -> 12
+                    flag(RUM_IN_CRATE) -> if (progress and BANANA_MASK >= CRATE_SIZE) 7 else 6
+                    rum && flag(EMPLOYED) -> 6
+                    rum && bananas >= CRATE_SIZE -> 5
+                    rum -> 4
+                    else -> 2
+                }
+            3 ->
+                when {
+                    flag(GARDENER_ANGRY) -> 16
+                    here.level == TREASURE.level && here.chebyshevDistance(TREASURE) <= PARK_RADIUS -> 15
+                    else -> 14
+                }
+            else -> null
         }
     }
 
@@ -502,6 +546,7 @@ constructor(
         private const val GARDENER_ANGRY = 1 shl 8
 
         private const val CRATE_SIZE = 10
+        private const val PARK_RADIUS = 8
         private const val CRATE_PAY = 30
         private const val FARE = 30
         private const val BANANA_RESPAWN_TICKS = 100

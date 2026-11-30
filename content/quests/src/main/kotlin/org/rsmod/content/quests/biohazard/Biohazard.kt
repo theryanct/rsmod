@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -38,6 +39,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -85,6 +87,7 @@ constructor(
     private val fed = HashSet<Int>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BIOHAZARD) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BIOHAZARD) {
             statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))
@@ -184,6 +187,59 @@ constructor(
         for (gate in BioLocs.varrock_gates) onLocOpLabel(locTypes, gate, "Open") { varrockGate(it) }
         onLocOpLabel(locTypes, BioLocs.guidor_door, "Open") { guidorDoor(it) }
         onEvent<NpcKilledEvent> { mournerKilled(this) }
+    }
+
+    /**
+     * Quick guide steps that share a state: Jerico's bird feed and the pigeons (steps 4-5), the
+     * watchtower and the thrown feed (7, 9), the gas mask worn (11), the rotten apple (15), the
+     * medical gown (19), the gate key (21) and, at [SAMPLES], the Chemist met then Chancy, Da Vinci
+     * and Hops holding their vials (26, 28-30, the guide's order as a chain; Varrock's steps are
+     * not told apart). Rooms, fences and travel set nothing (the step before stays). `null`: the
+     * pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val has = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[BioVarps.progress]
+        fun holds(name: String): Boolean = ((flags shr BOY_SHIFTS.getValue(name)) and VIAL_MASK) != 0
+        return when (player.questState(BIOHAZARD)) {
+            STARTED -> 2
+            JERICO ->
+                when {
+                    has(BioObjs.birdfeed) && has(BioObjs.pigeons) -> 5
+                    has(BioObjs.birdfeed) -> 4
+                    else -> 3
+                }
+            OMART ->
+                when {
+                    player.uid.packed in fed -> 9
+                    player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE -> 7
+                    else -> 6
+                }
+            DISTRACTED -> if (BioObjs.gasmask in player.worn) 11 else 10
+            OVER_WALL -> if (has(BioObjs.rotten_apple)) 15 else 12
+            STEW -> if (has(BioObjs.gown) || BioObjs.gown in player.worn) 19 else 16
+            GOWN -> if (has(BioObjs.key)) 21 else 20
+            SAMPLES -> {
+                val done =
+                    listOf(
+                        (flags and (1 shl CHEMIST_MET)) != 0,
+                        holds("Chancy"),
+                        holds("Da Vinci"),
+                        holds("Hops"),
+                    )
+                when (done.takeWhile { it }.size) {
+                    0 -> 24
+                    1 -> 26
+                    2 -> 28
+                    3 -> 29
+                    else -> 30
+                }
+            }
+            VIALS -> 35
+            GUIDOR -> 37
+            ELENA_TOLD -> 38
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

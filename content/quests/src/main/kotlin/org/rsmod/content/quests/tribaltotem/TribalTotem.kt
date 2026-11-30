@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -66,6 +68,7 @@ constructor(
     private val disarmed = HashSet<Int>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(TRIBAL_TOTEM) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(TRIBAL_TOTEM) {
             statAdvance(stats.thieving, 1775.0 * xpMods.get(player, stats.thieving))
@@ -105,6 +108,25 @@ constructor(
         onLocOpLabel(locTypes, TtLocs.chest, "Open") { searchChest() }
         onLocOpLabel(locTypes, TtLocs.chest_open, "Search") { searchChest() }
     }
+
+    /**
+     * Quick guide steps that share a state: the address label in hand (step 4; the trip to the
+     * depot is not told apart), the mansion's upper floor (step 9) and the disarmed stairs (step 8;
+     * the combination door alone is not told apart). The GPDT employee talk sets nothing, so
+     * [LABELLED] stays on step 5. `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(TRIBAL_TOTEM)) {
+            STARTED -> if (TtObjs.label in player.inv) 4 else 2
+            LABELLED -> 5
+            MANSION ->
+                when {
+                    player.coords.level == 1 && player.coords.chebyshevDistance(STAIRS_TOP) <= 10 -> 9
+                    player.uid.packed in disarmed -> 8
+                    else -> 7
+                }
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(TRIBAL_TOTEM)

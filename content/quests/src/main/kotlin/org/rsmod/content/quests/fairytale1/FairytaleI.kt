@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
@@ -43,6 +44,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
@@ -100,6 +102,7 @@ constructor(
     private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(FAIRYTALE_I) { journalStep(it) }
         // ::questcomplete only: the magic secateurs are got mid-quest.
         QuestRewards.keepItems(FAIRYTALE_I, QuestRewards.KeptItem(FtObjs.magic_secateurs))
         // The real ending and ::questcomplete both grant through this.
@@ -145,6 +148,35 @@ constructor(
         QuestDigSpots.register { digSkull() }
         onModifyNpcHit(FtNpcs.tanglefoot) { secateursOnly(hit) }
         onEvent<NpcKilledEvent> { tanglefootDown(this) }
+    }
+
+    /**
+     * Quick guide steps that share a state: five gardeners asked (step 3), Zanaris reached (steps 5
+     * and 12), the three ceremony items and secateurs in hand (step 10) and the Queen's secateurs
+     * picked up (step 15). The shady grove itself is not told apart (step 12 there). `null`: the pin.
+     */
+    private fun journalStep(player: Player): Int? {
+        // Zanaris's map squares (37..38, 68..69): its bank, Fairy Nuff and the shady grove.
+        val inZanaris =
+            player.coords.level == 0 && player.coords.x in 2368..2495 && player.coords.z in 4352..4479
+        return when (player.questState(FAIRYTALE_I)) {
+            STARTED ->
+                if (Integer.bitCount(player.vars[FtVarps.progress] and GARDENER_MASK) >= GARDENERS_NEEDED) 3 else 2
+            GODFATHER -> if (inZanaris) 5 else 4
+            ITEMS -> {
+                val items =
+                    listOf(FtVarBits.item1, FtVarBits.item2, FtVarBits.item3)
+                        .map { player.vars[it] }
+                        .filter { it in 1..FtObjs.ceremony.size }
+                val ready =
+                    items.size == 3 && FtObjs.secateurs in player.inv &&
+                        items.all { FtObjs.ceremony[it - 1] in player.inv }
+                if (ready) 10 else 9
+            }
+            SECATEURS -> if (inZanaris) 12 else 11
+            KILLED -> if (FtObjs.queen_secateurs in player.inv) 15 else 14
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

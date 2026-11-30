@@ -14,7 +14,7 @@ before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
 before	<col=000080>Recommendations:</col>
 before	<col=800000>None</col>
-step	1	-	After starting the quest
+step	1	1	After starting the quest
 line	<str>I have spoken to Wizard Mizgog.</str>
 line	
 line	<col=000080>I need to collect some items by killing <col=800000>Imps</col>, I can find Imps all over the kingdom.</col>
@@ -22,7 +22,7 @@ line	<col=800000>1 Black Bead.</col>
 line	<col=800000>1 Red Bead.</col>
 line	<col=800000>1 White Bead.</col>
 line	<col=800000>1 Yellow Bead.</col>
-step	2	-	While carrying all four beads
+step	2	1	While carrying all four beads
 line	<str>I have spoken to Wizard Mizgog.</str>
 line	
 line	<col=000080>I have collected all the missing beads and need to return them to <col=800000>Wizard Mizgog</col>.</col>

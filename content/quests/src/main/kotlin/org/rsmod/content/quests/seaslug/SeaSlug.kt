@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -26,9 +27,11 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -67,6 +70,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(SEA_SLUG) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(SEA_SLUG) {
             invAddOrDrop(objRepo, SsObjs.oyster_pearls)
@@ -106,6 +110,46 @@ constructor(
 
         onOpHeldU(SsObjs.broken_glass, SsObjs.damp_sticks) { drySticks() }
         onHeldOpLabel(objTypes, SsObjs.dry_sticks, "Rub-together") { rubSticks() }
+    }
+
+    /**
+     * The journal snapshot within a stage: on the platform (within [PLATFORM_RADIUS] of Holgart's
+     * landing; Kent's island is 33 tiles off, Witchaven 60), its upper deck (level 1), and the
+     * glass, sticks and torch carried. Talking to Kennith with the lit torch leaves no trace.
+     * `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        val onPlatform = here.chebyshevDistance(PLATFORM) <= PLATFORM_RADIUS
+        val upstairs = onPlatform && here.level == 1
+        val carried = { obj: ObjType -> obj in player.inv }
+        return when (player.questState(SEA_SLUG)) {
+            BOAT_FIXED,
+            BAILEY ->
+                when {
+                    upstairs -> 7
+                    carried(SsObjs.broken_glass) && carried(SsObjs.damp_sticks) -> 6
+                    carried(SsObjs.broken_glass) -> 5
+                    onPlatform -> 4
+                    else -> 3
+                }
+            KENNITH -> if (upstairs) 8 else 9
+            KENT -> if (onPlatform) 12 else 11
+            TORCH ->
+                when {
+                    carried(SsObjs.torch_lit) && upstairs -> 16
+                    carried(SsObjs.torch_lit) -> 15
+                    carried(SsObjs.dry_sticks) -> 14
+                    else -> 13
+                }
+            RESCUED ->
+                when {
+                    upstairs -> 20
+                    onPlatform -> 21
+                    else -> 22
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -373,6 +417,7 @@ constructor(
         private const val REWARD_XP = 7175.0
         private const val SLUG_DAMAGE = 3
         private const val LADDER_DAMAGE = 4
+        private const val PLATFORM_RADIUS = 20
 
         private val WITCHAVEN = CoordGrid(2722, 3302, 0)
         private val PLATFORM = CoordGrid(2782, 3284, 0)

@@ -12,6 +12,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -28,9 +29,11 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -59,6 +62,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(PRINCE_ALI_RESCUE) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(PRINCE_ALI_RESCUE) {
             invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
@@ -92,6 +96,30 @@ constructor(
         onLocOpLabel(locTypes, PrinceLocs.cell_door, "Open") { cellDoor(it) }
         onOpLocU(PrinceLocs.cell_door, PrinceObjs.key) { cellDoor(it.loc) }
         onOpHeldU(PrinceObjs.yellow_dye, PrinceObjs.plain_wig) { dyeWig() }
+    }
+
+    /**
+     * Journal: a step shows only once every guide step before it is done. Signals: the disguise
+     * parts and key print carried, the states, and Leela's key (`prince_progress` or the key
+     * itself); walks count as done once the step after them is, and the cell door (step 15) has
+     * none, so KELI_TIED stays on step 14. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(PRINCE_ALI_RESCUE)
+        if (state == STARTED) return 2
+        if (state !in BRIEFED until ESCAPED) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val blonde = has(PrinceObjs.blonde_wig)
+        val wig = blonde || has(PrinceObjs.plain_wig)
+        val paste = has(PrinceObjs.skin_paste)
+        val print = state >= KEY_MADE || has(PrinceObjs.key_print)
+        val keyMade = state >= KEY_MADE
+        val leela = player.vars[PrinceVarps.progress] and KEY_GIVEN != 0 || has(PrinceObjs.key)
+        val joe = state >= JOE_DRUNK
+        val keli = state >= KELI_TIED
+        // Steps 4-14 in order: done once the step's milestone is.
+        val done = listOf(wig, paste, paste, blonde, print, print, keyMade, leela, joe, joe, keli)
+        return 3 + done.takeWhile { it }.size
     }
 
     private val ProtectedAccess.state: Int

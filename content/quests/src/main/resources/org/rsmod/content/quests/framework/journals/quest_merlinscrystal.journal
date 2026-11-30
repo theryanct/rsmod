@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>King Arthur</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to King Arthur.</str>
 line	
 line	<col=000080>Talk to <col=800000>Sir Gawain</col>, who can be found in the courtyard to the south or nearby in the castle.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
 line	
 line	<col=000080>Talk to <col=800000>Sir Lancelot</col> upstairs.</col>
-step	4	-	Quick guide step 4
+step	4	3	Quick guide step 4
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Sir Lancelot upstairs.</str>
 line	
 line	<col=000080>Go to <col=800000>Catherby</col>.</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Go to Catherby.</str>
 line	
 line	<col=000080>Prepare for combat against <col=800000>Sir Mordred</col>.</col>
-step	6	-	Quick guide step 6
+step	6	3	Quick guide step 6
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Prepare for combat against Sir Mordred.</str>
 line	
 line	<col=000080>Hide in the crate east of the <col=800000>candle maker</col>'s shop. Wait and finish the cutscene. Climb out of the crate.</col>
-step	7	-	Quick guide step 7
+step	7	3	Quick guide step 7
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Hide in the crate east of the candle maker's shop. Wait and finish the cutscene. Climb out of the crate.</str>
 line	
 line	<col=000080>Climb to the top floor. The <col=800000>Renegade Knight</col>s will attack you on your way up.</col>
-step	8	-	Quick guide step 8
+step	8	3	Quick guide step 8
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Climb to the top floor. The Renegade Knights will attack you on your way up.</str>
 line	
 line	<col=000080>Attack <col=800000>Sir Mordred</col>. He cannot be safespotted, but he can be flinched using the stairs (position him on the square left of the stairs whilst flinching from the square north-east of him). He can also be killed with <col=800000>rings of recoil</col> or by another account poisoning and attacking right before his death.</col>
-step	9	-	Quick guide step 9
+step	9	3	Quick guide step 9
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Attack Sir Mordred. He cannot be safespotted, but he can be flinched using the stairs (position him on the square left of the stairs whilst flinching from the square north-east of him). He can also be killed with rings of recoil or by another account poisoning and attacking right before his death.</str>
 line	
 line	<col=000080>When Sir Mordred reaches 0 hitpoints, Morgan Le Faye will appear and ask that you spare him. Spare his life to discover how to save Merlin. red|Warning: Do not interrupt the dialogue or you will have to fight Sir Mordred again.</col>
-step	10	-	Quick guide step 10
+step	10	4	Quick guide step 10
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -118,7 +118,7 @@ line
 line	<str>When Sir Mordred reaches 0 hitpoints, Morgan Le Faye will appear and ask that you spare him. Spare his life to discover how to save Merlin. red|Warning: Do not interrupt the dialogue or you will have to fight Sir Mordred again.</str>
 line	
 line	<col=000080>Talk to the candle-maker in Catherby.</col>
-step	11	-	Quick guide step 11
+step	11	4	Quick guide step 11
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to the candle-maker in Catherby.</str>
 line	
 line	<col=000080>Talk to him again for a black candle.</col>
-step	12	-	Quick guide step 12
+step	12	4	Quick guide step 12
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Talk to him again for a black candle.</str>
 line	
 line	<col=000080>Talk to <col=800000>The Lady of the Lake</col> south-east of <col=800000>Taverley</col> on the peninsula.</col>
-step	13	-	Quick guide step 13
+step	13	4	Quick guide step 13
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Talk to The Lady of the Lake south-east of Taverley on the peninsula.</str>
 line	
 line	<col=000080>Go to <col=800000>Port Sarim</col>. (Make sure you have bread in your inventory.)</col>
-step	14	-	Quick guide step 14
+step	14	4	Quick guide step 14
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Go to Port Sarim. (Make sure you have bread in your inventory.)</str>
 line	
 line	<col=000080>Enter the jewellery shop to the north.</col>
-step	15	-	Quick guide step 15
+step	15	4	Quick guide step 15
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Enter the jewellery shop to the north.</str>
 line	
 line	<col=000080>Give the beggar your bread. Finish the conversation.</col>
-step	16	-	Quick guide step 16
+step	16	4	Quick guide step 16
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Give the beggar your bread. Finish the conversation.</str>
 line	
 line	<col=000080>Go to the Zamorakian temple in the south-east corner of Varrock.</col>
-step	17	-	Quick guide step 17
+step	17	4	Quick guide step 17
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Go to the Zamorakian temple in the south-east corner of Varrock.</str>
 line	
 line	<col=000080>Check the Chaos Altar's inscription.</col>
-step	18	-	Quick guide step 18
+step	18	4	Quick guide step 18
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Check the Chaos Altar's inscription.</str>
 line	
 line	<col=000080>Return to Camelot with a tinderbox and enter the castle gates.</col>
-step	19	-	Quick guide step 19
+step	19	4	Quick guide step 19
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Return to Camelot with a tinderbox and enter the castle gates.</str>
 line	
 line	<col=000080>Go to the ritual site at the north-east corner of the Camelot castle grounds (a red star in the middle of 8 columns).</col>
-step	20	-	Quick guide step 20
+step	20	4	Quick guide step 20
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Go to the ritual site at the north-east corner of the Camelot castle grounds (a red star in the middle of 8 columns).</str>
 line	
 line	<col=000080>Stand on the star and light the black candle.</col>
-step	21	-	Quick guide step 21
+step	21	4	Quick guide step 21
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Stand on the star and light the black candle.</str>
 line	
 line	<col=000080>Drop the bat bones on the star.</col>
-step	22	-	Quick guide step 22
+step	22	4	Quick guide step 22
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -514,7 +514,7 @@ line
 line	<str>Drop the bat bones on the star.</str>
 line	
 line	<col=000080>The magic words are "Snarthon Candtrick Termanto".</col>
-step	23	-	Quick guide step 23
+step	23	5	Quick guide step 23
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -560,7 +560,7 @@ line
 line	<str>The magic words are "Snarthon Candtrick Termanto".</str>
 line	
 line	<col=000080>Enter the castle and climb to the top of the south-east tower.</col>
-step	24	-	Quick guide step 24
+step	24	5	Quick guide step 24
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Enter the castle and climb to the top of the south-east tower.</str>
 line	
 line	<col=000080>Smash the giant crystal with Excalibur. (Does not require 20 Attack, just use Excalibur on the crystal instead of attempting to wield it)</col>
-step	25	-	Quick guide step 25
+step	25	6	Quick guide step 25
 line	<str>Talk to King Arthur.</str>
 line	
 line	<str>Talk to Sir Gawain, who can be found in the courtyard to the south or nearby in the castle.</str>

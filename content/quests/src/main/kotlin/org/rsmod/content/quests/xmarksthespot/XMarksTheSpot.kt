@@ -9,6 +9,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -61,6 +62,7 @@ constructor(
     private val lastOrbDistance = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(X_MARKS_THE_SPOT) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this (Wiki: 200 coins, an antique
         // lamp and a beginner clue scroll).
         QuestRewards.register(X_MARKS_THE_SPOT) {
@@ -95,6 +97,20 @@ constructor(
         }
         QuestDigSpots.register { dig() }
     }
+
+    /**
+     * The journal snapshot (journals/quest_xmarksthespot.journal step) within stage 3: the trip to
+     * Draynor is done once the player is near the orb's dig spot (the orb reads "hot" there).
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(X_MARKS_THE_SPOT)) {
+            3 -> {
+                val here = player.coords
+                if (here.level == DIG_ORB.level && here.chebyshevDistance(DIG_ORB) < DRAYNOR_RADIUS) 5 else 4
+            }
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(X_MARKS_THE_SPOT)
@@ -247,6 +263,8 @@ constructor(
         private const val SARIM_TRAVEL = 4
         private const val LUMBRIDGE_MIN_X = 3150
         private const val DIG_RADIUS = 1
+        /** Journal: within this of the orb spot counts as "in Draynor Village". */
+        private const val DRAYNOR_RADIUS = 30
         private const val REWARD_COINS = 200
 
         /** OSRS Wiki "Map:X Marks the Spot" pins. */

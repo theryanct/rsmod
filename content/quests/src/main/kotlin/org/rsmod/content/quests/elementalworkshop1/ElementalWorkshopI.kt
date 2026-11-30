@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.elementalworkshop2.Ew2Workbench
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -33,6 +34,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -73,6 +75,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ElementalWorkshopI::class.java, "elemental_workshop_1") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(ELEMENTAL_WORKSHOP_I) { journalStep(it) }
         // ::questcomplete only: the player makes the elemental shield; the slashed book makes more
         // and is needed in II.
         QuestRewards.keepItems(
@@ -126,6 +129,38 @@ constructor(
 
     private fun ProtectedAccess.setFlag(varbit: VarBitType, value: Int) {
         VarPlayerIntMapSetter.set(player, varbit, value)
+    }
+
+    /**
+     * Every Quick guide step sits at [STARTED] (the book read): a chain, latest first, on the
+     * workshop's flag varbits and the items, each needing the machinery before it. Rooms walked
+     * into, the optional elementals and the rock mined set nothing (the step before stays).
+     * `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(ELEMENTAL_WORKSHOP_I) != STARTED) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val on = { varbit: VarBitType -> player.vars[varbit] == 1 }
+        val wheel = on(EwVarBits.wheel)
+        val bellows = wheel && on(EwVarBits.bellows_switch)
+        val fire = bellows && on(EwVarBits.fire)
+        return when {
+            has(EwObjs.bar) -> 23
+            fire && has(EwObjs.ore) -> 22
+            fire -> 20
+            bellows && has(EwObjs.bowl_full) -> 19
+            bellows && has(EwObjs.bowl) -> 17
+            bellows -> 16
+            wheel && on(EwVarBits.bellows) -> 15
+            wheel && has(EwObjs.leather) && has(EwObjs.needle) -> 13
+            wheel && has(EwObjs.leather) -> 12
+            wheel -> 10
+            on(EwVarBits.gate1) && on(EwVarBits.gate2) -> 9
+            on(EwVarBits.gate2) -> 8
+            on(EwVarBits.stairs) -> 6
+            on(EwVarBits.key) -> 4
+            else -> 3
+        }
     }
 
     private val ProtectedAccess.started: Boolean

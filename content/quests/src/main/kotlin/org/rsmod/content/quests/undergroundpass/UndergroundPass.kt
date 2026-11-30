@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -109,6 +110,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(UNDERGROUND_PASS) { journalStep(it) }
         // ::questcomplete only: Iban's staff and Klank's gauntlets are got mid-quest.
         QuestRewards.keepItems(
             UNDERGROUND_PASS,
@@ -250,6 +252,84 @@ constructor(
     }
 
     private fun Player.flag(bit: Int): Boolean = vars[UpVarps.progress] and bit != 0
+
+    /**
+     * The journal snapshot within a stage, from `upass_progress`, the `ibanmulti` varbits (orbs,
+     * badges, cat, doll parts) and what you carry; places only where the code itself lands you
+     * (the pass entrance, the dwarf outpost tunnel). The Doll of Iban stage follows the Wiki's
+     * order: shadow, ashes, venom, dove, then the robes. Walking the pass's sections leaves no
+     * trace (earliest step). `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        val near = { spot: CoordGrid -> here.level == spot.level && here.chebyshevDistance(spot) <= NEAR_RADIUS }
+        val carried = { obj: ObjType -> obj in player.inv }
+        val bitSet = { varbit: VarBitType -> player.vars[varbit] != 0 }
+        return when (player.questState(UNDERGROUND_PASS)) {
+            KOFTIK_MET ->
+                when {
+                    player.flag(KOFTIK_BRIDGE) -> 5
+                    near(PASS_START) -> 4
+                    else -> 3
+                }
+            BRIDGE_CROSSED -> {
+                val orbs = UpVarBits.orbs.indices.count {
+                    bitSet(UpVarBits.orbs[it]) || player.flag(ORB_DESTROYED[it])
+                }
+                when {
+                    ORB_DESTROYED.all { player.flag(it) } -> 20
+                    orbs > 0 -> 14 + orbs
+                    player.flag(ROPE_TIED) -> 9
+                    carried(UpObjs.plank) -> 8
+                    else -> 7
+                }
+            }
+            WELL_DESCENDED ->
+                when {
+                    carried(UpObjs.railing) -> 29
+                    bitSet(UpVarBits.crate_food) -> 22
+                    else -> 21
+                }
+            UNICORN_CRUSHED ->
+                when {
+                    player.flag(HORN_IN_WELL) || UpVarBits.badges.any(bitSet) -> 34
+                    UpObjs.badges.all(carried) -> 33
+                    carried(UpObjs.unicorn_horn) -> 31
+                    else -> 30
+                }
+            DOORS_OPEN ->
+                when {
+                    near(DWARF_OUTPOST) -> 37
+                    bitSet(UpVarBits.seen_temple) -> 36
+                    else -> 35
+                }
+            NILOOF_MET ->
+                when {
+                    bitSet(UpVarBits.gave_cat) -> 42
+                    carried(UpObjs.cat) -> 41
+                    player.flag(KLANK_GAVE) -> 39
+                    else -> 38
+                }
+            DOLL_FOUND -> {
+                val robes = { worn: Boolean ->
+                    val held = if (worn) player.worn else player.inv
+                    UpObjs.robe_top in held && UpObjs.robe_bottom in held
+                }
+                when {
+                    !player.flag(SHADOW_FOUND) && !bitSet(UpVarBits.shadow_on_doll) && !carried(UpObjs.shadow) ->
+                        if (UpObjs.amulets.all(carried)) 44 else 43
+                    !player.flag(ASHES_FOUND) && !bitSet(UpVarBits.ashes_on_doll) && !carried(UpObjs.ashes) ->
+                        if (carried(UpObjs.dwarf_brew)) 46 else 45
+                    !bitSet(UpVarBits.venom_on_doll) -> 47
+                    !player.flag(DOVE_FOUND) && !bitSet(UpVarBits.dove_on_doll) -> 48
+                    robes(true) -> 53
+                    robes(false) -> 52
+                    else -> 50
+                }
+            }
+            else -> null
+        }
+    }
 
     private fun ProtectedAccess.flag(bit: Int): Boolean = player.flag(bit)
 
@@ -1412,6 +1492,9 @@ constructor(
         private val MUD_TUNNEL = CoordGrid(2392, 9646, 0)
         private val IBAN_DOORS_PASS = CoordGrid(2370, 9718, 0)
         private val IBAN_DOORS_LAIR = CoordGrid(2173, 4725, 1)
+        /** The dwarf outpost, where the lair's cave mouth drops you ([TUNNELS]). */
+        private val DWARF_OUTPOST = CoordGrid(2336, 9794, 0)
+        private const val NEAR_RADIUS = 20
 
         /** Lair cave mouth -> destination (dwarf outpost and Kalrag's corridor, both ways). */
         private val TUNNELS =

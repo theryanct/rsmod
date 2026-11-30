@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -81,6 +83,7 @@ constructor(
     private val opponents = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(FIGHT_ARENA) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(FIGHT_ARENA) {
             statAdvance(stats.attack, 12175.0 * xpMods.get(player, stats.attack))
@@ -118,6 +121,18 @@ constructor(
         onLocOpLabel(locTypes, FaLocs.arena_door, "Open") { arenaDoor(it) }
         onEvent<NpcKilledEvent> { killed(this) }
     }
+
+    /**
+     * The journal snapshot (journals/quest_fightarena.journal step) within a stage: the walk into
+     * the prison (ARMOUR) and the preparing for the fights (KEYS) aren't tracked, so those stages
+     * show their first step. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(FIGHT_ARENA)) {
+            ARMOUR -> 4
+            KEYS -> 9
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(FIGHT_ARENA)

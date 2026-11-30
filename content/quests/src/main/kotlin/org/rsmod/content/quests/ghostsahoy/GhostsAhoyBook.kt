@@ -441,7 +441,7 @@ constructor(
         return true
     }
 
-    private companion object {
+    internal companion object {
         const val PARTS = 3
         const val TARGET_MASK = 0x3F
         const val BOAT_SHIFT = 6

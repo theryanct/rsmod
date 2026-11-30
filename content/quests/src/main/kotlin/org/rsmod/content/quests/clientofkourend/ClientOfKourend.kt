@@ -12,6 +12,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -113,6 +115,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(CLIENT_OF_KOUREND) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(CLIENT_OF_KOUREND) {
             repeat(REWARD_LAMPS) { invAddOrDrop(objRepo, CokObjs.lamp) }
@@ -148,6 +151,22 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * Journal: STARTED covers the scroll (step 4) and the quill (5); ORB the trip (7) and arriving at
+     * the Dark Altar (8, the orb's own activation range). `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        return when (player.questState(CLIENT_OF_KOUREND)) {
+            STARTED -> if (CokObjs.quill in player.inv) 5 else 4
+            ORB -> {
+                val nearAltar = here.level == DARK_ALTAR.level && here.chebyshevDistance(DARK_ALTAR) <= ALTAR_RADIUS
+                if (nearAltar) 8 else 7
+            }
+            else -> null
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(CLIENT_OF_KOUREND)

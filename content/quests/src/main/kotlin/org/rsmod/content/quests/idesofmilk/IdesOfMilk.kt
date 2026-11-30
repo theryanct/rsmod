@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -33,6 +34,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -75,6 +77,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(IDES_OF_MILK) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, IomNpcs.cassius, IDES_OF_MILK, wants = { true }) { talkCassius(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -91,6 +94,22 @@ constructor(
         onHeldOpLabel(objTypes, IomObjs.sample_1, "Drink") { drinkFirst() }
         onHeldOpLabel(objTypes, IomObjs.sample_2, "Drink") { drinkSecond() }
         onEvent<NpcKilledEvent> { bullKilled(this) }
+    }
+
+    /**
+     * Journal: STARTED covers Gillie (step 3), Seth (4) and the book (5), told apart by the two
+     * information varbits and the book; a Seth-first order stays on step 2. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(IDES_OF_MILK) != STARTED) return null
+        val gillie = player.vars[IomVarBits.gillie_info] != 0
+        val seth = player.vars[IomVarBits.seth_info] != 0
+        return when {
+            gillie && seth && IomObjs.book in player.inv -> 5
+            gillie && seth -> 4
+            gillie -> 3
+            else -> 2
+        }
     }
 
     private val ProtectedAccess.state: Int

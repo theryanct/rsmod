@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Marlo</col> in the <col=800000>Estate agent</col>'s house in north-east <col=800000>Varrock</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<col=000080>Talk to <col=800000>Old Man Yarlo</col> in his house south-west of <col=800000>Aubury's Rune Shop</col>.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
 line	
 line	<col=000080>Remove all 7 old furnishings:</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Remove all 7 old furnishings:</str>
 line	
 line	<col=000080>Talk to Old Man Yarlo again.</col>
-step	5	-	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Talk to Old Man Yarlo again.</str>
 line	
 line	<col=000080>Search the <col=800000>crates</col> marked with a black symbol, west of the range, for 3 <col=800000>waxwood log</col>s.</col>
-step	6	-	Quick guide step 6
+step	6	4	Quick guide step 6
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Search the crates marked with a black symbol, west of the range, for 3 waxwood logs.</str>
 line	
 line	<col=000080>Go to the <col=800000>Varrock sawmill</col> and talk to the <col=800000>Sawmill operator</col>.</col>
-step	7	-	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go to the Varrock sawmill and talk to the Sawmill operator.</str>
 line	
 line	<col=000080>Return to Old Man Yarlo's house and build the new furniture at every white, translucent hotspot.</col>
-step	8	-	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Return to Old Man Yarlo's house and build the new furniture at every white, translucent hotspot.</str>
 line	
 line	<col=000080>Talk to Old Man Yarlo after building all the furniture.</col>
-step	9	-	Quick guide step 9
+step	9	11	Quick guide step 9
 line	<str>Talk to Marlo in the Estate agent's house in north-east Varrock.</str>
 line	
 line	<str>Talk to Old Man Yarlo in his house south-west of Aubury's Rune Shop.</str>

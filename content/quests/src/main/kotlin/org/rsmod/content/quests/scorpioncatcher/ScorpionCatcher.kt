@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -79,6 +81,7 @@ constructor(
     private val abbotDialogue by lazy { QuestDialogue.load(ScorpionCatcher::class.java, "abbot_langley") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(SCORPION_CATCHER) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(SCORPION_CATCHER) {
             statAdvance(stats.strength, STRENGTH_XP * xpMods.get(player, stats.strength))
@@ -107,6 +110,24 @@ constructor(
 
         onLocOpLabel(locTypes, ScLocs.monastery_ladder, "Climb-up") { monasteryLadder() }
         for (door in ScLocs.outpost_doors) onLocOpLabel(locTypes, door, "Open") { outpostDoor(it) }
+    }
+
+    /**
+     * Journal: after the Seer, the carried cage's variant says which scorpions are caught (a, then b,
+     * then c in the guide's order); the walks between them can't be told apart, so each catch shows
+     * the step right after it. The dusty key marks step 5. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(SCORPION_CATCHER)
+        if (state == STARTED) return 2
+        if (state !in SEER..SEER_AGAIN) return null
+        val caught = ScObjs.cages.entries.firstOrNull { it.key in player.inv }?.value ?: ""
+        return when {
+            'a' !in caught -> if (ScObjs.dusty_key in player.inv) 5 else 3
+            'b' !in caught -> 8
+            'c' !in caught -> 12
+            else -> 15
+        }
     }
 
     private val ProtectedAccess.state: Int

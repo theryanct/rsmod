@@ -12,6 +12,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -82,6 +84,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(TEMPLE_OF_THE_EYE) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(TEMPLE_OF_THE_EYE) {
             give(TeObjs.medium_pouch)
@@ -135,6 +138,26 @@ constructor(
         }
         onLocOpLabel(locTypes, TeLocs.portal, "Enter") { enterPortal() }
     }
+
+    /**
+     * The journal snapshot (journals/quest_templeoftheeye.journal step) within a stage: the six
+     * runic energies empowered, Traiborn met (tote_pre_story) and the three riddles heard
+     * (tote_spoken_to_*). The temple and its tutorial (steps 14-45) are one dialogue run with no
+     * stages, so the portal stage shows step 14. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(TEMPLE_OF_THE_EYE)) {
+            ENERGIES -> if (TeVarBits.energies.all { player.vars[it] == ENERGY_EMPOWERED }) 7 else 6
+            SEDRIDOR ->
+                when {
+                    TeVarBits.spoken.all { player.vars[it] == 1 } -> 12
+                    player.vars[TeVarBits.pre_story] == 1 -> 11
+                    else -> 10
+                }
+            LEGACY_PORTAL,
+            PORTAL -> 14
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(TEMPLE_OF_THE_EYE)

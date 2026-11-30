@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>From Varrock, head north-east towards the <col=800000>Digsite</col> talk to <col=800000>Launa</col> by the rift.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<col=000080>Enter the rift with your rope.</col>
-step	3	-	Quick guide step 3
+step	3	3	Quick guide step 3
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
 line	
 line	<col=000080>Use weapons from the rack to kill monsters until rage bar is full. (Logging out will reset the rage bar)</col>
-step	4	-	Quick guide step 4
+step	4	4	Quick guide step 4
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Use weapons from the rack to kill monsters until rage bar is full. (Logging out will reset the rage bar)</str>
 line	
 line	<col=000080>When your rage bar is full you'll get a cutscene (this gives 40 Attack experience!).</col>
-step	5	-	Quick guide step 5
+step	5	4	Quick guide step 5
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -38,7 +38,7 @@ line
 line	<str>When your rage bar is full you'll get a cutscene (this gives 40 Attack experience!).</str>
 line	
 line	<col=000080>Head east to the next cave.</col>
-step	6	-	Quick guide step 6
+step	6	4	Quick guide step 6
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Head east to the next cave.</str>
 line	
 line	<col=000080>Look inside the dark holes, some will have a <col=800000>fear reaper</col>.</col>
-step	7	-	Quick guide step 7
+step	7	4	Quick guide step 7
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Look inside the dark holes, some will have a fear reaper.</str>
 line	
 line	<col=000080>Kill 5 or 6 reapers to get a cutscene.</col>
-step	8	-	Quick guide step 8
+step	8	6	Quick guide step 8
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Kill 5 or 6 reapers to get a cutscene.</str>
 line	
 line	<col=000080>Enter the black hole to the west.</col>
-step	9	-	Quick guide step 9
+step	9	6	Quick guide step 9
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Enter the black hole to the west.</str>
 line	
 line	<col=000080>Defeat <col=800000>confusion beast</col>s until you find the one that takes damage. The "fake" ones give combat XP on missed hits and will vanish after 8 hits.</col>
-step	10	-	Quick guide step 10
+step	10	6	Quick guide step 10
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Defeat confusion beasts until you find the one that takes damage. The "fake" ones give combat XP on missed hits and will vanish after 8 hits.</str>
 line	
 line	<col=000080>Repeat until one door remains to get the cutscene.</col>
-step	11	-	Quick guide step 11
+step	11	8	Quick guide step 11
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Repeat until one door remains to get the cutscene.</str>
 line	
 line	<col=000080>Enter the remaining confusing door.</col>
-step	12	-	Quick guide step 12
+step	12	8	Quick guide step 12
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Enter the remaining confusing door.</str>
 line	
 line	<col=000080>Kill all the <col=800000>hopeless creature</col>s 3 times each.</col>
-step	13	-	Quick guide step 13
+step	13	10	Quick guide step 13
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Kill all the hopeless creatures 3 times each.</str>
 line	
 line	<col=000080>Cross the bridge and prepare to fight Tolna (3 level-46 monsters).</col>
-step	14	-	Quick guide step 14
+step	14	10	Quick guide step 14
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Cross the bridge and prepare to fight Tolna (3 level-46 monsters).</str>
 line	
 line	<col=000080>Kill the 3 heads.</col>
-step	15	-	Quick guide step 15
+step	15	11	Quick guide step 15
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Kill the 3 heads.</str>
 line	
 line	<col=000080>Talk to Tolna.</col>
-step	16	-	Quick guide step 16
+step	16	12	Quick guide step 16
 line	<str>From Varrock, head north-east towards the Digsite talk to Launa by the rift.</str>
 line	
 line	<str>Enter the rift with your rope.</str>

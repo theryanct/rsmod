@@ -6,6 +6,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -22,6 +23,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -57,6 +59,7 @@ constructor(
         get() = GaNpcs.speakers
 
     override fun ScriptContext.startup() {
+        JournalStages.register(GHOSTS_AHOY) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(GHOSTS_AHOY) {
             invAddOrDrop(objRepo, GaObjs.ectophial)
@@ -86,6 +89,66 @@ constructor(
         }
         onOpHeldU(GaObjs.milk, GaObjs.cup_tea) { addMilk(GaObjs.cup_tea, GaObjs.cup_tea_milky) }
         onOpHeldU(GaObjs.milk, GaObjs.bowl_tea) { addMilk(GaObjs.bowl_tea, GaObjs.bowl_tea_milky) }
+    }
+
+    /**
+     * Journal: DISCIPLE (steps 6-9) and REMEMBERED (11-34) cover many guide steps. A step shows only
+     * once every step before it is done; the signals are the items carried, the sub-quest varbits
+     * and `ahoy_progress` (flag colours, boat flag, Robin's debt, scrap chests), and a walk counts
+     * as done once the step after it is. The guide's order is book, manual, robes. `null`: pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val has = { obj: ObjType -> obj in player.inv }
+        val v = { varbit: VarBitType -> player.vars[varbit] }
+        return when (player.questState(GHOSTS_AHOY)) {
+            STARTED -> 3
+            DISCIPLE -> {
+                val cup = has(GaObjs.cup) || has(GaObjs.cup_tea) || has(GaObjs.cup_tea_milky)
+                val tea = cup || has(GaObjs.bowl_tea) || has(GaObjs.bowl_tea_milky)
+                5 + listOf(tea, tea, cup, cup).takeWhile { it }.size
+            }
+            REMEMBERED -> 10 + rememberedSteps(player, has, v).takeWhile { it }.size
+            else -> null
+        }
+    }
+
+    /** Steps 11-34 (REMEMBERED): done once the step's milestone is. */
+    private fun rememberedSteps(
+        player: Player,
+        has: (ObjType) -> Boolean,
+        v: (VarBitType) -> Int,
+    ): List<Boolean> {
+        val p = player.vars[GaVarps.progress]
+        val book = has(GaObjs.book) || v(GaVarBits.given_book) != 0
+        val map = has(GaObjs.map) || book
+        val island = p and GhostsAhoyBook.ISLAND_SCRAP != 0 || map
+        val lobster = p and GhostsAhoyBook.LOBSTER_SCRAP != 0 || map
+        val office = p and GhostsAhoyBook.OFFICE_SCRAP != 0 || map
+        val oldMan = v(GaVarBits.toyboat) >= BOAT_RETURNED || office
+        val rolled = p and GhostsAhoyBook.TARGET_MASK != 0
+        val matches =
+            rolled &&
+                (0 until GhostsAhoyBook.PARTS).all {
+                    (p shr (GhostsAhoyBook.BOAT_SHIFT + it * 3)) and 7 == (p shr (it * 2)) and 3
+                }
+        val dyed = matches || oldMan
+        val mast = rolled || dyed
+        val repaired = has(GaObjs.toy_boat_repaired) || oldMan
+        val bow = v(GaVarBits.bow)
+        val manual = has(GaObjs.manual) || v(GaVarBits.given_manual) != 0 || bow >= GhostsAhoyManual.BOW_TRADED
+        val signed = bow >= GhostsAhoyManual.BOW_SIGNED || has(GaObjs.longbow_signed) || manual
+        val debt = (p shr GhostsAhoyManual.DEBT_SHIFT) and GhostsAhoyManual.DEBT_MASK
+        val beaten = debt >= GhostsAhoyManual.SIGN_DEBT || signed
+        val asked = bow >= GhostsAhoyManual.BOW_ASKED || manual
+        val robes = has(GaObjs.robes) || v(GaVarBits.given_robes) != 0
+        val key = has(GaObjs.bone_key) || v(GaVarBits.templedoor) != 0 || robes
+        val signatures = v(GaVarBits.signatures)
+        val signed10 = signatures >= GhostsAhoyRobes.SIGNATURES || key
+        val petition = has(GaObjs.petition) || signatures > 0 || key
+        val slimy = has(GaObjs.bedsheet_slimy) || GaObjs.bedsheet_slimy in player.worn || signed10
+        val sheet = has(GaObjs.bedsheet) || slimy
+        return listOf(repaired, mast, mast, mast, dyed, oldMan, office, lobster, island, island, map, book, book) +
+            listOf(asked, asked, beaten, signed, manual, sheet, slimy, petition, signed10, key, robes)
     }
 
     /* Velorina */

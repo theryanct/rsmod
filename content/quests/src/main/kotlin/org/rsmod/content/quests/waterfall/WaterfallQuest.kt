@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -29,6 +30,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -85,6 +87,7 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        JournalStages.register(WATERFALL_QUEST) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(WATERFALL_QUEST) {
             invAddOrDrop(objRepo, WfObjs.diamond, 2)
@@ -156,6 +159,48 @@ constructor(
         onOpLocU(WfLocs.chalice, WfObjs.urn) { urnOnChalice() }
         onLocOpLabel(locTypes, WfLocs.chalice, "Take treasure") { takeTreasure() }
         onLocOpLabel(locTypes, WfLocs.chalice_ash, "Take treasure") { takeTreasure() }
+    }
+
+    /**
+     * Journal: each state shows the first step it reaches, moved on by the items carried (book,
+     * Golrie's key, pebble, amulet, urn, the dungeon key), the Hadley / Golrie chat varbits and the
+     * `waterfall_pillars` bits. Walks and banking have no signal and stay on the step before.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val has = { obj: ObjType -> obj in player.inv }
+        val amulet = has(WfObjs.amulet) || WfObjs.amulet in player.worn
+        val pillars = player.vars[WfVarps.pillars]
+        return when (player.questState(WATERFALL_QUEST)) {
+            STARTED -> 2
+            HUDON -> 4
+            GERALD ->
+                when {
+                    has(WfObjs.book) -> 7
+                    player.vars[WfVarBits.hadley_chat] != 0 -> 6
+                    else -> 5
+                }
+            BOOK_READ ->
+                when {
+                    has(WfObjs.pebble) || player.vars[WfVarBits.golrie_chat] != 0 -> 13
+                    has(WfObjs.golrie_key) -> 11
+                    else -> 8
+                }
+            TOMB ->
+                when {
+                    amulet && (has(WfObjs.urn) || has(WfObjs.urn_empty)) -> 17
+                    amulet -> 16
+                    else -> 15
+                }
+            DUNGEON_IN ->
+                when {
+                    pillars and AMULET_PLACED != 0 -> 24
+                    pillars and ALL_RUNES == ALL_RUNES -> 23
+                    has(WfObjs.baxtorian_key) -> 21
+                    else -> 20
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
