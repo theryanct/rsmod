@@ -8,7 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onCommand
-import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjTypeList
@@ -19,8 +19,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Admin quest commands (Ryan's request):
  * - `::questcomplete <quest|all> [norewards]` sets each matched [BuiltQuests] quest to its end
  *   state, adds its quest points and (unless `norewards`) grants the rewards its [QuestDef.rewards]
- *   lines describe: "N <Skill> XP", "N Coins" and items named by their cache name ("2 Gold bars",
- *   "Gnome amulet"). Lines that aren't one of those (unlocks, kitten colours, ...) are listed. Items
+ *   lines describe: "N <Skill> XP" and item lines with a row in reward_line_objs.tsv (the explicit obj
+ *   each grants: "8 Law runes" -> lawrune; never a display-name lookup, see [QuestRewardLines]).
+ *   Lines that aren't one of those (unlocks, kitten colours, ...) are listed. Items
  *   the quest hands out mid-quest and lists with [QuestRewards.keepItems] are granted too, unless
  *   the player already owns them (inventory, worn or bank). A
  *   single quest then shows the real quest complete scroll and chat line; `all` only a summary.
@@ -39,6 +40,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val names: NameMapping,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         command("questcomplete", "Complete quests: ::questcomplete name|all [norewards]") {
@@ -169,13 +171,13 @@ constructor(
     }
 
     private fun grantLine(player: Player, line: String): Boolean =
-        when (val reward = QuestRewardLines.parse(line, objTypes)) {
+        when (val reward = QuestRewardLines.parse(line, objTypes, names.objs)) {
             is QuestRewardLines.Reward.Xp -> {
                 player.statAdvance(reward.stat, reward.amount.toDouble())
                 true
             }
             is QuestRewardLines.Reward.Item -> {
-                player.invAddOrDrop(objRepo, reward.obj ?: QuestCmdObjs.coins, reward.count)
+                player.invAddOrDrop(objRepo, reward.obj, reward.count)
                 true
             }
             null -> false
@@ -187,8 +189,4 @@ constructor(
     private companion object {
         const val NO_REWARDS = "norewards"
     }
-}
-
-internal object QuestCmdObjs : ObjReferences() {
-    val coins = find("coins")
 }

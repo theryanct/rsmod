@@ -1,0 +1,54 @@
+# Wiki reward line item text -> the explicit obj it grants (QuestRewardLines; no display-name lookup).
+# text     the line's item part, count removed ("8 Law runes" -> "Law runes"), matched ignoring case.
+# obj      the internal obj name (obj.sym), or "-" when the line names something that is not an item
+#          (a spell unlock that shares a tablet's name, ...): the line is then never granted.
+# stack/ge/members  the real (Wiki) item's stackable / Grand Exchange tradeable / members flags, y or n;
+#          QuestRewardsCompletionTest checks the obj matches them and is not a fake_/roguetrader_/boardgames_/
+#          minigame variant. A quest line that a same-named obj exists for but that has no row fails
+#          that test, so every new item line gets a row here (or a QuestRewards.register grant).
+# Seeded 2026-11-29 from what the old by-name lookup picked (lowest id); all were the real item
+# except "Trollheim Teleport" (the NMZ teletab) and "8 Law runes" before the lowest-id stopgap.
+# text	obj	stack	ge	members	note
+Coins	coins	y	n	n	tradeable, but the cache has no Grand Exchange flag for coins
+Law runes	lawrune	y	y	n	not fake_lawrune / roguetrader_lawrune / boardgames_lawrune (Monk's Friend, 2026-11-29)
+Mithril seeds	mithril_seed	y	y	y	not br_mithril_seed (LMS)
+guam seeds	guam_seed	y	y	y
+Diamonds	diamond	n	y	n
+Gold bars	gold_bar	n	y	n
+Gold bar	gold_bar	n	y	n
+Burnt meat	burnt_meat	n	n	n
+swordfish	swordfish	n	y	n
+Uncut emerald	uncut_emerald	n	y	n
+uncut emeralds	uncut_emerald	n	y	n
+Uncut ruby	uncut_ruby	n	y	n
+Uncut sapphire	uncut_sapphire	n	y	n
+Dwarven stout(m)	mature_dwarven_stout	n	y	y
+Air talisman	air_talisman	n	y	n
+Law talisman	law_talisman	n	n	y
+Amulet of accuracy	amulet_of_accuracy	n	y	n	not br_amulet_of_accuracy (LMS)
+Ardougne teleport scroll	ardougnescroll	n	n	y
+Chocolate cake	chocolate_cake	n	y	n
+Stew	stew	n	y	n
+Steel claws	steel_claws	n	y	y
+Steel gauntlets	steel_gauntlets	n	n	y
+Oyster pearls	bigoysterpearls	n	y	y
+Elemental shields	elemental_shield	n	y	y
+Mind helmets	elem_mind_helm	n	y	y
+Comp ogre bows	zogre_bow	n	y	y
+Initiate sallet	basic_tk_helm	n	y	y
+Clockwork suits	peng_suit_unwound	n	n	y	the old lookup's pick; Cold War (skilling) to confirm
+Beacon ring	surok_ring	n	n	y
+Camulet	camulet	n	n	y
+Ectophial	ectophial	n	n	y	not ectophial_empty
+Enchanted key	makinghistory_key	n	n	y
+Excalibur	excalibur	n	n	y	not poh_trophy_excalibur
+Silverlight	silverlight	n	n	n	not agrith_silverlight_dyed / poh_trophy_silverlight
+Gnome amulet	gnome_amulet	n	n	y
+Iban's staff	ibanstaff	n	n	y	not brokenibanstaff
+Kharedst's memoirs	veos_kharedsts_memoirs	n	n	y
+Klank's gauntlets	klanks_gauntlets	n	n	y
+Magic secateurs	fairy_enchanted_secateurs	n	n	y
+Oak blackjack	blackjack_oak	n	n	y
+Ring of Charos	ring_of_charos	n	n	y
+Wrought iron key	thgoodminekey	n	n	y
+Trollheim Teleport	-	-	-	-	Eadgar's Ruse: the spell unlock; the same-named obj is the NMZ teletab

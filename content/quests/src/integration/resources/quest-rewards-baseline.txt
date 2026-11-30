@@ -9,7 +9,6 @@ Cold War # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Crafting XP
 Creature of Fenkenstrain # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Thieving XP, Ring of Charos
 Crab Quest # PENDING skilling: no QuestRewards grant; Wiki lists 3,000 Fishing XP
 The Dig Site # PENDING skilling: no QuestRewards grant; Wiki lists 15,300 Mining XP, 2,000 Herblore XP, 2 Gold bars
-Eadgar's Ruse # KEEP world: "Trollheim Teleport" is a spell unlock, not an item (parses as the tablet)
 Eagles' Peak # PENDING skilling: no QuestRewards grant; Wiki lists 2,500 Hunter XP
 Elemental Workshop II # PENDING ui: no QuestRewards grant; Wiki lists 7,500 Crafting XP, 7,500 Smithing XP, Mind helmets
 Enlightened Journey # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Crafting XP, 3,000 Farming XP, 1,500 Woodcutting XP, 4,000 Firemaking XP
@@ -39,7 +38,6 @@ Swan Song # PENDING skilling: no QuestRewards grant; Wiki lists 15,000 Magic XP,
 Tears of Guthix # PENDING skilling: no QuestRewards grant; Wiki lists 1,000 Crafting XP
 Temple of Ikov # PENDING skilling: no QuestRewards grant; Wiki lists 10,500 Ranged XP, 8,000 Fletching XP
 The Tourist Trap # PENDING skilling: no QuestRewards grant; Wiki lists Wrought iron key
-Tower of Life # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Construction XP, 500 Crafting XP, 500 Thieving XP
 Troll Romance # PENDING ui: no QuestRewards grant; Wiki lists 8,000 Agility XP, 4,000 Strength XP, 4 uncut emeralds
 Wanted! # PENDING ui: no QuestRewards grant; Wiki lists 5,000 Slayer XP
 Watchtower # PENDING ui: no QuestRewards grant; Wiki lists 15,250 Magic XP, 5,000 Coins

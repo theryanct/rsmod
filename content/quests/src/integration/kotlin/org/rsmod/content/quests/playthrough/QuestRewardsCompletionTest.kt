@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import com.google.inject.Guice
 import jakarta.inject.Inject
 import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,7 +10,11 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.server.shared.module.SymbolModule
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
@@ -30,9 +35,11 @@ import org.rsmod.game.cheat.CheatCommandMap
  * Per quest, with its scripts booted on a fresh player (so its `startup()` registers the grant on
  * this scope): the `::questcomplete` path ([grantQuest], then [QuestRewards] under protected
  * access) runs, and every [QuestDef.rewards] line that reads as a grant ([QuestRewardLines], the
- * same parser the command falls back to: "N <Skill> XP", "N Coins", items by cache name) must
- * have been granted: the item count held (by name) went up by at least N, the skill's xp by at
- * least N. A quest whose Wiki rewards list items or xp but that registers no grant fails.
+ * same parser the command falls back to: "N <Skill> XP", item lines via reward_line_objs.tsv's
+ * explicit objs) must have been granted: the count held of that exact obj id went up by at least
+ * N, the skill's xp by at least N. Every obj the grant hands out must be a real item: not a
+ * fake_/roguetrader_/boardgames_/minigame variant, nor a same-named lookalike of a table obj.
+ * A quest whose Wiki rewards list items or xp but that registers no grant fails.
  *
  * Kept items ([QuestRewards.keepItems]: got mid-quest, granted by `::questcomplete` only) are
  * checked twice: on the fresh player each must be granted; then, on a second fresh player who
@@ -110,7 +117,7 @@ class QuestRewardsCompletionTest {
      * `::questcomplete` itself (the real command handler) stacks stackable rewards: Monk's Friend's
      * 8 law runes (its reward hook) and A Porcine of Interest's 5,000-coin bounty (a kept item)
      * each end up in exactly one inventory slot of the real obj with the full count. Also: the
-     * Wiki-line fallback resolves "8 Law runes" to `lawrune` (not a same-named variant).
+     * Wiki-line table resolves "8 Law runes" to `lawrune` (not a same-named variant).
      */
     @Test
     fun GameTestState.`questcomplete stacks stackable rewards in one slot`() {
@@ -127,7 +134,7 @@ class QuestRewardsCompletionTest {
                 MonksFriend::class,
                 PorcineOfInterest::class,
             ) { deps ->
-                val parsed = QuestRewardLines.parse("8 Law runes", objTypes) as? Reward.Item
+                val parsed = QuestRewardLines.parse("8 Law runes", objTypes, objIds) as? Reward.Item
                 assertEquals(law, parsed?.obj?.id, "\"8 Law runes\" should resolve to lawrune")
                 assertTrue(parsed?.obj?.isStackable == true, "lawrune is stackable")
                 assertTrue(deps.cheats.execute(player, "questcomplete", query.split(' ')), "no ::questcomplete")
@@ -140,29 +147,88 @@ class QuestRewardsCompletionTest {
         }
     }
 
+    /**
+     * reward_line_objs.tsv (the explicit obj per Wiki item line; no display-name lookup in the
+     * grant path): every row's obj is a known symbol, not a cert/placeholder, not a fake_/
+     * roguetrader_/boardgames_/minigame variant, has the line's display name, and has the real
+     * item's stackable / Grand Exchange tradeable / members flags as the row states. And every
+     * built quest's reward line that a same-named obj exists for has a row (an obj, or "-" when it
+     * isn't an item), so a new item line can't go ungranted (or be granted by name). This test is
+     * the only place reward text is matched against display names, to find lines the table lacks.
+     */
+    @Test
+    fun GameTestState.`reward line table resolves every item line to the real obj`() {
+        runGameTest {
+            val problems = ArrayList<String>()
+            val rows = QuestRewardLines.rows.values
+            if (rows.isEmpty()) problems += "no rows in ${QuestRewardLines.RESOURCE}"
+            for (row in rows) {
+                val name = row.obj ?: continue
+                val id = objIds[name]
+                val type = id?.let { objTypes.types[it] }
+                if (type == null) {
+                    problems += "${row.text}: no obj '$name' (sym $id)"
+                    continue
+                }
+                if (type.isCert || type.isPlaceholder) problems += "${row.text}: $name is a cert/placeholder"
+                lookalike(type, objTypes)?.let { problems += "${row.text}: $it" }
+                if (singular(type.lowercaseName) != singular(row.text.lowercase())) {
+                    problems += "${row.text}: $name is named '${type.name}'"
+                }
+                if (type.isStackable != row.stackable) {
+                    problems += "${row.text}: $name stackable=${type.isStackable}, the row says ${row.stackable}"
+                }
+                if (type.stockmarket != row.tradeable) {
+                    problems += "${row.text}: $name tradeable=${type.stockmarket}, the row says ${row.tradeable}"
+                }
+                if (type.members != row.members) {
+                    problems += "${row.text}: $name members=${type.members}, the row says ${row.members}"
+                }
+            }
+            val byName = HashMap<String, MutableList<UnpackedObjType>>()
+            for (type in objTypes.types.values) {
+                if (type.isCert || type.isPlaceholder) continue
+                byName.getOrPut(type.lowercaseName) { ArrayList() } += type
+            }
+            for (quest in BuiltQuests.all) {
+                for (line in quest.rewards) {
+                    val text = QuestRewardLines.itemText(line)?.second?.lowercase() ?: continue
+                    if (QuestRewardLines.rows.containsKey(text)) continue
+                    val sameNamed =
+                        listOf(text, text.removeSuffix("s"), text.removeSuffix("es")).firstNotNullOfOrNull { byName[it] }
+                            ?: continue
+                    val objs = sameNamed.joinToString { symName(it.id) }
+                    problems += "${quest.name}: '$line' names obj(s) $objs: add a ${QuestRewardLines.RESOURCE} row"
+                }
+            }
+            println("REWARD-LINE-OBJS ${rows.size} rows, ${problems.size} problems")
+            problems.forEach { println("REWARD-LINE-OBJS $it") }
+            assertTrue(problems.isEmpty(), "${QuestRewardLines.RESOURCE}:\n${problems.joinToString("\n")}")
+        }
+    }
+
     class CommandDeps @Inject constructor(val cheats: CheatCommandMap)
 
     /** Runs the `::questcomplete` grant for [quest] on the scope's fresh player: (status, detail). */
     private fun completeAndCheck(scope: GameTestScope, deps: PlaythroughDeps, quest: QuestDef): Pair<String, String> {
         val player = scope.player
-        val expected = quest.rewards.mapNotNull { line -> QuestRewardLines.parse(line, scope.objTypes)?.let { line to it } }
+        val expected = quest.rewards.mapNotNull { line -> QuestRewardLines.parse(line, scope.objTypes, objIds)?.let { line to it } }
         val hooked = QuestRewards.has(quest)
         val kept = QuestRewards.keptItems(quest)
         if (!hooked && kept.isEmpty()) {
             if (expected.isEmpty()) return "OK" to "no QuestRewards; no item/xp lines"
             return "FAIL" to "no QuestRewards grant; Wiki lists ${expected.joinToString { it.first }}"
         }
-        fun held(): Map<String, Int> {
-            val counts = HashMap<String, Int>()
+        // By obj id, not name: a same-named lookalike (fake_lawrune) must not count as the reward.
+        fun held(): Map<Int, Int> {
+            val counts = HashMap<Int, Int>()
             for (slot in player.inv.indices) {
                 val obj = player.inv[slot] ?: continue
-                val type = scope.objTypes.getOrNull(obj) ?: continue
-                counts.merge(type.lowercaseName, obj.count, Int::plus)
+                counts.merge(obj.id, obj.count, Int::plus)
             }
             // invAddOrDrop drops what doesn't fit (29 burnt meat): count the player's tile too.
             for (obj in deps.objRepo.findAll(player.coords)) {
-                val type = scope.objTypes.types[obj.type] ?: continue
-                counts.merge(type.lowercaseName, obj.count, Int::plus)
+                counts.merge(obj.type, obj.count, Int::plus)
             }
             return counts
         }
@@ -187,27 +253,29 @@ class QuestRewardsCompletionTest {
                     if (gained < reward.amount) missing += "$line (gained $gained xp)"
                 }
                 is Reward.Item -> {
-                    val gained = (itemsAfter[reward.name] ?: 0) - (itemsBefore[reward.name] ?: 0)
-                    if (gained < reward.count) missing += "$line (gained $gained)"
+                    val id = reward.obj.id
+                    val gained = (itemsAfter[id] ?: 0) - (itemsBefore[id] ?: 0)
+                    if (gained < reward.count) missing += "$line (gained $gained of ${reward.row.obj})"
                 }
             }
         }
         for (item in kept) {
-            val name = scope.objTypes[item.obj].lowercaseName
-            val gained = (itemsAfter[name] ?: 0) - (itemsBefore[name] ?: 0)
+            val name = symName(item.obj.id)
+            val gained = (itemsAfter[item.obj.id] ?: 0) - (itemsBefore[item.obj.id] ?: 0)
             if (gained < item.count) missing += "kept $name x${item.count} (gained $gained)"
         }
-        // A stackable reward lands in one slot (Monk's Friend's 8 law runes were 8 slots, 2026-11-29).
-        val stackables =
-            expected.mapNotNull { (it.second as? Reward.Item)?.obj?.takeIf { o -> o.isStackable }?.lowercaseName } +
-                kept.map { scope.objTypes[it.obj] }.filter { it.isStackable }.map { it.lowercaseName }
-        for (name in stackables.toSet()) {
-            val slots = player.inv.indices.count { slot ->
-                player.inv[slot]?.let { scope.objTypes.getOrNull(it)?.lowercaseName } == name
-            }
-            if (slots > 1) missing += "$name split over $slots slots"
+        val grantedIds = itemsAfter.filter { (k, v) -> v > (itemsBefore[k] ?: 0) }.keys
+        // Every obj handed out is a real item, whichever path picked it (registered grant or table).
+        for (id in grantedIds) {
+            val type = scope.objTypes.types[id] ?: continue
+            lookalike(type, scope.objTypes)?.let { missing += "granted $it" }
         }
-        val granted = itemsAfter.filter { (k, v) -> v > (itemsBefore[k] ?: 0) }.keys
+        // A stackable reward lands in one slot (Monk's Friend's 8 law runes were 8 slots, 2026-11-29).
+        for (id in grantedIds.filter { scope.objTypes.types[it]?.isStackable == true }) {
+            val slots = player.inv.indices.count { slot -> player.inv[slot]?.id == id }
+            if (slots > 1) missing += "${symName(id)} split over $slots slots"
+        }
+        val granted = grantedIds.map { symName(it) }
         if (missing.isNotEmpty()) return "FAIL" to "not granted: ${missing.joinToString("; ")}"
         return "OK" to "${expected.size} lines + ${kept.size} kept granted; inv +${granted.joinToString(",")}"
     }
@@ -249,8 +317,41 @@ class QuestRewardsCompletionTest {
             ?.mapNotNull { line -> line.split('\t').takeIf { it.size >= 2 }?.let { it[0].trim().lowercase() to it[1].trim() } }
             ?.toMap() ?: emptyMap()
 
+    /**
+     * Why [type] isn't a real reward item, or null: an internal name of a fake / rogue trader /
+     * board game / minigame variant, or a same-named obj of a table row that isn't the row's obj.
+     */
+    private fun lookalike(type: UnpackedObjType, objTypes: ObjTypeList): String? {
+        val sym = symName(type.id)
+        if (LOOKALIKE.containsMatchIn(sym)) return "$sym (${type.id}) is a variant, not the real item"
+        val row =
+            QuestRewardLines.rows.values.firstOrNull { r ->
+                val id = r.obj?.let { objIds[it] }
+                id != null && id != type.id && objTypes.types[id]?.lowercaseName == type.lowercaseName
+            } ?: return null
+        return "$sym (${type.id}) is a lookalike of ${row.obj} ('${type.name}')"
+    }
+
+    private fun singular(name: String): String = name.removeSuffix("s").removeSuffix("e")
+
     private companion object {
         const val BASELINE = "content/quests/src/integration/resources/quest-rewards-baseline.txt"
+
+        /** Variant objs sharing a real item's name (fake_lawrune, rogue trader, LMS br_, NMZ nzone_...). */
+        val LOOKALIKE =
+            Regex("""^(fake_|roguetrader_|boardgames?_|br_|nzone_|poh_trophy_|deadman_|dm_|pvpa_|leagues?_)|_(fake|dummy)$""")
+
+        val names: NameMapping by lazy {
+            Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
+        }
+
+        /** Internal obj name -> id (obj.sym): the map `::questcomplete` resolves table rows with. */
+        val objIds: Map<String, Int>
+            get() = names.objs
+
+        private val symById: Map<Int, String> by lazy { names.objs.entries.associate { (k, v) -> v to k } }
+
+        fun symName(id: Int): String = symById[id] ?: id.toString()
 
         fun repoRoot(): File =
             generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
