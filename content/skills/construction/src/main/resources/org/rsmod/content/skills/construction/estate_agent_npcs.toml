@@ -1,0 +1,23 @@
+# Estate agents (OSRS Wiki "Estate agent" map pins): Varrock (3240, 3476), Falador (2983, 3369),
+# Seers' Village (2737, 3502), Ardougne (2639, 3291), Hosidius (1781, 3628). Prifddinas' agent is
+# a world spawn already.
+
+[[spawn]]
+npc = 'poh_estate_agent'
+coords = '0_50_54_40_20'
+
+[[spawn]]
+npc = 'poh_estate_agent'
+coords = '0_46_52_39_41'
+
+[[spawn]]
+npc = 'poh_estate_agent'
+coords = '0_42_54_49_46'
+
+[[spawn]]
+npc = 'poh_estate_agent'
+coords = '0_41_51_15_27'
+
+[[spawn]]
+npc = 'poh_estate_agent'
+coords = '0_27_56_53_44'
