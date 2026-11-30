@@ -407,7 +407,7 @@ class UiPlaythroughTest {
                 npcOp(
                     "dogq_varrock_stray_dog_multi_quest_outlaw",
                     "Interact",
-                    at = coords("0_49_54_6_10"),
+                    at = coords("0_49_54_0_11"),
                 )
                 expectState(RuffSituation.FIGHTING)
                 npcOp("dogq_varrock_stray_dog_multi_quest_outlaw", "Interact")

@@ -40,6 +40,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -57,8 +58,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   puppies to Talia. 1 QP, 1,000 Crafting xp.
  *
  * Simplified (Authored, not Wiki): the dog doesn't follow you; she waits at each next spot (the
- * cache's multinpcs) and you interact with her there. The spawn spots are best
- * guesses (Ryan-test).
+ * cache's multinpcs) and you interact with her there. The spawn spots follow Quest
+ * Helper's step tiles where it has them (Ryan-test for the rest).
  */
 class RuffSituation
 @Inject
@@ -317,13 +318,18 @@ constructor(
     }
 
     /**
-     * Authored (not Wiki): the den puppy multinpcs (dogq_puppy_*_multi_den) have no world spawn, so
-     * the den dog hands over the puppies waiting there ("Retrieving the puppies from the den").
+     * Fallback (Authored, not Wiki): the den puppies (dogq_puppy_*_multi_den, spawned at Quest
+     * Helper's den tiles) are picked up with their own Pick-up; only a waiting puppy whose den npc
+     * isn't spawned around the den dog is handed over by her ("Labrador" / "Pug or spaniel"), so a
+     * missing puppy can't block the quest.
      */
     private suspend fun ProtectedAccess.collectDenPuppies(npc: Npc) {
+        // Den puppies spawned around her are left to their own Pick-up.
+        val nearby = npcRepo.findAll(ZoneKey.from(npc.coords), 1).map { it.id }.toSet()
         for ((index, pair) in RuffObjs.puppies.zip(RuffVarBits.puppy_dens).withIndex()) {
             val (obj, den) = pair
             if (carries(obj) || flag(den) == 0) continue
+            if (npcTypes[RuffNpcs.den_puppies[index]].id in nearby) continue
             if (inv.isFull()) {
                 mes("You don't have enough inventory space to pick up the stray puppy.")
                 return
@@ -356,11 +362,17 @@ constructor(
             mes("You don't have enough inventory space to pick up the stray puppy.")
             return
         }
-        invAdd(inv, obj)
-        // Authored line (not Wiki).
-        mes("You pick up the stray puppy.")
-        // From the den at 110 (dogq_puppy_*_multi_den): it's no longer waiting there.
-        setFlag(RuffVarBits.puppy_dens[index], 0)
+        val den = RuffVarBits.puppy_dens[index]
+        if (flag(den) == 1) {
+            // From the den at 110 (dogq_puppy_*_multi_den): Wiki "Retrieving the puppies from the den".
+            section(npc, if (index == 0) "Labrador" else "Pug or spaniel")
+            invAdd(inv, obj)
+            setFlag(den, 0)
+        } else {
+            invAdd(inv, obj)
+            // Authored line (not Wiki).
+            mes("You pick up the stray puppy.")
+        }
         when (index) {
             // QH 45 -> 50.
             0 -> advance(PUPPY_ONE)
@@ -526,8 +538,11 @@ constructor(
         private const val REWARD_XP = 1000.0
         private const val OUTLAW_TICKS = 500
 
-        /** Authored (Ryan-test): the outlaw camp's entrance, north of the Cooks' Guild. */
-        private val OUTLAW_SPOTS = listOf(CoordGrid(3138, 3470, 0), CoordGrid(3141, 3471, 0))
+        /**
+         * The outlaw camp inside the wall gap north of the Cooks' Guild, either side of Quest
+         * Helper's killOutlaws 3135,3475 (OSRS fights them in an instance of it).
+         */
+        private val OUTLAW_SPOTS = listOf(CoordGrid(3134, 3475, 0), CoordGrid(3136, 3475, 0))
 
         val A_RUFF_SITUATION =
             QuestDef(
@@ -556,6 +571,13 @@ internal object RuffNpcs : NpcReferences() {
     /** The child every stray dog multinpc shows. */
     val dog = find("dogq_dog_stray")
     val puppies = listOf(find("dogq_puppy_one"), find("dogq_puppy_two"), find("dogq_puppy_three"))
+    /** The den spawns of [puppies] (shown while dogq_puppy_*_den = 1), same order. */
+    val den_puppies =
+        listOf(
+            find("dogq_puppy_one_multi_den"),
+            find("dogq_puppy_two_multi_den"),
+            find("dogq_puppy_three_multi_den"),
+        )
     val picklenose = find("dogq_goblin_picklenose")
     val toetaller = find("dogq_goblin_toetaller")
     val outlaws = listOf(find("dogq_outlaw1"), find("dogq_outlaw2"))

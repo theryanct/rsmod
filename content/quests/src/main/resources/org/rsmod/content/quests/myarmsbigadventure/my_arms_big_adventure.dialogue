@@ -370,10 +370,6 @@
 2	line	My Arm	Oh, right.
 2	box	My Arm is thinking...
 2	line	My Arm	Are we dere now?
-2	line	My Arm	Urrrgh! My Arm feeling sick...
-2	line	My Arm	We will meet at dat village, yah?
-2	line	Player	What?
-2	line	Player	Oh, he's gone. I hope he knows the way to Tai Bwo Wannai Village.
 2	action	end
 # Removed the option "I'd like to go to Rimmington." (no transcript lines).
 1	option	I think I'll come back another time.
@@ -381,6 +377,13 @@
 2	line	Captain Barnaby	But... that thing?
 2	line	Player	Oh, he'll be fine just standing here.
 2	action	end
+# Section split here (heading not Wiki) at "Cutscene ends.": the ship lands at Brimhaven (QH 160).
+0	section	Arriving at Brimhaven
+1	line	My Arm	Urrrgh! My Arm feeling sick...
+1	line	My Arm	We will meet at dat village, yah?
+1	line	Player	What?
+1	line	Player	Oh, he's gone. I hope he knows the way to Tai Bwo Wannai Village.
+1	action	end
 0	section	Talking to My Arm at Ardougne docks
 1	line	My Arm	What we waitin' for here?
 1	line	Player	I have to ask Captain Barnaby to let us onto his ship.

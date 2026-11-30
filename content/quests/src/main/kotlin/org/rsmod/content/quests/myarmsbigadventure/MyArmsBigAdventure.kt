@@ -64,8 +64,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * My Arm harvests), 29 burnt meat and the roof herb patch (the patch itself is skilling's; this
  * only sets the quest state it checks). The stage values are the real OSRS ones (Quest Helper's
  * MyArmsBigAdventure) and match the cache npc multis: the kitchen My Arm (`myarm_multi_kitchen`)
- * shows at 20-70, the one east of Jiminua's store (`myarm_multi_brimhaven`) at 160 and the village
- * one (`myarm_multi_village`) at 170-210; the roof My Arm is the companion `myarm_fixed`. Stages:
+ * shows at 20-70, the Ardougne docks one (`myarm_multi_ardougne`) at 150 and 220, the Brimhaven
+ * dock one (`myarm_multi_brimhaven`) at 160 and the one east of the Tai Bwo Wannai store
+ * (`myarm_multi_village`) at 170-210; the roof My Arm is the companion `myarm_fixed`. Captain
+ * Barnaby at Ardougne docks is the `myarm_barnaby` world spawn, whose quest form
+ * (`myarm_barnaby_ship`) shows while `myarm_barnabyswap` is 1 (set for 150). Stages:
  * - 0-30 Burntmeat (Troll Stronghold kitchen) wants his assistant My Arm to learn farming (40);
  *   My Arm wants the goutweedy lump from the cooking pot on Death Plateau (60; use a bucket on it);
  *   give it to My Arm (talk or use it on him): he eats it (70) and leads you to the roof (80).
@@ -73,9 +76,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   (110): 3 ugthanki dung (The Feud's camel dung) and 7 supercompost used on his patch with a spade
  *   (varbits `myarm_dung` / `myarm_supercompost`; the patch loc follows `myarm_fakepatch`) treats it
  *   (120).
- * - 120 My Arm wants to see Murcaily: Captain Barnaby's ship (150 if you decline) lands you in
- *   Brimhaven (160); My Arm, east of Jiminua's store, sends you to Murcaily (180); Murcaily gives
- *   the hardy gout tubers and you sail back to Ardougne (220).
+ * - 120 My Arm wants to see Murcaily: the screen fades to Ardougne docks (150) and Captain
+ *   Barnaby is asked for passage (decline and talk to him again there); the ship lands you in
+ *   Brimhaven (160), where My Arm runs off to the village (170); My Arm, east of the store, sends
+ *   you to Murcaily (180); Murcaily gives the hardy gout tubers and you sail back to Ardougne (220).
  * - 220 On the roof (240): give My Arm a rake (`myarm_fakepatch` 6), supercompost (7), the tubers
  *   (`myarm_tubers`) and a seed dibber (the drunken dwarf): the goutweed grows and a baby roc
  *   attacks (250); killing it brings the giant roc (260); dead, My Arm wants a spade (270),
@@ -83,9 +87,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   about herbs completes it (320).
  *
  * Simplified: the cutscenes are dialogue plus teleports (roof, Brimhaven docks, Ardougne docks);
- * the Ardougne docks visit is folded into talking to My Arm (Captain Barnaby speaks in the same
- * conversation); Tai Bwo Wannai Cleanup isn't built, so the 60% favour requirement and deduction
- * are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
+ * the roof My Arm at 150 replays the fade to the docks and Barnaby's question; Tai Bwo Wannai
+ * Cleanup isn't built, so the 60% favour requirement and deduction are skipped and Murcaily always has enough favour (his `chat_murc` varbit is set to 1 if unset so
  * he is visible); the crop never sickens (no plant cure step); the rake
  * never breaks; My Arm keeps no tools (you keep them); the Burntmeat cutscene can't be interrupted.
  * The rocs are per-player fighters like The Feud's (others can see them). Items used on My Arm while
@@ -148,6 +151,12 @@ constructor(
             register(npcTypes, MabaNpcs.my_arm, MY_ARMS_BIG_ADVENTURE, wants = { state in STARTED until COMPLETE }) {
                 talkMyArm(it)
             }
+            // QH 150 "talkToBarnaby": Captain Barnaby's quest form on Ardougne dock (op-less
+            // `myarm_barnaby` base, visible child `myarm_barnaby_ship` while the swap bit is 1).
+            register(npcTypes, MabaNpcs.barnaby, MY_ARMS_BIG_ADVENTURE, wants = { state == TRIP }) {
+                askBarnaby(it)
+            }
+            forwardBase(npcTypes, MabaNpcs.barnaby_base, MabaNpcs.barnaby)
         }
         // The other My Arms are multis whose child is `myarm_fixed`: the op resolves through the child's
         // Talk-to (bound above) but publishes on the base id, so bind each base's op1 directly.
@@ -382,27 +391,44 @@ constructor(
                             )
                     )
                 talk(npc, "Talking to My Arm after treating the patch", hooks)
-                if (state == TREATED) setStage(TRIP)
-                askBarnaby()
+                if (state != TREATED) return
+                setStage(TRIP) // QH 120 -> 150.
+                toArdougneDocks()
             }
-            TRIP -> {
-                talk(npc, "Talking to My Arm at Ardougne docks")
-                askBarnaby()
-            }
-            BRIMHAVEN -> {
+            TRIP ->
+                if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
+                    // Wiki: My Arm waits on the dock while you talk to Barnaby.
+                    if (player.vars[MabaVarBits.barnabyswap] == 0) player.setBit(MabaVarBits.barnabyswap, 1)
+                    talk(npc, "Talking to My Arm at Ardougne docks")
+                } else {
+                    // The roof My Arm at 150 (you left the docks): the fade to the docks again.
+                    toArdougneDocks()
+                }
+            // QH 160 "talkAfterBoat": the landing was cut short; My Arm on Brimhaven dock.
+            BRIMHAVEN -> arriveBrimhaven(npc)
+            VILLAGE -> {
                 talk(npc, "Talking to My Arm outside Tai Bwo Wannai")
-                // QH 160 -> 180: 170 (My Arm east of the store) is this same conversation; the
-                // transcript has one Karamja talk with My Arm.
-                if (state == BRIMHAVEN) setStage(MURCAILY)
+                if (state == VILLAGE) setStage(MURCAILY) // QH 170 -> 180.
             }
             MURCAILY -> talk(npc, "Talking to My Arm again (2)")
-            ARDOUGNE -> {
-                talk(npc, "Talking to My Arm at the patch")
-                if (state == ARDOUGNE) {
-                    setStage(GROW) // QH 220 -> 240 (QH 230 is the same talk-to-My-Arm step).
-                    setPatch(PATCH_WEEDS)
+            ARDOUGNE ->
+                if (npc.id == npcTypes[MabaNpcs.my_arm_ardougne].id) {
+                    // The Ardougne docks My Arm after the trip back (cache: also shown at 220): his
+                    // last line of the Murcaily conversation (Wiki), no state change.
+                    startDialogue(npc) {
+                        chatNpc(
+                            neutral,
+                            "You probably wanna go to bank now to fetch yer fightin' stuff. When you finished, go " +
+                                "back to da Troll Stronghold. My Arm gonna be waitin' by our farming patch on da roof.",
+                        )
+                    }
+                } else {
+                    talk(npc, "Talking to My Arm at the patch")
+                    if (state == ARDOUGNE) {
+                        setStage(GROW) // QH 220 -> 240 (QH 230 is the same talk-to-My-Arm step).
+                        setPatch(PATCH_WEEDS)
+                    }
                 }
-            }
             GROW ->
                 if (!weeded()) {
                     talk(npc, "Talking to My Arm before weeding")
@@ -506,7 +532,17 @@ constructor(
 
     /* Captain Barnaby and Karamja */
 
-    private suspend fun ProtectedAccess.askBarnaby() {
+    /**
+     * Wiki: "Screen fades, player and My Arm appear at Ardougne docks." Barnaby (quest form shown
+     * by `myarm_barnabyswap`) speaks first.
+     */
+    private suspend fun ProtectedAccess.toArdougneDocks() {
+        player.setBit(MabaVarBits.barnabyswap, 1)
+        telejump(ARDOUGNE_TRIP_LANDING)
+        askBarnaby(null)
+    }
+
+    private suspend fun ProtectedAccess.askBarnaby(npc: Npc?) {
         var sail = false
         val hooks =
             SimpleQuestHooks(
@@ -517,17 +553,26 @@ constructor(
                     ),
                 options = mapOf("That is My Arm. We'd like to go to Karamja." to { sail = true }),
             )
-        talk(null, "Asking Captain Barnaby for passage", hooks)
+        talk(npc, "Asking Captain Barnaby for passage", hooks)
         if (!sail || state != TRIP) return
-        setStage(BRIMHAVEN)
+        setStage(BRIMHAVEN) // QH 150 -> 160.
+        player.setBit(MabaVarBits.barnabyswap, 0)
         // Simplified: Tai Bwo Wannai Cleanup isn't built, so Murcaily's multi var may still be unset.
         if (player.vars[MabaVarBits.chat_murc] == 0) player.setBit(MabaVarBits.chat_murc, 1)
         telejump(BRIMHAVEN_DOCK)
+        arriveBrimhaven(null)
+    }
+
+    /** Wiki "Cutscene ends." on Brimhaven dock: My Arm runs off to the village (QH 160 -> 170). */
+    private suspend fun ProtectedAccess.arriveBrimhaven(npc: Npc?) {
+        talk(npc, "Arriving at Brimhaven")
+        if (state == BRIMHAVEN) setStage(VILLAGE)
     }
 
     private suspend fun ProtectedAccess.talkMurcaily(npc: Npc) {
         when (state) {
-            BRIMHAVEN -> talk(npc, "Talking to Murcaily before talking to My Arm")
+            BRIMHAVEN,
+            VILLAGE -> talk(npc, "Talking to Murcaily before talking to My Arm")
             MURCAILY -> askMurcaily(npc)
             else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
         }
@@ -816,7 +861,7 @@ constructor(
         // Real OSRS values (Quest Helper MyArmsBigAdventure; endstate 320). Ryan unstarted: no migration.
         // QH steps: 0-30 Burntmeat, 40/50 My Arm, 60 the pot (then My Arm with the lump), 70 My
         // Arm after the lump, 80 My Arm on the roof, 90 read the book, 100 My Arm, 110 the patch,
-        // 120-140 My Arm, 150 Barnaby, 160 My Arm (Brimhaven), 170 My Arm (village), 180-200
+        // 120-140 My Arm, 150 Barnaby, 160 My Arm (Brimhaven dock), 170 My Arm (village), 180-200
         // Murcaily, 210 My Arm, 220/230 My Arm on the roof, 240 the farming items, 250 the baby roc,
         // 260 the giant roc, 270 the spade, 280 My Arm, 290/300 Burntmeat, 310 My Arm.
         const val STARTED = 40
@@ -829,6 +874,8 @@ constructor(
         private const val TREATED = 120
         private const val TRIP = 150
         private const val BRIMHAVEN = 160
+        /** My Arm went ahead to Tai Bwo Wannai (`myarm_multi_village` shows). */
+        private const val VILLAGE = 170
         private const val MURCAILY = 180
         private const val ARDOUGNE = 220
         /** Rake, supercompost, tubers, dibber: sub-steps in `myarm_fakepatch` / `myarm_tubers`. */
@@ -872,6 +919,8 @@ constructor(
         private val CAVE_LANDING = CoordGrid(2830, 10076, 2)
         private val BRIMHAVEN_DOCK = CoordGrid(2772, 3228, 0)
         private val ARDOUGNE_DOCK = CoordGrid(2683, 3267, 0)
+        /** Beside Captain Barnaby on the dock walkway (QH talkToBarnaby 2683,3275). */
+        private val ARDOUGNE_TRIP_LANDING = CoordGrid(2682, 3275, 0)
         private val BABY_ROC_TILE = CoordGrid(2827, 3692, 0)
         private val GIANT_ROC_TILE = CoordGrid(2824, 3686, 0)
 
@@ -898,11 +947,21 @@ internal object MabaNpcs : NpcReferences() {
     val burntmeat = find("eadgar_troll_chief_cook")
     /** The roof My Arm (also every My Arm multi's child); Companions spawns and defaults it. */
     val my_arm = find("myarm_fixed")
+    /** Ardougne docks (cache: shows at 150 and 220). */
+    val my_arm_ardougne = find("myarm_multi_ardougne")
     val my_arm_multis =
-        listOf(find("myarm_multi_kitchen"), find("myarm_multi_brimhaven"), find("myarm_multi_village"))
+        listOf(
+            find("myarm_multi_kitchen"),
+            my_arm_ardougne,
+            find("myarm_multi_brimhaven"),
+            find("myarm_multi_village"),
+        )
     val murcaily = find("tbwcu_murcaily_multinpc")
     val adventurer = find("myarm_man_in_pot")
+    /** Captain Barnaby's quest form: the child of [barnaby_base] while `myarm_barnabyswap` is 1. */
     val barnaby = find("myarm_barnaby_ship")
+    /** The Ardougne dock Barnaby world spawn (op-less multinpc base). */
+    val barnaby_base = find("myarm_barnaby")
     val qutiedoll = find("wom_fakeplayer2")
     val jagbakoba = find("myarm_jagbakoba")
     val drunken_dwarf = find("macro_dwarf")
@@ -968,6 +1027,8 @@ internal object MabaVarBits : VarBitReferences() {
     val fakepatch = find("myarm_fakepatch")
     /** Tai Bwo Wannai Cleanup's Murcaily multi var (0 hides him). */
     val chat_murc = find("chat_murc")
+    /** 1 shows Barnaby's quest form (`myarm_barnaby` -> `myarm_barnaby_ship`) for the trip (150). */
+    val barnabyswap = find("myarm_barnabyswap")
 }
 
 internal object MabaVarps : VarpReferences() {
