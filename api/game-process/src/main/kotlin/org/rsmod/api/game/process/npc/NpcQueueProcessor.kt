@@ -66,7 +66,28 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
             }
         }
 
+        if (!eventBus.contains(NpcQueueEvents.Default::class.java, queue.id)) {
+            // Nothing handles this queue (no type, content or default trigger): the entry is
+            // dropped. A queued hit with no NpcHitScript did exactly this, silently (2026-11-30).
+            UnhandledNpcQueues.report(this, queue.id)
+            return
+        }
         val event = NpcQueueEvents.Default(this, queue.args, queue.id)
         accessLauncher.launch(this) { eventBus.publish(this, event) }
+    }
+}
+
+/**
+ * An npc queue entry that no script handles. Live: logged once per queue id. Tests set [strict]
+ * (GameTestState) so it fails the test instead of dropping the entry silently.
+ */
+public object UnhandledNpcQueues {
+    @Volatile public var strict: Boolean = false
+    private val logged = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
+
+    public fun report(npc: Npc, queueId: Int) {
+        val what = "npc queue $queueId on ${npc.visType.internalName ?: npc.visType.id} has no handler (entry dropped)"
+        check(!strict) { "UNHANDLED-QUEUE: $what: load the script that handles it (e.g. NpcHitScript for hits)" }
+        if (logged.add(queueId)) System.err.println("[WARN] UNHANDLED-QUEUE: $what")
     }
 }
