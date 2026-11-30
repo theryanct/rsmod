@@ -192,6 +192,12 @@ constructor(
         if (npc.id == NorthWestNpcs.jogre.id && c.x in 2820..2860 && c.z in 9480..9540) {
             diaries.complete(hero, DiaryTask.KaramjaJogre)
         }
+        // Kandarin Easy: "Defeat one of each elemental in the workshop." (fire, earth, air, water;
+        // the Elemental Workshop's own spawns, 2700-2750 x 9860-9910)
+        val elemental = NorthWestNpcs.elementals.indexOfFirst { it.id == npc.id }
+        if (elemental >= 0 && c.x in 2690..2750 && c.z in 9860..9915) {
+            diaries.progressPart(hero, DiaryTask.KandarinElementals, elemental)
+        }
         if (NorthWestNpcs.rock_crabs.any { it.id == npc.id }) {
             diaries.progress(hero, DiaryTask.FremennikRockCrabs, need = 5)
         }
@@ -351,6 +357,9 @@ internal object NorthWestNpcs : NpcReferences() {
     val thorodin = find("viking_frem_diary")
     val jogre = find("jogre")
     val galahad = find("brother_galahad")
+    /** The Elemental Workshop's: fire, earth, air, water (progressPart bits 0-3). */
+    val elementals =
+        listOf(find("elemental_fire"), find("elemental_earth"), find("elemental_air"), find("elemental_water"))
     val sherlock = find("sherlock")
     val foresters_bartender = find("foresters_bartender")
     /** Rellekka's Rock crabs (cache ids 100 and 102, OSRS "Rock crab"). */

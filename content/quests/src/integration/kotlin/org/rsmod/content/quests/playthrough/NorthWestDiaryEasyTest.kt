@@ -442,3 +442,33 @@ class NorthWestDiaryEasy2Test {
         val SHERLOCK = CoordGrid(2733, 3413, 0)
     }
 }
+
+/** Diaries pass 2b: one of each workshop elemental (a 4-part mask). */
+@Execution(ExecutionMode.SAME_THREAD)
+class NorthWestDiaryElementalsTest {
+    @Test
+    fun GameTestState.`kandarin one of each workshop elemental`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, NorthWestEasyScript::class) {
+                npcKilled("elemental_fire", at = FIRE)
+                npcKilled("elemental_fire", at = FIRE)
+                npcKilled("elemental_earth", at = EARTH)
+                npcKilled("elemental_air", at = AIR)
+                server("3 of 4 parts") { p ->
+                    assertEquals(0b0111, AchievementDiaries().progressOf(p, DiaryTask.KandarinElementals), "mask")
+                    assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Kandarin), "bits")
+                }
+                npcKilled("elemental_water", at = WATER)
+                server("Kandarin task varps == QH bit 7 only") { p ->
+                    assertEquals(1L shl 7, AchievementDiaries().taskBits(p, DiaryRegion.Kandarin), "bits")
+                }
+            }
+        )
+
+    private companion object {
+        val FIRE = CoordGrid(2716, 9878, 0)
+        val EARTH = CoordGrid(2700, 9875, 0)
+        val AIR = CoordGrid(2735, 9891, 0)
+        val WATER = CoordGrid(2718, 9904, 0)
+    }
+}
