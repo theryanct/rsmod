@@ -4,10 +4,12 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.features.FollowerVarps
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -168,6 +170,30 @@ class PetFollowersTest {
             problems.forEach { println("PET PICKUP PROBLEM: $it") }
             assertTrue(checked >= MIN_FOLLOWER_NPCS) { "Only $checked forms checked." }
             assertTrue(problems.isEmpty()) { "Follower forms that don't pick up:" + problems.joinToString("\n", prefix = "\n") }
+        }
+
+    /**
+     * Ryan's find (the kitten talked without catspeak): Talk-to without an amulet of catspeak is the
+     * player's line then "Meow!" (chat_right opens first); with one worn it is the catspeak menu.
+     */
+    @Test
+    fun GameTestState.`a kitten only talks with an amulet of catspeak`() =
+        runGameTest(Pets::class) {
+            val kitten = cacheTypes.objs.getValue(BROWN_KITTEN_OBJ)
+            val follower = dropAndExpectFollower(kitten, BROWN_KITTEN_NPC)
+            player.opNpc3(follower)
+            advance(ticks = 3)
+            val plain = player.ui.getModalOrNull(components.chatbox_chatmodal)
+            println("PET CATSPEAK: without amulet modal ${plain?.parent}")
+            assertTrue(plain?.parent == CHAT_RIGHT) { "Without catspeak the player should speak first: ${plain?.parent}" }
+            player.ifClose(eventBus)
+            advance(ticks = 1)
+            player.worn[AMULET_SLOT] = InvObj(CATSPEAK_AMULET)
+            player.opNpc3(follower)
+            advance(ticks = 3)
+            val catspeak = player.ui.getModalOrNull(components.chatbox_chatmodal)
+            println("PET CATSPEAK: with amulet modal ${catspeak?.parent}")
+            assertTrue(catspeak?.parent == CHATMENU) { "With catspeak the kitten's menu should open: ${catspeak?.parent}" }
         }
 
     /** A kitten that grew up out in the world is a cat whose Pick-up (op 1) returns the cat item. */
@@ -483,6 +509,10 @@ class PetFollowersTest {
         const val BROWN_CAT_NPC = 1621
         const val TIN_GOLEM_NPC = 7452
         const val BROWN_KITTEN_OBJ = 1557
+        const val CATSPEAK_AMULET = 6544
+        const val AMULET_SLOT = 2
+        const val CHAT_RIGHT = 217
+        const val CHATMENU = 219
         const val BROWN_KITTEN_NPC = 5593
         val CAT_NAMES =
             setOf(
