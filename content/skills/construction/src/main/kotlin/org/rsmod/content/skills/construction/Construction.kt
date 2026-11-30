@@ -955,7 +955,7 @@ private fun floorBelow(floor: Int): Int? =
     }
 
 private val DUNGEON_ROOMS = setOf("oubliette", "corridor", "junction", "dstairs", "treasure")
-private val GARDENS = setOf("garden", "superior")
+private val GARDENS = setOf("garden", "superior", "menagerie_out")
 
 private fun roomFitsFloor(room: Room, floor: Int): Boolean =
     when (floor) {
