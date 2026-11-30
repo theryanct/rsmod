@@ -1,0 +1,71 @@
+# Known-OK qh_semantic.py lines (tools/quest-check/qh_semantic.py). Columns: quest dir, check (COORD-MISMATCH|MEANING-MISMATCH|TRACE-*),
+# key exactly as in the report TSV (.data/quest-check/qh_semantic.tsv) column 4, note (why it is fine). Remove a row when the line stops appearing.
+biohazard	MEANING-MISMATCH	10->12	the boys' 10->12 runs only after the Chemist is met, which already sets 12 (unreachable fallback)
+ascentofarceuus	MEANING-MISMATCH	5->7	at 5 OSRS has you talk to Asteros upstairs (Wiki quick guide + transcript); QH's step names Lord Trobin (focus) next to him; 6 is mid-dialogue
+childrenofthesun	MEANING-MISMATCH	0->2	Noah and Alina share talkNoah (both registered); QH lists Alina
+childrenofthesun	MEANING-MISMATCH	16->22	roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)
+golem	MEANING-MISMATCH	5->6	entering the throne room: our golem_demon_door_always_open op vs QH golem_portal (same transition 5->6, throne room seen)
+heroesquest	MEANING-MISMATCH	0->1	the Heroes' Guild door at state <COMPLETE runs talkAchietties (Achietties stops you), same conversation as QH's talkToAchietties
+horrorfromthedeep	MEANING-MISMATCH	1->2	Larrissa unlocks the door when you return with the key + repaired bridge (Wiki transcript 'Returning with the key or door unlocked and the bridge repaired'); the lighthouse door + key route also writes 2
+icthlarinslittlehelper	MEANING-MISMATCH	0->1	ics_little_multi_wanderer is the multinpc base of the Wanderer (QH ics_little_redheadlady variant)
+icthlarinslittlehelper	MEANING-MISMATCH	1->2	same as 0->1 (Wanderer multinpc base)
+losttribe	MEANING-MISMATCH	0->1	Sigmund: our handler is registered for both lost_tribe_sigmund and lost_tribe_sigmund_ham_there (QH lost_tribe_sigmund_there)
+losttribe	MEANING-MISMATCH	3->4	pickaxe on the cellar rubble: our lost_tribe_cellar_hole_blocking vs QH lost_tribe_cellar_wall (same rubble, different id)
+misthalinmystery	MEANING-MISMATCH	0->10	Abigale and Hewey share talkLumbridge (both registered); QH lists Abigale
+misthalinmystery	MEANING-MISMATCH	111->120	QH 110/111 'reflect the knives' is the mirror puzzle (DetailedQuestStep, no ids); pushing mistmyst_mirror_movable is that step (ours skips the 115 reveal value, see trace)
+mountaindaughter	MEANING-MISMATCH	10->20	listening to the Shining Pool: our mdaughter_poolwater op vs QH mdaughter_sulphar_gas (same pool; ours registers both)
+porcine	MEANING-MISMATCH	20->25	slayer_master_9 is Spria's npc (Draynor slayer master); QH names the porcine_spria variant
+seaslug	MEANING-MISMATCH	8->9	kicking the badly repaired wall: our seaslug_wall_closed vs QH slug_breakable_panel; 8 -> 9 matches OSRS
+sleepinggiants	MEANING-MISMATCH	5->10	Kovac: our giants_foundry_kovac_1op / _fake_attack variants and the foundry entrance vs QH giants_foundry_kovac_quest (same npc, quest variant)
+elementalworkshop2	COORD-MISMATCH	GANTRY_EAST_TOP	gantry climb destination (telejump(when{..})), QH marks the stairs
+elementalworkshop2	COORD-MISMATCH	GANTRY_EAST_BOTTOM	gantry climb destination (telejump(when{..})), QH marks the stairs
+fairytale2	COORD-MISMATCH	HIDEOUT	fairy-ring code AJS destination returned to the ring handler; QH point is the Zanaris home ring you start from
+lostcity	COORD-MISMATCH	TO_ENTRANA	boat(TO_ENTRANA) arrival on Entrana; other uses are dest == TO_ENTRANA comparisons; QH goDownHole is the dungeon hole
+misthalinmystery	COORD-MISMATCH	MANDY_SPOT	Mandy's murder-scene (cutscene) tile in the kitchen, not QH's earlier talkToMandy spot
+monkeymadness1	COORD-MISMATCH	MOULD_CAVERN	nearestWalkable arrival + near(MOULD_CAVERN, 15) journal pin; QH searchForMould is 13 tiles away, inside the 15 radius
+monkeymadness1	COORD-MISMATCH	GRAND_TREE_COURTYARD	fallback arena tile for the end fight, not the Daero ladder QH marks
+pandemonium	COORD-MISMATCH	WRECK	sailing arrival centre with ARRIVE_RADIUS 15; QH explainJob2 is 13 tiles away, inside it
+shilovillage	COORD-MISMATCH	TOMB_ROCKS_TOP	climb-the-rocks destination (telejump + z side test), QH useBonesOnDoor is the tomb door elsewhere
+shilovillage	COORD-MISMATCH	NAZ_SPAWN_2	Nazastarool spawn for the second room (picked by player z), QH killNazastarool point is approximate
+soulsbane	COORD-MISMATCH	FEAR_START	room entry tile (telejump + near() journal pin), QH marks the room's exit/creatures
+soulsbane	COORD-MISMATCH	HOPE_START	room entry tile (telejump + near() journal pin), QH marks where the hopeless creatures are
+soulsbane	COORD-MISMATCH	FINAL_START	room entry tile (telejump + near() journal pin), QH marks the heads
+tribaltotem	COORD-MISMATCH	MANSION_CRATE	crate-transport arrival inside the mansion (telejump + wall side test); QH investigateCrate is the depot crate in Ardougne
+undergroundpass	COORD-MISMATCH	PASS_START	pass entry tile (telejump + near() journal pin), QH marks the first rockslide
+undergroundpass	COORD-MISMATCH	DWARF_OUTPOST	near() journal-pin anchor for the dwarf outpost; QH useBucketOnBrew is 9 tiles away in the same outpost
+giantdwarf	TRACE-COORD	0->10:NpcOp:dwarf_city_boatman_mines	post-travel tile: the boatman's trip ends in Keldagrim; QH marks the boatman at the mines
+swansong	TRACE-MEANING	10->30:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc (QH wise_old_man)
+swansong	TRACE-COORD	140->160:NpcOp:swan_herman	Herman wanders inside the colony building (16 tiles from QH's point)
+sleepinggiants	TRACE-MEANING	0->10:NpcOp:giants_foundry_kovac_multi_outside	Kovac multinpc variant (giants_foundry_kovac_multi_outside vs QH _fake_attack)
+betweenarock	TRACE-COORD	80->90:HeldOp:dwarf_rock_base_schematic	a held op (read the schematic) happens anywhere; QH's point is only the suggested spot
+ascentofarceuus	TRACE-MEANING	3->4:NpcOp:arceuus_towerguardian	the tower guardian lets you into the Tower of Magic: QH's enter-the-tower step
+ascentofarceuus	TRACE-MEANING	5->7:NpcOp:asteros_arceuus	Asteros is who you talk to at 5 (Wiki); QH names Lord Trobin (see the static row)
+ascentofarceuus	TRACE-MEANING	7->8:NpcOp:tasakaal_xil	Wiki quick guide says speak to Kaal-Xil-Dar (ours tasakaal_xil); QH names Kaal-Ket-Jor
+ascentofarceuus	TRACE-MEANING	11->12:NpcOp:tasakaal_xil	Kaal-Xil-Dar per the Wiki (as 7->8)
+eaglespeak	TRACE-MEANING	25->30:NpcOp:eaglepeak_nickolaus_campsite	Nickolaus at the campsite (location variant of eaglepeak_nickolaus_normal)
+dwarfcannon	TRACE-MEANING	3->4:LocOp:mcannonremains_location	cannon remains: mcannonremains_location vs QH mcannonremains_multiloc (same loc)
+dragonslayer	TRACE-MEANING	7->8:NpcOp:dragonslayer_ned_on_ship	Ned on the ship vs QH ned_1op: same Ned, location variant
+fairytale1	TRACE-COORD	30->40:NpcOp:fairy_nuff	QH's Fairytale I puts Fairy Nuff at 2386,4472, its Fairytale II at 2355,4455 (where ours is)
+gardenoftranquillity	TRACE-MEANING	10->20:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc
+gardenoftranquillity	TRACE-COORD	50->60:NpcOp:king_roald	King Roald wanders: 12 tiles from QH's point inside the palace
+gardenoftranquillity	TRACE-MEANING	10->18:NpcOp:wom_multi	wom_multi is the Wise Old Man multinpc
+horrorfromthedeep	TRACE-MEANING	1->2:NpcOp:horror_girlfriend_prequest	Larrissa unlocks the door on return with key + bridge (see the static row)
+horrorfromthedeep	TRACE-MEANING	4->5:UseOnLoc:bronze_arrow>horror_mid_left_door	strange-wall puzzle: our door slot vs QH's listed slot, same 4->5 step
+merlinscrystal	TRACE-MEANING	3->4:NpcOp:morgan_le_faye	Morgan le Faye appears once Mordred is beaten: QH's kill-Mordred step
+piratestreasure	TRACE-MEANING	3->4:HeldOp:spade	dig with the spade (QH DigStep has no ids; the gardener is only the hint)
+porcine	TRACE-MEANING	20->25:NpcOp:slayer_master_9	slayer_master_9 is Spria (see the static row)
+porcine	TRACE-MEANING	35->40:NpcOp:slayer_master_9	slayer_master_9 is Spria
+princeali	TRACE-MEANING	50->100:NpcOp:prince_ali_prison	freeing Prince Ali: our prince_ali_prison vs QH's prince_ali_vis_* variants
+magearena	TRACE-MEANING	1->2:NpcKilled:kolhuman	Kolodion's forms (kolhuman..koldemon) vs QH's base Kolodion npc (arenamage2)
+magearena	TRACE-MEANING	2->3:NpcKilled:kologre	Kolodion form kill
+magearena	TRACE-MEANING	3->4:NpcKilled:kolspider	Kolodion form kill
+magearena	TRACE-MEANING	4->5:NpcKilled:kolethereal	Kolodion form kill
+magearena	TRACE-MEANING	5->6:NpcKilled:koldemon	Kolodion form kill
+undergroundpass	TRACE-COORD	4->5:NpcOp:boulder_upass	the boulder sits 11 tiles from QH's approximate point
+childrenofthesun	TRACE-MEANING	16->22:NpcOp:vmq1_itzla	same as the static 16->22 allow row: roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)
+golem	TRACE-MEANING	5->6:LocOp:golem_demon_door	same as the static 5->6 allow row: entering the throne room: our golem_demon_door_always_open op vs QH golem_portal (same transition 5->6, throne room seen)
+icthlarinslittlehelper	TRACE-MEANING	0->1:NpcOp:ics_little_multi_wanderer	same as the static 0->1 allow row: ics_little_multi_wanderer is the multinpc base of the Wanderer (QH ics_little_redheadlady variant)
+icthlarinslittlehelper	TRACE-MEANING	1->2:NpcOp:ics_little_multi_wanderer	same as the static 1->2 allow row: same as 0->1 (Wanderer multinpc base)
+losttribe	TRACE-MEANING	3->4:UseOnLoc:bronze_pickaxe>lost_tribe_cellar_hole_blocking	same as the static 3->4 allow row: pickaxe on the cellar rubble: our lost_tribe_cellar_hole_blocking vs QH lost_tribe_cellar_wall (same rubble, different id)
+misthalinmystery	TRACE-MEANING	111->120:NpcOp:mistmyst_mirror	same as the static 111->120 allow row: QH 110/111 'reflect the knives' is the mirror puzzle (DetailedQuestStep, no ids); pushing mistmyst_mirror_movable is that step (ours skips the 115 reveal value, see trace)
+seaslug	TRACE-MEANING	8->9:LocOp:seaslug_wall_closed	same as the static 8->9 allow row: kicking the badly repaired wall: our seaslug_wall_closed vs QH slug_breakable_panel; 8 -> 9 matches OSRS
