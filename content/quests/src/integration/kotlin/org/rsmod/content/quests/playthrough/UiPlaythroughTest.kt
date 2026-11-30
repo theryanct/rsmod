@@ -9,6 +9,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress.Companion.BLACK_KNIGHTS_FORTRESS
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.makinghistory.MakingHistory
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
@@ -51,10 +52,35 @@ class UiPlaythroughTest {
      * Then Sir Leye's kill (no blade), Lady Table (layout 1, rd_statue_multi_6) and Sir Spishyus'
      * crossing make five rooms, and the last exit completes the quest.
      */
+    /**
+     * Relog during Sir Kuam's room: Sir Leye (a personal temp spawn) leaves with the session, so no
+     * stray Leye is left behind; talking to Sir Kuam brings a fresh one, and beating him opens the
+     * door as before.
+     */
+    @Test
+    fun GameTestState.`recruitment drive relog in kuam's room leaves no stray leye`() =
+        runPlaythroughWith(
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
+                rdStartAndEnterTinley()
+                talk("rd_observer_room_4", at = coords("0_38_77_44_30"))
+                locOp("rd_room4_exitdoor", "Open", near = TINLEY_ARRIVAL, radius = 16, options = listOf("The wolves."), expectDialogue = true)
+                locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
+                expectNpc("rd_combat_npc_room_3", near = LEYE)
+                relog()
+                expectNpc("rd_combat_npc_room_3", near = LEYE, present = false)
+                talk("rd_observer_room_3", at = coords("0_38_77_25_38"))
+                expectNpc("rd_combat_npc_room_3", near = LEYE)
+                npcKilled("rd_combat_npc_room_3", at = LEYE, scripted = true)
+                locOp("rd_room3_exitdoor", "Open", near = KUAM_ARRIVAL, radius = 16, expectDialogue = true)
+                expectState(RecruitmentDrive.STARTED)
+            },
+            rdSetup,
+        )
+
     @Test
     fun GameTestState.`recruitment drive playthrough`() =
         runPlaythroughWith(
-            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class) {
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
                 rdStartAndEnterTinley()
                 // Sir Tinley: "Patience" (the quest holds the player 8 seconds, then passes).
                 talk("rd_observer_room_4", at = coords("0_38_77_44_30"))
@@ -116,7 +142,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`recruitment drive tiffy refuses a full inventory`() =
         runPlaythroughWith(
-            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class) {
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
                 talk("sir_amik_varze", at = AMIK, options = listOf("Yes."))
                 expectState(RecruitmentDrive.STARTED)
                 give("bread")
@@ -131,7 +157,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`recruitment drive needs druidic ritual`() =
         runPlaythroughWith(
-            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class) {
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
                 talk("sir_amik_varze", at = AMIK)
                 expectState(0)
             },
@@ -154,7 +180,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`recruitment drive quit a run then talk to tiffy again`() =
         runPlaythroughWith(
-            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class) {
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
                 rdStartAndEnterTinley()
                 // Leave the run through the entrance portal.
                 locOp("rd_portal_room4_entrance", "Use", near = TINLEY_ARRIVAL, radius = 8)
