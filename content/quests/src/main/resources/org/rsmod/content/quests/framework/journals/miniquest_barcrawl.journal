@@ -14,7 +14,7 @@ before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
 before	<col=000080>Recommendations:</col>
 before	<col=800000>None</col>
-step	1	-	Visiting the bars
+step	1	1	Visiting the bars
 line	<str>The guard at the Barbarian Outpost said I could enter the outpost if I proved myself to be a barbarian by completing the Alfred Grimhand Barcrawl, which was first completed by Alfred Grimhand.</str>
 line	<str>He gave me a barcrawl card to track my progress.</str>
 line	<col=000080>I must visit the <col=800000>Blue Moon Inn</col>.</col>
@@ -27,7 +27,7 @@ line	<col=000080>I must visit the <col=800000>Jolly Boar Inn</col>.</col>
 line	<col=000080>I must visit the <col=800000>Karamja Spirits Bar</col>.</col>
 line	<col=000080>I must visit the <col=800000>Rising Sun Inn</col>.</col>
 line	<col=000080>I must visit the <col=800000>Rusty Anchor Inn</col>.</col>
-step	2	-	After the quest
+step	2	1	After the quest
 line	<str>The guard at the Barbarian Outpost said I could enter the outpost if I proved myself to be a barbarian by completing the Alfred Grimhand Barcrawl, which was first completed by Alfred Grimhand.</str>
 line	<str>He gave me a barcrawl card to track my progress.</str>
 line	

@@ -8,6 +8,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -46,6 +47,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(RUNE_MYSTERIES) { journalStep(it) }
         // Quest-tagged defaults: Dragon Slayer, Ides of Milk and Lost Tribe also want the Duke, and
         // Temple of the Eye wants Sedridor; while one did, the start / hand-ins were unreachable.
         with(QuestTalk) {
@@ -88,6 +90,18 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
             auburyStep(npc)
         }
     }
+
+    /**
+     * Journal: the talisman hand-in and the package (and the package hand-in and the notes) happen in
+     * one conversation: HAS_TALISMAN shows step 1, HAS_NOTES step 5 (step 4 is passed in the same
+     * chat, step 6 is the hand-in that completes the quest). `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(RUNE_MYSTERIES)) {
+            HAS_TALISMAN -> 1
+            HAS_NOTES -> 5
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(RUNE_MYSTERIES)

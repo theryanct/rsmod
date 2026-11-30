@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -66,6 +68,7 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MURDER_MYSTERY) { journalStep(it) }
         onNpcOpLabel(npcTypes, MmNpcs.guard, "Talk-to") { talkGuard(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(MmNpcs.guard, MmObjs.killers_print) { talkGuard(it.npc) }
@@ -120,6 +123,33 @@ constructor(
             }
             onOpHeldU(MmObjs.prints[i], MmObjs.unknown_print) { comparePrints(i) }
         }
+    }
+
+    /**
+     * Journal: the whole case is STARTED. A step shows only once every guide step before it has a
+     * signal (carried evidence, `murder_progress` flags); talking to Gossip (step 10) has none, so
+     * the journal stops at step 9 rather than strike it. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(MURDER_MYSTERY) != STARTED) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[MmVarps.progress]
+        val flagged = { bit: Int -> flags and (1 shl bit) != 0 }
+        val matched = flagged(PRINT_MATCHED)
+        val lifted = has(MmObjs.unknown_print) || has(MmObjs.killers_print)
+        val silverDusted = MmObjs.silver_dusted.any(has)
+        val steps =
+            listOf(
+                has(MmObjs.paper) || lifted || matched,
+                has(MmObjs.dagger) || has(MmObjs.dagger_dusted) || lifted || matched,
+                flagged(THREAD_TAKEN),
+                MmObjs.silver.any(has) || silverDusted || MmObjs.prints.any(has) || matched,
+                has(MmObjs.pot_flour) || has(MmObjs.dagger_dusted) || silverDusted || lifted || matched,
+                has(MmObjs.dagger_dusted) || silverDusted || lifted || matched,
+                matched,
+            )
+        val done = steps.takeWhile { it }.size
+        return 2 + done
     }
 
     private val ProtectedAccess.state: Int

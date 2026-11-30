@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to the guard out front of <col=800000>Sinclair Mansion</col> and agree to help.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<col=000080>Go north-west and investigate the sacks in the shed, take 4 flypapers.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
 line	
 line	<col=000080>Go inside the mansion and take the pungent pot and criminal's dagger.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Go inside the mansion and take the pungent pot and criminal's dagger.</str>
 line	
 line	<col=000080>Investigate the smashed window on the eastern side for the criminal's thread.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Investigate the smashed window on the eastern side for the criminal's thread.</str>
 line	
 line	<col=000080>Search the barrels in the bedroom owned by the following two suspects to get 2 silver items.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Search the barrels in the bedroom owned by the following two suspects to get 2 silver items.</str>
 line	
 line	<col=000080>Go to the kitchen and fill your pot with flour from the barrel.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Go to the kitchen and fill your pot with flour from the barrel.</str>
 line	
 line	<col=000080>Use flour and flypaper to dust each silver item and the dagger.</col>
-step	8	-	Quick guide step 8
+step	8	1	Quick guide step 8
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Use flour and flypaper to dust each silver item and the dagger.</str>
 line	
 line	<col=000080>Use the silver items' prints on the dagger's print until you get a match. Remember who it is.</col>
-step	9	-	Quick guide step 9
+step	9	1	Quick guide step 9
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Use the silver items' prints on the dagger's print until you get a match. Remember who it is.</str>
 line	
 line	<col=000080>Talk to Gossip outside the front gate of the mansion and ask who he thinks is responsible.</col>
-step	10	-	Quick guide step 10
+step	10	1	Quick guide step 10
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Talk to Gossip outside the front gate of the mansion and ask who he thinks is responsible.</str>
 line	
 line	<col=000080>Talk to the poison salesman in the <col=800000>Seers' Village</col> pub, ask who he sold poison to. (Select Murder Mystery quest) (Be sure to not select the Fremennik Trials option.)</col>
-step	11	-	Quick guide step 11
+step	11	1	Quick guide step 11
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to the poison salesman in the Seers' Village pub, ask who he sold poison to. (Select Murder Mystery quest) (Be sure to not select the Fremennik Trials option.)</str>
 line	
 line	<col=000080>Talk to the person whose prints matched, ask why they bought poison.</col>
-step	12	-	Quick guide step 12
+step	12	1	Quick guide step 12
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Talk to the person whose prints matched, ask why they bought poison.</str>
 line	
 line	<col=000080>Search the item they say they used the poison on.</col>
-step	13	-	Quick guide step 13
+step	13	1	Quick guide step 13
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Search the item they say they used the poison on.</str>
 line	
 line	<col=000080>Drop the silver necklace (if you took it from Anna's barrel) before talking to the guard if you want to keep it, you can't get it back afterward.</col>
-step	14	-	Quick guide step 14
+step	14	1	Quick guide step 14
 line	<str>Talk to the guard out front of Sinclair Mansion and agree to help.</str>
 line	
 line	<str>Go north-west and investigate the sacks in the shed, take 4 flypapers.</str>
