@@ -9,9 +9,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.config.refs.modlevels
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.mod.ModLevelTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.server.shared.module.SymbolModule
@@ -137,6 +139,8 @@ class QuestRewardsCompletionTest {
                 val parsed = QuestRewardLines.parse("8 Law runes", objTypes) as? Reward.Item
                 assertEquals(law, parsed?.obj?.id, "\"8 Law runes\" should resolve to lawrune")
                 assertTrue(parsed?.obj?.isStackable == true, "lawrune is stackable")
+                // A real login assigns a mod level (the command handler reads it); test players have none.
+                player.modLevel = deps.modLevels[modlevels.admin]
                 assertTrue(deps.cheats.execute(player, "questcomplete", query.split(' ')), "no ::questcomplete")
                 advance()
                 val slots = player.inv.indices.filter { player.inv[it]?.id == obj }
@@ -207,7 +211,7 @@ class QuestRewardsCompletionTest {
         }
     }
 
-    class CommandDeps @Inject constructor(val cheats: CheatCommandMap)
+    class CommandDeps @Inject constructor(val cheats: CheatCommandMap, val modLevels: ModLevelTypeList)
 
     /** Runs the `::questcomplete` grant for [quest] on the scope's fresh player: (status, detail). */
     private fun completeAndCheck(scope: GameTestScope, deps: PlaythroughDeps, quest: QuestDef): Pair<String, String> {
@@ -353,9 +357,10 @@ class QuestRewardsCompletionTest {
 
         /**
          * Quest rewards that are the quest's own obj though a same-named one stacks or trades (the
-         * sibling rule in [lookalike]): Pirate's Treasure's casket is Hector's, not the clue Casket.
+         * sibling rule in [lookalike]): Pirate's Treasure's casket is Hector's, not the clue Casket;
+         * Nature Spirit's kept druid pouch is the empty one OSRS hands out (the filled pouch stacks).
          */
-        val QUEST_OWN_ITEMS = setOf("pirate_casket")
+        val QUEST_OWN_ITEMS = setOf("pirate_casket", "druid_pouch_empty")
 
         val names: NameMapping by lazy {
             Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
