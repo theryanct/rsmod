@@ -155,10 +155,9 @@ class LostTribePlaythroughTest {
         // Reldo in the Varrock Palace library, then the northern bookcase on the west wall.
         talk("reldo", at = RELDO, options = listOf("What can you tell me about this brooch?"))
         locOp("lost_tribe_bookcase", "Search", near = BOOKCASE, radius = 3)
-        expectState(LostTribe.BOOK)
-        expectCarrying("lost_tribe_book")
-        talk("duke_of_lumbridge", options = listOf("I found out about the symbol..."))
+        // Quest Helper 5 -> 6: the book sends you straight to the generals.
         expectState(LostTribe.SYMBOL)
+        expectCarrying("lost_tribe_book")
         // The goblin generals in Goblin Village teach the old greetings.
         talk("general_wartface_green", at = WARTFACE, options = GENERALS)
         expectState(LostTribe.GENERALS)
@@ -167,6 +166,7 @@ class LostTribePlaythroughTest {
         expectState(LostTribe.MET)
         // The Duke won't believe it, and tells of the missing silverware.
         talk("duke_of_lumbridge", options = listOf("I've made contact with the cave goblins..."))
+        expectState(LostTribe.SIGMUND)
         // Pickpocket Sigmund's key; his chest in the spinning-wheel room holds H.A.M. robes.
         npcOp("lost_tribe_sigmund", "Pickpocket", expectDialogue = false)
         expectCarrying("lost_tribe_chest_key")
