@@ -272,7 +272,7 @@ constructor(
             diaries.complete(player, DiaryTask.ArdyCake)
         }
         // Varrock Easy: "Steal from the Tea stall in Varrock." (east Varrock, 3269,3410)
-        if (loc.id == ThievingDiaryLocs.varrock_tea.id && loc.coords.x in 3200..3300 && loc.coords.z in 3380..3500) {
+        if (stall.title.equals("Tea stall", ignoreCase = true) && loc.coords.x in 3200..3300 && loc.coords.z in 3380..3500) {
             diaries.complete(player, DiaryTask.VarrockTeaStall)
         }
         mes("You steal from the ${stall.title.lowercase()}.")
