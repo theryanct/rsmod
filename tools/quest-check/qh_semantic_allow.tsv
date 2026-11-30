@@ -87,3 +87,4 @@ templeoftheeye	TRACE-JOURNAL	35:Now there will be runic energies surroun	QH 35 i
 junglepotion	TRACE-MEANING	10->12:NpcOp:trufitus	QH 10 is getReturnHerbStep (clean, then return to Trufitus: built in a helper, opaque to the parser); only its extra climb-out step is seen
 junglepotion	TRACE-JOURNAL	10:In the cave, head south, look for green 	Quick guide step 15 is "search them and clean the herb": at 10 with the grimy rogue's purse the cleaning is QH 10's clean-and-return; step 16 (Trufitus) follows once cleaned (journalStep)
 witchshouse	TRACE-JOURNAL	1:Head west, then north to the front door 	Quick guide step 2 (walk to the house) is the travel half of QH 1's getKey ("Look under the potted plant just outside the witch's house"); journalStep shows step 3 once the key is held
+princeali	TRACE-MEANING	20->30:NpcOp:osman	Wiki transcript: "You give Osman the imprint along with a bronze bar." (he has the key made); QH 20 lists the items and a furnace, not Osman
