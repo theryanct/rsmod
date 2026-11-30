@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.poison.isPoisoned
@@ -45,6 +46,22 @@ class PohPoolTest {
             assertFalse(player.isPoisoned)
         }
 
+    /** Wiki "Dark altar": Venerate swaps to Arceuus, and again back to the standard spellbook. */
+    @Test
+    fun GameTestState.`dark altar swaps to arceuus and back`() =
+        runGameTest(PohFurniture::class) {
+            allocZoneCollision(TILE)
+            player.teleport(TILE)
+            advance(ticks = 1)
+            val altar = placeMapLoc(TILE.translate(1, 0), loc("poh_altar_dark"))
+            player.opLoc1(altar)
+            advance(ticks = 4)
+            assertTrue(player.vars[varbits.spellbook] == ARCEUUS) { "book ${player.vars[varbits.spellbook]}" }
+            player.opLoc1(altar)
+            advance(ticks = 4)
+            assertTrue(player.vars[varbits.spellbook] == 0) { "book ${player.vars[varbits.spellbook]}" }
+        }
+
     private fun GameTestScope.drain() {
         allocZoneCollision(TILE)
         player.teleport(TILE)
@@ -70,6 +87,7 @@ class PohPoolTest {
 
     private companion object {
         const val SPECIAL_FULL = 1000
+        const val ARCEUUS = 3
         val TILE = CoordGrid(0, 50, 50, 10, 10)
     }
 }

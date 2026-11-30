@@ -1,8 +1,10 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.curePoison
@@ -13,10 +15,14 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
@@ -34,6 +40,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Superior garden pools (P2a utilities, Wiki "Restoration pool" .. "Ornate rejuvenation pool"):
  *   "Drink" restores, by tier: special attack; + run energy; + prayer; + reduced stats except
  *   Hitpoints; + Hitpoints and cures poison and venom. Boosted stats are left as they are.
+ * - Achievement gallery spellbook altars (Wiki "Ancient altar", "Lunar altar", "Dark altar",
+ *   "Occult altar"): "Venerate" on the ancient / lunar / dark altar swaps between that spellbook and
+ *   the standard one; the occult altar's Venerate offers the other three, and its ops 2-4 (named
+ *   after a book) switch straight to it. Not quest-gated: Desert Treasure and Lunar Diplomacy
+ *   aren't in the game here.
  * - Chapel lamps: "Light" with a tinderbox (incense burners also take a clean marrentill each);
  *   they stay lit. Bone offering on POH altars is Prayer's AltarOffering (gilded-altar rate on
  *   every altar, Ryan's local tweak), so lit burners are cosmetic here.
@@ -41,6 +52,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class PohFurniture
 @Inject
 constructor(
+    private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
     private val statTypes: StatTypeList,
@@ -52,6 +64,22 @@ constructor(
         for ((loc, items) in PohFurnitureData.toolStores) bindOp1(loc) { search("tool store", items) }
         for ((loc, dest) in PohFurnitureData.portals) bindOp1(loc) { enterPortal(dest) }
         for ((unlit, lit) in PohFurnitureData.lamps) bindOp1(unlit) { light(it, unlit, lit) }
+        for ((altar, book) in PohAltarLocs.single) {
+            if (!isLocOpBound(altar, 1)) onOpLoc1(altar) { venerate(book) }
+        }
+        for (variant in PohAltarLocs.occult) {
+            val ops = locTypes[variant].op
+            if (!isLocOpBound(variant, 1)) onOpLoc1(variant) { venerateOccult() }
+            for (op in 2..4) {
+                val book = BOOKS[ops.getOrNull(op - 1)?.lowercase()] ?: continue
+                if (isLocOpBound(variant, op)) continue
+                when (op) {
+                    2 -> onOpLoc2(variant) { switchBook(book) }
+                    3 -> onOpLoc3(variant) { switchBook(book) }
+                    else -> onOpLoc4(variant) { switchBook(book) }
+                }
+            }
+        }
         for ((tier, pool) in PohPoolLocs.pools.withIndex()) {
             if (!isLocOpBound(pool, 1)) onOpLoc1(pool) { drinkPool(tier + 1) }
         }
@@ -73,6 +101,31 @@ constructor(
         val picked = menu("Take what from the $what?", hotkeys = true, choices = labels + "Nothing")
         val type: ObjType = types.getOrNull(picked) ?: return
         invAdd(inv, type)
+    }
+
+    /** Ancient / lunar / dark altar: that book, or back to the standard one if already on it. */
+    private fun ProtectedAccess.venerate(book: Spellbook) {
+        val current = Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard
+        switchBook(if (current == book) Spellbook.Standard else book)
+    }
+
+    private suspend fun ProtectedAccess.venerateOccult() {
+        val current = Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard
+        val others = Spellbook.entries.filter { it != current }
+        val book =
+            choice3(
+                BOOK_NAMES.getValue(others[0]), others[0],
+                BOOK_NAMES.getValue(others[1]), others[1],
+                BOOK_NAMES.getValue(others[2]), others[2],
+                title = "Select a spellbook", // Authored title (not Wiki).
+            )
+        switchBook(book)
+    }
+
+    private fun ProtectedAccess.switchBook(book: Spellbook) {
+        if ((Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard) == book) return
+        VarPlayerIntMapSetter.set(player, varbits.spellbook, book.varValue)
+        mes("You feel a change in your magical knowledge: ${BOOK_NAMES.getValue(book).lowercase()} spellbook.") // Authored.
     }
 
     /** [tier] 1..5: restoration, revitalisation, rejuvenation, fancy, ornate. */
@@ -238,6 +291,36 @@ internal object PohFurnitureLocs : LocReferences() {
         listOf("poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool")
             .associateWith { find(it) }
 }
+
+/** Achievement gallery spellbook altars. */
+internal object PohAltarLocs : LocReferences() {
+    val single =
+        listOf(
+            find("poh_altar_ancient") to Spellbook.Ancients,
+            find("poh_altar_lunar") to Spellbook.Lunars,
+            find("poh_altar_dark") to Spellbook.Arceuus,
+        )
+
+    /** The occult altar's multiloc variants (one per current spellbook; ops 2-4 = the others). */
+    val occult =
+        listOf(
+            find("poh_altar_occult_standard"),
+            find("poh_altar_occult_ancient"),
+            find("poh_altar_occult_lunar"),
+            find("poh_altar_occult_arceuus"),
+        )
+}
+
+private val BOOK_NAMES =
+    mapOf(
+        Spellbook.Standard to "Standard",
+        Spellbook.Ancients to "Ancient",
+        Spellbook.Lunars to "Lunar",
+        Spellbook.Arceuus to "Arceuus",
+    )
+
+/** The occult altar's op labels -> book. */
+private val BOOKS = BOOK_NAMES.entries.associate { (book, name) -> name.lowercase() to book }
 
 /** Superior garden pools, tier order (cache builddata: restoration .. "regeneration" = ornate). */
 internal object PohPoolLocs : LocReferences() {
