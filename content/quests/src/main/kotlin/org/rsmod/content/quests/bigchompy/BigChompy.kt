@@ -53,15 +53,16 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Big Chompy Bird Hunting (OSRS Wiki). Cache quest varp `chompybird`, end state 65 (Rantz's
  * post-quest variant shows only at exactly 65, so nothing else is packed into it); the rest lives
- * in server varp `bc_progress`. Stages are ours (the client only checks 0 / started / 65):
- * - 10 Rantz wants 'stabbers' (ogre arrows: skilling's recipes); Bugs sells a chisel and knife
+ * in server varp `bc_progress`. Stages are on Quest Helper's values (the client only checks 0 /
+ * started / 65; 10, 15, 30 and 35 aren't written):
+ * - 5 Rantz wants 'stabbers' (ogre arrows: skilling's recipes); Bugs sells a chisel and knife
  *   (10 coins), Fycie 25 feathers (50 coins).
  * - 20 six ogre arrows handed over; he explains the 'fatsy toadies'.
  * - Unlock the chest in Rantz's cave (fails drain Strength), take the ogre bellows, fill them at the
  *   swamp bubbles (3 loads), inflate swamp toads (up to 3 bloated toads).
- * - 30 Rantz shows where to put the bait (the clearing south of him). Dropping a bloated toad there
- *   lures a chompy; the first time Rantz shoots and misses (40). He lends you his ogre bow (50).
- * - Kill a chompy (ogre bows only), pluck it; 60 Rantz wants it cooked with his ingredient and the
+ * - 25 Rantz shows where to put the bait (the clearing south of him). Dropping a bloated toad there
+ *   lures a chompy; the first time Rantz shoots and misses (40). He lends you his ogre bow (45).
+ * - Kill a chompy (ogre bows only: 50), pluck it; 55 Rantz wants it cooked with his ingredient and the
  *   children's (one of two each, chosen per player); the spit-roast north of Rantz cooks it with all
  *   three (30 Cooking) into a seasoned chompy; 65 handed to Rantz: 2 QP, 262 Fletching, 1,470
  *   Cooking, 735 Ranged XP, and chompy hunting.
@@ -107,7 +108,7 @@ constructor(
         for (rantz in BcNpcs.rantzes) {
             onOpNpcU(rantz, BcObjs.ogre_arrow) { arrowsOnRantz(it.npc) }
             onOpNpcU(rantz, BcObjs.bloated_toad) { toadOnRantz(it.npc) }
-            onOpNpcU(rantz, BcObjs.raw_chompy) { if (state == BOW) chompyToRantz(it.npc, used = true) }
+            onOpNpcU(rantz, BcObjs.raw_chompy) { if (state == BOW || state == KILLED) chompyToRantz(it.npc, used = true) }
             onOpNpcU(rantz, BcObjs.ogre_bow) { runQuestSection(it.npc, dialogue, "Using the ogre bow on Rantz") }
         }
 
@@ -155,12 +156,7 @@ constructor(
                     else -> 9
                 }
             SPOT -> if (flag(BAIT_PLACED)) 16 else 15
-            BOW ->
-                when {
-                    flag(KILLED_OWN) && carried(BcObjs.raw_chompy) -> 20
-                    flag(KILLED_OWN) -> 19
-                    else -> 18
-                }
+            KILLED -> if (carried(BcObjs.raw_chompy)) 20 else 19
             COOK -> {
                 val wanted =
                     listOf(
@@ -227,7 +223,8 @@ constructor(
                     setState(BOW)
                 }
             }
-            BOW ->
+            BOW,
+            KILLED ->
                 when {
                     carries(BcObjs.raw_chompy) && hasFlag(KILLED_OWN) -> chompyToRantz(npc, used = false)
                     !carries(BcObjs.ogre_bow) && invTotal(worn, BcObjs.ogre_bow) == 0 -> reclaimBow(npc)
@@ -547,6 +544,8 @@ constructor(
         npcRepo.add(dead, CARCASS_TICKS)
         if (player.questState(BIG_CHOMPY) == BOW) {
             VarPlayerIntMapSetter.set(player, BcVarps.progress, player.vars[BcVarps.progress] or KILLED_OWN)
+            // QH 50: pluck it and take it to Rantz.
+            player.setQuestState(BIG_CHOMPY, KILLED)
         }
     }
 
@@ -633,12 +632,17 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 10
+        /* Quest Helper's values: 5 make the arrows, 20 the bellows and a bloated toad to Rantz, 25
+         * drop the toad, 40 talk to Rantz for the bow, 45 kill a chompy, 50 pluck it and take it to
+         * Rantz, 55 the ingredients and the
+         * spit-roast, 65 complete. */
+        const val STARTED = 5
         const val ARROWS = 20
-        const val SPOT = 30
+        const val SPOT = 25
         const val MISSED = 40
-        const val BOW = 50
-        const val COOK = 60
+        const val BOW = 45
+        const val KILLED = 50
+        const val COOK = 55
         const val COMPLETE = 65
 
         private const val PICKED = 1 shl 3
