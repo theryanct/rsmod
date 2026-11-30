@@ -31,6 +31,8 @@ dependencies {
     integrationImplementation(projects.content.other.teleportJewellery)
     integrationImplementation(projects.content.other.xpLamps)
     integrationImplementation(projects.content.other.achievementDiaries)
+    // Arceuus Library book hunt (ArceuusLibraryTest; Kourend Easy bit 3).
+    integrationImplementation(projects.content.minigames.arceuusLibrary)
     // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
     integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)

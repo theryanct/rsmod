@@ -34,8 +34,9 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * P2b Achievement Diaries: Kourend & Kebos Easy (ui 2026-11-30). Each built task runs through its
  * REAL hook and the task varp must then hold exactly that Quest Helper bit (KourendEasy: bits 1-12
- * of `kourend_achievement_diary`). Bits 3 (Arceuus Library) and 10 (Shayzien Agility Course) are
- * BACKLOG (content not built). Then Elise's claim (+ relog) and Rada's blessing 1's teleports.
+ * of `kourend_achievement_diary`). Bit 3 (Arceuus Library) is ArceuusLibraryTest's; bit 10 (Shayzien
+ * Agility Course) is BACKLOG (content not built). Then Elise's claim (+ relog) and Rada's blessing 1's
+ * teleports.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KourendDiaryEasyTest {
@@ -178,7 +179,7 @@ class KourendDiaryEasyTest {
 
     @Test
     fun GameTestState.`elise gives rada's blessing 1 once all easy tasks are done`() = task {
-        // QH KourendEasy bits 1-12 (3 and 10 set by hand: their content is BACKLOG).
+        // QH KourendEasy bits 1-12 (3 and 10 set by hand: 3 is ArceuusLibraryTest's, 10 is BACKLOG).
         setVarp("kourend_achievement_diary", 0x1FFE)
         relogHere()
         talk("elise_kourend_kebos_diary", at = ELISE, options = listOf("Bye!"))

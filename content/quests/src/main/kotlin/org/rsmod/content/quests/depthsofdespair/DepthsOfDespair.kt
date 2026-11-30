@@ -119,7 +119,7 @@ constructor(
             default(npcTypes, TdodNpcs.son) { arturStandard(it) }
         }
 
-        ArceuusShelves.register(ArceuusShelves.TARGETED) { searchShelf(it) }
+        with(ArceuusShelves) { register(ArceuusShelves.TARGETED) { searchShelf(it) } }
         bindHeld(TdodObjs.book, "Read") { readBook() }
         bindHeld(TdodObjs.page, "Inspect") { runQuestSection(null, pageTalk, "Inspecting") }
 

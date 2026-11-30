@@ -72,7 +72,7 @@ constructor(
         QuestDigSpots.register { digCrypt() }
 
         // The bookcases' Search is shared (ArceuusLibraryShelves): this is the fallback roll.
-        ArceuusShelves.register(ArceuusShelves.FALLBACK) { searchBookcase() }
+        with(ArceuusShelves) { register(ArceuusShelves.FALLBACK) { searchBookcase() } }
 
         for (door in BysLocs.church_doors) onLocOpLabel(locTypes, door, "Open") { passThroughWall(it) }
         for (cave in BysLocs.taverley_caves) onLocOpLabel(locTypes, cave, "Crawl") { enterLair() }

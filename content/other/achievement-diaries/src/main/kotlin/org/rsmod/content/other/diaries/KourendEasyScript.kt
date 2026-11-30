@@ -51,9 +51,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   one at a time, moving when depleted, with Konoo digging it; Konoo isn't spawned).
  * - Rada's blessing 1 (Wiki): "Kourend Woodland" (held and worn) teleports 3 times a day
  *   (`zeah_blessing_woodland_teleport`, reset with the other diary dailies).
- * - BACKLOG: "Hand in a book at the Arceuus Library." (the library's customers and randomised
- *   bookcases aren't built) and "Do a lap of either tier of the Shayzien Agility Course." (the
- *   course isn't in agility.tsv). Neither is credited, so the tier can't complete yet.
+ * - "Hand in a book at the Arceuus Library." is credited by ArceuusLibraryScript
+ *   (content/minigames/arceuus-library) on a customer hand-in.
+ * - BACKLOG: "Do a lap of either tier of the Shayzien Agility Course." (the course isn't in
+ *   agility.tsv). Not credited, so the tier can't complete yet.
  */
 class KourendEasyScript
 @Inject
