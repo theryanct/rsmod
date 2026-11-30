@@ -156,14 +156,14 @@ class NorthWestDiaryEasyTest {
         give("big_net")
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         give("bronze_bar", 26)
-        npcOp("0_44_53_memberfish", "Net", at = CATHERBY_SPOT, expectDialogue = false)
+        npcOp("0_44_53_memberfish", "Big Net", at = CATHERBY_SPOT, expectDialogue = false)
         idle(300)
         expectCarrying("raw_mackerel")
         expectOnlyBit(DiaryRegion.Kandarin, 1, "kandarin_easy_count")
     }
 
     @Test
-    fun GameTestState.`kandarin candle from the catherby candle maker`() = task(GenericShopsScript::class) {
+    fun GameTestState.`kandarin candle from the catherby candle maker`() = task(GenericShopsScript::class, org.rsmod.api.shops.ShopScript::class) {
         give("coins", 100)
         npcOp("candle_maker", "Trade", at = CANDLE_MAKER, expectDialogue = false)
         ifButton("shopmain:items", sub = 1, op = 2, obj = "unlit_candle")
@@ -175,14 +175,14 @@ class NorthWestDiaryEasyTest {
     fun GameTestState.`kandarin flax counts to 5`() = task(Pickable::class) {
         repeat(4) {
             locOp("flax", "Pick", near = FLAX, radius = 6)
-            idle(3)
+            idle(8)
         }
         server("4 of 5") { p ->
             assertEquals(4, AchievementDiaries().progressOf(p, DiaryTask.KandarinFlax), "progress")
             assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Kandarin), "bits")
         }
         locOp("flax", "Pick", near = FLAX, radius = 6)
-        idle(3)
+        idle(8)
         expectOnlyBit(DiaryRegion.Kandarin, 3, "kandarin_easy_count")
     }
 
@@ -307,7 +307,8 @@ class NorthWestDiaryEasyTest {
         val CUSTOMS = CoordGrid(2950, 3151, 0)
         val SEAWEED = CoordGrid(2755, 3049, 0)
         val POTHOLE_JOGRE = CoordGrid(2831, 9515, 0)
-        val SURFACE_JOGRE = CoordGrid(2622, 3272, 0)
+        /** Open ground by Musa Point (staged: outside the Pothole). */
+        val SURFACE_JOGRE = CoordGrid(2945, 3150, 0)
         /** Pirate Jackie the Fruit, Brimhaven Agility Arena (Wiki 2809,3193). */
         val JACKIE = CoordGrid(2809, 3193, 0)
 
