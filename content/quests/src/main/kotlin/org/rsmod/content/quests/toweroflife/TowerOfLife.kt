@@ -32,6 +32,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -56,8 +57,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   1,000 Construction, 500 Crafting and 500 Thieving xp, 2 QP.
  * - Authored (not Wiki): the three machine puzzles and the Homunculus meter are menu-driven
  *   stand-ins for the cache interfaces (tol_pressure_machine / tol_pipe_machine / tol_cage_puzzle
- *   / tol_homonculus_overlay), using the Wiki solutions; crates hand out the materials you still
- *   need at random; builder lines outside the transcript; the plant with the trousers is random.
+ *   / tol_homonculus_overlay), using the Wiki solutions; each supply crate holds one material
+ *   (Quest Helper's crate steps) and a search finds nothing 1 time in 4; builder lines outside the transcript; the plant with the trousers is random.
  * - Not built: Creature Creation (the Symbol of life altars in the basement).
  */
 class TowerOfLife
@@ -118,7 +119,7 @@ constructor(
         onLocOpLabel(locTypes, TolLocs.ladder_up, "Climb-up") { climbLadderUp() }
         onLocOpLabel(locTypes, TolLocs.ladder_down, "Climb-down") { climb(-1) }
         for (crate in TolLocs.crates) {
-            onLocOpLabel(locTypes, crate, "Search") { searchCrate() }
+            onLocOpLabel(locTypes, crate, "Search") { searchCrate(TolObjs.crateMaterial[crate]) }
         }
         onLocOpLabel(locTypes, TolLocs.pressure_machine, "Fix") { fixPressureMachine() }
         onLocOpLabel(locTypes, TolLocs.pipe_machine, "Fix") { fixPipeMachine() }
@@ -450,8 +451,15 @@ constructor(
 
     /* Materials and machines */
 
-    private suspend fun ProtectedAccess.searchCrate() {
-        val needed = TolObjs.materials.filter { (obj, count, done) -> !done(this) && invTotal(inv, obj) < count }
+    /**
+     * [only]: the one material this crate holds (Quest Helper's crate per material); null for the
+     * crates QH names none for, which hand out any material still needed.
+     */
+    private suspend fun ProtectedAccess.searchCrate(only: ObjType?) {
+        val needed =
+            TolObjs.materials.filter { (obj, count, done) ->
+                (only == null || obj == only) && !done(this) && invTotal(inv, obj) < count
+            }
         val found = needed.isNotEmpty() && state >= INSIDE && !random.randomBoolean(CRATE_FAIL_CHANCE)
         section(
             null,
@@ -1095,6 +1103,24 @@ internal object TolObjs : ObjReferences() {
         listOf(Material(bar, 5, "metal bars", cageDone), Material(glue, 4, "bottles of binding fluid", cageDone))
     }
     val materials by lazy { pressureNeeds + pipeNeeds + cageNeeds }
+
+    /**
+     * Each supply crate's material (Quest Helper TowerOfLife's crate steps). Any crate handing out
+     * any needed material filled the 28 slots with the 30 items before one machine was complete
+     * (a dead end: the last pieces had no room).
+     */
+    val crateMaterial: Map<LocType, ObjType> by lazy {
+        mapOf(
+            TolLocs.crates[1] to pipe,
+            TolLocs.crates[2] to ring,
+            TolLocs.crates[3] to rivets,
+            TolLocs.crates[4] to wheel,
+            TolLocs.crates[5] to metal_sheet,
+            TolLocs.crates[6] to ball,
+            TolLocs.crates[7] to glue,
+            TolLocs.crates[9] to bar,
+        )
+    }
 }
 
 internal object TolVarbits : VarBitReferences() {

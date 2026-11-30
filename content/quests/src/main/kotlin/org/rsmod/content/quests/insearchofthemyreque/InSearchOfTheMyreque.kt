@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -104,9 +105,14 @@ constructor(
         onLocOpLabel(locTypes, MyqLocs.boat_mortton, "Quick-board") { board(toHollows = true) }
         onLocOpLabel(locTypes, MyqLocs.boat_hollows, "Board") { board(toHollows = false) }
         for (door in MyqLocs.hideout_doors) onLocOpLabel(locTypes, door, "Open") { enterTunnels() }
-        onLocOpLabel(locTypes, MyqLocs.tunnel, "Enter") { enterHideout() }
+        onLocOpLabel(locTypes, MyqLocs.tunnel, "Enter") { enterHideout(it) }
         onLocOpLabel(locTypes, MyqLocs.escape, "Escape") { escape() }
         onLocOpLabel(locTypes, MyqLocs.escape, "Quick-escape") { escape() }
+        // The real way out (Wiki/QH 90): the hideout's cave back to the tunnels, the false wall to
+        // the north, the Canifis tavern basement ladder (route_cavewalltunnel_escape isn't placed
+        // in this cache's map, so the old Escape op could never be reached).
+        onLocOpLabel(locTypes, MyqLocs.falsewall, "Search") { searchFalseWall() }
+        onLocOpLabel(locTypes, MyqLocs.ladder, "Climb-up") { escape() }
         onEvent<NpcKilledEvent> { hellhoundKilled(this) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
@@ -296,7 +302,12 @@ constructor(
         telejump(TUNNELS)
     }
 
-    private suspend fun ProtectedAccess.enterHideout() {
+    private suspend fun ProtectedAccess.enterHideout(loc: BoundLocInfo) {
+        if (loc.coords == HIDEOUT_CAVE) {
+            // The hideout's own cave entrance leads back out to the tunnels.
+            telejump(TUNNELS)
+            return
+        }
         if (stage < CURPILE && !player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) {
             mes("You'd better not go wandering into strange caves.") // Authored (not Wiki).
             return
@@ -389,6 +400,16 @@ constructor(
         hounds.remove(player.uid.packed)
         showStranger(player)
         player.mes("The skeleton hellhound collapses into a pile of bones. Talk to Veliaf.") // Authored.
+    }
+
+    /** The tavern basement's false wall (wall on the south edge of 3480,9837). */
+    private fun ProtectedAccess.searchFalseWall() {
+        if (stage < EXIT && !player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) {
+            mes("You search the wall but find nothing.") // Authored (not Wiki).
+            return
+        }
+        mes("You find a hidden passage through the wall.") // Authored (not Wiki).
+        telejump(if (player.coords.z < FALSE_WALL.z) FALSE_WALL else FALSE_WALL.translateZ(-1))
     }
 
     private fun ProtectedAccess.escape() {
@@ -488,6 +509,9 @@ constructor(
         private val HIDEOUT = CoordGrid(3507, 9834, 0)
         private val HELLHOUND_SPOT = CoordGrid(3510, 9840, 0)
         private val CANIFIS = CoordGrid(3493, 3470, 0)
+        /** Map locs: the hideout's cave entrance (back to the tunnels) and the false wall. */
+        private val HIDEOUT_CAVE = CoordGrid(3505, 9831, 0)
+        private val FALSE_WALL = CoordGrid(3480, 9837, 0)
 
         val IN_SEARCH_OF_THE_MYREQUE =
             QuestDef(
@@ -544,6 +568,8 @@ internal object MyqLocs : LocReferences() {
     val hideout_doors = listOf(find("freedomfighterentrancel"), find("freedomfighterentrancer"))
     val tunnel = find("route_cavewalltunnel")
     val escape = find("route_cavewalltunnel_escape")
+    val falsewall = find("thrttavernbasementfalsewall")
+    val ladder = find("thrttavernbasementladder")
 }
 
 internal object MyqObjs : ObjReferences() {

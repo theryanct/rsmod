@@ -196,7 +196,8 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                     else -> 13
                 }
             SHOWN -> 18
-            HIDDEN -> {
+            HIDDEN,
+            SUPPLYING -> {
                 val robe = flags and ROBE != 0 || carrying(ErObjs.dirty_robe)
                 val thistle =
                     listOf(ErObjs.thistle, ErObjs.dried_thistle, ErObjs.ground_thistle, ErObjs.troll_potion)
@@ -219,6 +220,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                     carrying(ErObjs.storeroom_key) -> 31
                     else -> 30
                 }
+            STOREROOM -> if (carrying(ErObjs.goutweed)) 33 else 32
             else -> null
         }
     }
@@ -362,7 +364,8 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                     mes("Eadgar hands you the parrot that flew back to him.") // Authored (not Wiki).
                 }
             }
-            HIDDEN -> supplies(npc)
+            HIDDEN,
+            SUPPLYING -> supplies(npc)
             SUPPLIES ->
                 if (carries(ErObjs.troll_potion)) {
                     runQuestSection(npc, dialogue, "Talking to Eadgar with the troll potion")
@@ -432,6 +435,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         if (progress() == before && !done) {
             val hooks = SimpleQuestHooks(rewrites = rewrites)
             runQuestSection(npc, dialogue, "Talking to Eadgar after putting the parrot under the rack", hooks)
+            if (state == HIDDEN) setState(SUPPLYING) // QH 60 -> 70 (see below).
             return
         }
         val hooks =
@@ -440,7 +444,9 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
                 rewrites = rewrites,
             )
         runQuestSection(npc, dialogue, "Talking to Eadgar with the supplies", hooks)
-        if (done) setState(SUPPLIES) // QH 60 -> 80 (70 is the same hand-in step).
+        // QH 60 -> 70: the first talk after hiding the parrot (Eadgar asks after the other
+        // items); 70 -> 80 once everything is handed over (60 -> 80 if it all comes at once).
+        if (done) setState(SUPPLIES) else if (state == HIDDEN) setState(SUPPLYING)
     }
 
     private fun ProtectedAccess.suppliesDone(): Boolean =
@@ -513,6 +519,7 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
     private suspend fun ProtectedAccess.searchRack() {
         when (state) {
             HIDDEN,
+            SUPPLYING,
             SUPPLIES -> {
                 val nodes = pickDialogue(dialogue.section("Search rack after putting parrot under it"), random.of(0, 2))
                 startDialogue { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, nodes) }
@@ -594,6 +601,8 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
             return
         }
         mes("You unlock the door.")
+        // QH 90 -> 100: the storeroom is open to you (Eadgar: "I can get into the storeroom now").
+        if (state == GIVEN) setState(STOREROOM)
         // Each pass through the storeroom door starts a new goutweed trip.
         clearFlag(GOUTWEED_TAKEN)
         passThroughWall(door)
@@ -620,10 +629,9 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
     companion object {
         // Real OSRS values (Quest Helper EadgarsRuse; endstate 110). Ryan unstarted: no migration.
         // QH steps: 0 Sanfew, 10 Eadgar, 15 Burntmeat, 20 Eadgar (cook first), 25 Eadgar, 30 the
-        // parrot (Pete, the hatch, Eadgar), 50 the rack, 60/70 the supplies (Tegid, Eadgar), 80 the
+        // parrot (Pete, the hatch, Eadgar), 50 the rack, 60 hidden (Eadgar), 70 the supplies (Tegid, Eadgar), 80 the
         // troll potion, 85 the parrot from the rack, 86 Eadgar, 87 Burntmeat with the fake man, 90
-        // Burntmeat, the drawers, the storeroom and Sanfew, 100 the storeroom or Sanfew (not written:
-        // QH 90 already covers the goutweed run).
+        // Burntmeat and the drawers' key, 100 the storeroom unlocked (the goutweed, then Sanfew).
         const val STARTED = 10
         const val MET_EADGAR = 15
         const val BURNTMEAT = 20
@@ -631,11 +639,13 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         const val PARROT = 30
         const val SHOWN = 50
         const val HIDDEN = 60
+        const val SUPPLYING = 70
         const val SUPPLIES = 80
         const val POTION = 85
         const val PARROT_BACK = 86
         const val FAKE_MAN = 87
         const val GIVEN = 90
+        const val STOREROOM = 100
         const val COMPLETE = 110
 
         // er_progress bits (bit 0, the old met-Eadgar flag, is now the MET_EADGAR stage).

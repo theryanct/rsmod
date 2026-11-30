@@ -1671,10 +1671,10 @@ coords = '0_23_53_44_44'
 npc = 'wotw_betty_hosidius'
 coords = '0_27_54_57_62'
 
-# Hosidius, inside
+# Hosidius, in Bernard's basement (wotw 16-20; Quest Helper talkToBettyInUnclesBasement 1749,9934)
 [[spawn]]
 npc = 'wotw_betty_hosidius_inside'
-coords = '0_27_55_58_4'
+coords = '0_27_155_21_14'
 
 # the Piscarilius cell
 [[spawn]]
@@ -2039,10 +2039,10 @@ coords = '0_54_153_51_48'
 npc = 'route_harold_evans'
 coords = '0_54_153_55_41'
 
-# Sani Piliu
+# Sani Piliu (Quest Helper talkToSani 3511,9838; 3502,9833 was out of reach: "I can't reach that!")
 [[spawn]]
 npc = 'route_sani_piliu'
-coords = '0_54_153_46_41'
+coords = '0_54_153_55_46'
 
 # Family Crest: Chronozon by the Earth Obelisk, Edgeville Dungeon (Wiki LocLine 3087,9937; Ryan-test).
 [[spawn]]

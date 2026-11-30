@@ -141,7 +141,7 @@ line
 line	<str>Head to the most north-eastern part of the Digsite, near the large buried skeleton, and talk to Elissa. (make sure to read the letter if no 3rd option is seen)</str>
 line	
 line	<col=000080>Head to the <col=800000>Exam Centre</col> just south of the Digsite.</col>
-step	12	3	Quick guide step 12
+step	12	2	Quick guide step 12
 line	<str>Travel to the Ruins of Uzer via the necklace of passage teleport to Eagle's Eyrie and run south-east. You can alternatively use a fairy ring (DLQ) and go north-east.</str>
 line	
 line	<str>Pick up and read the Letter west of the broken clay golem</str>

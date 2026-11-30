@@ -136,6 +136,9 @@ class EadgarsRusePlaythroughTest {
         useOnLoc("eadgar_drunk_parrot", "eadgar_rack", near = RACK, radius = 2)
         expectState(EadgarsRuse.HIDDEN)
         expectNotCarrying("eadgar_drunk_parrot")
+        // Eadgar hears the parrot is hidden and asks after the other items (Quest Helper 70).
+        talk("troll_eadgar", at = EADGAR)
+        expectState(EadgarsRuse.SUPPLYING)
         // Making the "human": Sanfew sends you to Tegid for a dirty robe.
         talk("sanfew", at = SANFEW, options = listOf("Ask general questions."))
         talk("eadgar_druid_washing", at = TEGID, options = listOf("Sanfew won't be happy..."))
@@ -179,6 +182,7 @@ class EadgarsRusePlaythroughTest {
         locOp("eadgar_kitchen_drawers_open", "Search", near = DRAWERS, radius = 1)
         expectCarrying("eadgar_troll_storeroom_key")
         locOp("eadgar_storeroomdoor", "Open", near = STOREROOM_DOOR, radius = 1)
+        expectState(EadgarsRuse.STOREROOM) // Quest Helper 100: the storeroom is open to you.
         locOpUntil("eadgar_crate_goutweed", "Search", near = CRATE, obj = "eadgar_goutweed_herb", count = 1, radius = 2)
         talk("sanfew", at = SANFEW, options = listOf("Ask general questions."))
         expectComplete()
