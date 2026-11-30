@@ -22,9 +22,11 @@ import org.rsmod.map.CoordGrid
  * Dinh's hammer from 11, the display case shows Search at 8 (the hammer) and 9 (empty).
  */
 internal object TftStage {
-    const val STARTED = 1
+    // Quest Helper (QH sync; unstarted for Ryan): 1 still Vulcana, 2 Undor, 3 the tower, 4-7 the
+    // puzzles, 8-9 the hammer.
+    const val STARTED = 2
     /** Undor asked for Dinh's hammer: the tower's four puzzles. */
-    const val HAMMER_HUNT = 2
+    const val HAMMER_HUNT = 3
     /** All four display case locks are green: the case can be searched. */
     const val CASE_OPEN = 8
     const val HAMMER_TAKEN = 9

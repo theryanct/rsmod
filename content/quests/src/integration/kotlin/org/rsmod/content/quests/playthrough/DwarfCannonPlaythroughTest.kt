@@ -94,7 +94,7 @@ class DwarfCannonPlaythroughTest {
         expectState(DwarfCannon.SENT_TO_TOWER)
         // Top of the watchtower.
         locOp("mcannonremains_location", "Take", near = TOWER_TOP)
-        expectState(DwarfCannon.REMAINS_TAKEN)
+        expectState(DwarfCannon.SENT_TO_TOWER) // QH 3 until handed over
         expectCarrying("mcannonremains")
     }
 

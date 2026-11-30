@@ -114,10 +114,12 @@ constructor(
         // The Ice Dungeon's map squares (its ice giants and warriors spawn in 46_149).
         val inDungeon =
             player.coords.level == 0 && player.coords.x in 2944..3071 && player.coords.z in 9536..9599
+        val sword = KnightsSwordObjs.sword in player.inv || player.righthand?.id == KnightsSwordObjs.sword.id
         return when (player.questState(KNIGHTS_SWORD)) {
-            4 -> if (KnightsSwordObjs.portrait in player.inv) 7 else 4
-            5 ->
+            4, 5 -> if (KnightsSwordObjs.portrait in player.inv) 7 else 4
+            6 ->
                 when {
+                    sword -> null
                     KnightsSwordObjs.blurite_ore in player.inv -> 10
                     inDungeon -> 9
                     else -> 8
@@ -126,8 +128,18 @@ constructor(
         }
     }
 
+    /**
+     * Our stage from Quest Helper's stored value (QH sync; Ryan completed it, 7 unchanged): QH 4 is
+     * the Squire after the pie, 5 the portrait hunt (our 4 too), 6 the sword (our 5 until it's made,
+     * our 6 with it in hand).
+     */
     private val ProtectedAccess.state: Int
-        get() = player.questState(KNIGHTS_SWORD)
+        get() =
+            when (val stored = player.questState(KNIGHTS_SWORD)) {
+                5 -> 4
+                6 -> if (hasSword()) 6 else 5
+                else -> stored
+            }
 
     private fun ProtectedAccess.hasSword(): Boolean =
         carries(KnightsSwordObjs.sword) || player.righthand?.id == KnightsSwordObjs.sword.id
@@ -190,6 +202,10 @@ constructor(
         // The sword leaves at the hand-in box: finish in `finally` so closing there can't lose it.
         try {
             runQuestSection(npc, dialogue, section, hooks)
+            // QH 4 -> 5: the Squire's talk after the pie sends the player for the portrait.
+            if (player.questState(KNIGHTS_SWORD) == 4 && !carries(KnightsSwordObjs.portrait)) {
+                player.setQuestState(KNIGHTS_SWORD, 5)
+            }
         } finally {
             if (handedIn) {
                 completeQuest(KNIGHTS_SWORD) // Rewards come from the reward hook.
@@ -237,7 +253,7 @@ constructor(
                         "You give the Portrait to Thurgo. Thurgo studies the portrait." to {
                             if (carries(portrait)) {
                                 invDel(inv, portrait)
-                                player.setQuestState(KNIGHTS_SWORD, 5)
+                                player.setQuestState(KNIGHTS_SWORD, 6) // QH 6: the sword
                             }
                             false
                         },

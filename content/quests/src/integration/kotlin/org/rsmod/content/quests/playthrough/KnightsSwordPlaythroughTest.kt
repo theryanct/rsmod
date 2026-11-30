@@ -87,7 +87,7 @@ class KnightsSwordPlaythroughTest {
         // Quick guide 4 ("Something else.") is a Giant Dwarf-era menu this transcript lacks.
         // Quick guide 5: back to the Squire, who mentions the portrait.
         talk("squire", at = SQUIRE)
-        expectState(PIE_GIVEN)
+        expectState(PORTRAIT_HUNT)
         // Quick guide 6: Sir Vyvin's cupboard, second floor. Not done in the quest: Sir Vyvin
         // catching the player, so nothing to dodge here.
         locOp("vyvincupboardshut", "Open", near = CUPBOARD, radius = 3)
@@ -126,7 +126,10 @@ class KnightsSwordPlaythroughTest {
         const val STARTED = 1
         const val RELDO_ASKED = 2
         const val PIE_GIVEN = 4
-        const val PORTRAIT_GIVEN = 5
+        // Quest Helper's values (QH sync): 5 the portrait hunt, 6 the sword (given the portrait,
+        // and still 6 once made).
+        const val PORTRAIT_HUNT = 5
+        const val PORTRAIT_GIVEN = 6
         const val SWORD_MADE = 6
 
         val SQUIRE = coords("0_46_52_33_14")

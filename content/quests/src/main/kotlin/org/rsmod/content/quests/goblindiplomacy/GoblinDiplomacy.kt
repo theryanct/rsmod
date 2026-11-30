@@ -10,7 +10,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -196,7 +196,8 @@ constructor(
         val GOBLIN_DIPLOMACY =
             QuestDef(
                 name = "Goblin Diplomacy",
-                varp = { GoblinDiplomacyVarps.goblinquest },
+                // The cache's quest var is varbit gobdip_main (bits 0-5 of goblinquest; END-STATE check).
+                varbit = { GoblinDiplomacyVarBits.quest },
                 complete = COMPLETE,
                 questPoints = 5,
                 rewards = listOf("Gold bar", "200 Crafting XP"),
@@ -233,6 +234,7 @@ internal object GoblinDiplomacyObjs : ObjReferences() {
     val armours = listOf(goblin_armour, armour_orange, armour_blue)
 }
 
-internal object GoblinDiplomacyVarps : VarpReferences() {
-    val goblinquest = find("goblinquest")
+internal object GoblinDiplomacyVarBits : VarBitReferences() {
+    /** Bits 0-5 of `goblinquest`; bits 6-14 hold the crate / Grubfoot / know-about flags. */
+    val quest = find("gobdip_main")
 }

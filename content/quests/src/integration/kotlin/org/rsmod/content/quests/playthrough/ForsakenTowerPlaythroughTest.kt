@@ -35,14 +35,14 @@ class ForsakenTowerPlaythroughTest {
                 talkAndClose("vulcana_lovakengj", closeAfter = 2, at = VULCANA)
                 expectState(0)
                 talk("vulcana_lovakengj", options = listOf("I'm looking for a quest.", "I'll get going."))
-                expectState(1)
+                expectState(2)
 
                 // Undor sends the player to Ignisia first.
                 talk("wint_master_smith", at = UNDOR)
-                expectState(1)
+                expectState(2)
                 talk("wint_master_pyromancer", at = IGNISIA, options = listOf("I'm fine thanks."))
                 talk("wint_master_smith", options = listOf("I've been sent to help you."))
-                expectState(2)
+                expectState(3)
 
                 // The display case.
                 locOp("lovaquest_tower_display_case", "Inspect", near = CASE)
