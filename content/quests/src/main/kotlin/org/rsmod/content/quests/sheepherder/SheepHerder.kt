@@ -89,7 +89,7 @@ constructor(
      * the four sheep varbits (penned, bones, burned). `null`: the pins.
      */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(SHEEP_HERDER) != STARTED) return null
+        if (player.questState(SHEEP_HERDER) !in STARTED..GEARED) return null
         val sheep = ShVarBits.sheep.map { player.vars[it] }
         val has = { obj: ObjType -> obj in player.inv || obj in player.worn }
         val suited = ShObjs.jacket in player.worn && ShObjs.trousers in player.worn
@@ -105,8 +105,9 @@ constructor(
         }
     }
 
+    // QH sync: GEARED (QH 2) is still our STARTED (the gear and sheep varbits tell the rest).
     private val ProtectedAccess.state: Int
-        get() = player.questState(SHEEP_HERDER)
+        get() = player.questState(SHEEP_HERDER).let { if (it == GEARED) STARTED else it }
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(SHEEP_HERDER, value)
@@ -181,6 +182,8 @@ constructor(
                             invDel(inv, objs.coins, SUIT_PRICE)
                             invAdd(inv, ShObjs.jacket)
                             invAdd(inv, ShObjs.trousers)
+                            // QH sync: Quest Helper's 2 is 'burn the sheep' once the suit is bought.
+                            if (player.questState(SHEEP_HERDER) == STARTED) player.setQuestState(SHEEP_HERDER, GEARED)
                             false
                         }
                     ),
@@ -247,6 +250,8 @@ constructor(
 
     companion object {
         const val STARTED = 1
+        /** Quest Helper's 2 (QH sync; Ryan completed it, 3 unchanged): the suit bought, burn the sheep. */
+        const val GEARED = 2
         const val COMPLETE = 3
 
         private const val PENNED = 1
