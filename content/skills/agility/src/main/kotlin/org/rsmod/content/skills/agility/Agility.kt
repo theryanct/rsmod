@@ -179,15 +179,15 @@ constructor(
 
     /**
      * Ryan's "Marks of grace per lap" (::features, default on): 1 x the minigame point multiplier
-     * per lap, into the inventory, else the bank, else the floor under the player. // authored
+     * per lap, into the inventory; with no room, on the floor at the player's feet (Ryan
+     * 2026-11-29: drop at feet, not the bank). No mark spawns on the course. // authored
      */
     private fun ProtectedAccess.awardLapMarks() {
         val marks = player.minigamePoints(1)
         val mark = AgilityObjs.mark_of_grace
-        when {
-            invAdd(inv, mark, marks).success -> Unit
-            invAdd(bank, mark, marks).success -> mes("Your inventory is full, so the marks go to your bank.")
-            else -> objRepo.add(mark, player.coords, MARK_DURATION, player)
+        if (!invAdd(inv, mark, marks).success) {
+            objRepo.add(mark, player.coords, MARK_DURATION, player, count = marks)
+            mes("Your inventory is full, so the marks drop at your feet.") // authored
         }
         val word = if (marks == 1) "Mark" else "Marks"
         mes("You receive $marks $word of Grace for the lap.")

@@ -11,7 +11,11 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.registry.obj.ObjRegistry
+import org.rsmod.game.inv.InvObj
+import jakarta.inject.Inject
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.agility.pyramid.PyramidBlockClock
@@ -52,6 +56,24 @@ class AgilityCourseRunnerTest {
 
     /** "Marks of grace per lap" off = OSRS: no mark goes to the inventory (it may spawn on the course). */
     @Test fun GameTestState.`draynor rooftop course with marks per lap off`() = runCourse("draynor", marksPerLap = false)
+
+    /** Ryan (2026-11-29): toggle on with a full inventory, the lap's marks drop at the player's feet. */
+    @Test
+    fun GameTestState.`draynor lap with a full inventory drops the marks at the players feet`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        val filler = cacheTypes.objs.values.first { it.internalName == "bronze_dagger" }
+        runInjectedGameTest(GroundDeps::class, null, Agility::class, GenericObstacles::class) { deps ->
+            player.setFeature(Feature.MarksOfGracePerLap, true)
+            for (slot in 0 until player.inv.size) player.inv[slot] = InvObj(filler)
+            CourseRun(this, map, mapLocs, "draynor", types, marksPerLap = false).lap()
+            val dropped = deps.objs.findAll(player.coords).filter { it.type == AgilityObjs.mark_of_grace.id }.sumOf { it.count }
+            check(dropped == player.minigamePoints(1)) { "AGILITY draynor full inventory: $dropped marks at ${player.coords}" }
+        }
+    }
+
+    class GroundDeps @Inject constructor(val objs: ObjRegistry)
 
     @Test fun GameTestState.`al kharid rooftop course`() = runCourse("alkharid")
 
@@ -252,7 +274,11 @@ private class CourseRun(
                 // "Marks of grace per lap" (default on) puts the lap's mark in the inventory; off, none.
                 val marks = with(scope) { player.count(AgilityObjs.mark_of_grace) } - marksBefore
                 if (marksPerLap) {
-                    check(marks >= 1) { "AGILITY $key: lap gave $marks marks of grace (toggle on).\n$log" }
+                    val expected = player.minigamePoints(1)
+                    check(marks == expected) { "AGILITY $key: lap gave $marks marks of grace, expected $expected (toggle on).\n$log" }
+                    check(lapMessages.none { it.startsWith("A Mark of Grace appears") }) {
+                        "AGILITY $key: a mark spawned on the course with the toggle on.\n$log"
+                    }
                 } else {
                     check(marks == 0) { "AGILITY $key: $marks marks went to the inventory with the toggle off.\n$log" }
                 }
