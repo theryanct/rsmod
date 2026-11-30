@@ -102,13 +102,13 @@ class SouthWestDiaryEasyTest {
                 wear(robe)
             }
             standAt(SHANTAY_GATE_NORTH, teleport = true)
-            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3, side = Side.North)
             expectNear(SHANTAY_GATE_NORTH, radius = 1)
             give("coins", 5)
             npcOp("shantay", "Buy-pass", at = SHANTAY)
             expectCarrying("shantay_pass")
             standAt(SHANTAY_GATE_NORTH, teleport = true)
-            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = SHANTAY_GATE, radius = 3, side = Side.North)
             expectNotCarrying("shantay_pass")
             expectNear(CoordGrid(3304, 3115, 0), radius = 1)
             expectOnlyBit(DiaryRegion.Desert, 4)
@@ -371,7 +371,7 @@ class SouthWestDiaryEasyTest {
         val DESERT_CACTUS = CoordGrid(3290, 3103, 0)
         val SHANTAY = CoordGrid(3304, 3124, 0)
         val SHANTAY_GATE = CoordGrid(3303, 3116, 0)
-        // Right beside the doorway: no route (the partly loaded test map lets it walk round to the south).
+        // The test map has no doorway collision: the ops click from the north side explicitly.
         val SHANTAY_GATE_NORTH = CoordGrid(3303, 3117, 0)
         val SIMON = CoordGrid(3344, 2828, 0)
         val SHANTAY_RUGS = CoordGrid(3311, 3109, 0)
