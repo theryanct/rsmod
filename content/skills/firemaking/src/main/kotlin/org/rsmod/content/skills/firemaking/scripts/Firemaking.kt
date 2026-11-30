@@ -248,16 +248,24 @@ constructor(
 
     private fun canLightAt(tile: CoordGrid): Boolean {
         // No fire on top of another fire, or on scenery like ferns, flowers or other centrepieces.
+        // Ground decor only blocks when it is interactive: the map's grass tufts and twigs (no ops,
+        // not active) cover most outdoor tiles and never stop a fire in OSRS (it refused lighting
+        // in front of Otto's hut and across most of the real map).
         val occupied =
             locRepo.findAll(tile).any {
                 it.shape == LocShape.CentrepieceStraight ||
                     it.shape == LocShape.CentrepieceDiagonal ||
-                    it.shape == LocShape.GroundDecor
+                    (it.shape == LocShape.GroundDecor && isInteractiveDecor(it.id))
             }
         if (occupied) {
             return false
         }
         return !isNearBank(tile)
+    }
+
+    private fun isInteractiveDecor(id: Int): Boolean {
+        val type = locTypes[id] ?: return true
+        return type.active == 1 || type.op.any { it != null }
     }
 
     /** There are no bank area definitions yet, so treat tiles near a bank booth/chest as a bank. */

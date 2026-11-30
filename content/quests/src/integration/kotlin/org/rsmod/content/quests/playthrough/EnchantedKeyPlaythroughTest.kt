@@ -38,7 +38,9 @@ class EnchantedKeyPlaythroughTest {
                 for ((index, spot) in EnchantedKey.SPOTS.withIndex()) {
                     // The next site (a random pick of those left; the first is always Rellekka).
                     if (index > 0) setVarbit(NEXT, index)
-                    standAt(CoordGrid(spot.x + 20, spot.z - 7, spot.level))
+                    // A walkable tile ~20 squares east (north of West Ardougne +20 is blocked).
+                    val farX = if (index == WEST_ARDOUGNE) spot.x + 21 else spot.x + 20
+                    standAt(CoordGrid(farX, spot.z - 7, spot.level))
                     heldOp(KEY, "Feel")
                     standAt(CoordGrid(spot.x + 6, spot.z, spot.level))
                     heldOp(KEY, "Feel")
@@ -138,6 +140,8 @@ class EnchantedKeyPlaythroughTest {
         const val KEY = "makinghistory_key"
         const val FOUND = "makinghistory_locstatus"
         const val NEXT = "makinghistory_minikeynxt_old"
+        /** SITES index of "North of West Ardougne" (its +20,-7 tile 2437,3375 is not walkable). */
+        const val WEST_ARDOUGNE = 2
 
         val SCRIPTS = arrayOf(EnchantedKey::class, MakingHistory::class, SpadeDig::class)
 
