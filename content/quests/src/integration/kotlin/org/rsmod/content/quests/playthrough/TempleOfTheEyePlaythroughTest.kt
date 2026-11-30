@@ -19,8 +19,8 @@ import org.rsmod.map.CoordGrid
  * Npcs are the world spawns (multinpc parents: `tote_persten_*_parent`, `tote_*_wizard_tower_parent`,
  * `head_wizard`). Requirements: 10 Runecraft and Enter the Abyss.
  *
- * Not driven: Traiborn's "Enter amount:" count dialog (the riddle's answer, 11): the runner can't
- * answer count inputs, so the riddle is skipped with forceState(RIDDLE).
+ * Traiborn's "Enter amount:" count dialog (the riddle's answer, 11) is answered with a `#11`
+ * option (the runner's count-dialog support).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -205,9 +205,9 @@ class TempleOfTheEyePlaythroughTest {
         talk("tote_cordelia_wizard_tower_parent", at = CORDELIA)
         expectVarbit("tote_spoken_to_cordelia", 1)
         expectState(TempleOfTheEye.RIDDLES_SEEN)
-        // TODO(runner): Traiborn opens an "Enter amount:" count dialog (answer 11) that the runner
-        // can't answer; skip the riddle by setting its stage.
-        forceState(TempleOfTheEye.RIDDLE)
+        // Traiborn's riddle: his menu, then an "Enter amount:" count dialog answered 11.
+        talk("traiborn", at = TRAIBORN, options = listOf("I think I know what a thingummywut is!", "#11"))
+        expectState(TempleOfTheEye.RIDDLE)
         // Sedridor (or Persten) in the basement: the incantation cutscene opens the portal.
         talk("head_wizard", options = listOf("Let's do it."))
         expectState(TempleOfTheEye.PORTAL)

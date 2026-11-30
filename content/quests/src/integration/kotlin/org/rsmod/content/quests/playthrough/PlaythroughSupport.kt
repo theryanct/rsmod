@@ -45,6 +45,7 @@ class PlaythroughDeps
 @Inject
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
+    val resumeCount: org.rsmod.api.net.rsprot.handlers.ResumePCountDialogHandler,
     val if3Button: If3ButtonHandler,
     val if1Button: If1ButtonHandler,
     val ifSubOp: IfSubOpHandler,
