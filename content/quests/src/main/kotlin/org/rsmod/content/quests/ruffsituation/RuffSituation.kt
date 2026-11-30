@@ -457,6 +457,7 @@ constructor(
     /* The outlaws */
 
     /** Each player's outlaws (temp spawns), so talking to the dog again doesn't stack them. */
+    // transient: the outlaws are temp spawns (gone on logout); the Perm quest value 90 respawns them.
     private val outlaws = HashMap<Int, List<Npc>>()
 
     private fun spawnOutlaws(player: Player) {
