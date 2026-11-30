@@ -82,7 +82,7 @@ line
 line	<str>Talk to Rolad. (chat will again disengage then re-engage)</str>
 line	
 line	<col=000080>Read <col=800000>Dwarven lore</col> in its entirety and keep it for later.</col>
-step	9	80	Quick guide step 9
+step	9	50	Quick guide step 9
 line	<str>Find the Dwarven Ferryman. Either enter the tunnel and subsequent cave just south of the Polar Hunter area (fairy ring DKS) OR go to northern part of Keldagrim and use the Travel option on the Dwarven Boatman.</str>
 line	
 line	<str>Talk to the Dwarven Ferryman (not the Dwarven Boatman) and use the Ring of Charos(a) or use the Travel option to go across the river.</str>
@@ -100,7 +100,7 @@ line
 line	<str>Read Dwarven lore in its entirety and keep it for later.</str>
 line	
 line	<col=000080>Go back to the Keldagrim mines and talk to <col=800000>Dondakan</col>.</col>
-step	10	80	Quick guide step 10
+step	10	50	Quick guide step 10
 line	<str>Find the Dwarven Ferryman. Either enter the tunnel and subsequent cave just south of the Polar Hunter area (fairy ring DKS) OR go to northern part of Keldagrim and use the Travel option on the Dwarven Boatman.</str>
 line	
 line	<str>Talk to the Dwarven Ferryman (not the Dwarven Boatman) and use the Ring of Charos(a) or use the Travel option to go across the river.</str>
@@ -120,7 +120,7 @@ line
 line	<str>Go back to the Keldagrim mines and talk to Dondakan.</str>
 line	
 line	<col=000080>Use a gold bar on him.</col>
-step	11	80	Quick guide step 11
+step	11	60	Quick guide step 11
 line	<str>Find the Dwarven Ferryman. Either enter the tunnel and subsequent cave just south of the Polar Hunter area (fairy ring DKS) OR go to northern part of Keldagrim and use the Travel option on the Dwarven Boatman.</str>
 line	
 line	<str>Talk to the Dwarven Ferryman (not the Dwarven Boatman) and use the Ring of Charos(a) or use the Travel option to go across the river.</str>
@@ -142,7 +142,7 @@ line
 line	<str>Use a gold bar on him.</str>
 line	
 line	<col=000080>Go to any furnace and use a gold bar on the furnace to make a <col=800000>golden cannon ball</col>. Edgeville is recommended for easy fairy ring or <col=800000>Keldagrim minecart</col> access.</col>
-step	12	80	Quick guide step 12
+step	12	70	Quick guide step 12
 line	<str>Find the Dwarven Ferryman. Either enter the tunnel and subsequent cave just south of the Polar Hunter area (fairy ring DKS) OR go to northern part of Keldagrim and use the Travel option on the Dwarven Boatman.</str>
 line	
 line	<str>Talk to the Dwarven Ferryman (not the Dwarven Boatman) and use the Ring of Charos(a) or use the Travel option to go across the river.</str>
