@@ -64,7 +64,7 @@ line
 line	<str>Climb the ladder right next to the sticks.</str>
 line	
 line	<col=000080>Go inside the cabin on the west side of the platform and talk to <col=800000>Kennith</col>.</col>
-step	8	5	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Go inside the cabin on the west side of the platform and talk to Kennith.</str>
 line	
 line	<col=000080>Go back down the ladder to the sea level.</col>
-step	9	5	Quick guide step 9
+step	9	4	Quick guide step 9
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Go back down the ladder to the sea level.</str>
 line	
 line	<col=000080>Travel or speak with <col=800000>Holgart</col> for a trip to a remote island.</col>
-step	10	6	Quick guide step 10
+step	10	5	Quick guide step 10
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Travel or speak with Holgart for a trip to a remote island.</str>
 line	
 line	<col=000080>Talk to <col=800000>Kent</col>.</col>
-step	11	7	Quick guide step 11
+step	11	6	Quick guide step 11
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to Kent.</str>
 line	
 line	<col=000080>Talk to Holgart again to go back to the <col=800000>Fishing Platform</col>.</col>
-step	12	7	Quick guide step 12
+step	12	6	Quick guide step 12
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Talk to Holgart again to go back to the Fishing Platform.</str>
 line	
 line	<col=000080>Speak with <col=800000>Bailey</col> in the south-west cabin for an <col=800000>Unlit torch</col>.</col>
-step	13	8	Quick guide step 13
+step	13	7	Quick guide step 13
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Speak with Bailey in the south-west cabin for an Unlit torch.</str>
 line	
 line	<col=000080>Use the <col=800000>Broken glass</col> on the <col=800000>Damp sticks</col> to dry them.</col>
-step	14	8	Quick guide step 14
+step	14	7	Quick guide step 14
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Use the Broken glass on the Damp sticks to dry them.</str>
 line	
 line	<col=000080>Rub the <col=800000>Dry sticks</col> together to light the torch.</col>
-step	15	8	Quick guide step 15
+step	15	7	Quick guide step 15
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Rub the Dry sticks together to light the torch.</str>
 line	
 line	<col=000080>Go back up the ladder.</col>
-step	16	8	Quick guide step 16
+step	16	7	Quick guide step 16
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Go back up the ladder.</str>
 line	
 line	<col=000080>Go talk to <col=800000>Kennith</col> again.</col>
-step	17	8	Quick guide step 17
+step	17	7	Quick guide step 17
 line	<str>Speak with Caroline in Witchaven.</str>
 line	
 line	<str>Talk to Holgart (right next to Caroline) and give him the Swamp paste.</str>
