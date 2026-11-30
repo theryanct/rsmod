@@ -39,7 +39,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 )
                 expectState(TaiBwoWannaiTrio.STARTED)
                 // Quick guide 2: Lubufu on the Brimhaven shore wants 20 raw karambwanji.
-                talk("tbwt_lubufu", at = LUBUFU)
+                talk("tbwt_lubufu", at = LUBUFU, options = listOf("Who are you?"))
                 talk(
                     "tbwt_lubufu",
                     options =

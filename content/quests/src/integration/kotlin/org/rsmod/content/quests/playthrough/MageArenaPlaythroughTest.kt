@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.map.CoordGrid
@@ -18,7 +19,7 @@ class MageArenaPlaythroughTest {
     @Test
     fun GameTestState.`mage arena i playthrough`() =
         runPlaythrough(
-            playthrough(MAGE_ARENA_I, MageArena::class) {
+            playthrough(MAGE_ARENA_I, MageArena::class, TempSpawnsScript::class) {
                 setLevel("magic", 60)
                 talk(
                     "arenamage1",

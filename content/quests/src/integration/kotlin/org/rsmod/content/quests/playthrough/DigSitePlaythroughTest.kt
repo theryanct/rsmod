@@ -140,9 +140,9 @@ class DigSitePlaythroughTest {
                 give("ammonium_nitrate")
                 give("ground_charcoal")
                 give("arcenia_root")
-                useOnHeld("nitroglycerin", "ammonium_nitrate", expectDialogue = true)
-                useOnHeld("precharcoalmixture", "ground_charcoal", expectDialogue = true)
-                useOnHeld("postcharcoalmixture", "arcenia_root", expectDialogue = true)
+                useOnHeld("nitroglycerin", "ammonium_nitrate")
+                useOnHeld("precharcoalmixture", "ground_charcoal")
+                useOnHeld("postcharcoalmixture", "arcenia_root")
                 expectCarrying("digcompound")
                 // Down the west winch to the bricks; pour the compound on them and light it.
                 give("rope")
