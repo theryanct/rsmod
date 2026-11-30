@@ -9,8 +9,6 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
-    // ::questcomplete resolves reward_line_objs.tsv internal names through NameMapping.
-    implementation(projects.api.type.typeSymbols)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)

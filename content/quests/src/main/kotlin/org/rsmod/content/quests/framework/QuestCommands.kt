@@ -8,7 +8,6 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onCommand
-import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjTypeList
@@ -40,7 +39,6 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val protectedAccess: ProtectedAccessLauncher,
-    private val names: NameMapping,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         command("questcomplete", "Complete quests: ::questcomplete name|all [norewards]") {
@@ -171,7 +169,7 @@ constructor(
     }
 
     private fun grantLine(player: Player, line: String): Boolean =
-        when (val reward = QuestRewardLines.parse(line, objTypes, names.objs)) {
+        when (val reward = QuestRewardLines.parse(line, objTypes)) {
             is QuestRewardLines.Reward.Xp -> {
                 player.statAdvance(reward.stat, reward.amount.toDouble())
                 true

@@ -67,19 +67,35 @@ public object QuestRewardLines {
     public fun row(line: String): Row? = itemText(line)?.let { rows[it.second.lowercase()] }
 
     /**
-     * Parses [line]; [objIds] maps an internal obj name to its id (the obj symbols). An item row
-     * whose obj isn't a known symbol reads as null (QuestRewardsCompletionTest fails on it).
+     * Parses [line]. An item row whose obj isn't a known internal name reads as null
+     * (QuestRewardsCompletionTest fails on it).
      */
-    public fun parse(line: String, objTypes: ObjTypeList, objIds: Map<String, Int>): Reward? {
+    public fun parse(line: String, objTypes: ObjTypeList): Reward? {
         XP_LINE.matchEntire(line)?.let { m ->
             val stat = STATS[m.groupValues[2].lowercase()] ?: return null
             return Reward.Xp(stat(), amount(m.groupValues[1]))
         }
         val (count, text) = itemText(line) ?: return null
         val row = rows[text.lowercase()] ?: return null
-        val id = objIds[row.obj ?: return null] ?: return null
-        val obj = objTypes.types[id] ?: return null
+        val obj = obj(row, objTypes) ?: return null
         return Reward.Item(obj, row, count)
+    }
+
+    /** [row]'s obj, by its exact internal name (obj.sym); null for a "-" row or an unknown name. */
+    public fun obj(row: Row, objTypes: ObjTypeList): UnpackedObjType? =
+        row.obj?.let { byInternalName(objTypes)[it] }
+
+    @Volatile private var index: Pair<ObjTypeList, Map<String, UnpackedObjType>>? = null
+
+    private fun byInternalName(objTypes: ObjTypeList): Map<String, UnpackedObjType> {
+        index?.let { (list, map) -> if (list === objTypes) return map }
+        val map = HashMap<String, UnpackedObjType>()
+        for (type in objTypes.types.values) {
+            val name = type.internalName ?: continue
+            map.putIfAbsent(name, type)
+        }
+        index = objTypes to map
+        return map
     }
 
     private fun amount(text: String): Int = text.replace(",", "").toInt()

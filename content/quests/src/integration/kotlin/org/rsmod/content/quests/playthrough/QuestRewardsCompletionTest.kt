@@ -134,7 +134,7 @@ class QuestRewardsCompletionTest {
                 MonksFriend::class,
                 PorcineOfInterest::class,
             ) { deps ->
-                val parsed = QuestRewardLines.parse("8 Law runes", objTypes, objIds) as? Reward.Item
+                val parsed = QuestRewardLines.parse("8 Law runes", objTypes) as? Reward.Item
                 assertEquals(law, parsed?.obj?.id, "\"8 Law runes\" should resolve to lawrune")
                 assertTrue(parsed?.obj?.isStackable == true, "lawrune is stackable")
                 assertTrue(deps.cheats.execute(player, "questcomplete", query.split(' ')), "no ::questcomplete")
@@ -164,10 +164,10 @@ class QuestRewardsCompletionTest {
             if (rows.isEmpty()) problems += "no rows in ${QuestRewardLines.RESOURCE}"
             for (row in rows) {
                 val name = row.obj ?: continue
-                val id = objIds[name]
-                val type = id?.let { objTypes.types[it] }
-                if (type == null) {
-                    problems += "${row.text}: no obj '$name' (sym $id)"
+                // The same lookup ::questcomplete uses (internal name), cross-checked with obj.sym.
+                val type = QuestRewardLines.obj(row, objTypes)
+                if (type == null || objIds[name] != type.id) {
+                    problems += "${row.text}: obj '$name' resolves to ${type?.id}, obj.sym says ${objIds[name]}"
                     continue
                 }
                 if (type.isCert || type.isPlaceholder) problems += "${row.text}: $name is a cert/placeholder"
@@ -212,7 +212,7 @@ class QuestRewardsCompletionTest {
     /** Runs the `::questcomplete` grant for [quest] on the scope's fresh player: (status, detail). */
     private fun completeAndCheck(scope: GameTestScope, deps: PlaythroughDeps, quest: QuestDef): Pair<String, String> {
         val player = scope.player
-        val expected = quest.rewards.mapNotNull { line -> QuestRewardLines.parse(line, scope.objTypes, objIds)?.let { line to it } }
+        val expected = quest.rewards.mapNotNull { line -> QuestRewardLines.parse(line, scope.objTypes)?.let { line to it } }
         val hooked = QuestRewards.has(quest)
         val kept = QuestRewards.keptItems(quest)
         if (!hooked && kept.isEmpty()) {
@@ -319,17 +319,27 @@ class QuestRewardsCompletionTest {
 
     /**
      * Why [type] isn't a real reward item, or null: an internal name of a fake / rogue trader /
-     * board game / minigame variant, or a same-named obj of a table row that isn't the row's obj.
+     * board game / minigame variant, a same-named obj of a table row that isn't the row's obj, or
+     * less real than a same-named sibling: the sibling stacks or is Grand Exchange tradeable and
+     * [type] isn't (fake_lawrune vs lawrune), unless [type] is in [QUEST_OWN_ITEMS].
      */
     private fun lookalike(type: UnpackedObjType, objTypes: ObjTypeList): String? {
         val sym = symName(type.id)
         if (LOOKALIKE.containsMatchIn(sym)) return "$sym (${type.id}) is a variant, not the real item"
         val row =
             QuestRewardLines.rows.values.firstOrNull { r ->
-                val id = r.obj?.let { objIds[it] }
+                val id = QuestRewardLines.obj(r, objTypes)?.id
                 id != null && id != type.id && objTypes.types[id]?.lowercaseName == type.lowercaseName
+            }
+        if (row != null) return "$sym (${type.id}) is a lookalike of ${row.obj} ('${type.name}')"
+        if (sym in QUEST_OWN_ITEMS || type.lowercaseName == "null") return null
+        val better =
+            objTypes.types.values.firstOrNull { o ->
+                o.id != type.id && o.lowercaseName == type.lowercaseName && !o.isCert && !o.isPlaceholder &&
+                    !LOOKALIKE.containsMatchIn(symName(o.id)) && !symName(o.id).contains("league") &&
+                    ((o.isStackable && !type.isStackable) || (o.stockmarket && !type.stockmarket))
             } ?: return null
-        return "$sym (${type.id}) is a lookalike of ${row.obj} ('${type.name}')"
+        return "$sym (${type.id}) is less real than same-named ${symName(better.id)} (stackable/tradeable)"
     }
 
     private fun singular(name: String): String = name.removeSuffix("s").removeSuffix("e")
@@ -340,6 +350,12 @@ class QuestRewardsCompletionTest {
         /** Variant objs sharing a real item's name (fake_lawrune, rogue trader, LMS br_, NMZ nzone_...). */
         val LOOKALIKE =
             Regex("""^(fake_|roguetrader_|boardgames?_|br_|nzone_|poh_trophy_|deadman_|dm_|pvpa_|leagues?_)|_(fake|dummy)$""")
+
+        /**
+         * Quest rewards that are the quest's own obj though a same-named one stacks or trades (the
+         * sibling rule in [lookalike]): Pirate's Treasure's casket is Hector's, not the clue Casket.
+         */
+        val QUEST_OWN_ITEMS = setOf("pirate_casket")
 
         val names: NameMapping by lazy {
             Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
