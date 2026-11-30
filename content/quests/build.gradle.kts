@@ -36,6 +36,7 @@ dependencies {
     integrationImplementation(projects.content.generic.genericLocs)
     // Varrock diary: the Lumber Yard's dying tree (VarrockDiaryEasyTest).
     integrationImplementation(projects.content.skills.woodcutting)
+    integrationImplementation(projects.content.skills.slayer)
     // Falador Easy blurite limbs at Doric's anvil (FaladorDiaryEasyTest).
     integrationImplementation(projects.content.skills.smithing)
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
