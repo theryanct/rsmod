@@ -29,6 +29,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -1376,6 +1377,12 @@ constructor(
                 rewards = listOf("15,000 Thieving XP", "500 Coins", "Oak blackjack"),
                 scrollObj = { FeudObjs.oak_blackjack },
                 listRow = "quest_feud",
+                completionVars =
+                    listOf(
+                        // Hakeem the Mayor and the post-quest bandits/guards.
+                        CompletionVar({ FeudVarBits.mayor_multi }, 1),
+                        CompletionVar({ FeudVarBits.npc_multi }, NPC_MULTI_POSTQUEST),
+                    ),
             )
     }
 }

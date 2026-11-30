@@ -24,6 +24,12 @@ import org.rsmod.game.type.varp.VarpType
  * @param complete the varp value of a finished quest (the db row's end state).
  * @param rewards lines for the quest complete scroll (max 7), e.g. "300 Cooking XP".
  * @param scrollObj the obj shown on the scroll.
+ * @param completionVars vars a finished quest must hold, whichever way it was finished: multinpc /
+ *   multiloc vars the quest sets during play that the world or a later quest depends on (an npc
+ *   that moves, a door that opens, travel ops), and unlocks granted mid-quest (emotes, area
+ *   access). [grantQuest] applies them, so the real ending, `::questcomplete` (also `all` and
+ *   `norewards`) and npc-death completions all end with them; [QuestCompletionVarsScript] fixes
+ *   up players who completed the quest before a var was declared. See [CompletionVar].
  */
 public class QuestDef(
     public val name: String,
@@ -34,6 +40,7 @@ public class QuestDef(
     public val scrollObj: () -> ObjType,
     public val varbit: (() -> VarBitType)? = null,
     listRow: String? = null,
+    public val completionVars: List<CompletionVar> = emptyList(),
 ) {
     /** The quest's dbrow name, e.g. `quest_cooksassistant`. */
     public val listRow: String =
@@ -44,6 +51,30 @@ public class QuestDef(
 
     init {
         require((varp == null) != (varbit == null)) { "$name: set exactly one of varp / varbit" }
+    }
+}
+
+/**
+ * A var [QuestDef.completionVars] guarantees: once the quest is complete, [varbit] is raised to at
+ * least [value] (never lowered, so a sequel's later value survives). [until] names a sequel that
+ * rewrites the var itself (e.g. lowers it again): once that sequel is started the var is left
+ * alone.
+ */
+public class CompletionVar(
+    public val varbit: () -> VarBitType,
+    public val value: Int,
+    public val until: (() -> QuestDef)? = null,
+)
+
+/** Raises [quest]'s [QuestDef.completionVars] to their post-quest values (see [CompletionVar]). */
+public fun Player.applyCompletionVars(quest: QuestDef) {
+    for (completionVar in quest.completionVars) {
+        val sequel = completionVar.until?.invoke()
+        if (sequel != null && isQuestStarted(sequel)) continue
+        val varbit = completionVar.varbit()
+        if (vars[varbit] < completionVar.value) {
+            VarPlayerIntMapSetter.set(this, varbit, completionVar.value)
+        }
     }
 }
 
@@ -84,6 +115,8 @@ public fun Player.grantQuest(quest: QuestDef): Boolean {
     val wasComplete = isQuestComplete(quest)
     val before = questPoints
     if (!wasComplete) setQuestState(quest, quest.complete)
+    // Every completion path ends with the quest's world/unlock vars (a no-op once they're set).
+    applyCompletionVars(quest)
     syncQuestPoints()
     // Every completion path (completeQuest, ::questcomplete incl. `all`) unlocks the quest's
     // music tracks; a no-op for tracks already unlocked.

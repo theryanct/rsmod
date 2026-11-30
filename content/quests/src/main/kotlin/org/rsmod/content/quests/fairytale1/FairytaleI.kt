@@ -25,6 +25,8 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
+import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -687,6 +689,13 @@ constructor(
                     ),
                 scrollObj = { FtObjs.magic_secateurs },
                 listRow = "quest_fairytale1",
+                completionVars =
+                    listOf(
+                        // The Godfather on the throne, the Queen asleep (Fairytale II reads both and
+                        // wakes the Queen).
+                        CompletionVar({ FtVarBits.queen_check }, 1, until = { FAIRYTALE_II }),
+                        CompletionVar({ FtVarBits.godfather_check }, 1),
+                    ),
             )
     }
 }

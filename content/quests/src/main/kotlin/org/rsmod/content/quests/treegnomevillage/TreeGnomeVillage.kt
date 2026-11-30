@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -570,6 +571,12 @@ constructor(
                 questPoints = 2,
                 rewards = listOf("11,450 Attack XP", "Gnome amulet", "Use of the spirit trees"),
                 scrollObj = { TgvObjs.orb },
+                completionVars =
+                    listOf(
+                        // The village spirit tree (multiloc `ent`) shows Travel from
+                        // bolren_got_orbs 2 (all orbs back); the orb hand-in only sets 1.
+                        CompletionVar({ TgvVarBits.got_orb }, 2),
+                    ),
             )
     }
 }

@@ -1,0 +1,65 @@
+name: RS Mod install (Actions-cached game cache)
+description: >
+  ./gradlew install, restoring the downloaded OpenRS2 cache + xteas and the packed cache from the
+  GitHub Actions cache when their inputs are unchanged (Ryan 2026-11-29: game cache may live in the
+  Actions cache only: never the repo, artifacts or releases). Saves happen on main pushes only, so
+  branch runs read main's entries and never add their own (10 GB limit).
+# Saves are OFF until Ryan confirms the fork-PR exposure is acceptable, or the repo requires approval
+# for all external contributors (his rule: no fork-PR access to the game cache). To turn them on,
+# set RSMOD_GAME_CACHE_SAVE: '1' in the env of the jobs that use this action. Restores then hit.
+runs:
+  using: composite
+  steps:
+    - name: Game cache keys
+      id: keys
+      shell: bash
+      run: |
+        echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+        echo "packed=rsmod-packed-v1-$(bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore downloaded game cache
+      id: vanilla
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          .data/cache/vanilla
+          .data/cache/xteas.json
+        key: ${{ steps.keys.outputs.vanilla }}
+
+    - name: Restore packed game cache
+      id: packed
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          .data/cache/game
+          .data/cache/enriched
+          .data/cache/js5
+        key: ${{ steps.keys.outputs.packed }}
+
+    - name: Install
+      shell: bash
+      env:
+        RSMOD_SKIP_CACHE_DOWNLOAD: ${{ steps.vanilla.outputs.cache-hit == 'true' && '1' || '0' }}
+        RSMOD_SKIP_CACHE_PACK: ${{ steps.packed.outputs.cache-hit == 'true' && '1' || '0' }}
+      run: |
+        echo "download cached: $RSMOD_SKIP_CACHE_DOWNLOAD, pack cached: $RSMOD_SKIP_CACHE_PACK"
+        bash tools/ci/gradle_retry.sh install --console=plain
+
+    - name: Save downloaded game cache (main only)
+      if: env.RSMOD_GAME_CACHE_SAVE == '1' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.vanilla.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          .data/cache/vanilla
+          .data/cache/xteas.json
+        key: ${{ steps.keys.outputs.vanilla }}
+
+    - name: Save packed game cache (main only)
+      if: env.RSMOD_GAME_CACHE_SAVE == '1' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.packed.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          .data/cache/game
+          .data/cache/enriched
+          .data/cache/js5
+        key: ${{ steps.keys.outputs.packed }}

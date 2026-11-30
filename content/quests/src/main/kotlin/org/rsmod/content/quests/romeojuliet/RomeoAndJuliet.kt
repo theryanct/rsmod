@@ -10,6 +10,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -385,6 +386,12 @@ constructor(
                 questPoints = 5,
                 rewards = emptyList(),
                 scrollObj = { RjObjs.potion },
+                completionVars =
+                    listOf(
+                        // Juliet stays hidden after the potion, as the real ending leaves her (the
+                        // transcript has no post-quest Juliet dialogue for child 2 to show).
+                        CompletionVar({ RjVarBits.juliet_visible }, JULIET_HIDDEN),
+                    ),
             )
     }
 }

@@ -1,8 +1,8 @@
 package org.rsmod.api.cache.enricher
 
 import jakarta.inject.Inject
-import org.openrs2.cache.Cache
 import org.openrs2.buffer.use
+import org.openrs2.cache.Cache
 import org.rsmod.api.cache.enricher.map.area.AreaCacheEnricher
 import org.rsmod.api.cache.enricher.map.area.EnrichedAreaConfig
 import org.rsmod.api.cache.map.MapArchive

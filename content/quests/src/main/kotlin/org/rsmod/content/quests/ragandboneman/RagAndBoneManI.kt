@@ -16,6 +16,7 @@ import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -74,6 +75,8 @@ constructor(
             }
             default(npcTypes, RbNpcs.fortunato) { talkFortunato(it) }
         }
+        JournalStages.register(RAG_AND_BONE_MAN_I) { journalStep(it) }
+        JournalStages.registerExtra(RAG_AND_BONE_MAN_I) { wishList(it) }
         onEvent<NpcKilledEvent> { npcKilled(this) }
         onOpHeldU(RbObjs.vinegar, RbObjs.pot_empty) { fillPot() }
         for (bone in BONES) {
@@ -84,6 +87,37 @@ constructor(
 
     private val ProtectedAccess.state: Int
         get() = player.questState(RAG_AND_BONE_MAN_I)
+
+    /* The journal */
+
+    /**
+     * The journal step at state 1 (every step is pinned there; the quest has no other in-progress
+     * state). The Wiki quick guide collects every bone first (kill steps 5-13 by route), then the
+     * vinegar (14 Fortunato, 15 pots), 16 the bones into the pots, 17 the fire, 18 the Old Man: show
+     * the kill step of the first bone (route order) neither handed in nor carried, else the
+     * earliest cleaning step a carried bone still needs.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(RAG_AND_BONE_MAN_I) != STARTED) return null
+        val has = { obj: ObjType -> obj in player.inv }
+        val left = BONES.indices.filter { player.handed() and BONES[it].bit == 0 }
+        val missing =
+            left.filter { i -> BONES[i].let { !has(it.raw) && !has(it.potted) && !has(it.polished) } }
+        return when {
+            missing.isNotEmpty() -> missing.minOf { WISH_LIST[it].step }
+            left.any { has(BONES[it].raw) } ->
+                when {
+                    has(RbObjs.pot_vinegar) -> 16
+                    has(RbObjs.vinegar) -> 15
+                    else -> 14
+                }
+            left.any { has(BONES[it].potted) } -> 17
+            else -> 18
+        }
+    }
+
+    private fun wishList(player: Player): List<String> =
+        boneChecklist(BONES.indices.map { WISH_LIST[it] to (player.handed() and BONES[it].bit != 0) })
 
     private fun Player.handed(): Int = vars[RbVarps.progress]
 
@@ -256,6 +290,22 @@ constructor(
             )
         }
 
+        /**
+         * The journal's wish list (OSRS Wiki, Rag and Bone Man I bone table), in [BONES] order: the
+         * item, its creature, where (shortened), and its kill step in journals/quest_ragandboneman1.
+         */
+        private val WISH_LIST =
+            listOf(
+                WishBone("Goblin skull", "Goblin", "east or west of Lumbridge", 8),
+                WishBone("Bear ribs", "Bear", "the forest south-east of Varrock", 6),
+                WishBone("Big frog leg", "Big frog", "Lumbridge Swamp", 9),
+                WishBone("Ram skull", "Ram", "the sheep pen south of Varrock", 7),
+                WishBone("Unicorn bone", "Unicorn", "the forest south-east of Varrock", 6),
+                WishBone("Monkey paw", "Monkey", "east of the Karamja Volcano", 12),
+                WishBone("Giant rat bone", "Giant rat", "the mine south-east of Varrock", 5),
+                WishBone("Giant bat wing", "Giant bat", "Karamja Volcano dungeon", 13),
+            )
+
         val RAG_AND_BONE_MAN_I =
             QuestDef(
                 name = "Rag and Bone Man I",
@@ -270,6 +320,23 @@ constructor(
 }
 
 // Every cache ref Rag and Bone Man I uses (re-check after cache updates).
+
+/** A wish-list bone as the journal lists it: item, creature, where; [step] its journal kill step. */
+internal class WishBone(val item: String, val creature: String, val where: String, val step: Int = 0)
+
+/**
+ * The OSRS-style wish list under the journal's current step: every bone with its creature and
+ * where, struck through once handed in (`handed`), the rest in the journal's colours.
+ */
+internal fun boneChecklist(bones: List<Pair<WishBone, Boolean>>): List<String> =
+    listOf("", "<col=800000>The Odd Old Man's wish list:</col>") +
+        bones.map { (bone, handed) ->
+            if (handed) {
+                "<str>${bone.item} - ${bone.creature}, ${bone.where}</str>"
+            } else {
+                "<col=800000>${bone.item}</col><col=000080> - ${bone.creature}, ${bone.where}</col>"
+            }
+        }
 
 internal object RbNpcs : NpcReferences() {
     val odd_old_man = find("rag_odd_old_man")

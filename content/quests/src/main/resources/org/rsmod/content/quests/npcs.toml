@@ -1041,11 +1041,6 @@ coords = '1_39_51_53_59'
 npc = 'lady_servil'
 coords = '0_40_49_6_63'
 
-# Tribal Totem: Wizard Cromperty in East Ardougne (Wiki 2684,3325).
-[[spawn]]
-npc = 'cromperty_pre_diary'
-coords = '0_41_51_60_61'
-
 # Sheep Herder: Councillor Halgrive (Wiki 2617,3300), the blue sheep's field spawn (Quick guide map
 # 2569,3383, north-west of the incinerator; red/yellow/green are world-spawns), and the four
 # enclosure multinpcs (child 0 none: each shows only once its sheep is penned).

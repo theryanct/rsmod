@@ -1,0 +1,13 @@
+# Completion-var cases (tools/quest-check/completion_vars.py) that aren't in their quest's QuestDef
+# completionVars: quest_dir<TAB>var<TAB>owner<TAB>reason. "PENDING: ..." = the owner's fix to do
+# (declare it in completionVars, then delete the row). This file only shrinks.
+xmarksthespot	veos_lumbridge_vis	world	post-quest value is the default 0 (Veos leaves Lumbridge); X Marks' showVeos login sync re-derives it from the quest state
+plaguecity	plaguecity_elena_at_home	world	PENDING: fixed on fix/world-plague-city-milli (completion sets it + login fix-up); move it to completionVars after that merges
+fairytale2	fairy_godfather_check	skilling	PENDING: Fairytale II ends with the Godfather pick-pocket variant (2); declare it so ::questcomplete shows him
+fairytale2	fairy_queen_check	skilling	PENDING: Fairytale II wakes the Queen (0) but Fairytale I's completionVar stops at FT2's start, so ::questcomplete all leaves her asleep: FT2 must lower it at its own completion (completionVars only raise)
+fairytale2	fairyring_permission	skilling	PENDING: fairy ring use is granted mid-quest; declare it (1) so ::questcomplete grants fairy rings
+fenkenstrain	fenk_unlocked_cavern	ui	PENDING: check whether the post-quest castle needs it unlocked; declare it or note why not
+fenkenstrain	fenk_unlocked_shed	ui	PENDING: check whether the post-quest castle needs it unlocked; declare it or note why not
+fenkenstrain	fenk_unlocked_tower	ui	PENDING: check whether the post-quest castle needs it unlocked (the tower is used post-quest); declare it or note why not
+slugmenace	slug2_npc_track1	ui	PENDING: Sea Slug reads it; check its post-quest value and declare it (completion today checks isQuestComplete in places)
+zogre	thzfe_blocking_barricade	skilling	PENDING: the agility shortcut (GenericObstacles) depends on the barricade; declare its post-quest value

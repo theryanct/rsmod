@@ -6,6 +6,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -444,6 +445,11 @@ constructor(
                 questPoints = 2,
                 rewards = listOf("Ectophial", "Free passage through the Port Phasmatys barrier"),
                 scrollObj = { GaObjs.ectophial },
+                completionVars =
+                    listOf(
+                        // Necrovarus' tomb door, unlocked with the bone key.
+                        CompletionVar({ GaVarBits.templedoor }, 1),
+                    ),
             )
     }
 }

@@ -137,6 +137,9 @@ internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript
 private val IF1_BUTTON_TYPES = setOf(1, 4, 5)
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
+/** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
+private const val KILL_LOOKUP = 12
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -1639,7 +1642,10 @@ class PlaythroughRunner(
     }
 
     private fun npcKilled(step: PlaythroughStep.NpcKilled) {
-        val npc = npcFor(step.npc, step.at, scripted = step.scripted)
+        // scripted: kill the quest's OWN live spawn when there is one (blocks such as TempSpawns
+        // credit by npc identity, as the live game does); otherwise stage one as before.
+        val live = if (step.scripted) step.at?.let { spawnedNear(step.npc, it, KILL_LOOKUP) } else null
+        val npc = live ?: npcFor(step.npc, step.at, scripted = step.scripted)
         beginAction()
         scope.eventBus.publish(NpcKilledEvent(npc, player))
         drive(emptyList(), expectDialogue = false) { "kill of ${describe(npc)}" }

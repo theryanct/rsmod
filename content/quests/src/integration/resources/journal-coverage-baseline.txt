@@ -44,5 +44,3 @@ Troll Romance # PENDING ui: 17/17 journal steps unpinned (quest_trollromance.jou
 Wanted! # PENDING ui: 19/19 journal steps unpinned (quest_wanted.journal: pin each step to its quest state)
 Watchtower # PENDING ui: 46/46 journal steps unpinned (quest_watchtower.journal: pin each step to its quest state)
 What Lies Below # PENDING ui: 13/13 journal steps unpinned (quest_whatliesbelow.journal: pin each step to its quest state)
-Rag and Bone Man I # PENDING world: 18/18 journal steps unpinned (quest_ragandboneman1.journal: pin each step to its quest state)
-Rag and Bone Man II # PENDING world: 6/6 journal steps unpinned (quest_ragandboneman2.journal: pin each step to its quest state)

@@ -13,6 +13,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -139,6 +140,9 @@ constructor(
             player.level != obj.coords.level ||
             !lineOfSight(player.coords, obj.coords)
         ) {
+            // Tagged so input.log shows why (Ryan's Varrock mark of grace: OpObjT logged OK, nothing
+            // happened; the mark sat on a roof-slate tile no line of sight reaches).
+            GameplayLog.refused(player) { "telegrab out of reach/sight: from=${player.coords} obj=${obj.coords}" }
             mes("I can't reach that!")
             return
         }

@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: batch-boot-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel integ/main runs (Ryan 2026-11-29): each one is a deploy candidate.
+  cancel-in-progress: false
 
 jobs:
   boot:
@@ -42,8 +43,8 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
-      - name: Install (cache download + packCache)
-        run: ./gradlew install --console=plain
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
 
       - name: Build server install
         run: ./gradlew :server:app:installDist --console=plain
@@ -83,14 +84,6 @@ jobs:
             python3 -I tools/quest-check/inline_rewards.py
           else echo "inline rewards check not present yet"; fi
 
-      # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
-      # `// persisted via` note, or an allowlist row (world).
-      - name: Transient quest state check
-        run: |
-          if [ -f tools/quest-check/transient_state.py ]; then
-            python3 -I tools/quest-check/transient_state.py
-          else echo "transient state check not present yet"; fi
-
       # Quest npcs whose Talk-to shows nothing (or only "...") at a reachable quest state (world;
       # Ryan's Milli at elenaquest 11). Fails only on a NEW case; baseline rows no longer found warn.
       - name: Silent quest npc check
@@ -107,6 +100,22 @@ jobs:
           if [ -f tools/quest-check/real_state_values.py ]; then
             python3 -I tools/quest-check/real_state_values.py
           else echo "real quest values check not present yet"; fi
+
+      # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
+      # `// persisted via` note, or an allowlist row (world).
+      - name: Transient quest state check
+        run: |
+          if [ -f tools/quest-check/transient_state.py ]; then
+            python3 -I tools/quest-check/transient_state.py
+          else echo "transient state check not present yet"; fi
+
+      # Multinpc/multiloc vars a later quest or the world depends on, and mid-quest unlocks, must be
+      # in the quest's completionVars (so ::questcomplete sets them), or allowlisted (world).
+      - name: Completion vars check
+        run: |
+          if [ -f tools/quest-check/completion_vars.py ]; then
+            python3 -I tools/quest-check/completion_vars.py
+          else echo "completion vars check not present yet"; fi
 
       # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
       # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.

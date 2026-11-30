@@ -40,13 +40,11 @@ class OsfItems
 @Inject
 constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
-        // Water: fill cups and bowls, heat them, pour a bowl into a cup.
+        // Water: cups and bowls are filled at water sources by the generic WaterSources script
+        // (content/generic/generic-locs, every container per the Wiki); here they are heated and
+        // a bowl is poured into a cup.
         for (type in locTypes.values) {
             val name = type.name.trim().lowercase()
-            if (name in WATER_SOURCES) {
-                bindLocU(type, OsfObjs.cup_empty) { fill(OsfObjs.cup_empty, OsfObjs.cup_water) }
-                bindLocU(type, OsfObjs.bowl_empty) { fill(OsfObjs.bowl_empty, OsfObjs.bowl_water) }
-            }
             if (name in HEAT_SOURCES) {
                 bindLocU(type, OsfObjs.cup_water) { heat(OsfObjs.cup_water, OsfObjs.cup_hot_water) }
                 bindLocU(type, OsfObjs.bowl_water) { heat(OsfObjs.bowl_water, OsfObjs.bowl_hot_water) }
@@ -89,14 +87,6 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
     }
 
     /* Water */
-
-    private fun ProtectedAccess.fill(empty: ObjType, full: ObjType) {
-        val count = invTotal(inv, empty)
-        if (count <= 0) return
-        invDel(inv, empty, count)
-        invAdd(inv, full, count)
-        mes("You fill the ${objTypes[empty].name.lowercase()} with water.") // Authored (not Wiki).
-    }
 
     private fun ProtectedAccess.heat(cold: ObjType, hot: ObjType) {
         if (!carries(cold)) return
@@ -233,7 +223,6 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
     }
 
     private companion object {
-        val WATER_SOURCES = setOf("sink", "fountain", "well", "water pump", "waterpump")
         val HEAT_SOURCES = setOf("range", "cooking range", "stove", "clay oven", "fire")
         /** Herblore xp for the first..fourth herb (OSRS Wiki "Guthix rest"). */
         val HERB_XP = doubleArrayOf(14.0, 14.5, 15.0, 15.5)
