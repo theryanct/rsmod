@@ -61,6 +61,8 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         build("poh_parlour_furniture")
         for (i in 1..LAYOUT_VARPS) build("poh_layout_$i")
         for (i in 1..ConstructionData.MAX_SLOTS) build("poh_room_furniture_$i")
+        // P2a: the POH obelisk's chosen wilderness obelisk (index + 1; 0 = none). Skilling 65687.
+        build("poh_obelisk_destination")
     }
 }
 

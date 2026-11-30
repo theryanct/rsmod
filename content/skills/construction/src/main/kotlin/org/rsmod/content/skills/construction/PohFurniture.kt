@@ -20,6 +20,7 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -45,6 +46,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   the standard one; the occult altar's Venerate offers the other three, and its ops 2-4 (named
  *   after a book) switch straight to it. Not quest-gated: Desert Treasure and Lunar Diplomacy
  *   aren't in the game here.
+ * - Superior garden obelisk (Wiki "Obelisk (Construction)"): Activate teleports instantly to a
+ *   random Wilderness obelisk; Set destination picks one and Teleport to destination goes there.
+ *   The Wiki keeps choosing for the hard Wilderness Diary, which isn't in the game here, so it's
+ *   open. Each asks first (the Wiki's warning before a Wilderness teleport).
  * - Chapel lamps: "Light" with a tinderbox (incense burners also take a clean marrentill each);
  *   they stay lit. Bone offering on POH altars is Prayer's AltarOffering (gilded-altar rate on
  *   every altar, Ryan's local tweak), so lit burners are cosmetic here.
@@ -80,6 +85,10 @@ constructor(
                 }
             }
         }
+        val obelisk = PohObeliskLocs.obelisk
+        if (!isLocOpBound(obelisk, 1)) onOpLoc1(obelisk) { obeliskTeleport(OBELISKS.indices.random()) }
+        if (!isLocOpBound(obelisk, 2)) onOpLoc2(obelisk) { obeliskToDestination() }
+        if (!isLocOpBound(obelisk, 3)) onOpLoc3(obelisk) { obeliskSetDestination() }
         for ((tier, pool) in PohPoolLocs.pools.withIndex()) {
             if (!isLocOpBound(pool, 1)) onOpLoc1(pool) { drinkPool(tier + 1) }
         }
@@ -126,6 +135,34 @@ constructor(
         if ((Spellbook[vars[varbits.spellbook]] ?: Spellbook.Standard) == book) return
         VarPlayerIntMapSetter.set(player, varbits.spellbook, book.varValue)
         mes("You feel a change in your magical knowledge: ${BOOK_NAMES.getValue(book).lowercase()} spellbook.") // Authored.
+    }
+
+    private suspend fun ProtectedAccess.obeliskTeleport(index: Int) {
+        val sure =
+            choice2(
+                "Yes, teleport me into the Wilderness.", true,
+                "No.", false,
+                title = "Teleport into the Wilderness?", // Authored (the Wiki shows a warning box).
+            )
+        if (!sure) return
+        telejump(OBELISKS[index].second)
+        mes("Ancient magic teleports you somewhere in the Wilderness!")
+    }
+
+    private suspend fun ProtectedAccess.obeliskToDestination() {
+        val chosen = vars[PohObeliskVarps.destination]
+        if (chosen !in 1..OBELISKS.size) {
+            mes("You haven't set a destination for the obelisk.") // Authored.
+            return
+        }
+        obeliskTeleport(chosen - 1)
+    }
+
+    private suspend fun ProtectedAccess.obeliskSetDestination() {
+        val picked = menu("Set the obelisk's destination", hotkeys = true, choices = OBELISKS.map { it.first } + "Cancel")
+        if (picked !in OBELISKS.indices) return
+        VarPlayerIntMapSetter.set(player, PohObeliskVarps.destination, picked + 1)
+        mes("The obelisk will now take you to ${OBELISKS[picked].first}.") // Authored.
     }
 
     /** [tier] 1..5: restoration, revitalisation, rejuvenation, fancy, ornate. */
@@ -291,6 +328,25 @@ internal object PohFurnitureLocs : LocReferences() {
         listOf("poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool")
             .associateWith { find(it) }
 }
+
+internal object PohObeliskLocs : LocReferences() {
+    val obelisk = find("poh_wilderness_obelisk")
+}
+
+internal object PohObeliskVarps : VarpReferences() {
+    val destination = find("poh_obelisk_destination")
+}
+
+/** The six Wilderness obelisks' centre tiles (Wiki "Wilderness Obelisk"), by level. */
+private val OBELISKS =
+    listOf(
+        "Level 13 Wilderness" to CoordGrid(3156, 3620, 0),
+        "Level 19 Wilderness" to CoordGrid(3227, 3667, 0),
+        "Level 27 Wilderness" to CoordGrid(3035, 3732, 0),
+        "Level 35 Wilderness" to CoordGrid(3106, 3794, 0),
+        "Level 44 Wilderness" to CoordGrid(2980, 3866, 0),
+        "Level 50 Wilderness" to CoordGrid(3307, 3916, 0),
+    )
 
 /** Achievement gallery spellbook altars. */
 internal object PohAltarLocs : LocReferences() {
