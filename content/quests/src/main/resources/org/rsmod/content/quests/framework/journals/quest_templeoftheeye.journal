@@ -8,7 +8,7 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 10 Runecraft
-step	1	10	Quick guide step 1
+step	1	5	Quick guide step 1
 line	<col=000080>Speak with <col=800000>Wizard Persten</col> west of the <col=800000>Emir's Arena</col> to obtain the <col=800000>eye amulet</col>.</col>
 step	2	10	Quick guide step 2
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
