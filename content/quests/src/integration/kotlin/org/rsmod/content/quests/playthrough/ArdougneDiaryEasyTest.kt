@@ -13,6 +13,7 @@ import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.ArdougneCloakScript
 import org.rsmod.content.other.diaries.ArdougneEasyScript
+import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
@@ -70,7 +71,7 @@ class ArdougneDiaryEasyTest {
     @Test
     fun GameTestState.`two-pints gives the easy rewards once all tasks are done`() =
         runPlaythrough(
-            playthrough(BIOHAZARD, Biohazard::class, ArdougneEasyScript::class) {
+            playthrough(BIOHAZARD, Biohazard::class, ArdougneEasyScript::class, DiaryTabScript::class) {
                 // All ten Easy task bits (real OSRS bits 0,1,2,4,5,6,7,9,11,12).
                 setVarp("ardounge_achievement_diary", 0x1AF7)
                 talk("ardy_twopints_diary")

@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -13,6 +14,7 @@ import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.areas.city.lumbridge.npcs.Hans
 import org.rsmod.content.areas.city.lumbridge.npcs.HatiusCosaintus
+import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.LumbridgeEasyScript
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -50,7 +52,10 @@ class LumbridgeDiaryEasyTest {
         block: PlaythroughBuilder.() -> Unit,
     ) =
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, LumbridgeEasyScript::class, *scripts, block = block)
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class, LumbridgeEasyScript::class, DiaryTabScript::class,
+                *scripts, block = block,
+            )
         )
 
     @Test
@@ -116,6 +121,8 @@ class LumbridgeDiaryEasyTest {
     fun GameTestState.`9 netting anchovies in al kharid`() = task(Fishing::class) {
         setLevel("fishing", 99)
         give("net")
+        // Spots never deplete: a nearly full inventory ends the auto-repeat (4 free slots).
+        give("bronze_bar", 23)
         standAt(AL_KHARID_SPOT_STAND, teleport = true)
         npcOp("0_51_49_saltfish", "Small Net", at = AL_KHARID_SPOT, expectDialogue = false)
         idle(200)
@@ -138,6 +145,8 @@ class LumbridgeDiaryEasyTest {
     fun GameTestState.`11 mining iron at the al kharid mine`() = task(Mining::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
+        // Rocks never deplete: one free slot ends the auto-repeat after one ore.
+        give("bronze_bar", 26)
         standAt(AL_KHARID_IRON, teleport = true)
         locOp("ironrock1", "Mine", near = AL_KHARID_IRON, radius = 14)
         idle(40)
@@ -183,12 +192,12 @@ class LumbridgeDiaryEasyTest {
         give("lumbridge_ring_easy")
         server("empty run energy") { it.runEnergy = 0 }
         heldOp("lumbridge_ring_easy", "Energy")
-        server("50% restored") { assertEquals(constants.run_max_energy / 2, it.runEnergy) }
+        server("50% restored") { assertTrue(it.runEnergy in HALF..HALF + REGEN_SLACK, "${it.runEnergy}") }
         server("empty run energy") { it.runEnergy = 0 }
         heldOp("lumbridge_ring_easy", "Energy")
         server("empty run energy") { it.runEnergy = 0 }
         heldOp("lumbridge_ring_easy", "Energy")
-        server("no third restore today") { assertEquals(0, it.runEnergy) }
+        server("no third restore today") { assertTrue(it.runEnergy <= REGEN_SLACK, "${it.runEnergy}") }
         relog()
         heldOp("lumbridge_ring_easy", "Check")
         expectHeard("0 run energy restores")
@@ -220,6 +229,9 @@ class LumbridgeDiaryEasyTest {
     private companion object {
         /** xpreward:universe sub = skill key - 1 (Fishing = 14), see XpLampPlaythroughTest. */
         const val FISHING_SUB = 14
+        val HALF = constants.run_max_energy / 2
+        /** Run energy regenerates a little between the op and the check. */
+        const val REGEN_SLACK = 200
         val CAVE_BUG = CoordGrid(3149, 9578, 0)
         val SEDRIDOR = CoordGrid(3103, 9571, 0)
         val WATER_ALTAR = CoordGrid(2726, 4832, 0)
