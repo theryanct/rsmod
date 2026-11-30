@@ -20,6 +20,7 @@ import org.rsmod.content.other.diaries.KourendEasyScript
 import org.rsmod.content.quests.clientofkourend.VeosBoat
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.framework.NpcBarriers
 import org.rsmod.content.skills.construction.Construction
 import org.rsmod.content.skills.fishing.scripts.Fishing
 import org.rsmod.content.skills.herblore.Herblore
@@ -93,7 +94,7 @@ class KourendDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`5 browsing the warrens general store`() = task(GenericShopsScript::class, ShopScript::class) {
+    fun GameTestState.`5 browsing the warrens general store`() = task(GenericShopsScript::class, ShopScript::class, NpcBarriers::class) {
         npcOp("warrens_shopkeeper", "Trade", at = WARRENS_SHOPKEEPER, expectDialogue = false)
         server("the shop is open") { check(it.openedShop != null) { "Trade opened no shop" } }
         expectOnlyBit(5)

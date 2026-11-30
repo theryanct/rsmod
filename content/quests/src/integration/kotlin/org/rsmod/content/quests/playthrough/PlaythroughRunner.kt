@@ -179,7 +179,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         }
     }
     if (!PlaythroughMode.strict) {
-        play(emptyList(), null)
+        play(emptyList(), PlaythroughBaseModule)
         return
     }
     // One probe pass first: scripts that can't be injected / started in a test world are listed
@@ -201,6 +201,17 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
         println("PLAYTHROUGH ${playthrough.quest.name} strict scope: ${PlaythroughMode.strictScope}")
         play(strictLocScripts(all = false), StrictScripts.childModule(all = false))
+    }
+}
+
+/**
+ * The non-strict playthrough's child module: what the live server's modules set up before any
+ * script (a spell cast on an item reads MagicSpellRegistry, which only its module inits; Wilderness
+ * Easy's Low Alchemy hit "lateinit property objSpells has not been initialized").
+ */
+private object PlaythroughBaseModule : com.google.inject.AbstractModule() {
+    override fun configure() {
+        install(org.rsmod.api.spells.MagicSpellModule())
     }
 }
 
