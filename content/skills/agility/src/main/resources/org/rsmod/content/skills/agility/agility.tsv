@@ -129,6 +129,17 @@ obstacle	barbarian	4	balancing_ledge1	35	22	walk	human_walk_sidestepl	5	2532,354
 obstacle	barbarian	5	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2537,3553,0	2535,3553,0
 obstacle	barbarian	6	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2540,3553,0	2538,3553,0
 obstacle	barbarian	7	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2543,3553,0	2541,3553,0
+# Shayzien Basic (OSRS Wiki "Shayzien Agility Course": Agility 1, 153.5 xp a lap with the gap's 106; no marks). Obstacle
+# locs from the cache map; landings follow the decking (ladder top 1554,3631-2 p3, the monkeybars down to the p2 deck
+# 1537-1543,3633, the bar up to the p3 deck 1523-1524,3643-4, the ropes onto 1538-1540 / 1552-1554,3644 p2).
+course	shayzien	Shayzien Basic Agility Course	0	0	-
+obstacle	shayzien	1	shayzien_agility_both_start_ladder	1	5.5	climb	human_reachforladder	2	1554,3632,3	-
+obstacle	shayzien	2	shayzien_agility_both_rope_climb	1	8	walk	human_monkeybars_walk	10	1543,3633,2	1553,3633,3
+obstacle	shayzien	3	shayzien_agility_both_rope_walk	1	9	walk	human_walk_logbalance	9	1528,3633,2	1537,3633,2
+obstacle	shayzien	4	shayzien_agility_low_bar_climb	1	7	climb	human_reachforladder	2	1523,3643,3	-
+obstacle	shayzien	5	shayzien_agility_low_rope_walk_1	1	9	walk	human_walk_logbalance	14	1538,3644,2	1524,3644,3
+obstacle	shayzien	6	shayzien_agility_low_rope_walk_2	1	9	walk	human_walk_logbalance	12	1552,3644,2	1540,3644,2
+obstacle	shayzien	7	shayzien_agility_low_end_jump	1	106	climb	agility_shortcut_wall_jumpdown	2	1554,3640,0	-
 # Barbarian Outpost entrance pipe (2004Scape: 35 Agility from the north, 10 xp; squeezes 3 tiles, 2552,3561 <-> 3558).
 shortcut	agility_obstical_pipe_barbarian	35	10	human_doublepipesqueeze	3	2552,3561,0	2552,3558,0
 

@@ -86,6 +86,18 @@ class AgilityCourseRunnerTest {
 
     class GroundDeps @Inject constructor(val objs: ObjRegistry)
 
+    /** Kourend & Kebos Easy (QH KourendEasy bit 10): a real Shayzien basic lap sets only it. */
+    @Test
+    fun GameTestState.`a shayzien basic lap sets only the kourend diary agility bit`() {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        runGameTest(Agility::class, GenericObstacles::class) {
+            CourseRun(this, map, mapLocs, "shayzien", types).lap()
+            assertEquals(1L shl 10, AchievementDiaries().taskBits(player, DiaryRegion.Kourend))
+        }
+    }
+
     /** Lumbridge & Draynor Easy (QH LumbridgeEasy notDrayAgi = bit 1): the real lap sets only it. */
     @Test
     fun GameTestState.`a draynor lap sets only the lumbridge diary agility bit`() {
@@ -103,6 +115,8 @@ class AgilityCourseRunnerTest {
     @Test fun GameTestState.`varrock rooftop course`() = runCourse("varrock")
 
     @Test fun GameTestState.`barbarian outpost course`() = runCourse("barbarian")
+
+    @Test fun GameTestState.`shayzien basic course`() = runCourse("shayzien")
 
     @Test fun GameTestState.`canifis rooftop course`() = runCourse("canifis")
 
