@@ -124,6 +124,16 @@ public enum class DiaryRegion(
         "Lumbridge & Draynor",
         "Speak to Mikasi in Lumbridge to claim your reward.",
         areaIndex = 6,
+    ),
+    Varrock(
+        "Varrock",
+        "Speak to Toby in Varrock to claim your reward.",
+        areaIndex = 8,
+    ),
+    Falador(
+        "Falador",
+        "Speak to Sir Rebral in the courtyard of the White Knights' Castle to claim your reward.",
+        areaIndex = 2,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -167,7 +177,34 @@ public enum class DiaryTask(
     LumbAnchovies(DiaryRegion.Lumbridge, DiaryTier.Easy, 9, "Catch some Anchovies in Al Kharid."),
     LumbBread(DiaryRegion.Lumbridge, DiaryTier.Easy, 10, "Bake some Bread on the Lumbridge kitchen range."),
     LumbIron(DiaryRegion.Lumbridge, DiaryTier.Easy, 11, "Mine some Iron ore at the Al Kharid mine."),
-    LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout.");
+    LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout."),
+    // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
+    VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
+    VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
+    VarrockIron(DiaryRegion.Varrock, DiaryTier.Easy, 3, "Mine some Iron in the south-east mining patch near Varrock."),
+    VarrockPlank(DiaryRegion.Varrock, DiaryTier.Easy, 4, "Make a normal plank at the Sawmill."),
+    VarrockStronghold(DiaryRegion.Varrock, DiaryTier.Easy, 5, "Enter the second level of the Stronghold of Security."),
+    VarrockFence(DiaryRegion.Varrock, DiaryTier.Easy, 6, "Jump over the fence south of Varrock."),
+    VarrockDyingTree(DiaryRegion.Varrock, DiaryTier.Easy, 7, "Chop down a dying tree in the Lumber Yard."),
+    VarrockNewspaper(DiaryRegion.Varrock, DiaryTier.Easy, 8, "Buy a newspaper."),
+    VarrockDogBone(DiaryRegion.Varrock, DiaryTier.Easy, 9, "Give a dog a bone!"),
+    VarrockBowl(DiaryRegion.Varrock, DiaryTier.Easy, 10, "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian Village."),
+    VarrockKudos(DiaryRegion.Varrock, DiaryTier.Easy, 11, "Speak to Haig Halen after obtaining at least 50 Kudos."),
+    VarrockEarthRunes(DiaryRegion.Varrock, DiaryTier.Easy, 12, "Craft some Earth runes from Essence."),
+    VarrockTrout(DiaryRegion.Varrock, DiaryTier.Easy, 13, "Catch some trout in the River Lum at Barbarian Village."),
+    VarrockTeaStall(DiaryRegion.Varrock, DiaryTier.Easy, 14, "Steal from the Tea stall in Varrock."),
+    // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
+    FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
+    FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
+    FaladorSarah(DiaryRegion.Falador, DiaryTier.Easy, 2, "Browse Sarah's farm shop."),
+    FaladorHaircut(DiaryRegion.Falador, DiaryTier.Easy, 3, "Get a Haircut or a Shave from the Falador Hairdresser."),
+    FaladorPump(DiaryRegion.Falador, DiaryTier.Easy, 4, "Fill a bucket from the pump north of Falador west bank."),
+    FaladorDuck(DiaryRegion.Falador, DiaryTier.Easy, 5, "Kill a duck in Falador Park."),
+    FaladorMindTiara(DiaryRegion.Falador, DiaryTier.Easy, 6, "Make a mind tiara."),
+    FaladorEntrana(DiaryRegion.Falador, DiaryTier.Easy, 7, "Take the boat to Entrana."),
+    FaladorStrut(DiaryRegion.Falador, DiaryTier.Easy, 8, "Repair a broken strut in the Motherlode Mine."),
+    FaladorSecurityBook(DiaryRegion.Falador, DiaryTier.Easy, 9, "Claim a security book from the Security guard at Port Sarim jail."),
+    FaladorBluriteLimbs(DiaryRegion.Falador, DiaryTier.Easy, 10, "Smith some Blurite Limbs on Doric's anvil.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
