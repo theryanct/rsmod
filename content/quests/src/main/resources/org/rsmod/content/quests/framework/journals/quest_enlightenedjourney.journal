@@ -11,19 +11,19 @@ req	20 Quest Points
 req	Level 20 Firemaking
 req	Level 30 Farming
 req	Level 36 Crafting
-step	1	-	Quick guide step 1
+step	1	5	Quick guide step 1
 line	<col=000080>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<col=000080>Talk to <col=800000>Auguste</col> on <col=800000>Entrana</col> north of the Herblore shop (3 times)</col>
-step	3	-	Quick guide step 3
+step	3	20	Quick guide step 3
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
 line	
 line	<col=000080>Use the papyrus with the ball of wool.</col>
-step	4	-	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -31,7 +31,7 @@ line
 line	<str>Use the papyrus with the ball of wool.</str>
 line	
 line	<col=000080>Use the unlit candle on the <col=800000>balloon structure</col>.</col>
-step	5	-	Quick guide step 5
+step	5	20	Quick guide step 5
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -41,7 +41,7 @@ line
 line	<str>Use the unlit candle on the balloon structure.</str>
 line	
 line	<col=000080>Talk to Auguste again.</col>
-step	6	-	Quick guide step 6
+step	6	40	Quick guide step 6
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -53,7 +53,7 @@ line
 line	<str>Talk to Auguste again.</str>
 line	
 line	<col=000080>Talk to Auguste again with the two papyrus and a sack of potatoes in your inventory.</col>
-step	7	-	Quick guide step 7
+step	7	70	Quick guide step 7
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -67,7 +67,7 @@ line
 line	<str>Talk to Auguste again with the two papyrus and a sack of potatoes in your inventory.</str>
 line	
 line	<col=000080>Go slightly south of <col=800000>Auguste</col> and fill up the sacks with sand.</col>
-step	8	-	Quick guide step 8
+step	8	70	Quick guide step 8
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -83,7 +83,7 @@ line
 line	<str>Go slightly south of Auguste and fill up the sacks with sand.</str>
 line	
 line	<col=000080>Give Auguste a yellow dye, a red dye, ten silk, a bowl, and eight sandbags.</col>
-step	9	-	Quick guide step 9
+step	9	70	Quick guide step 9
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -101,7 +101,7 @@ line
 line	<str>Give Auguste a yellow dye, a red dye, ten silk, a bowl, and eight sandbags.</str>
 line	
 line	<col=000080>Leave <col=800000>Entrana</col> to retrieve the remaining items. You may consider banking in <col=800000>Pest Control</col>, either using <col=800000>Minigame Teleport</col> or returning to <col=800000>Port Sarim</col> and travelling there and back via the ships.</col>
-step	10	-	Quick guide step 10
+step	10	80	Quick guide step 10
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -121,7 +121,7 @@ line
 line	<str>Leave Entrana to retrieve the remaining items. You may consider banking in Pest Control, either using Minigame Teleport or returning to Port Sarim and travelling there and back via the ships.</str>
 line	
 line	<col=000080>Back on Entrana, use the branches on the balloon frame on the nearby platform.</col>
-step	11	-	Quick guide step 11
+step	11	80	Quick guide step 11
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -143,7 +143,7 @@ line
 line	<str>Back on Entrana, use the branches on the balloon frame on the nearby platform.</str>
 line	
 line	<col=000080>(Optional) Store any additional logs in the <col=800000>log storage</col>.</col>
-step	12	-	Quick guide step 12
+step	12	90	Quick guide step 12
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -167,7 +167,7 @@ line
 line	<str>(Optional) Store any additional logs in the log storage.</str>
 line	
 line	<col=000080>Talk to Auguste</col>
-step	13	-	Quick guide step 13
+step	13	90	Quick guide step 13
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -193,7 +193,7 @@ line
 line	<str>Talk to Auguste</str>
 line	
 line	<col=000080>Drop a sandbag.</col>
-step	14	-	Quick guide step 14
+step	14	90	Quick guide step 14
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -221,7 +221,7 @@ line
 line	<str>Drop a sandbag.</str>
 line	
 line	<col=000080>Burn a log.</col>
-step	15	-	Quick guide step 15
+step	15	90	Quick guide step 15
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -251,7 +251,7 @@ line
 line	<str>Burn a log.</str>
 line	
 line	<col=000080>Relax 9 times.</col>
-step	16	-	Quick guide step 16
+step	16	90	Quick guide step 16
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -283,7 +283,7 @@ line
 line	<str>Relax 9 times.</str>
 line	
 line	<col=000080>Pull the Red|red rope.</col>
-step	17	-	Quick guide step 17
+step	17	90	Quick guide step 17
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -317,7 +317,7 @@ line
 line	<str>Pull the Red|red rope.</str>
 line	
 line	<col=000080>Relax 2 times.</col>
-step	18	-	Quick guide step 18
+step	18	90	Quick guide step 18
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -353,7 +353,7 @@ line
 line	<str>Relax 2 times.</str>
 line	
 line	<col=000080>Pull the #8f712b|brown rope.</col>
-step	19	-	Quick guide step 19
+step	19	90	Quick guide step 19
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -391,7 +391,7 @@ line
 line	<str>Pull the #8f712b|brown rope.</str>
 line	
 line	<col=000080>Relax 5 times.</col>
-step	20	-	Quick guide step 20
+step	20	90	Quick guide step 20
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -431,7 +431,7 @@ line
 line	<str>Relax 5 times.</str>
 line	
 line	<col=000080>Burn a log.</col>
-step	21	-	Quick guide step 21
+step	21	90	Quick guide step 21
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -473,7 +473,7 @@ line
 line	<str>Burn a log.</str>
 line	
 line	<col=000080>Relax.</col>
-step	22	-	Quick guide step 22
+step	22	90	Quick guide step 22
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -517,7 +517,7 @@ line
 line	<str>Relax.</str>
 line	
 line	<col=000080>Burn a log.</col>
-step	23	-	Quick guide step 23
+step	23	90	Quick guide step 23
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -563,7 +563,7 @@ line
 line	<str>Burn a log.</str>
 line	
 line	<col=000080>Relax 10 times.</col>
-step	24	-	Quick guide step 24
+step	24	90	Quick guide step 24
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -611,7 +611,7 @@ line
 line	<str>Relax 10 times.</str>
 line	
 line	<col=000080>Burn a log.</col>
-step	25	-	Quick guide step 25
+step	25	90	Quick guide step 25
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -661,7 +661,7 @@ line
 line	<str>Burn a log.</str>
 line	
 line	<col=000080>Relax 5 times.</col>
-step	26	-	Quick guide step 26
+step	26	90	Quick guide step 26
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -713,7 +713,7 @@ line
 line	<str>Relax 5 times.</str>
 line	
 line	<col=000080>Relax 7 times.</col>
-step	27	-	Quick guide step 27
+step	27	90	Quick guide step 27
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -767,7 +767,7 @@ line
 line	<str>Relax 7 times.</str>
 line	
 line	<col=000080>Pull the Red|red rope.</col>
-step	28	-	Quick guide step 28
+step	28	90	Quick guide step 28
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -823,7 +823,7 @@ line
 line	<str>Pull the Red|red rope.</str>
 line	
 line	<col=000080>Pull the #8f712b|brown rope.</col>
-step	29	-	Quick guide step 29
+step	29	90	Quick guide step 29
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -881,7 +881,7 @@ line
 line	<str>Pull the #8f712b|brown rope.</str>
 line	
 line	<col=000080>Relax 3 times.</col>
-step	30	-	Quick guide step 30
+step	30	90	Quick guide step 30
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -941,7 +941,7 @@ line
 line	<str>Relax 3 times.</str>
 line	
 line	<col=000080>Burn a log.</col>
-step	31	-	Quick guide step 31
+step	31	90	Quick guide step 31
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -1003,7 +1003,7 @@ line
 line	<str>Burn a log.</str>
 line	
 line	<col=000080>Relax 4 times.</col>
-step	32	-	Quick guide step 32
+step	32	90	Quick guide step 32
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
@@ -1067,7 +1067,7 @@ line
 line	<str>Relax 4 times.</str>
 line	
 line	<col=000080>Pull the #8f712b|brown rope.</col>
-step	33	-	Quick guide step 33
+step	33	90	Quick guide step 33
 line	<str>Travel to Entrana (speak to monks on second most northern dock in Port Sarim)</str>
 line	
 line	<str>Talk to Auguste on Entrana north of the Herblore shop (3 times)</str>
