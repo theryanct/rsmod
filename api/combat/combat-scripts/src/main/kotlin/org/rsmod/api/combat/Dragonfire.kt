@@ -14,6 +14,7 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -22,6 +23,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.npc.NpcType
@@ -55,6 +57,7 @@ constructor(
     private val accuracy: AccuracyFormulae,
     private val objTypes: ObjTypeList,
     private val eventBus: EventBus,
+    private val npcInteractions: NpcInteractions,
 ) {
     private val table: Map<Int, Family> by lazy {
         DragonfireNpcs.byName.entries.associate { (name, type) ->
@@ -62,14 +65,20 @@ constructor(
         }
     }
 
+    /** The family of the npc [target] sees (a multinpc child), else of the spawned type. */
+    private fun family(npc: Npc, target: Player): Family? {
+        val seen = npcInteractions.multiNpc(npc.visType, target.vars)
+        return seen?.let { table[it.id] } ?: table[npc.visType.id]
+    }
+
     /** Whether this attack (in melee range) should be a breath rather than a melee hit. */
-    fun shouldBreathe(access: StandardNpcAccess): Boolean {
-        val family = table[access.npc.visType.id] ?: return false
+    fun shouldBreathe(access: StandardNpcAccess, target: Player): Boolean {
+        val family = family(access.npc, target) ?: return false
         return access.random.of(1, family.chance) == 1
     }
 
     fun breathe(access: StandardNpcAccess, target: Player) {
-        val family = table[access.npc.visType.id] ?: return
+        val family = family(access.npc, target) ?: return
         with(access) {
             if (actionDelay > mapClock) return
             actionDelay = mapClock + npc.attackRate()

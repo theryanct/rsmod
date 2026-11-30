@@ -41,6 +41,9 @@ internal object FiremakingLocs : LocReferences() {
 
 internal object FiremakingSeqs : SeqReferences() {
     val human_createfire = find("human_createfire")
+
+    /** Forestry campfire "Tend": the player feeding logs onto a fire (Ryan: not the tinderbox anim). */
+    val tend_fire = find("forestry_campfire")
 }
 
 /** Standard bows and their barbarian fire-lighting animation (longbows share the shortbow's). */

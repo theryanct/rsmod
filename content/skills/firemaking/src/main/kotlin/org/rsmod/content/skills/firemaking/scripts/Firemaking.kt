@@ -123,7 +123,7 @@ constructor(
         }
         invDel(inv, job.log.obj, count = 1)
         faceSquare(tile)
-        anim(firemaking_seqs.human_createfire)
+        anim(firemaking_seqs.tend_fire)
         extendBurn(tile, current)
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
