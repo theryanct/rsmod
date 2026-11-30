@@ -359,3 +359,41 @@ option	questhall	5	3	Large map	78	591	plank_mahogany:4,poh_unframed_painting_lar
 option	questhall	6	1	Wooden bookcase	4	115	woodplank:4	4	poh_bookcase_1	=poh_bookcase1
 option	questhall	6	2	Oak bookcase	29	180	plank_oak:3	0	poh_bookcase_2	=poh_bookcase2
 option	questhall	6	3	Mahogany bookcase	40	420	plank_mahogany:3	0	poh_bookcase_3	=poh_bookcase3
+room	costume	Costume room	42	50000	238	713	2
+reserve	costume	0	6
+reserve	costume	1	7
+reserve	costume	3	3
+reserve	costume	4	3
+reserve	costume	5	3
+reserve	costume	6	3
+spot	costume	poh_cos_room_armour_case_hotspot	6	
+spot	costume	poh_cos_room_cape_rack_hotspot	0	
+spot	costume	poh_cos_room_fancy_dress_box_hotspot	5	
+spot	costume	poh_cos_room_magic_wardrobe_hotspot	1	
+spot	costume	poh_cos_room_toy_box_hotspot	3	
+spot	costume	poh_cos_room_tresure_chest_hotspot	4	
+option	costume	0	1	Oak cape rack	54	240	plank_oak:4	0	poh_cos_room_cape_rack_oak	=poh_cos_room_cape_rack_oak
+option	costume	0	2	Teak cape rack	63	360	plank_teak:4	0	poh_cos_room_cape_rack_teak	=poh_cos_room_cape_rack_teak
+option	costume	0	3	Mahogany cape rack	72	560	plank_mahogany:4	0	poh_cos_room_cape_rack_mahogany	=poh_cos_room_cape_rack_mahogany
+option	costume	0	4	Gilded cape rack	81	860	plank_mahogany:4,gold_leaf:1	0	poh_cos_room_cape_rack_mahogany_gilded	=poh_cos_room_cape_rack_mahogany_gilded
+option	costume	0	5	Marble cape rack	90	500	marble_block:1	0	poh_cos_room_cape_rack_marble	=poh_cos_room_cape_rack_marble
+option	costume	0	6	Magical cape rack	99	1000	poh_magic_crystal:1	0	poh_cos_room_cape_rack_magic_stone	=poh_cos_room_cape_rack_magic_stone
+option	costume	1	1	Oak wardrobe	42	240	plank_oak:4	0	poh_cos_room_magic_wardrobe_oak	=poh_cos_room_magic_wardrobe_oak
+option	costume	1	2	Carved oak wardrobe	51	360	plank_oak:6	0	poh_cos_room_magic_wardrobe_carved_oak	=poh_cos_room_magic_wardrobe_carved_oak
+option	costume	1	3	Teak wardrobe	60	360	plank_teak:4	0	poh_cos_room_magic_wardrobe_teak	=poh_cos_room_magic_wardrobe_teak
+option	costume	1	4	Carved teak wardrobe	69	540	plank_teak:6	0	poh_cos_room_magic_wardrobe_teak_carved	=poh_cos_room_magic_wardrobe_carved_teak
+option	costume	1	5	Mahogany wardrobe	78	560	plank_mahogany:4	0	poh_cos_room_magic_wardrobe_mahogany	=poh_cos_room_magic_wardrobe_mahogany
+option	costume	1	6	Gilded wardrobe	87	860	plank_mahogany:4,gold_leaf:1	0	poh_cos_room_magic_wardrobe_mahogany_gilded	=poh_cos_room_magic_wardrobe_mahogany_gilded
+option	costume	1	7	Marble wardrobe	96	500	marble_block:1	0	poh_cos_room_magic_wardrobe_marble	=poh_cos_room_magic_wardrobe_marble
+option	costume	3	1	Oak toy box	50	120	plank_oak:2	0	poh_cos_room_toy_box_oak	=poh_cos_room_toy_box_oak
+option	costume	3	2	Teak toy box	68	180	plank_teak:2	0	poh_cos_room_toy_box_teak	=poh_cos_room_toy_box_teak
+option	costume	3	3	Mahogany toy box	86	280	plank_mahogany:2	0	poh_cos_room_toy_box_mahogany	=poh_cos_room_toy_box_mahogany
+option	costume	4	1	Oak treasure chest	48	120	plank_oak:2	0	poh_cos_room_treasure_chest_oak	=poh_cos_room_tresure_chest_oak
+option	costume	4	2	Teak treasure chest	66	180	plank_teak:2	0	poh_cos_room_treasure_chest_teak	=poh_cos_room_tresure_chest_teak
+option	costume	4	3	Mahogany treasure chest	84	280	plank_mahogany:2	0	poh_cos_room_treasure_chest_mahogany	=poh_cos_room_tresure_chest_mahogany
+option	costume	5	1	Oak costume box	44	120	plank_oak:2	0	poh_cos_room_fancy_dress_box_oak	=poh_cos_room_fancy_dress_box_oak
+option	costume	5	2	Teak costume box	62	180	plank_teak:2	0	poh_cos_room_fancy_dress_box_teak	=poh_cos_room_fancy_dress_box_teak
+option	costume	5	3	Mahogany costume box	80	280	plank_mahogany:2	0	poh_cos_room_fancy_dress_box_mahogany	=poh_cos_room_fancy_dress_box_mahogany
+option	costume	6	1	Oak armour case	46	180	plank_oak:3	0	poh_cos_room_armour_case_oak	=poh_cos_room_armour_case_oak
+option	costume	6	2	Teak armour case	64	270	plank_teak:3	0	poh_cos_room_armour_case_teak	=poh_cos_room_armour_case_teak
+option	costume	6	3	Mahogany armour case	82	420	plank_mahogany:3	0	poh_cos_room_armour_case_mahogany	=poh_cos_room_armour_case_mahogany
