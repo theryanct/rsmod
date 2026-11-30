@@ -36,6 +36,14 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        org.rsmod.api.shops.ShopBuyHooks.register { player, shop, obj, _ ->
+            for ((key, task) in DIARY_BUYS) {
+                val (inv, bought) = key
+                if (GenericShopInvs.byName[inv]?.id == shop.type.id && obj.internalName == bought) {
+                    diaries.complete(player, task)
+                }
+            }
+        }
         for (shop in GenericShopData.shops) {
             for ((npcName, op) in shop.npcs) {
                 val npc = GenericShopNpcs.byName.getValue(npcName)
@@ -93,6 +101,15 @@ constructor(
                 "clotheshop" to DiaryTask.VarrockThessalia,
                 // Falador Easy: "Browse Sarah's farm shop."
                 "farming_shop_2" to DiaryTask.FaladorSarah,
+                // Fremennik Easy: "Browse the Stonemason's shop." (Keldagrim)
+                "poh_stonemason_shop" to DiaryTask.FremennikStonemason,
+            )
+
+        /** Diary "buy X from Y" tasks, by the shop's stock inv and the obj bought. */
+        val DIARY_BUYS =
+            mapOf(
+                // Kandarin Easy: "Buy a candle from the candle maker in Catherby."
+                ("candleshop" to "unlit_candle") to DiaryTask.KandarinCandle,
             )
     }
 

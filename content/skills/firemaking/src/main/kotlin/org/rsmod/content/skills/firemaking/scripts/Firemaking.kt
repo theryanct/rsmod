@@ -106,6 +106,16 @@ constructor(
         diaries.complete(player, DiaryTask.LumbOak)
     }
 
+    /**
+     * Fremennik Easy: "Chop and burn some oak logs in the Fremennik Province." (burning one there;
+     * authored bounds: the province west of the Fremennik Isles, 2560-2815 x 3584-3903).
+     */
+    private fun ProtectedAccess.fremennikOakDiary(log: ObjType) {
+        if (log != firemaking_objs.oak_logs) return
+        if (player.coords.x !in 2560..2815 || player.coords.z !in 3584..3903) return
+        diaries.complete(player, DiaryTask.FremennikOak)
+    }
+
     private fun ProtectedAccess.feed(
         fire: BoundLocInfo,
         fireType: LocType,
@@ -138,6 +148,7 @@ constructor(
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
+        fremennikOakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -245,6 +256,7 @@ constructor(
         statAdvance(stats.firemaking, xp)
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
+        fremennikOakDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)

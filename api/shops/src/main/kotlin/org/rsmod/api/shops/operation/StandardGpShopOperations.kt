@@ -147,6 +147,9 @@ constructor(
                 }
                 else -> null
             }
+        if (success && finalPurchaseCount > 0) {
+            org.rsmod.api.shops.ShopBuyHooks.notify(player, shopInv, objType, finalPurchaseCount)
+        }
         message?.let(player::mes)
 
         if (success) {
