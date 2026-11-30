@@ -9,11 +9,14 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.stat.StatTypeList
@@ -40,9 +43,16 @@ private val logger = InlineLogger()
  */
 class QuestJournal
 @Inject
-constructor(private val protectedAccess: ProtectedAccessLauncher, private val statTypes: StatTypeList) :
-    PluginScript() {
+constructor(
+    private val protectedAccess: ProtectedAccessLauncher,
+    private val statTypes: StatTypeList,
+    private val dbRows: DbRowTypeList,
+) : PluginScript() {
     private val loggedMissing = HashSet<String>()
+    /** Cache quest dbrow ids by name (quest_ids.txt's rows). */
+    private val rowIds: Map<String, Int> by lazy {
+        dbRows.values.mapNotNull { row -> row.internalName?.let { it to row.id } }.toMap()
+    }
 
     override fun ScriptContext.startup() {
         onIfOpen(interfaces.questlist) { player.enableQuestOps() }
@@ -50,10 +60,13 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
             onIfOverlayButton(list) {
                 if (op == IfButtonOp.Op1 || op == IfButtonOp.Op2) {
                     val id = comsub
-                    protectedAccess.launch(player) { openJournal(id) }
+                    protectedAccess.launch(player) { openFromList(id) }
                 }
             }
         }
+        // Switch View (rev 243): journal <-> overview for the quest last opened.
+        onIfModalButton(JournalComponents.switch) { latestQuestId()?.let { openOverview(it) } }
+        onIfModalButton(OverviewComponents.switch) { latestQuestId()?.let { openJournal(it) } }
     }
 
     private fun Player.enableQuestOps() {
@@ -62,10 +75,51 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
         }
     }
 
+    /** The quest:id of the dbrow in `latest_quest_journal` (the quest whose page is open). */
+    private fun ProtectedAccess.latestQuestId(): Int? {
+        val row = vars[JournalVarps.latest]
+        val name = rowIds.entries.firstOrNull { it.value == row }?.key ?: return null
+        return QuestIds.byId.entries.firstOrNull { it.value.row == name }?.key
+    }
+
+    /** The list click: a quest not started yet opens its overview, as in OSRS. */
+    private fun ProtectedAccess.openFromList(questId: Int) {
+        val entry = QuestIds.byId[questId] ?: return openJournal(questId)
+        val quest = BuiltQuests.all.firstOrNull { it.listRow == entry.row }
+        val started = quest != null && player.questState(quest) > 0
+        if (!started && rowIds[entry.row] != null) openOverview(questId) else openJournal(questId)
+    }
+
+    /**
+     * The quest overview (questjournal_overview): the client's cs2 lists the cache quest row's
+     * requirements and recommendations (skills, quests, quest points, combat) coloured met /
+     * unmet. The server sends the start text and the components (Ryan 2026-11-29).
+     */
+    private fun ProtectedAccess.openOverview(questId: Int) {
+        val entry = QuestIds.byId[questId]
+        GameplayLog.input(player) { "questjournal overview id=$questId row=${entry?.row}" }
+        if (entry == null) return
+        val row = rowIds[entry.row] ?: return openJournal(questId)
+        vars[JournalVarps.latest] = row
+        ifOpenMainModal(JournalInterfaces.overview)
+        ifSetText(OverviewComponents.title, entry.title)
+        val o = OverviewComponents
+        ClientScripts.questJournalOverview(
+            player,
+            row,
+            QuestJournalText.startText(entry.row),
+            listOf(o.universe, o.contentInner, o.contentOuter, o.scrollbar, o.inner, o.container, o.scroll)
+                .map { it.packed },
+            player.combatLevel,
+        )
+        ifSetEvents(o.switch, -1..-1, IfEvent.Op1)
+    }
+
     private fun ProtectedAccess.openJournal(questId: Int) {
         val entry = QuestIds.byId[questId]
         GameplayLog.input(player) { "questjournal id=$questId row=${entry?.row}" }
         if (entry == null) return
+        rowIds[entry.row]?.let { vars[JournalVarps.latest] = it }
         val quest = BuiltQuests.all.firstOrNull { it.listRow == entry.row }
         if (quest != null && !QuestJournalText.hasJournal(entry.row) && loggedMissing.add(entry.row)) {
             logger.info { "Quest journal: no Wiki journal for ${entry.row} (${entry.title})." }
@@ -78,6 +132,7 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
             ifSetText(component, lines.getOrElse(index) { "" })
         }
         JournalComponents.resizeScroll(player, minOf(lines.size, JournalComponents.lines.size))
+        ifSetEvents(JournalComponents.switch, -1..-1, IfEvent.Op1)
     }
 
     private companion object {
@@ -139,6 +194,17 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val st
  */
 public object QuestJournalText {
     public fun hasJournal(row: String): Boolean = JournalBook.forRow(row) != null
+
+    /**
+     * The overview's start text, after the client's "I can start this quest by ": from the Wiki
+     * journal's first line ("I can start this quest by talking to the Cook in ..."), else blank.
+     */
+    public fun startText(row: String): String {
+        val first = (JournalBook.forRow(row)?.before?.firstOrNull() as? JournalBook.Before.Text)?.text
+        val plain = first?.removePrefix("<col=000080>")?.removeSuffix("</col>") ?: return ""
+        val cut = Regex("^I can start this (?:mini)?quest by ").find(plain) ?: return ""
+        return plain.substring(cut.range.last + 1)
+    }
 
     /** [statTypes] null: skill requirement lines aren't judged (shown as not checkable). */
     public fun render(player: Player, row: String, statTypes: StatTypeList? = null): List<String> {
@@ -397,12 +463,31 @@ internal object QuestIds {
 
 internal object JournalInterfaces : InterfaceReferences() {
     val questjournal = find("questjournal")
+    val overview = find("questjournal_overview")
+}
+
+internal object JournalVarps : VarpReferences() {
+    /** The quest dbrow whose journal / overview was opened last (the cs2 shows Switch by it). */
+    val latest = find("latest_quest_journal")
+}
+
+internal object OverviewComponents : ComponentReferences() {
+    val universe = find("questjournal_overview:universe")
+    val inner = find("questjournal_overview:inner")
+    val scroll = find("questjournal_overview:scroll")
+    val container = find("questjournal_overview:container")
+    val title = find("questjournal_overview:title")
+    val contentOuter = find("questjournal_overview:content_outer")
+    val contentInner = find("questjournal_overview:content_inner")
+    val scrollbar = find("questjournal_overview:scrollbar")
+    val switch = find("questjournal_overview:switch")
 }
 
 internal object JournalComponents : ComponentReferences() {
     /** The list's layers (the cs2 creates the quest children on one of them). */
     val lists = listOf(find("questlist:list"), find("questlist:list_container"), find("questlist:container"))
     val title = find("questjournal:title")
+    val switch = find("questjournal:switch")
     /** The journal's text lines (qj1-qj206). */
     val lines = (1..LINES).map { find("questjournal:qj$it") }
     private val universe = find("questjournal:universe")
