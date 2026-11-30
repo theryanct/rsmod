@@ -36,7 +36,7 @@ public value class VarPlayerIntMap(public val backing: Int2IntMap = Int2IntOpenH
     public companion object {
         public fun assertVarBitBounds(varp: VarBitType, value: Int) {
             val maxValue = varp.maxValue()
-            require(value in 0..maxValue) {
+            VarBitOverflowException.check(value, maxValue) {
                 "Varbit overflow on varbit ${varp.internalId} " +
                     "Value $value is outside the range 0-$maxValue (type=$varp)"
             }
