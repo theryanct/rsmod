@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.QuestStateMigrationScript
 import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.map.CoordGrid
 
@@ -50,7 +51,7 @@ class BiohazardPlaythroughTest {
     @Test
     fun GameTestState.`biohazard old saves are translated once at login`() =
         runPlaythrough(
-            playthrough(BIOHAZARD, Biohazard::class) {
+            playthrough(BIOHAZARD, Biohazard::class, QuestStateMigrationScript::class) {
                 setVarp("biohazard", 11)
                 setVarp("quest_state_migrations", 0)
                 relogHere(restart = false)
