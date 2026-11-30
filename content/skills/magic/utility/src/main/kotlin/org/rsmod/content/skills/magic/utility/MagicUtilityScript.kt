@@ -13,6 +13,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
+import org.rsmod.api.config.Constants
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -253,6 +255,15 @@ constructor(
         return if (result is CastResult.Failure) null else spell
     }
 
+    /**
+     * OSRS: casting an item spell (alchemy, superheat, enchant) flips the side panel to the
+     * inventory to pick the item; once it's cast the panel goes back to the spellbook (Ryan
+     * 2026-11-29). Client script `toplevel_sidebutton_switch`.
+     */
+    private fun ProtectedAccess.backToSpellbook() {
+        ClientScripts.toplevelSidebuttonSwitch(player, Constants.toplevel_magic)
+    }
+
     private fun ProtectedAccess.magicXp(spell: MagicSpell) {
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
     }
@@ -308,6 +319,7 @@ constructor(
         val coins = pay?.count ?: if (high) type.cost * 3 / 5 else type.cost * 2 / 5 // Authored (pay)
         val spellObj = if (high) MagicUtilitySpells.high_alchemy else MagicUtilitySpells.low_alchemy
         val spell = (if (pay?.free == true) freeCast(spellObj) else cast(spellObj)) ?: return // Authored
+        backToSpellbook()
         if (high) {
             anim(MagicUtilitySeqs.high_alchemy)
             spotanim(MagicUtilitySpots.high_alchemy, height = 92)
@@ -353,6 +365,7 @@ constructor(
             return
         }
         val spell = cast(MagicUtilitySpells.superheat) ?: return
+        backToSpellbook()
         anim(MagicUtilitySeqs.superheat)
         spotanim(MagicUtilitySpots.superheat, height = 92)
         soundSynth(MagicUtilitySynths.superheat)
@@ -418,6 +431,7 @@ constructor(
             return
         }
         val spell = cast(if (level == 1) MagicUtilitySpells.enchant_1 else MagicUtilitySpells.enchant_2) ?: return
+        backToSpellbook()
         if (level == 1) {
             anim(MagicUtilitySeqs.enchant_1)
             spotanim(MagicUtilitySpots.enchant_1, height = 92)
@@ -459,6 +473,7 @@ constructor(
                 else -> MagicUtilitySpells.enchant_7
             }
         val spell = cast(spellObj) ?: return
+        backToSpellbook()
         when (level) {
             3 -> {
                 anim(MagicUtilitySeqs.enchant_3)
