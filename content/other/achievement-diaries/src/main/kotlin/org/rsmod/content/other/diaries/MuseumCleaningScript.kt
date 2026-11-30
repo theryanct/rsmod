@@ -14,7 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
-import org.rsmod.content.quests.framework.HandIns
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.game.entity.Npc
