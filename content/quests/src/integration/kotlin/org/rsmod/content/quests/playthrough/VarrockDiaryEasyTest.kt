@@ -14,9 +14,21 @@ import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.VarrockEasyScript
+import org.rsmod.content.other.diaries.VarrockMuseumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
+import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
+import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.construction.Sawmill
 import org.rsmod.content.skills.crafting.Crafting
@@ -31,8 +43,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * P2b Achievement Diaries: Varrock Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
  * runs through its REAL hook (the npc op / loc op / skill action), then the region's task varps
- * must hold exactly that task's QH bit (VarrockEasy: bits 1-14) and nothing else. Not built yet
- * (no test): Haig Halen's Kudos (11), so only the claim test (all bits set) completes the tier.
+ * must hold exactly that task's QH bit (VarrockEasy: bits 1-14) and nothing else. Haig Halen's
+ * Kudos (11): kudos come from telling Historian Minas about completed quests (VarrockMuseumScript).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VarrockDiaryEasyTest {
@@ -242,7 +254,90 @@ class VarrockDiaryEasyTest {
         }
     }
 
+    @Test
+    fun GameTestState.`11 speaking to haig halen with 50 kudos`() =
+        task(VarrockMuseumScript::class, ShieldOfArrav::class) {
+            // Ten quests x 5 kudos (Wiki Kudos "Quests that grant rewards").
+            for (quest in FIFTY_KUDOS) completeOtherQuest(quest)
+            talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+            expectVarbit("vm_kudos", 50)
+            for (flag in FIFTY_KUDOS_FLAGS) expectVarbit(flag, 1)
+            expectVarbit("vm_surok", 0)
+            expectCarrying("vm_reward_arrav")
+            expectCarrying("vm_reward_merlin")
+            expectCarrying("vm_reward_history")
+            talk("curator", at = CURATOR)
+            expectOnlyBit(11)
+        }
+
+    @Test
+    fun GameTestState.`haig halen under 50 kudos sets no varrock bit`() =
+        task(VarrockMuseumScript::class, ShieldOfArrav::class) {
+            for (quest in FIFTY_KUDOS.drop(1)) completeOtherQuest(quest)
+            talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+            expectVarbit("vm_kudos", 45)
+            talk("curator", at = CURATOR)
+            server("no Varrock bit") { p -> assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Varrock)) }
+        }
+
+    @Test
+    fun GameTestState.`telling minas twice gives no extra kudos`() = task(VarrockMuseumScript::class) {
+        completeOtherQuest(RUNE_MYSTERIES)
+        talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+        expectVarbit("vm_kudos", 5)
+        expectVarbit("vm_runes", 1)
+        talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+        expectHeard(
+            "No matter. I'm sure you'll find more. Look around the Museum, explore the city and maybe " +
+                "do some quests, and I'm sure you'll find out something worth telling.",
+        )
+        expectVarbit("vm_kudos", 5)
+    }
+
+    @Test
+    fun GameTestState.`telling minas about shield of arrav gives the antique lamp`() =
+        task(VarrockMuseumScript::class) {
+            completeOtherQuest(SHIELD_OF_ARRAV)
+            talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+            expectVarbit("vm_soa", 1)
+            expectVarbit("vm_kudos", 5)
+            expectCarrying("vm_reward_arrav")
+            expectNotCarrying("vm_reward_merlin")
+            // Kudos and display flags are saved (varps `vm` / `vm_displays`).
+            relog()
+            expectVarbit("vm_soa", 1)
+            expectVarbit("vm_kudos", 5)
+        }
+
+    @Test
+    fun GameTestState.`what lies below needs the dagon'hai history`() = task(VarrockMuseumScript::class) {
+        completeOtherQuest(WHAT_LIES_BELOW)
+        talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+        expectHeard("That sounds good - bring me that and we'll create a display.")
+        expectVarbit("vm_surok", 0)
+        expectVarbit("vm_kudos", 0)
+        give("surok_tome")
+        talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+        expectVarbit("vm_surok", 1)
+        expectVarbit("vm_kudos", 5)
+    }
+
     private companion object {
+        const val INFORMATION = "I have some information which might be of use in your displays."
+        /** The ten built quests Minas credits without an item (What Lies Below needs a book). */
+        val FIFTY_KUDOS =
+            listOf(
+                DEMON_SLAYER, SHIELD_OF_ARRAV, RUNE_MYSTERIES, OBSERVATORY_QUEST, MERLINS_CRYSTAL,
+                GRAND_TREE, PRIEST_IN_PERIL, MAKING_HISTORY, TEMPLE_OF_IKOV, HAZEEL_CULT,
+            )
+        val FIFTY_KUDOS_FLAGS =
+            listOf(
+                "vm_silverlight", "vm_soa", "vm_runes", "vm_observatory", "vm_excalibur",
+                "vm_glider", "vm_salveknights", "vm_lathas", "vm_staff_of_armadyl", "vm_ardy",
+            )
+        /** Historian Minas (Wiki 3265,3454 plane 1) and Curator Haig Halen (quests npcs.toml). */
+        val MINAS = CoordGrid(3265, 3454, 1)
+        val CURATOR = CoordGrid(3256, 3448, 0)
         /** Benny (diaries npcs.toml, Wiki map 3220,3431) and Toby (world-spawns, 3225,3415). */
         val BENNY = CoordGrid(3220, 3431, 0)
         val TOBY = CoordGrid(3225, 3415, 0)

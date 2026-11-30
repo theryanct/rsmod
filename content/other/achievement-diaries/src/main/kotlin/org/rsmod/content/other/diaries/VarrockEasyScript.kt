@@ -23,8 +23,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Varrock Achievement Diary, Easy tier (Ryan 2026-11-30, P2b): the tasks whose content didn't exist
  * yet, each from its OSRS Wiki page, plus Toby's claim. The other Easy tasks are hooked where their
  * content is (GenericShopsScript, Runecraft, Mining, Sawmill, TransportFallback, Agility,
- * Woodcutting, Crafting, Fishing, Thieving). Haig Halen's Kudos (11) isn't built (no Kudos system),
- * so no live player completes the tier yet.
+ * Woodcutting, Crafting, Fishing, Thieving); Haig Halen's Kudos (11) in VarrockMuseumScript.
  *
  * - Benny (Transcript:Benny): sells the Varrock Herald (`qip_soa_newspaper2`, Wiki id 11171) for 50
  *   coins; buying one is the task.
