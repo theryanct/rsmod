@@ -54,10 +54,13 @@ class ClientOfKourendPlaythroughTest {
     fun GameTestState.`client of kourend playthrough`() =
         runPlaythrough(
             playthrough(CLIENT_OF_KOUREND, ClientOfKourend::class, VeosBoat::class) {
-                // X Marks the Spot complete (its quest varbit); the login sync shows Veos at the dock.
+                // X Marks the Spot complete (its quest varbit) and the travel variant shown.
                 setVarbit("cluequest", 8)
+                setVarbit("veos_sarim_vis", 4)
                 setVarbit("veos_pisc_vis", 2)
-                // Getting started 2-3: Veos at Port Piscarilius, the enchanted scroll.
+                // Getting started 1: Veos's boat from Port Sarim.
+                npcOp("veos_sarim", "Port Piscarilius", at = VEOS_SARIM, expectDialogue = false)
+                // 2-3: Veos at Port Piscarilius, the enchanted scroll.
                 talk("veos", at = VEOS_PISC, options = listOf("Have you got any quests for me?", "Yes."))
                 expectState(ClientOfKourend.STARTED)
                 expectCarrying("veos_scroll")
@@ -118,6 +121,7 @@ class ClientOfKourendPlaythroughTest {
         const val CLIENT = "Let's talk about your client..."
         /** Veos on the Port Piscarilius dock (Wiki map pin). */
         val VEOS_PISC = coords("0_28_57_32_42")
+        val VEOS_SARIM = coords("0_47_50_46_53")
         val LEENZ = coords("0_28_58_16_14")
         val HORACE = coords("0_27_56_46_4")
         val JENNIFER = coords("0_23_56_47_8")
