@@ -17,15 +17,15 @@ import org.rsmod.map.CoordGrid
  * and supercompost, Captain Barnaby's ship, My Arm and Murcaily in Tai Bwo Wannai, the farming
  * tools, the two rocs, the harvest, Burntmeat's reward and My Arm's secret.
  *
- * The quest's private stages are literal ints (MyArmsBigAdventure.Companion): 30 lump wanted, 40
- * lump found, 90 roof, 100 manual, 110 fertilise, 120 treated, 160 Brimhaven, 170 Murcaily, 220
- * back on the roof, 230 weeds, 240 weeded, 250 planted, 260 baby roc, 270 giant roc, 280 roc dead,
- * 290 harvest, 300 harvested, 310 rewarded.
+ * The quest's private stages are literal ints, the real OSRS values (Quest Helper
+ * MyArmsBigAdventure; MyArmsBigAdventure.Companion): 60 lump wanted (and carried), 70 lump eaten,
+ * 80 roof, 90 manual, 100 manual read, 110 fertilise, 120 treated, 160 Brimhaven, 180 Murcaily,
+ * 220 back to the roof, 240 the farming items (`myarm_fakepatch` 6 raked, 7 composted), 250 the
+ * baby roc, 260 the giant roc, 270 the spade, 290 Burntmeat, 310 rewarded.
  *
- * The tools go to My Arm in the code's order (rake, tubers, dibber, then supercompost to grow it);
- * the Quick guide gives the compost before the tubers, which the quest would turn away (the patch
- * is already treated). Fights aren't simulated (`npcKilled`); Captain Barnaby speaks within My
- * Arm's conversation (the quest folds the docks into it).
+ * The tools go to My Arm in the Quick guide's order (rake, supercompost, tubers, dibber). Fights
+ * aren't simulated (`npcKilled`); Captain Barnaby speaks within My Arm's conversation (the quest
+ * folds the docks into it).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -61,11 +61,31 @@ class MyArmsBigAdventurePlaythroughTest {
                 start()
                 lump()
                 talkAndClose("myarm_multi_kitchen", closeAfter = 2, at = KITCHEN_ARM)
-                expectState(HAVE_LUMP)
+                expectState(FETCH_LUMP)
                 expectCarrying("myarm_lump")
                 talk("myarm_multi_kitchen", at = KITCHEN_ARM)
                 expectState(ROOF)
                 expectNotCarrying("myarm_lump")
+            }
+        )
+
+    /**
+     * Interruption (QH 70): walking off after My Arm eats the lump keeps the eaten state; talking
+     * again ("Interrupting the dialogue after giving My Arm the goutweedy lump") goes up to the roof.
+     */
+    @Test
+    fun GameTestState.`my arms big adventure close after the lump is eaten`() =
+        runPlaythrough(
+            playthrough(MY_ARMS_BIG_ADVENTURE, MyArmsBigAdventure::class) {
+                requirements()
+                start()
+                lump()
+                // Pages: 5 lines, then the "My Arm has eaten the goutweedy lump." box.
+                talkAndClose("myarm_multi_kitchen", closeAfter = 6, at = KITCHEN_ARM)
+                expectState(LUMP_EATEN)
+                expectNotCarrying("myarm_lump")
+                talk("myarm_multi_kitchen", at = KITCHEN_ARM)
+                expectState(ROOF)
             }
         )
 
@@ -117,7 +137,8 @@ class MyArmsBigAdventurePlaythroughTest {
         expectState(FETCH_LUMP)
         give("bucket_empty")
         useOnLoc("bucket_empty", "death_troll_cauldron", near = COOKING_POT, radius = 3)
-        expectState(HAVE_LUMP)
+        // QH 60 covers the lump in hand too: the state stays.
+        expectState(FETCH_LUMP)
         expectCarrying("myarm_lump")
     }
 
@@ -127,7 +148,7 @@ class MyArmsBigAdventurePlaythroughTest {
         expectState(MANUAL)
         expectCarrying("myarm_book")
         heldOp("myarm_book", "Read")
-        // The manual's read flag lives in myarm_progress.
+        expectState(READ)
         relog()
         talk("myarm_fixed")
         expectState(FERTILISE)
@@ -167,23 +188,26 @@ class MyArmsBigAdventurePlaythroughTest {
     /** Quick guide "Teaching a troll to farm": the tools, then the baby and giant rocs. */
     private fun PlaythroughBuilder.farming() {
         talk("myarm_fixed", at = ROOF_ARM)
-        expectState(WEEDS)
+        expectState(GROW)
         give("rake")
         useOnNpc("rake", "myarm_fixed", expectDialogue = false)
-        expectState(WEEDED)
+        expectState(GROW)
+        expectVarbit("myarm_fakepatch", 6)
+        give("bucket_supercompost")
+        useOnNpc("bucket_supercompost", "myarm_fixed", expectDialogue = false)
+        expectVarbit("myarm_fakepatch", 7)
+        expectNotCarrying("bucket_supercompost")
         useOnNpc("myarm_hardytubers", "myarm_fixed")
         expectVarbit("myarm_tubers", 1)
         expectNotCarrying("myarm_hardytubers")
         give("dibber")
         useOnNpc("dibber", "myarm_fixed")
-        expectState(PLANTED)
-        give("bucket_supercompost")
-        useOnNpc("bucket_supercompost", "myarm_fixed")
-        expectState(BABY_ROC)
+        expectState(BIRDS)
+        expectVarbit("myarm_fakepatch", 14)
         npcKilled("myarm_baby_roc", at = BABY_ROC_TILE)
         expectState(GIANT_ROC)
         npcKilled("myarm_giant_roc", at = GIANT_ROC_TILE)
-        expectState(ROC_DEAD)
+        expectState(HARVEST)
     }
 
     /** Quick guide "The end": the spade, Burntmeat's burnt meat and My Arm's secret. */
@@ -191,7 +215,7 @@ class MyArmsBigAdventurePlaythroughTest {
         talk("myarm_fixed", at = ROOF_ARM)
         expectState(HARVEST)
         useOnNpc("spade", "myarm_fixed")
-        expectState(HARVESTED)
+        expectState(TELL_BURNTMEAT)
         talk("eadgar_troll_chief_cook", at = BURNTMEAT)
         expectState(REWARDED)
         expectCarrying("burnt_meat")
@@ -200,23 +224,21 @@ class MyArmsBigAdventurePlaythroughTest {
     }
 
     private companion object {
-        const val FETCH_LUMP = 30
-        const val HAVE_LUMP = 40
-        const val ROOF = 90
-        const val MANUAL = 100
+        const val FETCH_LUMP = 60
+        const val LUMP_EATEN = 70
+        const val ROOF = 80
+        const val MANUAL = 90
+        const val READ = 100
         const val FERTILISE = 110
         const val TREATED = 120
         const val BRIMHAVEN = 160
-        const val MURCAILY = 170
+        const val MURCAILY = 180
         const val ARDOUGNE = 220
-        const val WEEDS = 230
-        const val WEEDED = 240
-        const val PLANTED = 250
-        const val BABY_ROC = 260
-        const val GIANT_ROC = 270
-        const val ROC_DEAD = 280
-        const val HARVEST = 290
-        const val HARVESTED = 300
+        const val GROW = 240
+        const val BIRDS = 250
+        const val GIANT_ROC = 260
+        const val HARVEST = 270
+        const val TELL_BURNTMEAT = 290
         const val REWARDED = 310
 
         /** World spawns: Burntmeat and the kitchen My Arm (Troll Stronghold, level 1). */
