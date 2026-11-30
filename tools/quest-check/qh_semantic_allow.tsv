@@ -101,3 +101,5 @@ holygrail	TRACE-JOURNAL	9:Travel back to the Fisher Realm (via Bri	same step as 
 observatory	TRACE-JOURNAL	6:Head back into the goblin dungeon.	same step as QH 6 enterDungeonAgain ("Enter the dungeon east of the Professor"); a 6-word line scores low on overlap
 ragandboneman	TRACE-JOURNAL	1:Talk to Fortunato located in Draynor mar	Rag and Bone Man II's journal at 1 of its own varbit (Rb2VarBits.quest: collecting); QH's RagAndBoneManII keys the shared rag_quest var (0-3 finish part I, 4 collect), so its 1 is the part-I text
 throneofmiscellania	TRACE-JOURNAL	90:Buy Mixed flowers from Flower Girl. (Thi	Quick guide 36-40 are the ways to raise approval: QH 90 get75Support (a DetailedQuestStep with no text) before talking to King Vargas
+treegnomevillage	TRACE-JOURNAL	5:Walk north to the stronghold (building w	Quick guide 9-11 (over the crumbled wall, the ladder, the chest) are QH 5 climbTheLadder/getOrbFromChest; the wall is the walk there
+treegnomevillage	TRACE-JOURNAL	6:Exit the stronghold through the front do	Quick guide 12-14 (out of the stronghold, Elkoy, Bolren) are QH 6 elkoySkip/talkToKingBolrenFirstOrb; leaving is the walk there
