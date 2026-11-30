@@ -88,9 +88,10 @@ OVERRIDES = {
 # page's first pin only): title -> [(npc sym, coords)], members spawns.
 EXTRA_PINS = {
     "Captain Barnaby": [
-        # Wiki pin id=3650 (2680,3274; a fish barrel's tile): on myarm_barnaby's tile, its pair (the
-        # cache shows this form while myarm_barnabyswap is 0 and the quest form while it is 1).
-        ("captain_barnaby", "0_41_51_59_11"),
+        # Wiki pin id=3650 (2680,3274; a fish barrel's tile): beside myarm_barnaby (2683,3275), its
+        # pair (the cache shows this form while myarm_barnabyswap is 0, the quest form at 1); no
+        # stacking on the quest npc's tile (NpcSpawnStackSweepTest).
+        ("captain_barnaby", "0_41_51_58_11"),
         ("captain_barnaby_karamja", "0_43_50_16_27"),  # Wiki pin id=8764 x=2768 y=3227: Brimhaven dock.
         ("captain_barnaby_rimmington", "0_45_50_36_25"),  # Wiki pin id=8763 x=2916 y=3225: Rimmington dock.
     ],
