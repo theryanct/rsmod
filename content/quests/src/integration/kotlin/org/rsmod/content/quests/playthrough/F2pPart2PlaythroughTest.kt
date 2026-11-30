@@ -403,7 +403,7 @@ class F2pPart2PlaythroughTest {
                 )
                 expectVarbit("bim_burntof", 40)
                 expectNotCarrying("beer")
-                expectState(BelowIceMountain.STARTED)
+                expectState(20) // QH 20: all three recruited, Willow at the ruins
                 // Entering the dungeon: Willow at the ruins entrance; the break-in cutscene ends
                 // inside with the Ancient Guardian awake.
                 talk("bim_willow", options = listOf("Yes."))

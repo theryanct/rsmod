@@ -36,11 +36,11 @@ class PandemoniumPlaythroughTest {
                     resumeNpc = "steve_beanie" to STEVE,
                     resumeFromState = Pandemonium.WASHED_UP,
                 )
-                expectState(18)
+                expectState(20)
                 expectCarrying("sailing_intro_cup")
                 // Facilities: Ribs, then Steve about Will and Anne.
                 talk("sailing_intro_ribs", at = RIBS, options = listOf("No, tell me about him."))
-                expectState(20)
+                expectState(22)
                 talk(
                     "steve_beanie",
                     at = STEVE,
@@ -50,11 +50,11 @@ class PandemoniumPlaythroughTest {
                             "Do you have any idea where Will and Anne might have gone?",
                         ),
                 )
-                expectState(24)
+                expectState(26)
                 // Interruption: close Junior Jim's chat before the cup changes hands. The cup stays
                 // and the re-talk trades it.
                 talkAndClose("junior_jim", closeAfter = 3, at = JIM)
-                expectState(24)
+                expectState(26)
                 expectCarrying("sailing_intro_cup")
                 talk("junior_jim")
                 expectState(28)
@@ -91,7 +91,7 @@ class PandemoniumPlaythroughTest {
                     resumeNpc = "steve_beanie" to STEVE,
                     resumeFromState = Pandemonium.WASHED_UP,
                 )
-                expectState(18)
+                expectState(20)
                 expectCarrying("sailing_intro_cup")
             }
         )

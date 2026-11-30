@@ -55,28 +55,28 @@ class WaterfallQuestPlaythroughTest {
     private fun PlaythroughBuilder.toBookRead() {
         // Quick guide 1: Almera, by Baxtorian Falls.
         talk("almera_waterfall_quest", at = ALMERA, options = listOf("Yes."))
-        expectState(WaterfallQuest.STARTED)
+        expectState(WaterfallQuest.real(WaterfallQuest.STARTED))
         // Quick guide 2: the log raft down to Hudon's island.
         locOp("lograft_waterfall_quest", "Board", near = ALMERA, radius = 16)
-        expectState(WaterfallQuest.HUDON)
+        expectState(WaterfallQuest.real(WaterfallQuest.HUDON))
         talk("hudon_waterfall_quest", at = HUDON)
         // Quick guide 3: the barrel over the falls; Gerald finds you ashore.
         locOp("barrel_waterfall_quest", "Get in", near = BARREL, radius = 3)
-        expectState(WaterfallQuest.GERALD)
+        expectState(WaterfallQuest.real(WaterfallQuest.GERALD))
         // Quick guide 4: Hadley's house, the book on Baxtorian.
         talk("hadley_waterfall_quest", at = HADLEY, options = listOf("Thanks, goodbye."))
         // Hadley's bookcase is upstairs (real map 2520,3426 L1).
         locOp("bookcase_waterfall_quest", "Search", near = CoordGrid(2520, 3426, 1), radius = 3)
         expectCarrying("baxtorian_book_waterfall_quest")
         heldOp("baxtorian_book_waterfall_quest", "Read")
-        expectState(WaterfallQuest.BOOK_READ)
+        expectState(WaterfallQuest.real(WaterfallQuest.BOOK_READ))
     }
 
     /** Quick guide 7-12: the tomb, the dungeon, the pillars, the statue and the chalice. */
     private fun PlaythroughBuilder.tombAndDungeon() {
         // Quick guide 7: the pebble on Glarial's tombstone; her amulet and urn inside.
         useOnLoc("glarials_pebble_waterfall_quest", "glarials_tombstone_waterfall_quest", TOMBSTONE)
-        expectState(WaterfallQuest.TOMB)
+        expectState(WaterfallQuest.real(WaterfallQuest.TOMB))
         locOp("glarials_chest_closed_waterfall_quest", "Open", near = CHEST, radius = 3)
         locOp("glarials_chest_open_waterfall_quest", "Search", near = CHEST, radius = 3)
         expectCarrying("glarials_amulet_waterfall_quest")
@@ -91,7 +91,7 @@ class WaterfallQuestPlaythroughTest {
         // Quick guide 9: wearing Glarial's amulet, the ledge door opens.
         wear("glarials_amulet_waterfall_quest")
         locOp("waterfall_ledge_door", "Open", near = LEDGE)
-        expectState(WaterfallQuest.DUNGEON_IN)
+        expectState(WaterfallQuest.real(WaterfallQuest.DUNGEON_IN))
         // Quick guide 10: the key from the dungeon's crate opens Baxtorian's door.
         locOp("baxtorian_crate_waterfall_quest", "Search", near = CRATE, radius = 3)
         expectCarrying("baxtorian_key_waterfall_quest")

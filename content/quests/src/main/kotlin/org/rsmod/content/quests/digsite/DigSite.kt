@@ -18,6 +18,8 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.events.EventBus
@@ -796,6 +798,29 @@ constructor(
         const val PASSED_3 = 7
         const val BLOWN = 8
         const val COMPLETE = 9
+
+        /** Our stage -> the value stored, Quest Helper's (QH sync). */
+        fun real(stage: Int): Int =
+            when (stage) {
+                STARTED, STAMPED -> 1
+                LETTER_GIVEN -> 2
+                PASSED_1 -> 3
+                PASSED_2, READY_3 -> 4
+                PASSED_3 -> 5
+                else -> stage
+            }
+
+        /** The stored value + the sub-step varbits -> our stage. */
+        fun logical(stored: Int, stamped: Boolean, readyForThird: Boolean): Int =
+            when (stored) {
+                1 -> if (stamped) STAMPED else STARTED
+                2 -> LETTER_GIVEN
+                3 -> PASSED_1
+                4 -> if (readyForThird) READY_3 else PASSED_2
+                5, 6, 7 -> PASSED_3
+                else -> stored
+            }
+
 
         /* dig_progress bits. */
         const val B_GREEN_ASKED = 0

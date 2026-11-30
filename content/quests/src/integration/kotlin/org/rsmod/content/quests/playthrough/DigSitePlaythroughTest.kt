@@ -32,7 +32,8 @@ class DigSitePlaythroughTest {
                 expectCarrying("digplainletter")
                 // Curator Haig Halen stamps the letter.
                 talk("curator", at = CURATOR)
-                expectState(2)
+                expectState(1)
+                expectVarbit("itcuratorletter", 1)
                 expectNotCarrying("digplainletter")
                 expectCarrying("recommendedletter")
                 // Back to the examiner: the letter is taken and the first exam is failed.
@@ -46,7 +47,7 @@ class DigSitePlaythroughTest {
                             "Rubber chickens to be worn on the head at all times.",
                         ),
                 )
-                expectState(3)
+                expectState(2)
                 expectNotCarrying("recommendedletter")
                 expectNotCarrying("level1certificate")
                 // Lost and found: each student is asked, then handed their find.
@@ -73,7 +74,7 @@ class DigSitePlaythroughTest {
                             "Gloves and boots to be worn at all times; proper tools must be used.",
                         ),
                 )
-                expectState(4)
+                expectState(3)
                 expectCarrying("level1certificate")
                 expectCarrying("trowel")
                 // The second exam's answers from the three students.
@@ -87,7 +88,7 @@ class DigSitePlaythroughTest {
                     closeAfter = 5,
                     options = listOf("I am ready for the next exam."),
                 )
-                expectState(4)
+                expectState(3)
                 expectNotCarrying("level2certificate")
                 talk(
                     "examiner",
@@ -99,7 +100,7 @@ class DigSitePlaythroughTest {
                             "Always handle with care; strike cleanly on its cleaving point.",
                         ),
                 )
-                expectState(5)
+                expectState(4)
                 expectCarrying("level2certificate")
                 // The third exam's answers; the purple-skirt student wants an opal first.
                 talk("student1")
@@ -108,7 +109,7 @@ class DigSitePlaythroughTest {
                 give("opal")
                 talk("student2")
                 expectNotCarrying("opal")
-                expectState(6)
+                expectState(4)
                 talk(
                     "examiner",
                     options =
@@ -119,7 +120,7 @@ class DigSitePlaythroughTest {
                             "Handle bones very carefully and keep them away from other samples.",
                         ),
                 )
-                expectState(7)
+                expectState(5)
                 expectCarrying("level3certificate")
                 expectCarrying("level1certificate")
                 expectCarrying("level2certificate")

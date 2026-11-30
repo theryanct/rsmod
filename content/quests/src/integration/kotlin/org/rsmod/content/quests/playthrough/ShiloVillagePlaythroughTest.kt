@@ -67,7 +67,7 @@ class ShiloVillagePlaythroughTest {
                             "Yes.",
                         ),
                 )
-                expectState(1)
+                expectState(ShiloVillage.real(1))
                 expectNotCarrying("mosol_wampum_belt")
             }
         )
@@ -79,7 +79,8 @@ class ShiloVillagePlaythroughTest {
                 // Seed: the quest started (the end of "starting out").
                 setLevel("agility", 99) // 32 to climb down; 99 makes the loose rocks' slip rare.
                 setLevel("crafting", 20)
-                forceState(1)
+                forceState(ShiloVillage.real(1))
+                setVarp("shilo_step", 1)
                 give("spade")
                 give("lit_candle")
                 give("rope")
@@ -89,7 +90,7 @@ class ShiloVillagePlaythroughTest {
                     "ahzarhoon_entrance",
                     near = MOUND,
                 ) // Its lines are game messages.
-                expectState(1)
+                expectState(ShiloVillage.real(1))
                 // A lit candle into the fissure, then the rope (both are lost).
                 useOnLoc(
                     "lit_candle",
@@ -98,10 +99,10 @@ class ShiloVillagePlaythroughTest {
                     options = listOf("Yes"),
                     expectDialogue = true,
                 )
-                expectState(2)
+                expectState(ShiloVillage.real(2))
                 expectNotCarrying("lit_candle")
                 useOnLoc("rope", "ahzarhoon_entrance_fissure", near = MOUND, expectDialogue = true)
-                expectState(3)
+                expectState(ShiloVillage.real(3))
                 expectNotCarrying("rope")
                 // Climb down the fissure (32 Agility).
                 locOp(
@@ -111,7 +112,7 @@ class ShiloVillagePlaythroughTest {
                     options = listOf("Yes, I'll give it a go!"),
                     expectDialogue = true,
                 )
-                expectState(3)
+                expectState(ShiloVillage.real(3))
                 // The cave-in at 2 leads into the ruins.
                 locOp(
                     "secretrubble",
@@ -121,7 +122,7 @@ class ShiloVillagePlaythroughTest {
                     options = listOf("Yes, I'll wriggle through."),
                     expectDialogue = true,
                 )
-                expectState(3)
+                expectState(ShiloVillage.real(3))
                 // The loose rocks at 6: the tattered scroll; read it.
                 locOp(
                     "secretrubblebook",
@@ -164,7 +165,7 @@ class ShiloVillagePlaythroughTest {
                 // player to the statue, as the runner has no plain walk step; nothing handles it.)
                 useOnLoc("zqzadimusbones", "tbwt_tribal_statue", near = TRIBAL_STATUE, radius = 1)
                 heldOp("zqzadimusbones", "Bury", expectDialogue = true)
-                expectState(4)
+                expectState(ShiloVillage.real(4))
                 expectNotCarrying("zqzadimusbones")
                 expectCarrying("zqboneshard")
             }
@@ -177,7 +178,8 @@ class ShiloVillagePlaythroughTest {
                 // Seed: Zadimus buried (the end of "Ah Za Rhoon").
                 setLevel("agility", 32)
                 setLevel("crafting", 20)
-                forceState(4)
+                forceState(ShiloVillage.real(4))
+                setVarp("shilo_step", 4)
                 give("bronzecraftwire")
                 give("chisel")
                 // Cairn Isle's well stacked rocks: crawl in (32 Agility).
@@ -189,7 +191,7 @@ class ShiloVillagePlaythroughTest {
                     options = listOf("Yes please, I can think of nothing nicer!"),
                     expectDialogue = true,
                 )
-                expectState(4)
+                expectState(ShiloVillage.real(4))
                 // The dolmen: the sword pommel, the locating crystal and Bervirius' notes.
                 locOp(
                     "zqdolmen",
@@ -198,7 +200,7 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(6)
+                expectState(ShiloVillage.real(6))
                 expectCarrying("zqbevsword")
                 expectCarrying("zqcrystal")
                 expectCarrying("zqberviriusscroll2")
@@ -220,7 +222,8 @@ class ShiloVillagePlaythroughTest {
                 // Seed: Bervirius' tomb found and the Beads of the Dead made.
                 setLevel("agility", 32)
                 setLevel("crafting", 20)
-                forceState(6)
+                forceState(ShiloVillage.real(6))
+                setVarp("shilo_step", 6)
                 give("zqdeadbeads")
                 give("zqboneshard")
                 give("chisel")
@@ -245,10 +248,10 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(7)
+                expectState(ShiloVillage.real(7))
                 // The ancient gate (the beads keep Rashiliyia off; no undead rise).
                 locOp("zombiequeengateclosedl", "Open", near = TOMB_GATE, radius = 3)
-                expectState(7)
+                expectState(ShiloVillage.real(7))
                 // Three bones (used, not buried) in the tomb doors.
                 useOnLoc(
                     "bones",
@@ -257,7 +260,7 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(8)
+                expectState(ShiloVillage.real(8))
                 useOnLoc(
                     "bones",
                     "thzq_tombrooml1",
@@ -265,7 +268,7 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(9)
+                expectState(ShiloVillage.real(9))
                 useOnLoc(
                     "bones",
                     "thzq_tombrooml1",
@@ -273,7 +276,7 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(10)
+                expectState(ShiloVillage.real(10))
                 expectNotCarrying("bones")
                 // The dolmen raises Nazastarool; his three forms.
                 locOp(
@@ -283,13 +286,13 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(10)
+                expectState(ShiloVillage.real(10))
                 npcKilled("zq_mainzombie1", at = NAZ_SPAWN, scripted = true)
-                expectState(11)
+                expectState(ShiloVillage.real(11))
                 npcKilled("zq_mainzombie2", at = NAZ_SPAWN, scripted = true)
-                expectState(12)
+                expectState(ShiloVillage.real(12))
                 npcKilled("zq_mainzombie3", at = NAZ_SPAWN, scripted = true)
-                expectState(13)
+                expectState(ShiloVillage.real(13))
                 // Rashiliyia's corpse (straight to the inventory as the ghost falls).
                 expectCarrying("zqcorpse")
                 // Finishing up: the corpse on Bervirius' dolmen on Cairn Isle.

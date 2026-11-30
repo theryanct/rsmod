@@ -22,17 +22,19 @@ internal object SwanStage {
     /** Runes handed over: he waits outside the colony. */
     const val AT_COLONY = 30
     /** "I'm ready to fight.": the tunnel leads into the sea troll ambush. */
-    const val READY = 40
+    // Quest Helper's values (QH sync; unstarted for Ryan, no migration): 50 kill the trolls, 55-65
+    // Herman in the building, 70 the colony jobs, 90/95 Frumscone, 170 kill the queen.
+    const val READY = 50
     /** The eight sea trolls are dead: the colony gate opens. */
-    const val TROLLS_DEAD = 50
+    const val TROLLS_DEAD = 55
     /** Inside the colony: tell Herman the Wise Old Man is here. */
     const val INSIDE = 60
     /** Help Franklin (the wall) and Arnold (the food stores). */
-    const val JOBS = 65
+    const val JOBS = 70
     /** Ask Wizard Frumscone in Yanille for an army. */
-    const val ARMY = 80
+    const val ARMY = 90
     /** Walked away from Frumscone's necromancer idea. */
-    const val DECLINED = 90
+    const val DECLINED = 95
     /** Go and see Malignius Mortifer south of Falador. */
     const val NECROMANCER = 100
     /** Malignius wants 7 bones. */
@@ -44,7 +46,7 @@ internal object SwanStage {
     /** Bone seeds in hand: back to Herman for the final battle. */
     const val SEEDS = 140
     /** The final battle: the Sea Troll Queen. */
-    const val QUEEN = 160
+    const val QUEEN = 170
     /** The queen is dead: Herman's reward. */
     const val QUEEN_DEAD = 180
     const val COMPLETE = 200

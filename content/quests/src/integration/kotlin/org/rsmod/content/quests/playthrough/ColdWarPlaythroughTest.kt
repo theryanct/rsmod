@@ -37,14 +37,14 @@ class ColdWarPlaythroughTest {
                 // Requirements: 10 Hunter, 30 Agility, 30 Crafting, 34 Construction, 15 Thieving.
                 requirements()
                 talk("peng_larry_zoo", at = LARRY_ZOO, options = listOf("Okay, why not!"))
-                expectState(ColdWar.STARTED)
+                expectState(ColdWar.real(ColdWar.STARTED))
                 give("plank_oak", 10)
                 give("nails", 10)
                 give("hammer")
                 give("spade")
                 // Talk to Larry again with the materials: off to the iceberg.
                 talk("peng_larry_zoo", options = listOf("Yes, I have all the materials.", "Yes"))
-                expectState(ColdWar.ICEBERG)
+                expectState(ColdWar.real(ColdWar.ICEBERG))
                 // Use an oak plank on the firm snow patch.
                 useOnLoc("plank_oak", HIDE_LOC, near = HIDE)
                 expectVarbit("peng_multi_hide", 1)
@@ -53,7 +53,7 @@ class ColdWarPlaythroughTest {
                 // Use the spade on the hut to cover it in snow.
                 useOnLoc("spade", HIDE_LOC, near = HIDE)
                 expectVarbit("peng_multi_hide", 2)
-                expectState(ColdWar.ICEBERG)
+                expectState(ColdWar.real(ColdWar.ICEBERG))
             }
         )
 
@@ -63,10 +63,11 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.ICEBERG)
+                forceState(ColdWar.real(ColdWar.ICEBERG))
+                setVarp("cold_war_step", ColdWar.ICEBERG)
                 setVarbit("peng_multi_hide", 2)
                 talk("peng_larry_ice", at = LARRY_ICE)
-                expectState(ColdWar.OBSERVED)
+                expectState(ColdWar.real(ColdWar.OBSERVED))
             }
         )
 
@@ -76,20 +77,21 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.OBSERVED)
+                forceState(ColdWar.real(ColdWar.OBSERVED))
+                setVarp("cold_war_step", ColdWar.OBSERVED)
                 setVarbit("peng_multi_hide", 2)
                 talk("peng_larry_ice", at = LARRY_ICE, options = listOf("That's crazy!"))
-                expectState(ColdWar.LEAVE)
+                expectState(ColdWar.real(ColdWar.OBSERVED))
                 // Travel back to Rellekka on the nearby boat.
                 locOp("peng_boat_ice", "Travel", near = LARRY_ICE, radius = 16)
-                expectState(ColdWar.LEAVE)
+                expectState(ColdWar.real(ColdWar.OBSERVED))
                 // Talk to Larry on the dock: the clockwork book.
                 talk("peng_larry_rell", at = LARRY_RELL)
-                expectState(ColdWar.BOOK)
+                expectState(ColdWar.real(ColdWar.BOOK))
                 expectCarrying("peng_book")
                 // Read the clockwork book.
                 heldOp("peng_book", "Read")
-                expectState(ColdWar.BOOK)
+                expectState(ColdWar.real(ColdWar.BOOK))
             }
         )
 
@@ -99,19 +101,20 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.BOOK)
+                forceState(ColdWar.real(ColdWar.BOOK))
+                setVarp("cold_war_step", ColdWar.BOOK)
                 give("peng_book")
                 // The suit itself is made on a POH Crafting table 3 (construction, not this quest).
                 give("peng_suit_unwound")
                 talk("peng_larry_zoo", at = LARRY_ZOO, options = listOf("Yes, I have it.", "Yes"))
-                expectState(ColdWar.SUIT_TRIP)
+                expectState(ColdWar.real(ColdWar.SUIT_TRIP))
                 talk(
                     "peng_larry_ice",
                     at = LARRY_ICE,
                     options =
                         listOf("It looks like a warning message to keep us away.", "Yes."),
                 )
-                expectState(ColdWar.ZOO_TEST)
+                expectState(ColdWar.real(ColdWar.ZOO_TEST))
                 expectVarbit("peng_multi_hide", 3)
             }
         )
@@ -122,15 +125,17 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.ZOO_TEST)
+                forceState(ColdWar.real(ColdWar.ZOO_TEST))
+                setVarp("cold_war_step", ColdWar.ZOO_TEST)
                 setVarbit("peng_multi_hide", 3)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_zoo", "Tuxedo-time", at = LARRY_ZOO)
                 expectVarbit("peng_transmog", 1)
                 // Talk to the penguin in the pen: the greeting starts (its emotes: seeded).
                 talk("peng_zoo", at = ZOO_PENGUIN)
-                expectState(ColdWar.ZOO_TEST)
-                forceState(ColdWar.ARDY_REPORT)
+                expectState(ColdWar.real(ColdWar.ZOO_TEST))
+                forceState(ColdWar.real(ColdWar.ARDY_REPORT))
+                setVarp("cold_war_step", ColdWar.ARDY_REPORT)
                 give("peng_report_1")
                 // Read the mission report.
                 heldOp("peng_report_1", "Read", expectDialogue = true)
@@ -139,7 +144,7 @@ class ColdWarPlaythroughTest {
                 expectVarbit("peng_transmog", 0)
                 // Talk to Larry about the mission report.
                 talk("peng_larry_zoo")
-                expectState(ColdWar.LUMBRIDGE)
+                expectState(ColdWar.real(ColdWar.LUMBRIDGE))
                 expectVarbit("peng_multi_larry", 1)
             }
         )
@@ -150,7 +155,8 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.LUMBRIDGE)
+                forceState(ColdWar.real(ColdWar.LUMBRIDGE))
+                setVarp("cold_war_step", ColdWar.LUMBRIDGE)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_larry", 1)
                 give("peng_suit_unwound")
@@ -159,13 +165,14 @@ class ColdWarPlaythroughTest {
                 expectVarbit("peng_transmog", 1)
                 // Talk to the "sheep": the greeting starts (its emotes: seeded).
                 talk("sheep_shearer_the_thing", at = SHEEP)
-                expectState(ColdWar.LUMBRIDGE)
-                forceState(ColdWar.NEED_PHRASE)
+                expectState(ColdWar.real(ColdWar.LUMBRIDGE))
+                forceState(ColdWar.real(ColdWar.NEED_PHRASE))
+                setVarp("cold_war_step", ColdWar.NEED_PHRASE)
                 // Exit the suit, then Larry teleports you to the zoo.
                 talk("peng_multi_larry_lumb")
                 expectVarbit("peng_transmog", 0)
                 talk("peng_multi_larry_lumb", options = listOf("Yes"))
-                expectState(ColdWar.NEED_PHRASE)
+                expectState(ColdWar.real(ColdWar.NEED_PHRASE))
                 npcOp("peng_larry_zoo", "Tuxedo-time", at = LARRY_ZOO)
                 expectVarbit("peng_transmog", 1)
                 // The phrase for a raw cod.
@@ -180,12 +187,12 @@ class ColdWarPlaythroughTest {
                             "Sure!",
                         ),
                 )
-                expectState(ColdWar.PHRASE)
+                expectState(ColdWar.real(ColdWar.PHRASE))
                 expectNotCarrying("raw_cod")
                 talk("peng_larry_zoo")
                 expectVarbit("peng_transmog", 0)
                 talk("peng_larry_zoo")
-                expectState(ColdWar.PHRASE)
+                expectState(ColdWar.real(ColdWar.PHRASE))
             }
         )
 
@@ -195,14 +202,15 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.PHRASE)
+                forceState(ColdWar.real(ColdWar.PHRASE))
+                setVarp("cold_war_step", ColdWar.PHRASE)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_larry", 1)
                 give("peng_suit_unwound")
                 npcOp("peng_multi_larry_lumb", "Tuxedo-time", at = LARRY_LUMBRIDGE)
                 expectVarbit("peng_transmog", 1)
                 talk("sheep_shearer_the_thing", at = SHEEP)
-                expectState(ColdWar.INVESTIGATE)
+                expectState(ColdWar.real(ColdWar.INVESTIGATE))
                 talk("peng_multi_larry_lumb")
                 expectVarbit("peng_transmog", 0)
                 talk(
@@ -210,20 +218,20 @@ class ColdWarPlaythroughTest {
                     at = FRED,
                     options = listOf("I need to talk to you about penguins.", "Bully Fred"),
                 )
-                expectState(ColdWar.FRED_DONE)
+                expectState(ColdWar.real(ColdWar.FRED_DONE))
                 npcOp("peng_multi_larry_lumb", "Tuxedo-time")
                 expectVarbit("peng_transmog", 1)
                 talk("sheep_shearer_the_thing", options = listOf("The Farmer is harmless."))
-                expectState(ColdWar.OUTPOST)
+                expectState(ColdWar.real(ColdWar.OUTPOST))
                 expectCarrying("peng_report_2")
                 expectVarbit("peng_farmer", 0)
                 // Out of the suit, then Larry teleports you to the iceberg.
                 talk("peng_multi_larry_lumb")
                 expectVarbit("peng_transmog", 0)
                 talk("peng_multi_larry_lumb", options = listOf("Yes"))
-                expectState(ColdWar.AT_OUTPOST)
+                expectState(ColdWar.real(ColdWar.AT_OUTPOST))
                 talk("peng_larry_ice", at = LARRY_ICE)
-                expectState(ColdWar.AT_OUTPOST)
+                expectState(ColdWar.real(ColdWar.AT_OUTPOST))
             }
         )
 
@@ -233,7 +241,8 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.AT_OUTPOST)
+                forceState(ColdWar.real(ColdWar.AT_OUTPOST))
+                setVarp("cold_war_step", ColdWar.AT_OUTPOST)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
@@ -243,23 +252,24 @@ class ColdWarPlaythroughTest {
                 expectVarbit("peng_transmog", 1)
                 // The KGP agent: the greeting starts (its emotes: seeded).
                 talk("peng_multi_kgp", at = KGP)
-                expectState(ColdWar.AT_OUTPOST)
-                forceState(ColdWar.NEED_ID)
+                expectState(ColdWar.real(ColdWar.AT_OUTPOST))
+                forceState(ColdWar.real(ColdWar.NEED_ID))
+                setVarp("cold_war_step", ColdWar.NEED_ID)
                 talk("peng_noodle_multi", at = NOODLE)
-                expectState(ColdWar.NOODLE)
+                expectState(ColdWar.real(ColdWar.NOODLE))
                 give("swamp_tar")
                 give("feather", 5)
                 talk("peng_noodle_multi", options = listOf("Yeah, I got it."))
-                expectState(ColdWar.HAVE_ID)
+                expectState(ColdWar.real(ColdWar.HAVE_ID))
                 expectCarrying("peng_id")
                 expectCarrying("peng_report_3")
                 expectNotCarrying("swamp_tar")
                 talk("peng_multi_kgp")
-                expectState(ColdWar.ENTRY)
+                expectState(ColdWar.real(ColdWar.ENTRY))
                 locOp("peng_aval_l", "Use", near = AVALANCHE)
-                expectState(ColdWar.ENTRY)
+                expectState(ColdWar.real(ColdWar.ENTRY))
                 talk("peng_kgp_tie", at = DEBRIEF)
-                expectState(ColdWar.DEBRIEFED)
+                expectState(ColdWar.real(ColdWar.DEBRIEFED))
                 expectNotCarrying("peng_report_1")
                 expectNotCarrying("peng_report_2")
                 expectNotCarrying("peng_report_3")
@@ -272,7 +282,8 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.DEBRIEFED)
+                forceState(ColdWar.real(ColdWar.DEBRIEFED))
+                setVarp("cold_war_step", ColdWar.DEBRIEFED)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
@@ -281,11 +292,11 @@ class ColdWarPlaythroughTest {
                 // The course's obstacles fail at random: the first lap's flag is seeded.
                 setVarbit("peng_pong_chat", 1)
                 talk("peng_agility_instructor", at = INSTRUCTOR)
-                expectState(ColdWar.COURSE_DONE)
+                expectState(ColdWar.real(ColdWar.COURSE_DONE))
                 talk("peng_larry_ice")
                 expectVarbit("peng_transmog", 0)
                 talk("peng_larry_ice")
-                expectState(ColdWar.FIND_ROOM)
+                expectState(ColdWar.real(ColdWar.FIND_ROOM))
             }
         )
 
@@ -295,16 +306,17 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.FIND_ROOM)
+                forceState(ColdWar.real(ColdWar.FIND_ROOM))
+                setVarp("cold_war_step", ColdWar.FIND_ROOM)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
                 expectVarbit("peng_transmog", 1)
                 talk("peng_multi_kgp_booth", at = BOOTH_AGENT)
-                expectState(ColdWar.FIND_ROOM)
+                expectState(ColdWar.real(ColdWar.FIND_ROOM))
                 talk("peng_ping", at = PING)
-                expectState(ColdWar.INSTRUMENTS)
+                expectState(ColdWar.real(ColdWar.INSTRUMENTS))
                 // Back to Larry, out of the suit; the bongos from a mahogany plank and leather.
                 talk("peng_larry_ice")
                 expectVarbit("peng_transmog", 0)
@@ -318,7 +330,7 @@ class ColdWarPlaythroughTest {
                 npcOp("peng_larry_ice", "Tuxedo-time")
                 expectVarbit("peng_transmog", 1)
                 talk("peng_ping", options = listOf("Yes."))
-                expectState(ColdWar.DISTRACTED)
+                expectState(ColdWar.real(ColdWar.DISTRACTED))
                 expectNotCarrying("peng_bongos")
                 expectNotCarrying("peng_cowbell")
                 expectVarbit("peng_multi_kgp", 2)
@@ -331,14 +343,15 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.DISTRACTED)
+                forceState(ColdWar.real(ColdWar.DISTRACTED))
+                setVarp("cold_war_step", ColdWar.DISTRACTED)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 2)
                 give("peng_suit_unwound")
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
                 expectVarbit("peng_transmog", 1)
                 locOp("peng_base_booth_front", "Use", near = BOOTH_AGENT, radius = 12)
-                expectState(ColdWar.CAUGHT)
+                expectState(ColdWar.real(ColdWar.CAUGHT))
                 expectNotCarrying("peng_suit_unwound")
                 expectVarbit("peng_transmog", 0)
             }
@@ -350,7 +363,8 @@ class ColdWarPlaythroughTest {
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 requirements()
-                forceState(ColdWar.CAUGHT)
+                forceState(ColdWar.real(ColdWar.CAUGHT))
+                setVarp("cold_war_step", ColdWar.CAUGHT)
                 setVarbit("peng_multi_hide", 3)
                 setVarbit("peng_multi_kgp", 1)
                 // Kill an icicle-wielding Ice Lord (combat isn't under test: its kill event).
@@ -358,7 +372,7 @@ class ColdWarPlaythroughTest {
                 expectVarbit("peng_chat_check", 1)
                 // Exit the pen by the door to the west.
                 locOp("peng_icelord_pen_door", "Open", near = ICELORD, radius = 16)
-                expectState(ColdWar.CAUGHT)
+                expectState(ColdWar.real(ColdWar.CAUGHT))
                 // Use the chasm east of the room to return to the surface.
                 locOp("peng_base_chasm", "Use", near = ICELORD, radius = 30)
                 expectLevel(1)

@@ -711,10 +711,13 @@ constructor(
         const val PERMISSION = 40
         const val MET_NUFF = 45
         const val SECATEURS = 50
-        const val SECATEURS_GIVEN = 70
-        const val INGREDIENTS = 75
+        // Quest Helper's values (QH sync): 65 talk to Nuff after the secateurs, 70-73 the star flower,
+        // the gorak claw and the essence, 75-80 the Queen.
+        const val SECATEURS_GIVEN = 65
+        const val INGREDIENTS = 70
         const val LAMP_OWED = 90
         const val COMPLETE = 100
+
 
         /** ft2_flags bits. */
         private const val FLAG_REFUSED = 0

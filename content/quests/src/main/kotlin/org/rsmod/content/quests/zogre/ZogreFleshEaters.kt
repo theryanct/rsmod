@@ -287,6 +287,14 @@ constructor(
 
     private fun ProtectedAccess.bit(varbit: VarBitType): Int = player.vars[varbit]
 
+    /** Zavistic has the prism and page (QH: `thzfe_prismsearch` >= 4 while exploring, 3). */
+    private val ProtectedAccess.sent: Boolean
+        get() = state > INSIDE || (state == INSIDE && bit(ZfeVarBits.prismsearch) >= 4)
+
+    /** Sithik answered all three (QH 8 with `thzfe_sithik_transformed` 2). */
+    private val ProtectedAccess.answered: Boolean
+        get() = state > OGRE || (state == OGRE && bit(ZfeVarBits.transformed) == 2)
+
     private fun ProtectedAccess.setBit(varbit: VarBitType, value: Int) {
         VarPlayerIntMapSetter.set(player, varbit, value)
     }
@@ -331,8 +339,8 @@ constructor(
                     setState(STARTED)
                 }
             }
-            state < ANSWERED -> runQuestSection(npc, dialogue, "Talking to Grish after starting the quest", speakers = grishSpeakers)
-            state == ANSWERED -> {
+            !answered -> runQuestSection(npc, dialogue, "Talking to Grish after starting the quest", speakers = grishSpeakers)
+            state == OGRE -> {
                 var key = false
                 val hooks =
                     SimpleQuestHooks(
@@ -434,7 +442,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchLectern() {
-        if (state < INSIDE || state >= ANSWERED || carries(ZfeObjs.page)) {
+        if (state < INSIDE || answered || carries(ZfeObjs.page)) {
             mes("You search the broken down lectern.")
             mes("You find nothing of interest.") // Authored (not Wiki).
             return
@@ -498,9 +506,13 @@ constructor(
                     mes("You don't have enough inventory space.") // Authored (not Wiki).
                     return
                 }
+                if (carries(ZfeObjs.prism) || bit(ZfeVarBits.prismsold) != 0) {
+                    mes("You search the coffin but find nothing.") // Authored (not Wiki).
+                    return
+                }
+                // QH sync: the prism leaves `thzfe_prismsearch` on 3 (4 = talked to Zavistic).
                 runQuestSection(null, dialogue, "Search the Ogre Coffin after it is opened")
                 invAdd(inv, ZfeObjs.prism)
-                setBit(ZfeVarBits.prismsearch, 4)
             }
             else ->
                 if (!carries(ZfeObjs.prism) && bit(ZfeVarBits.prismsold) == 0 && !inv.isFull()) {
@@ -820,7 +832,7 @@ constructor(
 
     private suspend fun ProtectedAccess.prismOnZavistic(npc: Npc) {
         when {
-            state >= ANSWERED && bit(ZfeVarBits.prismsold) == 0 -> {
+            answered && bit(ZfeVarBits.prismsold) == 0 -> {
                 startDialogue(npc) {
                     // Authored lines (not Wiki): the reward he promised for the prism.
                     chatPlayer(neutral, "You asked me to bring you this black prism once the problems at Jiggig were resolved.")
@@ -838,7 +850,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkZavistic(npc: Npc?) {
         when {
-            state < SENT -> firstClues(npc)
+            !sent -> firstClues(npc)
             state < CONVINCED -> evidence(npc)
             state < OGRE -> {
                 val lost = !carries(ZfeObjs.potion) && state == CONVINCED
@@ -885,7 +897,7 @@ constructor(
             }
         runNodes(npc, nodes, hooks, zavisticSpeakers)
         if (prism) setFlag(PRISM_SHOWN)
-        if (prism && page) setState(SENT)
+        if (prism && page && !sent) setBit(ZfeVarBits.prismsearch, 4)
     }
 
     private suspend fun ProtectedAccess.evidence(npc: Npc?) {
@@ -963,13 +975,13 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSithik() {
         when {
-            state < SENT -> runQuestSection(null, dialogue, "Talking to Sithik Ints before talking to Zavistic Rarve", speakers = sithikSpeakers())
+            !sent -> runQuestSection(null, dialogue, "Talking to Sithik Ints before talking to Zavistic Rarve", speakers = sithikSpeakers())
             state < CONVINCED -> {
-                val asked = hasFlag(LOOK_ASKED)
+                val asked = bit(ZfeVarBits.prismsearch) >= 5
                 val hooks =
                     SimpleQuestHooks(
                         conditions = mapOf("If asking for the first time:" to { !asked }, "If asking him again:" to { asked }),
-                        options = mapOf("Do you mind if I look around?" to { setFlag(LOOK_ASKED) }),
+                        options = mapOf("Do you mind if I look around?" to { setBit(ZfeVarBits.prismsearch, 5) }),
                     )
                 runQuestSection(null, dialogue, "Talking to Sithik Ints", hooks, sithikSpeakers())
             }
@@ -1024,7 +1036,6 @@ constructor(
         commitOnClose({
             if (state == OGRE && hasFlag(Q_SPELL) && hasFlag(Q_ARROWS) && hasFlag(Q_DISEASE)) {
                 setBit(ZfeVarBits.transformed, 2)
-                setState(ANSWERED)
                 mes("Sithik slowly turns back into his human form.") // Authored (not Wiki).
             }
         }) {
@@ -1033,7 +1044,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.drawPortrait() {
-        if (bit(ZfeVarBits.transformed) == 1 || state < SENT) {
+        if (bit(ZfeVarBits.transformed) == 1 || !sent) {
             sithikUse("Talking to Sithik Ints before talking to Zavistic Rarve")
             return
         }
@@ -1057,7 +1068,7 @@ constructor(
     private suspend fun ProtectedAccess.searchFurniture(loc: LocType) {
         when {
             state >= CONVINCED -> runQuestSection(null, dialogue, "Searching the Drawers, wardrobe, or cupboard after convincing Zavistic Rarve")
-            state < SENT || !hasFlag(LOOK_ASKED) ->
+            !sent || bit(ZfeVarBits.prismsearch) < 5 ->
                 runQuestSection(null, dialogue, "Search Drawers, Cupboard, or Wardrobe", speakers = sithikSpeakers())
             loc == ZfeLocs.drawers -> searchDrawers()
             else -> {
@@ -1112,19 +1123,23 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val INSIDE = 2
-        const val SENT = 4
-        const val CONVINCED = 6
-        const val POURED = 7
+        // Quest Helper's values (QH sync): 2 told to see the guard, 3 exploring (tomb, Zavistic,
+        // Sithik's house: `thzfe_prismsearch` 4 = talked to Zavistic, 5 = asked Sithik to look
+        // around), 4 the potion, 6 poured (Sithik transforms), 8 questioning the ogre
+        // (`thzfe_sithik_transformed` 2 = all answered), 10 Grish's key, 12 Slash Bash dead.
+        const val STARTED = 2
+        const val INSIDE = 3
+        const val CONVINCED = 4
+        const val POURED = 6
         const val OGRE = 8
-        const val ANSWERED = 9
         const val KEY = 10
-        const val KILLED = 11
+        const val KILLED = 12
+
         const val COMPLETE = 14
 
         /* zogre_progress bits. */
-        private const val LOOK_ASKED = 1
+        /** Pre-sync only: now `thzfe_prismsearch` 5 (read by the migration). */
+        internal const val LOOK_ASKED = 1
         private const val Q_SPELL = 2
         private const val Q_ARROWS = 4
         private const val Q_DISEASE = 8

@@ -171,7 +171,7 @@ constructor(
         val has = { obj: ObjType -> obj in player.inv }
         val amulet = has(WfObjs.amulet) || WfObjs.amulet in player.worn
         val pillars = player.vars[WfVarps.pillars]
-        return when (player.questState(WATERFALL_QUEST)) {
+        return when (logical(player.questState(WATERFALL_QUEST), player.vars[WfVarBits.gerald_chat])) {
             STARTED -> 2
             HUDON -> 4
             GERALD ->
@@ -204,10 +204,10 @@ constructor(
     }
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(WATERFALL_QUEST)
+        get() = logical(player.questState(WATERFALL_QUEST), player.vars[WfVarBits.gerald_chat])
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(WATERFALL_QUEST, value)
+        player.setQuestState(WATERFALL_QUEST, real(value))
     }
 
     private fun ProtectedAccess.setVar(varbit: VarBitType, value: Int) {
@@ -603,6 +603,30 @@ constructor(
         const val TOMB = 5
         const val DUNGEON_IN = 6
         const val COMPLETE = 10
+
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync; Ryan completed it, 10 unchanged: no
+         * migration). QH 2 is 'read the book' from Hudon on (Gerald met = `gerald_chat` 1, our
+         * GERALD), 3-4 Golrie, the pebble and the tomb (our book read / tomb), 5-8 the falls.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                GERALD -> HUDON
+                BOOK_READ -> 3
+                TOMB -> 4
+                DUNGEON_IN -> 5
+                else -> stage
+            }
+
+        /** The stored value (+ `gerald_chat`) -> our stage. */
+        fun logical(stored: Int, geraldChat: Int): Int =
+            when (stored) {
+                HUDON -> if (geraldChat != 0) GERALD else HUDON
+                3 -> BOOK_READ
+                4 -> TOMB
+                5, 6, 7, 8 -> DUNGEON_IN
+                else -> stored
+            }
 
         private const val AIR = 0
         private const val WATER = 1

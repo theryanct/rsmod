@@ -171,10 +171,14 @@ internal object FtComponents : ComponentReferences() {
 /** Server varp (skilling id 65998, saved): the rowdy dwarf's request (index + 1, 0 = none yet). */
 internal object FtVarps : VarpReferences() {
     val rowdy_item = find("forget_rowdy_item")
+
+    /** Server varp (65683): our exact stage while the quest varbit holds Quest Helper's (QH sync). */
+    val step = find("forget_step")
 }
 
 internal object FtVarpBuilds : VarpBuilder() {
     init {
         build("forget_rowdy_item")
+        build("forget_step")
     }
 }

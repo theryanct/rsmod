@@ -92,6 +92,10 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val events: EventBus,
 ) : PluginScript() {
+    // transient: Larry already said 'go back to Rellekka' on the iceberg (which line he says next);
+    // lost on a relog, he says the first one again.
+    private val toldToLeave = HashSet<Int>()
+
     private val dialogue by lazy { QuestDialogue.load(ColdWar::class.java, "cold_war") }
 
     /** A greeting in progress: who is watching, the section's branches, what success does. */
@@ -183,10 +187,10 @@ constructor(
     /* State */
 
     private val ProtectedAccess.state: Int
-        get() = player.questState(COLD_WAR)
+        get() = player.cwState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.setQuestState(COLD_WAR, value)
+        player.setCwState(value)
         syncVars(player)
     }
 
@@ -198,7 +202,7 @@ constructor(
 
     /** The client-side visibility varbits follow the quest stage. */
     private fun syncVars(player: Player) {
-        val state = player.questState(COLD_WAR)
+        val state = player.cwState
         val larry = if (state in LUMBRIDGE until AT_OUTPOST) 1 else 0
         val kgp =
             when {
@@ -251,15 +255,16 @@ constructor(
                         else -> observe(first = true)
                     }
                 }
+            // QH sync: Quest Helper stays on 15 until the book; 'told to leave' only picks the line.
             OBSERVED ->
-                if (ice) {
-                    runQuestSection(npc, dialogue, "After observing the penguins")
-                    setState(LEAVE)
-                } else {
+                if (!ice) {
                     giveBook(npc)
+                } else if (player.uid.packed in toldToLeave) {
+                    runQuestSection(npc, dialogue, "Speaking to Larry again without leaving")
+                } else {
+                    runQuestSection(npc, dialogue, "After observing the penguins")
+                    toldToLeave += player.uid.packed
                 }
-            LEAVE ->
-                if (ice) runQuestSection(npc, dialogue, "Speaking to Larry again without leaving") else giveBook(npc)
             BOOK -> suitCheck(npc)
             SUIT_TRIP ->
                 if (ice) {
@@ -1119,7 +1124,7 @@ constructor(
     private fun icelordKilled(event: NpcKilledEvent) {
         if (event.npc.type.id !in CwNpcs.icelord_ids) return
         val player = event.hero
-        if (player.questState(COLD_WAR) != CAUGHT) return
+        if (player.cwState != CAUGHT) return
         VarPlayerIntMapSetter.set(player, CwVarBits.icelord_killed, 1)
     }
 
@@ -1161,7 +1166,6 @@ constructor(
         const val STARTED = 5
         const val ICEBERG = 10
         const val OBSERVED = 15
-        const val LEAVE = 18
         /** Larry gave the clockwork book (ClockmakersBench gates the suit on this value). */
         const val BOOK = 20
         const val SUIT_TRIP = 25
@@ -1175,18 +1179,50 @@ constructor(
         const val OUTPOST = 65
         const val AT_OUTPOST = 70
         const val NEED_ID = 75
-        const val NOODLE = 78
-        const val HAVE_ID = 80
-        const val ENTRY = 85
+        const val NOODLE = 80
+        const val HAVE_ID = 85
+        const val ENTRY = 90
         /** Debriefed: the agility course is open (PenguinAgility). */
-        const val DEBRIEFED = 90
-        const val COURSE_DONE = 95
-        const val FIND_ROOM = 100
-        const val INSTRUMENTS = 105
-        const val DISTRACTED = 110
+        const val DEBRIEFED = 100
+        const val COURSE_DONE = 105
+        const val FIND_ROOM = 110
+        const val INSTRUMENTS = 115
+        const val DISTRACTED = 120
         /** Caught in the war room; the client shows the crack from here (`peng_multi_crack`). */
         const val CAUGHT = 130
         const val COMPLETE = 135
+
+        /**
+         * Our stage -> the value stored, Quest Helper's (QH sync). From the book to Fred ours named
+         * the step done, QH's value the step to do next (book given = 25 'make the suit' ... Fred
+         * done = 65 'cowbell, ask the Thing'); learning the outpost and telling Larry are both QH's
+         * 70. The exact stage is kept in the server varp `cold_war_step`. QH 95 (mid-debrief) and
+         * 125 (the icelords) aren't tracked.
+         */
+        fun real(stage: Int): Int =
+            when (stage) {
+                BOOK -> 25
+                SUIT_TRIP -> 30
+                ZOO_TEST -> 35
+                ARDY_REPORT -> 40
+                LUMBRIDGE -> 45
+                NEED_PHRASE -> 50
+                PHRASE -> 55
+                INVESTIGATE -> 60
+                FRED_DONE -> 65
+                OUTPOST, AT_OUTPOST -> 70
+                else -> stage
+            }
+
+        private val STAGES =
+            listOf(STARTED, ICEBERG, OBSERVED, BOOK, SUIT_TRIP, ZOO_TEST, ARDY_REPORT, LUMBRIDGE, NEED_PHRASE, PHRASE,
+                INVESTIGATE, FRED_DONE, OUTPOST, AT_OUTPOST, NEED_ID, NOODLE, HAVE_ID, ENTRY, DEBRIEFED, COURSE_DONE,
+                FIND_ROOM, INSTRUMENTS, DISTRACTED, CAUGHT)
+
+        /** Stored value + `cold_war_step` -> our stage (the last of ours for that value if they disagree). */
+        fun logical(stored: Int, step: Int): Int =
+            if (step in STAGES && real(step) == stored) step else STAGES.lastOrNull { real(it) == stored } ?: stored
+
 
         private const val HIDE_DESTROYED = 3
         private const val PLANKS = 10
@@ -1279,4 +1315,13 @@ constructor(
                 scrollObj = { CwObjs.suit },
             )
     }
+}
+
+/** Our stage (ColdWar's consts) from Quest Helper's stored value and `cold_war_step` (QH sync). */
+internal val Player.cwState: Int
+    get() = ColdWar.logical(questState(ColdWar.COLD_WAR), vars[CwVarps.step])
+
+internal fun Player.setCwState(value: Int) {
+    VarPlayerIntMapSetter.set(this, CwVarps.step, value)
+    setQuestState(ColdWar.COLD_WAR, ColdWar.real(value))
 }

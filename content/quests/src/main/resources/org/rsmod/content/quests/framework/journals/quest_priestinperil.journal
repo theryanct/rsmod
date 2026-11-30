@@ -64,7 +64,7 @@ line
 line	<str>Kill the Temple Guardian. Players may safespot it by getting it stuck in the middle section of the room against the east wall and standing on the east wall one section north.</str>
 line	
 line	<col=000080>Go back and speak to <col=800000>King Roald</col>.</col>
-step	8	5	Quick guide step 8
+step	8	4	Quick guide step 8
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Go back and speak to King Roald.</str>
 line	
 line	<col=000080>Take 25 unnoted <col=800000>pure</col> or <col=800000>rune essence</col>, a <col=800000>bucket</col>, a weapon and 1 free inventory slot.</col>
-step	9	5	Quick guide step 9
+step	9	4	Quick guide step 9
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
 line	<col=000080>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to <col=800000>Drezel</col>.</col>
-step	10	6	Quick guide step 10
+step	10	5	Quick guide step 10
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
 line	
 line	<col=000080>Kill the hooded level 30 <col=800000>Monk of Zamorak</col> to obtain a <col=800000>golden key</col>.</col>
-step	11	6	Quick guide step 11
+step	11	5	Quick guide step 11
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
 line	<col=000080>Go back to the trapdoor where you killed the <col=800000>Temple Guardian</col>, climb down, and go through the first door.</col>
-step	12	6	Quick guide step 12
+step	12	5	Quick guide step 12
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Go back to the trapdoor where you killed the Temple Guardian, climb down, and go through the first door.</str>
 line	
 line	<col=000080>Study the monuments until you find one with a key.</col>
-step	13	6	Quick guide step 13
+step	13	5	Quick guide step 13
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Study the monuments until you find one with a key.</str>
 line	
 line	<col=000080>Use the golden key on the monument.</col>
-step	14	6	Quick guide step 14
+step	14	5	Quick guide step 14
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Use the golden key on the monument.</str>
 line	
 line	<col=000080>Use the bucket on the well in the middle of the monuments.</col>
-step	15	6	Quick guide step 15
+step	15	5	Quick guide step 15
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Use the bucket on the well in the middle of the monuments.</str>
 line	
 line	<col=000080>Go back to the top floor of the temple where <col=800000>Drezel</col> is located.</col>
-step	16	6	Quick guide step 16
+step	16	5	Quick guide step 16
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Go back to the top floor of the temple where Drezel is located.</str>
 line	
 line	<col=000080>Use the <col=800000>Iron key</col> on the cell door and open it.</col>
-step	17	7	Quick guide step 17
+step	17	6	Quick guide step 17
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Use the Iron key on the cell door and open it.</str>
 line	
 line	<col=000080>Talk to <col=800000>Drezel</col>.</col>
-step	18	7	Quick guide step 18
+step	18	6	Quick guide step 18
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Talk to Drezel.</str>
 line	
 line	<col=000080>Use the <col=800000>blessed bucket of water</col> on the <col=800000>coffin</col>.</col>
-step	19	8	Quick guide step 19
+step	19	7	Quick guide step 19
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Use the blessed bucket of water on the coffin.</str>
 line	
 line	<col=000080>Talk to <col=800000>Drezel</col> again.</col>
-step	20	8	Quick guide step 20
+step	20	7	Quick guide step 20
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Talk to Drezel again.</str>
 line	
 line	<col=000080>Go back down the trapdoor, through the monument room, and proceed through the eastern door. Talk to <col=800000>Drezel</col>.</col>
-step	21	9	Quick guide step 21
+step	21	8	Quick guide step 21
 line	<str>Speak to King Roald.</str>
 line	
 line	<str>Bring a ranged or melee weapon for the next part, to kill the Temple Guardian.</str>

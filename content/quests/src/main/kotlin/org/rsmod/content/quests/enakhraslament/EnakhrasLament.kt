@@ -6,6 +6,7 @@ import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -179,6 +180,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.afterBase(npc: Npc) {
+        // Quest Helper's 'talked to Lazim after the base' (then: bring 20kg).
+        setElVar(ElVarBits.body_blurb, 1)
         elNodes(npc, quest.section("Talking to Lazim after placing the Sandstone base").replaceOption(WEIGHTS, weights))
     }
 
@@ -458,6 +461,26 @@ constructor(
         const val HELPING = 60
         const val WALL_BUILT = 65
         const val COMPLETE = 70
+
+        /** Our stage -> the value stored (Quest Helper's, QH sync). */
+        fun real(stage: Int): Int =
+            when (stage) {
+                in STARTED..HEAD_CONFIRMED -> 10
+                FALLEN, IN_TEMPLE -> 20
+                HEAD_PLACED -> 30
+                WALL_BUILT -> HELPING
+                else -> stage
+            }
+
+        /** The stored (Quest Helper) value and its sub-step vars -> our stage. */
+        fun logical(real: Int, step: Int, reallyAMage: Int, largewall: Int): Int =
+            when (real) {
+                10 -> if (step in STARTED..HEAD_CONFIRMED) step else STARTED
+                20 -> if (reallyAMage == 1) IN_TEMPLE else FALLEN
+                30, 40 -> HEAD_PLACED
+                HELPING -> if (largewall >= ElTemple.WALL_LOADS) WALL_BUILT else HELPING
+                else -> real
+            }
 
         const val BASE_KG = 32
         const val BODY_KG = 20

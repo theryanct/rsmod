@@ -86,14 +86,14 @@ class PlagueCityPlaythroughTest {
                 expectVarbit("plaguecity_picture_asked", 1)
                 give("elena_picture")
                 talk("jethick", at = jethick, options = listOf("Yes, I'll return it for you."))
-                expectState(11)
+                expectState(20)
                 expectCarrying("turnip_book")
                 // 9: the book back to Ted Rehnison; Milli, upstairs, saw where Elena was taken.
                 talk("ted_rehnison", at = coords("0_39_52_35_0")) // 2531,3328
-                expectState(12)
+                expectState(21)
                 expectNotCarrying("turnip_book")
                 talk("milli", at = coords("1_39_52_35_3")) // 2531,3331,1
-                expectState(13)
+                expectState(23)
                 // 10: the plague house door; the mourner turns you away.
                 locOp(
                     "plagueelenadoorshut_vis",
@@ -101,7 +101,7 @@ class PlagueCityPlaythroughTest {
                     near = plagueHouse,
                     options = listOf("Thanks for the warning."),
                 )
-                expectState(14)
+                expectState(24)
                 // 11: the Clerk lets you see Bravek.
                 talk(
                     "clerk",
@@ -112,7 +112,7 @@ class PlagueCityPlaythroughTest {
                             "This is urgent though! Someone's been kidnapped!",
                         ),
                 )
-                expectState(15)
+                expectState(25)
                 // 12: Bravek's hangover-cure recipe.
                 val bravek = coords("0_39_51_38_51") // 2534,3315
                 talk(
@@ -124,7 +124,7 @@ class PlagueCityPlaythroughTest {
                             "Do you know what's in the cure?",
                         ),
                 )
-                expectState(16)
+                expectState(26)
                 expectCarrying("scruffy_note")
                 // 13: the cure: chocolate dust and snape grass into a bucket of milk.
                 give("chocolate_dust")
@@ -136,7 +136,7 @@ class PlagueCityPlaythroughTest {
                 expectCarrying("hangover_cure")
                 // 14: the cure to Bravek, then his warrant.
                 talk("bravek", at = bravek, options = listOf("They won't listen to me!"))
-                expectState(18)
+                expectState(28)
                 expectNotCarrying("hangover_cure")
                 expectCarrying("warrant")
                 // 15: past the mourner with the warrant; the key in the barrel west of the stairs
@@ -148,7 +148,7 @@ class PlagueCityPlaythroughTest {
                 expectNear(basement, radius = 4)
                 locOp("elenagateshut", "Open", near = basement)
                 talk("elenap", at = coords("0_39_151_45_7")) // 2541,9671
-                expectState(19)
+                expectState(28)
                 expectNotCarrying("elenakey")
                 expectVarbit("plaguecity_elena_at_home", 1)
                 // 16: back to Edmond.

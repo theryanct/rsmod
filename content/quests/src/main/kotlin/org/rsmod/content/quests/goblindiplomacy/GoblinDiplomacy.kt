@@ -184,9 +184,11 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val ORANGE = 3
-        const val BLUE = 4
+        // Quest Helper's values (QH sync; Ryan completed it, 6 unchanged: no migration): 3 the orange
+        // armour, 4 the blue, 5 the brown.
+        const val STARTED = 3
+        const val ORANGE = 4
+        const val BLUE = 5
         const val COMPLETE = 6
         private const val FIRST_TALK = "Talking to General Wartface or General Bentnoze"
         private const val BROWN_SECTION = "\"Brown\"-painted Goblin Armour"

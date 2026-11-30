@@ -36,7 +36,7 @@ class HazeelCultPlaythroughTest {
                     at = CLIVET,
                     options = listOf("Alright, I've made my decision.", "I won't help you."),
                 )
-                expectState(2)
+                expectState(3)
                 expectVarbit("hazeelcult_given_poison", 0)
                 expectVarbit("hazeelcult_clivet_location", 1)
                 // 4: set the valves (only the first turns left) and ride the raft to the hideout.
@@ -47,11 +47,11 @@ class HazeelCultPlaythroughTest {
                 kill("alomone_hazeel_cultist", at = ALOMONE)
                 expectVarbit("hazeelcult_alomone_met", 1)
                 locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
-                expectState(3)
+                expectState(4)
                 expectCarrying("carnillean_armour")
                 // 6: the armour back to Ceril (5 coins; nobody believes Jones is a cultist).
                 talk("sir_ceril_carnillean", at = CERIL)
-                expectState(4)
+                expectState(5)
                 expectNotCarrying("carnillean_armour")
                 expectCarrying("coins", 5)
                 // 7: the poison and amulet in the cupboard upstairs unmask Jones.
@@ -80,21 +80,21 @@ class HazeelCultPlaythroughTest {
                             "Alright, how do I do it?",
                         ),
                 )
-                expectState(2)
+                expectState(3)
                 expectVarbit("hazeelcult_given_poison", 1)
                 expectCarrying("poison")
                 // 4: the poison into the soup on the Carnilleans' kitchen range.
                 useOnLoc("poison", "carnilleanrange", near = KITCHEN, options = listOf("Yes."))
-                expectState(3)
+                expectState(4)
                 expectNotCarrying("poison")
                 // 5: back to Clivet for his amulet (the valve pattern).
                 talk("clivet_hazeel_cultist", at = CLIVET)
-                expectState(4)
+                expectState(5)
                 expectCarrying("mark_of_hazeel")
                 // 6: set the valves and ride the raft to the hideout; Alomone wants the scroll.
                 valvesAndRaft()
                 talk("alomone_hazeel_cultist", at = ALOMONE)
-                expectState(5)
+                expectState(6)
                 // 7: the chest key at the bottom of the kitchen crate.
                 locOp("carnilleancrate", "Search", near = KITCHEN)
                 expectCarrying("carnilleanchestkey")
@@ -109,7 +109,7 @@ class HazeelCultPlaythroughTest {
                 )
                 // The chest is on the top floor (real map 2571,3269 L2).
                 locOp("carnilleanshutchest_normal", "Search", near = CoordGrid(2571, 3269, 2), radius = 3)
-                expectState(6)
+                expectState(7)
                 expectCarrying("hazeel_scroll")
                 expectNotCarrying("carnilleanchestkey")
                 // 9: the scroll to Alomone: Hazeel rises.
@@ -123,7 +123,7 @@ class HazeelCultPlaythroughTest {
     /** Quick guide 1-2: Ceril's plea, then the cave down to the sewer. */
     private fun PlaythroughBuilder.hazeelStart() {
         talk("sir_ceril_carnillean", at = CERIL, options = listOf("What's wrong?", "Yes."))
-        expectState(1)
+        expectState(2)
         locOp("hazeelcultcave", "Enter", near = CAVE_OUTSIDE)
     }
 

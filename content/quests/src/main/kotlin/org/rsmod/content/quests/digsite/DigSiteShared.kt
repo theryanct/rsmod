@@ -101,11 +101,27 @@ internal val digSpeakers: Map<String, NpcType> by lazy {
     )
 }
 
+/**
+ * Our stage (DigSite's consts) from Quest Helper's stored value (QH sync): QH 1 is the curator's
+ * errand (stamped: `itcuratorletter` 1), 2-4 the three exams (ready for the third: its answer bits),
+ * 5-7 the talisman, the winches (a workman has the invitation) and the explosives (poured), 8 the
+ * wall blown.
+ */
 internal val ProtectedAccess.digStage: Int
-    get() = player.questState(DIG_SITE)
+    get() =
+        DigSite.logical(
+            player.questState(DIG_SITE),
+            vars[DigVarBits.curator_letter] == 1,
+            digBit(DigSite.B_L3_GREEN) && digBit(DigSite.B_L3_ORANGE) && digBit(DigSite.B_OPAL_GIVEN),
+        )
 
 internal fun ProtectedAccess.setDigStage(value: Int) {
-    player.setQuestState(DIG_SITE, value)
+    if (value == DigSite.STAMPED) VarPlayerIntMapSetter.set(player, DigVarBits.curator_letter, 1)
+    val real = DigSite.real(value)
+    // QH's 6 and 7 come from bits (the invitation, the compound): never step back below them.
+    val now = player.questState(DIG_SITE)
+    if (value == DigSite.PASSED_3 && now in 5..7) return
+    player.setQuestState(DIG_SITE, real)
 }
 
 /** Bit [bit] of the server varp `dig_progress` (see the [DigSite] companion). */
@@ -115,6 +131,11 @@ internal fun ProtectedAccess.setDigBit(bit: Int, on: Boolean = true) {
     val value = vars[DigVarps.progress]
     val next = if (on) value or (1 shl bit) else value and (1 shl bit).inv()
     VarPlayerIntMapSetter.set(player, DigVarps.progress, next)
+    // Quest Helper: 6 once a workman has the invitation (the winches), 7 once the compound is poured.
+    if (!on) return
+    val now = player.questState(DIG_SITE)
+    if (bit == DigSite.B_SHAFTS && now == 5) player.setQuestState(DIG_SITE, 6)
+    if (bit == DigSite.B_POURED && now in 5..6) player.setQuestState(DIG_SITE, 7)
 }
 
 internal fun ProtectedAccess.setDigVar(varbit: VarBitType, value: Int) {

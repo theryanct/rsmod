@@ -49,7 +49,7 @@ class TribalTotemPlaythroughTest {
                             "Yes, that sounds good. Teleport me!",
                         ),
                 )
-                expectState(3)
+                expectState(4) // QH 4: the mansion
                 // 5: the combination door: K U R T.
                 locOp(
                     "combodoor",

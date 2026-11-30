@@ -724,19 +724,22 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val MET = 2
-        const val WEED_IN = 3
-        const val WATER = 4
-        const val WATER_IN = 5
-        const val SLUGS = 6
-        const val LEVER = 7
-        const val WRENCH = 8
-        const val BANISHED = 9
-        const val SPIDER = 10
-        const val SPIDER_IN = 11
-        const val DONNIE = 12
-        const val DRUNK = 13
+        // Quest Helper's values (QH sync; Ryan hadn't started it, so no migration). Ours name the
+        // step done, QH's the step to do next: 2 Braindeath, 3 the blindweed, 7 after the plant, 8-9
+        // the water, 10-11 the slugs, 12-13 the spirit, 14-15 the spider, 16-17 Donnie's brew, 18 done.
+        const val STARTED = 2
+        const val MET = 3
+        const val WEED_IN = 7
+        const val WATER = 8
+        const val WATER_IN = 10
+        const val SLUGS = 11
+        const val LEVER = 12
+        const val WRENCH = 13
+        const val BANISHED = 14
+        const val SPIDER = 15
+        const val SPIDER_IN = 16
+        const val DONNIE = 17
+        const val DRUNK = 18
         const val COMPLETE = 19
 
         /* rumdeal_progress bits. */

@@ -99,6 +99,7 @@ class MisthalinMysteryPlaythroughTest {
 
     private fun PlaythroughBuilder.riddleThree() {
         locOp("mistmyst_door_emerald", "Open", near = MANOR, radius = MANOR_RADIUS)
+        expectState(MisthalinMystery.EMERALD_OPEN)
         // The kitchen door: Mandy is attacked.
         locOp("mistmyst_door_diamond", "Open", near = MANOR, radius = MANOR_RADIUS)
         expectState(MisthalinMystery.MANDY_DEAD)

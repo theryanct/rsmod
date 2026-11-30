@@ -9,7 +9,7 @@ Alfred Grimhand's Barcrawl	world
 Animal Magnetism	world
 Barbarian Training	skilling
 Bear Your Soul	skilling
-Below Ice Mountain	world
+Below Ice Mountain	skilling
 Between a Rock...	skilling
 Big Chompy Bird Hunting	world
 Biohazard	world
@@ -39,16 +39,16 @@ Ernest the Chicken	world
 Fairytale I - Growing Pains	world
 Fairytale II - Cure a Queen	skilling
 Family Crest	ui
-Fight Arena	world
+Fight Arena	skilling
 Fishing Contest	world
 Forgettable Tale...	skilling
 Garden of Tranquillity	skilling
 Gertrude's Cat	world
 Getting Ahead	skilling
 Ghosts Ahoy	world
-Goblin Diplomacy	world
+Goblin Diplomacy	skilling
 Haunted Mine	ui
-Hazeel Cult	world
+Hazeel Cult	skilling
 Heroes' Quest	world
 Holy Grail	world
 Horror from the Deep	world
@@ -62,21 +62,21 @@ Lost Lover	skilling
 Mage Arena I	ui
 Making History	ui
 Merlin's Crystal	world
-Misthalin Mystery	world
+Misthalin Mystery	skilling
 Monk's Friend	world
 Monkey Madness I	world
 Mountain Daughter	skilling
 Mudfoot's Big Adventure	world
 Murder Mystery	world
 My Arm's Big Adventure	world
-Nature Spirit	world
+Nature Spirit	skilling
 Observatory Quest	world
 Olaf's Quest	world
 One Small Favour	skilling
 Pandemonium	skilling
 Pirate's Treasure	world
-Plague City	world
-Priest in Peril	world
+Plague City	skilling
+Priest in Peril	skilling
 Prince Ali Rescue	world
 Rag and Bone Man I	world
 Rag and Bone Man II	world
@@ -126,14 +126,14 @@ The Writing's on the Wall	ui
 Throne of Miscellania	world
 Tower of Life	ui
 Tree Gnome Village	world
-Tribal Totem	world
+Tribal Totem	skilling
 Troll Romance	ui
 Troll Stronghold	world
 Underground Pass	world
 Vampyre Slayer	world
 Wanted!	ui
 Watchtower	ui
-Waterfall Quest	world
+Waterfall Quest	skilling
 What Lies Below	ui
 Witch's House	world
 Witch's Potion	world
