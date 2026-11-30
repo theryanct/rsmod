@@ -182,6 +182,7 @@ class Pkg:
         self.pkg = pkg
         self.files = files  # path -> (text, code)
         self.consts, self.strconsts, self.quests, self.getters, self.funs = {}, {}, {}, {}, {}
+        self.state_maps, self.real_maps = {}, {}  # quest -> {raw tok: logical tok}, {logical tok: stored tok}
         self.refs = {}  # "Obj.name" -> internal npc name
         for path, (text, code) in files.items():
             for m in re.finditer(r"(?:const\s+)?val\s+([A-Za-z_]\w*)\s*(?::\s*Int)?\s*=\s*(-?\d+)[ \t]*$", code, re.M):
@@ -193,7 +194,9 @@ class Pkg:
                 body = text[m.end():close]
                 name = re.search(r"name\s*=\s*\"([^\"]+)\"", body)
                 comp = re.search(r"complete\s*=\s*([\w.-]+)", body)
-                self.quests[m.group(1)] = {"name": name.group(1) if name else m.group(1), "complete": comp.group(1) if comp else None}
+                var = re.search(r"\b(varp|varbit)\s*=\s*\{\s*(\w+)\.(\w+)", body)
+                self.quests[m.group(1)] = {"name": name.group(1) if name else m.group(1), "complete": comp.group(1) if comp else None,
+                                           "var": var.groups() if var else None}
             for m in re.finditer(r"object\s+(\w+)\s*:\s*NpcReferences\(\)\s*\{", code):
                 close = match_close(code, m.end() - 1)
                 for r in re.finditer(r"val\s+(\w+)\s*=\s*find\(\"([^\"]+)\"", text[m.end():close]):
@@ -221,6 +224,25 @@ class Pkg:
                 code,
             ):
                 self.getters[m.group(1)] = m.group(2)
+                # A translating getter (`.let { if (it == A) B else it }`): wants see B, not A.
+                lt = re.match(r"\s*\.let\s*\{\s*if\s*\(\s*it\s*==\s*([\w.]+)\s*\)\s*([\w.]+)\s*else\s*it\s*\}", code[m.end():])
+                if lt:
+                    self.state_maps.setdefault(m.group(2), {})[lt.group(1)] = lt.group(2)
+        # Translated quests (skilling's real()/logical()): the getter is `logical(player.questState(Q), ..)`
+        # and `fun real(stage: Int): Int = when (stage) { A -> x ... }` gives stored = real(logical).
+        for path, (text, code) in files.items():
+            g = re.search(r"(?:val|fun)\s+(?:[A-Z]\w*\.)?(\w+)\s*(?:\(\s*\))?\s*(?::\s*Int)?\s*(?:get\(\)\s*)?=\s*"
+                          r"(?:\w+\.)?logical\(\s*(?:player\.|it\.|p\.)?questState\(\s*(?:[A-Z]\w*\.)*([A-Z][A-Z0-9_]*)\s*\)", code)
+            r = re.search(r"fun\s+real\s*\(\s*\w+\s*:\s*Int\s*\)\s*:\s*Int\s*=\s*when\s*\(\s*\w+\s*\)\s*\{", code)
+            if g:
+                self.getters[g.group(1)] = g.group(2)
+            if g and r:
+                body = code[r.end(): match_close(code, r.end() - 1)]
+                real = {}
+                for arm in re.finditer(r"([\w.]+(?:\s*,\s*[\w.]+)*)\s*->\s*([\w.]+)", body):
+                    for k in arm.group(1).split(","):
+                        real[k.strip()] = arm.group(2)
+                self.real_maps[g.group(2)] = real
         self.primary = next(iter(self.quests), None)
 
     def value(self, tok, quest):
@@ -634,7 +656,26 @@ def reachable(pkg, q):
             v = pkg.value(args[-1], q)
             if v is not None and 0 <= v <= c:
                 vals.add(v)
-    return sorted(vals)
+    return sorted(logical_states(pkg, q, vals))
+
+
+def logical_states(pkg, q, raw):
+    """What the quest's own `state` getter returns for each stored value (wants run on that)."""
+    sm = {pkg.value(a, q): pkg.value(b, q) for a, b in pkg.state_maps.get(q, {}).items()}
+    out = set()
+    for v in raw:
+        out.add(sm.get(v, v) if sm.get(v, v) is not None else v)
+    real = pkg.real_maps.get(q)
+    if real:
+        back = {}
+        for lg, st in real.items():
+            lv, sv = pkg.value(lg, q), pkg.value(st, q)
+            if lv is not None and sv is not None:
+                back.setdefault(sv, set()).add(lv)
+        out = set().union(*[back.get(v, {v}) for v in out]) if out else out
+        # Logical stages written directly (setState(LOGICAL) stores real(LOGICAL)) are reachable too.
+        out |= {pkg.value(lg, q) for lg in real if pkg.value(lg, q) is not None}
+    return out
 
 
 def explore(fn):
@@ -651,6 +692,35 @@ def explore(fn):
                 a2[n.atom] = v
                 stack.append(a2)
     return results
+
+
+MULTIVARS = None
+
+
+def cache_hidden(pkg, q, name, state):
+    """True when the cache's multinpc table on quest q's own var hides npc `name` at `state`
+    (tools/quest-check/quest_multivars.tsv): its Talk-to can't be clicked there, so no gap."""
+    global MULTIVARS
+    if MULTIVARS is None:
+        MULTIVARS = {}
+        path = os.path.join(ROOT, "tools/quest-check/quest_multivars.tsv")
+        if os.path.exists(path):
+            for line in open(path, encoding="utf-8"):
+                if line.startswith("#"):
+                    continue
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 6 and p[1] == "npc":
+                    MULTIVARS.setdefault(p[0], []).append((int(p[3]), int(p[4]) if p[4] else None, p[5]))
+    v = pkg.quests[q].get("var")
+    if not v:
+        return False
+    kind, obj, field = v
+    fm = re.search(r"object\s+" + obj + r"\b.*?val\s+" + field + r"\s*=\s*find\(\"([^\"]+)\"", "\n".join(t for t, _ in pkg.files.values()), re.S)
+    rows = MULTIVARS.get(kind + ":" + (fm.group(1) if fm else field), [])
+    mine = [r for r in rows if r[2] == name]
+    if not mine:
+        return False  # not a child of this quest's var: shown by a spawn or another var
+    return not any(lo <= state and (hi is None or state <= hi) for lo, hi, _ in mine)
 
 
 def npc_name(pkg, expr):
@@ -687,6 +757,8 @@ def scan(pkg, owner_of, defaulted, others):
             name = npc_name(pkg, npc)
             has_default = any(h[0] == "default" for h in hl) or name in defaulted
             for s in states:
+                if cache_hidden(pkg, q, name, s):
+                    continue
                 def run(assign, s=s):
                     outcome = None
                     for kind, _, hq, wants, path, a, b in mine:

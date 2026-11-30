@@ -231,6 +231,55 @@ option	hall	0	4	Teak staircase	48	980	plank_teak:10,steel_bar:4	0	poh_stairs_tea
 option	hall	0	5	Spiral staircase	67	1040	plank_teak:10,limestonebrick:7	0	poh_spiralstairs_limestone	_stairs_up=poh_spiralstairs
 option	hall	0	6	Marble staircase	82	3200	plank_mahogany:5,marble_block:5	0	poh_stairs_marble	_stairs_up=poh_stairs_5
 option	hall	0	7	Marble spiral	97	4400	plank_teak:10,marble_block:7	0	poh_spiralstairs_marble	_stairs_up=poh_spiralstairs_2
+option	hall	1	1	Crawling hand	38	31	plank_teak:2,poh_trophydrop_crawlinghand_stuffed:1	0	poh_trophy_crawlinghand	=poh_trophy_crawlinghand_teak
+option	hall	1	2	Cockatrice head	38	44	plank_teak:2,poh_trophydrop_cockatrice_stuffed:1	0	poh_trophy_cockatrice	=poh_trophy_cockatrice_teak
+option	hall	1	3	Basilisk head	38	63	plank_teak:2,poh_trophydrop_basilisk_stuffed:1	0	poh_trophy_basilisk	=poh_trophy_basilisk_teak
+option	hall	1	4	Kurask head	58	77	plank_mahogany:2,poh_trophydrop_kurask_stuffed:1	0	poh_trophy_kurask	=poh_trophy_kurask_mahogany
+option	hall	1	5	Abyssal head	58	109	plank_mahogany:2,poh_trophydrop_abyssaldemon_stuffed:1	0	poh_trophy_abyssal	=poh_trophy_abyssal_mahogany
+option	hall	1	6	KBD heads	78	223	plank_mahogany:2,gold_leaf:2,poh_trophydrop_kbd_stuffed:1	0	poh_trophy_kbd	=poh_trophy_kbd_gilded
+option	hall	1	7	KQ head	78	223	plank_mahogany:2,gold_leaf:2,poh_trophydrop_kalphitequeen_stuffed:1	0	poh_trophy_kalphitequeen	=poh_trophy_kalphitequeen_gilded
+option	hall	1	8	Vorkath's Head	82	223	plank_mahogany:2,vorkath_head_stuffed:1,gold_leaf:2	0	poh_trophy_vorkath	=poh_trophy_vorkath_gilded
+option	hall	1	9	Alchemical Hydra head	82	223	plank_mahogany:2,poh_alchemical_hydra_head_stuffed:1,gold_leaf:2	0	poh_trophy_alchemical_hydra_head	=poh_trophy_alchemical_hydra_gilded
+option	hall	1	10	Crawling hand	58	31	plank_mahogany:2	0	poh_trophy_crawlinghand	=poh_trophy_crawlinghand_mahogany
+option	hall	1	11	Cockatrice head	58	44	plank_mahogany:2	0	poh_trophy_cockatrice	=poh_trophy_cockatrice_mahogany
+option	hall	1	12	Basilisk head	58	63	plank_mahogany:2	0	poh_trophy_basilisk	=poh_trophy_basilisk_mahogany
+option	hall	1	13	Crawling hand	78	31	gold_leaf:2	0	poh_trophy_crawlinghand	=poh_trophy_crawlinghand_gilded
+option	hall	1	14	Cockatrice head	78	44	gold_leaf:2	0	poh_trophy_cockatrice	=poh_trophy_cockatrice_gilded
+option	hall	1	15	Basilisk head	78	63	gold_leaf:2	0	poh_trophy_basilisk	=poh_trophy_basilisk_gilded
+option	hall	1	16	Kurask head	78	77	gold_leaf:2	0	poh_trophy_kurask	=poh_trophy_kurask_gilded
+option	hall	1	17	Abyssal head	78	109	gold_leaf:2	0	poh_trophy_abyssal	=poh_trophy_abyssal_gilded
+option	hall	1	18	Teak display	38	180	plank_teak:2	0	poh_trophy_head_blank_teak	=poh_trophy_head_blank_teak
+option	hall	1	19	Mahogany display	58	280	plank_mahogany:2	0	poh_trophy_head_blank_teak	=poh_trophy_head_blank_mahogany
+option	hall	1	20	Gilded display	78	600	plank_mahogany:2,gold_leaf:2	0	poh_trophy_head_blank_teak	=poh_trophy_head_blank_gilded
+option	hall	3	1	Mounted Bass	36	31	plank_oak:2,poh_trophydrop_bass_stuffed:1	0	poh_trophy_bass	=poh_trophy_bass_teak
+option	hall	3	2	Mounted Swordfish	56	50	plank_teak:2,poh_trophydrop_swordfish_stuffed:1	0	poh_trophy_swordfish	=poh_trophy_swordfish_teak
+option	hall	3	3	Mounted Shark	76	70	plank_mahogany:2,poh_trophydrop_shark_stuffed:1	0	poh_trophy_shark	=poh_trophy_shark_mahogany
+option	hall	3	4	Mounted Harpoonfish	66	59	plank_teak:2,poh_trophydrop_harpoonfish_stuffed:1	0	poh_trophy_harpoonfish	=poh_trophy_harpoonfish_teak
+option	hall	3	5	Oak display	36	120	plank_oak:2	0	poh_trophy_fish_blank_oak	=poh_trophy_fish_blank_oak
+option	hall	3	6	Teak display	56	180	plank_teak:2	0	poh_trophy_fish_blank_teak	=poh_trophy_fish_blank_teak
+option	hall	3	7	Mahogany display	76	280	plank_mahogany:2	0	poh_trophy_fish_blank_mahogany	=poh_trophy_fish_blank_mahogany
+option	hall	3	8	Mounted Bass	56	31	plank_teak:2	0	poh_trophy_bass	=poh_trophy_bass_teak
+option	hall	3	9	Mounted Bass	76	31	plank_mahogany:2	0	poh_trophy_bass	=poh_trophy_bass_mahogany
+option	hall	3	10	Mounted Swordfish	76	50	plank_mahogany:2	0	poh_trophy_swordfish	=poh_trophy_swordfish_mahogany
+option	hall	3	11	Mounted Harpoonfish	76	59	plank_mahogany:2	0	poh_trophy_harpoonfish	=poh_trophy_harpoonfish_mahogany
+option	hall	3	12	Mounted Giant Blue Krill	64	70	plank_teak:2,poh_trophydrop_giant_krill_stuffed:1	0	poh_trophy_giant_krill	=poh_trophy_giant_krill_teak
+option	hall	3	13	Mounted Giant Blue Krill	76	70	plank_mahogany:2	0	poh_trophy_giant_krill_mahogany	=poh_trophy_giant_krill_mahogany
+option	hall	3	14	Mounted Golden Haddock	68	70	plank_teak:2,poh_trophydrop_haddock_stuffed:1	0	poh_trophy_haddock	=poh_trophy_haddock_teak
+option	hall	3	15	Mounted Golden Haddock	76	70	plank_mahogany:2	0	poh_trophy_haddock_mahogany	=poh_trophy_haddock_mahogany
+option	hall	3	16	Mounted Orangefin	74	70	plank_teak:2,poh_trophydrop_yellowfin_stuffed:1	0	poh_trophy_yellowfin	=poh_trophy_yellowfin_teak
+option	hall	3	17	Mounted Orangefin	76	70	plank_mahogany:2	0	poh_trophy_yellowfin_mahogany	=poh_trophy_yellowfin_mahogany
+option	hall	3	18	Mounted Huge Halibut	78	74	plank_mahogany:2,poh_trophydrop_halibut_stuffed:1	0	poh_trophy_halibut	=poh_trophy_halibut_mahogany
+option	hall	3	19	Mounted Purplefin	82	77	plank_mahogany:2,poh_trophydrop_bluefin_stuffed:1	0	poh_trophy_bluefin	=poh_trophy_bluefin_mahogany
+option	hall	3	20	Mounted Swift Marlin	86	80	plank_mahogany:2,poh_trophydrop_marlin_stuffed:1	0	poh_trophy_marlin	=poh_trophy_marlin_mahogany
+option	hall	4	1	Mithril armour	28	135	plank_oak:2,mithril_platebody:1,mithril_plateskirt:1,mithril_full_helm:1	0	poh_trophy_armour_mithril	=poh_armour_mithril_5
+option	hall	4	2	Adamantite armour	28	150	plank_oak:2,adamant_platebody:1,adamant_plateskirt:1,adamant_full_helm:1	0	poh_trophy_armour_adamant	=poh_armour_adamant_5
+option	hall	4	3	Runite armour	28	165	plank_oak:2,rune_platebody:1,rune_plateskirt:1,rune_full_helm:1	0	poh_trophy_armour_rune	=poh_armour_rune_5
+option	hall	5	1	CW armour 1	28	135	plank_oak:2,castlewars_armour_body:1,castlewars_shield:1,castlewars_med_helm:1	0	poh_trophy_castlewars_1	=poh_armour_castlewars_red_6
+option	hall	5	2	CW armour 2	28	150	plank_oak:2,castlewars_armour_body_2:1,castlewars_shield_2:1,castlewars_med_helm_2:1	0	poh_trophy_castlewars_2	=poh_armour_castlewars_white_6
+option	hall	5	3	CW armour 3	28	165	plank_oak:2,castlewars_armour_body_3:1,castlewars_shield_3:1,castlewars_med_helm_3:1	0	poh_trophy_castlewars_3	=poh_armour_castlewars_gold_6
+option	hall	6	1	Rune case 1	41	190	plank_teak:2,molten_glass:2,airrune:1,waterrune:1,earthrune:1,firerune:1	0	poh_trophy_runecrafting_1	=poh_display_case_rune1_6
+option	hall	6	2	Rune case 2	41	212	plank_teak:2,molten_glass:2,bodyrune:1,cosmicrune:1,chaosrune:1,naturerune:1	0	poh_trophy_runecrafting_2	=poh_display_case_rune2_6
+option	hall	6	3	Rune case 3	41	247	plank_teak:2,molten_glass:2,lawrune:1,bloodrune:1,soulrune:1,deathrune:1	0	poh_trophy_runecrafting_3	=poh_display_case_rune3_6
 room	superior	Superior garden	65	75000	237	712	0,1,2,3
 reserve	superior	0	4
 reserve	superior	1	1
@@ -283,9 +332,16 @@ option	gallery	0	1	Ancient altar	80	1490	limestonebrick:10,poh_magic_crystal:1,p
 option	gallery	0	2	Lunar altar	80	1957	limestonebrick:10,poh_magic_crystal:1,poh_lunar_signet:1,astralrune:10000	0	poh_achievementgallery_altar_lunar	=poh_altar_lunar
 option	gallery	0	3	Dark altar	80	3888	limestonebrick:10,poh_magic_crystal:1,poh_arceuus_signet:1,bloodrune:5000,soulrune:5000	0	poh_achievementgallery_altar_arceuus	=poh_altar_dark
 option	gallery	0	4	Occult altar	90	3445	poh_lunar_signet:1,astralrune:10000,poh_arceuus_signet:1,bloodrune:5000,soulrune:5000	0	poh_achievementgallery_altar_ecumenical_fromancient	=poh_altar_occult
+option	gallery	1	1	Mahogany adventure log	83	504	plank_mahogany:3,papyrus:2,slayer_gem:1	0	poh_achievementgallery_adventurelog_1	=poh_adventure_log_1
+option	gallery	1	2	Gilded adventure log	88	1100	plank_mahogany:3,gold_leaf:2,slayer_gem:1	0	poh_achievementgallery_adventurelog_2	=poh_adventure_log_2
+option	gallery	1	3	Marble adventure log	93	1160	marble_block:2,limestonebrick:4,slayer_gem:1	0	poh_achievementgallery_adventurelog_3	=poh_adventure_log_3
 option	gallery	2	1	Basic jewellery box	81	605	cloth:1,steel_bar:1,necklace_of_minigames_8:3,ring_of_dueling_8:3	0	poh_achievementgallery_jewellerybox_1	=poh_jewellery_box_1
 option	gallery	2	2	Fancy jewellery box	86	1350	gold_leaf:1,jewl_bracelet_of_combat_4:5,jewl_necklace_of_skills_4:5	0	poh_achievementgallery_jewellerybox_2	=poh_jewellery_box_2
 option	gallery	2	3	Ornate jewellery box	91	2680	gold_leaf:2,amulet_of_glory_4:8,ring_of_wealth_5:8	0	poh_achievementgallery_jewellerybox_3	=poh_jewellery_box_3
+option	gallery	3	1	Boss lair display	87	1483	steel_bar:4,molten_glass:5,plank_mahogany:10	0	poh_achievementgallery_bosslair_blank	=poh_display_blank
+option	gallery	4	1	Mounted emblem	80	5300	marble_block:1,gold_leaf:1,bh_2020_emblem_10:1	0	poh_achievementgallery_mounteddisplay_emblem	=poh_mounted_emblem
+option	gallery	4	2	Mounted coins	80	800	marble_block:1,gold_leaf:1,coins:100000000	0	poh_achievementgallery_mounteddisplay_coins	=poh_mounted_coins
+option	gallery	4	3	Cape hanger	80	800	marble_block:1,gold_leaf:1	0	poh_achievementgallery_mounteddisplay_capestand	=poh_mounted_capestand_blank
 room	nexus	Portal nexus	72	200000	235	720	0,1,2,3
 reserve	nexus	0	3
 reserve	nexus	1	4
@@ -359,3 +415,173 @@ option	questhall	5	3	Large map	78	591	plank_mahogany:4,poh_unframed_painting_lar
 option	questhall	6	1	Wooden bookcase	4	115	woodplank:4	4	poh_bookcase_1	=poh_bookcase1
 option	questhall	6	2	Oak bookcase	29	180	plank_oak:3	0	poh_bookcase_2	=poh_bookcase2
 option	questhall	6	3	Mahogany bookcase	40	420	plank_mahogany:3	0	poh_bookcase_3	=poh_bookcase3
+room	costume	Costume room	42	50000	238	713	2
+reserve	costume	0	6
+reserve	costume	1	7
+reserve	costume	3	3
+reserve	costume	4	3
+reserve	costume	5	3
+reserve	costume	6	3
+spot	costume	poh_cos_room_armour_case_hotspot	6	
+spot	costume	poh_cos_room_cape_rack_hotspot	0	
+spot	costume	poh_cos_room_fancy_dress_box_hotspot	5	
+spot	costume	poh_cos_room_magic_wardrobe_hotspot	1	
+spot	costume	poh_cos_room_toy_box_hotspot	3	
+spot	costume	poh_cos_room_tresure_chest_hotspot	4	
+option	costume	0	1	Oak cape rack	54	240	plank_oak:4	0	poh_cos_room_cape_rack_oak	=poh_cos_room_cape_rack_oak
+option	costume	0	2	Teak cape rack	63	360	plank_teak:4	0	poh_cos_room_cape_rack_teak	=poh_cos_room_cape_rack_teak
+option	costume	0	3	Mahogany cape rack	72	560	plank_mahogany:4	0	poh_cos_room_cape_rack_mahogany	=poh_cos_room_cape_rack_mahogany
+option	costume	0	4	Gilded cape rack	81	860	plank_mahogany:4,gold_leaf:1	0	poh_cos_room_cape_rack_mahogany_gilded	=poh_cos_room_cape_rack_mahogany_gilded
+option	costume	0	5	Marble cape rack	90	500	marble_block:1	0	poh_cos_room_cape_rack_marble	=poh_cos_room_cape_rack_marble
+option	costume	0	6	Magical cape rack	99	1000	poh_magic_crystal:1	0	poh_cos_room_cape_rack_magic_stone	=poh_cos_room_cape_rack_magic_stone
+option	costume	1	1	Oak wardrobe	42	240	plank_oak:4	0	poh_cos_room_magic_wardrobe_oak	=poh_cos_room_magic_wardrobe_oak
+option	costume	1	2	Carved oak wardrobe	51	360	plank_oak:6	0	poh_cos_room_magic_wardrobe_carved_oak	=poh_cos_room_magic_wardrobe_carved_oak
+option	costume	1	3	Teak wardrobe	60	360	plank_teak:4	0	poh_cos_room_magic_wardrobe_teak	=poh_cos_room_magic_wardrobe_teak
+option	costume	1	4	Carved teak wardrobe	69	540	plank_teak:6	0	poh_cos_room_magic_wardrobe_teak_carved	=poh_cos_room_magic_wardrobe_carved_teak
+option	costume	1	5	Mahogany wardrobe	78	560	plank_mahogany:4	0	poh_cos_room_magic_wardrobe_mahogany	=poh_cos_room_magic_wardrobe_mahogany
+option	costume	1	6	Gilded wardrobe	87	860	plank_mahogany:4,gold_leaf:1	0	poh_cos_room_magic_wardrobe_mahogany_gilded	=poh_cos_room_magic_wardrobe_mahogany_gilded
+option	costume	1	7	Marble wardrobe	96	500	marble_block:1	0	poh_cos_room_magic_wardrobe_marble	=poh_cos_room_magic_wardrobe_marble
+option	costume	3	1	Oak toy box	50	120	plank_oak:2	0	poh_cos_room_toy_box_oak	=poh_cos_room_toy_box_oak
+option	costume	3	2	Teak toy box	68	180	plank_teak:2	0	poh_cos_room_toy_box_teak	=poh_cos_room_toy_box_teak
+option	costume	3	3	Mahogany toy box	86	280	plank_mahogany:2	0	poh_cos_room_toy_box_mahogany	=poh_cos_room_toy_box_mahogany
+option	costume	4	1	Oak treasure chest	48	120	plank_oak:2	0	poh_cos_room_treasure_chest_oak	=poh_cos_room_tresure_chest_oak
+option	costume	4	2	Teak treasure chest	66	180	plank_teak:2	0	poh_cos_room_treasure_chest_teak	=poh_cos_room_tresure_chest_teak
+option	costume	4	3	Mahogany treasure chest	84	280	plank_mahogany:2	0	poh_cos_room_treasure_chest_mahogany	=poh_cos_room_tresure_chest_mahogany
+option	costume	5	1	Oak costume box	44	120	plank_oak:2	0	poh_cos_room_fancy_dress_box_oak	=poh_cos_room_fancy_dress_box_oak
+option	costume	5	2	Teak costume box	62	180	plank_teak:2	0	poh_cos_room_fancy_dress_box_teak	=poh_cos_room_fancy_dress_box_teak
+option	costume	5	3	Mahogany costume box	80	280	plank_mahogany:2	0	poh_cos_room_fancy_dress_box_mahogany	=poh_cos_room_fancy_dress_box_mahogany
+option	costume	6	1	Oak armour case	46	180	plank_oak:3	0	poh_cos_room_armour_case_oak	=poh_cos_room_armour_case_oak
+option	costume	6	2	Teak armour case	64	270	plank_teak:3	0	poh_cos_room_armour_case_teak	=poh_cos_room_armour_case_teak
+option	costume	6	3	Mahogany armour case	82	420	plank_mahogany:3	0	poh_cos_room_armour_case_mahogany	=poh_cos_room_armour_case_mahogany
+room	bedroom	Bedroom	20	10000	238	719	2,3
+reserve	bedroom	0	7
+reserve	bedroom	1	7
+reserve	bedroom	2	7
+reserve	bedroom	3	3
+reserve	bedroom	4	4
+reserve	bedroom	5	3
+reserve	bedroom	6	4
+spot	bedroom	poh_bedroom_1_doublebed	0	_doublebed
+spot	bedroom	poh_bedroom_2	1	
+spot	bedroom	poh_bedroom_3	2	
+spot	bedroom	poh_bedroom_4	3	
+spot	bedroom	poh_bedroom_5_corner	4	_corner
+spot	bedroom	poh_bedroom_5_middle	4	_middle
+spot	bedroom	poh_bedroom_5_side	4	_side
+spot	bedroom	poh_bedroom_6	5	
+spot	bedroom	poh_bedroom_7	6	
+option	bedroom	0	1	Wooden bed	20	117	woodplank:3,cloth:2	3	poh_bed_1	_doublebed=poh_bed_1
+option	bedroom	0	2	Oak bed	30	210	plank_oak:3,cloth:2	0	poh_bed_2	_doublebed=poh_bed_2
+option	bedroom	0	3	Large oak bed	34	330	plank_oak:5,cloth:2	0	poh_bed_3	_doublebed=poh_bed_3
+option	bedroom	0	4	Teak bed	40	300	plank_teak:3,cloth:2	0	poh_bed_4	_doublebed=poh_bed_4
+option	bedroom	0	5	Large teak bed	45	480	plank_teak:5,cloth:2	0	poh_bed_5	_doublebed=poh_bed_5
+option	bedroom	0	6	4-poster	53	450	plank_mahogany:3,cloth:2	0	poh_bed_6	_doublebed=poh_bed_6
+option	bedroom	0	7	Gilded 4-poster	60	1330	plank_mahogany:5,cloth:2,gold_leaf:2	0	poh_bed_7	_doublebed=poh_bed_7
+option	bedroom	1	1	Shoe box	20	58	woodplank:2	2	poh_wardrobe_1	=poh_wardrobe_1
+option	bedroom	1	2	Oak drawers	27	120	plank_oak:2	0	poh_wardrobe_2	=poh_wardrobe_2
+option	bedroom	1	3	Oak wardrobe	39	180	plank_oak:3	0	poh_wardrobe_3	=poh_wardrobe_3
+option	bedroom	1	4	Teak drawers	51	180	plank_teak:2	0	poh_wardrobe_4	=poh_wardrobe_4
+option	bedroom	1	5	Teak wardrobe	63	270	plank_teak:3	0	poh_wardrobe_5	=poh_wardrobe_5
+option	bedroom	1	6	Mahogany wardrobe	75	420	plank_mahogany:3	0	poh_wardrobe_6	=poh_wardrobe_6
+option	bedroom	1	7	Gilded wardrobe	87	720	plank_mahogany:3,gold_leaf:1	0	poh_wardrobe_7	=poh_wardrobe_7
+option	bedroom	2	1	Shaving stand	21	30	woodplank:1,molten_glass:1	1	poh_mirror_1	=poh_mirror_1
+option	bedroom	2	2	Oak shaving stand	29	61	plank_oak:1,molten_glass:1	0	poh_mirror_2	=poh_mirror_2
+option	bedroom	2	3	Oak dresser	37	121	plank_oak:2,molten_glass:1	0	poh_mirror_3	=poh_mirror_3
+option	bedroom	2	4	Teak dresser	46	181	plank_teak:2,molten_glass:1	0	poh_mirror_4	=poh_mirror_4
+option	bedroom	2	5	Fancy teak dresser	56	182	plank_teak:2,molten_glass:2	0	poh_mirror_5	=poh_mirror_5
+option	bedroom	2	6	Mahogany dresser	64	281	plank_mahogany:2,molten_glass:1	0	poh_mirror_6	=poh_mirror_6
+option	bedroom	2	7	Gilded dresser	74	582	plank_mahogany:2,molten_glass:2,gold_leaf:1	0	poh_mirror_7	=poh_mirror_7
+option	bedroom	3	1	Torn curtains	2	132	woodplank:3,cloth:3	3	poh_curtains_1	=poh_curtains_1
+option	bedroom	3	2	Curtains	18	225	plank_oak:3,cloth:3	0	poh_curtains_2	=poh_curtains_2
+option	bedroom	3	3	Opulent curtains	40	315	plank_teak:3,cloth:3	0	poh_curtains_3	=poh_curtains_3
+option	bedroom	4	1	Brown rug	2	30	cloth:2	0	poh_rug_1	_corner=poh_rugcorner1;_middle=poh_rugmiddle1;_side=poh_rugside1
+option	bedroom	4	2	Rug	13	60	cloth:4	0	poh_rug_2	_corner=poh_rugcorner2;_middle=poh_rugmiddle2;_side=poh_rugside2
+option	bedroom	4	3	Opulent rug	65	360	cloth:4,gold_leaf:1	0	poh_rug_3	_corner=poh_rugcorner3;_middle=poh_rugmiddle3;_side=poh_rugside3
+option	bedroom	5	1	Clay fireplace	3	30	softclay:3	0	poh_fireplace_1	=poh_fireplace_1
+option	bedroom	5	2	Stone fireplace	33	40	limestonebrick:2	0	poh_fireplace_2	=poh_fireplace_2
+option	bedroom	5	3	Marble fireplace	63	500	marble_block:1	0	poh_fireplace_3	=poh_fireplace_3
+option	bedroom	6	1	Oak clock	25	142	plank_oak:2,poh_clockwork_mechanism:1	0	poh_clock_1	=poh_clock_1
+option	bedroom	6	2	Teak clock	55	202	plank_teak:2,poh_clockwork_mechanism:1	0	poh_clock_2	=poh_clock_2
+option	bedroom	6	3	Gilded clock	85	602	plank_mahogany:2,poh_clockwork_mechanism:1,gold_leaf:1	0	poh_clock_3	=poh_clock_3
+option	bedroom	6	4	Servant's money bag	58	595	plank_mahogany:2,cloth:1,gold_leaf:1	0	poh_servant_moneybag	=poh_servant_moneybag
+room	study	Study	40	50000	236	717	1,2,3
+reserve	study	0	8
+reserve	study	1	7
+reserve	study	3	3
+reserve	study	4	4
+reserve	study	5	3
+reserve	study	6	3
+spot	study	poh_study_1	0	
+spot	study	poh_study_2	1	
+spot	study	poh_study_4	3	
+spot	study	poh_study_5	4	
+spot	study	poh_study_6	5	
+spot	study	poh_study_7	6	
+option	study	0	1	Oak lectern	40	60	plank_oak:1	0	poh_lectern_1	=poh_lectern_1
+option	study	0	2	Eagle lectern	47	120	plank_oak:2	0	poh_lectern_2	=poh_lectern_2
+option	study	0	3	Demon lectern	47	120	plank_oak:2	0	poh_lectern_3	=poh_lectern_3
+option	study	0	4	Teak eagle lectern	57	180	plank_teak:2	0	poh_lectern_4	=poh_lectern_4
+option	study	0	5	Teak demon lectern	57	180	plank_teak:2	0	poh_lectern_5	=poh_lectern_5
+option	study	0	6	Mahogany eagle	67	580	plank_mahogany:2,gold_leaf:1	0	poh_lectern_6	=poh_lectern_6
+option	study	0	7	Mahogany demon	67	580	plank_mahogany:2,gold_leaf:1	0	poh_lectern_7	=poh_lectern_7
+option	study	0	8	Marble lectern	77	1800	marble_block:1,poh_magic_crystal:1,gold_leaf:1	0	poh_lectern_8	=poh_lectern_8
+option	study	1	1	Globe	41	180	plank_oak:3	0	poh_globe_1	=poh_globe_1
+option	study	1	2	Ornamental globe	50	270	plank_teak:3	0	poh_globe_2	=poh_globe_2
+option	study	1	3	Lunar globe	59	570	plank_teak:3,gold_leaf:1	0	poh_globe_3	=poh_globe_3
+option	study	1	4	Celestial globe	68	570	plank_teak:3,gold_leaf:1	0	poh_globe_4	=poh_globe_4
+option	study	1	5	Armillary sphere	77	960	plank_mahogany:2,gold_leaf:2,steel_bar:4	0	poh_globe_5	=poh_globe_5
+option	study	1	6	Small orrery	86	1320	plank_mahogany:3,gold_leaf:3	0	poh_globe_6	=poh_globe_6
+option	study	1	7	Large orrery	95	1420	plank_mahogany:3,gold_leaf:5	0	poh_globe_7	=poh_globe_7
+option	study	3	1	Crystal ball	42	280	plank_teak:3,stafforb:1	0	poh_crystalball_1	=poh_crystalball_1
+option	study	3	2	Elemental sphere	54	580	plank_teak:3,stafforb:1,gold_leaf:1	0	poh_crystalball_2	=poh_crystalball_2
+option	study	3	3	Crystal of power	66	890	plank_mahogany:2,stafforb:1,gold_leaf:2	0	poh_crystalball_3	=poh_crystalball_3
+option	study	4	1	Alchemical chart	43	30	cloth:2	0	poh_wallchart_1	=poh_wallchart_1
+option	study	4	2	Astronomical chart	63	45	cloth:3	0	poh_wallchart_2	=poh_wallchart_2
+option	study	4	3	Infernal chart	83	60	cloth:4	0	poh_wallchart_3	=poh_wallchart_3
+option	study	4	4	S.T.A.S.H chart	40	16	cloth:1,poh_wallchart_watson_material:1	0	poh_wallchart_4	=poh_wallchart_4
+option	study	5	3	Mahogany telescope	84	281	plank_mahogany:2,molten_glass:1	0	poh_telescope_3	=poh_telescope_3
+option	study	6	1	Wooden bookcase	4	115	woodplank:4	4	poh_bookcase_1	=poh_bookcase1
+option	study	6	2	Oak bookcase	29	180	plank_oak:3	0	poh_bookcase_2	=poh_bookcase2
+option	study	6	3	Mahogany bookcase	40	420	plank_mahogany:3	0	poh_bookcase_3	=poh_bookcase3
+room	games	Games room	30	25000	237	716	1,2,3
+reserve	games	1	3
+reserve	games	3	3
+reserve	games	4	3
+reserve	games	5	3
+reserve	games	6	3
+spot	games	poh_games_room_2	1	
+spot	games	poh_games_room_4	3	
+spot	games	poh_games_room_5	4	
+spot	games	poh_games_room_6	5	
+spot	games	poh_games_room_7	6	
+option	games	1	3	Hangman game	59	1200	plank_teak:12,steel_bar:6	0	poh_party_game_3	=poh_hangman_chest
+option	games	4	1	Clay attack stone	39	100	softclay:10	0	poh_attack_stone_1	=poh_tbt_limestone_new
+option	games	5	1	Magical balance 1	37	176	airrune:500,waterrune:500,earthrune:500,firerune:500	0	poh_elemental_balance_1	=poh_elemental_orb_1
+option	games	5	2	Magical balance 2	57	252	airrune:1000,waterrune:1000,earthrune:1000,firerune:1000	0	poh_elemental_balance_2	=poh_elemental_orb_2
+option	games	5	3	Magical balance 3	77	356	airrune:2000,waterrune:2000,earthrune:2000,firerune:2000	0	poh_elemental_balance_3	=poh_elemental_orb_3
+option	games	6	2	Dartboard	54	290	plank_teak:3,steel_bar:1	0	poh_ranging_game_2	=poh_dartboard1
+room	throne	Throne room	60	150000	238	717	2
+reserve	throne	0	8
+reserve	throne	1	5
+reserve	throne	2	8
+reserve	throne	3	3
+reserve	throne	4	3
+reserve	throne	5	3
+reserve	throne	6	3
+spot	throne	poh_throne_room_1	0	
+spot	throne	poh_throne_room_3_q	2	_q
+spot	throne	poh_throne_room_3_rimmington	2	_rimmington
+spot	throne	poh_throne_room_4	3	
+spot	throne	poh_throne_room_5	4	
+spot	throne	poh_throne_room_6	5	
+spot	throne	poh_throne_room_7	6	
+option	throne	0	1	Oak throne	60	800	plank_oak:5,marble_block:1	0	poh_throne_1	=poh_throne_1
+option	throne	0	2	Teak throne	67	1450	plank_teak:5,marble_block:2	0	poh_throne_2	=poh_throne_2
+option	throne	0	3	Mahogany throne	74	2200	plank_mahogany:5,marble_block:3	0	poh_throne_3	=poh_throne_3
+option	throne	0	4	Gilded throne	81	2600	plank_mahogany:5,marble_block:2,gold_leaf:3	0	poh_throne_4	=poh_throne_4
+option	throne	0	5	Skeleton throne	88	7003.5	poh_magic_crystal:5,marble_block:4,bones:5,skull:2	0	poh_throne_5	=poh_throne_5
+option	throne	0	6	Crystal throne	95	15000	poh_magic_crystal:15	0	poh_throne_6	=poh_throne_6
+option	throne	0	7	Demonic throne	99	25000	poh_magic_crystal:25	0	poh_throne_7	=poh_throne_7
+option	throne	3	1	Oak lever	68	300	plank_oak:5	0	poh_lever_oak	=poh_lever_oak_4
+option	throne	3	2	Teak lever	78	450	plank_teak:5	0	poh_lever_teak	=poh_lever_teak_4
+option	throne	3	3	Mahogany lever	88	700	plank_mahogany:5	0	poh_lever_mag	=poh_lever_mag_4
