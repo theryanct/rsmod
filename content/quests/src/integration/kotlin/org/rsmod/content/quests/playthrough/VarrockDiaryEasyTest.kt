@@ -232,6 +232,8 @@ class VarrockDiaryEasyTest {
     @Test
     fun GameTestState.`14 stealing from the varrock tea stall`() = task(Thieving::class) {
         setLevel("thieving", 99)
+        // Noted gathering (default on) would note the tea.
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         standAt(TEA_STALL_STAND, teleport = true)
         locOp("tea_stall", "Steal-from", near = TEA_STALL, radius = 3)
         idle(5)

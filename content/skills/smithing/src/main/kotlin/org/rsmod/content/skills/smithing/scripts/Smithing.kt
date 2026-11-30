@@ -11,6 +11,8 @@ import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.tools.hasTool
+import org.rsmod.api.player.ui.SkillMultiProduct
+import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLocU
@@ -116,6 +118,11 @@ constructor(
             mesbox("You should select an item from your inventory and use it on the anvil.")
             return
         }
+        // The cache's bar_types enum has no blurite: its two products use the skillmulti box.
+        if (metal == Metal.Blurite) {
+            smithBlurite()
+            return
+        }
         val barTypeIndex = barTypeIndex(metal) ?: return
         VarPlayerIntMapSetter.set(player, SmithingVarBits.bar_type, barTypeIndex)
         // Default to "All" until the player picks a quantity this session (Ryan).
@@ -156,6 +163,19 @@ constructor(
         val quantity = player.vars[SmithingVarps.makex].takeIf { it > 0 } ?: 1
         ifClose()
         smith(SmithJob(metal, product, quantity))
+    }
+
+    private suspend fun ProtectedAccess.smithBlurite() {
+        val products = Metal.Blurite.products().map { it.second }
+        val bars = invTotal(inv, Metal.Blurite.bar())
+        val choice =
+            skillMulti(
+                verb = SkillMultiVerb.SMITH,
+                title = "What would you like to make?",
+                products = products.map { SkillMultiProduct(it, objTypes[it].name, player.smithingLvl >= levelRequired(it)) },
+                maxQuantity = bars.coerceAtLeast(1),
+            )
+        smith(SmithJob(Metal.Blurite, products[choice.index], choice.quantity))
     }
 
     private suspend fun ProtectedAccess.smith(job: SmithJob) {
@@ -242,11 +262,17 @@ constructor(
             ?: 1
 
     private fun outputCount(product: ObjType): Int =
-        enumResolver[SmithingEnums.quantity].firstOrNull { it.key.id == product.id }?.value ?: 1
+        enumResolver[SmithingEnums.quantity].firstOrNull { it.key.id == product.id }?.value
+            ?: if (product.id == AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered.id) BLURITE_BOLTS else 1
 
     private fun levelRequired(product: ObjType): Int =
         enumResolver[SmithingEnums.level_required].firstOrNull { it.key.id == product.id }?.value
-            ?: 1
+            ?: when (product.id) {
+                // OSRS Wiki (the cache's smithing enums have no blurite rows).
+                AnvilObjs.xbows_crossbow_limbs_blurite.id -> 13
+                AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered.id -> 8
+                else -> 1
+            }
 
     private fun String.withArticle(): String {
         val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
@@ -498,8 +524,8 @@ constructor(
             bar = { AnvilObjs.blurite_bar },
             products = {
                 listOf(
-                    AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered,
                     AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_blurite,
+                    AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered,
                 )
             },
         ),
@@ -521,3 +547,5 @@ internal object SmithingQuestVarps : VarpReferences() {
 /** The Tourist Trap's end state (cache db `quest_touristtrap`). */
 private const val TOURIST_TRAP_COMPLETE = 30
 private const val KNIGHTS_SWORD_COMPLETE = 7
+/** OSRS Wiki "Blurite bolts (unf)": 10 per bar. */
+private const val BLURITE_BOLTS = 10

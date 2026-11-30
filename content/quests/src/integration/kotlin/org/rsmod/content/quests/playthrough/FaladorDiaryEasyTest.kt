@@ -221,7 +221,8 @@ class FaladorDiaryEasyTest {
         give("blurite_bar")
         standAt(DORIC_STAND, teleport = true)
         useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6)
-        ifButton("smithing:limbs")
+        // Blurite uses the skillmulti box (bolts a, limbs b); quantity 1.
+        pauseButton("skillmulti:b", 1)
         idle(6)
         expectCarrying("xbows_crossbow_limbs_blurite")
         expectOnlyBit(10)
