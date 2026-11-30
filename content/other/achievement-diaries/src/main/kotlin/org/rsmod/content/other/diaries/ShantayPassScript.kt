@@ -1,5 +1,6 @@
 package org.rsmod.content.other.diaries
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.diaries.AchievementDiaries
@@ -28,6 +29,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Elite diary's free passage.
  */
 class ShantayPassScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
+    private val logger = InlineLogger()
+
     override fun ScriptContext.startup() {
         onOpLoc1(ShantayLocs.gate) { goThrough() }
         onOpNpc4(ShantayNpcs.shantay) { buyPass(it.npc) }
@@ -50,6 +53,7 @@ class ShantayPassScript @Inject constructor(private val diaries: AchievementDiar
     }
 
     private suspend fun ProtectedAccess.goThrough() {
+        logger.info { "SHANTAY gate: from ${player.coords}, pass=${invTotal(inv, ShantayObjs.pass)}" }
         val x = player.coords.x.coerceIn(3303, 3304)
         // A tick first: a teleport in the op's own tick is undone by the finishing route step.
         delay(1)
