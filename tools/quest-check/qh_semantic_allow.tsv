@@ -41,7 +41,7 @@ ascentofarceuus	TRACE-MEANING	7->8:NpcOp:tasakaal_xil	Wiki quick guide says spea
 ascentofarceuus	TRACE-MEANING	11->12:NpcOp:tasakaal_xil	Kaal-Xil-Dar per the Wiki (as 7->8)
 dwarfcannon	TRACE-MEANING	3->4:LocOp:mcannonremains_location	cannon remains: mcannonremains_location vs QH mcannonremains_multiloc (same loc)
 fairytale1	TRACE-COORD	30->40:NpcOp:fairy_nuff	QH's Fairytale I puts Fairy Nuff at 2386,4472, its Fairytale II at 2355,4455 (where ours is)
-horrorfromthedeep	TRACE-MEANING	1->2:NpcOp:horror_girlfriend_prequest	Larrissa unlocks the door on return with key + bridge (see the static row)
+horrorfromthedeep	TRACE-MEANING	1->2:NpcOp:horror_girlfriend_prequest	QH 1 repairBridgeAndGetKey has no Larrissa target (planks, Gunnjorn's key, then openLighthouse); the Wiki transcript section 'Returning with the key or door unlocked and the bridge repaired' is this Larrissa talk, which unlocks the door and writes 2
 horrorfromthedeep	TRACE-MEANING	4->5:UseOnLoc:bronze_arrow>horror_mid_left_door	strange-wall puzzle: our door slot vs QH's listed slot, same 4->5 step
 piratestreasure	TRACE-MEANING	3->4:HeldOp:spade	dig with the spade (QH DigStep has no ids; the gardener is only the hint)
 childrenofthesun	TRACE-MEANING	16->22:NpcOp:vmq1_itzla	same as the static 16->22 allow row: roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)
