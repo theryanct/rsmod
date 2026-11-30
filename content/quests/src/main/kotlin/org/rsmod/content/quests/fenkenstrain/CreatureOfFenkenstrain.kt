@@ -222,7 +222,9 @@ constructor(
             )
         section(null, "Reading the signpost at the centre of Canifis", hooks)
         setFlag(FenkVarBits.read_signpost, 1)
-        if (start && requirementsMet()) advance(STARTED)
+        // OSRS starts the quest at Dr Fenkenstrain (Quest Helper 0: brain + Fenkenstrain -> 1);
+        // the signpost only points the way (and says what is missing).
+        if (start) requirementsMet()
     }
 
     private fun ProtectedAccess.requirementsMet(): Boolean {
@@ -243,7 +245,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkFenkenstrain(npc: Npc) {
         when {
-            stage <= STARTED -> {
+            stage == 0 -> {
                 if (!requirementsMet()) return
                 var hired = false
                 val hooks = SimpleQuestHooks(options = mapOf("Grave-digging" to { hired = true }))
@@ -277,7 +279,6 @@ constructor(
                 // Stays downstairs until the theft (skilling review: advancing here moved him into
                 // the tower and released Rologarth early).
                 section(npc, "Convincing Dr Fenkenstrain to stop his experiments")
-            stage == IN_TOWER -> section(npc, "Convincing Dr Fenkenstrain to stop his experiments")
             else -> section(npc, "Dr Fenkenstrain (2)")
         }
     }
@@ -349,7 +350,7 @@ constructor(
     private suspend fun ProtectedAccess.pickpocket(npc: Npc) {
         when {
             stage == 0 -> section(npc, "Attempting to pickpocket Dr Fenkenstrain before starting the quest")
-            stage == MET_CREATURE || stage == IN_TOWER -> {
+            stage == MET_CREATURE -> {
                 event("Stealing the Ring of Charos", "If the player pickpockets Dr Fenkenstrain:")
                 give(FenkObjs.ring)
                 statAdvance(stats.thieving, THIEVING_XP * xpMods.get(player, stats.thieving))
@@ -693,14 +694,14 @@ constructor(
     }
 
     companion object {
-        const val STARTED = 1
-        const val HIRED = 2
-        const val PARTS = 3
-        const val SEWN = 4
-        const val LIGHTNING = 5
-        const val TOWER_KEY = 6
-        const val MET_CREATURE = 7
-        const val IN_TOWER = 8
+        // Real OSRS values (Quest Helper CreatureOfFenkenstrain 0..6; cache endstate 9). Ryan
+        // unstarted: no migration.
+        const val HIRED = 1
+        const val PARTS = 2
+        const val SEWN = 3
+        const val LIGHTNING = 4
+        const val TOWER_KEY = 5
+        const val MET_CREATURE = 6
         const val COMPLETE = 9
 
         private const val THIEVING_REQUIRED = 25
