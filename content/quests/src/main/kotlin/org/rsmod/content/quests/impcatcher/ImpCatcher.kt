@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -38,6 +39,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(ImpCatcher::class.java, "imp_catcher") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(IMP_CATCHER) {
+            invAddOrDrop(objRepo, ImpCatcherObjs.amulet_of_accuracy)
+            statAdvance(stats.magic, 875.0 * xpMods.get(player, stats.magic))
+        }
         // The spawned base type is a multinpc; its quest/post-quest variants carry Talk-to.
         for (mizgog in ImpCatcherNpcs.variants) {
             onNpcOpLabel(npcTypes, mizgog, "Talk-to") { talk(it) }
@@ -91,9 +97,7 @@ constructor(
                 invDel(inv, bead)
             }
             runQuestSection(npc, dialogue, "Quest complete")
-            invAddOrDrop(objRepo, ImpCatcherObjs.amulet_of_accuracy)
-            statAdvance(stats.magic, 875.0 * xpMods.get(player, stats.magic))
-            completeQuest(IMP_CATCHER)
+            completeQuest(IMP_CATCHER) // Rewards come from the reward hook.
         }
     }
 

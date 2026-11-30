@@ -14,6 +14,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.builders.area.AreaBuilder
 import org.rsmod.api.type.builders.map.area.MapAreaBuilder
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -25,6 +26,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -86,9 +88,18 @@ constructor(
     }
 
     /** The Delrith (or weakened Delrith) each player is fighting. */
+    // transient: the player's Delrith (temp npc), despawned on logout; the progress is the Perm
+    // quest state (SWORD) + seen_summoning, and entering the stone circle again respawns him.
     private val demons = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // ::questcomplete only: Silverlight comes from Sir Prysin mid-quest.
+        QuestRewards.keepItems(DEMON_SLAYER, QuestRewards.KeptItem(DsObjs.silverlight))
+        // A relog gets a new uid: banish() only answers the player's own (weakened) Delrith, so an
+        // orphan would ignore them. Despawn it on logout; entering the circle again sends a new one.
+        onPlayerLogout {
+            demons.remove(player.uid.packed)?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
+        }
         onNpcOpLabel(npcTypes, DsNpcs.aris, "Talk-to") { talkAris(it) }
         for (prysin in DsNpcs.prysins) {
             onNpcOpLabel(npcTypes, prysin, "Talk-to") { talkPrysin(it) }

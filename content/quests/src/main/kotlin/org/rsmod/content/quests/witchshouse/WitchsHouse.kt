@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -66,6 +68,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(WitchsHouse::class.java, "witchs_house") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(WITCHS_HOUSE) {
+            statAdvance(stats.hitpoints, REWARD_XP * xpMods.get(player, stats.hitpoints))
+        }
         onNpcOpLabel(npcTypes, WhNpcs.boy, "Talk-to") { talkBoy(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(WhNpcs.boy, WhObjs.ball) { talkBoy(it.npc) }
@@ -135,9 +141,7 @@ constructor(
                 // The ball is handed over at the box: a closed chat still completes the quest.
                 commitOnClose({
                     if (given && state == DEFEATED) {
-                        val xp = REWARD_XP * xpMods.get(player, stats.hitpoints)
-                        statAdvance(stats.hitpoints, xp)
-                        completeQuest(WITCHS_HOUSE)
+                        completeQuest(WITCHS_HOUSE) // Rewards come from the reward hook.
                     }
                 }) {
                     runQuestSection(npc, dialogue, "Finishing up", hooks)
@@ -174,7 +178,12 @@ constructor(
     private suspend fun ProtectedAccess.shockGate(gate: BoundLocInfo) {
         // Back out the way you came needs no gloves (a player inside without them was trapped).
         val landed = gateSide[player.uid.packed]
-        if (landed != null && player.coords.chebyshevDistance(landed) <= 1) {
+        // After a relog (new uid) or a restart the landing is forgotten: the cupboard's side of
+        // the gate is the inside, so a player there still walks out without gloves.
+        val inside =
+            if (landed != null) player.coords.chebyshevDistance(landed) <= 1
+            else sameSideOfWall(gate, player.coords, MAGNET_CUPBOARD)
+        if (inside) {
             passThroughWall(gate)
             gateSide.remove(player.uid.packed)
             return
@@ -188,6 +197,7 @@ constructor(
     }
 
     /** Where each player landed through the shock gate (the side they may leave from freely). */
+    // transient: a forgotten landing falls back to the gate side of MAGNET_CUPBOARD (the inside).
     private val gateSide = HashMap<Int, CoordGrid>()
 
     private suspend fun ProtectedAccess.searchCupboard() {
@@ -317,6 +327,8 @@ constructor(
         private const val FORM_TICKS = 300
 
         private val HOUSE_X = 2901..2907
+        /** The basement's magnet cupboard (Wiki map), on the inside of the shock gate (2902,9874). */
+        private val MAGNET_CUPBOARD = CoordGrid(2898, 9873, 0)
         private val HOUSE_Z = 3466..3476
         private val BASEMENT = CoordGrid(2906, 9876, 0)
         private val HOUSE = CoordGrid(2906, 3476, 0)

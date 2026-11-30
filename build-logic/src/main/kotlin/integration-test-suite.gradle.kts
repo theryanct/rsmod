@@ -25,6 +25,14 @@ testing.suites {
                 // PlayerTeleportTest). The game itself runs on one thread, so tests do too.
                 systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
                 systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "same_thread")
+                // CI sharding (tools/ci/integ_shard.sh): INTEG_EXCLUDE=pattern,pattern skips test
+                // classes another shard runs (Gradle's --tests can only include).
+                System.getenv("INTEG_EXCLUDE")
+                    ?.split(',')
+                    ?.map(String::trim)
+                    ?.filter(String::isNotEmpty)
+                    ?.forEach { filter.excludeTestsMatching(it) }
+                filter.isFailOnNoMatchingTests = false
             }
         }
     }

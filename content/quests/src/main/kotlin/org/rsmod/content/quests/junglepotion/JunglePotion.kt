@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -53,6 +54,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(JunglePotion::class.java, "jungle_potion") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(JUNGLE_POTION) {
+            statAdvance(stats.herblore, REWARD_XP * xpMods.get(player, stats.herblore))
+        }
         // Talk-to is shared through QuestTalk (Shilo Village asks Trufitus too).
         // Tagged: while Shilo Village wants Trufitus, the start and herb hand-ins stay offered.
         with(QuestTalk) {
@@ -137,8 +142,7 @@ constructor(
         } finally {
             if (handedIn) {
                 if (index == HERBS.lastIndex) {
-                    statAdvance(stats.herblore, REWARD_XP * xpMods.get(player, stats.herblore))
-                    completeQuest(JUNGLE_POTION)
+                    completeQuest(JUNGLE_POTION) // Rewards come from the reward hook.
                 } else {
                     setState(state + 2)
                 }

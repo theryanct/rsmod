@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
@@ -71,6 +72,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(BLACK_KNIGHTS_FORTRESS) {
+            invAddOrDrop(objRepo, BkfObjs.coins, REWARD_COINS)
+        }
         // Sir Amik's Talk-to is shared (Recruitment Drive and Wanted! register with QuestTalk); this
         // is his default, and the quest's entry until it is done (every stage before is his).
         with(QuestTalk) {
@@ -98,6 +103,8 @@ constructor(
     private val ProtectedAccess.state: Int
         get() = player.questState(BLACK_KNIGHTS_FORTRESS)
 
+    // transient: the meeting room's Black Knight (temp npc); going in again spawns one for the
+    // (new) uid; no progress is kept here.
     private val knights = HashMap<Int, Npc>()
 
     private fun ProtectedAccess.disguised(): Boolean =
@@ -148,8 +155,7 @@ constructor(
             3 -> {
                 runQuestSection(npc, dialogue, "Returning to Sir Amik Varze", hooks)
                 if (paid) {
-                    invAddOrDrop(objRepo, BkfObjs.coins, REWARD_COINS)
-                    completeQuest(BLACK_KNIGHTS_FORTRESS)
+                    completeQuest(BLACK_KNIGHTS_FORTRESS) // Rewards come from the reward hook.
                 }
             }
             else ->
@@ -169,6 +175,9 @@ constructor(
         carries(BkfObjs.dossier) || carries(BkfObjs.dossier_wieldable)
 
     /** Which side of each door is "in" (where the player landed going through it). */
+    // transient: which side of a door is 'in'; lost on a relog, the guard door wants the disguise
+    // to leave, which the player still wears or carries (no geometric fallback yet: no placement
+    // data for the door).
     private val insideSide = HashMap<Int, MutableMap<Int, CoordGrid>>()
 
     private fun ProtectedAccess.isLeaving(door: BoundLocInfo): Boolean {

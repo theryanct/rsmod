@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -79,6 +80,10 @@ constructor(
     private val dialogue by lazy { ShieldOfArravDialogue.dialogue }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SHIELD_OF_ARRAV) {
+            invAddOrDrop(objRepo, ArravObjs.coins, REWARD_COINS)
+        }
         // The quest var is only 0/1/2: the journal follows the gang varps (one Wiki snapshot per
         // gang); spread evenly over 1..2 it always showed the last snapshot, which was empty.
         JournalStages.register(SHIELD_OF_ARRAV) { journalStep(it) }
@@ -620,10 +625,9 @@ constructor(
         runQuestSection(npc, dialogue, "Talking to King Roald with a full certificate", reward)
         if (!shown || !carries(ArravObjs.certificate)) return
         invDel(inv, ArravObjs.certificate)
-        invAddOrDrop(objRepo, ArravObjs.coins, REWARD_COINS)
         if (isPhoenix()) setGang(ArravVarps.phoenixgang, COMPLETE_PHOENIX)
         if (isBlackArm()) setGang(ArravVarps.blackarmgang, COMPLETE_BLACKARM)
-        completeQuest(SHIELD_OF_ARRAV)
+        completeQuest(SHIELD_OF_ARRAV) // Rewards come from the reward hook.
     }
 
     companion object {

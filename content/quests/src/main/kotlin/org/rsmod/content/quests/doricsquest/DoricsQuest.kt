@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -42,6 +43,11 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DoricsQuest::class.java, "dorics_quest") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DORICS_QUEST) {
+            statAdvance(stats.mining, 1300.0 * xpMods.get(player, stats.mining))
+            invAddOrDrop(objRepo, DoricsQuestObjs.coins, 180)
+        }
         // Talk-to is shared (QuestTalk): after the quest the default conversation (Companions) runs.
         with(QuestTalk) {
             register(
@@ -127,9 +133,7 @@ constructor(
             }
         } finally {
             if (handedIn) {
-                statAdvance(stats.mining, 1300.0 * xpMods.get(player, stats.mining))
-                invAddOrDrop(objRepo, DoricsQuestObjs.coins, 180)
-                completeQuest(DORICS_QUEST)
+                completeQuest(DORICS_QUEST) // Rewards come from the reward hook.
             }
         }
     }

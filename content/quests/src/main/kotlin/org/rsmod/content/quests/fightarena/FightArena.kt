@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -75,9 +76,17 @@ constructor(
     }
 
     /** Each player's current arena opponent, by player uid. */
+    // transient: the current arena opponent (temp npc); progress is the Perm quest state, each kill
+    // (hero) sends the next, and the arena step spawns one for the (new) uid.
     private val opponents = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(FIGHT_ARENA) {
+            statAdvance(stats.attack, 12175.0 * xpMods.get(player, stats.attack))
+            statAdvance(stats.thieving, 2175.0 * xpMods.get(player, stats.thieving))
+            invAddOrDrop(objRepo, objs.coins, 1000)
+        }
         with(QuestTalk) {
             register(npcTypes, FaNpcs.lady, FIGHT_ARENA, wants = { state < COMPLETE }) { talkLady(it) }
             register(npcTypes, FaNpcs.head_guard, FIGHT_ARENA, wants = { state in STARTED until COMPLETE }) {
@@ -140,10 +149,7 @@ constructor(
             state < KHAZARD_DOWN -> runQuestSection(npc, dialogue, "Talking to Lady Servil after freeing Sammy from the jail")
             else -> {
                 runQuestSection(npc, dialogue, "Talking to Lady Servil after defeating Khazard")
-                statAdvance(stats.attack, 12175.0 * xpMods.get(player, stats.attack))
-                statAdvance(stats.thieving, 2175.0 * xpMods.get(player, stats.thieving))
-                invAddOrDrop(objRepo, objs.coins, 1000)
-                completeQuest(FIGHT_ARENA)
+                completeQuest(FIGHT_ARENA) // Rewards come from the reward hook.
             }
         }
     }

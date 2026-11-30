@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -74,6 +75,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(CorsairCurse::class.java, "corsair_curse") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(CORSAIR_CURSE) {
+            statAdvance(stats.firemaking, FIREMAKING_XP * xpMods.get(player, stats.firemaking))
+        }
         for (tock in CorsairNpcs.tocks) {
             onNpcOpLabel(npcTypes, tock, "Talk-to") { talkTock(it) }
         }
@@ -183,8 +188,7 @@ constructor(
         when {
             section == TOCK_PROVEN && state == DRIFTWOOD_LIT -> setState(KILL_ORDER)
             section == TOCK_DONE && state == ITHOI_DEAD -> {
-                statAdvance(stats.firemaking, FIREMAKING_XP * xpMods.get(player, stats.firemaking))
-                completeQuest(CORSAIR_CURSE)
+                completeQuest(CORSAIR_CURSE) // Rewards come from the reward hook.
                 return
             }
         }

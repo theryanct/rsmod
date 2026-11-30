@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -51,6 +52,13 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(GertrudesCat::class.java, "gertrudes_cat") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(GERTRUDES_CAT) {
+            invAddOrDrop(objRepo, GcObjs.kittens.random())
+            invAddOrDrop(objRepo, GcObjs.chocolate_cake)
+            invAddOrDrop(objRepo, GcObjs.stew)
+            statAdvance(stats.cooking, REWARD_XP * xpMods.get(player, stats.cooking))
+        }
         // Gertrude is shared (QuestTalk): A Ruff Situation talks to her too.
         with(QuestTalk) {
             default(npcTypes, GcNpcs.gertrude, GERTRUDES_CAT, wants = { state < COMPLETE }) { talkGertrude(it) }
@@ -101,11 +109,7 @@ constructor(
             }
         runQuestSection(npc, dialogue, section, hooks)
         if (section != "Finishing up") return
-        invAddOrDrop(objRepo, GcObjs.kittens.random())
-        invAddOrDrop(objRepo, GcObjs.chocolate_cake)
-        invAddOrDrop(objRepo, GcObjs.stew)
-        statAdvance(stats.cooking, REWARD_XP * xpMods.get(player, stats.cooking))
-        completeQuest(GERTRUDES_CAT)
+        completeQuest(GERTRUDES_CAT) // Rewards come from the reward hook.
     }
 
     private suspend fun ProtectedAccess.talkSons(npc: Npc) {

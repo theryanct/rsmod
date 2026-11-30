@@ -14,6 +14,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -24,6 +25,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -75,6 +77,8 @@ constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     /** Each player's challenged warlord (player uid -> its personal combat warlord). */
+    // transient: the challenged warlord (a temp npc); the progress is the Perm quest state, the
+    // fight flag is reset on login and logout, and talking to him again sends a new one.
     private val warlords = HashMap<Int, Npc>()
 
     private val dialogue by lazy {
@@ -102,6 +106,11 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(TREE_GNOME_VILLAGE) {
+            invAddOrDrop(objRepo, TgvObjs.amulet)
+            statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
+        }
         onNpcOpLabel(npcTypes, TgvNpcs.bolren, "Talk-to") { talkBolren(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         for (handIn in listOf(TgvObjs.orb, TgvObjs.orbs)) {
@@ -126,6 +135,9 @@ constructor(
         onPlayerSoftTimer(TgvTimers.warlord_watch) { watchWarlord(player) }
         // The varbit hides the Talk-to warlord: never let it outlive the fight (it is saved).
         onPlayerLogin { endWarlordFight(player, despawn = true) }
+        // A relog gets a new uid: despawn his warlord while this one still finds it, so the
+        // challenge can simply be made again (no orphaned warlord the new login can't claim).
+        onPlayerLogout { endWarlordFight(player, despawn = true) }
 
         onLocOpLabel(locTypes, TgvLocs.ballista, "Fire") { fireBallista() }
         onLocOpLabel(locTypes, TgvLocs.crumbled_wall, "Climb-over") { climbWall(it) }
@@ -210,9 +222,7 @@ constructor(
             }
             section == "Return of the orb" -> {
                 invDel(inv, TgvObjs.orbs)
-                invAddOrDrop(objRepo, TgvObjs.amulet)
-                statAdvance(stats.attack, REWARD_XP * xpMods.get(player, stats.attack))
-                completeQuest(TREE_GNOME_VILLAGE)
+                completeQuest(TREE_GNOME_VILLAGE) // Rewards come from the reward hook.
             }
         }
         if (guided) telejump(MAZE_ENTRANCE)

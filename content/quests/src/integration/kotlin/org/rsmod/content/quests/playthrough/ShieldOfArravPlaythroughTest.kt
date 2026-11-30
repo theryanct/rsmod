@@ -114,6 +114,8 @@ class ShieldOfArravPlaythroughTest {
                 expectNotCarrying("coins")
                 // The weapon store: the key opens it; the Weaponsmaster drops two crossbows.
                 locOp("phoenixdoor2", "Open", near = WEAPON_STORE_DOOR, radius = 2)
+                // A logout inside the locked store, before the fight: back in, the fight goes on.
+                relogHere()
                 npcKilled("weaponsmaster", at = WEAPONSMASTER)
                 pickUp("phoenix_crossbow", near = WEAPONSMASTER, radius = 3)
                 pickUp("phoenix_crossbow", near = WEAPONSMASTER, radius = 3)

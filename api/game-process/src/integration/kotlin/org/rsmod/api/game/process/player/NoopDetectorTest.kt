@@ -39,10 +39,25 @@ class NoopDetectorTest {
             )
         }
 
+    @Test
+    fun GameTestState.`a skilling loop's wait tick that re-ops its target is not reported`() =
+        runGameTest(NoopTestScript::class) {
+            val spot = placeMapLoc(CoordGrid(0, 50, 50, 30, 30), loopSpot)
+            player.teleport(CoordGrid(0, 50, 50, 30, 29))
+            player.opLoc1(spot)
+            advance(ticks = 3)
+            assertTrue(
+                NoopDetector.reportedKeys.none { it.contains("loc=${loopSpot.id} ") },
+                "a handler that queued its next loop tick was reported as NOOP",
+            )
+        }
+
     private class NoopTestScript : PluginScript() {
         override fun ScriptContext.startup() {
             onOpLoc1(emptyCrate) { /* bound but does nothing: the bug class */ }
             onOpLoc1(signpost) { mes(READ) }
+            // A gathering loop's wait tick: nothing yet, just the next op queued (Fishing, Mining).
+            onOpLoc1(loopSpot) { opLoc1(it.loc) }
         }
 
         companion object {
@@ -64,6 +79,14 @@ class NoopDetectorTest {
             locTypeFactory.create(id = 64_902) {
                 name = "Talky signpost"
                 op[0] = "Read"
+                width = 1
+                length = 1
+            }
+
+        private val loopSpot =
+            locTypeFactory.create(id = 64_903) {
+                name = "Looping spot"
+                op[0] = "Net"
                 width = 1
                 length = 1
             }

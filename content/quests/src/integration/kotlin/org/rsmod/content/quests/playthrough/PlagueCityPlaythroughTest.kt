@@ -19,6 +19,19 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PlagueCityPlaythroughTest {
+    /** Ryan (live): complete (29) but plaguecity_elena_at_home 0, so Elena hid and Biohazard
+     * couldn't start. A relog fixes the bit up. */
+    @Test
+    fun GameTestState.`completed plague city shows elena at home after a relog`() =
+        runPlaythrough(
+            playthrough(PLAGUE_CITY, PlagueCity::class) {
+                forceState(PlagueCity.COMPLETE)
+                setVarbit("plaguecity_elena_at_home", 0)
+                relogHere(restart = false)
+                expectVarbit("plaguecity_elena_at_home", 1)
+            }
+        )
+
     @Test
     fun GameTestState.`plague city playthrough`() =
         runPlaythrough(
@@ -79,7 +92,7 @@ class PlagueCityPlaythroughTest {
                 talk("ted_rehnison", at = coords("0_39_52_35_0")) // 2531,3328
                 expectState(12)
                 expectNotCarrying("turnip_book")
-                talk("milli", at = coords("1_39_52_36_0")) // 2532,3328,1
+                talk("milli", at = coords("1_39_52_35_3")) // 2531,3331,1
                 expectState(13)
                 // 10: the plague house door; the mourner turns you away.
                 locOp(

@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -98,11 +99,24 @@ constructor(
     }
 
     /** Per player (uid): the Jossik / dagannoth / mother spawned for them in the cave. */
+    // transient: the cave's injured Jossik (temp npc); the cave ladder spawns him per the Perm
+    // quest state for the (new) uid.
     private val jossiks = HashMap<Int, Npc>()
+    // transient: the dagannoth (temp npc); the kill is the Perm quest state, and the ladder or
+    // Jossik's chat spawns one for the (new) uid.
     private val babies = HashMap<Int, Npc>()
+    // transient: the dagannoth mother (temp npc); the ladder or Jossik's chat spawns one for the
+    // (new) uid at BABY_DEAD.
     private val mothers = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(HORROR_FROM_THE_DEEP) {
+            for (stat in listOf(stats.magic, stats.strength, stats.ranged)) {
+                statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
+            }
+            invAddOrDrop(objRepo, HftdObjs.casket)
+        }
         onNpcOpLabel(npcTypes, HftdNpcs.larrissa, "Talk-to") { talkLarrissa(it) }
         onNpcOpLabel(npcTypes, HftdNpcs.jossik_injured, "Talk-to") { talkJossikCave(it) }
         with(QuestTalk) {
@@ -562,11 +576,7 @@ constructor(
     /** Rewards: xp, the rusty casket, 2 QP and the scroll. */
     private fun ProtectedAccess.finishQuest() {
         if (state != MOTHER_DEAD) return
-        for (stat in listOf(stats.magic, stats.strength, stats.ranged)) {
-            statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
-        }
-        invAddOrDrop(objRepo, HftdObjs.casket)
-        completeQuest(HORROR_FROM_THE_DEEP)
+        completeQuest(HORROR_FROM_THE_DEEP) // Rewards come from the reward hook.
     }
 
     /* Jossik, back in the Lighthouse */

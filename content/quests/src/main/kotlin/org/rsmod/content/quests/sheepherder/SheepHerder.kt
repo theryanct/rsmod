@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -59,6 +60,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(SheepHerder::class.java, "sheep_herder") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(SHEEP_HERDER) {
+            invAddOrDrop(objRepo, objs.coins, REWARD_COINS)
+        }
         with(QuestTalk) {
             register(npcTypes, ShNpcs.halgrive, SHEEP_HERDER, wants = { state < COMPLETE }) { talkHalgrive(it) }
             register(npcTypes, ShNpcs.orbon, SHEEP_HERDER, wants = { state == STARTED }) { talkOrbon(it) }
@@ -106,8 +111,7 @@ constructor(
             }
             ShVarBits.sheep.indices.all { sheepState(it) == BURNED } -> {
                 runQuestSection(npc, dialogue, "Talking to Councillor Halgrive after burning all bones")
-                invAddOrDrop(objRepo, objs.coins, REWARD_COINS)
-                completeQuest(SHEEP_HERDER)
+                completeQuest(SHEEP_HERDER) // Rewards come from the reward hook.
             }
             carries(ShObjs.jacket) || suited() ->
                 runQuestSection(npc, dialogue, "Talking to Councillor Halgrive after getting the gear")

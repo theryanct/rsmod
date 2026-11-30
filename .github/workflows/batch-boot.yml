@@ -32,9 +32,14 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
         with:
           validate-wrappers: true
+
+      # 43594 lies in Linux's ephemeral port range; an outbound socket (Gradle, downloads) could own
+      # it and the boot test's bind then failed ("Address already in use", 3 flakes on 11-29).
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       # Downloads the vanilla cache + xteas, packs, generates an RSA key - all in the runner only.
       - name: Install (cache download + packCache)
@@ -69,6 +74,29 @@ jobs:
           if [ -f tools/quest-check/handin_use_on.py ]; then
             python3 -I tools/quest-check/handin_use_on.py
           else echo "hand-in use-on check not present yet"; fi
+
+      # Quest rewards granted inline next to completeQuest() instead of QuestRewards.register, so
+      # ::questcomplete misses them (world). Fails on a new offender or a stale baseline row.
+      - name: Inline quest rewards check
+        run: |
+          if [ -f tools/quest-check/inline_rewards.py ]; then
+            python3 -I tools/quest-check/inline_rewards.py
+          else echo "inline rewards check not present yet"; fi
+
+      # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
+      # `// persisted via` note, or an allowlist row (world).
+      - name: Transient quest state check
+        run: |
+          if [ -f tools/quest-check/transient_state.py ]; then
+            python3 -I tools/quest-check/transient_state.py
+          else echo "transient state check not present yet"; fi
+
+      # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
+      # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.
+      - name: Npc anim skeleton check
+        run: |
+          ls -d .data/cache/vanilla
+          python3 -I tools/quest-check/npc_anim_skeletons.py
 
       - name: Headless boot test
         env:

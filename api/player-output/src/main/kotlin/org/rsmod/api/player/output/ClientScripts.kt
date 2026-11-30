@@ -186,6 +186,16 @@ public object ClientScripts {
         player.runClientScript(6923, universe, inner, container, scroll, scrollbar, textlayer)
     }
 
+    /**
+     * Rev 243 `script2523(toTop, lineCount)`: the quest journal's "text is in" call. It sizes the
+     * text layer (questjournal:textlayer, 20 px per line) and the scrollbar from [lineCount], and
+     * [toTop] scrolls back to the top. Without it the scroll height stays 0 and a long journal
+     * can't scroll (Ryan, still broken in b105). [questJournalSize] only resizes the window frame.
+     */
+    public fun questJournalLines(player: Player, lineCount: Int, toTop: Boolean = true) {
+        player.runClientScript(2523, if (toTop) 1 else 0, lineCount)
+    }
+
     public fun examineItem(
         player: Player,
         obj: Int,

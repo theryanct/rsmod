@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -68,6 +69,12 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DaddysHome::class.java, "daddys_home") }
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(DADDYS_HOME) {
+            invAddOrDrop(objRepo, DhObjs.reward_crate)
+            invAddOrDrop(objRepo, DhObjs.coins, REWARD_COINS)
+            statAdvance(stats.construction, QUEST_XP * xpMods.get(player, stats.construction))
+        }
         with(QuestTalk) {
             for (marlo in DhNpcs.marlos) {
                 register(npcTypes, marlo, DADDYS_HOME, wants = { wantsMarlo() }) { talkMarlo(it) }
@@ -124,10 +131,7 @@ constructor(
             }
             BUILT -> {
                 runQuestSection(npc, dialogue, "Talking to Marlo after building everything for his dad")
-                invAddOrDrop(objRepo, DhObjs.reward_crate)
-                invAddOrDrop(objRepo, DhObjs.coins, REWARD_COINS)
-                statAdvance(stats.construction, QUEST_XP * xpMods.get(player, stats.construction))
-                completeQuest(DADDYS_HOME)
+                completeQuest(DADDYS_HOME) // Rewards come from the reward hook.
             }
             else -> runQuestSection(npc, dialogue, "Talking to Marlo again")
         }

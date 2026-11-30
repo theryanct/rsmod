@@ -22,6 +22,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
@@ -143,6 +144,8 @@ constructor(
             onLocOpLabel(locTypes, gate, "Search") { svSection(dialogue, null, "Search Ancient metal gate") }
         }
         onLocOpLabel(locTypes, SvLocs.tomb_rocks, "Climb") { climbTombRocks() }
+        // The rock slide is a block of 1x1 rocks: the top landing touches them only diagonally (ap).
+        onLocApLabel(locTypes, SvLocs.tomb_rocks, "Climb", range = TOMB_ROCKS_REACH) { climbTombRocks() }
         onOpObj3(SvObjs.fake_coins) { touchCoins() }
         for (door in SvLocs.tomb_doors) {
             onLocOpLabel(locTypes, door, "Open") { openTombDoors(it) }
@@ -794,6 +797,7 @@ constructor(
         val CAIRN_ROCKS_WEST = CoordGrid(2790, 2979, 0)
         const val CAIRN_ROCKS_X = 2794
         const val CAIRN_ROCKS_REACH = 2
+        const val TOMB_ROCKS_REACH = 1
         /** Beside the well stacked rocks (2762,2990) and inside the Tomb of Bervirius. */
         val CAIRN_OUTSIDE = CoordGrid(2763, 2989, 0)
         val BERVIRIUS_LANDING = CoordGrid(2761, 9377, 0)

@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -66,6 +67,11 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MURDER_MYSTERY) {
+            invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)
+            statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
+        }
         onNpcOpLabel(npcTypes, MmNpcs.guard, "Talk-to") { talkGuard(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(MmNpcs.guard, MmObjs.killers_print) { talkGuard(it.npc) }
@@ -201,9 +207,7 @@ constructor(
     private fun ProtectedAccess.solve() {
         for (thread in MmObjs.threads) invDel(inv, thread, invTotal(inv, thread))
         invDel(inv, MmObjs.killers_print)
-        invAddOrDrop(objRepo, MmObjs.coins, REWARD_COINS)
-        statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
-        completeQuest(MURDER_MYSTERY)
+        completeQuest(MURDER_MYSTERY) // Rewards come from the reward hook.
     }
 
     /* Questioning */

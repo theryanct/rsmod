@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -90,9 +91,18 @@ constructor(
     }
 
     /** Mirror pushes per player during the showdown. */
+    // transient: mirror pushes in the showdown; lost on a relog, the state stays SHOWDOWN and the
+    // pushes start over.
     private val mirrorHits = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(MISTHALIN_MYSTERY) {
+            invAddOrDrop(objRepo, MistObjs.uncut_ruby)
+            invAddOrDrop(objRepo, MistObjs.uncut_emerald)
+            invAddOrDrop(objRepo, MistObjs.uncut_sapphire)
+            statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
+        }
         onNpcOpLabel(npcTypes, MistNpcs.abigale_lum, "Talk-to") { talkLumbridge(it) }
         onNpcOpLabel(npcTypes, MistNpcs.hewey_lum, "Talk-to") { talkLumbridge(it) }
         onLocOpLabel(locTypes, MistLocs.boat_lumbridge, "Board") { boardToIsland() }
@@ -116,7 +126,7 @@ constructor(
             onLocOpLabel(locTypes, door, "Open") { keyedDoor(it, key) }
         }
         onLocOpLabel(locTypes, MistLocs.door_redtopaz, "Open") { redTopazDoor() }
-        onLocOpLabel(locTypes, MistLocs.door_diamond, "Open") { kitchenDoor() }
+        onLocOpLabel(locTypes, MistLocs.door_diamond, "Open") { kitchenDoor(it) }
         for (door in MistLocs.locked_doors) {
             onLocOpLabel(locTypes, door, "Open") { mes("The door is securely locked.") }
         }
@@ -289,11 +299,21 @@ constructor(
         mes("The door is securely locked.")
     }
 
-    private suspend fun ProtectedAccess.kitchenDoor() {
+    /**
+     * The diamond (kitchen) door: Mandy's scene, then through into the kitchen (her note lies
+     * just inside the door). It used to stay locked after the scene, so the note could never be
+     * reached ("I can't reach that!").
+     */
+    private suspend fun ProtectedAccess.kitchenDoor(door: BoundLocInfo) {
         if (state == PIANO_OPEN && carries(MistObjs.emerald_key)) {
             if (murderScene(MistNpcs.mandy, MANDY_SPOT, "Mandy in the kitchen")) {
                 setState(MANDY_DEAD)
+                passThroughWall(door)
             }
+            return
+        }
+        if (state >= MANDY_DEAD) {
+            passThroughWall(door)
             return
         }
         mes("The door is securely locked.")
@@ -525,11 +545,7 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Finishing up", hooks)
         if (!room) return
-        invAdd(inv, MistObjs.uncut_ruby)
-        invAdd(inv, MistObjs.uncut_emerald)
-        invAdd(inv, MistObjs.uncut_sapphire)
-        statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
-        completeQuest(MISTHALIN_MYSTERY)
+        completeQuest(MISTHALIN_MYSTERY) // Rewards come from the reward hook.
     }
 
     companion object {

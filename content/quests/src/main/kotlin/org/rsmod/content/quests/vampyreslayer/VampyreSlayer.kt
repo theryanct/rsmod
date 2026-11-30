@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -66,9 +67,15 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(VampyreSlayer::class.java, "vampyre_slayer") }
 
     /** The Count each player woke, so the coffin can't spawn a crowd. */
+    // transient: Count Draynor (temp npc); progress is the Perm quest state (2), and opening the
+    // coffin again wakes him for the (new) uid.
     private val awake = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(VAMPYRE_SLAYER) {
+            statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
+        }
         onNpcOpLabel(npcTypes, VampyreNpcs.morgan, "Talk-to") { talkMorgan(it) }
         onNpcOpLabel(npcTypes, VampyreNpcs.harlow, "Talk-to") { talkHarlow(it) }
         onNpcOpLabel(npcTypes, VampyreNpcs.maris, "Talk-to") {
@@ -211,10 +218,12 @@ constructor(
         }
         player.invDel(player.inv, stake)
         player.mes("You hammer the stake into the vampyre's chest!")
-        player.statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
+        // Attack xp comes from the reward hook (completeQuest runs it).
         val scrolled = protectedAccess.launch(player) { completeQuest(VAMPYRE_SLAYER) }
         if (!scrolled) {
             player.grantQuest(VAMPYRE_SLAYER)
+            // inline-rewards: allow (busy: no protected access to run the reward hook)
+            player.statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
             player.mes("Congratulations, you've completed a quest: Vampyre Slayer")
         }
     }
