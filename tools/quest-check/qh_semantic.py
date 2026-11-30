@@ -298,6 +298,9 @@ def alias_related(a, b):
     sa, sb = alias_stem(a), alias_stem(b)
     if (sa, sb) == (a, b) or len(sa) < 4 or len(sb) < 4:
         return False
+    # a one-word leftover (swan_multioutside -> swan) would contain-match every swan_* name: both one word, or neither
+    if ('_' in sa) != ('_' in sb):
+        return False
     return related(sa, sb)
 
 
@@ -967,6 +970,7 @@ SPLIT_STEPS = {}  # helper_dir@var -> (byv, []) for SPLIT-VAR helper classes
 def load_steps():
     """{helper_dir: (byv {value: [leaf]}, steps [leaf with points])}; helpers without steps map to None."""
     out = {}
+    SPLIT_STEPS.clear()
     for line in open(STEPS_TSV, encoding='utf-8'):
         if line.startswith('#') or not line.strip():
             continue
@@ -1366,7 +1370,7 @@ def parse_tile(t):
     return tuple(map(int, m.groups())) if m else None
 
 
-def coord_filter(d, kind, tg, match, c, pts, dist, before_tile, stats):
+def coord_filter(d, kind, tg, targets, match, c, pts, dist, before_tile, stats):
     """TRACE-COORD noise filters for a trace tile `dist` (> TRACE_RADIUS) from QH's nearest point -> reason or None.
     instance  D: the trace tile is inside a known quest instance range (qh_trace_instances.tsv);
     before    E: travel steps (a voyage/teleport talk, a ladder/rope/boat loc: TRAVEL_NAME) or a post-step tile > FAR:
@@ -1382,7 +1386,8 @@ def coord_filter(d, kind, tg, match, c, pts, dist, before_tile, stats):
             return 'before'
     if dist > FAR:
         return 'far'
-    if NPC_KINDS.match(kind) and dist <= TRACE_RADIUS + max(wander_range(t) for t in tg):
+    npcs = [t.split('>')[-1] for t in targets.split(',')] if kind == 'UseOnNpc' else tg  # not the used obj
+    if NPC_KINDS.match(kind) and npcs and dist <= TRACE_RADIUS + max(wander_range(t) for t in npcs):
         return 'wander'
     if not NPC_KINDS.match(kind):
         names = set(tg) | {x for lf in match for x in lf['targets']}
@@ -1464,7 +1469,7 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
                     if pts and c:
                         dist, p = min((chebyshev(c, p), p) for p in pts)
                         bt = parse_tile(before_tile)
-                        cf = coord_filter(d, kind, tg, match, c, pts, dist, bt, stats) if dist > TRACE_RADIUS else None
+                        cf = coord_filter(d, kind, tg, targets, match, c, pts, dist, bt, stats) if dist > TRACE_RADIUS else None
                         if cf == 'far':
                             stats['trace-far'] += 1  # instance copy / underground counterpart / post-travel tile
                         elif cf:
