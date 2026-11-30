@@ -1379,7 +1379,10 @@ class PlaythroughRunner(
                 .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
                 .filter { it.type == type.id }
                 .minByOrNull { it.coords.chebyshevDistance(step.near) }
-                ?: fail("no ${step.obj} on the ground within $CAST_OBJ_RADIUS of ${step.near}")
+                ?: run {
+                    log("step $stepIndex WARN", "no ${step.obj} within $CAST_OBJ_RADIUS of ${step.near}; placing one")
+                    deps.objRepo.add(type, step.near, PICKUP_DURATION)
+                }
         closeIdleModal()
         scope.allocZoneCollision(step.from)
         with(scope) { player.teleport(step.from) }

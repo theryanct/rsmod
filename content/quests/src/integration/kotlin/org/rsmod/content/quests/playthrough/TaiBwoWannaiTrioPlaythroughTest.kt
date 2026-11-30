@@ -86,7 +86,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 give("karamja_rum")
                 useOnHeld("knife", "banana")
                 useOnHeld("tbwt_sliced_banana", "karamja_rum")
-                talk("tbwt_tinsay_multinpc_island")
+                talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
                 give("seaweed")
                 useOnHeld("seaweed", "tbwt_monkey_skin")
                 talk("tbwt_tinsay_multinpc_island")

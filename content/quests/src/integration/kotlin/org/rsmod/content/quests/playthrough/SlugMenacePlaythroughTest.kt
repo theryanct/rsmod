@@ -95,6 +95,9 @@ class SlugMenacePlaythroughTest {
                     useOnLoc("slug2_rune_${rune.first.lowercase()}", "slug2_cave_doors_closed", near = DOORS, expectDialogue = last)
                 }
                 expectState(SlugMenace.FIGHT)
+                // The relog after the doors open sends the Prince away with the old session; the
+                // doors' Open re-enters the fight (Wiki "Reentering the fight").
+                locOp("slug2_cave_doors_closed", "Open", near = DOORS, expectDialogue = true)
                 npcKilled("slug2_the_slug_prince", at = PRINCE_SPAWN, scripted = true)
                 expectState(SlugMenace.PRINCE_DEAD)
                 // Quick guide 10: Savant on the Commorb (Mother Mallum), then Sir Tiffy.
