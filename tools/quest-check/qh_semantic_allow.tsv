@@ -91,3 +91,4 @@ princeali	TRACE-MEANING	20->30:NpcOp:osman	Wiki transcript: "You give Osman the 
 shieldofarrav	TRACE-MEANING	1->2:NpcOp:king_roald	our quest var is the quest-list varbit shieldofarrav (1 started, 2 complete): King Roald completes it; QH keys are the gang varps phoenixgang/blackarmgang
 dwarfcannon	TRACE-JOURNAL	1:Fix the six bent railings of the west an	QH 1 is the railings (inspectRailings1-6 on mcannon_railing*_multiloc: ObjectSteps with no text) then Lawgof; the compared text is only the Lawgof steps
 dwarfcannon	TRACE-JOURNAL	7:Use the toolkit you got from Captain Law	QH 7 is actuallyUseToolkit on mcannon_cannon_multiloc (no text) plus the toolkit widget clicks: the same step
+fairytale1	TRACE-JOURNAL	10:Talk to 5 Group of Advanced Gardeners me	same step as QH 10 talkToFarmers ("Talk to 5 farmers, then return to Martin"): the Wiki says Group of Advanced Gardeners members, QH says farmers
