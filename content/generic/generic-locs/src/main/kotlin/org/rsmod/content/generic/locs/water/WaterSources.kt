@@ -130,7 +130,7 @@ constructor(
     }
 }
 
-internal object WaterObjs : ObjReferences() {
+public object WaterObjs : ObjReferences() {
     val vial_empty = find("vial_empty")
     val vial_water = find("vial_water")
     val bucket_empty = find("bucket_empty")
