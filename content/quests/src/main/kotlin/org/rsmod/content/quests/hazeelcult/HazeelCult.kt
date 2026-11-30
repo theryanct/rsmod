@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -30,6 +31,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -80,6 +82,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(HAZEEL_CULT) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(HAZEEL_CULT) {
             invAddOrDrop(objRepo, HcObjs.coins, REWARD_COINS)
@@ -132,6 +135,40 @@ constructor(
             locRepo.change(it, HcLocs.cupboard_shut, CUPBOARD_TICKS)
         }
         onLocOpLabel(locTypes, HcLocs.cupboard_open, "Search") { searchCupboard() }
+    }
+
+    /**
+     * The journal lists the Carnillean side (steps 1-12) then the Hazeel side (13-30), so each
+     * side's states pick from their own part ([HcVarBits.given_poison] marks the Hazeel side).
+     * Before the choice: valve 1 turned left is step 3 (the right turns are the valves' default, so
+     * steps 4-7 aren't told apart). Carnillean: Alomone met or killed (9), the armour (10), the
+     * false ending (12). Hazeel: the poison in hand (14), Ceril told of the poisoning (20), the
+     * amulet (21), the chest key (28), the scroll (30); the valves, rooms and Jones set nothing.
+     * `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(HAZEEL_CULT)
+        if (state == STARTED) return if ((player.vars[HcVarps.valves] and 1) != 0) 3 else 2
+        if (state < SIDED || state >= COMPLETE) return null
+        if (player.vars[HcVarBits.given_poison] == 0) {
+            val metAlomone =
+                player.vars[HcVarBits.alomone_vis] == ALOMONE_FIGHT ||
+                    player.vars[HcVarBits.alomone_killed] == 1
+            return when (state) {
+                SIDED -> if (metAlomone) 9 else 8
+                C_ARMOUR -> 10
+                C_FALSE_END -> 12
+                else -> null
+            }
+        }
+        return when (state) {
+            SIDED -> if (player.vars[HcVarBits.got_poison] == 0) 13 else 14
+            H_POISONED -> if (player.vars[HcVarBits.told_ceril] == 1) 20 else 19
+            H_AMULET -> 21
+            H_MET_ALOMONE -> if (HcObjs.chest_key in player.inv) 28 else 25
+            H_SCROLL -> 30
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

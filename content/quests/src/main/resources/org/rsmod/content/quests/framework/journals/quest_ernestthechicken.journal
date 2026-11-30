@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Veronica</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Veronica.</str>
 line	
 line	<col=000080>Enter the manor.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
 line	
 line	<col=000080>Pick up <col=800000>poison</col> from the room south of the kitchen, on the west side of the uk=0.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Pick up poison from the room south of the kitchen, on the west side of the uk=0.</str>
 line	
 line	<col=000080>Pick up the <col=800000>fish food</col> on the uk=1, in the room south of the stairs containing the <col=800000>ghost</col>.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Pick up the fish food on the uk=1, in the room south of the stairs containing the ghost.</str>
 line	
 line	<col=000080>Use the fish food on the poison to make <col=800000>poisoned fish food</col>.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Use the fish food on the poison to make poisoned fish food.</str>
 line	
 line	<col=000080>Search the bookcase on the western uk=0.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Search the bookcase on the western uk=0.</str>
 line	
 line	<col=000080>Climb down the ladder and complete the lever puzzle.</col>
-step	8	-	Quick guide step 8
+step	8	1	Quick guide step 8
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Climb down the ladder and complete the lever puzzle.</str>
 line	
 line	<col=000080>Go up the ladder and pull the lever.</col>
-step	9	-	Quick guide step 9
+step	9	1	Quick guide step 9
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Go up the ladder and pull the lever.</str>
 line	
 line	<col=000080>Pick up the spade in the far eastern room on the uk=0.</col>
-step	10	-	Quick guide step 10
+step	10	1	Quick guide step 10
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Pick up the spade in the far eastern room on the uk=0.</str>
 line	
 line	<col=000080>Exit out the back door in the same room.</col>
-step	11	-	Quick guide step 11
+step	11	1	Quick guide step 11
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Exit out the back door in the same room.</str>
 line	
 line	<col=000080>Go north around the back of the manor to the west to the compost heap.</col>
-step	12	-	Quick guide step 12
+step	12	1	Quick guide step 12
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Go north around the back of the manor to the west to the compost heap.</str>
 line	
 line	<col=000080>Search the <col=800000>compost heap</col> to get a <col=800000>key</col>.</col>
-step	13	-	Quick guide step 13
+step	13	1	Quick guide step 13
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Search the compost heap to get a key.</str>
 line	
 line	<col=000080>Go south and use the poisoned fish food on the <col=800000>fountain</col> in the south-west corner of the grounds.</col>
-step	14	-	Quick guide step 14
+step	14	1	Quick guide step 14
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Go south and use the poisoned fish food on the fountain in the south-west corner of the grounds.</str>
 line	
 line	<col=000080>Search the poisoned fountain to retrieve a <col=800000>pressure gauge</col>.</col>
-step	15	-	Quick guide step 15
+step	15	1	Quick guide step 15
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Search the poisoned fountain to retrieve a pressure gauge.</str>
 line	
 line	<col=000080>Return to the manor and pick up the <col=800000>rubber tube</col> in the room north of the stairs on the uk=0 containing an aggressive <col=800000>skeleton</col>.</col>
-step	16	-	Quick guide step 16
+step	16	1	Quick guide step 16
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Return to the manor and pick up the rubber tube in the room north of the stairs on the uk=0 containing an aggressive skeleton.</str>
 line	
 line	<col=000080>Climb up the stairs, then climb up the spiral staircase to the west.</col>
-step	17	-	Quick guide step 17
+step	17	1	Quick guide step 17
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Climb up the stairs, then climb up the spiral staircase to the west.</str>
 line	
 line	<col=000080>Talk to <col=800000>Professor Oddenstein</col>.</col>
-step	18	-	Quick guide step 18
+step	18	2	Quick guide step 18
 line	<str>Talk to Veronica.</str>
 line	
 line	<str>Enter the manor.</str>

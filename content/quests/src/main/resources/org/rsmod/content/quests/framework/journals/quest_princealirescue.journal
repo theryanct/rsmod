@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Begin the quest by talking to <col=800000>Chancellor Hassan</col>, who is in the southern room on the uk=0 of <col=800000>Al Kharid palace</col>. Grab the jug of water off the table in the eastern room if you did not bring your own.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<col=000080>Talk to <col=800000>Osman</col> just north of the palace.</col>
-step	3	-	Quick guide step 3
+step	3	20	Quick guide step 3
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
 line	
 line	<col=000080>Go to <col=800000>Ned</col>'s house with 3 <col=800000>ball of wool</col> (just west of Leela in Draynor Village) and obtain the <col=800000>wig</col> from him. if <col=800000>Dragon Slayer I</col> is not started or if Dragon Slayer I is completed or started.</col>
-step	4	-	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Go to Ned's house with 3 ball of wool (just west of Leela in Draynor Village) and obtain the wig from him. if Dragon Slayer I is not started or if Dragon Slayer I is completed or started.</str>
 line	
 line	<col=000080>Go to <col=800000>Aggie</col>'s house (just west of Ned's house)</col>
-step	5	-	Quick guide step 5
+step	5	20	Quick guide step 5
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Go to Aggie's house (just west of Ned's house)</str>
 line	
 line	<col=000080>Talk to her to get the <col=800000>skin paste</col> (ash, pot of flour, bucket of water and redberries).</col>
-step	6	-	Quick guide step 6
+step	6	20	Quick guide step 6
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Talk to her to get the skin paste (ash, pot of flour, bucket of water and redberries).</str>
 line	
 line	<col=000080>Use the yellow dye on the wig.</col>
-step	7	-	Quick guide step 7
+step	7	20	Quick guide step 7
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Use the yellow dye on the wig.</str>
 line	
 line	<col=000080>Go to the jailhouse east of Draynor Village (big red exclamation mark east of <col=800000>Draynor bank</col>).</col>
-step	8	-	Quick guide step 8
+step	8	20	Quick guide step 8
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Go to the jailhouse east of Draynor Village (big red exclamation mark east of Draynor bank).</str>
 line	
 line	<col=000080>Talk to <col=800000>Lady Keli</col>.</col>
-step	9	-	Quick guide step 9
+step	9	20	Quick guide step 9
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Talk to Lady Keli.</str>
 line	
 line	<col=000080>Take the <col=800000>key print</col> and <col=800000>bronze bar</col> to any <col=800000>furnace</col> to smelt the <col=800000>bronze key</col>.</col>
-step	10	-	Quick guide step 10
+step	10	30	Quick guide step 10
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Take the key print and bronze bar to any furnace to smelt the bronze key.</str>
 line	
 line	<col=000080>Talk to <col=800000>Leela</col> south of the wheat fields in <col=800000>Draynor Village</col>. She will ask you to find the guard's weakness.</col>
-step	11	-	Quick guide step 11
+step	11	30	Quick guide step 11
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to Leela south of the wheat fields in Draynor Village. She will ask you to find the guard's weakness.</str>
 line	
 line	<col=000080>Go to the jailhouse.</col>
-step	12	-	Quick guide step 12
+step	12	30	Quick guide step 12
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Go to the jailhouse.</str>
 line	
 line	<col=000080>Talk to <col=800000>Joe</col> and offer him the 3 drinks.</col>
-step	13	-	Quick guide step 13
+step	13	40	Quick guide step 13
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Talk to Joe and offer him the 3 drinks.</str>
 line	
 line	<col=000080>Use the rope on <col=800000>Lady Keli</col>.</col>
-step	14	-	Quick guide step 14
+step	14	50	Quick guide step 14
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Use the rope on Lady Keli.</str>
 line	
 line	<col=000080>Open the prison door with the key.</col>
-step	15	-	Quick guide step 15
+step	15	50	Quick guide step 15
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Open the prison door with the key.</str>
 line	
 line	<col=000080>Talk to <col=800000>Prince Ali</col>. He will take the wig, skin paste, and pink skirt.</col>
-step	16	-	Quick guide step 16
+step	16	100	Quick guide step 16
 line	<str>Begin the quest by talking to Chancellor Hassan, who is in the southern room on the uk=0 of Al Kharid palace. Grab the jug of water off the table in the eastern room if you did not bring your own.</str>
 line	
 line	<str>Talk to Osman just north of the palace.</str>

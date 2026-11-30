@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -69,6 +71,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(FISHING_CONTEST) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(FISHING_CONTEST) {
             statAdvance(stats.fishing, FISHING_XP * xpMods.get(player, stats.fishing))
@@ -127,6 +130,22 @@ constructor(
             if (op > 0 && !eventBus.isClaimed(event, spot.id)) {
                 onNpcOpLabel(npcTypes, spot, "Bait") { fishContest(spot) }
             }
+        }
+    }
+
+    /**
+     * Quick guide steps 2-8 all sit at state 1: garlic in the pipes is step 8 (the fee alone is not),
+     * garlic and red vine worms in hand step 4, garlic alone step 3. The trip to Hemenster, the rod
+     * and the gate are not told apart (step 4 until the pipes). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(FISHING_CONTEST) != 1) return null
+        val garlic = FcObjs.garlic in player.inv
+        return when {
+            player.vars[FcVarBits.garlic] == 1 -> 8
+            garlic && FcObjs.worm in player.inv -> 4
+            garlic -> 3
+            else -> 2
         }
     }
 

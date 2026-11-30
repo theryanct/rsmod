@@ -25,13 +25,14 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.CompletionVar
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -100,6 +101,7 @@ constructor(
     private val guardians = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BELOW_ICE_MOUNTAIN) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BELOW_ICE_MOUNTAIN) {
             invAddOrDrop(objRepo, BimObjs.coins, REWARD_COINS)
@@ -127,6 +129,29 @@ constructor(
         onLocOpLabel(locTypes, BimLocs.exit, "Exit") { telejump(OUTSIDE) }
         onLocOpLabel(locTypes, BimLocs.bag, "Investigate") { investigateBag() }
         onEvent<NpcKilledEvent> { guardianKilled(this) }
+    }
+
+    /**
+     * Stage [STARTED] is the whole recruiting run; the Wiki snapshots walk it Checkal, Marley,
+     * Burntof, so the journal follows the first recruit (in that order) not yet at the ruins.
+     * `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(BELOW_ICE_MOUNTAIN) != STARTED) return null
+        val checkal = player.vars[BimVarBits.checkal]
+        val marley = player.vars[BimVarBits.marley]
+        val burntof = player.vars[BimVarBits.burntof]
+        return when {
+            checkal == 0 -> 2
+            checkal == SENT -> 3
+            checkal < RECRUITED -> 4
+            marley == 0 -> 5
+            marley == SENT -> 6
+            marley < RECRUITED -> if (BimObjs.sandwich in player.inv) 8 else 7
+            burntof == 0 -> 9
+            burntof < RECRUITED -> 10
+            else -> 11
+        }
     }
 
     private val ProtectedAccess.state: Int

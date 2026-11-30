@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -72,6 +73,7 @@ constructor(
     private val awake = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(VAMPYRE_SLAYER) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(VAMPYRE_SLAYER) {
             statAdvance(stats.attack, ATTACK_XP * xpMods.get(player, stats.attack))
@@ -101,6 +103,16 @@ constructor(
             damage /= 2
         }
     }
+
+    /**
+     * Stage 1 covers the Wiki's first three snapshots (asked by Morgan, met Dr Harlow, beer handed
+     * over); nothing records meeting Dr Harlow, so the journal stays on the first one.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(VAMPYRE_SLAYER)) {
+            1 -> 1
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(VAMPYRE_SLAYER)

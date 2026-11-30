@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Kaqemeex</col> in the stone circle north of <col=800000>Taverley</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Kaqemeex in the stone circle north of Taverley.</str>
 line	
 line	<col=000080>Talk to <col=800000>Sanfew</col>, who is upstairs in the Herb shop in Taverley.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to Kaqemeex in the stone circle north of Taverley.</str>
 line	
 line	<str>Talk to Sanfew, who is upstairs in the Herb shop in Taverley.</str>
 line	
 line	<col=000080>Bring the four meats to the <col=800000>Cauldron</col> in <col=800000>Taverley Dungeon</col>, and use them on the Cauldron to enchant them.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to Kaqemeex in the stone circle north of Taverley.</str>
 line	
 line	<str>Talk to Sanfew, who is upstairs in the Herb shop in Taverley.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Bring the four meats to the Cauldron in Taverley Dungeon, and use them on the Cauldron to enchant them.</str>
 line	
 line	<col=000080>Talk to <col=800000>Sanfew</col>.</col>
-step	5	-	Quick guide step 5
+step	5	3	Quick guide step 5
 line	<str>Talk to Kaqemeex in the stone circle north of Taverley.</str>
 line	
 line	<str>Talk to Sanfew, who is upstairs in the Herb shop in Taverley.</str>

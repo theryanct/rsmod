@@ -114,6 +114,9 @@ jobs:
           python3 -I tools/quest-check/inline_rewards.py > .data/integ/inline-rewards.txt || true
           cp .data/quest-check/inline_rewards.tsv .data/integ/ 2>/dev/null || true
           python3 -I tools/quest-check/completion_vars.py > .data/integ/completion-vars.txt || true
+          python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
+          cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
+          python3 -I tools/quest-check/real_state_values.py > .data/integ/real-state-values.txt || true
           python3 -I tools/ci/quest_dod.py
 
       - name: Upload integration report

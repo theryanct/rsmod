@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -86,6 +87,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(CHILDREN_OF_THE_SUN) { journalStep(it) }
         // The quest npcs are multinpcs whose base types have no ops of their own.
         onOpNpc1(CotsNpcs.noah) { talkNoah(it.npc) }
         onOpNpc1(CotsNpcs.alina) { talkNoah(it.npc) }
@@ -96,6 +98,13 @@ constructor(
         onPlayerSoftTimer(CotsTimers.tail) { tailTick(player) }
         onPlayerLogout { endTail(player) }
         OpInterceptors.register(HideoutDoorClaim())
+    }
+
+    /** Quick guide step 5 (back to the sergeant) once the four bandits are marked. `null`: the pin. */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(CHILDREN_OF_THE_SUN) != MARKING) return null
+        val marked = CotsVarBits.guards.indices.filter { player.vars[CotsVarBits.guards[it]] == MARKED }
+        return if (marked.toSet() == BANDITS) 5 else 4
     }
 
     private val ProtectedAccess.state: Int

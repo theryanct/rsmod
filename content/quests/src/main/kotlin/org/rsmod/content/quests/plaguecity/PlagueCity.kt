@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -83,6 +85,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(PLAGUE_CITY) { journalStep(it) }
         // ::questcomplete only: Alrena makes the gas mask mid-quest; Biohazard needs it.
         QuestRewards.keepItems(PLAGUE_CITY, QuestRewards.KeptItem(PcObjs.gas_mask))
         // The real ending and ::questcomplete both grant through this.
@@ -154,6 +157,31 @@ constructor(
         onNpcOpLabel(npcTypes, PcNpcs.elena_prison, "Talk-to") { talkElena(it) }
         onOpNpcU(PcNpcs.elena_prison, PcObjs.key) { talkElena(it.npc) }
         onHeldOpLabel(objTypes, PcObjs.scroll, "Read") { readScroll() }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_plaguecity.journal step) within a stage: Elena's
+     * picture, the checked grill, the climb up the pipe (Edmond's up-top varbit goes back to 0), the
+     * plague house (by the house's coords) and the barrel key; walks with no trace show the stage's
+     * first step. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        return when (player.questState(PLAGUE_CITY)) {
+            MASK -> if (PcObjs.picture in player.inv) 4 else 3
+            DUG -> if (player.vars[PcVarBits.checked_grill] != 0) 9 else 7
+            GRILL_OFF -> if (player.vars[PcVarBits.edmond_below] == 0) 12 else 11
+            BOOK -> 13
+            REFUSED -> 18
+            CLERK -> 20
+            WARRANT ->
+                when {
+                    PcObjs.key in player.inv -> 25
+                    here.level == PLAGUE_HOUSE.level && here.chebyshevDistance(PLAGUE_HOUSE) <= 6 -> 24
+                    else -> 23
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

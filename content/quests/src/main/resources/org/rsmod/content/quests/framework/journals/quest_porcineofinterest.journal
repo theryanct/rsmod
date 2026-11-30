@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	5	Quick guide step 1
 line	<col=000080>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</col>
-step	2	-	Quick guide step 2
+step	2	5	Quick guide step 2
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<col=000080>Talk to <col=800000>Sarah</col> located near the loom at the <col=800000>South Falador Farm</col> north of <col=800000>Port Sarim</col>.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
 line	
 line	<col=000080>Go to the crossroads north of <col=800000>Draynor Village</col> and south of <col=800000>Draynor Manor</col>.</col>
-step	4	-	Quick guide step 4
+step	4	10	Quick guide step 4
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Go to the crossroads north of Draynor Village and south of Draynor Manor.</str>
 line	
 line	<col=000080>Follow the cabbages and carrots on the ground north-east towards the strange hole.</col>
-step	5	-	Quick guide step 5
+step	5	10	Quick guide step 5
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Follow the cabbages and carrots on the ground north-east towards the strange hole.</str>
 line	
 line	<col=000080>Use your <col=800000>rope</col> on the strange hole, then climb down.</col>
-step	6	-	Quick guide step 6
+step	6	15	Quick guide step 6
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Use your rope on the strange hole, then climb down.</str>
 line	
 line	<col=000080>Follow the cave to the end and investigate the skeleton.</col>
-step	7	-	Quick guide step 7
+step	7	20	Quick guide step 7
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Follow the cave to the end and investigate the skeleton.</str>
 line	
 line	<col=000080>After the cut-scene, talk to <col=800000>Spria</col> to receive <col=800000>reinforced goggles</col>.</col>
-step	8	-	Quick guide step 8
+step	8	25	Quick guide step 8
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -80,7 +80,7 @@ line
 line	<str>After the cut-scene, talk to Spria to receive reinforced goggles.</str>
 line	
 line	<col=000080>Equip the goggles and return to the hole in the ground and kill <col=800000>Sourhog</col> (level 37).</col>
-step	9	-	Quick guide step 9
+step	9	30	Quick guide step 9
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Equip the goggles and return to the hole in the ground and kill Sourhog (level 37).</str>
 line	
 line	<col=000080>Remove the foot from the dead <col=800000>Sourhog</col>.</col>
-step	10	-	Quick guide step 10
+step	10	30	Quick guide step 10
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Remove the foot from the dead Sourhog.</str>
 line	
 line	<col=000080>Return to <col=800000>Sarah</col> at Falador farm.</col>
-step	11	-	Quick guide step 11
+step	11	35	Quick guide step 11
 line	<str>Check the noticeboard on the wall behind the Wine Stall in the Draynor Village market.</str>
 line	
 line	<str>Talk to Sarah located near the loom at the South Falador Farm north of Port Sarim.</str>

@@ -84,6 +84,23 @@ jobs:
             python3 -I tools/quest-check/inline_rewards.py
           else echo "inline rewards check not present yet"; fi
 
+      # Quest npcs whose Talk-to shows nothing (or only "...") at a reachable quest state (world;
+      # Ryan's Milli at elenaquest 11). Fails only on a NEW case; baseline rows no longer found warn.
+      - name: Silent quest npc check
+        run: |
+          if [ -f tools/quest-check/silent_progress_npcs.py ]; then
+            python3 -I tools/quest-check/silent_progress_npcs.py
+          else echo "silent quest npc check not present yet"; fi
+
+      # Real OSRS quest values (Ryan 2026-11-29): a quest's setState values must be Quest Helper's
+      # (tools/quest-check/qh_state_values.tsv). Fails on a quest using own numbers that isn't in
+      # the migration backlog (real_state_values_baseline.tsv, which only shrinks).
+      - name: Real quest values check
+        run: |
+          if [ -f tools/quest-check/real_state_values.py ]; then
+            python3 -I tools/quest-check/real_state_values.py
+          else echo "real quest values check not present yet"; fi
+
       # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
       # `// persisted via` note, or an allowlist row (world).
       - name: Transient quest state check

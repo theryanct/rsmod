@@ -28,6 +28,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.CompletionVar
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -51,6 +52,7 @@ import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.loc.LocType
@@ -156,6 +158,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MONKEY_MADNESS_I) { journalStep(it) }
         // ::questcomplete only: the m'speak amulet and Karamjan greegree are made mid-quest.
         QuestRewards.keepItems(
             MONKEY_MADNESS_I,
@@ -258,6 +261,72 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * Quick guide steps that share a stage, from the `progress` flags, the items and two code pins
+     * ([CRASH_ISLAND], [MOULD_CAVERN]); later progress implies the earlier items (the amulet parts
+     * go to Zooknock). Travel, resupply and optional steps set nothing (the step before stays). This
+     * script gets the zoo monkey after Awowogei asks for one, so at [DISGUISED] the guide's zoo
+     * steps are passed over. `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val has = { obj: ObjType -> obj in player.inv || obj in player.worn }
+        fun near(pin: CoordGrid, range: Int): Boolean =
+            player.coords.level == pin.level && player.coords.chebyshevDistance(pin) <= range
+        return when (player.questState(MONKEY_MADNESS_I)) {
+            STARTED -> if (player.flag(FOREMAN_MET)) 5 else 2
+            HANGAR -> if (player.flag(HANGAR_INTRO)) 9 else 8
+            PUZZLE ->
+                when {
+                    player.flag(LUMDO_ORDERED) -> 13
+                    player.flag(LUMDO_REFUSED) -> 12
+                    player.flag(DAERO_POST) && near(CRASH_ISLAND, 20) -> 11
+                    else -> 10
+                }
+            ATOLL -> {
+                val bar = has(MmObjs.enchanted_bar) || has(MmObjs.amulet_unstrung) || has(MmObjs.amulet)
+                val dentures = has(MmObjs.dentures) || player.flag(DENTURES_GIVEN) || bar
+                val mould = has(MmObjs.mould) || player.flag(MOULD_GIVEN) || bar
+                val garkor = player.flag(GARKOR_MET)
+                val bananas =
+                    player.inv.indices.sumOf { slot ->
+                        player.inv[slot]?.takeIf { it.isType(MmObjs.banana) }?.count ?: 0
+                    }
+                when {
+                    player.flag(GREEGREE_MADE) -> 45
+                    player.flag(TALISMAN_TAKEN) || player.flag(TALISMAN_GIVEN) -> 40
+                    player.flag(BANANAS_GIVEN) -> 38
+                    player.flag(CHILD_UNCLE) && bananas >= BANANAS -> 37
+                    player.flag(CHILD_UNCLE) -> 36
+                    player.flag(CHILD_MET) -> 35
+                    has(MmObjs.amulet) -> 32
+                    bar -> 28
+                    garkor && dentures && mould && player.flag(ZOOK_MET) -> 27
+                    garkor && dentures && mould -> 21
+                    garkor && dentures && near(MOULD_CAVERN, 15) -> 20
+                    garkor && dentures -> 19
+                    garkor -> 17
+                    player.flag(JAILED) -> 15
+                    else -> 14
+                }
+            }
+            DISGUISED ->
+                when {
+                    player.flag(MONKEY_DELIVERED) -> 59
+                    player.flag(AWOWOGEI_ASKED) -> 58
+                    player.flag(KRUK_DONE) -> 57
+                    player.flag(ELDER_TOLD) -> 55
+                    else -> 54
+                }
+            SIGIL ->
+                when {
+                    player.flag(DEMON_DEAD) -> 64
+                    demons[player.uid.packed]?.isSlotAssigned == true -> 63
+                    else -> 61
+                }
+            else -> null
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(MONKEY_MADNESS_I)

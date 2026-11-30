@@ -1,0 +1,135 @@
+# silent_progress_npcs.py baseline: known silent Talk-to cases (world). quest, npc, states, why, class.
+# Shrinks as cases are fixed (--write-baseline); a case outside these rows fails batch-boot.
+A Porcine of Interest	farming_shopkeeper_1	0,40	window: no registration wants this state and no default	cosmetic
+A Soul's Bane	soulbane_tolna	0,13	empty: branch shows nothing	cosmetic
+A Soul's Bane	soulbane_tolna	1-4,6,8,10,12	empty: branch shows nothing	progress
+Alfred Grimhand's Barcrawl	bar.npc()	0,2	window: no registration wants this state and no default	cosmetic
+Alfred Grimhand's Barcrawl	bar.npc()	1	window: no registration wants this state and no default	progress
+Big Chompy Bird Hunting	bugs	65	window: no registration wants this state and no default	cosmetic
+Big Chompy Bird Hunting	fycie	65	window: no registration wants this state and no default	cosmetic
+Big Chompy Bird Hunting	rantz	65	window: no registration wants this state and no default	cosmetic
+Biohazard	elena2_vis	0	empty: branch shows nothing (when !player.isQuestComplete(PLAGUE_CITY))	cosmetic
+Biohazard	guidor	0	window: no registration wants this state and no default	cosmetic
+Biohazard	guidor	1-8	window: no registration wants this state and no default	progress
+Biohazard	jerico	0,16	window: no registration wants this state and no default	cosmetic
+Biohazard	kilron_vis	0	window: no registration wants this state and no default	cosmetic
+Biohazard	kilron_vis	1-4	window: no registration wants this state and no default	progress
+Biohazard	omart_vis	0	window: no registration wants this state and no default	cosmetic
+Daddy's Home	marlo	0,13	window: no registration wants this state and no default	cosmetic
+Daddy's Home	poh_sawmill_opp	0,13	window: no registration wants this state and no default	cosmetic
+Daddy's Home	poh_sawmill_opp	1-2,4,11	window: no registration wants this state and no default	progress
+Death Plateau	death_guard_equiproom	0,80	window: no registration wants this state and no default	cosmetic
+Death Plateau	death_guard_equiproom	10	window: no registration wants this state and no default	progress
+Death Plateau	death_headservant	0,80	window: no registration wants this state and no default	cosmetic
+Death Plateau	death_hermit	0	window: no registration wants this state and no default	cosmetic
+Death Plateau	death_hermit	10,20,30	window: no registration wants this state and no default	progress
+Death Plateau	death_ig_commander	80	window: no registration wants this state and no default	cosmetic
+Doric's Quest	doric	0,100	window: no registration wants this state and no default	cosmetic
+Doric's Quest	doric	10	window: no registration wants this state and no default	progress
+Fairytale I - Growing Pains	elemental_wizard_boss	0,90	window: no registration wants this state and no default	cosmetic
+Fairytale I - Growing Pains	elemental_wizard_boss	10,20,30,40	window: no registration wants this state and no default	progress
+Fairytale I - Growing Pains	fairy_godfather	0,90	window: no registration wants this state and no default	cosmetic
+Fairytale I - Growing Pains	fairy_godfather	10	window: no registration wants this state and no default	progress
+Fairytale I - Growing Pains	fairy_mindslayer_guard	0,90	window: no registration wants this state and no default	cosmetic
+Fairytale I - Growing Pains	fairy_nuff	0,90	window: no registration wants this state and no default	cosmetic
+Fairytale I - Growing Pains	fairy_nuff	10,20,40,50,60,70,80	window: no registration wants this state and no default	progress
+Fairytale I - Growing Pains	zandar_horfyre	0,90	window: no registration wants this state and no default	cosmetic
+Fairytale I - Growing Pains	zandar_horfyre	10,20,30,50,60,70,80	window: no registration wants this state and no default	progress
+Fight Arena	arena_guard2	0,14	window: no registration wants this state and no default	cosmetic
+Fight Arena	hengrad	0,14	window: no registration wants this state and no default	cosmetic
+Fight Arena	lady_servil_vis	14	window: no registration wants this state and no default	cosmetic
+Fight Arena	sammy_servil_vis	0,14	window: no registration wants this state and no default	cosmetic
+Heroes' Quest	achietties	15	empty: branch shows nothing (when !npc != null)	cosmetic
+Holy Grail	brother_galahad	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	fisher_king	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	fisher_king	1-4	window: no registration wants this state and no default	progress
+Holy Grail	grail_fisherman	0	window: no registration wants this state and no default	cosmetic
+Holy Grail	grail_fisherman	1-3	window: no registration wants this state and no default	progress
+Holy Grail	high_priest_of_entrana	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	high_priest_of_entrana	1,3-8	window: no registration wants this state and no default	progress
+Holy Grail	king_arthur	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	king_arthur	1-8	window: no registration wants this state and no default	progress
+Holy Grail	king_percival	0	window: no registration wants this state and no default	cosmetic
+Holy Grail	king_percival	1-7	window: no registration wants this state and no default	progress
+Holy Grail	knight	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	knight	6-8	window: no registration wants this state and no default	progress
+Holy Grail	merlin2	0,10	window: no registration wants this state and no default	cosmetic
+Holy Grail	merlin2	2-8	window: no registration wants this state and no default	progress
+Merlin's Crystal	arhein	0,7	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	arhein	1-2,4-6	window: no registration wants this state and no default	progress
+Merlin's Crystal	candle_maker	0	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	candle_maker	1-3	window: no registration wants this state and no default	progress
+Merlin's Crystal	king_arthur	7	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	knight	0,7	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	knight	6	window: no registration wants this state and no default	progress
+Merlin's Crystal	ladyofthelake	0	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	ladyofthelake	1-3	window: no registration wants this state and no default	progress
+Merlin's Crystal	lake_beggar	0,7	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	lake_beggar	1-6	window: no registration wants this state and no default	progress
+Merlin's Crystal	morgan_le_faye	0,7	window: no registration wants this state and no default	cosmetic
+Merlin's Crystal	morgan_le_faye	1-6	window: no registration wants this state and no default	progress
+Monkey Madness I	grandtree_foreman	0,9	window: no registration wants this state and no default	cosmetic
+Monkey Madness I	king	0,9	window: no registration wants this state and no default	cosmetic
+Monkey Madness I	mm_caranock	0,9	window: no registration wants this state and no default	cosmetic
+Mudfoot's Big Adventure	mba_mudfoot_follower	0,32	empty: branch shows nothing	cosmetic
+Mudfoot's Big Adventure	mba_mudfoot_graveyard	0,32	empty: branch shows nothing	cosmetic
+Mudfoot's Big Adventure	mba_mudfoot_ruined_building	0,32	empty: branch shows nothing	cosmetic
+Mudfoot's Big Adventure	mba_mudfoot_windmill	0,32	empty: branch shows nothing	cosmetic
+Mudfoot's Big Adventure	mba_mudfoot_woods	0,32	empty: branch shows nothing	cosmetic
+My Arm's Big Adventure	myarm_fixed	0,320	window: no registration wants this state and no default	cosmetic
+Nature Spirit	PipNpcs.drezel	0,110	window: no registration wants this state and no default	cosmetic
+Nature Spirit	PipNpcs.drezel	5,10,15,20,25,30,40,50,60,70	window: no registration wants this state and no default	progress
+Nature Spirit	filliman_tarlock_ns	0	placeholder: chatNpc "..." only	cosmetic
+Nature Spirit	filliman_tarlock_ns	5,10,15,20,25,30,40,50	placeholder: chatNpc "..." only	progress
+Observatory Quest	observatory_professor	7	window: no registration wants this state and no default	cosmetic
+Observatory Quest	qip_obs_proffesors_assistant	0,7	window: no registration wants this state and no default	cosmetic
+Olaf's Quest	olaf_ingrid	0,80	window: no registration wants this state and no default	cosmetic
+Olaf's Quest	olaf_ingrid	10,20,30,40,50,60	window: no registration wants this state and no default	progress
+Olaf's Quest	olaf_volf_multi	0,80	window: no registration wants this state and no default	cosmetic
+Olaf's Quest	olaf_volf_multi	10,20,30,40,50,60	window: no registration wants this state and no default	progress
+Plague City	milli	0	placeholder: chatNpc "..." only	cosmetic
+Plague City	milli	1-3,8-10	placeholder: chatNpc "..." only	progress
+Scorpion Catcher	seer	0,6	window: no registration wants this state and no default	cosmetic
+Scorpion Catcher	thormac	6	window: no registration wants this state and no default	cosmetic
+Sheep Herder	councillor_halgrive_vis	3	window: no registration wants this state and no default	cosmetic
+Sheep Herder	doctor_orbon	0,3	window: no registration wants this state and no default	cosmetic
+Sheep Herder	farmer_brumty	0,3	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	apprentice	0,130	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	apprentice	10,20,30,40,50,60,62	window: no registration wants this state and no default	progress
+Temple of the Eye	rcu_zammy_mage2	0,130	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	rcu_zammy_mage2	10,20,30,62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tea_seller	0,130	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	tea_seller	10,40,50,60,62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tote_persten_alkharid_child	130	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	tote_persten_alkharid_child	62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tote_persten_tower_child	0,130	window: no registration wants this state and no default	cosmetic
+Temple of the Eye	tote_persten_tower_child	10,20,30,40,50,60,62,70,80	window: no registration wants this state and no default	progress
+The Corsair Curse	corscurs_navigator	60	no-branch: when has no branch for this state	cosmetic
+The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosmetic
+The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
+The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
+The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	progress
+The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	errdo	10,20,30,40,50,60,70,80,100,110,120,130,140,150	window: no registration wants this state and no default	progress
+The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70,80,90,110,120,130,140,150	window: no registration wants this state and no default	progress
+The Grand Tree	grandtree_hazelmere	0	window: no registration wants this state and no default	cosmetic
+The Grand Tree	gt_anita	0,160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	gt_anita	10,20,30,40,50,60,70,80,90,100,110,130,140,150	window: no registration wants this state and no default	progress
+The Grand Tree	king	160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	pilot_digsite	0	window: no registration wants this state and no default	cosmetic
+The Grand Tree	pilot_digsite	10,20,30,40,50,60,70,80,90	window: no registration wants this state and no default	progress
+The Ides of Milk	favour_seth_groats	0,22	window: no registration wants this state and no default	cosmetic
+The Ides of Milk	favour_seth_groats	6,8,10,12-14,16	window: no registration wants this state and no default	progress
+The Ides of Milk	gillie_the_milkmaid	0	window: no registration wants this state and no default	cosmetic
+The Lost Tribe	mistag	0,11	window: no registration wants this state and no default	cosmetic
+The Lost Tribe	mistag	1,3-7	window: no registration wants this state and no default	progress
+The Lost Tribe	sigmund	11	window: no registration wants this state and no default	cosmetic
+The Lost Tribe	witness.second	0,11	window: no registration wants this state and no default	cosmetic
+The Lost Tribe	witness.second	3-10	window: no registration wants this state and no default	progress
+Tribal Totem	cromperty	0,5	window: no registration wants this state and no default	cosmetic
+Tribal Totem	horacio	0,5	window: no registration wants this state and no default	cosmetic
+Tribal Totem	kangai_mau	5	window: no registration wants this state and no default	cosmetic
+Tribal Totem	rpdt_employee	0,5	window: no registration wants this state and no default	cosmetic
+Troll Stronghold	death_ig_commander	0,50	window: no registration wants this state and no default	cosmetic
+Troll Stronghold	death_ig_commander	1-4	window: no registration wants this state and no default	progress

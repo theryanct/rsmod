@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.CompletionVar
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -107,6 +108,7 @@ constructor(
         )
 
     override fun ScriptContext.startup() {
+        JournalStages.register(TREE_GNOME_VILLAGE) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(TREE_GNOME_VILLAGE) {
             invAddOrDrop(objRepo, TgvObjs.amulet)
@@ -150,6 +152,27 @@ constructor(
             locRepo.change(it, TgvLocs.chest_closed, CHEST_TICKS)
         }
         onLocOpLabel(locTypes, TgvLocs.chest_open, "Search") { searchChest() }
+    }
+
+    /**
+     * Quick guide steps 5-8 share [COORDINATES]: the trackers in the guide's order (2, 1, 3) as a
+     * chain. The stronghold's wall, commanders and the trip back with the orb set nothing (steps 9
+     * and 12 until the next state). `null`: the pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val talked = TgvVarBits.trackers.map { player.vars[it] != 0 }
+        return when (player.questState(TREE_GNOME_VILLAGE)) {
+            COORDINATES ->
+                when {
+                    talked[1] && talked[0] && talked[2] -> 8
+                    talked[1] && talked[0] -> 7
+                    talked[1] -> 6
+                    else -> 5
+                }
+            BREACHED -> 9
+            ORB_TAKEN -> 12
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

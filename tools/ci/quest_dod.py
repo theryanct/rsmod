@@ -7,12 +7,17 @@ Per quest in QuestList.kt:
   transcript   no ERROR rows from tools/quest-check/transcript_diff.py for the quest package
   questcheck   no ERROR rows from tools/quest-check/quest_check.py (static half) for the package
   done         all four
+  journal      QuestJournalCoverageTest: the journal is pinned and renders text at every state
+               (yes / no / not-run / n/a = no Wiki journal); not part of `done`, it has its own
+               ratchet (dod_journal_baseline.txt)
 
 Inputs (run after integ_summary.py): .data/integ/integ-results.tsv, .data/integ/transcript.tsv
-(transcript_diff --out), .data/quest-check/static.tsv (quest_check.py).
+(transcript_diff --out), .data/quest-check/static.tsv (quest_check.py), .data/integ/journal-coverage.tsv
+(QuestJournalCoverageTest).
 Writes .data/integ/quest-dod.tsv and appends a summary to summary.txt and $GITHUB_STEP_SUMMARY.
 The per-quest totals are report-only; the RATCHET (dod_done_baseline.txt) fails the job when a
-quest that was done loses a check (Ryan 2026-11-29).
+quest that was done loses a check (Ryan 2026-11-29); the JOURNAL RATCHET (dod_journal_baseline.txt)
+fails it when a quest whose journal passed fails QuestJournalCoverageTest again.
 """
 import csv
 import glob
@@ -92,6 +97,20 @@ def main():
         with open(auto_path, encoding="utf-8") as f:
             auto_relog = {norm(l) for l in f if l.strip() and not l.startswith("#")}
 
+    # Journal column: quest constant -> QuestDef name -> QuestJournalCoverageTest verdict.
+    names, has_journal = quest_names()
+    journal_rows = read_tsv(os.path.join(INTEG, "journal-coverage.tsv"))
+    journal_verdict = {r["quest"]: r["journal"] for r in journal_rows or []}
+
+    def journal(const):
+        name = names.get(const)
+        if name is None or not has_journal.get(name):
+            return "n/a"
+        v = journal_verdict.get(name)
+        if journal_rows is None or v is None or v == "SKIP":
+            return "not-run"
+        return "yes" if v == "OK" else "no"
+
     def excluded(const, pkg):
         return norm(const) in auto_relog or norm(pkg) in auto_relog
 
@@ -116,11 +135,11 @@ def main():
         tr = "n/a" if transcript is None else str(t_err.get(pkg, 0))
         qc = "n/a" if static is None else str(q_err.get(pkg, 0))
         done = play == "pass" and relog == "yes" and tr == "0" and qc == "0"
-        rows.append((const, pkg, play, relog, tr, qc, "yes" if done else "no"))
+        rows.append((const, pkg, play, relog, tr, qc, "yes" if done else "no", journal(const)))
 
     os.makedirs(INTEG, exist_ok=True)
     with open(os.path.join(INTEG, "quest-dod.tsv"), "w", encoding="utf-8") as f:
-        f.write("quest\tpackage\tplaythrough\trelog\ttranscript_errors\tquestcheck_errors\tdone\n")
+        f.write("quest\tpackage\tplaythrough\trelog\ttranscript_errors\tquestcheck_errors\tdone\tjournal\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
 
@@ -130,7 +149,8 @@ def main():
     summary = (
         f"QUEST DoD (report-only): {count(lambda r: r[6] == 'yes')}/{n} done | "
         f"playthrough pass {count(lambda r: r[2] == 'pass')}/{n} | relog {count(lambda r: r[3] == 'yes')}/{n} | "
-        f"transcript clean {count(lambda r: r[4] == '0')}/{n} | questcheck clean {count(lambda r: r[5] == '0')}/{n}\n"
+        f"transcript clean {count(lambda r: r[4] == '0')}/{n} | questcheck clean {count(lambda r: r[5] == '0')}/{n} | "
+        f"journal ok {count(lambda r: r[7] == 'yes')}/{count(lambda r: r[7] != 'n/a')}\n"
     )
     sys.stdout.write(summary)
     with open(os.path.join(INTEG, "summary.txt"), "a", encoding="utf-8") as f:
@@ -139,11 +159,64 @@ def main():
     if step:
         with open(step, "a", encoding="utf-8") as f:
             f.write("\n### Quest Definition of Done (report-only)\n\n" + summary + "\n")
-            f.write("| quest | playthrough | relog | transcript ERR | questcheck ERR | done |\n|---|---|---|---|---|---|\n")
+            f.write("| quest | playthrough | relog | transcript ERR | questcheck ERR | done | journal |\n|---|---|---|---|---|---|---|\n")
             for r in rows:
-                f.write(f"| {r[0]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |\n")
+                f.write(f"| {r[0]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |\n")
 
-    return ratchet(rows, step)
+    rc = ratchet(rows, step)
+    return journal_ratchet(rows, step) or rc
+
+
+QUESTS_SRC = os.path.join(ROOT, "content/quests/src/main/kotlin/org/rsmod/content/quests")
+JOURNALS = os.path.join(ROOT, "content/quests/src/main/resources/org/rsmod/content/quests/framework/journals")
+QUEST_DEF = re.compile(r'val ([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*)?=\s*QuestDef\((.*?)\n\s*\)', re.S)
+
+
+def quest_names():
+    """Quest constant -> QuestDef name, and name -> whether it has a Wiki journal file
+    (QuestDef.listRow: its `listRow` argument, else quest_ + the lowercased name's letters/digits)."""
+    names, has = {}, {}
+    for path in glob.glob(os.path.join(QUESTS_SRC, "**", "*.kt"), recursive=True):
+        text = open(path, encoding="utf-8", errors="replace").read()
+        for m in QUEST_DEF.finditer(text):
+            body = m.group(2)
+            name = re.search(r'name\s*=\s*"([^"]+)"', body)
+            if not name:
+                continue
+            row = re.search(r'listRow\s*=\s*"([^"]+)"', body)
+            row = row.group(1) if row else "quest_" + "".join(c for c in name.group(1).lower() if c.isalnum())
+            names[m.group(1)] = name.group(1)
+            has[name.group(1)] = os.path.exists(os.path.join(JOURNALS, row + ".journal"))
+    return names, has
+
+
+JOURNAL_RATCHET = os.path.join(os.path.dirname(__file__), "dod_journal_baseline.txt")
+
+
+def journal_ratchet(rows, step):
+    """JOURNAL RATCHET: a quest listed in dod_journal_baseline.txt (its journal passed
+    QuestJournalCoverageTest: every step pinned or picked by a JournalStages hook, text at every state)
+    must keep passing. Returns 1 if one regressed; newly passing quests are printed (grow-only)."""
+    if not os.path.exists(JOURNAL_RATCHET):
+        return 0
+    with open(JOURNAL_RATCHET, encoding="utf-8") as f:
+        locked = {l.strip() for l in f if l.strip() and not l.startswith("#")}
+    regressed = sorted(r[0] for r in rows if r[0] in locked and r[7] == "no")
+    newly = sorted(r[0] for r in rows if r[7] == "yes" and r[0] not in locked)
+    lines = []
+    if regressed:
+        lines.append(f"JOURNAL RATCHET FAILED: {len(regressed)} quest journal(s) regressed (QuestJournalCoverageTest): " + ", ".join(regressed))
+    if newly:
+        lines.append(f"Journal ratchet: {len(newly)} newly passing (add to tools/ci/dod_journal_baseline.txt): " + ", ".join(newly))
+    if lines:
+        text = "\n".join(lines) + "\n"
+        sys.stdout.write(text)
+        with open(os.path.join(INTEG, "summary.txt"), "a", encoding="utf-8") as f:
+            f.write(text)
+        if step:
+            with open(step, "a", encoding="utf-8") as f:
+                f.write("\n```\n" + text + "```\n")
+    return 1 if regressed else 0
 
 
 RATCHET = os.path.join(os.path.dirname(__file__), "dod_done_baseline.txt")

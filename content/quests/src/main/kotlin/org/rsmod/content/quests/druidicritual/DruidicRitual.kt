@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -27,6 +28,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.plugin.scripts.PluginScript
@@ -47,6 +49,7 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
     private val dialogue by lazy { QuestDialogue.load(DruidicRitual::class.java, "druidic_ritual") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(DRUIDIC_RITUAL) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(DRUIDIC_RITUAL) {
             statAdvance(stats.herblore, HERBLORE_XP * xpMods.get(player, stats.herblore))
@@ -63,6 +66,16 @@ constructor(private val npcTypes: NpcTypeList, private val xpMods: XpModifiers) 
             onOpNpcU(DruidNpcs.sanfew, enchanted) { questTalk(it.npc, DruidNpcs.sanfew) }
         }
     }
+
+    /**
+     * The journal snapshot (journals/quest_druidicritual.journal step) within stage 2: the cauldron
+     * step is done once all four enchanted meats are carried. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(DRUIDIC_RITUAL)) {
+            2 -> if (DruidObjs.meats.all { (_, enchanted) -> enchanted in player.inv }) 4 else 3
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(DRUIDIC_RITUAL)

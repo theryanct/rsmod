@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Redbeard Frank</col> by the pub to the north <col=800000>Port Sarim</col> dock.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<col=000080>Travel to <col=800000>Musa Point</col> for 30 coins (talk to <col=800000>Seaman Thresnor</col>, <col=800000>Seaman Lorris</col>, or <col=800000>Captain Tobias</col> on the south-west docks).</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
 line	
 line	<col=000080>Head west to the <col=800000>Karamja Wines, Spirits, and Beers</col> bar and buy one <col=800000>Karamjan rum</col> for 30 coins. (Do not try to leave the island with the rum.)</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -28,7 +28,7 @@ line
 line	<str>Head west to the Karamja Wines, Spirits, and Beers bar and buy one Karamjan rum for 30 coins. (Do not try to leave the island with the rum.)</str>
 line	
 line	<col=000080>Grab 10 Bananas from the nearby trees.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -38,7 +38,7 @@ line
 line	<str>Grab 10 Bananas from the nearby trees.</str>
 line	
 line	<col=000080>Talk to <col=800000>Luthas</col> the banana farmer about the customs workers, then talk to him again to ask for a job.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -50,7 +50,7 @@ line
 line	<str>Talk to Luthas the banana farmer about the customs workers, then talk to him again to ask for a job.</str>
 line	
 line	<col=000080>Place your rum in the crate outside, then right-click Fill to add the 10 bananas (the crate outside, not in the bedroom. Careful not to eat the bananas).</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -64,7 +64,7 @@ line
 line	<str>Place your rum in the crate outside, then right-click Fill to add the 10 bananas (the crate outside, not in the bedroom. Careful not to eat the bananas).</str>
 line	
 line	<col=000080>Talk to Luthas and get your payment from him.</col>
-step	8	-	Quick guide step 8
+step	8	1	Quick guide step 8
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -80,7 +80,7 @@ line
 line	<str>Talk to Luthas and get your payment from him.</str>
 line	
 line	<col=000080>Take the boat back to Port Sarim.</col>
-step	9	-	Quick guide step 9
+step	9	1	Quick guide step 9
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -98,7 +98,7 @@ line
 line	<str>Take the boat back to Port Sarim.</str>
 line	
 line	<col=000080>Take a white apron from the fishing store <col=800000>Gerrant's Fishy Business.</col>.</col>
-step	10	-	Quick guide step 10
+step	10	1	Quick guide step 10
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -118,7 +118,7 @@ line
 line	<str>Take a white apron from the fishing store Gerrant's Fishy Business..</str>
 line	
 line	<col=000080>Talk to <col=800000>Wydin</col> in the food store South of Gerrant's and get a job while wearing your white apron.</col>
-step	11	-	Quick guide step 11
+step	11	1	Quick guide step 11
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -140,7 +140,7 @@ line
 line	<str>Talk to Wydin in the food store South of Gerrant's and get a job while wearing your white apron.</str>
 line	
 line	<col=000080>Search the crate with the banana on it to get the rum.</col>
-step	12	-	Quick guide step 12
+step	12	1	Quick guide step 12
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -164,7 +164,7 @@ line
 line	<str>Search the crate with the banana on it to get the rum.</str>
 line	
 line	<col=000080>Give the rum to <col=800000>Redbeard Frank</col>, he will give you a <col=800000>key</col>.</col>
-step	13	-	Quick guide step 13
+step	13	2	Quick guide step 13
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -190,7 +190,7 @@ line
 line	<str>Give the rum to Redbeard Frank, he will give you a key.</str>
 line	
 line	<col=000080>Go upstairs in the <col=800000>Blue Moon Inn</col> in <col=800000>Varrock</col> and use your key on the chest in the room directly west. Read the <col=800000>pirate message</col>.</col>
-step	14	-	Quick guide step 14
+step	14	3	Quick guide step 14
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -218,7 +218,7 @@ line
 line	<str>Go upstairs in the Blue Moon Inn in Varrock and use your key on the chest in the room directly west. Read the pirate message.</str>
 line	
 line	<col=000080>Head to <col=800000>Falador Park</col>.</col>
-step	15	-	Quick guide step 15
+step	15	3	Quick guide step 15
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>
@@ -248,7 +248,7 @@ line
 line	<str>Head to Falador Park.</str>
 line	
 line	<col=000080>Dig in Falador park, kill the <col=800000>Gardener</col> (or run away to despawn him).</col>
-step	16	-	Quick guide step 16
+step	16	3	Quick guide step 16
 line	<str>Talk to Redbeard Frank by the pub to the north Port Sarim dock.</str>
 line	
 line	<str>Travel to Musa Point for 30 coins (talk to Seaman Thresnor, Seaman Lorris, or Captain Tobias on the south-west docks).</str>

@@ -8,6 +8,8 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.QuestStateMigrationScript
 import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.map.CoordGrid
 
@@ -23,6 +25,62 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BiohazardPlaythroughTest {
+    /** Ryan (live): just after starting, the journal struck "Speak to Jerico" (one step ahead). */
+    @Test
+    fun GameTestState.`biohazard journal after starting shows jerico as the current step`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class) {
+                forceState(Biohazard.STARTED)
+                server("journal: Jerico current, not struck") { player ->
+                    val lines = QuestJournalText.render(player, BIOHAZARD.listRow)
+                    check(lines.any { it.startsWith("<col=000080>Speak to <col=800000>Jerico") }) { "$lines" }
+                    check(lines.none { it.startsWith("<str>Speak to Jerico") }) { "$lines" }
+                }
+                forceState(Biohazard.JERICO)
+                server("journal: Jerico struck at 2") { player ->
+                    val lines = QuestJournalText.render(player, BIOHAZARD.listRow)
+                    check(lines.any { it.startsWith("<str>Speak to Jerico") }) { "$lines" }
+                }
+            }
+        )
+
+    /**
+     * Real OSRS values (2026-11-29): an old save is translated once at login (old 11 vials -> 12),
+     * and a second login doesn't translate it again (12 would otherwise become 14).
+     */
+    @Test
+    fun GameTestState.`biohazard old saves are translated once at login`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class, QuestStateMigrationScript::class) {
+                setVarp("biohazard", 11)
+                setVarp("quest_state_migrations", 0)
+                relogHere(restart = false)
+                expectState(Biohazard.VIALS)
+                relogHere(restart = false)
+                expectState(Biohazard.VIALS)
+                setVarp("biohazard", 9)
+                setVarp("quest_state_migrations", 0)
+                relogHere(restart = false)
+                expectState(Biohazard.SAMPLES)
+            }
+        )
+
+    /**
+     * silent_progress_npcs.py: before the samples stage the Chemist, his errand boys and Guidor's
+     * wife said nothing at all (Talk-to did nothing). Each now has its Wiki line; no state moves.
+     */
+    @Test
+    fun GameTestState.`biohazard npcs talk before the samples stage`() =
+        runPlaythrough(
+            playthrough(BIOHAZARD, Biohazard::class) {
+                forceState(Biohazard.OMART)
+                talk("chemist", at = coords("0_45_50_52_10"), options = listOf("No.")) // 2932,3210
+                talk("gambler1", at = coords("0_45_50_48_20")) // 2928,3220
+                talk("guidors_wife", at = coords("0_51_52_17_54")) // 3281,3382
+                expectState(Biohazard.OMART)
+            }
+        )
+
     @Test
     fun GameTestState.`biohazard playthrough`() =
         runPlaythrough(

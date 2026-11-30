@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -104,6 +105,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(HEROES_QUEST) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(HEROES_QUEST) {
             for ((stat, xp) in REWARD_XP) statAdvance(stat, xp * xpMods.get(player, stat))
@@ -164,6 +166,23 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * Journal: the Wiki page is per-task snippets, all STARTED. A carried lava eel picks its
+     * snippet (cooked 6, raw 5); otherwise the Phoenix armband chain (Straven 2, Alfonse 3,
+     * Charlie 4) by the `hq_progress` flags. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(HEROES_QUEST) != STARTED) return null
+        return when {
+            HqObjs.lava_eel in player.inv -> 6
+            HqObjs.raw_lava_eel in player.inv -> 5
+            player.flag(PHX_CHARLIE) -> 4
+            player.flag(PHX_ALFONSE) -> 3
+            player.flag(PHX_ASKED) -> 2
+            else -> 1
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(HEROES_QUEST)

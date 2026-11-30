@@ -19,9 +19,11 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.QuestStateMigrations
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -31,13 +33,14 @@ import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
-import org.rsmod.content.quests.framework.questTalk
-import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -77,6 +80,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(Biohazard::class.java, "biohazard") }
+    private val chemistDialogue by lazy { QuestDialogue.load(Biohazard::class.java, "chemist") }
 
     /** Per player: bird feed thrown at the watchtower this visit. */
     // transient: 'bird feed thrown' for the pigeon release; lost on a relog, the player is given
@@ -84,6 +88,9 @@ constructor(
     private val fed = HashSet<Int>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(BIOHAZARD) { journalStep(it) }
+        // Old saves (our own numbers before the real OSRS values): translated once at login.
+        QuestStateMigrations.register(BIOHAZARD, bit = 0, OLD_TO_REAL)
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BIOHAZARD) {
             statAdvance(stats.thieving, 1250.0 * xpMods.get(player, stats.thieving))
@@ -95,7 +102,8 @@ constructor(
             register(npcTypes, BioNpcs.jerico, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
                 talkJerico(it)
             }
-            register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
+            // After the quest too: his Wiki "after returning the distillator" line (he said nothing).
+            register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state >= STARTED }) {
                 talkOmart(it)
             }
             register(npcTypes, BioNpcs.kilron, BIOHAZARD, wants = { state >= OVER_WALL }) {
@@ -105,19 +113,31 @@ constructor(
             register(npcTypes, BioNpcs.nurse, BIOHAZARD, wants = { state in OVER_WALL until COMPLETE }) {
                 runQuestSection(it, dialogue, "Talking to Nurse Sarah")
             }
+            // Outside the quest's window these npcs said nothing (silent_progress_npcs.py): each now
+            // falls back to its plain Wiki line (Nurse Sarah's chat has no quest content).
+            default(npcTypes, BioNpcs.nurse) { runQuestSection(it, dialogue, "Talking to Nurse Sarah") }
             for (mourner in BioNpcs.outside_mourners) {
                 register(npcTypes, mourner, BIOHAZARD, wants = { state in OVER_WALL until COMPLETE }) {
                     talkOutsideMourner(it)
                 }
+                default(npcTypes, mourner) {
+                    runQuestSection(it, dialogue, "Talking to Mourner outside Mourner Headquarters")
+                }
             }
             register(npcTypes, BioNpcs.inside_mourner, BIOHAZARD, wants = { state in GOWN until COMPLETE }) {
-                runQuestSection(it, dialogue, "Talking to Mourner inside Mourner Headquarters")
+                talkInsideMourner(it)
             }
+            default(npcTypes, BioNpcs.inside_mourner) { talkInsideMourner(it) }
             register(npcTypes, BioNpcs.sick_mourner, BIOHAZARD, wants = { state == GOWN }) {
                 runQuestSection(it, dialogue, "Talking to sickest Mourner upstairs")
                 it.opPlayer2(player, aiInteractions)
             }
+            // Wiki: his line once the key has dropped (he no longer fights).
+            default(npcTypes, BioNpcs.sick_mourner) {
+                runQuestSection(it, dialogue, "Talking to sickest Mourner again while holding the key")
+            }
             register(npcTypes, BioNpcs.chemist, BIOHAZARD, wants = { state >= SAMPLES }) { talkChemist(it) }
+            default(npcTypes, BioNpcs.chemist) { talkChemistStandard(it) }
             for ((name, boy) in BioNpcs.errand_boys) {
                 register(npcTypes, boy.first, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
                     talkErrandBoy(it, name, varrock = false)
@@ -125,10 +145,29 @@ constructor(
                 register(npcTypes, boy.second, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
                     talkErrandBoy(it, name, varrock = true)
                 }
+                // Their Wiki "before talking to the Chemist" line is their everyday chat.
+                default(npcTypes, boy.first) {
+                    runQuestSection(it, dialogue, "Talking to $name in Rimmington before talking to the Chemist")
+                }
+                default(npcTypes, boy.second) {
+                    runQuestSection(it, dialogue, "Talking to $name in Varrock before talking to the Chemist")
+                }
             }
             register(npcTypes, BioNpcs.julie, BIOHAZARD, wants = { state >= SAMPLES }) {
-                val section = if (state >= GUIDOR) "Talking to Julie after talking to Guido" else "Talking to Julie after talking to the Chemist"
+                val section =
+                    when {
+                        state >= COMPLETE -> "Talking to Julie after finishing the quest"
+                        state >= GUIDOR -> "Talking to Julie after talking to Guido"
+                        else -> "Talking to Julie after talking to the Chemist"
+                    }
                 runQuestSection(it, dialogue, section)
+            }
+            default(npcTypes, BioNpcs.julie) {
+                runQuestSection(it, dialogue, "Talking to Julie before talking to the Chemist")
+            }
+            // Elena isn't wanted once the quest is done (wantsElena): her Wiki post-quest chat.
+            default(npcTypes, BioNpcs.elena) {
+                if (state >= COMPLETE) runQuestSection(it, dialogue, "Talking to Elena after finishing the quest")
             }
             register(npcTypes, BioNpcs.guidor, BIOHAZARD, wants = { state >= SAMPLES }) { talkGuidor(it) }
             onOpNpcU(BioNpcs.guidor, BioObjs.ethenea) { questTalk(it.npc, BioNpcs.guidor) }
@@ -151,6 +190,65 @@ constructor(
         for (gate in BioLocs.varrock_gates) onLocOpLabel(locTypes, gate, "Open") { varrockGate(it) }
         onLocOpLabel(locTypes, BioLocs.guidor_door, "Open") { guidorDoor(it) }
         onEvent<NpcKilledEvent> { mournerKilled(this) }
+    }
+
+    /**
+     * Quick guide steps that share a state: Jerico's bird feed and the pigeons (steps 4-5), the
+     * watchtower and the thrown feed (7, 9), the gas mask worn (11), the rotten apple (15), the
+     * medical gown (19), the gate key (21) and, at [SAMPLES], the Chemist met then Chancy, Da Vinci
+     * and Hops holding their vials (26, 28-30, the guide's order as a chain; Varrock's steps are
+     * not told apart). Rooms, fences and travel set nothing (the step before stays). `null`: the
+     * pinned step.
+     */
+    private fun journalStep(player: Player): Int? {
+        val has = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[BioVarps.progress]
+        fun holds(name: String): Boolean = ((flags shr BOY_SHIFTS.getValue(name)) and VIAL_MASK) != 0
+        return when (player.questState(BIOHAZARD)) {
+            STARTED -> 2
+            JERICO ->
+                when {
+                    has(BioObjs.birdfeed) && has(BioObjs.pigeons) -> 5
+                    has(BioObjs.birdfeed) -> 4
+                    else -> 3
+                }
+            OMART ->
+                when {
+                    player.uid.packed in fed -> 9
+                    player.coords.chebyshevDistance(WATCHTOWER) <= WATCHTOWER_RANGE -> 7
+                    else -> 6
+                }
+            DISTRACTED -> if (BioObjs.gasmask in player.worn) 11 else 10
+            OVER_WALL -> if (has(BioObjs.rotten_apple)) 15 else 12
+            STEW ->
+                when {
+                    has(BioObjs.key) -> 21
+                    BioObjs.gown in player.worn -> 20
+                    has(BioObjs.gown) -> 19
+                    else -> 16
+                }
+            SAMPLES -> 24
+            VIALS -> {
+                if (BioObjs.vials.any { has(it) }) return 35
+                val done =
+                    listOf(
+                        (flags and (1 shl CHEMIST_MET)) != 0,
+                        holds("Chancy"),
+                        holds("Da Vinci"),
+                        holds("Hops"),
+                    )
+                when (done.takeWhile { it }.size) {
+                    0 -> 24
+                    1 -> 26
+                    2 -> 28
+                    3 -> 29
+                    else -> 30
+                }
+            }
+            GUIDOR -> 37
+            ELENA_TOLD -> 38
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -404,7 +502,31 @@ constructor(
         }
     }
 
+    /** Inside the HQ: the Wiki's line changes once the distillator is found. */
+    private suspend fun ProtectedAccess.talkInsideMourner(npc: Npc) {
+        val section =
+            if (state >= DISTILLATOR) "Talking to Mourner inside Mourner Headquarters after getting distillator"
+            else "Talking to Mourner inside Mourner Headquarters"
+        runQuestSection(npc, dialogue, section)
+    }
+
     /* The Chemist, his errand boys and Varrock */
+
+    /**
+     * The Chemist outside Biohazard: his Wiki standard dialogue (Transcript:Chemist, in
+     * chemist.dialogue). He said nothing before the samples stage. The impling-jar branch (a
+     * sieve, Puro-Puro) isn't built, so it is hidden.
+     */
+    private suspend fun ProtectedAccess.talkChemistStandard(npc: Npc) {
+        val hooks = SimpleQuestHooks(visibility = mapOf("No, I'm more interested in impling jars." to { false }))
+        runQuestSection(npc, chemistDialogue, "Standard dialogue", hooks)
+    }
+
+    /** OSRS moves `biohazard` 10 -> 12 when the Chemist hands over the touch paper. */
+    private fun ProtectedAccess.chemistMet() {
+        setFlag(CHEMIST_MET)
+        if (state == SAMPLES) setState(VIALS)
+    }
 
     private suspend fun ProtectedAccess.talkChemist(npc: Npc) {
         if (!carries(BioObjs.touch_paper) && state == SAMPLES && !hasFlag(CHEMIST_MET)) {
@@ -414,8 +536,8 @@ constructor(
                     boxes = mapOf("The chemist gives you some touch paper." to { give(BioObjs.touch_paper); gave = true; false })
                 )
             // Met with the touch paper (a closed chat kept the paper; the errand boys then refused).
-            commitOnClose({ if (gave) setFlag(CHEMIST_MET) }) { runQuestSection(npc, dialogue, "Talking to Chemist", hooks) }
-            setFlag(CHEMIST_MET)
+            commitOnClose({ if (gave) chemistMet() }) { runQuestSection(npc, dialogue, "Talking to Chemist", hooks) }
+            chemistMet()
             return
         }
         val hooks =
@@ -538,6 +660,12 @@ constructor(
     private suspend fun ProtectedAccess.guidorDoor(door: BoundLocInfo) {
         val dressed = wearing(BioObjs.priest_top) && wearing(BioObjs.priest_bottom)
         val outside = !sameSideOfWall(door, player.coords, GUIDOR_BED)
+        // Wiki "Entering Guidor's room before talking to the Chemist": the player won't go in
+        // without a reason (it was open, and Guidor then had nothing to say).
+        if (state < SAMPLES && outside) {
+            runQuestSection(null, dialogue, "Entering Guidor's room before talking to the Chemist")
+            return
+        }
         if (state >= SAMPLES && !dressed && outside) {
             val section =
                 if (hasFlag(CHEMIST_MET)) "Entering Guidor's room after talking to the Chemist"
@@ -574,12 +702,15 @@ constructor(
         const val DISTRACTED = 4
         const val OVER_WALL = 5
         const val STEW = 6
-        const val GOWN = 7
-        const val DISTILLATOR = 8
-        const val SAMPLES = 9
-        const val VIALS = 11
-        const val GUIDOR = 12
-        const val ELENA_TOLD = 14
+        // Real OSRS `biohazard` values (Quest Helper's steps; Ryan's rule: no own numbers). The
+        // gown has no state of its own in OSRS (6 covers stew -> gown -> HQ), and 12 starts when
+        // the Chemist is met. Old saves are translated at login (QuestStateMigrations).
+        const val GOWN = 6
+        const val DISTILLATOR = 7
+        const val SAMPLES = 10
+        const val VIALS = 12
+        const val GUIDOR = 14
+        const val ELENA_TOLD = 15
         const val COMPLETE = 16
 
         private const val ETHENEA = 1
@@ -593,6 +724,9 @@ constructor(
 
         private val BOY_SHIFTS = mapOf("Da Vinci" to 0, "Chancy" to 2, "Hops" to 4)
         /** The vial each boy has no reason to steal (Wiki). */
+        /** Our pre-2026-11-29 values -> the real ones (7 gown folds into 6; 11 vials into 12). */
+        internal val OLD_TO_REAL = mapOf(7 to 6, 8 to 7, 9 to 10, 11 to 12, 12 to 14, 14 to 15)
+
         private val BOY_VIALS = mapOf("Da Vinci" to ETHENEA, "Chancy" to HONEY, "Hops" to BROLINE)
         private val VIAL_OBJS: Map<Int, () -> ObjType> =
             mapOf(ETHENEA to { BioObjs.ethenea }, HONEY to { BioObjs.honey }, BROLINE to { BioObjs.broline })

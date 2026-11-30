@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 10 Runecraft
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Speak with <col=800000>Wizard Persten</col> west of the <col=800000>Emir's Arena</col> to obtain the <col=800000>eye amulet</col>.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<col=000080>Go to the <col=800000>Mage of Zamorak</col> at the <col=800000>Altar of Chaos</col> in south-eastern Varrock; use the eye amulet on him.</col>
-step	3	-	Quick guide step 3
+step	3	20	Quick guide step 3
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
 line	
 line	<col=000080>Speak to the <col=800000>Tea Seller</col> at the eastern entrance to Varrock.</col>
-step	4	-	Quick guide step 4
+step	4	30	Quick guide step 4
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Speak to the Tea Seller at the eastern entrance to Varrock.</str>
 line	
 line	<col=000080>Use the strong cup of tea on the Mage of Zamorak, and accept the teleport to the Abyss.</col>
-step	5	-	Quick guide step 5
+step	5	40	Quick guide step 5
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Use the strong cup of tea on the Mage of Zamorak, and accept the teleport to the Abyss.</str>
 line	
 line	<col=000080>Use the eye amulet on the <col=800000>Dark Mage</col>.</col>
-step	6	-	Quick guide step 6
+step	6	50	Quick guide step 6
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Use the eye amulet on the Dark Mage.</str>
 line	
 line	<col=000080>Now there will be runic energies surrounding the rift. Touch each colour until they all turn white; the order is random for every player. Remember the order as you try out different combinations as it will reset with each failed order.</col>
-step	7	-	Quick guide step 7
+step	7	50	Quick guide step 7
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Now there will be runic energies surrounding the rift. Touch each colour until they all turn white; the order is random for every player. Remember the order as you try out different combinations as it will reset with each failed order.</str>
 line	
 line	<col=000080>Speak to the Dark Mage to receive an <col=800000>abyssal incantation</col>.</col>
-step	8	-	Quick guide step 8
+step	8	60	Quick guide step 8
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Speak to the Dark Mage to receive an abyssal incantation.</str>
 line	
 line	<col=000080>Go back to <col=800000>Wizard Persten</col> in Al Kharid (Recommend exiting the abyss via Fire Altar, will place you just east of Persten) talk to him and accept the teleport to the <col=800000>Wizards' Tower</col>.</col>
-step	9	-	Quick guide step 9
+step	9	62	Quick guide step 9
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Go back to Wizard Persten in Al Kharid (Recommend exiting the abyss via Fire Altar, will place you just east of Persten) talk to him and accept the teleport to the Wizards' Tower.</str>
 line	
 line	<col=000080>Go to the basement and use the abyssal incantation on <col=800000>Archmage Sedridor</col>.</col>
-step	10	-	Quick guide step 10
+step	10	70	Quick guide step 10
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go to the basement and use the abyssal incantation on Archmage Sedridor.</str>
 line	
 line	<col=000080>Climb up the ladder and stairs once, then speak to <col=800000>Wizard Traiborn</col>.</col>
-step	11	-	Quick guide step 11
+step	11	70	Quick guide step 11
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Climb up the ladder and stairs once, then speak to Wizard Traiborn.</str>
 line	
 line	<col=000080>Speak with the three apprentice wizards on the uk=1 of the wizards tower, <col=800000>Apprentice Felix</col>, <col=800000>Tamara</col>, and <col=800000>Cordelia</col>, in no particular order and view their riddles.</col>
-step	12	-	Quick guide step 12
+step	12	70	Quick guide step 12
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Speak with the three apprentice wizards on the uk=1 of the wizards tower, Apprentice Felix, Tamara, and Cordelia, in no particular order and view their riddles.</str>
 line	
 line	<col=000080>Speak to Traiborn, and answer 11 when prompted.</col>
-step	13	-	Quick guide step 13
+step	13	80	Quick guide step 13
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Speak to Traiborn, and answer 11 when prompted.</str>
 line	
 line	<col=000080>Speak to Archmage Sedridor or Wizard Persten in the basement.</col>
-step	14	-	Quick guide step 14
+step	14	85	Quick guide step 14
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Speak to Archmage Sedridor or Wizard Persten in the basement.</str>
 line	
 line	<col=000080>Speak to each of the apprentices in no particular order.</col>
-step	15	-	Quick guide step 15
+step	15	100	Quick guide step 15
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Speak to each of the apprentices in no particular order.</str>
 line	
 line	<col=000080>Speak to Wizard Persten. The <col=800000>Guardians of the Rift</col> tutorial begins after this step.</col>
-step	16	-	Quick guide step 16
+step	16	100	Quick guide step 16
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Speak to Wizard Persten. The Guardians of the Rift tutorial begins after this step.</str>
 line	
 line	<col=000080>Speak to Apprentice Cordelia.</col>
-step	17	-	Quick guide step 17
+step	17	100	Quick guide step 17
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Speak to Apprentice Cordelia.</str>
 line	
 line	<col=000080>Speak to Apprentice Felix, then take a <col=800000>weak cell</col> from the table.</col>
-step	18	-	Quick guide step 18
+step	18	100	Quick guide step 18
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Speak to Apprentice Felix, then take a weak cell from the table.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara, then place the weak cell on the inactive cell tile near her.</col>
-step	19	-	Quick guide step 19
+step	19	100	Quick guide step 19
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Speak to Apprentice Tamara, then place the weak cell on the inactive cell tile near her.</str>
 line	
 line	<col=000080>Speak to Apprentice Felix.</col>
-step	20	-	Quick guide step 20
+step	20	100	Quick guide step 20
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Speak to Apprentice Felix.</str>
 line	
 line	<col=000080>Take a weak cell from the table, then click on the essence pile to assemble a guardian.</col>
-step	21	-	Quick guide step 21
+step	21	100	Quick guide step 21
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Take a weak cell from the table, then click on the essence pile to assemble a guardian.</str>
 line	
 line	<col=000080>Repeat the previous step for the other essence pile.</col>
-step	22	-	Quick guide step 22
+step	22	100	Quick guide step 22
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -514,7 +514,7 @@ line
 line	<str>Repeat the previous step for the other essence pile.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	23	-	Quick guide step 23
+step	23	100	Quick guide step 23
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -560,7 +560,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Mine five guardian fragments from the guardian remains.</col>
-step	24	-	Quick guide step 24
+step	24	100	Quick guide step 24
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Mine five guardian fragments from the guardian remains.</str>
 line	
 line	<col=000080>Speak to Apprentice Felix.</col>
-step	25	-	Quick guide step 25
+step	25	100	Quick guide step 25
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -658,7 +658,7 @@ line
 line	<str>Speak to Apprentice Felix.</str>
 line	
 line	<col=000080>Work at the workbench to turn guardian fragments into guardian essence.</col>
-step	26	-	Quick guide step 26
+step	26	100	Quick guide step 26
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -710,7 +710,7 @@ line
 line	<str>Work at the workbench to turn guardian fragments into guardian essence.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	27	-	Quick guide step 27
+step	27	100	Quick guide step 27
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -764,7 +764,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Take an <col=800000>uncharged cell</col> from the table.</col>
-step	28	-	Quick guide step 28
+step	28	100	Quick guide step 28
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -820,7 +820,7 @@ line
 line	<str>Take an uncharged cell from the table.</str>
 line	
 line	<col=000080>Enter the <col=800000>Mind Altar</col> and click the altar.</col>
-step	29	-	Quick guide step 29
+step	29	100	Quick guide step 29
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -878,7 +878,7 @@ line
 line	<str>Enter the Mind Altar and click the altar.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	30	-	Quick guide step 30
+step	30	100	Quick guide step 30
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -938,7 +938,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Click the weak cell tile, then power-up <col=800000>The Great Guardian</col>.</col>
-step	31	-	Quick guide step 31
+step	31	100	Quick guide step 31
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1000,7 +1000,7 @@ line
 line	<str>Click the weak cell tile, then power-up The Great Guardian.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	32	-	Quick guide step 32
+step	32	100	Quick guide step 32
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1064,7 +1064,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Repeat the process of mining five guardian fragments and turning them into guardian essence.</col>
-step	33	-	Quick guide step 33
+step	33	100	Quick guide step 33
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1130,7 +1130,7 @@ line
 line	<str>Repeat the process of mining five guardian fragments and turning them into guardian essence.</str>
 line	
 line	<col=000080>Enter the <col=800000>Water Altar</col> and click the altar</col>
-step	34	-	Quick guide step 34
+step	34	100	Quick guide step 34
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1198,7 +1198,7 @@ line
 line	<str>Enter the Water Altar and click the altar</str>
 line	
 line	<col=000080>Power-up <col=800000>The Great Guardian</col>.</col>
-step	35	-	Quick guide step 35
+step	35	100	Quick guide step 35
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1268,7 +1268,7 @@ line
 line	<str>Power-up The Great Guardian.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	36	-	Quick guide step 36
+step	36	100	Quick guide step 36
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1340,7 +1340,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Click on the Essence pile again to assemble another guardian.</col>
-step	37	-	Quick guide step 37
+step	37	100	Quick guide step 37
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1414,7 +1414,7 @@ line
 line	<str>Click on the Essence pile again to assemble another guardian.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	38	-	Quick guide step 38
+step	38	100	Quick guide step 38
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1490,7 +1490,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Repeat the process of mining guardian fragments and turning them into guardian essence.</col>
-step	39	-	Quick guide step 39
+step	39	100	Quick guide step 39
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1568,7 +1568,7 @@ line
 line	<str>Repeat the process of mining guardian fragments and turning them into guardian essence.</str>
 line	
 line	<col=000080>Take an uncharged cell from the table and use the water portal talisman on the water guardian.</col>
-step	40	-	Quick guide step 40
+step	40	100	Quick guide step 40
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1648,7 +1648,7 @@ line
 line	<str>Take an uncharged cell from the table and use the water portal talisman on the water guardian.</str>
 line	
 line	<col=000080>Click the Water Altar.</col>
-step	41	-	Quick guide step 41
+step	41	100	Quick guide step 41
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1730,7 +1730,7 @@ line
 line	<str>Click the Water Altar.</str>
 line	
 line	<col=000080>Leave the altar and speak to Apprentice Tamara.</col>
-step	42	-	Quick guide step 42
+step	42	100	Quick guide step 42
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1814,7 +1814,7 @@ line
 line	<str>Leave the altar and speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Place the cell you made on the cell tile.</col>
-step	43	-	Quick guide step 43
+step	43	100	Quick guide step 43
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1900,7 +1900,7 @@ line
 line	<str>Place the cell you made on the cell tile.</str>
 line	
 line	<col=000080>Speak to Apprentice Tamara.</col>
-step	44	-	Quick guide step 44
+step	44	100	Quick guide step 44
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>
@@ -1988,7 +1988,7 @@ line
 line	<str>Speak to Apprentice Tamara.</str>
 line	
 line	<col=000080>Power-up <col=800000>The Great Guardian</col>.</col>
-step	45	-	Quick guide step 45
+step	45	100	Quick guide step 45
 line	<str>Speak with Wizard Persten west of the Emir's Arena to obtain the eye amulet.</str>
 line	
 line	<str>Go to the Mage of Zamorak at the Altar of Chaos in south-eastern Varrock; use the eye amulet on him.</str>

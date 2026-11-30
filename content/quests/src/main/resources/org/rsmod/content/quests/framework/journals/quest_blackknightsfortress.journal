@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	12 Quest Points
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Sir Amik Varze</col> on the uk=2 of the western section of the White Knights' Castle in Falador.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<col=000080>Head to <col=800000>Black Knights' Fortress</col> with an <col=800000>iron chainbody</col> and <col=800000>bronze med helm</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
 line	
 line	<col=000080>Equip <col=800000>iron chainbody</col> and <col=800000>bronze med helm</col>, and enter the fortress through the sturdy door (toward the south, on the left stretch of the hallway).</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Equip iron chainbody and bronze med helm, and enter the fortress through the sturdy door (toward the south, on the left stretch of the hallway).</str>
 line	
 line	<col=000080>Push the wall in front of you and climb-up the ladder twice.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Push the wall in front of you and climb-up the ladder twice.</str>
 line	
 line	<col=000080>Climb-down the ladder to the south, go through the eastern door and climb-up the ladder.</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Climb-down the ladder to the south, go through the eastern door and climb-up the ladder.</str>
 line	
 line	<col=000080>Climb-down the eastern ladder, go south through the door and climb-down the ladder.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Climb-down the eastern ladder, go south through the door and climb-down the ladder.</str>
 line	
 line	<col=000080>Listen-at grill on the eastern wall.</col>
-step	8	-	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Listen-at grill on the eastern wall.</str>
 line	
 line	<col=000080>After going through the conversation, go back to the entrance using the same route.</col>
-step	9	-	Quick guide step 9
+step	9	2	Quick guide step 9
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -98,7 +98,7 @@ line
 line	<str>After going through the conversation, go back to the entrance using the same route.</str>
 line	
 line	<col=000080>Go through the eastern door into the dining area (you need to finish the conversation with the guard. You can kill any black knights attacking you to chat to guard, but can rush through the chat to avoid combat).</col>
-step	10	-	Quick guide step 10
+step	10	2	Quick guide step 10
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go through the eastern door into the dining area (you need to finish the conversation with the guard. You can kill any black knights attacking you to chat to guard, but can rush through the chat to avoid combat).</str>
 line	
 line	<col=000080>Run north and climb-up the ladder, run east and then south, and push the wall.</col>
-step	11	-	Quick guide step 11
+step	11	2	Quick guide step 11
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Run north and climb-up the ladder, run east and then south, and push the wall.</str>
 line	
 line	<col=000080>Use cabbage on the hole. BE CAREFUL NOT TO EAT IT.</col>
-step	12	-	Quick guide step 12
+step	12	3	Quick guide step 12
 line	<str>Talk to Sir Amik Varze on the uk=2 of the western section of the White Knights' Castle in Falador.</str>
 line	
 line	<str>Head to Black Knights' Fortress with an iron chainbody and bronze med helm.</str>

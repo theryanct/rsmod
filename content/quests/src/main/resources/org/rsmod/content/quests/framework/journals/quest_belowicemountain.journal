@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	16 Quest Points
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Willow</col> on the path south of Ice Mountain, north of Falador.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<col=000080>Speak to <col=800000>Checkal</col> in <col=800000>Barbarian Village</col> near the pottery oven building.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
 line	
 line	<col=000080>Speak to <col=800000>Atlas</col> in <col=800000>The Long Hall</col> tavern in Barbarian Village and complete training.</col>
-step	4	-	Quick guide step 4
+step	4	10	Quick guide step 4
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Speak to Atlas in The Long Hall tavern in Barbarian Village and complete training.</str>
 line	
 line	<col=000080>Return to Checkal and use the <col=800000>Flex</col> emote when prompted.</col>
-step	5	-	Quick guide step 5
+step	5	10	Quick guide step 5
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Return to Checkal and use the Flex emote when prompted.</str>
 line	
 line	<col=000080>Speak to <col=800000>Marley</col> in <col=800000>Edgeville</col> at the yew trees. You MUST speak to Marley first or the cook wont give you the recipe.</col>
-step	6	-	Quick guide step 6
+step	6	10	Quick guide step 6
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Speak to Marley in Edgeville at the yew trees. You MUST speak to Marley first or the cook wont give you the recipe.</str>
 line	
 line	<col=000080>Speak to the <col=800000>cook</col> in the east room of <col=800000>Blue Moon Inn</col> in Varrock. He will give you the steak sandwich recipe.</col>
-step	7	-	Quick guide step 7
+step	7	10	Quick guide step 7
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Speak to the cook in the east room of Blue Moon Inn in Varrock. He will give you the steak sandwich recipe.</str>
 line	
 line	<col=000080>Create a <col=800000>steak sandwich</col> by using a <col=800000>knife</col> on <col=800000>cooked meat</col> while having <col=800000>bread</col> in your inventory.</col>
-step	8	-	Quick guide step 8
+step	8	10	Quick guide step 8
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Create a steak sandwich by using a knife on cooked meat while having bread in your inventory.</str>
 line	
 line	<col=000080>Speak to <col=800000>Marley</col> in <col=800000>Edgeville</col> at the yew trees with the steak sandwich in your inventory.</col>
-step	9	-	Quick guide step 9
+step	9	10	Quick guide step 9
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Speak to Marley in Edgeville at the yew trees with the steak sandwich in your inventory.</str>
 line	
 line	<col=000080>Speak to <col=800000>Burntof</col> in the <col=800000>Rising Sun Inn</col> in Falador.</col>
-step	10	-	Quick guide step 10
+step	10	10	Quick guide step 10
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Speak to Burntof in the Rising Sun Inn in Falador.</str>
 line	
 line	<col=000080>Choose any option in the game of rock paper scissors.</col>
-step	11	-	Quick guide step 11
+step	11	10	Quick guide step 11
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Choose any option in the game of rock paper scissors.</str>
 line	
 line	<col=000080>Go to the <col=800000>entrance</col> of the <col=800000>Ruins of Camdozaal</col>, at the west side of the <col=800000>Ice Mountain</col>, and talk to Willow (dungeon icon on minimap).</col>
-step	12	-	Quick guide step 12
+step	12	30	Quick guide step 12
 line	<str>Talk to Willow on the path south of Ice Mountain, north of Falador.</str>
 line	
 line	<str>Speak to Checkal in Barbarian Village near the pottery oven building.</str>
