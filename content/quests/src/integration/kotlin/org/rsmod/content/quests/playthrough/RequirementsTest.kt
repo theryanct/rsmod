@@ -60,7 +60,7 @@ class RequirementsTest {
     fun GameTestState.`between a rock`() =
         check(
             BetweenARockPlaythroughTest::class,
-            "between a rock playthrough to the avatar",
+            "between a rock playthrough",
             start = listOf(quest(DWARF_CANNON), quest(FISHING_CONTEST)),
             later = listOf(skill("defence", 30), skill("mining", 40), skill("smithing", 50)),
         )
@@ -131,7 +131,7 @@ class RequirementsTest {
     fun GameTestState.`rum deal`() =
         check(
             RumDealPlaythroughTest::class,
-            "rum deal start",
+            "rum deal playthrough",
             start = listOf(quest(ZOGRE), quest(PRIEST_IN_PERIL), skill("slayer", 42)),
             later =
                 listOf(
@@ -154,7 +154,7 @@ class RequirementsTest {
     fun GameTestState.`shades of mortton`() =
         check(
             ShadesOfMorttonPlaythroughTest::class,
-            "shades of mortton start",
+            "shades of mortton playthrough",
             start = listOf(quest(PRIEST_IN_PERIL)),
             later = listOf(skill("crafting", 20), skill("herblore", 15), skill("firemaking", 5)),
         )
@@ -163,7 +163,7 @@ class RequirementsTest {
     fun GameTestState.`shilo village`() =
         check(
             ShiloVillagePlaythroughTest::class,
-            "shilo village starting out",
+            "shilo village playthrough",
             start = listOf(quest(JUNGLE_POTION)),
             later = listOf(skill("crafting", 20), skill("agility", 32)),
         )
@@ -301,7 +301,7 @@ class RequirementsTest {
     fun GameTestState.`cold war`() =
         check(
             ColdWarPlaythroughTest::class,
-            "cold war penguin spotting",
+            "cold war playthrough",
             start =
                 listOf(
                     skill("hunter", 10),
