@@ -95,15 +95,15 @@ Sheep Herder	councillor_halgrive_vis	3	window: no registration wants this state 
 Sheep Herder	doctor_orbon	0,3	window: no registration wants this state and no default	cosmetic
 Sheep Herder	farmer_brumty	0,3	window: no registration wants this state and no default	cosmetic
 Temple of the Eye	apprentice	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	apprentice	10,20,30,40,50,60,62	window: no registration wants this state and no default	progress
+Temple of the Eye	apprentice	10,15,25,35,40,45,60	window: no registration wants this state and no default	progress
 Temple of the Eye	rcu_zammy_mage2	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	rcu_zammy_mage2	10,20,30,62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	rcu_zammy_mage2	10,15,60,70,75,80,85,90,100	window: no registration wants this state and no default	progress
 Temple of the Eye	tea_seller	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	tea_seller	10,40,50,60,62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tea_seller	10,25,35,40,45,60,70,75,80,85,90,100	window: no registration wants this state and no default	progress
 Temple of the Eye	tote_persten_alkharid_child	130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	tote_persten_alkharid_child	62,70,80,85,100	window: no registration wants this state and no default	progress
+Temple of the Eye	tote_persten_alkharid_child	70,75,80,85,90,100	window: no registration wants this state and no default	progress
 Temple of the Eye	tote_persten_tower_child	0,130	window: no registration wants this state and no default	cosmetic
-Temple of the Eye	tote_persten_tower_child	10,20,30,40,50,60,62,70,80	window: no registration wants this state and no default	progress
+Temple of the Eye	tote_persten_tower_child	10,15,25,35,40,45,60,70,75,80	window: no registration wants this state and no default	progress
 The Corsair Curse	corscurs_navigator	60	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
@@ -120,7 +120,7 @@ The Grand Tree	king	160	window: no registration wants this state and no default	
 The Grand Tree	pilot_digsite	0	window: no registration wants this state and no default	cosmetic
 The Grand Tree	pilot_digsite	10,20,30,40,50,60,70,80,90	window: no registration wants this state and no default	progress
 The Ides of Milk	favour_seth_groats	0,22	window: no registration wants this state and no default	cosmetic
-The Ides of Milk	favour_seth_groats	6,8,10,12-14,16	window: no registration wants this state and no default	progress
+The Ides of Milk	favour_seth_groats	6,8,10,12,14,16,18,20-21	window: no registration wants this state and no default	progress
 The Ides of Milk	gillie_the_milkmaid	0	window: no registration wants this state and no default	cosmetic
 The Lost Tribe	mistag	0,11	window: no registration wants this state and no default	cosmetic
 The Lost Tribe	mistag	1,3-7	window: no registration wants this state and no default	progress

@@ -6,6 +6,7 @@ import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If1Button
 import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.buttons.IfSubOp
+import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
@@ -44,6 +45,7 @@ import org.rsmod.content.generic.locs.ladders.LadderScript
 import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
+import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -1807,6 +1809,18 @@ class PlaythroughRunner(
                 }
             if (menu != null) {
                 labels = (menu.values.getOrNull(1) as? String)?.split('|')
+            }
+            // An "Enter amount:" count dialog: answered with the next `#<n>` option (default 1, a
+            // wrong answer, for dialogue walks), through the real ResumePCountDialog handler.
+            if (player.activeCoroutine?.isAwaiting(ResumePCountDialogInput::class) == true) {
+                val count = pending.firstOrNull()?.takeIf { it.startsWith("#") }?.let { pending.removeFirst().drop(1).toInt() } ?: 1
+                log("step $stepIndex count", "entered $count")
+                scope.client.queue(deps.resumeCount, ResumePCountDialog(count))
+                sawDialogue = true
+                driveSawDialogue = true
+                stuckTicks = 0
+                idleTicks = 0
+                continue
             }
             val dialogue = openDialogue()
             if (dialogue == null) {
