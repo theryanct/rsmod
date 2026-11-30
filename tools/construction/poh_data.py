@@ -50,10 +50,19 @@ ROOMS = {
     "study": ("poh_dummy_study", "study", "poh_study_"),
     "games": ("poh_dummy_games_room", "games_room", "poh_games_room_"),
     "throne": ("poh_dummy_throneroom", "throneroom", "poh_throne_room_"),
+    # Basement (dungeon) rooms: hotspots under several numbered prefixes, each number its group + 1.
+    "oubliette": ("poh_dummy_oubliette", "oubliette", ("poh_oubliette_", "poh_dungeon_")),
+    "corridor": ("poh_dummy_dungeon_corridor", "dungeon_corridor", ("poh_dungeon_",)),
+    "junction": ("poh_dummy_dungeon_cross", "dungeon_cross", ("poh_dungeon_",)),
+    "dstairs": ("poh_dummy_dungeon_stairs", "dungeon_stairs", ("poh_dungeon_stairs_", "poh_dungeon_", "poh_hall1_")),
+    "treasure": ("poh_dummy_dungeon_treasure", "dungeon_treasure", ("poh_dungeon_treasure_", "poh_dungeon_")),
+    "menagerie": ("poh_dummy_menagerie_indoors", "menagerie_indoors", None),
+    "menagerie_out": ("poh_dummy_menagerie_outdoors", "menagerie_outdoors", None),
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne"}
+RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
+            "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
@@ -83,6 +92,23 @@ SPOT_NAMES = {
         "poh_cos_room_tresure_chest_hotspot": 4,
         "poh_cos_room_fancy_dress_box_hotspot": 5,
         "poh_cos_room_armour_case_hotspot": 6,
+    },
+    "menagerie": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+    },
+    "menagerie_out": {
+        "poh_menagerie_pethouse_hotspot": 0,
+        "poh_menagerie_scratchingpost_hotspot": 3,
+        "poh_menagerie_combatring_mat_hotspot": 4,
+        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_petlist_hotspot": 5,
+        "poh_menagerie_petfeeder_hotspot": 6,
+        "poh_menagerie_habitat_": 2,
     },
     "nexus": {
         "poh_telenexus_1": 0,
@@ -207,6 +233,8 @@ FAMILIES = {
     "armour_trophy_hotspot": DBROW,
     "castlewars_trophy_hotspot": DBROW,
     "runecrafting_trophy_hotspot": DBROW,
+    # The menagerie's pet arena is a multi-tile layout (not yet): no options, bits reserved.
+    "pet_combatring_hotspot": lambda t, s: None,
     "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
     "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
@@ -326,8 +354,10 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
         spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed
                         for start, group in SPOT_NAMES[room].items() if nm.startswith(start)})
     else:
+        prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
         spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
-                        for m in [re.match(re.escape(prefix) + r"(\d+)(.*)$", nm)] if m})
+                        for m in [next((x for x in (re.match(re.escape(p) + r"(\d+)(.*)$", nm) for p in prefixes) if x), None)]
+                        if m})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}
