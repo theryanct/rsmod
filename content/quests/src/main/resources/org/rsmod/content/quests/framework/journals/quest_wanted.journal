@@ -50,7 +50,7 @@ line
 line	<str>Report once more to Tiffy.</str>
 line	
 line	<col=000080>Use the "contact" option on the Commorb.</col>
-step	7	9	Quick guide step 7
+step	7	8	Quick guide step 7
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
 line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Speak to him again to give him the 20 rune or pure essence.</str>
 line	
 line	<col=000080>Head to <col=800000>Canifis</col> and <col=800000>Savant</col> will call you. (fairy ring CKS)</col>
-step	15	10	Quick guide step 15
+step	15	9	Quick guide step 15
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
 line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>

@@ -16,7 +16,7 @@ step	2	1	Quick guide step 2
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<col=000080>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</col>
-step	3	1	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>

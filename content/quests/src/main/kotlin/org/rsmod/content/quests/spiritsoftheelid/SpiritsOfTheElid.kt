@@ -227,8 +227,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openRobeDoor(door: BoundLocInfo) {
-        // Inside (east of the doors) going out is free; the key and robes gate the way in.
-        if (player.coords.x > ROBE_DOOR_X) {
+        // Inside (north of the doors) going out is free; the key and robes gate the way in.
+        if (player.coords.z > ROBE_DOOR_Z) {
             passThroughWall(door)
             return
         }
@@ -400,8 +400,10 @@ constructor(
 
     private suspend fun ProtectedAccess.placeStatuette() {
         if (stage < STATUETTE) return
-        invDel(inv, ElidObjs.statuette)
+        // The scene first, then item + rewards + completion together: closing the scene keeps the
+        // statuette (place it again), never takes it without the quest (itemloss sweep, Dig Site class).
         runQuestSection(null, dialogue, "Using the statuette on the plinth")
+        if (invDel(inv, ElidObjs.statuette).failure) return
         statAdvance(stats.prayer, PRAYER_XP * xpMods.get(player, stats.prayer))
         statAdvance(stats.thieving, OTHER_XP * xpMods.get(player, stats.thieving))
         statAdvance(stats.magic, OTHER_XP * xpMods.get(player, stats.magic))
@@ -429,8 +431,12 @@ constructor(
         private const val PRAYER_XP = 8000.0
         private const val OTHER_XP = 1000.0
 
-        /** The robe doors are at x 3353-3354; west of them is the entrance side. */
-        private const val ROBE_DOOR_X = 3352
+        /**
+         * The robe doors (3353-3354,9544, rotation 1) close the north edge of z 9544: the entrance
+         * side is south of them (the cave exit is at 3347,9533). The old `x > 3352` check let
+         * every player standing on the door tiles through without the key or robes.
+         */
+        private const val ROBE_DOOR_Z = 9544
         /** The lake doors are at z 9558; north of them are the spirits. */
         private const val LAKE_DOOR_Z = 9559
 

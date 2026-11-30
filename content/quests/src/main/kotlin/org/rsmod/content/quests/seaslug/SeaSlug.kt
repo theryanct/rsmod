@@ -42,9 +42,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (fixed from 3), Kennith's badly repaired wall (broken from 9) and Kennith and Kent back home
  * (from 11) on it; the steps in between are ours: 1 Caroline's worry, 2 Holgart wants swamp
  * paste, 3 boat fixed, 4 met Bailey on the platform (optional), 5 found Kennith, 6 Holgart sails
- * for Kent, 7 found Kent (and he pulls a sea slug off you), 8 Bailey's damp torch, 9 kicked the
- * wall, 10 told Kennith, 11 the crane lowered him to Holgart, 12 complete (Caroline: oyster pearls,
- * 7,175 Fishing xp, 1 QP).
+ * for Kent, 7 found Kent (and he pulls a sea slug off you) and Bailey's damp torch, 8 Kennith asks
+ * for a way out, 9 kicked the wall, 10 told Kennith, 11 the crane lowered him to Holgart, 12
+ * complete (Caroline: oyster pearls, 7,175 Fishing xp, 1 QP).
  *
  * The torch: broken glass on damp sticks dries them, and rubbing the dry sticks (30 Firemaking)
  * lights Bailey's torch. Climbing to the upper deck with the torch unlit (after Bailey hands it
@@ -115,8 +115,8 @@ constructor(
     /**
      * The journal snapshot within a stage: on the platform (within [PLATFORM_RADIUS] of Holgart's
      * landing; Kent's island is 33 tiles off, Witchaven 60), its upper deck (level 1), and the
-     * glass, sticks and torch carried. Talking to Kennith with the lit torch leaves no trace.
-     * `null`: the pins.
+     * glass, sticks and torch carried. Talking to Kennith with the lit torch is [KENNITH_ASKED]
+     * (QH 8, the kick-the-wall pin). `null`: the pins.
      */
     private fun journalStep(player: Player): Int? {
         val here = player.coords
@@ -301,7 +301,10 @@ constructor(
                 setState(KENNITH)
             }
             state < TORCH -> runQuestSection(npc, dialogue, "Subsequent dialogue with Kennith")
-            state == TORCH -> runQuestSection(npc, dialogue, "Talking to Kennith (2)")
+            state == TORCH -> {
+                runQuestSection(npc, dialogue, "Talking to Kennith (2)")
+                setState(KENNITH_ASKED) // QH 7 -> 8: Kennith asks for a way out; kick the wall.
+            }
             state == WALL_BROKEN -> {
                 val hooks =
                     SimpleQuestHooks(
@@ -329,11 +332,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.kickWall() {
-        if (state < TORCH) {
+        if (state < KENNITH_ASKED) {
             mes("The wall is badly repaired, but you'd best not damage it yet.")
             return
         }
-        if (state == TORCH) {
+        if (state == KENNITH_ASKED) {
             mes("You kick the loose panel. It gives way, leaving a hole in the wall.")
             setState(WALL_BROKEN)
         }
@@ -404,11 +407,12 @@ constructor(
         const val ASKED_PASTE = 2
         const val BOAT_FIXED = 3
         // Real OSRS values (Quest Helper SeaSlug 0..11): 4 Holgart to the island, 5 Kent, 6 torch,
-        // 7 free Kennith. Ryan unstarted: no migration.
+        // 7 free Kennith (talk to him), 8 kick the wall. Ryan unstarted (2026-11-30): no migration.
         const val KENNITH = 4
         const val SAILED = 5
         const val KENT = 6
         const val TORCH = 7
+        const val KENNITH_ASKED = 8
         const val WALL_BROKEN = 9
         const val TOLD_KENNITH = 10
         const val RESCUED = 11

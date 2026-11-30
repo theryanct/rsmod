@@ -11,10 +11,11 @@ import org.rsmod.map.CoordGrid
 /**
  * Death Plateau, one step per Quick guide step.
  *
- * Not covered: gambling with Harold. "Would you like to gamble?" opens a count input, which the
- * runner can't drive yet, so his IOU is given. Also not covered: the Blurberry special, the stone
- * balls' pick-up around the castle (given), Tenzing's door and chicken pen, walking up the trail,
- * and the lost-item branches (certificate, map).
+ * One chain 0 -> 80 (tools/ci/full_runner.py): Harold's gamble is played through the real count
+ * input ("#200", his whole purse) with the test random seeded so his coin flip goes to the player
+ * (DeathPlateau.gambleWith: `random.of(1, 2) == 1`). Not covered: the Blurberry special, the
+ * stone balls' pick-up around the castle (given), Tenzing's door and chicken pen, walking up the
+ * trail, and the lost-item branches (certificate, map).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DeathPlateauPlaythroughTest {
@@ -33,6 +34,7 @@ class DeathPlateauPlaythroughTest {
                     options = listOf("Do you have any quests for me?", "Yes."),
                 )
                 expectState(DeathPlateau.STARTED)
+                relog()
                 // 2: Eohric, the castle's head servant.
                 talk(
                     "death_headservant",
@@ -40,6 +42,7 @@ class DeathPlateauPlaythroughTest {
                     options = listOf("I'm looking for the guard that was on last night."),
                 )
                 expectState(DeathPlateau.EOHRIC)
+                relog()
                 // 3: Harold, upstairs in the Toad and Chicken.
                 locOp(
                     "death_harold_door",
@@ -54,9 +57,11 @@ class DeathPlateauPlaythroughTest {
                     options = listOf("You're the guard that was on duty last night?"),
                 )
                 expectState(DeathPlateau.HAROLD)
+                relog()
                 // 4: Eohric again: Harold's weakness.
                 talk("death_headservant", at = coords("1_45_55_20_45"))
                 expectState(DeathPlateau.WEAKNESS)
+                relog()
                 // 5-6: an Asgarnian ale gets him talking.
                 give("asgarnian_ale")
                 talk(
@@ -66,11 +71,22 @@ class DeathPlateauPlaythroughTest {
                 )
                 expectNotCarrying("asgarnian_ale")
                 expectState(DeathPlateau.ALE)
-                // 7-8: the gamble for his IOU isn't driven (count input): skip the win.
-                forceState(DeathPlateau.IOU)
-                give("death_iou")
+                relog()
+                // 7-8: another ale, then the gamble: bet his whole purse (200) and win (seeded);
+                // he runs out of money and writes an IOU for the rest (50 -> 55).
+                give("asgarnian_ale")
+                give("coins", HAROLD_PURSE)
+                talk(
+                    "death_guard_equiproom",
+                    at = harold,
+                    options = listOf("Would you like to gamble?", "#$HAROLD_PURSE"),
+                )
+                expectState(DeathPlateau.IOU)
+                expectCarrying("death_iou")
+                relog()
                 heldOp("death_iou", "Read", expectDialogue = true)
                 expectState(DeathPlateau.COMBINATION)
+                relog()
                 // 5: the five stone balls on the castle's mechanism, then the equipment room.
                 val balls =
                     listOf(
@@ -105,6 +121,10 @@ class DeathPlateauPlaythroughTest {
                     useOnLoc(ball, stone, near = spot, radius = 0)
                     expectNotCarrying(ball)
                 }
+                // Quest Helper 60 -> 70: the last ball completes the combination (Wiki: "The
+                // equipment room door has unlocked."); the door then opens.
+                expectState(DeathPlateau.EQUIPMENT)
+                relog()
                 locOp("death_castledoor", "Open", near = CoordGrid(2894, 3566, 0), radius = 0)
                 expectState(DeathPlateau.EQUIPMENT)
                 // 6: Saba, in his cave: a Sherpa knows the way.
@@ -138,5 +158,16 @@ class DeathPlateauPlaythroughTest {
                 expectComplete()
                 expectCarrying("steel_claws")
             }
-        )
+        ) {
+            // Every roll reads 1: Harold's coin flip (`random.of(1, 2) == 1`) goes to the player.
+            repeat(SEEDED_ROLLS) { random.next = 1 }
+        }
+
+    private companion object {
+        /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
+        const val SEEDED_ROLLS = 128
+
+        /** DeathPlateau.HAROLD_PURSE: a bet this size empties it in one win (the IOU). */
+        const val HAROLD_PURSE = 200
+    }
 }
