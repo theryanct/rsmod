@@ -37,7 +37,8 @@ class TempSpawnsBlockTest {
                     options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
                 )
                 expectState(MageArena.FIRST_FORM)
-                for (form in FORMS) npcKilled(form, at = FORM_SPAWN)
+                // scripted: the quest's own spawn (TempSpawns credits that npc, not a stand-in).
+                for (form in FORMS) npcKilled(form, at = FORM_SPAWN, scripted = true)
                 expectState(MageArena.DEFEATED)
             }
         )
