@@ -16,6 +16,7 @@ import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
@@ -114,10 +115,14 @@ private fun ProtectedAccess.chargeScryingOrb(spot: EssenceSpot) {
     if (player.essenceSpotsCharged() >= ORB_SPOTS) {
         invReplace(inv, EssenceMineObjs.orb_empty, 1, EssenceMineObjs.orb_full)
         mes("Your scrying orb is now full of mystical teleport energy.") // Authored (not Wiki).
+        publish(ScryingOrbFilledEvent(player))
     } else if (fresh) {
         mes("Your scrying orb absorbs some of the teleport's energy.") // Authored (not Wiki).
     }
 }
+
+/** Published when [player]'s scrying orb fills (Enter the Abyss moves to its QH stage 3). */
+public class ScryingOrbFilledEvent(public val player: Player) : UnboundEvent
 
 private const val RUNE_MYSTERIES_END = 6
 private const val ORB_SPOTS = 3
