@@ -76,6 +76,8 @@ class DemonSlayerPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectComplete()
+                // Silverlight is kept (wielded): take it off to see it's still the player's.
+                unequip("silverlight")
                 expectCarrying("silverlight")
             }
         )
