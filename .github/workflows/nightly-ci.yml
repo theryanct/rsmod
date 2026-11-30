@@ -165,7 +165,7 @@ jobs:
           done
           exit $fail
         env:
-          QH_FAIL_ON: coord endstate
+          QH_FAIL_ON: coord endstate meaning
 
       # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
       - name: Quest DoD report
