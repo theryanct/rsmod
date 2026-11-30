@@ -11,6 +11,7 @@ import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.stat.Skillcapes
+import org.rsmod.api.shops.ShopBuyGates
 import org.rsmod.api.shops.cost.StandardGpCostCalculations
 import org.rsmod.api.shops.restock.ShopRestockProcess
 import org.rsmod.api.utils.format.formatAmount
@@ -31,6 +32,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val restockProcess: ShopRestockProcess,
     private val marketPrices: MarketPrices,
+    private val buyGates: ShopBuyGates,
 ) : StandardShopOperations {
     private val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
 
@@ -67,6 +69,11 @@ constructor(
         // Skillcapes and hoods need 99 in their skill (trimmed: a second 99 too); wearing was
         // already gated, buying was not.
         Skillcapes.buyRefusal(player, objType)?.let {
+            player.mes(it)
+            return
+        }
+        // QUEST BLOCK 6b: a quest-gated item stays on the shelf; buying it is refused.
+        buyGates.refusal(player, objType)?.let {
             player.mes(it)
             return
         }
