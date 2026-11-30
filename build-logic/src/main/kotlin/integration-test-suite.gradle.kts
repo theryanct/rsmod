@@ -29,9 +29,8 @@ testing.suites {
                 // logs a loud SCRIPT_ERROR and recovers). See VarBitOverflowException.
                 systemProperty("rsmod.strictScriptErrors", "true")
                 // A hung test fails with its stack instead of stalling a CI shard for an hour
-                // (separate thread: also catches busy loops that never check interrupts).
+                // (same thread: SEPARATE_THREAD gave every test its own ThreadLocal collision map -> OOM, b125).
                 systemProperty("junit.jupiter.execution.timeout.default", "5 m")
-                systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
                 // CI sharding (tools/ci/integ_shard.sh): INTEG_EXCLUDE=pattern,pattern skips test
                 // classes another shard runs (Gradle's --tests can only include).
                 System.getenv("INTEG_EXCLUDE")
