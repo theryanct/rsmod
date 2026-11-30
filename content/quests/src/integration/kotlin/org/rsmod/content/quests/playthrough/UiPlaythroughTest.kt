@@ -9,6 +9,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress.Companion.BLACK_KNIGHTS_FORTRESS
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.makinghistory.MakingHistory
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
@@ -367,7 +368,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation playthrough`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 ruffToGoblins()
                 // Quick guide: a stuffed dog from grain, fur, a needle and thread.
                 give("grain")
@@ -424,7 +425,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation decline the craft then trade`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 ruffToGoblins()
                 give("grain")
                 give("fur")
@@ -459,7 +460,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation decline talia then start`() =
         runPlaythroughWith(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 talk("dogq_talia", at = TALIA, options = listOf("No."))
                 expectState(0)
                 talk("dogq_talia", options = listOf("Yes."))

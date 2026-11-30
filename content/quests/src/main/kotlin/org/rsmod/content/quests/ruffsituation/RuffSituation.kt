@@ -2,7 +2,6 @@ package org.rsmod.content.quests.ruffsituation
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -10,7 +9,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -23,6 +21,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -71,6 +70,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
     private val followers: Followers,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RuffSituation::class.java, "a_ruff_situation") }
 
@@ -115,7 +115,6 @@ constructor(
             onLocOpLabel(locTypes, loc.first, "Inspect") { inspectDen(loc.second, varbit) }
         }
         onOpHeldU(RuffObjs.grain, RuffObjs.fur) { craftStuffedDog() }
-        onEvent<NpcKilledEvent> { outlawKilled(this) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(RuffNpcs.picklenose, RuffObjs.stuffed_dog)
@@ -469,32 +468,22 @@ constructor(
 
     /* The outlaws */
 
-    /** Each player's outlaws (temp spawns), so talking to the dog again doesn't stack them. */
-    // transient: the outlaws are temp spawns (gone on logout); the Perm quest value 90 respawns them.
-    private val outlaws = HashMap<Int, List<Npc>>()
-
+    // The outlaws are QUEST BLOCK 2 TempSpawns (per uid + key, owner-credited, gone on logout): a
+    // relog mid-fight leaves no outlaw aggroed on the old session (a 10000 hit never landed on CI);
+    // the Perm quest value 90 lets the dog's Talk-to spawn a fresh pair.
     private fun spawnOutlaws(player: Player) {
-        val key = player.uid.packed
-        val alive = outlaws[key]?.filter { it.isSlotAssigned }.orEmpty()
-        if (alive.isNotEmpty()) {
-            alive.forEach { it.opPlayer2(player, aiInteractions) }
+        if (OUTLAW_KEYS.any { spawns.active(player, it) != null }) {
+            for (key in OUTLAW_KEYS) spawns.active(player, key)?.opPlayer2(player, aiInteractions)
             return
         }
         // A fresh pair: neither is beaten yet.
         VarPlayerIntMapSetter.set(player, RuffVarBits.hunt, 0)
-        val spawned = ArrayList<Npc>()
-        for ((type, spot) in RuffNpcs.outlaws.zip(OUTLAW_SPOTS)) {
-            val outlaw = Npc(npcTypes[type], spot)
-            npcRepo.add(outlaw, OUTLAW_TICKS)
-            outlaw.opPlayer2(player, aiInteractions)
-            spawned += outlaw
+        for ((i, pair) in RuffNpcs.outlaws.zip(OUTLAW_SPOTS).withIndex()) {
+            spawns.spawn(player, OUTLAW_KEYS[i], pair.first, pair.second, OUTLAW_TICKS, attack = true, onKilled = ::outlawKilled)
         }
-        outlaws[key] = spawned
     }
 
-    private fun outlawKilled(event: NpcKilledEvent) {
-        if (RuffNpcs.outlaws.none { it.id == event.npc.type.id }) return
-        val player = event.hero
+    private fun outlawKilled(player: Player) {
         if (player.questState(A_RUFF_SITUATION) != FIGHTING) return
         // dogq_stray_dog_hunt is one bit: set on the first outlaw, so the second ends the fight.
         if (player.vars[RuffVarBits.hunt] == 0) {
@@ -502,7 +491,6 @@ constructor(
         } else {
             // QH 90 -> 95.
             player.setQuestState(A_RUFF_SITUATION, BEATEN)
-            outlaws.remove(player.uid.packed)
             // Authored line (not Wiki): the fight is over.
             player.mes("The outlaws are beaten. Talk to the stray dog.")
         }
@@ -538,6 +526,7 @@ constructor(
         private const val CRAFTING_REQUIRED = 15
         private const val REWARD_XP = 1000.0
         private const val OUTLAW_TICKS = 500
+        private val OUTLAW_KEYS = listOf("ruff_outlaw1", "ruff_outlaw2")
 
         /**
          * The outlaw camp inside the wall gap north of the Cooks' Guild, either side of Quest

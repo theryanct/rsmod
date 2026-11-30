@@ -686,6 +686,13 @@ class PlaythroughRunner(
      */
     private fun autoRelog(state: Int) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        // A state change that starts a sequence (a fight's TempSpawn, a follower) is the mid-relog
+        // check's: it relogs AND redoes the step when the logout cleared the npc, as a player would
+        // (What Lies Below's "Bring it on!" at 115). A plain relog here would leave the run without it.
+        if (MID_RELOG && quest.name !in midRelogBaseline && questTempNpcs().any { it !in midRelogged }) {
+            log("step $stepIndex auto-relog", "deferred to mid-relog at state $state (quest temp npc alive)")
+            return
+        }
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
             log("step $stepIndex auto-relog", "skipped at state $state (player busy)")
@@ -1147,10 +1154,22 @@ class PlaythroughRunner(
             return
         }
         prepareZone(step.coords)
+        if (step.expectDialogue) {
+            // A zone/mapzone enter fires only for a move made inside a tick (the input phase sets
+            // previousCoords = coords first): teleport from the player's own queue, as a quest
+            // teleport or a walk does, not between ticks (WotW's war tent never opened).
+            launch {
+                delay(1)
+                telejump(step.coords)
+            }
+            repeat(2) { scope.advance() }
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
+            drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
+            return
+        }
         with(scope) { player.teleport(step.coords) }
         scope.advance()
         if (player.coords != step.coords) fail("the player stands at ${player.coords}")
-        if (step.expectDialogue) drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
     }
 
     private fun setLevel(step: PlaythroughStep.SetLevel) {

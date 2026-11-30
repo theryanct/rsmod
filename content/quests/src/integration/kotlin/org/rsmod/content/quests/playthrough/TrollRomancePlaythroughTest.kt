@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -96,6 +97,9 @@ class TrollRomancePlaythroughTest {
                 expectNear(MOUNTAIN_TOP, radius = 1)
                 // 4: wield the sled ("Ride") and slide down the slope to the south.
                 heldOp("trollromance_toboggon_waxed", "Ride")
+                server("the sled is worn (Ride = wield, Wiki)") { p ->
+                    assertTrue(p.worn.any { it?.id == SLED_ID }, "worn=${p.worn.mapNotNull { it?.id }} inv=${p.inv.mapNotNull { it?.id }}")
+                }
                 locOp("trollromance_piste_walk_barrier_down", "Slide", near = UPPER_SLOPE, radius = 3, expectDialogue = true)
                 expectNear(FLOWER_LANDING, radius = 1)
                 // 5: west to the rare flowers.
@@ -145,6 +149,9 @@ class TrollRomancePlaythroughTest {
                 // The slope: a waxed sled wielded (the sled isn't part of this check).
                 give("trollromance_toboggon_waxed")
                 heldOp("trollromance_toboggon_waxed", "Ride")
+                server("the sled is worn (Ride = wield, Wiki)") { p ->
+                    assertTrue(p.worn.any { it?.id == SLED_ID }, "worn=${p.worn.mapNotNull { it?.id }} inv=${p.inv.mapNotNull { it?.id }}")
+                }
                 setLevel("agility", 27)
                 locOp("trollromance_piste_walk_barrier_down", "Slide", near = UPPER_SLOPE, radius = 3)
                 expectNear(UPPER_SLOPE, radius = 3)
@@ -155,6 +162,8 @@ class TrollRomancePlaythroughTest {
         )
 
     private companion object {
+        /** trollromance_toboggon_waxed (obj.sym). */
+        const val SLED_ID = 4084
         const val UG_START = "Awww, you poor troll. What seems to be the problem?"
 
         val UG = coords("1_44_157_11_17")

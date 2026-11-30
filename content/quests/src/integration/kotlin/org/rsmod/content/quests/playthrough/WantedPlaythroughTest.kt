@@ -215,8 +215,9 @@ class WantedPlaythroughTest {
         scan()
         expectVarbit("wanted_mission6complete", 1)
         expectVarbit("wanted_mission3", 1)
-        expectCarrying("cave_goblin_bone_spear")
+        // Savant pulls the player back before "Ow! What happened?" (Wiki); the spear comes after.
         expectNear(FALADOR_CASTLE, radius = 1)
+        expectCarrying("cave_goblin_bone_spear")
         relog()
         // 5: the Dorgesh-Kaan mine.
         contactAndTeleport()

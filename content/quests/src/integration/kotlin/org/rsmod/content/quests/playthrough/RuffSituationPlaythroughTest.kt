@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ruffsituation.RuffSituation
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.map.CoordGrid
@@ -29,7 +30,7 @@ class RuffSituationPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation full playthrough`() =
         runPlaythrough(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 setLevel("crafting", CRAFTING)
                 // The outlaws attack at once: enough hitpoints for the one-hit kills.
                 setLevel("hitpoints", 99)
@@ -147,7 +148,7 @@ class RuffSituationPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation needs 15 crafting`() =
         runPlaythrough(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 setLevel("crafting", CRAFTING - 1)
                 talk("dogq_talia", at = TALIA)
                 expectHeard("Sadly not.")

@@ -103,11 +103,11 @@ class InSearchOfTheMyrequePlaythroughTest {
                 talk("route_veliaf_hurtz", at = VELIAF)
                 expectState(InSearchOfTheMyreque.VELIAF)
                 relog()
-                talk("route_harold_evans_vis", at = HAROLD, options = listOf(THANKS))
-                talk("route_radigad_ponfit", at = RADIGAD, options = listOf(THANKS))
-                talk("route_polmafi_ferdygris", at = POLMAFI, options = listOf(THANKS))
-                talk("route_sani_piliu_vis", at = SANI, options = listOf(THANKS))
-                talk("route_ivan_strom", at = IVAN, options = listOf(THANKS))
+                talk("route_harold_evans_vis", at = HAROLD, options = listOf(MORE, THANKS))
+                talk("route_radigad_ponfit", at = RADIGAD, options = listOf(MORE, THANKS))
+                talk("route_polmafi_ferdygris", at = POLMAFI, options = listOf(MORE, THANKS))
+                talk("route_sani_piliu_vis", at = SANI, options = listOf(MORE, THANKS))
+                talk("route_ivan_strom", at = IVAN, options = listOf(MORE, THANKS))
                 expectVarbit("thsfm_spoken_allmyreque", ALL_MEMBERS)
                 expectState(InSearchOfTheMyreque.VELIAF)
                 relog()
@@ -183,6 +183,8 @@ class InSearchOfTheMyrequePlaythroughTest {
         const val AGILITY = 25
         const val FARE = 10
         const val SEEDED_ROLLS = 8
+        /** Six options: the menu pages ("More..."), "Okay, thanks." is the last. */
+        const val MORE = "More..."
         const val THANKS = "Okay, thanks."
         /** thsfm_spoken_allmyreque: Sani, Harold, Radigad, Polmafi and Ivan (bits 0-4). */
         const val ALL_MEMBERS = 0b11111
