@@ -113,7 +113,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 useOnNpc("tbwt_crafting_manual", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)
                 expectState(TaiBwoWannaiTrio.ALL_HOME)
                 // Quick guide 7: back to Timfraku.
-                talk("tbwt_timfraku", at = TIMFRAKU)
+                talk("tbwt_timfraku", at = TIMFRAKU, options = listOf("Eternal gratitude accepted."))
                 expectComplete()
             }
         )
