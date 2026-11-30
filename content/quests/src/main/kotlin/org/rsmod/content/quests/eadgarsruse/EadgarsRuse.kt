@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -38,6 +39,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -94,6 +96,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(EADGARS_RUSE) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, ErNpcs.sanfew, EADGARS_RUSE, wants = { drDone() && state < COMPLETE }) {
                 talkSanfew(it)
@@ -159,6 +162,58 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
         onLocOpLabel(locTypes, ErLocs.storeroom_door, "Open") { storeroomDoor(it) }
         onOpLocU(ErLocs.storeroom_door, ErObjs.storeroom_key) { storeroomDoor(it.loc) }
         onLocOpLabel(locTypes, ErLocs.goutweed_crate, "Search") { searchCrate() }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_eadgarsruse.journal step) within a stage, from er_progress
+     * (Eadgar met, Pete asked, robe handed over) and the quest items. The Wiki's two routes to
+     * Burntmeat (steps 2-8, 8-12) meet at PARROT. Walks with no trace show the stage's first step.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[ErVarps.progress]
+        val here = player.coords
+        return when (player.questState(EADGARS_RUSE)) {
+            STARTED ->
+                when {
+                    flags and MET_EADGAR != 0 -> 5
+                    here.level == CAVE_INSIDE.level && here.chebyshevDistance(CAVE_INSIDE) <= 10 -> 3
+                    else -> 2
+                }
+            PARROT ->
+                when {
+                    carrying(ErObjs.drunk_parrot) -> 16
+                    carrying(ErObjs.alco_chunks) -> 15
+                    flags and ASKED_PETE != 0 -> 14
+                    else -> 13
+                }
+            SHOWN -> 18
+            HIDDEN -> {
+                val robe = flags and ROBE != 0 || carrying(ErObjs.dirty_robe)
+                val thistle =
+                    listOf(ErObjs.thistle, ErObjs.dried_thistle, ErObjs.ground_thistle, ErObjs.troll_potion)
+                        .any { carrying(it) }
+                when {
+                    robe && thistle -> 23
+                    robe -> 22
+                    else -> 21
+                }
+            }
+            SUPPLIES ->
+                when {
+                    carrying(ErObjs.troll_potion) -> 26
+                    carrying(ErObjs.dried_thistle) || carrying(ErObjs.ground_thistle) -> 25
+                    else -> 24
+                }
+            GIVEN ->
+                when {
+                    carrying(ErObjs.goutweed) -> 33
+                    carrying(ErObjs.storeroom_key) -> 31
+                    else -> 30
+                }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

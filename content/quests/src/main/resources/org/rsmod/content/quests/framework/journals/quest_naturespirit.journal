@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Priest in Peril
 req	The Restless Ghost
-step	1	-	Quick guide step 1
+step	1	5	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Drezel</col> to get three <col=800000>meat pie</col>s and three <col=800000>apple pie</col>s.</col>
-step	2	-	Quick guide step 2
+step	2	5	Quick guide step 2
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<col=000080>Leave the temple and run south through <col=800000>Mort Myre Swamp</col> to the <col=800000>Nature Grotto</col> north-west of <col=800000>Mort'ton</col>. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</col>
-step	3	-	Quick guide step 3
+step	3	5	Quick guide step 3
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
 line	
 line	<col=000080>Attempt to enter the grotto and <col=800000>Filliman</col> will come out. Wear your <col=800000>amulet of ghostspeak</col> and talk to him. . Note that Filliman will disappear after a while so you need to be actively interacting with him.</col>
-step	4	-	Quick guide step 4
+step	4	10	Quick guide step 4
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -29,7 +29,7 @@ line
 line	<str>Attempt to enter the grotto and Filliman will come out. Wear your amulet of ghostspeak and talk to him. . Note that Filliman will disappear after a while so you need to be actively interacting with him.</str>
 line	
 line	<col=000080>Take the <col=800000>washing bowl</col> off the nearby <col=800000>bench</col> to find a <col=800000>mirror</col> underneath.</col>
-step	5	-	Quick guide step 5
+step	5	10	Quick guide step 5
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -39,7 +39,7 @@ line
 line	<str>Take the washing bowl off the nearby bench to find a mirror underneath.</str>
 line	
 line	<col=000080>Use the mirror on Filliman, he then tells you to find his <col=800000>journal</col>. If using does not work, try talking him again, it should do the trick.</col>
-step	6	-	Quick guide step 6
+step	6	15	Quick guide step 6
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -51,7 +51,7 @@ line
 line	<str>Use the mirror on Filliman, he then tells you to find his journal. If using does not work, try talking him again, it should do the trick.</str>
 line	
 line	<col=000080>Search (right-click) the grotto tree to get his journal then use it on him to give it to him. He'll give you a <col=800000>druidic spell</col>.</col>
-step	7	-	Quick guide step 7
+step	7	25	Quick guide step 7
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -65,7 +65,7 @@ line
 line	<str>Search (right-click) the grotto tree to get his journal then use it on him to give it to him. He'll give you a druidic spell.</str>
 line	
 line	<col=000080>Run back to <col=800000>Drezel</col> and ask him to bless you.</col>
-step	8	-	Quick guide step 8
+step	8	30	Quick guide step 8
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -81,7 +81,7 @@ line
 line	<str>Run back to Drezel and ask him to bless you.</str>
 line	
 line	<col=000080>Enter the swamp, stand next to a rotting log in the swamp and cast the druidic spell.</col>
-step	9	-	Quick guide step 9
+step	9	30	Quick guide step 9
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -99,7 +99,7 @@ line
 line	<str>Enter the swamp, stand next to a rotting log in the swamp and cast the druidic spell.</str>
 line	
 line	<col=000080>Quickly pick a mushroom growing from the log and bring it back to Filliman's camp.</col>
-step	10	-	Quick guide step 10
+step	10	30	Quick guide step 10
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -119,7 +119,7 @@ line
 line	<str>Quickly pick a mushroom growing from the log and bring it back to Filliman's camp.</str>
 line	
 line	<col=000080>Talk to Filliman to ensure he is standing outside between all 3 stones.</col>
-step	11	-	Quick guide step 11
+step	11	40	Quick guide step 11
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Talk to Filliman to ensure he is standing outside between all 3 stones.</str>
 line	
 line	<col=000080>Use the mushroom on the <col=800000>light-brown stone</col>.</col>
-step	12	-	Quick guide step 12
+step	12	40	Quick guide step 12
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Use the mushroom on the light-brown stone.</str>
 line	
 line	<col=000080>Use the used spell card on the <col=800000>grey stone</col>.</col>
-step	13	-	Quick guide step 13
+step	13	40	Quick guide step 13
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -191,7 +191,7 @@ line
 line	<str>Use the used spell card on the grey stone.</str>
 line	
 line	<col=000080>Stand on the <col=800000>orange stone</col> and tell Filliman you've solved the puzzle.</col>
-step	14	-	Quick guide step 14
+step	14	50	Quick guide step 14
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -219,7 +219,7 @@ line
 line	<str>Stand on the orange stone and tell Filliman you've solved the puzzle.</str>
 line	
 line	<col=000080>Enter the hole under the tree then search the grotto in the middle of the cave.</col>
-step	15	-	Quick guide step 15
+step	15	60	Quick guide step 15
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -249,7 +249,7 @@ line
 line	<str>Enter the hole under the tree then search the grotto in the middle of the cave.</str>
 line	
 line	<col=000080>Give the nature spirit your <col=800000>silver sickle</col> by talking to him and he will give you a <col=800000>druid pouch</col>.</col>
-step	16	-	Quick guide step 16
+step	16	70	Quick guide step 16
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -281,7 +281,7 @@ line
 line	<str>Give the nature spirit your silver sickle by talking to him and he will give you a druid pouch.</str>
 line	
 line	<col=000080>Leave the grotto and stand next to rotting plants (logs, bushes, branches) in the swamp.</col>
-step	17	-	Quick guide step 17
+step	17	70	Quick guide step 17
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -315,7 +315,7 @@ line
 line	<str>Leave the grotto and stand next to rotting plants (logs, bushes, branches) in the swamp.</str>
 line	
 line	<col=000080>Using the <col=800000>silver sickle (b)</col>'s <col=800000>Bloom</col> ability (requires prayer points), harvest the swamp plants and fill your druid pouch with them.</col>
-step	18	-	Quick guide step 18
+step	18	70	Quick guide step 18
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>
@@ -351,7 +351,7 @@ line
 line	<str>Using the silver sickle (b)'s Bloom ability (requires prayer points), harvest the swamp plants and fill your druid pouch with them.</str>
 line	
 line	<col=000080>Use your filled druid pouch on <col=800000>Ghast</col>s to make them attackable, kill three of them.</col>
-step	19	-	Quick guide step 19
+step	19	90	Quick guide step 19
 line	<str>Talk to Drezel to get three meat pies and three apple pies.</str>
 line	
 line	<str>Leave the temple and run south through Mort Myre Swamp to the Nature Grotto north-west of Mort'ton. Note: You must enter Mort Myre through the gate, or Filliman will not appear.</str>

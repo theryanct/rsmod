@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -125,6 +126,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MY_ARMS_BIG_ADVENTURE) { journalStep(it) }
         with(QuestTalk) {
             // Eadgar's Ruse owns Burntmeat's default conversation.
             register(npcTypes, MabaNpcs.burntmeat, MY_ARMS_BIG_ADVENTURE, wants = { player.isQuestComplete(EADGARS_RUSE) && state < COMPLETE }) {
@@ -173,6 +175,18 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * The journal snapshot (journals/quest_myarmsbigadventure.journal step) within a stage: the
+     * walk to Death Plateau (FETCH_LUMP) and the preparing and climb back to the roof (ARDOUGNE)
+     * leave no trace, so those stages show their first step. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(MY_ARMS_BIG_ADVENTURE)) {
+            FETCH_LUMP -> 4
+            ARDOUGNE -> 15
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(MY_ARMS_BIG_ADVENTURE)

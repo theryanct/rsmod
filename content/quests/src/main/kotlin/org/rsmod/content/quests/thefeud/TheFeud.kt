@@ -29,6 +29,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -120,6 +121,7 @@ constructor(
     private val champions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(THE_FEUD) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, FeudNpcs.ali_m, THE_FEUD, wants = { state < COMPLETE }) { talkMorrisane(it) }
             default(npcTypes, FeudNpcs.ali_m) { greetMorrisane(it) }
@@ -205,6 +207,46 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * The journal snapshot (journals/quest_feud.journal step) within a stage, from feud_progress
+     * flags and the quest items. Ours runs the hag before the dung (the kebab sauce only comes at
+     * DUNG), so the Wiki's sauce-to-snake steps (29-33) are only shown once their lines are all true:
+     * the dung bucket at DUNG. Untracked walks and talks show the stage's first step. `null`: the
+     * pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        val wearing = { obj: ObjType -> obj in player.worn }
+        val barman = if (player.flag(DRINK_FOUND)) 28 else 27
+        return when (player.questState(THE_FEUD)) {
+            STARTED ->
+                if (listOf(FeudObjs.disguise, FeudObjs.karidian_disguise).any { carrying(it) || wearing(it) }) 3 else 2
+            GANGS -> if (player.flag(BANDIT_ASKED)) 6 else 5
+            CAMELS -> 7
+            JOINED -> 11
+            PICK1 -> if (player.flag(DISTRACTED)) 13 else 12
+            PICK2 -> if (carrying(FeudObjs.oak_blackjack) || wearing(FeudObjs.oak_blackjack)) 15 else 14
+            BURGLARY -> {
+                val disguised = wearing(FeudObjs.disguise) || wearing(FeudObjs.karidian_disguise)
+                if (disguised && player.worn[Wearpos.Hands.slot] != null) 18 else 17
+            }
+            INSIDE -> 20
+            TRAITOR -> 24
+            KILL_ORDER,
+            SNAKE -> barman
+            DUNG ->
+                when {
+                    carrying(FeudObjs.dung) -> 33
+                    carrying(FeudObjs.hot_sauce) -> 29
+                    else -> barman
+                }
+            MEET_LEADER -> if (player.flag(LEADER_TALKED)) 37 else 36
+            BANDITS -> if (player.flag(CHAMP_CALLED)) 40 else 39
+            MAYOR -> if (player.flag(MAYOR_THANKED)) 43 else 42
+            else -> null
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(THE_FEUD)

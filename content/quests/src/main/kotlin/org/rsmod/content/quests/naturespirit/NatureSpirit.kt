@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -101,6 +102,7 @@ constructor(
     private val apparitions = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(NATURE_SPIRIT) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, PipNpcs.drezel, NATURE_SPIRIT, wants = { wantsDrezel() }) {
                 talkDrezel(it)
@@ -155,6 +157,43 @@ constructor(
         onOpHeld4(NsObjs.pouch) { fillPouch() }
         onOpNpcU(NsNpcs.ghast_invis, NsObjs.pouch) { revealGhast(it.npc) }
         onEvent<NpcKilledEvent> { ghastKilled(this) }
+    }
+
+    /**
+     * The journal snapshot (journals/quest_naturespirit.journal step) within a stage: reaching
+     * Filliman's island, the mirror, the bloom fungus, the stone puzzle's placed items (ns_progress)
+     * and the druid pouch. `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        val flags = player.vars[NsVarps.progress]
+        val here = player.coords
+        return when (player.questState(NATURE_SPIRIT)) {
+            STARTED ->
+                if (here.level == OUTSIDE_GROTTO.level && here.chebyshevDistance(OUTSIDE_GROTTO) <= 10) 3 else 2
+            MET -> if (carrying(NsObjs.mirror)) 5 else 4
+            BLESSED ->
+                when {
+                    carrying(NsObjs.fungus) -> 10
+                    carrying(NsObjs.used_spell) -> 9
+                    else -> 8
+                }
+            PUZZLE ->
+                when {
+                    flags and SPELL_PLACED != 0 && flags and FUNGUS_PLACED != 0 -> 13
+                    flags and FUNGUS_PLACED != 0 -> 12
+                    else -> 11
+                }
+            SICKLE ->
+                when {
+                    carrying(NsObjs.pouch) -> 18
+                    NsObjs.bounty.any { carrying(it) } -> 17
+                    else -> 16
+                }
+            KILLED_1,
+            KILLED_2 -> 18
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int

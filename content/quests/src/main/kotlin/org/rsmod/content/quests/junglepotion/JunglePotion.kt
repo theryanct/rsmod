@@ -9,6 +9,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -53,6 +55,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(JunglePotion::class.java, "jungle_potion") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(JUNGLE_POTION) { journalStep(it) }
         // Talk-to is shared through QuestTalk (Shilo Village asks Trufitus too).
         // Tagged: while Shilo Village wants Trufitus, the start and herb hand-ins stay offered.
         with(QuestTalk) {
@@ -74,6 +77,28 @@ constructor(
         val clean: () -> ObjType,
         val search: String,
     )
+
+    /**
+     * The journal snapshot (journals/quest_junglepotion.journal step) within a herb stage (1, 3, 5,
+     * 7, 9): each has a travel, search-and-clean and hand-in step; a grimy herb carried (or, for the
+     * rogue's purse, being in the Pothole Dungeon) ends the travel, a clean one the cleaning.
+     * `null`: the pinned stage.
+     */
+    private fun journalStep(player: Player): Int? {
+        val state = player.questState(JUNGLE_POTION)
+        if (state !in STARTED..LAST_HERB_STATE || state % 2 == 0) return null
+        val index = state / 2
+        val herb = HERBS[index]
+        val first = 3 * index + 2
+        val here = player.coords
+        val inPothole = here.level == POTHOLE_INSIDE.level && here.chebyshevDistance(POTHOLE_INSIDE) <= 64
+        return when {
+            herb.clean() in player.inv -> first + 2
+            herb.grimy() in player.inv -> first + 1
+            index == HERBS.lastIndex && inPothole -> first + 1
+            else -> first
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(JUNGLE_POTION)
