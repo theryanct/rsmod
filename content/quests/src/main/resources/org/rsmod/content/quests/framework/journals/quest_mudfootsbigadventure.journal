@@ -10,7 +10,7 @@ before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
 step	1	2	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Captain Harlan</col> by the <col=800000>Lumbridge</col> general store, north of the castle.</col>
-step	2	2	Quick guide step 2
+step	2	4	Quick guide step 2
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<col=000080>Talk to <col=800000>Mudfoot</col> on the other side of the <col=800000>River Lum</col>, by the building just south of the cow field. Do not have a pet follow you!</col>
