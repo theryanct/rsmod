@@ -1098,6 +1098,11 @@ constructor(
         public val pending: Boolean
             get() = sequence.hasNext
 
+        /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
+        public fun clearQueued() {
+            sequence.reset()
+        }
+
         public var nextBoolean: Boolean
             get() = if (sequence.hasNext) sequence.next == 0 else default.randomBoolean()
             set(value) {

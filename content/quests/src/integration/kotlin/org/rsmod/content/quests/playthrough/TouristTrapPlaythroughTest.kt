@@ -14,8 +14,8 @@ import org.rsmod.content.quests.touristtrap.TtCamp
  * The Tourist Trap, one step per OSRS Wiki Quick guide step. Npc coords are the world spawns; loc
  * searches start at the coords `TtCamp` documents (the mine carts at 3303,9417 and 3318,9430).
  *
- * Not driven (random rolls or stats the test player lacks): the chain lockpick (1 in 3 / 1 in 6
- * fails, so the state is set to "unlocked"), the experimental anvil and the feathers (Smithing 20,
+ * The chain lockpick's roll is pinned to a success. Not driven (stats the test player lacks or
+ * success rolls): the experimental anvil and the feathers (Smithing 20,
  * Fletching 10 and success rolls, so the prototype dart is given), and the camp gate / mine door /
  * mine cart rides (the runner teleports next to each target).
  */
@@ -69,12 +69,15 @@ class TouristTrapPlaythroughTest {
                         ),
                 )
                 expectState(5)
-                // The lockpick roll (see the class doc); then trade the desert clothes.
-                forceState(6)
+                // The lockpick roll (random.of(3) == 0 fails: pinned to 1, a success), then the trade.
                 give("desert_shirt")
                 give("desert_robe")
                 give("desert_boots")
-                talk("tourtrap_qip_mineslave_clothes_multi", options = listOf("Yes, I'll trade."))
+                pinRandom(1, 1, 1, 1)
+                talk(
+                    "tourtrap_qip_mineslave_clothes_multi",
+                    options = listOf("Yeah, okay, let's give it a go.", "Yes, I'll trade."),
+                )
                 expectState(8)
                 expectCarrying("slave_shirt")
                 expectCarrying("slave_robe")

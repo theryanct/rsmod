@@ -13,13 +13,13 @@ import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * Shades of Mort'ton, one step per OSRS Wiki Quick guide step, in segments that start from a seeded
- * state:
+ * Shades of Mort'ton, one step per OSRS Wiki Quick guide step, 0 to complete in one test, in these
+ * segments:
  * - the start (shelf, smashed table, diary);
- * - Serum 207 to Ulsquire's temple talk (seeded at "diary read");
- * - the first temple repair and Ulsquire's olive oil (seeded at "temple explained");
+ * - Serum 207 to Ulsquire's temple talk;
+ * - the first temple repair and Ulsquire's olive oil;
  * - repairing the temple to 100%, lighting the altar and sacred oil (wall decay steered);
- * - the pyre to the end (seeded at "sacred oil made").
+ * - the pyre to the end.
  *
  * Razmire and Ulsquire spawn afflicted (`*_afflicted`); a Serum 207 dose turns them into the cured
  * type for a while. Not driven: the Loar Shade fights (their kill events are published; the
@@ -28,8 +28,9 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ShadesOfMorttonPlaythroughTest {
+    /** 0 to complete: the segments below back to back, the start to burning a shade. */
     @Test
-    fun GameTestState.`shades of mortton start`() =
+    fun GameTestState.`shades of mortton playthrough`() =
         runPlaythrough(
             playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
                 completeOtherQuest(PRIEST_IN_PERIL)
@@ -41,15 +42,6 @@ class ShadesOfMorttonPlaythroughTest {
                 expectCarrying("unidentified_rogues_purse")
                 heldOp("serum_book", "Read", options = listOf("Yes."), expectDialogue = true)
                 expectState(ShadesOfMortton.READ)
-            }
-        )
-
-    @Test
-    fun GameTestState.`shades of mortton serum 207 to the temple`() =
-        runPlaythrough(
-            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
-                // Seed: the diary is read (the start segment above).
-                forceState(ShadesOfMortton.READ)
                 // Two Serum 207: tarromin potion (unf) + ashes, 15 Herblore.
                 setLevel("herblore", 15)
                 give("tarrominvial", 2)
@@ -94,15 +86,6 @@ class ShadesOfMorttonPlaythroughTest {
                         ),
                 )
                 expectState(ShadesOfMortton.TEMPLE)
-            }
-        )
-
-    @Test
-    fun GameTestState.`shades of mortton first repair`() =
-        runPlaythrough(
-            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
-                // Seed: Ulsquire has explained the temple (the segment above).
-                forceState(ShadesOfMortton.TEMPLE)
                 // One set of materials (a timber beam, a limestone brick, five swamp paste).
                 setLevel("crafting", 20)
                 give("hammer")
@@ -122,23 +105,13 @@ class ShadesOfMorttonPlaythroughTest {
                 )
                 expectCarrying("oliveoil3")
                 expectState(ShadesOfMortton.REPAIRED)
-            }
-        )
-
-    /*
-     * The walls decay while the player is at the temple: every 30 ticks a random standing piece
-     * (`standing[rng.of(standing.size)]`, MorttonTemple.decayWalls) loses 2 of its 10 stages. The
-     * test random is queued with zeros, so each decay hits the lowest-index standing piece, and the
-     * repairs run from the last piece to the first: in the first pass the piece hit is the one being
-     * (or just) repaired; in the second pass every piece stands, so piece 0 takes every decay (it is
-     * topped up so it never falls to 0) and is repaired last (a Repair carries on to full), the step
-     * that reaches 100%. Deterministic, and the same in the interruption sweep (no dialogue).
-     */
-    @Test
-    fun GameTestState.`shades of mortton temple and sacred oil`() =
-        runPlaythrough(
-            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
-                forceState(ShadesOfMortton.REPAIRED)
+                // The earlier segments' leftovers banked: the repairs need ~20 free slots.
+                server("bank the leftovers") { p -> p.inv.fillNulls() }
+                // The walls decay while the player is at the temple: every 30 ticks a random
+                // standing piece (MorttonTemple.decayWalls) loses 2 of its 10 stages. Pinned to 0,
+                // each decay hits the lowest-index standing piece and the repairs run from the
+                // last piece to the first, so piece 0 is repaired last (the step reaching 100%).
+                pinRandom(*IntArray(DECAY_ROLLS) { 0 })
                 // The broken altar into the test world first (the map holds it, but the runner
                 // only copies a loc in when a step targets it by its own name), so the temple's
                 // altar changes (broken -> unlit -> lit) land on it.
@@ -174,18 +147,8 @@ class ShadesOfMorttonPlaythroughTest {
                 useOnLoc("oliveoil3", "templefire_altar", near = ALTAR, radius = 0)
                 expectState(ShadesOfMortton.SACRED)
                 expectCarrying("sacred_oil3")
-            }
-        ) {
-            // Every wall decay picks index 0 of the standing pieces (see above).
-            repeat(DECAY_ROLLS) { random.then = 0 }
-        }
-
-    @Test
-    fun GameTestState.`shades of mortton burning a shade`() =
-        runPlaythrough(
-            playthrough(SHADES_OF_MORTTON, *SCRIPTS) {
-                // Seed: sacred oil made at the lit altar (the segment above).
-                forceState(ShadesOfMortton.SACRED)
+                // The wall-decay pins the repairs didn't use must not steer the pyre's reward roll.
+                clearPins()
                 setLevel("firemaking", 5)
                 give("sacred_oil4")
                 give("logs")

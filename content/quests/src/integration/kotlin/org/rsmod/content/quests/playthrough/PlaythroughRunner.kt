@@ -185,7 +185,12 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     }
     if (!PlaythroughMode.strict) {
         // Magic scripts read MagicSpellRegistry, which only MagicSpellModule's provider fills.
-        val magic = playthrough.scripts.any { it.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") }
+        // (Also quest scripts that inject the registry themselves, e.g. Enakhra's ElTemple casts.)
+        val magic =
+            playthrough.scripts.any { script ->
+                script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
+                    script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
+            }
         play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
@@ -1099,6 +1104,7 @@ class PlaythroughRunner(
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
+            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
@@ -1428,6 +1434,8 @@ class PlaythroughRunner(
             deps.npcList
                 .filter { it.type.id == id }
                 .minByOrNull { abs(it.coords.x - player.coords.x) + abs(it.coords.z - player.coords.z) }
+                // A world spawn (not live in the test world yet): staged like a Talk-to's npc.
+                ?: runCatching { npcFor(step.npc, null) }.getOrNull()
                 ?: fail("no ${step.npc} npc in the world (the quest spawns it)")
         // The test world has no map collision: allocate the zones the npc may move through.
         walker?.loadAround(npc.coords, NPC_OP_FROM_RADIUS)
@@ -1889,7 +1897,8 @@ class PlaythroughRunner(
             if1Button(step, packed, comp)
             return
         }
-        if (player.ui.modals.isEmpty()) fail("no interface is open to click ${step.component}")
+        // A modal, or an overlay tab (the penguin emote tab): both take If3Button clicks.
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to click ${step.component}")
         // The server drops a click on a button with no static or server-set events: fail here
         // instead of "state unchanged" later.
         val event = org.rsmod.game.type.interf.IfEvent.entries.first { it.name == "Op${step.op}" }
@@ -2000,6 +2009,19 @@ class PlaythroughRunner(
                 val count = pending.firstOrNull()?.takeIf { it.startsWith("#") }?.let { pending.removeFirst().drop(1).toInt() } ?: 1
                 log("step $stepIndex count", "entered $count")
                 scope.client.queue(deps.resumeCount, ResumePCountDialog(count))
+                sawDialogue = true
+                driveSawDialogue = true
+                stuckTicks = 0
+                idleTicks = 0
+                continue
+            }
+            // A string input ("Enter a possible translation..."): answered with the next `$<text>`
+            // option, through the real ResumePStringDialog handler.
+            if (player.activeCoroutine?.isAwaiting(org.rsmod.api.player.input.ResumePStringDialogInput::class) == true) {
+                val text = pending.firstOrNull()?.takeIf { it.startsWith("$") }?.let { pending.removeFirst().drop(1) }
+                    ?: fail("a string input is open but no `\$<text>` option is queued")
+                log("step $stepIndex string", "typed \"$text\"")
+                scope.client.queue(deps.resumeString, net.rsprot.protocol.game.incoming.resumed.ResumePStringDialog(text))
                 sawDialogue = true
                 driveSawDialogue = true
                 stuckTicks = 0

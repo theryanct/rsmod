@@ -46,6 +46,7 @@ class PlaythroughDeps
 constructor(
     val resumePauseButton: ResumePauseButtonHandler,
     val resumeCount: org.rsmod.api.net.rsprot.handlers.ResumePCountDialogHandler,
+    val resumeString: org.rsmod.api.net.rsprot.handlers.ResumePStringDialogHandler,
     val if3Button: If3ButtonHandler,
     val opObjT: org.rsmod.api.net.rsprot.handlers.OpObjTHandler,
     val if1Button: If1ButtonHandler,

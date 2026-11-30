@@ -530,6 +530,10 @@ sealed class PlaythroughStep {
     }
 
     /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
+    object ClearPins : PlaythroughStep() {
+        override val desc: String = "clear pinned random"
+    }
+
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
     /**
@@ -989,6 +993,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.CastOnObjFrom(spell, obj, near, from, expectDialogue)
     }
 
+    /** Drops pinned rolls a segment didn't use (so they don't steer later, unrelated rolls). */
+    fun clearPins() {
+        steps += PlaythroughStep.ClearPins
+    }
+
     /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
     fun pinRandom(vararg values: Int) {
         steps += PlaythroughStep.PinRandom(values.toList())
@@ -1060,6 +1069,7 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
+            is PlaythroughStep.ClearPins,
             is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,
             is PlaythroughStep.WalkTalk -> true

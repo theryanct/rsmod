@@ -12,9 +12,8 @@ import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.map.CoordGrid
 
 /**
- * Rum Deal, one step per OSRS Wiki Quick guide step. The start (Pirate Pete) needs Zogre Flesh
- * Eaters and Priest in Peril complete, which the DSL can't set (Priest in Peril is a varp quest),
- * so the main playthrough starts from the seeded "knocked out" state (1) at Captain Braindeath.
+ * Rum Deal, one step per OSRS Wiki Quick guide step, 0 to complete in one test: Pirate Pete's
+ * start (Zogre Flesh Eaters and Priest in Peril completed first) to Captain Braindeath's reward.
  * Loc coords are the rev 243 map placements (tools/agility/maplocs.py).
  *
  * Not driven: the 5-minute blindweed growth (soft timer: `deal_farming` set to grown), fishing
@@ -23,8 +22,15 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class RumDealPlaythroughTest {
+    /**
+     * 0 to complete. The holy wrench on the possessed controls summons the evil spirit, which chases
+     * the player. Its spawn tile is `nearestWalkable(player + (1, 0), radius = 2)`
+     * (RumDeal.smiteControls), which can return the player's own tile (or the blocked pin when
+     * nothing is free); the chase then asks for a 0,0 step and StepValidator throws "Invalid step
+     * tile offset: 0, 0".
+     */
     @Test
-    fun GameTestState.`rum deal start`() =
+    fun GameTestState.`rum deal playthrough`() =
         runPlaythrough(
             playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
                 strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
@@ -32,6 +38,10 @@ class RumDealPlaythroughTest {
                 completeOtherQuest(ZOGRE)
                 completeOtherQuest(PRIEST_IN_PERIL)
                 setLevel("slayer", 42)
+                setLevel("farming", 40)
+                setLevel("fishing", 50)
+                setLevel("prayer", 47)
+                setLevel("crafting", 42)
                 talk(
                     "deal_pete",
                     at = PETE,
@@ -40,25 +50,6 @@ class RumDealPlaythroughTest {
                     // A chat closed after the knock-out: you wake by Captain Braindeath.
                     resumeNpc = "deal_captian_braindeath" to BRAINDEATH,
                 )
-                expectState(3)
-                expectCarrying("deal_blindweed_seed")
-            }
-        )
-
-    @Test
-    fun GameTestState.`rum deal playthrough`() =
-        runPlaythrough(
-            playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
-                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
-                setLevel("farming", 40)
-                setLevel("fishing", 50)
-                setLevel("prayer", 47)
-                setLevel("crafting", 42)
-                setLevel("slayer", 42)
-                // Seeded: Pete has knocked you out and rowed you over (see the class doc).
-                forceState(2)
-                // Finish talking to Captain Braindeath: the blindweed seed.
-                talk("deal_captian_braindeath", at = BRAINDEATH)
                 expectState(3)
                 expectCarrying("deal_blindweed_seed")
                 // Blindweed: rake, plant (rake and dibber from the leprechaun), grow, pick.
@@ -110,25 +101,7 @@ class RumDealPlaythroughTest {
                 expectCarrying("deal_wrench_blessed")
                 expectNotCarrying("deal_wrench")
                 expectState(13)
-                // The holy wrench on the controls: see `rum deal evil spirit`.
-            }
-        )
-
-    /**
-     * The holy wrench on the possessed controls summons the evil spirit, which chases the player.
-     * The spawn tile is `nearestWalkable(player + (1, 0), radius = 2)` (RumDeal.smiteControls),
-     * which can return the player's own tile (or the blocked pin when nothing is free); the chase
-     * then asks for a 0,0 step and StepValidator throws "Invalid step tile offset: 0, 0".
-     */
-    @Test
-    fun GameTestState.`rum deal evil spirit`() =
-        runPlaythrough(
-            playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
-                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
-                // Seeded: the lever pulled (controls possessed) and the wrench blessed.
-                forceState(13)
-                setVarbit("deal_multi_hopper", 1)
-                give("deal_wrench_blessed")
+                // The holy wrench on the controls summons the evil spirit (see the KDoc).
                 useOnLoc(
                     "deal_wrench_blessed",
                     "deal_brew_control_spin",
@@ -139,19 +112,6 @@ class RumDealPlaythroughTest {
                 npcKilled("deal_evil_spirit", at = CONTROL, scripted = true)
                 expectState(14)
                 expectVarbit("deal_multi_hopper", 0)
-            }
-        )
-
-    /** From the banished spirit (9) to the end. */
-    @Test
-    fun GameTestState.`rum deal after the evil spirit`() =
-        runPlaythrough(
-            playthrough(RUM_DEAL, RumDeal::class, BraindeathIsland::class) {
-                strictTeleportArea(2112..2175, 5056..5183, "Braindeath Island: Pirate Pete's quest boat in and out")
-                // Seeded: the evil spirit banished; the holy wrench and the water bucket kept.
-                forceState(14)
-                give("deal_wrench_blessed")
-                give("bucket_empty")
                 // The spider carcass: a fever spider in the basement, its body in the hopper.
                 talk("deal_captian_braindeath", at = BRAINDEATH)
                 expectState(15)

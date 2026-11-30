@@ -10,8 +10,8 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 
 /**
- * Shilo Village, one step per OSRS Wiki Quick guide step, in the guide's four sections; each later
- * section starts from the state the one before it leaves (seeded with forceState and its items).
+ * Shilo Village, one step per OSRS Wiki Quick guide step: the guide's four sections run back to
+ * back in one test, 0 to complete.
  * Loc coords are the rev 243 map placements (tools/agility/maplocs.py).
  *
  * Not driven: the walks (the runner teleports next to each target, so the Cairn Isle rocks, the
@@ -20,8 +20,9 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ShiloVillagePlaythroughTest {
+    /** 0 to complete: the guide's four sections back to back (Mosol Rei to the reward). */
     @Test
-    fun GameTestState.`shilo village starting out`() =
+    fun GameTestState.`shilo village playthrough`() =
         runPlaythrough(
             playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
                 // Requirements: Jungle Potion, 32 Agility, 20 Crafting.
@@ -69,18 +70,7 @@ class ShiloVillagePlaythroughTest {
                 )
                 expectState(ShiloVillage.real(1))
                 expectNotCarrying("mosol_wampum_belt")
-            }
-        )
-
-    @Test
-    fun GameTestState.`shilo village ah za rhoon`() =
-        runPlaythrough(
-            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
-                // Seed: the quest started (the end of "starting out").
                 setLevel("agility", 99) // 32 to climb down; 99 makes the loose rocks' slip rare.
-                setLevel("crafting", 20)
-                forceState(ShiloVillage.real(1))
-                setVarp("shilo_step", 1)
                 give("spade")
                 give("lit_candle")
                 give("rope")
@@ -168,18 +158,6 @@ class ShiloVillagePlaythroughTest {
                 expectState(ShiloVillage.real(4))
                 expectNotCarrying("zqzadimusbones")
                 expectCarrying("zqboneshard")
-            }
-        )
-
-    @Test
-    fun GameTestState.`shilo village tomb of bervirius`() =
-        runPlaythrough(
-            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
-                // Seed: Zadimus buried (the end of "Ah Za Rhoon").
-                setLevel("agility", 32)
-                setLevel("crafting", 20)
-                forceState(ShiloVillage.real(4))
-                setVarp("shilo_step", 4)
                 give("bronzecraftwire")
                 give("chisel")
                 // Cairn Isle's well stacked rocks: crawl in (32 Agility).
@@ -212,20 +190,6 @@ class ShiloVillagePlaythroughTest {
                 expectCarrying("zqdeadbeads")
                 expectNotCarrying("zqbonebeads")
                 expectNotCarrying("bronzecraftwire")
-            }
-        )
-
-    @Test
-    fun GameTestState.`shilo village tomb of rashiliyia and finishing up`() =
-        runPlaythrough(
-            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
-                // Seed: Bervirius' tomb found and the Beads of the Dead made.
-                setLevel("agility", 32)
-                setLevel("crafting", 20)
-                forceState(ShiloVillage.real(6))
-                setVarp("shilo_step", 6)
-                give("zqdeadbeads")
-                give("zqboneshard")
                 give("chisel")
                 give("bones", 3)
                 // The bright green palm tree reveals the carved doors.
