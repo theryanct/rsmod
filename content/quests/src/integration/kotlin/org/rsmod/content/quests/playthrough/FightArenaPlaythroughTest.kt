@@ -83,7 +83,7 @@ class FightArenaPlaythroughTest {
                 expectState(FightArena.OGRE_DOWN)
                 // QH 8 talkToKhazard: General Khazard appears by the arena door (the auto-relog
                 // despawned him: the door brings him back) and has you taken to the cells.
-                locOp("fightarena_door2", "Open", near = ARENA_DOOR, expectDialogue = true)
+                locOp("fightarena_door2", "Open", near = ARENA_DOOR)
                 expectState(FightArena.OGRE_DOWN)
                 talk("shadow_maj_khazard", at = KHAZARD)
                 expectState(FightArena.JAILED)

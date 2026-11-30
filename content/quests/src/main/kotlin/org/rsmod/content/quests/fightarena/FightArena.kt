@@ -269,7 +269,8 @@ constructor(
             if (state == OGRE_DOWN) {
                 // Khazard blocks the way out until you've talked to him (he's back after a relog).
                 spawnKhazard(player)
-                runQuestSection(null, dialogue, "Trying to exit the arena through the door")
+                // Authored (not Wiki): the door at 8, the Wiki has Khazard's talk right after the ogre.
+                mes("General Khazard is waiting for you by the door.")
                 return
             }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
