@@ -48,9 +48,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Animal Magnetism (OSRS Wiki). `anma_main` varbit (cache db end state 240; the cache gives Malcolm
  * his amulet from 80 and makes the undead trees choppable from 150, so our steps follow its scale):
- * - 10 Ava wants two undead chickens; 20-70 the ghost farm's quarrel (Alice and her dead husband
- *   Malcolm, in turns: love, savings, bank accounts); 73 the old crone asked for a crone-made
- *   amulet, 76 got it, 80 Malcolm has it (he sells undead chickens).
+ * - 10 Ava wants two undead chickens; 10-60 the ghost farm's quarrel (Malcolm and his living wife
+ *   Alice, in turns from Malcolm: love, savings, bank accounts); 70 the old crone asked for a
+ *   crone-made amulet, 76 got it, 80 Malcolm has it (he sells undead chickens).
  * - 90 / 100 one / both chickens to Ava (she wants a magnet); 110 the witch's selected iron (five
  *   iron bars), hammered into a bar magnet in the Rimmington mine; 150 magnet to Ava (50 Crafting
  *   xp; she wants undead twigs); 160 Turael's blessed axe (for a mithril axe and a holy symbol).
@@ -276,12 +276,12 @@ constructor(
     private suspend fun ProtectedAccess.talkAlice(npc: Npc) {
         val section =
             when (state) {
+                // OSRS: her first talk only sends you to Malcolm (no stage); Malcolm is 10 -> 20.
                 STARTED -> "Talking to Alice"
-                LOVE -> "Talking to Alice again before talking to her husband again"
                 LOVE_ANSWER -> "Talking to Alice again"
-                SAVINGS -> "Talking to Alice again before talking to her husband again (2)"
+                SAVINGS -> "Talking to Alice again before talking to her husband again"
                 SAVINGS_ANSWER -> "Talking to Alice (2)"
-                BANKS -> "Talking to Alice before obtaining the amulet"
+                BANKS -> "Talking to Alice again before talking to her husband again (2)"
                 BANKS_ANSWER -> "Talking to Alice again (2)"
                 CRONE_ASKED -> "Talking to Alice before obtaining the amulet"
                 AMULET_MADE -> "Speaking to Alice"
@@ -289,7 +289,6 @@ constructor(
             }
         runQuestSection(npc, dialogue, section)
         when (state) {
-            STARTED -> setState(LOVE)
             LOVE_ANSWER -> setState(SAVINGS)
             SAVINGS_ANSWER -> setState(BANKS)
             BANKS_ANSWER -> setState(CRONE_ASKED)
@@ -302,7 +301,7 @@ constructor(
             return
         }
         when (state) {
-            LOVE -> {
+            STARTED -> {
                 runQuestSection(npc, dialogue, "Talking to Malcolm")
                 setState(LOVE_ANSWER)
             }
@@ -316,7 +315,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Malcolm again")
                 setState(BANKS_ANSWER)
             }
-            BANKS_ANSWER,
+            BANKS_ANSWER -> runQuestSection(npc, dialogue, MALCOLM_BEFORE_ALICE_AGAIN_2)
             CRONE_ASKED -> 
                 runQuestSection(npc, dialogue, "Talking to Malcolm before obtaining the amulet")
             AMULET_MADE -> {
@@ -338,8 +337,7 @@ constructor(
                     setState(AMULET_GIVEN)
                 }
             }
-            0,
-            STARTED -> startDialogue(npc) { chatNpc(neutral, "Talk to my wife and I'll think about it.") }
+            0 -> startDialogue(npc) { chatNpc(neutral, "Talk to my wife and I'll think about it.") }
             else -> sellChickens(npc)
         }
     }
@@ -592,14 +590,15 @@ constructor(
     }
 
     companion object {
+        /* 10..80 are the real OSRS values (RuneLite Quest Helper); 73 (the crone's first talk) is
+         * the CRONE_HAIR flag here. TODO(qh): 80..230 are still our own block, see the triage. */
         const val STARTED = 10
-        const val LOVE = 20
-        const val LOVE_ANSWER = 30
-        const val SAVINGS = 40
-        const val SAVINGS_ANSWER = 50
-        const val BANKS = 60
-        const val BANKS_ANSWER = 70
-        const val CRONE_ASKED = 73
+        const val LOVE_ANSWER = 20
+        const val SAVINGS = 30
+        const val SAVINGS_ANSWER = 40
+        const val BANKS = 50
+        const val BANKS_ANSWER = 60
+        const val CRONE_ASKED = 70
         const val AMULET_MADE = 76
         const val AMULET_GIVEN = 80
         const val ONE_CHICKEN = 90
@@ -654,6 +653,8 @@ constructor(
         private const val AVA_WIELDING = "Speaking to Ava while wielding an undead chicken"
         private const val AVA_ANOTHER = "Speaking to Ava before giving her another chicken"
         private const val MALCOLM_BEFORE_ALICE = "Talking to Malcolm again before talking to Alice"
+        private const val MALCOLM_BEFORE_ALICE_AGAIN_2 =
+            "Talking to Malcolm again before talking to Alice again"
         private const val MALCOLM_BEFORE_ALICE_AGAIN =
             "Talking to Malcolm before talking to Alice again"
         private const val CRONE_BEFORE_ALICE =

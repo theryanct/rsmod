@@ -94,10 +94,11 @@ class AnimalMagnetismPlaythroughTest {
         talk(AVA, at = AVA_SPAWN, options = listOf("Yes."))
         expectState(AnimalMagnetism.STARTED)
         // Undead chickens 2-3: Alice and Malcolm (ghostspeak amulet on), four times between them.
+        // Alice's first talk only sends you to Malcolm (OSRS: Malcolm is 10 -> 20).
         give("amulet_of_ghostspeak")
         wear("amulet_of_ghostspeak")
         talk(ALICE, at = ALICE_SPAWN, options = listOf(QUEST))
-        expectState(AnimalMagnetism.LOVE)
+        expectState(AnimalMagnetism.STARTED)
         talk(MALCOLM, at = MALCOLM_SPAWN)
         expectState(AnimalMagnetism.LOVE_ANSWER)
         talk(ALICE, options = listOf(QUEST))

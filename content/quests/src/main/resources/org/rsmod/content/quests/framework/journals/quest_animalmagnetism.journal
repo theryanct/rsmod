@@ -23,7 +23,7 @@ line
 line	<str>Go to the undead chicken farm west of the Ectofuntus with your ghostspeak amulet and ecto-tokens (or materials for them), and talk to Alice.</str>
 line	
 line	<col=000080>Keep talking between Alice and <col=800000>Malcolm</col> in the cow pen 4 times until she tells you to go to talk to the <col=800000>old crone</col> for an amulet.</col>
-step	4	73	Quick guide step 4
+step	4	70	Quick guide step 4
 line	<str>Talk to Ava in the west wing of Draynor Manor and complete the dialogue.</str>
 line	
 line	<str>Go to the undead chicken farm west of the Ectofuntus with your ghostspeak amulet and ecto-tokens (or materials for them), and talk to Alice.</str>
@@ -31,7 +31,7 @@ line
 line	<str>Keep talking between Alice and Malcolm in the cow pen 4 times until she tells you to go to talk to the old crone for an amulet.</str>
 line	
 line	<col=000080>Run west of the farm until you reach the old crone's house just east of the <col=800000>Slayer Tower</col>.</col>
-step	5	73	Quick guide step 5
+step	5	70	Quick guide step 5
 line	<str>Talk to Ava in the west wing of Draynor Manor and complete the dialogue.</str>
 line	
 line	<str>Go to the undead chicken farm west of the Ectofuntus with your ghostspeak amulet and ecto-tokens (or materials for them), and talk to Alice.</str>
