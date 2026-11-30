@@ -75,6 +75,10 @@ constructor(
         if (job.sourceId == WaterLocs.falador_pump.id && fill.kind == Kind.Bucket) {
             diaries.complete(player, DiaryTask.FaladorPump)
         }
+        // Fremennik Easy: "Fill a bucket with water at the Rellekka well." (2668,3660)
+        if (job.sourceId == WaterLocs.rellekka_well.id && fill.kind == Kind.Bucket) {
+            diaries.complete(player, DiaryTask.FremennikBucket)
+        }
         if (fill.empty in inv) {
             weakQueue(WaterQueues.fill, FILL_TICKS, job)
         }
@@ -199,6 +203,7 @@ public object WaterObjs : ObjReferences() {
 
 internal object WaterLocs : LocReferences() {
     val falador_pump = find("fai_falador_waterpump")
+    val rellekka_well = find("rellekka_well")
 }
 
 internal object WaterSeqs : SeqReferences() {

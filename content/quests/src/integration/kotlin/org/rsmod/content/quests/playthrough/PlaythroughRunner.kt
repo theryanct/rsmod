@@ -1826,7 +1826,7 @@ class PlaythroughRunner(
         lastActionState = state()
         scope.client.clearOutgoing()
         val message =
-            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = -1, op = step.op)
+            If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = step.obj?.let { objType(it).id } ?: -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
     }

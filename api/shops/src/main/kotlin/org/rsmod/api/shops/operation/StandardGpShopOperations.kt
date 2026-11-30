@@ -33,6 +33,7 @@ constructor(
     private val restockProcess: ShopRestockProcess,
     private val marketPrices: MarketPrices,
     private val buyGates: ShopBuyGates,
+    private val events: org.rsmod.events.EventBus,
 ) : StandardShopOperations {
     private val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
 
@@ -147,6 +148,9 @@ constructor(
                 }
                 else -> null
             }
+        if (success && finalPurchaseCount > 0) {
+            events.publish(org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount))
+        }
         message?.let(player::mes)
 
         if (success) {
