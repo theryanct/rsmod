@@ -51,6 +51,8 @@ constructor(
         val onGone: (Player) -> Unit,
     )
 
+    // transient: these are temp npcs that the owner's logout despawns anyway; quests keep their
+    // real progress in Perm varps and re-spawn on the next talk (Kolodion resumes the duel).
     private val live = ConcurrentHashMap<Pair<Int, String>, Entry>()
 
     /** A personal npc for [player] under [key]; returns the live one if it already exists. */
