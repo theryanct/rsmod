@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -107,6 +108,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
+    private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val playerList: PlayerList,
@@ -128,8 +130,9 @@ constructor(
         )
     }
 
-    /** The king each player is fighting (spawned at "Bring it on!"). */
-    private val kings = HashMap<Player, Npc>()
+    // The king each player fights (spawned at "Bring it on!") is a QUEST BLOCK 2 TempSpawn (per uid,
+    // despawned on logout): after a relog Surok's "Bring it on!" spawns a fresh one, and the ring finds
+    // it by uid (skilling sweep: a Player-keyed map orphaned the king).
 
     /** Kings that already gave the "summon Zaff" hint. */
     private val hinted = HashSet<Npc>()
@@ -469,7 +472,7 @@ constructor(
     /* Surok Magis */
 
     private suspend fun ProtectedAccess.talkSurok(npc: Npc) {
-        val king = kings[player]
+        val king = spawns.active(player, KING_KEY)
         when {
             done || stage >= DEFEATED -> section(npc, "Talking to Surok")
             stage < LETTER ->
@@ -633,11 +636,8 @@ constructor(
         section(npc, "Confronting Surok Magis (2)", hooks)
         if (!fight) return
         setStage(FIGHT)
-        kings.remove(player)?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
-        val king = Npc(npcTypes[WlbNpcs.king], collision.nearestWalkable(KING_SPOT, 3))
-        npcRepo.add(king, KING_TICKS)
-        kings[player] = king
-        king.opPlayer2(player, aiInteractions)
+        spawns.despawn(player, KING_KEY)
+        spawns.spawn(player, KING_KEY, WlbNpcs.king, collision.nearestWalkable(KING_SPOT, 3), KING_TICKS, attack = true)
     }
 
     private fun kingBark(event: NpcAttackHitEvent) {
@@ -648,13 +648,13 @@ constructor(
     }
 
     private fun ProtectedAccess.dismissKing() {
-        val king = kings.remove(player) ?: return
+        val king = spawns.active(player, KING_KEY) ?: return
         hinted.remove(king)
-        if (king.isSlotAssigned) npcRepo.del(king, Int.MAX_VALUE)
+        spawns.despawn(player, KING_KEY)
     }
 
     private suspend fun ProtectedAccess.operateRing() {
-        val king = kings[player]
+        val king = spawns.active(player, KING_KEY)
         when {
             done || stage >= DEFEATED ->
                 branch(null, "After Surok has been defeated", "If the player attempts to use the operate function on the ring on Surok, away from Varrock, or anyone else from the quest:")
@@ -882,6 +882,7 @@ constructor(
     }
 
     companion object {
+        private const val KING_KEY = "wlb_king"
         const val STARTED = 10
         // Real OSRS values (Quest Helper WhatLiesBelow; endstate 150): 110 ring ready, 115 fighting,
         // 120 summoned too soon (QH's one Surok step). Ryan unstarted: no migration.

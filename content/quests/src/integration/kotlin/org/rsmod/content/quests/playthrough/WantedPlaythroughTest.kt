@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
@@ -38,7 +39,7 @@ class WantedPlaythroughTest {
     @Test
     fun GameTestState.`wanted playthrough`() =
         runPlaythrough(
-            playthrough(WANTED, Wanted::class) {
+            playthrough(WANTED, Wanted::class, TempSpawnsScript::class) {
                 requirements()
                 setQuestPoints(REQUIRED_QP)
                 // The fights (Solus, the summoned Black Knight) and the Flames of Zamorak.
@@ -138,7 +139,7 @@ class WantedPlaythroughTest {
     @Test
     fun GameTestState.`wanted needs its quests and 32 quest points`() =
         runPlaythrough(
-            playthrough(WANTED, Wanted::class) {
+            playthrough(WANTED, Wanted::class, TempSpawnsScript::class) {
                 completeOtherQuest(RECRUITMENT_DRIVE)
                 setQuestPoints(REQUIRED_QP)
                 npcOp("rd_teleporter_guy", "Talk-to", at = TIFFY, expectDialogue = false)
@@ -230,9 +231,15 @@ class WantedPlaythroughTest {
         contactAndTeleport()
         expectNear(SLAYER_TOWER, radius = 1)
         scan()
+        expectNpc("wanted_summoned_black_knight", near = SLAYER_TOWER)
+        // Mid-fight relog (skilling sweep): the TempSpawn goes, the spot is still open, a new scan
+        // brings a new knight that the kill credits.
+        relog()
+        expectVarbit("wanted_mission7complete", 0)
+        scan()
+        killSpawned("wanted_summoned_black_knight", near = SLAYER_TOWER)
         expectVarbit("wanted_mission7complete", 1)
         expectVarbit("wanted_mission4", 1)
-        killSpawned("wanted_summoned_black_knight", near = SLAYER_TOWER)
         // Savant calls with the essence clue.
         heldOp("wanted_crystal_ball", "Contact", expectDialogue = true)
         expectCarrying("cert_blankrune_high", 20)
