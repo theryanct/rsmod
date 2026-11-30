@@ -44,7 +44,8 @@ class FishingSpotReachTest {
             val where = "${spawn.npc} ${tile.x},${tile.z},${tile.level} (${spawn.file})"
             val reviewed = REVIEWED["${tile.x},${tile.z},${tile.level}"]
             if (why != null && reviewed != null) {
-                println("ALLOWLISTED FISHING SPOT $where: $why ($reviewed)")
+                val near = shore.pool(tile, FAR_RADIUS).minByOrNull { maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.z - tile.z)) }
+                println("ALLOWLISTED FISHING SPOT $where: $why ($reviewed); nearest valid within $FAR_RADIUS: $near")
             } else if (why != null) {
                 val nearest =
                     shore.pool(tile, NEAREST_RADIUS).minByOrNull { maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.z - tile.z)) }
@@ -125,6 +126,9 @@ class FishingSpotReachTest {
         const val GRID = 6
         const val NEAREST_RADIUS = 6
 
+        /** Wider search printed for allowlisted spots, to pick where they move. */
+        const val FAR_RADIUS = 12
+
         /** Matches FishingSpotRelocation.RADIUS. */
         const val RELOCATION_RADIUS = 5
 
@@ -142,12 +146,6 @@ class FishingSpotReachTest {
          * (2026-11-29): Wiki pins with no valid tile close by, left where the Wiki puts them.
          */
         val REVIEWED: Map<String, String> =
-            mapOf(
-                "2274,3248,0" to "Wiki pin, Tirannwn river: shore cut off (nearest valid 6 away); pending Ryan",
-                "2282,3248,0" to "Wiki pin, Tirannwn river: shore cut off (nearest valid 4 away); pending Ryan",
-                "2385,3410,0" to "Wiki pin, Gnome Stronghold: nearest valid tile (2382,3414) already has a spot; pending Ryan",
-                "2390,3407,0" to "Wiki pin, Gnome Stronghold: no valid tile within 6; pending Ryan",
-                "2162,5061,0" to "Wiki pin, Rum Deal (Braindeath Island): nearest valid 6 away; pending Ryan",
-            )
+            mapOf("2390,3407,0" to "Wiki pin, Gnome Stronghold: no valid tile within 6; to move (manager 2026-11-29)")
     }
 }

@@ -4120,7 +4120,7 @@ coords = '0_35_50_27_53'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_35_50_freshfish'
-coords = '0_35_50_34_48'
+coords = '0_35_50_31_42'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -4130,7 +4130,7 @@ coords = '0_35_50_35_40'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_35_50_freshfish'
-coords = '0_35_50_42_48'
+coords = '0_35_50_42_44'
 
 # Guard (Prifddinas gatekeeper)
 [[spawn]]
@@ -4451,11 +4451,6 @@ coords = '0_37_53_14_22'
 [[spawn]]
 npc = '0_37_53_freshfish'
 coords = '0_37_53_14_23'
-
-# Rod Fishing spot (lure, bait)
-[[spawn]]
-npc = '0_37_53_freshfish'
-coords = '0_37_53_17_18'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
