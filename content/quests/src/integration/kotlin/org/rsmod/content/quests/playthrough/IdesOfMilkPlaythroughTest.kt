@@ -94,6 +94,7 @@ class IdesOfMilkPlaythroughTest {
         // Quick guide 4: the shelf on the southern wall.
         locOp("cowquest_seth_shelf", "Search", near = SHELF, radius = 4)
         expectCarrying("cowquest_husbandry_book")
+        expectState(IdesOfMilk.BOOK_FOUND)
         // Quick guide 5: the book to Cassius, for a milk sample.
         talk("cowboss_farmer")
         expectState(IdesOfMilk.BOOK_GIVEN)

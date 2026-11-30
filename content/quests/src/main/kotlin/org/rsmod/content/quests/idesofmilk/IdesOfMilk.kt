@@ -102,7 +102,7 @@ constructor(
      * information varbits and the book; a Seth-first order stays on step 2. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(IDES_OF_MILK) !in STARTED..SETH_TOLD) return null
+        if (player.questState(IDES_OF_MILK) !in STARTED..BOOK_FOUND) return null
         val gillie = player.vars[IomVarBits.gillie_info] != 0
         val seth = player.vars[IomVarBits.seth_info] != 0
         return when {
@@ -150,7 +150,8 @@ constructor(
                 if (start) setState(STARTED)
             }
             STARTED,
-            SETH_TOLD ->
+            SETH_TOLD,
+            BOOK_FOUND ->
                 if (flag(IomVarBits.gillie_info) && flag(IomVarBits.seth_info)) {
                     val has = carries(IomObjs.book)
                     val nodes = returning(has)
@@ -353,7 +354,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchShelf() {
-        val wants = state in STARTED..SETH_TOLD && flag(IomVarBits.seth_info) && !carries(IomObjs.book)
+        val wants = state in STARTED..BOOK_FOUND && flag(IomVarBits.seth_info) && !carries(IomObjs.book)
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -369,7 +370,11 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Searching the shelf", hooks)
-        if (!inv.isFull()) give(IomObjs.book)
+        if (!inv.isFull()) {
+            give(IomObjs.book)
+            // QH 4 cGetBook (search the shelves) -> 5 cReturnBook (talk to Cassius).
+            if (state == SETH_TOLD) setState(BOOK_FOUND)
+        }
     }
 
     /* The samples and the Duke */
@@ -415,10 +420,13 @@ constructor(
     }
 
     companion object {
-        /* Real OSRS `cowquest` values (RuneLite Quest Helper); 5 is never written. */
+        /* Real OSRS `cowquest` values (RuneLite Quest Helper). 1 and 2 are never written: QH shows
+         * the same talkToCassius start step at 0, 1 and 2, and nothing says what writes them. */
         const val STARTED = 3
         /** Both Gillie and Seth told: the book on Seth's shelf. */
         const val SETH_TOLD = 4
+        /** The book taken from Seth's shelf once both have talked (QH 5 cReturnBook). */
+        const val BOOK_FOUND = 5
         const val BOOK_GIVEN = 6
         /** The first sample drunk: Cassius hands over the second. */
         const val DRUNK = 8
