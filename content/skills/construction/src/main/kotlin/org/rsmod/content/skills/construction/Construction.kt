@@ -3,6 +3,8 @@ package org.rsmod.content.skills.construction
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -93,6 +95,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -464,6 +467,10 @@ constructor(
             return
         }
         enterHouse(buildMode)
+        // Kourend & Kebos Easy: "Enter your Player Owned House from Hosidius." (its house portal).
+        if (town.key == "hosidius" && houses.containsKey(player.uid.packed)) {
+            diaries.complete(player, DiaryTask.KourendPoh)
+        }
     }
 
     private fun ProtectedAccess.leaveHouse() {

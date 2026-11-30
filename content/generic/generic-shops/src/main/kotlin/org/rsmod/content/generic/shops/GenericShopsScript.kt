@@ -104,6 +104,8 @@ constructor(
                 "farming_shop_2" to DiaryTask.FaladorSarah,
                 // Fremennik Easy: "Browse the Stonemason's shop." (Keldagrim)
                 "poh_stonemason_shop" to DiaryTask.FremennikStonemason,
+                // Kourend & Kebos Easy: "Browse the Warrens General Store." (its cache inv name).
+                "roguesden_shop_skillcape_trimmed" to DiaryTask.KourendWarrensStore,
             )
 
         /** Diary "buy X from Y" tasks, by the shop's stock inv and the obj bought. */

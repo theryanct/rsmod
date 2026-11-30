@@ -73,12 +73,28 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
             diaries.complete(player, DiaryTask.ArdyAltar)
         }
+        // Wilderness Easy: "Pray at the Chaos Altar in the Western Wilderness." (Quest Helper
+        // 2947,3821: the Chaos Temple's altar, level 38 Wilderness).
+        if (at.level == 0 && at.x in CHAOS_TEMPLE_X && at.z in CHAOS_TEMPLE_Z) {
+            diaries.complete(player, DiaryTask.WildernessChaosAltar)
+        }
+        // Kourend & Kebos Easy: "Pray at the Altar in Kourend Castle." (its top floor; Quest
+        // Helper 1617,3673,2).
+        if (at.level == 2 && at.x in KOUREND_CASTLE_X && at.z in KOUREND_CASTLE_Z) {
+            diaries.complete(player, DiaryTask.KourendCastleAltar)
+        }
     }
 
     private companion object {
         /** East Ardougne church's altar (Wiki diary map pin 2618, 3309), with margin. */
         val ARDY_CHURCH_X = 2612..2624
         val ARDY_CHURCH_Z = 3303..3315
+        /** The Chaos Temple (2947,3821), with margin. */
+        val CHAOS_TEMPLE_X = 2941..2953
+        val CHAOS_TEMPLE_Z = 3815..3827
+        /** Kourend Castle's top-floor altar (1617,3673), with margin. */
+        val KOUREND_CASTLE_X = 1611..1623
+        val KOUREND_CASTLE_Z = 3667..3679
 
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")

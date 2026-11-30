@@ -102,6 +102,32 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FremennikBucket, "notFillBucket", 8, "bucket"),
             Row(DiaryTask.FremennikTrollStronghold, "notEnterTrollStronghold", 9, "Troll Stronghold"),
             Row(DiaryTask.FremennikOak, "notChopAndBurnOak", 10, "oak logs"),
+            // QH WildernessEasy (WILDERNESS_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WildernessLowAlch, "notLowAlch", 1, "Low Alchemy"),
+            Row(DiaryTask.WildernessLever, "notWildyLever", 2, "lever"),
+            Row(DiaryTask.WildernessChaosAltar, "notChaosAltar", 3, "Chaos Altar"),
+            Row(DiaryTask.WildernessChaosTemple, "notChaosTemple", 4, "Chaos Runecrafting temple"),
+            Row(DiaryTask.WildernessMammoth, "notKillMammoth", 5, "Mammoth"),
+            Row(DiaryTask.WildernessEarthWarrior, "notEarthWarrior", 6, "Earth Warrior"),
+            Row(DiaryTask.WildernessDemonicRuins, "notDemonicPrayer", 7, "demonic ruins"),
+            Row(DiaryTask.WildernessKbdLair, "notEnterKBDLair", 8, "King Black Dragon"),
+            Row(DiaryTask.WildernessSpiderEggs, "notSpiderEggs", 9, "spiders' eggs"),
+            Row(DiaryTask.WildernessIron, "notIronOre", 10, "Iron ore"),
+            Row(DiaryTask.WildernessAbyss, "notEnterAbyss", 11, "Abyss"),
+            Row(DiaryTask.WildernessTeamCape, "notEquipTeamCape", 12, "team cape"),
+            // QH KourendEasy (KOUREND_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.KourendIron, "notMineIron", 1, "Mount Karuulm"),
+            Row(DiaryTask.KourendSandCrab, "notSandCrab", 2, "Sandcrab"),
+            Row(DiaryTask.KourendLibraryBook, "notArceuusBook", 3, "Arceuus Library"),
+            Row(DiaryTask.KourendFruitStall, "notStealFruit", 4, "Hosidius Food Stall"),
+            Row(DiaryTask.KourendWarrensStore, "notWarrensStore", 5, "Warrens General Store"),
+            Row(DiaryTask.KourendLandsEnd, "notBoatLandsEnd", 6, "Land's End"),
+            Row(DiaryTask.KourendCastleAltar, "notPrayCastle", 7, "Kourend Castle"),
+            Row(DiaryTask.KourendSaltpetre, "notDigSaltpetre", 8, "Saltpetre"),
+            Row(DiaryTask.KourendPoh, "notEnterPoh", 9, "Player Owned House"),
+            Row(DiaryTask.KourendShayzienAgility, "notDoneAgilityCourse", 10, "Shayzien Agility"),
+            Row(DiaryTask.KourendStrengthPotion, "notStrengthPotion", 11, "Strength potion"),
+            Row(DiaryTask.KourendTrout, "notFishTrout", 12, "Trout"),
         )
 
     @Test
@@ -121,5 +147,30 @@ class DiaryTaskBitsTest {
             assertTrue(pinned.containsAll(tasks), "$region Easy has unpinned tasks")
             assertEquals(tasks.size, tasks.map { it.bit }.toSet().size, "$region Easy bit collision")
         }
+    }
+
+    /**
+     * The tab's area index per region, from the cache cs2 `diary_completion_info` (proc 2200): its
+     * switch case N reads `<region>_easy_count` (tools/cache-check/cs2_dump.py <cache> 2200).
+     */
+    @Test
+    fun `every region sits on its cs2 diary_completion_info area index`() {
+        val expected =
+            mapOf(
+                DiaryRegion.Karamja to 0, DiaryRegion.Ardougne to 1, DiaryRegion.Falador to 2,
+                DiaryRegion.Fremennik to 3, DiaryRegion.Kandarin to 4, DiaryRegion.Lumbridge to 6,
+                DiaryRegion.Varrock to 8, DiaryRegion.Wilderness to 9, DiaryRegion.Kourend to 11,
+            )
+        for (region in DiaryRegion.entries) {
+            expected[region]?.let { assertEquals(it, region.areaIndex, "$region areaIndex") }
+        }
+        assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
+    }
+
+    /** The cs2's Easy totals (diary_completion_info's iconst after each count varbit). */
+    @Test
+    fun `wilderness and kourend easy have the cs2's 12 tasks`() {
+        assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
+        assertEquals(12, DiaryTask.of(DiaryRegion.Kourend, DiaryTier.Easy).size)
     }
 }

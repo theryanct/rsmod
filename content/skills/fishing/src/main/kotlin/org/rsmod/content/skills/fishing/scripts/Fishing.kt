@@ -30,6 +30,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
@@ -241,6 +242,12 @@ constructor(
             }
             val count = if (catch.perLevels > 0) player.fishingLvl / catch.perLevels + 1 else 1
             invAddGathered(objTypes[catch.fish], count)
+            // Rada's blessing (Wiki): worn, a 2/4/6/8% chance (by tier) of a second fish, no xp or bait.
+            val blessing = worn[Wearpos.Quiver.slot]?.let { held -> RadasBlessings.tiers.indexOfFirst { it.id == held.id } } ?: -1
+            if (blessing >= 0 && random.of(BLESSING_ROLL) < (blessing + 1) * BLESSING_STEP) {
+                invAddGathered(objTypes[catch.fish], count)
+                mes("Rada's blessing enabled you to catch an extra fish.")
+            }
             // Lumbridge & Draynor Easy: "Catch some Anchovies in Al Kharid." (authored bounds:
             // the Al Kharid shore net spots, map square 51_49).
             val c = player.coords
@@ -261,6 +268,11 @@ constructor(
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {
                 diaries.complete(player, DiaryTask.KaramjaFishing)
+            }
+            // Kourend & Kebos Easy: "Fish a Trout from the River Molch." (authored bounds around
+            // the rod spot at 1271,3707, south-east of the Farming Guild).
+            if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
+                diaries.complete(player, DiaryTask.KourendTrout)
             }
             advanceLesson(method)
             return
@@ -694,3 +706,16 @@ constructor(
                 )
     }
 }
+
+/** Rada's blessings 1-4 (Kourend & Kebos Diary rewards), in tier order. */
+internal object RadasBlessings : ObjReferences() {
+    val tiers =
+        listOf(
+            find("zeah_blessing_easy"), find("zeah_blessing_medium"),
+            find("zeah_blessing_hard"), find("zeah_blessing_elite"),
+        )
+}
+
+/** Rada's blessing: [BLESSING_STEP] per tier out of [BLESSING_ROLL]. */
+private const val BLESSING_ROLL = 100
+private const val BLESSING_STEP = 2

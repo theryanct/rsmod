@@ -1,0 +1,235 @@
+package org.rsmod.content.quests.playthrough
+
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.shops.ShopScript
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.shops.GenericShopsScript
+import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.other.diaries.KourendEasyScript
+import org.rsmod.content.quests.clientofkourend.VeosBoat
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.construction.Construction
+import org.rsmod.content.skills.fishing.scripts.Fishing
+import org.rsmod.content.skills.herblore.Herblore
+import org.rsmod.content.skills.mining.scripts.Mining
+import org.rsmod.content.skills.prayer.scripts.AltarPraying
+import org.rsmod.content.skills.thieving.Thieving
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * P2b Achievement Diaries: Kourend & Kebos Easy (ui 2026-11-30). Each built task runs through its
+ * REAL hook and the task varp must then hold exactly that Quest Helper bit (KourendEasy: bits 1-12
+ * of `kourend_achievement_diary`). Bits 3 (Arceuus Library) and 10 (Shayzien Agility Course) are
+ * BACKLOG (content not built). Then Elise's claim (+ relog) and Rada's blessing 1's teleports.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class KourendDiaryEasyTest {
+    private fun PlaythroughBuilder.expectOnlyBit(bit: Int) {
+        server("Kourend task varps == QH bit $bit only") { p ->
+            assertEquals(1L shl bit, AchievementDiaries().taskBits(p, DiaryRegion.Kourend), "bits")
+        }
+        expectVarbit("kourend_easy_count", 1)
+    }
+
+    private fun GameTestState.task(
+        vararg scripts: KClass<out PluginScript>,
+        block: PlaythroughBuilder.() -> Unit,
+    ) =
+        runPlaythrough(
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class, KourendEasyScript::class, DiaryTabScript::class,
+                *scripts, block = block,
+            )
+        )
+
+    @Test
+    fun GameTestState.`1 mining iron at mount karuulm`() = task(Mining::class) {
+        setLevel("mining", 99)
+        give("bronze_pickaxe")
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
+        standAt(KARUULM_IRON_STAND, teleport = true)
+        locOp("ironrock1", "Mine", near = KARUULM_IRON, radius = 3)
+        idle(40)
+        expectCarrying("iron_ore")
+        expectOnlyBit(1)
+    }
+
+    @Test
+    fun GameTestState.`2 killing a hosidius sand crab`() = task {
+        npcKilled("zeah_sandcrab", at = HOSIDIUS_SAND_CRAB)
+        expectOnlyBit(2)
+    }
+
+    @Test
+    fun GameTestState.`a varlamore sand crab sets nothing`() = task {
+        npcKilled("zeah_sandcrab", at = VARLAMORE_SAND_CRAB)
+        server("no Kourend bit") { p ->
+            assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Kourend), "bits")
+        }
+    }
+
+    @Test
+    fun GameTestState.`4 stealing from a hosidius fruit stall`() = task(Thieving::class) {
+        setLevel("thieving", 99)
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        standAt(FRUIT_STALL_STAND, teleport = true)
+        locOp("hos_fruit_stall_02", "Steal-from", near = FRUIT_STALL, radius = 3)
+        idle(5)
+        expectOnlyBit(4)
+    }
+
+    @Test
+    fun GameTestState.`5 browsing the warrens general store`() = task(GenericShopsScript::class, ShopScript::class) {
+        npcOp("warrens_shopkeeper", "Trade", at = WARRENS_SHOPKEEPER, expectDialogue = false)
+        server("the shop is open") { check(it.openedShop != null) { "Trade opened no shop" } }
+        expectOnlyBit(5)
+    }
+
+    @Test
+    fun GameTestState.`6 veos's boat to land's end`() = task(VeosBoat::class) {
+        // X Marks the Spot complete (its quest varbit) and Port Sarim's travel Veos shown.
+        setVarbit("cluequest", 8)
+        setVarbit("veos_sarim_vis", 4)
+        npcOp("veos_sarim", "Land's End", at = VEOS_SARIM, expectDialogue = false)
+        idle(8)
+        expectNear(LANDS_END, 6)
+        expectOnlyBit(6)
+    }
+
+    @Test
+    fun GameTestState.`7 praying at the kourend castle altar`() = task(AltarPraying::class) {
+        setLevel("prayer", 40)
+        server("drain prayer") { it.statSub(stats.prayer, constant = 40, percent = 0) }
+        standAt(CASTLE_ALTAR_STAND, teleport = true)
+        locOp("slug2_altar_saradomin", "Pray", near = CASTLE_ALTAR, radius = 3)
+        idle(3)
+        server("prayer restored") { assertEquals(40, it.prayerLvl, "prayer") }
+        expectOnlyBit(7)
+    }
+
+    @Test
+    fun GameTestState.`8 digging up saltpetre`() = task {
+        // The deposits are placed on login (the cache map has none).
+        relogHere()
+        give("spade")
+        standAt(SALTPETRE_STAND, teleport = true)
+        locOp("hosidius_saltpetre_1", "Dig", near = SALTPETRE, radius = 3)
+        idle(4)
+        expectCarrying("hosidius_saltpetre")
+        expectOnlyBit(8)
+    }
+
+    @Test
+    fun GameTestState.`9 entering the house from hosidius`() = task(Construction::class) {
+        // poh_house_location low bits: index 3 = Hosidius (PohHouse.LOCATIONS).
+        setVarp("poh_house_location", 3)
+        standAt(POH_PORTAL_STAND, teleport = true)
+        locOp("poh_kourend_portal", "Home", near = POH_PORTAL, radius = 3)
+        idle(4)
+        expectOnlyBit(9)
+    }
+
+    @Test
+    fun GameTestState.`11 a strength potion in the deeper lode`() = task(Herblore::class) {
+        questGates(false)
+        setLevel("herblore", 12)
+        give("tarrominvial")
+        give("limpwurt_root")
+        standAt(DEEPER_LODE, teleport = true)
+        useOnHeld("limpwurt_root", "tarrominvial")
+        idle(4)
+        expectCarrying("3dose1strength")
+        expectOnlyBit(11)
+    }
+
+    @Test
+    fun GameTestState.`12 a trout from the river molch`() = task(Fishing::class) {
+        // 20-29: the rod spot's lure only rolls trout (salmon is 30).
+        setLevel("fishing", 20)
+        give("fly_fishing_rod")
+        give("feather", 50)
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 24)
+        npcOp("0_19_57_freshfish", "Lure", at = RIVER_MOLCH_SPOT, expectDialogue = false)
+        idle(300)
+        expectCarrying("raw_trout")
+        expectOnlyBit(12)
+    }
+
+    @Test
+    fun GameTestState.`elise gives rada's blessing 1 once all easy tasks are done`() = task {
+        // QH KourendEasy bits 1-12 (3 and 10 set by hand: their content is BACKLOG).
+        setVarp("kourend_achievement_diary", 0x1FFE)
+        relogHere()
+        talk("elise_kourend_kebos_diary", at = ELISE, options = listOf("Bye!"))
+        expectCarrying("zeah_blessing_easy")
+        expectCarrying("diary_easy_lamp")
+        expectVarbit("kourend_easy_reward", 1)
+        relog()
+        expectVarbit("kourend_easy_count", 12)
+        expectVarbit("kourend_diary_easy_complete", 1)
+        expectVarbit("kourend_easy_reward", 1)
+    }
+
+    @Test
+    fun GameTestState.`rada's blessing 1 teleports to the kourend woodland three times a day`() = task {
+        give("zeah_blessing_easy")
+        repeat(3) {
+            standAt(ELISE, teleport = true)
+            heldOp("zeah_blessing_easy", "Kourend Woodland", expectDialogue = false)
+            idle(5)
+            expectNear(WOODLAND, 4)
+        }
+        standAt(ELISE, teleport = true)
+        heldOp("zeah_blessing_easy", "Kourend Woodland", expectDialogue = false)
+        idle(5)
+        expectNear(ELISE, 2)
+        expectVarbit("zeah_blessing_woodland_teleport", 3)
+        relog()
+        expectVarbit("zeah_blessing_woodland_teleport", 3)
+    }
+
+    private companion object {
+        /** ironrock1 at the Mount Karuulm mine (1275,3814). */
+        val KARUULM_IRON = CoordGrid(1275, 3814, 0)
+        val KARUULM_IRON_STAND = CoordGrid(1274, 3814, 0)
+        /** zeah_sandcrab world spawns: Hosidius beach / Varlamore's coast. */
+        val HOSIDIUS_SAND_CRAB = CoordGrid(1676, 3477, 0)
+        val VARLAMORE_SAND_CRAB = CoordGrid(1585, 2918, 0)
+        /** hos_fruit_stall_02 (1767,3597). */
+        val FRUIT_STALL = CoordGrid(1767, 3597, 0)
+        val FRUIT_STALL_STAND = CoordGrid(1766, 3597, 0)
+        val WARRENS_SHOPKEEPER = coords("0_28_158_49_35")
+        val VEOS_SARIM = coords("0_47_50_46_53")
+        val LANDS_END = CoordGrid(1495, 3403, 0)
+        /** slug2_altar_saradomin (1617,3672, the castle's top floor). */
+        val CASTLE_ALTAR = CoordGrid(1617, 3672, 2)
+        val CASTLE_ALTAR_STAND = CoordGrid(1617, 3674, 2)
+        /** The first Wiki saltpetre pin (KourendEasyScript.DEPOSITS). */
+        val SALTPETRE = CoordGrid(1708, 3545, 0)
+        val SALTPETRE_STAND = CoordGrid(1708, 3547, 0)
+        /** poh_kourend_portal (1740,3515). */
+        val POH_PORTAL = CoordGrid(1740, 3515, 0)
+        val POH_PORTAL_STAND = CoordGrid(1742, 3517, 0)
+        /** Inside Quest Helper's The Deeper Lode zone (1562-1569 x 3752-3765). */
+        val DEEPER_LODE = CoordGrid(1565, 3758, 0)
+        /** River Molch's rod spot (0_19_57_55_59). */
+        val RIVER_MOLCH_SPOT = CoordGrid(1271, 3707, 0)
+        val ELISE = CoordGrid(1648, 3665, 0)
+        val WOODLAND = CoordGrid(1555, 3456, 0)
+    }
+}

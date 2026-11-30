@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.constants
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -54,6 +56,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -222,6 +225,12 @@ constructor(
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
         spam("You put the ingredients in the vial and make ${name.lowercase()}.")
+        // Kourend & Kebos Easy: "Create a Strength potion in the Lovakengj Pub." (The Deeper Lode,
+        // Quest Helper's zone 1562-1569 x 3752-3765).
+        val at = player.coords
+        if (recipe.product == STRENGTH_POTION && at.level == 0 && at.x in DEEPER_LODE_X && at.z in DEEPER_LODE_Z) {
+            diaries.complete(player, DiaryTask.KourendStrengthPotion)
+        }
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
@@ -327,6 +336,9 @@ constructor(
     }
 
     private companion object {
+        const val STRENGTH_POTION = "3dose1strength"
+        val DEEPER_LODE_X = 1562..1569
+        val DEEPER_LODE_Z = 3752..3765
         const val DRUIDIC_RITUAL_COMPLETE = 4
         const val MIX_LESSON_TAUGHT = 1
         const val MIX_LESSON_DONE = 2
