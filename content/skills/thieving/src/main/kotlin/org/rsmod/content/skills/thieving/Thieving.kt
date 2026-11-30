@@ -271,6 +271,10 @@ constructor(
         if (loc.id == ThievingDiaryLocs.ardougne_bakery.id && given.any { it.id == ThievingDiaryObjs.cake.id }) {
             diaries.complete(player, DiaryTask.ArdyCake)
         }
+        // Varrock Easy: "Steal from the Tea stall in Varrock." (east Varrock, 3269,3410)
+        if (stall.title.equals("Tea stall", ignoreCase = true) && loc.coords.x in 3200..3300 && loc.coords.z in 3380..3500) {
+            diaries.complete(player, DiaryTask.VarrockTeaStall)
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)
@@ -420,6 +424,9 @@ private val ARDOUGNE_Z = 3200..3327
 internal object ThievingDiaryLocs : LocReferences() {
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
+
+    /** Varrock's tea stall (the Varrock Easy "Steal from the Tea stall"). */
+    val varrock_tea = find("tea_stall")
 }
 
 internal object ThievingDiaryObjs : ObjReferences() {

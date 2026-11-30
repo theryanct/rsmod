@@ -4,11 +4,15 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.tools.hasTool
+import org.rsmod.api.player.ui.SkillMultiProduct
+import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLocU
@@ -54,6 +58,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val enumResolver: EnumTypeMapResolver,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Every interface slot any bar uses (27 in rev 233). */
     private val productComponents: List<ComponentType> by lazy {
@@ -113,6 +118,11 @@ constructor(
             mesbox("You should select an item from your inventory and use it on the anvil.")
             return
         }
+        // The cache's bar_types enum has no blurite: its two products use the skillmulti box.
+        if (metal == Metal.Blurite) {
+            smithBlurite()
+            return
+        }
         val barTypeIndex = barTypeIndex(metal) ?: return
         VarPlayerIntMapSetter.set(player, SmithingVarBits.bar_type, barTypeIndex)
         // Default to "All" until the player picks a quantity this session (Ryan).
@@ -155,6 +165,19 @@ constructor(
         smith(SmithJob(metal, product, quantity))
     }
 
+    private suspend fun ProtectedAccess.smithBlurite() {
+        val products = Metal.Blurite.products().map { it.second }
+        val bars = invTotal(inv, Metal.Blurite.bar())
+        val choice =
+            skillMulti(
+                verb = SkillMultiVerb.SMITH,
+                title = "What would you like to make?",
+                products = products.map { SkillMultiProduct(it, objTypes[it].name, player.smithingLvl >= levelRequired(it)) },
+                maxQuantity = bars.coerceAtLeast(1),
+            )
+        smith(SmithJob(Metal.Blurite, products[choice.index], choice.quantity))
+    }
+
     private suspend fun ProtectedAccess.smith(job: SmithJob) {
         val (metal, product) = job
         val productType = objTypes[product]
@@ -167,6 +190,11 @@ constructor(
         if (isDartTip(metal, product) && !knowsDartTips()) {
             // Authored (Wiki: The Tourist Trap teaches dart tips).
             mesbox("You need to complete The Tourist Trap to make dart tips.")
+            return
+        }
+        if (metal == Metal.Blurite && !knowsBlurite()) {
+            // Authored (Wiki: blurite smithing needs The Knight's Sword).
+            mesbox("You need to complete The Knight's Sword to work blurite.")
             return
         }
         if (!player.hasTool(smithing_objs.hammer)) {
@@ -190,6 +218,10 @@ constructor(
             if (count > 1) "some ${productType.name.lowercase()}"
             else productType.name.lowercase().withArticle()
         spam("You hammer the ${metal.metal} and make $made.")
+        // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
+        if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
+            diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && invTotal(inv, metal.bar()) >= bars) {
@@ -201,6 +233,13 @@ constructor(
         metal.products().any { it.first.id == AnvilSlots.darttips.id && it.second.id == product.id }
 
     /** With the QuestGates toggle on, dart tips wait for The Tourist Trap (`desertrescue` 30). */
+    private fun ProtectedAccess.knowsBlurite(): Boolean =
+        !player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.knights_sword] >= KNIGHTS_SWORD_COMPLETE
+
+    /** Doric's house (Doric stands at 2952,3452; his anvil is beside him). */
+    private fun ProtectedAccess.atDoricsAnvil(): Boolean =
+        player.coords.level == 0 && player.coords.x in 2946..2955 && player.coords.z in 3448..3456
+
     private fun ProtectedAccess.knowsDartTips(): Boolean =
         !player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.tourist_trap] >= TOURIST_TRAP_COMPLETE
 
@@ -223,11 +262,17 @@ constructor(
             ?: 1
 
     private fun outputCount(product: ObjType): Int =
-        enumResolver[SmithingEnums.quantity].firstOrNull { it.key.id == product.id }?.value ?: 1
+        enumResolver[SmithingEnums.quantity].firstOrNull { it.key.id == product.id }?.value
+            ?: if (product.id == AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered.id) BLURITE_BOLTS else 1
 
     private fun levelRequired(product: ObjType): Int =
         enumResolver[SmithingEnums.level_required].firstOrNull { it.key.id == product.id }?.value
-            ?: 1
+            ?: when (product.id) {
+                // OSRS Wiki (the cache's smithing enums have no blurite rows).
+                AnvilObjs.xbows_crossbow_limbs_blurite.id -> 13
+                AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered.id -> 8
+                else -> 1
+            }
 
     private fun String.withArticle(): String {
         val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
@@ -471,6 +516,19 @@ constructor(
                 )
             },
         ),
+        // OSRS Wiki "Blurite bar": crossbow bolts (8) and limbs (13), 17.5 xp per bar, any anvil.
+        Blurite(
+            "blurite",
+            baseLevel = 8,
+            xpPerBar = 17.5,
+            bar = { AnvilObjs.blurite_bar },
+            products = {
+                listOf(
+                    AnvilSlots.limbs to AnvilObjs.xbows_crossbow_limbs_blurite,
+                    AnvilSlots.bolts to AnvilObjs.xbows_crossbow_bolts_blurite_unfeathered,
+                )
+            },
+        ),
     }
 
     private companion object {
@@ -482,7 +540,12 @@ constructor(
 internal object SmithingQuestVarps : VarpReferences() {
     /** Client quest varp: The Tourist Trap's progress (end state 30). */
     val tourist_trap = find("desertrescue")
+    /** Client quest varp: The Knight's Sword (end state 7). */
+    val knights_sword = find("squire")
 }
 
 /** The Tourist Trap's end state (cache db `quest_touristtrap`). */
 private const val TOURIST_TRAP_COMPLETE = 30
+private const val KNIGHTS_SWORD_COMPLETE = 7
+/** OSRS Wiki "Blurite bolts (unf)": 10 per bar. */
+private const val BLURITE_BOLTS = 10

@@ -41,6 +41,33 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbBread, "notBread", 10, "Bread"),
             Row(DiaryTask.LumbIron, "notIron", 11, "Iron ore"),
             Row(DiaryTask.LumbHam, "notEnterHAM", 12, "H.A.M."),
+            // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
+            Row(DiaryTask.VarrockAubury, "notAubury", 2, "Aubury"),
+            Row(DiaryTask.VarrockIron, "notIron", 3, "Iron"),
+            Row(DiaryTask.VarrockPlank, "notPlank", 4, "plank"),
+            Row(DiaryTask.VarrockStronghold, "notStrongholdSecond", 5, "Stronghold"),
+            Row(DiaryTask.VarrockFence, "notFence", 6, "fence"),
+            Row(DiaryTask.VarrockDyingTree, "notDyingTree", 7, "dying tree"),
+            Row(DiaryTask.VarrockNewspaper, "notNews", 8, "newspaper"),
+            Row(DiaryTask.VarrockDogBone, "notDogBone", 9, "bone"),
+            Row(DiaryTask.VarrockBowl, "notBowl", 10, "bowl"),
+            Row(DiaryTask.VarrockKudos, "notKudos", 11, "Kudos"),
+            Row(DiaryTask.VarrockEarthRunes, "notEarthRune", 12, "Earth runes"),
+            Row(DiaryTask.VarrockTrout, "notTrout", 13, "trout"),
+            Row(DiaryTask.VarrockTeaStall, "notTeaStall", 14, "Tea stall"),
+            // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
+            Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),
+            Row(DiaryTask.FaladorSarah, "notSarahFarmingShop", 2, "Sarah"),
+            Row(DiaryTask.FaladorHaircut, "notGotHaircut", 3, "Hairdresser"),
+            Row(DiaryTask.FaladorPump, "notFilledWater", 4, "pump"),
+            Row(DiaryTask.FaladorDuck, "notKilledDuck", 5, "duck"),
+            Row(DiaryTask.FaladorMindTiara, "notMindTiara", 6, "mind tiara"),
+            Row(DiaryTask.FaladorEntrana, "notEntrana", 7, "Entrana"),
+            Row(DiaryTask.FaladorStrut, "notMotherloadMine", 8, "strut"),
+            Row(DiaryTask.FaladorSecurityBook, "notGotSecurityBook", 9, "security book"),
+            Row(DiaryTask.FaladorBluriteLimbs, "notBluriteLimbs", 10, "Blurite Limbs"),
         )
 
     @Test
