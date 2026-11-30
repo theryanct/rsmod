@@ -31,6 +31,8 @@ internal object SwanStage {
     const val INSIDE = 60
     /** Help Franklin (the wall) and Arnold (the food stores). */
     const val JOBS = 70
+    /** Both jobs done: back to Herman (QH 80 "talk to Herman after tasks"). */
+    const val TASKS_DONE = 80
     /** Ask Wizard Frumscone in Yanille for an army. */
     const val ARMY = 90
     /** Walked away from Frumscone's necromancer idea. */
@@ -45,6 +47,8 @@ internal object SwanStage {
     const val POT = 130
     /** Bone seeds in hand: back to Herman for the final battle. */
     const val SEEDS = 140
+    /** Herman told about the bone seeds, not yet "I'm ready" (QH 150 "talk to Herman for the final fight"). */
+    const val FINAL_TALK = 150
     /** The final battle: the Sea Troll Queen. */
     const val QUEEN = 170
     /** The queen is dead: Herman's reward. */
