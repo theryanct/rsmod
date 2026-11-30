@@ -221,6 +221,21 @@ public enum class DiaryRegion(
         "Fremennik",
         "Speak to Thorodin south of Rellekka to claim your reward.",
         areaIndex = 3,
+    ),
+    Desert(
+        "Desert",
+        "Speak to Jarr in the Shantay Pass to claim your reward.",
+        areaIndex = 5,
+    ),
+    Morytania(
+        "Morytania",
+        "Speak to Le-sabrè just west of Canifis to claim your reward.",
+        areaIndex = 7,
+    ),
+    Western(
+        "Western Provinces",
+        "Speak to the Elder Gnome child just south of the Grand Tree to claim your reward.",
+        areaIndex = 10,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -328,7 +343,43 @@ public enum class DiaryTask(
     FremennikStall(DiaryRegion.Fremennik, DiaryTier.Easy, 7, "Steal from the Keldagrim crafting or baker's stall."),
     FremennikBucket(DiaryRegion.Fremennik, DiaryTier.Easy, 8, "Fill a bucket with water at the Rellekka well."),
     FremennikTrollStronghold(DiaryRegion.Fremennik, DiaryTier.Easy, 9, "Enter the Troll Stronghold."),
-    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province.");
+    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province."),
+    // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
+    DesertGoldenWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
+    DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
+    DesertKalphiteHive(DiaryRegion.Desert, DiaryTier.Easy, 3, "Enter the Kalphite Hive."),
+    DesertDesertRobes(DiaryRegion.Desert, DiaryTier.Easy, 4, "Enter the Desert with a set of Desert robes equipped."),
+    DesertVulture(DiaryRegion.Desert, DiaryTier.Easy, 5, "Kill a Vulture."),
+    DesertNardahHerb(DiaryRegion.Desert, DiaryTier.Easy, 6, "Have the Nardah Herbalist clean a Herb for you."),
+    DesertPotatoCactus(DiaryRegion.Desert, DiaryTier.Easy, 7, "Collect 5 Potato Cactus from the Kalphite Hive."),
+    DesertArtefacts(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
+    DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
+    DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
+    DesertMagicCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by Magic Carpet."),
+    // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
+    MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
+    MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),
+    MorytaniaMazchna(DiaryRegion.Morytania, DiaryTier.Easy, 3, "Get a slayer task from the Slayer Master in Canifis."),
+    MorytaniaBanshee(DiaryRegion.Morytania, DiaryTier.Easy, 4, "Kill a Banshee in the Slayer Tower."),
+    MorytaniaSbott(DiaryRegion.Morytania, DiaryTier.Easy, 5, "Have Sbott in Canifis tan something for you."),
+    MorytaniaMortMyre(DiaryRegion.Morytania, DiaryTier.Easy, 6, "Enter Mort Myre Swamp."),
+    MorytaniaGhoul(DiaryRegion.Morytania, DiaryTier.Easy, 7, "Kill a Ghoul."),
+    MorytaniaScarecrow(DiaryRegion.Morytania, DiaryTier.Easy, 8, "Place a Scarecrow in the Morytania flower patch."),
+    MorytaniaBonemeal(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
+    MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
+    MorytaniaNatureAltar(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar."),
+    // Western Provinces Easy (Wiki order; real bits 1-11 per Quest Helper WesternEasy).
+    WesternCopperLongtail(DiaryRegion.Western, DiaryTier.Easy, 1, "Catch a Copper Longtail."),
+    WesternNovicePestControl(DiaryRegion.Western, DiaryTier.Easy, 2, "Complete a novice game of Pest Control."),
+    WesternPiscatorisIron(DiaryRegion.Western, DiaryTier.Easy, 3, "Mine some Iron Ore near Piscatoris."),
+    WesternGnomeAgility(DiaryRegion.Western, DiaryTier.Easy, 4, "Complete a lap of the Gnome agility course."),
+    WesternGnomeball(DiaryRegion.Western, DiaryTier.Easy, 5, "Score a goal in a Gnomeball match."),
+    WesternChompyHat(DiaryRegion.Western, DiaryTier.Easy, 6, "Claim any Chompy bird hat from Rantz."),
+    WesternPestControlTeleport(DiaryRegion.Western, DiaryTier.Easy, 7, "Teleport to Pest Control using the Minigame Teleport."),
+    WesternSwampToad(DiaryRegion.Western, DiaryTier.Easy, 8, "Collect a swamp toad at the Gnome Stronghold."),
+    WesternBrimstail(DiaryRegion.Western, DiaryTier.Easy, 9, "Have Brimstail teleport you to the Essence Mine."),
+    WesternOakShortbow(DiaryRegion.Western, DiaryTier.Easy, 10, "Fletch an Oak Shortbow in the Gnome Stronghold."),
+    WesternTerrorbird(DiaryRegion.Western, DiaryTier.Easy, 11, "Kill a Terrorbird in the Terrorbird enclosure.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
