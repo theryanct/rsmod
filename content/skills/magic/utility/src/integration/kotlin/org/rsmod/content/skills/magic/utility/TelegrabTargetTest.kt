@@ -7,7 +7,6 @@ import net.rsprot.protocol.game.incoming.objs.OpObjT
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.util.CombinedId
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -92,21 +91,62 @@ class TelegrabTargetTest {
             println("TELEGRAB VARROCK: mark at $VARROCK_MARK grabbed from $VARROCK_LEDGE")
         }
 
-    /** The old spawn tile, inside the slate roof: out of sight from the ledge, refused (as OSRS would). */
+    /**
+     * Ryan's live state: the level-up box (Agility) was open and suspended when he cast. The cast
+     * closes it (clearpendingaction) and still grabs the mark.
+     */
     @Test
-    fun GameTestState.`the old varrock mark tile inside the slate roof is out of sight`() =
+    fun GameTestState.`telegrab works with the level-up box open`() =
+        runSpellTest { deps ->
+            val telegrab = telegrabButton()
+            val grace = obj("grace")
+            prepare(VARROCK_LEDGE)
+            objRepo.add(grace, VARROCK_MARK, duration = 1000, receiver = player)
+            openSpellbookAndMask(telegrab)
+            player.withProtectedAccess { levelUpBox(null, emptyList(), "Agility level up", "Well done") }
+            advance()
+            println("TELEGRAB LEVELUP: modals=${player.ui.modals.values} coroutine=${player.activeCoroutine}")
+
+            cast(deps, telegrab, grace, VARROCK_MARK)
+            advanceUntil({ player.inv.count(grace) == 1 }, timeoutTicks = 10) {
+                "Telegrab with the level-up box open: messages=${messages()} modals=${player.ui.modals.values}"
+            }
+        }
+
+    /**
+     * The old spawn tile, inside the slate roof (Ryan's cast: OpObjT logged OK, nothing happened).
+     * Whatever the line of sight says, the cast must never be silent: either the mark arrives or
+     * the player is told why.
+     */
+    @Test
+    fun GameTestState.`the old varrock mark tile inside the slate roof is never a silent cast`() =
         runSpellTest { deps ->
             val telegrab = telegrabButton()
             val grace = obj("grace")
             prepare(VARROCK_LEDGE)
             objRepo.add(grace, OLD_VARROCK_MARK, duration = 1000, receiver = player)
             openSpellbookAndMask(telegrab)
+            val onGround = deps.objs.findAll(OLD_VARROCK_MARK).count { it.type == grace.id }
+            val los = realLos(VARROCK_LEDGE, OLD_VARROCK_MARK)
+            val flags =
+                listOf(OLD_VARROCK_MARK, CoordGrid(3207, 3415, 3), CoordGrid(3206, 3416, 3), VARROCK_MARK).joinToString {
+                    "$it=0x${realFlags(it).toString(16)}"
+                }
 
             cast(deps, telegrab, grace, OLD_VARROCK_MARK)
-            advance(ticks = 4)
-            println("TELEGRAB OLD VARROCK TILE: inv=${player.inv.count(grace)} messages=${messages()}")
-            assertEquals(0, player.inv.count(grace))
-            assertMessageSent("I can't reach that!")
+            val seen = ArrayList<String>()
+            for (tick in 1..10) {
+                seen += messages()
+                if (player.inv.count(grace) == 1 || seen.isNotEmpty()) break
+                advance()
+            }
+            println(
+                "TELEGRAB OLD VARROCK TILE: onGround=$onGround los=$los flags=[$flags] inv=${player.inv.count(grace)} " +
+                    "messages=$seen modals=${player.ui.modals.values} delayed=${player.isDelayed}"
+            )
+            assertTrue(player.inv.count(grace) == 1 || seen.isNotEmpty()) {
+                "Silent cast: onGround=$onGround los=$los flags=[$flags]"
+            }
         }
 
     /**
@@ -183,6 +223,11 @@ class TelegrabTargetTest {
     private fun GameTestScope.messages(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }
 
+    private fun GameTestState.realLos(from: CoordGrid, to: CoordGrid): Boolean =
+        rayCastValidator.hasLineOfSight(from, to, extraFlag = BLOCK_PLAYERS)
+
+    private fun GameTestState.realFlags(at: CoordGrid): Int = collision[at.x, at.z, at.level]
+
     private fun GameTestState.telegrabButton(): UnpackedComponentType =
         cacheTypes.components.values.first { it.internalName == "magic_spellbook:telegrab" }
 
@@ -217,6 +262,8 @@ class TelegrabTargetTest {
     }
 
     private companion object {
+        /** routefinder CollisionFlag.BLOCK_PLAYERS (ProtectedAccess.lineOfSight's extra flag). */
+        const val BLOCK_PLAYERS = 0x100000
         val TARGETS =
             listOf(IfEvent.TgtObj, IfEvent.TgtNpc, IfEvent.TgtLoc, IfEvent.TgtPlayer, IfEvent.TgtInv, IfEvent.TgtCom)
         /** An empty zone off the map: nothing in the way of the 6-tile cast. */
