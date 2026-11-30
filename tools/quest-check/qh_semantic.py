@@ -70,6 +70,49 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
    (see MEANING) skip TRACE-MEANING/TRACE-COORD (real_state_values.py backlog); TRANSLATED quests (a
    `fun real(stage)` mapping) skip only the static MEANING check, their traces read the real varp.
    Names relate across multinpc/variant tokens (_multi, _vis, _parent/_child, _afflicted, _Nop(s), digits).
+   Field 9 (optional, newer runners): the player's tile BEFORE the step (x,z,level); 8-field lines still parse.
+   TRACE noise rules (each counted on the "noise filters" summary lines):
+     NPC-FAMILY (MEANING + TRACE-MEANING, `family`): npc names linked by one cache multinpc table under ANY var
+                (base<->child, sibling children) or by one display name shared by 2..8 npc types
+                (npc_multinpc_families.tsv, --regen-npc-families): gardenoftranquillity 10->20 wom_multi =
+                wise_old_man; magearena 2->3 kologre = arenamage2 (both "Kolodion"); porcine 20->25
+                slayer_master_9 -> porcine_spria. Exact members (or a member's stem) only, no prefix rule.
+     ALIAS (MEANING + TRACE-MEANING, `alias`): names equal after dropping _vis/_multi*/_1op/_Nops/_levelN/digits,
+                mood tokens (_happy/_sad/..) and a double door's l/r half: touristtrap 27->30
+                tourtrap_qip_irena_multi_sad = tourtrap_qip_irena_happy; shadesofmortton 15->20 shade_level1 ->
+                shadeshadow_level1 (prefix). Then the coord check runs on the matched step.
+     QH-TEXT (`qhtext`): every significant word (>= 4 chars, >= one of 5; not generic: door/house/..; the
+                helper's quest prefix favour_/zogre_ dropped) of a trace target is in QH's step texts/step vars
+                at `before`, ids or not: zogre 10->12 zogre_slash_bash ("kill Slash Bash"), onesmallfavour
+                177->180 favour_weathervane_broken. (`text` above only looks at QH steps with no ids.)
+     QH-EMPTY: never skipped. A `before` whose QH steps name no ids at all is not comparable: counted on the
+                report-only UNVERIFIABLE line (not in trace=), as are TRACE-MEANING lines where a target-less
+                QH step at `before` may be the trigger (enlightenedjourney 70->80 talkToAugusteWithDye).
+     TRACE-COORD (`TRACE-COORD noise filters` line), in this order:
+       instance  D: the trace tile is in a quest instance range (qh_trace_instances.tsv): forgettabletale
+                 100->105 forget_train_cart (story-train area 1860-1915, 4950-4985);
+       before    E: a travel step (TRAVEL_NAME target: a voyage/teleport talk, ladder/rope/boat loc) or a
+                 tile > FAR whose step moved the player > 10 tiles: the BEFORE tile (field 9) is compared
+                 instead: pandemonium 0->20 sailing_intro_will_sarim, depthsofdespair 6->7
+                 hosidiusquest_rope_top; never min(before, after) for other steps;
+       wander    B: npc kinds (NpcOp/Kill*/NpcKilled/UseOnNpc): dist <= TRACE_RADIUS + the npc type's wander
+                 range (world-spawns wander_ranges.tsv, else the engine default 5; the spawn TOMLs carry
+                 none). NB: the brief's "wander + 5, default 0" would be stricter than the old radius 10 and
+                 change nothing; this is TRACE_RADIUS + wander: onesmallfavour 5->10 jungleforester_m (11),
+                 coldwar 90->100 peng_kgp_tie (12);
+       multisite C: a loc type placed more than once (qh_loc_sites.tsv, --regen-loc-sites; 2..24 instances
+                 > 10 apart, multiloc children under their placed base): QH's point is within 5 of one
+                 instance and the trace tile within 10 of another: waterfall 5->10 chalice (copy at
+                 2565,9911 L1), shadesofmortton 70->75 temple_pyre_logs (another Mort'ton pyre).
+     Not implemented on purpose: "no QH value strictly between before and after is fine" (it would hide
+     Biohazard 2->3, Omart before the watchtower).
+   SPLIT-VAR: QH helpers keyed on another var than our QuestDef (qh_helper_vars.tsv, written by --regen from
+   QuestHelperQuest.java; Shield of Arrav's Phoenix/Black Arm helpers on varps phoenixgang/blackarmgang vs our
+   quest-list varbit shieldofarrav). qh_steps.tsv also holds each such class alone as <dir>@<var>; the runner
+   traces changes of those vars as `Quest Name@var`, compared on that class's keys (key prefix `var@`; no
+   journal check, the journal follows the quest-list var); the quest-list-var lines of such quests are skipped
+   entirely (counted: their values are not QH's keys). Fenkenstrain's fenk_quest is kept equal to our varbit,
+   so its `@fenk_quest` lines carry the same checks under the helper's own var.
 
 5. END-STATE (every quest dir, Quest Helper match or not): each QuestDef(complete = X) must equal the
    cache's quest:endstate (dbtable `quest` column 19) of its listRow (default `quest_` + lowercased name),
@@ -97,13 +140,16 @@ Offline by default: the checks read the committed qh_steps.tsv, quest_end_states
 (CI has no Quest Helper checkout or cache) and never rewrite them. --regen re-parses Quest Helper (--qh PATH)
 and rewrites qh_steps.tsv first; --regen-endstates re-reads the vanilla cache (--cache DIR) and rewrites
 quest_end_states.tsv; --regen-multivars re-reads the cache's npc/loc configs and rewrites quest_multivars.tsv
-(run it after --regen-endstates, it reads the quest vars from that file).
+(run it after --regen-endstates, it reads the quest vars from that file). --regen also rewrites qh_helper_vars.tsv
+(SPLIT-VAR); --regen-npc-families rewrites npc_multinpc_families.tsv; --regen-loc-sites rewrites qh_loc_sites.tsv
+(run it after --regen: it keeps the loc types qh_steps.tsv targets). qh_trace_instances.tsv is hand-kept.
 
 Usage (repo root):
   python -I tools/quest-check/qh_semantic.py [--quest DIR ...] [--trace DIR] [--out PATH] [--strict]
   python -I tools/quest-check/qh_semantic.py --regen [--qh ~/code/quest-helper]
   python -I tools/quest-check/qh_semantic.py --regen-endstates [--cache ~/code/rsmod/.data/cache/vanilla]
   python -I tools/quest-check/qh_semantic.py --regen-multivars [--cache ~/code/rsmod/.data/cache/vanilla]
+  python -I tools/quest-check/qh_semantic.py --regen-npc-families --regen-loc-sites [--cache DIR]
   --quests ROOT: read quest dirs from ROOT instead (e.g. a scratch copy of an old revision's quest files).
   --strict: exit 1 on any unsuppressed COORD/MEANING/TRACE-MEANING/TRACE-COORD/END-STATE/MULTIVAR line
   (TRACE-JOURNAL and MULTIVAR-GAP never fail). Report TSV: --out (default .data/quest-check/qh_semantic.tsv).
@@ -234,6 +280,27 @@ def vstem(n):
     return '_'.join(t for t in stem(n).split('_') if not VARIANT_TOK.match(t))
 
 
+ALIAS_TOK = re.compile(r'^(multi\w*|vis|visible|noop|\d*ops?|level\d+|\d+|happy|sad|angry|upset|worried|scared|'
+                       r'cutscene|normal|default|active|inactive|fake)$')
+DOOR_HALF = re.compile(r'^(.*(?:door|gate)\w*?)_?[lr]$')
+
+
+def alias_stem(n):
+    """ALIAS: the name without variant/mood tokens (_vis, _multi*, _1op/_2ops, _level1, _happy/_sad, digits) and
+    without a double door's l/r half: tourtrap_qip_irena_multi_sad = tourtrap_qip_irena_happy; shade_level1 ->
+    shade (prefix of shadeshadow_level1 -> shadeshadow)."""
+    n = '_'.join(t for t in n.split('_') if not ALIAS_TOK.match(t))
+    m = DOOR_HALF.match(n)
+    return m.group(1) if m and len(m.group(1)) >= 6 else n
+
+
+def alias_related(a, b):
+    sa, sb = alias_stem(a), alias_stem(b)
+    if (sa, sb) == (a, b) or len(sa) < 4 or len(sb) < 4:
+        return False
+    return related(sa, sb)
+
+
 def related(a, b):
     if a == b:
         return True
@@ -254,9 +321,10 @@ def related(a, b):
 # ---------------------------------------------------------------- Quest Helper parsing
 
 class QHHelper:
-    def __init__(self, d):
+    def __init__(self, d, files=None):
         self.dir = os.path.basename(d)
-        src = '\n'.join(strip_comments(read(f)) for f in sorted(glob.glob(os.path.join(d, '*.java'))))
+        files = files or sorted(glob.glob(os.path.join(d, '*.java')))
+        src = '\n'.join(strip_comments(read(f)) for f in files)
         self.src = src
         self.assigns = {}   # var -> [rhs]
         self.calls = {}     # var -> [(method, argstring)]
@@ -747,6 +815,12 @@ def check_meaning(q, byv, emit, stats):
             stats['checked'] += 1
             if any(related(t, x) for t in targets for x in qt):
                 continue
+            if any(family_related(t, x) for t in targets for x in qt):
+                stats['family'] += 1
+                continue
+            if any(alias_related(t, x) for t in targets for x in qt):
+                stats['alias'] += 1
+                continue
             fr = froms[0] if len(froms) == 1 else f'{froms[0]}..{froms[-1]}'
             ent = bad.setdefault(f'{fr}->{to}', [set(), set(), qt])
             ent[0] |= set(targets)
@@ -764,6 +838,82 @@ def clean(t, n=200):
     return re.sub(r'\s+', ' ', t).strip()[:n]
 
 
+HELPER_VARS_TSV = os.path.join(HERE, 'qh_helper_vars.tsv')
+HELPER_VARS_HEADER = [
+    '# Quest Helper helpers whose progress var (QuestHelperQuest.java: QuestVarPlayer / QuestVarbits, mapped to our .sym',
+    "# names by id or VarbitID/VarPlayerID gameval) differs from our QuestDef's var. qh_steps.tsv keeps each such helper",
+    '# class under <helper_dir>@<var> as well; PlaythroughRunner traces changes of these vars as `Quest Name@var` and',
+    '# qh_semantic.py compares those lines on that helper (SPLIT-VAR). Read by the runner as a repo file (CI offline).',
+    '# Regenerate: python -I tools/quest-check/qh_semantic.py --regen --qh ~/code/quest-helper',
+    '# our_dir\tour QuestDef name (the runner matches its quest by it)\tour_var\thelper_dir\thelper_class\tqh_var',
+]
+
+
+def qh_helper_vars(qh_path, symdir):
+    """QuestHelperQuest.java enum -> [(helper_dir, class, 'varp:x'|'varbit:x', java file)] for quest helpers."""
+    base = os.path.join(os.path.expanduser(qh_path), 'src/main/java/com/questhelper')
+    src = read(os.path.join(base, 'questinfo', 'QuestHelperQuest.java'))
+    consts = {}
+    for kind, fn in (('varp', 'QuestVarPlayer.java'), ('varbit', 'QuestVarbits.java')):
+        syms = _sym(kind, symdir)
+        for m in re.finditer(r'^\s*([A-Z][A-Z0-9_]*)\(\s*(?:(\d+)|(?:VarbitID|VarPlayerID)\.([A-Z0-9_]+))\s*\)',
+                             read(os.path.join(base, 'questinfo', fn)), re.M):
+            name = syms.get(m.group(2)) if m.group(2) else m.group(3).lower()
+            if name:
+                consts[(kind, m.group(1))] = f'{kind}:{name}'
+    files = {os.path.splitext(f)[0]: os.path.join(r, f) for r, _, fs in os.walk(os.path.join(base, 'helpers'))
+             for f in fs if f.endswith('.java')}
+    out = []
+    for m in re.finditer(r'^\s*[A-Z][A-Z0-9_]*\(\s*new\s+(\w+)\(\)(.*?)\)\s*[,;]\s*$', src, re.M):
+        v = re.search(r'\b(QuestVarPlayer|QuestVarbits)\.([A-Z0-9_]+)', m.group(2))
+        f = files.get(m.group(1))
+        if v and f and (('varp' if v.group(1) == 'QuestVarPlayer' else 'varbit'), v.group(2)) in consts:
+            var = consts[('varp' if v.group(1) == 'QuestVarPlayer' else 'varbit', v.group(2))]
+            out.append((os.path.basename(os.path.dirname(f)), m.group(1), var, f))
+    return out
+
+
+def regen_helper_vars(qh_path):
+    """HELPER_VARS_TSV: helpers whose var is not our QuestDef's (Shield of Arrav's gang helpers: varps phoenixgang /
+    blackarmgang vs our quest-list varbit shieldofarrav) -> [(helper_dir, class, var, file)] to split."""
+    symdir = os.path.join(ROOT, '.data', 'symbols')
+    if not os.path.exists(os.path.join(symdir, 'varp.sym')):
+        symdir = os.path.expanduser('~/code/rsmod/.data/symbols')
+    hv = qh_helper_vars(qh_path, symdir)
+    steps = load_steps() if os.path.exists(STEPS_TSV) else {}
+    qh_names = sorted({h for h, *_ in hv} | set(steps))
+    rows, split = [], []
+    for d in sorted(os.listdir(QUESTS)):
+        if not os.path.isdir(os.path.join(QUESTS, d)) or d == 'framework':
+            continue
+        defs = [(n, v) for n, v, _, _ in quest_defs(os.path.join(QUESTS, d)) if v]
+        ours = {v for _, v in defs}
+        qd = qd_for(d, {h: 1 for h in qh_names})
+        for h, cls, var, f in hv:
+            if h == qd and ours and var not in ours:
+                rows.append((d, defs[0][0], ','.join(sorted(ours)), h, cls, var))
+                split.append((h, cls, var, f))
+    with open(HELPER_VARS_TSV, 'w', encoding='utf-8', newline='\n') as w:
+        w.write('\n'.join(HELPER_VARS_HEADER) + '\n')
+        for r in rows:
+            w.write('\t'.join(r) + '\n')
+    print(f'qh_semantic: wrote {os.path.relpath(HELPER_VARS_TSV)} ({len(rows)} helper classes on another var than ours, '
+          f'of {len(hv)} quest helpers)')
+    return split
+
+
+def load_helper_vars():
+    """-> {our_dir: {var name: helper_dir@var}} (qh_helper_vars.tsv)."""
+    out = {}
+    if os.path.exists(HELPER_VARS_TSV):
+        for line in open(HELPER_VARS_TSV, encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            d, _, _, h, _, var = line.rstrip('\n').split('\t')[:6]
+            out.setdefault(d, {})[var.split(':')[1]] = f'{h}@{var.split(":")[1]}'
+    return out
+
+
 def regen(qh_path):
     qhroot = os.path.join(os.path.expanduser(qh_path), 'src/main/java/com/questhelper/helpers')
     qh_dirs = {}
@@ -775,6 +925,7 @@ def regen(qh_path):
                     qh_dirs.setdefault(d, os.path.join(p, d))
     if not qh_dirs:
         sys.exit(f'qh_semantic: no Quest Helper helpers under {qhroot}')
+    split = regen_helper_vars(qh_path)
     n = 0
     with open(STEPS_TSV, 'w', encoding='utf-8', newline='\n') as w:
         w.write('\n'.join(HEADER) + '\n')
@@ -800,7 +951,17 @@ def regen(qh_path):
                 if (lf['var'], tuple(lf['targets']), tuple(lf['points'])) not in written:
                     row(qd, '-', lf)
             del qh
-    print(f'qh_semantic: wrote {os.path.relpath(STEPS_TSV)} ({n} helpers with steps, {len(qh_dirs)} dirs)')
+        for qd, cls, var, f in split:  # SPLIT-VAR: the helper class alone, keyed on its own var
+            qh = QHHelper(os.path.dirname(f), [f])
+            byv = qh.by_value()
+            for v in sorted(byv):
+                for lf in byv[v]:
+                    row(f'{qd}@{var.split(":")[1]}', v, lf)
+    print(f'qh_semantic: wrote {os.path.relpath(STEPS_TSV)} ({n} helpers with steps, {len(qh_dirs)} dirs, '
+          f'{len(split)} split-var helper classes)')
+
+
+SPLIT_STEPS = {}  # helper_dir@var -> (byv, []) for SPLIT-VAR helper classes
 
 
 def load_steps():
@@ -812,6 +973,13 @@ def load_steps():
         p = line.rstrip('\n').split('\t')
         p += [''] * (8 - len(p))
         qd, v = p[0], p[1]
+        if '@' in qd:  # SPLIT-VAR: one helper class on its own var (qh_helper_vars.tsv), kept apart from name matching
+            if v.isdigit():
+                lf = {'var': p[2], 'cls': p[3], 'targets': [t for t in p[4].split(',') if t],
+                      'points': [tuple(map(int, x.split(','))) for x in p[5].split(';') if x],
+                      'text': p[6], 'items': [t for t in p[7].split(',') if t]}
+                SPLIT_STEPS.setdefault(qd, ({}, []))[0].setdefault(int(v), []).append(lf)
+            continue
         if v == 'none':
             out.setdefault(qd, None)
             continue
@@ -1037,12 +1205,16 @@ def read_traces(trace_dir):
                         if i < 0:
                             continue
                         f = seg[i:].rstrip('\r').split('\t')
-                        if len(f) >= 7:
-                            f += [''] * (8 - len(f))
-                            yield f[1:8]
+                        if len(f) >= 7:  # 8 fields, or 9 with the runner's beforeTile appended
+                            f += [''] * (9 - len(f))
+                            yield f[1:9]
 
 
-TRACE_FILTERS = {'multi', 'door', 'merged', 'text'}  # all on; drop one to measure it (triage)
+TRACE_FILTER_ORDER = ('family', 'alias', 'multi', 'door', 'merged', 'text', 'qhtext')
+TRACE_FILTERS = {'multi', 'door', 'merged', 'text', 'qhtext'}
+# QH-TEXT: words too generic to name the thing (every quest has "the door of the house")
+QHTEXT_STOP = {'house', 'chest', 'door', 'doors', 'stairs', 'ladder', 'gate', 'quest', 'north', 'south', 'east',
+               'west', 'small', 'large', 'empty', 'closed', 'broken', 'normal', 'inside', 'outside', 'upper', 'lower'}  # all on; drop one to measure it (triage)
 WRITTEN = {}  # our quest dir -> the progress values its code stores (main loop; translated: real(stage) values)
 _mv_cache, _qvar_cache = [], {}
 
@@ -1116,20 +1288,135 @@ def trace_filters(d, b, a, tg, leaves, byv):
                 toks = toks[1:] if len(toks) > 1 else toks  # quest prefix (dogq_, mm_, ikov_)
                 if any(len(w) >= 5 and re.search(r'\b' + re.escape(w), text) for w in toks):
                     return [], 'text'
+    if 'qhtext' in TRACE_FILTERS:  # G: the same words test on every leaf at `b`, ids or not
+        text = ' '.join(lf['text'].lower() + ' ' + re.sub(r'([a-z])([A-Z])', r'\1 \2', lf['var']).lower()
+                        for lf in leaves)
+        firsts = {}
+        for v in byv:
+            for lf in byv[v]:
+                for x in lf['targets']:
+                    firsts.setdefault(x.split('_')[0], set()).add(x)
+        for t in tg:
+            toks = vstem(t).split('_')
+            # a quest prefix (favour_, zogre_, elem_) is the first token of >= 2 of the helper's targets
+            if len(toks) > 1 and len(firsts.get(toks[0], ())) >= 2:
+                toks = toks[1:]
+            sig = [w for w in toks if len(w) >= 4 and w not in QHTEXT_STOP and not w.isdigit()]
+            # every significant word (duke_of_lumbridge: duke AND lumbridge; a place name alone is no match)
+            if any(len(w) >= 5 for w in sig) and all(re.search(r'\b' + re.escape(w), text) for w in sig):
+                return [], 'qhtext'
     return [], None
+
+
+WANDER_TSV = os.path.join(ROOT, 'content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/'
+                          'worldspawns/wander_ranges.tsv')
+DEFAULT_WANDER = 5  # NpcTypeBuilder.DEFAULT_WANDER_RANGE: the vanilla cache has no wander op (206), so 5 unless overridden
+NPC_KINDS = re.compile(r'^(NpcOp\w*|Kill\w*|NpcKilled|UseOnNpc|Interrupt)$')
+INSTANCES_TSV = os.path.join(HERE, 'qh_trace_instances.tsv')
+LOC_SITES_TSV = os.path.join(HERE, 'qh_loc_sites.tsv')
+LOC_SITES_MAX = 24
+LOC_SITES_HEADER = [
+    '# Map instances of the loc types Quest Helper steps target that the map places more than once (vanilla cache',
+    '# archive 5 loc files; multiloc children listed under their placed base too), for qh_semantic.py MULTISITE.',
+    '# Only types with 2..24 instances, two of them > 10 tiles apart or on different levels (generic ladders/doors out).',
+    '# Regenerate: python -I tools/quest-check/qh_semantic.py --regen-loc-sites [--cache ~/code/rsmod/.data/cache/vanilla]',
+    '# loc\tx,z,level;...',
+]
+TRAVEL_NAME = re.compile(r'ladder|rope|stair|boat|ship|gangplank|trapdoor|portal|sail|voyage|ferry|charter|captain|'
+                         r'boatman|balloon|basket|cart_driver|conductor|teleport|hole|tunnel|cave_?entrance')
+_trace_data = {}
+
+
+def _tsv_rows(path):
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            if line.strip() and not line.startswith('#'):
+                yield line.rstrip('\n').split('\t')
+
+
+def wander_range(npc):
+    """B: the npc type's runtime wander range: world-spawns wander_ranges.tsv (the Wiki import applied at startup),
+    else the engine default 5."""
+    if 'wander' not in _trace_data:
+        _trace_data['wander'] = {r[0]: int(r[1]) for r in _tsv_rows(WANDER_TSV) if len(r) > 1 and r[1].isdigit()}
+    return _trace_data['wander'].get(npc, DEFAULT_WANDER)
+
+
+def in_instance(d, c):
+    """D: the tile is inside a quest instance range (qh_trace_instances.tsv: quest, x0-x1, z0-z1, reason)."""
+    if 'inst' not in _trace_data:
+        out = []
+        for r in _tsv_rows(INSTANCES_TSV):
+            (x0, x1), (z0, z1) = (tuple(map(int, v.split('-'))) for v in r[1:3])
+            out.append((r[0], x0, x1, z0, z1))
+        _trace_data['inst'] = out
+    return any(q in (d, '*') and x0 <= c[0] <= x1 and z0 <= c[1] <= z1 for q, x0, x1, z0, z1 in _trace_data['inst'])
+
+
+def loc_sites(name):
+    """C: every map instance of loc type `name` (qh_loc_sites.tsv), [] when placed once / not at all."""
+    if 'sites' not in _trace_data:
+        _trace_data['sites'] = {r[0]: [tuple(map(int, x.split(','))) for x in r[1].split(';') if x]
+                                for r in _tsv_rows(LOC_SITES_TSV) if len(r) > 1}
+    return _trace_data['sites'].get(name, [])
+
+
+def parse_tile(t):
+    m = re.match(r'\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', t or '')
+    return tuple(map(int, m.groups())) if m else None
+
+
+def coord_filter(d, kind, tg, match, c, pts, dist, before_tile, stats):
+    """TRACE-COORD noise filters for a trace tile `dist` (> TRACE_RADIUS) from QH's nearest point -> reason or None.
+    instance  D: the trace tile is inside a known quest instance range (qh_trace_instances.tsv);
+    before    E: travel steps (a voyage/teleport talk, a ladder/rope/boat loc: TRAVEL_NAME) or a post-step tile > FAR:
+              the tile BEFORE the step (the runner's 9th field) is compared instead (pandemonium 0->20 Will);
+    wander    B: npc kinds: dist <= TRACE_RADIUS + the npc type's wander range (onesmallfavour jungleforester_m 11);
+    multisite C: a loc target placed more than once: some map instance of QH's/our loc type is within RADIUS of QH's
+              point and the trace tile is within TRACE_RADIUS of another instance (waterfall chalice, Mort'ton pyres)."""
+    if in_instance(d, c):
+        return 'instance'
+    if before_tile and chebyshev(before_tile, c) > TRACE_RADIUS and (
+            dist > FAR or any(TRAVEL_NAME.search(t) for t in tg)):
+        if min(chebyshev(before_tile, p) for p in pts) <= TRACE_RADIUS:
+            return 'before'
+    if dist > FAR:
+        return 'far'
+    if NPC_KINDS.match(kind) and dist <= TRACE_RADIUS + max(wander_range(t) for t in tg):
+        return 'wander'
+    if not NPC_KINDS.match(kind):
+        names = set(tg) | {x for lf in match for x in lf['targets']}
+        for n in names:
+            sites = loc_sites(n)
+            if len(sites) > 1 and min(chebyshev(x, p) for x in sites for p in pts) <= RADIUS \
+                    and min(chebyshev(x, c) for x in sites) <= TRACE_RADIUS:
+                return 'multisite'
+    return None
 
 
 def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(), only=None):
     seen = set()
     count_npc_words(qh_all)
-    for quest, before, after, kind, targets, tile, journal in read_traces(trace_dir):
+    split = load_helper_vars()
+    for quest, before, after, kind, targets, tile, journal, before_tile in read_traces(trace_dir):
         stats['trace-lines'] += 1
+        quest, _, svar = quest.partition('@')  # SPLIT-VAR: `Quest Name@var` = a change of that var (qh_helper_vars.tsv)
         k = norm(quest)
         d = our_dir(k, our_dirs) or k
         if only is not None and d not in only:
             continue  # --quest: own-number status is only known for the quests checked
-        qd = qd_for(d, qh_all, alias) if d in our_dirs else (best(k, list(qh_all)) or None)
-        ent = qh_all.get(qd) if qd else None
+        if svar:
+            qd = split.get(d, {}).get(svar)
+            ent = SPLIT_STEPS.get(qd) if qd else None
+            journal = ''  # the journal follows the quest-list var
+            if ent:
+                stats['trace-split'] += 1
+        elif d in split:
+            stats['trace-split-main'] += 1  # QH keys this quest on other vars: its `@var` lines are compared
+            continue
+        else:
+            qd = qd_for(d, qh_all, alias) if d in our_dirs else (best(k, list(qh_all)) or None)
+            ent = qh_all.get(qd) if qd else None
         if not ent or not before.strip().isdigit() or not after.strip().isdigit():
             stats['trace-unmatched'] += 1
             continue
@@ -1137,7 +1424,7 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
         b, a = int(before), int(after)
         tg = [t.strip() for t in re.split(r'[>,]', targets) if t.strip()]
         emit = emit_for(d)
-        sig = (d, b, a, kind, targets)
+        sig = (d, svar, b, a, kind, targets)
         if sig in seen:
             continue
         seen.add(sig)
@@ -1148,27 +1435,42 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(
             qt = set()
             for lf in leaves:
                 qt |= set(lf['targets']) | set(lf['items'])
+            if not qt:  # H: QH's steps at `b` name no ids: nothing to compare (report-only UNVERIFIABLE)
+                stats.setdefault('unverifiable', []).append(f'{d} {b}->{a}:{kind}:{targets}')
             if qt:
                 stats['trace-checked'] += 1
                 match = [lf for lf in leaves if any(related(t, x) for t in tg for x in lf['targets'] + lf['items'])]
                 why = None
                 if not match:
+                    match = [lf for lf in leaves if any(family_related(t, x) for t in tg for x in lf['targets'] + lf['items'])]
+                    if match:
+                        stats['trace-f-family'] = stats.get('trace-f-family', 0) + 1
+                if not match:
+                    match = [lf for lf in leaves if any(alias_related(t, x) for t in tg for x in lf['targets'] + lf['items'])]
+                    if match:
+                        stats['trace-f-alias'] = stats.get('trace-f-alias', 0) + 1
+                if not match:
                     match, why = trace_filters(d, b, a, tg, leaves, byv)
                     if why:
                         stats['trace-f-' + why] = stats.get('trace-f-' + why, 0) + 1
                 if not match and not why:
-                    emit('TRACE-MEANING', f'{b}->{a}:{kind}:{targets}',
+                    if any(not lf['targets'] for lf in leaves):  # H: a target-less QH step at `b` may be this one
+                        stats.setdefault('unverifiable-partial', []).append(f'{d} {b}->{a}:{kind}:{targets}')
+                    emit('TRACE-MEANING', f'{svar + "@" if svar else ""}{b}->{a}:{kind}:{targets}',
                          f'{b}->{a} {kind} on {targets}; QH {b} targets {",".join(sorted(qt))[:120]}')
                 elif match:
                     pts = [p for lf in match for p in lf['points']]
-                    m = re.match(r'\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', tile)
-                    if pts and m:
-                        c = tuple(map(int, m.groups()))
+                    c = parse_tile(tile)
+                    if pts and c:
                         dist, p = min((chebyshev(c, p), p) for p in pts)
-                        if dist > FAR:
+                        bt = parse_tile(before_tile)
+                        cf = coord_filter(d, kind, tg, match, c, pts, dist, bt, stats) if dist > TRACE_RADIUS else None
+                        if cf == 'far':
                             stats['trace-far'] += 1  # instance copy / underground counterpart / post-travel tile
+                        elif cf:
+                            stats['trace-c-' + cf] = stats.get('trace-c-' + cf, 0) + 1
                         elif dist > TRACE_RADIUS:
-                            emit('TRACE-COORD', f'{b}->{a}:{kind}:{targets}',
+                            emit('TRACE-COORD', f'{svar + "@" if svar else ""}{b}->{a}:{kind}:{targets}',
                                  f'{b}->{a} {kind} on {targets} at {c[0]},{c[1]},{c[2]} vs QH {p[0]},{p[1]},{p[2]} '
                                  f'({dist} tiles)')
         if d in own_dirs and a in byv and journal.strip():
@@ -1685,6 +1987,164 @@ def regen_multivars(cache_dir, symdir):
           f'{len(out)} rows; {stops} configs hit an unknown opcode)')
 
 
+FAMILIES_TSV = os.path.join(HERE, 'npc_multinpc_families.tsv')
+FAMILY_MAX = 12  # a family (one table / one display name) bigger than this relates too much (generic tables)
+FAMILY_HEADER = [
+    '# npc families from the vanilla cache (offline copy for CI), for qh_semantic.py NPC-FAMILY:',
+    '# multi = one multinpc table (npc config op 106/118) under ANY var: its base and every child (no closure);',
+    '# name  = npc types sharing one display name (op 2) when 2..8 types have it (Kolodion: arenamage2 + his',
+    '#         kol* forms); members are relatives of each other. Families of 1 or > ' + str(FAMILY_MAX) + ' are dropped.',
+    '# Regenerate: python -I tools/quest-check/qh_semantic.py --regen-npc-families [--cache ~/code/rsmod/.data/cache/vanilla]',
+    '# kind\tkey\tmembers',
+]
+NAME_FAMILY_MAX = 8
+
+
+def regen_npc_families(cache_dir, symdir):
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'npc-anims'))
+    from jagcache import Cache
+    cache = Cache(os.path.expanduser(cache_dir))
+    npc_dec, _ = _cfg_decoders()
+    names = _sym('npc', symdir)
+    rows, byname = [], {}
+    for fid, data in sorted(cache.group_files(2, 9).items()):
+        try:
+            c = npc_dec(data)
+        except Exception:
+            continue
+        me = names.get(str(fid))
+        if not me:
+            continue
+        if c.get('name') and c['name'] != 'null':
+            byname.setdefault(c['name'].lower(), set()).add(me)
+        m = c.get('multi')
+        if m:
+            vb, vp, dflt, kids = m
+            mem = {names[str(k)] for k in kids + ([dflt] if dflt is not None else []) if str(k) in names} | {me}
+            if 2 <= len(mem) <= FAMILY_MAX:
+                rows.append(('multi', me, sorted(mem)))
+    for n, mem in sorted(byname.items()):
+        if 2 <= len(mem) <= NAME_FAMILY_MAX:
+            rows.append(('name', n, sorted(mem)))
+    with open(FAMILIES_TSV, 'w', encoding='utf-8', newline='\n') as w:
+        w.write('\n'.join(FAMILY_HEADER) + '\n')
+        for kind, key, mem in rows:
+            w.write(f'{kind}\t{key}\t{",".join(mem)}\n')
+    print(f'qh_semantic: wrote {os.path.relpath(FAMILIES_TSV)} ({sum(r[0] == "multi" for r in rows)} multinpc, '
+          f'{sum(r[0] == "name" for r in rows)} display-name families)')
+
+
+def _map_locs(buf):
+    """(loc id, local x, local z, level) of one map square's loc file (archive 5 file 1)."""
+    p = 0
+
+    def us():
+        nonlocal p
+        if buf[p] < 128:
+            p += 1
+            return buf[p - 1]
+        p += 2
+        return ((buf[p - 2] << 8) | buf[p - 1]) - 32768
+    lid = -1
+    while True:
+        d, t = us(), 0
+        while d == 32767:
+            t += 32767
+            d = us()
+        d += t
+        if d == 0:
+            return
+        lid += d
+        pos = 0
+        while True:
+            dp = us()
+            if dp == 0:
+                break
+            pos += dp - 1
+            p += 1  # shape/rotation byte
+            yield lid, (pos >> 6) & 63, pos & 63, pos >> 12
+
+
+def regen_loc_sites(cache_dir, symdir):
+    """C MULTISITE: map instances of every loc type QH steps target that is placed more than once -> LOC_SITES_TSV."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'npc-anims'))
+    from jagcache import Cache
+    cache = Cache(os.path.expanduser(cache_dir))
+    _, loc_dec = _cfg_decoders()
+    names = _sym('loc', symdir)
+    wanted = set()
+    for ent in load_steps().values():
+        if ent:
+            for lfs in list(ent[0].values()) + [ent[1]]:
+                for lf in lfs:
+                    wanted |= set(lf['targets'])
+    kids = {}
+    for fid, data in cache.group_files(2, 6).items():
+        try:
+            m = loc_dec(data).get('multi')
+        except Exception:
+            continue
+        if m:
+            kids[fid] = {k for k in m[3] + ([m[2]] if m[2] is not None else []) if k not in (0xFFFF, 0xFFFFFF, -1)}
+    pos, bad = {}, 0
+    for mx in range(100):
+        for mz in range(256):
+            try:
+                buf = (cache.group_files(5, (mx << 8) | mz) or {}).get(1)
+            except Exception:
+                continue
+            if not buf:
+                continue
+            try:
+                got = list(_map_locs(buf))
+            except IndexError:
+                bad += 1
+                continue
+            for lid, lx, lz, lv in got:
+                for i in {lid} | kids.get(lid, set()):
+                    n = names.get(str(i))
+                    if n in wanted:
+                        pos.setdefault(n, set()).add((mx * 64 + lx, mz * 64 + lz, lv))
+    def spread(cs):  # sites, not one multi-tile loc / door pair: two instances > TRACE_RADIUS apart
+        return any(chebyshev(x, y) > TRACE_RADIUS or x[2] != y[2] for x in cs for y in cs)
+    # > LOC_SITES_MAX instances is a generic type (ladder, door): its nearest copy would hide a wrong one
+    rows = sorted((n, sorted(c)) for n, c in pos.items() if 1 < len(c) <= LOC_SITES_MAX and spread(c))
+    with open(LOC_SITES_TSV, 'w', encoding='utf-8', newline='\n') as w:
+        w.write('\n'.join(LOC_SITES_HEADER) + '\n')
+        for n, cs in rows:
+            w.write(n + '\t' + ';'.join(f'{x},{z},{lv}' for x, z, lv in cs) + '\n')
+    print(f'qh_semantic: wrote {os.path.relpath(LOC_SITES_TSV)} ({len(rows)} multi-site loc types of {len(wanted)} '
+          f'QH targets; {bad} unreadable map squares)')
+
+
+_fam_cache = {}
+
+
+def npc_family(n):
+    """NPC-FAMILY: the npc names one cache multinpc table (any var) or one shared display name links to n."""
+    if not _fam_cache:
+        _fam_cache[None] = set()
+        if os.path.exists(FAMILIES_TSV):
+            for line in open(FAMILIES_TSV, encoding='utf-8'):
+                if line.startswith('#') or not line.strip():
+                    continue
+                kind, key, mem = line.rstrip('\n').split('\t')[:3]
+                mem = mem.split(',')
+                for x in mem:
+                    _fam_cache.setdefault(x, set()).update(mem)
+    return _fam_cache.get(n, ())
+
+
+def family_related(a, b):
+    """b is in a cache family of a, or shares a stem with a member (wom_multi -> wise_old_man; kologre ->
+    arenamage2). Exact members only, no prefix rule: a loose member (myarm) would relate everything myarm_*."""
+    fa = npc_family(a)
+    if not fa or a == b:
+        return False
+    sb = stem(b)
+    return b in fa or any(m != a and stem(m) == sb for m in fa)
+
+
 def load_multivars():
     """-> {(kind, base): (var, [(lo, hi|None, child|None, noop)])}"""
     out = {}
@@ -1983,6 +2443,10 @@ def main():
     ap.add_argument('--symbols', default=None, help='symbol dir (--regen-endstates/--regen-multivars; default .data/symbols)')
     ap.add_argument('--regen-multivars', action='store_true',
                     help='re-read the multinpc/multiloc tables keyed on quest vars from the cache; rewrite quest_multivars.tsv')
+    ap.add_argument('--regen-npc-families', action='store_true',
+                    help='re-read every multinpc table + shared display name from the cache; rewrite npc_multinpc_families.tsv')
+    ap.add_argument('--regen-loc-sites', action='store_true',
+                    help='re-read the cache map: instances of loc types QH targets placed > once; rewrite qh_loc_sites.tsv')
     ap.add_argument('--quests', default=None, help='quest source root (default: this repo); e.g. a scratch copy of old revisions')
     a = ap.parse_args()
     global QUESTS
@@ -1991,7 +2455,7 @@ def main():
     t0 = time.time()
     if a.regen:
         regen(a.qh)
-    if a.regen_endstates or a.regen_multivars:
+    if a.regen_endstates or a.regen_multivars or a.regen_npc_families or a.regen_loc_sites:
         symdir = a.symbols or os.path.join(ROOT, '.data', 'symbols')
         if not os.path.exists(os.path.join(symdir, 'dbrow.sym')):
             symdir = os.path.expanduser('~/code/rsmod/.data/symbols')
@@ -1999,6 +2463,10 @@ def main():
             regen_endstates(a.cache, os.path.expanduser(symdir))
         if a.regen_multivars:
             regen_multivars(a.cache, os.path.expanduser(symdir))
+        if a.regen_npc_families:
+            regen_npc_families(a.cache, os.path.expanduser(symdir))
+        if a.regen_loc_sites:
+            regen_loc_sites(a.cache, os.path.expanduser(symdir))
     if not os.path.exists(STEPS_TSV):
         sys.exit(f'qh_semantic: {STEPS_TSV} missing; run with --regen --qh <quest-helper checkout>')
     qh_all = load_steps()
@@ -2012,7 +2480,8 @@ def main():
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
              'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0, 'trace-journal-own': 0, 'trace-journal-transcript': 0,
              'end-defs': 0, 'end-ok': 0, 'mv-novar': 0, 'mv-noref': 0, 'mv-quests': 0, 'mv-checked': 0,
-             'mv-elsewhere': 0, 'mv-wants-open': 0, 'mv-gap': 0, 'mv-shared': 0}
+             'mv-elsewhere': 0, 'mv-wants-open': 0, 'mv-gap': 0, 'mv-shared': 0, 'family': 0, 'alias': 0,
+             'trace-split': 0, 'trace-split-main': 0}
     endstates = load_endstates()
     multivars = load_multivars()
     spawned = npc_spawn_names() if multivars else set()
@@ -2081,7 +2550,7 @@ def main():
           f'(skipped: {stats["dest"]} destination-only tiles, {stats["far-only"]} linked only to far namesakes)')
     print(f'  MEANING: {stats["checked"]} writes checked, {counts["MEANING-MISMATCH"]} MEANING-MISMATCH '
           f'(skipped: {stats["unguarded"]} unguarded, {stats["from-not-qh"]} from-value not a QH key, '
-          f'{stats["no-qh-target"]} QH steps without targets, {stats["dispatcher"]} dispatcher triggers)')
+          f'{stats["no-qh-target"]} QH steps without targets, {stats["dispatcher"]} dispatcher triggers; NPC-FAMILY matched {stats["family"]}, ALIAS {stats["alias"]})')
     if translated:
         print('  MEANING not checked (TRANSLATED: fun real(stage) maps stage names to QH values; TRACE still '
               'checks them): ' + ' '.join(translated))
@@ -2093,7 +2562,15 @@ def main():
               f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only; {stats["trace-journal-own"]} on own numbers, '
               f'{stats["trace-journal-transcript"]} on OSRS journal transcripts skipped)')
         print('    TRACE-MEANING noise filters: ' + ', '.join(
-            f'{f} {stats.get("trace-f-" + f, 0)}' for f in ('multi', 'door', 'merged', 'text')))
+            f'{f} {stats.get("trace-f-" + f, 0)}' for f in TRACE_FILTER_ORDER))
+        print(f'    SPLIT-VAR: {stats["trace-split"]} `Quest@var` lines compared on their QH helper class, '
+              f'{stats["trace-split-main"]} quest-list-var lines of those quests skipped (qh_helper_vars.tsv)')
+        print('    TRACE-COORD noise filters: ' + ', '.join(
+            f'{f} {stats.get("trace-c-" + f, 0)}' for f in ('instance', 'before', 'wander', 'multisite')))
+        un, part = stats.get('unverifiable', []), stats.get('unverifiable-partial', [])
+        print(f'  UNVERIFIABLE (report-only, not in trace=): {len(un)} trace actions at a value whose QH steps name no ids'
+              f'{": " + "; ".join(un[:8]) if un else ""}; {len(part)} TRACE-MEANING lines where a target-less QH step '
+              f'at `before` may be the trigger{": " + "; ".join(part[:8]) if part else ""}')
     if endstates:
         print(f'  END-STATE: {stats["end-defs"]} QuestDefs vs {os.path.relpath(ENDSTATES_TSV)}, {stats["end-ok"]} complete '
               f'values match, {counts["END-STATE"]} END-STATE (complete value, listRow or progress var differs)')
