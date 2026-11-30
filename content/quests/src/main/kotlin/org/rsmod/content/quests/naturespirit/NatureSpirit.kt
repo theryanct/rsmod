@@ -360,7 +360,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeFungus() {
-        if (state < PUZZLE || flags() and FUNGUS_PLACED != 0) {
+        if (state < PUZZLE) {
+            // Authored (not Wiki): a stage hint instead of a silent refusal (Ryan, stuck at 30).
+            mes("Perhaps you should show Filliman what you've found first.")
+            return
+        }
+        if (flags() and FUNGUS_PLACED != 0) {
             mes("Nothing interesting happens.")
             return
         }
@@ -370,7 +375,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeSpell() {
-        if (state < PUZZLE || flags() and SPELL_PLACED != 0) {
+        if (state < PUZZLE) {
+            // Authored (not Wiki): a stage hint instead of a silent refusal (Ryan, stuck at 30).
+            mes("Perhaps you should show Filliman what you've found first.")
+            return
+        }
+        if (flags() and SPELL_PLACED != 0) {
             mes("Nothing interesting happens.")
             return
         }
@@ -570,7 +580,8 @@ constructor(
 
     private suspend fun ProtectedAccess.refreshSickle() {
         if (state < SICKLE) {
-            mes("Nothing interesting happens.")
+            // Authored (not Wiki): a stage hint instead of a silent refusal.
+            mes("Perhaps you should speak to Filliman about this first.")
             return
         }
         invReplace(inv, NsObjs.sickle, 1, NsObjs.sickle_blessed)
