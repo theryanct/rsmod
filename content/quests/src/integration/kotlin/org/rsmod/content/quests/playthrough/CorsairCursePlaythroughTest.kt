@@ -18,8 +18,8 @@ import org.rsmod.map.CoordGrid
  * Npcs are the world spawns (multinpc bases on `corscurs_progress`): `corsair_captain_crossroads`,
  * `corsair_ferry_rimmington`, `corsair_ferry_covedocks` and the crew's `corscurs_*_sick`.
  *
- * Not driven: the Ithoi fight (his combat form is spawned by the quest; the kill is published with
- * `npcKilled`, combat is not under test).
+ * Not driven: the Ithoi fight (his combat form is spawned in his hut by Tock's order; the kill is
+ * published with `npcKilled`, combat is not under test).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -33,7 +33,7 @@ class CorsairCursePlaythroughTest {
                 // Quick guide 2.5: Chief Tess in the cove's dungeon takes the "relic".
                 talk("ogress_tess", at = TESS, options = listOf(RETURN_RELIC))
                 expectNotCarrying("corscurs_relic")
-                expectVarbit("corscurs_thief", INVESTIGATED)
+                expectVarbit("corscurs_thief", THIEF_RETURNED)
                 debunkAndTraitor()
                 confessionAndKill()
             }
@@ -50,10 +50,10 @@ class CorsairCursePlaythroughTest {
                 toRelic()
                 talk("ogress_tess", at = TESS, options = listOf(RETURN_RELIC), closeAt = CloseAt.Box)
                 expectCarrying("corscurs_relic")
-                expectVarbit("corscurs_thief", STORY)
+                expectVarbit("corscurs_thief", THIEF_STORY)
                 talk("ogress_tess", options = listOf(RETURN_RELIC))
                 expectNotCarrying("corscurs_relic")
-                expectVarbit("corscurs_thief", INVESTIGATED)
+                expectVarbit("corscurs_thief", THIEF_RETURNED)
             }
         )
 
@@ -78,12 +78,14 @@ class CorsairCursePlaythroughTest {
         expectState(CorsairCurse.SAILED)
         // The pin is a hull tile: the ferry lands on the nearest walkable one (within 5).
         expectNear(COVE_LANDING, 5)
-        // Quick guide 1.3: Ithoi first, upstairs in the south-westernmost hut.
+        // Quick guide 1.3: Ithoi first, upstairs in the south-westernmost hut (OSRS: no state,
+        // corscurs_navigator = 1; the whole investigation is 15).
         talk("corscurs_navigator_sick", at = ITHOI, options = listOf(CURSED))
-        expectState(CorsairCurse.THEORIES)
+        expectState(CorsairCurse.SAILED)
+        expectVarbit("corscurs_navigator", 1)
         // Quick guide 2.1-2.3: Arsen, Colin and Gnocci each tell their "curse".
         talk("corscurs_thief_sick", at = ARSEN, options = listOf(CURSED))
-        expectVarbit("corscurs_thief", STORY)
+        expectVarbit("corscurs_thief", THIEF_STORY)
         talk("corscurs_cabinboy_sick", at = COLIN, options = listOf(CURSED))
         expectVarbit("corscurs_cabinboy", STORY)
         talk("corscurs_cook_sick", at = GNOCCI, options = listOf(CURSED))
@@ -95,7 +97,7 @@ class CorsairCursePlaythroughTest {
             options = listOf("Arsen says he gave you a sacred ogre relic."),
         )
         expectCarrying("corscurs_relic")
-        expectState(CorsairCurse.THEORIES)
+        expectState(CorsairCurse.SAILED)
     }
 
     /** Quick guide 2.6-3.1: the doll, the telescope, the three returns and Tock's "traitor". */
@@ -113,14 +115,15 @@ class CorsairCursePlaythroughTest {
         // Quick guide 2.7: Ithoi's telescope on his hut's deck.
         locOp("corscurs_telescope", "Observe", near = ITHOI, radius = 8, expectDialogue = true)
         expectVarbit("corscurs_cabinboy", INVESTIGATED)
-        // Quick guide 2.8-2.10: back to Gnocci, Arsen and Colin.
+        // Quick guide 2.8-2.10: back to Gnocci, Arsen and Colin; the last debunk is 15 -> 20.
         talk("corscurs_cook_sick")
         expectVarbit("corscurs_cook", DEBUNKED)
         talk("corscurs_thief_sick")
-        expectVarbit("corscurs_thief", DEBUNKED)
+        expectVarbit("corscurs_thief", THIEF_DEBUNKED)
+        expectState(CorsairCurse.SAILED)
         talk("corscurs_cabinboy_sick")
         expectVarbit("corscurs_cabinboy", DEBUNKED)
-        expectState(CorsairCurse.THEORIES)
+        expectState(CorsairCurse.RULED_OUT)
         // Quick guide 3.1: Tock hears every theory is ruled out.
         talk(
             "corsair_ferry_covedocks",
@@ -131,11 +134,11 @@ class CorsairCursePlaythroughTest {
 
     /** Quick guide 3.2-3.12: the dinner, Ithoi's confession, the driftwood, the kill and Tock. */
     private fun PlaythroughBuilder.confessionAndKill() {
-        // Quick guide 3.2: Gnocchi says Ithoi cooked.
+        // Quick guide 3.2: Gnocchi says Ithoi cooked (25 -> 30).
         // The dinner line is his only option at this stage: auto-picked.
         talk("corscurs_cook_sick")
-        expectVarbit("corscurs_navigator", 1)
-        // Quick guide 3.3: Arsen tells you about Francois.
+        expectState(CorsairCurse.DINNER)
+        // Quick guide 3.3: Arsen tells you about Francois (30 -> 35).
         talk(
             "corscurs_thief_sick",
             options =
@@ -144,10 +147,11 @@ class CorsairCursePlaythroughTest {
                     "What is the mission Francois is doing?",
                 ),
         )
-        expectVarbit("corscurs_thief", FRANCOIS)
-        // Quick guide 3.4: Colin hears the Captain's thinking of firing Ithoi.
+        expectState(CorsairCurse.FIRING)
+        // Quick guide 3.4: Colin hears the Captain's thinking of firing Ithoi (no state).
         talk("corscurs_cabinboy_sick", options = listOf("I hear the Captain's thinking of firing Ithoi."))
-        // Quick guide 3.5: Ithoi confesses.
+        expectState(CorsairCurse.FIRING)
+        // Quick guide 3.5: Ithoi confesses (35 -> 45).
         talk(
             "corscurs_navigator_sick",
             options =
@@ -163,22 +167,23 @@ class CorsairCursePlaythroughTest {
             options = listOf("I know you've faked the curse.", "I bet I can prove you're well enough to get up."),
         )
         expectState(CorsairCurse.CONFESSED)
-        // Quick guide 3.7: a tinderbox on the driftwood under his hut; he runs out (cutscene).
+        // Quick guide 3.7: a tinderbox on the driftwood under his hut; he runs out (the cutscene
+        // is 49, its end 50).
         give("tinderbox")
         useOnLoc("tinderbox", "corscurs_driftwood_dry", near = DRIFTWOOD, radius = 3)
-        expectState(CorsairCurse.DRIFTWOOD_LIT)
+        expectState(CorsairCurse.PROVEN)
         // Quick guide 3.8: tell Ithoi you saw him running.
         talk("corscurs_navigator_sick", options = listOf("I saw you running around! You're not sick!"))
-        expectState(CorsairCurse.DRIFTWOOD_LIT)
-        // Quick guide 3.9: Tock orders Ithoi's death.
+        expectState(CorsairCurse.PROVEN)
+        // Quick guide 3.9: Tock orders Ithoi's death (50 -> 52); Ithoi's combat form waits in his
+        // hut (the cache hides the sick navigator from 52).
         talk(
             "corsair_ferry_covedocks",
             options = listOf("I've seen Ithoi running around. He's not sick at all.", "I'll be back."),
         )
         expectState(CorsairCurse.KILL_ORDER)
-        // Quick guide 3.10: Ithoi attacks (his combat form is spawned beside you); kill him.
-        npcOp("corscurs_navigator_sick", "Talk-to", expectDialogue = false)
-        expectState(CorsairCurse.FIGHTING)
+        expectNpc("corscurs_navigator_combat", near = ITHOI)
+        // Quick guide 3.10: kill him (52 -> 55).
         npcKilled("corscurs_navigator_combat", at = ITHOI)
         expectState(CorsairCurse.ITHOI_DEAD)
         // Quick guide 3.11: report to Tock.
@@ -192,11 +197,13 @@ class CorsairCursePlaythroughTest {
         const val CURSED = "I hear you've been cursed."
         const val RETURN_RELIC = "I've come to return what Arsen stole."
 
-        /* Crew varbit stages (CorsairCurse's private constants). */
+        /* Crew varbit stages (CorsairCurse's private constants; Arsen's are QH's 2 / 4 / 6). */
         const val STORY = 1
         const val INVESTIGATED = 2
         const val DEBUNKED = 3
-        const val FRANCOIS = 4
+        const val THIEF_STORY = 2
+        const val THIEF_RETURNED = 4
+        const val THIEF_DEBUNKED = 6
 
         val TOCK_CROSSROADS = coords("0_47_51_22_9")
         val TOCK_RIMMINGTON = coords("0_45_50_30_26")

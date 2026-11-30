@@ -45,17 +45,19 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * The Corsair Curse (OSRS Wiki). Varbit `corscurs_progress` (cache db end state 60; the cache
- * multis: Tock leaves the crossroads after 5, his Rimmington ferry Talks from 10 and Travels
- * from 15, the driftwood burns from 49, the sick Ithoi goes after 51, the crew's post-quest forms
- * and the cove bank from 60): 10 agreed to help, 15 sailed, 20 Ithoi's curse theories, 30 Tock's
- * "traitor" talk, 40 Ithoi confessed, 49 driftwood lit (Ithoi seen running), 50 Tock's order, 52
- * fighting Ithoi, 55 Ithoi dead, 60 complete (1,200 Firemaking xp, 2 QP).
+ * The Corsair Curse (OSRS Wiki). Varbit `corscurs_progress` on the real OSRS values (RuneLite
+ * Quest Helper; cache db end state 60; the cache multis: Tock leaves the crossroads after 5, his
+ * Rimmington ferry Talks from 10 and Travels from 15, the driftwood burns at 49, the sick Ithoi
+ * goes after 51, the crew's post-quest forms and the cove bank from 60): 10 agreed to help, 15
+ * sailed (the whole investigation: Ithoi, then the crew), 20 every theory ruled out, 25 Tock's
+ * "traitor" talk, 30 Gnocchi's dinner, 35 Arsen's Francois, 45 Ithoi confessed, 49 the driftwood
+ * cutscene (Ithoi seen running), 50 back to Tock, 52 his order (Ithoi waits in his hut), 55
+ * Ithoi dead, 60 complete (1,200 Firemaking xp, 2 QP).
  *
- * Each crew member's "curse" has its own cache varbit (1 story, 2 investigated, 3 debunked):
- * Arsen (`corscurs_thief`: Tock's relic back to Chief Tess; 4 = told you about Francois),
- * Colin (`corscurs_cabinboy`: Ithoi's telescope), Gnocci (`corscurs_cook`: dig up the doll; the
- * cache shows it at 2). `corscurs_navigator` = Gnocchi said Ithoi cooked dinner.
+ * Each crew member's "curse" has its own cache varbit: Colin (`corscurs_cabinboy`: Ithoi's
+ * telescope) and Gnocci (`corscurs_cook`: dig up the doll; the cache shows it at 2) 1 story, 2
+ * investigated, 3 debunked; Arsen (`corscurs_thief`: Tock's relic back to Chief Tess) 2 story, 4
+ * returned, 6 debunked. `corscurs_navigator` = 1: Ithoi told you his theory (QH).
  *
  * Boats here until content/travel exists: Tock's Travel op between Rimmington and the cove.
  * Ithoi running out to the burning driftwood is a live-map cutscene. Not done: the other
@@ -76,9 +78,9 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(CorsairCurse::class.java, "corsair_curse") }
 
-    /** Per player: the combat Ithoi spawned for the fight. */
-    // transient: only the spawned npc handle; the fight's stage is the quest varp (FIGHTING), and a
-    // lost handle just lets Talk-to spawn him again.
+    /** Per player: the combat Ithoi spawned in his hut for the fight. */
+    // transient: only the spawned npc handle; the fight's stage is the quest varp (KILL_ORDER), and
+    // a lost handle just lets Tock's order spawn him again.
     private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
@@ -110,39 +112,37 @@ constructor(
 
     /**
      * Quick guide steps that share a state, walked as the guide's chain on the crew varbits: at
-     * [THEORIES] Arsen, Colin, Gnocci (steps 5-7), Tock's relic (8), Tess (9), the doll (10), the
-     * telescope (11) and the three debunks (12-14); at [TRAITOR] Gnocchi's dinner (16) and Arsen's
-     * Francois talk (17; Colin's sets nothing). The repeat Ithoi talks set nothing (steps 19 and
-     * 21). `null`: the pinned step.
+     * [SAILED] Ithoi (step 3, `corscurs_navigator`), Arsen, Colin, Gnocci (steps 4-6), Tock's
+     * relic (7), Tess (8), the doll (9), the telescope (10) and the three debunks (11-13). Colin at
+     * [FIRING] (step 17) sets nothing, nor do the repeat Ithoi talks (19, 21). `null`: the pinned
+     * step.
      */
     private fun journalStep(player: Player): Int? {
         val thief = player.vars[CorsairVarBits.thief]
         val boy = player.vars[CorsairVarBits.cabinboy]
         val cook = player.vars[CorsairVarBits.cook]
         return when (player.questState(CORSAIR_CURSE)) {
-            THEORIES -> {
-                val relic = CorsairObjs.relic in player.inv || thief >= INVESTIGATED
+            SAILED -> {
+                val relic = CorsairObjs.relic in player.inv || thief >= THIEF_RETURNED
                 val done =
                     listOf(
-                        thief >= STORY,
+                        player.vars[CorsairVarBits.navigator] == 1,
+                        thief >= THIEF_STORY,
                         boy >= STORY,
                         cook >= STORY,
                         relic,
-                        thief >= INVESTIGATED,
+                        thief >= THIEF_RETURNED,
                         cook >= INVESTIGATED,
                         boy >= INVESTIGATED,
                         cook >= DEBUNKED,
-                        thief >= DEBUNKED,
-                        boy >= DEBUNKED,
+                        thief >= THIEF_DEBUNKED,
                     )
-                4 + done.takeWhile { it }.size
+                3 + done.takeWhile { it }.size
             }
-            TRAITOR -> {
-                val done = listOf(player.vars[CorsairVarBits.navigator] == 1, thief >= FRANCOIS)
-                15 + done.takeWhile { it }.size
-            }
+            FIRING -> 17
             CONFESSED -> 19
-            DRIFTWOOD_LIT -> 21
+            DRIFTWOOD_LIT,
+            PROVEN -> 21
             else -> null
         }
     }
@@ -160,13 +160,23 @@ constructor(
         VarPlayerIntMapSetter.set(player, varbit, value)
     }
 
+    /** OSRS `corscurs_navigator` = 1: Ithoi told you his theory (the crew talk only after it). */
+    private fun ProtectedAccess.talkedToIthoi(): Boolean =
+        state > SAILED || crew(CorsairVarBits.navigator) == 1
+
     private fun ProtectedAccess.allDebunked(): Boolean =
-        crew(CorsairVarBits.thief) >= DEBUNKED &&
+        crew(CorsairVarBits.thief) >= THIEF_DEBUNKED &&
             crew(CorsairVarBits.cabinboy) >= DEBUNKED &&
             crew(CorsairVarBits.cook) >= DEBUNKED
 
+    /** The last of the three debunks sends you back to Tock (QH 15 -> 20). */
+    private fun ProtectedAccess.debunked(varbit: VarBitType, value: Int) {
+        setCrew(varbit, value)
+        if (state == SAILED && allDebunked()) setState(RULED_OUT)
+    }
+
     private fun ProtectedAccess.wantsRelic(): Boolean =
-        crew(CorsairVarBits.thief) == STORY && !carries(CorsairObjs.relic)
+        crew(CorsairVarBits.thief) == THIEF_STORY && !carries(CorsairObjs.relic)
 
     private fun ProtectedAccess.atCove(): Boolean = player.coords.z < COVE_MAX_Z
 
@@ -206,7 +216,7 @@ constructor(
                         "Okay, I'm ready go to Corsair Cove." to { sailNow = true },
                         "Please take me back to Rimmington." to { sailNow = true },
                         "I've ruled out all the Corsairs' theories..." to {
-                            if (state == THEORIES) setState(TRAITOR)
+                            if (state == RULED_OUT) setState(TRAITOR)
                         },
                     ),
                 boxes =
@@ -224,16 +234,23 @@ constructor(
                 state >= ITHOI_DEAD -> TOCK_DONE
                 state >= DRIFTWOOD_LIT -> TOCK_PROVEN
                 state >= CONFESSED -> TOCK_CONFESSED
+                state == FIRING -> TOCK_EVERYONE
                 state >= TRAITOR -> TOCK_TRAITOR_AGAIN
-                state == THEORIES && allDebunked() -> "Talking to Captain Tock (3)"
-                state == THEORIES && wantsRelic() -> "Talking to Captain Tock (2)"
-                state == THEORIES -> TOCK_INVESTIGATION
+                state == RULED_OUT -> "Talking to Captain Tock (3)"
+                state == SAILED && wantsRelic() -> "Talking to Captain Tock (2)"
+                state == SAILED && talkedToIthoi() -> TOCK_INVESTIGATION
                 else -> "Talking to Captain Tock after Ithoi"
             }
         runQuestSection(npc, dialogue, section, hooks)
         if (gaveRelic) invAddOrDrop(objRepo, CorsairObjs.relic)
         when {
-            section == TOCK_PROVEN && state == DRIFTWOOD_LIT -> setState(KILL_ORDER)
+            // The proof (49 if the cutscene was cut short, else 50): kill Ithoi in his hut (52).
+            section == TOCK_PROVEN && state in DRIFTWOOD_LIT..PROVEN -> {
+                setState(KILL_ORDER)
+                spawnFighter()
+            }
+            // A fighter lost (timed out, relog): Tock's order again brings him back.
+            section == TOCK_PROVEN && state == KILL_ORDER -> spawnFighter()
             section == TOCK_DONE && state == ITHOI_DEAD -> {
                 completeQuest(CORSAIR_CURSE) // Rewards come from the reward hook.
                 return
@@ -253,51 +270,49 @@ constructor(
                 options =
                     mapOf(
                         "Maybe because the Captain's thinking of firing you." to {
-                            if (state == TRAITOR) setState(CONFESSED)
+                            if (state == FIRING) setState(CONFESSED)
                         },
                     ),
             )
-        val toldEveryone =
-            crew(CorsairVarBits.navigator) == 1 && crew(CorsairVarBits.thief) >= FRANCOIS
         when {
             // authored: fallback line, the Wiki transcript has none
             state < SAILED -> startDialogue(npc) { chatNpc(sad, "Leave me be... I'm cursed.") }
-            state == SAILED -> {
+            state == SAILED && !talkedToIthoi() -> {
                 // Only hearing his theory counts ("I think I'll leave you to get on with it." doesn't).
                 var heard = false
                 val first = SimpleQuestHooks(options = mapOf("I hear you've been cursed." to { heard = true }))
                 runQuestSection(npc, dialogue, "Talking to Ithoi", first)
-                if (heard) setState(THEORIES)
+                if (heard) setCrew(CorsairVarBits.navigator, 1)
             }
-            state == THEORIES -> runQuestSection(npc, dialogue, ITHOI_INVESTIGATION, hooks)
-            state == TRAITOR && toldEveryone -> runQuestSection(npc, dialogue, ITHOI_ALL, hooks)
-            state == TRAITOR -> runQuestSection(npc, dialogue, ITHOI_NOT_ALL, hooks)
+            state <= RULED_OUT -> runQuestSection(npc, dialogue, ITHOI_INVESTIGATION, hooks)
+            // Gnocchi's dinner and Arsen's Francois first (QH 25, 30): the confession is at 35.
+            state == FIRING -> runQuestSection(npc, dialogue, ITHOI_ALL, hooks)
+            state < CONFESSED -> runQuestSection(npc, dialogue, ITHOI_NOT_ALL, hooks)
             state == CONFESSED -> runQuestSection(npc, dialogue, "Talking to Ithoi again", hooks)
-            state == DRIFTWOOD_LIT ->
+            state == DRIFTWOOD_LIT || state == PROVEN ->
                 runQuestSection(npc, dialogue, "Talking to Ithoi again (2)", hooks)
-            // FIGHTING too: a fight left (run off, died, or he timed out) said nothing and the quest
-            // stuck at 52 (silent_progress_npcs.py). He attacks again; one fighter per player.
-            state == KILL_ORDER || state == FIGHTING -> {
-                setState(FIGHTING)
-                val existing = fighters[player.uid.packed]
-                if (existing != null && existing.isSlotAssigned) {
-                    existing.opPlayer2(player, aiInteractions)
-                    return
-                }
-                val ithoi = Npc(npcTypes[CorsairNpcs.ithoi_combat], player.coords.translate(1, 0))
-                npcRepo.add(ithoi, ITHOI_TICKS)
-                fighters[player.uid.packed] = ithoi
-                ithoi.opPlayer2(player, aiInteractions)
-            }
+            // The cache hides the sick navigator from 52 (his combat form waits in the hut).
+            state == KILL_ORDER -> spawnFighter()?.opPlayer2(player, aiInteractions)
             // Authored (not Wiki): his body was the fighter; the standing navigator said nothing.
             state == ITHOI_DEAD -> mes("Ithoi is dead. You should tell Captain Tock.")
         }
     }
 
+    /** The combat Ithoi in his hut (one per player), or the one already there. */
+    private fun ProtectedAccess.spawnFighter(): Npc? {
+        val existing = fighters[player.uid.packed]
+        if (existing != null && existing.isSlotAssigned) return existing
+        val ithoi = Npc(npcTypes[CorsairNpcs.ithoi_combat], ITHOI_HUT)
+        npcRepo.add(ithoi, ITHOI_TICKS)
+        fighters[player.uid.packed] = ithoi
+        return ithoi
+    }
+
     private fun ithoiKilled(event: NpcKilledEvent) {
         if (event.npc.type.id != CorsairNpcs.ithoi_combat.id) return
         val player = event.hero
-        if (player.questState(CORSAIR_CURSE) !in KILL_ORDER until ITHOI_DEAD) return
+        if (player.questState(CORSAIR_CURSE) != KILL_ORDER) return
+        fighters.remove(player.uid.packed)
         player.setQuestState(CORSAIR_CURSE, ITHOI_DEAD)
         player.mes("Ithoi is dead. You should tell Captain Tock.")
     }
@@ -323,19 +338,20 @@ constructor(
             return
         }
         when {
-            state < THEORIES ->
+            !talkedToIthoi() ->
                 runQuestSection(npc, dialogue, "Talking to Arsen before talking to Ithoi")
             state >= TRAITOR -> {
                 runQuestSection(npc, dialogue, "Talking to Arsen (2)", hooks)
-                if (crew(thief) < FRANCOIS) setCrew(thief, FRANCOIS)
+                // After Gnocchi's dinner: Francois's mission, the firing (QH 30 -> 35).
+                if (state == DINNER) setState(FIRING)
             }
             crew(thief) == 0 -> {
                 runQuestSection(npc, dialogue, "Talking to Arsen", hooks)
-                setCrew(thief, STORY)
+                setCrew(thief, THIEF_STORY)
             }
-            crew(thief) == INVESTIGATED -> {
+            crew(thief) == THIEF_RETURNED -> {
                 runQuestSection(npc, dialogue, "Returning to Arsen", hooks)
-                setCrew(thief, DEBUNKED)
+                debunked(thief, THIEF_DEBUNKED)
             }
             else -> runQuestSection(npc, dialogue, "Talking to Arsen again", hooks)
         }
@@ -362,7 +378,7 @@ constructor(
         runQuestSection(npc, dialogue, section, hooks)
         if (returned) {
             invDel(inv, CorsairObjs.relic)
-            setCrew(CorsairVarBits.thief, INVESTIGATED)
+            setCrew(CorsairVarBits.thief, THIEF_RETURNED)
         }
     }
 
@@ -383,11 +399,10 @@ constructor(
             return
         }
         when {
-            state < THEORIES ->
+            !talkedToIthoi() ->
                 runQuestSection(npc, dialogue, "Talking to Colin before talking to Ithoi")
             // Once Arsen has told you about the firing, Colin's menu asks about it (Wiki).
-            state >= TRAITOR && crew(CorsairVarBits.thief) >= FRANCOIS ->
-                runQuestSection(npc, dialogue, "Talking to Colin again (2)", hooks)
+            state == FIRING -> runQuestSection(npc, dialogue, "Talking to Colin again (2)", hooks)
             state >= TRAITOR -> runQuestSection(npc, dialogue, "Talking to Colin (2)", hooks)
             crew(boy) == 0 -> {
                 runQuestSection(npc, dialogue, "Talking to Colin", hooks)
@@ -395,7 +410,7 @@ constructor(
             }
             crew(boy) == INVESTIGATED -> {
                 runQuestSection(npc, dialogue, "Returning to Colin", hooks)
-                setCrew(boy, DEBUNKED)
+                debunked(boy, DEBUNKED)
             }
             else -> runQuestSection(npc, dialogue, "Talking to Colin again", hooks)
         }
@@ -412,7 +427,7 @@ constructor(
                     ),
             )
         when {
-            state == THEORIES && crew(boy) == STORY -> {
+            state == SAILED && crew(boy) == STORY -> {
                 runQuestSection(null, dialogue, "Using Ithoi's telescope", hooks)
                 setCrew(boy, INVESTIGATED)
             }
@@ -429,9 +444,7 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has spoken to Arsen beforehand:" to {
-                            crew(CorsairVarBits.thief) >= FRANCOIS
-                        },
+                        "If the player has spoken to Arsen beforehand:" to { state == FIRING },
                     ),
             )
         lateSection("Gnocci", gnocchi = true)?.let {
@@ -439,20 +452,21 @@ constructor(
             return
         }
         when {
-            state < THEORIES ->
+            !talkedToIthoi() ->
                 runQuestSection(npc, dialogue, "Talking to Gnocci before talking to Ithoi")
-            state >= TRAITOR && crew(CorsairVarBits.navigator) == 0 -> {
+            // Tock's "traitor" talk: Gnocchi says Ithoi cooked that dinner (QH 25 -> 30).
+            state == TRAITOR -> {
                 runQuestSection(npc, dialogue, "Talking to Gnocchi", hooks)
-                setCrew(CorsairVarBits.navigator, 1)
+                setState(DINNER)
             }
-            state >= TRAITOR -> runQuestSection(npc, dialogue, "Talking to Gnocchi again", hooks)
+            state > TRAITOR -> runQuestSection(npc, dialogue, "Talking to Gnocchi again", hooks)
             crew(cook) == 0 -> {
                 runQuestSection(npc, dialogue, "Talking to Gnocci", hooks)
                 setCrew(cook, STORY)
             }
             crew(cook) == INVESTIGATED -> {
                 runQuestSection(npc, dialogue, "Returning to Gnocci", hooks)
-                setCrew(cook, DEBUNKED)
+                debunked(cook, DEBUNKED)
             }
             else -> runQuestSection(npc, dialogue, "Talking to Gnocci again", hooks)
         }
@@ -462,7 +476,7 @@ constructor(
     private suspend fun ProtectedAccess.digDoll(): Boolean {
         val here = player.coords
         if (here.level != DOLL_SPOT.level || here.chebyshevDistance(DOLL_SPOT) > 1) return false
-        if (state != THEORIES || crew(CorsairVarBits.cook) != STORY) return false
+        if (state != SAILED || crew(CorsairVarBits.cook) != STORY) return false
         var dig = false
         val hooks =
             SimpleQuestHooks(
@@ -494,6 +508,8 @@ constructor(
             runQuestSection(null, dialogue, DRIFTWOOD_EARLY)
             return
         }
+        // 49 for the cutscene (the cache burns the driftwood at 49), 50 after it (QH).
+        setState(DRIFTWOOD_LIT)
         // Ithoi runs down from his hut to put the fire out: proof he isn't sick.
         val seen =
             cutscenes.play(this, template = null, returnTo = player.coords) {
@@ -509,28 +525,47 @@ constructor(
                 fadeOut()
                 delay(1)
             }
-        if (seen) setState(DRIFTWOOD_LIT)
+        // Not seen (refused before it began): light it again.
+        setState(if (seen) PROVEN else CONFESSED)
     }
 
     companion object {
+        /* Real OSRS values (RuneLite Quest Helper; the cache multis agree: the crossroads Tock to
+         * 5, the ferry's Travel from 15, the driftwood burning at 49, the sick Ithoi to 51). 5
+         * (mid-talk at the crossroads) and 40 (QH's second Ithoi key) are never written. */
         const val AGREED = 10
+        /** The investigation: Ithoi first, then the three crew "curses". */
         const val SAILED = 15
-        const val THEORIES = 20
-        const val TRAITOR = 30
-        const val CONFESSED = 40
+        /** Every theory ruled out: back to Tock. */
+        const val RULED_OUT = 20
+        /** Tock's "traitor": the dinner, Gnocchi. */
+        const val TRAITOR = 25
+        /** Gnocchi says Ithoi cooked: Arsen. */
+        const val DINNER = 30
+        /** Arsen's Francois (the firing): Ithoi. */
+        const val FIRING = 35
+        /** Ithoi confessed: the driftwood under his hut. */
+        const val CONFESSED = 45
+        /** The driftwood cutscene. */
         const val DRIFTWOOD_LIT = 49
-        const val KILL_ORDER = 50
-        const val FIGHTING = 52
+        /** Ithoi seen running: Tock. */
+        const val PROVEN = 50
+        /** Tock's order: kill Ithoi in his hut. */
+        const val KILL_ORDER = 52
         const val ITHOI_DEAD = 55
         const val COMPLETE = 60
 
-        /* Crew varbits. */
+        /* Crew varbits (Colin, Gnocci): 1 story, 2 investigated, 3 debunked (QH). */
         private const val STORY = 1
         private const val INVESTIGATED = 2
         private const val DEBUNKED = 3
-        private const val FRANCOIS = 4
 
-        private const val ITHOI_TICKS = 500
+        /* corscurs_thief (QH): >= 2 talked to, 4 the relic back to Tess, >= 6 debunked. */
+        private const val THIEF_STORY = 2
+        private const val THIEF_RETURNED = 4
+        private const val THIEF_DEBUNKED = 6
+
+        private const val ITHOI_TICKS = 1000
         private const val DOLL_CRAFTING = 18
         private const val FIREMAKING_XP = 1200.0
         private const val COVE_MAX_Z = 3000
@@ -540,6 +575,8 @@ constructor(
         private val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         private val DRIFTWOOD = CoordGrid(2530, 2837, 0)
         private val ITHOI_DOOR = CoordGrid(2531, 2833, 0)
+        /** Ithoi's hut (his navigator spawn; QH's killIthoi 2529,2840,1). */
+        private val ITHOI_HUT = CoordGrid(2529, 2839, 1)
 
         private const val TOCK_PROVEN =
             "Talking to Captain Tock after proving Ithoi poisoned the crew"
@@ -550,6 +587,7 @@ constructor(
         private const val ITHOI_NOT_ALL = "Talking to Ithoi before talking to everyone else"
         private const val TOCK_CONFESSED =
             "Talking to Captain Tock after Ithoi admits he poisoned the crew"
+        private const val TOCK_EVERYONE = "Talking to Captain Tock after talking to everyone else"
         private const val TOCK_TRAITOR_AGAIN = "Talking to Captain Tock again (2)"
         private const val TOCK_INVESTIGATION =
             "Talking to Captain Tock during the investigation of the \"curses\""
