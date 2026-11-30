@@ -9,11 +9,19 @@ package org.rsmod.content.skills.agility
  * branches human_reachforladder, ledge human_walk_sidestepl, crumbling walls
  * human_walk_crumbledwall); rooftop courses (not in 2004Scape) as checked in game after the
  * Batch 85 anim pass (Ryan: "Draynor rooftop animations are good now"), the Al Kharid zip line
- * zipline_slide (rev-243 seq, Wiki "Teeth-grip Zip line").
+ * zipline_slide (rev-243 seq, Wiki "Teeth-grip Zip line"). Shayzien basic (2026-11-30): picked by
+ * obstacle type like the rooftops (ladder/bar climb, monkeybars, tightropes, gap jump-down), unchecked in game.
  */
 internal object AgilityCourseSeqs {
     val expected: Map<String, String> =
         mapOf(
+                "shayzien 1" to "human_reachforladder",
+                "shayzien 2" to "human_monkeybars_walk",
+                "shayzien 3" to "human_walk_logbalance",
+                "shayzien 4" to "human_reachforladder",
+                "shayzien 5" to "human_walk_logbalance",
+                "shayzien 6" to "human_walk_logbalance",
+                "shayzien 7" to "agility_shortcut_wall_jumpdown",
                 "gnome 1" to "human_walk_logbalance",
                 "gnome 2" to "human_reachforladder",
                 "gnome 3" to "human_reachforladder",

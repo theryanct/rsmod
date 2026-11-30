@@ -131,10 +131,10 @@ obstacle	barbarian	6	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2540,
 obstacle	barbarian	7	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2543,3553,0	2541,3553,0
 # Shayzien Basic (OSRS Wiki "Shayzien Agility Course": Agility 1, 153.5 xp a lap with the gap's 106; no marks). Obstacle
 # locs from the cache map; landings follow the decking (ladder top 1554,3631-2 p3, the monkeybars down to the p2 deck
-# 1537-1543,3633, the bar up to the p3 deck 1523-1524,3643-4, the ropes onto 1538-1540 / 1552-1554,3644 p2).
+# by the tightrope (1538,3633; 1543 is blocked), the bar up to the p3 deck 1523-1524,3643-4, the ropes onto 1538-1540 / 1552-1554,3644 p2).
 course	shayzien	Shayzien Basic Agility Course	0	0	-
 obstacle	shayzien	1	shayzien_agility_both_start_ladder	1	5.5	climb	human_reachforladder	2	1554,3632,3	-
-obstacle	shayzien	2	shayzien_agility_both_rope_climb	1	8	walk	human_monkeybars_walk	10	1543,3633,2	1553,3633,3
+obstacle	shayzien	2	shayzien_agility_both_rope_climb	1	8	walk	human_monkeybars_walk	15	1538,3633,2	1553,3633,3
 obstacle	shayzien	3	shayzien_agility_both_rope_walk	1	9	walk	human_walk_logbalance	9	1528,3633,2	1537,3633,2
 obstacle	shayzien	4	shayzien_agility_low_bar_climb	1	7	climb	human_reachforladder	2	1523,3643,3	-
 obstacle	shayzien	5	shayzien_agility_low_rope_walk_1	1	9	walk	human_walk_logbalance	14	1538,3644,2	1524,3644,3
