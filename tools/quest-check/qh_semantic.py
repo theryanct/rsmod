@@ -34,7 +34,8 @@ Known blind spots (heuristic, by design):
   - coords whose names share no token with QH step vars/targets and have no ref link are unchecked.
 Noise filters (each counted in the summary):
   - COORDS: named tiles whose every use is a destination (telejump*/teleport*/walk*/nearestWalkable/
-    moveTo) are skipped (QH marks the thing you click, not where you land); linked QH points > 400
+    moveTo; boat/sail/climbTo/pullLever/leaveBy*/bindLoc, camLookAt/camMoveTo, returnTo=/coords=/
+    spawnCoords=, `val dest =`) are skipped (QH marks the thing you click, not where you land); linked QH points > 400
     tiles away are other places sharing the noun (FAR; also hides underground/surface counterparts
     ~6400 apart); the same tile on another plane counts as a match (top/bottom of stairs/ladders);
     NpcStep points get a 10-tile radius (npcs wander), everything else 5.
@@ -51,9 +52,13 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
    (targets: a name, or obj>loc / obj>npc for use-on; possibly XML-escaped). Per before->after:
      TRACE-MEANING  no trace target relates to QH steps.put(before)'s targets/req items (kinds Give,
                     StandAt, Expect*, Server, SetVar* skipped);
-     TRACE-COORD    the trace tile is > 10 tiles from every WorldPoint of QH's matching step at `before`;
+     TRACE-COORD    the trace tile is > 10 (and <= 400, FAR) tiles from every WorldPoint of QH's matching
+                    step at `before` (farther = an instance copy, underground counterpart or post-travel tile);
      TRACE-JOURNAL  report-only: < 20% of the journal line's words appear in QH's step text at `after`.
-   Identical lines are deduped; the allow TSV applies (key as printed).
+   Identical lines are deduped; the allow TSV applies (key as printed). Quests still on their own numbers
+   (see MEANING) skip TRACE-MEANING/TRACE-COORD (real_state_values.py backlog); TRANSLATED quests (a
+   `fun real(stage)` mapping) skip only the static MEANING check, their traces read the real varp.
+   Names relate across multinpc/variant tokens (_multi, _vis, _parent/_child, _afflicted, _Nop(s), digits).
 
 Offline by default: the checks read the committed qh_steps.tsv (CI has no Quest Helper checkout) and never
 rewrite it. --regen re-parses Quest Helper (--qh PATH) and rewrites qh_steps.tsv first.
@@ -180,12 +185,25 @@ def stem(n):
     return n
 
 
+# multinpc/variant tokens: dwarfrock_multi_dondakan = dwarfrock_dondakan, grandtree_narnode_2ops = _1op,
+# tote_persten_alkharid_parent = _child, anma_ghost_farmer_multi = anma_ghost_farmer
+VARIANT_TOK = re.compile(r'^(multi|vis|visible|noop|parent|child|afflicted|\d+ops?|\d+)$')
+
+
+def vstem(n):
+    return '_'.join(t for t in stem(n).split('_') if not VARIANT_TOK.match(t))
+
+
 def related(a, b):
     if a == b:
         return True
     sa, sb = stem(a), stem(b)
     if sa == sb and len(sa) >= 3:
         return True
+    va, vb = vstem(a), vstem(b)
+    if va == vb and len(va) >= 5:
+        return True
+    sa, sb = va or sa, vb or sb
     lo, hi = sorted((sa, sb), key=len)
     if len(lo) >= 5 and hi.startswith(lo):
         return True
@@ -501,6 +519,10 @@ def writes_from(q, f, start, end, inherited, depth, seen, out):
 
 TRIGGER_RE = re.compile(r'\b(on[A-Z]\w*(?:<[\w.]+>)?|register)\s*\(')
 TELEPORT_RE = re.compile(r'\b(telejump\w*|teleport\w*|tele|moveTo|jumpTo|nearestWalkable|walk\w*)\s*\(')
+# wider destination test, only for the COORDS "every use is a destination" skip: travel/lever/climb wrappers,
+# camera targets, a cutscene's returnTo, coords/spawnCoords assignment and `val dest = ..` pickers
+DEST_RE = re.compile(TELEPORT_RE.pattern + r'|\b(boat|sail|climbTo|pullLever|leaveBy\w*|bindLoc|cam(?:LookAt|MoveTo))\s*\('
+                     r'|\b(returnTo|spawnCoords|coords)\s*=(?!=)|\bval\s+dest\s*=')
 
 
 def triggers(q):
@@ -599,7 +621,7 @@ def check_coords(q, steps, emit, stats):
         links, how = [], ''
         if name:
             uses = [ln for ln in by_ident.get(name, []) if not re.search(r'\bval\s+' + name + r'\b', ln)]
-            if uses and all(TELEPORT_RE.search(ln) for ln in uses):
+            if uses and all(DEST_RE.search(ln) for ln in uses):
                 stats['dest'] += 1
                 continue  # a destination/spawn tile: QH points at the thing you click, not where you land
             toks = name_tokens(name)
@@ -802,12 +824,14 @@ def read_traces(trace_dir):
                             yield f[1:8]
 
 
-def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats):
+def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats, own_dirs=(), only=None):
     seen = set()
     for quest, before, after, kind, targets, tile, journal in read_traces(trace_dir):
         stats['trace-lines'] += 1
         k = norm(quest)
-        d = best(k, our_dirs) or k
+        d = our_dir(k, our_dirs) or k
+        if only is not None and d not in only:
+            continue  # --quest: own-number status is only known for the quests checked
         qd = qd_for(d, qh_all, alias) if d in our_dirs else (best(k, list(qh_all)) or None)
         ent = qh_all.get(qd) if qd else None
         if not ent or not before.strip().isdigit() or not after.strip().isdigit():
@@ -821,7 +845,9 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats):
         if sig in seen:
             continue
         seen.add(sig)
-        if b in byv and tg and not SKIP_KINDS.match(kind):
+        if d in own_dirs:  # still on our own numbers: real_state_values.py backlog, not a meaning diff
+            stats['trace-own'] += 1
+        elif b in byv and tg and not SKIP_KINDS.match(kind):
             leaves = byv[b]
             qt = set()
             for lf in leaves:
@@ -838,7 +864,9 @@ def check_traces(trace_dir, qh_all, our_dirs, alias, emit_for, stats):
                     if pts and m:
                         c = tuple(map(int, m.groups()))
                         dist, p = min((chebyshev(c, p), p) for p in pts)
-                        if dist > TRACE_RADIUS:
+                        if dist > FAR:
+                            stats['trace-far'] += 1  # instance copy / underground counterpart / post-travel tile
+                        elif dist > TRACE_RADIUS:
                             emit('TRACE-COORD', f'{b}->{a}:{kind}:{targets}',
                                  f'{b}->{a} {kind} on {targets} at {c[0]},{c[1]},{c[2]} vs QH {p[0]},{p[1]},{p[2]} '
                                  f'({dist} tiles)')
@@ -867,6 +895,13 @@ def load_allow():
     return allow
 
 
+def our_dir(n, dirs):
+    """Quest name (normed) -> our dir. ALIAS first (longest QH-name prefix): best() alone lands "Elemental
+    Workshop II" on elementalworkshop1, "Fairytale II - Cure a Queen" on fairytale1, misses fenkenstrain."""
+    al = sorted(((len(v), k) for k, v in ALIAS.items() if k in dirs and n.startswith(v)), reverse=True)
+    return al[0][1] if al else best(n, dirs)
+
+
 def load_owners(dirs):
     own = {}
     if os.path.exists(OWNERS):
@@ -874,7 +909,7 @@ def load_owners(dirs):
             if line.startswith('#') or '\t' not in line:
                 continue
             name, owner = line.rstrip('\n').split('\t')[:2]
-            d = best(norm(name), dirs)
+            d = our_dir(norm(name), dirs)
             if d:
                 own.setdefault(d, owner.strip())
     return own
@@ -918,8 +953,8 @@ def main():
     refs_all = load_refs(QUESTS)
     allow = load_allow()
     stats = {'checked': 0, 'unguarded': 0, 'from-not-qh': 0, 'no-qh-target': 0, 'dispatcher': 0, 'dest': 0,
-             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0}
-    own_numbers = []
+             'far-only': 0, 'trace-lines': 0, 'trace-unmatched': 0, 'trace-checked': 0, 'trace-own': 0, 'trace-far': 0}
+    own_numbers, translated = [], []
     counts = {c: 0 for c in GATING + ('TRACE-JOURNAL',)}
     suppressed, compared, unchecked, coords_linked = 0, 0, [], 0
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -957,13 +992,16 @@ def main():
         alls = '\n'.join(q.srcs.values())
         written = {q.val(t) for t in q.write_re.findall(alls)} - {None}
         own = sorted(v for v in written if v <= max(byv) and v not in byv)
-        if own:
+        if re.search(r'\bfun\s+(?:\w+\.)?real\s*\(', alls):
+            translated.append(d)  # stage names stored through real(stage): constants are not varp values
+        elif own:
             own_numbers.append(f'{d}{own[:6]}'.replace(' ', ''))
         else:
             check_meaning(q, byv, emit, stats)
         del q
     if a.trace:
-        check_traces(a.trace, qh_all, all_ours, ALIAS, emit_for, stats)
+        own_dirs = {o.split('[')[0] for o in own_numbers}
+        check_traces(a.trace, qh_all, all_ours, ALIAS, emit_for, stats, own_dirs, set(ours) if a.quest else None)
     rep.close()
     print(f'qh_semantic: {compared} quests compared, {len(unchecked)} UNCHECKED (no Quest Helper match), '
           f'{time.time() - t0:.1f}s')
@@ -972,11 +1010,14 @@ def main():
     print(f'  MEANING: {stats["checked"]} writes checked, {counts["MEANING-MISMATCH"]} MEANING-MISMATCH '
           f'(skipped: {stats["unguarded"]} unguarded, {stats["from-not-qh"]} from-value not a QH key, '
           f'{stats["no-qh-target"]} QH steps without targets, {stats["dispatcher"]} dispatcher triggers)')
+    if translated:
+        print('  MEANING not checked (TRANSLATED: fun real(stage) maps stage names to QH values; TRACE still '
+              'checks them): ' + ' '.join(translated))
     if own_numbers:
         print('  MEANING not checked (own numbers, see real_state_values.py): ' + ' '.join(own_numbers))
     if a.trace:
         print(f'  TRACE: {stats["trace-lines"]} QH-TRACE lines ({stats["trace-unmatched"]} unmatched quest/value), '
-              f'{stats["trace-checked"]} checked, {counts["TRACE-MEANING"]} TRACE-MEANING, '
+              f'{stats["trace-checked"]} checked ({stats["trace-own"]} on own numbers skipped, {stats["trace-far"]} TRACE-COORD > {FAR} tiles skipped), {counts["TRACE-MEANING"]} TRACE-MEANING, '
               f'{counts["TRACE-COORD"]} TRACE-COORD, {counts["TRACE-JOURNAL"]} TRACE-JOURNAL (report-only)')
     print(f'  suppressed by qh_semantic_allow.tsv: {suppressed}; per-line report: {os.path.relpath(a.out)}')
     for ln in lines:
