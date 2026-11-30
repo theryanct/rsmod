@@ -7,16 +7,20 @@ import org.rsmod.api.hunt.Hunt
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.random.CoreRandom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.hunt.HuntCheckNotTooStrong
 import org.rsmod.game.type.hunt.HuntModeTypeList
 import org.rsmod.game.type.hunt.HuntType
 import org.rsmod.game.type.hunt.UnpackedHuntModeType
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varn.VarnTypeList
 import org.rsmod.game.type.varp.VarpTypeList
@@ -31,20 +35,30 @@ constructor(
     private val varpTypes: VarpTypeList,
     private val varnTypes: VarnTypeList,
     private val objTypes: ObjTypeList,
+    private val npcInteractions: NpcInteractions,
 ) {
     public fun process(npc: Npc) {
         if (!npc.isValidTarget() || npc.isDelayed) {
             return
         }
 
-        val huntMode = npc.huntMode
-        val huntDisabled = npc.huntRange == 0 || huntMode == null
-        if (huntDisabled) {
+        val skipHunt = !npc.isAnyoneNear()
+        if (skipHunt) {
             return
         }
 
-        val skipHunt = !npc.isAnyoneNear()
-        if (skipHunt) {
+        // A multinpc base (a quest npc on a varp, e.g. Elvarg) is a different npc to each player:
+        // hunt with the base's own mode if it has one, else with an aggressive child's, and let
+        // each player's resolved child decide whether that player is a target (huntPlayer).
+        val multi = npc.visType.isMultiNpc
+        var huntMode = npc.huntMode
+        var huntRange = npc.huntRange
+        if (multi && (huntMode == null || huntRange == 0)) {
+            val child = aggressiveChild(npc.visType) ?: return
+            huntMode = NpcHuntRules.huntMode(child.id, child.huntMode)
+            huntRange = NpcHuntRules.huntRange(child.id, child.huntRange)
+        }
+        if (huntRange == 0 || huntMode == null) {
             return
         }
 
@@ -55,11 +69,34 @@ constructor(
         }
 
         if (huntType.type == HuntType.Player && !npc.hasInteraction()) {
-            npc.huntPlayer(huntType)
+            npc.huntPlayer(huntType, huntRange, multi)
         }
     }
 
-    private fun Npc.huntPlayer(mode: UnpackedHuntModeType) {
+    /**
+     * For a multinpc [npc]: the child [player] sees if it is a hunt target for them, i.e. shown
+     * (not none), attackable (op2) and aggressive (its own hunt mode, or the base's); else `null`.
+     */
+    public fun huntTargetType(npc: Npc, player: Player): UnpackedNpcType? {
+        val child = npcInteractions.multiNpc(npc.visType, player.vars) ?: return null
+        if (!child.hasOp(InteractionOp.Op2)) return null
+        val baseAggressive = npc.huntMode != null && npc.huntRange > 0
+        return if (baseAggressive || child.isAggressive()) child else null
+    }
+
+    private fun aggressiveChild(base: UnpackedNpcType): UnpackedNpcType? {
+        for (i in base.multiNpc.indices) {
+            val child = npcInteractions.npcType(base.multiNpc[i].toInt() and 0xFFFF) ?: continue
+            if (child.hasOp(InteractionOp.Op2) && child.isAggressive()) return child
+        }
+        val default = npcInteractions.npcType(base.multiNpcDefault) ?: return null
+        return default.takeIf { it.hasOp(InteractionOp.Op2) && it.isAggressive() }
+    }
+
+    private fun UnpackedNpcType.isAggressive(): Boolean =
+        NpcHuntRules.huntMode(id, huntMode) != null && NpcHuntRules.huntRange(id, huntRange) > 0
+
+    private fun Npc.huntPlayer(mode: UnpackedHuntModeType, huntRange: Int, multi: Boolean) {
         var target = PlayerUid.NULL
         var count = 0
 
@@ -68,6 +105,9 @@ constructor(
             if (player.isInvisible) {
                 continue
             }
+
+            // The npc as THIS player sees it (multinpc child); none/op-less/passive = no target.
+            val seenType = if (multi) (huntTargetType(this, player) ?: continue) else type
 
             // ::features "Monster aggression" (default on = OSRS); off = monsters never pick you.
             if (!player.isFeatureOn(Feature.MonsterAggression)) {
@@ -83,7 +123,7 @@ constructor(
             }
 
             if (mode.checkNotTooStrong == HuntCheckNotTooStrong.OutsideWilderness) {
-                if (player.combatLevel > type.vislevel * 2 && !player.isInWilderness()) {
+                if (player.combatLevel > seenType.vislevel * 2 && !player.isInWilderness()) {
                     continue
                 }
             }

@@ -10,4 +10,9 @@ dependencies {
     integrationImplementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.player)
+    // MultiNpcCombatTest: the real player hunt and the npc registry.
+    integrationImplementation(projects.api.gameProcess)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(libs.fastutil)
+    integrationImplementation(projects.api.spells)
 }
