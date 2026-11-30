@@ -4465,7 +4465,7 @@ coords = '0_37_53_21_31'
 # Rod Fishing spot (lure, bait)
 [[spawn]]
 npc = '0_37_53_freshfish'
-coords = '0_37_53_22_15'
+coords = '0_37_53_31_20'
 
 # Meegle
 [[spawn]]
