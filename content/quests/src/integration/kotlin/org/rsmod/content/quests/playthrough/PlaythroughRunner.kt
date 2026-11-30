@@ -76,6 +76,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.loc.LocShapeConstants
 import org.rsmod.routefinder.reach.ReachStrategy
 
 /** A playthrough step failed; the message names the quest, the step and what happened. */
@@ -2100,7 +2101,10 @@ class PlaythroughRunner(
                     log("step $stepIndex WARN", "no ${step.obj} within ${step.radius} of ${step.near}; placing one")
                     deps.objRepo.add(type, step.near, PICKUP_DURATION)
                 }
-        approach(obj.coords, 1, 1)
+        // The engine reaches objs with a 1x1 rectangle (BoundValidator.touches(Obj): CENTREPIECE_STRAIGHT):
+        // on a blocked tile (an item on a table) only an orthogonal neighbour without the facing wall
+        // works. The default shape (-1) never reached, so the runner stood on a walled tile (Giant Dwarf).
+        approach(obj.coords, 1, 1, shape = LocShapeConstants.CENTREPIECE_STRAIGHT)
         val before = player.inv.count(type)
         beginAction()
         with(scope) { player.opObj3(obj) }
