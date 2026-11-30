@@ -188,12 +188,20 @@ class PetFollowersTest {
             assertTrue(plain?.parent == CHAT_RIGHT) { "Without catspeak the player should speak first: ${plain?.parent}" }
             player.ifClose(eventBus)
             advance(ticks = 1)
-            player.worn[AMULET_SLOT] = InvObj(CATSPEAK_AMULET)
+            player.worn[AMULET_SLOT] = InvObj(CATSPEAK_AMULET, 1)
             player.opNpc3(follower)
             advance(ticks = 3)
             val catspeak = player.ui.getModalOrNull(components.chatbox_chatmodal)
             println("PET CATSPEAK: with amulet modal ${catspeak?.parent}")
             assertTrue(catspeak?.parent == CHATMENU) { "With catspeak the kitten's menu should open: ${catspeak?.parent}" }
+            // The catspeak menu repeats until closed: closing it must end the talk, so Talk-to works again.
+            player.ifClose(eventBus)
+            advance(ticks = 1)
+            assertTrue(player.ui.getModalOrNull(components.chatbox_chatmodal) == null) { "Closing should end the catspeak talk" }
+            player.opNpc3(follower)
+            advance(ticks = 3)
+            val again = player.ui.getModalOrNull(components.chatbox_chatmodal)
+            assertTrue(again?.parent == CHATMENU) { "Talk-to after closing should open the menu again: ${again?.parent}" }
         }
 
     /** A kitten that grew up out in the world is a cat whose Pick-up (op 1) returns the cat item. */
