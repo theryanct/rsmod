@@ -2712,13 +2712,17 @@ class PlaythroughRunner(
         val centre = at ?: player.coords
         fun distance(coords: CoordGrid): Int =
             (if (coords.level != centre.level) DIFFERENT_LEVEL else 0) + coords.chebyshevDistance(centre)
+        // Two bases can show one child at different var values (Fenkenstrain's Gardener Ghost: the
+        // world's follower base at 1, the quest's stationary base at 0): the one showing it NOW wins.
+        fun hidden(base: UnpackedNpcType): Int =
+            if (base.id == id || deps.npcInteractions.multiNpc(base, player.vars)?.id == id) 0 else 1
         val pick =
             if (at != null) {
                 showing
                     .filter { (_, c) -> c.level == at.level && c.chebyshevDistance(at) <= NPC_SPAWN_RADIUS }
-                    .minByOrNull { (_, c) -> c.chebyshevDistance(at) }
+                    .minWithOrNull(compareBy({ hidden(it.first) }, { it.second.chebyshevDistance(at) }))
             } else {
-                showing.minByOrNull { (_, c) -> distance(c) }
+                showing.minWithOrNull(compareBy({ hidden(it.first) }, { distance(it.second) }))
             }
         if (pick != null) return pick
         val nearest = showing.minByOrNull { (_, c) -> distance(c) }
