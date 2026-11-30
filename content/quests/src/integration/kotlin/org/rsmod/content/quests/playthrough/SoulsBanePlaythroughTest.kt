@@ -3,6 +3,8 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.soulsbane.SoulsBane
@@ -19,7 +21,8 @@ import org.rsmod.map.CoordGrid
  * Npcs are the world spawns in the rift (map squares 46-48_81) and by the rift (Launa / Tolna
  * multinpc bases). Fights aren't simulated: each kill publishes the npc's kill event at its spawn
  * (the reapers, which a dark hole spawns on a 1-in-2 roll, at that hole); Tolna's heads, which the
- * quest spawns one after another, are killed where it put them. Loc tiles are the real map's.
+ * quest spawns one after another, are killed where it put them (one big hit: the hit and death
+ * scripts are loaded). Loc tiles are the real map's.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -28,7 +31,7 @@ class SoulsBanePlaythroughTest {
     @Test
     fun GameTestState.`a souls bane playthrough`() =
         runPlaythrough(
-            playthrough(SOULS_BANE, SoulsBane::class) {
+            playthrough(SOULS_BANE, SoulsBane::class, NpcHitScript::class, NpcDeathScript::class) {
                 strictTeleportArea(2944..3135, 5120..5311, "Tolna's rift: the quest telejumps between its rooms")
                 // Starting out: Launa by the rift.
                 talk("soulbane_launa_multi", at = LAUNA, options = listOf("Yes"))
