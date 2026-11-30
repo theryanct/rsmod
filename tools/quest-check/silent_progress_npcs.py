@@ -182,6 +182,7 @@ class Pkg:
         self.pkg = pkg
         self.files = files  # path -> (text, code)
         self.consts, self.strconsts, self.quests, self.getters, self.funs = {}, {}, {}, {}, {}
+        self.state_maps, self.real_maps = {}, {}  # quest -> {raw tok: logical tok}, {logical tok: stored tok}
         self.refs = {}  # "Obj.name" -> internal npc name
         for path, (text, code) in files.items():
             for m in re.finditer(r"(?:const\s+)?val\s+([A-Za-z_]\w*)\s*(?::\s*Int)?\s*=\s*(-?\d+)[ \t]*$", code, re.M):
@@ -221,6 +222,25 @@ class Pkg:
                 code,
             ):
                 self.getters[m.group(1)] = m.group(2)
+                # A translating getter (`.let { if (it == A) B else it }`): wants see B, not A.
+                lt = re.match(r"\s*\.let\s*\{\s*if\s*\(\s*it\s*==\s*([\w.]+)\s*\)\s*([\w.]+)\s*else\s*it\s*\}", code[m.end():])
+                if lt:
+                    self.state_maps.setdefault(m.group(2), {})[lt.group(1)] = lt.group(2)
+        # Translated quests (skilling's real()/logical()): the getter is `logical(player.questState(Q), ..)`
+        # and `fun real(stage: Int): Int = when (stage) { A -> x ... }` gives stored = real(logical).
+        for path, (text, code) in files.items():
+            g = re.search(r"(?:val|fun)\s+(?:[A-Z]\w*\.)?(\w+)\s*(?:\(\s*\))?\s*(?::\s*Int)?\s*(?:get\(\)\s*)?=\s*"
+                          r"(?:\w+\.)?logical\(\s*(?:player\.|it\.|p\.)?questState\(\s*(?:[A-Z]\w*\.)*([A-Z][A-Z0-9_]*)\s*\)", code)
+            r = re.search(r"fun\s+real\s*\(\s*\w+\s*:\s*Int\s*\)\s*:\s*Int\s*=\s*when\s*\(\s*\w+\s*\)\s*\{", code)
+            if g:
+                self.getters[g.group(1)] = g.group(2)
+            if g and r:
+                body = code[r.end(): match_close(code, r.end() - 1)]
+                real = {}
+                for arm in re.finditer(r"([\w.]+(?:\s*,\s*[\w.]+)*)\s*->\s*([\w.]+)", body):
+                    for k in arm.group(1).split(","):
+                        real[k.strip()] = arm.group(2)
+                self.real_maps[g.group(2)] = real
         self.primary = next(iter(self.quests), None)
 
     def value(self, tok, quest):
@@ -634,7 +654,26 @@ def reachable(pkg, q):
             v = pkg.value(args[-1], q)
             if v is not None and 0 <= v <= c:
                 vals.add(v)
-    return sorted(vals)
+    return sorted(logical_states(pkg, q, vals))
+
+
+def logical_states(pkg, q, raw):
+    """What the quest's own `state` getter returns for each stored value (wants run on that)."""
+    sm = {pkg.value(a, q): pkg.value(b, q) for a, b in pkg.state_maps.get(q, {}).items()}
+    out = set()
+    for v in raw:
+        out.add(sm.get(v, v) if sm.get(v, v) is not None else v)
+    real = pkg.real_maps.get(q)
+    if real:
+        back = {}
+        for lg, st in real.items():
+            lv, sv = pkg.value(lg, q), pkg.value(st, q)
+            if lv is not None and sv is not None:
+                back.setdefault(sv, set()).add(lv)
+        out = set().union(*[back.get(v, {v}) for v in out]) if out else out
+        # Logical stages written directly (setState(LOGICAL) stores real(LOGICAL)) are reachable too.
+        out |= {pkg.value(lg, q) for lg in real if pkg.value(lg, q) is not None}
+    return out
 
 
 def explore(fn):
