@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -173,6 +174,7 @@ constructor(
     private val supportStats by lazy { setOf(stats.woodcutting.id, stats.mining.id, stats.fishing.id, stats.farming.id) }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(THRONE_OF_MISCELLANIA) { journalStep(it) }
         with(QuestTalk) {
             default(npcTypes, TomNpcs.vargas) { talkVargas(it) }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
@@ -211,6 +213,55 @@ constructor(
     }
 
     /* Vars */
+
+    /**
+     * The journal snapshot within a stage. [STARTED] is the courtship: the Wiki walks Astrid's
+     * (steps 4-13) then Brand's (14-24), so the chosen heir's milestones (`tom_progress` and the
+     * cache's set/gift/emote bits) pick the step, and trust either way is step 24. [PEN]: the nib,
+     * then the pen. [SIGNED]: 75% support (the ways to earn it are alternatives). `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val sets = brandSets // Both heirs' sets use the same cache bits.
+        val carried = { obj: ObjType -> obj in player.inv }
+        return when (player.questState(THRONE_OF_MISCELLANIA)) {
+            STARTED ->
+                if (player.heirAstrid) {
+                    when {
+                        !player.flag(INTRO) || !player.done(sets[0]) -> 4
+                        !player.bit(TomVarBits.s1_give) -> 5
+                        !player.bit(TomVarBits.s1_emote) -> 6
+                        !player.done(sets[1]) -> 7
+                        !player.bit(TomVarBits.s2_give) -> 8
+                        !player.flag(KINGDOM) -> 9
+                        !player.done(sets[2]) -> 10
+                        !player.bit(TomVarBits.s3_emote) -> 12
+                        !player.flag(TRUSTED) -> 13
+                        else -> 24
+                    }
+                } else {
+                    when {
+                        !player.flag(INTRO) -> 14
+                        !player.done(sets[0]) -> 15
+                        !player.bit(TomVarBits.s1_emote) -> 16
+                        !player.bit(TomVarBits.s1_give) -> 17
+                        !player.done(sets[1]) -> 19
+                        !player.bit(TomVarBits.s2_give) -> 20
+                        !player.done(sets[2]) -> 21
+                        !player.bit(TomVarBits.s3_emote) -> 22
+                        !player.flag(TRUSTED) -> 23
+                        else -> 24
+                    }
+                }
+            PEN ->
+                when {
+                    carried(TomObjs.giant_pen) -> 35
+                    carried(TomObjs.giant_nib) -> 34
+                    else -> 32
+                }
+            SIGNED -> if (player.approval >= APPROVAL_NEEDED) 41 else 36
+            else -> null
+        }
+    }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(THRONE_OF_MISCELLANIA)

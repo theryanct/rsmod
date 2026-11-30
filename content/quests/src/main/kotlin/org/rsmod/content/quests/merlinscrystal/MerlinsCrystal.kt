@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -87,6 +89,7 @@ constructor(
     private val mordreds = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MERLINS_CRYSTAL) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, McNpcs.arthur, MERLINS_CRYSTAL, wants = { state < COMPLETE }) {
                 talkArthur(it)
@@ -128,6 +131,43 @@ constructor(
         onOpLocU(McLocs.star, McObjs.bat_bones) { ritual() }
         onOpHeldU(McObjs.tinderbox, McObjs.black_candle) { lightCandle() }
         onEvent<NpcKilledEvent> { mordredDown(this) }
+    }
+
+    /**
+     * The journal snapshot within a stage. [KEEP]: by Arhein's crate, inside Keep Le Faye (its
+     * upper floors), Mordred down (`mc_progress`). [RITUAL]: the Wiki walks candle, Excalibur, the
+     * altar's words, then the star, so the first of those not done picks the step (the Lady of the
+     * Lake, the trips and the bat bones leave no trace). `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val flags = player.vars[McVarps.progress]
+        val flag = { bit: Int -> (flags and (1 shl bit)) != 0 }
+        val carried = { obj: ObjType -> obj in player.inv || obj in player.worn }
+        val here = player.coords
+        val near = { spot: CoordGrid, radius: Int ->
+            here.level == spot.level && here.chebyshevDistance(spot) <= radius
+        }
+        return when (player.questState(MERLINS_CRYSTAL)) {
+            KEEP ->
+                when {
+                    flag(MORDRED_DOWN) -> 9
+                    near(MORDRED_SPOT, KEEP_RADIUS) -> 8
+                    near(KEEP_ARRIVAL, KEEP_RADIUS) -> 7
+                    near(CATHERBY_CRATE, KEEP_RADIUS) -> 5
+                    else -> 4
+                }
+            RITUAL -> {
+                val candle = carried(McObjs.black_candle) || carried(McObjs.lit_black_candle)
+                when {
+                    !candle -> if (flag(CANDLE_ASKED)) 11 else 10
+                    !carried(McObjs.excalibur) -> if (flag(BEGGAR_REFUSED)) 15 else 12
+                    !flag(WORDS_READ) -> 16
+                    near(STAR, STAR_RADIUS) -> if (carried(McObjs.lit_black_candle)) 21 else 20
+                    else -> 18
+                }
+            }
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -432,6 +472,8 @@ constructor(
         private const val MORDRED_TICKS = 500
         private const val THRANTAX_TICKS = 100
         private const val BEGGAR_RANGE = 6
+        private const val KEEP_RADIUS = 15
+        private const val STAR_RADIUS = 4
 
         /** Arhein's crate in Catherby and its twin inside Keep Le Faye (2779,3401 plane 1). */
         private val CATHERBY_CRATE = CoordGrid(2801, 3441, 0)

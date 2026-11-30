@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -88,6 +89,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(SOULS_BANE) { journalStep(it) }
         onOpNpc1(SbNpcs.launa_multi) { talkLauna(it.npc) }
         onOpNpc1(SbNpcs.tolna_multi) { talkTolnaSurface(it.npc) }
         onNpcOpLabel(npcTypes, SbNpcs.brana, "Talk-to") { talkBrana(it) }
@@ -106,6 +108,33 @@ constructor(
         onLocOpLabel(locTypes, SbLocs.hope_exit, "Use") { enterFinal() }
 
         onEvent<NpcKilledEvent> { killed(this) }
+    }
+
+    /**
+     * The journal snapshot within a room's stage: arrived in the next room (within
+     * [ROOM_RADIUS] of the spot every way in drops you; the rooms are 20+ tiles apart) and the
+     * room's kill tally. `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        val here = player.coords
+        val near = { spot: CoordGrid -> here.level == spot.level && here.chebyshevDistance(spot) <= ROOM_RADIUS }
+        return when (player.questState(SOULS_BANE)) {
+            RAGE_DONE ->
+                when {
+                    player.vars[SbVarBits.fear_kills] > 0 -> 7
+                    near(FEAR_START) -> 6
+                    else -> 5
+                }
+            FEAR_DONE ->
+                when {
+                    SbVarBits.doors.any { player.vars[it] != 0 } -> 10
+                    near(CONFUSION_START) -> 9
+                    else -> 8
+                }
+            CONFUSION_DONE -> if (player.vars[SbVarBits.hope_kills] > 0 || near(HOPE_START)) 12 else 11
+            HOPE_DONE -> if (near(FINAL_START)) 14 else 13
+            else -> null
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -354,6 +383,7 @@ constructor(
         private const val ROOM_KILLS = 5
         private const val REAPER_ODDS = 2
         private const val ROOM_NPC_TICKS = 300
+        private const val ROOM_RADIUS = 10
         private const val REWARD_COINS = 500
         private const val XP = 500.0
 
