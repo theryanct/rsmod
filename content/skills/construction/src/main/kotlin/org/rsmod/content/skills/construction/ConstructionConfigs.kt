@@ -63,6 +63,9 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         for (i in 1..ConstructionData.MAX_SLOTS) build("poh_room_furniture_$i")
         // P2a: the POH obelisk's chosen wilderness obelisk (index + 1; 0 = none). Skilling 65687.
         build("poh_obelisk_destination")
+        // P2a: the portal nexus's added teleports, one bit per PohFurnitureData.destinations
+        // entry. Skilling 65688.
+        build("poh_nexus_destinations")
     }
 }
 

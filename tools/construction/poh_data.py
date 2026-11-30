@@ -42,6 +42,7 @@ ROOMS = {
     # mapped to their poh_room hotspot index in SPOT_NAMES.
     "superior": ("poh_dummy_superior_garden", "superior", None),
     "gallery": ("poh_dummy_achievement_gallery", "gallery", None),
+    "nexus": ("poh_dummy_portalnexus", "nexus", None),
 }
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
@@ -64,6 +65,13 @@ SPOT_NAMES = {
         "poh_achievement_hotspot_lair": 3,
         "poh_achievement_hotspot_display": 4,
         "poh_achievement_hotspot_questlist": 5,
+    },
+    "nexus": {
+        "poh_telenexus_1": 0,
+        "poh_telenexus_2": 1,
+        "poh_telenexus_3": 2,
+        "poh_nexus_4_amulet": 3,
+        "poh_nexus_5_amulet": 4,
     },
 }
 
@@ -115,6 +123,8 @@ FAMILIES = {
                                               "poh_pool_recovery", "poh_pool_regeneration"][t - 1] if not s and t <= 5 else None,
     "jewllerybox_hotspot": lambda t, s: f"poh_jewellery_box_{t}" if not s and t <= 3 else None,
     "spell_altar_hotspot": lambda t, s: ["poh_altar_ancient", "poh_altar_lunar", "poh_altar_dark", "poh_altar_occult"][t - 1] if not s and t <= 4 else None,
+    "portal_nexus_hotspot": lambda t, s: f"poh_nexus_portal_{t}" if not s and t <= 3 else None,
+    "amulet_hotspot": lambda t, s: ["poh_amulet_xeric", "poh_amulet_digsite"][t - 1] if not s and t <= 2 else None,
     "portal_focus_hotspot": lambda t, s: ["poh_teleport_centrepiece", "poh_teleport_centrepiece_grand", "poh_scrying_pool"][t - 1] if t <= 3 else None,
 }
 
@@ -162,6 +172,8 @@ WIKI_TITLES = {
     "Fairy ring": "Fairy ring (Construction)",
     "Obelisk": "Obelisk (Construction)",
     "Dark altar": "Dark altar (Construction)",
+    "Mounted Xeric's talisman": "Mounted xeric's talisman",
+    "Mounted Digsite pendant": "Mounted digsite pendant",
 }
 
 
