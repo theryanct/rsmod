@@ -97,3 +97,4 @@ grandtree	TRACE-JOURNAL	40:Return to King Shareen, and he will tell	same step as
 grandtree	TRACE-JOURNAL	60:Go to Glough's house. Search the cupboar	same step as QH 60 findGloughJournal (grandtree_cupboardclosed, no text); the compared text is its travel step
 grandtree	TRACE-JOURNAL	90:Take the lumber order to the king. (Tele	the Foreman's order writes 90; Quick guide 15-16 (the order to the king, then Charlie) are both current there; QH 90 talkToCharlie has no text
 grandtree	TRACE-JOURNAL	140:Talk to the king, and he will ask you to	same step as QH 140 talkToKingAfterFight ("Talk to King Narnode deeper in the cave", the king sends you to the daconia rock: 150)
+holygrail	TRACE-JOURNAL	9:Travel back to the Fisher Realm (via Bri	same step as QH 9 goToTeleportLocation2/blowWhistle2 (the tower west of Brimhaven, the whistle to the Fisher Realm); the compared text leads with the finishing King Arthur step
