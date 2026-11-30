@@ -117,7 +117,7 @@ constructor(
         // Wiki: a make-all; each log takes [PyreLog.doses] doses from the carried sacred oil.
         while (carries(log.logs()) && dosesCarried(SmObjs.sacred_oil) >= log.doses) {
             anim(SmSeqs.take)
-            delay(PYRE_LOG_DELAY)
+            weakDelay(PYRE_LOG_DELAY)
             if (!carries(log.logs()) || !takeOil(log.doses)) break
             invDel(inv, log.logs())
             invAdd(inv, log.pyre())

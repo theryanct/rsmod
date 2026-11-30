@@ -140,7 +140,7 @@ constructor(
             // ProtectedAccess.random (the game's GameRandom): the 1/32 dragonstone (2024 change).
             val obj = if (random.of(DRAGONSTONE_CHANCE) == 0) MtaEnchantObjs.dragonstone else shape.obj()
             invAdd(inv, obj, 1)
-            delay(1)
+            weakDelay(1)
         }
     }
 

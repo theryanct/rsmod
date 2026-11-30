@@ -85,8 +85,11 @@ constructor(
                 val section =
                     if (state >= LABELLED) "Talking to GPDT employee after using the address label on the crate"
                     else "Talking to a GPDT employee"
-                runQuestSection(it, dialogue, section)
-                if (state == LABELLED) setState(EMPLOYEE)
+                // Wiki transcript: "So, when are you going to deliver this crate?" sends it on.
+                var deliver = false
+                val hooks = SimpleQuestHooks(options = mapOf("So, when are you going to deliver this crate?" to { deliver = true }))
+                runQuestSection(it, dialogue, section, hooks)
+                if (deliver && state == LABELLED) setState(EMPLOYEE)
             }
             for (cromperty in TtNpcs.crompertys) {
                 register(npcTypes, cromperty, TRIBAL_TOTEM, wants = { state in STARTED until COMPLETE }) {
@@ -187,7 +190,9 @@ constructor(
         val hooks = SimpleQuestHooks(options = mapOf("Yes, that sounds good. Teleport me!" to { teleport = true }))
         runQuestSection(npc, dialogue, "Talking to Wizard Cromperty", hooks)
         if (!teleport) return
-        if (state == LABELLED || state == EMPLOYEE) {
+        // Only a crate the GPDT has sent on (the employee's "we could do it now") is at the mansion;
+        // before that Cromperty's block still sits in the depot (the transcript's teleport there).
+        if (state == EMPLOYEE) {
             setState(MANSION)
             telejump(MANSION_CRATE)
         } else {

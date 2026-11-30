@@ -1,0 +1,5 @@
+# Files integration tests write for the REPORT job (carried from the shards via ci-xml/.data/integ).
+# The report fails if one is missing: a test that writes a new report file adds it here.
+# path<TAB>writer<TAB>consumer
+.data/integ/journal-coverage.tsv	QuestJournalCoverageTest	tools/ci/quest_dod.py (journal column + journal ratchet)
+.data/integ/shared-npc-menu.tsv	SharedNpcTalkTest	integ-report artifact (world triage)

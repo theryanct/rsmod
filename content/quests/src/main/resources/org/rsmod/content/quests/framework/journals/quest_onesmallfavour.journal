@@ -283,7 +283,7 @@ line
 line	<str>Travel tip: teleport to the Mining Guild using a skills necklace.</str>
 line	
 line	<col=000080>Talk to <col=800000>Hammerspike Stoutbeard</col> in the most western portion of the <col=800000>Dwarven Mines</col> (SW of the <col=800000>Ice Mountain</col> entrance).</col>
-step	17	80	Quick guide step 17
+step	17	75	Quick guide step 17
 line	<str>Talk to Yanni Salika in Shilo Village (north of the bridge at the quest icon).</str>
 line	
 line	<str>If mining your own gems, do this now at the Shilo Village Mine.</str>
@@ -317,7 +317,7 @@ line
 line	<str>Talk to Hammerspike Stoutbeard in the most western portion of the Dwarven Mines (SW of the Ice Mountain entrance).</str>
 line	
 line	<col=000080>Gather one <col=800000>harralander</col>, two <col=800000>guam</col> leaves, and one <col=800000>marrentill</col>.</col>
-step	18	80	Quick guide step 18
+step	18	75	Quick guide step 18
 line	<str>Talk to Yanni Salika in Shilo Village (north of the bridge at the quest icon).</str>
 line	
 line	<str>If mining your own gems, do this now at the Shilo Village Mine.</str>
@@ -353,7 +353,7 @@ line
 line	<str>Gather one harralander, two guam leaves, and one marrentill.</str>
 line	
 line	<col=000080>Travel tip: If you have 10 <col=800000>Construction</col> you can use <col=800000>Taverley teleport</col>. If you're an ironman without redirect scrolls and have completed <col=800000>Enlightened Journey</col>, <col=800000>ring of dueling</col> to <col=800000>Castle Wars</col> and take the <col=800000>Balloon Transport System</col> to Taverley</col>
-step	19	80	Quick guide step 19
+step	19	75	Quick guide step 19
 line	<str>Talk to Yanni Salika in Shilo Village (north of the bridge at the quest icon).</str>
 line	
 line	<str>If mining your own gems, do this now at the Shilo Village Mine.</str>
@@ -391,7 +391,7 @@ line
 line	<str>Travel tip: If you have 10 Construction you can use Taverley teleport. If you're an ironman without redirect scrolls and have completed Enlightened Journey, ring of dueling to Castle Wars and take the Balloon Transport System to Taverley</str>
 line	
 line	<col=000080>Pick up the <col=800000>cup of tea</col> from the house north of <col=800000>Sanfew</col>, then drink the tea to obtain an <col=800000>empty cup</col>, if you haven't got one already.</col>
-step	20	80	Quick guide step 20
+step	20	75	Quick guide step 20
 line	<str>Talk to Yanni Salika in Shilo Village (north of the bridge at the quest icon).</str>
 line	
 line	<str>If mining your own gems, do this now at the Shilo Village Mine.</str>
@@ -2267,7 +2267,7 @@ line
 line	<str>Read the scroll again to free Petra. Make sure you finish the dialogue with her, or else you won't be able to make progress.</str>
 line	
 line	<col=000080>Talk to <col=800000>Phantuwti Fanstuwi Farsight</col> in Seers' Village.</col>
-step	48	180	Quick guide step 48
+step	48	175	Quick guide step 48
 line	<str>Talk to Yanni Salika in Shilo Village (north of the bridge at the quest icon).</str>
 line	
 line	<str>If mining your own gems, do this now at the Shilo Village Mine.</str>

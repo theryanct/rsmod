@@ -695,7 +695,7 @@ constructor(
         }
         while (carries(HqObjs.raw_lava_eel)) {
             anim(HqSeqs.cook)
-            delay(COOK_TICKS)
+            weakDelay(COOK_TICKS)
             invReplace(inv, HqObjs.raw_lava_eel, 1, HqObjs.lava_eel)
             statAdvance(stats.cooking, COOK_XP * xpMods.get(player, stats.cooking))
             mes("You successfully cook a lava eel.")
