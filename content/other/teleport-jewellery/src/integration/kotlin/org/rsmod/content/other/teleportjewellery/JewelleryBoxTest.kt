@@ -33,6 +33,19 @@ class JewelleryBoxTest {
             assertTrue(problems.isEmpty()) { "Unbound jewellery box Teleport Menu ops: $problems" }
         }
 
+    /** The mounted glory's four destination ops and every amulet mount variant's op 1 are bound. */
+    @Test
+    fun GameTestState.`mounted glory and amulet mounts teleport`() =
+        runGameTest(JewelleryBoxScript::class) {
+            val problems = mutableListOf<String>()
+            val glory = loc("poh_trophy_amuletofglory_4")
+            for (op in 1..4) if (!eventBus.contains(locOp(op), glory.id.toLong())) problems += "glory op$op"
+            for (name in MOUNT_VARIANTS) {
+                if (!eventBus.contains(locOp(1), loc(name).id.toLong())) problems += "$name op1"
+            }
+            assertTrue(problems.isEmpty()) { "Unbound mount ops: $problems" }
+        }
+
     @Test
     fun GameTestState.`an ornate jewellery box opens the jewellery menu`() =
         runGameTest(JewelleryBoxScript::class) {
@@ -60,6 +73,17 @@ class JewelleryBoxTest {
 
     private companion object {
         val BOXES = listOf("poh_jewellery_box_1", "poh_jewellery_box_2", "poh_jewellery_box_3")
+        val MOUNT_VARIANTS =
+            listOf(
+                "poh_amulet_xeric_lookout",
+                "poh_amulet_xeric_glade",
+                "poh_amulet_xeric_inferno",
+                "poh_amulet_xeric_heart",
+                "poh_amulet_xeric_honour",
+                "poh_amulet_dig_digsite",
+                "poh_amulet_dig_fossil",
+                "poh_amulet_dig_lithkren",
+            )
         const val CHATMENU = 219
         val TILE = CoordGrid(0, 50, 50, 10, 10)
     }
