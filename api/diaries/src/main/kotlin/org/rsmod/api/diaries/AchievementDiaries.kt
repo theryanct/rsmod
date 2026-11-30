@@ -162,6 +162,8 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.KandarinFlax,
                 // A part mask, not a count (progressPart).
                 DiaryTask.KandarinElementals,
+                DiaryTask.DesertClay,
+                DiaryTask.DesertPotatoCactus,
             )
     }
 }

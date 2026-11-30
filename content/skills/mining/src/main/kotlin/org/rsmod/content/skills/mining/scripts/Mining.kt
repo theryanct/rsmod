@@ -170,6 +170,14 @@ constructor(
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {
             diaries.complete(player, DiaryTask.KaramjaGold)
         }
+        // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Uzer mine, 3395-3425 x 3150-3170)
+        if (ore.isType(mining_objs.clay) && c.x in 3390..3430 && c.z in 3145..3175) {
+            diaries.progress(player, DiaryTask.DesertClay, need = 5)
+        }
+        // Western Easy: "Mine some Iron Ore near Piscatoris." (2337-2339 x 3639-3640)
+        if (ore.isType(mining_objs.iron_ore) && c.x in 2330..2346 && c.z in 3632..3648) {
+            diaries.complete(player, DiaryTask.WesternPiscatorisIron)
+        }
         rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)
         rollMinerals(rock, ore)

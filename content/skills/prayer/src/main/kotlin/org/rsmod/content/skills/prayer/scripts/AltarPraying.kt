@@ -73,6 +73,11 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
             diaries.complete(player, DiaryTask.ArdyAltar)
         }
+        // Morytania Easy: "Restore your prayer points at the nature altar." (the Nature Grotto's
+        // altar of nature, 3441,9740 plane 1)
+        if (altar.coords.x in 3436..3446 && altar.coords.z in 9735..9745) {
+            diaries.complete(player, DiaryTask.MorytaniaNatureAltar)
+        }
     }
 
     private companion object {

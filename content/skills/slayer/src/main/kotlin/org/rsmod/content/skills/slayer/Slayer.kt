@@ -5,6 +5,8 @@ import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.commons.slayer.SlayerTaskResolver
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.slayerPointMultiplier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -63,6 +65,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private var Player.slayerTask: Int by intVarp(SlayerVarps.task)
     private var Player.slayerTaskCount: Int by intVarp(SlayerVarps.count)
@@ -265,6 +268,8 @@ constructor(
         player.slayerTask = category.id
         player.slayerTaskCount = amount
         player.slayerTaskMaster = master.id
+        // Morytania Easy: "Get a slayer task from the Slayer Master in Canifis."
+        if (master.key == "Mazchna") diaries.complete(player, DiaryTask.MorytaniaMazchna)
         val firstGem = player.slayerGemGiven == 0
         if (firstGem) {
             player.slayerGemGiven = 1

@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -32,8 +34,8 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.events.EventBus
@@ -45,9 +47,9 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.varbit.VarBitType
-import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -80,6 +82,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Room(
         val entry: CoordGrid,
@@ -421,6 +424,8 @@ constructor(
             if (statRandom(stats.strength, 80 - (r + 1), 270 - (r + 1), 0)) {
                 setVarbit(PpVarbits.sarcophagus_state, 1)
                 xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
+                // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
+                if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
                 if (random.of(9) < run.room) {
                     mes("A mummy rises from the sarcophagus!")
                     spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])

@@ -1,6 +1,9 @@
 package org.rsmod.content.skills.crafting
 
+import jakarta.inject.Inject
 import java.util.WeakHashMap
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifSetObj
 import org.rsmod.api.player.ui.ifSetText
@@ -31,13 +34,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * tans as many hides as asked for that the player has and can pay for, then closes the interface.
  * Mary (Kebos Lowlands) is Getting Ahead's.
  */
-class Tanning : PluginScript() {
+class Tanning @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     /** The price table of the tanner whose interface the player has open (buttons are global). */
     private val openPrices = WeakHashMap<Player, IntArray>()
+    /** The tanner whose interface the player has open (Sbott's tanning is a Morytania Easy task). */
+    private val openTanner = WeakHashMap<Player, NpcType>()
 
     override fun ScriptContext.startup() {
         for ((npc, tier) in TanningNpcs.tiers) {
-            if (!isNpcOpBound(npc, 3)) onOpNpc3(npc) { open(tier) }
+            if (!isNpcOpBound(npc, 3)) onOpNpc3(npc) { open(tier, npc) }
         }
         for ((index, slot) in TanningData.slots.withIndex()) {
             val comps = TanningComponents.slots[index]
@@ -48,9 +53,10 @@ class Tanning : PluginScript() {
         }
     }
 
-    private fun ProtectedAccess.open(tier: TanningData.Tier) {
+    private fun ProtectedAccess.open(tier: TanningData.Tier, tanner: NpcType) {
         val prices = TanningData.prices(tier, diaryTiers())
         openPrices[player] = prices
+        openTanner[player] = tanner
         ifOpenMainModal(TanningInterfaces.tanner)
         for ((index, slot) in TanningData.slots.withIndex()) {
             val comps = TanningComponents.slots[index]
@@ -81,6 +87,8 @@ class Tanning : PluginScript() {
         if (invDel(inv, TanningObjs.coins, count * price).failure) return
         invDel(inv, slot.hide, count)
         invAdd(inv, slot.leather, count)
+        // Morytania Easy: "Have Sbott in Canifis tan something for you."
+        if (openTanner[player]?.id == TanningNpcs.sbott.id) diaries.complete(player, DiaryTask.MorytaniaSbott)
         ifClose()
         mes(
             if (count == 1) "The tanner tans your hide."
@@ -154,7 +162,7 @@ object TanningObjs : ObjReferences() {
 internal object TanningNpcs : NpcReferences() {
     private val ellis = find("ellis_tanner")
     private val crafting_guild = find("tanner")
-    private val sbott = find("werewolftanner")
+    val sbott = find("werewolftanner")
     private val eodan = find("hosdun_eodan")
     private val chouani = find("auburn_tanner")
 
