@@ -8,19 +8,19 @@ before	<col=800000>Very Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	2	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Captain Harlan</col> by the <col=800000>Lumbridge</col> general store, north of the castle.</col>
-step	2	-	Quick guide step 2
+step	2	2	Quick guide step 2
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<col=000080>Talk to <col=800000>Mudfoot</col> on the other side of the <col=800000>River Lum</col>, by the building just south of the cow field. Do not have a pet follow you!</col>
-step	3	-	Quick guide step 3
+step	3	6	Quick guide step 3
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>
 line	
 line	<col=000080>Return to the general store and 'Confront' (left click) the outlaw roaming outside to start a cutscene. Make sure to finish the dialogue with Captain Harlan.</col>
-step	4	-	Quick guide step 4
+step	4	10	Quick guide step 4
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>
@@ -28,7 +28,7 @@ line
 line	<str>Return to the general store and 'Confront' (left click) the outlaw roaming outside to start a cutscene. Make sure to finish the dialogue with Captain Harlan.</str>
 line	
 line	<col=000080>Head north along the road until you reach the chicken field and talk to Mudfoot again, south of the <col=800000>Lumbridge</col> windmill.</col>
-step	5	-	Quick guide step 5
+step	5	10	Quick guide step 5
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>
@@ -38,7 +38,7 @@ line
 line	<str>Head north along the road until you reach the chicken field and talk to Mudfoot again, south of the Lumbridge windmill.</str>
 line	
 line	<col=000080>Kill the ranger outlaw.</col>
-step	6	-	Quick guide step 6
+step	6	14	Quick guide step 6
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>
@@ -50,7 +50,7 @@ line
 line	<str>Kill the ranger outlaw.</str>
 line	
 line	<col=000080>Confront the mage outlaw to the south by the <col=800000>H.A.M hideout</col>.</col>
-step	7	-	Quick guide step 7
+step	7	20	Quick guide step 7
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>
@@ -64,7 +64,7 @@ line
 line	<str>Confront the mage outlaw to the south by the H.A.M hideout.</str>
 line	
 line	<col=000080>Head to the <col=800000>Lumbridge</col> graveyard to the south-east with <col=800000>Magic</col> or <col=800000>Ranged</col> gear and kill the final outlaw, who will pray <col=800000>Protect from Melee</col> during the fight.</col>
-step	8	-	Quick guide step 8
+step	8	26	Quick guide step 8
 line	<str>Talk to Captain Harlan by the Lumbridge general store, north of the castle.</str>
 line	
 line	<str>Talk to Mudfoot on the other side of the River Lum, by the building just south of the cow field. Do not have a pet follow you!</str>

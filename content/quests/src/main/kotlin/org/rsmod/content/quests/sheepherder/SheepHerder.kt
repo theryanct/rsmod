@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -27,6 +28,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -59,6 +61,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(SheepHerder::class.java, "sheep_herder") }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(SHEEP_HERDER) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, ShNpcs.halgrive, SHEEP_HERDER, wants = { state < COMPLETE }) { talkHalgrive(it) }
             register(npcTypes, ShNpcs.orbon, SHEEP_HERDER, wants = { state == STARTED }) { talkOrbon(it) }
@@ -74,6 +77,27 @@ constructor(
             onOpLocU(ShLocs.incinerator, ShObjs.bones[index]) { burn(index) }
         }
         for (gate in ShLocs.gates) onLocOpLabel(locTypes, gate, "Open") { gate(it) }
+    }
+
+    /**
+     * The whole quest is stage [STARTED]: the Wiki snapshot follows the gear, the cattleprod and
+     * the four sheep varbits (penned, bones, burned). `null`: the pins.
+     */
+    private fun journalStep(player: Player): Int? {
+        if (player.questState(SHEEP_HERDER) != STARTED) return null
+        val sheep = ShVarBits.sheep.map { player.vars[it] }
+        val has = { obj: ObjType -> obj in player.inv || obj in player.worn }
+        val suited = ShObjs.jacket in player.worn && ShObjs.trousers in player.worn
+        return when {
+            sheep.all { it >= BURNED } -> 9
+            sheep.all { it >= BONES } -> 8
+            sheep.all { it >= PENNED } -> 7
+            sheep.any { it >= PENNED } -> 6
+            has(ShObjs.prod) -> 5
+            suited && inPen(player.coords) -> 4
+            has(ShObjs.jacket) -> 3
+            else -> 2
+        }
     }
 
     private val ProtectedAccess.state: Int

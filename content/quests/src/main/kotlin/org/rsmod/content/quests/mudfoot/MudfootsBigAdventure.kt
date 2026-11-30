@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -85,6 +86,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(MUDFOOT) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, MbaNpcs.harlan, MUDFOOT, wants = { state < COMPLETE }) { talkHarlan(it) }
             default(npcTypes, MbaNpcs.harlan) { startDialogue(it) { harlanAfter() } }
@@ -142,6 +144,16 @@ constructor(
             }
         }
     }
+
+    /**
+     * Stage [CONFRONTED] covers the Wiki's steps 4 (talk to Mudfoot by the windmill) and 5 (kill
+     * the ranger); the fight leaves no trace until he dies, so it stays on step 4.
+     */
+    private fun journalStep(player: Player): Int? =
+        when (player.questState(MUDFOOT)) {
+            CONFRONTED -> 4
+            else -> null
+        }
 
     private val ProtectedAccess.state: Int
         get() = player.questState(MUDFOOT)
