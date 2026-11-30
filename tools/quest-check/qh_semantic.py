@@ -58,9 +58,12 @@ Suppress a known-OK line in qh_semantic_allow.tsv: quest<TAB>check<TAB>key<TAB>n
                     last dark-blue line is widened to its snapshot's whole current block from the journal
                     file) vs QH's leaves at `after` (all texts + target/item names as words, stemmed):
                     flagged when it names an npc QH points at only at other values and none QH has at
-                    `after` (a step behind/ahead, e.g. Biohazard "speak to Omart" at 2; unless >= 50% of
-                    its words are QH's), else when it names nothing QH's `after` names and < 20% of its
-                    words (best of whole / without (notes) / first sentence) appear in QH's. Quests on
+                    `after` (unless >= 50% of its words are QH's; a Wiki/QH step-order difference can trip
+                    it: Biohazard meets Omart at 2, QH's Omart step is 4), or when it names nothing QH's
+                    `after` names and fits QH's neighbouring value >= 50% and twice as well (a step
+                    behind/ahead: Biohazard a5ae5d771^ at 3 "Use bird feed on the watchtower fence", 75% at
+                    2), or when < 20% of its words (best of whole / without (notes) / first sentence)
+                    appear in QH's. Quests on
                     their own numbers are skipped here too (`after` is not QH's value), and journals that
                     are the Wiki's transcript of the OSRS journal (narrative, "I spoke to ...": OSRS's words).
    Identical lines are deduped; the allow TSV applies (key as printed). Quests still on their own numbers
@@ -853,7 +856,7 @@ JOURNAL_NOISE = re.compile(r'File:\S+\.png|\b\w+=\w+\b')  # Wiki template leftov
 def jstem(w):
     """Light stemmer: searched/searching/searches -> search, bodies -> body, used/use -> us."""
     w = w.lower().replace("'", '')
-    for suf, rep, keep in (('ies', 'y', 4), ('ing', '', 5), ('ed', '', 4), ('es', '', 5), ('s', '', 4)):
+    for suf, rep, keep in (('ies', 'y', 4), ('ing', '', 5), ('ed', '', 5), ('es', '', 5), ('s', '', 4)):
         if w.endswith(suf) and len(w) >= keep and not w.endswith('ss'):
             w = w[:len(w) - len(suf)] + rep
             break
@@ -907,8 +910,12 @@ def journal_score(journal, byv, a):
     """(score, journal words, why) for the journal's current text at QH value `a`. Names are the line's
     capitalised words (proper_nouns); npcs are QH NpcStep target words at any value (npc_words).
     - it names an npc QH points at at another value (a word of < 3 helpers' npcs, not white/wolf/captain) and
-      no npc QH has at `a` (by target or text), and under half its words are QH's at `a`: 0.0 (a step behind/ahead: Biohazard's "speak to Omart" at 2);
+      no npc QH has at `a` (by target or text), and under half its words are QH's at `a`: 0.0 (a step behind/ahead;
+      also trips on Wiki/QH step-order differences: Biohazard meets Omart at 2, QH's Omart step is 4);
     - else it names anything QH's steps at `a` name (npc, place, item): 1.0;
+    - else it fits QH's neighbouring value (the one before or after `a`) >= 50% and at least twice as well
+      as `a`: 0.0 (a step behind/ahead: Biohazard a5ae5d771^ at 3 "Use bird feed on the watchtower
+      fence", QH 3 = open the pigeon cage; 25% at 3, 75% at 2);
     - else the share of its words QH says at `a` (text + target/item names, stemmed), best of the whole
       text, the text without its (notes) and its first sentence (the quick guide's action; the rest is advice)."""
     leaves = byv[a]
@@ -919,13 +926,23 @@ def journal_score(journal, byv, a):
     bare = re.sub(r'\([^()]*\)', ' ', journal)
     proper = proper_nouns(bare)  # not the (notes): "(By the ... Arceuus spell location.)"
     parts = (full, jtokens(bare), jtokens(re.split(r'(?<=[.!?:])\s', bare.strip(), 1)[0]))
-    scores = [len(jt & qtok) / len(jt) for jt in parts if len(jt) >= 2 and qtok]
-    score = max(scores) if scores else None
+
+    def overlap(tok):
+        sc = [len(jt & tok) / len(jt) for jt in parts if len(jt) >= 2 and tok]
+        return max(sc) if sc else None
+    score = overlap(qtok)
     elsewhere = (proper & npcs) - here
     if elsewhere and not (proper & npcs & here) and (score is None or score < JOURNAL_NAMED_OK):
         return 0.0, full, 'names ' + ','.join(sorted(elsewhere)) + ' (QH: other values)'
     if proper & here:
         return 1.0, full, ''
+    if score is not None and score < JOURNAL_NAMED_OK:
+        keys = sorted(byv)
+        i = keys.index(a) if a in keys else -1
+        for v in (keys[i - 1] if i > 0 else None, keys[i + 1] if 0 <= i < len(keys) - 1 else None):
+            fit = overlap(qh_tokens(byv[v])) if v is not None else None
+            if fit is not None and fit >= JOURNAL_NAMED_OK and fit >= 2 * score:
+                return 0.0, full, f'fits QH {v} ({fit:.0%}) not {a} ({score:.0%})'
     return score, full, ''
 
 
