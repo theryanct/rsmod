@@ -1,6 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
-import net.rsprot.protocol.game.outgoing.camera.CamMoveTo
+import net.rsprot.protocol.game.outgoing.camera.CamMoveToV3
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -29,16 +29,16 @@ class CutsceneCameraTest {
                 Camera.camMoveTo(player, look, height = 400, rate = 2, rate2 = 2)
             }
             client.clearOutgoing()
-            val sent = ArrayList<CamMoveTo>()
+            val sent = ArrayList<CamMoveToV3>()
             repeat(12) {
-                sent += client.filterIsInstance<CamMoveTo>()
+                sent += client.filterIsInstance<CamMoveToV3>()
                 advance()
             }
-            sent += client.filterIsInstance<CamMoveTo>()
+            sent += client.filterIsInstance<CamMoveToV3>()
             assertTrue(sent.isNotEmpty(), "no camera packet was sent")
             val first = sent.first()
-            val x = first.destinationXInBuildArea
-            val z = first.destinationZInBuildArea
+            val x = first.x
+            val z = first.z
             assertTrue(x in 0..103 && z in 0..103, "camera offset ($x,$z) is outside the build area")
         }
     }
