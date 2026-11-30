@@ -55,8 +55,10 @@ class HeroesQuestPlaythroughTest {
                 start()
                 setVarp("blackarmgang", BLACK_ARM_COMPLETE)
                 talk("katrine", at = KATRINE, options = listOf("Is there any way I can get the rank of master thief?"))
+                expectState(HeroesQuest.BA_KATRINE)
                 // Grubor answers through his door (OSRS): the password at the door lets you in.
                 locOp("grubordoor", "Open", near = GRUBOR_DOOR, radius = 1, options = listOf("Four leaved clover."))
+                expectState(HeroesQuest.BA_DOOR)
                 talk(
                     "trobert",
                     at = TROBERT,
@@ -66,23 +68,28 @@ class HeroesQuestPlaythroughTest {
                         listOf("So can you help me get Scarface Pete's candlesticks?", "I volunteer to undertake that mission!"),
                 )
                 expectCarrying("id_papers")
+                expectState(HeroesQuest.BA_ID_PAPERS)
                 for (piece in listOf("black_full_helm", "black_platebody", "black_platelegs")) {
                     give(piece)
                     wear(piece)
                 }
                 talk("garv", at = GARV)
+                expectState(HeroesQuest.BA_MANSION)
                 locOp("garvdoor", "Open", near = GARV_DOOR, radius = 1)
                 talk("grip", at = GRIP, options = listOf("So what do my duties involve?", "Anything I can do now?"))
                 expectNotCarrying("id_papers")
                 expectCarrying("misc_key")
+                expectState(HeroesQuest.BA_GRIP_TALK)
                 locOp("gripcbshut", "Open", near = CABINET, radius = 1, options = listOf("He won't notice me having a quick look."))
                 npcKilled("grip", at = GRIP)
                 pickUp("grip_keys", near = GRIP, radius = 2)
                 locOp("pete_treasuredoor", "Open", near = TREASURE_DOOR, radius = 1)
                 locOp("shutcandlechest", "Open", near = CHEST, radius = 1)
                 expectCarrying("petecandlestick")
+                expectState(HeroesQuest.BA_CHEST)
                 talk("katrine", at = KATRINE)
                 expectCarrying("master_thief_armband")
+                expectState(HeroesQuest.BA_DONE)
                 expectNotCarrying("petecandlestick")
             }
         )
@@ -161,14 +168,18 @@ class HeroesQuestPlaythroughTest {
     /** Master Thieves' armband, Phoenix Gang (solo: Charlie's inside man fills the partner's part). */
     private fun PlaythroughBuilder.phoenixArmband() {
         setVarp("phoenixgang", PHOENIX_COMPLETE)
+        // heroquest on Quest Helper's Phoenix milestones (2-6).
         talk("straven", at = STRAVEN)
+        expectState(HeroesQuest.PHX_STRAVEN)
         talk("alfonse_the_waiter", at = ALFONSE, options = listOf("Do you sell Gherkins?"))
+        expectState(HeroesQuest.PHX_WAITER)
         locOp("herokitchendoor", "Open", near = KITCHEN_DOOR, radius = 1)
         talk(
             "charlie_the_cook",
             at = CHARLIE,
             options = listOf("I'm a fellow member of the Phoenix gang.", "I want to steal Scarface Pete's candlesticks."),
         )
+        expectState(HeroesQuest.PHX_COOK)
         locOp("herokitchenpanel", "Push", near = KITCHEN_PANEL, radius = 1)
         // Pete's side door is locked; Charlie's lads lifted a key that fits it.
         locOp("pete_sidedoor", "Open", near = SIDE_DOOR, radius = 1)
@@ -178,11 +189,13 @@ class HeroesQuestPlaythroughTest {
         locOp("pete_sidedoor", "Open", near = SIDE_DOOR, radius = 1)
         // Grip shot from the arrowslit room; the inside man grabs a candlestick.
         npcKilled("grip", at = GRIP)
+        expectState(HeroesQuest.PHX_CANDLESTICK)
         talk("charlie_the_cook", at = CHARLIE)
         expectCarrying("petecandlestick")
         talk("straven", at = STRAVEN)
         expectCarrying("master_thief_armband")
         expectNotCarrying("petecandlestick")
+        expectState(HeroesQuest.PHX_DONE)
     }
 
     /** Entrana firebird feather: the Ice Queen's gloves (past the rock slide, Mining 50). */

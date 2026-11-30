@@ -60,8 +60,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Heroes' Quest (OSRS Wiki). Cache quest varp `heroquest`, end state 15 (55 QP, Shield of Arrav,
  * Lost City, Merlin's Crystal and Dragon Slayer I to start; 53 Cooking and Fishing, 25 Herblore and
- * 50 Mining to finish). No cache multis key on the varp, so the stages are ours: 1 started at
- * Achietties outside the Heroes' Guild, 15 done. Progress is server varp `hq_progress` (bits).
+ * 50 Mining to finish). No cache multis key on the varp: 1 started at Achietties outside the
+ * Heroes' Guild, 15 done. Progress is server varp `hq_progress` (bits); the varp follows Quest
+ * Helper's armband milestones ([syncProgress]: Phoenix 2-6, Black Arm 7-13).
  * - Thieves' armband, by Shield of Arrav gang:
  *   - Phoenix: Straven, Alfonse at the Shrimp and Parrot ("gherkin"), Charlie the cook, the
  *     kitchen's secret wall to Olbors' garden, Scarface Pete's side door (miscellaneous key) and
@@ -173,7 +174,7 @@ constructor(
      * Charlie 4) by the `hq_progress` flags. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? {
-        if (player.questState(HEROES_QUEST) != STARTED) return null
+        if (player.questState(HEROES_QUEST) !in STARTED until COMPLETE) return null
         return when {
             HqObjs.lava_eel in player.inv -> 6
             HqObjs.raw_lava_eel in player.inv -> 5
@@ -188,14 +189,55 @@ constructor(
         get() = player.questState(HEROES_QUEST)
 
     private val ProtectedAccess.started: Boolean
-        get() = state == STARTED
+        get() = state in STARTED until COMPLETE
 
     private fun Player.flag(bit: Int): Boolean = vars[HqVarps.progress] and bit != 0
 
     private fun ProtectedAccess.flag(bit: Int): Boolean = player.flag(bit)
 
     private fun ProtectedAccess.setFlag(bit: Int) {
-        VarPlayerIntMapSetter.set(player, HqVarps.progress, player.vars[HqVarps.progress] or bit)
+        player.setFlag(bit)
+    }
+
+    private fun Player.setFlag(bit: Int) {
+        VarPlayerIntMapSetter.set(this, HqVarps.progress, vars[HqVarps.progress] or bit)
+        syncProgress()
+    }
+
+    /**
+     * `heroquest` on Quest Helper's values (HeroesQuest.java's VarplayerRequirements): Phoenix 2
+     * Straven, 3 Alfonse, 4 Charlie, 5 the candlestick freed (here: Grip shot, Charlie's inside
+     * man has it), 6 the armband; Black Arm 7 Katrine, 8 Grubor's door, 9 the ID papers, 10 into
+     * the mansion (Garv), 11 Grip, 12 the candlestick chest, 13 the armband. Only ever raised.
+     */
+    private fun Player.syncProgress() {
+        val state = questState(HEROES_QUEST)
+        if (state !in STARTED until COMPLETE) return
+        val value =
+            when {
+                isPhoenix() ->
+                    when {
+                        flag(ARMBAND) -> PHX_DONE
+                        flag(GRIP_KILLED) -> PHX_CANDLESTICK
+                        flag(PHX_CHARLIE) -> PHX_COOK
+                        flag(PHX_ALFONSE) -> PHX_WAITER
+                        flag(PHX_ASKED) -> PHX_STRAVEN
+                        else -> STARTED
+                    }
+                isBlackArm() ->
+                    when {
+                        flag(ARMBAND) -> BA_DONE
+                        flag(CANDLE) -> BA_CHEST
+                        flag(BA_GRIP) -> BA_GRIP_TALK
+                        flag(BA_GARV) -> BA_MANSION
+                        flag(BA_PAPERS) -> BA_ID_PAPERS
+                        flag(BA_GRUBOR) -> BA_DOOR
+                        flag(BA_ASKED) -> BA_KATRINE
+                        else -> STARTED
+                    }
+                else -> STARTED
+            }
+        if (value > state) setQuestState(HEROES_QUEST, value)
     }
 
     private fun Player.isPhoenix(): Boolean = vars[ArravVarps.phoenixgang] >= PHOENIX_JOINED
@@ -598,7 +640,7 @@ constructor(
     private fun Player.mayAttackGrip(): Boolean {
         val state = questState(HEROES_QUEST)
         if (state >= COMPLETE) return true
-        if (state != STARTED || flag(ARMBAND)) return false
+        if (state !in STARTED until COMPLETE || flag(ARMBAND)) return false
         return (isPhoenix() && flag(SIDE_IN)) || (isBlackArm() && flag(MISC_KEY) && flag(CABINET))
     }
 
@@ -710,12 +752,12 @@ constructor(
         when (event.npc.type.id) {
             npcTypes[HqNpcs.ice_queen].id -> objRepo.add(HqObjs.ice_gloves, at, DROP_TICKS, player)
             npcTypes[HqNpcs.fire_bird].id ->
-                if (player.questState(HEROES_QUEST) == STARTED && player.inv.count(objTypes[HqObjs.hot_feather]) == 0) {
+                if (player.questState(HEROES_QUEST) in STARTED until COMPLETE && player.inv.count(objTypes[HqObjs.hot_feather]) == 0) {
                     objRepo.add(HqObjs.hot_feather, at, DROP_TICKS, player)
                 }
             npcTypes[HqNpcs.grip].id ->
-                if (player.questState(HEROES_QUEST) == STARTED) {
-                    VarPlayerIntMapSetter.set(player, HqVarps.progress, player.vars[HqVarps.progress] or GRIP_KILLED)
+                if (player.questState(HEROES_QUEST) in STARTED until COMPLETE) {
+                    player.setFlag(GRIP_KILLED)
                     objRepo.add(HqObjs.grip_keys, at, DROP_TICKS, player)
                 }
         }
@@ -723,6 +765,18 @@ constructor(
 
     companion object {
         const val STARTED = 1
+        const val PHX_STRAVEN = 2
+        const val PHX_WAITER = 3
+        const val PHX_COOK = 4
+        const val PHX_CANDLESTICK = 5
+        const val PHX_DONE = 6
+        const val BA_KATRINE = 7
+        const val BA_DOOR = 8
+        const val BA_ID_PAPERS = 9
+        const val BA_MANSION = 10
+        const val BA_GRIP_TALK = 11
+        const val BA_CHEST = 12
+        const val BA_DONE = 13
         const val COMPLETE = 15
 
         /* hq_progress bits */
