@@ -287,6 +287,9 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper's values. 4 and 5 are never written: QH puts the same finishQuest step at
+         * 3, 4 and 5 (branches, staff, the Zanaris shed), and nothing in it, the Wiki or the cache
+         * (no multinpc/multiloc on zanaris) says what writes them. */
         const val STARTED = 1
         const val MET_SHAMUS = 2
         const val SPIRIT_DEAD = 3
