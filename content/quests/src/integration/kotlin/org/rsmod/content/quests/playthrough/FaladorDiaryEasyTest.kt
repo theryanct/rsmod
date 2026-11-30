@@ -18,9 +18,11 @@ import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.runecraft.Runecraft
+import org.rsmod.content.skills.smithing.scripts.Smithing
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -211,7 +213,23 @@ class FaladorDiaryEasyTest {
         }
     }
 
+    @Test
+    fun GameTestState.`10 blurite limbs on doric's anvil`() = task(Smithing::class) {
+        completeOtherQuest(KNIGHTS_SWORD)
+        setLevel("smithing", 13)
+        give("hammer")
+        give("blurite_bar")
+        standAt(DORIC_STAND, teleport = true)
+        useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6)
+        ifButton("smithing:limbs")
+        idle(6)
+        expectCarrying("xbows_crossbow_limbs_blurite")
+        expectOnlyBit(10)
+    }
+
     private companion object {
+        /** Doric's house north of Falador (Doric stands at 2952,3452). */
+        val DORIC_STAND = CoordGrid(2951, 3451, 0)
         /** Sir Renitee (diaries npcs.toml, Wiki map 2982,3341 plane 1). */
         val RENITEE = CoordGrid(2982, 3341, 1)
         /** World-spawns npcs_infobox.toml: the hairdresser, the jail's Security Guard, Sir Rebral. */
