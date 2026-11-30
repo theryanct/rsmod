@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -40,6 +41,7 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -94,6 +96,9 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // Ryan: the journal only said "I have started this quest". While collecting (state 3-6)
+        // list what's still needed, struck once found (OSRS shows each piece as found).
+        JournalStages.registerExtra(DRAGON_SLAYER) { journalChecklist(it) }
         // ::questcomplete only: Duke Horacio gives the anti-dragon shield mid-quest.
         QuestRewards.keepItems(DRAGON_SLAYER, QuestRewards.KeptItem(Ds1Objs.shield))
         // The real ending and ::questcomplete both grant through this.
@@ -180,6 +185,28 @@ constructor(
 
     private val ProtectedAccess.state: Int
         get() = player.questState(DRAGON_SLAYER)
+
+    private fun journalChecklist(player: Player): List<String> {
+        val state = player.questState(DRAGON_SLAYER)
+        if (state !in EXPLAINED until NED_HIRED) return emptyList()
+        fun has(obj: ObjType) = obj in player.inv || obj in player.worn
+        val fullMap = has(Ds1Objs.map)
+        val flags = player.vars[Ds1Varps.progress]
+        val items =
+            listOf(
+                "Map piece - Melzar's Maze, Rimmington" to (fullMap || has(Ds1Objs.map_melzar)),
+                "Map piece - the Oracle, beneath Ice Mountain" to (fullMap || has(Ds1Objs.map_thalzar)),
+                "Map piece - Wormbrain, Port Sarim jail" to (fullMap || has(Ds1Objs.map_lozar)),
+                "Anti-dragonbreath shield - the Duke of Lumbridge" to has(Ds1Objs.shield),
+                "A ship - Klarense, Port Sarim" to (flags and SHIP_BOUGHT != 0),
+                "A captain - Ned, Draynor Village" to false,
+            )
+        // Authored (not Wiki): the checklist wording.
+        return listOf("", "<col=800000>Still to get:</col>") +
+            items.map { (text, done) ->
+                if (done) "<str>$text</str>" else "<col=000080>$text</col>"
+            }
+    }
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(DRAGON_SLAYER, value)
