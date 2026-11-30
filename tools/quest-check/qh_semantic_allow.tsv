@@ -85,3 +85,21 @@ undergroundpass	TRACE-JOURNAL	7:Talk to Klank the dwarf. (Make sure to h	QH 7 is
 childrenofthesun	TRACE-MEANING	0->6:NpcOp:vmq1_noah	Noah and Alina share talkNoah (static 0->2 row); QH 0, 2, 4 and 6 are all "talk to Alina": one dialogue writes 2 then 6
 golem	TRACE-MEANING	0->1:NpcOp:golem_golem	golem_golem is the Golem's base id (multinpc on a non-quest var, not in quest_multivars.tsv); QH names its golem_broken_golem form
 idesofmilk	TRACE-COORD	18->20:NpcKilled:cowboss	runner kill-from-afar: Brutus spawns at BULL_SPAWN 3263,3297 (QH 3262,3294); the trace tile is the player's, by Gillie
+insearchofthemyreque	MEANING-MISMATCH	20->25	board() is shared: the Mortton boat (QH boardBoat route_rowboat_mortton) and Cyreg's cache Travel op make the same trip; the Hollows boat calls it with toHollows=false and never advances
+ruffsituation	MEANING-MISMATCH	55->60	QH 55 talkToPicklenose (3130,3436) has no npc id, so only the dog's step resolves; Picklenose/Toetaller (and puppy two's Pick-up, which forwards to them) are QH's goblin step
+ruffsituation	MEANING-MISMATCH	60..65->66	QH 65 talkToPicklenoseAgain has no npc id; the goblins (and puppy two's Pick-up forwarding to them) take the stuffed dog
+ruffsituation	MEANING-MISMATCH	60->65	QH 60 makeStuffedDog is a DetailedQuestStep (no ids; text: use the grain on the fur); its needle/thread are req items, the grain-on-fur use is the step
+ruffsituation	MEANING-MISMATCH	66->70	QH 66 talkToPicklenoseAgainAfterHandingHimTheStuffedDog has no npc id; Picklenose frees puppy two
+ruffsituation	TRACE-MEANING	55->60:NpcOp:dogq_goblin_picklenose_multi	QH 55 talkToPicklenose has no npc id (only the dog step resolves); Picklenose's multinpc base is QH's step
+ruffsituation	TRACE-MEANING	60->65:UseOnHeld:grain>fur	QH 60 makeStuffedDog is a DetailedQuestStep: use the grain on the fur (needle/thread are req items)
+ruffsituation	TRACE-MEANING	65->66:NpcOp:dogq_goblin_picklenose_multi	QH 65 talkToPicklenoseAgain has no npc id; Picklenose's multinpc base
+ruffsituation	TRACE-MEANING	66->70:NpcOp:dogq_goblin_picklenose_multi	QH 66 talkToPicklenoseAgainAfterHandingHimTheStuffedDog has no npc id; Picklenose's multinpc base
+ruffsituation	TRACE-MEANING	75->85:NpcOp:dogq_varrock_stray_dog_multi_quest_goblin_post	multinpc base vs child: the _goblin_post base shows dogq_dog_stray (QH talkToStrayDogOutsideCooksGuild)
+ruffsituation	TRACE-JOURNAL	30:Follow the dog again until a cutscene tr	same action, Wiki vs QH wording: following/interacting with the dog from the den to the Cooks' Guild cutscene (QH 30 interactWithStrayDogInDen, 35 follow)
+ruffsituation	TRACE-JOURNAL	40:Follow the dog again until a cutscene tr	same action: QH 40 'interact with the stray dog to watch the cutscene' north of the Cooks' Guild
+ruffsituation	TRACE-JOURNAL	45:Interact with the dog again to ensure th	step 7 now pinned at 45 (was 50: at 45 the journal still said follow the dog to the cutscene); QH 45 'talk to the stray dog' is the same action
+ruffsituation	TRACE-JOURNAL	50:Interact with the dog again to ensure th	same action: QH 50 'talk to the stray dog' (have her follow you), then Picklenose
+ruffsituation	TRACE-JOURNAL	55:Interact with the dog again to ensure th	same action: QH 55 has the dog step and talkToPicklenose (no id); the journal names both
+ruffsituation	TRACE-JOURNAL	60:Use Grain (found north of Cooking Guild)	same action, Wiki wording: QH 60 'use the grain on the fur to make a stuffed dog'
+writingsonthewall	TRACE-JOURNAL	2:I spoke to Betty outside her home in Lan	the cache-style narrative journal ('I'll first need to get permission from Sergeant Hudson') vs QH's imperative 'Talk to Sergeant Hudson': same step
+writingsonthewall	TRACE-JOURNAL	12:I completed my investigation and uncover	narrative journal ('She asked me to meet her at her uncle's home north west of the Tithe Farm') vs QH 'Talk to Betty outside of her uncle's house': same step

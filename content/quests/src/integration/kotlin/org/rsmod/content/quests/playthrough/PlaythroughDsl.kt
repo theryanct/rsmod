@@ -332,9 +332,12 @@ sealed class PlaythroughStep {
     /**
      * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
      * stands, such as a spade dig. Strict mode walks there, unless [teleport]: OSRS itself moves
-     * the player there (a quest teleport or cutscene the runner can't trigger).
+     * the player there (a quest teleport or cutscene the runner can't trigger). [expectDialogue]:
+     * arriving opens the quest's dialogue (an `onZone` scene: Writing's on the Wall's war tent),
+     * which is then driven like any other step's.
      */
-    class StandAt(val coords: CoordGrid, val teleport: Boolean = false) : PlaythroughStep() {
+    class StandAt(val coords: CoordGrid, val teleport: Boolean = false, val expectDialogue: Boolean = false) :
+        PlaythroughStep() {
         override val desc: String
             get() = if (teleport) "teleport to $coords" else "stand at $coords"
     }
@@ -816,8 +819,8 @@ class PlaythroughBuilder {
      * Moves the player to [coords] (travel is not under test), e.g. a dig spot. Strict mode walks
      * there; [teleport] marks a move OSRS itself makes by teleport (strict mode teleports too).
      */
-    fun standAt(coords: CoordGrid, teleport: Boolean = false) {
-        steps += PlaythroughStep.StandAt(coords, teleport)
+    fun standAt(coords: CoordGrid, teleport: Boolean = false, expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.StandAt(coords, teleport, expectDialogue)
     }
 
     /** Sets a varbit the quest reads but a skill writes (gathering is not under test). */
