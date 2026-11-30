@@ -5257,11 +5257,6 @@ coords = '0_39_51_34_24'
 npc = 'w_ardougnecitizen3'
 coords = '0_39_51_44_44'
 
-# Kilron
-[[spawn]]
-npc = 'sote_resistance_kilron'
-coords = '0_39_51_60_3'
-
 # Billy Rehnison
 [[spawn]]
 npc = 'billy_rehnison'
