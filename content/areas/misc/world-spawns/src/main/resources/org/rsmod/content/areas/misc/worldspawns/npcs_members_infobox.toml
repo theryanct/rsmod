@@ -2995,7 +2995,7 @@ coords = '0_28_155_6_31'
 # Bartender (The Warrens)
 [[spawn]]
 npc = 'warrens_barman'
-coords = '0_28_158_33_19'
+coords = '0_27_158_33_19'
 
 # Squirrel
 [[spawn]]

@@ -14558,15 +14558,15 @@ coords = '0_28_155_7_20'
 
 [[spawn]]
 npc = 'warrens_thief_1'
-coords = '0_28_158_35_42'
+coords = '0_27_158_35_42'
 
 [[spawn]]
 npc = 'warrens_thief_2'
-coords = '0_28_158_36_31'
+coords = '0_27_158_36_31'
 
 [[spawn]]
 npc = 'warrens_thief_stall'
-coords = '0_28_158_39_40'
+coords = '0_27_158_39_40'
 
 [[spawn]]
 npc = 'myarm_flies_base'
