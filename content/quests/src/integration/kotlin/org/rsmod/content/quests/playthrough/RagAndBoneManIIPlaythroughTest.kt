@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII
@@ -104,6 +105,53 @@ class RagAndBoneManIIPlaythroughTest {
                 expectState(RagAndBoneManII.STARTED)
             }
         )
+
+    /**
+     * The journal mid-quest (Ryan: every step showed done and no bones were listed): with the wolf,
+     * bat and rat bones handed in (rb2_progress bits 0-2) and an ogre bone in hand, the current
+     * step is Fortunato's vinegar, then the pots once a pot of vinegar is held; the wish list
+     * strikes the three handed in and lists the other 24 with their creature and place.
+     */
+    @Test
+    fun GameTestState.`rag and bone man ii journal lists the bones still wanted`() =
+        runPlaythrough(
+            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManII::class) {
+                start()
+                setVarp("rb2_progress", 0b111)
+                give("rag_ogre_bone")
+                server("journal: Fortunato step, 3 struck, 24 listed") { player ->
+                    val lines = QuestJournalText.render(player, RAG_AND_BONE_MAN_II.listRow)
+                    check(current(lines).contains("Fortunato")) { "current step '${current(lines)}' in $lines" }
+                    val struck = lines.filter { it.startsWith("<str>") && " - " in it }
+                    for (want in listOf(
+                        "<str>Wolf bone - Wolf (level 64), Feldip Hills or Rellekka</str>",
+                        "<str>Bat wing - Bat, the limestone quarry by the Odd Old Man</str>",
+                        "<str>Rat bone - Rat, Varrock Sewers or Lumbridge Castle</str>",
+                    )) {
+                        check(want in struck) { "missing struck '$want' in $struck" }
+                    }
+                    check(struck.size == 3) { "struck bones $struck" }
+                    val listed = lines.filter { it.startsWith("<col=800000>") && "</col><col=000080> - " in it }
+                    check(listed.size == 24) { "listed ${listed.size} bones: $listed" }
+                    check("<col=800000>Ogre ribs</col><col=000080> - Ogre, Feldip Hills</col>" in listed) { "$listed" }
+                    check(listed.any { it.startsWith("<col=800000>Jackal bone</col>") && "Kharidian Desert" in it })
+                    check(listed.none { "Wolf bone" in it || "Bat wing" in it || "Rat bone" in it }) { "$listed" }
+                }
+                give("rag_pot_vinegar")
+                server("journal: the bones into the pots") { player ->
+                    val lines = QuestJournalText.render(player, RAG_AND_BONE_MAN_II.listRow)
+                    check(current(lines).contains("Use all of the bones with your pots of vinegar")) {
+                        "current step '${current(lines)}'"
+                    }
+                }
+            }
+        )
+
+    /** The step's current (dark blue) line: the last one above the wish list. */
+    private fun current(lines: List<String>): String {
+        val list = lines.indexOfFirst { "wish list:" in it }.takeIf { it >= 0 } ?: lines.size
+        return lines.take(list).lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "") ?: ""
+    }
 
     /** Quick guide 1: the Odd Old Man (needs Rag and Bone Man I). */
     private fun PlaythroughBuilder.start() {
