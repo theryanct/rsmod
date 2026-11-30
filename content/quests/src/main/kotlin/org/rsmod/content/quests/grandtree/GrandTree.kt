@@ -260,12 +260,13 @@ constructor(
             HAZELMERE -> translation(npc)
             TRANSLATED ->
                 runQuestSection(npc, dialogue, "When speaking to King Narnode Shareen again (2)")
-            GLOUGH -> runQuestSection(npc, dialogue, "Reporting to the King")
-            CHARLIE -> {
-                runQuestSection(npc, dialogue, "Reporting back to King Narnode")
-                setState(REPORTED)
+            GLOUGH -> {
+                runQuestSection(npc, dialogue, "Reporting to the King")
+                setState(CHARLIE)
             }
-            REPORTED, JOURNAL -> runQuestSection(npc, dialogue, "When talking to King Narnode again")
+            CHARLIE -> runQuestSection(npc, dialogue, "When talking to King Narnode Shareen again")
+            INTERROGATED -> runQuestSection(npc, dialogue, "Reporting back to King Narnode")
+            JOURNAL -> runQuestSection(npc, dialogue, "When talking to King Narnode again")
             ARRESTED, FREED -> runQuestSection(npc, dialogue, "When speaking to King Narnode again")
             ORDER -> {
                 runQuestSection(npc, dialogue, "King Narnode")
@@ -467,7 +468,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchCupboard() {
-        if (state == REPORTED && !carries(GtObjs.journal)) {
+        if (state == INTERROGATED && !carries(GtObjs.journal)) {
             runQuestSection(null, dialogue, "Searching Glough's cupboard")
             invAddOrDrop(objRepo, GtObjs.journal)
             setState(JOURNAL)
@@ -494,9 +495,9 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCharlie(npc: Npc) {
         when (state) {
-            GLOUGH -> {
+            CHARLIE -> {
                 runQuestSection(npc, dialogue, "Interrogating the Prisoner")
-                setState(CHARLIE)
+                setState(INTERROGATED)
             }
             ARRESTED, FREED -> runQuestSection(npc, dialogue, "When speaking to Charlie again")
             PLANS ->
@@ -671,10 +672,13 @@ constructor(
         const val STARTED = 10
         const val HAZELMERE = 20
         const val TRANSLATED = 30
+        /** Glough talked to: report to the King (OSRS 40). */
         const val GLOUGH = 40
+        /** The King sent you to the prisoner: talk to Charlie (OSRS 50). */
         const val CHARLIE = 50
         /** Through the cell bars: Charlie's tile is one step past the cell wall. */
-        const val REPORTED = 60
+        /** Charlie interrogated: search Glough's cupboard (OSRS 60). */
+        const val INTERROGATED = 60
         const val JOURNAL = 70
         const val ARRESTED = 80
         const val FREED = 90

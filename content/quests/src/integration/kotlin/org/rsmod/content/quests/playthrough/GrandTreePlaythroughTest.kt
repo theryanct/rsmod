@@ -89,12 +89,13 @@ class GrandTreePlaythroughTest {
         expectState(GrandTree.TRANSLATED)
         talk("grandtree_glough", at = GLOUGH)
         expectState(GrandTree.GLOUGH)
-        // Investigation: the King, Charlie in the top-floor cell, the King again.
+        // Investigation: the King sends you to Charlie in the top-floor cell; the King again is optional.
         talk(KING)
-        talk("grandtree_charlie_multi", at = CHARLIE)
         expectState(GrandTree.CHARLIE)
+        talk("grandtree_charlie_multi", at = CHARLIE)
+        expectState(GrandTree.INTERROGATED)
         talk(KING)
-        expectState(GrandTree.REPORTED)
+        expectState(GrandTree.INTERROGATED)
         locOp("grandtree_cupboardclosed", "Open", near = CUPBOARD, radius = 4)
         expectCarrying("grandtree_journal")
         expectState(GrandTree.JOURNAL)

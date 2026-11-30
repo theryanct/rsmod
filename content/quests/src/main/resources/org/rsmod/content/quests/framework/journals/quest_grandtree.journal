@@ -38,7 +38,7 @@ line
 line	<str>Head south. At the bottom of the incline, turn east and go up the ladder to speak with Glough.</str>
 line	
 line	<col=000080>Return to <col=800000>King Shareen</col>, and he will tell you that <col=800000>Glough</col> has caught a human. Ask to see the prisoner.</col>
-step	6	40	Quick guide step 6
+step	6	50	Quick guide step 6
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Return to King Shareen, and he will tell you that Glough has caught a human. Ask to see the prisoner.</str>
 line	
 line	<col=000080>Talk to the prisoner <col=800000>Charlie</col> on the top floor of the Grand Tree. Make sure to finish the entire conversation!</col>
-step	7	50	Quick guide step 7
+step	7	60	Quick guide step 7
 line	<str>Speak to King Shareen in the Grand Tree with two empty slots to receive a translation book and a bark sample.</str>
 line	
 line	<str>Talk to Hazelmere in his house on the island east of Yanille (fairy ring code: CLS). He will take your bark sample and give you a message for the king.</str>
