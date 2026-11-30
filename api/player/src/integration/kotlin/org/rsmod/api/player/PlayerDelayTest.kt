@@ -75,7 +75,9 @@ class PlayerDelayTest {
         check(player.isNotDelayed)
         checkNotNull(player.activeCoroutine)
 
+        // The click is handled on the next cycle (not delayed: it cancels the script there).
         player.moveGameClick(intercept)
+        advance(ticks = 1)
         assertNull(player.activeCoroutine)
         advance(ticks = 4)
         assertEquals(intercept, player.coords)
