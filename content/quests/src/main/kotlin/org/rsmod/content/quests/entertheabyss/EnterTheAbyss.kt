@@ -4,9 +4,12 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.inv.InvReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -27,6 +30,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.showQuestComplete
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
+import org.rsmod.content.skills.runecraft.ScryingOrbFilledEvent
 import org.rsmod.content.skills.runecraft.enterAbyss
 import org.rsmod.content.skills.runecraft.essenceSpotsCharged
 import org.rsmod.game.entity.Npc
@@ -38,9 +42,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Enter the Abyss (OSRS Wiki miniquest). Progress is the cache varp `abyssal_miniquest` (dbrow
- * `miniquest_entertheabyss`, end state 4; the Mage of Zamorak multinpcs read it). Stages (ours
- * below 4): 1 met the mage in the Wilderness (the Varrock mage, `rcu_zammy_mage1_edge`, shows from
- * here), 2 "I need to think about it", 3 has the scrying orb, 4 complete. Requires Rune Mysteries.
+ * `miniquest_entertheabyss`, end state 4; the Mage of Zamorak multinpcs read it). Stages follow
+ * Quest Helper's (EnterTheAbyss.java): 1 met the mage in the Wilderness (the Varrock mage,
+ * `rcu_zammy_mage1_edge`, shows from here), 2 has the scrying orb, 3 the orb is charged
+ * (runecraft's [ScryingOrbFilledEvent]), 4 complete. "I need to think about it" is remembered in
+ * server varp `eta_thinking` (65045), not a stage. Requires Rune Mysteries.
  *
  * The orb is charged by teleporting to the rune essence mine from three different teleporters
  * (runecraft `EssenceMine`, cache varbits `rcu_essencespot_*`); a lost orb is replaced (empty) and
@@ -93,6 +99,10 @@ constructor(
             statAdvance(stats.runecrafting, RUNECRAFT_XP * xpMods.get(player, stats.runecrafting))
         }
         JournalStages.register(ENTER_THE_ABYSS) { player -> journalStep(player) }
+        // QH 3: the orb filled at the third teleporter (or later, refilled after a loss).
+        onEvent<ScryingOrbFilledEvent> {
+            if (player.questState(ENTER_THE_ABYSS) == ORB) player.setQuestState(ENTER_THE_ABYSS, CHARGED)
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -136,14 +146,17 @@ constructor(
     private suspend fun ProtectedAccess.talkVarrock(npc: Npc) {
         when (state) {
             0,
-            MET -> runQuestSection(npc, dialogue, "Speaking to the mage in the Chaos Temple", dealHooks())
-            THINKING ->
-                runQuestSection(
-                    npc,
-                    dialogue,
-                    "Speaking to mage after choosing \"I need to think about it\" when asked to help him",
-                    dealHooks(),
-                )
+            MET ->
+                if (player.vars[EtaVarps.thinking] == 0) {
+                    runQuestSection(npc, dialogue, "Speaking to the mage in the Chaos Temple", dealHooks())
+                } else {
+                    runQuestSection(
+                        npc,
+                        dialogue,
+                        "Speaking to mage after choosing \"I need to think about it\" when asked to help him",
+                        dealHooks(),
+                    )
+                }
             else -> talkWithOrb(npc)
         }
     }
@@ -156,7 +169,12 @@ constructor(
                     "If the player has enough inventory space:" to { !inv.isFull() },
                     "If the player does not have enough inventory space:" to { inv.isFull() },
                 ),
-            options = mapOf("I need to think about it." to { if (state < THINKING) setState(THINKING) }),
+            options =
+                mapOf(
+                    "I need to think about it." to {
+                        if (state == MET) VarPlayerIntMapSetter.set(player, EtaVarps.thinking, 1)
+                    }
+                ),
             actions = mapOf(ORB_ACTION to { handOrb() }),
         )
 
@@ -290,8 +308,8 @@ constructor(
 
     companion object {
         const val MET = 1
-        const val THINKING = 2
-        const val ORB = 3
+        const val ORB = 2
+        const val CHARGED = 3
         const val COMPLETE = 4
 
         private const val RUNECRAFT_XP = 1000.0
@@ -325,8 +343,9 @@ constructor(
         private fun journalStep(player: Player): Int? {
             val state = player.questState(ENTER_THE_ABYSS)
             return when {
-                state in MET..THINKING -> 2
+                state == MET -> 2
                 state == ORB -> 3 + player.essenceSpotsCharged().coerceAtMost(3)
+                state == CHARGED -> 6
                 else -> null
             }
         }
@@ -355,4 +374,12 @@ internal object EtaInvs : InvReferences() {
 
 internal object EtaVarps : VarpReferences() {
     val miniquest = find("abyssal_miniquest")
+    /** Server varp (65045): 1 after "I need to think about it." at stage 1 (Wiki branch). */
+    val thinking = find("eta_thinking")
+}
+
+internal object EtaVarpBuilds : VarpBuilder() {
+    init {
+        build("eta_thinking")
+    }
 }
