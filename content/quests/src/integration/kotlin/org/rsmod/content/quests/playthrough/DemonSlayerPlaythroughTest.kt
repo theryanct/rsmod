@@ -1,26 +1,37 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.map.CoordGrid
 
 /**
  * Demon Slayer. Regression (Ryan 2026-11-28): the quest never started (only the last option of a
  * three-menu chat started it) and the incantation read "[word 1]... [word 2]...". Paying Aris now
  * starts it and rolls the words the vision recites.
  *
- * Not covered here: the stone circle (an area trigger spawns Delrith; the DSL has no walk step)
- * and Banish with the right/wrong words.
+ * The main playthrough goes on to the stone circle and Delrith: the circle's area trigger is
+ * queued as the engine does on entry (the test world has no map areas), Delrith is killed with
+ * Silverlight wielded (one big hit; only Silverlight hurts him) and the weakened Delrith is
+ * banished with the incantation. Not driven: the summoning cutscene (cutscenes aren't driven by
+ * the runner; its seen bit is set, as a second visit has it), the three keys' gathering (given),
+ * and the random incantation roll (pinned to Carlem Aber Camerinthum Purchai Gabindo).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DemonSlayerPlaythroughTest {
     @Test
-    fun GameTestState.`demon slayer start and silverlight`() =
+    fun GameTestState.`demon slayer playthrough`() =
         runPlaythrough(
-            playthrough(DEMON_SLAYER, DemonSlayer::class) {
+            playthrough(DEMON_SLAYER, DemonSlayer::class, NpcHitScript::class, NpcDeathScript::class) {
                 give("coins", 1)
                 // Quick guide 1: pay Aris in Varrock square, hear the vision, accept.
                 talk(
@@ -43,6 +54,29 @@ class DemonSlayerPlaythroughTest {
                 talk("sir_prysin", at = coords("0_50_54_3_16"))
                 expectState(2)
                 expectCarrying("silverlight")
+                expectJournal("Wield Silverlight and go to the Dark wizards")
+                // Aris's roll, pinned (the start shuffles WORDS into these varbits).
+                for (slot in 1..5) setVarbit("delrith_incantation_$slot", slot - 1)
+                // Quick guide 14: Silverlight wielded, into the stone circle south of Varrock.
+                wear("silverlight")
+                setVarbit("delrith_seen_summoning_cutscene", 1)
+                expectJournal("Defeat Delrith; right-click Delrith and banish him")
+                standAt(IN_CIRCLE)
+                server("walk into the stone circle (area delrith_circle)") { it.engineQueueArea(DELRITH_CIRCLE_AREA) }
+                expectNpc("delrith", near = ALTAR)
+                // 15: Delrith down, then Banish with the incantation.
+                killSpawned("delrith", near = ALTAR)
+                expectState(2)
+                npcOpFrom(
+                    "delrith_weakened",
+                    "Banish",
+                    dx = 0,
+                    dz = -1,
+                    options = DemonSlayer.WORDS,
+                    expectDialogue = true,
+                )
+                expectComplete()
+                expectCarrying("silverlight")
             }
         )
 
@@ -61,4 +95,24 @@ class DemonSlayerPlaythroughTest {
                 expectState(1)
             }
         )
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, DEMON_SLAYER.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) {
+                "journal current line is '$current', expected '$text' (at ${player.coords})"
+            }
+        }
+    }
+
+    private companion object {
+        /** The stone table in the circle south of Varrock, where the quest spawns Delrith. */
+        val ALTAR = CoordGrid(3227, 3369, 0)
+        /** Inside the `delrith_circle` polygon (3221..3236, 3362..3378). */
+        val IN_CIRCLE = CoordGrid(3227, 3365, 0)
+        /** `delrith_circle` in area.sym. */
+        const val DELRITH_CIRCLE_AREA: Short = 32763
+    }
 }
