@@ -772,13 +772,15 @@ constructor(
         if (tier(player, tile.slot, room, tile.group) > 0) return
         val options = ConstructionData.optionsByGroup[room to tile.group] ?: return
         val furniture = chooseFurniture(options) ?: return
-        if (!canBuild(furniture)) return
-        consumeMaterials(furniture)
+        // Wiki "Flatpack": a carried flatpack builds the furniture without materials or xp.
+        val pack = furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.takeIf { invTotal(inv, it) > 0 }
+        if (!canBuild(furniture, flatpack = pack != null)) return
+        if (pack != null) invDel(inv, pack, 1) else consumeMaterials(furniture)
         anim(ConstructionSeqs.build)
         delay(2)
         setTier(player, tile.slot, room, tile.group, furniture.tier)
         placeGroup(house, tile.slot, tile.group, furniture)
-        statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
+        if (pack == null) statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
         mes("You build a ${furniture.name.lowercase()}.")
     }
 
@@ -808,12 +810,15 @@ constructor(
                     available =
                         player.constructionLvl >= furniture.level &&
                             player.farmingLvl >= farmingNeeded(furniture) &&
-                            hasMaterials(furniture),
+                            (hasMaterials(furniture) || carriesFlatpack(furniture)),
                 )
             }
         val index = furnitureMenu(entries) ?: return null
         return shown.getOrNull(index)
     }
+
+    private fun ProtectedAccess.carriesFlatpack(furniture: Option): Boolean =
+        furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.let { invTotal(inv, it) > 0 } == true
 
     /** "Plank: 2" style lines, green when carried and red when not (as the OSRS menu shows). */
     private fun ProtectedAccess.materialLines(furniture: Option): List<String> {
@@ -839,7 +844,7 @@ constructor(
             invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count
         } && nailCount() >= furniture.nails
 
-    private fun ProtectedAccess.canBuild(furniture: Option): Boolean {
+    private fun ProtectedAccess.canBuild(furniture: Option, flatpack: Boolean = false): Boolean {
         if (player.farmingLvl < farmingNeeded(furniture)) {
             mes("You need a Farming level of ${farmingNeeded(furniture)} to build that.")
             return false
@@ -854,6 +859,7 @@ constructor(
             mes("You need a hammer and a saw to build furniture.")
             return false
         }
+        if (flatpack) return true
         if (!furniture.materials.all { (name, count) -> invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count }) {
             mes("You don't have the materials to build that.")
             return false

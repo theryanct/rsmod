@@ -37,6 +37,8 @@ internal object ConstructionData {
         val nails: Int,
         val icon: String,
         val locs: Map<String, String>,
+        /** The cache flatpack obj made of this furniture at a workbench (null: none). */
+        val flatpack: String? = null,
     )
 
     const val EDGE_NORTH = 0
@@ -136,6 +138,7 @@ internal object ConstructionData {
                         p[10].split(';').filter { it.isNotEmpty() }.associate {
                             it.substringBefore('=') to it.substringAfter('=')
                         },
+                    flatpack = p.getOrNull(11)?.takeIf { it.isNotEmpty() },
                 )
             }
     }
