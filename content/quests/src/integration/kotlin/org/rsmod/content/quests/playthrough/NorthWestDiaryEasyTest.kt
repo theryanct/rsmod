@@ -336,3 +336,109 @@ class NorthWestDiaryEasyTest {
         val THORODIN = CoordGrid(2659, 3627, 0)
     }
 }
+
+/** Diaries pass 2: the tasks hooked in other content (bananas, Cairn Isle, organ, jute, tea, Sherlock, stew). */
+@Execution(ExecutionMode.SAME_THREAD)
+class NorthWestDiaryEasy2Test {
+    private fun GameTestState.task(
+        vararg scripts: KClass<out PluginScript>,
+        block: PlaythroughBuilder.() -> Unit,
+    ) =
+        runPlaythrough(
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class,
+                *scripts, block = block,
+            )
+        )
+
+    private fun PlaythroughBuilder.expectKandarinBit(bit: Int) {
+        server("Kandarin task varps == QH bit $bit only") { p ->
+            assertEquals(1L shl bit, AchievementDiaries().taskBits(p, DiaryRegion.Kandarin), "bits")
+        }
+    }
+
+    @Test
+    fun GameTestState.`karamja bananas count to 5`() = task(PiratesTreasure::class) {
+        repeat(4) {
+            locOp("bananatreefull", "Pick", near = PLANTATION, radius = 8)
+            idle(3)
+        }
+        expectVarbit("atjun_easy_banana", 4)
+        expectVarbit("karamja_easy_count", 0)
+        locOp("bananatreefull", "Pick", near = PLANTATION, radius = 8)
+        idle(3)
+        expectVarbit("atjun_easy_banana", 5)
+        expectVarbit("karamja_easy_count", 1)
+    }
+
+    @Test
+    fun GameTestState.`karamja cairn isle over the rocks`() =
+        task(org.rsmod.content.quests.shilovillage.ShiloDungeons::class) {
+            setLevel("agility", 99)
+            standAt(CAIRN_EAST, teleport = true)
+            // A 5% slip at 99 Agility: climb until across (each crossing west credits).
+            repeat(3) {
+                locOp("zqclimbingrocks", "Climb", near = CAIRN_ROCKS, radius = 3)
+                idle(3)
+            }
+            expectVarbit("atjun_easy_cairn", 1)
+        }
+
+    @Test
+    fun GameTestState.`kandarin seers' church organ`() = task(NorthWestEasyScript::class) {
+        locOp("kr_churchorgan", "Play", near = ORGAN, radius = 3)
+        idle(6)
+        expectKandarinBit(4)
+    }
+
+    @Test
+    fun GameTestState.`kandarin jute in the mcgrubor's hops patch`() =
+        task(org.rsmod.content.skills.farming.Farming::class) {
+            setLevel("farming", 13)
+            give("rake")
+            give("dibber")
+            give("jute_seed", 3)
+            locOp("farming_hops_patch_4", "Rake", near = HOPS_PATCH, radius = 3)
+            idle(40)
+            useOnLoc("jute_seed", "farming_hops_patch_4", near = HOPS_PATCH, radius = 3)
+            idle(4)
+            expectNotCarrying("jute_seed")
+            expectKandarinBit(5)
+        }
+
+    @Test
+    fun GameTestState.`kandarin galahad's tea`() = task(NorthWestEasyScript::class) {
+        talk("brother_galahad", at = GALAHAD, options = listOf("Are you any relation to Sir Galahad?"))
+        expectCarrying("cup_of_tea")
+        expectKandarinBit(6)
+    }
+
+    @Test
+    fun GameTestState.`kandarin forester's arms stew`() = task(NorthWestEasyScript::class) {
+        give("coins", 20)
+        talk("foresters_bartender", at = BARTENDER, options = listOf("What do you have?", "Could I have some stew please?"))
+        expectCarrying("stew")
+        expectNotCarrying("coins")
+        expectKandarinBit(9)
+    }
+
+    @Test
+    fun GameTestState.`kandarin speaking to sherlock`() = task(NorthWestEasyScript::class) {
+        talk("sherlock", at = SHERLOCK)
+        expectKandarinBit(10)
+    }
+
+    private companion object {
+        /** The Karamja banana plantation's trees (2906-2930 x 3155-3175). */
+        val PLANTATION = CoordGrid(2915, 3163, 0)
+        /** zqclimbingrocks (2792, 2978-2980); the Karamja side. */
+        val CAIRN_ROCKS = CoordGrid(2792, 2979, 0)
+        val CAIRN_EAST = CoordGrid(2795, 2979, 0)
+        val ORGAN = CoordGrid(2691, 3461, 0)
+        /** farming_hops_patch_4, north of McGrubor's Wood. */
+        val HOPS_PATCH = CoordGrid(2664, 3523, 0)
+        val GALAHAD = CoordGrid(2613, 3477, 0)
+        val BARTENDER = CoordGrid(2692, 3496, 0)
+        val SHERLOCK = CoordGrid(2733, 3413, 0)
+    }
+}
