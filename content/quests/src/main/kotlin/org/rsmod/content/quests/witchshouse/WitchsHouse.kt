@@ -343,6 +343,8 @@ constructor(
     }
 
     companion object {
+        /* Quest Helper sync: 5 is never written: Quest Helper's 5 is the same step as 3 (the key, the diary, the
+         * experiment's four forms) and nothing in it, the Wiki or the cache says what writes it. */
         const val STARTED = 1
         /** QH 3: the magnet on the mouse (QH 2's last step) unlocked the garden door. */
         const val DOOR_UNLOCKED = 3
