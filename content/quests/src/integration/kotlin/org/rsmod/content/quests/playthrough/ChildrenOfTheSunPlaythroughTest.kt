@@ -50,8 +50,10 @@ class ChildrenOfTheSunPlaythroughTest {
                 mark(2)
                 mark(3)
                 mark(8)
+                // Four marked: Quest Helper's 14 (report back), even with a wrong guard.
+                expectState(ChildrenOfTheSun.REPORT)
                 talk("vmq1_guard_sergeant")
-                expectState(ChildrenOfTheSun.MARKING)
+                expectState(ChildrenOfTheSun.REPORT)
                 npcOp("vmq1_guard_8", "Unmark")
                 mark(4)
                 talk("vmq1_guard_sergeant")
