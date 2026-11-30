@@ -20,7 +20,7 @@ line
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
 line	
 line	<col=000080>Upon arrival to Corsair, make sure to speak with <col=800000>Ithoi the Navigator</col> first or else the other npc chats will not work correctly. Find Ithoi by travelling west along the beach. Climb the stairs of the southernmost building on the beach.</col>
-step	4	20	Quick guide step 4
+step	4	15	Quick guide step 4
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Upon arrival to Corsair, make sure to speak with Ithoi the Navigator first or else the other npc chats will not work correctly. Find Ithoi by travelling west along the beach. Climb the stairs of the southernmost building on the beach.</str>
 line	
 line	<col=000080>Speak to <col=800000>Arsen the Thief</col> (upstairs in the first house west off the docks).</col>
-step	5	20	Quick guide step 5
+step	5	15	Quick guide step 5
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Speak to Arsen the Thief (upstairs in the first house west off the docks).</str>
 line	
 line	<col=000080>Speak to <col=800000>Cabin Boy Colin</col> (in the same room as Arsen, just east).</col>
-step	6	20	Quick guide step 6
+step	6	15	Quick guide step 6
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Speak to Cabin Boy Colin (in the same room as Arsen, just east).</str>
 line	
 line	<col=000080>Speak to <col=800000>Gnocci the Cook</col> (upstairs in the building just north-west).</col>
-step	7	20	Quick guide step 7
+step	7	15	Quick guide step 7
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Speak to Gnocci the Cook (upstairs in the building just north-west).</str>
 line	
 line	<col=000080>Speak to Captain Tock back on the boat (cross south gangplank) to receive the <col=800000>ogre artefact</col>.</col>
-step	8	20	Quick guide step 8
+step	8	15	Quick guide step 8
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Speak to Captain Tock back on the boat (cross south gangplank) to receive the ogre artefact.</str>
 line	
 line	<col=000080>Speak to <col=800000>Chief Tess</col> in the <col=800000>Corsair Cove Dungeon</col> (dungeon entrance is just west, in the middle of four small pillars) .</col>
-step	9	20	Quick guide step 9
+step	9	15	Quick guide step 9
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Speak to Chief Tess in the Corsair Cove Dungeon (dungeon entrance is just west, in the middle of four small pillars) .</str>
 line	
 line	<col=000080>Use a Spade to dig the lump of sand next to the tree where Gnocci the Cook fished in the cutscene. (see image)</col>
-step	10	20	Quick guide step 10
+step	10	15	Quick guide step 10
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Use a Spade to dig the lump of sand next to the tree where Gnocci the Cook fished in the cutscene. (see image)</str>
 line	
 line	<col=000080>Use the telescope on the deck of <col=800000>Ithoi the Navigator</col>'s hut.</col>
-step	11	20	Quick guide step 11
+step	11	15	Quick guide step 11
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Use the telescope on the deck of Ithoi the Navigator's hut.</str>
 line	
 line	<col=000080>Return to <col=800000>Gnocci the Cook</col> and speak to him.</col>
-step	12	20	Quick guide step 12
+step	12	15	Quick guide step 12
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Return to Gnocci the Cook and speak to him.</str>
 line	
 line	<col=000080>Speak to <col=800000>Arsen the Thief</col>.</col>
-step	13	20	Quick guide step 13
+step	13	15	Quick guide step 13
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Speak to Cabin Boy Colin.</str>
 line	
 line	<col=000080>Speak to Captain Tock.</col>
-step	15	30	Quick guide step 15
+step	15	25	Quick guide step 15
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Speak to Gnocci the Cook.</str>
 line	
 line	<col=000080>Speak to <col=800000>Arsen the Thief</col>.</col>
-step	17	30	Quick guide step 17
+step	17	35	Quick guide step 17
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Speak to Arsen the Thief.</str>
 line	
 line	<col=000080>Speak to Cabin Boy Colin.</col>
-step	18	30	Quick guide step 18
+step	18	35	Quick guide step 18
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Speak to Cabin Boy Colin.</str>
 line	
 line	<col=000080>Speak to <col=800000>Ithoi the Navigator</col>.</col>
-step	19	40	Quick guide step 19
+step	19	45	Quick guide step 19
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Speak to Ithoi the Navigator.</str>
 line	
 line	<col=000080>Speak to Ithoi the Navigator again.</col>
-step	20	40	Quick guide step 20
+step	20	45	Quick guide step 20
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Speak to Ithoi the Navigator again.</str>
 line	
 line	<col=000080>Use your <col=800000>tinderbox</col> on the driftwood under his hut.</col>
-step	21	49	Quick guide step 21
+step	21	50	Quick guide step 21
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Use your tinderbox on the driftwood under his hut.</str>
 line	
 line	<col=000080>Speak to Ithoi the Navigator again.</col>
-step	22	49	Quick guide step 22
+step	22	50	Quick guide step 22
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
@@ -514,7 +514,7 @@ line
 line	<str>Speak to Ithoi the Navigator again.</str>
 line	
 line	<col=000080>Speak to Captain Tock.</col>
-step	23	50	Quick guide step 23
+step	23	52	Quick guide step 23
 line	<str>Speak to Captain Tock just south of the entrance to Falador farm.</str>
 line	
 line	<str>Speak to Captain Tock on the single dock just west of Rimmington.</str>
