@@ -206,9 +206,14 @@ sealed class PlaythroughStep {
         val closeAt: CloseAt? = null,
         /** Stand on exactly this tile instead (an item used from a distance through an ap trigger). */
         val from: CoordGrid? = null,
+        /**
+         * Log out and back in (the real save pipeline) on the first tick this holds while the action
+         * still runs: a cutscene or sequence cut short by a logout (Corsair Curse 49).
+         */
+        val relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
     ) : PlaythroughStep() {
         override val desc: String
-            get() = "use $obj on $loc${closeAt.suffix()}"
+            get() = "use $obj on $loc${closeAt.suffix()}" + if (relogWhen != null) " (relog mid-action)" else ""
     }
 
     /**
@@ -717,9 +722,10 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = false,
         closeAt: CloseAt? = null,
         from: CoordGrid? = null,
+        relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
     ) {
         steps +=
-            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from)
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from, relogWhen)
     }
 
     fun useOnEachLoc(

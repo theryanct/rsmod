@@ -47,14 +47,17 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Daddy's Home (OSRS Wiki). Quest varbit `daddyshome_status`, end state 13; the furniture
  * multilocs read one 2-bit varbit each (`daddyshome_stool_1` ... `daddyshome_carpet`): 0 broken,
- * 1 broken with its Demolish/Remove op, 2 an empty Build hotspot, 3 the new piece. Stages ours:
+ * 1 broken with its Demolish/Remove op, 2 an empty Build hotspot, 3 the new piece. Stages on
+ * Quest Helper's values:
  * - 1 Marlo (Varrock estate agent's) wants his dad's squat redone off the books. 2 Old Man Yarlo
- *   (south-east Varrock) wants the old furniture out (the pieces get their remove ops). With all
- *   seven gone, 4 his Construction talk: two stools, two tables, a chair (planks + nails), a
- *   carpet (3 bolts of cloth) and a bed of waxwood (3 waxwood planks + 2 cloth; the kitchen crates
- *   hold the logs and the Lumber Yard's sawmill operator planks them for free).
- * - 11 everything built and Yarlo told; 13 Marlo: 1 QP, 400 Construction XP (544 more from the
- *   furniture), 1,000 coins (everyone has a house here) and Marlo's crate of supplies.
+ *   (south-east Varrock) wants the old furniture out (the pieces get their remove ops); 3 all
+ *   seven gone (QH 3: talk to Yarlo again), 5 his Construction talk: two stools, two tables, a
+ *   chair (planks + nails), a carpet (3 bolts of cloth) and a bed of waxwood (3 waxwood planks + 2
+ *   cloth; the kitchen crates hold the logs and the Lumber Yard's sawmill operator planks them for
+ *   free).
+ * - 10 everything built and Yarlo told (QH 10: Marlo); 13 Marlo: 1 QP, 400 Construction XP (544
+ *   more from the furniture), 1,000 coins (everyone has a house here) and Marlo's crate of
+ *   supplies.
  *
  * Simplified: building takes the materials and gives the xp at once (no build interface); nails
  * never bend.
@@ -112,6 +115,7 @@ constructor(
         val piece = { p: Piece -> player.vars[p.varbit()] }
         return when (player.questState(DADDYS_HOME)) {
             MET -> if (PIECES.all { piece(it) >= HOTSPOT }) 4 else 3
+            CLEARED -> 4
             BUILDING ->
                 when {
                     PIECES.all { piece(it) == FIXED } -> 8
@@ -169,7 +173,7 @@ constructor(
                 for (piece in PIECES) setPiece(piece, REMOVABLE)
                 setState(MET)
             }
-            state == MET -> {
+            state == MET || state == CLEARED -> {
                 val removed = PIECES.count { pieceState(it) >= HOTSPOT }
                 when (removed) {
                     0 -> runQuestSection(npc, dialogue, "Talking to Old Man Yarlo again if none of the old furniture was removed")
@@ -240,6 +244,8 @@ constructor(
         if (state != MET || pieceState(piece) != REMOVABLE) return
         setPiece(piece, HOTSPOT)
         mes("You remove the ${piece.removed}.") // Authored (not Wiki).
+        // QH 3: all seven gone, back to Yarlo.
+        if (PIECES.all { pieceState(it) >= HOTSPOT }) setState(CLEARED)
     }
 
     private suspend fun ProtectedAccess.build(loc: BoundLocInfo) {
@@ -312,8 +318,11 @@ constructor(
     companion object {
         const val STARTED = 1
         const val MET = 2
-        const val BUILDING = 4
-        const val BUILT = 11
+        /** All seven old pieces removed: Yarlo again (QH 3; 4 is the same step, not written). */
+        const val CLEARED = 3
+        const val BUILDING = 5
+        /** QH 10: everything built, Marlo next (11 and 12 are QH's same step, not written). */
+        const val BUILT = 10
         const val COMPLETE = 13
 
         private const val REMOVABLE = 1
