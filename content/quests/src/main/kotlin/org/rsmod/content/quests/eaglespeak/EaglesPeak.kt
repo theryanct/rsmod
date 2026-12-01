@@ -113,9 +113,9 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, EpNpcs.charlie, EAGLES_PEAK, wants = { true }) { talkCharlie(it) }
-            // Asyff's everyday chat, and Eagles' Peak's entry once the costumes are wanted; other
+            // Asyff's everyday chat, and Eagles' Peak's entry while the costumes are wanted; other
             // quests (Biohazard's free priest gown) can then claim him too.
-            default(npcTypes, EpNpcs.asyff, EAGLES_PEAK, wants = { state >= HELPING }) { talkAsyff(it) }
+            default(npcTypes, EpNpcs.asyff, EAGLES_PEAK, wants = { state in HELPING until COMPLETE }) { talkAsyff(it) }
         }
 
         // Nickolaus: the nest and camp multinpcs (events carry the base id; the child must be bound
