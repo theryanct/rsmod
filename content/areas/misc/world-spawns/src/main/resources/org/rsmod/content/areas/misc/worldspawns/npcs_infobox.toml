@@ -1120,12 +1120,14 @@ coords = '0_51_52_4_63'
 
 # Chancy
 [[spawn]]
-npc = 'gambler2'
+# Varrock gambler1: rev 243's gambler2 renders invisible (empty placeholder model).
+npc = 'gambler1'
 coords = '0_51_52_7_60'
 
 # Da Vinci
 [[spawn]]
-npc = 'artist2'
+# Varrock artist1: rev 243's artist2 renders invisible (empty placeholder model).
+npc = 'artist1'
 coords = '0_51_52_8_61'
 
 # The Collector

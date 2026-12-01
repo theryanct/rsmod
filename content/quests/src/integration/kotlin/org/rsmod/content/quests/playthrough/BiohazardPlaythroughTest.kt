@@ -256,17 +256,23 @@ class BiohazardPlaythroughTest {
                     talk(boy, at = rimmington.translateX(index), options = listOf(option))
                     expectNotCarrying(vial)
                 }
-                // 14: they hand them back at the Dancing Donkey in south-east Varrock.
-                talk("gambler2", at = coords("0_51_52_7_60")) // 3271,3388
+                // 14: they hand them back at the Dancing Donkey in south-east Varrock. Chancy and Da
+                // Vinci are the Rimmington types there too (rev 243's Varrock ids are invisible); the
+                // runner keeps one npc per name, so the Rimmington copies are despawned first.
+                kill("gambler1", harnessOnly = true)
+                kill("artist1", harnessOnly = true)
+                talk("gambler1", at = coords("0_51_52_7_60")) // 3271,3388
                 expectCarrying("liquid_honey")
-                talk("artist2", at = coords("0_51_52_8_61")) // 3272,3389
+                talk("artist1", at = coords("0_51_52_8_61")) // 3272,3389
                 expectCarrying("ethenea")
                 talk("drunk2", at = coords("0_51_52_4_61")) // 3268,3389
                 expectCarrying("sulphuric_broline")
                 expectState(Biohazard.VIALS)
                 // 15: Guidor, dressed as a priest.
-                give("priest_gown")
-                give("priest_robe")
+                // Asyff (Varrock fancy dress) hands over an old priest gown, top and bottom, for free.
+                talk("tailorp", at = coords("0_51_53_17_6"), options = listOf("Do you have a spare Priest Gown?"))
+                expectCarrying("priest_gown")
+                expectCarrying("priest_robe")
                 wear("priest_gown")
                 wear("priest_robe")
                 talk(
