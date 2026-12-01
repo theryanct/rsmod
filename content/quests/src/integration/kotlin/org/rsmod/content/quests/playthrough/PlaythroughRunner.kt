@@ -1825,6 +1825,7 @@ class PlaythroughRunner(
 
     private fun kill(step: PlaythroughStep.Kill) {
         val npc = npcFor(step.npc, step.at, scripted = step.scripted)
+        if (!step.harnessOnly) requireAttackOp(npc)
         beginAction()
         // Credit the player as the combat manager does, so the death has a hero (NpcKilledEvent).
         npc.heroPoints(player, KILL_DAMAGE)
@@ -1843,6 +1844,17 @@ class PlaythroughRunner(
         )
     }
 
+    /**
+     * Kill steps inject the death hit directly, so without this a quest monster with no Attack op
+     * passes (Biohazard's upstairs mourner spawned as the Talk-to-only mournerstew3).
+     */
+    private fun requireAttackOp(npc: Npc) {
+        val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        if (opSlot(shown.op.toList(), "Attack") !in 1..5) {
+            fail("${describe(npc)} has no 'Attack' op (ops=${shown.op.toList()}); a player could not fight it")
+        }
+    }
+
     private fun spawnedNear(name: String, near: CoordGrid, radius: Int): Npc? {
         val id = PlaythroughNames.npc(name)
         return deps.npcList
@@ -1855,6 +1867,7 @@ class PlaythroughRunner(
         val npc =
             spawnedNear(step.npc, step.near, step.radius)
                 ?: fail("no live ${step.npc} within ${step.radius} of ${step.near} (the quest spawns it)")
+        requireAttackOp(npc)
         closeIdleModal()
         if (step.credit) npc.heroPoints(player, KILL_DAMAGE)
         with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }

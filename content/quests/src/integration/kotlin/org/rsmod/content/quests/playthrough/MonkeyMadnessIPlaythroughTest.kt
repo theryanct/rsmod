@@ -155,7 +155,7 @@ class MonkeyMadnessIPlaythroughTest {
         expectNotCarrying("mm_narnode_orders")
         expectNear(HANGAR_ARRIVAL, radius = 4)
         // Talk (not Travel) to Daero inside the hangar (see the class doc for the kill).
-        kill("mm_daero")
+        kill("mm_daero", harnessOnly = true)
         talk("mm_daero", at = DAERO_HANGAR)
         // The reinitialisation panel (the quest takes the sliding puzzle as solved).
         locOp("bunker_controlpanal", "Operate", near = HANGAR_ARRIVAL, radius = 24)
@@ -167,7 +167,7 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(CRASH_ISLAND, radius = 4)
         // Lumdo refuses; Waydar orders him; Lumdo rows you to Ape Atoll.
         talk("mm_lumdo", at = LUMDO_CRASH)
-        kill("mm_waydar")
+        kill("mm_waydar", harnessOnly = true)
         talk(
             "mm_waydar",
             at = WAYDAR_CRASH,

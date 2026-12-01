@@ -403,7 +403,12 @@ sealed class PlaythroughStep {
     }
 
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
-    class Kill(val npc: String, val at: CoordGrid?, val scripted: Boolean = false) : PlaythroughStep() {
+    class Kill(
+        val npc: String,
+        val at: CoordGrid?,
+        val scripted: Boolean = false,
+        val harnessOnly: Boolean = false,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "kill $npc"
     }
@@ -908,9 +913,13 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ExpectStarted
     }
 
-    /** Kills [npc] at its world spawn ([scripted]: one the quest spawns, see [talk]). */
-    fun kill(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
-        steps += PlaythroughStep.Kill(npc, at, scripted)
+    /**
+     * Kills [npc] at its world spawn ([scripted]: one the quest spawns, see [talk]). The npc must
+     * show a client-visible Attack op, or the step fails (a player could not fight it). Set
+     * [harnessOnly] only when the kill is a test-harness despawn, not a fight the quest has.
+     */
+    fun kill(npc: String, at: CoordGrid? = null, scripted: Boolean = false, harnessOnly: Boolean = false) {
+        steps += PlaythroughStep.Kill(npc, at, scripted, harnessOnly)
     }
 
     /** Kills the live [npc] the quest spawned near [near] (see [PlaythroughStep.KillSpawned]). */

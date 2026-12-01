@@ -203,11 +203,11 @@ class BiohazardPlaythroughTest {
                 // 9: the sickest mourner upstairs attacks; he drops the gate key.
                 val sick = coords("1_39_51_53_59") // 2549,3323,1
                 talk(
-                    "mournerstew3",
+                    "mournerstew2",
                     at = sick,
                     options = listOf("Just hold your breath and count to ten."),
                 )
-                kill("mournerstew3", at = sick)
+                kill("mournerstew2", at = sick)
                 expectCarrying("mournerkeytw")
                 // 10: through the gate; the distillator in the crate.
                 locOp("mournerquaters_gatel", "Open", near = CoordGrid(2551, 3326, 1), radius = 0)
