@@ -5318,10 +5318,6 @@ npc = 'brut_otto'
 coords = '0_39_54_6_33'
 
 # Peaceful barbarian spirit
-[[spawn]]
-npc = 'brut_ascending_spirit'
-coords = '0_39_54_7_42'
-
 # Fishing spot (barbarian)
 [[spawn]]
 npc = '0_39_54_brut_fishing_spot'
@@ -7124,10 +7120,6 @@ npc = 'tbwcu_mamma_bufetta_multinpc'
 coords = '0_43_48_43_5'
 
 # Spirit of Zadimus
-[[spawn]]
-npc = 'zadimus_ghost'
-coords = '0_43_48_44_17'
-
 # Karaday
 [[spawn]]
 npc = 'tbwcu_karaday_multinpc'
@@ -8652,10 +8644,6 @@ npc = 'farming_gardener_spirit_tree_1'
 coords = '0_47_50_49_59'
 
 # Beggar
-[[spawn]]
-npc = 'lake_beggar'
-coords = '0_47_50_6_47'
-
 # Elstan
 [[spawn]]
 npc = 'elstan'
@@ -12870,10 +12858,6 @@ npc = 'mm2_le_smith_pos1_multi'
 coords = '2_43_43_8_34'
 
 # Morgan Le Faye
-[[spawn]]
-npc = 'morgan_le_faye'
-coords = '2_43_53_18_12'
-
 # Kamfreena
 [[spawn]]
 npc = 'warguild_kamfreena'
