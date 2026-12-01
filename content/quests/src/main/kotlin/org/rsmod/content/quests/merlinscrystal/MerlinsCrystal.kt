@@ -368,8 +368,9 @@ constructor(
     private fun ProtectedAccess.wantsBeggar(): Boolean = state >= RITUAL && !hasExcalibur()
 
     private suspend fun ProtectedAccess.jewellerDoor(door: BoundLocInfo) {
-        // Outside is the street side, off the door tile (the wall is on the tile's north edge).
-        if (state >= RITUAL && !hasExcalibur() && !onDoorTileSide(door, player.coords)) {
+        // Outside is the street (north) side, which holds the door tile: the wall is on the tile's
+        // south edge and the shop lies south of it.
+        if (state >= RITUAL && !hasExcalibur() && onDoorTileSide(door, player.coords)) {
             talkBeggar(summonBeggar(), again = hasFlag(BEGGAR_REFUSED))
             if (!hasExcalibur()) return
         }
