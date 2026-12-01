@@ -317,6 +317,8 @@ constructor(
             svSection(dialogue, null, "Burying the Zadimus corpse in the wrong place")
             return
         }
+        // The Spirit of Zadimus appears for the burial (runtime-only, not a world spawn).
+        npcRepo.add(Npc(npcTypes[SvNpcs.zadimus], TRIBAL_STATUE.translate(1, 0)), ZADIMUS_TICKS)
         svSection(dialogue, null, "Burying the Zadimus corpse in the right place")
         invDel(inv, SvObjs.zadimus_corpse)
         invAddOrDrop(objRepo, SvObjs.bone_shard)
@@ -504,6 +506,7 @@ constructor(
             )
         private const val CRYSTAL_DAMAGE = 10
         private const val STATUE_RADIUS = 4
+        private const val ZADIMUS_TICKS = 50
         private const val UNDERGROUND_Z = 6400
 
         /** Tai Bwo Wannai's tribal statue (rev 243 map `tbwt_tribal_statue`), the sacred ground. */

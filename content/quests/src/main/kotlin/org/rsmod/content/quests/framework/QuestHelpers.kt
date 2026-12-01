@@ -212,7 +212,8 @@ public fun isFarSideOf(door: BoundLocInfo, tile: CoordGrid): Boolean {
 public fun sameSideOfWall(door: BoundLocInfo, a: CoordGrid, b: CoordGrid): Boolean =
     onDoorTileSide(door, a) == onDoorTileSide(door, b)
 
-private fun onDoorTileSide(door: BoundLocInfo, c: CoordGrid): Boolean {
+/** Whether [c] is on the side of a wall-shaped [door] that holds the door tile itself. */
+public fun onDoorTileSide(door: BoundLocInfo, c: CoordGrid): Boolean {
     val at = door.coords
     return when (door.angleId and 3) {
         0 -> c.x >= at.x

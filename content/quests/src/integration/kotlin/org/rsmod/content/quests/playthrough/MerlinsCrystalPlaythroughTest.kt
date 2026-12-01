@@ -78,11 +78,15 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
         expectDialogue = true,
     )
     // 5: defeat Sir Mordred; Morgan Le Faye begs for his life and explains the ritual.
+    // Morgan is runtime-only: absent until Mordred falls (Ryan 2026-11-30: she stood there early).
+    expectNpc("morgan_le_faye", near = coords("2_43_53_18_12"), present = false)
     kill("sir_mordred", at = coords("2_43_53_18_10"), scripted = true) // 2770,3402,2
+    expectNpc("morgan_le_faye", near = coords("2_43_53_18_12"))
     talk(
         "morgan_le_faye",
         at = coords("2_43_53_18_12"), // 2770,3404,2
         options = listOf("Tell me how to untrap Merlin and I might.", "OK I will do all that."),
+        scripted = true,
     )
     state(MerlinsCrystal.RITUAL)
     // 6: the candle maker wants a bucket of wax for a black candle.
@@ -103,6 +107,8 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
             options = listOf("I seek the sword Excalibur."),
         )
         give("bread")
+        // The beggar is runtime-only: absent until you try the door from the street (north) side.
+        expectNpc("lake_beggar", near = CoordGrid(3014, 3247, 0), present = false)
         locOp(
             "jewellersdoor",
             "Open",
@@ -110,6 +116,7 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
             options = listOf("Yes certainly."),
             radius = 1,
             expectDialogue = true,
+            from = CoordGrid(3016, 3247, 0),
         )
         expectNotCarrying("bread")
     } else {

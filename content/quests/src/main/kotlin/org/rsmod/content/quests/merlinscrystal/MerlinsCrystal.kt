@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.onDoorTileSide
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
@@ -40,7 +41,6 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -89,6 +89,17 @@ constructor(
     // again spawns him for the (new) uid.
     private val mordreds = HashMap<Int, Npc>()
 
+    /**
+     * Each player's Morgan Le Faye and beggar, by player uid. Both are runtime-only in OSRS (Morgan
+     * appears when Mordred falls; the beggar when you try the jeweller's door), so neither is a
+     * world spawn (tools/wiki-spawns/runtime_spawned_npcs.txt).
+     */
+    // transient: temp npc; MORDRED_DOWN is Perm and re-entering the keep summons her again.
+    private val morgans = HashMap<Int, Npc>()
+
+    // transient: temp npc; trying the jeweller's door summons a new one.
+    private val beggars = HashMap<Int, Npc>()
+
     override fun ScriptContext.startup() {
         JournalStages.register(MERLINS_CRYSTAL) { journalStep(it) }
         // ::questcomplete only: Excalibur is taken from the Lady of the Lake mid-quest.
@@ -119,7 +130,7 @@ constructor(
                 runQuestSection(it, dialogue, "The Lady of the Lake")
             }
             register(npcTypes, McNpcs.beggar, MERLINS_CRYSTAL, wants = { wantsBeggar() }) {
-                talkBeggar(it, again = true)
+                talkBeggar(it, again = hasFlag(BEGGAR_REFUSED))
             }
             onOpNpcU(McNpcs.beggar, McObjs.bread) { questTalk(it.npc, McNpcs.beggar) }
         }
@@ -263,7 +274,11 @@ constructor(
     }
 
     private fun ProtectedAccess.summonMordred() {
-        if (hasFlag(MORDRED_DOWN)) return
+        if (hasFlag(MORDRED_DOWN)) {
+            // Back in the keep before hearing Morgan out: she is there again.
+            if (state == KEEP) summonMorgan(player)
+            return
+        }
         val current = mordreds[player.uid.packed]
         if (current != null && current.isSlotAssigned) return
         val mordred = Npc(npcTypes[McNpcs.mordred], MORDRED_SPOT)
@@ -280,6 +295,15 @@ constructor(
         VarPlayerIntMapSetter.set(player, McVarps.progress, player.vars[McVarps.progress] or (1 shl MORDRED_DOWN))
         // Authored line (not Wiki): Morgan's entrance is a cutscene in OSRS.
         player.mes("Morgan Le Faye appears and begs you to spare Sir Mordred. Speak to her.")
+        summonMorgan(player)
+    }
+
+    private fun summonMorgan(player: Player) {
+        val current = morgans[player.uid.packed]
+        if (current != null && current.isSlotAssigned) return
+        val morgan = Npc(npcTypes[McNpcs.morgan], MORGAN_SPOT)
+        npcRepo.add(morgan, MORGAN_TICKS)
+        morgans[player.uid.packed] = morgan
     }
 
     private fun ProtectedAccess.wantsMorgan(): Boolean = state == KEEP && hasFlag(MORDRED_DOWN)
@@ -341,19 +365,25 @@ constructor(
         mes("You light the black candle.")
     }
 
-    private fun ProtectedAccess.wantsBeggar(): Boolean =
-        state >= RITUAL && hasFlag(BEGGAR_REFUSED) && !hasExcalibur()
+    private fun ProtectedAccess.wantsBeggar(): Boolean = state >= RITUAL && !hasExcalibur()
 
     private suspend fun ProtectedAccess.jewellerDoor(door: BoundLocInfo) {
-        if (state >= RITUAL && !hasExcalibur() && player.coords.z < door.coords.z) {
-            val beggar =
-                npcRepo.findAll(ZoneKey.from(door.coords), 1).firstOrNull {
-                    it.id == McNpcs.beggar.id && it.coords.chebyshevDistance(door.coords) <= BEGGAR_RANGE
-                }
-            talkBeggar(beggar, again = hasFlag(BEGGAR_REFUSED))
+        // Outside is the street (north) side, which holds the door tile: the wall is on the tile's
+        // south edge and the shop lies south of it.
+        if (state >= RITUAL && !hasExcalibur() && onDoorTileSide(door, player.coords)) {
+            talkBeggar(summonBeggar(), again = hasFlag(BEGGAR_REFUSED))
             if (!hasExcalibur()) return
         }
         passThroughWall(door)
+    }
+
+    private fun ProtectedAccess.summonBeggar(): Npc {
+        val current = beggars[player.uid.packed]
+        if (current != null && current.isSlotAssigned) return current
+        val beggar = Npc(npcTypes[McNpcs.beggar], BEGGAR_SPOT)
+        npcRepo.add(beggar, BEGGAR_TICKS)
+        beggars[player.uid.packed] = beggar
+        return beggar
     }
 
     private suspend fun ProtectedAccess.talkBeggar(npc: Npc?, again: Boolean) {
@@ -474,7 +504,8 @@ constructor(
         private const val CANDLE_ASKED = 3
         private const val MORDRED_TICKS = 500
         private const val THRANTAX_TICKS = 100
-        private const val BEGGAR_RANGE = 6
+        private const val BEGGAR_TICKS = 200
+        private const val MORGAN_TICKS = 500
         private const val KEEP_RADIUS = 15
         private const val STAR_RADIUS = 4
 
@@ -482,6 +513,8 @@ constructor(
         private val CATHERBY_CRATE = CoordGrid(2801, 3441, 0)
         private val KEEP_ARRIVAL = CoordGrid(2779, 3402, 1)
         private val MORDRED_SPOT = CoordGrid(2770, 3402, 2)
+        private val MORGAN_SPOT = CoordGrid(2770, 3404, 2)
+        private val BEGGAR_SPOT = CoordGrid(3014, 3247, 0)
         private val STAR = CoordGrid(2780, 3515, 0)
 
         val MERLINS_CRYSTAL =

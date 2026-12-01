@@ -19,3 +19,7 @@ trail_beginner_uri
 tree_spirit
 witchrat
 zanarisleprechaun
+lake_beggar
+morgan_le_faye
+zadimus_ghost
+brut_ascending_spirit

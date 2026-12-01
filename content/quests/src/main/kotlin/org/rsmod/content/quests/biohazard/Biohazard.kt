@@ -140,20 +140,22 @@ constructor(
                 runQuestSection(it, dialogue, "Talking to sickest Mourner again while holding the key")
             }
             register(npcTypes, BioNpcs.chemist, BIOHAZARD, wants = { state >= SAMPLES }) { talkChemist(it) }
+            // Wiki: Asyff hands over an old priest gown (top and bottom) for free during the quest.
+            register(npcTypes, BioNpcs.asyff, BIOHAZARD, wants = { state in SAMPLES until COMPLETE && !hasPriestGown() }) {
+                talkAsyff(it)
+            }
             default(npcTypes, BioNpcs.chemist) { talkChemistStandard(it) }
-            for ((name, boy) in BioNpcs.errand_boys) {
-                register(npcTypes, boy.first, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
-                    talkErrandBoy(it, name, varrock = false)
-                }
-                register(npcTypes, boy.second, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
-                    talkErrandBoy(it, name, varrock = true)
+            // Chancy and Da Vinci are one type in both towns (their rev 243 Varrock ids, gambler2 /
+            // artist2, render invisible: an empty placeholder model), so where they stand decides.
+            val boyTypes = BioNpcs.errand_boys.flatMap { (name, t) -> listOf(name to t.first, name to t.second) }
+            for ((name, type) in boyTypes.distinctBy { it.second.id }) {
+                register(npcTypes, type, BIOHAZARD, wants = { state in SAMPLES until GUIDOR }) {
+                    talkErrandBoy(it, name, varrock = inVarrock(it))
                 }
                 // Their Wiki "before talking to the Chemist" line is their everyday chat.
-                default(npcTypes, boy.first) {
-                    runQuestSection(it, dialogue, "Talking to $name in Rimmington before talking to the Chemist")
-                }
-                default(npcTypes, boy.second) {
-                    runQuestSection(it, dialogue, "Talking to $name in Varrock before talking to the Chemist")
+                default(npcTypes, type) {
+                    val town = if (inVarrock(it)) "Varrock" else "Rimmington"
+                    runQuestSection(it, dialogue, "Talking to $name in $town before talking to the Chemist")
                 }
             }
             register(npcTypes, BioNpcs.julie, BIOHAZARD, wants = { state >= SAMPLES }) {
@@ -269,6 +271,28 @@ constructor(
     }
 
     private fun ProtectedAccess.wearing(obj: ObjType): Boolean = invTotal(worn, obj) > 0
+
+    /** Rimmington is x ~2930; the Dancing Donkey in Varrock x ~3270. */
+    private fun inVarrock(npc: Npc): Boolean = npc.coords.x > 3100
+
+    private fun ProtectedAccess.hasPriestGown(): Boolean =
+        listOf(BioObjs.priest_top, BioObjs.priest_bottom).all { carries(it) || wearing(it) }
+
+    private suspend fun ProtectedAccess.talkAsyff(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                boxes =
+                    mapOf(
+                        "You are given a Priest Gown." to {
+                            for (part in listOf(BioObjs.priest_top, BioObjs.priest_bottom)) {
+                                if (!carries(part) && !wearing(part)) invAddOrDrop(objRepo, part)
+                            }
+                            false
+                        }
+                    )
+            )
+        runQuestSection(npc, dialogue, "Talking to Asyff", hooks)
+    }
 
     private fun ProtectedAccess.spaceHooks(extra: Map<String, () -> Boolean> = emptyMap()) =
         SimpleQuestHooks(
@@ -767,6 +791,7 @@ constructor(
 // Every cache ref Biohazard uses (re-check after cache updates).
 
 internal object BioNpcs : NpcReferences() {
+    val asyff = find("tailorp")
     /** The Varrock gate guard's chathead for the gate dialogue. */
     val gate_guard = find("guard1")
     val elena = find("elena2_vis")
@@ -786,8 +811,8 @@ internal object BioNpcs : NpcReferences() {
     /** Each errand boy: (Rimmington, Varrock). */
     val errand_boys =
         listOf(
-            "Chancy" to (find("gambler1") to find("gambler2")),
-            "Da Vinci" to (find("artist1") to find("artist2")),
+            "Chancy" to (find("gambler1") to find("gambler1")),
+            "Da Vinci" to (find("artist1") to find("artist1")),
             "Hops" to (find("drunk1") to find("drunk2")),
         )
 }
