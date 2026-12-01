@@ -1035,7 +1035,7 @@ npc = 'mournerstew1'
 coords = '0_39_51_53_60'
 
 [[spawn]]
-npc = 'mournerstew3'
+npc = 'mournerstew2'
 coords = '1_39_51_53_59'
 
 # Fight Arena: Lady Servil (Wiki 2566,3199).
