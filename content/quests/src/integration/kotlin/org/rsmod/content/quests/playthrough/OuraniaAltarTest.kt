@@ -23,7 +23,7 @@ class OuraniaAltarTest {
 
     @Test
     fun GameTestState.`craft-rune turns each pure essence into one rune from the level band`() = run {
-        setLevel("runecraft", 20)
+        setLevel("runecrafting", 20)
         give("blankrune_high", 10)
         var before = 0
         server("xp before") { before = it.statMap.getFineXP(stats.runecrafting) }
