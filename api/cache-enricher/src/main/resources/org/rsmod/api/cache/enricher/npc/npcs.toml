@@ -7616,46 +7616,68 @@ examine = 'A vengeful spirit corrupted by dark magic.'
 [[config]]
 npc = 'barrows_bloodworm'
 examine = 'I think I should keep my distance...'
+attack_anim = 2070
+death_anim = 2073
 
 [[config]]
 npc = 'barrows_rat'
 examine = 'A nasty little rodent.'
+attack_anim = 240
+death_anim = 243
 
 [[config]]
 npc = 'barrows_giantrat'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_giantrat2'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_giantrat3'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_spider'
 examine = 'Incey wincey.'
+attack_anim = 6249
+death_anim = 6251
 
 [[config]]
 npc = 'barrows_giantspider'
 examine = 'Not very incey wincey.'
+attack_anim = 5319
+death_anim = 5321
 
 [[config]]
 npc = 'barrows_skeleton_unarmed'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_unarmed2'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_armed'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_armed2'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'pest_splatter_1'
