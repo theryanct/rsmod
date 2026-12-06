@@ -144,6 +144,7 @@ constructor(
             for (name in pickpocket.npcs) {
                 val type = npcTypes[ThievingNpcs.byName.getValue(name)]
                 val slot = type.op.indexOfFirst { it?.normalizedOp() == "knock out" } + 1
+                logger.info { "BLACKJACK bind ${type.internalName} slot=$slot bound4=${isNpcOpBound(type, 4)} bound5=${isNpcOpBound(type, 5)}" }
                 if (slot == 0) continue
                 when (slot) {
                     4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { knockOut(it.npc, pickpocket, type.name) }
@@ -260,6 +261,7 @@ constructor(
     private suspend fun ProtectedAccess.knockOut(npc: Npc, pickpocket: Pickpocket, typeName: String) {
         val name = typeName.ifBlank { npc.name }.lowercase()
         val weapon = player.worn[org.rsmod.game.type.obj.Wearpos.RightHand.slot]?.let { objTypes[it] }
+        logger.info { "BLACKJACK op weapon=${weapon?.name} lvl=${player.thievingLvl}/${pickpocket.level} combat=${isInCombat()}" }
         if (weapon == null || !weapon.name.contains("blackjack", ignoreCase = true)) {
             mes("You need to wield a blackjack to knock out the $name.") // Authored (not Wiki).
             return
