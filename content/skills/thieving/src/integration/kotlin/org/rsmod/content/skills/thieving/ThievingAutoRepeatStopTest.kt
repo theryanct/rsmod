@@ -70,6 +70,7 @@ class ThievingAutoRepeatStopTest {
             advance(ticks = 1)
             assertTrue(player.inputInterrupts > before) { "the logout click didn't stop the loop; ${state()}" }
             assertStopped()
+            assertLogsOut()
         }
 
     @Test
@@ -89,6 +90,7 @@ class ThievingAutoRepeatStopTest {
             advance(ticks = 2)
             assertTrue(player.ui.modals.isEmpty()) { "the logout click left the level-up box open; ${state()}" }
             assertStopped()
+            assertLogsOut()
         }
 
     /**
@@ -100,9 +102,7 @@ class ThievingAutoRepeatStopTest {
         runGameTest(LogoutTabScript::class) {
             player.ifOpenOverlay(interfaces.logout, components.toplevel_target_side10)
             advance(ticks = 2)
-            player.ifButton(LogoutTabComponent.logout)
-            advance(ticks = 2)
-            assertTrue(player.manualLogout) { "idle logout refused; ${state()}" }
+            assertLogsOut()
         }
 
     private fun GameTestScope.startPickpocket(): Npc {
@@ -138,6 +138,15 @@ class ThievingAutoRepeatStopTest {
         advance(ticks = 4)
         assertTrue(player.weakQueueList.isEmpty) { "the repeat was queued after the click; ${state()}" }
         assertTrue(!player.isAccessProtected) { "still busy (can't log out); ${state()}" }
+    }
+
+    /** A logout click is accepted: the logout process consumes manualLogout and queues it. */
+    private fun GameTestScope.assertLogsOut() {
+        player.ifButton(LogoutTabComponent.logout)
+        advance(ticks = 2)
+        assertTrue(player.manualLogout || player.pendingLogout || player.loggingOut) {
+            "logout refused; ${state()}"
+        }
     }
 
     private fun GameTestScope.state(): String =
