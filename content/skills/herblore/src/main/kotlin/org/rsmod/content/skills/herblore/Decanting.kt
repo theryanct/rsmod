@@ -33,7 +33,7 @@ class Decanting : PluginScript() {
     }
 
     private suspend fun ProtectedAccess.bobTalk(npc: Npc) {
-        var decant = false
+        var target = 0
         startDialogue(npc) {
             chatNpc(happy, "Hello, chum, fancy buyin' some designer jewellery? They've come all the way from Ardougne! Most pukka!")
             chatPlayer(neutral, "Erm, no. I'm all set, thanks.")
@@ -75,23 +75,28 @@ class Decanting : PluginScript() {
                 }
                 3 -> {
                     chatPlayer(quiz, "Can you decant things for me?")
-                    decant = true
+                    target = doseChoice()
                 }
             }
         }
-        if (decant) chooseAndDecant(npc)
+        if (target > 0) decantHeld(npc, target)
     }
 
     private suspend fun ProtectedAccess.chooseAndDecant(npc: Npc) {
+        var target = 0
+        startDialogue(npc) { target = doseChoice() }
+        decantHeld(npc, target)
+    }
+
+    /** Wiki "Decanting interface": the dose to decant into. Option wording: Authored (not Wiki). */
+    private suspend fun org.rsmod.api.player.dialogue.Dialogue.doseChoice(): Int =
+        choice4("1-dose potions", 1, "2-dose potions", 2, "3-dose potions", 3, "4-dose potions", 4)
+
+    private suspend fun ProtectedAccess.decantHeld(npc: Npc, target: Int) {
         val families = DecantData.families.filter { f -> f.doses.any { it != null && invTotal(inv, it) > 0 } }
         if (families.isEmpty()) {
             startDialogue(npc) { chatNpc(neutral, "I don't think you've got anything that I can decant.") }
             return
-        }
-        // Wiki "Decanting interface": the dose to decant into. Option wording: Authored (not Wiki).
-        var target = 4
-        startDialogue(npc) {
-            target = choice4("1-dose potions", 1, "2-dose potions", 2, "3-dose potions", 3, "4-dose potions", 4)
         }
         decant(npc, families, target)
     }
