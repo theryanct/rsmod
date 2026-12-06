@@ -12,14 +12,18 @@ import org.rsmod.routefinder.RouteFinding
 
 /**
  * Barrows tunnels. Default (per Ryan): every door is open and the door locs are gone, so each
- * ladder room walks to the chest on the real map with no door ops. With the "Barrows doors +
+ * ladder room walks to the chest on the booted server's real map with no door ops. With the "Barrows doors +
  * puzzle" feature: the door layout always leads to the chest; the puzzle data follows its rule.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BarrowsTunnelTest {
     @Test
-    fun GameTestState.`every ladder room walks to the chest with no door ops`() = runBasicGameTest {
-        val routes = RouteFinding(collision)
+    fun GameTestState.`every ladder room walks to the chest with no door ops`() = runAdvancedGameTest { advanced ->
+        // The booted server's real map, after BarrowsScript's startup removed the door locs (a
+        // test scope's own collision starts empty).
+        val real = advanced.readOnly.collision
+        check(real.isZoneAllocated(CHEST.x, CHEST.z, CHEST.level)) { "the real map has no collision at the chest $CHEST" }
+        val routes = RouteFinding(real)
         val bad = ArrayList<String>()
         for (corner in CORNERS) {
             val route =
