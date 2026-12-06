@@ -55,8 +55,8 @@ class LibationBowlTest {
         )
 
     private companion object {
-        /** Ralos' Rise summit (the altar's 6x6 base at 1433,3142, plane 1). */
-        val EXPOSED_ALTAR = CoordGrid(1435, 3144, 1)
+        /** Ralos' Rise summit (the altar's 6x6 base at 1433,3142). */
+        val EXPOSED_ALTAR = CoordGrid(1435, 3144, 0)
         /** The Teomat's northern building. */
         val BOWL = CoordGrid(1457, 3187, 0)
     }
