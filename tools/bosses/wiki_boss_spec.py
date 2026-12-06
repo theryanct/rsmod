@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fill a boss spec's [wiki]/[cache] keys from the OSRS Wiki infobox + cache symbols.
 
-    wiki_boss_spec.py <wiki-cache dir> <symbols dir> <spec.toml> [--version N] [--check]
+    wiki_boss_spec.py <wiki-cache dir> <symbols dir> <spec.toml> [--version N] [--check] [--offline|--snapshot]
+    (CI: wiki_boss_spec.py - .data/symbols content/bosses/specs/*.toml --check --offline)
 
 Key ownership and allowed values come from specs/schema.toml (next to the spec): only keys with
 source = wiki|cache are rewritten; an unknown section, key or enum value fails (exit 1).
@@ -111,7 +112,19 @@ def main():
     if errs: sys.exit("schema errors:\n  " + "\n  ".join(errs))
     own = owned(schema)
     page = re.search(r'^wiki_page\s*=\s*"([^"]+)"', spec, re.M).group(1)
-    box = infobox(open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read())
+    # --offline: read the committed infobox snapshot (CI gate, deterministic). Otherwise read the
+    # local wiki-cache page; --snapshot also refreshes the committed snapshot from it.
+    snap_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiki_snapshot")
+    snap = os.path.join(snap_dir, page + ".infobox")
+    if "--offline" in sys.argv:
+        text = open(snap, encoding="utf-8").read()
+    else:
+        text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
+        if "--snapshot" in sys.argv:
+            m = re.search(r"\{\{Infobox Monster.*?\n\}\}", text, re.S)
+            os.makedirs(snap_dir, exist_ok=True)
+            open(snap, "w", encoding="utf-8", newline="\n").write(m.group(0) + "\n")
+    box = infobox(text)
     n = version or ""
     if version is None and any(re.fullmatch(r"id\d+", k) for k in box):
         n = "1"  # versioned infobox: first version unless --version

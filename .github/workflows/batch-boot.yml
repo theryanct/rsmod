@@ -76,6 +76,18 @@ jobs:
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "quest check not present yet"; fi
 
+      # BOSS SPECS (static, seconds): every spec matches schema.toml (unknown keys/enums fail) and its
+      # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
+      # report-only in the nightly. Skipped until present.
+      - name: Boss spec check (static)
+        run: |
+          if [ -f tools/bosses/wiki_boss_spec.py ]; then
+            for f in content/bosses/specs/*.toml; do
+              [ "$(basename "$f")" = schema.toml ] && continue
+              python3 tools/bosses/wiki_boss_spec.py - .data/symbols "$f" --check --offline
+            done
+          else echo "boss spec check not present yet"; fi
+
       # Quest transcript diff (world): fails on NEW dialogue errors and on fixed rows still listed
       # in the baseline (shrink-only). Skipped until present.
       - name: Quest transcript diff
