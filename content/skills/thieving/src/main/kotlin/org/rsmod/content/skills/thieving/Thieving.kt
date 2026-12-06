@@ -91,7 +91,7 @@ constructor(
      */
     private val knockedOut = java.util.WeakHashMap<Npc, Knockout>()
 
-    private class Knockout(val playerUid: Long, val until: Int, var picks: Int)
+    private class Knockout(val playerUid: Int, val until: Int, var picks: Int)
 
     /** Stall coords -> map clock cycle at which it can be stolen from again (no empty variant). */
     private val stallCooldowns = HashMap<CoordGrid, Int>()
