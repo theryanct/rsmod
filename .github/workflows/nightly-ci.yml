@@ -4,15 +4,11 @@ on:
   schedule:
     # Schedule the workflow to run every day at 2:00 AM UTC
     - cron: '0 2 * * *'
+  # Dispatched on every integ/batchNN (the merge gate: main's squash has the same tree) and by hand.
+  # No main-push run (2026-12-06, CI speed): it re-tested the tree the batch run had just gated.
   workflow_dispatch:
-  # Every merge to main: run ALL integration tests (quest playthroughs, quest spawn checks, ...) and
-  # publish a text pass/fail report (no cache data; this repo is public).
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
+  # batch-boot's `full` job on a worker branch that changes core code.
+  workflow_call:
 
 concurrency:
   group: integration-${{ github.ref }}

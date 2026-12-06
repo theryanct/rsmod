@@ -4,17 +4,30 @@ name: Batch boot
 # never cached, never uploaded), packs it, builds the server install and boot-tests it headless.
 # Uploads ONLY the compiled server install (code; this repo is public). The laptop deploy downloads
 # that artifact and re-packs its local cache only when cache inputs changed.
+# Worker branches (2026-12-06, CI speed): the same compile + static gates + boot, then only the
+# affected integration tests (tools/ci/affected_tests.py); a change to core code runs the full
+# suite instead (job `full`). integ/batchNN runs the full sharded suite once (nightly-ci, dispatched):
+# that stays the merge gate.
 on:
   push:
     branches:
       - 'integ/**'
       - main
+      - 'feat/**'
+      - 'fix/**'
+      - 'perf/**'
+      - 'chore/**'
+      - 'ci/**'
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
   group: batch-boot-${{ github.ref }}
-  # Never cancel integ/main runs (Ryan 2026-11-29): each one is a deploy candidate.
-  cancel-in-progress: false
+  # Never cancel integ/main runs (Ryan 2026-11-29): each one is a deploy candidate. A superseded
+  # worker-branch run is cancelled.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
   boot:
@@ -22,9 +35,18 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    env:
+      # Ryan approved 2026-12-06: save the downloaded + packed game cache to the Actions cache
+      # (main pushes only; the action never saves elsewhere). Every other job then restores it
+      # instead of re-downloading from OpenRS2 and repacking (2-4 min per job).
+      RSMOD_GAME_CACHE_SAVE: '1'
+    outputs:
+      mode: ${{ steps.affected.outputs.mode }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -162,6 +184,26 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Worker branches only: the integration tests the change can reach (full suite: job `full`).
+      - name: Affected integration tests
+        id: affected
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
+        run: |
+          out=$(python3 -I tools/ci/affected_tests.py origin/main); echo "$out"
+          mode=$(echo "$out" | head -1 | cut -d" " -f1 | cut -d= -f2)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          [ "$mode" = affected ] || exit 0
+          rc=0
+          while read -r line; do
+            [ -n "$line" ] || continue
+            echo "::group::gradle $line"
+            # shellcheck disable=SC2086
+            ./gradlew --continue --console=plain $line || rc=1
+            echo "::endgroup::"
+          done < .data/ci/affected-tests.txt
+          echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
+          exit $rc
+
       - name: Boot log excerpt (no cache data)
         if: failure()
         run: grep -nE 'Exception|Caused by|already registered|Loaded|Bound' boot.log | head -80 || true
@@ -174,3 +216,11 @@ jobs:
           path: server/app/build/install/app
           retention-days: 3
           if-no-files-found: error
+
+  # A worker branch that changes core code (engine, api/player, build logic, ...): the full suite.
+  full:
+    needs: boot
+    if: needs.boot.outputs.mode == 'full'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/nightly-ci.yml

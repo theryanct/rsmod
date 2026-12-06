@@ -6,13 +6,8 @@ name: Strict quests
 on:
   schedule:
     - cron: '0 2 * * *'
+  # Report-only: scheduled + by hand (no main-push run since 2026-12-06, CI speed).
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
 
 concurrency:
   group: strict-${{ github.ref }}
@@ -27,6 +22,12 @@ jobs:
     continue-on-error: true
     permissions:
       contents: read
+    # 4 shards (2026-12-06, CI speed: one job took 23-37 min). StrictQuestReportTest splits the
+    # quests by STRICT_SHARDS/STRICT_SHARD and suffixes its report files per shard.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -50,13 +51,15 @@ jobs:
         continue-on-error: true
         env:
           STRICT_QUESTS: '1'
+          STRICT_SHARDS: '4'
+          STRICT_SHARD: ${{ matrix.shard }}
         run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
 
       - name: Upload strict quest report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: strict-quest-report-${{ github.sha }}
+          name: strict-quest-report-${{ matrix.shard }}-${{ github.sha }}
           path: build/reports/strict-quest-report*
           retention-days: 14
           if-no-files-found: warn
