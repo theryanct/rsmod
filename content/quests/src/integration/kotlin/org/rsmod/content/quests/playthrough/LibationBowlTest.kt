@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -40,7 +41,7 @@ class LibationBowlTest {
                 var prayerBefore = 0
                 server("before") { p ->
                     xpBefore = p.statMap.getXP(stats.prayer)
-                    prayerBefore = p.statMap.getCurrentLevel(stats.prayer).toInt()
+                    prayerBefore = p.prayerLvl
                 }
                 locOp("varlamore_libation_bowl", "Sacrifice", near = BOWL, radius = 3)
                 idle(6)
@@ -48,7 +49,7 @@ class LibationBowlTest {
                 expectVarbit("varlamore_prayer_winequant", 376)
                 server("24 shards x 5 xp; 2 prayer points") { p ->
                     assertTrue(p.statMap.getXP(stats.prayer) > xpBefore, "prayer xp gained")
-                    assertEquals(prayerBefore - 2, p.statMap.getCurrentLevel(stats.prayer).toInt(), "prayer drained 2")
+                    assertEquals(prayerBefore - 2, p.prayerLvl, "prayer drained 2")
                 }
             }
         )
