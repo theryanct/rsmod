@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.runecraft
 
 import jakarta.inject.Inject
-import kotlin.math.abs
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
@@ -23,11 +22,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Ourania Altar (OSRS Wiki "Ourania Altar", "Eniola", "Transcript:Eniola"), driven by
@@ -38,7 +34,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   quest requirements, one rune per essence; xp is 1.7x the rune's base xp (daeyalt 1.5x more).
  *   With the medium Ardougne Diary done, each rune has the Wiki's estimated chance to be doubled
  *   (no extra xp).
- * - The crack at the end of the long path leads to the altar and back.
+ * - The crack at the end of the long path is a generic agility squeeze (GenericObstacles).
  * - Eniola (the cave's banker) opens the bank for 20 runes of one type (not combination runes):
  *   "Bank", or a rune used on him (that rune type); "Collect" opens the collection box. His
  *   "Who are you?" dialogue is the Wiki's.
@@ -52,12 +48,9 @@ constructor(
     private val random: GameRandom,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
-    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(OuraniaLocs.altar) { craft() }
-        onOpLoc1(OuraniaLocs.crack_entrance) { squeeze(OuraniaCoords.crackExit) }
-        onOpLoc1(OuraniaLocs.crack_exit) { squeeze(OuraniaCoords.crackEntrance) }
         onOpNpc1(OuraniaNpcs.eniola) { bankFor(firstPayment()) }
         onOpNpc3(OuraniaNpcs.eniola) { talk(it.npc) }
         onOpNpc4(OuraniaNpcs.eniola) { ifOpenMainModal(interfaces.ge_collection_box) }
@@ -90,23 +83,6 @@ constructor(
         for ((rune, count) in made) invAdd(inv, OuraniaObjs.runes.getValue(rune), count)
         statAdvance(stats.runecrafting, xp * xpMods.get(player, stats.runecrafting))
         mes("You bind the temple's power into runes.") // Authored (not Wiki).
-    }
-
-    private fun ProtectedAccess.squeeze(pin: CoordGrid) {
-        telejump(nearestFree(pin))
-    }
-
-    private fun nearestFree(pin: CoordGrid): CoordGrid {
-        for (r in 0..ARRIVAL_RADIUS) {
-            for (dz in -r..r) {
-                for (dx in -r..r) {
-                    if (maxOf(abs(dx), abs(dz)) != r) continue
-                    val tile = pin.translate(dx, dz)
-                    if ((collision[tile.x, tile.z, tile.level] and BLOCKED) == 0) return tile
-                }
-            }
-        }
-        return pin
     }
 
     /** The first carried rune stack Eniola accepts (20 or more). */
@@ -182,8 +158,6 @@ constructor(
         const val FEE = 20
         const val XP_MULTIPLIER = 1.7
         const val DAEYALT_MULTIPLIER = 1.5
-        const val ARRIVAL_RADIUS = 4
-        const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }
 }
 
@@ -216,16 +190,8 @@ internal object OuraniaData {
     }
 }
 
-internal object OuraniaCoords {
-    /** Cache map: the crack's two sides at the end of the long path (3053,5587 / 3055,5586). */
-    val crackEntrance = CoordGrid(3052, 5587)
-    val crackExit = CoordGrid(3056, 5586)
-}
-
 internal object OuraniaLocs : LocReferences() {
     val altar = find("rc_zmi_dungeon_cracked_center_altar")
-    val crack_entrance = find("rc_zmi_dungeon_wall_crack_entrance")
-    val crack_exit = find("rc_zmi_dungeon_wall_crack_entrance_exit")
 }
 
 internal object OuraniaNpcs : NpcReferences() {

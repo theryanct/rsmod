@@ -13,7 +13,7 @@ import org.rsmod.map.CoordGrid
 
 /**
  * The Ourania Altar (Wiki "Ourania Altar"): Craft-rune turns each pure essence into one random
- * rune from the level band's table, at 1.7x the rune's base xp; the crack leads to the altar; Eniola
+ * rune from the level band's table, at 1.7x the rune's base xp; Eniola
  * opens the bank for 20 runes of one type.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -39,9 +39,7 @@ class OuraniaAltarTest {
     }
 
     @Test
-    fun GameTestState.`the crack leads to the altar and Eniola banks for twenty runes`() = run {
-        locOp("rc_zmi_dungeon_wall_crack_entrance", "Squeeze-through", near = CRACK, from = CRACK_PATH_SIDE)
-        expectNear(CoordGrid(3056, 5586, 0), radius = 4)
+    fun GameTestState.`Eniola banks for twenty runes of one type`() = run {
         give("airrune", 25)
         npcOp("rc_zmi_banker", "Bank", from = ENIOLA_SIDE, expectDialogue = false)
         expectCarrying("airrune", 5)
@@ -50,8 +48,6 @@ class OuraniaAltarTest {
     private companion object {
         val ALTAR = CoordGrid(3059, 5578, 0)
         val ALTAR_SIDE = CoordGrid(3058, 5582, 0)
-        val CRACK = CoordGrid(3053, 5587, 0)
-        val CRACK_PATH_SIDE = CoordGrid(3051, 5587, 0)
         val ENIOLA_SIDE = CoordGrid(3015, 5626, 0)
     }
 }
