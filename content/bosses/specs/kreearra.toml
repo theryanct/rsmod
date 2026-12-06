@@ -41,7 +41,7 @@ damage_percent = 125
 
 [[attacks]]
 name = "primary"
-style = "magic"
+style = "ranged"
 max_hit = 69
 range = 10
 speed = 3

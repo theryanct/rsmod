@@ -41,9 +41,10 @@ damage_percent = 125
 
 [[attacks]]
 name = "primary"
-style = "ranged"
+# Wiki: "Melee" with no subtype (stab: estimate; the importer leaves an untyped melee alone).
+style = "melee_stab"
 max_hit = 31
-range = 10
+range = 1
 speed = 4
 
 # Wiki infobox max hit (multi-style text): person until built.
