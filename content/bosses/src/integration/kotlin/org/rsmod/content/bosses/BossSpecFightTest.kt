@@ -42,10 +42,11 @@ class BossSpecFightTest {
     @Test
     fun GameTestState.`every spec's specials fire in a real fight`() {
         for (spec in BossSpecLoader.loadAll()) {
-            for (special in spec.specials.filter { "on_hit_chance" in it.trigger }) {
+            for (special in spec.specials.filter { "on_hit_chance" in it.trigger || "after_attacks" in it.trigger }) {
                 runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
                     BossSpecEngine.fired.clear()
                     BossSpecEngine.alwaysTrigger = true
+                    BossSpecEngine.forceSpecial = special.name
                     try {
                         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPOT.translate(dx, dz))
                         // Where burrow/teleport specials move the boss: walkable, allocated zones.
@@ -74,8 +75,18 @@ class BossSpecFightTest {
                             "special $tag never fired; boss hp=${boss.hitpoints}/${boss.baseHitpointsLvl} " +
                                 "at ${boss.coords}, fired=${BossSpecEngine.fired}"
                         }
+                        // Damaging specials (charge, slam) must hit the player standing in them.
+                        val damage = special.params["damage"] as? List<*>
+                        if (damage != null) {
+                            val min = (damage[0] as Number).toInt()
+                            val before = PLAYER_HP
+                            advanceUntil({ before - player.hitpoints >= min }, timeoutTicks = 20) {
+                                "special $tag never hit the player for $min+ (hp ${player.hitpoints}); boss at ${boss.coords}"
+                            }
+                        }
                     } finally {
                         BossSpecEngine.alwaysTrigger = false
+                        BossSpecEngine.forceSpecial = null
                     }
                 }
             }
@@ -97,6 +108,7 @@ class BossSpecFightTest {
 
     private companion object {
         val SPOT = CoordGrid(6400, 6400)
+        const val PLAYER_HP = 99
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

@@ -75,7 +75,20 @@ public object Bosses {
                         "Below half health she may burrow away; follow her through the lair.",
                         "Keep a light source lit: her dirt can put out candles and torches.",
                     ),
-            )
+            ),
+            BossDef(
+                index = 1,
+                display = "Brutus",
+                kcName = "brutus",
+                npcs = listOf("cowboss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Brutus only melees: Protect from Melee blocks his basic attack, not his specials.",
+                        "*growls*: step out of his charge line. *snorts*: step back one tile.",
+                        "He alternates his two specials every four to five attacks.",
+                    ),
+            ),
         )
 }
 

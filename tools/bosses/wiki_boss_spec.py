@@ -101,7 +101,9 @@ def owned(schema):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv = sys.argv[1:]
+    skip = {argv.index("--version") + 1} if "--version" in argv else set()
+    args = [a for i, a in enumerate(argv) if not a.startswith("--") and i not in skip]
     if len(args) != 3: sys.exit(__doc__)
     wiki_dir, sym_dir, spec_path = args
     version = None

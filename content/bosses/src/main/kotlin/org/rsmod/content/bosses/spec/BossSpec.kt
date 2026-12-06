@@ -73,11 +73,13 @@ public data class SpecArena(
     val reset: List<String>,
     val requires: Map<String, Any?>,
     val cannon: Boolean,
+    /** `world` or `on_entry` (see SCHEMA.md). */
+    val spawnMode: String,
 )
 
 /** Every boss spec file, by key. Append only ([BossSpec.index] is saved). */
 public object BossSpecFiles {
-    public val all: List<String> = listOf("giant_mole")
+    public val all: List<String> = listOf("giant_mole", "brutus")
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)
@@ -176,6 +178,7 @@ public object BossSpecLoader {
                     reset = arena.strList("reset"),
                     requires = arena.table("requires"),
                     cannon = arena["cannon"] as? Boolean ?: true,
+                    spawnMode = arena["spawn_mode"] as? String ?: "world",
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),

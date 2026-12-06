@@ -1,6 +1,15 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
+import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -12,6 +21,9 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -36,10 +48,18 @@ constructor(
     private val npcList: NpcList,
     private val players: PlayerList,
     private val collision: CollisionFlagMap,
+    private val locTypes: LocTypeList,
+    private val npcTypes: NpcTypeList,
+    private val varBitTypes: VarBitTypeList,
+    private val npcRepo: NpcRepository,
 ) : PluginScript() {
+    /** `spawn_mode = on_entry` bosses currently out, by spec key (one at a time). */
+    private val spawned = HashMap<String, Npc>()
+
     override fun ScriptContext.startup() {
         val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
         BossArenas.install(arenas, ::enter)
+        for (spec in arenas) bindEntry(spec)
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
         onPlayerLogin {
             arenaAt(player.coords)?.let { spec ->
@@ -56,7 +76,68 @@ constructor(
         }
     }
 
+    /* Entry: `kind = "loc_op"` binds the op labelled `op` on each `target` loc. */
+
+    private fun ScriptContext.bindEntry(spec: BossSpec) {
+        val entry = spec.arena.entry
+        if (entry["kind"] != "loc_op") return
+        val label = entry["op"] as? String ?: return
+        val targets = when (val t = entry["target"]) {
+            is String -> listOf(t)
+            is List<*> -> t.map { it.toString() }
+            else -> emptyList()
+        }
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (name in targets) {
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            if (isLocOpBound(loc, op)) continue
+            when (op) {
+                1 -> onOpLoc1(loc) { enterVia(spec) }
+                2 -> onOpLoc2(loc) { enterVia(spec) }
+                3 -> onOpLoc3(loc) { enterVia(spec) }
+                4 -> onOpLoc4(loc) { enterVia(spec) }
+                5 -> onOpLoc5(loc) { enterVia(spec) }
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+        if (!meetsRequirements(player, spec)) {
+            mes("You aren't ready to face ${spec.display} yet.")
+            return
+        }
+        if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } == true) {
+            mes("${spec.display} is already out.")
+            return
+        }
+        val confirm = spec.arena.entry["confirm"] as? String
+        if (confirm != null && !choice2("Yes.", true, "No.", false, title = confirm)) return
+        (spec.arena.entry["land"] as? List<*>)?.let { l ->
+            val c = l.map { (it as Number).toInt() }
+            telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
+        }
+        enter(player, spec)
+    }
+
+    /** `requires.quest = "<varbit> >= <value>"`. */
+    private fun meetsRequirements(player: Player, spec: BossSpec): Boolean {
+        val quest = spec.arena.requires["quest"] as? String ?: return true
+        val m = QUEST_REQ.matchEntire(quest.trim()) ?: error("boss spec ${spec.key}: bad requires.quest '$quest'")
+        val varbit = varBitTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
+            ?: error("boss spec ${spec.key}: no varbit '${m.groupValues[1]}'")
+        return player.vars[varbit] >= m.groupValues[2].toInt()
+    }
+
+    private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
+
     private fun enter(player: Player, spec: BossSpec) {
+        if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } != true) {
+            spawnBoss(spec)
+            player.softTimer(ArenaTimers.inside, CHECK_TICKS)
+            return
+        }
         val rules = spec.arena.reset
         if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(spec, except = player))) {
             reset(spec)
@@ -80,8 +161,25 @@ constructor(
     private fun isEmpty(spec: BossSpec, except: Player): Boolean =
         players.none { it !== except && spec.contains(it.coords) }
 
-    /** Heals every live form of the boss inside its arena and puts it back on its spawn. */
+    private fun spawnBoss(spec: BossSpec) {
+        val spawn = checkNotNull(spec.arena.spawn) { "boss spec ${spec.key}: on_entry needs arena.spawn" }
+        val type = npcTypes.values.first { it.internalName == spec.npc.main }
+        val npc = Npc(type, spawn.grid())
+        // Respawns while someone is inside; reset (arena empty) deletes it for good.
+        npcRepo.add(npc, Int.MAX_VALUE)
+        spawned[spec.key] = npc
+    }
+
+    /**
+     * `world` bosses: heals every live form inside the arena and puts it back on its spawn.
+     * `on_entry` bosses: despawns the one that is out.
+     */
     internal fun reset(spec: BossSpec) {
+        if (spec.arena.spawnMode == "on_entry") {
+            spawned.remove(spec.key)?.let { npc -> runCatching { npcRepo.del(npc, Int.MAX_VALUE) } }
+            BossArenas.resetHooks[spec.key]?.forEach { it() }
+            return
+        }
         val names = setOf(spec.npc.main) + spec.npc.variants
         for (npc in bossNpcs(spec, names)) {
             npc.hitpoints = npc.baseHitpointsLvl
@@ -96,6 +194,7 @@ constructor(
 
     private companion object {
         const val CHECK_TICKS = 4
+        val QUEST_REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
     }
 }
 

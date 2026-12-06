@@ -72,7 +72,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `every_ticks`, `hp_between = [lo, hi]` (percent), `out_of_reach_ticks`. |
+| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -81,8 +81,8 @@ stored, so Normal stays exact Wiki.
 |---|---|
 | `burrow` | `spots = [[x,z,l], ...]`, `min_distance`, `out_anim`, `in_anim`, `douse_lights = bool`, `clear_target = bool` |
 | `teleport` | Same as `burrow`, without the dig. |
-| `charge` | `tiles` (dash length), `damage = [lo, hi]`, `facing = true` |
-| `aoe_tiles` | `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
+| `charge` | `tiles` (dash length), `damage = [lo, hi]`, `anim`. Dashes toward the target's side; walls/scenery cancel it (the other special is used), npcs never block it; only players on the swept tiles are hit (typeless). |
+| `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
 | `heal` | `amount` or `percent` |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
 
@@ -95,7 +95,8 @@ stored, so Normal stays exact Wiki.
 | `exit` | table | Same as `entry`; it leads out to the given landing point. |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
-| `requires` | table | Gates: `light_source = true`, `quest = "ides_of_milk:complete"`, `item = "..."`. |
+| `requires` | table | Gates: `light_source = true` (informational: the lair's dark timer), `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`, checked by the entry), `item = "..."`. |
+| `spawn_mode` | enum | `world` (default: a permanent spawn, healed and moved back on reset) or `on_entry` (spawned by the entry when none is alive, respawning while someone is inside, despawned on reset; one at a time). |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
 
 ## `[drops]`
