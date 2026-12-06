@@ -4,15 +4,11 @@ on:
   schedule:
     # Schedule the workflow to run every day at 2:00 AM UTC
     - cron: '0 2 * * *'
+  # Dispatched on every integ/batchNN (the merge gate: main's squash has the same tree) and by hand.
+  # No main-push run (2026-12-06, CI speed): it re-tested the tree the batch run had just gated.
   workflow_dispatch:
-  # Every merge to main: run ALL integration tests (quest playthroughs, quest spawn checks, ...) and
-  # publish a text pass/fail report (no cache data; this repo is public).
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
+  # batch-boot's `full` job on a worker branch that changes core code.
+  workflow_call:
 
 concurrency:
   group: integration-${{ github.ref }}
@@ -58,6 +54,9 @@ jobs:
       - name: Run integration shard ${{ matrix.shard }}
         # A hang fails the step (log + watchdog thread dumps kept) instead of the 60-min job cancel.
         timeout-minutes: 25
+        env:
+          # Scheduled runs rerun every test (no build-cache replay); see integration-test-suite.gradle.kts.
+          INTEG_FRESH: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
 
       # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
@@ -129,6 +128,13 @@ jobs:
       - name: Swallowed script errors (report)
         continue-on-error: true
         run: python3 -I tools/ci/script_errors.py ci-xml
+
+      # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
+      # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
+      - name: Step visibility (gate, new only)
+        id: visibility
+        continue-on-error: true
+        run: python3 -I tools/ci/step_invisible.py ci-xml
 
       # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
       - name: Integration report
@@ -228,7 +234,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure'
         run: |
           echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}"
           exit 1

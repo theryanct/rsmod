@@ -3,18 +3,9 @@ name: Branch compile
 # Lite CI for worker branches: compile-only gate (no game cache, no packCache, no boot - those
 # need the local .data cache and stay in the devops batch window). Workers queue only branches
 # whose latest commit is green; devops rejects non-green tips at integ.
+# Worker branches moved to batch-boot.yml (2026-12-06: compile + gates + boot + affected tests in
+# one run). Kept for a by-hand compile check.
 on:
-  push:
-    branches:
-      - 'feat/**'
-      - 'fix/**'
-      - 'perf/**'
-      - 'chore/**'
-      - 'integ/**'
-    # Doc-only pushes (handoffs, backlog, READMEs) need no compile.
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
