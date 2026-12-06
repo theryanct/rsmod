@@ -1,0 +1,7 @@
+# npc	spawned_at (shrink-only; tools/quest-check/npc_placeholder_models.py)
+vm_archaeologist1_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml
+vm_archaeologist2_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml
+vm_archaeologist3_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml
+vm_archaeologist4_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml
+vm_archaeologist5_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml
+vm_archaeologist6_npc_dummy	content/other/achievement-diaries/src/main/resources/org/rsmod/content/other/diaries/npcs.toml

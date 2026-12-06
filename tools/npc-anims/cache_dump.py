@@ -51,10 +51,10 @@ def decode_npc(d, info=None):
     """Mirrors api/cache NpcTypeDecoder; opcodes are NOT written in ascending order.
 
     `info`, when given (a dict), receives "multi" (multinpc child ids, opcodes 106/118, default
-    included) and "desc" (opcode 3 examine text, "" when absent).
+    included), "desc" (opcode 3 examine text, "" when absent) and "models" (opcode 1/61 body models).
     """
     multi = info.setdefault("multi", []) if info is not None else None
-    if info is not None: info.setdefault("desc", "")
+    if info is not None: info.setdefault("desc", ""); info.setdefault("models", [])
     b = Buf(d); name, ready, walk, size = "", -1, -1, 1
     ops = [""] * 5
 
@@ -69,8 +69,14 @@ def decode_npc(d, info=None):
     while True:
         op = b.u8()
         if op == 0: break
-        if op == 1 or op == 60: n = b.u8(); b.p += 2 * n
-        elif op == 61 or op == 62: n = b.u8(); b.p += 4 * n  # rev 237+ int models
+        if op == 1:
+            n = b.u8(); models = [b.u16() for _ in range(n)]
+            if info is not None: info["models"] = models
+        elif op == 61:  # rev 237+ int models
+            n = b.u8(); models = [b.i32() for _ in range(n)]
+            if info is not None: info["models"] = models
+        elif op == 60: n = b.u8(); b.p += 2 * n  # chathead models
+        elif op == 62: n = b.u8(); b.p += 4 * n
         elif op == 2: name = b.string()
         elif op == 3:
             desc = b.string()

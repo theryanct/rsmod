@@ -1,0 +1,74 @@
+# test_file	obj	handed_out_at (shrink-only; tools/quest-check/give_shortcuts.py)
+AnimalMagnetismPlaythroughTest.kt	anma_wood	animalmagnetism/AnimalMagnetism.kt:538
+BearYourSoulPlaythroughTest.kt	arceuus_library_soulbearerbook	bearyoursoul/BearYourSoul.kt:98
+BetweenARockPlaythroughTest.kt	dwarf_rock_page1	betweenarock/BetweenARock.kt:598
+BetweenARockPlaythroughTest.kt	dwarf_rock_page2	betweenarock/BetweenARock.kt:580
+BigChompyBirdHuntingPlaythroughTest.kt	empty_ogre_bellows	bigchompy/BigChompy.kt:443
+BiohazardPlaythroughTest.kt	birdfeed	biohazard/Biohazard.kt:375
+BiohazardPlaythroughTest.kt	pigeons	biohazard/objs.toml spawn
+DigSitePlaythroughTest.kt	arcenia_root	digsite/objs.toml spawn
+DigSitePlaythroughTest.kt	digtalisman	digsite/DigSiteActivities.kt:300
+DigSitePlaythroughTest.kt	ground_charcoal	digsite/DigSiteActivities.kt:350
+DigSitePlaythroughTest.kt	rock_sample2	digsite/DigSiteActivities.kt:220
+DwarfCannonPlaythroughTest.kt	ammo_mould	dwarfcannon/DwarfCannon.kt:492
+DwarfCannonPlaythroughTest.kt	nulodions_notes	dwarfcannon/DwarfCannon.kt:493
+EadgarsRusePlaythroughTest.kt	eadgar_ground_troll_thistle	eadgarsruse/EadgarsRuse.kt:569
+EaglesPeakPlaythroughTest.kt	eaglepeak_crystal_feather2	eaglespeak/EaglesPeak.kt:684
+ElementalWorkshopIIPlaythroughTest.kt	elemental_workshop_bar	elementalworkshop2/ElementalWorkshopII.kt:386
+EnakhrasLamentPlaythroughTest.kt	enakh_sandstone_medium	enakhraslament/ElTemple.kt:522
+EnlightenedJourneyPlaythroughTest.kt	unlit_candle	enlightenedjourney/EnlightenedJourney.kt:813
+F2pPart2PlaythroughTest.kt	melzarkey	dragonslayer/DragonSlayer.kt:273
+GettingAheadPlaythroughTest.kt	nails_iron	gettingahead/GettingAhead.kt:575
+GhostsAhoyPlaythroughTest.kt	ahoy_chest_key	ghostsahoy/GhostsAhoyBook.kt:199
+GhostsAhoyPlaythroughTest.kt	amulet_of_ghostspeak	ghostsahoy/GhostsAhoy.kt:272
+GhostsAhoyPlaythroughTest.kt	oak_longbow_signed	ghostsahoy/GhostsAhoyManual.kt:136
+GoblinDiplomacyPlaythroughTest.kt	goblin_armour	goblindiplomacy/GoblinDiplomacy.kt:168
+GolemPlaythroughTest.kt	golem_phoenixfeather	golem/TheGolem.kt:342
+GolemPlaythroughTest.kt	golem_statuettekey	golem/TheGolem.kt:254
+GrandTreePlaythroughTest.kt	grandtree_daconiarock	grandtree/GrandTree.kt:699
+HeroesQuestPlaythroughTest.kt	blamish_snail_slime	heroesquest/HeroesQuest.kt:674
+HeroesQuestPlaythroughTest.kt	hot_feather	heroesquest/HeroesQuest.kt:613
+HeroesQuestPlaythroughTest.kt	lava_eel	heroesquest/HeroesQuest.kt:699
+HeroesQuestPlaythroughTest.kt	master_thief_armband	heroesquest/HeroesQuest.kt:280
+HolyGrailPlaythroughTest.kt	magic_whistle	holygrail/objs.toml spawn
+IcthlarinsLittleHelperPlaythroughTest.kt	ics_little_saltwaterbucket	icthlarinslittlehelper/IcthlarinsLittleHelper.kt:544
+IcthlarinsLittleHelperPlaythroughTest.kt	ics_little_sap_bucket	icthlarinslittlehelper/IcthlarinsLittleHelper.kt:572
+KnightsSwordPlaythroughTest.kt	blurite_ore	knightssword/KnightsSword.kt:354
+MerlinsCrystalPlaythroughTest.kt	excalibur	merlinscrystal/MerlinsCrystal.kt:411
+MonkeyMadnessIPlaythroughTest.kt	banana	monkeymadness1/MonkeyMadnessI.kt:1066
+MountainDaughterPlaythroughTest.kt	mdaughter_white_pearl_seed	mountaindaughter/MountainDaughter.kt:908
+NatureSpiritPlaythroughTest.kt	used_bloom_spell	naturespirit/NatureSpirit.kt:682
+ObservatoryQuestPlaythroughTest.kt	lens	observatory/ObservatoryQuest.kt:399
+ObservatoryQuestPlaythroughTest.kt	lens_mould	observatory/ObservatoryQuest.kt:385
+ObservatoryQuestPlaythroughTest.kt	molten_glass	observatory/ObservatoryQuest.kt:192
+OneSmallFavourPlaythroughTest.kt	favour_animate_rock	onesmallfavour/OneSmallFavour.kt:854
+OneSmallFavourPlaythroughTest.kt	favour_herbal_tincture	onesmallfavour/OneSmallFavour.kt:616
+OneSmallFavourPlaythroughTest.kt	favour_weather_report	onesmallfavour/OneSmallFavour.kt:823
+PiratesTreasurePlaythroughTest.kt	banana	piratestreasure/PiratesTreasure.kt:349
+PiratesTreasurePlaythroughTest.kt	karamja_rum	piratestreasure/PiratesTreasure.kt:426
+PriestInPerilPlaythroughTest.kt	bucket_murkywater	priestinperil/PriestInPeril.kt:413
+PriestInPerilPlaythroughTest.kt	pipkey_iron	priestinperil/PriestInPeril.kt:408
+RagAndBoneManIIPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218
+RagAndBoneManPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218
+SeaSlugPlaythroughTest.kt	broken_glass	seaslug/objs.toml spawn
+SeaSlugPlaythroughTest.kt	damp_sticks	seaslug/objs.toml spawn
+ShadesOfMorttonPlaythroughTest.kt	limestonebrick	shadesofmortton/MorttonTemple.kt:477
+ShadesOfMorttonPlaythroughTest.kt	swamppaste	shadesofmortton/MorttonTemple.kt:469
+ShadesOfMorttonPlaythroughTest.kt	timberbeam	shadesofmortton/MorttonTemple.kt:472
+SheepHerderPlaythroughTest.kt	plague_jacket	sheepherder/SheepHerder.kt:183
+SheepHerderPlaythroughTest.kt	plague_trousers	sheepherder/SheepHerder.kt:184
+SheepHerderPlaythroughTest.kt	poisoned_feed	sheepherder/SheepHerder.kt:133
+ShieldOfArravPlaythroughTest.kt	intelligence_report	shieldofarrav/ShieldOfArrav.kt:357
+ShieldOfArravPlaythroughTest.kt	the_shield_of_arrav	shieldofarrav/ShieldOfArrav.kt:204
+SlugMenacePlaythroughTest.kt	slug2_seaslug_young	slugmenace/objs.toml spawn
+TaiBwoWannaiTrioPlaythroughTest.kt	tbwt_karambwan_vessel	taibwowannaitrio/TaiBwoWannaiTrio.kt:338
+TempleOfIkovPlaythroughTest.kt	ice_arrow	templeofikov/IkovDungeon.kt:280
+TheFeudPlaythroughTest.kt	basket_with_snake	thefeud/TheFeud.kt:1073
+TheFeudPlaythroughTest.kt	beer	thefeud/TheFeud.kt:978
+ThroneOfMiscellaniaPlaythroughTest.kt	flowers_waterfall_quest_mixed	throneofmiscellania/ThroneOfMiscellania.kt:986
+TouristTrapPlaythroughTest.kt	thprotodart	touristtrap/TouristTrap.kt:612
+TrollRomancePlaythroughTest.kt	trollromance_toboggon_waxed	trollromance/TrollRomance.kt:374
+TrollStrongholdPlaythroughTest.kt	death_climbingboots	trollstronghold/TrollStronghold.kt:267
+UiPlaythroughTest.kt	makinghistory_chest	makinghistory/MakingHistory.kt:371
+XpLampPlaythroughTest.kt	cluequest_lamp	xmarksthespot/XMarksTheSpot.kt:71
+ZogreFleshEatersPlaythroughTest.kt	zogre_artifacts	zogre/ZogreFleshEaters.kt:601
