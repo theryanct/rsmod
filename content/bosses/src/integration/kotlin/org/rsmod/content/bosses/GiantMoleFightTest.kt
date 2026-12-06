@@ -107,7 +107,8 @@ class GiantMoleFightTest {
         val names = HashSet<String>()
         for (dx in -1..3) for (dz in -1..3) {
             for (obj in deps.objRepo.findAll(spot.translate(dx, dz))) {
-                objTypes[obj].internalName?.let(names::add)
+                // "Noted combat drops" (on by default) spawns the noted form.
+                objTypes[obj].internalName?.removePrefix("cert_")?.let(names::add)
             }
         }
         return names
