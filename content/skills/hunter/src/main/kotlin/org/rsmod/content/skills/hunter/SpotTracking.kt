@@ -189,7 +189,7 @@ constructor(
     private fun ProtectedAccess.harvest(hunt: SpotTrackingData.Hunt, npc: Npc) {
         val trail = trails[player.uid.packed]?.takeIf { it.hunt === hunt }
         val end = trail?.end
-        if (trail == null || end == null || !trail.caught || npc.coords.chebyshevDistance(end.npcCoords) > 2) {
+        if (trail == null || end == null || !trail.caught || npc.coords.chebyshevDistance(end.npcCoords) > HARVEST_RANGE) {
             mes("This isn't the creature you stunned.") // Authored (not Wiki).
             return
         }
@@ -237,6 +237,8 @@ constructor(
     private companion object {
         /** Trail multiloc value 3: "hunting_trail_visible_*". */
         const val VISIBLE = 3
+        /** Authored (not Wiki): how far from its tunnel the player's stunned herbiboar is accepted. */
+        const val HARVEST_RANGE = 10
         /** Authored (not Wiki): how long the stunned herbiboar waits. */
         const val NPC_TICKS = 100
         /** Wiki "Herbiboar" (Hunting technique). */

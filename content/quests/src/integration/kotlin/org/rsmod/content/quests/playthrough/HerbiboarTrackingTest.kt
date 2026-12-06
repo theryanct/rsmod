@@ -56,7 +56,7 @@ class HerbiboarTrackingTest {
         // The attack itself spawns the stunned herbiboar by the tunnel.
         expectNpc("fossil_herbiboar_visible", near = DRIFT_HERBIBOAR, radius = 1)
         pinRandom(3, 0)
-        npcOp("fossil_herbiboar_visible", "Harvest", at = DRIFT_HERBIBOAR, expectDialogue = true, scripted = true) // DIAG
+        npcOp("fossil_herbiboar_visible", "Harvest", at = DRIFT_HERBIBOAR, expectDialogue = false, scripted = true)
         expectCarrying("unidentified_ranarr", 4)
         expectVarbit("hunting_trail_state9_0", 0)
         expectVarbit("hunting_trail_state10_9", 0)
