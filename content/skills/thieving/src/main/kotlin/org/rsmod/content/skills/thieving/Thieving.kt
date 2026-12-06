@@ -218,6 +218,7 @@ constructor(
             return
         }
         val knocked = knockedOut[npc]?.takeIf { it.playerUid == player.uid.packed && it.until >= mapClock && it.picks > 0 }
+        logger.info { "BLACKJACK pick npc=${npc.slotId} ko=${knockedOut[npc]?.let { "uid=${it.playerUid} until=${it.until} picks=${it.picks}" }} me=${player.uid.packed} clock=$mapClock" }
         if (knocked != null) {
             // Wiki "Blackjack": the guaranteed picks show the bury-bones animation.
             knocked.picks--
@@ -273,6 +274,7 @@ constructor(
         }
         anim(BlackjackSeqs.strike)
         delay(1)
+        logger.info { "BLACKJACK knock-out npc=${npc.slotId} clock=$mapClock" }
         if (with(ThievingHooks) { succeeds(thievingRate(KNOCKOUT_LOW, KNOCKOUT_HIGH)) }) {
             knockedOut[npc] = Knockout(player.uid.packed, mapClock + KNOCKOUT_TICKS, KNOCKOUT_PICKS)
             mes("You smack the $name over the head and render them unconscious.") // Authored (not Wiki).
