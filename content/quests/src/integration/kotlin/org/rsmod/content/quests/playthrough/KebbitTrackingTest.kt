@@ -57,10 +57,10 @@ class KebbitTrackingTest {
     }
 
     private companion object {
-        val BLUE_DEN = CoordGrid(2711, 3830, 0)
-        val BLUE_DRIFT = CoordGrid(2712, 3831, 0)
-        val BLUE_TUNNEL = CoordGrid(2718, 3832, 0)
-        val RED_TUNNEL = CoordGrid(2718, 3829, 0)
-        val GREEN_LOG = CoordGrid(2712, 3815, 0)
+        val BLUE_DEN = CoordGrid(2711, 3830, 1)
+        val BLUE_DRIFT = CoordGrid(2712, 3831, 1)
+        val BLUE_TUNNEL = CoordGrid(2718, 3832, 1)
+        val RED_TUNNEL = CoordGrid(2718, 3829, 1)
+        val GREEN_LOG = CoordGrid(2712, 3815, 1)
     }
 }
