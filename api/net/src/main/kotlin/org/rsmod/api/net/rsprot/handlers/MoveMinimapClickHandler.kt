@@ -6,6 +6,7 @@ import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
 import org.rsmod.api.net.rsprot.player.protectedTelejump
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.protect.interruptWeakQueues
 import org.rsmod.api.player.vars.ctrlMoveSpeed
 import org.rsmod.api.realm.Realm
 import org.rsmod.events.EventBus
@@ -25,8 +26,11 @@ constructor(
     override fun handle(player: Player, message: MoveMinimapClick) {
         if (player.isDelayed) {
             player.clearMapFlag()
+            // The walk itself waits out the delay, but the click still stops an auto-repeat loop.
+            player.interruptWeakQueues()
             return
         }
+        player.interruptWeakQueues()
         val dest = CoordGrid(message.x, message.z, player.level)
         val speed =
             when (message.keyCombination) {

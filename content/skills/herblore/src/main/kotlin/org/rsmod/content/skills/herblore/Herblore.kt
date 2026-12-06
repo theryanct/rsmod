@@ -13,6 +13,7 @@ import org.rsmod.api.player.poison.curePoison
 import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.herbloreLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
@@ -89,6 +90,8 @@ constructor(
         }
         onPlayerQueueWithArgs<MakeJob>(HerbloreQueues.make) { make(it.args) }
         onPlayerSoftTimer(AntifireTimers.tick) { Antifire.tick(player) }
+        onPlayerSoftTimer(PotionTimers.divine) { Divine.tick(player) }
+        onPlayerSoftTimer(PotionTimers.prayer_regen) { PrayerRegen.tick(player) }
         val pestle = obj(HerbloreData.PESTLE)
         for (grind in HerbloreData.grinds) {
             onOpHeldU(pestle, obj(grind.source)) { grind(grind) }
@@ -249,6 +252,11 @@ constructor(
         if (mapClock < (nextDrink[uid] ?: 0)) {
             return
         }
+        if (drink.effect is Effect.Divine && player.hitpoints <= Divine.HITPOINTS_COST) {
+            // Wiki divine potion pages.
+            mes("You need more than 10 hitpoints to survive the power of a divine potion.")
+            return
+        }
         nextDrink[uid] = mapClock + DRINK_DELAY
         invDel(inv, obj(dose))
         invAdd(inv, obj(next))
@@ -283,6 +291,17 @@ constructor(
             }
             is Effect.Multi -> effect.effects.forEach { applyEffect(it) }
             is Effect.Antifire -> Antifire.drink(player, effect.superPotion, effect.minutes)
+            is Effect.Divine -> {
+                for (boost in effect.boosts) {
+                    for (name in boost.stats) {
+                        val type = stat(name)
+                        statBoost(type, boost.constant, boost.percent)
+                        Divine.hold(player, type, boost.constant, boost.percent, effect.ticks)
+                    }
+                }
+                statSub(stats.hitpoints, Divine.HITPOINTS_COST, 0)
+            }
+            is Effect.PrayerRegen -> PrayerRegen.drink(player, effect.restores, effect.interval)
             Effect.Stamina -> Stamina.drink(player)
         }
     }
@@ -299,6 +318,19 @@ constructor(
             "agility" -> stats.agility
             "fishing" -> stats.fishing
             "hunter" -> stats.hunter
+            "cooking" -> stats.cooking
+            "woodcutting" -> stats.woodcutting
+            "fletching" -> stats.fletching
+            "firemaking" -> stats.firemaking
+            "crafting" -> stats.crafting
+            "smithing" -> stats.smithing
+            "mining" -> stats.mining
+            "herblore" -> stats.herblore
+            "thieving" -> stats.thieving
+            "slayer" -> stats.slayer
+            "farming" -> stats.farming
+            "runecrafting" -> stats.runecrafting
+            "construction" -> stats.construction
             else -> error("Unknown potion stat: $name")
         }
 
