@@ -58,6 +58,9 @@ jobs:
       - name: Run integration shard ${{ matrix.shard }}
         # A hang fails the step (log + watchdog thread dumps kept) instead of the 60-min job cancel.
         timeout-minutes: 25
+        env:
+          # Scheduled runs rerun every test (no build-cache replay); see integration-test-suite.gradle.kts.
+          INTEG_FRESH: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
 
       # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
