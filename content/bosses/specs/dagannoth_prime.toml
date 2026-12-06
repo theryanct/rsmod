@@ -1,0 +1,47 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): Dagannoth Prime. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Magic only; one of the three Dagannoth Kings.
+key = "dagannoth_prime"
+index = 14
+display = "Dagannoth Prime"
+kc_key = "dagannoth prime"
+wiki_page = "Dagannoth_Prime"
+hooks = []
+
+[npc]
+main = "dagcave_magic_boss"
+variants = []
+size = 3
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 255
+strength = 255
+defence = 255
+magic = 255
+ranged = 0
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 255
+def_slash = 255
+def_crush = 255
+def_magic = 255
+def_light = 10
+def_standard = 10
+def_heavy = 10
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "magic"
+max_hit = 50
+range = 10
+speed = 4
