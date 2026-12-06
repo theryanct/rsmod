@@ -16,6 +16,7 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.tools.bestTool
@@ -27,7 +28,9 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.mining.MiningGuild
 import org.rsmod.content.skills.mining.configs.mining_content
 import org.rsmod.content.skills.mining.configs.mining_locs
 import org.rsmod.content.skills.mining.configs.mining_objs
@@ -41,10 +44,8 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.game.type.obj.Wearpos
-import org.rsmod.content.skills.mining.MiningGuild
-import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
@@ -223,7 +224,12 @@ constructor(
                 else -> mining_objs.uncut_diamond
             }
         val gemType = objTypes[gem]
-        invAddGatheredOrDrop(objTypes, objRepo, gemType)
+        // Wiki "Gem bag": an open bag takes the gem first.
+        if (GemBags.catch(player, gem)) {
+            mes("You put it straight into your open gem bag.")
+        } else {
+            invAddGatheredOrDrop(objTypes, objRepo, gemType)
+        }
         val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
         mes("You just found ${gemName.withArticle()}!")
     }
