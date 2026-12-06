@@ -72,7 +72,10 @@ constructor(
             if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
         BossArenas.install(arenas, ::enter)
-        for (spec in arenas) bindEntry(spec)
+        for (spec in arenas) {
+            bindEntry(spec)
+            bindExit(spec)
+        }
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
@@ -118,6 +121,43 @@ constructor(
         }
     }
 
+    /* Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. */
+
+    private fun ScriptContext.bindExit(spec: BossSpec) {
+        val exit = spec.arena.exit
+        if (exit["kind"] != "loc_op") return
+        val label = exit["op"] as? String ?: return
+        val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
+        val to = CoordGrid(land[0], land[1], land.getOrElse(2) { 0 })
+        val message = exit["message"] as? String
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (name in targets(exit["target"])) {
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
+            val leave: ProtectedAccess.() -> Unit = {
+                message?.let { mes(it) }
+                telejumpNear(to, radius = 1)
+                BossArenas.exitHooks[spec.key]?.forEach { it(player) }
+            }
+            when (op) {
+                1 -> onOpLoc1(loc) { leave() }
+                2 -> onOpLoc2(loc) { leave() }
+                3 -> onOpLoc3(loc) { leave() }
+                4 -> onOpLoc4(loc) { leave() }
+                5 -> onOpLoc5(loc) { leave() }
+            }
+        }
+    }
+
+    private fun targets(t: Any?): List<String> =
+        when (t) {
+            is String -> listOf(t)
+            is List<*> -> t.map { it.toString() }
+            else -> emptyList()
+        }
+
     private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
@@ -129,6 +169,7 @@ constructor(
         }
         val confirm = spec.arena.entry["confirm"] as? String
         if (confirm != null && !choice2("Yes.", true, "No.", false, title = confirm)) return
+        (spec.arena.entry["message"] as? String)?.let { mes(it) }
         (spec.arena.entry["land"] as? List<*>)?.let { l ->
             val c = l.map { (it as Number).toInt() }
             telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
@@ -266,6 +307,13 @@ public object BossArenas {
     }
 
     /** Runs [hook] on every reset of boss [key] (clear special/phase state). */
+    /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */
+    internal val exitHooks = java.util.concurrent.ConcurrentHashMap<String, MutableList<(Player) -> Unit>>()
+
+    public fun onExit(key: String, hook: (Player) -> Unit) {
+        exitHooks.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() } += hook
+    }
+
     public fun onReset(key: String, hook: () -> Unit) {
         resetHooks.getOrPut(key) { ArrayList() } += hook
     }

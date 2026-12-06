@@ -79,7 +79,7 @@ public data class SpecArena(
 
 /** Every boss spec file, by key. Append only ([BossSpec.index] is saved). */
 public object BossSpecFiles {
-    public val all: List<String> = listOf("giant_mole", "brutus")
+    public val all: List<String> = listOf("giant_mole", "brutus", "king_black_dragon")
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)

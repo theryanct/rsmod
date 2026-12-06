@@ -83,8 +83,8 @@ params = { type = "table", source = "person" }
 [arena]
 area = { type = "area", source = "person" }
 spawn = { type = "coord", source = "person" }
-entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm"] }
-exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm"] }
+entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
+exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
 safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
 requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost"] }

@@ -6,7 +6,6 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -14,7 +13,6 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -23,8 +21,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.isType
-import org.rsmod.game.type.loc.LocType
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
@@ -49,13 +45,13 @@ class GiantMoleScript
 @Inject
 constructor(
     private val random: GameRandom,
-    private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         DigSpots.register { digMoleHill() }
         onPlayerSoftTimer(MoleTimers.lair_dark) { darkTick(player) }
-        for (rope in listOf(MoleLocs.rope_01, MoleLocs.rope_02)) bindClimb(rope)
+        // The ropes out are the spec's arena exit (BossArena); leaving also ends the darkness.
+        BossArenas.onExit("giant_mole") { it.clearSoftTimer(MoleTimers.lair_dark) }
         val wyson = npcTypes[MoleNpcs.wyson]
         val talk = wyson.op.indexOfFirst { it?.trim().equals("Talk-to", ignoreCase = true) } + 1
         if (talk == 1 && !isNpcOpBound(MoleNpcs.wyson, 1)) {
@@ -76,22 +72,6 @@ constructor(
         return true
     }
 
-    private fun ScriptContext.bindClimb(rope: LocType) {
-        val ops = locTypes[rope].op
-        val op = ops.indexOfFirst { it?.trim()?.startsWith("Climb", ignoreCase = true) == true } + 1
-        if (op == 0 || isLocOpBound(rope, op)) return
-        when (op) {
-            1 -> onOpLoc1(rope) { climbOut() }
-            2 -> onOpLoc2(rope) { climbOut() }
-            3 -> onOpLoc3(rope) { climbOut() }
-        }
-    }
-
-    private fun ProtectedAccess.climbOut() {
-        mes("You climb up the rope.")
-        telejumpNear(PARK_EXIT, radius = 3)
-        player.clearSoftTimer(MoleTimers.lair_dark)
-    }
 
     /* Darkness */
 
@@ -177,7 +157,6 @@ constructor(
         /** North end of the Mole Hole, where the mole hills lead. */
         val LAIR_LANDING = CoordGrid(1752, 5237)
         /** The lair rope leads up a well south of White Knights' Castle (fai_falador_well 2985,3314). */
-        val PARK_EXIT = CoordGrid(2985, 3316)
 
         const val DARK_TICKS = 8
         const val IMMACULATE_NESTS = 5
@@ -197,11 +176,6 @@ object GiantMoleSpawns : MapNpcSpawnBuilder() {
 internal object MoleNpcs : NpcReferences() {
     val giant_mole = find("mole_giant")
     val wyson = find("wyson")
-}
-
-internal object MoleLocs : LocReferences() {
-    val rope_01 = find("mole_rope_01")
-    val rope_02 = find("mole_rope_02")
 }
 
 internal object MoleTimers : TimerReferences() {

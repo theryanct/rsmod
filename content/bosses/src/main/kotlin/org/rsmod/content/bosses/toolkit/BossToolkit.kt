@@ -89,6 +89,19 @@ public object Bosses {
                         "He alternates his two specials every four to five attacks.",
                     ),
             ),
+            BossDef(
+                index = 2,
+                display = "King Black Dragon",
+                kcName = "king black dragon",
+                npcs = listOf("king_dragon"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee stops his bite; his breath is dragonfire, not magic.",
+                        "Anti-dragon shield + antifire blocks his fiery breath; his toxic, icy and shocking breaths still hit up to 10.",
+                        "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
+                    ),
+            ),
         )
 }
 
