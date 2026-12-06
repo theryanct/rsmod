@@ -98,8 +98,8 @@ class SeaSlugPlaythroughTest {
         talk("kennith")
         expectState(SeaSlug.KENNITH_ASKED) // Quest Helper 8: kick the wall
         // 6: kick the badly repaired wall.
-        // The wall is on the platform's upper level (real map L2).
-        locOp("seaslug_wall_closed", "Kick", near = CoordGrid(WALL.x, WALL.z, 2), radius = 4)
+        // The wall is on the platform's upper level (Quest Helper 2768,3289,1).
+        locOp("seaslug_wall_closed", "Kick", near = WALL, radius = 4)
         expectState(SeaSlug.WALL_BROKEN)
         // 7: Kennith again.
         talk("kennith")
@@ -129,6 +129,6 @@ class SeaSlugPlaythroughTest {
         val WALL = CoordGrid(2768, 3289, 1)
         /** Crane (Sea Slug) (Wiki map, plane 1). */
         /** The crane, upstairs with the wall (real map L2). */
-        val CRANE = CoordGrid(2770, 3287, 2)
+        val CRANE = CoordGrid(2770, 3287, 1) // Wiki: Crane (Sea Slug) 2772,3290 plane 1
     }
 }

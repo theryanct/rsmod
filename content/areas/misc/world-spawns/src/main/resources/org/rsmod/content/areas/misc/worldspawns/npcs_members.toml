@@ -30034,11 +30034,11 @@ coords = '0_42_59_14_14'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_14_53'
+coords = '0_42_59_12_56' # snapped from 0_42_59_14_53: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_15_46'
+coords = '0_42_59_12_43' # snapped from 0_42_59_15_46: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
@@ -30054,7 +30054,7 @@ coords = '0_42_59_20_20'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_20_46'
+coords = '0_42_59_13_42' # snapped from 0_42_59_20_46: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'huntingbeast_sabreteeth'
@@ -30074,7 +30074,7 @@ coords = '0_42_59_27_3'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_27_32'
+coords = '0_42_59_21_30' # snapped from 0_42_59_27_32: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'huntingbeast_sabreteeth'
@@ -30082,19 +30082,19 @@ coords = '0_42_59_29_0'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_29_28'
+coords = '0_42_59_29_22' # snapped from 0_42_59_29_28: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_31_40'
+coords = '0_42_59_21_30' # snapped from 0_42_59_31_40: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_32_29'
+coords = '0_42_59_37_24' # snapped from 0_42_59_32_29: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_32_58'
+coords = '0_42_59_27_62' # snapped from 0_42_59_32_58: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
@@ -30102,11 +30102,11 @@ coords = '0_42_59_33_2'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_34_57'
+coords = '0_42_60_34_0' # snapped from 0_42_59_34_57: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_35_60'
+coords = '0_42_60_35_0' # snapped from 0_42_59_35_60: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_snow_tiger'
@@ -30122,7 +30122,7 @@ coords = '0_42_59_46_4'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_46_47'
+coords = '0_42_59_48_60' # snapped from 0_42_59_46_47: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_snowy'
