@@ -39,6 +39,13 @@ testing.suites {
                     ?.filter(String::isNotEmpty)
                     ?.forEach { filter.excludeTestsMatching(it) }
                 filter.isFailOnNoMatchingTests = false
+                // INTEG_FRESH=1 (the scheduled nightly-ci): really run, never reuse a cached or
+                // up-to-date result. The nightly exists to rerun main; from 2026-12-01 it only
+                // replayed b138's cached results.
+                if (System.getenv("INTEG_FRESH") == "1") {
+                    outputs.upToDateWhen { false }
+                    outputs.doNotCacheIf("INTEG_FRESH=1 (scheduled rerun)") { true }
+                }
                 // CI logs show each failure's message + stack (was only "X > name FAILED").
                 testLogging {
                     events(org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED)

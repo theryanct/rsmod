@@ -1510,6 +1510,7 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        requireVisible(npc, shown, op)
         var slot = opSlot(shown.op.toList(), op)
         // A step done again after an interruption: the op may be gone (Sleeping Giants' "Strike"
         // becomes "Talk-to" once the quest starts); a player would talk to the npc.
@@ -1607,6 +1608,7 @@ class PlaythroughRunner(
             drive(step.options, expectDialogue = false) { diagnosis }
             return
         }
+        requireVisible(npc, deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType, "Use ${step.obj}")
         val (type, slot) = heldSlot(step.obj)
         val hasTrigger = npcUBound(npc, type)
         beginAction()
@@ -1845,11 +1847,25 @@ class PlaythroughRunner(
     }
 
     /**
+     * A step may only click an npc a player can see: not one shown on the empty placeholder model
+     * (vm_archaeologist1-6_npc_dummy, a hidden multinpc). REPORT-ONLY until the baseline is agreed
+     * (2026-12-06): logs `STEP-INVISIBLE <quest>	<npc>	<op>`; `-Drsmod.stepVisibility=fail`
+     * fails the step instead.
+     */
+    private fun requireVisible(npc: Npc, shown: UnpackedNpcType, op: String) {
+        if (shown.models.any { it !in PLACEHOLDER_MODELS }) return
+        val what = "${describe(npc)} is invisible (models=${shown.models.toList()}); a player could not '$op' it"
+        if (System.getProperty("rsmod.stepVisibility") == "fail") fail(what)
+        println("STEP-INVISIBLE	${quest.name}	${shown.internalName ?: shown.id}	$op	$what")
+    }
+
+    /**
      * Kill steps inject the death hit directly, so without this a quest monster with no Attack op
      * passes (Biohazard's upstairs mourner spawned as the Talk-to-only mournerstew3).
      */
     private fun requireAttackOp(npc: Npc) {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        requireVisible(npc, shown, "Attack")
         if (opSlot(shown.op.toList(), "Attack") !in 1..5) {
             fail("${describe(npc)} has no 'Attack' op (ops=${shown.op.toList()}); a player could not fight it")
         }
@@ -3318,6 +3334,8 @@ class PlaythroughRunner(
         const val MAX_FIRST_PICKS = 3
         const val MAX_RETALKS = 3
         const val KILL_DAMAGE = 10_000
+        /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
+        val PLACEHOLDER_MODELS = setOf(25362)
         const val KILL_TICKS = 50
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L

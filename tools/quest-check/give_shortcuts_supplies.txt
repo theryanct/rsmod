@@ -1,0 +1,21 @@
+# Starting supplies: generic objs a player brings or buys; a test may give() them even when a quest
+# also hands one out. Keep this short and generic (no quest-specific objs).
+coins
+bucket_empty
+pot_empty
+jug_empty
+chisel
+hammer
+knife
+tinderbox
+logs
+needle
+thread
+rope
+spade
+bucket_water
+pot_flour
+jug_water
+vial_empty
+vial_water
+bread
