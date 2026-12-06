@@ -3424,6 +3424,7 @@
 65705	slayer_gem_given
 65706	quest_state_migrations
 65707	quest_state_migrations_2
+65708	slayer_current_master
 65771	ernest_progress
 65772	pirate_progress
 65773	prince_progress

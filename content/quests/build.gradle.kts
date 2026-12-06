@@ -50,6 +50,8 @@ dependencies {
     integrationImplementation(projects.content.skills.agility)
     // Fairytale II: the magic essence is made through the real herblore scripts.
     integrationImplementation(projects.content.skills.herblore)
+    // Remote Slayer: the gem, the masters and the rewards through the real scripts.
+    integrationImplementation(projects.content.skills.slayer)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)
