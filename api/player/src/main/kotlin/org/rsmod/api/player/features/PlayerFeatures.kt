@@ -128,6 +128,18 @@ public enum class Feature(
         defaultOn = true,
         slot = 16,
         declaredCategory = FeatureCategory.Skilling,
+    ),
+    /**
+     * Authored (not Wiki; Ryan): Waterbirth Island Dungeon's door-supports fall to any ranged or
+     * magic hit, from any side. Off = OSRS: your own door's support can't be hit from the front
+     * (another player, or a rune thrownaxe's Chainhit from a side path, knocks it down).
+     */
+    WaterbirthDoorSupports(
+        "waterbirthsupports",
+        "Waterbirth door-supports fall to any hit",
+        defaultOn = true,
+        slot = 19,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

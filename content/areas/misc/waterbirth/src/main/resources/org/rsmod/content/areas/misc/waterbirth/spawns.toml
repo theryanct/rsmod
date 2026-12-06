@@ -1,0 +1,14 @@
+# Waterbirth Island Dungeon's door-supports around the central ladder room (plane 0). Coordinates
+# from OpenRune's map npc spawns; each stands on a dagcave_invisibleblocking loc.
+
+[[spawn]]
+npc = 'dagannoth_weak_door_north'
+coords = '0_39_158_49_33'
+
+[[spawn]]
+npc = 'dagannoth_weak_door_south'
+coords = '0_39_158_49_29'
+
+[[spawn]]
+npc = 'dagannoth_weak_door_west'
+coords = '0_39_158_47_31'
