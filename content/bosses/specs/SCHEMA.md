@@ -95,7 +95,7 @@ stored, so Normal stays exact Wiki.
 | `exit` | table | Same as `entry`; it leads out to the given landing point. |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
-| `requires` | table | Gates: `light_source = true` (informational: the lair's dark timer), `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`, checked by the entry), `item = "..."`. |
+| `requires` | table | **Empty by default: bosses have no entry requirements (Ryan: no keys, KC doors or quest unlocks).** Only `light_source = true` is allowed (informational: the lair's dark timer). A `quest`/`item` gate is ignored and the arena script warns at boot. |
 | `spawn_mode` | enum | `world` (default: a permanent spawn, healed and moved back on reset) or `on_entry` (spawned by the entry when none is alive, respawning while someone is inside, despawned on reset; one at a time). |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
 

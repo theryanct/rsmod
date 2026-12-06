@@ -1,4 +1,4 @@
-# Brutus (post-quest Ides of Milk boss). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Brutus (the Ides of Milk bull; per Ryan, no quest requirement to fight him here). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
 key = "brutus"
 index = 1
 display = "Brutus"
@@ -82,7 +82,6 @@ spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = ["fencegate_r_cowboss_start", "fencegate_l_cowboss_start"], op = "Release", confirm = "Release Brutus?" }
 safe_logout = [3253, 3266, 0]
 reset = ["on_leave", "on_death", "on_logout"]
-requires = { quest = "cowquest >= 22" }
 cannon = false
 
 [drops]

@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.player.output.mes
@@ -24,7 +25,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
-import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -51,14 +51,21 @@ constructor(
     private val collision: CollisionFlagMap,
     private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
-    private val varBitTypes: VarBitTypeList,
     private val npcRepo: NpcRepository,
 ) : PluginScript() {
+    private val logger = InlineLogger()
+
     /** `spawn_mode = on_entry` bosses currently out, by spec key (one at a time). */
     private val spawned = HashMap<String, Npc>()
 
     override fun ScriptContext.startup() {
         val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
+        // Ryan: bosses have NO entry requirements (no keys, KC doors or quest unlocks). A gate in
+        // [arena] requires is ignored and warned about; light_source is informational only.
+        for (spec in arenas) {
+            val gates = spec.arena.requires.keys - INFORMATIONAL_REQUIRES
+            if (gates.isNotEmpty()) logger.warn { "boss spec ${spec.key}: [arena] requires $gates ignored (no boss entry requirements)" }
+        }
         BossArenas.install(arenas, ::enter)
         for (spec in arenas) bindEntry(spec)
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
@@ -107,10 +114,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
-        if (!meetsRequirements(player, spec)) {
-            mes("You aren't ready to face ${spec.display} yet.")
-            return
-        }
         if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } == true) {
             mes("${spec.display} is already out.")
             return
@@ -122,15 +125,6 @@ constructor(
             telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
         }
         enter(player, spec)
-    }
-
-    /** `requires.quest = "<varbit> >= <value>"`. */
-    private fun meetsRequirements(player: Player, spec: BossSpec): Boolean {
-        val quest = spec.arena.requires["quest"] as? String ?: return true
-        val m = QUEST_REQ.matchEntire(quest.trim()) ?: error("boss spec ${spec.key}: bad requires.quest '$quest'")
-        val varbit = varBitTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
-            ?: error("boss spec ${spec.key}: no varbit '${m.groupValues[1]}'")
-        return player.vars[varbit] >= m.groupValues[2].toInt()
     }
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
@@ -201,7 +195,8 @@ constructor(
 
     private companion object {
         const val CHECK_TICKS = 4
-        val QUEST_REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
+        /** `requires` keys that gate nothing (the Mole's dark-lair timer reads light_source). */
+        val INFORMATIONAL_REQUIRES = setOf("light_source")
     }
 }
 
