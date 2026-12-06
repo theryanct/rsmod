@@ -20,6 +20,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
@@ -65,6 +66,8 @@ class BossSpecFightTest {
                         val type = npcTypes.values.first { it.internalName == spec.npc.main }
                         val boss = spawnNpc(player.coords.translate(-type.size, 0), type)
                         boss.infoProtocol = ObservedNpcInfo
+                        // As if the arena spawned it (on_entry bosses only fight as bosses then).
+                        BossArenas.adopt(boss)
                         val window = special.trigger["hp_between"] as? List<*>
                         if (window != null) {
                             val hi = (window[1] as Number).toInt()

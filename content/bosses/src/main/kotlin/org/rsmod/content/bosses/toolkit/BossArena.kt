@@ -231,6 +231,11 @@ public object BossArenas {
         return spec.arena.spawnMode != "on_entry" || npc in owned
     }
 
+    /** Marks [npc] as an arena spawn (the arena's own spawns; tests spawning a boss directly). */
+    public fun adopt(npc: Npc) {
+        owned += npc
+    }
+
     /** The player has entered boss [key]'s arena (call after moving them in). */
     public fun enter(player: Player, key: String) {
         val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)

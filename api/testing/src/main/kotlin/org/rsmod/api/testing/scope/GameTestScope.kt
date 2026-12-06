@@ -165,6 +165,7 @@ import org.rsmod.game.type.proj.ProjAnimTypeList
 import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.struct.StructTypeList
 import org.rsmod.game.type.synth.SynthTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -995,6 +996,7 @@ constructor(
             bind(ParamTypeList::class.java).toInstance(cacheTypes.params)
             bind(SeqTypeList::class.java).toInstance(cacheTypes.seqs)
             bind(StatTypeList::class.java).toInstance(cacheTypes.stats)
+            bind(StructTypeList::class.java).toInstance(cacheTypes.structs)
             bind(SynthTypeList::class.java).toInstance(cacheTypes.synths)
             bind(VarBitTypeList::class.java).toInstance(cacheTypes.varbits)
             bind(VarpTypeList::class.java).toInstance(cacheTypes.varps)
