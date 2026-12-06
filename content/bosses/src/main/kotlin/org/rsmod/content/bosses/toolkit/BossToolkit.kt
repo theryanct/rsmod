@@ -1,0 +1,172 @@
+package org.rsmod.content.bosses.toolkit
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDropRolls
+import org.rsmod.api.death.NpcDropsEvent
+import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.player.features.bossAutoPrayer
+import org.rsmod.api.player.features.bossDifficulty
+import org.rsmod.api.player.features.bossDropMultiplier
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcHit
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
+import org.rsmod.content.interfaces.prayer.tab.configs.PrayerTabQueues
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * One boss. [npcs] are internal names (every form the boss takes); [kcName] is its key in the
+ * collection log's kill counts (the npc name, lower case); [protect] is the protection prayer the
+ * auto-prayer turns on against it; [tip] is shown once, the first time the player fights it.
+ * [index] is the boss's bit in `boss_tips_seen`: append only.
+ */
+public class BossDef(
+    public val index: Int,
+    public val display: String,
+    public val kcName: String,
+    public val npcs: List<String>,
+    public val protect: HitType,
+    public val tip: List<String>,
+)
+
+/**
+ * Per-boss hit hooks. The toolkit owns each boss npc's single onNpcHit registration (the event bus
+ * fails boot on a second one at the same tier); a boss script adds its mechanics here, keyed by
+ * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
+ */
+public object BossHitHooks {
+    private val hooks = HashMap<String, NpcHitEvents.Impact.() -> Unit>()
+
+    public fun register(npc: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks[npc] = hook
+    }
+
+    public operator fun get(npc: String): (NpcHitEvents.Impact.() -> Unit)? = hooks[npc]
+}
+
+/** Every built boss. Append only ([BossDef.index] is saved). */
+public object Bosses {
+    public val all: List<BossDef> =
+        listOf(
+            BossDef(
+                index = 0,
+                display = "Giant Mole",
+                kcName = "giant mole",
+                npcs = listOf("mole_giant"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Giant Mole only fights in melee: Protect from Melee blocks all of it.",
+                        "Below half health she may burrow away; follow her through the lair.",
+                        "Keep a light source lit: her dirt can put out candles and torches.",
+                    ),
+            )
+        )
+}
+
+/**
+ * The boss toolkit (Ryan): difficulty (Normal = exact Wiki stats; Story/Hard scale the damage
+ * bosses deal), auto protection prayer (default ON; drains prayer points as usual), a first-time
+ * tip, the kill-count message, and the boss drop multiplier (default 1x: extra rolls of the boss's
+ * Wiki drop table). Pets are rolled by content/other/pets (with its own dupe handling).
+ *
+ * The auto-prayer turns on when the player's hits land on the boss (the bosses built so far never
+ * attack first), through the prayer tab's own toggle queue, so requirements, drain and the overhead
+ * icon are the normal ones.
+ */
+public class BossToolkitScript
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val npcList: NpcList,
+    private val players: PlayerList,
+    private val prayers: PrayerRepository,
+) : PluginScript() {
+    private val byNpc = HashMap<Int, BossDef>()
+
+    override fun ScriptContext.startup() {
+        val types = npcTypes.values.associateBy { it.internalName }
+        for (boss in Bosses.all) {
+            for (name in boss.npcs) {
+                val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }
+                byNpc[type.id] = boss
+                onNpcHit(type) {
+                    if (hit.isFromPlayer) {
+                        hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
+                    }
+                    BossHitHooks[name]?.invoke(this)
+                }
+            }
+        }
+        onEvent<NpcDropsEvent> { bossOf(npc)?.let { killCount(hero, it) } }
+        NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
+        PlayerHitModifiers.register { target ->
+            if (!isFromNpc) return@register
+            val slot = sourceSlot ?: return@register
+            val source = npcList[slot] ?: return@register
+            if (bossOf(source) == null) return@register
+            val percent = target.bossDifficulty.damagePercent
+            if (percent != 100) {
+                damage = damage * percent / 100
+            }
+        }
+    }
+
+    private fun bossOf(npc: Npc): BossDef? = byNpc[npc.id] ?: byNpc[npc.visType.id]
+
+    private fun fighting(player: Player, boss: BossDef) {
+        firstTimeTip(player, boss)
+        autoPrayer(player, boss)
+    }
+
+    private fun firstTimeTip(player: Player, boss: BossDef) {
+        val seen = player.vars[BossVarps.tips_seen]
+        val bit = 1 shl boss.index
+        if (seen and bit != 0) return
+        VarPlayerIntMapSetter.set(player, BossVarps.tips_seen, seen or bit)
+        player.mes("<col=ef1020>${boss.display} tip:</col>")
+        for (line in boss.tip) player.mes(line)
+    }
+
+    private fun autoPrayer(player: Player, boss: BossDef) {
+        if (!player.bossAutoPrayer || player.prayerLvl <= 0) return
+        val varbit = protectVarbit(boss.protect) ?: return
+        if (player.vars[varbit] != 0) return
+        val prayer = prayers.prayerList.firstOrNull { it.enabled.isType(varbit) } ?: return
+        if (!prayer.hasAllRequirements(player)) return
+        player.strongQueue(PrayerTabQueues.toggle, 1, args = prayer)
+    }
+
+    private fun protectVarbit(type: HitType): VarBitType? =
+        when (type) {
+            HitType.Melee -> varbits.protect_from_melee
+            HitType.Ranged -> varbits.protect_from_missiles
+            HitType.Magic -> varbits.protect_from_magic
+            HitType.Typeless -> null
+        }
+
+    private fun killCount(player: Player, boss: BossDef) {
+        // The collection log counts the kill on NpcKilledEvent, published before the drops.
+        val count = player.collectionLog.kills[boss.kcName] ?: return
+        player.mes("Your ${boss.display} kill count is: <col=ef1020>$count</col>.")
+    }
+
+}
+
+internal object BossVarps : VarpReferences() {
+    /** Custom varp (65814, world range): one bit per [BossDef.index], tip shown. */
+    val tips_seen = find("boss_tips_seen")
+}

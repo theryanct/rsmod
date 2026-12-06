@@ -9493,3 +9493,59 @@ main	6034	1	3	1	3	73	# bucket_supercompost
 main	2970	1	1	0	2	73	# mortmyremushroom
 main	434	1	1	0	7	146	# clay
 main	7432	1	1	0	2	73	# slayer_fungicide
+
+# Bosses (world, feat/world-boss-mole): Giant Mole + King Black Dragon, same tool on their pages.
+table	5779	# Giant Mole
+always	532	1	1	0	# big_bones
+always	7416	1	1	0	# mole_claw
+always	7418	1	3	0	# mole_skin
+main	1301	1	1	0	10	131	# adamant_longsword
+main	1121	1	1	0	9	131	# mithril_platebody
+main	1725	1	1	0	7	131	# amulet_of_strength
+main	1355	1	1	0	2	131	# mithril_axe
+main	1369	1	1	0	1	131	# mithril_battleaxe
+main	1147	1	1	0	1	131	# rune_med_helm
+main	556	105	105	0	20	131	# airrune
+main	565	15	15	0	19	131	# bloodrune
+main	554	105	105	0	11	131	# firerune
+main	884	690	690	0	10	131	# iron_arrow
+main	563	15	15	0	5	131	# lawrune
+main	560	50	50	0	3	131	# deathrune
+main	1515	100	100	1	10	131	# yew_logs
+main	385	4	4	0	4	131	# shark
+main	2359	1	1	0	3	131	# mithril_bar
+main	5295	1	1	0	3	131	# ranarr_seed
+main	440	100	100	1	2	131	# iron_ore
+main	413	1	1	0	1	131	# bigoysterpearls
+sharedref	rdt	4	131
+tertiary	33382	1	1	0	1	50	# immaculate_mole_skin
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	239	# King Black Dragon
+always	536	1	1	0	# dragon_bones
+always	1747	2	2	0	# dragonhide_black
+main	11920	1	1	0	1	1000	# dragon_pickaxe
+main	1303	1	1	0	5	64	# rune_longsword
+main	1123	1	1	0	9	128	# adamant_platebody
+main	1199	1	1	0	3	128	# adamant_kiteshield
+main	1149	1	1	0	1	128	# dragon_med_helm
+main	554	300	300	0	5	128	# firerune
+main	556	300	300	0	5	64	# airrune
+main	884	690	690	0	5	64	# iron_arrow
+main	9144	10	20	0	5	64	# xbows_crossbow_bolts_runite
+main	563	30	30	0	5	128	# lawrune
+main	565	30	30	0	5	128	# bloodrune
+main	1515	150	150	1	5	64	# yew_logs
+main	2361	3	3	0	5	128	# adamantite_bar
+main	2363	1	1	0	3	128	# runite_bar
+main	444	100	100	1	1	64	# gold_ore
+main	1731	1	1	0	7	128	# amulet_of_power
+main	11237	5	14	0	5	128	# dragon_arrowheads
+main	11232	5	14	0	5	128	# dragon_dart_tip
+main	19582	15	15	0	5	128	# dragon_javelin_head
+main	9431	1	1	0	1	32	# xbows_crossbow_limbs_runite
+main	385	4	4	0	1	32	# shark
+sharedref	rdt	1	16
+tertiary	7980	1	1	0	1	128	# poh_trophydrop_kbd
+tertiary	11286	1	1	0	1	5000	# dragonfire_visage

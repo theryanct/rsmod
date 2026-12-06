@@ -69,5 +69,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("feature_slayer_points")
         build("feature_minigame_points")
         build("feature_thieving_success")
+        // Bosses: difficulty, auto-prayer, drop multiplier (world 65813); tips seen (65814).
+        build("feature_boss")
+        build("boss_tips_seen")
     }
 }
