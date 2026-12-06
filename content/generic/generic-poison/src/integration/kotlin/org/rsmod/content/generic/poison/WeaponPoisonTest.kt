@@ -23,7 +23,8 @@ class WeaponPoisonTest {
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
 
-            random.next = 0 // the 1-in-4 melee roll
+            // The 1-in-4 melee roll (other hit rolls may come first: queue several 0s).
+            repeat(16) { random.next = 0 }
             npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
             advance(ticks = 2)
             val afterHit = npc.hitpoints
@@ -45,7 +46,7 @@ class WeaponPoisonTest {
             val type = npcTypes.values.first { it.internalName == "man" }
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
-            random.next = 0
+            repeat(16) { random.next = 0 }
             npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
             advance(ticks = 2)
             val afterHit = npc.hitpoints
