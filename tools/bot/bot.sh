@@ -43,9 +43,17 @@ start() {
     local run
     run=$(gh run list -R $REPO --workflow bot-dist.yml --commit "$sha" -L 1 --json databaseId,conclusion \
       -q '.[] | select(.conclusion=="success") | .databaseId')
-    [ -n "$run" ] || die "no green bot-dist run for live ${sha:0:9} (gh workflow run bot-dist.yml -R $REPO --ref main)"
+    local artifact="bot-dist-$sha"
+    if [ -z "$run" ]; then
+      # No dist for the live sha (built before bot-dist.yml existed, or still building): the newest
+      # green main dist. Its code may be newer than live; the cache copy stays live's.
+      local row; row=$(gh run list -R $REPO --workflow bot-dist.yml --branch main -L 10 --json databaseId,conclusion,headSha         -q '[.[] | select(.conclusion=="success")][0] | "\(.databaseId) \(.headSha)"')
+      [ -n "$row" ] || die "no green bot-dist run (gh workflow run bot-dist.yml -R $REPO --ref main)"
+      run=${row% *}; artifact="bot-dist-${row#* }"
+      echo "bot: WARN no dist for live ${sha:0:9}; using main ${row#* }" | cut -c1-80 >&2
+    fi
     rm -rf "$dist"; mkdir -p "$dist"
-    gh run download "$run" -R $REPO -n "bot-dist-$sha" -D "$dist" >/dev/null || die "download failed (run $run)"
+    gh run download "$run" -R $REPO -n "$artifact" -D "$dist" >/dev/null || die "download failed (run $run)"
   fi
   # Source tree at the live sha (the harness reads content/**.toml spawns from the repo root).
   if [ -d "$BOT/.git" ] || [ -f "$BOT/.git" ]; then
