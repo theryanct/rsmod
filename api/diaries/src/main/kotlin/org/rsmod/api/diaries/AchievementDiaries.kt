@@ -68,6 +68,22 @@ public class AchievementDiaries @Inject constructor() {
         if (count >= need) complete(player, task)
     }
 
+    /**
+     * One part of a "one of each" varp-bit task ("Defeat one of each elemental"): [part] (0-3) is
+     * set in the task's 4-bit `diary_counts` slot; all four done completes the task.
+     */
+    public fun progressPart(player: Player, task: DiaryTask, part: Int) {
+        if (isDone(player, task)) return
+        require(part in 0 until COUNTER_BITS) { "part $part" }
+        val slot = COUNTED.indexOf(task)
+        require(slot >= 0) { "$task has no counter slot" }
+        val shift = slot * COUNTER_BITS
+        val value = player.vars[DiaryVarps.counts]
+        val mask = ((value ushr shift) and COUNTER_MASK) or (1 shl part)
+        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (mask shl shift))
+        if (mask == COUNTER_MASK) complete(player, task)
+    }
+
     /** A counted task's steps so far (tests). */
     public fun progressOf(player: Player, task: DiaryTask): Int {
         val slot = COUNTED.indexOf(task)
@@ -140,7 +156,13 @@ public class AchievementDiaries @Inject constructor() {
 
         /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved). */
         public val COUNTED: List<DiaryTask> =
-            listOf(DiaryTask.FremennikRockCrabs, DiaryTask.FremennikSnapeGrass, DiaryTask.KandarinFlax)
+            listOf(
+                DiaryTask.FremennikRockCrabs,
+                DiaryTask.FremennikSnapeGrass,
+                DiaryTask.KandarinFlax,
+                // A part mask, not a count (progressPart).
+                DiaryTask.KandarinElementals,
+            )
     }
 }
 
