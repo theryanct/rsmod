@@ -70,6 +70,22 @@ internal object SkillMultiComponents : ComponentReferences() {
  * defaults to All until the player picks something else, like OSRS. Weak keys drop on logout.
  */
 internal val skillMultiLastQuantity = WeakHashMap<Player, Int>()
+
+/**
+ * The products of each player's open skillmulti, availability only (read by the integration
+ * playthrough runner, which answers the menu the way a player clicks the first product they can
+ * make). Weak keys drop on logout.
+ */
+public object SkillMultiShown {
+    private val available = WeakHashMap<Player, List<Boolean>>()
+
+    internal fun record(player: Player, products: List<SkillMultiProduct>) {
+        available[player] = products.map { it.available }
+    }
+
+    /** The first product slot the player can make in their last skillmulti, or null. */
+    public fun firstAvailable(player: Player): Int? = available[player]?.indexOfFirst { it }?.takeIf { it >= 0 }
+}
 internal const val SKILLMULTI_REMEMBER_ALL = Int.MAX_VALUE
 
 /** Max products the client script takes; the interface may name fewer slots (see refs). */
