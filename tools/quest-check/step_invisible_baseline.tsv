@@ -1,0 +1,23 @@
+# quest	npc	op (STEP-INVISIBLE grandfathered 2026-12-06; world triage on BACKLOG; tools/ci/step_invisible.py)
+Animal Magnetism	anma_ghost_farmer_multi	Talk-to
+Animal Magnetism	anma_witch_multi	Talk-to
+Cold War	peng_multi_kgp	Talk-to
+Cold War	peng_multi_larry_lumb	Talk-to
+Cook's Assistant	vm_archaeologist1_npc_dummy	Use vm_saranthium_inv
+Enakhra's Lament	enakh_akthanakos_boneguard_multinpc	Talk-to
+Enlightened Journey	zep_multi_assistant_cast	Talk-to
+Enlightened Journey	zep_multi_assistant_craft	Talk-to
+Enlightened Journey	zep_multi_assistant_gno	Talk-to
+Enlightened Journey	zep_multi_assistant_varr	Talk-to
+Enlightened Journey	zep_multi_piccard	Talk-to
+Mountain Daughter	mdaughter_multi_bear	Talk-to
+Sea Slug	kennith	Talk-to
+The Slug Menace	slug2_hobb	Talk-to
+The Slug Menace	slug2_maledict	Talk-to
+The Slug Menace	slug2_villager1_stage1_multi	Talk-to
+The Slug Menace	slug2_villager1_stage2_multi	Talk-to
+The Slug Menace	slug2_villager2_stage1_multi	Talk-to
+The Slug Menace	slug2_villager2_stage2_multi	Talk-to
+The Slug Menace	slug2_villager3_stage1_multi	Talk-to
+The Slug Menace	slug2_villager3_stage2_multi	Talk-to
+The Writing's on the Wall	kw_butcher_lan	Talk-to

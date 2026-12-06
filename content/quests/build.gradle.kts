@@ -73,3 +73,12 @@ dependencies {
 tasks.withType<Test>().configureEach {
     providers.gradleProperty("strict").orNull?.let { systemProperty("strict", it) }
 }
+
+// Report files the integration tests write themselves (QuestJournalCoverageTest, SharedNpcTalkTest).
+// Declared as outputs so a build-cache hit restores them with the JUnit XML: on 2026-12-01..06 every
+// scheduled nightly-ci restored `:content:quests:integration` FROM-CACHE without them and the report
+// job failed "missing report input". Missing files (a shard that does not run that class) are fine.
+tasks.named<Test>("integration") {
+    outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
+    outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
+}
