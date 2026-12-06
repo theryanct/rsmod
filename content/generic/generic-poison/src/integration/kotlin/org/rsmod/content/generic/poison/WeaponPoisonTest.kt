@@ -1,0 +1,53 @@
+package org.rsmod.content.generic.poison
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
+
+/**
+ * Weapon poison (Wiki "Weapon poison"): a damaging melee hit with a poisoned dagger (1 in 4, the
+ * roll seeded) poisons the npc at 4; it then takes a 4 every 30 ticks, five times, before 3s.
+ */
+class WeaponPoisonTest {
+    @Test
+    fun GameTestState.`a poisoned dagger poisons the npc, which then takes poison hits`() =
+        runGameTest(WeaponPoison::class) {
+            val dagger = objTypes.values.first { it.internalName == "bronze_dagger_p" }
+            val type = npcTypes.values.first { it.internalName == "man" }
+            val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
+            player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
+
+            random.next = 0 // the 1-in-4 melee roll
+            npc.queueHit(source = player, delay = 0, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
+            advance(ticks = 2)
+            val afterHit = npc.hitpoints
+            assertEquals(197, afterHit, "the dagger hit didn't land")
+
+            advance(ticks = POISON_HIT_INTERVAL + 1)
+            assertEquals(afterHit - 4, npc.hitpoints, "no 4 poison hit after one period")
+            advance(ticks = POISON_HIT_INTERVAL * 4)
+            assertEquals(afterHit - 20, npc.hitpoints, "melee poison 4 should hit five times")
+            advance(ticks = POISON_HIT_INTERVAL)
+            assertTrue(npc.hitpoints == afterHit - 23, "after five 4s the poison drops to 3")
+        }
+
+    @Test
+    fun GameTestState.`an unpoisoned dagger never poisons`() =
+        runGameTest(WeaponPoison::class) {
+            val dagger = objTypes.values.first { it.internalName == "bronze_dagger" }
+            val type = npcTypes.values.first { it.internalName == "man" }
+            val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
+            player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
+            random.next = 0
+            npc.queueHit(source = player, delay = 0, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
+            advance(ticks = POISON_HIT_INTERVAL * 2)
+            assertEquals(197, npc.hitpoints)
+        }
+}
