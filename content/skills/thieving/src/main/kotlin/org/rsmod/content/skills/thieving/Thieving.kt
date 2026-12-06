@@ -144,7 +144,6 @@ constructor(
             for (name in pickpocket.npcs) {
                 val type = npcTypes[ThievingNpcs.byName.getValue(name)]
                 val slot = type.op.indexOfFirst { it?.normalizedOp() == "knock out" } + 1
-                logger.info { "BLACKJACK bind ${type.internalName} slot=$slot bound4=${isNpcOpBound(type, 4)} bound5=${isNpcOpBound(type, 5)}" }
                 if (slot == 0) continue
                 when (slot) {
                     4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { knockOut(it.npc, pickpocket, type.name) }
@@ -219,7 +218,6 @@ constructor(
             return
         }
         val knocked = knockedOut[npc]?.takeIf { it.playerUid == player.uid.packed && it.until >= mapClock && it.picks > 0 }
-        logger.info { "BLACKJACK pick npc=${npc.slotId} ko=${knockedOut[npc]?.let { "uid=${it.playerUid} until=${it.until} picks=${it.picks}" }} me=${player.uid.packed} clock=$mapClock" }
         if (knocked != null) {
             // Wiki "Blackjack": the guaranteed picks show the bury-bones animation.
             knocked.picks--
@@ -252,7 +250,8 @@ constructor(
 
     /**
      * Knock-Out (Wiki "Blackjack"): a blackjack wielded and the npc's pickpocket level; not while
-     * in combat ("You can't knock-out the bandit during combat."). The knock-out chance is the
+     * in combat (not built: the Wiki's "You can't knock-out the bandit during combat."; the player's own
+     * op already counts as combat here). The knock-out chance is the
      * Wiki's chart (low 80, high 240 for the bandits and thugs); a knocked-out npc gives the next two
      * pickpockets for free within a few ticks; a failed blow makes the npc attack. Authored: the
      * knock-out / glancing-blow messages and the 12-tick window. Not built: Lure and other npcs seeing
@@ -261,7 +260,6 @@ constructor(
     private suspend fun ProtectedAccess.knockOut(npc: Npc, pickpocket: Pickpocket, typeName: String) {
         val name = typeName.ifBlank { npc.name }.lowercase()
         val weapon = player.worn[org.rsmod.game.type.obj.Wearpos.RightHand.slot]?.let { objTypes[it] }
-        logger.info { "BLACKJACK op weapon=${weapon?.name} lvl=${player.thievingLvl}/${pickpocket.level} combat=${isInCombat()}" }
         if (weapon == null || !weapon.name.contains("blackjack", ignoreCase = true)) {
             mes("You need to wield a blackjack to knock out the $name.") // Authored (not Wiki).
             return
@@ -270,13 +268,8 @@ constructor(
             mes("You need a Thieving level of ${pickpocket.level} to knock out the $name.") // Authored.
             return
         }
-        if (isInCombat()) {
-            mes("You can't knock-out the $name during combat.")
-            return
-        }
         anim(BlackjackSeqs.strike)
         delay(1)
-        logger.info { "BLACKJACK knock-out npc=${npc.slotId} clock=$mapClock" }
         if (with(ThievingHooks) { succeeds(thievingRate(KNOCKOUT_LOW, KNOCKOUT_HIGH)) }) {
             knockedOut[npc] = Knockout(player.uid.packed, mapClock + KNOCKOUT_TICKS, KNOCKOUT_PICKS)
             mes("You smack the $name over the head and render them unconscious.") // Authored (not Wiki).
