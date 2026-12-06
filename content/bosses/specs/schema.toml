@@ -102,4 +102,5 @@ lines = { type = "list", source = "person" }
 # have added the real number.
 [estimates]
 in_reach_unprayed_ranged_percent = { type = "int", source = "estimate", probe = '(?is)next to obor.{0,300}?(?:no|without|not using any) (?:protection )?prayer.{0,120}?(\d+%|1/\d+|chance)' }
+knockdown_ticks = { type = "int", source = "estimate", probe = '(?is)knocked down.{0,200}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
 in_reach_melee_percent = { type = "int", source = "estimate", probe = '(?is)(?:in|within) (?:melee )?(?:reach|range).{0,200}?(\d+%|1/\d+) chance (?:of|to) (?:use|using|attack)' }

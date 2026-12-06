@@ -63,12 +63,14 @@ impact_spotanim = "rockfall"
 impact_delay = 2
 
 # Wiki: melee attacks have a 25% chance to knock the player back (built in the obor_attacks hook,
-# not a spec special: it is melee-only). The follow-up knock-down (1/3 of knockbacks) comes with
-# the player bind branch.
+# not a spec special: it is melee-only), then 1/3 of knockbacks knock the player down: a short
+# freeze (api/player PlayerFreeze) with human_knockdown.
 
 [estimates]
 # Next to Obor with neither protection prayer: the Wiki gives no melee/ranged split.
 in_reach_unprayed_ranged_percent = 50
+# How long a knock-down holds the player (the Wiki gives only the 1/3 chance).
+knockdown_ticks = 3
 
 [arena]
 # The lair's normal map squares (OSRS instances it). Per Ryan: no giant key; the gate just opens.

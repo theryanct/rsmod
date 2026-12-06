@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
+import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -118,6 +120,15 @@ constructor(
                 }
                 "heal_by_damage" -> {
                     if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
+                }
+                // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
+                // message (sent only when the freeze lands, not during immunity).
+                "freeze" -> {
+                    val ticks = (p["ticks"] as? Number)?.toInt() ?: continue
+                    val immunity = (p["immunity_ticks"] as? Number)?.toInt() ?: FREEZE_IMMUNITY_TICKS
+                    if (target.freeze(ticks, source = npc, immunityTicks = immunity)) {
+                        (p["message"] as? String)?.let { target.mes(it) }
+                    }
                 }
             }
         }
@@ -342,7 +353,7 @@ constructor(
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
-                "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce",
+                "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
             )
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")

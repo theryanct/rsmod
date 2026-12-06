@@ -13,6 +13,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
@@ -121,8 +122,8 @@ constructor(
     /**
      * The King Black Dragon (OSRS Wiki "Dragonfire/King Black Dragon"): one of four breaths. Fiery
      * breath follows antifires; the toxic, icy and shocking breaths ignore them and have a side
-     * effect (toxic: poison 8; shocking: -2 to the combat stats; icy: a 10-tick freeze, not built:
-     * there is no player bind yet). Max hits by protection come from the Wiki table.
+     * effect (toxic: poison 8; shocking: -2 to the combat stats; icy: a 10-tick freeze, api/player
+     * PlayerFreeze, sourced to the dragon). Max hits by protection come from the Wiki table.
      */
     private fun kbdBreathe(access: StandardNpcAccess, target: Player) {
         with(access) {
@@ -154,7 +155,8 @@ constructor(
                         for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic)) {
                             target.statSub(stat, constant = KBD_SHOCK_DRAIN, percent = 0)
                         }
-                    else -> Unit
+                    KbdBreath.Ice -> target.freeze(KBD_ICE_FREEZE_TICKS, source = npc)
+                    KbdBreath.Fire -> Unit
                 }
             }
             npc.lastAttack = mapClock
@@ -225,6 +227,8 @@ constructor(
         const val PRAYER_DRAIN_PERCENT = 10
         const val ANTIFIRE_PERCENT = 70
         const val KBD_POISON = 8
+        /** Wiki: "ice dragonfire freezes the player for 10 ticks (6.0 seconds)". */
+        const val KBD_ICE_FREEZE_TICKS = 10
         const val KBD_SHOCK_DRAIN = 2
     }
 }

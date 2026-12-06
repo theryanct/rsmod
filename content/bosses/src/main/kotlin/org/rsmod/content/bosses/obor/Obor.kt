@@ -6,6 +6,7 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -41,7 +42,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   human_rockfall_merge on the player; ids from a Zenyte Obor script, names from the cache).
  * - His ranged attack deals 50% less under Protect from Missiles (instead of being blocked).
  * - Melee: 25% chance to knock the player back a tile (when the tile behind is free;
- *   human_troll_flyback). The 1/3 knock-down that may follow comes with the bind branch.
+ *   human_troll_flyback), then a 1/3 chance to knock them down: a short freeze (api/player
+ *   PlayerFreeze; length obor.toml `[estimates] knockdown_ticks`) with human_knockdown.
  * - The climbing rocks (Climb) cross the spiked fence in his lair.
  */
 public class OborScript
@@ -56,6 +58,11 @@ constructor(
     private val unprayedRangedPercent by lazy {
         val spec = BossSpecLoader.loadAll().first { it.key == "obor" }
         (spec.estimates["in_reach_unprayed_ranged_percent"] as Number).toInt()
+    }
+
+    private val knockdownTicks by lazy {
+        val spec = BossSpecLoader.loadAll().first { it.key == "obor" }
+        (spec.estimates["knockdown_ticks"] as Number).toInt()
     }
 
     private val ranged by lazy {
@@ -144,8 +151,13 @@ constructor(
         if (dx == 0 && dz == 0) return
         if (!steps.canTravel(from.level, from.x, from.z, dx, dz)) return
         PathingEntityCommon.telejump(target, collision, from.translate(dx, dz))
-        target.anim(OborSeqs.knockback)
         target.mes("Obor's club knocks you back!")
+        if (random.of(KNOCKDOWN_CHANCE) == 0 && target.freeze(knockdownTicks, source = npc)) {
+            target.anim(OborSeqs.knockdown)
+            target.mes("You've been knocked down!")
+        } else {
+            target.anim(OborSeqs.knockback)
+        }
     }
 
     /* The climbing rocks over the spiked fence */
@@ -162,6 +174,8 @@ constructor(
         /** His throw's reach (api/combat npc_hybrid.tsv). */
         const val RANGED_REACH = 10
         const val KNOCKBACK_PERCENT = 25
+        /** Wiki: a knockback knocks the player down with a 1/3 chance. */
+        const val KNOCKDOWN_CHANCE = 3
         /** The rocks (2x2 at 3091,9805) sit in the fence row (z 9806-9807). */
         val ROCKS_X = 3091..3092
         const val FENCE_NORTH_Z = 9807
@@ -177,6 +191,7 @@ internal object OborSeqs : SeqReferences() {
     val stomp = find("giant_basic_stamp")
     val rockfall_hit = find("human_rockfall_merge")
     val knockback = find("human_troll_flyback")
+    val knockdown = find("human_knockdown")
 }
 
 internal object OborSpots : SpotanimReferences() {
