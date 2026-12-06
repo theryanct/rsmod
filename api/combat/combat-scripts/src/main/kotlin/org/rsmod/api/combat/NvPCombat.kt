@@ -136,8 +136,10 @@ constructor(
     private fun projectileFor(
         attack: NpcRangedMagicData.Attack
     ): Pair<SpotanimType, SpotanimType?> {
+        attack.travel?.let { return it to null }
+        NpcProjectileSpots.byNpc[attack.npc]?.let { return it }
         if (attack.style == NpcRangedMagicData.Style.Ranged) {
-            return (attack.travel ?: NpcProjectileSpots.arrow) to null
+            return NpcProjectileSpots.arrow to null
         }
         val spells = NpcProjectileSpots.spells
         val index = ((attack.maxHit - 1).coerceAtLeast(0) / 2).coerceAtMost(spells.size - 1)
@@ -214,4 +216,17 @@ internal object NpcProjectileSpots : SpotanimReferences() {
             .plus(listOf("windbolt", "waterbolt", "earthbolt", "firebolt"))
             .plus("fireblast")
             .map { find("${it}_travel") to find("${it}_impact") }
+
+    /** npc_projectiles.tsv: per-npc travel/impact gfx (Dagannoth Prime's Water Wave, ...). */
+    val byNpc: Map<String, Pair<SpotanimType, SpotanimType?>> =
+        checkNotNull(NpcProjectileSpots::class.java.getResourceAsStream("npc_projectiles.tsv")) {
+            "npc_projectiles.tsv not found"
+        }
+            .bufferedReader()
+            .use { it.readLines() }
+            .filter { it.startsWith("projectile\t") }
+            .associate { line ->
+                val p = line.split('\t')
+                p[1] to (find(p[2]) to p[3].takeIf { it != "-" }?.let { find(it) })
+            }
 }
