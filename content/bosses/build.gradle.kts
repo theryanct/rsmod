@@ -18,6 +18,7 @@ dependencies {
     integrationImplementation(libs.guice)
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.content.interfaces.prayerTab)
+    integrationImplementation(projects.content.interfaces.collectionLog)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.
