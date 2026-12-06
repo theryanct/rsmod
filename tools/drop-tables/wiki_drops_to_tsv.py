@@ -176,8 +176,25 @@ def parse_lines(text):
             dv = fields(strip_nested(body)).get("dropversion", ""); continue
         if kind == "DropsTableBottom":
             dv = ""; continue
-        out.append((dv, section, kind, body))
+        line_dv = dv
+        if not line_dv and kind in SUBTABLE_TEMPLATES:
+            # Outside a DropsTableHead (Obor: {{HerbDropTableInfo|7/135}} above the Members table,
+            # {{GemDropTable|3/135|dropversion=Members}}): its own dropversion, else the next
+            # table head's in the same section.
+            line_dv = fields(strip_nested(body)).get("dropversion", "") or next_head_dv(events, body, section)
+        out.append((line_dv, section, kind, body))
     return out
+
+
+def next_head_dv(events, body, section):
+    """The dropversion of the first DropsTableHead after [body] before the next heading."""
+    seen = False
+    for _, kind, b in events:
+        if b is body: seen = True; continue
+        if not seen: continue
+        if kind == "heading": return ""
+        if kind == "DropsTableHead": return fields(strip_nested(b)).get("dropversion", "")
+    return ""
 
 
 def build_table(lines, page):
@@ -288,7 +305,12 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
         order = list(by_dv)
         assign = defaultdict(set)
         for ids, dv in versions:
-            key = dv if dv in by_dv else ("" if "" in by_dv else order[0])
+            # An infobox may list several (Obor/Bryophyta: "Members,Free-to-play"): this is a
+            # members world, so Members first, then the listed order.
+            parts = [p.strip() for p in dv.split(",") if p.strip()]
+            parts.sort(key=lambda p: p.lower() != "members")
+            listed = next((p for p in parts if p in by_dv), None)
+            key = dv if dv in by_dv else (listed if listed is not None else ("" if "" in by_dv else order[0]))
             assign[key] |= set(ids) & spawned
         for dv, npcs in assign.items():
             for dup in sorted(npcs & assigned):
