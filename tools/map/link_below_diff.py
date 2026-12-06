@@ -6,8 +6,10 @@ old: a tile (or loc) shifts down a level when its own tile, or for locs the tile
 new: the client rule - a tile column shifts down a level when its level-1 tile has LINK_BELOW;
      anything that lands below level 0 is dropped.
 
-Counts, per map square: terrain tiles with a collision flag (block / roof) and locs whose
-resolved level differs ("dropped" = gone under one rule, kept under the other).
+Simulates putMaps' terrain collision under both rules (writes are set, not or'd, in level/x/z
+order; old wraps level -1 to 3) and counts, per map square, tiles whose terrain walkability
+changes (opened / closed / zone loaded-or-unloaded) and locs dropped / restored / moved a level.
+Loc collision itself is not simulated.
 
 usage: python -I link_below_diff.py <cache dir with main_file_cache.*> [top N] [out.tsv]
 """
@@ -18,7 +20,7 @@ import struct
 import sys
 import zlib
 
-BLOCK, LINK, ROOF = 1, 2, 4
+BLOCK, LINK, ROOF, COLOURED = 1, 2, 4, 8
 KEEP_ON_LEVEL_0 = {(3354, 2831)}
 
 
@@ -111,6 +113,7 @@ class Cache:
 
 
 def terrain(b):
+    """Per-tile flags as MapTileDecoder's simple decode: 1 block, 2 link below, 4 roofs, 8 coloured."""
     flags = bytearray(4 * 64 * 64)
     p = 0
     n = len(b)
@@ -127,14 +130,19 @@ def terrain(b):
                         p += 1
                         break
                     if op <= 49:
+                        if b[p] | b[p + 1]:
+                            f |= COLOURED
                         p += 2
                     elif op <= 81:
                         f |= (op - 49) & 7
+                    elif op - 81:
+                        f |= COLOURED
                 flags[(lv << 12) | (x << 6) | z] = f
     return flags
 
 
 def locs(b):
+    """(local x, local z, level) of every loc spawn in a loc file."""
     p = 0
     n = len(b)
     out = []
@@ -171,45 +179,87 @@ def locs(b):
     return out
 
 
-def classify(old, new):
-    """0 same, 1 restored (dropped before, kept now), 2 dropped (kept before), 3 moved level."""
-    if old == new or (old < 0 and new < 0):
-        return 0
-    if old < 0:
-        return 1
-    if new < 0:
-        return 2
-    return 3
-
-
-def diff(mx, mz, tb, lb):
-    """[tiles restored, dropped, moved], [locs restored, dropped, moved] for one map square."""
-    F = terrain(tb)
-    tiles = [0, 0, 0]
+def collision(F, rule):
+    """Terrain collision as GameMapDecoder.putMaps writes it: {(x, z, level): mask}, set (not or)
+    in level/x/z order. old: a tile's own LINK_BELOW shifts it, level -1 wraps to 3 (level and 3);
+    new: the level-1 tile's LINK_BELOW shifts the column, below 0 is skipped."""
+    out = {}
     for lv in range(4):
         for x in range(64):
             for z in range(64):
                 f = F[(lv << 12) | (x << 6) | z]
-                if not f & (BLOCK | ROOF):
+                if f == 0:
                     continue
-                old = lv - 1 if f & LINK else lv
-                new = lv - 1 if F[(1 << 12) | (x << 6) | z] & LINK else lv
-                k = classify(old, new)
-                if k:
-                    tiles[k - 1] += 1
-    moved = [0, 0, 0]
+                if rule == "old":
+                    r = (lv - 1) & 3 if f & LINK else lv
+                else:
+                    r = lv - 1 if F[(1 << 12) | (x << 6) | z] & LINK else lv
+                    if r < 0:
+                        continue
+                out[(x, z, r)] = f & (BLOCK | ROOF)
+    return out
+
+
+def loc_levels(F, lb, mx, mz, rule):
+    """Where each loc lands (level, or None if dropped), in file order."""
+    res = []
     for x, z, lv in locs(lb):
-        own = F[(lv << 12) | (x << 6) | z]
-        above = own if lv >= 3 else F[((lv + 1) << 12) | (x << 6) | z]
-        resolved = above if above & LINK else own
-        old = lv - 1 if resolved & LINK else lv
-        if old < 0 and (mx * 64 + x, mz * 64 + z) in KEEP_ON_LEVEL_0:
-            old = 0
-        new = lv - 1 if F[(1 << 12) | (x << 6) | z] & LINK else lv
-        k = classify(old, new)
-        if k:
-            moved[k - 1] += 1
-    return tiles, moved
+        if rule == "old":
+            own = F[(lv << 12) | (x << 6) | z]
+            above = own if lv >= 3 else F[((lv + 1) << 12) | (x << 6) | z]
+            resolved = above if above & LINK else own
+            r = lv - 1 if resolved & LINK else lv
+            if r < 0 and (mx * 64 + x, mz * 64 + z) in KEEP_ON_LEVEL_0:
+                r = 0
+        else:
+            r = lv - 1 if F[(1 << 12) | (x << 6) | z] & LINK else lv
+        res.append((x, z, r if r >= 0 else None))
+    return res
+
+
+def walk_state(coll, locs_at, x, z, lv):
+    """0 unallocated (blocked: no map), 1 blocked by terrain, 2 open (terrain; locs not applied)."""
+    zone = (x >> 3, z >> 3, lv)
+    if zone not in coll["zones"] and zone not in locs_at:
+        return 0
+    return 1 if coll["tiles"].get((x, z, lv), 0) & BLOCK else 2
+
+
+def diff(mx, mz, tb, lb):
+    """Per square: [opened, closed, unloaded-loaded change] tiles, [locs kept->dropped, dropped->kept, moved]."""
+    F = terrain(tb)
+    sims = {}
+    for rule in ("old", "new"):
+        tiles = collision(F, rule)
+        zones = {(x >> 3, z >> 3, lv) for (x, z, lv) in tiles}
+        ll = loc_levels(F, lb, mx, mz, rule)
+        lzones = {(x >> 3, z >> 3, r) for (x, z, r) in ll if r is not None}
+        sims[rule] = ({"tiles": tiles, "zones": zones}, lzones, ll)
+    walk = [0, 0, 0]
+    for lv in range(4):
+        for x in range(64):
+            for z in range(64):
+                a = walk_state(sims["old"][0], sims["old"][1], x, z, lv)
+                b = walk_state(sims["new"][0], sims["new"][1], x, z, lv)
+                if a == b:
+                    continue
+                if a == 0 or b == 0:
+                    walk[2] += 1
+                elif b == 2:
+                    walk[0] += 1
+                else:
+                    walk[1] += 1
+    moved = [0, 0, 0]
+    for (_, _, a), (_, _, b) in zip(sims["old"][2], sims["new"][2]):
+        if a == b:
+            continue
+        if b is None:
+            moved[0] += 1
+        elif a is None:
+            moved[1] += 1
+        else:
+            moved[2] += 1
+    return walk, moved
 
 
 def main():
@@ -226,12 +276,16 @@ def main():
         if any(t) or any(m):
             rows.append((sum(t) + sum(m), gid >> 8, gid & 255, t, m))
     rows.sort(reverse=True)
-    tot = lambda i, j: sum(r[i][j] for r in rows)
+
+    def tot(i, j):
+        return sum(r[i][j] for r in rows)
+
     print(f"squares changed: {len(rows)}")
-    print(f"tiles restored/dropped/moved: {tot(3,0)}/{tot(3,1)}/{tot(3,2)}; locs: {tot(4,0)}/{tot(4,1)}/{tot(4,2)}")
+    print(f"tiles opened/closed/loaded-or-unloaded: {tot(3, 0)}/{tot(3, 1)}/{tot(3, 2)}; "
+          f"locs dropped/restored/moved: {tot(4, 0)}/{tot(4, 1)}/{tot(4, 2)}")
     tab = chr(9)
-    cols = ["square", "region_id", "base_x", "base_z", "tiles_restored", "tiles_dropped", "tiles_moved",
-            "locs_restored", "locs_dropped", "locs_moved"]
+    cols = ["square", "region_id", "base_x", "base_z", "tiles_opened", "tiles_closed", "tiles_load_change",
+            "locs_dropped", "locs_restored", "locs_moved"]
     head = tab.join(cols)
 
     def line(r):
