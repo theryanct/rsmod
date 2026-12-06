@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.features.bossAutoPrayer
 import org.rsmod.api.player.features.bossDifficulty
 import org.rsmod.api.player.features.bossDropMultiplier
@@ -40,6 +41,21 @@ public class BossDef(
     public val protect: HitType,
     public val tip: List<String>,
 )
+
+/**
+ * Per-boss hit hooks. The toolkit owns each boss npc's single onNpcHit registration (the event bus
+ * fails boot on a second one at the same tier); a boss script adds its mechanics here, keyed by
+ * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
+ */
+public object BossHitHooks {
+    private val hooks = HashMap<String, NpcHitEvents.Impact.() -> Unit>()
+
+    public fun register(npc: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks[npc] = hook
+    }
+
+    public operator fun get(npc: String): (NpcHitEvents.Impact.() -> Unit)? = hooks[npc]
+}
 
 /** Every built boss. Append only ([BossDef.index] is saved). */
 public object Bosses {
@@ -91,6 +107,7 @@ constructor(
                     if (hit.isFromPlayer) {
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
+                    BossHitHooks[name]?.invoke(this)
                 }
             }
         }

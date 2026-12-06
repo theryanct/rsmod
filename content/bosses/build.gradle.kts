@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(projects.api.pluginCommons)
+    implementation(projects.api.npc)
     // Auto protection prayer goes through the prayer tab's own toggle (requirements, drain, overhead).
     implementation(projects.content.interfaces.prayerTab)
     integrationImplementation(projects.api.pluginCommons)

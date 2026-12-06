@@ -8,7 +8,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
-import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -20,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.content.bosses.toolkit.BossHitHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -31,9 +31,9 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
-import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Giant Mole (OSRS Wiki "Giant Mole", "Mole Hole", "Wyson the gardener"). Normal difficulty is the
@@ -59,7 +59,8 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         DigSpots.register { digMoleHill() }
-        onNpcHit(MoleNpcs.giant_mole) {
+        // The toolkit owns the mole's one onNpcHit registration (a second one fails boot).
+        BossHitHooks.register("mole_giant") {
             if (hit.isFromPlayer && hit.type != HitType.Typeless) {
                 maybeBurrow(npc, hit.resolvePlayerSource(players))
             }
@@ -215,17 +216,17 @@ constructor(
     private companion object {
         val MOLE_HILLS =
             listOf(
-                CoordGrid(0, 2984, 3387),
-                CoordGrid(0, 2987, 3387),
-                CoordGrid(0, 2989, 3378),
-                CoordGrid(0, 2996, 3377),
-                CoordGrid(0, 2999, 3375),
-                CoordGrid(0, 3005, 3376),
+                CoordGrid(2984, 3387),
+                CoordGrid(2987, 3387),
+                CoordGrid(2989, 3378),
+                CoordGrid(2996, 3377),
+                CoordGrid(2999, 3375),
+                CoordGrid(3005, 3376),
             )
         /** North end of the Mole Hole, where the mole hills lead. */
-        val LAIR_LANDING = CoordGrid(0, 1752, 5237)
+        val LAIR_LANDING = CoordGrid(1752, 5237)
         /** Back up in Falador Park by the mole hills. */
-        val PARK_EXIT = CoordGrid(0, 2997, 3376)
+        val PARK_EXIT = CoordGrid(2997, 3376)
 
         const val DARK_TICKS = 8
         const val BURROW_MIN_PERCENT = 5
@@ -237,18 +238,18 @@ constructor(
         /** Dug-up soil patches across the lair (mole_dugupsoil locs): where she surfaces. */
         val BURROW_SPOTS =
             listOf(
-                CoordGrid(0, 1760, 5164),
-                CoordGrid(0, 1777, 5237),
-                CoordGrid(0, 1752, 5234),
-                CoordGrid(0, 1737, 5195),
-                CoordGrid(0, 1744, 5195),
-                CoordGrid(0, 1777, 5157),
-                CoordGrid(0, 1753, 5209),
-                CoordGrid(0, 1737, 5180),
-                CoordGrid(0, 1771, 5233),
-                CoordGrid(0, 1777, 5212),
-                CoordGrid(0, 1779, 5226),
-                CoordGrid(0, 1776, 5184),
+                CoordGrid(1760, 5164),
+                CoordGrid(1777, 5237),
+                CoordGrid(1752, 5234),
+                CoordGrid(1737, 5195),
+                CoordGrid(1744, 5195),
+                CoordGrid(1777, 5157),
+                CoordGrid(1753, 5209),
+                CoordGrid(1737, 5180),
+                CoordGrid(1771, 5233),
+                CoordGrid(1777, 5212),
+                CoordGrid(1779, 5226),
+                CoordGrid(1776, 5184),
             )
 
         fun inLair(coords: CoordGrid): Boolean =
