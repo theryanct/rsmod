@@ -270,6 +270,13 @@ public class Player(
     public var preventLogoutCounter: Int = 0
 
     public var actionDelay: Int = -1
+
+    /** Freeze/bind: no regular movement while `currentMapClock < frozenUntil` (api/player freeze). */
+    public var frozenUntil: Int = -1
+    public var freezeImmuneUntil: Int = -1
+    public var freezeSource: PathingEntity? = null
+    public var freezeRange: Int = 0
+    public var freezeMessageClock: Int = -1
     public var skillAnimDelay: Int = -1
     public var refaceDelay: Int = -1
 

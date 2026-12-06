@@ -41,6 +41,7 @@ internal object VarpBuilds : VarpBuilder() {
         // One-off save migrations already applied (see content/other/migrations). Perm.
         build("migration_flags")
         build("feature_flags")
+        build("feature_flags_2")
         build("feature_skillxp_attack")
         build("feature_skillxp_defence")
         build("feature_skillxp_strength")
@@ -68,5 +69,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("feature_slayer_points")
         build("feature_minigame_points")
         build("feature_thieving_success")
+        // Bosses: difficulty, auto-prayer, drop multiplier (world 65813); tips seen (65814).
+        build("feature_boss")
+        build("boss_tips_seen")
     }
 }

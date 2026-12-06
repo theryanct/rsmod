@@ -21,6 +21,7 @@ Output (tab separated, '#' starts a comment):
   sharedref <gem|rdt|megarare> <num> <den>
 """
 import json, re, sys
+import os
 from collections import Counter, defaultdict
 from fractions import Fraction
 
@@ -63,6 +64,14 @@ def read_sym(path):
 
 obj_sym, npc_sym = read_sym(sys.argv[3]), read_sym(sys.argv[4])
 npc_ids = {v: k for k, v in npc_sym.items()}
+# Pets are rolled by content/other/pets (pets.tsv, with its own odds and dupe handling): a drop-table
+# pet would double the chance.
+PETS_TSV = "content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv"
+PET_OBJS = set()
+if os.path.exists(PETS_TSV):
+    for line in open(PETS_TSV, encoding="utf-8"):
+        cols = line.rstrip("\n").split("\t")
+        if len(cols) > 2 and not line.startswith("#"): PET_OBJS.add(cols[2])
 out_path, log_path = sys.argv[5], sys.argv[6]
 spawned = set()
 for path in sys.argv[7:]:
@@ -167,8 +176,25 @@ def parse_lines(text):
             dv = fields(strip_nested(body)).get("dropversion", ""); continue
         if kind == "DropsTableBottom":
             dv = ""; continue
-        out.append((dv, section, kind, body))
+        line_dv = dv
+        if not line_dv and kind in SUBTABLE_TEMPLATES:
+            # Outside a DropsTableHead (Obor: {{HerbDropTableInfo|7/135}} above the Members table,
+            # {{GemDropTable|3/135|dropversion=Members}}): its own dropversion, else the next
+            # table head's in the same section.
+            line_dv = fields(strip_nested(body)).get("dropversion", "") or next_head_dv(events, body, section)
+        out.append((line_dv, section, kind, body))
     return out
+
+
+def next_head_dv(events, body, section):
+    """The dropversion of the first DropsTableHead after [body] before the next heading."""
+    seen = False
+    for _, kind, b in events:
+        if b is body: seen = True; continue
+        if not seen: continue
+        if kind == "heading": return ""
+        if kind == "DropsTableHead": return fields(strip_nested(b)).get("dropversion", "")
+    return ""
 
 
 def build_table(lines, page):
@@ -209,6 +235,8 @@ def build_table(lines, page):
         oid = obj_id(name)
         if oid is None:
             stats["no_obj"] += 1; log.append((page, name, "no obj id in this cache", "")); continue
+        if obj_sym.get(oid) in PET_OBJS:
+            stats["pet"] += 1; log.append((page, name, "pet: rolled by the pets module (pets.tsv)", "")); continue
         lo, hi, noted = quantity(f.get("quantity"))
         entry = (oid, lo, hi, noted)
         if r == "always": always.append(entry)
@@ -277,7 +305,12 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
         order = list(by_dv)
         assign = defaultdict(set)
         for ids, dv in versions:
-            key = dv if dv in by_dv else ("" if "" in by_dv else order[0])
+            # An infobox may list several (Obor/Bryophyta: "Members,Free-to-play"): this is a
+            # members world, so Members first, then the listed order.
+            parts = [p.strip() for p in dv.split(",") if p.strip()]
+            parts.sort(key=lambda p: p.lower() != "members")
+            listed = next((p for p in parts if p in by_dv), None)
+            key = dv if dv in by_dv else (listed if listed is not None else ("" if "" in by_dv else order[0]))
             assign[key] |= set(ids) & spawned
         for dv, npcs in assign.items():
             for dup in sorted(npcs & assigned):
