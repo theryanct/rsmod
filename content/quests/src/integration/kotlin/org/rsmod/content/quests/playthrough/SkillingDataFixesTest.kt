@@ -44,14 +44,14 @@ class SkillingDataFixesTest {
         setLevel("thieving", 54)
         var before = 0
         server("xp before") { before = it.statMap.getXP(stats.thieving) }
-        npcOp("feud_arabian_guard1_1", "Pickpocket", at = BANDITS, expectDialogue = false)
+        npcOp("feud_arabian_guard1_1", "Pickpocket", at = NO_BEARD, expectDialogue = false)
         idle(4)
         server("no beard: refused at 54") { p ->
             assertEquals(before, p.statMap.getXP(stats.thieving), "no xp below 55")
         }
         // Bearded is level 45: at 54 the pick is allowed (a few tries ride out the stun odds).
         repeat(6) {
-            npcOp("feud_arabian_guard2_1", "Pickpocket", at = BANDITS, expectDialogue = false)
+            npcOp("feud_arabian_guard2_1", "Pickpocket", at = BEARDED, expectDialogue = false)
             idle(10)
         }
         server("bearded: picked at 54") { p ->
@@ -60,7 +60,8 @@ class SkillingDataFixesTest {
     }
 
     private companion object {
-        /** North Pollnivneach, between the general store and the rug merchant (Wiki). */
-        val BANDITS = CoordGrid(3355, 2964, 0)
+        /** North Pollnivneach's bandit spawns (`feud_arabian_guard_multi` / `feud_arabian_guard2_multi`). */
+        val NO_BEARD = CoordGrid(3354, 2994, 0)
+        val BEARDED = CoordGrid(3354, 2987, 0)
     }
 }
