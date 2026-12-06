@@ -197,6 +197,42 @@ public object Bosses {
                         "At 66% and 33% health she summons a melee spawn (west) and a magic spawn (east).",
                     ),
             ),
+            BossDef(
+                index = 13,
+                display = "Dagannoth Rex",
+                kcName = "dagannoth rex",
+                npcs = listOf("dagcave_melee_boss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Rex fights with melee only: Protect from Melee blocks him.",
+                        "He has very high defence against everything but magic.",
+                    ),
+            ),
+            BossDef(
+                index = 14,
+                display = "Dagannoth Prime",
+                kcName = "dagannoth prime",
+                npcs = listOf("dagcave_magic_boss"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Prime fights with magic only: Protect from Magic blocks him.",
+                        "He has very high defence against everything but ranged.",
+                    ),
+            ),
+            BossDef(
+                index = 15,
+                display = "Dagannoth Supreme",
+                kcName = "dagannoth supreme",
+                npcs = listOf("dagcave_ranged_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Supreme fights with ranged only: Protect from Missiles blocks him.",
+                        "He has very high defence against everything but melee.",
+                    ),
+            ),
         )
 }
 

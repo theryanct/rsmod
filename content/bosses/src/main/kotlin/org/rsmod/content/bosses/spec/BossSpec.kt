@@ -94,6 +94,9 @@ public object BossSpecFiles {
             "obor",
             "bryophyta",
             "sarachnis",
+            "dagannoth_rex",
+            "dagannoth_prime",
+            "dagannoth_supreme",
         )
 }
 

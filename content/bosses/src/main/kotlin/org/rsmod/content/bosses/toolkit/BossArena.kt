@@ -87,10 +87,9 @@ constructor(
         }
         onPlayerLogout {
             val spec = arenaAt(player.coords) ?: return@onPlayerLogout
-            if ("on_logout" in spec.arena.reset) {
-                spec.arena.safeLogout?.let { player.coords = it.grid() }
-                if (isEmpty(spec, except = player)) reset(spec)
-            }
+            val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
+            if ("on_logout" in spec.arena.reset) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            for (s in empty) reset(s)
         }
     }
 
@@ -211,12 +210,19 @@ constructor(
             player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             return
         }
-        val rules = spec.arena.reset
-        if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(spec, except = player))) {
-            reset(spec)
+        // Several specs may share one arena (the Dagannoth Kings): entering resets each by its rules.
+        for (s in sharing(spec)) {
+            val rules = s.arena.reset
+            if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(s, except = player))) {
+                reset(s)
+            }
         }
         player.softTimer(ArenaTimers.inside, CHECK_TICKS)
     }
+
+    /** Specs with the same arena area as [spec] (itself included). */
+    private fun sharing(spec: BossSpec): List<BossSpec> =
+        BossArenas.specs.filter { it.arena.southWest == spec.arena.southWest && it.arena.northEast == spec.arena.northEast }
 
     private fun tick(player: Player) {
         if (arenaAt(player.coords) != null) return

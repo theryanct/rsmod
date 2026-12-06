@@ -1,6 +1,7 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Dagannoth Supreme. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Ranged only; one of the three Dagannoth Kings.
+# Dagannoth Supreme, one of the three Dagannoth Kings (Waterbirth Island Dungeon). Format: SCHEMA.md.
+# [wiki]/[cache] keys are importer-owned. A plain ranged attacker: no hook. The three kings share
+# one lair arena (world spawns, content/bosses dks/spawns.toml); the Kings' ladder entry and exit
+# are on dagannoth_rex.toml only. Not instanced (Ryan).
 key = "dagannoth_supreme"
 index = 15
 display = "Dagannoth Supreme"
@@ -45,3 +46,27 @@ style = "ranged"
 max_hit = 30
 range = 10
 speed = 4
+anim = "dagannoth_meganoth_attack_range"
+impact_delay = 2
+
+[arena]
+# The kings' lair (the static map; the Slayer-only and private lairs are not used). Spawn from
+# OpenRune's map npc spawns (source = person).
+area = [[2892, 4428], [2936, 4471], 0]
+spawn = [2906, 4448, 0]
+spawn_mode = "world"
+# Entry and exit: the Kings' ladder, on dagannoth_rex.toml (one arena, one ladder).
+entry = { kind = "none" }
+exit = { kind = "none" }
+safe_logout = [1912, 4367, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = true
+
+[drops]
+table = "2265"
+
+[tips]
+lines = [
+  "Supreme fights with ranged only: Protect from Missiles blocks him.",
+  "He has very high defence against everything but melee.",
+]

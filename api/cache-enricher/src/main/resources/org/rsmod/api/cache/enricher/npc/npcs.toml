@@ -10154,14 +10154,20 @@ defend_anim = 2777
 [[config]]
 npc = 'dagcave_ranged_boss'
 examine = 'The dagannoth king responsible for the death of the Bukalla.'
+attack_anim = 2855
+death_anim = 2856
 
 [[config]]
 npc = 'dagcave_magic_boss'
 examine = 'A legendary dagannoth king, rumoured to fly on the North winds.'
+attack_anim = 2854
+death_anim = 2856
 
 [[config]]
 npc = 'dagcave_melee_boss'
 examine = 'Firstborn of the legendary dagannoth kings.'
+attack_anim = 2853
+death_anim = 2856
 
 [[config]]
 npc = 'dorgesh_male_1'
