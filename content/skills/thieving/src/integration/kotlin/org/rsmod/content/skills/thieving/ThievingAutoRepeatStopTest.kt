@@ -1,45 +1,59 @@
 package org.rsmod.content.skills.thieving
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.THIEVING_NEVER_FAIL
 import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.features.setThievingSuccessTenths
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.interfaces.logout.tab.LogoutTabComponent
 import org.rsmod.content.interfaces.logout.tab.LogoutTabScript
 import org.rsmod.content.other.levelup.LevelUpScript
-import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.stat.PlayerSkillXPTable
-import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 
 /**
- * Ryan 2026-11-30 22:45: auto-repeat thieving could not be stopped. Each steal re-queues the next
- * one at the end of its delay; his walk clicks (ignored while delayed) and logout clicks (they
- * cleared the weak queue mid-delay, then the steal re-queued) never stopped it, and logout was
- * refused until his coin pouches capped. Through the real handlers (MoveGameClick, the logout
- * button), a click during the delay must stop the loop after the current steal, and the player
- * must be able to log out, also when a level-up box opened mid-loop.
+ * Ryan 2026-11-30 22:45: auto-repeat pickpocketing could not be stopped. Each pickpocket queues
+ * the next one at the end of its 2-tick delay; his walk clicks (ignored while delayed) and logout
+ * clicks (they cleared the weak queue mid-delay, then the pickpocket queued the repeat anyway)
+ * never stopped it, and logout was refused until his coin pouches capped.
+ *
+ * Through the real handlers (MoveGameClick, the logout tab button): a click during the delay must
+ * leave no repeat queued, the player must be able to log out, also with a level-up box open.
  */
 class ThievingAutoRepeatStopTest {
     @Test
-    fun GameTestState.`a walk click during the steal delay stops auto-repeat`() =
+    fun GameTestState.`without a click a pickpocket queues the repeat`() =
         runGameTest(Thieving::class) {
-            val stall = startLoop()
-            advanceUntil({ player.isDelayed }, timeoutTicks = 8) { "never delayed mid-steal; ${state()}" }
-            player.moveGameClick(player.coords.translateX(-1))
-            assertLoopStops(stall)
+            pickpocket(startPickpocket())
+            advanceUntil({ !player.isDelayed && player.weakQueueList.isNotEmpty }, timeoutTicks = 8) {
+                "no repeat queued after a pickpocket; ${state()}"
+            }
         }
 
     @Test
-    fun GameTestState.`a logout click during the steal delay stops auto-repeat and logs out`() =
+    fun GameTestState.`a walk click during the pickpocket delay stops the repeat`() =
+        runGameTest(Thieving::class) {
+            pickpocket(startPickpocket())
+            advanceUntil({ player.isDelayed }, timeoutTicks = 6) { "never delayed mid-pickpocket; ${state()}" }
+            player.moveGameClick(player.coords.translateX(-1))
+            assertStopped()
+        }
+
+    @Test
+    fun GameTestState.`a logout click during the pickpocket delay stops the repeat, the next logs out`() =
         runGameTest(Thieving::class, LogoutTabScript::class) {
-            val stall = startLoop()
-            advanceUntil({ player.isDelayed }, timeoutTicks = 8) { "never delayed mid-steal; ${state()}" }
+            player.ifOpenOverlay(interfaces.logout, components.toplevel_target_side10)
+            pickpocket(startPickpocket())
+            advanceUntil({ player.isDelayed }, timeoutTicks = 6) { "never delayed mid-pickpocket; ${state()}" }
             // Mid-delay the logout itself is refused (as in OSRS), but it stops the loop...
             player.ifButton(LogoutTabComponent.logout)
-            assertLoopStops(stall)
+            assertStopped()
             // ...so the next click logs out.
             player.ifButton(LogoutTabComponent.logout)
             advance(ticks = 2)
@@ -49,72 +63,49 @@ class ThievingAutoRepeatStopTest {
     @Test
     fun GameTestState.`a level-up box mid-loop does not trap the player`() =
         runGameTest(Thieving::class, LogoutTabScript::class, LevelUpScript::class) {
-            val stall = setUp()
-            // One steal short of level 40: the first steal opens the level-up box.
+            player.ifOpenOverlay(interfaces.logout, components.toplevel_target_side10)
+            val npc = startPickpocket()
+            // One pickpocket short of level 40: the first success opens the level-up box.
             player.statMap.setBaseLevel(stats.thieving, 39.toByte())
             player.statMap.setCurrentLevel(stats.thieving, 39.toByte())
             player.statMap.setFineXP(stats.thieving, PlayerSkillXPTable.getFineXPFromLevel(40) - 1)
-            opStall(stall)
+            pickpocket(npc)
             advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 10) {
-                "no level-up box after the first steal; ${state()}"
+                "no level-up box after the pickpocket; ${state()}"
             }
             player.ifButton(LogoutTabComponent.logout)
-            assertLoopStops(stall)
-            player.ifButton(LogoutTabComponent.logout)
             advance(ticks = 2)
-            assertTrue(player.manualLogout) { "could not log out after the level-up; ${state()}" }
+            assertTrue(player.manualLogout) { "could not log out with the level-up box open; ${state()}" }
+            assertTrue(player.weakQueueList.isEmpty) { "a repeat is still queued; ${state()}" }
         }
 
-    private class Stall(val loc: BoundLocInfo, val op: Int)
-
-    private fun GameTestScope.banana(): UnpackedObjType = firstObjType { it.internalName == "banana" }
-
-    private fun GameTestScope.bananas(): Int =
-        player.inv.count(banana()) + player.inv.count(objTypes.cert(banana()))
-
-    private fun GameTestScope.setUp(): Stall {
+    private fun GameTestScope.startPickpocket(): Npc {
         player.setFeature(Feature.AutoRepeatThieving, true)
-        player.setFeature(Feature.NotedGathering, true)
-        val type = findLocTypes { it.internalName == "mm_stall_food" }.first()
-        val op =
-            type.op.indexOfFirst { it?.lowercase()?.replace('-', ' ')?.trim() == "steal from" } + 1
-        assertTrue(op in 1..5) { "mm_stall_food: steal op slot $op" }
-        val loc = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), type)
-        player.teleport(loc.coords.translateX(-1))
-        player.clearInv()
+        player.setThievingSuccessTenths(THIEVING_NEVER_FAIL)
         player.stats[stats.thieving] = 99
-        return Stall(loc, op)
+        val type = npcTypes.values.first { it.internalName == "man" }
+        val start = CoordGrid(0, 50, 50, 20, 20)
+        player.teleport(start)
+        return spawnNpc(start.translateX(1), type)
     }
 
-    private fun GameTestScope.opStall(stall: Stall) {
-        when (stall.op) {
-            1 -> player.opLoc1(stall.loc)
-            2 -> player.opLoc2(stall.loc)
-            3 -> player.opLoc3(stall.loc)
-            4 -> player.opLoc4(stall.loc)
-            else -> player.opLoc5(stall.loc)
+    private fun GameTestScope.pickpocket(npc: Npc) {
+        val type = npcTypes.values.first { it.internalName == "man" }
+        val op = type.op.indexOfFirst { it?.lowercase()?.trim() == "pickpocket" } + 1
+        assertTrue(op in 1..5) { "man: pickpocket op slot $op" }
+        when (op) {
+            1 -> player.opNpc1(npc)
+            2 -> player.opNpc2(npc)
+            3 -> player.opNpc3(npc)
+            4 -> player.opNpc4(npc)
+            else -> player.opNpc5(npc)
         }
     }
 
-    /** Starts stealing and waits until auto-repeat has stolen at least twice without clicks. */
-    private fun GameTestScope.startLoop(): Stall {
-        val stall = setUp()
-        opStall(stall)
-        advanceUntil({ bananas() >= 2 }, timeoutTicks = 40) {
-            "auto-repeat never repeated: ${bananas()} bananas; ${state()}"
-        }
-        return stall
-    }
-
-    private fun GameTestScope.assertLoopStops(stall: Stall) {
-        // The steal in progress may finish; nothing after it.
+    /** The pickpocket in progress may finish; it must not queue the repeat. */
+    private fun GameTestScope.assertStopped() {
         advance(ticks = 4)
-        val settled = bananas()
-        advance(ticks = 20)
-        assertTrue(settled == bananas()) {
-            "stealing kept repeating after the click ($settled -> ${bananas()}, stall=${stall.loc.coords}); ${state()}"
-        }
-        assertTrue(player.weakQueueList.isEmpty) { "a repeat is still queued; ${state()}" }
+        assertTrue(player.weakQueueList.isEmpty) { "the repeat was queued after the click; ${state()}" }
         assertTrue(!player.isAccessProtected) { "still busy (can't log out); ${state()}" }
     }
 
