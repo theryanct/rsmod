@@ -18,6 +18,7 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.tools.bestTool
@@ -241,7 +242,12 @@ constructor(
                 else -> mining_objs.uncut_diamond
             }
         val gemType = objTypes[gem]
-        invAddGatheredOrDrop(objTypes, objRepo, gemType)
+        // Wiki "Gem bag": an open bag takes the gem first.
+        if (GemBags.catch(player, gem)) {
+            mes("You put it straight into your open gem bag.")
+        } else {
+            invAddGatheredOrDrop(objTypes, objRepo, gemType)
+        }
         val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
         mes("You just found ${gemName.withArticle()}!")
     }
