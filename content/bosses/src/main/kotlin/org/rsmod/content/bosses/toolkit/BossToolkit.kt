@@ -40,6 +40,8 @@ public class BossDef(
     public val npcs: List<String>,
     public val protect: HitType,
     public val tip: List<String>,
+    /** False for kills that are not the boss's KC (Barrows brothers: the KC is chests). */
+    public val kcMessage: Boolean = true,
 )
 
 /**
@@ -102,6 +104,60 @@ public object Bosses {
                         "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
                     ),
             ),
+            BossDef(
+                index = 3,
+                display = "Ahrim the Blighted",
+                kcName = "ahrim the blighted",
+                npcs = listOf("barrows_ahrim"),
+                protect = HitType.Magic,
+                tip = listOf("Protect from Magic stops his spells, not the Strength drain his set effect can still apply."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 4,
+                display = "Dharok the Wretched",
+                kcName = "dharok the wretched",
+                npcs = listOf("barrows_dharok"),
+                protect = HitType.Melee,
+                tip = listOf("Keep Protect from Melee on: at low health he hits up to 57."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 5,
+                display = "Guthan the Infested",
+                kcName = "guthan the infested",
+                npcs = listOf("barrows_guthan"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee also stops his healing."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 6,
+                display = "Karil the Tainted",
+                kcName = "karil the tainted",
+                npcs = listOf("barrows_karil"),
+                protect = HitType.Ranged,
+                tip = listOf("Protect from Missiles blocks his bolts, not the Agility drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 7,
+                display = "Torag the Corrupted",
+                kcName = "torag the corrupted",
+                npcs = listOf("barrows_torag"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee blocks his hammers, not his run-energy drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 8,
+                display = "Verac the Defiled",
+                kcName = "verac the defiled",
+                npcs = listOf("barrows_verac"),
+                protect = HitType.Melee,
+                tip = listOf("His set effect hits through Protect from Melee (up to 15): keep it on anyway."),
+                kcMessage = false,
+            ),
         )
 }
 
@@ -140,7 +196,7 @@ constructor(
                 }
             }
         }
-        onEvent<NpcDropsEvent> { bossOf(npc)?.let { killCount(hero, it) } }
+        onEvent<NpcDropsEvent> { bossOf(npc)?.takeIf { it.kcMessage }?.let { killCount(hero, it) } }
         NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
         PlayerHitModifiers.register { target ->
             if (!isFromNpc) return@register

@@ -1,0 +1,62 @@
+# Dharok the Wretched (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_dharok"
+index = 4
+display = "Dharok the Wretched"
+kc_key = "dharok the wretched"
+wiki_page = "Dharok_the_Wretched"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_dharok"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 100
+strength = 100
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 105
+magic_bonus = -58
+ranged_bonus = -18
+def_stab = 252
+def_slash = 250
+def_crush = 244
+def_magic = -11
+def_light = 249
+def_standard = 249
+def_heavy = 249
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "melee_slash"
+max_hit = 29
+range = 1
+speed = 7
+impact_delay = 0
+
+[[specials]]
+name = "wretched_strength"
+effect = "damage_per_missing_hp"
+trigger = { passive = true }   # Wiki: max hit +1% per missing hitpoint (29 -> 57 at 1 hp)
+
+[specials.params]
+percent_per_hp = 1
+
+[tips]
+lines = [
+  "Keep Protect from Melee on: at low health he hits up to 57.",
+  "He is weak to Magic.",
+]

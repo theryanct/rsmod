@@ -1,10 +1,13 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueueWithArgs
@@ -15,13 +18,16 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqTypeList
+import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -42,6 +48,8 @@ constructor(
     private val collision: CollisionFlagMap,
     private val players: PlayerList,
     private val seqTypes: SeqTypeList,
+    private val npcList: NpcList,
+    private val statTypes: StatTypeList,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
 
@@ -56,6 +64,10 @@ constructor(
                     throw BossSpecException("boss spec ${spec.key}: trigger $unbuilt is not built yet")
                 }
             }
+            val onAttack = spec.specials.filter { "on_attack_percent" in it.trigger && it.effect != "pierce" }
+            if (onAttack.isNotEmpty()) attackEffects[spec.npc.main] = spec to onAttack
+            val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
+            if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             val afterAttacks = spec.specials.filter { "after_attacks" in it.trigger }
             if (afterAttacks.isNotEmpty()) attackSpecials[spec.npc.main] = spec to afterAttacks
             val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
@@ -69,9 +81,78 @@ constructor(
                 fire(spec, special, npc, attacker)
             }
         }
-        onEvent<NpcAttackHitEvent> { countAttack(npc, target) }
+        onEvent<NpcAttackHitEvent> {
+            countAttack(npc, target)
+            attackEffect(npc, target, damage)
+        }
+        if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
         onNpcQueueWithArgs<PendingSpecial>(SpecQueues.special) { runTelegraphed(it.args) }
     }
+
+    /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
+
+    private val attackEffects = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+    private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+
+    private fun attackEffect(npc: Npc, target: Player, damage: Int) {
+        val (spec, specials) = attackEffects[npc.type.internalName ?: return] ?: return
+        if (!BossArenas.isBoss(npc) || npc.hitpoints <= 0) return
+        for (special in specials) {
+            if (special.trigger["needs_damage"] == true && damage <= 0) continue
+            val percent = (special.trigger["on_attack_percent"] as Number).toInt()
+            if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
+            BossSpecEngine.fired += "${spec.key}:${special.name}"
+            val p = special.params
+            when (special.effect) {
+                "stat_drain" -> {
+                    val stat = statsByName[p["stat"]] ?: continue
+                    val amount = (p["amount"] as? Number)?.toInt() ?: 0
+                    val percentOf = (p["percent"] as? Number)?.toInt() ?: 0
+                    target.statSub(stat, constant = amount, percent = percentOf)
+                    (p["message"] as? String)?.let { target.mes(it) }
+                }
+                "energy_drain" -> {
+                    val pct = (p["percent"] as? Number)?.toInt() ?: 0
+                    target.runEnergy = (target.runEnergy - target.runEnergy * pct / 100).coerceAtLeast(0)
+                    (p["message"] as? String)?.let { target.mes(it) }
+                }
+                "heal_by_damage" -> {
+                    if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
+                }
+            }
+        }
+    }
+
+    /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
+    private fun modifyHit(hit: HitBuilder, target: Player) {
+        if (!hit.isFromNpc) return
+        val npc = npcList[hit.sourceSlot ?: return] ?: return
+        val (spec, specials) = hitModifiers[npc.type.internalName ?: return] ?: return
+        if (!BossArenas.isBoss(npc)) return
+        for (special in specials) {
+            val p = special.params
+            when (special.effect) {
+                "pierce" -> {
+                    val percent = (special.trigger["on_attack_percent"] as? Number)?.toInt() ?: 0
+                    if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
+                    BossSpecEngine.fired += "${spec.key}:${special.name}"
+                    val max = (p["max_hit"] as? Number)?.toInt() ?: spec.attacks.firstOrNull()?.maxHit ?: 0
+                    val protectedMax = (p["max_hit_protected"] as? Number)?.toInt() ?: max
+                    val prayed = target.vars[varbits.protect_from_melee] == 1
+                    hit.damage = random.of(0, if (prayed) protectedMax else max)
+                }
+                "damage_per_missing_hp" -> {
+                    val per = (p["percent_per_hp"] as? Number)?.toInt() ?: 1
+                    val missing = (npc.baseHitpointsLvl - npc.hitpoints).coerceAtLeast(0)
+                    if (missing > 0 && hit.damage > 0) {
+                        hit.damage = hit.damage * (100 + missing * per) / 100
+                    }
+                }
+            }
+        }
+    }
+
+    private val statsByName by lazy { statTypes.values.associateBy { it.internalName } }
 
     /* after_attacks: every N basic attacks (N rolled in [lo, hi]) a special, alternating. */
 
@@ -258,8 +339,13 @@ constructor(
     }
 
     private companion object {
-        val BUILT_EFFECTS = setOf("burrow", "teleport", "heal", "charge", "aoe_tiles")
-        val BUILT_TRIGGERS = setOf("on_hit_chance", "hp_between", "after_attacks", "cycle")
+        val BUILT_EFFECTS =
+            setOf(
+                "burrow", "teleport", "heal", "charge", "aoe_tiles",
+                "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce",
+            )
+        val BUILT_TRIGGERS =
+            setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST

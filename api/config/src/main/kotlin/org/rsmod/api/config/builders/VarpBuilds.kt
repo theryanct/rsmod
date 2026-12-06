@@ -71,5 +71,7 @@ internal object VarpBuilds : VarpBuilder() {
         // Bosses: difficulty, auto-prayer, drop multiplier (world 65813); tips seen (65814).
         build("feature_boss")
         build("boss_tips_seen")
+        // Barrows run state (world 65815): tunnel brother, brothers spawned this run.
+        build("barrows_run")
     }
 }
