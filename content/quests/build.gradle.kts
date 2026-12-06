@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.farming)
     implementation(projects.content.skills.fishing)
+    implementation(projects.content.skills.hunter)
     implementation(projects.content.skills.magic.utility)
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.runecraft)
