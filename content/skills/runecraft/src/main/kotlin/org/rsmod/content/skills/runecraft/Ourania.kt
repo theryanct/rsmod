@@ -13,6 +13,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -39,7 +40,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   (no extra xp).
  * - The crack at the end of the long path leads to the altar and back.
  * - Eniola (the cave's banker) opens the bank for 20 runes of one type (not combination runes):
- *   "Bank", or a rune used on him (that rune type). His "Who are you?" dialogue is the Wiki's.
+ *   "Bank", or a rune used on him (that rune type); "Collect" opens the collection box. His
+ *   "Who are you?" dialogue is the Wiki's.
  * The cave's ladders are in the generic transport table. Authored (not Wiki): the craft and payment
  * messages, and paying with the first carried rune stack of 20+ on "Bank" (the Wiki's rune
  * selection interface and quick payment deals are not built).
@@ -58,6 +60,7 @@ constructor(
         onOpLoc1(OuraniaLocs.crack_exit) { squeeze(OuraniaCoords.crackEntrance) }
         onOpNpc1(OuraniaNpcs.eniola) { bankFor(firstPayment()) }
         onOpNpc3(OuraniaNpcs.eniola) { talk(it.npc) }
+        onOpNpc4(OuraniaNpcs.eniola) { ifOpenMainModal(interfaces.ge_collection_box) }
         onOpNpcU(OuraniaNpcs.eniola) { bankFor(OuraniaObjs.runes.values.firstOrNull { r -> r.isType(it.objType) }) }
     }
 
