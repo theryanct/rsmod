@@ -11,7 +11,7 @@ import org.rsmod.map.square.MapSquareKey
 /** Freeze (OSRS Wiki "Freeze"): no walking while frozen, 5-tick immunity after, source range. */
 class PlayerFreezeTest {
     @Test
-    fun GameTestState.`a frozen player cannot walk, then walks; immune for 5 ticks after`() =
+    fun GameTestState.`a frozen player cannot walk, then walks, immune for 5 ticks after`() =
         runBasicGameTest {
             withCollisionState {
                 val start = CoordGrid(0, 0, 0, 10, 10)
