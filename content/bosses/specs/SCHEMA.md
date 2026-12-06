@@ -9,14 +9,17 @@ Sources are marked on each key:
 - `[cache]`: filled by the importer from the cache symbols (npc ids, seqs, spotanims, projectiles).
 - `[person]`: written or reviewed by a person (mechanics text, arena coordinates, tips).
 
-The importer never overwrites a `[person]` key. Re-running it only refreshes `[wiki]` and `[cache]`.
+**`schema.toml` is the authority** (this file explains it): every key's type, source and allowed
+values. The importer rewrites only `source = wiki|cache` keys; the toolkit's loader fails boot on
+an unknown section, key or enum value, so a typo breaks CI instead of silently doing nothing.
+`wiki_boss_spec.py --check` fails when a spec drifts from the Wiki (run by prepush / the spec test).
 
 ## Top level
 
 | key | type | source | meaning |
 |---|---|---|---|
 | `key` | string | person | Stable id. It is also the save index lookup, so it is append-only. |
-| `index` | int | person | The bit in `boss_tips_seen`. Append only. |
+| `index` | int | person | The bit in `boss_tips_seen`. Append only. Varp `boss_tips_seen` holds 0-31; index 32-63 goes to `boss_tips_seen_2` (added with the 33rd boss), and so on: varp = index / 32, bit = index % 32. |
 | `display` | string | wiki | Display name. |
 | `kc_key` | string | wiki | The collection-log kill-count key (the npc name, in lower case). |
 | `wiki_page` | string | person | Wiki page the importer reads. |
@@ -91,7 +94,7 @@ stored, so Normal stays exact Wiki.
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
 | `exit` | table | Same as `entry`; it leads out to the given landing point. |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
-| `reset` | [enum] | Any of `on_enter`, `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
+| `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
 | `requires` | table | Gates: `light_source = true`, `quest = "ides_of_milk:complete"`, `item = "..."`. |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
 
