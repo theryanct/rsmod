@@ -253,7 +253,7 @@ constructor(
      * in combat ("You can't knock-out the bandit during combat."). The knock-out chance is the
      * Wiki's chart (low 80, high 240 for the bandits and thugs); a knocked-out npc gives the next two
      * pickpockets for free within a few ticks; a failed blow makes the npc attack. Authored: the
-     * knock-out / glancing-blow messages and the 8-tick window. Not built: Lure and other npcs seeing
+     * knock-out / glancing-blow messages and the 12-tick window. Not built: Lure and other npcs seeing
      * the attack (Wiki: "Perhaps I shouldn't do this here, I think another bandit will see me.").
      */
     private suspend fun ProtectedAccess.knockOut(npc: Npc, pickpocket: Pickpocket, typeName: String) {
@@ -505,7 +505,7 @@ internal object ThievingDiaryObjs : ObjReferences() {
 /** Wiki "Blackjack" knock-out chart (every bandit and thug: low 80, high 240). */
 private const val KNOCKOUT_LOW = 80
 private const val KNOCKOUT_HIGH = 240
-private const val KNOCKOUT_TICKS = 8
+private const val KNOCKOUT_TICKS = 12
 private const val KNOCKOUT_PICKS = 2
 
 internal object BlackjackSeqs : org.rsmod.api.type.refs.seq.SeqReferences() {
