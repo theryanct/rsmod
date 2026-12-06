@@ -2,8 +2,11 @@ package org.rsmod.api.game.process.player
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.PlayerMovementEvent
+import org.rsmod.api.player.freeze.FROZEN_MESSAGE
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.output.MapFlag.setMapFlag
 import org.rsmod.api.player.output.clearMapFlag
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
@@ -56,6 +59,15 @@ constructor(
 
     private fun Player.processMoveSpeed() {
         if (routeDestination.isEmpty() || !canProcessMovement) {
+            return
+        }
+        // Freeze/bind (api/player freeze): regular movement is refused, the route dropped.
+        if (isFrozen()) {
+            routeDestination.clear()
+            clearMapFlag()
+            // Once per click, not every tick an interaction re-paths.
+            if (currentMapClock - freezeMessageClock > 1) mes(FROZEN_MESSAGE)
+            freezeMessageClock = currentMapClock
             return
         }
         processWalkTrigger()
