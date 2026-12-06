@@ -33,6 +33,27 @@ class BossSpecLoadTest {
             for (a in anims) if (a !in seqs) missing += "${spec.key}: seq $a"
         }
         check(missing.isEmpty()) { "unresolved cache names: $missing" }
+        // Combat runs off the cache npc type: Normal (exact Wiki) must equal it, or the fight
+        // differs from the spec. A mismatch is a source decision for the manager, not an override.
+        val mismatched = ArrayList<String>()
+        for (spec in specs) {
+            val type = cacheTypes.npcs.values.first { it.internalName == spec.npc.main }
+            val cache =
+                mapOf(
+                    "hitpoints" to type.hitpoints,
+                    "attack" to type.attack,
+                    "strength" to type.strength,
+                    "defence" to type.defence,
+                    "ranged" to type.ranged,
+                    "magic" to type.magic,
+                )
+            for ((k, v) in cache) {
+                val wiki = (spec.normal[k] as? Number)?.toInt() ?: continue
+                if (wiki != v) mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
+            }
+            if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
+        }
+        check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
         val dupes = specs.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
     }
