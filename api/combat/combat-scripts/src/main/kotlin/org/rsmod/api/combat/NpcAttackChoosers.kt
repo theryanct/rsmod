@@ -15,7 +15,8 @@ public sealed interface NpcAttackChoice {
 
     /**
      * A ranged attack: a ranged accuracy roll, the npc's attack anim and an arrow projectile unless
-     * overridden ([anim], [impact] on the target, [projectile] = false for none).
+     * overridden ([anim], [impact] on the target, [travel] for the projectile gfx, [projectile] =
+     * false for none).
      */
     public data class Ranged(
         val maxHit: Int,
@@ -23,10 +24,17 @@ public sealed interface NpcAttackChoice {
         val anim: SeqType? = null,
         val impact: SpotanimType? = null,
         val projectile: Boolean = true,
+        val travel: SpotanimType? = null,
     ) : NpcAttackChoice
 
     /** A magic attack: a spell projectile and a magic accuracy roll. */
     public data class Magic(val maxHit: Int, val speed: Int) : NpcAttackChoice
+
+    /**
+     * A scripted attack instead of a normal one (e.g. Sarachnis's web): [action] runs now and the
+     * npc's next attack waits [speed] ticks. It counts as an attack for retaliation/aggression.
+     */
+    public class Special(public val speed: Int, public val action: (Npc, Player) -> Unit) : NpcAttackChoice
 }
 
 /**

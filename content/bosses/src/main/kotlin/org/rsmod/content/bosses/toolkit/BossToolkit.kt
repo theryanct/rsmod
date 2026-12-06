@@ -184,6 +184,19 @@ public object Bosses {
                         "Growthlings only die to an axe or secateurs; the log pile in her lair gives a bronze axe.",
                     ),
             ),
+            BossDef(
+                index = 12,
+                display = "Sarachnis",
+                kcName = "sarachnis",
+                npcs = listOf("sarachnis"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Sarachnis melees when you are next to her and shoots from range otherwise; her hits heal her.",
+                        "Every fourth attack is a sticky web: you are bound for 6 ticks unless you wear aranea boots.",
+                        "At 66% and 33% health she summons a melee spawn (west) and a magic spawn (east).",
+                    ),
+            ),
         )
 }
 

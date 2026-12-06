@@ -93,6 +93,7 @@ public object BossSpecFiles {
             "barrows_verac",
             "obor",
             "bryophyta",
+            "sarachnis",
         )
 }
 

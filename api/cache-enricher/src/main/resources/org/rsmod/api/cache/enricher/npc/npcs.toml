@@ -35595,6 +35595,8 @@ examine = 'A knight from a far-off kingdom.'
 [[config]]
 npc = 'sarachnis'
 examine = "I'm going to need a really big newspaper..."
+attack_anim = 8147
+death_anim = 8318
 
 [[config]]
 npc = 'sarachnis_melee_spawn'

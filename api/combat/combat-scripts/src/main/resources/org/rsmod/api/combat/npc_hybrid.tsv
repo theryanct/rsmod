@@ -3,3 +3,5 @@
 hybrid	hillgiant_boss	10
 # Bryophyta never moves (Wiki Strategy): her magic reaches across her lair.
 hybrid	gb_mossgiant	16
+# Sarachnis: melee when adjacent, ranged otherwise (Wiki).
+hybrid	sarachnis	10

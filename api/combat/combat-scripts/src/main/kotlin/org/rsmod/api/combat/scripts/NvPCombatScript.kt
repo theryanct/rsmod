@@ -72,8 +72,13 @@ constructor(
                         anim = choice.anim,
                         impact = choice.impact,
                         projectile = choice.projectile,
+                        travel = choice.travel,
                     ),
                 )
+                return
+            }
+            is NpcAttackChoice.Special -> {
+                combat.special(this, target, choice)
                 return
             }
             is NpcAttackChoice.Magic -> {

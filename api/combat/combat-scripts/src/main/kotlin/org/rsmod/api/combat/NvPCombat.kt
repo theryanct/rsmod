@@ -46,6 +46,25 @@ constructor(
         access.attackRangedMagic(target, attack)
     }
 
+    /** A chooser's scripted attack: the same gates and combat bookkeeping as a normal one. */
+    fun special(access: StandardNpcAccess, target: Player, special: NpcAttackChoice.Special) {
+        with(access) {
+            if (!canAttack(target)) {
+                resetMode()
+                return
+            }
+            if (actionDelay > mapClock) return
+            if (!npc.isInCombat()) {
+                resetMode()
+                return
+            }
+            actionDelay = mapClock + special.speed
+            setAttackVars(target)
+            target.queueCombatRetaliate(npc)
+            special.action(npc, target)
+        }
+    }
+
     /**
      * Ranged / magic npc attack (Wiki style, max hit and speed from [NpcRangedMagicData]): OSRS
      * npc ranged or magic accuracy roll vs the player's defence, a projectile from the npc to the
@@ -118,7 +137,7 @@ constructor(
         attack: NpcRangedMagicData.Attack
     ): Pair<SpotanimType, SpotanimType?> {
         if (attack.style == NpcRangedMagicData.Style.Ranged) {
-            return NpcProjectileSpots.arrow to null
+            return (attack.travel ?: NpcProjectileSpots.arrow) to null
         }
         val spells = NpcProjectileSpots.spells
         val index = ((attack.maxHit - 1).coerceAtLeast(0) / 2).coerceAtMost(spells.size - 1)

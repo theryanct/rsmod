@@ -26,6 +26,7 @@ internal object NpcRangedMagicData {
         val anim: SeqType? = null,
         val impact: SpotanimType? = null,
         val projectile: Boolean = true,
+        val travel: SpotanimType? = null,
     )
 
     val attacks: List<Attack> by lazy {
