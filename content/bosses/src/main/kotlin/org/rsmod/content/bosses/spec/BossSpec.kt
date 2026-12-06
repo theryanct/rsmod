@@ -26,6 +26,8 @@ public data class BossSpec(
     val arena: SpecArena,
     val dropTable: String?,
     val tips: List<String>,
+    /** `[estimates]`: numbers the Wiki does not give (source = estimate), by key. */
+    val estimates: Map<String, Any> = emptyMap(),
 )
 
 public data class SpecNpc(
@@ -193,6 +195,7 @@ public object BossSpecLoader {
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
+            estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
         )
     }
 

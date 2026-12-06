@@ -5,14 +5,25 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.seq.SeqType
+import org.rsmod.game.type.spot.SpotanimType
 
 /** One npc attack, picked per attack by a [NpcAttackChoosers] chooser. */
 public sealed interface NpcAttackChoice {
     /** The npc's normal melee attack. */
     public data object Melee : NpcAttackChoice
 
-    /** A ranged attack: an arrow projectile and a ranged accuracy roll. */
-    public data class Ranged(val maxHit: Int, val speed: Int) : NpcAttackChoice
+    /**
+     * A ranged attack: a ranged accuracy roll, the npc's attack anim and an arrow projectile unless
+     * overridden ([anim], [impact] on the target, [projectile] = false for none).
+     */
+    public data class Ranged(
+        val maxHit: Int,
+        val speed: Int,
+        val anim: SeqType? = null,
+        val impact: SpotanimType? = null,
+        val projectile: Boolean = true,
+    ) : NpcAttackChoice
 
     /** A magic attack: a spell projectile and a magic accuracy roll. */
     public data class Magic(val maxHit: Int, val speed: Int) : NpcAttackChoice

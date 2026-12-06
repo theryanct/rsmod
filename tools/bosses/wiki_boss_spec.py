@@ -163,6 +163,12 @@ def main():
                     changed.append(f"{section or 'top'}.{kv.group(2)}: {kv.group(4).strip()} -> {new}")
                 line = f"{kv.group(1)}{kv.group(2)}{kv.group(3)}{new}{kv.group(5)}"
         out.append(line)
+    # Estimates ([estimates], source = estimate): live runs report any whose probe now matches.
+    if "--offline" not in sys.argv:
+        page_text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
+        for k, d in schema.get("estimates", {}).items():
+            if re.search(r"^\s*" + k + r"\s*=", spec, re.M) and d.get("probe") and re.search(d["probe"], page_text):
+                print(f"{os.path.basename(spec_path)}: estimates.{k}: the Wiki may now give this number (probe matched)")
     if "--check" in sys.argv:
         if changed:
             sys.exit(f"{os.path.basename(spec_path)}: drift from the Wiki:\n  " + "\n  ".join(changed))

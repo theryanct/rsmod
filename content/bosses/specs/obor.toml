@@ -49,20 +49,26 @@ anim = "giant_update_basic_attack"
 impact_delay = 0
 
 # Person (Wiki "max hit = 22 (Melee), 26 (Ranged)"): 50% less damage under Protect from Missiles
-# (Mod Ash, Wiki Mechanics). No Obor throw anim/projectile is named in the cache symbols: he swings
-# his club anim and the npc ranged arrow projectile stands in.
+# (Mod Ash, Wiki Mechanics). His "ranged" is a stomp that drops rocks on the player: anim
+# giant_basic_stamp, rockfall on the target (source = person: a Zenyte Obor script, ids 7183/60;
+# the cache names confirm them).
 [[attacks]]
 name = "ranged"
 style = "ranged"
 max_hit = 26
 range = 10
 speed = 6
-anim = "giant_update_basic_attack"
-impact_delay = 1
+anim = "giant_basic_stamp"
+impact_spotanim = "rockfall"
+impact_delay = 2
 
 # Wiki: melee attacks have a 25% chance to knock the player back (built in the obor_attacks hook,
-# not a spec special: it is melee-only). The follow-up knock-down (1/3 of knockbacks) waits for
-# the player bind/stun branch, like KBD's icy breath.
+# not a spec special: it is melee-only). The follow-up knock-down (1/3 of knockbacks) comes with
+# the player bind branch.
+
+[estimates]
+# Next to Obor with neither protection prayer: the Wiki gives no melee/ranged split.
+in_reach_unprayed_ranged_percent = 50
 
 [arena]
 # The lair's normal map squares (OSRS instances it). Per Ryan: no giant key; the gate just opens.
