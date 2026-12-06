@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.barrows
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -10,26 +11,36 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.ui.ifCloseOverlay
+import org.rsmod.api.player.ui.ifOpenOverlay
+import org.rsmod.api.player.ui.ifSetModel
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
+import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -50,8 +61,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * run, `barrows_chest_open`; `total_barrows_chests` is the chest count. The tunnel brother and the
  * capped monster-level sum are in the custom `barrows_run` varp (world 65815).
  *
- * P2 (manager 2026-12-06): tunnel monsters (spawned on door opening, part of reward potential),
- * the random door layout and the chest-room puzzle. In P1 every door opens.
+ * Tunnels: Wiki-spawned crypt monsters (spawns.toml) and a monster on each door opened (Wiki
+ * odds); their combat levels feed the reward potential. Each run shuffles the door layout
+ * (`barrows_door_a..p`); the chest-room door asks the shape puzzle once per run (a wrong answer
+ * reshuffles the doors). The barrows_overlay shows while underground.
  */
 class BarrowsScript
 @Inject
@@ -63,9 +76,11 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val aiInteractions: AiPlayerInteractions,
+    private val npcList: NpcList,
+    private val bus: EventBus,
 ) : PluginScript() {
     /** Brothers raised for each player this run (despawned when he leaves or logs out). */
-    private val raised = HashMap<Long, MutableMap<Brother, Npc>>()
+    private val raised = HashMap<Int, MutableMap<Brother, Npc>>()
 
     override fun ScriptContext.startup() {
         DigSpots.register { digMound() }
@@ -82,10 +97,19 @@ constructor(
         for (door in locTypes.values.filter { it.internalName?.let(DOOR::matches) == true }) {
             if (!isLocOpBound(door, 1)) onOpLoc1(door) { passDoor(it.loc.coords, it.loc.angleId) }
         }
+        for ((i, button) in BarrowsComponents.answers.withIndex()) onIfModalButton(button) { answerPuzzle(i) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onPlayerSoftTimer(BarrowsTimers.drain) { drainPrayer(player) }
-        onPlayerLogin { if (underground(player.coords)) player.softTimer(BarrowsTimers.drain, DRAIN_TICKS) }
-        onPlayerLogout { despawnRaised(player) }
+        onPlayerLogin {
+            if (underground(player.coords)) {
+                player.softTimer(BarrowsTimers.drain, DRAIN_TICKS)
+                player.ifOpenOverlay(BarrowsInterfaces.overlay, components.toplevel_target_overlay_hud, bus)
+            }
+        }
+        onPlayerLogout {
+            despawnRaised(player)
+            puzzles.remove(player.uid.packed)
+        }
     }
 
     /* Mounds, crypts, stairs */
@@ -98,6 +122,7 @@ constructor(
         mes("You've broken into a crypt!")
         telejumpNear(brother.cryptLanding(), radius = 2)
         player.softTimer(BarrowsTimers.drain, DRAIN_TICKS)
+        ifOpenOverlay(BarrowsInterfaces.overlay, components.toplevel_target_overlay_hud)
         return true
     }
 
@@ -105,6 +130,7 @@ constructor(
         despawnRaised(player)
         telejumpNear(brother.mound(), radius = 2)
         player.clearSoftTimer(BarrowsTimers.drain)
+        player.ifCloseOverlay(BarrowsInterfaces.overlay, bus)
     }
 
     private fun ProtectedAccess.climbLadder() {
@@ -112,6 +138,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, BarrowsVarBits.ladder_visible, 0)
         telejumpNear(SURFACE, radius = 3)
         player.clearSoftTimer(BarrowsTimers.drain)
+        player.ifCloseOverlay(BarrowsInterfaces.overlay, bus)
     }
 
     /* Sarcophagi and the hidden tunnel */
@@ -185,7 +212,13 @@ constructor(
     }
 
     private fun killed(npc: Npc, hero: Player) {
-        val brother = Brother.entries.firstOrNull { it.npc == npc.type.internalName } ?: return
+        val name = npc.type.internalName ?: return
+        if (name in TUNNEL_MONSTERS) {
+            // Crypt monsters add their combat level to the reward potential (Wiki).
+            if (underground(hero.coords)) addKill(hero, npc.type.vislevel)
+            return
+        }
+        val brother = Brother.entries.firstOrNull { it.npc == name } ?: return
         val mine = raised[hero.uid.packed]
         if (mine?.get(brother) !== npc) return
         mine.remove(brother)
@@ -226,6 +259,7 @@ constructor(
         if (run and TUNNEL_MASK != 0) return
         val pick = random.of(1, Brother.entries.size)
         VarPlayerIntMapSetter.set(player, BarrowsVarps.run, (run and TUNNEL_MASK.inv()) or pick)
+        shuffleDoors(player)
     }
 
     private fun endRun(player: Player) {
@@ -234,21 +268,100 @@ constructor(
         VarPlayerIntMapSetter.set(player, BarrowsVarBits.slain_count, 0)
         VarPlayerIntMapSetter.set(player, BarrowsVarBits.chest_open, 0)
         VarPlayerIntMapSetter.set(player, BarrowsVarps.run, 0)
+        for (door in BarrowsVarBits.doors.values) VarPlayerIntMapSetter.set(player, door, 0)
     }
 
-    /* Doors (P1: every door opens) */
+    /* Doors: a random layout per run, a monster per opened door, the chest-room puzzle */
 
     private fun ProtectedAccess.passDoor(door: CoordGrid, angle: Int) {
-        val (dx, dz) =
-            when (angle and 3) {
-                0 -> -1 to 0
-                1 -> 0 to 1
-                2 -> 1 to 0
-                else -> 0 to -1
-            }
-        val across = door.translate(dx, dz)
-        telejump(if (player.coords == door) across else door)
+        val dest = if (player.coords == door) door.translate(sideOf(angle).first, sideOf(angle).second) else door
+        if (inChestRoom(dest) && !inChestRoom(player.coords) && !puzzleSolved(player)) {
+            openPuzzle(door, angle)
+            return
+        }
+        telejump(dest)
+        if (!inChestRoom(dest)) doorMonster(player, dest)
     }
+
+    private fun sideOf(angle: Int): Pair<Int, Int> =
+        when (angle and 3) {
+            0 -> -1 to 0
+            1 -> 0 to 1
+            2 -> 1 to 0
+            else -> 0 to -1
+        }
+
+    /** Wiki: 12/128 a remaining brother, 52/128 a skeleton, 32/128 a bloodworm, 32/128 a crypt rat. */
+    private fun doorMonster(player: Player, room: CoordGrid) {
+        val crowd = npcList.count { it.coords.level == room.level && it.coords.chebyshevDistance(room) <= ROOM_RADIUS }
+        if (crowd >= ROOM_CROWD) return
+        val roll = random.of(128)
+        if (roll < 12) {
+            val up = raised[player.uid.packed].orEmpty()
+            val remaining = Brother.entries.filter { !killed(player, it) && up[it]?.let(::alive) != true }
+            if (remaining.isNotEmpty()) {
+                raise(player, remaining[random.of(remaining.size)], room)
+                return
+            }
+        }
+        val name =
+            when {
+                roll < 64 -> SKELETONS[random.of(SKELETONS.size)]
+                roll < 96 -> "barrows_bloodworm"
+                else -> "barrows_rat"
+            }
+        val npc = Npc(npcTypes.values.first { it.internalName == name }, room)
+        npcRepo.add(npc, RAISED_TICKS)
+        npc.opPlayer2(player, aiInteractions)
+    }
+
+    /**
+     * The run's door layout (`barrows_door_a..p`, 0 = open). The chest room gets exactly one open
+     * door; the other rooms and the outer corridor get a random spanning tree (every ladder room can
+     * reach the chest) plus a few extra open doors.
+     */
+    private fun shuffleDoors(player: Player) {
+        val open = BarrowsDoors.layout { bound -> random.of(bound) }
+        for ((letter, varbit) in BarrowsVarBits.doors) {
+            VarPlayerIntMapSetter.set(player, varbit, if (letter in open) 0 else 1)
+        }
+    }
+
+    private fun inChestRoom(c: CoordGrid): Boolean = c.level == 0 && c.x in 3546..3557 && c.z in 9689..9700
+
+    /* The chest-room puzzle (barrows_puzzle): which shape comes next. */
+
+    private class PendingPuzzle(val correct: Int, val door: CoordGrid, val angle: Int)
+
+    private val puzzles = HashMap<Int, PendingPuzzle>()
+
+    private fun ProtectedAccess.openPuzzle(door: CoordGrid, angle: Int) {
+        val puzzle = PUZZLES[random.of(PUZZLES.size)]
+        val order = puzzle.answers.shuffled(java.util.Random(random.of(Int.MAX_VALUE).toLong()))
+        ifOpenMainModal(BarrowsInterfaces.puzzle)
+        for ((i, component) in BarrowsComponents.sequence.withIndex()) player.ifSetModel(component, puzzle.sequence[i])
+        for ((i, component) in BarrowsComponents.pictures.withIndex()) player.ifSetModel(component, order[i])
+        for (button in BarrowsComponents.answers) ifSetEvents(button, -1..-1, IfEvent.Op1)
+        // RuneLite's barrows plugin: the answer is the first sequence model minus 3.
+        puzzles[player.uid.packed] = PendingPuzzle(order.indexOf(puzzle.sequence[0] - 3), door, angle)
+    }
+
+    private fun ProtectedAccess.answerPuzzle(index: Int) {
+        val pending = puzzles.remove(player.uid.packed) ?: return
+        ifClose()
+        if (index != pending.correct) {
+            // Wiki: a wrong answer shifts the doors around.
+            shuffleDoors(player)
+            mes("You got the puzzle wrong! The tunnels shift around you.")
+            return
+        }
+        val run = player.vars[BarrowsVarps.run]
+        VarPlayerIntMapSetter.set(player, BarrowsVarps.run, run or (1 shl PUZZLE_BIT))
+        val across = pending.door.translate(sideOf(pending.angle).first, sideOf(pending.angle).second)
+        telejump(if (inChestRoom(pending.door)) pending.door else across)
+    }
+
+    private fun puzzleSolved(player: Player): Boolean = player.vars[BarrowsVarps.run] and (1 shl PUZZLE_BIT) != 0
 
     /* Prayer drain */
 
@@ -266,6 +379,17 @@ constructor(
 
     private companion object {
         val DOOR = Regex("barrows_door_([a-p]|unlocked)_[lr]")
+        val TUNNEL_MONSTERS =
+            setOf(
+                "barrows_bloodworm", "barrows_rat", "barrows_giantrat", "barrows_giantrat2", "barrows_giantrat3",
+                "barrows_spider", "barrows_giantspider", "barrows_skeleton_unarmed", "barrows_skeleton_unarmed2",
+                "barrows_skeleton_armed", "barrows_skeleton_armed2",
+            )
+        val SKELETONS =
+            listOf("barrows_skeleton_unarmed", "barrows_skeleton_unarmed2", "barrows_skeleton_armed", "barrows_skeleton_armed2")
+        const val ROOM_RADIUS = 6
+        const val ROOM_CROWD = 11
+        const val PUZZLE_BIT = 13
         val SURFACE = CoordGrid(3565, 3305, 0)
         val TUNNEL_ENTRANCES =
             listOf(CoordGrid(3534, 9712, 0), CoordGrid(3568, 9712, 0), CoordGrid(3534, 9678, 0), CoordGrid(3568, 9678, 0))
@@ -330,6 +454,8 @@ internal object BarrowsVarBits : VarBitReferences() {
     val slain_count = find("barrows_killed_count")
     val chest_open = find("barrows_chest_open")
     val ladder_visible = find("barrows_ladder_visible")
+    /** Door letter -> its lock varbit (0 = open, 1 = locked: the multiloc's second form). */
+    val doors = ('a'..'p').associateWith { find("barrows_door_$it") }
 }
 
 internal object BarrowsVarps : VarpReferences() {
@@ -340,4 +466,37 @@ internal object BarrowsVarps : VarpReferences() {
 
 internal object BarrowsTimers : TimerReferences() {
     val drain = find("barrows_prayer_drain")
+}
+
+internal object BarrowsInterfaces : InterfaceReferences() {
+    val overlay = find("barrows_overlay")
+    val puzzle = find("barrows_puzzle")
+}
+
+internal object BarrowsComponents : ComponentReferences() {
+    val sequence = listOf(find("barrows_puzzle:1"), find("barrows_puzzle:2"), find("barrows_puzzle:3"))
+    val pictures = listOf(find("barrows_puzzle:pic_a"), find("barrows_puzzle:pic_b"), find("barrows_puzzle:pic_c"))
+    val answers = listOf(find("barrows_puzzle:a"), find("barrows_puzzle:b"), find("barrows_puzzle:c"))
+}
+
+/**
+ * The four door puzzles: the three sequence models and the three answer models (cache model ids,
+ * source = person: luna-rs/luna and OpenRune's barrows puzzles agree, and RuneLite's barrows
+ * plugin confirms the rule "answer = first sequence model - 3").
+ */
+public class BarrowsPuzzle(public val sequence: List<Int>, public val answers: List<Int>)
+
+public val PUZZLES: List<BarrowsPuzzle> =
+    listOf(
+        BarrowsPuzzle(listOf(6716, 6717, 6718), listOf(6713, 6714, 6715)),
+        BarrowsPuzzle(listOf(6722, 6723, 6724), listOf(6719, 6720, 6721)),
+        BarrowsPuzzle(listOf(6728, 6729, 6730), listOf(6725, 6726, 6727)),
+        BarrowsPuzzle(listOf(6734, 6735, 6736), listOf(6731, 6732, 6733)),
+    )
+
+/** The tunnel monsters (Wiki LocLines; the spawn generator skips the tunnels' instance map id). */
+object BarrowsSpawns : MapNpcSpawnBuilder() {
+    override fun onPackMapTask() {
+        resourceFile<BarrowsSpawns>("spawns.toml")
+    }
 }
