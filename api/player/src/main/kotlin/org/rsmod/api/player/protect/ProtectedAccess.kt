@@ -60,11 +60,11 @@ import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
-import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.ClientScripts.chatDefaultRestoreInput
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode14
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode7
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode9
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
@@ -94,11 +94,10 @@ import org.rsmod.api.player.ui.FurnitureMenuRefs
 import org.rsmod.api.player.ui.SKILLMULTI_MAX_QUANTITY
 import org.rsmod.api.player.ui.SKILLMULTI_REMEMBER_ALL
 import org.rsmod.api.player.ui.SkillMultiChoice
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.player.ui.spaceDefaultIndex
-import org.rsmod.api.player.ui.SkillMultiVarps
 import org.rsmod.api.player.ui.SkillMultiComponents
 import org.rsmod.api.player.ui.SkillMultiProduct
+import org.rsmod.api.player.ui.SkillMultiShown
+import org.rsmod.api.player.ui.SkillMultiVarps
 import org.rsmod.api.player.ui.ifChatNpcSpecific
 import org.rsmod.api.player.ui.ifChatPlayer
 import org.rsmod.api.player.ui.ifChoice
@@ -128,7 +127,9 @@ import org.rsmod.api.player.ui.ifSetPlayerHead
 import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.ui.ifSkillMulti
 import org.rsmod.api.player.ui.skillMultiLastQuantity
+import org.rsmod.api.player.ui.spaceDefaultIndex
 import org.rsmod.api.player.vars.VarPlayerIntMapDelegate
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.player.vars.setActiveMoveSpeed
 import org.rsmod.api.player.vars.varMoveSpeed
@@ -2164,6 +2165,7 @@ public class ProtectedAccess(
             }.coerceIn(1, max)
         // Space picks the best product the player can make right now (Ryan).
         VarPlayerIntMapSetter.set(player, SkillMultiVarps.previous_selection, products.spaceDefaultIndex())
+        SkillMultiShown.record(player, products)
         player.ifSkillMulti(verb, title, products, max, suggested, context.eventBus)
         val modal = player.ui.getModalOrNull(components.chatbox_chatmodal)
         val input = coroutine.pause(ResumePauseButtonInput::class)

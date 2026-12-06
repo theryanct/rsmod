@@ -2227,13 +2227,11 @@ class PlaythroughRunner(
      * first product, quantity 1 (the resume's sub is the quantity).
      */
     /**
-     * The skillmulti slot the Space key picks (`skillmulti_previousselection`: the best product the
-     * player can make now, set by ProtectedAccess.skillMulti). Pressing slot a always picked the
-     * first, greyed product when a menu lists every bar (a furnace: bronze first).
+     * The skillmulti slot a player would click: the first product they can make (Smelting lists every
+     * bar, so slot a is greyed bronze when only gold ore is carried); slot a when nothing is recorded.
      */
     private fun skillMultiSpaceButton(): ComponentType {
-        val varp = deps.varpTypes[PlaythroughNames.varp("skillmulti_previousselection")]
-        val slot = if (varp == null) 0 else player.vars[varp]
+        val slot = org.rsmod.api.player.ui.SkillMultiShown.firstAvailable(player) ?: 0
         val component = org.rsmod.game.ui.Component(PlaythroughNames.component("skillmulti:${'a' + slot}"))
         return deps.componentTypes[component]
     }
