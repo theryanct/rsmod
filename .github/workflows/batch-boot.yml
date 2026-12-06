@@ -30,7 +30,19 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
+  # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
+  # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
+  # pending one (that run ends "cancelled": the newest push, usually the stack head, wins).
+  # integ/* and main get a group of their own per run, so they are never capped or cancelled.
   boot:
+    concurrency:
+      group: >-
+        boot-lane-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/integ/')) && github.run_id
+        || contains(github.ref, '/world-') && 'world'
+        || contains(github.ref, '/skilling-') && 'skilling'
+        || contains(github.ref, '/ui-') && 'ui'
+        || github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
