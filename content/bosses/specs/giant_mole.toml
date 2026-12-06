@@ -53,6 +53,7 @@ out_anim = "mole_burrow_down"
 in_anim = "mole_burrow_up"
 min_distance = 10
 douse_lights = true
+douse_message = "Your light source has been extinguished by the mole's dirt!"
 clear_target = true
 spots = [
   [1760, 5164, 0], [1777, 5237, 0], [1752, 5234, 0], [1737, 5195, 0],

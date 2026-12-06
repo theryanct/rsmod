@@ -48,13 +48,15 @@ public class BossDef(
  * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
  */
 public object BossHitHooks {
-    private val hooks = HashMap<String, NpcHitEvents.Impact.() -> Unit>()
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
 
-    public fun register(npc: String, hook: NpcHitEvents.Impact.() -> Unit) {
-        hooks[npc] = hook
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
     }
 
-    public operator fun get(npc: String): (NpcHitEvents.Impact.() -> Unit)? = hooks[npc]
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
 }
 
 /** Every built boss. Append only ([BossDef.index] is saved). */
@@ -107,7 +109,7 @@ constructor(
                     if (hit.isFromPlayer) {
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
-                    BossHitHooks[name]?.invoke(this)
+                    for (hook in BossHitHooks[name]) hook()
                 }
             }
         }
