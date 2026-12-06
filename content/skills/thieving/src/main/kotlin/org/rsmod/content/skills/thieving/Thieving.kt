@@ -9,6 +9,8 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
@@ -79,8 +81,17 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val logger = InlineLogger()
+
+    /**
+     * Blackjacking (OSRS Wiki "Blackjack", "Blackjacking"): a knocked-out npc and the player who did
+     * it, the map clock until which it stays out, and the guaranteed pickpockets left (two).
+     */
+    private val knockedOut = java.util.WeakHashMap<Npc, Knockout>()
+
+    private class Knockout(val playerUid: Long, val until: Int, var picks: Int)
 
     /** Stall coords -> map clock cycle at which it can be stolen from again (no empty variant). */
     private val stallCooldowns = HashMap<CoordGrid, Int>()
@@ -127,6 +138,17 @@ constructor(
                     }
                 }
                 stalls++
+            }
+        }
+        for (pickpocket in ThievingData.pickpockets) {
+            for (name in pickpocket.npcs) {
+                val type = npcTypes[ThievingNpcs.byName.getValue(name)]
+                val slot = type.op.indexOfFirst { it?.normalizedOp() == "knock out" } + 1
+                if (slot == 0) continue
+                when (slot) {
+                    4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { knockOut(it.npc, pickpocket, type.name) }
+                    5 -> if (!isNpcOpBound(type, 5)) onOpNpc5(type) { knockOut(it.npc, pickpocket, type.name) }
+                }
             }
         }
         onPlayerQueueWithArgs<PickpocketTarget>(ThievingQueues.pickpocket_repeat) {
@@ -195,10 +217,17 @@ constructor(
             mes("You need to empty your coin pouches before you can continue pickpocketing.")
             return
         }
-        mes("You attempt to pick the $name's pocket.")
-        anim(ThievingSeqs.pickpocket)
-        delay(2)
-        if (pickpocketSucceeds(pickpocket.low, pickpocket.high)) {
+        val knocked = knockedOut[npc]?.takeIf { it.playerUid == player.uid.packed && it.until >= mapClock && it.picks > 0 }
+        if (knocked != null) {
+            // Wiki "Blackjack": the guaranteed picks show the bury-bones animation.
+            knocked.picks--
+            anim(BlackjackSeqs.bury)
+        } else {
+            mes("You attempt to pick the $name's pocket.")
+            anim(ThievingSeqs.pickpocket)
+            delay(2)
+        }
+        if (knocked != null || pickpocketSucceeds(pickpocket.low, pickpocket.high)) {
             mes("You pick the $name's pocket.")
             giveLoot(pickpocket.loot, pouch)
             statAdvance(stats.thieving, pickpocket.xp * xpMods.get(player, stats.thieving))
@@ -217,6 +246,40 @@ constructor(
         spotanim(spotanims.stunned, height = 100)
         mes("You have been stunned!")
         delay(pickpocket.stunTicks)
+    }
+
+    /**
+     * Knock-Out (Wiki "Blackjack"): a blackjack wielded and the npc's pickpocket level; not while
+     * in combat ("You can't knock-out the bandit during combat."). The knock-out chance is the
+     * Wiki's chart (low 80, high 240 for the bandits and thugs); a knocked-out npc gives the next two
+     * pickpockets for free within a few ticks; a failed blow makes the npc attack. Authored: the
+     * knock-out / glancing-blow messages and the 5-tick window. Not built: Lure and other npcs seeing
+     * the attack (Wiki: "Perhaps I shouldn't do this here, I think another bandit will see me.").
+     */
+    private suspend fun ProtectedAccess.knockOut(npc: Npc, pickpocket: Pickpocket, typeName: String) {
+        val name = typeName.ifBlank { npc.name }.lowercase()
+        val weapon = player.worn[org.rsmod.game.type.obj.Wearpos.RightHand.slot]?.let { objTypes[it] }
+        if (weapon == null || !weapon.name.contains("blackjack", ignoreCase = true)) {
+            mes("You need to wield a blackjack to knock out the $name.") // Authored (not Wiki).
+            return
+        }
+        if (player.thievingLvl < pickpocket.level) {
+            mes("You need a Thieving level of ${pickpocket.level} to knock out the $name.") // Authored.
+            return
+        }
+        if (isInCombat()) {
+            mes("You can't knock-out the $name during combat.")
+            return
+        }
+        anim(BlackjackSeqs.strike)
+        delay(1)
+        if (with(ThievingHooks) { succeeds(thievingRate(KNOCKOUT_LOW, KNOCKOUT_HIGH)) }) {
+            knockedOut[npc] = Knockout(player.uid.packed, mapClock + KNOCKOUT_TICKS, KNOCKOUT_PICKS)
+            mes("You smack the $name over the head and render them unconscious.") // Authored (not Wiki).
+            return
+        }
+        mes("Your blow only glances off the $name's head.") // Authored (not Wiki).
+        npc.opPlayer2(player, aiInteractions)
     }
 
     /**
@@ -437,4 +500,15 @@ internal object ThievingDiaryLocs : LocReferences() {
 
 internal object ThievingDiaryObjs : ObjReferences() {
     val cake = find("cake")
+}
+
+/** Wiki "Blackjack" knock-out chart (every bandit and thug: low 80, high 240). */
+private const val KNOCKOUT_LOW = 80
+private const val KNOCKOUT_HIGH = 240
+private const val KNOCKOUT_TICKS = 5
+private const val KNOCKOUT_PICKS = 2
+
+internal object BlackjackSeqs : org.rsmod.api.type.refs.seq.SeqReferences() {
+    val bury = find("human_pickupfloor")
+    val strike = find("human_blunt_pound")
 }
