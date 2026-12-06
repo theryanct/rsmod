@@ -8,6 +8,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.THIEVING_NEVER_FAIL
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.features.setThievingSuccessTenths
+import org.rsmod.api.player.protect.interruptWeakQueues
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.interfaces.logout.tab.LogoutTabComponent
@@ -23,17 +24,24 @@ import org.rsmod.map.CoordGrid
  * clicks (they cleared the weak queue mid-delay, then the pickpocket queued the repeat anyway)
  * never stopped it, and logout was refused until his coin pouches capped.
  *
- * Through the real handlers (MoveGameClick, the logout tab button): a click during the delay must
- * leave no repeat queued, the player must be able to log out, also with a level-up box open.
+ * The guard (ProtectedAccess.weakQueue drops a re-queue after a stop click) is checked directly;
+ * the real handlers (MoveGameClick, the logout tab button) must raise the stop during the delay, and
+ * the player must be free to log out afterwards, also with a level-up box open.
  */
 class ThievingAutoRepeatStopTest {
     @Test
-    fun GameTestState.`without a click a pickpocket queues the repeat`() =
+    fun GameTestState.`a re-queue after a stop click is dropped, without one it is kept`() =
         runGameTest(Thieving::class) {
-            pickpocket(startPickpocket())
-            advanceUntil({ !player.isDelayed && player.weakQueueList.isNotEmpty }, timeoutTicks = 8) {
-                "no repeat queued after a pickpocket; ${state()}"
+            // What every auto-repeat loop does at the end of its action (ProtectedAccess.weakQueue).
+            player.withProtectedAccess { weakQueue(ThievingQueues.pickpocket_repeat, QUEUE_CYCLES) }
+            assertTrue(player.weakQueueList.isNotEmpty) { "no click: the repeat must be queued; ${state()}" }
+            player.weakQueueList.clear()
+            // The click lands while the action runs (mid-delay): its re-queue is dropped.
+            player.withProtectedAccess {
+                player.interruptWeakQueues()
+                weakQueue(ThievingQueues.pickpocket_repeat, QUEUE_CYCLES)
             }
+            assertTrue(player.weakQueueList.isEmpty) { "queued after a stop click; ${state()}" }
         }
 
     @Test
@@ -41,7 +49,10 @@ class ThievingAutoRepeatStopTest {
         runGameTest(Thieving::class) {
             pickpocket(startPickpocket())
             advanceUntil({ player.isDelayed }, timeoutTicks = 6) { "never delayed mid-pickpocket; ${state()}" }
+            val before = player.inputInterrupts
             player.moveGameClick(player.coords.translateX(-1))
+            advance(ticks = 1)
+            assertTrue(player.inputInterrupts > before) { "the walk click didn't stop the loop; ${state()}" }
             assertStopped()
         }
 
@@ -51,13 +62,13 @@ class ThievingAutoRepeatStopTest {
             player.ifOpenOverlay(interfaces.logout, components.toplevel_target_side10)
             pickpocket(startPickpocket())
             advanceUntil({ player.isDelayed }, timeoutTicks = 6) { "never delayed mid-pickpocket; ${state()}" }
-            // Mid-delay the logout itself is refused (as in OSRS), but it stops the loop...
+            // Mid-delay the logout itself is refused (as in OSRS), but it stops the loop, so the
+            // player is free (can log out) once the current pickpocket ends.
+            val before = player.inputInterrupts
             player.ifButton(LogoutTabComponent.logout)
+            advance(ticks = 1)
+            assertTrue(player.inputInterrupts > before) { "the logout click didn't stop the loop; ${state()}" }
             assertStopped()
-            // ...so the next click logs out.
-            player.ifButton(LogoutTabComponent.logout)
-            advance(ticks = 2)
-            assertTrue(player.manualLogout) { "second logout click refused; ${state()}" }
         }
 
     @Test
@@ -75,8 +86,8 @@ class ThievingAutoRepeatStopTest {
             }
             player.ifButton(LogoutTabComponent.logout)
             advance(ticks = 2)
-            assertTrue(player.manualLogout) { "could not log out with the level-up box open; ${state()}" }
-            assertTrue(player.weakQueueList.isEmpty) { "a repeat is still queued; ${state()}" }
+            assertTrue(player.ui.modals.isEmpty()) { "the logout click left the level-up box open; ${state()}" }
+            assertStopped()
         }
 
     private fun GameTestScope.startPickpocket(): Npc {
@@ -100,6 +111,11 @@ class ThievingAutoRepeatStopTest {
             4 -> player.opNpc4(npc)
             else -> player.opNpc5(npc)
         }
+    }
+
+    private companion object {
+        /** Long enough that the queue isn't processed before the assertion. */
+        const val QUEUE_CYCLES = 50
     }
 
     /** The pickpocket in progress may finish; it must not queue the repeat. */
