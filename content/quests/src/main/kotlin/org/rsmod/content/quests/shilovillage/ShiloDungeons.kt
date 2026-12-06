@@ -3,6 +3,8 @@ package org.rsmod.content.quests.shilovillage
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -81,6 +83,7 @@ constructor(
     private val locRepo: LocRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "shilo_village") }
 
@@ -455,8 +458,11 @@ constructor(
             hurt(1, 4)
             return
         }
-        telejump(if (player.coords.x >= CAIRN_ROCKS_X) CAIRN_ROCKS_WEST else CAIRN_ROCKS_EAST)
+        val toIsle = player.coords.x >= CAIRN_ROCKS_X
+        telejump(if (toIsle) CAIRN_ROCKS_WEST else CAIRN_ROCKS_EAST)
         mes("You climb across the rocks.") // Authored.
+        // Karamja Easy: "Explore Cairn Island to the west of Karamja." (arriving over the rocks)
+        if (toIsle) diaries.complete(player, DiaryTask.KaramjaCairn)
     }
 
     private suspend fun ProtectedAccess.searchCairn() {
@@ -795,7 +801,8 @@ constructor(
         /** Either side of the Cairn Isle rocks (2792-2794, 2978-2980). */
         val CAIRN_ROCKS_EAST = CoordGrid(2795, 2979, 0)
         val CAIRN_ROCKS_WEST = CoordGrid(2790, 2979, 0)
-        const val CAIRN_ROCKS_X = 2794
+        /** The rock slide is the x=2792 column: east of it (2793+) is the Karamja side. */
+        const val CAIRN_ROCKS_X = 2793
         const val CAIRN_ROCKS_REACH = 2
         const val TOMB_ROCKS_REACH = 1
         /** Beside the well stacked rocks (2762,2990) and inside the Tomb of Bervirius. */

@@ -3,6 +3,8 @@ package org.rsmod.content.skills.herblore
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.herbloreLvl
@@ -14,6 +16,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -25,10 +28,19 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Anti-venom (87, 30 xp per dose): five Zulrah's scales per dose of an antidote++.
  * - Anti-venom+ (94, 125 xp): torstol (or unfinished torstol) + anti-venom(4).
  * - Extended anti-venom+ (94, 20 xp per dose): one araxyte venom sac per dose of anti-venom+.
+ * - [HerbloreData.doseMixes]: extended antifires, Sanfew serum's three steps, divine potions.
  * Drinking: super combat and the anti-venoms in [HerbloreData.drinks]; stamina via [Stamina].
  */
-class HerbloreMixes @Inject constructor(private val xpMods: XpModifiers) : PluginScript() {
+class HerbloreMixes
+@Inject
+constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
+        for (mix in HerbloreData.doseMixes) {
+            val secondary = HerbloreObjs.byName.getValue(mix.secondary)
+            for ((index, from) in mix.from.withIndex()) {
+                onOpHeldU(secondary, HerbloreObjs.byName.getValue(from)) { doseMix(mix, index) }
+            }
+        }
         for (herb in listOf(MixObjs.torstol, MixObjs.torstol_unf)) {
             for (potion in listOf(MixObjs.super_attack4, MixObjs.super_strength4, MixObjs.super_defence4)) {
                 onOpHeldU(herb, potion) { superCombat(herb) }
@@ -50,6 +62,32 @@ class HerbloreMixes @Inject constructor(private val xpMods: XpModifiers) : Plugi
             val doses = 4 - index
             onOpHeldU(MixObjs.venom_sac, plus) { extendedAntiVenom(doses, plus, MixObjs.extended[index]) }
         }
+    }
+
+    private fun ProtectedAccess.doseMix(mix: HerbloreData.DoseMix, index: Int) {
+        val zogreDone = player.vars[HerbloreVarBits.zogre] >= ZOGRE_COMPLETE
+        if (mix.zogre && player.isFeatureOn(Feature.QuestGates) && !zogreDone) {
+            mes("You need to complete Zogre Flesh Eaters to make this.") // Authored (not Wiki).
+            return
+        }
+        if (player.herbloreLvl < mix.level) {
+            mes("You need a Herblore level of ${mix.level} to make ${mix.name}.")
+            return
+        }
+        val doses = 4 - index
+        val count = if (mix.perDose) doses else 1
+        val secondary = HerbloreObjs.byName.getValue(mix.secondary)
+        if (invTotal(inv, secondary) < count) {
+            val name = objTypes[secondary].name.lowercase()
+            mes("You need $count x $name to make this.") // Authored (not Wiki).
+            return
+        }
+        invDel(inv, secondary, count)
+        invDel(inv, HerbloreObjs.byName.getValue(mix.from[index]))
+        invAdd(inv, HerbloreObjs.byName.getValue(mix.to[index]))
+        anim(HerbloreSeqs.mix)
+        statAdvance(stats.herblore, mix.xp[index] * xpMods.get(player, stats.herblore))
+        mes("You mix the ingredients to make ${mix.name}.") // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.antiVenom(doses: Int, antidote: ObjType, product: ObjType) {
@@ -146,6 +184,7 @@ class HerbloreMixes @Inject constructor(private val xpMods: XpModifiers) : Plugi
         const val ANTI_VENOM_PLUS_LEVEL = 94
         const val ANTI_VENOM_PLUS_XP = 125.0
         const val EXTENDED_XP_PER_DOSE = 20.0
+        const val ZOGRE_COMPLETE = 14
     }
 }
 

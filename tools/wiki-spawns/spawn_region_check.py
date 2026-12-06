@@ -76,10 +76,19 @@ def place_words(location):
     return {w for w in re.findall(r"[a-z']+", location.lower()) if len(w) >= 3 and w not in STOP}
 
 
+# Wiki mapIDs >= INSTANCE_MAP_MIN are instances (their pins are often template tiles), except these
+# ordinary underground maps whose pins are real world tiles. Add ids case by case, checking the
+# regenerated toml's diff only adds that map's rows (wiki_npcs_to_toml.py reads this set too).
+INSTANCE_MAP_ALLOW = {
+    10053,  # Elemental Workshop (fire/air/water/earth elementals, 2711-2738 x 9874-9894).
+    10141,  # Smoke Dungeon (fire elementals, real tiles under the Kharidian Desert).
+}
+
+
 def relocated_pin(map_id, x, z, plane):
     """Reason string when a pin on `map_id` is not at a real tile, else None."""
     if map_id is None: return None
-    if map_id >= INSTANCE_MAP_MIN: return "instance map %d" % map_id
+    if map_id >= INSTANCE_MAP_MIN and map_id not in INSTANCE_MAP_ALLOW: return "instance map %d" % map_id
     boxes = RELOCATED_MAPS.get(map_id)
     if boxes is None: return None
     for x0, z0, x1, z1, pl in boxes:
