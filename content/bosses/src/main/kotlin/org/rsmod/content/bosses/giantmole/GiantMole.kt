@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossHitHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -82,6 +83,8 @@ constructor(
         mes("You fall through the hole...")
         telejumpNear(LAIR_LANDING, radius = 3)
         enteredLair(player)
+        // Arena rules from specs/giant_mole.toml (reset when entering an empty lair, etc.).
+        BossArenas.enter(player, "giant_mole")
         return true
     }
 
