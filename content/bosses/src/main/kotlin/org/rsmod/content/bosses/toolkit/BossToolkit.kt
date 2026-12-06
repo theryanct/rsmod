@@ -171,6 +171,19 @@ public object Bosses {
                         "He is weak to magic: snare him and keep your distance.",
                     ),
             ),
+            BossDef(
+                index = 10,
+                display = "Bryophyta",
+                kcName = "bryophyta",
+                npcs = listOf("gb_mossgiant"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Bryophyta never moves: out of her reach she only casts magic, which Protect from Magic blocks.",
+                        "Below three quarters health she can summon three growthlings: she takes no damage until they die.",
+                        "Growthlings only die to an axe or secateurs; the log pile in her lair gives a bronze axe.",
+                    ),
+            ),
         )
 }
 

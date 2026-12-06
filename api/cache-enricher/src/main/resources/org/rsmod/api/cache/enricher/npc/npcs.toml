@@ -33836,10 +33836,14 @@ examine = 'The master of all bonds.'
 [[config]]
 npc = 'gb_growthling'
 examine = 'Off-shoots of evil.'
+attack_anim = 3262
+death_anim = 3263
 
 [[config]]
 npc = 'gb_mossgiant'
 examine = 'This is what organic growth looks like!'
+attack_anim = 4658
+death_anim = 4659
 
 [[config]]
 npc = 'poh_dogadile_pet'
