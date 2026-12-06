@@ -225,8 +225,8 @@ constructor(
             )
         /** North end of the Mole Hole, where the mole hills lead. */
         val LAIR_LANDING = CoordGrid(1752, 5237)
-        /** Back up in Falador Park by the mole hills. */
-        val PARK_EXIT = CoordGrid(2997, 3376)
+        /** The lair rope leads up a well south of White Knights' Castle (fai_falador_well 2985,3314). */
+        val PARK_EXIT = CoordGrid(2985, 3316)
 
         const val DARK_TICKS = 8
         const val BURROW_MIN_PERCENT = 5
