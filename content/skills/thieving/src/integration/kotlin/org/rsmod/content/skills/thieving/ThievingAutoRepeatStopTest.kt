@@ -11,6 +11,7 @@ import org.rsmod.api.player.features.setThievingSuccessTenths
 import org.rsmod.api.player.protect.interruptWeakQueues
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.content.interfaces.logout.tab.LogoutTabComponent
 import org.rsmod.content.interfaces.logout.tab.LogoutTabScript
 import org.rsmod.content.other.levelup.LevelUpScript
@@ -33,13 +34,13 @@ class ThievingAutoRepeatStopTest {
     fun GameTestState.`a re-queue after a stop click is dropped, without one it is kept`() =
         runGameTest(Thieving::class) {
             // What every auto-repeat loop does at the end of its action (ProtectedAccess.weakQueue).
-            player.withProtectedAccess { weakQueue(ThievingQueues.pickpocket_repeat, QUEUE_CYCLES) }
+            player.withProtectedAccess { weakQueue(RepeatQueues.pickpocket_repeat, QUEUE_CYCLES) }
             assertTrue(player.weakQueueList.isNotEmpty) { "no click: the repeat must be queued; ${state()}" }
             player.weakQueueList.clear()
             // The click lands while the action runs (mid-delay): its re-queue is dropped.
             player.withProtectedAccess {
                 player.interruptWeakQueues()
-                weakQueue(ThievingQueues.pickpocket_repeat, QUEUE_CYCLES)
+                weakQueue(RepeatQueues.pickpocket_repeat, QUEUE_CYCLES)
             }
             assertTrue(player.weakQueueList.isEmpty) { "queued after a stop click; ${state()}" }
         }
@@ -129,4 +130,9 @@ class ThievingAutoRepeatStopTest {
         "delayed=${player.isDelayed} modals=${player.ui.modals.values} " +
             "suspended=${player.activeCoroutine?.isSuspended} weakQueued=${player.weakQueueList.isNotEmpty} " +
             "interrupts=${player.inputInterrupts}"
+}
+
+/** The pickpocket repeat queue (Thieving's own refs are file-private). */
+private object RepeatQueues : QueueReferences() {
+    val pickpocket_repeat = find("thieving_pickpocket_repeat")
 }
