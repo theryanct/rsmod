@@ -81,6 +81,14 @@ public class Player(
     public val softTimerMap: PlayerTimerMap = PlayerTimerMap()
     public val queueList: PlayerQueueList = PlayerQueueList()
     public val weakQueueList: PlayerQueueList = PlayerQueueList()
+
+    /**
+     * Bumped whenever the player clicks to stop or change what they're doing (a walk click, even
+     * while delayed, or the logout button). A script that queues a weak follow-up (an auto-repeat
+     * loop) after such a click drops it: the click must stop the loop even when it lands while
+     * the current action is mid-delay and would otherwise re-queue itself.
+     */
+    public var inputInterrupts: Int = 0
     public val engineQueueList: EngineQueueList = EngineQueueList()
 
     /**

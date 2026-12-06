@@ -217,6 +217,9 @@ public class ProtectedAccess(
 ) {
     public val random: GameRandom by context::random
 
+    /** [Player.inputInterrupts] when this script started: see [weakQueue]. */
+    private val startInterrupts: Int = player.inputInterrupts
+
     public val coords: CoordGrid by player::coords
     public val mapClock: Int by player::currentMapClock
     public val isBusy2: Boolean by player::isBusy2
@@ -1813,7 +1816,14 @@ public class ProtectedAccess(
         player.clearSoftTimer(timerType)
     }
 
+    /**
+     * Queues a weak follow-up, unless the player clicked to stop (walk / logout:
+     * [Player.inputInterrupts]) since this script started. Auto-repeat loops (pickpocketing,
+     * cooking, smithing...) re-queue at the end of each action, after its delay; a click that
+     * landed during that delay already cleared the weak queues, so the re-queue must not revive it.
+     */
     public fun weakQueue(queue: QueueType, cycles: Int, args: Any? = null) {
+        if (player.inputInterrupts != startInterrupts) return
         player.weakQueue(queue, cycles, args)
     }
 
@@ -3762,6 +3772,16 @@ private fun UnpackedMesAnimType.splitGetAnim(lines: Int) =
  * This function should only be called directly under specific circumstances. Prefer calling
  * [org.rsmod.api.player.protect.ProtectedAccess.clearPendingAction] instead.
  */
+/**
+ * The player clicked to stop (a walk click, even while delayed, or logout): clears the weak queues
+ * and makes any running script's later [ProtectedAccess.weakQueue] a no-op, so an auto-repeat
+ * loop stops after the current action.
+ */
+public fun Player.interruptWeakQueues() {
+    weakQueueList.clear()
+    inputInterrupts++
+}
+
 public fun Player.clearPendingAction(eventBus: EventBus) {
     check(!isDelayed) { "`clearpendingaction` should never be called while player is delayed." }
     ifClose(eventBus)
