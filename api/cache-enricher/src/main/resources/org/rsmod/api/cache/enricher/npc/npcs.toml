@@ -24990,6 +24990,8 @@ examine = 'An egg launcher!'
 [[config]]
 npc = 'mole_giant'
 examine = 'Holy Mole-y!'
+death_anim = 3310
+attack_anim = 3312
 
 [[config]]
 npc = 'mole_baby_01'
