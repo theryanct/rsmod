@@ -1,0 +1,174 @@
+"""OSRS Wiki stores paid in an obj currency (not coins) -> content/generic/generic-shops currency_shops.tsv.
+
+Args: wiki_dir sym_dir dump_dir out.tsv [store page title ...]
+
+  wiki_dir  cached wikitext (<Page_title>.wiki); a missing page is fetched from the Wiki API and saved
+  sym_dir   .data/symbols (obj/npc/inv/currency.sym)
+  dump_dir  the rev cache dump (dump.obj names/costs, dump.npc ops)
+  titles    the stores to generate (default: STORES below)
+
+Same row format as shops.tsv (tools/shops/wiki_shops_to_tsv.py) plus a 9th shop column, the
+currency: a currency.sym name that is also the currency obj's internal name (the shop engine pays
+in that obj, api/shops ObjCurrencyShops).
+
+  shop   <inv> <size> <general 0/1> <sell x10> <buy x10> <delta x10> <title> <currency>
+  npc    <npc internal name> <op 1-5>
+  stock  <obj internal name> <count> <restock ticks>
+
+- Currency: {{StoreTableHead|currency=...}}, the obj whose cache name it is.
+- Prices: sellmultiplier / buymultiplier / delta of the StoreTableHead (x10 as in shops.tsv).
+- Stock: every {{StoreLine}}; the obj is the one with that cache name (several share a name, e.g.
+  "Bag full of gems": the one whose internal name shares a word with the currency obj's).
+- Npc: the Infobox Shop owner's npc ids (Infobox NPC id=) with a "Trade" op in the cache.
+- Inv: a cache shop inv no other shop uses, sharing a word with the currency obj's internal name
+  (else any free one), highest id first.
+"""
+import json, os, re, sys, urllib.parse, urllib.request
+
+wiki_dir, sym_dir, dump_dir, out_path = sys.argv[1:5]
+titles = sys.argv[5:] or ["Dusuri's Star Shop"]
+API = "https://oldschool.runescape.wiki/api.php"
+UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
+MAX_RESTOCK_CYCLES = 65535
+
+
+def page(title):
+    path = os.path.join(wiki_dir, title.replace(" ", "_").replace("/", "_") + ".wiki")
+    if os.path.exists(path):
+        return open(path, encoding="utf-8").read()
+    url = API + "?action=query&prop=revisions&rvslots=main&rvprop=content&format=json&redirects=1&titles="
+    data = json.load(urllib.request.urlopen(urllib.request.Request(url + urllib.parse.quote(title), headers=UA)))
+    text = next(iter(data["query"]["pages"].values()))["revisions"][0]["slots"]["main"]["*"]
+    open(path, "w", encoding="utf-8").write(text)
+    return text
+
+
+def read_sym(name):
+    out = {}
+    for line in open(os.path.join(sym_dir, name), encoding="utf-8"):
+        p = line.rstrip("\n").split("\t")
+        if len(p) == 2 and p[0].lstrip("-").isdigit():
+            out[int(p[0])] = p[1]
+    return out
+
+
+def read_dump(name):
+    """[name] blocks -> {internal name: {key: [values]}}."""
+    out, cur = {}, None
+    for line in open(os.path.join(dump_dir, name), encoding="utf-8"):
+        line = line.rstrip("\n")
+        m = re.match(r"^\[(.+)\]$", line)
+        if m:
+            cur = out.setdefault(m.group(1), {})
+        elif cur is not None and "=" in line:
+            k, v = line.split("=", 1)
+            cur.setdefault(k, []).append(v)
+    return out
+
+
+def fields(body):
+    out = {}
+    for part in body.split("|")[1:]:
+        if "=" in part:
+            k, v = part.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def templates(text, name):
+    """The bodies of every {{name ...}} (nested templates kept)."""
+    out, start = [], 0
+    while (i := text.find("{{" + name, start)) >= 0:
+        depth, j = 0, i
+        while j < len(text):
+            if text.startswith("{{", j):
+                depth += 1
+                j += 2
+            elif text.startswith("}}", j):
+                depth -= 1
+                j += 2
+                if depth == 0:
+                    break
+            else:
+                j += 1
+        out.append(text[i + 2 + len(name):j - 2])
+        start = j
+    return out
+
+
+def flat(s):
+    """Nested {{...}} values out of a template body (only the outer fields matter here)."""
+    while True:
+        t = re.sub(r"\{\{[^{}]*\}\}", "", s)
+        if t == s:
+            return s
+        s = t
+
+
+def words(s):
+    return {w for w in re.findall(r"[a-z]+", s.lower()) if len(w) >= 3} - {"shop", "store", "the", "and"}
+
+
+objs = read_dump("dump.obj")
+npcs = read_dump("dump.npc")
+obj_sym, npc_sym, inv_sym = read_sym("obj.sym"), read_sym("npc.sym"), read_sym("inv.sym")
+currencies = set(read_sym("currency.sym").values())
+by_display = {}
+for internal, conf in objs.items():
+    if "certtemplate" in conf or "placeholdertemplate" in conf or internal not in obj_sym.values():
+        continue
+    for name in conf.get("name", []):
+        by_display.setdefault(name.lower(), []).append(internal)
+obj_id = {v: k for k, v in obj_sym.items()}
+
+
+def obj_named(name, prefer):
+    cands = by_display.get(name.lower(), [])
+    if not cands:
+        return None
+    return max(cands, key=lambda o: (len(words(o.replace("_", " ")) & prefer), -obj_id[o]))
+
+
+here = os.path.dirname(os.path.abspath(__file__))
+coin_shops = os.path.join(here, "..", "..", "content", "generic", "generic-shops", "src", "main", "resources",
+                          "org", "rsmod", "content", "generic", "shops", "shops.tsv")
+used = {l.split("\t")[1] for l in open(coin_shops, encoding="utf-8") if l.startswith("shop\t")}
+
+out = ["# Generated from OSRS Wiki store pages by tools/shops/wiki_currency_shops_to_tsv.py - do not edit.\n"]
+for title in titles:
+    text = page(title)
+    head = fields(flat(templates(text, "StoreTableHead")[0]))
+    currency = obj_named(head["currency"], set())
+    if currency is None or currency not in currencies:
+        sys.exit("%s: currency %r is not an obj with a currency.sym row (%s)" % (title, head["currency"], currency))
+    prefer = words(currency.replace("_", " "))
+    sell, buy, delta = (int(head.get(k, d)) for k, d in (("sellmultiplier", 1000), ("buymultiplier", 1000), ("delta", 0)))
+
+    owner = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text).group(1)
+    ids = [int(i) for i in re.findall(r"\d+", re.search(r"\|id\s*=\s*([\d, ]+)", page(owner)).group(1))]
+    traders = []
+    for i in ids:
+        conf = npcs.get(npc_sym.get(i, ""), {})
+        for op in range(1, 6):
+            if any(v.lower() == "trade" for v in conf.get("op%d" % op, [])):
+                traders.append((npc_sym[i], op))
+    if not traders:
+        sys.exit("%s: no owner npc with a Trade op (%s)" % (title, ids))
+
+    stock = []
+    for body in templates(text, "StoreLine"):
+        f = fields(flat(body))
+        obj = obj_named(f["name"], prefer)
+        if obj is None:
+            sys.exit("%s: no obj named %r" % (title, f["name"]))
+        stock.append((obj, int(f["stock"]), min(int(f.get("restock") or 100), MAX_RESTOCK_CYCLES)))
+
+    free = [(i, n) for i, n in inv_sym.items() if re.search(r"shop", n) and n not in used]
+    inv = max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
+    used.add(inv)
+
+    out.append("\n" + "\t".join(map(str, ["shop", inv, len(stock), 0, sell, buy, delta, title, currency])) + "\n")
+    out += ["\t".join(map(str, ["npc", n, op])) + "\n" for n, op in traders]
+    out += ["\t".join(map(str, ["stock", o, c, r])) + "\n" for o, c, r in stock]
+open(out_path, "w", encoding="utf-8", newline="\n").writelines(out)
+print("".join(out))

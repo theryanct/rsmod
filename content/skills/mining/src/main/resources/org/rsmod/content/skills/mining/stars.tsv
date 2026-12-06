@@ -1,0 +1,17 @@
+# Generated from the OSRS Wiki (Crashed star, Shooting Stars) by tools/skills/shooting_stars_to_tsv.py - do not edit.
+# star <size> <loc> <mining level> <landing weight %> <xp per stardust> <success low> <success high> <layer ticks>
+star	1	star_size_one_star	10	0	32	73	117	700
+star	2	star_size_two_star	20	0	32	73	117	700
+star	3	star_size_three_star	30	0	32	73	117	700
+star	4	star_size_four_star	40	0	32	73	117	700
+star	5	star_size_five_star	50	0	32	73	117	700
+star	6	star_size_six_star	60	25	32	73	117	700
+star	7	star_size_seven_star	70	30	32	73	117	700
+star	8	star_size_eight_star	80	25	32	73	117	700
+star	9	star_size_nine_star	90	20	32	73	117	700
+# cadence <interval ticks> <interval variance ticks> <first landing min ticks> <first landing max ticks>
+cadence	9000	1500	2000	5000
+# telescope <loc> <window minutes>
+telescope	poh_telescope_1	24
+telescope	poh_telescope_2	9
+telescope	poh_telescope_3	2

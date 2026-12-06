@@ -1,5 +1,6 @@
 package org.rsmod.api.shops
 
+import org.rsmod.api.shops.operation.ObjCurrencyShops
 import org.rsmod.api.shops.operation.ShopOperationMap
 import org.rsmod.api.shops.operation.StandardGpShopOperations
 import org.rsmod.api.shops.restock.ShopRestockProcess
@@ -12,5 +13,6 @@ public class ShopsModule : PluginModule() {
         bindInstance<Shops>()
 
         bindInstance<StandardGpShopOperations>()
+        bindInstance<ObjCurrencyShops>()
     }
 }

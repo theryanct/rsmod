@@ -116,6 +116,18 @@ public enum class Feature(
         defaultOn = true,
         slot = 15,
         declaredCategory = FeatureCategory.Skilling,
+    ),
+    /**
+     * Authored (not Wiki): a game message to every player when a shooting star lands, naming the
+     * landing region only (the telescope's precision). Stands in for the out-of-game star lists
+     * OSRS players use. Off = find stars the OSRS way (telescope, searching).
+     */
+    StarLandingAlerts(
+        "staralerts",
+        "Star landing alerts",
+        defaultOn = true,
+        slot = 16,
+        declaredCategory = FeatureCategory.Skilling,
     );
 
     /**
@@ -165,10 +177,11 @@ public fun Player.isFeatureOn(feature: Feature): Boolean =
     }
 
 public fun Player.setFeature(feature: Feature, on: Boolean) {
-    val shift = feature.slot * 2
-    val cleared = vars[FeatureVarps.flags] and (0b11 shl shift).inv()
+    val varp = FeatureVarps.flagsFor(feature.slot)
+    val shift = (feature.slot % SLOTS_PER_VARP) * 2
+    val cleared = vars[varp] and (0b11 shl shift).inv()
     val state = if (on) STATE_ON else STATE_OFF
-    VarPlayerIntMapSetter.set(this, FeatureVarps.flags, cleared or (state shl shift))
+    VarPlayerIntMapSetter.set(this, varp, cleared or (state shl shift))
     syncFeatureClientVars()
 }
 
@@ -186,7 +199,10 @@ public fun Player.syncFeatureClientVars() {
 }
 
 private fun Player.featureState(feature: Feature): Int =
-    (vars[FeatureVarps.flags] shr (feature.slot * 2)) and 0b11
+    (vars[FeatureVarps.flagsFor(feature.slot)] shr ((feature.slot % SLOTS_PER_VARP) * 2)) and 0b11
+
+/** Two bits per toggle: 16 toggles per flags varp (slots 16+ go in `feature_flags_2`). */
+private const val SLOTS_PER_VARP = 16
 
 /** The player's own multiplier for [stat], or `null` if they haven't set one. */
 public fun Player.skillXpOverride(stat: StatType): Double? {
@@ -286,6 +302,7 @@ public const val THIEVING_NEVER_FAIL: Int = 9999
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
 public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.flags2, 0)
     for (index in featureSkillNames.indices) {
         FeatureVarps.skillXpAt(index)?.let { VarPlayerIntMapSetter.set(this, it, 0) }
     }
@@ -329,6 +346,10 @@ public val featureSkillNames: List<String> =
 
 internal object FeatureVarps : VarpReferences() {
     val flags = find("feature_flags")
+    /** Custom varp (65426, ui range): toggle slots 16-31. */
+    val flags2 = find("feature_flags_2")
+
+    fun flagsFor(slot: Int): VarpType = if (slot < 16) flags else flags2
     val slayerPoints = find("feature_slayer_points")
     val minigamePoints = find("feature_minigame_points")
     /** Custom varp (65001, skilling range): the thieving success multiplier in tenths. */

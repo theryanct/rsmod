@@ -117,18 +117,16 @@ constructor(
 
         if (actionDelay < mapClock) {
             // Starting (or restarting) a mining session: the first roll happens after one interval.
-            actionDelay = mapClock + rollTicks(pickaxeType)
+            actionDelay = mapClock + pickaxeRollTicks(pickaxeType)
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
             val (low, high) = type.rockSuccessRates
             // Wiki "Amulet of glory": a charged glory worn raises the gem roll from 1/256 to 1/86.
-            val gemChance = if (wearsChargedGlory()) GLORY_GEM_TABLE_CHANCE else GEM_TABLE_CHANCE
-            if (random.of(gemChance) == 0) {
-                rollGemTable()
-            } else if (statRandom(stats.mining, low, high, invisibleLvls)) {
+            // A pre-roll hit gives a gem (or nothing) instead of an ore this attempt.
+            if (!gemPreRoll(objTypes, objRepo) && statRandom(stats.mining, low, high, invisibleLvls)) {
                 if (mineOre(rock, type, ore)) return
             }
-            actionDelay = mapClock + rollTicks(pickaxeType)
+            actionDelay = mapClock + pickaxeRollTicks(pickaxeType)
         }
 
         opLoc1(rock)
@@ -142,11 +140,6 @@ constructor(
         if (random.of(chance) != 0) return
         invAddOrDrop(objRepo, MiningGlories.minerals)
         mes("You find an unidentified mineral.")
-    }
-
-    private fun ProtectedAccess.wearsChargedGlory(): Boolean {
-        val neck = player.worn[Wearpos.Front.slot] ?: return false
-        return MiningGlories.charged.any { objTypes[it].id == neck.id }
     }
 
     /**
@@ -227,46 +220,7 @@ constructor(
         if (invAddGatheredOrDrop(objTypes, objRepo, ore)) spam("Doric helps you mine an extra ${ore.oreName()}.")
     }
 
-    /**
-     * Mining gem table (out of 128): nothing 70, sapphire 32, emerald 16, ruby 8, diamond 2. A
-     * charged amulet of glory adds an extra 3/256 roll in OSRS; not implemented yet.
-     */
-    private fun ProtectedAccess.rollGemTable() {
-        val roll = random.of(1, 128)
-        val gem =
-            when {
-                roll <= 70 -> return
-                roll <= 102 -> mining_objs.uncut_sapphire
-                roll <= 118 -> mining_objs.uncut_emerald
-                roll <= 126 -> mining_objs.uncut_ruby
-                else -> mining_objs.uncut_diamond
-            }
-        val gemType = objTypes[gem]
-        // Wiki "Gem bag": an open bag takes the gem first.
-        if (GemBags.catch(player, gem)) {
-            mes("You put it straight into your open gem bag.")
-        } else {
-            invAddGatheredOrDrop(objTypes, objRepo, gemType)
-        }
-        val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
-        mes("You just found ${gemName.withArticle()}!")
-    }
-
-    private fun ProtectedAccess.rollTicks(pickaxe: UnpackedObjType): Int {
-        val ticks = pickaxe.pickaxeTicks
-        // Dragon pickaxe: 3 ticks by default with a 1/6 chance of 2 (OSRS Wiki).
-        if (pickaxe.isType(mining_objs.dragon_pickaxe) && random.of(1, 6) == 1) {
-            return ticks - 1
-        }
-        return ticks
-    }
-
     private fun UnpackedObjType.oreName(): String = name.lowercase().removeSuffix(" ore")
-
-    private fun String.withArticle(): String {
-        val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
-        return "$article $this"
-    }
 
     /**
      * Auto-resume gathering (feature toggle, default on): after the rock depletes, wait in place
@@ -329,6 +283,61 @@ constructor(
 
         val UnpackedLocType.rockSuccessRates: Pair<Int, Int>
             get() = (rockSuccessRatesPacked shr 16) to (rockSuccessRatesPacked and 0xFFFF)
+
+        /**
+         * The mining pre-roll (Wiki Template:MiningPreGemDropTable): 1/256 per attempt (1/86 with a
+         * charged amulet of glory) goes to the gem table instead of the resource. True = it did
+         * (a gem or nothing was given; no xp, no resource).
+         */
+        internal fun ProtectedAccess.gemPreRoll(objTypes: ObjTypeList, objRepo: ObjRepository): Boolean {
+            val gemChance = if (wearsChargedGlory(objTypes)) GLORY_GEM_TABLE_CHANCE else GEM_TABLE_CHANCE
+            if (random.of(gemChance) != 0) return false
+            rollGemTable(objTypes, objRepo)
+            return true
+        }
+
+        private fun ProtectedAccess.wearsChargedGlory(objTypes: ObjTypeList): Boolean {
+            val neck = player.worn[Wearpos.Front.slot] ?: return false
+            return MiningGlories.charged.any { objTypes[it].id == neck.id }
+        }
+
+        /**
+         * Mining gem table (out of 128): nothing 70, sapphire 32, emerald 16, ruby 8, diamond 2.
+         */
+        private fun ProtectedAccess.rollGemTable(objTypes: ObjTypeList, objRepo: ObjRepository) {
+            val roll = random.of(1, 128)
+            val gem =
+                when {
+                    roll <= 70 -> return
+                    roll <= 102 -> mining_objs.uncut_sapphire
+                    roll <= 118 -> mining_objs.uncut_emerald
+                    roll <= 126 -> mining_objs.uncut_ruby
+                    else -> mining_objs.uncut_diamond
+                }
+            val gemType = objTypes[gem]
+            // Wiki "Gem bag": an open bag takes the gem first.
+            if (GemBags.catch(player, gem)) {
+                mes("You put it straight into your open gem bag.")
+            } else {
+                invAddGatheredOrDrop(objTypes, objRepo, gemType)
+            }
+            val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
+            mes("You just found ${gemName.withArticle()}!")
+        }
+
+        /** Ticks until the next roll: the pickaxe's interval (dragon: 1/6 chance of one less, Wiki). */
+        internal fun ProtectedAccess.pickaxeRollTicks(pickaxe: UnpackedObjType): Int {
+            val ticks = pickaxe.pickaxeTicks
+            if (pickaxe.isType(mining_objs.dragon_pickaxe) && random.of(1, 6) == 1) {
+                return ticks - 1
+            }
+            return ticks
+        }
+
+        private fun String.withArticle(): String {
+            val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
+            return "$article $this"
+        }
 
         /** Best usable pickaxe: worn, carried or on the tool belt (highest Mining requirement). */
         fun findPickaxe(player: Player, objTypes: ObjTypeList): InvObj? =
