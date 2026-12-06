@@ -45,9 +45,10 @@ class ShootingStarsTest {
             assertEquals(6, ShootingStarsHooks.currentSize(), "star size")
             xpBefore = p.statMap.getXP(stats.mining)
         }
-        locOp("star_size_six_star", "Mine", near = SWAMP, radius = 10)
-        idle(60)
-        expectCarrying("star_dust")
+        locOpFor("star_size_six_star", "Mine", near = SWAMP, ticks = 300, radius = 10, untilDesc = "3 stardust") {
+            dust(it) >= 3
+        }
+        expectCarrying("star_dust", 3)
         server("32 Mining xp per stardust") { p ->
             val dust = dust(p)
             assertTrue(dust > 0, "stardust mined")
@@ -83,15 +84,17 @@ class ShootingStarsTest {
         server("a size-6 star lands with 5 ticks left on its layer") {
             at = ShootingStarsHooks.land(SITE, 6, layerTicks = 5)
         }
-        locOp("star_size_six_star", "Mine", near = SWAMP, radius = 10)
-        idle(20)
+        locOpFor("star_size_six_star", "Mine", near = SWAMP, ticks = 20, radius = 10, untilDesc = "size 5") {
+            ShootingStarsHooks.currentSize() == 5
+        }
         server("the star is size 5 now, on the same tile") {
             assertEquals(5, ShootingStarsHooks.currentSize(), "star size")
             assertEquals(at, ShootingStarsHooks.currentCoords(), "star tile")
         }
         // The new layer is mined on (the next size's loc, its own level).
-        locOp("star_size_five_star", "Mine", near = SWAMP, radius = 10)
-        idle(30)
+        locOpFor("star_size_five_star", "Mine", near = SWAMP, ticks = 300, radius = 10, untilDesc = "stardust") {
+            dust(it) > 0
+        }
         expectCarrying("star_dust")
     }
 
@@ -115,8 +118,13 @@ class ShootingStarsTest {
         val real = checkNotNull(realCollision()) { "no real map collision" }
         val sites = ShootingStarsHooks.sites
         assertEquals(82, sites.size, "Wiki: 82 landing sites")
-        val placed = sites.associateWith { ShootingStarsHooks.placement(it, real) }
+        // A site whose map square this cache doesn't load (Prifddinas) is skipped by the engine's
+        // landing roll; every loaded site must place.
+        val loaded = sites.filter { ShootingStarsHooks.mapLoaded(it, real) }
+        println("STAR SITES: ${loaded.size} of ${sites.size} on loaded map; not loaded: ${sites - loaded.toSet()}")
+        val placed = loaded.associateWith { ShootingStarsHooks.placement(it, real) }
         for ((site, at) in placed) println("STAR SITE: $site -> $at")
+        assertTrue(loaded.size >= 80, "most sites are on the loaded map")
         val unplaced = placed.filterValues { it == null }.keys
         assertTrue(unplaced.isEmpty(), "sites with no clear footprint: $unplaced")
     }

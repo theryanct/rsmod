@@ -290,6 +290,12 @@ public object ShootingStarsHooks {
      */
     public fun placement(site: String, collision: CollisionFlagMap): CoordGrid? =
         StarPlacement.footprint(StarData.site(site), collision)
+
+    /** Whether [site]'s Wiki pin lies on map that [collision] has loaded. */
+    public fun mapLoaded(site: String, collision: CollisionFlagMap): Boolean {
+        val s = StarData.site(site)
+        return collision.isZoneAllocated(s.x, s.z, s.level)
+    }
 }
 
 /** Where a star goes: the clear 2x2 footprint nearest a site's Wiki pin. */
