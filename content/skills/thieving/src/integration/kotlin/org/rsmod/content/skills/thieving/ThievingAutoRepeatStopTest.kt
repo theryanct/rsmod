@@ -91,6 +91,20 @@ class ThievingAutoRepeatStopTest {
             assertStopped()
         }
 
+    /**
+     * Control: an idle player's logout click logs out in this harness. With it, the cases above
+     * that end "not busy" show a pickpocket leaves nothing that would block the logout.
+     */
+    @Test
+    fun GameTestState.`an idle player's logout click logs out`() =
+        runGameTest(LogoutTabScript::class) {
+            player.ifOpenOverlay(interfaces.logout, components.toplevel_target_side10)
+            advance(ticks = 2)
+            player.ifButton(LogoutTabComponent.logout)
+            advance(ticks = 2)
+            assertTrue(player.manualLogout) { "idle logout refused; ${state()}" }
+        }
+
     private fun GameTestScope.startPickpocket(): Npc {
         player.setFeature(Feature.AutoRepeatThieving, true)
         player.setThievingSuccessTenths(THIEVING_NEVER_FAIL)
@@ -133,6 +147,6 @@ class ThievingAutoRepeatStopTest {
 }
 
 /** The pickpocket repeat queue (Thieving's own refs are file-private). */
-private object RepeatQueues : QueueReferences() {
+internal object RepeatQueues : QueueReferences() {
     val pickpocket_repeat = find("thieving_pickpocket_repeat")
 }
