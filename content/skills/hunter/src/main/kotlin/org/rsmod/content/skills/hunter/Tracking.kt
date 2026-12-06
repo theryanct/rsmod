@@ -256,6 +256,7 @@ internal object TrackingData {
                     c.segments += segment
                     tunnels.getOrPut(p[1] to p[5]) { ArrayList() } += segment
                 }
+                in SpotTrackingData.ROWS -> Unit // Spot-graph trails: SpotTracking.kt.
                 else -> error("tracking.tsv: unknown row ${p[0]}")
             }
         }

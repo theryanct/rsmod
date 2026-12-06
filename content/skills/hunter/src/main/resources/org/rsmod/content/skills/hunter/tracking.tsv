@@ -22,3 +22,169 @@ tunnel	polar	hunting_trail_state8_3	hunting_trail_clue8_3	yellow	1
 tunnel	polar	hunting_trail_state8_1	hunting_trail_clue8_1	green	2
 tunnel	polar	hunting_trail_state8_5	hunting_trail_clue8_5	red	2
 tunnel	polar	hunting_trail_state8_2	hunting_trail_clue8_2	yellow	2
+
+# ---- Spot-graph trails (SpotTracking.kt): Herbiboar (OSRS Wiki "Herbiboar"). ----
+# A trail runs between groups of search spots. Inspecting a start (or the spot the tracks led to)
+# reveals one of its unused exits: a footprint varbit (hunting_trail_stateN_M) toward a group.
+#  - If that group has search spots, the trail lands on one of them: the Wiki's "Guaranteed tracks"
+#    row when there is one (arrive), else the group's only spot, else one at random (Authored).
+#  - If that group has no search spot, the trail ends at its tunnel (end): Attack it, then Harvest
+#    the herbiboar that appears.
+# Sources:
+#  - Spots (name, group A-K, tile): RuneLite herbiboar plugin HerbiboarSearchSpot (BSD-2); the loc
+#    at each tile (hunting_trail_clueN_M) is read from the rev-243 cache map.
+#  - Exits: RuneLite's per-spot trail lists (the trails revealed when that spot is inspected; the
+#    Wiki guaranteed-tracks rows only fit this reading). Each trail's far group is where its
+#    footprint locs (hunting_trailN_M, cache map) end.
+#  - Starts: HerbiboarStart tiles + cache hunting_trail_spawn_fossil1-5. A start's exits are the
+#    trails whose footprints end beside that rock and that no spot lists toward it.
+#  - Ends: HerbiboarPlugin END_LOCATIONS (cache hunting_trail_end_fossil); the herbiboar's tile is
+#    the Wiki-scraped world spawn that sat by that tunnel (those static spawns are removed: it now
+#    appears only when its tunnel is attacked). Only tunnels whose group has no search spot are
+#    used (MIDDLE, GHOST, LEP, DRIFT). Not used: the CAMP, C, D, J and F tunnels.
+#  - Arrive: Wiki "Guaranteed tracks"; "tracks enter from" is matched to the trail whose footprints
+#    enter the group from that side. "first" = only when it is the first part of the trail.
+# hunt	key	hunter_level	herblore_level	inspect_xp	tunnel_loc	npc	bonus_tool	fallback_herb	herbs_min	herbs_max	herb_xp	drop_denominator
+# start	key	name	loc	x	z	level
+# spot	key	name	group	loc	x	z	level
+# exit	key	from(start|spot)	trail_varbit	to_group
+# arrive	key	trail_varbit	group	spot	first|any
+# end	key	group	x	z	level	npc_x	npc_z
+# catchxp	key	base_hunter_level	xp
+# herb	key	obj	low	high	min_level	max_level   (cascade order; the fallback herb when all fail)
+# drop	key	obj	weight	min	max   (one roll of drop_denominator per inspection, not the first/last)
+hunt	herbiboar	80	31	50	hunting_trail_end_fossil	fossil_herbiboar_visible	fairy_enchanted_secateurs	unidentified_guam	1	3	25	3500
+start	herbiboar	MIDDLE	hunting_trail_spawn_fossil1	3686	3870	0
+start	herbiboar	GHOST	hunting_trail_spawn_fossil2	3695	3800	0
+start	herbiboar	CAMP	hunting_trail_spawn_fossil3	3704	3810	0
+start	herbiboar	LEP	hunting_trail_spawn_fossil4	3705	3830	0
+start	herbiboar	DRIFT	hunting_trail_spawn_fossil5	3751	3850	0
+spot	herbiboar	A_M	A	hunting_trail_clue9_1	3670	3889	0
+spot	herbiboar	A_P	A	hunting_trail_clue10_5	3672	3890	0
+spot	herbiboar	B_S	B	hunting_trail_clue9_4	3728	3893	0
+spot	herbiboar	C_M	C	hunting_trail_clue10_4	3697	3875	0
+spot	herbiboar	C_P	C	hunting_trail_clue9_0	3699	3875	0
+spot	herbiboar	D_P	D	hunting_trail_clue9_3	3708	3876	0
+spot	herbiboar	D_S	D	hunting_trail_clue11_0	3710	3877	0
+spot	herbiboar	E_M	E	hunting_trail_clue9_6	3668	3865	0
+spot	herbiboar	E_P	E	hunting_trail_clue10_8	3667	3862	0
+spot	herbiboar	F_M	F	hunting_trail_clue9_2	3681	3860	0
+spot	herbiboar	F_P	F	hunting_trail_clue10_1	3681	3859	0
+spot	herbiboar	G_M	G	hunting_trail_clue9_8	3694	3847	0
+spot	herbiboar	G_P	G	hunting_trail_clue10_0	3698	3847	0
+spot	herbiboar	H_NE	H	hunting_trail_clue9_9	3715	3851	0
+spot	herbiboar	H_SW	H	hunting_trail_clue10_9	3713	3850	0
+spot	herbiboar	I_M	I	hunting_trail_clue9_7	3680	3838	0
+spot	herbiboar	I_P	I	hunting_trail_clue10_6	3680	3836	0
+spot	herbiboar	J_P	J	hunting_trail_clue10_3	3713	3840	0
+spot	herbiboar	K_P	K	hunting_trail_clue10_2	3706	3811	0
+exit	herbiboar	MIDDLE	hunting_trail_state9_0	C
+exit	herbiboar	MIDDLE	hunting_trail_state9_1	A
+exit	herbiboar	MIDDLE	hunting_trail_state9_2	F
+exit	herbiboar	GHOST	hunting_trail_state10_6	I
+exit	herbiboar	GHOST	hunting_trail_state11_1	K
+exit	herbiboar	CAMP	hunting_trail_state10_5	I
+exit	herbiboar	LEP	hunting_trail_state10_7	G
+exit	herbiboar	DRIFT	hunting_trail_state10_9	H
+exit	herbiboar	A_M	hunting_trail_state9_5	B
+exit	herbiboar	A_M	hunting_trail_state9_6	E
+exit	herbiboar	A_P	hunting_trail_state9_1	MIDDLE
+exit	herbiboar	B_S	hunting_trail_state9_4	C
+exit	herbiboar	B_S	hunting_trail_state9_5	A
+exit	herbiboar	B_S	hunting_trail_state10_1	C
+exit	herbiboar	B_S	hunting_trail_state10_2	D
+exit	herbiboar	C_M	hunting_trail_state9_0	MIDDLE
+exit	herbiboar	C_P	hunting_trail_state9_3	D
+exit	herbiboar	C_P	hunting_trail_state9_4	B
+exit	herbiboar	D_P	hunting_trail_state9_9	H
+exit	herbiboar	D_P	hunting_trail_state10_0	G
+exit	herbiboar	D_S	hunting_trail_state9_3	C
+exit	herbiboar	D_S	hunting_trail_state10_2	B
+exit	herbiboar	E_M	hunting_trail_state10_3	F
+exit	herbiboar	E_M	hunting_trail_state10_4	I
+exit	herbiboar	E_P	hunting_trail_state9_6	A
+exit	herbiboar	F_M	hunting_trail_state9_7	I
+exit	herbiboar	F_M	hunting_trail_state9_8	G
+exit	herbiboar	F_M	hunting_trail_state10_3	E
+exit	herbiboar	F_P	hunting_trail_state9_2	MIDDLE
+exit	herbiboar	G_M	hunting_trail_state10_0	D
+exit	herbiboar	G_M	hunting_trail_state10_7	LEP
+exit	herbiboar	G_P	hunting_trail_state9_8	F
+exit	herbiboar	H_NE	hunting_trail_state10_8	J
+exit	herbiboar	H_NE	hunting_trail_state10_9	DRIFT
+exit	herbiboar	H_SW	hunting_trail_state9_9	D
+exit	herbiboar	H_SW	hunting_trail_state11_0	G
+exit	herbiboar	I_M	hunting_trail_state10_5	K
+exit	herbiboar	I_M	hunting_trail_state10_6	GHOST
+exit	herbiboar	I_P	hunting_trail_state9_7	F
+exit	herbiboar	I_P	hunting_trail_state10_4	E
+exit	herbiboar	J_P	hunting_trail_state10_8	H
+exit	herbiboar	J_P	hunting_trail_state11_3	D
+exit	herbiboar	K_P	hunting_trail_state10_5	I
+exit	herbiboar	K_P	hunting_trail_state11_1	GHOST
+exit	herbiboar	K_P	hunting_trail_state11_2	J
+# Wiki: A south -> smelly mushroom (the cache names A's and E's mushroom just "Mushroom"); C west,
+# D west -> muddy patch; E north, F east, G north -> smelly mushroom; H north -> NE seaweed; H east
+# -> SW seaweed; I east (first part), I south -> muddy patch; I west -> smelly mushroom.
+arrive	herbiboar	hunting_trail_state9_1	A	A_M	any
+arrive	herbiboar	hunting_trail_state9_0	C	C_P	any
+arrive	herbiboar	hunting_trail_state9_3	D	D_P	any
+arrive	herbiboar	hunting_trail_state9_6	E	E_M	any
+arrive	herbiboar	hunting_trail_state9_8	F	F_M	any
+arrive	herbiboar	hunting_trail_state9_8	G	G_M	any
+arrive	herbiboar	hunting_trail_state9_9	H	H_NE	any
+arrive	herbiboar	hunting_trail_state10_9	H	H_SW	any
+arrive	herbiboar	hunting_trail_state10_5	I	I_P	first
+arrive	herbiboar	hunting_trail_state10_6	I	I_P	any
+arrive	herbiboar	hunting_trail_state10_4	I	I_M	any
+end	herbiboar	MIDDLE	3685	3869	0	3683	3870
+end	herbiboar	GHOST	3693	3798	0	3696	3796
+end	herbiboar	LEP	3703	3826	0	3705	3827
+end	herbiboar	DRIFT	3751	3849	0	3753	3851
+# Wiki XP table (base Hunter level; 74-79 reachable only with a boost).
+catchxp	herbiboar	74	1770
+catchxp	herbiboar	75	1800
+catchxp	herbiboar	76	1830
+catchxp	herbiboar	77	1860
+catchxp	herbiboar	78	1890
+catchxp	herbiboar	79	1920
+catchxp	herbiboar	80	1950
+catchxp	herbiboar	81	1980
+catchxp	herbiboar	82	2010
+catchxp	herbiboar	83	2040
+catchxp	herbiboar	84	2070
+catchxp	herbiboar	85	2100
+catchxp	herbiboar	86	2130
+catchxp	herbiboar	87	2160
+catchxp	herbiboar	88	2190
+catchxp	herbiboar	89	2220
+catchxp	herbiboar	90	2250
+catchxp	herbiboar	91	2280
+catchxp	herbiboar	92	2310
+catchxp	herbiboar	93	2340
+catchxp	herbiboar	94	2370
+catchxp	herbiboar	95	2385
+catchxp	herbiboar	96	2404
+catchxp	herbiboar	97	2423
+catchxp	herbiboar	98	2442
+catchxp	herbiboar	99	2461
+# Wiki "Herbiboar herb chance" skilling chart (cascade, Herblore level) + the level-range table.
+herb	herbiboar	unidentified_ranarr	-10	20	31	99
+herb	herbiboar	unidentified_torstol	-70	20	77	99
+herb	herbiboar	unidentified_snapdragon	-60	20	74	99
+herb	herbiboar	unidentified_dwarf_weed	-50	30	62	99
+herb	herbiboar	unidentified_lantadyme	-30	40	41	99
+herb	herbiboar	unidentified_cadantine	-10	50	31	99
+herb	herbiboar	unidentified_kwuarm	10	60	31	99
+herb	herbiboar	unidentified_avantoe	20	60	31	99
+herb	herbiboar	unidentified_irit	30	70	31	99
+herb	herbiboar	unidentified_tarromin	70	-20	31	77
+herb	herbiboar	unidentified_harralander	100	-30	31	76
+herb	herbiboar	unidentified_marentill	170	-40	31	80
+# Wiki {{FossilDropLines|fossil=7|numulite=20}}: numulite 5-24 at 63/175 (1260/3500), small 7/350,
+# medium 7/700, large 7/875, rare 7/3500. One shared roll (mutually exclusive) is Authored.
+drop	herbiboar	fossil_numulite	1260	5	24
+drop	herbiboar	fossil_small_unid	70	1	1
+drop	herbiboar	fossil_medium_unid	35	1	1
+drop	herbiboar	fossil_large_unid	28	1	1
+drop	herbiboar	fossil_rare_unid	7	1	1
