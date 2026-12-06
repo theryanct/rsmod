@@ -22,6 +22,11 @@ class WeaponPoisonTest {
             val type = npcTypes.values.first { it.internalName == "man" }
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
+            val seen = ArrayList<String>()
+            eventBus.subscribeUnbound(org.rsmod.api.npc.events.NpcHitEvents.AnyImpact::class.java) {
+                seen += "player=${hit.isFromPlayer} dmg=${hit.damage} type=${hit.type} " +
+                    "right=${hit.righthandType(objTypes)?.internalName} sec=${hit.secondaryType(objTypes)?.internalName}"
+            }
 
             // The 1-in-4 melee roll (other hit rolls may come first: queue several 0s).
             repeat(16) { random.next = 0 }
@@ -32,7 +37,7 @@ class WeaponPoisonTest {
 
             // Hits land 30 ticks apart; a 5-tick margin after each can't double-count.
             advance(ticks = POISON_HIT_INTERVAL + 5)
-            assertEquals(afterHit - 4, npc.hitpoints, "no 4 poison hit after one period")
+            assertEquals(afterHit - 4, npc.hitpoints, "no 4 poison hit after one period; hits seen: $seen")
             advance(ticks = POISON_HIT_INTERVAL * 4)
             assertEquals(afterHit - 20, npc.hitpoints, "melee poison 4 should hit five times")
             advance(ticks = POISON_HIT_INTERVAL)
