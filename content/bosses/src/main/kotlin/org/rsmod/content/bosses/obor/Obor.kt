@@ -6,6 +6,7 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.output.mes
@@ -101,8 +102,12 @@ constructor(
         return if (throwRocks) ranged else NpcAttackChoice.Melee
     }
 
-    /** The live interaction's ap range: 1 walks him in to melee, [RANGED_REACH] throws from afar. */
+    /**
+     * His ap range: 1 walks him in to melee, [RANGED_REACH] throws from afar. Kept in [NpcApRanges]
+     * (his mode rebuilds the interaction every tick) and set on the live interaction for this tick.
+     */
     private fun setReach(npc: Npc, range: Int) {
+        NpcApRanges[npc] = range
         npc.interaction?.apRange = range
     }
 
