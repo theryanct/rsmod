@@ -54,7 +54,7 @@ class PlayerFreezeTest {
             check(freeze(ticks = 32, source = caster)) { "freeze refused" }
             check(isFrozen())
             // Player sources: 10 tiles (x/z only).
-            caster.coords = CoordGrid(0, 0, 1, 20, 10)
+            caster.coords = CoordGrid(20, 10, 1)
             check(isFrozen()) { "a plane change or 10 tiles broke the freeze" }
             caster.coords = CoordGrid(0, 0, 0, 21, 10)
             check(!isFrozen()) { "still frozen with the source 11 tiles away" }
