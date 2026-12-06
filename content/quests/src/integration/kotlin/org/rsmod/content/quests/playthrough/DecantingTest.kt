@@ -35,7 +35,9 @@ class DecantingTest {
 
     @Test
     fun GameTestState.`bob's talk-to leads to decanting`() = run {
+        // Two 2-dose potions need a second vial: the player brings one.
         give("4dose1attack")
+        give("vial_empty")
         npcOp(
             "ge_expert_herbs",
             "Talk-to",
@@ -44,6 +46,7 @@ class DecantingTest {
         )
         expectCarrying("2dose1attack", 2)
         expectNotCarrying("4dose1attack")
+        expectNotCarrying("vial_empty")
     }
 
     @Test
