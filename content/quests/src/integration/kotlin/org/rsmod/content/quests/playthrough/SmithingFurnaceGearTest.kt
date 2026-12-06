@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -91,12 +90,16 @@ class SmithingFurnaceGearTest {
         setLevel("mining", 99)
         give("rune_pickaxe")
         give("coal_bag")
+        // One free slot and room for one more coal in the bag: the first coal goes in the bag, the
+        // second fills the inventory and the mining stops.
+        give("bronze_bar", 25)
+        setVarbit("coal_bag_storage_count", 26)
         heldOp("coal_bag", "Open")
         expectCarrying("coal_bag_open")
         locOp("coalrock1", "Mine", near = BARBARIAN_COAL, radius = 2)
         idle(30)
-        expectNotCarrying("coal")
-        server("coal in the bag") { p -> assertTrue(p.vars[varbits.coal_bag_storage_count] >= 1, "bag") }
+        server("bag full at 27") { p -> assertEquals(27, p.vars[varbits.coal_bag_storage_count], "bag") }
+        expectCarrying("coal", 1)
     }
 
     private companion object {

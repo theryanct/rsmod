@@ -2098,7 +2098,7 @@ class PlaythroughRunner(
             }
             if (!dialogue.menu) {
                 if (pending.isEmpty()) pagesAfterOptions++
-                resume(dialogue.button, dialogue.sub)
+                resume(if (dialogue.name == "skillmulti") skillMultiSpaceButton() else dialogue.button, dialogue.sub)
                 continue
             }
             val shown = labels ?: fail("a menu opened but its labels were never sent")
@@ -2226,6 +2226,18 @@ class PlaythroughRunner(
      * A skill's "How many do you wish to make?" chatbox (skillmulti, e.g. Herblore's potions): the
      * first product, quantity 1 (the resume's sub is the quantity).
      */
+    /**
+     * The skillmulti slot the Space key picks (`skillmulti_previousselection`: the best product the
+     * player can make now, set by ProtectedAccess.skillMulti). Pressing slot a always picked the
+     * first, greyed product when a menu lists every bar (a furnace: bronze first).
+     */
+    private fun skillMultiSpaceButton(): ComponentType {
+        val varp = deps.varpTypes[PlaythroughNames.varp("skillmulti_previousselection")]
+        val slot = if (varp == null) 0 else player.vars[varp]
+        val component = org.rsmod.game.ui.Component(PlaythroughNames.component("skillmulti:${'a' + slot}"))
+        return deps.componentTypes[component]
+    }
+
     private val skillMultiPause: Pause by lazy {
         val first = org.rsmod.game.ui.Component(PlaythroughNames.component("skillmulti:a"))
         Pause("skillmulti", deps.interfaceTypes[first], deps.componentTypes[first], 1)
