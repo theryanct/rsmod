@@ -1,15 +1,22 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.mining.scripts.Dusuri
 import org.rsmod.content.skills.mining.scripts.ShootingStars
 import org.rsmod.content.skills.mining.scripts.ShootingStarsHooks
 import org.rsmod.game.entity.Player
@@ -129,7 +136,99 @@ class ShootingStarsTest {
         assertTrue(unplaced.isEmpty(), "sites with no clear footprint: $unplaced")
     }
 
+    /** Star landing alerts (::features, default on): the region to players with it on, nothing to others. */
+    @Test
+    fun GameTestState.`a landing alerts players with star alerts on`() =
+        runGameTest(ShootingStars::class) {
+            allocZoneCollision(SWAMP)
+            val region = ShootingStarsHooks.region(SITE)
+            val alert = "A shooting star has just landed somewhere in $region."
+            assertTrue(Feature.StarLandingAlerts.defaultOn, "alerts default on")
+            var seen = collect { ShootingStarsHooks.land(SITE, 6) }
+            assertTrue(alert in seen, "alert with the toggle on (default); saw $seen")
+            player.setFeature(Feature.StarLandingAlerts, false)
+            seen = collect { ShootingStarsHooks.land(SITE, 7) }
+            assertTrue(seen.none { "shooting star has just landed" in it }, "no alert with the toggle off; saw $seen")
+            player.setFeature(Feature.StarLandingAlerts, true)
+            seen = collect { ShootingStarsHooks.land(SITE, 8) }
+            assertTrue(alert in seen, "alert with the toggle on again; saw $seen")
+        }
+
+    /**
+     * Oak telescope (Construction 44; Wiki "Telescope space": 24-minute accuracy): Observe shows the
+     * planned landing's region and a 24-minute window holding it; after a landing, nothing.
+     */
+    @Test
+    fun GameTestState.`an oak telescope shows the next landing's region and window`() =
+        runGameTest(ShootingStars::class) {
+            allocZoneCollision(STUDY)
+            player.teleport(STUDY)
+            advance(ticks = 1)
+            val type = cacheTypes.locs.types.values.first { it.internalName == "poh_telescope_1" }
+            assertTrue(type.op.any { it.equals("Observe", ignoreCase = true) }, "Observe op ${type.op.toList()}")
+            val telescope = placeMapLoc(STUDY.translate(1, 0), type)
+            ShootingStarsHooks.plan(SITE, 7, inTicks = 30 * 100)
+            val region = ShootingStarsHooks.region(SITE)
+            var seen = collect(ticks = 4) { player.opLoc1(telescope) }
+            val sighting = seen.firstOrNull { it.startsWith("You see a shooting star!") } ?: error("no sighting; saw $seen")
+            assertTrue("land in $region in the next" in sighting, sighting)
+            val (from, to) = Regex("""next (\d+) to (\d+) minutes""").find(sighting)!!.destructured.toList().map { it.toInt() }
+            assertEquals(24, to - from, "oak window: $sighting")
+            assertTrue(30 in from..to || 29 in from..to, "the landing (30 minutes) is in the window: $sighting")
+            // A star that just landed: the telescope shows nothing.
+            allocZoneCollision(SWAMP)
+            ShootingStarsHooks.land(SITE, 6)
+            seen = collect(ticks = 4) { player.opLoc1(telescope) }
+            assertTrue("You look through the telescope but you don't see anything interesting." in seen, "saw $seen")
+        }
+
+    /**
+     * Dusuri (Transcript:Dusuri) and Dusuri's Star Shop (paid in stardust): stardust mined from a
+     * star, the introduction's "I have some here. Can we trade?" opens the shop, a soft clay pack
+     * costs 150 stardust, and the Trade op opens it afterwards.
+     */
+    @Test
+    fun GameTestState.`stardust buys from dusuri's star shop`() =
+        stars(GenericShopsScript::class, ShopScript::class, Dusuri::class) {
+            var dustBefore = 0
+            setLevel("mining", 99)
+            give("dragon_pickaxe")
+            standAt(STAND, teleport = true)
+            // A size-1 star whose layer outlasts the mining (the loc stays star_size_one_star).
+            server("a size-1 star lands at $SITE") { ShootingStarsHooks.land(SITE, 1, layerTicks = 100_000) }
+            locOpFor("star_size_one_star", "Mine", near = SWAMP, ticks = 3000, radius = 10, untilDesc = "150 stardust") {
+                dust(it) >= 150
+            }
+            standAt(DUSURI.translate(0, -2), teleport = true)
+            npcOp("star_trader", "Talk-to", at = DUSURI, options = listOf("I have some here. Can we trade?"), expectDialogue = true)
+            server("the star shop is open") { p ->
+                check(p.openedShop != null) { "Dusuri's 'Of course.' opened no shop" }
+                dustBefore = dust(p)
+            }
+            ifButton("shopmain:items", sub = 4, op = 2, obj = "star_pack_softclay")
+            expectCarrying("star_pack_softclay")
+            server("a soft clay pack costs 150 stardust") { p -> assertEquals(dustBefore - 150, dust(p), "stardust") }
+            npcOp("star_trader", "Trade", at = DUSURI, expectDialogue = false)
+            server("Trade opens the star shop") { p -> check(p.openedShop != null) { "Trade opened no shop" } }
+        }
+
+    /** Every game message sent while [action] runs and the next [ticks] ticks. */
+    private fun GameTestScope.collect(ticks: Int = 1, action: () -> Unit): List<String> {
+        val seen = ArrayList<String>()
+        action()
+        seen += client.filterIsInstance<MessageGame>().map { it.message }
+        repeat(ticks) {
+            advance(ticks = 1)
+            seen += client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return seen
+    }
+
     private companion object {
+        /** Dusuri's spawn (by the Mining Guild entrance). */
+        val DUSURI = CoordGrid(3022, 3341, 0)
+        /** A study tile for the telescope (the test world is empty there). */
+        val STUDY = CoordGrid(0, 50, 50, 10, 10)
         const val SITE = "East Lumbridge Swamp mine"
         /** The Wiki pin for [SITE]. */
         val SWAMP = CoordGrid(3230, 3155, 0)

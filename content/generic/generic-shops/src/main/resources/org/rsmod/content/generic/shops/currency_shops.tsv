@@ -1,0 +1,8 @@
+# Generated from OSRS Wiki store pages by tools/shops/wiki_currency_shops_to_tsv.py - do not edit.
+
+shop	dmm_all_star_friends_shop	4	0	1000	800	0	Dusuri's Star Shop	star_dust
+npc	star_trader_2op	3
+stock	celestial_ring	50	1
+stock	star_fragment	50	1
+stock	star_reward_gem_bag	100	1
+stock	star_pack_softclay	1000	1

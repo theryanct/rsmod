@@ -26,7 +26,11 @@ import org.rsmod.objtx.TransactionResult
 
 private typealias CostCalculation = StandardGpCostCalculations
 
-public class StandardGpShopOperations
+/**
+ * Shop operations paid in coins. [ObjCurrencyShopOperations] reuses them for any other obj
+ * currency (stardust, tokkul, ...) by overriding [currencyObj] and the currency wording.
+ */
+public open class StandardGpShopOperations
 @Inject
 constructor(
     private val objTypes: ObjTypeList,
@@ -35,7 +39,14 @@ constructor(
     private val buyGates: ShopBuyGates,
     private val events: org.rsmod.events.EventBus,
 ) : StandardShopOperations {
-    private val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
+    protected open val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
+
+    /** "1 coin" / "2,000 coins": an amount of the currency, as the shop messages print it. */
+    protected open fun currencyAmount(value: Int): String =
+        if (value == 1) "1 coin" else "${value.formatAmount} coins"
+
+    protected open val notEnoughCurrency: String
+        get() = NOT_ENOUGH_COINS
 
     override fun examineShopValue(player: Player, shop: Shop, slot: Int) {
         val obj = shop.inv[slot] ?: return
@@ -55,11 +66,7 @@ constructor(
                 changePercentage = shop.changePercentage,
             )
 
-        if (value == 1) {
-            player.mes("${objType.name}: currently costs 1 coin.")
-        } else {
-            player.mes("${objType.name}: currently costs ${value.formatAmount} coins.")
-        }
+        player.mes("${objType.name}: currently costs ${currencyAmount(value)}.")
     }
 
     /**
@@ -136,12 +143,12 @@ constructor(
 
         val message =
             when {
-                currencyDel == TransactionResult.ObjNotFound -> NOT_ENOUGH_COINS
-                currencyDel == TransactionResult.NotEnoughObjCount -> NOT_ENOUGH_COINS
+                currencyDel == TransactionResult.ObjNotFound -> notEnoughCurrency
+                currencyDel == TransactionResult.NotEnoughObjCount -> notEnoughCurrency
                 stockObjAdd == TransactionResult.NotEnoughSpace -> NOT_ENOUGH_INV_SPACE
                 success && finalPurchaseCount < initialPurchaseRequest -> {
                     if (availableCurrencyCount <= finalPurchaseCost) {
-                        NOT_ENOUGH_COINS
+                        notEnoughCurrency
                     } else {
                         NOT_ENOUGH_INV_SPACE
                     }
@@ -254,11 +261,7 @@ constructor(
                 changePercentage = shop.changePercentage,
             )
 
-        if (value == 1) {
-            player.mes("${objType.name}: shop will buy for 1 coin.")
-        } else {
-            player.mes("${objType.name}: shop will buy for ${value.formatAmount} coins.")
-        }
+        player.mes("${objType.name}: shop will buy for ${currencyAmount(value)}.")
     }
 
     override fun invSell(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int) {

@@ -92,6 +92,18 @@ for size, level, weight in sizes:
     lines.append("\t".join(map(str, ["star", size, loc, level, weight, xp, low, high, layer * TICKS_PER_MINUTE])) + "\n")
 lines.append("# cadence <interval ticks> <interval variance ticks> <first landing min ticks> <first landing max ticks>\n")
 lines.append("\t".join(map(str, ["cadence"] + [int(v) * TICKS_PER_MINUTE for v in (every, vary, first_lo, first_hi)])) + "\n")
+
+# Telescopes ("Telescope space" table: name ... accuracy; the built loc is each page's Infobox id).
+space = page("Telescope space")
+lines.append("# telescope <loc> <window minutes>\n")
+telescopes = re.findall(r"\{\{plinkt\|([^|}]+ telescope)\|[^\n]*\n(?:\|[^\n]*\n)*?\|(\d+) minutes", space)
+if len(telescopes) != 3:
+    sys.exit("Telescope space: expected 3 telescopes, got %s" % telescopes)
+for name, minutes in telescopes:
+    tid = int(need(r"^\|id\s*=\s*(\d+)", page(name), name + " id", re.M).group(1))
+    if tid not in loc_sym:
+        sys.exit("no loc.sym name for %s (%d)" % (name, tid))
+    lines.append("\t".join(map(str, ["telescope", loc_sym[tid], int(minutes)])) + "\n")
 open(os.path.join(out_dir, "stars.tsv"), "w", encoding="utf-8", newline="\n").writelines(lines)
 
 section = need(r"==Landing sites==(.*?)\n==[^=]", stars_page, "Landing sites section").group(1)

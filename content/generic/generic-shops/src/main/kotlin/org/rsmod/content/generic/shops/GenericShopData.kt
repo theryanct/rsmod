@@ -1,8 +1,10 @@
 package org.rsmod.content.generic.shops
 
 /**
- * Shops generated from OSRS Wiki store pages by `tools/shops/wiki_shops_to_tsv.py` into the
- * `shops.tsv` resource:
+ * Shops generated from OSRS Wiki store pages: `shops.tsv` (coin shops, by
+ * `tools/shops/wiki_shops_to_tsv.py`) and `currency_shops.tsv` (shops paid in an obj currency, by
+ * `tools/shops/wiki_currency_shops_to_tsv.py`; the shop row's 9th column names the currency.sym
+ * currency, default `standard_gp`):
  * - **shops** name a cache shop inv, its stock (by internal obj name) and the shopkeeper npcs with
  *   the op slot of their "Trade" option;
  * - **vendors** are dialogue shops (e.g. bartenders): an npc whose "Talk-to" op offers a few
@@ -19,6 +21,7 @@ internal object GenericShopData {
         val buyPercentage: Int,
         val changePercentage: Int,
         val title: String,
+        val currency: String,
         val npcs: List<Pair<String, Int>>,
         val stock: List<StockDef>,
     )
@@ -26,6 +29,9 @@ internal object GenericShopData {
     class VendorItem(val obj: String, val price: Int, val label: String)
 
     class VendorDef(val npc: String, val op: Int, val title: String, val items: List<VendorItem>)
+
+    private val FILES = listOf("shops.tsv", "currency_shops.tsv")
+    private const val STANDARD_GP = "standard_gp"
 
     private class Parsed(val shops: List<ShopDef>, val vendors: List<VendorDef>)
 
@@ -38,10 +44,12 @@ internal object GenericShopData {
         get() = parsed.vendors
 
     private fun load(): Parsed {
-        val input =
-            GenericShopData::class.java.getResourceAsStream("shops.tsv")
-                ?: error("Generic shop resource not found: shops.tsv")
-        val lines = input.bufferedReader().use { it.readLines() }
+        val lines = FILES.flatMap { file ->
+            val input =
+                GenericShopData::class.java.getResourceAsStream(file)
+                    ?: error("Generic shop resource not found: $file")
+            input.bufferedReader().use { it.readLines() } + ""
+        }
         val shops = ArrayList<ShopDef>()
         val vendors = ArrayList<VendorDef>()
 
@@ -63,6 +71,7 @@ internal object GenericShopData {
                         buyPercentage = s[5].toInt(),
                         changePercentage = s[6].toInt(),
                         title = s[7],
+                        currency = s.getOrNull(8) ?: STANDARD_GP,
                         npcs = npcs,
                         stock = stock,
                     )

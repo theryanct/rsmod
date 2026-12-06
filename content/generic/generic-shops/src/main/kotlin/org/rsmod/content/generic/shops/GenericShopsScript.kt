@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.generic.shops.GenericShopData.ShopDef
 import org.rsmod.content.generic.shops.GenericShopData.VendorDef
@@ -46,6 +47,7 @@ constructor(
             }
         }
         for (shop in GenericShopData.shops) {
+            ShopDirectory.register(shop.title) { openShop(shop) }
             for ((npcName, op) in shop.npcs) {
                 val npc = GenericShopNpcs.byName.getValue(npcName)
                 onNpcOp(npc, op, shop.title) { target ->
@@ -89,6 +91,7 @@ constructor(
             buyPercentage = shop.buyPercentage / 10.0,
             sellPercentage = shop.sellPercentage / 10.0,
             changePercentage = shop.changePercentage / 10.0,
+            currency = GenericShopCurrencies.byName.getValue(shop.currency),
         )
         DIARY_SHOPS[shop.inv]?.let { diaries.complete(player, it) }
     }
