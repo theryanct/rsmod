@@ -82,3 +82,36 @@ tasks.named<Test>("integration") {
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
+
+// The bug-hunting bot (tools/bot/bot.sh, BotServerTest): a self-contained classpath + the JUnit
+// console launcher under build/bot, uploaded by bot-dist.yml so the laptop never runs gradle for it.
+// Code only: never .data (the bot reads its own copy of the cache).
+val botLauncher by configurations.creating
+dependencies { botLauncher("org.junit.platform:junit-platform-console-standalone:1.13.2") }
+tasks.register("botDist") {
+    dependsOn("integrationClasses")
+    val classpath = sourceSets["integration"].runtimeClasspath
+    val launcher = files(botLauncher)
+    val out = layout.buildDirectory.dir("bot")
+    doLast {
+        val dir = out.get().asFile
+        dir.deleteRecursively()
+        val lib = dir.resolve("lib").apply { mkdirs() }
+        val entries = ArrayList<String>()
+        classpath.files.forEachIndexed { i, f ->
+            when {
+                f.isFile -> {
+                    val name = "${i}_${f.name}"
+                    f.copyTo(lib.resolve(name), overwrite = true)
+                    entries += "lib/$name"
+                }
+                f.isDirectory -> {
+                    f.copyRecursively(dir.resolve("dirs/$i"), overwrite = true)
+                    entries += "dirs/$i"
+                }
+            }
+        }
+        launcher.singleFile.copyTo(dir.resolve("junit-console.jar"), overwrite = true)
+        dir.resolve("classpath.txt").writeText(entries.joinToString("\n") + "\n")
+    }
+}

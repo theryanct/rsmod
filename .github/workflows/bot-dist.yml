@@ -1,0 +1,51 @@
+name: Bot dist
+
+# The bug-hunting bot's classpath (tools/bot/bot.sh fetches it by the live sha, so the laptop never
+# runs gradle for it). Code only (jars + compiled classes + the JUnit console launcher); never .data.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: bot-dist-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Build the bot classpath
+        run: ./gradlew :content:quests:botDist --console=plain
+
+      - name: No game data in the dist
+        run: |
+          if find content/quests/build/bot -path '*/.data/*' | grep -q .; then echo "::error::.data in bot dist"; exit 1; fi
+          du -sh content/quests/build/bot; wc -l < content/quests/build/bot/classpath.txt
+
+      - name: Upload bot dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-dist-${{ github.sha }}
+          path: content/quests/build/bot
+          retention-days: 30
+          if-no-files-found: error
