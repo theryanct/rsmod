@@ -158,6 +158,19 @@ public object Bosses {
                 tip = listOf("His set effect hits through Protect from Melee (up to 15): keep it on anyway."),
                 kcMessage = false,
             ),
+            BossDef(
+                index = 9,
+                display = "Obor",
+                kcName = "obor",
+                npcs = listOf("hillgiant_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Obor melees when you stand next to him and throws from range; Protect from Missiles halves his throws.",
+                        "His melee can knock you back a tile.",
+                        "He is weak to magic: snare him and keep your distance.",
+                    ),
+            ),
         )
 }
 

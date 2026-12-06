@@ -1,0 +1,3 @@
+# Hybrid npc attackers (see NpcAttackChoosers): hybrid<TAB>npc<TAB>attack range (tiles).
+# Obor: his ranged attack reaches "any distance" in his lair (Wiki); 10 covers the arena.
+hybrid	hillgiant_boss	10

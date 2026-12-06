@@ -98,7 +98,7 @@ stored, so Normal stays exact Wiki.
 | `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
 | `spawn` | `[x,z,l]` | Where the boss spawns. |
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
-| `exit` | table | Same as `entry`; it leads out to the given landing point. |
+| `exit` | table | Same as `entry`; it leads out to the given landing point. `op` may list several labels (Obor's gate: `["Open", "Quick-exit"]`). |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
 | `requires` | table | One-time unlocks only (Ryan): `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`) and `skill = "<stat> >= <level>"`, checked by the entry. `light_source = true` is informational (the lair's dark timer). **No per-entry costs** (keys, KC doors, anything consumed or re-earned each visit): `per_entry_cost` must stay empty; if set, it is ignored and the arena script warns at boot. |

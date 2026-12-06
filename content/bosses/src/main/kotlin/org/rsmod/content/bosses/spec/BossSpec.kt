@@ -89,6 +89,7 @@ public object BossSpecFiles {
             "barrows_karil",
             "barrows_torag",
             "barrows_verac",
+            "obor",
         )
 }
 

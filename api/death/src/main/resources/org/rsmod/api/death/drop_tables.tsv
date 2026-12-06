@@ -9570,3 +9570,70 @@ main	1511	2	2	0	5	81	# logs
 tertiary	33101	1	1	0	1	30	# mooleta
 tertiary	33091	1	1	0	2	75	# bottomless_milk_bucket
 tertiary	33093	1	1	0	1	150	# cow_slippers
+
+table	7416	# Obor / Members
+always	30898	1	1	0	# giant_bones
+main	20754	1	1	0	1	16	# hillgiant_boss_key
+main	1153	1	1	0	1	27	# iron_full_helm
+main	1203	1	1	0	4	135	# iron_dagger
+main	1191	1	1	0	1	45	# iron_kiteshield
+main	1295	1	1	0	2	135	# steel_longsword
+main	884	3	3	0	2	45	# iron_arrow
+main	554	15	15	0	1	45	# firerune
+main	555	7	7	0	1	45	# waterrune
+main	563	2	2	0	1	45	# lawrune
+main	886	10	10	0	2	135	# steel_arrow
+main	558	3	3	0	2	135	# mindrune
+main	564	2	2	0	2	135	# cosmicrune
+main	561	6	6	0	2	135	# naturerune
+main	562	2	2	0	1	135	# chaosrune
+main	560	2	2	0	1	135	# deathrune
+sharedref	herb	7	135
+sharedref	generalseed	2	15
+main	995	38	38	0	14	135	# coins
+main	995	52	52	0	2	27	# coins
+main	995	15	15	0	8	135	# coins
+main	995	8	8	0	2	45	# coins
+main	995	88	88	0	2	135	# coins
+main	225	1	1	0	11	135	# limpwurt_root
+main	1917	1	1	0	2	45	# beer
+main	1446	1	1	0	2	135	# body_talisman
+sharedref	gem	1	45
+tertiary	13474	1	1	0	1	25	# arceuus_corpse_giant_initial
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	8195	# Bryophyta / Members
+always	30898	1	1	0	# giant_bones
+main	1179	1	1	0	5	128	# black_sq_shield
+main	1389	1	1	0	1	64	# magic_staff
+main	1141	1	1	0	1	64	# steel_med_helm
+main	1285	1	1	0	1	64	# mithril_sword
+main	1243	1	1	0	1	64	# mithril_spear
+main	1193	1	1	0	1	128	# steel_kiteshield
+main	563	3	3	0	1	32	# lawrune
+main	556	18	18	0	3	128	# airrune
+main	557	27	27	0	3	128	# earthrune
+main	562	7	7	0	3	128	# chaosrune
+main	561	6	6	0	3	128	# naturerune
+main	564	3	3	0	1	64	# cosmicrune
+main	884	15	15	0	1	64	# iron_arrow
+main	886	30	30	0	1	128	# steel_arrow
+main	560	3	3	0	1	128	# deathrune
+main	565	1	1	0	1	128	# bloodrune
+sharedref	herb	5	128
+sharedref	uncommonseed	35	128
+main	995	37	37	0	19	128	# coins
+main	995	2	2	0	1	16	# coins
+main	995	119	119	0	5	64	# coins
+main	995	300	300	0	1	64	# coins
+main	2353	1	1	0	3	64	# steel_bar
+main	453	1	1	0	1	128	# coal
+main	1969	1	1	0	1	128	# spinach_roll
+sharedref	gem	1	32
+tertiary	13474	1	1	0	1	24	# arceuus_corpse_giant_initial
+tertiary	22374	1	1	0	1	16	# mossy_key
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved

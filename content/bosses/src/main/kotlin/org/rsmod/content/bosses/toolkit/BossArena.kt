@@ -126,12 +126,13 @@ constructor(
     private fun ScriptContext.bindExit(spec: BossSpec) {
         val exit = spec.arena.exit
         if (exit["kind"] != "loc_op") return
-        val label = exit["op"] as? String ?: return
+        // `op` is one label or several (Obor's gate: "Open" and "Quick-exit").
+        val labels = targets(exit["op"]).ifEmpty { return }
         val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
         val to = CoordGrid(land[0], land[1], land.getOrElse(2) { 0 })
         val message = exit["message"] as? String
         val byName = locTypes.values.associateBy { it.internalName }
-        for (name in targets(exit["target"])) {
+        for (name in targets(exit["target"])) for (label in labels) {
             val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
             val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")

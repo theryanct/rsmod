@@ -30876,6 +30876,8 @@ examine = 'The apple fell far from the tree.'
 [[config]]
 npc = 'hillgiant_boss'
 examine = 'He looks very dangerous.'
+attack_anim = 4652
+death_anim = 4653
 
 [[config]]
 npc = 'con_contractor_3op'
