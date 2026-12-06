@@ -281,6 +281,52 @@ public val Player.thievingSuccessLabel: String
         }
 
 public const val THIEVING_SUCCESS_DEFAULT: Int = 10
+
+/**
+ * Bosses (Ryan): difficulty, auto protection prayer and the boss drop multiplier, packed in the
+ * `feature_boss` varp (0 = every default): bits 0-1 difficulty, bit 2 set = auto-prayer OFF, bits
+ * 8-23 the drop multiplier (0 = 1x).
+ */
+public enum class BossDifficulty(public val label: String, public val damagePercent: Int) {
+    /** Exact OSRS Wiki stats. */
+    Normal("Normal", 100),
+    /** Bosses hit for half. */
+    Story("Story", 50),
+    /** Bosses hit a quarter harder. */
+    Hard("Hard", 125),
+}
+
+public val Player.bossDifficulty: BossDifficulty
+    get() = BossDifficulty.entries.getOrNull(vars[FeatureVarps.boss] and 0b11) ?: BossDifficulty.Normal
+
+public fun Player.setBossDifficulty(difficulty: BossDifficulty) {
+    val value = (vars[FeatureVarps.boss] and 0b11.inv()) or difficulty.ordinal
+    VarPlayerIntMapSetter.set(this, FeatureVarps.boss, value)
+}
+
+/** Auto protection prayer against bosses (default ON); it drains prayer points normally. */
+public val Player.bossAutoPrayer: Boolean
+    get() = vars[FeatureVarps.boss] and BOSS_AUTO_PRAYER_OFF == 0
+
+public fun Player.setBossAutoPrayer(on: Boolean) {
+    val packed = vars[FeatureVarps.boss]
+    val value = if (on) packed and BOSS_AUTO_PRAYER_OFF.inv() else packed or BOSS_AUTO_PRAYER_OFF
+    VarPlayerIntMapSetter.set(this, FeatureVarps.boss, value)
+}
+
+/** Whole-number boss drop multiplier (rolls of the boss's drop table per kill); default 1. */
+public val Player.bossDropMultiplier: Int
+    get() = ((vars[FeatureVarps.boss] shr 8) and 0xFFFF).takeIf { it > 0 } ?: 1
+
+/** Sets (or with `null`, resets to 1x) the boss drop multiplier. */
+public fun Player.setBossDropMultiplier(multiplier: Int?) {
+    val mult = multiplier?.coerceIn(1, MAX_BOSS_DROP_MULTIPLIER) ?: 0
+    val value = (vars[FeatureVarps.boss] and (0xFFFF shl 8).inv()) or (mult shl 8)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.boss, value)
+}
+
+public const val MAX_BOSS_DROP_MULTIPLIER: Int = 100
+private const val BOSS_AUTO_PRAYER_OFF = 0b100
 public const val THIEVING_NEVER_FAIL: Int = 9999
 
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
@@ -292,6 +338,7 @@ public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.slayerPoints, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.minigamePoints, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.thievingSuccess, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.boss, 0)
     syncFeatureClientVars()
 }
 
@@ -333,6 +380,8 @@ internal object FeatureVarps : VarpReferences() {
     val minigamePoints = find("feature_minigame_points")
     /** Custom varp (65001, skilling range): the thieving success multiplier in tenths. */
     val thievingSuccess = find("feature_thieving_success")
+    /** Custom varp (65813, world range): boss settings, see [BossDifficulty]. */
+    val boss = find("feature_boss")
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 
