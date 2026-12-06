@@ -1,7 +1,6 @@
 package org.rsmod.content.generic.poison
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
@@ -30,12 +29,13 @@ class WeaponPoisonTest {
             val afterHit = npc.hitpoints
             assertEquals(197, afterHit, "the dagger hit didn't land")
 
-            advance(ticks = POISON_HIT_INTERVAL + 1)
+            // Hits land 30 ticks apart; a 5-tick margin after each can't double-count.
+            advance(ticks = POISON_HIT_INTERVAL + 5)
             assertEquals(afterHit - 4, npc.hitpoints, "no 4 poison hit after one period")
             advance(ticks = POISON_HIT_INTERVAL * 4)
             assertEquals(afterHit - 20, npc.hitpoints, "melee poison 4 should hit five times")
             advance(ticks = POISON_HIT_INTERVAL)
-            assertTrue(npc.hitpoints == afterHit - 23, "after five 4s the poison drops to 3")
+            assertEquals(afterHit - 23, npc.hitpoints, "after five 4s the poison drops to 3")
         }
 
     @Test

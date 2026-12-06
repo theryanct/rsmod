@@ -84,15 +84,19 @@ constructor(
         val melee = hit.type == HitType.Melee
         val ranged = hit.type == HitType.Ranged
         if (!melee && !ranged) return
-        val obj = (if (melee) hit.righthandType(objTypes) else hit.secondaryType(objTypes)) ?: return
-        val (tier, isAmmo) = poisoned[obj.id] ?: return
+        // Ranged: arrows/bolts are the secondary obj; thrown darts/knives/javelins are the right hand.
+        val obj =
+            if (melee) hit.righthandType(objTypes)
+            else hit.secondaryType(objTypes)?.takeIf { it.id in poisoned } ?: hit.righthandType(objTypes)
+        val (tier, isAmmo) = poisoned[obj?.id ?: return] ?: return
         if (melee && isAmmo) return
         if (random.of(if (melee) MELEE_CHANCE else RANGED_CHANCE) != 0) return
         // Wiki: melee 4 / 5 / 6, ranged 2 / 3 / 4.
         val damage = if (melee) 3 + tier else 1 + tier
         // Player-poison encoding: hit (s + 4) / 5 then s - 1. Melee repeats each value 5 times
-        // (s = 5d - 4); ranged hits its first value once, then 1s (s = 5 (d - 1) + 1).
-        val start = if (melee) 5 * damage - 4 else 5 * (damage - 1) + 1
+        // (s = 5d: 4 -> 5 x 4, 5 x 3, 5 x 2, 5 x 1 = 50); ranged hits its first value once, then 1s
+        // (s = 5 (d - 1) + 1: 2 -> 2 + 5 x 1 = 7).
+        val start = if (melee) 5 * damage else 5 * (damage - 1) + 1
         val current = severity[npc]
         if (current != null && current.severity >= start) return
         val source = hit.resolvePlayerSource(playerList)?.uid?.packed ?: 0
