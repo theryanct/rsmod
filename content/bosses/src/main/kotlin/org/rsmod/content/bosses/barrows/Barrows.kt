@@ -7,6 +7,8 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dig.DigSpots
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.prayerLvl
@@ -16,6 +18,7 @@ import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetModel
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -37,11 +40,14 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -61,10 +67,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * run, `barrows_chest_open`; `total_barrows_chests` is the chest count. The tunnel brother and the
  * capped monster-level sum are in the custom `barrows_run` varp (world 65815).
  *
- * Tunnels: Wiki-spawned crypt monsters (spawns.toml) and a monster on each door opened (Wiki
- * odds); their combat levels feed the reward potential. Each run shuffles the door layout
- * (`barrows_door_a..p`); the chest-room door asks the shape puzzle once per run (a wrong answer
- * reshuffles the doors). The barrows_overlay shows while underground.
+ * Tunnels: Wiki-spawned crypt monsters (spawns.toml); their combat levels feed the reward
+ * potential. Per Ryan every door is open and there is no puzzle; the "Barrows doors + puzzle"
+ * feature (off by default) restores the OSRS doors: a random layout per run, a monster on each
+ * door opened (Wiki odds) and the chest-room shape puzzle (a wrong answer reshuffles the doors).
+ * The barrows_overlay shows while underground.
  */
 class BarrowsScript
 @Inject
@@ -78,11 +85,15 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val npcList: NpcList,
     private val bus: EventBus,
+    private val locRepo: LocRepository,
+    private val players: PlayerList,
 ) : PluginScript() {
     /** Brothers raised for each player this run (despawned when he leaves or logs out). */
     private val raised = HashMap<Int, MutableMap<Brother, Npc>>()
 
     override fun ScriptContext.startup() {
+        // Map locs are loaded before scripts start: open the tunnels (doors off by default).
+        syncDoorLocs()
         DigSpots.register { digMound() }
         for (brother in Brother.entries) {
             val sarcophagus = locTypes.values.first { it.internalName == brother.sarcophagus }
@@ -101,6 +112,7 @@ constructor(
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onPlayerSoftTimer(BarrowsTimers.drain) { drainPrayer(player) }
         onPlayerLogin {
+            syncDoorLocs()
             if (underground(player.coords)) {
                 player.softTimer(BarrowsTimers.drain, DRAIN_TICKS)
                 player.ifOpenOverlay(BarrowsInterfaces.overlay, components.toplevel_target_overlay_hud, bus)
@@ -109,6 +121,7 @@ constructor(
         onPlayerLogout {
             despawnRaised(player)
             puzzles.remove(player.uid.packed)
+            syncDoorLocs(leaving = player)
         }
     }
 
@@ -121,6 +134,7 @@ constructor(
         ensureTunnel(player)
         mes("You've broken into a crypt!")
         telejumpNear(brother.cryptLanding(), radius = 2)
+        syncDoorLocs()
         player.softTimer(BarrowsTimers.drain, DRAIN_TICKS)
         ifOpenOverlay(BarrowsInterfaces.overlay, components.toplevel_target_overlay_hud)
         return true
@@ -129,6 +143,7 @@ constructor(
     private fun ProtectedAccess.climbStairs(brother: Brother) {
         despawnRaised(player)
         telejumpNear(brother.mound(), radius = 2)
+        syncDoorLocs()
         player.clearSoftTimer(BarrowsTimers.drain)
         player.ifCloseOverlay(BarrowsInterfaces.overlay, bus)
     }
@@ -137,6 +152,7 @@ constructor(
         despawnRaised(player)
         VarPlayerIntMapSetter.set(player, BarrowsVarBits.ladder_visible, 0)
         telejumpNear(SURFACE, radius = 3)
+        syncDoorLocs()
         player.clearSoftTimer(BarrowsTimers.drain)
         player.ifCloseOverlay(BarrowsInterfaces.overlay, bus)
     }
@@ -259,7 +275,7 @@ constructor(
         if (run and TUNNEL_MASK != 0) return
         val pick = random.of(1, Brother.entries.size)
         VarPlayerIntMapSetter.set(player, BarrowsVarps.run, (run and TUNNEL_MASK.inv()) or pick)
-        shuffleDoors(player)
+        if (doorsOn(player)) shuffleDoors(player) else openAllDoors(player)
     }
 
     private fun endRun(player: Player) {
@@ -271,10 +287,48 @@ constructor(
         for (door in BarrowsVarBits.doors.values) VarPlayerIntMapSetter.set(player, door, 0)
     }
 
-    /* Doors: a random layout per run, a monster per opened door, the chest-room puzzle */
+    /*
+     * Doors. Default (per Ryan): every tunnel door open, no puzzle, no door monsters; the door locs
+     * are removed so the tunnels are open walkways. The "Barrows doors + puzzle" feature brings
+     * back the OSRS tunnels: a random layout per run, a monster per opened door, the chest-room
+     * puzzle. The door locs are shared, so they come back while any player with the feature on is
+     * underground.
+     */
+
+    private fun doorsOn(player: Player): Boolean = player.isFeatureOn(Feature.BarrowsDoorsPuzzle)
+
+    private fun openAllDoors(player: Player) {
+        for (varbit in BarrowsVarBits.doors.values) VarPlayerIntMapSetter.set(player, varbit, 0)
+    }
+
+    /** The tunnels' door locs (the static map's), found on first use. */
+    private val doorLocs: List<LocInfo> by lazy {
+        val found = ArrayList<LocInfo>()
+        for (x in TUNNEL_X step 8) for (z in TUNNEL_Z step 8) {
+            for (loc in locRepo.findAll(ZoneKey.from(CoordGrid(x, z, 0)))) {
+                if (locTypes[loc].internalName?.let(DOOR::matches) == true) found += loc
+            }
+        }
+        found
+    }
+
+    private var doorsPresent = true
+
+    private fun syncDoorLocs(leaving: Player? = null) {
+        val want = players.any { it !== leaving && underground(it.coords) && doorsOn(it) }
+        if (want == doorsPresent) return
+        for (loc in doorLocs) {
+            if (want) locRepo.add(loc, Int.MAX_VALUE) else locRepo.del(loc, Int.MAX_VALUE)
+        }
+        doorsPresent = want
+    }
 
     private fun ProtectedAccess.passDoor(door: CoordGrid, angle: Int) {
         val dest = if (player.coords == door) door.translate(sideOf(angle).first, sideOf(angle).second) else door
+        if (!doorsOn(player)) {
+            telejump(dest)
+            return
+        }
         if (inChestRoom(dest) && !inChestRoom(player.coords) && !puzzleSolved(player)) {
             openPuzzle(door, angle)
             return
@@ -379,6 +433,8 @@ constructor(
 
     private companion object {
         val DOOR = Regex("barrows_door_([a-p]|unlocked)_[lr]")
+        val TUNNEL_X = 3520..3583
+        val TUNNEL_Z = 9664..9727
         val TUNNEL_MONSTERS =
             setOf(
                 "barrows_bloodworm", "barrows_rat", "barrows_giantrat", "barrows_giantrat2", "barrows_giantrat3",

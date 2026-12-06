@@ -116,6 +116,17 @@ public enum class Feature(
         defaultOn = true,
         slot = 15,
         declaredCategory = FeatureCategory.Skilling,
+    ),
+    /**
+     * Barrows tunnels as in OSRS: locked doors in a random layout per run, a monster on each door
+     * opened, and the chest-room puzzle. Off (default, per Ryan) = every door open, no puzzle.
+     */
+    BarrowsDoorsPuzzle(
+        "barrowsdoors",
+        "Barrows doors + puzzle",
+        defaultOn = false,
+        slot = 17,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**
@@ -165,10 +176,11 @@ public fun Player.isFeatureOn(feature: Feature): Boolean =
     }
 
 public fun Player.setFeature(feature: Feature, on: Boolean) {
-    val shift = feature.slot * 2
-    val cleared = vars[FeatureVarps.flags] and (0b11 shl shift).inv()
+    val varp = FeatureVarps.flagsFor(feature.slot)
+    val shift = (feature.slot % SLOTS_PER_VARP) * 2
+    val cleared = vars[varp] and (0b11 shl shift).inv()
     val state = if (on) STATE_ON else STATE_OFF
-    VarPlayerIntMapSetter.set(this, FeatureVarps.flags, cleared or (state shl shift))
+    VarPlayerIntMapSetter.set(this, varp, cleared or (state shl shift))
     syncFeatureClientVars()
 }
 
@@ -186,7 +198,10 @@ public fun Player.syncFeatureClientVars() {
 }
 
 private fun Player.featureState(feature: Feature): Int =
-    (vars[FeatureVarps.flags] shr (feature.slot * 2)) and 0b11
+    (vars[FeatureVarps.flagsFor(feature.slot)] shr ((feature.slot % SLOTS_PER_VARP) * 2)) and 0b11
+
+/** Two bits per toggle: 16 toggles per flags varp (slots 16+ go in `feature_flags_2`). */
+private const val SLOTS_PER_VARP = 16
 
 /** The player's own multiplier for [stat], or `null` if they haven't set one. */
 public fun Player.skillXpOverride(stat: StatType): Double? {
@@ -332,6 +347,7 @@ public const val THIEVING_NEVER_FAIL: Int = 9999
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
 public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.flags2, 0)
     for (index in featureSkillNames.indices) {
         FeatureVarps.skillXpAt(index)?.let { VarPlayerIntMapSetter.set(this, it, 0) }
     }
@@ -382,6 +398,11 @@ internal object FeatureVarps : VarpReferences() {
     val thievingSuccess = find("feature_thieving_success")
     /** Custom varp (65813, world range): boss settings, see [BossDifficulty]. */
     val boss = find("feature_boss")
+
+    /** Custom varp (65426, ui range): toggle slots 16-31. */
+    val flags2 = find("feature_flags_2")
+
+    fun flagsFor(slot: Int): VarpType = if (slot < 16) flags else flags2
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 
