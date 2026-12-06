@@ -138,6 +138,14 @@ jobs:
           if [ -f tools/quest-check/qh_allow_evidence.py ]; then python3 -I tools/quest-check/qh_allow_evidence.py
           else echo "qh allow evidence check not present yet"; fi
 
+      # Ratchets (2026-12-06): no new playthrough give() of an obj the quest hands out; no new
+      # spawned npc that only has the empty placeholder model. Baselines only shrink.
+      - name: Test shortcut check (give)
+        run: python3 -I tools/quest-check/give_shortcuts.py
+
+      - name: Placeholder model check (spawned npcs)
+        run: python3 -I tools/quest-check/npc_placeholder_models.py
+
       - name: Varbit width check
         run: |
           if [ -f tools/quest-check/varbit_width.py ]; then python3 -I tools/quest-check/varbit_width.py
