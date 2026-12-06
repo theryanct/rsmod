@@ -6,6 +6,8 @@ plugins {
 dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.npc)
+    // Boss specs (content/bosses/specs/*.toml) are parsed with Jackson TOML.
+    implementation(projects.api.parsers.toml)
     // Auto protection prayer goes through the prayer tab's own toggle (requirements, drain, overhead).
     implementation(projects.content.interfaces.prayerTab)
     integrationImplementation(projects.api.pluginCommons)
@@ -16,4 +18,12 @@ dependencies {
     integrationImplementation(libs.guice)
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.content.interfaces.prayerTab)
+}
+
+// The boss specs live beside the module (content/bosses/specs) and ship as resources.
+tasks.named<ProcessResources>("processResources") {
+    from("specs") {
+        include("*.toml")
+        into("org/rsmod/content/bosses/specs")
+    }
 }
