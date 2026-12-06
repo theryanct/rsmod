@@ -5,6 +5,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
@@ -12,12 +14,12 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpLoc1
@@ -88,6 +90,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -643,6 +646,8 @@ constructor(
         player.save(patch, state, planted = nowMinutes())
         statAdvance(stats.farming, crop.plantXp * xpMods.get(player, stats.farming))
         FarmingHooks.firePlanted(player, patch.key, crop.key)
+        // Kandarin Easy: "Plant jute seeds in the farming patch north of McGrubor's Wood."
+        if (patch.key == "hops_mcgrubor" && crop.key == "jute") diaries.complete(player, DiaryTask.KandarinJute)
         if (auguste) {
             // Wiki (Transcript:Enlightened Journey, "Planting the sapling").
             VarPlayerIntMapSetter.set(player, FarmingQuestVarBits.zep_sapling_check, 1)

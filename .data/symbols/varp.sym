@@ -3684,6 +3684,8 @@
 65040	tft_progress
 65041	ft2_martin_start
 65042	ft2_flags
+65046	ring_of_forging_used
+65047	gem_bag_contents
 65045	eta_thinking
 65001	feature_thieving_success
 65687	poh_obelisk_destination

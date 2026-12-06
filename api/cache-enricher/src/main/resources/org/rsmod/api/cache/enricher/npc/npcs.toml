@@ -6365,10 +6365,16 @@ examine = 'This monster totally rocks!'
 [[config]]
 npc = 'elemental_fire'
 examine = 'A fire elemental.'
+attack_anim = 1029
+death_anim = 1031
+defend_anim = 1030
 
 [[config]]
 npc = 'elemental_earth'
 examine = 'An earth elemental.'
+attack_anim = 4868
+death_anim = 4870
+defend_anim = 4869
 
 [[config]]
 npc = 'elem1_qip_earth_elemental_rock_version'
@@ -6384,10 +6390,15 @@ examine = 'An elemental rock.'
 [[config]]
 npc = 'elemental_air'
 examine = 'An air elemental.'
+attack_anim = 1040
+defend_anim = 1042
 
 [[config]]
 npc = 'elemental_water'
 examine = 'A water elemental.'
+attack_anim = 1044
+death_anim = 1048
+defend_anim = 1046
 
 [[config]]
 npc = 'mdaughter_rockslide_guard'

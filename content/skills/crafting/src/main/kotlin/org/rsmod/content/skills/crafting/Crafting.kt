@@ -265,6 +265,11 @@ constructor(
         // Varrock Easy: "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian
         // Village." (the firing completes it; the oven is at 3084,3407).
         val c = player.coords
+        // Fremennik Easy: "Craft a tiara from scratch in Rellekka." Simplified: crafted at Rellekka's
+        // furnace (2616,3666); the silver's mining and smelting aren't tracked.
+        if (recipe.station == Station.Furnace && recipe.product == "tiara" && c.x in 2600..2640 && c.z in 3650..3690) {
+            diaries.complete(player, DiaryTask.FremennikTiara)
+        }
         if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
             diaries.complete(player, DiaryTask.VarrockBowl)
         }
