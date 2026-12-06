@@ -35601,10 +35601,14 @@ death_anim = 8318
 [[config]]
 npc = 'sarachnis_melee_spawn'
 examine = 'Dedicated to protecting its mother.'
+attack_anim = 8147
+death_anim = 8318
 
 [[config]]
 npc = 'sarachnis_mage_spawn'
 examine = 'Dedicated to protecting its mother.'
+attack_anim = 4410
+death_anim = 8318
 
 [[config]]
 npc = 'br_reward_shopkeeper'
