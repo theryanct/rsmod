@@ -15,6 +15,7 @@ internal object HerbloreObjs : ObjReferences() {
                 HerbloreData.drinks.flatMap { it.doses } +
                 HerbloreData.grinds.flatMap { listOf(it.source, it.product) } +
                 HerbloreData.mixes.flatMap { listOf(it.potion, it.mix2, it.mix1) } +
+                HerbloreData.doseMixes.flatMap { it.from + it.to + it.secondary } +
                 listOf(
                     HerbloreData.VIAL,
                     HerbloreData.VIAL_WATER,
@@ -54,4 +55,7 @@ internal object HerbloreVarBits : VarBitReferences() {
 
     /** Zogre Flesh Eaters: Sithik told you how to cure the disease (Relicym's balm). */
     val thzfe_makecuredisease = find("thzfe_makecuredisease")
+
+    /** Zogre Flesh Eaters' quest varbit (complete = 14): Sanfew serum needs it (Wiki). */
+    val zogre = find("zogre")
 }

@@ -109,7 +109,9 @@ internal object Pouches {
             "Guard (Port Sarim jail)" to "guard",
             "Guard (Tlati Rainforest)" to "guard",
             "Guard (Varlamore)" to "guard",
-            "Bandit (Pollnivneach)" to "bandit2",
+            // Wiki "Bandit (Pollnivneach)": bearded 40 coins, no beard 50.
+            "Bandit (Pollnivneach, bearded)" to "bandit2",
+            "Bandit (Pollnivneach, no beard)" to "bandit",
             "Wealthy citizen" to "varlamore_wealthy",
             "Bandit (Bandit Camp)" to "desertbandit",
             "Knight of Ardougne" to "knight",

@@ -46,3 +46,5 @@
 65306	spellbook_swap_tick
 65307	thrall_tick
 65590	fairy2_starflower
+65510	divine_potion_tick
+65511	prayer_regen_tick

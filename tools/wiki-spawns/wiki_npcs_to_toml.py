@@ -17,7 +17,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import INSTANCE_MAP_ALLOW, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -187,7 +187,7 @@ for title, text in sorted(pages.items()):
         if is_f2p == MEMBERS_MODE:
             stats["other_world_type"] += 1; continue
         map_id = ints(kv.get("mapid"))
-        if map_id and map_id[0] >= 10000:
+        if map_id and map_id[0] >= 10000 and map_id[0] not in INSTANCE_MAP_ALLOW:
             stats["instance_map"] += 1; log.append((title, location, "instance mapID", kv.get("mapid"))); continue
         points = re.findall(r"x:\s*(\d+)(?:\.\d+)?\s*,\s*y:\s*(\d+)(?:\.\d+)?([^|]*)", clean)
         if not points: continue

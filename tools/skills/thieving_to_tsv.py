@@ -25,6 +25,9 @@ sym_dir, npcs_dump, out_path, log_path = sys.argv[3:7]
 exclude = set(open(sys.argv[7], encoding="utf-8").read().split()) if len(sys.argv) > 7 else set()
 
 
+# Pollnivneach bandits: the Wiki page has two versions (bearded 736/737 lv 45 / 65 xp / 40 coins; no beard
+# 734/735 lv 55 / 84.3 xp / 50 coins), which this generator merges into one row. thieving.tsv carries the two
+# rows by hand: split them again after a regen.
 def read_sym(name):
     out = {}
     for line in open(os.path.join(sym_dir, name), encoding="utf-8"):

@@ -60,11 +60,11 @@ import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.ClientScripts
-import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.ClientScripts.chatDefaultRestoreInput
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode14
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode7
 import org.rsmod.api.player.output.ClientScripts.mesLayerMode9
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
@@ -94,11 +94,10 @@ import org.rsmod.api.player.ui.FurnitureMenuRefs
 import org.rsmod.api.player.ui.SKILLMULTI_MAX_QUANTITY
 import org.rsmod.api.player.ui.SKILLMULTI_REMEMBER_ALL
 import org.rsmod.api.player.ui.SkillMultiChoice
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.player.ui.spaceDefaultIndex
-import org.rsmod.api.player.ui.SkillMultiVarps
 import org.rsmod.api.player.ui.SkillMultiComponents
 import org.rsmod.api.player.ui.SkillMultiProduct
+import org.rsmod.api.player.ui.SkillMultiShown
+import org.rsmod.api.player.ui.SkillMultiVarps
 import org.rsmod.api.player.ui.ifChatNpcSpecific
 import org.rsmod.api.player.ui.ifChatPlayer
 import org.rsmod.api.player.ui.ifChoice
@@ -128,7 +127,9 @@ import org.rsmod.api.player.ui.ifSetPlayerHead
 import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.player.ui.ifSkillMulti
 import org.rsmod.api.player.ui.skillMultiLastQuantity
+import org.rsmod.api.player.ui.spaceDefaultIndex
 import org.rsmod.api.player.vars.VarPlayerIntMapDelegate
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.player.vars.setActiveMoveSpeed
 import org.rsmod.api.player.vars.varMoveSpeed
@@ -215,6 +216,9 @@ public class ProtectedAccess(
     private val context: ProtectedAccessContext,
 ) {
     public val random: GameRandom by context::random
+
+    /** [Player.inputInterrupts] when this script started: see [weakQueue]. */
+    private val startInterrupts: Int = player.inputInterrupts
 
     public val coords: CoordGrid by player::coords
     public val mapClock: Int by player::currentMapClock
@@ -1812,7 +1816,14 @@ public class ProtectedAccess(
         player.clearSoftTimer(timerType)
     }
 
+    /**
+     * Queues a weak follow-up, unless the player clicked to stop (walk / logout:
+     * [Player.inputInterrupts]) since this script started. Auto-repeat loops (pickpocketing,
+     * cooking, smithing...) re-queue at the end of each action, after its delay; a click that
+     * landed during that delay already cleared the weak queues, so the re-queue must not revive it.
+     */
     public fun weakQueue(queue: QueueType, cycles: Int, args: Any? = null) {
+        if (player.inputInterrupts != startInterrupts) return
         player.weakQueue(queue, cycles, args)
     }
 
@@ -2164,6 +2175,7 @@ public class ProtectedAccess(
             }.coerceIn(1, max)
         // Space picks the best product the player can make right now (Ryan).
         VarPlayerIntMapSetter.set(player, SkillMultiVarps.previous_selection, products.spaceDefaultIndex())
+        SkillMultiShown.record(player, products)
         player.ifSkillMulti(verb, title, products, max, suggested, context.eventBus)
         val modal = player.ui.getModalOrNull(components.chatbox_chatmodal)
         val input = coroutine.pause(ResumePauseButtonInput::class)
@@ -3760,6 +3772,16 @@ private fun UnpackedMesAnimType.splitGetAnim(lines: Int) =
  * This function should only be called directly under specific circumstances. Prefer calling
  * [org.rsmod.api.player.protect.ProtectedAccess.clearPendingAction] instead.
  */
+/**
+ * The player clicked to stop (a walk click, even while delayed, or logout): clears the weak queues
+ * and makes any running script's later [ProtectedAccess.weakQueue] a no-op, so an auto-repeat
+ * loop stops after the current action.
+ */
+public fun Player.interruptWeakQueues() {
+    weakQueueList.clear()
+    inputInterrupts++
+}
+
 public fun Player.clearPendingAction(eventBus: EventBus) {
     check(!isDelayed) { "`clearpendingaction` should never be called while player is delayed." }
     ifClose(eventBus)
