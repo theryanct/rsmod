@@ -81,6 +81,8 @@ private constructor(
             if (type.isContentType(content.banker) || type.isContentType(content.banker_tutor)) {
                 continue
             }
+            // Eniola charges 20 runes to open the bank: content/skills/runecraft Ourania.
+            if (type.internalName == "rc_zmi_banker") continue
             val ops = type.op.map { it?.trim()?.lowercase() }
             val bank = ops.indexOf("bank") + 1
             if (bank == 0) {
