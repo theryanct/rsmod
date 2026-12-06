@@ -119,6 +119,7 @@ constructor(
                 val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }
                 byNpc[type.id] = boss
                 onNpcHit(type) {
+                    if (!BossArenas.isBoss(npc)) return@onNpcHit
                     if (hit.isFromPlayer) {
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
@@ -140,7 +141,8 @@ constructor(
         }
     }
 
-    private fun bossOf(npc: Npc): BossDef? = byNpc[npc.id] ?: byNpc[npc.visType.id]
+    private fun bossOf(npc: Npc): BossDef? =
+        (byNpc[npc.id] ?: byNpc[npc.visType.id])?.takeIf { BossArenas.isBoss(npc) }
 
     private fun fighting(player: Player, boss: BossDef) {
         firstTimeTip(player, boss)

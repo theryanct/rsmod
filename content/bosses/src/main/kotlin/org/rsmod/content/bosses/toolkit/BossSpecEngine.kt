@@ -61,7 +61,7 @@ constructor(
             val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
             if (onHit.isEmpty()) continue
             BossHitHooks.register(spec.npc.main, "spec:${spec.key}") {
-                if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0) {
+                if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
                     return@register
                 }
                 val attacker = hit.resolvePlayerSource(players)
@@ -84,6 +84,7 @@ constructor(
 
     private fun countAttack(npc: Npc, target: Player) {
         val (spec, specials) = attackSpecials[npc.type.internalName ?: return] ?: return
+        if (!BossArenas.isBoss(npc)) return
         val state = attackState.getOrPut(npc) { AttackState(0, roll(specials[0]), null) }
         if (++state.count < state.due && !BossSpecEngine.alwaysTrigger) return
         val first = specials.firstOrNull { it.trigger["cycle"] != "alternate" } ?: specials[0]

@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.death.BossRewards
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
@@ -60,6 +61,8 @@ constructor(
         val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
         BossArenas.install(arenas, ::enter)
         for (spec in arenas) bindEntry(spec)
+        // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
+        BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
         onPlayerLogin {
             arenaAt(player.coords)?.let { spec ->
@@ -168,6 +171,7 @@ constructor(
         // Respawns while someone is inside; reset (arena empty) deletes it for good.
         npcRepo.add(npc, Int.MAX_VALUE)
         spawned[spec.key] = npc
+        BossArenas.owned += npc
     }
 
     /**
@@ -176,7 +180,10 @@ constructor(
      */
     internal fun reset(spec: BossSpec) {
         if (spec.arena.spawnMode == "on_entry") {
-            spawned.remove(spec.key)?.let { npc -> runCatching { npcRepo.del(npc, Int.MAX_VALUE) } }
+            spawned.remove(spec.key)?.let { npc ->
+                BossArenas.owned -= npc
+                runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
+            }
             BossArenas.resetHooks[spec.key]?.forEach { it() }
             return
         }
@@ -204,10 +211,24 @@ public object BossArenas {
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
 
+    /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
+    internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+
     internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
         this.specs = specs
         this.enterAction = enter
         resetHooks.clear()
+        owned.clear()
+    }
+
+    /**
+     * Whether [npc] gets the boss engine (specials, tips, auto-prayer, KC, drops, pet): always for a
+     * `world` boss, only the arena's own spawn for an `on_entry` boss; true for any other npc.
+     */
+    public fun isBoss(npc: Npc): Boolean {
+        val name = npc.type.internalName ?: return true
+        val spec = specs.firstOrNull { it.npc.main == name || name in it.npc.variants } ?: return true
+        return spec.arena.spawnMode != "on_entry" || npc in owned
     }
 
     /** The player has entered boss [key]'s arena (call after moving them in). */

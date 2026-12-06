@@ -2,6 +2,7 @@ package org.rsmod.content.other.pets
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.mesanims
+import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.npc.queueDeath
@@ -124,7 +125,10 @@ constructor(
         }
         onPlayerSoftTimer(KittenTimers.care) { kittenTick(player) }
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
-        onEvent<NpcKilledEvent> { bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) } }
+        onEvent<NpcKilledEvent> {
+            if (!BossRewards.eligible(npc)) return@onEvent
+            bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) }
+        }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
         onPlayerLogin { restoreFollower(player) }
         onPlayerLogout { removeFollower(player) }
