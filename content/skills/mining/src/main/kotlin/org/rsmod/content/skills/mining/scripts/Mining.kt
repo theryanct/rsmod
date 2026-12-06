@@ -4,9 +4,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.locParam
 import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.CompanionPerks
@@ -19,6 +21,7 @@ import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.tools.bestTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -27,7 +30,9 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.mining.MiningGuild
 import org.rsmod.content.skills.mining.configs.mining_content
 import org.rsmod.content.skills.mining.configs.mining_locs
 import org.rsmod.content.skills.mining.configs.mining_objs
@@ -41,10 +46,8 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.game.type.obj.Wearpos
-import org.rsmod.content.skills.mining.MiningGuild
-import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
@@ -145,6 +148,21 @@ constructor(
         return MiningGlories.charged.any { objTypes[it].id == neck.id }
     }
 
+    /**
+     * Wiki "Coal bag": an open coal bag in the inventory catches mined coal while it has room (27,
+     * or 36 with a Smithing cape worn). Smithing's CoalBag owns the bag's ops; the count is the cache
+     * varbit `coal_bag_storage_count`.
+     */
+    private fun ProtectedAccess.bagCoal(ore: UnpackedObjType): Boolean {
+        if (!ore.isType(mining_objs.coal) || objs.coal_bag_open !in player.inv) return false
+        val capes = listOf(objs.smithing_skillcape, objs.smithing_skillcape_t)
+        val capacity = if (capes.any { it in player.worn }) 36 else 27
+        val stored = player.vars[varbits.coal_bag_storage_count]
+        if (stored >= capacity) return false
+        VarPlayerIntMapSetter.set(player, varbits.coal_bag_storage_count, stored + 1)
+        return true
+    }
+
     private fun ProtectedAccess.mineOre(
         rock: BoundLocInfo,
         type: UnpackedLocType,
@@ -153,7 +171,7 @@ constructor(
         val xp = type.rockXp * xpMods.get(player, stats.mining)
         spam("You manage to mine some ${ore.oreName()}.")
         statAdvance(stats.mining, xp)
-        invAddGathered(ore)
+        if (!bagCoal(ore)) invAddGathered(ore)
         // Lumbridge & Draynor Easy: "Mine some Iron ore at the Al Kharid mine." (authored bounds:
         // the Al Kharid mine, map squares 51_51 + 51_50 east side).
         val c = player.coords
