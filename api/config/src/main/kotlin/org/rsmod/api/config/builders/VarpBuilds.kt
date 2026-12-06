@@ -41,6 +41,7 @@ internal object VarpBuilds : VarpBuilder() {
         // One-off save migrations already applied (see content/other/migrations). Perm.
         build("migration_flags")
         build("feature_flags")
+        build("feature_flags_2")
         build("feature_skillxp_attack")
         build("feature_skillxp_defence")
         build("feature_skillxp_strength")
