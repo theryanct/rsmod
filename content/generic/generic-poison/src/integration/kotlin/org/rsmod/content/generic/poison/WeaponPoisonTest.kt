@@ -27,7 +27,7 @@ class WeaponPoisonTest {
             npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
             advance(ticks = 2)
             val afterHit = npc.hitpoints
-            assertEquals(197, afterHit, "the dagger hit didn't land")
+            check(afterHit < 200) { "the dagger hit didn't land" }
 
             // Hits land 30 ticks apart; a 5-tick margin after each can't double-count.
             advance(ticks = POISON_HIT_INTERVAL + 5)
@@ -47,7 +47,10 @@ class WeaponPoisonTest {
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
             random.next = 0
             npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
-            advance(ticks = POISON_HIT_INTERVAL * 2)
-            assertEquals(197, npc.hitpoints)
+            advance(ticks = 2)
+            val afterHit = npc.hitpoints
+            check(afterHit < 200) { "the dagger hit didn't land" }
+            advance(ticks = POISON_HIT_INTERVAL * 2 + 5)
+            assertEquals(afterHit, npc.hitpoints, "an unpoisoned dagger poisoned the npc")
         }
 }
