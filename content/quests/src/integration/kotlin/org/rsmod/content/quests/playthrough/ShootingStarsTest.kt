@@ -200,16 +200,15 @@ class ShootingStarsTest {
                 dust(it) >= 150
             }
             standAt(DUSURI.translate(0, -2), teleport = true)
+            server("stardust before trading") { p -> dustBefore = dust(p) }
+            // A server step closes open modals, so the shop is checked by clicking it (the click
+            // fails when no interface is open).
             npcOp("star_trader", "Talk-to", at = DUSURI, options = listOf("I have some here. Can we trade?"), expectDialogue = true)
-            server("the star shop is open") { p ->
-                check(p.openedShop != null) { "Dusuri's 'Of course.' opened no shop" }
-                dustBefore = dust(p)
-            }
             ifButton("shopmain:items", sub = 4, op = 2, obj = "star_pack_softclay")
             expectCarrying("star_pack_softclay")
             server("a soft clay pack costs 150 stardust") { p -> assertEquals(dustBefore - 150, dust(p), "stardust") }
             npcOp("star_trader", "Trade", at = DUSURI, expectDialogue = false)
-            server("Trade opens the star shop") { p -> check(p.openedShop != null) { "Trade opened no shop" } }
+            ifButton("shopmain:items", sub = 4, op = 1, obj = "star_pack_softclay")
         }
 
     /** Every game message sent while [action] runs and the next [ticks] ticks. */
