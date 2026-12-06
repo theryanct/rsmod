@@ -25,7 +25,7 @@ class WeaponPoisonTest {
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
 
             random.next = 0 // the 1-in-4 melee roll
-            npc.queueHit(source = player, delay = 0, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
+            npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
             advance(ticks = 2)
             val afterHit = npc.hitpoints
             assertEquals(197, afterHit, "the dagger hit didn't land")
@@ -46,7 +46,7 @@ class WeaponPoisonTest {
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
             player.worn[Wearpos.RightHand.slot] = InvObj(dagger)
             random.next = 0
-            npc.queueHit(source = player, delay = 0, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
+            npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
             advance(ticks = POISON_HIT_INTERVAL * 2)
             assertEquals(197, npc.hitpoints)
         }

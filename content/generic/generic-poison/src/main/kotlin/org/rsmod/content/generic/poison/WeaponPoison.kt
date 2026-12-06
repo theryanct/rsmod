@@ -104,7 +104,7 @@ constructor(
         val poison = severity[npc] ?: return
         val damage = (poison.severity + 4) / 5
         npc.queueHit(
-            delay = 0,
+            delay = 1,
             type = HitType.Typeless,
             damage = damage,
             modifier = modifier,
