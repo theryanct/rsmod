@@ -2,6 +2,7 @@ package org.rsmod.content.generic.poison
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
@@ -17,7 +18,7 @@ import org.rsmod.game.type.obj.Wearpos
 class WeaponPoisonTest {
     @Test
     fun GameTestState.`a poisoned dagger poisons the npc, which then takes poison hits`() =
-        runGameTest(WeaponPoison::class) {
+        runGameTest(NpcHitScript::class, WeaponPoison::class) {
             val dagger = objTypes.values.first { it.internalName == "bronze_dagger_p" }
             val type = npcTypes.values.first { it.internalName == "man" }
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }
@@ -46,7 +47,7 @@ class WeaponPoisonTest {
 
     @Test
     fun GameTestState.`an unpoisoned dagger never poisons`() =
-        runGameTest(WeaponPoison::class) {
+        runGameTest(NpcHitScript::class, WeaponPoison::class) {
             val dagger = objTypes.values.first { it.internalName == "bronze_dagger" }
             val type = npcTypes.values.first { it.internalName == "man" }
             val npc = spawnNpc(player.coords.translateX(1), type) { hitpoints = 200 }

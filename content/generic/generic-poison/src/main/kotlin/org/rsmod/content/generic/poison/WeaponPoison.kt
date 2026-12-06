@@ -50,8 +50,6 @@ constructor(
     /** Poisoned npcs: severity (player-poison encoding) and the poisoner's uid. */
     private val severity = java.util.WeakHashMap<Npc, NpcPoison>()
 
-    private val logger = com.github.michaelbull.logging.InlineLogger()
-
     private class NpcPoison(var severity: Int, val sourceUid: Int)
 
     override fun ScriptContext.startup() {
@@ -81,12 +79,6 @@ constructor(
     }
 
     private fun onHit(npc: Npc, hit: org.rsmod.game.hit.Hit) {
-        logger.info {
-            "WPOISON hit npc=${npc.visType.internalName} fromPlayer=${hit.isFromPlayer} dmg=${hit.damage} " +
-                "type=${hit.type} right=${hit.righthandType(objTypes)?.internalName} " +
-                "sec=${hit.secondaryType(objTypes)?.internalName} immune=${npc.visType.paramOrNull(params.poison_immunity)} " +
-                "known=${poisoned.size}"
-        }
         if (!hit.isFromPlayer || hit.damage <= 0) return
         if (npc.visType.paramOrNull(params.poison_immunity) == 1) return
         val melee = hit.type == HitType.Melee
@@ -113,7 +105,6 @@ constructor(
     }
 
     private fun tick(npc: Npc) {
-        logger.info { "WPOISON tick npc=${npc.visType.internalName} sev=${severity[npc]?.severity}" }
         val poison = severity[npc] ?: return
         val damage = (poison.severity + 4) / 5
         npc.queueHit(
