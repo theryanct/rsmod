@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
@@ -25,6 +26,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -51,6 +54,8 @@ constructor(
     private val collision: CollisionFlagMap,
     private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
+    private val varBitTypes: VarBitTypeList,
+    private val statTypes: StatTypeList,
     private val npcRepo: NpcRepository,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -60,11 +65,11 @@ constructor(
 
     override fun ScriptContext.startup() {
         val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
-        // Ryan: bosses have NO entry requirements (no keys, KC doors or quest unlocks). A gate in
-        // [arena] requires is ignored and warned about; light_source is informational only.
+        // Ryan: no PER-ENTRY costs (keys, KC doors, anything consumed or re-earned each visit).
+        // One-time unlocks (quest/skill) stay. `per_entry_cost` must stay empty: warned and ignored.
         for (spec in arenas) {
-            val gates = spec.arena.requires.keys - INFORMATIONAL_REQUIRES
-            if (gates.isNotEmpty()) logger.warn { "boss spec ${spec.key}: [arena] requires $gates ignored (no boss entry requirements)" }
+            val cost = spec.arena.requires["per_entry_cost"]
+            if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
         BossArenas.install(arenas, ::enter)
         for (spec in arenas) bindEntry(spec)
@@ -114,6 +119,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+        if (!meetsRequirements(player, spec)) {
+            mes("You aren't ready to face ${spec.display} yet.")
+            return
+        }
         if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } == true) {
             mes("${spec.display} is already out.")
             return
@@ -125,6 +134,25 @@ constructor(
             telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
         }
         enter(player, spec)
+    }
+
+    /** `requires.quest = "<varbit> >= <value>"`. */
+    private fun meetsRequirements(player: Player, spec: BossSpec): Boolean {
+        val quest = spec.arena.requires["quest"] as? String
+        if (quest != null) {
+            val m = REQ.matchEntire(quest.trim()) ?: error("boss spec ${spec.key}: bad requires.quest '$quest'")
+            val varbit = varBitTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
+                ?: error("boss spec ${spec.key}: no varbit '${m.groupValues[1]}'")
+            if (player.vars[varbit] < m.groupValues[2].toInt()) return false
+        }
+        val skill = spec.arena.requires["skill"] as? String
+        if (skill != null) {
+            val m = REQ.matchEntire(skill.trim()) ?: error("boss spec ${spec.key}: bad requires.skill '$skill'")
+            val stat = statTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
+                ?: error("boss spec ${spec.key}: no stat '${m.groupValues[1]}'")
+            if (player.statBase(stat) < m.groupValues[2].toInt()) return false
+        }
+        return true
     }
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
@@ -195,8 +223,8 @@ constructor(
 
     private companion object {
         const val CHECK_TICKS = 4
-        /** `requires` keys that gate nothing (the Mole's dark-lair timer reads light_source). */
-        val INFORMATIONAL_REQUIRES = setOf("light_source")
+        /** `"<varbit or stat> >= <value>"`. */
+        val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
     }
 }
 

@@ -87,7 +87,7 @@ entry = { type = "table", source = "person", keys = ["kind", "target", "op", "la
 exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm"] }
 safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
-requires = { type = "table", source = "person", keys = ["light_source", "quest", "item"] }
+requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost"] }
 cannon = { type = "bool", source = "person" }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 
