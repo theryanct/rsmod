@@ -471,26 +471,38 @@ constructor(
 
     /**
      * `hooks = ["spec_attacks"]`: the boss fights with its spec `[[attacks]]` (weighted pick per
-     * attack; a melee style only when the player stands in melee reach, which uses the npc's own
-     * melee). The npc also needs its ranged reach in api/combat npc_hybrid.tsv.
+     * attack; a melee style, or any range-1 attack, only when the player stands in melee reach,
+     * which uses the npc's own melee). `when` limits an attack to one form (the shown npc);
+     * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning). The npc also
+     * needs its ranged reach in api/combat npc_hybrid.tsv.
      */
     private fun registerAttacks(spec: BossSpec) {
         val choices =
             spec.attacks.map { a ->
                 val seq = a.anim?.let { seqsByName[it] }
+                val special =
+                    a.special?.let { name ->
+                        spec.specials.firstOrNull { it.name == name }
+                            ?: throw BossSpecException("boss spec ${spec.key}: attack ${a.name} names unknown special '$name'")
+                    }
                 val choice: NpcAttackChoice =
                     when {
+                        special != null ->
+                            NpcAttackChoice.Special(a.speed) { npc, target ->
+                                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, target))
+                            }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq)
                         a.style.startsWith("melee") -> NpcAttackChoice.Melee
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
-                Triple(a, choice, a.style.startsWith("melee"))
+                Triple(a, choice, a.style.startsWith("melee") || a.range <= 1)
             }
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
-            val usable = choices.filter { !it.third || reach }
+            val form = npc.visType.internalName
+            val usable = choices.filter { (!it.third || reach) && (it.first.whenForm == null || it.first.whenForm == form) }
             if (usable.isEmpty()) return@register null
             var roll = random.of(usable.sumOf { it.first.weight.coerceAtLeast(1) })
             usable.first { roll -= it.first.weight.coerceAtLeast(1); roll < 0 }.second

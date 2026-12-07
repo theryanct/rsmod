@@ -49,6 +49,10 @@ public data class SpecAttack(
     val projectile: String?,
     val impactSpotanim: String?,
     val impactDelay: Int,
+    /** Only while the boss shows this npc (its form, e.g. Vet'ion's `vetion_2`); null = always. */
+    val whenForm: String? = null,
+    /** Runs this `[[specials]]` entry as the attack (spec_attacks), instead of a plain hit. */
+    val special: String? = null,
 )
 
 public data class SpecSpecial(
@@ -102,6 +106,7 @@ public object BossSpecFiles {
             "chaos_fanatic",
             "crazy_archaeologist",
             "scorpia",
+            "vetion",
         )
 }
 
@@ -174,6 +179,8 @@ public object BossSpecLoader {
                         projectile = it["projectile"] as? String,
                         impactSpotanim = it["impact_spotanim"] as? String,
                         impactDelay = it.int("impact_delay", 0),
+                        whenForm = it["when"] as? String,
+                        special = it["special"] as? String,
                     )
                 },
             phases = data.tables("phases"),
