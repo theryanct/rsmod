@@ -109,7 +109,8 @@ internal object EmoteEnumBuilds : EnumBuilder() {
 internal object EmoteVarpBuilds : VarpBuilder() {
     init {
         build("emote_counters")
-        build("emote_clock_premier_shield")
+        // Holds a mapClock value: never saved (the clock restarts at 0 each boot).
+        build("emote_clock_premier_shield") { temporary = true }
     }
 }
 

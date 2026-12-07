@@ -1,0 +1,71 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): Vorkath. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Post-quest version; acid phase, zombified spawn, dragonfire bomb, rapid fire.
+key = "vorkath"
+index = 17
+display = "Vorkath"
+kc_key = "vorkath"
+wiki_page = "Vorkath"
+hooks = []
+
+[npc]
+main = "vorkath"
+variants = ["vorkath_sleeping"]
+size = 7
+respawn_ticks = 0
+aggressive = false
+
+[stats.normal]
+hitpoints = 750
+attack = 560
+strength = 308
+defence = 214
+magic = 150
+ranged = 308
+attack_bonus = 16
+strength_bonus = 0
+magic_bonus = 150
+ranged_bonus = 78
+def_stab = 26
+def_slash = 108
+def_crush = 108
+def_magic = 240
+def_light = 26
+def_standard = 26
+def_heavy = 26
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_slash"
+max_hit = 32
+range = 1
+speed = 5
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 30
+range = 10
+speed = 0
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 32
+range = 1
+speed = 0
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "dragonfire"
+style = "dragonfire"
+max_hit = 80
+range = 10
+speed = 0

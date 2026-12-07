@@ -39,6 +39,35 @@ def infobox(text):
     return out
 
 
+def first_style(text):
+    """The first listed attack style ("[[Melee]], [[Ranged]]" -> None: melee has no subtype;
+    "[[Ranged]], [[Ranged magic]]" -> ranged): the earliest STYLE word in the first entry."""
+    first = re.split(r"[,;]|<br */?>", text)[0].replace("[", "").replace("]", "").lower()
+    hits = [(m.start(), v) for k, v in STYLE.items() for m in [re.search(r"\b" + k + r"\b", first)] if m]
+    return min(hits)[1] if hits else None
+
+
+def style_category(style):
+    return "melee" if style and style.startswith("melee") else style
+
+
+CATEGORY_WORDS = (("melee", "melee"), ("crush", "melee"), ("slash", "melee"), ("stab", "melee"),
+                  ("dragonfire", "dragonfire"), ("ranged", "ranged"), ("magic", "magic"))
+
+
+def labelled_max_hits(text):
+    """ "30 ([[Magic]]), 32 ([[Melee]]), 120 (Dragonfire Bomb/Special)" -> {magic: 30, melee: 32}.
+    Labels naming a special ("Special", "Bomb/Special", "special attack") are skipped; the first
+    value per category wins."""
+    out = {}
+    for val, label in re.findall(r"(\d+)\s*\(([^)]*)\)", text):
+        label = label.replace("[", "").replace("]", "").strip().lower()
+        if "special" in label or "/" in label: continue
+        cat = next((c for k, c in CATEGORY_WORDS if re.search(r"\b" + k + r"\b", label)), None)
+        if cat and cat not in out: out[cat] = int(val)
+    return out
+
+
 def pick(box, key, n):
     return box.get(f"{key}{n}") or box.get(key) or ""
 
@@ -131,8 +160,9 @@ def main():
     if version is None and any(re.fullmatch(r"id\d+", k) for k in box):
         n = "1"  # versioned infobox: first version unless --version
     name = pick(box, "name", n) or page.replace("_", " ")
-    attack_style = pick(box, "attack style", n).lower()
-    style = next((v for k, v in STYLE.items() if k in attack_style), None)
+    style = first_style(pick(box, "attack style", n))
+    max_hit_text = pick(box, "max hit", n)
+    labelled = labelled_max_hits(max_hit_text)
 
     values = {
         ("", "display"): f'"{name}"',
@@ -140,7 +170,7 @@ def main():
         ("npc", "size"): num(pick(box, "size", n)),
         ("npc", "respawn_ticks"): num(pick(box, "respawn", n)),
         ("npc", "aggressive"): "true" if pick(box, "aggressive", n).lower().startswith("yes") else "false",
-        ("attacks", "max_hit"): num(pick(box, "max hit", n)),
+        ("attacks", "max_hit"): None if labelled else num(max_hit_text),
         ("attacks", "speed"): num(pick(box, "attack speed", n)),
         ("attacks", "style"): f'"{style}"' if style else None,
     }
@@ -148,21 +178,37 @@ def main():
         values[("stats.normal", sk)] = num(pick(box, wk, n))
 
     out, section, first_attack_done, changed = [], "", False, []
+    cur_style = None
     for line in spec.split("\n"):
         h = re.match(r"^\s*\[\[?([\w.]+)\]\]?", line)
         if h:
             if section == "attacks": first_attack_done = True
             section = h.group(1)
+            cur_style = None
         kv = re.match(r"^(\s*)(\w+)(\s*=\s*)([^#]*?)(\s*(#.*)?)$", line)
         if kv and not h:
             key = (section, kv.group(2))
-            if section == "attacks" and first_attack_done: key = None
-            if key in values and key in own and values[key] is not None:
-                new = str(values[key])
+            value = values.get(key)
+            # Multi-style infoboxes ("30 (Magic), 32 (Melee)"): every attack's max_hit comes from
+            # the value labelled with its style's category.
+            if key == ("attacks", "max_hit") and labelled:
+                value = labelled.get(style_category(cur_style))
+            elif section == "attacks" and first_attack_done:
+                key = None
+            if key in own and value is not None:
+                new = str(value)
                 if kv.group(4).strip() != new:
                     changed.append(f"{section or 'top'}.{kv.group(2)}: {kv.group(4).strip()} -> {new}")
                 line = f"{kv.group(1)}{kv.group(2)}{kv.group(3)}{new}{kv.group(5)}"
+            if section == "attacks" and kv.group(2) == "style":
+                cur_style = line.split("=", 1)[1].split("#")[0].strip().strip('"')
         out.append(line)
+    # Estimates ([estimates], source = estimate): live runs report any whose probe now matches.
+    if "--offline" not in sys.argv:
+        page_text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
+        for k, d in schema.get("estimates", {}).items():
+            if re.search(r"^\s*" + k + r"\s*=", spec, re.M) and d.get("probe") and re.search(d["probe"], page_text):
+                print(f"{os.path.basename(spec_path)}: estimates.{k}: the Wiki may now give this number (probe matched)")
     if "--check" in sys.argv:
         if changed:
             sys.exit(f"{os.path.basename(spec_path)}: drift from the Wiki:\n  " + "\n  ".join(changed))

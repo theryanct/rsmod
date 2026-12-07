@@ -1,0 +1,63 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): Kree'arra. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Area ranged/magic + knockback; three bodyguards; flying (melee needs halberds).
+key = "kreearra"
+index = 20
+display = "Kree'arra"
+kc_key = "kree'arra"
+wiki_page = "Kree'arra"
+hooks = []
+
+[npc]
+main = "godwars_armadyl_avatar"
+variants = []
+size = 5
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 300
+strength = 200
+defence = 260
+magic = 200
+ranged = 380
+attack_bonus = 136
+strength_bonus = 12
+magic_bonus = 0
+ranged_bonus = 120
+def_stab = 180
+def_slash = 180
+def_crush = 180
+def_magic = 200
+def_light = 200
+def_standard = 200
+def_heavy = 200
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "ranged"
+max_hit = 69
+range = 10
+speed = 3
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 21
+range = 10
+speed = 0
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 25
+range = 1
+speed = 0

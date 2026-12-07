@@ -40,6 +40,8 @@ public class BossDef(
     public val npcs: List<String>,
     public val protect: HitType,
     public val tip: List<String>,
+    /** False for kills that are not the boss's KC (Barrows brothers: the KC is chests). */
+    public val kcMessage: Boolean = true,
 )
 
 /**
@@ -102,6 +104,149 @@ public object Bosses {
                         "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
                     ),
             ),
+            BossDef(
+                index = 3,
+                display = "Ahrim the Blighted",
+                kcName = "ahrim the blighted",
+                npcs = listOf("barrows_ahrim"),
+                protect = HitType.Magic,
+                tip = listOf("Protect from Magic stops his spells, not the Strength drain his set effect can still apply."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 4,
+                display = "Dharok the Wretched",
+                kcName = "dharok the wretched",
+                npcs = listOf("barrows_dharok"),
+                protect = HitType.Melee,
+                tip = listOf("Keep Protect from Melee on: at low health he hits up to 57."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 5,
+                display = "Guthan the Infested",
+                kcName = "guthan the infested",
+                npcs = listOf("barrows_guthan"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee also stops his healing."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 6,
+                display = "Karil the Tainted",
+                kcName = "karil the tainted",
+                npcs = listOf("barrows_karil"),
+                protect = HitType.Ranged,
+                tip = listOf("Protect from Missiles blocks his bolts, not the Agility drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 7,
+                display = "Torag the Corrupted",
+                kcName = "torag the corrupted",
+                npcs = listOf("barrows_torag"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee blocks his hammers, not his run-energy drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 8,
+                display = "Verac the Defiled",
+                kcName = "verac the defiled",
+                npcs = listOf("barrows_verac"),
+                protect = HitType.Melee,
+                tip = listOf("His set effect hits through Protect from Melee (up to 15): keep it on anyway."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 9,
+                display = "Obor",
+                kcName = "obor",
+                npcs = listOf("hillgiant_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Obor melees when you stand next to him and throws from range; Protect from Missiles halves his throws.",
+                        "His melee can knock you back a tile.",
+                        "He is weak to magic: snare him and keep your distance.",
+                    ),
+            ),
+            BossDef(
+                index = 10,
+                display = "Bryophyta",
+                kcName = "bryophyta",
+                npcs = listOf("gb_mossgiant"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Bryophyta never moves: out of her reach she only casts magic, which Protect from Magic blocks.",
+                        "Below three quarters health she can summon three growthlings: she takes no damage until they die.",
+                        "Growthlings only die to an axe or secateurs; the log pile in her lair gives a bronze axe.",
+                    ),
+            ),
+            BossDef(
+                index = 11,
+                display = "Kalphite Queen",
+                kcName = "kalphite queen",
+                npcs = listOf("kalphite_queen", "kalphite_flyingqueen"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "The Kalphite Queen fights in two forms: when the first dies, she rises again at full health.",
+                        "The crawling form resists magic and ranged; the airborne form resists melee.",
+                        "Her ranged spines drain a prayer point each hit; Protect from Magic is the usual choice.",
+                        "Use a rope on each tunnel entrance once and it stays tied.",
+                    ),
+            ),
+            BossDef(
+                index = 12,
+                display = "Sarachnis",
+                kcName = "sarachnis",
+                npcs = listOf("sarachnis"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Sarachnis melees when you are next to her and shoots from range otherwise; her hits heal her.",
+                        "Every fourth attack is a sticky web: you are bound for 6 ticks unless you wear aranea boots.",
+                        "At 66% and 33% health she summons a melee spawn (west) and a magic spawn (east).",
+                    ),
+            ),
+            BossDef(
+                index = 13,
+                display = "Dagannoth Rex",
+                kcName = "dagannoth rex",
+                npcs = listOf("dagcave_melee_boss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Rex fights with melee only: Protect from Melee blocks him.",
+                        "He has very high defence against everything but magic.",
+                    ),
+            ),
+            BossDef(
+                index = 14,
+                display = "Dagannoth Prime",
+                kcName = "dagannoth prime",
+                npcs = listOf("dagcave_magic_boss"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Prime fights with magic only: Protect from Magic blocks him.",
+                        "He has very high defence against everything but ranged.",
+                    ),
+            ),
+            BossDef(
+                index = 15,
+                display = "Dagannoth Supreme",
+                kcName = "dagannoth supreme",
+                npcs = listOf("dagcave_ranged_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Supreme fights with ranged only: Protect from Missiles blocks him.",
+                        "He has very high defence against everything but melee.",
+                    ),
+            ),
         )
 }
 
@@ -140,7 +285,7 @@ constructor(
                 }
             }
         }
-        onEvent<NpcDropsEvent> { bossOf(npc)?.let { killCount(hero, it) } }
+        onEvent<NpcDropsEvent> { bossOf(npc)?.takeIf { it.kcMessage }?.let { killCount(hero, it) } }
         NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
         PlayerHitModifiers.register { target ->
             if (!isFromNpc) return@register

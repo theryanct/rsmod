@@ -3,6 +3,8 @@ package org.rsmod.api.combat.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.Dragonfire
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.NpcRangedMagicData
 import org.rsmod.api.combat.NvPCombat
 import org.rsmod.api.combat.commons.CombatAttack
@@ -47,6 +49,55 @@ constructor(
         if (dragonfire.shouldBreathe(this, target)) {
             dragonfire.breathe(this, target)
             return
+        }
+        // Hybrid attackers (melee + ranged/magic) pick their style per attack.
+        when (val choice = NpcAttackChoosers.choose(npc, target)) {
+            null -> Unit
+            NpcAttackChoice.Melee -> {
+                // Out of reach: wait (the chooser walks the npc in through its apRange).
+                if (!NpcAttackChoosers.meleeReach(npc, target)) return
+                combat.attack(this, target, CombatAttack.NpcMelee(npc.resolveMeleeAttackType()))
+                return
+            }
+            is NpcAttackChoice.Ranged -> {
+                val name = npc.type.internalName.orEmpty()
+                combat.attack(
+                    this,
+                    target,
+                    NpcRangedMagicData.Attack(
+                        name,
+                        NpcRangedMagicData.Style.Ranged,
+                        choice.maxHit,
+                        choice.speed,
+                        anim = choice.anim,
+                        impact = choice.impact,
+                        projectile = choice.projectile,
+                        travel = choice.travel,
+                    ),
+                )
+                return
+            }
+            is NpcAttackChoice.Special -> {
+                combat.special(this, target, choice)
+                return
+            }
+            is NpcAttackChoice.Magic -> {
+                val name = npc.type.internalName.orEmpty()
+                combat.attack(
+                    this,
+                    target,
+                    NpcRangedMagicData.Attack(
+                        name,
+                        NpcRangedMagicData.Style.Magic,
+                        choice.maxHit,
+                        choice.speed,
+                        anim = choice.anim,
+                        impact = choice.impact,
+                        travel = choice.travel,
+                    ),
+                )
+                return
+            }
         }
         // The npc the target sees (multinpc child) first, then the spawned type.
         val seen = npcInteractions.multiNpc(npc.visType, target.vars)

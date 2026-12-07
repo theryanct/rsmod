@@ -10,6 +10,8 @@ dependencies {
     implementation(projects.api.parsers.toml)
     // Auto protection prayer goes through the prayer tab's own toggle (requirements, drain, overhead).
     implementation(projects.content.interfaces.prayerTab)
+    // Hybrid attackers (Obor) pick their style through api/combat NpcAttackChoosers.
+    implementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)
@@ -19,6 +21,7 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.content.interfaces.prayerTab)
     integrationImplementation(projects.content.interfaces.collectionLog)
+    integrationImplementation(projects.engine.routefinder)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.

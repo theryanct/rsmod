@@ -1,0 +1,86 @@
+# Bryophyta, the moss giant boss (Varrock Sewers). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Hybrid attacker: melee + magic, picked per attack by her hook (content/bosses bryophyta/
+# Bryophyta.kt via api/combat NpcAttackChoosers); she never moves (Wiki Strategy). Growthlings,
+# her immunity while they live and the axe-only rule are in the same hook. Poison (8) comes from
+# content/generic poison.tsv.
+key = "bryophyta"
+index = 10
+display = "Bryophyta"
+kc_key = "bryophyta"
+wiki_page = "Bryophyta"
+hooks = ["bryophyta_growthlings"]
+
+[npc]
+main = "gb_mossgiant"
+variants = []
+size = 3
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 115
+attack = 130
+strength = 100
+defence = 100
+magic = 90
+ranged = 1
+attack_bonus = 33
+strength_bonus = 31
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 16
+range = 1
+speed = 6
+anim = "giant_update_moss_attack"
+impact_delay = 0
+
+# Person (Wiki "max hit = 16 (Melee), 10 (Magic)"): Protect from Magic blocks it fully (Wiki).
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 10
+range = 16
+speed = 6
+anim = "giant_update_moss_attack"
+impact_delay = 1
+
+[arena]
+# The lair's normal map squares (OSRS instances it). Per Ryan: no mossy key; the gate just opens.
+area = [[3204, 9918], [3240, 9950], 0]
+spawn = [3219, 9932, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "gb_moss_door_in", op = "Open", land = [3215, 9935, 0], message = "You open the gate and step into Bryophyta's lair." }
+exit = { kind = "loc_op", target = "gb_moss_caverock_exit", op = ["Clamber", "Quick-exit"], land = [3174, 9900, 0] }
+safe_logout = [3174, 9900, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "8195"
+
+[estimates]
+# In melee reach the Wiki gives no melee/magic split.
+in_reach_melee_percent = 50
+
+[tips]
+lines = [
+  "Bryophyta never moves: out of her reach she only casts magic, which Protect from Magic blocks.",
+  "Below three quarters health she can summon three growthlings: she takes no damage until they die.",
+  "Growthlings only die to an axe or secateurs; the log pile in her lair gives a bronze axe.",
+]

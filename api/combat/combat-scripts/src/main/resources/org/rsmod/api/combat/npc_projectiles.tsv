@@ -1,0 +1,7 @@
+# Hand-kept per-npc projectile gfx for npc_attacks.tsv attackers (default: arrows / strike-bolt-blast by
+# max hit). Source per row.
+# projectile <npc> <travel spotanim> <impact spotanim or ->
+# Dagannoth Prime: Water Wave travel, whirlpool impact (Kronos-184 DagannothPrime: 162 / 477).
+projectile	dagcave_magic_boss	waterwave_travel	dagannoth_whirlpool
+# Dagannoth Supreme: dagannoth spine (Kronos-184 DagannothSupreme: 475).
+projectile	dagcave_ranged_boss	dagannoth_spine_spotanim_travel	-

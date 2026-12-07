@@ -72,7 +72,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player; `needs_damage = true`: only when it dealt damage, the Wiki's "successful hit"), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -85,6 +85,12 @@ stored, so Normal stays exact Wiki.
 | `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
 | `heal` | `amount` or `percent` |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
+| `stat_drain` | On the player hit: `stat` (stat name), `amount` or `percent` (of the current level). |
+| `energy_drain` | On the player hit: `percent` of the current run energy. |
+| `heal_by_damage` | The boss heals by the damage that attack dealt. |
+| `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
+| `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
+| `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). |
 
 ## `[arena]` (person)
 | key | type | meaning |
@@ -92,7 +98,7 @@ stored, so Normal stays exact Wiki.
 | `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
 | `spawn` | `[x,z,l]` | Where the boss spawns. |
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
-| `exit` | table | Same as `entry`; it leads out to the given landing point. |
+| `exit` | table | Same as `entry`; it leads out to the given landing point. `op` may list several labels (Obor's gate: `["Open", "Quick-exit"]`). |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
 | `requires` | table | One-time unlocks only (Ryan): `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`) and `skill = "<stat> >= <level>"`, checked by the entry. `light_source = true` is informational (the lair's dark timer). **No per-entry costs** (keys, KC doors, anything consumed or re-earned each visit): `per_entry_cost` must stay empty; if set, it is ignored and the arena script warns at boot. |

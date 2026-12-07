@@ -87,38 +87,49 @@ constructor(
         }
         onPlayerLogout {
             val spec = arenaAt(player.coords) ?: return@onPlayerLogout
-            if ("on_logout" in spec.arena.reset) {
-                spec.arena.safeLogout?.let { player.coords = it.grid() }
-                if (isEmpty(spec, except = player)) reset(spec)
-            }
+            val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
+            if ("on_logout" in spec.arena.reset) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            for (s in empty) reset(s)
         }
     }
 
-    /* Entry: `kind = "loc_op"` binds the op labelled `op` on each `target` loc. */
+    /*
+     * Entry: `kind = "loc_op"` binds the op(s) labelled `op` (one label or several) on each `target`
+     * loc. With `exit.kind = "via_entry"` the same loc works both ways (Sarachnis's thick web): used
+     * from inside the arena, it leaves to `exit.land`.
+     */
 
     private fun ScriptContext.bindEntry(spec: BossSpec) {
         val entry = spec.arena.entry
         if (entry["kind"] != "loc_op") return
-        val label = entry["op"] as? String ?: return
-        val targets = when (val t = entry["target"]) {
-            is String -> listOf(t)
-            is List<*> -> t.map { it.toString() }
-            else -> emptyList()
-        }
+        val labels = targets(entry["op"]).ifEmpty { return }
+        val twoWay = spec.arena.exit["kind"] == "via_entry"
         val byName = locTypes.values.associateBy { it.internalName }
-        for (name in targets) {
+        for (name in targets(entry["target"])) for (label in labels) {
             val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
             val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
             if (isLocOpBound(loc, op)) continue
+            val use: suspend ProtectedAccess.() -> Unit = {
+                if (twoWay && spec.contains(player.coords)) leaveVia(spec) else enterVia(spec)
+            }
             when (op) {
-                1 -> onOpLoc1(loc) { enterVia(spec) }
-                2 -> onOpLoc2(loc) { enterVia(spec) }
-                3 -> onOpLoc3(loc) { enterVia(spec) }
-                4 -> onOpLoc4(loc) { enterVia(spec) }
-                5 -> onOpLoc5(loc) { enterVia(spec) }
+                1 -> onOpLoc1(loc) { use() }
+                2 -> onOpLoc2(loc) { use() }
+                3 -> onOpLoc3(loc) { use() }
+                4 -> onOpLoc4(loc) { use() }
+                5 -> onOpLoc5(loc) { use() }
             }
         }
+    }
+
+    /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */
+    private fun ProtectedAccess.leaveVia(spec: BossSpec) {
+        val exit = spec.arena.exit
+        val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
+        (exit["message"] as? String)?.let { mes(it) }
+        telejumpNear(CoordGrid(land[0], land[1], land.getOrElse(2) { 0 }), radius = 1)
+        BossArenas.exitHooks[spec.key]?.forEach { it(player) }
     }
 
     /* Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. */
@@ -126,21 +137,16 @@ constructor(
     private fun ScriptContext.bindExit(spec: BossSpec) {
         val exit = spec.arena.exit
         if (exit["kind"] != "loc_op") return
-        val label = exit["op"] as? String ?: return
-        val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
-        val to = CoordGrid(land[0], land[1], land.getOrElse(2) { 0 })
-        val message = exit["message"] as? String
+        // `op` is one label or several (Obor's gate: "Open" and "Quick-exit").
+        val labels = targets(exit["op"]).ifEmpty { return }
+        if (exit["land"] !is List<*>) return
         val byName = locTypes.values.associateBy { it.internalName }
-        for (name in targets(exit["target"])) {
+        for (name in targets(exit["target"])) for (label in labels) {
             val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
             val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
             if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
-            val leave: ProtectedAccess.() -> Unit = {
-                message?.let { mes(it) }
-                telejumpNear(to, radius = 1)
-                BossArenas.exitHooks[spec.key]?.forEach { it(player) }
-            }
+            val leave: ProtectedAccess.() -> Unit = { leaveVia(spec) }
             when (op) {
                 1 -> onOpLoc1(loc) { leave() }
                 2 -> onOpLoc2(loc) { leave() }
@@ -204,12 +210,19 @@ constructor(
             player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             return
         }
-        val rules = spec.arena.reset
-        if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(spec, except = player))) {
-            reset(spec)
+        // Several specs may share one arena (the Dagannoth Kings): entering resets each by its rules.
+        for (s in sharing(spec)) {
+            val rules = s.arena.reset
+            if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(s, except = player))) {
+                reset(s)
+            }
         }
         player.softTimer(ArenaTimers.inside, CHECK_TICKS)
     }
+
+    /** Specs with the same arena area as [spec] (itself included). */
+    private fun sharing(spec: BossSpec): List<BossSpec> =
+        BossArenas.specs.filter { it.arena.southWest == spec.arena.southWest && it.arena.northEast == spec.arena.northEast }
 
     private fun tick(player: Player) {
         if (arenaAt(player.coords) != null) return

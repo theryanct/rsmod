@@ -4681,6 +4681,9 @@ examine = "I don't think insect repellent will work..."
 [[config]]
 npc = 'kalphite_queen'
 examine = "I don't think insect repellent will work..."
+attack_anim = 6241
+death_anim = 6242
+defend_anim = 6232
 
 [[config]]
 npc = 'poh_hellpet'
@@ -4689,6 +4692,9 @@ examine = 'A fiery little pup!'
 [[config]]
 npc = 'kalphite_flyingqueen'
 examine = "I don't think insect repellent will work..."
+attack_anim = 6235
+death_anim = 6233
+defend_anim = 6237
 
 [[config]]
 npc = 'kalphite_larva'
@@ -7627,46 +7633,68 @@ examine = 'A vengeful spirit corrupted by dark magic.'
 [[config]]
 npc = 'barrows_bloodworm'
 examine = 'I think I should keep my distance...'
+attack_anim = 2070
+death_anim = 2073
 
 [[config]]
 npc = 'barrows_rat'
 examine = 'A nasty little rodent.'
+attack_anim = 240
+death_anim = 243
 
 [[config]]
 npc = 'barrows_giantrat'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_giantrat2'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_giantrat3'
 examine = 'A nasty overgrown rodent.'
+attack_anim = 4933
+death_anim = 4935
 
 [[config]]
 npc = 'barrows_spider'
 examine = 'Incey wincey.'
+attack_anim = 6249
+death_anim = 6251
 
 [[config]]
 npc = 'barrows_giantspider'
 examine = 'Not very incey wincey.'
+attack_anim = 5319
+death_anim = 5321
 
 [[config]]
 npc = 'barrows_skeleton_unarmed'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_unarmed2'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_armed'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'barrows_skeleton_armed2'
 examine = 'Could do with gaining a few pounds.'
+attack_anim = 5485
+death_anim = 5491
 
 [[config]]
 npc = 'pest_splatter_1'
@@ -10132,14 +10160,20 @@ defend_anim = 2777
 [[config]]
 npc = 'dagcave_ranged_boss'
 examine = 'The dagannoth king responsible for the death of the Bukalla.'
+attack_anim = 2855
+death_anim = 2856
 
 [[config]]
 npc = 'dagcave_magic_boss'
 examine = 'A legendary dagannoth king, rumoured to fly on the North winds.'
+attack_anim = 2854
+death_anim = 2856
 
 [[config]]
 npc = 'dagcave_melee_boss'
 examine = 'Firstborn of the legendary dagannoth kings.'
+attack_anim = 2853
+death_anim = 2856
 
 [[config]]
 npc = 'dorgesh_male_1'
@@ -30865,6 +30899,8 @@ examine = 'The apple fell far from the tree.'
 [[config]]
 npc = 'hillgiant_boss'
 examine = 'He looks very dangerous.'
+attack_anim = 4652
+death_anim = 4653
 
 [[config]]
 npc = 'con_contractor_3op'
@@ -33823,10 +33859,14 @@ examine = 'The master of all bonds.'
 [[config]]
 npc = 'gb_growthling'
 examine = 'Off-shoots of evil.'
+attack_anim = 3262
+death_anim = 3263
 
 [[config]]
 npc = 'gb_mossgiant'
 examine = 'This is what organic growth looks like!'
+attack_anim = 4658
+death_anim = 4659
 
 [[config]]
 npc = 'poh_dogadile_pet'
@@ -35567,14 +35607,20 @@ examine = 'A knight from a far-off kingdom.'
 [[config]]
 npc = 'sarachnis'
 examine = "I'm going to need a really big newspaper..."
+attack_anim = 8147
+death_anim = 8318
 
 [[config]]
 npc = 'sarachnis_melee_spawn'
 examine = 'Dedicated to protecting its mother.'
+attack_anim = 8147
+death_anim = 8318
 
 [[config]]
 npc = 'sarachnis_mage_spawn'
 examine = 'Dedicated to protecting its mother.'
+attack_anim = 4410
+death_anim = 8318
 
 [[config]]
 npc = 'br_reward_shopkeeper'
