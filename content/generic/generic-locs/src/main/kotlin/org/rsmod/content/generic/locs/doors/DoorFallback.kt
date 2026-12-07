@@ -5,7 +5,6 @@ import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.content.generic.locs.transports.LocTransports
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
@@ -132,10 +131,6 @@ constructor(
             if (type.multiLoc.isNotEmpty() || type.multiLocDefault > 0) return false
             val label = type.op.getOrNull(op.slot - 1) ?: return false
             if (!label.equals(OPEN, ignoreCase = true) && !label.equals(CLOSE, ignoreCase = true)) return false
-            // A loc_transports.tsv row is the more specific handler (its skill gate, e.g. the Magic
-            // Guild's 66-Magic doors): equal-tier interceptors go first-registered, and this one
-            // registers first, so it must step aside rather than swing a gated door open.
-            if (LocTransports.near(type.id, label, loc.coords) != null) return false
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }

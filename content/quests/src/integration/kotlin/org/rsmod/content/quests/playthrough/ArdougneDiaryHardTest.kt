@@ -8,8 +8,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.other.diaries.MagicGuildDoor
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
@@ -46,7 +46,7 @@ class ArdougneDiaryHardTest {
         )
 
     @Test
-    fun GameTestState.`27 entering the magic guild`() = task(TransportFallback::class) {
+    fun GameTestState.`27 entering the magic guild`() = task(MagicGuildDoor::class) {
         setLevel("magic", 66)
         standAt(GUILD_OUTSIDE, teleport = true)
         locOp("magicguild_door_r", "Open", near = GUILD_OUTSIDE, radius = 1)
@@ -56,7 +56,7 @@ class ArdougneDiaryHardTest {
     }
 
     @Test
-    fun GameTestState.`leaving the magic guild is not entering it`() = task(TransportFallback::class) {
+    fun GameTestState.`leaving the magic guild is not entering it`() = task(MagicGuildDoor::class) {
         setLevel("magic", 66)
         standAt(GUILD_INSIDE, teleport = true)
         locOp("magicguild_door_r", "Open", near = GUILD_INSIDE, radius = 1)
