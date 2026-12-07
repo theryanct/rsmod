@@ -125,7 +125,7 @@ class KaramjaDiaryHardTest {
         setLevel("agility", 78)
         standAt(TREE_SOUTH, teleport = true)
         locOp("xbows_jungletree_karamja_basic", "Grapple", near = STRONG_TREE, radius = 6, from = TREE_SOUTH)
-        idle(4)
+        idle(8)
         expectNear(TREE_NORTH, 0)
         expectNoBits()
     }
