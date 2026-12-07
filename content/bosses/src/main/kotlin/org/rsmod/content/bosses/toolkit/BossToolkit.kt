@@ -48,13 +48,15 @@ public class BossDef(
  * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
  */
 public object BossHitHooks {
-    private val hooks = HashMap<String, NpcHitEvents.Impact.() -> Unit>()
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
 
-    public fun register(npc: String, hook: NpcHitEvents.Impact.() -> Unit) {
-        hooks[npc] = hook
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
     }
 
-    public operator fun get(npc: String): (NpcHitEvents.Impact.() -> Unit)? = hooks[npc]
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
 }
 
 /** Every built boss. Append only ([BossDef.index] is saved). */
@@ -73,7 +75,33 @@ public object Bosses {
                         "Below half health she may burrow away; follow her through the lair.",
                         "Keep a light source lit: her dirt can put out candles and torches.",
                     ),
-            )
+            ),
+            BossDef(
+                index = 1,
+                display = "Brutus",
+                kcName = "brutus",
+                npcs = listOf("cowboss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Brutus only melees: Protect from Melee blocks his basic attack, not his specials.",
+                        "*growls*: step out of his charge line. *snorts*: step back one tile.",
+                        "He alternates his two specials every four to five attacks.",
+                    ),
+            ),
+            BossDef(
+                index = 2,
+                display = "King Black Dragon",
+                kcName = "king black dragon",
+                npcs = listOf("king_dragon"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee stops his bite; his breath is dragonfire, not magic.",
+                        "Anti-dragon shield + antifire blocks his fiery breath; his toxic, icy and shocking breaths still hit up to 10.",
+                        "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
+                    ),
+            ),
         )
 }
 
@@ -104,10 +132,11 @@ constructor(
                 val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }
                 byNpc[type.id] = boss
                 onNpcHit(type) {
+                    if (!BossArenas.isBoss(npc)) return@onNpcHit
                     if (hit.isFromPlayer) {
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
-                    BossHitHooks[name]?.invoke(this)
+                    for (hook in BossHitHooks[name]) hook()
                 }
             }
         }
@@ -125,7 +154,8 @@ constructor(
         }
     }
 
-    private fun bossOf(npc: Npc): BossDef? = byNpc[npc.id] ?: byNpc[npc.visType.id]
+    private fun bossOf(npc: Npc): BossDef? =
+        (byNpc[npc.id] ?: byNpc[npc.visType.id])?.takeIf { BossArenas.isBoss(npc) }
 
     private fun fighting(player: Player, boss: BossDef) {
         firstTimeTip(player, boss)

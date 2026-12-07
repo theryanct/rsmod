@@ -9549,3 +9549,24 @@ main	385	4	4	0	1	32	# shark
 sharedref	rdt	1	16
 tertiary	7980	1	1	0	1	128	# poh_trophydrop_kbd
 tertiary	11286	1	1	0	1	5000	# dragonfire_visage
+
+table	15626	# Brutus
+always	33115	1	1	0	# bull_bones
+always	33106	1	1	0	# raw_tbone_steak
+main	1153	1	1	0	2	81	# iron_full_helm
+main	1115	1	1	0	2	81	# iron_platebody
+main	1067	1	1	0	1	81	# iron_platelegs
+main	1081	1	1	0	1	81	# iron_plateskirt
+main	884	14	14	0	10	81	# iron_arrow
+main	556	29	29	0	10	81	# airrune
+main	558	18	18	0	8	81	# mindrune
+main	562	12	12	0	2	81	# chaosrune
+main	5318	3	3	0	10	81	# potato_seed
+main	5312	2	2	0	5	81	# acorn
+main	33106	3	3	1	10	81	# raw_tbone_steak
+main	1739	1	1	0	10	81	# cow_hide
+main	1521	2	2	0	5	81	# oak_logs
+main	1511	2	2	0	5	81	# logs
+tertiary	33101	1	1	0	1	30	# mooleta
+tertiary	33091	1	1	0	2	75	# bottomless_milk_bucket
+tertiary	33093	1	1	0	1	150	# cow_slippers

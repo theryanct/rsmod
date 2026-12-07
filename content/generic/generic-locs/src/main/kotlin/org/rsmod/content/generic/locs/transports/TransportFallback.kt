@@ -141,25 +141,31 @@ internal object LocTransports {
 
     private fun load(): Map<String, List<LocTransport>> {
         val out = HashMap<String, MutableList<LocTransport>>()
-        val stream = LocTransports::class.java.getResourceAsStream("loc_transports.tsv") ?: return emptyMap()
-        stream.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                if (line.isBlank() || line.startsWith("#")) continue
-                val p = line.split('\t')
-                if (p.size < 9) continue
-                val id = p[0].toIntOrNull() ?: continue
-                val n = p.subList(2, 8).map { it.toIntOrNull() }
-                if (n.any { it == null }) continue
-                val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
-                val dest = CoordGrid(n[3]!!, n[4]!!, n[5]!!)
-                val skills =
-                    p[8].split(';').filter { it.isNotBlank() }.mapNotNull { req ->
-                        val parts = req.trim().split(' ')
-                        parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.drop(1).joinToString(" ") }
-                    }
-                out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills)
+        // The generated file, then the hand-kept one (routes Shortest Path does not record).
+        for (file in FILES) {
+            val stream = LocTransports::class.java.getResourceAsStream(file) ?: continue
+            stream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    if (line.isBlank() || line.startsWith("#")) continue
+                    val p = line.split('\t')
+                    if (p.size < 9) continue
+                    val id = p[0].toIntOrNull() ?: continue
+                    val n = p.subList(2, 8).map { it.toIntOrNull() }
+                    if (n.any { it == null }) continue
+                    val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
+                    val dest = CoordGrid(n[3]!!, n[4]!!, n[5]!!)
+                    val skills =
+                        p[8].split(';').filter { it.isNotBlank() }.mapNotNull { req ->
+                            val parts = req.trim().split(' ')
+                            parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.drop(1).joinToString(" ") }
+                        }
+                    out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills)
+                }
             }
         }
         return out
     }
+
+    /** Resources read by [load]: the generated rows, then the hand-kept ones. */
+    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv")
 }

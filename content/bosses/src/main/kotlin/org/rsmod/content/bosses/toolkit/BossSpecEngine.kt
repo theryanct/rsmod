@@ -1,0 +1,307 @@
+package org.rsmod.content.bosses.toolkit
+
+import jakarta.inject.Inject
+import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueueWithArgs
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.isType
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.seq.SeqTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * Runs every boss spec's `[[specials]]` (SCHEMA.md). One engine for all bosses: a spec names an
+ * effect from the vocabulary and its params; unique mechanics are named Kotlin hooks, never forks.
+ *
+ * Built so far: `burrow`, `teleport`, `heal` (triggered `on_hit_chance` within `hp_between`). A spec
+ * using an effect or trigger that is not built yet fails boot, so nothing silently does nothing.
+ */
+public class BossSpecEngineScript
+@Inject
+constructor(
+    private val random: GameRandom,
+    private val collision: CollisionFlagMap,
+    private val players: PlayerList,
+    private val seqTypes: SeqTypeList,
+) : PluginScript() {
+    private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
+
+    override fun ScriptContext.startup() {
+        for (spec in BossSpecLoader.loadAll()) {
+            for (special in spec.specials) {
+                if (special.effect !in BUILT_EFFECTS) {
+                    throw BossSpecException("boss spec ${spec.key}: effect '${special.effect}' is not built yet")
+                }
+                val unbuilt = special.trigger.keys - BUILT_TRIGGERS
+                if (unbuilt.isNotEmpty()) {
+                    throw BossSpecException("boss spec ${spec.key}: trigger $unbuilt is not built yet")
+                }
+            }
+            val afterAttacks = spec.specials.filter { "after_attacks" in it.trigger }
+            if (afterAttacks.isNotEmpty()) attackSpecials[spec.npc.main] = spec to afterAttacks
+            val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
+            if (onHit.isEmpty()) continue
+            BossHitHooks.register(spec.npc.main, "spec:${spec.key}") {
+                if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
+                    return@register
+                }
+                val attacker = hit.resolvePlayerSource(players)
+                val special = onHit.firstOrNull { rolls(npc, it) } ?: return@register
+                fire(spec, special, npc, attacker)
+            }
+        }
+        onEvent<NpcAttackHitEvent> { countAttack(npc, target) }
+        onNpcQueueWithArgs<PendingSpecial>(SpecQueues.special) { runTelegraphed(it.args) }
+    }
+
+    /* after_attacks: every N basic attacks (N rolled in [lo, hi]) a special, alternating. */
+
+    private val attackSpecials = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+    private val attackState = HashMap<Npc, AttackState>()
+
+    private class AttackState(var count: Int, var due: Int, var last: SpecSpecial?)
+
+    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player)
+
+    private fun countAttack(npc: Npc, target: Player) {
+        val (spec, specials) = attackSpecials[npc.type.internalName ?: return] ?: return
+        if (!BossArenas.isBoss(npc)) return
+        val state = attackState.getOrPut(npc) { AttackState(0, roll(specials[0]), null) }
+        if (++state.count < state.due && !BossSpecEngine.alwaysTrigger) return
+        val first = specials.firstOrNull { it.trigger["cycle"] != "alternate" } ?: specials[0]
+        val next =
+            when {
+                specials.size == 1 -> specials[0]
+                state.last == null -> if (BossSpecEngine.forceSpecial != null) {
+                    specials.first { it.name == BossSpecEngine.forceSpecial }
+                } else specials[random.of(specials.size)]
+                else -> specials[(specials.indexOf(state.last) + 1) % specials.size]
+            }
+        state.count = 0
+        state.due = roll(first)
+        state.last = next
+        npc.queue(SpecQueues.special, 1, PendingSpecial(spec, next, target))
+    }
+
+    private fun roll(special: SpecSpecial): Int {
+        val range = special.trigger["after_attacks"] as List<*>
+        return random.of((range[0] as Number).toInt(), (range[1] as Number).toInt())
+    }
+
+    private suspend fun StandardNpcAccess.runTelegraphed(p: PendingSpecial) {
+        val special = p.special
+        if (npc.hitpoints <= 0) return
+        // A charge that would run into a wall is not used: the other special instead (Wiki).
+        val resolved =
+            if (special.effect == "charge" && chargePath(npc, p.target, special) == null) {
+                attackState[npc]?.let { st ->
+                    attackSpecials[npc.type.internalName ?: ""]?.second?.firstOrNull { it !== special }
+                        ?.also { st.last = it }
+                } ?: return
+            } else special
+        BossSpecEngine.fired += "${p.spec.key}:${resolved.name}"
+        val repeats = (resolved.params["repeats"] as? List<*>)?.let {
+            this@BossSpecEngineScript.random.of((it[0] as Number).toInt(), (it[1] as Number).toInt())
+        } ?: 1
+        for (i in 0 until repeats) {
+            resolved.telegraphText?.let { say(it) }
+            animNamed(npc, resolved.telegraphAnim)
+            if (resolved.telegraphTicks > 0) delay(resolved.telegraphTicks)
+            if (npc.hitpoints <= 0) return
+            when (resolved.effect) {
+                "charge" -> charge(npc, p.target, resolved)
+                "aoe_tiles" -> aoeTiles(npc, p.target, resolved)
+            }
+        }
+    }
+
+    /** The tiles a charge sweeps (the boss's footprint at each step), or null if a wall blocks it. */
+    private fun chargePath(npc: Npc, target: Player, special: SpecSpecial): List<CoordGrid>? {
+        val tiles = (special.params["tiles"] as? Number)?.toInt() ?: 4
+        val (dx, dz) = facing(npc, target.coords)
+        val size = npc.type.size
+        val swept = ArrayList<CoordGrid>()
+        for (step in 1..tiles) {
+            val base = npc.coords.translate(dx * step, dz * step)
+            for (x in 0 until size) for (z in 0 until size) {
+                val c = base.translate(x, z)
+                // Walls and scenery block it; other npcs (the field's cows) never do.
+                if (collision[c.x, c.z, c.level] and BLOCKING != 0) return null
+                swept += c
+            }
+        }
+        return swept
+    }
+
+    private fun charge(npc: Npc, target: Player, special: SpecSpecial) {
+        val path = chargePath(npc, target, special) ?: return
+        val tiles = (special.params["tiles"] as? Number)?.toInt() ?: 4
+        val (dx, dz) = facing(npc, target.coords)
+        animNamed(npc, special.params["anim"])
+        val hitTiles = path.toSet()
+        npc.telejump(collision, npc.coords.translate(dx * tiles, dz * tiles))
+        damagePlayersOn(npc, hitTiles, special)
+    }
+
+    /** `aoe_tiles` (Brutus's slam): 3 tiles in front if the target is square-on, an L if diagonal. */
+    private fun aoeTiles(npc: Npc, target: Player, special: SpecSpecial) {
+        animNamed(npc, special.params["anim"])
+        val size = npc.type.size
+        val sw = npc.coords
+        val (dx, dz) = facing(npc, target.coords)
+        val tiles = HashSet<CoordGrid>()
+        // The row (or column) of tiles just outside the footprint on each side the target is on.
+        if (dx != 0) for (z in 0 until size) tiles += sw.translate(if (dx > 0) size else -1, z)
+        if (dz != 0) for (x in 0 until size) tiles += sw.translate(x, if (dz > 0) size else -1)
+        if (dx != 0 && dz != 0) tiles += sw.translate(if (dx > 0) size else -1, if (dz > 0) size else -1)
+        // Both slams also hit the tiles under him.
+        for (x in 0 until size) for (z in 0 until size) tiles += sw.translate(x, z)
+        damagePlayersOn(npc, tiles, special)
+    }
+
+    private fun damagePlayersOn(npc: Npc, tiles: Set<CoordGrid>, special: SpecSpecial) {
+        val range = special.params["damage"] as? List<*> ?: return
+        val lo = (range[0] as Number).toInt()
+        val hi = (range[1] as Number).toInt()
+        for (player in players) {
+            if (player.coords !in tiles) continue
+            player.queueHit(npc, 0, HitType.Typeless, random.of(lo, hi))
+        }
+    }
+
+    /** The direction from the boss's footprint to [to], each axis -1/0/1. */
+    private fun facing(npc: Npc, to: CoordGrid): Pair<Int, Int> {
+        val size = npc.type.size
+        val sw = npc.coords
+        val dx = if (to.x < sw.x) -1 else if (to.x >= sw.x + size) 1 else 0
+        val dz = if (to.z < sw.z) -1 else if (to.z >= sw.z + size) 1 else 0
+        return dx to dz
+    }
+
+    private fun rolls(npc: Npc, special: SpecSpecial): Boolean {
+        val range = special.trigger["hp_between"] as? List<*>
+        if (range != null) {
+            val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
+            val lo = (range[0] as Number).toInt()
+            val hi = (range[1] as Number).toInt()
+            if (percent !in lo..hi) return false
+        }
+        val chance = (special.trigger["on_hit_chance"] as Number).toInt()
+        return BossSpecEngine.alwaysTrigger || random.of(chance) == 0
+    }
+
+    private fun fire(spec: BossSpec, special: SpecSpecial, npc: Npc, attacker: Player?) {
+        BossSpecEngine.fired += "${spec.key}:${special.name}"
+        when (special.effect) {
+            "burrow",
+            "teleport" -> relocate(special, npc, attacker)
+            "heal" -> heal(special, npc)
+        }
+    }
+
+    /** `burrow`/`teleport`: out anim, optional light dousing, drop targets, move, in anim. */
+    private fun relocate(special: SpecSpecial, npc: Npc, attacker: Player?) {
+        val p = special.params
+        animNamed(npc, p["out_anim"])
+        if (p["douse_lights"] == true) {
+            for (player in players) {
+                if (player.coords.level != npc.coords.level) continue
+                if (npc.coords.chebyshevDistance(player.coords) > npc.type.size) continue
+                if (BossLights.douse(player)) {
+                    player.mes(p["douse_message"] as? String ?: "Your light source has been extinguished!")
+                }
+            }
+        }
+        if (p["clear_target"] != false) attacker?.clearInteraction()
+        val minDistance = (p["min_distance"] as? Number)?.toInt() ?: 0
+        val spots =
+            (p["spots"] as List<*>)
+                .map { s -> (s as List<*>).map { (it as Number).toInt() } }
+                .map { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
+                .filter { it.chebyshevDistance(npc.coords) > minDistance }
+        if (spots.isEmpty()) return
+        npc.resetMode()
+        npc.telejump(collision, spots[random.of(spots.size)])
+        animNamed(npc, p["in_anim"])
+    }
+
+    private fun heal(special: SpecSpecial, npc: Npc) {
+        val p = special.params
+        val max = npc.baseHitpointsLvl
+        val amount =
+            (p["amount"] as? Number)?.toInt() ?: ((p["percent"] as? Number)?.toInt() ?: 0) * max / 100
+        npc.hitpoints = (npc.hitpoints + amount).coerceAtMost(max)
+    }
+
+    private fun animNamed(npc: Npc, name: Any?) {
+        val seq = (name as? String)?.let { seqsByName[it] } ?: return
+        npc.anim(seq)
+    }
+
+    private companion object {
+        val BUILT_EFFECTS = setOf("burrow", "teleport", "heal", "charge", "aoe_tiles")
+        val BUILT_TRIGGERS = setOf("on_hit_chance", "hp_between", "after_attacks", "cycle")
+        val BLOCKING =
+            CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
+                CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST
+    }
+}
+
+/** Test seams for the generated spec tests. */
+public object BossSpecEngine {
+    /** Every special fired, as "boss:special" (tests assert each fires). */
+    public val fired: MutableList<String> = ArrayList()
+
+    /** Tests: every chance roll succeeds and after_attacks specials come on the first attack. */
+    public var alwaysTrigger: Boolean = false
+
+    /** Tests: the first after_attacks special to use (by name), instead of a random one. */
+    public var forceSpecial: String? = null
+}
+
+/** Open light sources a boss's dirt or water can put out, to their unlit form (lanterns are covered). */
+public object BossLights : ObjReferences() {
+    private val open: Map<ObjType, ObjType> =
+        mapOf(
+            find("lit_candle") to find("unlit_candle"),
+            find("lit_black_candle") to find("unlit_black_candle"),
+            find("torch_lit") to find("torch_unlit"),
+            find("oil_lamp_lit") to find("oil_lamp_unlit"),
+        )
+
+    /** Puts out [player]'s open lights; true if any went out. */
+    public fun douse(player: Player): Boolean {
+        var changed = false
+        for ((slot, obj) in player.inv.objs.withIndex()) {
+            if (obj == null) continue
+            val unlit = open.entries.firstOrNull { obj.isType(it.key) }?.value ?: continue
+            player.inv[slot] = InvObj(unlit, obj.count)
+            changed = true
+        }
+        return changed
+    }
+}
+
+internal object SpecQueues : QueueReferences() {
+    /** Custom queue (65701, world range): a boss's telegraphed special (charge, slam). */
+    val special = find("boss_special")
+}

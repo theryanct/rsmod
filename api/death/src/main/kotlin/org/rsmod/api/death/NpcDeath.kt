@@ -79,6 +79,7 @@ constructor(
 
     /** The drop table rolled [NpcDropRolls] times (1 unless e.g. a boss drop multiplier is set). */
     private fun rollTable(npc: Npc, hero: Player): List<Pair<UnpackedObjType, Int>>? {
+        if (!BossRewards.eligible(npc)) return null
         val first = dropTables.roll(npc.id) ?: return null
         val rolls = NpcDropRolls.rollsFor(npc, hero)
         if (rolls <= 1) return first

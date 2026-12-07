@@ -1,0 +1,119 @@
+# Boss spec format
+
+One TOML file per boss in `content/bosses/specs/<key>.toml`. The boss toolkit (one engine) runs
+every spec. Mechanics that do not fit the vocabulary below go through a **named hook** in Kotlin
+(`hooks = ["zulrah_rotation"]`); a boss is never forked into its own engine.
+
+Sources are marked on each key:
+- `[wiki]`: filled by `tools/bosses/wiki_boss_spec.py` from the Infobox Monster (Normal = exact).
+- `[cache]`: filled by the importer from the cache symbols (npc ids, seqs, spotanims, projectiles).
+- `[person]`: written or reviewed by a person (mechanics text, arena coordinates, tips).
+
+**`schema.toml` is the authority** (this file explains it): every key's type, source and allowed
+values. The importer rewrites only `source = wiki|cache` keys; the toolkit's loader fails boot on
+an unknown section, key or enum value, so a typo breaks CI instead of silently doing nothing.
+`wiki_boss_spec.py --check` fails when a spec drifts from the Wiki (run by prepush / the spec test).
+
+## Top level
+
+| key | type | source | meaning |
+|---|---|---|---|
+| `key` | string | person | Stable id. It is also the save index lookup, so it is append-only. |
+| `index` | int | person | The bit in `boss_tips_seen`. Append only. Varp `boss_tips_seen` holds 0-31; index 32-63 goes to `boss_tips_seen_2` (added with the 33rd boss), and so on: varp = index / 32, bit = index % 32. |
+| `display` | string | wiki | Display name. |
+| `kc_key` | string | wiki | The collection-log kill-count key (the npc name, in lower case). |
+| `wiki_page` | string | person | Wiki page the importer reads. |
+| `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
+
+## `[npc]`
+| key | type | source | meaning |
+|---|---|---|---|
+| `main` | string | cache | Internal name of the fighting form. |
+| `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
+| `size` | int | wiki | |
+| `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
+| `aggressive` | bool | wiki | |
+
+## `[stats.normal]` (wiki, exact)
+`hitpoints, attack, strength, defence, magic, ranged, attack_bonus, strength_bonus,
+magic_bonus, ranged_bonus, def_stab, def_slash, def_crush, def_magic, def_light, def_standard,
+def_heavy, immune_poison, immune_venom`
+
+## `[stats.story]` / `[stats.hard]` (person; only scale, never replace Normal)
+`damage_percent` (Story 50, Hard 125) and `hp_percent` (default 100). Only the multipliers are
+stored, so Normal stays exact Wiki.
+
+## `[[attacks]]` (one per attack the boss can use)
+| key | type | source | meaning |
+|---|---|---|---|
+| `name` | string | person | e.g. `melee`, `dragonfire`, `charge`. |
+| `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. |
+| `max_hit` | int | wiki | |
+| `range` | int | person | Attack range in tiles (melee = 1). |
+| `speed` | int | wiki | Ticks between attacks. |
+| `weight` | int | person | Pick weight among the attacks in range (default 1). |
+| `anim` | seq | cache | The attack animation. |
+| `projectile` | string? | cache | Projectile spotanim, if ranged or magic. |
+| `impact_spotanim` | string? | cache | |
+| `impact_delay` | int | cache/person | Ticks from the anim to the hit landing. The auto-prayer switch and its forgiving window come from this. |
+| `protect` | enum? | derived | The prayer that blocks it. Derived from `style`; `none` for typeless. |
+| `when` | string? | person | A condition such as `"distance > 1"` or `"phase == 2"`. |
+
+## `[[phases]]` (optional, ordered by threshold)
+| key | type | meaning |
+|---|---|---|
+| `below_hp_percent` | int | The phase starts when HP drops below this. |
+| `transform` | string? | Variant npc to switch to. |
+| `attacks` | [string]? | Restricts the attack pool by name. |
+| `on_enter` | special? | A special that fires once when the phase starts. |
+
+## `[[specials]]` (person; small vocabulary)
+| key | type | meaning |
+|---|---|---|
+| `name` | string | |
+| `effect` | enum | One of the effects in the table below. |
+| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `weight` | int | When several specials can fire. |
+| `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
+| `params` | table | Effect-specific settings. |
+
+| effect | params |
+|---|---|
+| `burrow` | `spots = [[x,z,l], ...]`, `min_distance`, `out_anim`, `in_anim`, `douse_lights = bool`, `clear_target = bool` |
+| `teleport` | Same as `burrow`, without the dig. |
+| `charge` | `tiles` (dash length), `damage = [lo, hi]`, `anim`. Dashes toward the target's side; walls/scenery cancel it (the other special is used), npcs never block it; only players on the swept tiles are hit (typeless). |
+| `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
+| `heal` | `amount` or `percent` |
+| `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
+
+## `[arena]` (person)
+| key | type | meaning |
+|---|---|---|
+| `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
+| `spawn` | `[x,z,l]` | Where the boss spawns. |
+| `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
+| `exit` | table | Same as `entry`; it leads out to the given landing point. |
+| `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
+| `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
+| `requires` | table | One-time unlocks only (Ryan): `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`) and `skill = "<stat> >= <level>"`, checked by the entry. `light_source = true` is informational (the lair's dark timer). **No per-entry costs** (keys, KC doors, anything consumed or re-earned each visit): `per_entry_cost` must stay empty; if set, it is ignored and the arena script warns at boot. |
+| `spawn_mode` | enum | `world` (default: a permanent spawn, healed and moved back on reset) or `on_entry` (spawned by the entry when none is alive, respawning while someone is inside, despawned on reset; one at a time). |
+| `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
+
+## `[drops]`
+`table = "<npc id>"` points to the generated block in `api/death/.../drop_tables.tsv`. It is
+never written by hand: the drop tool generates it from the Wiki, and the bosses' TOML is passed
+to it so that boss npcs that are never world-spawned still get their table. Pets are not listed
+here; `content/other/pets` rolls them at Wiki rates with dupe protection.
+
+## `[tips]`
+`lines = [...]`: shown once (the first time the player fights the boss), the first line also on
+the boss's examine.
+
+## Generated test (one per spec, `BossSpecFightTest` parameterised over `specs/*.toml`)
+For each spec, the test checks:
+- A real attack op is used, and the boss is visible to the player.
+- The player takes damage with auto-prayer off.
+- Protect prayer blocks each declared style.
+- Each phase and each special fires once. HP and chance are forced through test-only seams.
+- A loot roll lands: all of `always` drops at the death tile.
+- The arena resets on leave, on death and on logout/login: the boss is back at full HP and in its spawn state.

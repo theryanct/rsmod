@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.varbit.VarBitType
@@ -35,7 +36,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cache varbit (`rcu_essencespot_*`, varp `abyssal_warp` bits 13-17); three different ones fill
  * the orb (OSRS Wiki "Scrying orb"). The varbits are kept, so a lost orb doesn't lose progress.
  *
- * Simplified: the mine's portals always return to Aubury's shop (OSRS: back to the teleporter).
+ * The mine's portals return the player to the teleporter that sent them (OSRS Wiki "Rune essence
+ * mine"), kept in a saved varp so a relog in the mine still returns there; none recorded -> Aubury
+ * (Authored, not Wiki). The landing tile is the teleporter's Wiki map tile (Authored, not Wiki).
  */
 class EssenceMine
 @Inject
@@ -78,13 +81,19 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
 }
 
 /** The five essence-mine teleporters, each with the cache varbit a scrying orb records. */
-public enum class EssenceSpot(internal val varbit: () -> VarBitType) {
-    Aubury({ EssenceMineVarBits.aubury }),
-    WizardsTower({ EssenceMineVarBits.wizardstower }),
-    Cromperty({ EssenceMineVarBits.cromperty }),
-    Brimstail({ EssenceMineVarBits.brimstail }),
-    WizardsGuild({ EssenceMineVarBits.wizardsguild }),
+public enum class EssenceSpot(internal val varbit: () -> VarBitType, internal val exit: CoordGrid) {
+    // Wiki npc map pins: Aubury's shop, Archmage Sedridor, Wizard Cromperty, Brimstail, Distentor.
+    Aubury({ EssenceMineVarBits.aubury }, RunecraftData.auburyShop),
+    WizardsTower({ EssenceMineVarBits.wizardstower }, CoordGrid(3103, 9571, 0)),
+    Cromperty({ EssenceMineVarBits.cromperty }, CoordGrid(2684, 3325, 0)),
+    Brimstail({ EssenceMineVarBits.brimstail }, CoordGrid(2409, 9817, 0)),
+    WizardsGuild({ EssenceMineVarBits.wizardsguild }, CoordGrid(2591, 3088, 0)),
 }
+
+/** Where the mine's portals send the player: back to whoever teleported them in. */
+internal fun Player.essenceMineExit(): CoordGrid =
+    EssenceSpot.entries.getOrNull(vars[RunecraftVarps.essence_teleporter] - 1)?.exit
+        ?: EssenceSpot.Aubury.exit
 
 /** How many different teleporters have charged the player's scrying orb (Enter the Abyss). */
 public fun Player.essenceSpotsCharged(): Int = EssenceSpot.entries.count { vars[it.varbit()] != 0 }
@@ -103,6 +112,7 @@ internal suspend fun ProtectedAccess.teleportToEssenceMine(npc: Npc, spot: Essen
     npc.say("Senventior Disthine Molenko!")
     delay(2)
     telejump(RunecraftData.essenceMine)
+    VarPlayerIntMapSetter.set(player, RunecraftVarps.essence_teleporter, spot.ordinal + 1)
     chargeScryingOrb(spot)
     return true
 }

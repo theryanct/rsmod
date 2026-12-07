@@ -6,7 +6,6 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -14,26 +13,19 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
-import org.rsmod.content.bosses.toolkit.BossHitHooks
+import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitType
-import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
-import org.rsmod.game.type.loc.LocType
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Giant Mole (OSRS Wiki "Giant Mole", "Mole Hole", "Wyson the gardener"). Normal difficulty is the
@@ -45,6 +37,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - Between 5% and 50% health, every player hit that lands (a 0 counts; poison and splashes don't
  *   make a hit here) has a 1 in 4 chance to make her burrow to another part of the lair. Her dirt
  *   puts out open lights (candles, torches, oil lamps) of players next to her; lanterns are safe.
+ *   (Data in specs/giant_mole.toml; the toolkit's spec engine runs it.)
  * - Wyson trades each mole skin or claw (noted too) for a bird nest (72% Wyson seed nest, 20% ring,
  *   8% empty) and an immaculate mole skin for five.
  */
@@ -52,21 +45,13 @@ class GiantMoleScript
 @Inject
 constructor(
     private val random: GameRandom,
-    private val collision: CollisionFlagMap,
-    private val players: PlayerList,
-    private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         DigSpots.register { digMoleHill() }
-        // The toolkit owns the mole's one onNpcHit registration (a second one fails boot).
-        BossHitHooks.register("mole_giant") {
-            if (hit.isFromPlayer && hit.type != HitType.Typeless) {
-                maybeBurrow(npc, hit.resolvePlayerSource(players))
-            }
-        }
         onPlayerSoftTimer(MoleTimers.lair_dark) { darkTick(player) }
-        for (rope in listOf(MoleLocs.rope_01, MoleLocs.rope_02)) bindClimb(rope)
+        // The ropes out are the spec's arena exit (BossArena); leaving also ends the darkness.
+        BossArenas.onExit("giant_mole") { it.clearSoftTimer(MoleTimers.lair_dark) }
         val wyson = npcTypes[MoleNpcs.wyson]
         val talk = wyson.op.indexOfFirst { it?.trim().equals("Talk-to", ignoreCase = true) } + 1
         if (talk == 1 && !isNpcOpBound(MoleNpcs.wyson, 1)) {
@@ -82,25 +67,11 @@ constructor(
         mes("You fall through the hole...")
         telejumpNear(LAIR_LANDING, radius = 3)
         enteredLair(player)
+        // Arena rules from specs/giant_mole.toml (reset when entering an empty lair, etc.).
+        BossArenas.enter(player, "giant_mole")
         return true
     }
 
-    private fun ScriptContext.bindClimb(rope: LocType) {
-        val ops = locTypes[rope].op
-        val op = ops.indexOfFirst { it?.trim()?.startsWith("Climb", ignoreCase = true) == true } + 1
-        if (op == 0 || isLocOpBound(rope, op)) return
-        when (op) {
-            1 -> onOpLoc1(rope) { climbOut() }
-            2 -> onOpLoc2(rope) { climbOut() }
-            3 -> onOpLoc3(rope) { climbOut() }
-        }
-    }
-
-    private fun ProtectedAccess.climbOut() {
-        mes("You climb up the rope.")
-        telejumpNear(PARK_EXIT, radius = 3)
-        player.clearSoftTimer(MoleTimers.lair_dark)
-    }
 
     /* Darkness */
 
@@ -123,46 +94,6 @@ constructor(
 
     private fun Player.hasLight(): Boolean =
         MoleObjs.lit_lights.any { light -> inv.objs.any { it.isType(light) } || worn.objs.any { it.isType(light) } }
-
-    /* Burrowing */
-
-    private fun maybeBurrow(npc: Npc, attacker: Player?) {
-        val max = npc.baseHitpointsLvl.coerceAtLeast(1)
-        val percent = npc.hitpoints * 100 / max
-        if (npc.hitpoints <= 0 || percent < BURROW_MIN_PERCENT || percent > BURROW_MAX_PERCENT) return
-        if (random.of(BURROW_CHANCE) != 0) return
-        burrow(npc, attacker)
-    }
-
-    private fun burrow(npc: Npc, attacker: Player?) {
-        npc.anim(MoleSeqs.burrow_down)
-        // The dirt she throws puts out open lights next to her (lanterns are covered).
-        for (player in players) {
-            if (player.coords.level != npc.coords.level) continue
-            if (npc.coords.chebyshevDistance(player.coords) > npc.type.size) continue
-            if (extinguish(player)) {
-                player.mes("Your light source has been extinguished by the mole's dirt!")
-            }
-        }
-        attacker?.clearInteraction()
-        val from = npc.coords
-        val spots = BURROW_SPOTS.filter { it.chebyshevDistance(from) > BURROW_MIN_DISTANCE }
-        val dest = spots[random.of(spots.size)]
-        npc.resetMode()
-        npc.telejump(collision, dest)
-        npc.anim(MoleSeqs.burrow_up)
-    }
-
-    private fun extinguish(player: Player): Boolean {
-        var changed = false
-        for ((slot, obj) in player.inv.objs.withIndex()) {
-            if (obj == null) continue
-            val unlit = MoleObjs.open_lights.entries.firstOrNull { obj.isType(it.key) }?.value ?: continue
-            player.inv[slot] = InvObj(unlit, obj.count)
-            changed = true
-        }
-        return changed
-    }
 
     /* Wyson */
 
@@ -226,31 +157,9 @@ constructor(
         /** North end of the Mole Hole, where the mole hills lead. */
         val LAIR_LANDING = CoordGrid(1752, 5237)
         /** The lair rope leads up a well south of White Knights' Castle (fai_falador_well 2985,3314). */
-        val PARK_EXIT = CoordGrid(2985, 3316)
 
         const val DARK_TICKS = 8
-        const val BURROW_MIN_PERCENT = 5
-        const val BURROW_MAX_PERCENT = 50
-        const val BURROW_CHANCE = 4
-        const val BURROW_MIN_DISTANCE = 10
         const val IMMACULATE_NESTS = 5
-
-        /** Dug-up soil patches across the lair (mole_dugupsoil locs): where she surfaces. */
-        val BURROW_SPOTS =
-            listOf(
-                CoordGrid(1760, 5164),
-                CoordGrid(1777, 5237),
-                CoordGrid(1752, 5234),
-                CoordGrid(1737, 5195),
-                CoordGrid(1744, 5195),
-                CoordGrid(1777, 5157),
-                CoordGrid(1753, 5209),
-                CoordGrid(1737, 5180),
-                CoordGrid(1771, 5233),
-                CoordGrid(1777, 5212),
-                CoordGrid(1779, 5226),
-                CoordGrid(1776, 5184),
-            )
 
         fun inLair(coords: CoordGrid): Boolean =
             coords.level == 0 && coords.x in 1728..1791 && coords.z in 5120..5247
@@ -267,16 +176,6 @@ object GiantMoleSpawns : MapNpcSpawnBuilder() {
 internal object MoleNpcs : NpcReferences() {
     val giant_mole = find("mole_giant")
     val wyson = find("wyson")
-}
-
-internal object MoleLocs : LocReferences() {
-    val rope_01 = find("mole_rope_01")
-    val rope_02 = find("mole_rope_02")
-}
-
-internal object MoleSeqs : SeqReferences() {
-    val burrow_down = find("mole_burrow_down")
-    val burrow_up = find("mole_burrow_up")
 }
 
 internal object MoleTimers : TimerReferences() {
@@ -300,15 +199,6 @@ internal object MoleObjs : ObjReferences() {
     private val lit_black_candle = find("lit_black_candle")
     private val torch_lit = find("torch_lit")
     private val oil_lamp_lit = find("oil_lamp_lit")
-
-    /** Open lights her dirt puts out, to their unlit form. */
-    val open_lights: Map<ObjType, ObjType> =
-        mapOf(
-            lit_candle to find("unlit_candle"),
-            lit_black_candle to find("unlit_black_candle"),
-            torch_lit to find("torch_unlit"),
-            oil_lamp_lit to find("oil_lamp_unlit"),
-        )
 
     /** Lit light sources (Wiki "Light source"), held or worn. */
     val lit_lights: List<ObjType> =
