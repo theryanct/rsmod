@@ -1,0 +1,44 @@
+# Generated from the OSRS Wiki page "Transcript:Captain Shanks" by tools/quests/transcript_to_dialogue.py
+0	section	Before completion of Shilo Village
+1	line	Captain Shanks	Oh dear, this ship is in a terrible state. And I just can't get the items I need to repair it because Shilo village is overrun with zombies.
+1	action	end
+0	section	After completion of Shilo Village
+0	section	If the player does not have a ship ticket
+1	line	Captain Shanks	Hello there shipmate! I sail to Khazard Port and to Port Sarim. Where are you bound?
+1	line	Captain Shanks	I see you don't have a ticket for the ship, my colleague normally only sells them in Shilo village. But I could sell you one for a small additional charge. Shall we say [number] coins?
+1	select	Buy a ticket for [number] coins?
+1	option	Yes, I'll buy a ticket for the ship.
+2	line	Player	Yes, I'll buy a ticket for the ship.
+2	cond	If the player does not have enough money:
+3	line	Captain Shanks	Sorry me old shipmate, but you seem to be financially challenged at the moment. Come back when your coffers are full!
+3	action	end
+2	cond	If the player has enough money:
+3	line	Captain Shanks	It's a good deal and no mistake. Here you go, me old shipmate, here's your ticket.
+3	line	Captain Shanks	Okay. Now you have your ticket, do you want to sail anywhere?
+3	select	Select an option
+3	option	Khazard Port please.
+4	line	Player	Khazard Port please.
+4	line	Captain Shanks	Very well then me old shipmate, I'll just take your ticket and then we'll set sail.
+4	box	You arrive safely in the quiet fishing port of Khazard.
+4	action	end
+3	option	Port Sarim please.
+4	line	Player	Port Sarim please.
+4	line	Captain Shanks	Very well then me old shipmate, I'll just take your ticket and then we'll set sail.
+4	box	The ship arrives in busy Port Sarim.
+4	action	end
+3	option	Nowhere just at the moment thanks.
+4	line	Player	Nowhere just at the moment thanks.
+4	line	Captain Shanks	Very well then me old shipmate, Just let me know if you change your mind.
+1	option	No thanks, not just at the moment.
+2	line	Player	No thanks, not just at the moment.
+2	line	Captain Shanks	Very well, me old shipmate. Come back if you change your mind now.
+0	section	If the player has a ship ticket
+1	line	Captain Shanks	Hello there shipmate! I sail to Khazard Port and to Port Sarim. Where are you bound?
+1	line	Captain Shanks	Where would you like to go?
+1	select	Select an option
+1	option	Khazard Port please.
+2	action	above
+1	option	Port Sarim please.
+2	action	above
+1	option	Nowhere just at the moment thanks.
+2	action	above

@@ -1,0 +1,35 @@
+# Generated from the OSRS Wiki page "Transcript:Seravel" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello
+1	line	Seravel	Hello Bwana. Are you interested in buying a ticket for the 'Lady of the Waves'?
+1	select	Select an Option
+1	option	Yes, that sounds great!
+2	line	Player	Yes, that sounds great!
+2	cond	If the player has less than 25gp:
+3	line	Seravel	Sorry Bwana, you don't have enough money. Come back when you have 25 coins.
+3	action	end
+2	cond	If the player has at least 25gp:
+3	line	Seravel	Great, nice doing business with you.
+3	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Seravel	Fair enough Bwana, let me know if you change your mind.
+2	action	end
+1	option	Tell me more about the ship.
+2	line	Seravel	It's a ship that can take you to either Port Sarim or Port Khazard. The ship lies west of Shilo Village and south of Cairn Island. The tickets cost 25 coins. Would you like to purchase a ticket Bwana?
+2	select	Select an Option
+2	option	Yes, that sounds great!
+3	line	Player	Yes, that sounds great!
+3	cond	If the player has less than 25gp:
+4	line	Seravel	Sorry Bwana, you don't have enough money. Come back when you have 25 coins.
+4	action	end
+3	cond	If the player has at least 25gp:
+4	line	Seravel	Great, nice doing business with you.
+4	action	end
+2	option	No thanks.
+3	line	Player	No thanks.
+3	line	Seravel	Fair enough Bwana, let me know if you change your mind.
+3	action	end
+0	section	Talking to Seravel before completing Shilo Village
+1	line	Seravel	I'm getting out of here Bwana, the place is infested with zombies.
+1	action	end
