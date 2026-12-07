@@ -56,22 +56,20 @@ class OborFightTest {
             val obor = setUp(gap = 5)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
             obor.opPlayer2(player, deps.ai)
-            var hits = 0
-            var biggest = 0
+            // His first attack is the throw (out of melee reach at the start); its rocks can land after
+            // he has started walking in, so the first damage taken is the throw's.
+            var firstHit = -1
             var hp = player.hitpoints
             var reached = false
             repeat(FIGHT_TICKS) {
                 advance(ticks = 1)
                 val taken = hp - player.hitpoints
-                if (taken > 0 && !reached) {
-                    hits++
-                    biggest = maxOf(biggest, taken)
-                }
+                if (taken > 0 && firstHit < 0) firstHit = taken
                 hp = player.hitpoints
                 if (NpcAttackChoosers.meleeReach(obor, player)) reached = true
             }
-            assertTrue(hits > 0) { "Obor never hit from range; ${state(obor)}" }
-            assertTrue(biggest <= 13) { "a protected throw hit $biggest (> 26 / 2); ${state(obor)}" }
+            assertTrue(firstHit > 0) { "Obor's throw never hit; ${state(obor)}" }
+            assertTrue(firstHit <= 13) { "a protected throw hit $firstHit (> 26 / 2); ${state(obor)}" }
             assertTrue(reached) { "Obor never walked in against Protect from Missiles; ${state(obor)}" }
         }
 

@@ -53,7 +53,7 @@ class KalphiteQueenFightTest {
             val queen = setUp()
             queen.hitpoints = 1
             player.opNpc2(queen)
-            advanceUntil({ queen.transmog != null }, timeoutTicks = KILL_TICKS) {
+            holdUntil({ queen.transmog != null }, KILL_TICKS) {
                 "the crawling form never became the airborne form; ${state(queen)}"
             }
             val airborne = npcTypes.values.first { it.internalName == "kalphite_flyingqueen" }
@@ -61,14 +61,14 @@ class KalphiteQueenFightTest {
             assertTrue(queen.hitpoints == airborne.hitpoints) { "airborne form not at full health; ${state(queen)}" }
             assertTrue(player.collectionLog.kills["kalphite queen"] == null) { "the first form counted a kill" }
 
-            advance(ticks = TRANSFORM_TICKS)
+            holdUntil({ false }, TRANSFORM_TICKS, fail = false) { "" }
             queen.hitpoints = 1
             player.opNpc2(queen)
-            advanceUntil({ player.collectionLog.kills["kalphite queen"] == 1 }, timeoutTicks = KILL_TICKS) {
+            holdUntil({ player.collectionLog.kills["kalphite queen"] == 1 }, KILL_TICKS) {
                 "Kalphite Queen kill count not +1: ${player.collectionLog.kills}; ${state(queen)}"
             }
             // Her reset follows the airborne death sequence (anim + drops), not the kill tick.
-            advanceUntil({ queen.transmog == null }, timeoutTicks = TRANSFORM_TICKS) {
+            holdUntil({ queen.transmog == null }, KILL_TICKS) {
                 "she did not reset to the crawling form; ${state(queen)}"
             }
         }
@@ -113,6 +113,21 @@ class KalphiteQueenFightTest {
         queen.infoProtocol = ObservedNpcInfo
         BossArenas.adopt(queen)
         return queen
+    }
+
+    /**
+     * Advances until [done] (or [ticks]), keeping the player at full health each tick: the fight's
+     * forms and kill count are under test, not whether the player survives her (CI run 47725357295:
+     * the player died before her reset).
+     */
+    private fun GameTestScope.holdUntil(done: () -> Boolean, ticks: Int, fail: Boolean = true, message: () -> String) {
+        var n = 0
+        while (!done() && n < ticks) {
+            player.setCurrentLevel(stats.hitpoints, 99)
+            advance(ticks = 1)
+            n++
+        }
+        if (fail) check(done(), message)
     }
 
     private fun GameTestScope.state(queen: Npc): String =
