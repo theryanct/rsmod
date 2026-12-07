@@ -17,7 +17,7 @@ hooks = ["spec_attacks", "vetion"]
 main = "vetion_single"
 variants = ["vetion_2_single"]
 size = 3
-respawn_ticks = 15
+respawn_ticks = 14
 aggressive = true
 
 [stats.normal]
@@ -44,16 +44,8 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
-[[attacks]]
-name = "lightning"
-style = "magic"
-max_hit = 26
-range = 10
-speed = 6
-anim = "npc_vetion_attack_magic_01"
-special = "lightning"
-when = "vetion_single"
-
+# The importer owns the first [[attacks]] entry (Wiki infobox "attack style = Slash, Magic"),
+# so the shield bash leads; the chooser picks by weight, not order.
 [[attacks]]
 name = "shield_bash"
 style = "melee_slash"
@@ -63,6 +55,16 @@ speed = 6
 weight = 2
 anim = "npc_vetion_attack_melee_01"
 special = "shield_bash"
+when = "vetion_single"
+
+[[attacks]]
+name = "lightning"
+style = "magic"
+max_hit = 26
+range = 10
+speed = 6
+anim = "npc_vetion_attack_magic_01"
+special = "lightning"
 when = "vetion_single"
 
 [[attacks]]

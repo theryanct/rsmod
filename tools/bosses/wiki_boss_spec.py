@@ -43,6 +43,8 @@ def first_style(text):
     """The first listed attack style ("[[Melee]], [[Ranged]]" -> None: melee has no subtype;
     "[[Ranged]], [[Ranged magic]]" -> ranged): the earliest STYLE word in the first entry."""
     first = re.split(r"[,;]|<br */?>", text)[0].replace("[", "").replace("]", "").lower()
+    # "[[Ranged magic]]" (Chaos Fanatic) is magic cast from range, not ranged.
+    first = first.replace("ranged magic", "magic")
     hits = [(m.start(), v) for k, v in STYLE.items() for m in [re.search(r"\b" + k + r"\b", first)] if m]
     return min(hits)[1] if hits else None
 

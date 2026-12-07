@@ -45,6 +45,19 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# The importer owns the first [[attacks]] entry (Wiki infobox "attack style = Slash, Magic"),
+# so the shield bash leads; the chooser picks by weight, not order.
+[[attacks]]
+name = "shield_bash"
+style = "melee_slash"
+max_hit = 44
+range = 1
+speed = 6
+weight = 2
+anim = "npc_vetion_attack_melee_01"
+special = "shield_bash"
+when = "vetion"
+
 [[attacks]]
 name = "lightning"
 style = "magic"
@@ -53,17 +66,6 @@ range = 10
 speed = 6
 anim = "npc_vetion_attack_magic_01"
 special = "lightning"
-when = "vetion"
-
-[[attacks]]
-name = "shield_bash"
-style = "melee_slash"
-max_hit = 35
-range = 1
-speed = 6
-weight = 2
-anim = "npc_vetion_attack_melee_01"
-special = "shield_bash"
 when = "vetion"
 
 [[attacks]]
