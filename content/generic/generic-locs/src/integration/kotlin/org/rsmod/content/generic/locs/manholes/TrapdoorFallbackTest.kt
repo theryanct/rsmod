@@ -13,7 +13,8 @@ class TrapdoorFallbackTest {
     /**
      * Ryan (b141): "Open" on the Draynor sewer trapdoor (`vampire_trap1`, 3118,3244) did nothing.
      * It must become the open trapdoor (`vampire_trap2`, Climb-down) on the same tile. Also a few
-     * other unscripted trapdoors/hatches from the cache sweep (closed -> open partner).
+     * other unscripted trapdoors from the cache sweep (closed -> open partner; none with a
+     * forceapproach side restriction, since the player stands west of it).
      */
     @Test
     fun GameTestState.`unscripted trapdoors open into their open partner`() =
@@ -23,8 +24,6 @@ class TrapdoorFallbackTest {
                     "vampire_trap1" to "vampire_trap2",
                     "burgh_inn_trapdoor_closed" to "burgh_inn_trapdoor_open",
                     "champions_trap_door_closed" to "champions_trap_door_open",
-                    "waa_trapdoor" to "waa_trapdoor_open",
-                    "elem2_stairs_door_close" to "elem2_stairs_door_open",
                 )
             for ((i, pair) in pairs.withIndex()) {
                 openInto(CoordGrid(0, 50, 50, 10 + i * 8, 10), pair.first, pair.second)
