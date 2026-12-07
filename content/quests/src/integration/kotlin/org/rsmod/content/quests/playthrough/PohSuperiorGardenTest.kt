@@ -130,6 +130,37 @@ class PohSuperiorGardenTest {
         expectNear(GRAND_EXCHANGE_TELE, 2, "nexus Grand Exchange")
     }
 
+    /**
+     * Ryan's find (2026-12-06): the nexus wouldn't take his noted bananas for Ape Atoll. With his
+     * save's 36 teleports (all but Ape Atoll), Configuration -> Add -> Ape Atoll takes 2,000 each of
+     * law, fire and water runes and 1,000 NOTED bananas.
+     */
+    @Test
+    fun GameTestState.`the portal nexus takes noted bananas for ape atoll`() = garden(room = "nexus") {
+        val centre = superior(3 to 3)
+        val spot = findNear(centre, "poh_telenexus_1", 6) ?: error("no nexus hotspot in the nexus room ${messages()}")
+        give(TOOLS + listOf("poh_magic_crystal" to 2, "gold_leaf" to 2))
+        standAt(spot.coords.translate(0, -2))
+        openFurnitureMenu { op(5, spot) }
+        resumeFurniture(3)
+        idle(4)
+        val nexus = findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
+        val p = scope.player
+        p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = RYAN_NEXUS_1
+        p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations_2")] = RYAN_NEXUS_2
+        give(listOf("lawrune" to 2000, "firerune" to 2000, "waterrune" to 2000, "cert_banana" to 1000))
+        standAt(nexus.coords.translate(0, -2))
+        op(3, nexus)
+        idle(2)
+        chatChoice(1) // Add a teleport
+        menu(0) // Ape Atoll: the only one not added
+        idle(1)
+        val bits = p.vars.backing.get(PlaythroughNames.varp("poh_nexus_destinations"))
+        check(bits and (1 shl APE_ATOLL_BIT) != 0) { "Ape Atoll not added: bits $bits ${messages()}" }
+        check(p.inv.count(obj("cert_banana")) == 0) { "noted bananas left: ${p.inv.count(obj("cert_banana"))}" }
+        check(p.inv.count(obj("lawrune")) == 0) { "law runes left" }
+    }
+
     private fun House.varbit(name: String): Int =
         scope.player.vars[deps.varbits.getValue(PlaythroughNames.varbit(name))]
 
@@ -545,6 +576,10 @@ class PohSuperiorGardenTest {
         /** SpellObjs: Camelot Teleport (0_43_54_5_22) and Wiki "Varrock Teleport" Grand Exchange. */
         val CAMELOT_TELE = CoordGrid(0, 43, 54, 5, 22)
         val GRAND_EXCHANGE_TELE = CoordGrid(3165, 3479, 0)
+        /** Ryan's save (2026-12-06): poh_nexus_destinations / _2, every legacy bit but 15 (Ape Atoll). */
+        const val RYAN_NEXUS_1 = 2147450879
+        const val RYAN_NEXUS_2 = 63
+        const val APE_ATOLL_BIT = 15
         val SUPERIOR_TEMPLATE_RING = CoordGrid(1899, 7043, 0)
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         /** The house ground floor's plane. */

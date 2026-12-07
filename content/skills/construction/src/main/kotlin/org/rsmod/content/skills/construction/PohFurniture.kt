@@ -291,14 +291,29 @@ constructor(
         }
         // Wiki: 1,000 times the spell's runes; no staves, combination runes or rune pouch.
         val cost = spell.objReqs.map { it.obj to it.count * NEXUS_CASTS }
-        if (cost.any { (rune, n) -> invTotal(inv, rune) < n }) {
+        // Ryan 2026-12-06: noted items count too (1,000 bananas for Ape Atoll).
+        if (cost.any { (rune, n) -> nexusHave(rune) < n }) {
             mes("You need " + cost.joinToString(", ") { (rune, n) -> "%,d x ${objTypes[rune].name.lowercase()}".format(n) } + ".")
             return
         }
-        for ((rune, n) in cost) invDel(inv, rune, count = n, strict = false)
+        for ((rune, n) in cost) {
+            val plain = minOf(invTotal(inv, rune), n)
+            if (plain > 0) invDel(inv, rune, count = plain, strict = false)
+            val noted = nexusNoted(rune)
+            if (n > plain && noted != null) invDel(inv, noted, count = n - plain, strict = false)
+        }
         setNexusBit(teleport, on = true)
         mes("You add ${spell.nexusName()} to the portal nexus.") // Authored.
     }
+
+    /** The noted form of [obj], if it has one (bananas; runes are stackable and have none). */
+    private fun nexusNoted(obj: ObjType): ObjType? {
+        val type = objTypes[obj]
+        return if (type.certlink > 0 && type.certtemplate == 0) objTypes[type.certlink] else null
+    }
+
+    private fun ProtectedAccess.nexusHave(obj: ObjType): Int =
+        invTotal(inv, obj) + (nexusNoted(obj)?.let { invTotal(inv, it) } ?: 0)
 
     private fun MagicSpell.nexusName(): String = name.removeSuffix(" Teleport").removeSuffix(" teleport")
 
