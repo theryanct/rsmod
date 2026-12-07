@@ -466,7 +466,14 @@ constructor(
 }
 
 internal object FaladorNpcs : NpcReferences() {
-    val ducks = listOf(find("duck"), find("duck_female"))
+    // Ryan (b142): the park also spawns the on-land duck/drake types (2990,3379 / 2993,3386).
+    val ducks =
+        listOf(
+            find("duck"),
+            find("duck_female"),
+            find("duck_update_on_land_duck"),
+            find("duck_update_on_land_drake"),
+        )
     val sir_renitee = find("poh_herald_of_falador")
     val security_guard = find("sos_guard")
     val hairdresser = find("hairdresser")

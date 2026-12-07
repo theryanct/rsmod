@@ -205,6 +205,13 @@ class FaladorDiaryEasyTest {
         expectOnlyBit(7)
     }
 
+    /** Ryan (b142): the park's on-land drake/duck (other npc types) did not tick the task. */
+    @Test
+    fun GameTestState.`5 killing the park's on-land drake counts too`() = task {
+        npcKilled("duck_update_on_land_drake", at = PARK_DRAKE)
+        expectOnlyBit(5)
+    }
+
     @Test
     fun GameTestState.`a lumbridge duck sets no falador bit`() = task {
         npcKilled("duck", at = LUMBRIDGE_DUCK)
@@ -245,6 +252,8 @@ class FaladorDiaryEasyTest {
         val PUMP_STAND = CoordGrid(2947, 3383, 0)
         /** Falador Park's pond ducks (world-spawns npcs.toml 2989-2992 x 3383-3384). */
         val PARK_POND = CoordGrid(2992, 3383, 0)
+        /** The on-land drake by the park's north pond (npcs.toml 0_46_52_49_58). */
+        val PARK_DRAKE = CoordGrid(2993, 3386, 0)
         val LUMBRIDGE_DUCK = CoordGrid(3241, 3230, 0)
         /** The mind altar (2785,4840) and the temple's arrival tile (RunecraftData). */
         val MIND_ALTAR = CoordGrid(2785, 4840, 0)
