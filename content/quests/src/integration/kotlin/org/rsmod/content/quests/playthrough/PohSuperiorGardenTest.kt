@@ -25,8 +25,10 @@ import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.content.travel.fairyrings.FairyRingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.dbrow.DbRowTypeList
+import org.rsmod.game.type.interf.InterfaceTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -56,6 +58,8 @@ class PohSuperiorGardenTest {
         val regions: RegionRegistry,
         val collision: CollisionFlagMap,
         val dbRows: DbRowTypeList,
+        val varbits: VarBitTypeList,
+        val interfaces: InterfaceTypeList,
     )
 
     /**
@@ -83,6 +87,58 @@ class PohSuperiorGardenTest {
         idle(4)
         check(findIn(storeA.coords, "poh_tools1") != null) { "tool store 2 keeps shelf a ${messages()}" }
         check(findIn(storeB.coords, "poh_tools2") != null) { "tool store 2: no poh_tools2 at ${storeB.coords} ${messages()}" }
+    }
+
+    /**
+     * Ryan's P2 (2026-12-06: RuneLite's teleport-menu / nexus-map plugins need the real interface):
+     * a crystalline nexus's Teleport opens telenexus_teleport with the added teleports in the
+     * cache slots, and the client's resume_pausebutton on a row (rows1) or an alternative's row
+     * (rows2) teleports there.
+     */
+    @Test
+    fun GameTestState.`the portal nexus lists its teleports in the real interface`() = garden(room = "nexus") {
+        val centre = superior(3 to 3)
+        val spot = findNear(centre, "poh_telenexus_1", 6) ?: error("no nexus hotspot in the nexus room ${messages()}")
+        give(TOOLS + listOf("poh_magic_crystal" to 2, "gold_leaf" to 2))
+        standAt(spot.coords.translate(0, -2))
+        openFurnitureMenu { op(5, spot) }
+        resumeFurniture(3)
+        idle(4)
+        val nexus = findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
+        // Varrock (bit 0) and Camelot (bit 3) added: the saved bitset (one bit per teleport spell).
+        scope.player.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = 0b1001
+        fun open() {
+            standAt(nexus.coords.translate(0, -2))
+            op(1, nexus)
+            idle(2)
+            val p = scope.player
+            check(p.ui.containsModal(nexusInterface())) { "telenexus_teleport not open ${messages()}" }
+            check(varbit("poh_nexus_tele_1_temp") == 1) { "slot 1 = Varrock (enum 1377 key 1)" }
+            check(varbit("poh_nexus_tele_2_temp") == 4) { "slot 2 = Camelot (key 4)" }
+            check(varbit("poh_nexus_tele_3_temp") == 0) { "slot 3 empty" }
+            check(varbit("poh_nexus_id") == 3) { "crystalline nexus id" }
+        }
+        open()
+        resumeComponent("telenexus_teleport:rows1", 1)
+        idle(2)
+        expectNear(CAMELOT_TELE, 2, "nexus Camelot")
+        // Back home: the alternatives list (Grand Exchange is Varrock's, index 0).
+        enterFromPortal(op = 1)
+        open()
+        resumeComponent("telenexus_teleport:rows2", 0)
+        idle(2)
+        expectNear(GRAND_EXCHANGE_TELE, 2, "nexus Grand Exchange")
+    }
+
+    private fun House.varbit(name: String): Int =
+        scope.player.vars[deps.varbits.getValue(PlaythroughNames.varbit(name))]
+
+    private fun House.nexusInterface() = deps.interfaces.getValue(PlaythroughNames.component("telenexus_teleport:rows1") ushr 16)
+
+    private fun House.resumeComponent(name: String, sub: Int) {
+        val packed = PlaythroughNames.component(name)
+        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), sub))
+        idle(1)
     }
 
     @Test
@@ -486,6 +542,9 @@ class PohSuperiorGardenTest {
         val TEMPLATE_X = 231..241
         val TEMPLATE_Z = 879..889
         /** The superior garden template's teleport space (zone 237,880; tile 3,3). */
+        /** SpellObjs: Camelot Teleport (0_43_54_5_22) and Wiki "Varrock Teleport" Grand Exchange. */
+        val CAMELOT_TELE = CoordGrid(0, 43, 54, 5, 22)
+        val GRAND_EXCHANGE_TELE = CoordGrid(3165, 3479, 0)
         val SUPERIOR_TEMPLATE_RING = CoordGrid(1899, 7043, 0)
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         /** The house ground floor's plane. */
