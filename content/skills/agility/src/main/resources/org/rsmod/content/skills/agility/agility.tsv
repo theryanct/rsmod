@@ -171,6 +171,9 @@ shortcut	agility_obstical_pipe_barbarian	35	10	human_doublepipesqueeze	3	2552,35
 # Edgeville Dungeon obstacle pipe to the Varrock Sewers (Wiki: 51 Agility, 10 xp, 7 ticks either way; the 2-wide pipe locs cover 3150-3151 and 3153-3154,9906, so the far ends are 3149 and 3155).
 # Not built: the 1-6 damage when stuck.
 shortcut	varrock_dungeon_pipe_sc	51	10	human_doublepipesqueeze	7	3149,9906,0	3155,9906,0
+# Taverley Dungeon strange floor (Wiki: 80 Agility, 12.5 xp; the 1x1 holes at 2879,9813 between walls north and south,
+# so the jump is east-west, 2878 <-> 2880). Not built: the failure chance (Wiki 0-220/256 at 80) and its damage.
+shortcut	taverly_dungeon_floor_spikes_sc	80	12.5	human_jump_hurdle	3	2878,9813,0	2880,9813,0
 
 shortcut	fai_falador_castle_crumble_mid	5	0.5	human_jump_hurdle	2	2934,3355,0	2936,3355,0
 # Low-level shortcuts (wiki "Shortcuts" levels/xp; sides from the cache loc positions/orientation).

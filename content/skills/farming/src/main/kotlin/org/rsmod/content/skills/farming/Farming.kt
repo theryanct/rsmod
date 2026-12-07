@@ -1006,6 +1006,11 @@ constructor(
             val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
             invAddGatheredOrDrop(objTypes, objRepo, roots, count)
             mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Falador Elite: "Find at least 3 magic roots at once when digging up your magic tree in
+            // Falador." (the Falador Park tree patch)
+            if (crop.key == "magic" && patch.key == "tree_falador" && count >= 3) {
+                diaries.complete(player, DiaryTask.FaladorMagicRoots)
+            }
             // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
             if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
                 diaries.complete(player, DiaryTask.VarrockYewRoots)
