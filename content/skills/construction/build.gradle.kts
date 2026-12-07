@@ -17,5 +17,6 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.spells)
     implementation(projects.content.other.pets)
+    implementation(projects.content.other.skillcapes)
     implementation(projects.content.quests)
 }
