@@ -56,6 +56,22 @@ internal object LegendsObjs : ObjReferences() {
     val bowl_pure = find("goldbowlbless_pure")
     val reed = find("reed_hollow")
     val bucket_water = find("bucket_water")
+    val lockpick = find("lockpick")
+    val soul_rune = find("soulrune")
+    val mind_rune = find("mindrune")
+    val earth_rune = find("earthrune")
+    val law_rune = find("lawrune")
+    val opal = find("opal")
+    val jade = find("jade")
+    val red_topaz = find("red_topaz")
+    val sapphire = find("sapphire")
+    val emerald = find("emerald")
+    val ruby = find("ruby")
+    val diamond = find("diamond")
+    val binding_book = find("book_of_binding")
+
+    /** "Ordered in stature": the cut gems by their Crafting level. */
+    val gems = listOf(opal, jade, red_topaz, sapphire, emerald, ruby, diamond)
 }
 
 internal object LegendsLocs : LocReferences() {
@@ -70,6 +86,15 @@ internal object LegendsLocs : LocReferences() {
     val crate = find("shaman_crate")
     val reeds = find("tall_reeds")
     val pool = find("sacred_water")
+    val bookcase = find("shaman_bookcase")
+    val crevice = find("shaman_cave_crevice")
+    val lockpick_gates = listOf(find("lglockpickgatebottoml"), find("lglockpickgatebottomr"))
+    val boulders = listOf(find("mine_test_boulder1"), find("mine_test_boulder2"), find("mine_test_boulder3"))
+    val strength_gates = listOf(find("lgstrengthtrialgatel"), find("lgstrengthtrialgater"))
+    val jagged_wall = find("crumbled_wall")
+    val marked_wall = find("lgancientwalldoor")
+    val gem_rock = find("lg_gemplacerock")
+    val skeleton = find("lg_dwarfremains")
 }
 
 internal object LegendsSeqs : SeqReferences() {

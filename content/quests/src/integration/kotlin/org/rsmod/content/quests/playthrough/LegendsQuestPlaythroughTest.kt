@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-B1 - guild to the blessed bowl of sacred water`() =
+    fun GameTestState.`legends quest parts A-B - guild to the sacred water and the binding book`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -143,6 +143,72 @@ class LegendsQuestPlaythroughTest {
                 expectCarrying("reed_hollow")
                 useOnLoc("reed_hollow", "sacred_water", near = POOL, radius = 2, expectDialogue = true)
                 expectCarrying("goldbowlbless_pure")
+                // Part B2: behind the bookcase to the binding book.
+                setLevel("thieving", 50)
+                setLevel("mining", 52)
+                setLevel("strength", 50)
+                give("lockpick")
+                give("rune_pickaxe")
+                for (rune in listOf("soulrune", "mindrune", "earthrune")) give(rune)
+                give("lawrune", 2)
+                for (gem in GEMS.keys) give(gem)
+                standAt(LegendsQuest.BEHIND_BOOKCASE, teleport = true)
+                locOp(
+                    "shaman_bookcase",
+                    "Search",
+                    near = BOOKCASE,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("Yes please, I love crevices!"),
+                )
+                expectNear(LegendsQuest.TUNNEL, 3)
+                pinRandom(1)
+                locOp("lglockpickgatebottoml", "Search", near = LOCKPICK_GATE, radius = 2, expectDialogue = true)
+                expectNear(PAST_LOCKPICK_GATE, 2)
+                for ((boulder, at) in BOULDERS) {
+                    pinRandom(1)
+                    locOp(boulder, "Smash-to-bits", near = at, radius = 2, expectDialogue = true)
+                }
+                expectNear(PAST_BOULDERS, 2)
+                pinRandom(1)
+                locOp(
+                    "lgstrengthtrialgatel",
+                    "Open",
+                    near = STRENGTH_GATE,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("Yes, I'm very strong, I'll force them open."),
+                )
+                expectNear(PAST_STRENGTH_GATE, 2)
+                // The marked wall's riddle spells SMELL.
+                standAt(MARKED_WALL_SIDE, teleport = true)
+                locOp(
+                    "lgancientwalldoor",
+                    "Search",
+                    near = MARKED_WALL,
+                    radius = 1,
+                    expectDialogue = true,
+                    options = listOf("Yes, I'll read it."),
+                )
+                for (rune in listOf("soulrune", "mindrune", "earthrune", "lawrune")) {
+                    useOnLoc(rune, "lgancientwalldoor", near = MARKED_WALL, radius = 1, expectDialogue = true)
+                }
+                useOnLoc(
+                    "lawrune",
+                    "lgancientwalldoor",
+                    near = MARKED_WALL,
+                    radius = 1,
+                    expectDialogue = true,
+                    options = listOf("Yes, I'll go through!"),
+                )
+                expectNear(INSIDE_MARKED_WALL, 2)
+                // "Ordered in stature": each gem on its carved rock; the binding book appears.
+                for ((gem, rock) in GEMS) {
+                    useOnLoc(gem, "lg_gemplacerock", near = rock, radius = 1, expectDialogue = true)
+                }
+                pickUp("book_of_binding", near = LegendsQuest.GEM_ROOM_MIDDLE, radius = 4)
+                expectCarrying("book_of_binding")
+                expectState(LegendsQuest.PURE_WATER)
             }
         )
 
@@ -177,6 +243,33 @@ class LegendsQuestPlaythroughTest {
         val ANVIL = CoordGrid(3188, 3424, 0)
         val REEDS = CoordGrid(2836, 2916, 0)
         val POOL = CoordGrid(2837, 2915, 0)
+        val BOOKCASE = CoordGrid(2795, 9339, 0)
+        val LOCKPICK_GATE = CoordGrid(2810, 9332, 0)
+        val PAST_LOCKPICK_GATE = CoordGrid(2810, 9331, 0)
+        val BOULDERS =
+            listOf(
+                "mine_test_boulder1" to CoordGrid(2809, 9327, 0),
+                "mine_test_boulder2" to CoordGrid(2809, 9323, 0),
+                "mine_test_boulder3" to CoordGrid(2809, 9319, 0),
+            )
+        val PAST_BOULDERS = CoordGrid(2810, 9318, 0)
+        val STRENGTH_GATE = CoordGrid(2810, 9314, 0)
+        val PAST_STRENGTH_GATE = CoordGrid(2810, 9313, 0)
+        val MARKED_WALL = CoordGrid(2779, 9305, 0)
+        /** QH caveRoom4P2, the riddle's side of the marked wall. */
+        val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)
+        val INSIDE_MARKED_WALL = CoordGrid(2778, 9304, 0)
+        /** Quest Helper's carved-rock tiles per gem. */
+        val GEMS =
+            linkedMapOf(
+                "opal" to CoordGrid(2764, 9309, 0),
+                "jade" to CoordGrid(2771, 9303, 0),
+                "red_topaz" to CoordGrid(2772, 9295, 0),
+                "sapphire" to CoordGrid(2781, 9291, 0),
+                "emerald" to CoordGrid(2757, 9297, 0),
+                "ruby" to CoordGrid(2767, 9289, 0),
+                "diamond" to CoordGrid(2774, 9287, 0),
+            )
 
         /** Quest Helper's sketch points (LegendsQuest sketchWest/Middle/East). */
         val MAP_WEST = CoordGrid(2791, 2917, 0)

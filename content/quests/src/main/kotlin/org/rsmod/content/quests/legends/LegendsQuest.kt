@@ -2,22 +2,27 @@ package org.rsmod.content.quests.legends
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import kotlin.math.sign
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.player.stat.strengthLvl
+import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -33,11 +38,12 @@ import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.skills.mining.scripts.Mining
+import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -155,6 +161,25 @@ constructor(
         bindLoc(LegendsLocs.pool, "Investigate") { talk(null, "Investigating the water pool") }
         onOpLocU(LegendsLocs.pool, LegendsObjs.reed) { reedOnPool() }
         onOpNpcU(LegendsNpcs.gujuo, LegendsObjs.bowl) { blessBowl(it.npc) }
+        bindLoc(LegendsLocs.bookcase, "Search") { searchBookcase() }
+        bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
+        bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
+        for (gate in LegendsLocs.lockpick_gates) {
+            bindLoc(gate, "Open") { openLockpickGate(it, pick = false) }
+            bindLoc(gate, "Search") { openLockpickGate(it, pick = true) }
+        }
+        for (boulder in LegendsLocs.boulders) bindLoc(boulder, "Smash-to-bits") { smashBoulder(it) }
+        for (gate in LegendsLocs.strength_gates) bindLoc(gate, "Open") { forceStrengthGate(it) }
+        bindLoc(LegendsLocs.jagged_wall, "Jump-over") { jumpJaggedWall(it) }
+        bindLoc(LegendsLocs.marked_wall, "Use") { useMarkedWall(it) }
+        bindLoc(LegendsLocs.marked_wall, "Search") { searchMarkedWall(it) }
+        for (rune in RUNE_ORDER.distinctBy { it.id }) {
+            onOpLocU(LegendsLocs.marked_wall, rune) { runeOnWall(it.loc, rune) }
+        }
+        bindLoc(LegendsLocs.gem_rock, "Look") { talk(null, "Looking at the carved rocks") }
+        bindLoc(LegendsLocs.gem_rock, "Search") { talk(null, "Searching the carved rocks") }
+        for (gem in LegendsObjs.gems) onOpLocU(LegendsLocs.gem_rock, gem) { gemOnRock(it.loc, gem) }
+        bindLoc(LegendsLocs.skeleton, "Search") { talk(null, "Searching the buried skeleton") }
     }
 
     private fun ScriptContext.bindTalk(npc: NpcType, action: suspend ProtectedAccess.(Npc) -> Unit) {
@@ -638,7 +663,7 @@ constructor(
         if (state < IN_CAVES) setState(IN_CAVES)
     }
 
-    private fun ProtectedAccess.crawlChance(): Int = (CRAWL_BASE_CHANCE + (player.agilityLvl - CRAWL_AGILITY) * 2).coerceAtMost(95)
+    private fun ProtectedAccess.crawlChance(): Int = skillChance(player.agilityLvl, CRAWL_AGILITY)
 
     private suspend fun ProtectedAccess.searchFurniture(note: ObjType, first: String, again: String) {
         if (state < IN_CAVES || carries(note)) {
@@ -667,6 +692,218 @@ constructor(
         if (state < IN_CAVES) setState(IN_CAVES)
         talk(null, "Investigating the fire wall")
         if (state < FIRE_WALL) setState(FIRE_WALL)
+    }
+
+    /* Deeper into the caves (part B2): the bookcase crevice to the binding book */
+
+    private suspend fun ProtectedAccess.searchBookcase() {
+        var squeeze = false
+        val hooks = SimpleQuestHooks(options = mapOf("Yes please, I love crevices!" to { squeeze = true }))
+        if (player.agilityLvl < CRAWL_AGILITY) {
+            // The Quick guide: 50 Agility to squeeze behind the bookcase.
+            mes("You need an Agility level of $CRAWL_AGILITY to squeeze into the crevice.") // Authored.
+            return
+        }
+        talk(null, "Searching the bookcase", hooks)
+        if (squeeze) telejump(collision.nearestWalkable(TUNNEL, 2))
+    }
+
+    private suspend fun ProtectedAccess.backThroughCrevice() {
+        var squeeze = false
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf("Yes please!" to { squeeze = true }),
+                boxes = mapOf("It looks like a crevice, you could possibly squeeze through." to { true }),
+            )
+        talk(null, "Going back through the crevice", hooks)
+        if (squeeze) telejump(collision.nearestWalkable(BEHIND_BOOKCASE, 2))
+    }
+
+    /** The first ancient gate: picked from the north (50 Thieving, a lockpick); a lever opens it from the south. */
+    private suspend fun ProtectedAccess.openLockpickGate(gate: BoundLocInfo, pick: Boolean) {
+        if (player.coords.z < gate.coords.z) {
+            talk(null, "Opening the gate from the other side")
+            passThroughWall(gate)
+            return
+        }
+        if (!pick) {
+            talk(null, "Opening the first ancient gate")
+            return
+        }
+        if (!carries(LegendsObjs.lockpick)) {
+            mes("You need a lockpick to pick this lock.") // Authored (not Wiki).
+            return
+        }
+        if (player.thievingLvl < LOCKPICK_THIEVING) {
+            mes("You need a Thieving level of $LOCKPICK_THIEVING to pick this lock.") // Authored.
+            return
+        }
+        // The Quick guide: a failed pick costs the lockpick. Authored: a level-scaled chance.
+        if (random.of(1, 100) > skillChance(player.thievingLvl, LOCKPICK_THIEVING)) {
+            invDel(inv, LegendsObjs.lockpick, 1)
+            mes("You fail to pick the lock and your lockpick snaps.") // Authored (not Wiki).
+            return
+        }
+        talk(null, "Lockpicking the ancient gate")
+        passThroughWall(gate)
+    }
+
+    /** Three boulders (52 Mining, a pickaxe); a failed swing drains a Mining level. */
+    private suspend fun ProtectedAccess.smashBoulder(boulder: BoundLocInfo) {
+        val pickaxe = Mining.findPickaxe(player, objTypes)
+        if (pickaxe == null) {
+            mes("You need a pickaxe to smash this boulder.") // Authored (not Wiki).
+            return
+        }
+        if (player.miningLvl < BOULDER_MINING) {
+            mes("You need a Mining level of $BOULDER_MINING to smash this boulder.") // Authored.
+            return
+        }
+        anim(objTypes[pickaxe].pickaxeAnim)
+        delay(BOULDER_TICKS)
+        if (random.of(1, 100) > skillChance(player.miningLvl, BOULDER_MINING)) {
+            talk(null, "Failing to mine a boulder")
+            statSub(stats.mining, constant = 1, percent = 0)
+            return
+        }
+        talk(null, "Smashing the boulders to bits")
+        // The boulder is 2x2: land just past it.
+        val north = player.coords.z > boulder.coords.z
+        val dest = CoordGrid(player.coords.x, if (north) boulder.coords.z - 1 else boulder.coords.z + 2, 0)
+        telejump(collision.nearestWalkable(dest, 1))
+    }
+
+    /** The second ancient gate: brute strength (50 Strength); a failure drains Strength. */
+    private suspend fun ProtectedAccess.forceStrengthGate(gate: BoundLocInfo) {
+        val deeper = player.coords.z > gate.coords.z - 1
+        var force = false
+        var success = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If going further into the cave:" to { deeper },
+                        "If successful:" to { success },
+                        "If unsuccessful:" to { !success },
+                    ),
+                options =
+                    mapOf(
+                        "Yes, I'm very strong, I'll force them open." to {
+                            force = true
+                            success =
+                                player.strengthLvl >= STRENGTH_GATE &&
+                                    random.of(1, 100) <= skillChance(player.strengthLvl, STRENGTH_GATE)
+                        }
+                    ),
+            )
+        talk(null, "Opening the second ancient gate", hooks)
+        if (!force) return
+        if (!success) {
+            statSub(stats.strength, constant = STRENGTH_FAIL_DRAIN, percent = 0)
+            return
+        }
+        passThroughWall(gate)
+    }
+
+    private suspend fun ProtectedAccess.jumpJaggedWall(wall: BoundLocInfo) {
+        val jumped = random.of(1, 100) <= skillChance(player.agilityLvl, 1).coerceAtMost(JAGGED_MAX_CHANCE)
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("If successful:" to { jumped }, "If unsuccessful:" to { !jumped })
+            )
+        talk(null, "Crossing the jagged wall", hooks)
+        if (!jumped) {
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(JAGGED_DAMAGE, player.hitpoints - 1).coerceAtLeast(0))
+            return
+        }
+        telejump(collision.nearestWalkable(across(wall.coords), 1))
+    }
+
+    /** The tile one step beyond a diagonal loc from the player's side. */
+    private fun ProtectedAccess.across(loc: CoordGrid): CoordGrid {
+        val dx = (loc.x - player.coords.x).sign.let { if (it == 0) 1 else it }
+        val dz = (loc.z - player.coords.z).sign.let { if (it == 0) 1 else it }
+        return loc.translate(dx, dz)
+    }
+
+    private val ProtectedAccess.runesPlaced: Int
+        get() = (player.vars[LegendsVarps.progress] shr RUNES_SHIFT) and RUNES_MASK
+
+    private fun ProtectedAccess.setRunesPlaced(count: Int) {
+        val v = player.vars[LegendsVarps.progress] and (RUNES_MASK shl RUNES_SHIFT).inv()
+        VarPlayerIntMapSetter.set(player, LegendsVarps.progress, v or (count shl RUNES_SHIFT))
+    }
+
+    private suspend fun ProtectedAccess.useMarkedWall(wall: BoundLocInfo) {
+        if (runesPlaced < RUNE_ORDER.size) {
+            talk(null, "Using the marked wall")
+            return
+        }
+        talk(null, "Using the marked wall after inserting all the runes")
+        telejump(collision.nearestWalkable(across(wall.coords), 1))
+    }
+
+    private suspend fun ProtectedAccess.searchMarkedWall(wall: BoundLocInfo) {
+        if (runesPlaced < RUNE_ORDER.size) {
+            talk(null, "Searching the marked wall")
+            return
+        }
+        var go = false
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf("Investigate the outline of the door." to { go = true })
+            )
+        talk(null, "Searching the marked wall after inserting all the runes", hooks)
+        if (go) useMarkedWall(wall)
+    }
+
+    /** "SMELL": soul, mind, earth, law, law. A wrong rune burns and starts the sequence over. */
+    private suspend fun ProtectedAccess.runeOnWall(wall: BoundLocInfo, rune: ObjType) {
+        val placed = runesPlaced
+        if (placed >= RUNE_ORDER.size) {
+            talk(null, "Using the marked wall after inserting all the runes")
+            telejump(collision.nearestWalkable(across(wall.coords), 1))
+            return
+        }
+        if (rune.id != RUNE_ORDER[placed].id) {
+            val name = objTypes[rune].name
+            val hooks = SimpleQuestHooks(rewrites = { it.replace("[rune name]", name) })
+            talk(null, "Using the wrong rune on the marked wall", hooks)
+            if (invDel(inv, rune, 1).success) objRepo.add(rune, player.coords, DROP_TICKS, player)
+            setRunesPlaced(0)
+            return
+        }
+        if (!invDel(inv, rune, 1).success) return
+        setRunesPlaced(placed + 1)
+        if (placed + 1 < RUNE_ORDER.size) {
+            talk(null, RUNE_SECTIONS[placed])
+            return
+        }
+        var go = false
+        val hooks = SimpleQuestHooks(options = mapOf("Yes, I'll go through!" to { go = true }))
+        talk(null, RUNE_SECTIONS[placed], hooks)
+        if (go) telejump(collision.nearestWalkable(across(wall.coords), 1))
+    }
+
+    /** Each carved rock takes one gem, in order of Crafting level (Quest Helper's rock tiles). */
+    private suspend fun ProtectedAccess.gemOnRock(rock: BoundLocInfo, gem: ObjType) {
+        val index = LegendsObjs.gems.indexOfFirst { it.id == gem.id }
+        val bit = 1 shl (GEMS_SHIFT + index)
+        if (GEM_ROCKS[index] != rock.coords || flag(bit)) {
+            talk(null, "Inserting the wrong gem onto a carved rock")
+            return
+        }
+        if (!invDel(inv, gem, 1).success) return
+        val name = objTypes[gem].name.lowercase()
+        talk(null, "Inserting the right gem onto the right carved rock", SimpleQuestHooks(rewrites = { it.replace("[gem name]", name) }))
+        setFlag(bit)
+        if (LegendsObjs.gems.indices.all { flag(1 shl (GEMS_SHIFT + it)) }) {
+            talk(null, "After placing the last gem")
+            // The binding book can be lost and earned again: the gems go back in each time.
+            val cleared = player.vars[LegendsVarps.progress] and (GEMS_MASK shl GEMS_SHIFT).inv()
+            VarPlayerIntMapSetter.set(player, LegendsVarps.progress, cleared)
+            objRepo.add(LegendsObjs.binding_book, collision.nearestWalkable(GEM_ROOM_MIDDLE, 2), BOOK_TICKS, player)
+        }
     }
 
     /* The golden bowl, the reeds and the sacred pool */
@@ -775,6 +1012,12 @@ constructor(
         const val MAP_WEST = 1 shl 0
         const val MAP_MIDDLE = 1 shl 1
         const val MAP_EAST = 1 shl 2
+        /** Bits 3-5: SMELL runes placed (0-5). */
+        const val RUNES_SHIFT = 3
+        const val RUNES_MASK = 7
+        /** Bits 6-12: gems standing on their carved rocks (reset when the book appears). */
+        const val GEMS_SHIFT = 6
+        const val GEMS_MASK = 0x7F
 
         /** Quest Helper's map zones (westKharazi, middleKharazi, eastKharazi). */
         val WEST_X = 2753..2815
@@ -800,6 +1043,47 @@ constructor(
         const val BOWL_SMITHING = 50
         const val BOWL_FAIL_ODDS = 4
         const val SMITH_TICKS = 3
+        const val LOCKPICK_THIEVING = 50
+        const val BOULDER_MINING = 52
+        const val BOULDER_TICKS = 3
+        const val STRENGTH_GATE = 50
+        const val STRENGTH_FAIL_DRAIN = 1
+        const val JAGGED_MAX_CHANCE = 90
+        const val JAGGED_DAMAGE = 2
+        const val DROP_TICKS = 200
+        const val BOOK_TICKS = 300
+
+        /** Behind the easternmost bookcase (QH caveRoom1P2) and the tunnel past it (caveRoom2P2). */
+        val BEHIND_BOOKCASE = CoordGrid(2795, 9338, 0)
+        val TUNNEL = CoordGrid(2800, 9340, 0)
+        /** The middle of the carved-rock cavern, where the binding book appears. */
+        val GEM_ROOM_MIDDLE = CoordGrid(2769, 9297, 0)
+
+        val RUNE_ORDER =
+            listOf(LegendsObjs.soul_rune, LegendsObjs.mind_rune, LegendsObjs.earth_rune, LegendsObjs.law_rune, LegendsObjs.law_rune)
+        val RUNE_SECTIONS =
+            listOf(
+                "Using a soul rune on the marked wall",
+                "Using a mind rune on the marked wall",
+                "Using a earth rune on the marked wall",
+                "Using a law rune on the marked wall",
+                "Using another law rune on the marked wall",
+            )
+
+        /** Quest Helper's gem tiles, in [LegendsObjs.gems] order (opal, jade, red topaz, ...). */
+        val GEM_ROCKS =
+            listOf(
+                CoordGrid(2764, 9309, 0),
+                CoordGrid(2771, 9303, 0),
+                CoordGrid(2772, 9295, 0),
+                CoordGrid(2781, 9291, 0),
+                CoordGrid(2757, 9297, 0),
+                CoordGrid(2767, 9289, 0),
+                CoordGrid(2774, 9287, 0),
+            )
+
+        /** Authored success odds: 70% at the requirement, +2% a level, at most 95%. */
+        fun skillChance(level: Int, required: Int): Int = (CRAWL_BASE_CHANCE + (level - required) * 2).coerceIn(0, 95)
 
         val LEGENDS_QUEST =
             QuestDef(
