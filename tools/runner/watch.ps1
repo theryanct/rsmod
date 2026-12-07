@@ -4,12 +4,15 @@
 # Pause when ANY of:
 #   - repo variable RUNNER_PAUSE = 1 (set by the laptop while someone is on the game server)
 #   - a game / RuneLite process runs on this PC ($GameProcesses)
-#   - free RAM < $MinFreeMB
+# Memory, with hysteresis on \Memory\Available MBytes (includes standby; the homeserver's
+# containers keep ~3 GB available on a normal day):
+#   - idle: the runner is online (takes a job) only while available >= $StartMB
+#   - busy: the job keeps going until available < $BusyFloorMB, then it yields
 # Paused + runner idle  -> stop the runner service (offline: the pick job routes to GitHub).
 # Paused + runner busy  -> stop the service, cancel that run, then rerun ALL its jobs (a "failed
 #                          jobs" rerun would reuse the pick job's output and land here again); the
 #                          fresh pick sees the runner offline and uses GitHub.
-# Clear for $ClearMinutes -> start the service again.
+# Resume: no hard pause for $ClearMinutes AND available >= $StartMB.
 # Always: runner-owned processes (user ghrunner) run at BelowNormal priority.
 #
 # The token (fine-grained PAT, this repo only: Actions read/write, Administration read, Variables
@@ -19,7 +22,8 @@ param(
     [string]$RunnerName = 'rsmod-pc',
     [string]$RunnerUser = 'ghrunner',
     [string]$Root = 'D:\gh-runner',
-    [int]$MinFreeMB = 2048,
+    [int]$StartMB = 4096,
+    [int]$BusyFloorMB = 1024,
     [int]$ClearMinutes = 10,
     [string[]]$GameProcesses = @('RuneLite', 'JagexLauncher', 'osclient', 'steam', 'EpicGamesLauncher')
 )
@@ -47,6 +51,10 @@ function Get-RunnerService {
     Get-Service | Where-Object { $_.Name -like "actions.runner.*.$RunnerName" } | Select-Object -First 1
 }
 
+function Get-AvailableMB {
+    [int](Get-Counter '\Memory\Available MBytes' -ErrorAction Stop).CounterSamples[0].CookedValue
+}
+
 function Get-PauseReasons {
     $reasons = @()
     try {
@@ -58,8 +66,6 @@ function Get-PauseReasons {
     }
     $games = Get-Process -Name $GameProcesses -ErrorAction SilentlyContinue
     if ($games) { $reasons += 'game running: ' + (($games.ProcessName | Sort-Object -Unique) -join ',') }
-    $freeMB = [int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
-    if ($freeMB -lt $MinFreeMB) { $reasons += "free RAM $freeMB MB < $MinFreeMB" }
     return , $reasons
 }
 
@@ -107,23 +113,27 @@ function Step {
     if ($null -eq $svc) { Write-Log 'no runner service found'; return }
     Set-RunnerPriority
     $reasons = Get-PauseReasons
-    if ($reasons.Count -gt 0) {
-        $state = @{ lastPause = (Get-Date).ToString('o') }
-        if ($svc.Status -eq 'Running') {
-            $busy = $false
-            try {
-                $runners = Invoke-Gh GET "/repos/$Repo/actions/runners"
-                $me = $runners.runners | Where-Object { $_.name -eq $RunnerName }
-                $busy = [bool]$me.busy
-            } catch { $busy = $false }
-            Write-Log ("pause: " + ($reasons -join '; ') + " (busy=$busy)")
+    $availMB = Get-AvailableMB
+    if ($reasons.Count -gt 0) { $state = @{ lastPause = (Get-Date).ToString('o') } }
+    if ($svc.Status -eq 'Running') {
+        $busy = $false
+        try {
+            $runners = Invoke-Gh GET "/repos/$Repo/actions/runners"
+            $me = $runners.runners | Where-Object { $_.name -eq $RunnerName }
+            $busy = [bool]$me.busy
+        } catch { $busy = $true } # unknown: treat as busy, so a pause yields instead of stranding a job
+        $why = @($reasons)
+        if ($busy -and $availMB -lt $BusyFloorMB) { $why += "available $availMB MB < $BusyFloorMB (busy floor)" }
+        if (-not $busy -and $availMB -lt $StartMB) { $why += "available $availMB MB < $StartMB (start level)" }
+        if ($why.Count -gt 0) {
+            Write-Log ("pause: " + ($why -join '; ') + " (busy=$busy)")
             if ($busy) { Yield-Busy $svc } else { Stop-Service $svc.Name -Force; Write-Log 'stopped runner service (idle)' }
         }
-    } elseif ($svc.Status -ne 'Running') {
+    } elseif ($reasons.Count -eq 0 -and $availMB -ge $StartMB) {
         $since = ((Get-Date) - [datetime]$state.lastPause).TotalMinutes
         if ($since -ge $ClearMinutes) {
             Start-Service $svc.Name
-            Write-Log ("resumed runner service after {0:N0} min clear" -f $since)
+            Write-Log ("resumed runner service after {0:N0} min clear, available $availMB MB" -f $since)
         }
     }
     $state | ConvertTo-Json | Set-Content $StateFile -Encoding utf8
