@@ -311,6 +311,7 @@ class LegendsQuestPlaythroughTest {
                 setLevel("woodcutting", 50)
                 give("rune_axe")
                 standAt(SOIL, teleport = true)
+                pinRandom(1)
                 useOnLoc("yommiseeds_germ", "fertilesoil", near = SOIL, radius = 2, expectDialogue = true)
                 useOnLoc("goldbowlbless_pure", "yommitree_sapling", near = SOIL, radius = 2, expectDialogue = true)
                 useOnLoc("rune_axe", "yommitree_adult", near = SOIL, radius = 2, expectDialogue = true)

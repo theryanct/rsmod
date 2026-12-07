@@ -138,6 +138,11 @@ constructor(
                 logger.warn { "Legends' Quest: ${gate.internalName} has no Open." }
             }
         }
+        for (door in LegendsLocs.doors) {
+            if (!onLocOpLabel(locTypes, door, "Open") { openGuildDoor(it) }) {
+                logger.warn { "Legends' Quest: ${door.internalName} has no Open." }
+            }
+        }
         with(QuestTalk) {
             register(npcTypes, LegendsNpcs.radimus, LEGENDS_QUEST, wants = { state <= COMPLETE }) { talkRadimus(it) }
             for (forester in LegendsNpcs.foresters) {
@@ -335,6 +340,15 @@ constructor(
     }
 
     /* The Legends' Guild gate */
+
+    /** The main building opens once Radimus has welcomed the player in (state 50). */
+    private suspend fun ProtectedAccess.openGuildDoor(door: BoundLocInfo) {
+        if (state < IN_GUILD) {
+            mes("The door is locked. Only members of the Legends' Guild may enter.") // Authored.
+            return
+        }
+        passThroughWall(door)
+    }
 
     private suspend fun ProtectedAccess.openGate(gate: BoundLocInfo) {
         when {

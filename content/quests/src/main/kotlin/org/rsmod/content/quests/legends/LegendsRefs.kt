@@ -113,6 +113,7 @@ internal object LegendsObjs : ObjReferences() {
 internal object LegendsLocs : LocReferences() {
     val gate_left = find("legendsguildgatel")
     val gate_right = find("legendsguildgater")
+    val doors = listOf(find("legendsguilddoorl"), find("legendsguilddoorr"))
     val cupboard_open = find("legends_cupboardopen")
     val mossy_rocks = listOf(find("lgshamancaverock1"), find("lgshamancaverock2"), find("lgshamancaverock3"))
     val cave_exits = listOf(find("shaman_entrance_cavel"), find("shaman_entrance_caver"))

@@ -6664,6 +6664,11 @@ coords = '0_42_52_38_21'
 npc = 'radimus_erkle_hut'
 coords = '0_42_52_38_40'
 
+# Radimus Erkle in the guild's main hall (QH talkToRadimusInGuild 2729,3382; shown from quest state 50)
+[[spawn]]
+npc = 'radimus_erkle_guild'
+coords = '0_42_52_41_54'
+
 # Ignatius Vulcan
 [[spawn]]
 npc = 'skillcapes_firemaster'
