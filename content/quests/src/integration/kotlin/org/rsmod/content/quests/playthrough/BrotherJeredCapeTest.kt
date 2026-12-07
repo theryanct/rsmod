@@ -26,6 +26,15 @@ class BrotherJeredCapeTest {
                     setLevel("prayer", 99)
                     give("coins", 99_000)
                     standAt(GROUND, teleport = true)
+                    // A non-member's first climb is stopped by Abbot Langley: 31+ Prayer joins the order.
+                    locOp(
+                        "monasteryladder",
+                        "Climb-up",
+                        near = EAST_LADDER,
+                        radius = 2,
+                        options = listOf("Well can I join your order?"),
+                        expectDialogue = true,
+                    )
                     locOp("monasteryladder", "Climb-up", near = EAST_LADDER, radius = 2)
                     expectNear(EAST_LADDER_TOP, radius = 3, walkable = true)
                     npcOp(
