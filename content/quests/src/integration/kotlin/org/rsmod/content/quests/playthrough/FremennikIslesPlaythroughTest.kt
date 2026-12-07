@@ -1,0 +1,124 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.fremennikisles.FremennikIsles
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
+import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.map.CoordGrid
+
+/**
+ * The Fremennik Isles, Jatizso (phase 1): Mord's start and ferry, the King's audience, Hrafn's raw
+ * tuna (used on the cat, or handed over through the King), the Red Axe ore (noted through the King,
+ * unnoted through Thorkel), the briefing and the jester costume chest; Maria only sails to
+ * Neitiznot once the King has sent you.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class FremennikIslesPlaythroughTest {
+    private fun GameTestState.isles(block: PlaythroughBuilder.() -> Unit) =
+        runPlaythrough(
+            playthrough(FREMENNIK_ISLES, FremennikIsles::class, FremennikIslesFerries::class) {
+                completeOtherQuest(FREMENNIK_TRIALS)
+                block()
+            }
+        )
+
+    @Test
+    fun GameTestState.`mord to jatizso, the cat, the ore and the jester chest`() = isles {
+        setLevel("mining", 60)
+        talk(
+            "fris_r_ferryman_rellekka",
+            at = MORD_RELLEKKA,
+            options = listOf("Yes.", "Can you ferry me to Jatizso?"),
+        )
+        expectState(FremennikIsles.STARTED)
+        idle(8)
+        expectNear(JATIZSO_JETTY, radius = 4)
+        talk("fris_r_king", at = KING)
+        expectState(FremennikIsles.TUNA_ASKED)
+        give("raw_tuna")
+        useOnNpc("raw_tuna", "fris_r_kingscat", at = KING)
+        expectNotCarrying("raw_tuna")
+        expectState(FremennikIsles.TUNA_FED)
+        talk("fris_r_king", at = KING)
+        // Mining 60 when asked: six mithril (noted is fine).
+        expectState(FremennikIsles.ORE_ASKED)
+        give("cert_mithril_ore", 6)
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("cert_mithril_ore")
+        expectCarrying("coins", FremennikIsles.ORE_REWARD)
+        expectState(FremennikIsles.SPY_MISSION)
+        // One piece per search; the last one is the menu's lone option.
+        locOp(
+            "fris_chest_closed",
+            "Open",
+            near = CHEST,
+            options = listOf("Take the jester's hat."),
+            expectDialogue = true,
+        )
+        locOp(
+            "fris_chest_closed",
+            "Open",
+            near = CHEST,
+            options = listOf("Take the jester's top."),
+            expectDialogue = true,
+        )
+        locOp(
+            "fris_chest_closed",
+            "Open",
+            near = CHEST,
+            options = listOf("Take the jester's tights."),
+            expectDialogue = true,
+        )
+        locOp("fris_chest_closed", "Open", near = CHEST, expectDialogue = true)
+        expectCarrying("frisd_jester_hat")
+        expectCarrying("frisd_jester_top")
+        expectCarrying("frisd_jester_legs")
+        expectCarrying("frisd_jester_boots")
+    }
+
+    @Test
+    fun GameTestState.`the king takes the tuna himself and sets the ore by mining level`() = isles {
+        forceState(FremennikIsles.TUNA_ASKED)
+        give("raw_tuna")
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("raw_tuna")
+        // Mining 1 when asked: eight tin.
+        expectState(FremennikIsles.ORE_ASKED)
+        give("tin_ore", 8)
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("tin_ore")
+        expectState(FremennikIsles.SPY_MISSION)
+    }
+
+    @Test
+    fun GameTestState.`thorkel takes unnoted coal and hands over to the king`() = isles {
+        forceState(FremennikIsles.ORE_ASKED)
+        setVarp("fris_ore_task", 2)
+        give("coal", 7)
+        talk("fris_r_chancellor", at = KING)
+        expectNotCarrying("coal")
+        expectCarrying("coins", FremennikIsles.ORE_REWARD)
+        expectState(FremennikIsles.SPY_MISSION)
+    }
+
+    @Test
+    fun GameTestState.`maria sails to neitiznot once the king has sent you`() = isles {
+        forceState(FremennikIsles.SPY_MISSION)
+        npcOp("fris_r_ferry_rellikka", "Neitiznot", at = MORD_RELLEKKA, expectDialogue = false)
+        idle(8)
+        expectNear(NEITIZNOT_JETTY, radius = 4)
+    }
+
+    private companion object {
+        /* Quest Helper TheFremennikIsles WorldPoints. */
+        val MORD_RELLEKKA = CoordGrid(2644, 3709, 0)
+        val KING = CoordGrid(2407, 3804, 0)
+        val CHEST = CoordGrid(2407, 3800, 0)
+        val JATIZSO_JETTY = CoordGrid(2420, 3782, 0)
+        val NEITIZNOT_JETTY = CoordGrid(2311, 3782, 0)
+    }
+}
