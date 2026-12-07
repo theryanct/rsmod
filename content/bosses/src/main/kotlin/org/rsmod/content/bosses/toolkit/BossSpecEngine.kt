@@ -1,6 +1,8 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -88,6 +90,7 @@ constructor(
             if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             val afterAttacks = spec.specials.filter { "after_attacks" in it.trigger }
             if (afterAttacks.isNotEmpty()) attackSpecials[spec.npc.main] = spec to afterAttacks
+            if (SPEC_ATTACKS_HOOK in spec.hooks) registerAttacks(spec)
             val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
             if (onHit.isEmpty()) continue
             BossHitHooks.register(spec.npc.main, "spec:${spec.key}") {
@@ -466,6 +469,34 @@ constructor(
         npc.hitpoints = (npc.hitpoints + amount).coerceAtMost(max)
     }
 
+    /**
+     * `hooks = ["spec_attacks"]`: the boss fights with its spec `[[attacks]]` (weighted pick per
+     * attack; a melee style only when the player stands in melee reach, which uses the npc's own
+     * melee). The npc also needs its ranged reach in api/combat npc_hybrid.tsv.
+     */
+    private fun registerAttacks(spec: BossSpec) {
+        val choices =
+            spec.attacks.map { a ->
+                val seq = a.anim?.let { seqsByName[it] }
+                val choice: NpcAttackChoice =
+                    when {
+                        a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
+                        a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq)
+                        a.style.startsWith("melee") -> NpcAttackChoice.Melee
+                        else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
+                    }
+                Triple(a, choice, a.style.startsWith("melee"))
+            }
+        NpcAttackChoosers.register(spec.npc.main) { npc, target ->
+            if (!BossArenas.isBoss(npc)) return@register null
+            val reach = NpcAttackChoosers.meleeReach(npc, target)
+            val usable = choices.filter { !it.third || reach }
+            if (usable.isEmpty()) return@register null
+            var roll = random.of(usable.sumOf { it.first.weight.coerceAtLeast(1) })
+            usable.first { roll -= it.first.weight.coerceAtLeast(1); roll < 0 }.second
+        }
+    }
+
     private fun animNamed(npc: Npc, name: Any?) {
         val seq = (name as? String)?.let { seqsByName[it] } ?: return
         npc.anim(seq)
@@ -474,6 +505,7 @@ constructor(
     private companion object {
         /** Authored (Wiki: "slow-moving"): ticks from the throw to the landing. */
         const val AOE_LAND_TICKS = 4
+        const val SPEC_ATTACKS_HOOK = "spec_attacks"
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",

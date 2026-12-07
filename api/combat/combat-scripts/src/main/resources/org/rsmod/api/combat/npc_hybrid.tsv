@@ -8,3 +8,7 @@ hybrid	sarachnis	10
 # Kalphite Queen: melee when adjacent, ranged/magic across her chamber (Wiki); both forms.
 hybrid	kalphite_queen	10
 hybrid	kalphite_flyingqueen	10
+# Spec-attack Wilderness bosses (BossSpecEngine spec_attacks): their spec attack range.
+hybrid	chaoselemental	8
+hybrid	chaos_fanatic	8
+hybrid	crazy_archaeologist	8

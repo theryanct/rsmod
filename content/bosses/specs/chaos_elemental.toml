@@ -8,7 +8,7 @@ index = 22
 display = "Chaos Elemental"
 kc_key = "chaos elemental"
 wiki_page = "Chaos_Elemental"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "chaoselemental"
