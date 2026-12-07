@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.ui.ifOpenSide
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.spells.MagicSpellModule
@@ -165,6 +166,10 @@ class HouseTeleportTest {
         assertTrue(player.ui.containsModal(options)) { "House Options open as a modal" }
         player.ifButton(component)
         advance(ticks = 2)
+        // Switching to the spellbook tab closes the side modal in the client; a spell cast with
+        // House Options still open can't get protected access.
+        player.ifClose(eventBus)
+        advance(ticks = 1)
     }
 
     /** Ryan's find (b144: ghostly windows): every style swaps the template's ghost window for a real one. */
