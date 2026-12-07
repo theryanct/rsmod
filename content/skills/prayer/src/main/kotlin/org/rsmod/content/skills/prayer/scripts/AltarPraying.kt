@@ -72,6 +72,11 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (palace.level == 1 && palace.x in PALACE_X && palace.z in PALACE_Z && player.vars[varbits.smite] != 0) {
             diaries.complete(player, DiaryTask.VarrockSmiteAltar)
         }
+        // Lumbridge & Draynor Hard: "Recharge your prayer at Emir's Arena with Smite activated." (the
+        // arena's altar, cache map 3376,3285; Smite drains, so the points are not full).
+        if (palace.level == 0 && palace.x == EMIRS_ALTAR_X && palace.z == EMIRS_ALTAR_Z && player.vars[varbits.smite] != 0) {
+            diaries.complete(player, DiaryTask.LumbSmiteAltar)
+        }
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return
@@ -133,6 +138,8 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         val KOUREND_CASTLE_X = 1611..1623
         val PALACE_X = 3199..3227
         val PALACE_Z = 3466..3501
+        const val EMIRS_ALTAR_X = 3376
+        const val EMIRS_ALTAR_Z = 3285
         val SARIM_CHURCH_X = 2993..3005
         val SARIM_CHURCH_Z = 3174..3190
         val KOUREND_CASTLE_Z = 3667..3679

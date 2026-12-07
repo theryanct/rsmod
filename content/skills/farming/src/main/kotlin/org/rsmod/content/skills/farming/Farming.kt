@@ -772,6 +772,10 @@ constructor(
         if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
             diaries.complete(player, DiaryTask.ArdyStrawberries)
         }
+        // Lumbridge & Draynor Hard: "Pick some Belladonna from the farming patch at Draynor Manor."
+        if (crop.key == "belladonna" && patch.key == "belladonna_draynor") {
+            diaries.complete(player, DiaryTask.LumbBelladonna)
+        }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)

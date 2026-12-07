@@ -81,6 +81,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbChaeldar, "notChaeldarTask", 22, "Chaeldar"),
             Row(DiaryTask.LumbPuroImpling, "notPuroImp", 23, "Puro-Puro"),
             Row(DiaryTask.LumbLavaRunes, "notCraftLava", 24, "Lava runes"),
+            // QH LumbridgeHard (bits 25-31, then LUMB_DRAY_ACHIEVEMENT_DIARY2 0-3 = 32-35).
+            Row(DiaryTask.LumbBonesToPeaches, "notBonesToPeachesPalace", 25, "Bones to Peaches"),
+            Row(DiaryTask.LumbJuttingWall, "notJuttingWall", 26, "jutting wall"),
+            Row(DiaryTask.LumbCosmicRunes, "notCosmics", 27, "Cosmic"),
+            Row(DiaryTask.LumbWakaEdgeville, "notWakaToEdge", 28, "Waka"),
+            Row(DiaryTask.LumbTearsOfGuthix, "notHundredTears", 29, "Tears of Guthix"),
+            Row(DiaryTask.LumbKeldagrimTrain, "notTrainToKeld", 30, "Keldagrim"),
+            Row(DiaryTask.LumbBarrowsGloves, "notBarrowsGloves", 31, "Barrows gloves"),
+            Row(DiaryTask.LumbBelladonna, "notBelladonna", 32, "Belladonna"),
+            Row(DiaryTask.LumbMiningHelmet, "notLightMiningHelm", 33, "mining helmet"),
+            Row(DiaryTask.LumbSmiteAltar, "notSmiteAltar", 34, "Smite"),
+            Row(DiaryTask.LumbAmuletOfPower, "notPowerAmmy", 35, "Amulet of Power"),
             // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
             Row(DiaryTask.VarrockAubury, "notAubury", 2, "Aubury"),

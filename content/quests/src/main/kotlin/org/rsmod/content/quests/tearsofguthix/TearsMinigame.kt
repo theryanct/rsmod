@@ -6,6 +6,8 @@ import java.time.ZoneOffset
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -59,6 +61,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val eventBus: EventBus,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) {
     private class Wall(val coords: CoordGrid, val stand: CoordGrid, val tears: LocInfo?, val left: Boolean)
 
@@ -214,6 +217,8 @@ constructor(
     private fun Player.togDrink(tears: Int) {
         VarPlayerIntMapSetter.set(this, TogVarBits.tears, 0)
         if (tears <= 0) return
+        // Lumbridge & Draynor Hard: "Collect at least 100 Tears of Guthix in one visit."
+        if (tears >= LUMBRIDGE_HARD_TEARS) diaries.complete(this, DiaryTask.LumbTearsOfGuthix)
         val eligible =
             SKILL_ORDER.filter { (stat, _) ->
                 when (stat) {
@@ -309,6 +314,7 @@ constructor(
         const val MAX_XP_PER_TEAR = 60.0
         /** `tog_tears_collected` is 9 bits, `tog_countdown` 10. */
         const val TEARS_MAX = 511
+        const val LUMBRIDGE_HARD_TEARS = 100
         const val COUNTDOWN_MAX = 1023
 
         /* The minigame's map area (Wiki map 3257,9517 level 2). */

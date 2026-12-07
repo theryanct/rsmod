@@ -236,6 +236,11 @@ constructor(
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
         // Ardougne Hard: "Craft some Death runes from Essence."
         if (altar.key == "death") diaries.complete(player, DiaryTask.ArdyDeathRunes)
+        // Lumbridge & Draynor Hard: "Craft 56 Cosmic runes simultaneously from Essence without the use
+        // of Extracts." (no runic extracts on this server).
+        if (altar.key == "cosmic" && essence * perEssence >= LUMBRIDGE_HARD_COSMIC_RUNES) {
+            diaries.complete(player, DiaryTask.LumbCosmicRunes)
+        }
         // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
         if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
             diaries.complete(player, DiaryTask.FaladorMindRunes)
@@ -429,3 +434,4 @@ private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
 
 /** Falador Hard: mind runes crafted in one bind (Wiki). */
 private const val FALADOR_HARD_MIND_RUNES = 140
+private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56

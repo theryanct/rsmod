@@ -240,3 +240,7 @@ shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
 shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0
 # Dwarven Mine narrow crevice (Wiki "Shortcuts": 42 Agility, 0 xp; cracks at 3029,9806 / 3034,9806 join the mine's two arms).
 shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	3035,9806,0
+# Zanaris jutting walls (Wiki "Jutting wall (Zanaris)": Squeeze-past, medium 46 at 2400,4403 / advanced 66 at
+# 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
+shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
+shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City

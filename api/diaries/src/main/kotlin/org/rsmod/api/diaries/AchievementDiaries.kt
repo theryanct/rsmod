@@ -193,6 +193,12 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockStrongholdEmotes,
                 // A part mask: yew logs chopped in Varrock (0), then burned atop the church (1).
                 DiaryTask.VarrockChurchYew,
+                null, // 12: KandarinYewLongbow (skilling, Kandarin Hard)
+                null, // 13: KandarinGraniteBody (skilling, Kandarin Hard)
+                null, // 14: FremennikJatizsoAddy (skilling, Fremennik Hard)
+                null, // 15: WesternApeMahogany (skilling, Western Hard)
+                // 16 (diary_counts3): a part mask: crafted (0), strung (1), enchanted (2) in Lumbridge.
+                DiaryTask.LumbAmuletOfPower,
             )
     }
 }
@@ -374,6 +380,18 @@ public enum class DiaryTask(
     LumbChaeldar(DiaryRegion.Lumbridge, DiaryTier.Medium, 22, "Get a slayer task from Chaeldar."),
     LumbPuroImpling(DiaryRegion.Lumbridge, DiaryTier.Medium, 23, "Catch an Essence or Eclectic impling in Puro-Puro."),
     LumbLavaRunes(DiaryRegion.Lumbridge, DiaryTier.Medium, 24, "Craft some Lava runes at the fire altar in Al Kharid."),
+    // Lumbridge & Draynor Hard (Wiki order; QH LumbridgeHard bits 25-31, then 32-35 in the second varp).
+    LumbBonesToPeaches(DiaryRegion.Lumbridge, DiaryTier.Hard, 25, "Cast Bones to Peaches in Al Kharid palace."),
+    LumbJuttingWall(DiaryRegion.Lumbridge, DiaryTier.Hard, 26, "Squeeze past the jutting wall on your way to the cosmic altar."),
+    LumbCosmicRunes(DiaryRegion.Lumbridge, DiaryTier.Hard, 27, "Craft 56 Cosmic runes simultaneously from Essence without the use of Extracts."),
+    LumbWakaEdgeville(DiaryRegion.Lumbridge, DiaryTier.Hard, 28, "Travel from Lumbridge to Edgeville on a Waka Canoe."),
+    LumbTearsOfGuthix(DiaryRegion.Lumbridge, DiaryTier.Hard, 29, "Collect at least 100 Tears of Guthix in one visit."),
+    LumbKeldagrimTrain(DiaryRegion.Lumbridge, DiaryTier.Hard, 30, "Take the train from Dorgesh-Kaan to Keldagrim."),
+    LumbBarrowsGloves(DiaryRegion.Lumbridge, DiaryTier.Hard, 31, "Purchase some Barrows gloves from the Lumbridge bank chest."),
+    LumbBelladonna(DiaryRegion.Lumbridge, DiaryTier.Hard, 32, "Pick some Belladonna from the farming patch at Draynor Manor."),
+    LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
+    LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
+    LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
