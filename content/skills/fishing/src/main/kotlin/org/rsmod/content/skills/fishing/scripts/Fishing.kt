@@ -274,6 +274,8 @@ constructor(
             if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
                 diaries.complete(player, DiaryTask.KourendTrout)
             }
+            // Karamja Medium: "Catch a karambwan."
+            if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
             advanceLesson(method)
             return
         }

@@ -304,6 +304,11 @@ constructor(
             if (phasmatysRange && objTypes[job.cooked].internalName == "snail_corpse_cooked1") {
                 diaries.complete(player, DiaryTask.MorytaniaThinSnail)
             }
+            // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
+            // anywhere).
+            if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
+                diaries.complete(player, DiaryTask.KaramjaSpider)
+            }
         } else {
             invAdd(inv, job.burnt!!)
             spam("You accidentally burn the $name.")

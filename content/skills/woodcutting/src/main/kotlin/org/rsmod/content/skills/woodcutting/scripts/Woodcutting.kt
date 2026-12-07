@@ -36,6 +36,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.woodcutting.configs.HardwoodObjs
 import org.rsmod.content.skills.woodcutting.configs.TreeLocs
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams
 import org.rsmod.events.UnboundEvent
@@ -167,6 +168,12 @@ constructor(
             val c = tree.coords
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
+            }
+            // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
+            // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
+            if (c.x in 2740..2970 && c.z in 2880..3230) {
+                if (product.id == HardwoodObjs.teak_logs.id) diaries.complete(player, DiaryTask.KaramjaTeak)
+                if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
