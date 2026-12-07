@@ -1,8 +1,6 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
-import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
