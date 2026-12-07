@@ -11,34 +11,36 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDropMultiplier
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.bryophyta.BryophytaScript
+import org.rsmod.content.bosses.giantmole.GiantMoleScript
+import org.rsmod.content.bosses.kq.KalphiteQueenScript
+import org.rsmod.content.bosses.obor.OborScript
+import org.rsmod.content.bosses.sarachnis.SarachnisScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcDropRolls
-import org.rsmod.api.player.features.setBossDropMultiplier
-import org.rsmod.content.bosses.bryophyta.BryophytaScript
-import org.rsmod.content.bosses.giantmole.GiantMoleScript
-import org.rsmod.content.bosses.kq.KalphiteQueenScript
-import org.rsmod.content.bosses.obor.OborScript
-import org.rsmod.content.bosses.sarachnis.SarachnisScript
-import org.rsmod.game.entity.Npc
-import org.rsmod.game.hit.HitType
-import org.rsmod.api.testing.scope.GameTestScope
 
 /**
  * The boss drop multiplier on every released boss (Ryan 12-06): at 5x a kill rolls the boss's Wiki
@@ -56,6 +58,8 @@ class BossDropMultiplierTest {
             player.placeAt(SPOT)
             player.setBossAutoPrayer(false)
             player.setBossDropMultiplier(MULT)
+            // "Noted combat drops" is on by default and would stack the always-drop as one cert pile.
+            player.setFeature(Feature.NotedDrops, false)
             advance(ticks = 2)
             val type = npcTypes.values.first { it.internalName == npcName }
             val boss = spawnNpc(player.coords.translate(-type.size - 1, 0), type)
