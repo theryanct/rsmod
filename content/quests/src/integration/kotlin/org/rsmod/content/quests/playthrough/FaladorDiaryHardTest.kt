@@ -55,7 +55,11 @@ class FaladorDiaryHardTest {
         talk("poh_herald_of_falador", at = RENITEE, options = CREST_CHANGE + "Saradomin")
         expectHeard("Ah, the great god Saradomin!")
         expectNotCarrying("coins")
-        expectOnlyBit(27)
+        // Asking Sir Renitee about the crest is also Easy 0 ("Find out what your family crest is").
+        server("Falador bits 0 (crest asked) + 27") { p ->
+            assertEquals((1L shl 27) or 1L, AchievementDiaries().taskBits(p, DiaryRegion.Falador), "bits")
+        }
+        expectVarbit("falador_hard_count", 1)
     }
 
     @Test
@@ -66,7 +70,10 @@ class FaladorDiaryHardTest {
         talk("poh_herald_of_falador", at = RENITEE, options = CREST_CHANGE + "Saradomin")
         expectHeard("I will not let you have a divine symbol unless you have level 70 prayer.")
         expectCarrying("coins", 5000)
-        expectNoBits()
+        // Only Easy 0 (the crest asked about), not Hard 27.
+        server("Falador bit 0 only") { p ->
+            assertEquals(1L, AchievementDiaries().taskBits(p, DiaryRegion.Falador), "bits")
+        }
     }
 
     @Test
