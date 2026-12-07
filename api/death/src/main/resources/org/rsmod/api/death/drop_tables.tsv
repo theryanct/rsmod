@@ -2053,7 +2053,6 @@ main	9194	12	12	0	4	128	# xbows_bolt_tips_onyx
 main	10976	1	1	0	2	128	# dorgesh_construction_bone
 sharedref	rdt	4	128
 tertiary	11941	1	1	0	1	3	# looting_bag
-tertiary	2722	1	1	0	1	128	# trail_clue_hard_map001
 tertiary	11990	1	1	0	1	128	# fedora
 table	4184,11581	# Crocodile / On water
 always	526	1	1	0	# bones
@@ -6818,7 +6817,6 @@ main	24598	5	5	1	5	128	# blighted_4dose2restore
 main	24251	2	2	0	2	128	# tablet_wildycrabs
 tertiary	11941	1	1	0	1	3	# looting_bag
 tertiary	13459	1	1	0	1	18	# arceuus_corpse_scorpion_initial
-tertiary	2722	1	1	0	1	100	# trail_clue_hard_map001
 table	6616	# Scorpia's offspring (monster)
 tertiary	13459	1	1	0	1	25	# arceuus_corpse_scorpion_initial
 
@@ -8696,6 +8694,58 @@ main	958	1	1	0	25	128	# grey_wolf_fur
 main	1582	1	1	0	1	512	# blamish_oil
 sharedref	gem	1	512
 
+table	6611,6612	# Vet'ion
+# Hand-added 2026-12-07 (world, Vet'ion boss) from the Wiki table (main 126/126); uniques and the secondary supply roll as independent rolls; clue in clue_drops.tsv; pet in pets.tsv.
+always	532	1	1	0	# big_bones
+always	526	1	1	0	# bones
+tertiary	27673	1	1	0	1	196	# wbr_vetion_skull
+tertiary	7158	1	1	0	1	256	# dragon_2h_sword
+tertiary	11920	1	1	0	1	256	# dragon_pickaxe
+tertiary	27684	1	1	0	1	360	# wbr_voidwaker_blade
+tertiary	12601	1	1	0	1	512	# rotg
+main	1401	4	4	1	2	126	# mystic_fire_staff
+main	1403	4	4	1	2	126	# mystic_water_staff
+main	4091	4	4	1	2	126	# mystic_robe_top
+main	4093	4	4	1	2	126	# mystic_robe_bottom
+main	1163	4	4	1	2	126	# rune_full_helm
+main	1275	5	5	1	8	126	# rune_pickaxe
+main	811	150	150	0	3	126	# rune_dart
+main	868	150	150	0	3	126	# rune_knife
+main	562	900	900	0	7	126	# chaosrune
+main	560	700	700	0	7	126	# deathrune
+main	565	500	500	0	7	126	# bloodrune
+main	2	550	550	0	4	126	# mcannonball
+main	1619	50	50	1	4	126	# uncut_ruby
+main	1617	25	25	1	3	126	# uncut_diamond
+main	1631	5	5	1	2	126	# uncut_dragonstone
+main	444	675	675	1	6	126	# gold_ore
+main	225	60	60	1	5	126	# limpwurt_root
+main	245	100	100	1	5	126	# wine_of_zamorak
+main	1513	225	225	1	5	126	# magic_logs
+main	8778	400	400	1	5	126	# plank_oak
+main	536	150	150	1	3	126	# dragon_bones
+main	2970	450	450	1	2	126	# mortmyremushroom
+main	207	100	100	1	1	126	# unidentified_ranarr
+main	217	45	45	1	1	126	# unidentified_dwarf_weed
+main	3051	45	45	1	1	126	# unidentified_snapdragon
+main	3049	45	45	1	1	126	# unidentified_toadflax
+main	995	50000	50000	0	10	126	# coins
+main	6034	225	225	1	4	126	# bucket_supercompost
+main	3024	10	10	1	5	126	# 4dose2restore
+main	24592	100	100	1	1	126	# blighted_anglerfish
+main	10925	20	20	1	5	126	# sanfew_salve_4_dose
+main	11936	50	50	1	5	126	# dark_crab
+main	24251	4	4	0	3	126	# tablet_wildycrabs
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6806	1	1	0	1	5000	# champions_challenge_skeleton
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 table	1267	# Vulture
 always	526	1	1	0	# bones
 
