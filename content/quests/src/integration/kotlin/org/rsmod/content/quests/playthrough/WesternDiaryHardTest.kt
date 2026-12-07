@@ -162,10 +162,10 @@ class WesternDiaryHardTest {
     }
 
     @Test
-    fun GameTestState.`28 a lap of the ape atoll agility course`() = task(Agility::class) {
+    fun GameTestState.`29 a lap of the ape atoll agility course`() = task(Agility::class) {
         setLevel("agility", 48)
         give("mm_monkey_greegree_for_small_ninja_monkey")
-        wear("mm_monkey_greegree_for_small_ninja_monkey")
+        heldOp("mm_monkey_greegree_for_small_ninja_monkey", "Hold") // The greegree's equip op.
         standAt(APE_START, teleport = true)
         locOp("100_ilm_stepping_stone", "Jump-to", near = APE_STONE, radius = 1)
         idle(4)
@@ -187,7 +187,7 @@ class WesternDiaryHardTest {
         locOp("100_ilm_agility_tree_base", "Climb-down", near = APE_TREE2, radius = 2)
         idle(6)
         expectNear(APE_END, 0)
-        expectOnlyBit(28)
+        expectOnlyBit(29)
     }
 
     @Test
