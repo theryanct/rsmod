@@ -1879,7 +1879,7 @@ constructor(
         /** Bit 21: Viyeldi's spirit already met once. */
         const val VIYELDI_MET = 1 shl 21
         /** Bits 22-24: each corrupted hero slain at the totem (they don't rise again). */
-        val HEROES =
+        private val HEROES =
             listOf(
                 Hero(LegendsNpcs.san, "legends_hero_san", 1 shl 22, "San Tojalon"),
                 Hero(LegendsNpcs.irvig, "legends_hero_irvig", 1 shl 23, "Irvig Senay"),
