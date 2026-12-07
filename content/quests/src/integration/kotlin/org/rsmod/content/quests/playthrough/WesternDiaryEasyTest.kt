@@ -188,8 +188,21 @@ class WesternDiaryEasyTest {
         // The Wiki's 40+ combat for the Pest Control destination.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
         ifButton("magic_spellbook:teleport_minigame_standard")
+        // The menu's coroutine is suspended here, so the server step leaves it open.
+        server("the minigame menu is open") { p ->
+            check(p.ui.modals.isNotEmpty() && p.activeCoroutine?.isSuspended == true) {
+                "no menu after the spell click: modals=${p.ui.modals.values} overlays=${p.ui.overlays.values} " +
+                    "coroutine=${p.activeCoroutine} delayed=${p.isDelayed} interaction=${p.interaction}"
+            }
+        }
         // The menu's 13th row (0-based 12): Pest Control.
         pauseButton("menu:lj_layer1", 12)
+        server("the cast started") { p ->
+            check(p.isDelayed || p.coords.chebyshevDistance(PEST_CONTROL_LANDING) <= 3) {
+                "no cast after the pick: modals=${p.ui.modals.values} coroutine=${p.activeCoroutine} " +
+                    "suspended=${p.activeCoroutine?.isSuspended} at ${p.coords}"
+            }
+        }
         idle(20)
         castDiagnosis(world)
         expectNear(PEST_CONTROL_LANDING, radius = 3)
@@ -199,7 +212,20 @@ class WesternDiaryEasyTest {
     @Test
     fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = pestTask { world ->
         ifButton("magic_spellbook:teleport_minigame_standard")
+        // The menu's coroutine is suspended here, so the server step leaves it open.
+        server("the minigame menu is open") { p ->
+            check(p.ui.modals.isNotEmpty() && p.activeCoroutine?.isSuspended == true) {
+                "no menu after the spell click: modals=${p.ui.modals.values} overlays=${p.ui.overlays.values} " +
+                    "coroutine=${p.activeCoroutine} delayed=${p.isDelayed} interaction=${p.interaction}"
+            }
+        }
         pauseButton("menu:lj_layer1", 12)
+        server("the cast started") { p ->
+            check(p.isDelayed || p.coords.chebyshevDistance(PEST_CONTROL_LANDING) <= 3) {
+                "no cast after the pick: modals=${p.ui.modals.values} coroutine=${p.activeCoroutine} " +
+                    "suspended=${p.activeCoroutine?.isSuspended} at ${p.coords}"
+            }
+        }
         idle(20)
         castDiagnosis(world)
         expectNear(PEST_CONTROL_LANDING, radius = 3)
