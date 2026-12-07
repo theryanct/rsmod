@@ -98,6 +98,7 @@ public object BossSpecFiles {
             "dagannoth_rex",
             "dagannoth_prime",
             "dagannoth_supreme",
+            "chaos_elemental",
         )
 }
 

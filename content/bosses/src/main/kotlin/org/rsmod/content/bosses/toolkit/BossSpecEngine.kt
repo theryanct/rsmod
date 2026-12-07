@@ -10,6 +10,8 @@ import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.worn.WornUnequipOp
+import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueueWithArgs
@@ -24,10 +26,12 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqTypeList
@@ -57,6 +61,7 @@ constructor(
     // TypeListMap, not SpotanimTypeList: the test injector binds only the map (BossDropMultiplierTest).
     private val types: TypeListMap,
     private val mapClock: MapClock,
+    private val unequipOp: WornUnequipOp,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
     private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
@@ -142,8 +147,50 @@ constructor(
                         (p["message"] as? String)?.let { target.mes(it) }
                     }
                 }
+                // Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles
+                // away, farther from the boss than before (Wiki: "somewhere nearby, away from it").
+                "player_teleport" -> {
+                    val min = (p["min"] as? Number)?.toInt() ?: 2
+                    val max = (p["max"] as? Number)?.toInt() ?: 5
+                    val dest = awayTile(npc, target.coords, min, max) ?: continue
+                    PathingEntityCommon.telejump(target, collision, dest)
+                    (p["message"] as? String)?.let { target.mes(it) }
+                }
+                // Chaos Elemental's Madness: up to `max` worn items go to free inventory slots; a
+                // full inventory blocks it (Wiki strategies: inventory-blocking food).
+                "unequip" -> {
+                    val max = (p["max"] as? Number)?.toInt() ?: 4
+                    val slots = (0 until target.worn.size).filter { target.worn[it] != null }.toMutableList()
+                    // Fisher-Yates on the game random (tests can pin it).
+                    for (i in slots.size - 1 downTo 1) {
+                        val j = random.of(0, i)
+                        slots[i] = slots[j].also { slots[j] = slots[i] }
+                    }
+                    var moved = 0
+                    for (slot in slots) {
+                        if (moved >= max || target.inv.freeSpace() == 0) break
+                        if (unequipOp.unequip(target, slot, target.worn, target.inv) is WornUnequipResult.Success) moved++
+                    }
+                    if (moved > 0) (p["message"] as? String)?.let { target.mes(it) }
+                }
             }
         }
+    }
+
+    /** A free tile [min]-[max] tiles from [from] that is farther from [npc] than [from] (20 tries). */
+    private fun awayTile(npc: Npc, from: CoordGrid, min: Int, max: Int): CoordGrid? {
+        val centre = npc.coords.translate(npc.type.size / 2, npc.type.size / 2)
+        val now = from.chebyshevDistance(centre)
+        repeat(AWAY_TRIES) {
+            val dx = random.of(-max, max)
+            val dz = random.of(-max, max)
+            if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) < min) return@repeat
+            val c = from.translate(dx, dz)
+            if (c.chebyshevDistance(centre) <= now) return@repeat
+            if (!collision.isZoneValid(c) || collision[c.x, c.z, c.level] and BLOCKING != 0) return@repeat
+            return c
+        }
+        return null
     }
 
     /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
@@ -401,9 +448,11 @@ constructor(
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
                 "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
+                "player_teleport", "unequip",
             )
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")
+        const val AWAY_TRIES = 20
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST
