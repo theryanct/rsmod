@@ -22,6 +22,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -212,6 +213,8 @@ constructor(
         bindTalk(MmNpcs.monkey_child) { talkMonkeyChild(it) }
         bindTalk(MmNpcs.monkey_minder) { talkMinder(it) }
         onPlayerTimer(MmTimers.zoo_pen) { penTick() }
+        // Logged out in the pen: the check carries on, so taking the greegree off still lets you out.
+        onPlayerLogin { if (inPen(player)) player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS) }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -1180,16 +1183,21 @@ constructor(
         player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS)
     }
 
-    private suspend fun ProtectedAccess.penTick() {
+    private fun inPen(player: Player): Boolean {
         val c = player.coords
-        if (c.level != 0 || c.x !in PEN_X || c.z !in PEN_Z) {
+        return c.level == 0 && c.x in PEN_X && c.z in PEN_Z
+    }
+
+    private suspend fun ProtectedAccess.penTick() {
+        if (!inPen(player)) {
             clearTimer(MmTimers.zoo_pen) // Teleported or walked out some other way.
             return
         }
         if (wearsGreegree()) return
+        // Out first, then his lines: closing the chat can't leave anyone behind the railings.
         clearTimer(MmTimers.zoo_pen)
-        talk(null, "Escaping the cage")
         telejump(collision.nearestWalkable(PEN_EXIT, 2))
+        talk(null, "Escaping the cage")
     }
 
     /* The final battle */
