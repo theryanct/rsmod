@@ -3,6 +3,7 @@ package org.rsmod.content.skills.prayer.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.hat
@@ -65,6 +66,12 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
     private fun ProtectedAccess.pray(altar: BoundLocInfo) {
         faceSquare(altar.coords)
         guthixAltarDiary(altar)
+        // Varrock Hard: "Pray at the altar in Varrock palace with Smite active." (the palace's first
+        // floor, Quest Helper zone 3199-3227, 3466-3501; Smite drains, so the points are not full).
+        val palace = altar.coords
+        if (palace.level == 1 && palace.x in PALACE_X && palace.z in PALACE_Z && player.vars[varbits.smite] != 0) {
+            diaries.complete(player, DiaryTask.VarrockSmiteAltar)
+        }
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return
@@ -115,6 +122,8 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         val ARDY_CHURCH_Z = 3303..3315
         /** Kourend Castle's top-floor altar (1617,3673), with margin. */
         val KOUREND_CASTLE_X = 1611..1623
+        val PALACE_X = 3199..3227
+        val PALACE_Z = 3466..3501
         val KOUREND_CASTLE_Z = 3667..3679
         /** The Chaos Temple (2947,3821), with margin. */
         val CHAOS_TEMPLE_X = 2941..2953

@@ -37,6 +37,9 @@ internal object FarmingObjs : ObjReferences() {
     /** Watering cans by charges remaining (index 0 = empty). */
     val watering_cans: List<ObjType> = (0..8).map { find("watering_can_$it") }
 
+    /** Tree roots by tree crop key (Wiki "Tree roots (Farming)"). */
+    val roots: Map<String, ObjType> = listOf("oak", "willow", "maple", "yew", "magic").associateWith { find("${it}_roots") }
+
     val byName: Map<String, ObjType> =
         (FarmingData.crops.flatMap { listOfNotNull(it.seed, it.produce, it.payment, it.logs.ifEmpty { null }) } +
                 FarmingData.compostables + FarmingData.supercompostables)

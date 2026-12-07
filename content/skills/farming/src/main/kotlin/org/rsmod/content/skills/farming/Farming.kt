@@ -972,7 +972,8 @@ constructor(
             digUpScarecrow(patch)
             return
         }
-        if (state.crop == null) {
+        val crop = state.crop
+        if (crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
             return
         }
@@ -981,7 +982,20 @@ constructor(
             return
         }
         anim(FarmingSeqs.dig)
+        val roots = if (crop.kind == Kind.Tree && player.isStump(patch, state)) FarmingObjs.roots[crop.key] else null
         empty(patch)
+        if (roots != null) {
+            // Wiki "Tree roots (Farming)": 1 root at the tree's level, one more every 8 Farming
+            // levels above it, at most 4 (a boosted level counts).
+            val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
+            invAddGatheredOrDrop(objTypes, objRepo, roots, count)
+            mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
+            if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
+                diaries.complete(player, DiaryTask.VarrockYewRoots)
+            }
+            return
+        }
         mes("You dig up the ${patch.kind.noun}.")
     }
 
@@ -1433,6 +1447,9 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
+        const val MAX_ROOTS = 4
+        const val ROOT_LEVEL_STEP = 8
         /** The flower patches' multiloc child for a scarecrow (farming_scarecrow; 33-35 are it with weeds). */
         const val SCARECROW_VALUE = 36
         /** Wiki "Scarecrow": Farming 23, 25 xp. */

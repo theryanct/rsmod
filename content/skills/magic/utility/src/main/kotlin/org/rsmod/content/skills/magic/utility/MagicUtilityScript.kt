@@ -333,6 +333,8 @@ constructor(
         if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
         // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
         if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
+        // Varrock Hard: "Teleport to Paddewwa."
+        if (spellObj.id == MagicUtilitySpells.paddewwa_teleport.id) diaries.complete(player, DiaryTask.VarrockPaddewwa)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

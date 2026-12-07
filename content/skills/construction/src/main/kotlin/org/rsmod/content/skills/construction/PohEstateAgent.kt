@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -30,7 +32,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Varlamore styles aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets "Where?
  * Never heard of it." until Song of the Elves exists here.
  */
-class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class PohEstateAgent
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             for (agent in EstateAgentNpcs.agents) default(npcTypes, agent) { talk(it) }
@@ -102,6 +106,11 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
                 else -> {
                     invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
+                    // Varrock Hard: "Have the Varrock estate agent decorate your house with Fancy
+                    // Stone." (the Varrock agent stands at 3240,3476).
+                    if (style.label == "Fancy stone" && npc.coords.chebyshevDistance(VARROCK_AGENT) <= AGENT_RANGE) {
+                        diaries.complete(player, DiaryTask.VarrockFancyStone)
+                    }
                     chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
                 }
             }
@@ -223,3 +232,7 @@ object EstateAgentNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<PohEstateAgent>("estate_agent_npcs.toml")
     }
 }
+
+/** The Varrock estate agent's spawn (estate_agent_npcs.toml) and how far he may wander. */
+private val VARROCK_AGENT = CoordGrid(3240, 3476, 0)
+private const val AGENT_RANGE = 10

@@ -191,6 +191,8 @@ public class AchievementDiaries @Inject constructor() {
                 null, // 9: WesternApeTeak (skilling)
                 // A part mask: Flap, Slap Head, Idea, Stamp performed (progressPart).
                 DiaryTask.VarrockStrongholdEmotes,
+                // A part mask: yew logs chopped in Varrock (0), then burned atop the church (1).
+                DiaryTask.VarrockChurchYew,
             )
     }
 }
@@ -388,6 +390,17 @@ public enum class DiaryTask(
     VarrockWhiteTreeFruit(DiaryRegion.Varrock, DiaryTier.Medium, 26, "Pick a White tree fruit."),
     VarrockBalloon(DiaryRegion.Varrock, DiaryTier.Medium, 27, "Use the balloon to travel from Varrock."),
     VarrockAgility(DiaryRegion.Varrock, DiaryTier.Medium, 28, "Complete a lap of the Varrock Agility course."),
+    // Varrock Hard (Wiki order; real bits 29-38 per Quest Helper VarrockHard: 32+ in the second varp).
+    VarrockSpottierCape(DiaryRegion.Varrock, DiaryTier.Hard, 29, "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."),
+    VarrockKudos(DiaryRegion.Varrock, DiaryTier.Hard, 30, "Speak to Orlando Smith when you have achieved 153 Kudos."),
+    VarrockWakaEdgeville(DiaryRegion.Varrock, DiaryTier.Hard, 31, "Make a Waka Canoe near Edgeville."),
+    VarrockPaddewwa(DiaryRegion.Varrock, DiaryTier.Hard, 32, "Teleport to Paddewwa."),
+    VarrockSkullSceptre(DiaryRegion.Varrock, DiaryTier.Hard, 33, "Teleport to Barbarian Village with a Skull sceptre."),
+    VarrockChurchYew(DiaryRegion.Varrock, DiaryTier.Hard, 34, "Chop some yew logs in Varrock and burn them at the top of the Varrock church."),
+    VarrockFancyStone(DiaryRegion.Varrock, DiaryTier.Hard, 35, "Have the Varrock estate agent decorate your house with Fancy Stone."),
+    VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
+    VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
+    VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),

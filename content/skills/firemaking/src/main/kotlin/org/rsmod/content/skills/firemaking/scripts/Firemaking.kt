@@ -99,6 +99,19 @@ constructor(
         }
     }
 
+    /**
+     * Varrock Hard: "Chop some yew logs in Varrock and burn them at the top of the Varrock church."
+     * Woodcutting sets part 0 (chopped in Varrock); burning yew logs on the church roof (Quest Helper
+     * zone 3249-3262 x 3469-3489, level 3) after that completes it.
+     */
+    private fun ProtectedAccess.varrockChurchYewDiary(log: ObjType) {
+        if (log != firemaking_objs.yew_logs) return
+        val c = player.coords
+        if (c.level != 3 || c.x !in 3249..3262 || c.z !in 3469..3489) return
+        if (diaries.progressOf(player, DiaryTask.VarrockChurchYew) and 1 == 0) return
+        diaries.progressPart(player, DiaryTask.VarrockChurchYew, 1, parts = 2)
+    }
+
     /** Lumbridge & Draynor Easy: "Chop and burn some oak logs in Lumbridge." (authored bounds) */
     private fun ProtectedAccess.lumbridgeOakDiary(log: ObjType) {
         if (log != firemaking_objs.oak_logs) return
@@ -158,6 +171,7 @@ constructor(
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
+        varrockChurchYewDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
         taverleyWillowDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
@@ -267,6 +281,7 @@ constructor(
         statAdvance(stats.firemaking, xp)
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
+        varrockChurchYewDiary(log.obj)
         fremennikOakDiary(log.obj)
         taverleyWillowDiary(log.obj)
         resetAnim()

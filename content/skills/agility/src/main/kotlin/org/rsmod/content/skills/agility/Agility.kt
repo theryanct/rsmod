@@ -241,6 +241,8 @@ constructor(
         if ("lumbridge_sc_fencejump" in shortcut.locs && a.x in 3235..3245 && a.z in 3330..3340) {
             diaries.complete(player, DiaryTask.VarrockFence)
         }
+        // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
+        if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)
