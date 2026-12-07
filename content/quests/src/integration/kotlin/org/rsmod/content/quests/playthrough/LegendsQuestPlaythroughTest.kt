@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-D2 - guild to the Viyeldi caves`() =
+    fun GameTestState.`legends quest parts A-D3 - guild to the source cavern`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -262,6 +262,21 @@ class LegendsQuestPlaythroughTest {
                 pinRandom(1)
                 locOp("lg_winchdown_rope", "Climb-down", near = WINCH, radius = 2, expectDialogue = true, options = listOf("I'm not scared. Let's go!"))
                 expectNear(LegendsQuest.VIYELDI_LANDING, 3)
+                // Part D3: three warriors' crystals, the furnace, the dragon's eye and the field.
+                setLevel("crafting", 50)
+                for ((warrior, piece) in WARRIORS) {
+                    kill(warrior.first, at = warrior.second)
+                    pickUp(piece, near = warrior.second, radius = 3)
+                }
+                for ((_, piece) in WARRIORS) {
+                    useOnLoc(piece, "furnace_legendsquest", near = FURNACE, radius = 2, expectDialogue = true)
+                }
+                expectCarrying("heartcrystal")
+                useOnLoc("heartcrystal", "dragons_eye_rock", near = DRAGONS_EYE, radius = 1, expectDialogue = true)
+                expectCarrying("heartcrystal_glow")
+                useOnLoc("heartcrystal_glow", "heart_recess_empty", near = RECESS, radius = 1, expectDialogue = true)
+                locOp("legendsquest_force_barrier", "Walk-through", near = BARRIER, radius = 1)
+                expectNear(PAST_BARRIER, 2)
             }
         )
 
@@ -313,6 +328,18 @@ class LegendsQuestPlaythroughTest {
         val FLAME_WALL_NORTH = CoordGrid(2790, 9333, 0)
         val MAGIC_GATE = CoordGrid(2762, 9313, 0)
         val WINCH = CoordGrid(2759, 9329, 0)
+        /** One spawn of each (Wiki LocLines) and the crystal each leaves. */
+        val WARRIORS =
+            listOf(
+                ("san_tojalon" to CoordGrid(2393, 4713, 0)) to "heartcrystal_sectiona",
+                ("irvig_senay" to CoordGrid(2405, 4712, 0)) to "heartcrystal_sectionb",
+                ("ranalph_devere" to CoordGrid(2408, 4698, 0)) to "heartcrystal_sectionc",
+            )
+        val FURNACE = CoordGrid(2426, 4726, 0)
+        val DRAGONS_EYE = CoordGrid(2410, 4715, 0)
+        val RECESS = CoordGrid(2422, 4691, 0)
+        val BARRIER = CoordGrid(2420, 4690, 0)
+        val PAST_BARRIER = CoordGrid(2420, 4689, 0)
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)

@@ -37,6 +37,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -95,6 +96,7 @@ constructor(
     private val locRepo: LocRepository,
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
+    private val drops: QuestDrops,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -198,6 +200,23 @@ constructor(
         bindLoc(LegendsLocs.climbing_rope, "Climb") { telejump(collision.nearestWalkable(WINCH_ROOM, 2)) }
         for (ledge in LegendsLocs.ledges) bindLoc(ledge, "Climb-over") { crossPath(it, "Crossing the rocky ledges") }
         for (rock in LegendsLocs.rocks) bindLoc(rock, "Climb-over") { crossPath(it, "Crossing the rocks") }
+        for ((npc, piece) in WARRIORS) {
+            bindTalk(npc) { talkWarrior(it, npc, piece) }
+            drops.register(listOf(npc), piece, eligible = { it.needsPiece(piece) })
+        }
+        bindLoc(LegendsLocs.furnace, "Search") { talk(null, "Searching the furnace") }
+        for (piece in PIECES) onOpLocU(LegendsLocs.furnace, piece) { pieceInFurnace(piece) }
+        bindHeld(LegendsObjs.heart, "Look-at") { talk(null, "Looking at the heart crystal") }
+        bindHeld(LegendsObjs.heart_glow, "Look-at") { talk(null, "Looking at the activated heart crystal") }
+        bindLoc(LegendsLocs.eye_rock, "Search") { talk(null, "Searching the mossy rock") }
+        onOpLocU(LegendsLocs.eye_rock, LegendsObjs.heart) {
+            talk(null, "Using the heart crystal on the mossy rock")
+            invReplace(inv, LegendsObjs.heart, 1, LegendsObjs.heart_glow)
+        }
+        bindLoc(LegendsLocs.recess, "Search") { talk(null, "Searching the recess") }
+        onOpLocU(LegendsLocs.recess, LegendsObjs.heart) { talk(null, "Placing the inactive heart crystal in the recess") }
+        onOpLocU(LegendsLocs.recess, LegendsObjs.heart_glow) { glowInRecess(it.loc) }
+        bindLoc(LegendsLocs.barrier, "Walk-through") { walkBarrier(it) }
         bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
         bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
         for (gate in LegendsLocs.lockpick_gates) {
@@ -1006,6 +1025,63 @@ constructor(
         }
     }
 
+    /* The source cavern (part D3): three warriors, the heart crystal, the shimmering field */
+
+    private fun Player.carriesObj(obj: ObjType): Boolean = inv.count(objTypes[obj]) > 0
+
+    private fun Player.needsPiece(piece: ObjType): Boolean {
+        if (questState(LEGENDS_QUEST) !in BRAVERY until POOL_RESTORED) return false
+        if (carriesObj(piece) || carriesObj(LegendsObjs.heart) || carriesObj(LegendsObjs.heart_glow)) return false
+        if (flagOf(BARRIER_OPEN)) return false
+        return (vars[LegendsVarps.progress] and furnaceBit(piece)) == 0
+    }
+
+    private fun Player.flagOf(bit: Int): Boolean = (vars[LegendsVarps.progress] and bit) != 0
+
+    private fun furnaceBit(piece: ObjType): Int = 1 shl (FURNACE_SHIFT + PIECES.indexOfFirst { it.id == piece.id })
+
+    private suspend fun ProtectedAccess.talkWarrior(npc: Npc, type: NpcType, piece: ObjType) {
+        val has = carries(piece)
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("Without having the lump of crystal:" to { !has }, "While having the lump of crystal:" to { has })
+            )
+        talk(npc, "Talking to ${npcTypes[type].name}", hooks)
+    }
+
+    private suspend fun ProtectedAccess.pieceInFurnace(piece: ObjType) {
+        val bit = furnaceBit(piece)
+        if (flag(bit)) return
+        val placed = PIECES.count { flag(furnaceBit(it)) }
+        if (placed == PIECES.size - 1 && player.craftingLvl < FURNACE_CRAFTING) {
+            mes("You need a Crafting level of $FURNACE_CRAFTING to control the furnace.") // Authored.
+            return
+        }
+        if (!invDel(inv, piece, 1).success) return
+        setFlag(bit)
+        talk(null, FURNACE_SECTIONS[placed])
+        if (placed + 1 < PIECES.size) return
+        val cleared = player.vars[LegendsVarps.progress] and (FURNACE_MASK shl FURNACE_SHIFT).inv()
+        VarPlayerIntMapSetter.set(player, LegendsVarps.progress, cleared)
+        invAddOrDrop(objRepo, LegendsObjs.heart)
+    }
+
+    private suspend fun ProtectedAccess.glowInRecess(recess: BoundLocInfo) {
+        if (!invDel(inv, LegendsObjs.heart_glow, 1).success) return
+        talk(null, "Placing the activated heart crystal in the recess")
+        setFlag(BARRIER_OPEN)
+        locRepo.change(recess, LegendsLocs.recess_full, RECESS_TICKS)
+    }
+
+    /** The shimmering field (2420-2421,4690): the source lies south once the heart is in place. */
+    private suspend fun ProtectedAccess.walkBarrier(barrier: BoundLocInfo) {
+        if (!flag(BARRIER_OPEN) && player.coords.z > barrier.coords.z) {
+            talk(null, "Attempting to pass through the shimmering field")
+            return
+        }
+        passThroughWall(barrier)
+    }
+
     /* Deeper into the caves (part B2): the bookcase crevice to the binding book */
 
     private suspend fun ProtectedAccess.searchBookcase() {
@@ -1349,6 +1425,11 @@ constructor(
         const val BRAVE = 1 shl 13
         /** Bit 14: a rope tied to the winch (searching it brings the rope back). */
         const val WINCH_ROPE = 1 shl 14
+        /** Bits 15-17: crystal pieces in the furnace (reset when the heart is fused). */
+        const val FURNACE_SHIFT = 15
+        const val FURNACE_MASK = 7
+        /** Bit 18: the glowing heart in the recess; the shimmering field lets you through. */
+        const val BARRIER_OPEN = 1 shl 18
 
         /** Quest Helper's map zones (westKharazi, middleKharazi, eastKharazi). */
         val WEST_X = 2753..2815
@@ -1385,6 +1466,21 @@ constructor(
         const val BOOK_TICKS = 300
         const val YOMMI_SEEDS = 3
         const val MAGIC_GATE_Z = 9315
+        const val FURNACE_CRAFTING = 50
+        const val RECESS_TICKS = 200
+
+        val PIECES
+            get() = listOf(LegendsObjs.chunk, LegendsObjs.hunk, LegendsObjs.lump)
+        val WARRIORS
+            get() =
+                listOf(
+                    LegendsNpcs.san to LegendsObjs.chunk,
+                    LegendsNpcs.irvig to LegendsObjs.hunk,
+                    LegendsNpcs.ranalph to LegendsObjs.lump,
+                )
+        /** By how many pieces are already in (the Wiki's chunk/hunk/lump order of messages). */
+        val FURNACE_SECTIONS =
+            listOf("Placing in the chunk of crystal", "Placing in the hunk of crystal", "Placing in the lump of crystal")
         const val WINCH_ROPE_TICKS = 500
         const val WINCH_SLIP_ODDS = 5
         const val WINCH_FALL_DAMAGE = 15

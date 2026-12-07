@@ -13221,3 +13221,78 @@ coords = '0_43_145_59_21'
 [[spawn]]
 npc = 'ungadulu_good'
 coords = '0_43_145_40_48'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_40_26'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_49_27'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_56_29'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_60_24'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_33_33'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_37_40'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_44_51'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_46_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_16_34'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_25_41'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_26_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_27_49'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_44_5'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_45_9'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_48_12'
