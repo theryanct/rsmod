@@ -21,8 +21,12 @@ internal object DiaryVarps : VarpReferences() {
     val counts = find("diary_counts")
     /** Slots 8-15 (world 65816, b149: Wilderness/Desert Easy filled slots 4-6, Kandarin Medium 7-8). */
     val counts2 = find("diary_counts2")
+    /** Slots 16-23 (world 65819, 12-07: the Hard tiers; table in rsmod-QUEUE.md). */
+    val counts3 = find("diary_counts3")
+    /** Slots 24-31 (world 65820). */
+    val counts4 = find("diary_counts4")
     /** In slot order: slot N is in countVarps[N / 8]. Append only. */
-    val countVarps = listOf(counts, counts2)
+    val countVarps = listOf(counts, counts2, counts3, counts4)
     val kandarin1 = find("kandarin_achievement_diary")
     val kandarin2 = find("kandarin_achievement_diary2")
     val fremennik1 = find("fremennik_achievement_diary")

@@ -24,9 +24,10 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitType
-import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.proj.ProjAnim
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.spot.SpotanimType
 
 internal class NvPCombat
@@ -111,6 +112,11 @@ constructor(
                 accuracy.rollRangedAccuracy(npc, target, random)
             }
         val damage = if (successfulHit) random.of(0..attack.maxHit) else 0
+        CombatHooks.notify {
+            val style = if (magic) "magic" else "ranged"
+            this.accuracy(npc, target, style, successfulHit)
+            this.maxHit(npc, target, style, attack.maxHit)
+        }
         // A projectile-less attack shows its impact (e.g. falling rocks) hit or miss.
         if ((successfulHit || !attack.projectile) && impact != null) {
             target.spotanim(impact, delay = clientDelay, height = 124)
@@ -173,6 +179,11 @@ constructor(
         attackSound?.let(target::soundSynth)
 
         val successfulHit = accuracy.rollMeleeAccuracy(npc, target, attack.type, random)
+        CombatHooks.notify {
+            this.accuracy(npc, target, "melee", successfulHit)
+            // Pure (no rolls): safe to compute for the log even when the attack missed.
+            this.maxHit(npc, target, "melee", maxHits.getMeleeMaxHit(npc, target, attack.type))
+        }
 
         val damage =
             if (successfulHit) {

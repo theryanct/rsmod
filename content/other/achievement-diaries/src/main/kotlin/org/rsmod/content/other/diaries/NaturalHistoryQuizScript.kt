@@ -3,6 +3,8 @@ package org.rsmod.content.other.diaries
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -48,7 +50,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class NaturalHistoryQuizScript
 @Inject
-constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     /** One display: its plaque, counter, models shown, Wiki display number, name and questions. */
     private class Exhibit(
         val plaque: LocType,
@@ -84,6 +86,8 @@ constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     /* Orlando Smith */
 
     private suspend fun ProtectedAccess.orlando(npc: Npc) {
+        // Varrock Hard: "Speak to Orlando Smith when you have achieved 153 Kudos."
+        if (MuseumKudos.get(player) >= HARD_KUDOS) diaries.complete(player, DiaryTask.VarrockOrlandoKudos)
         when {
             player.vars[QuizVarBits.agreed] == 0 -> startDialogue(npc) { orlandoIntro() }
             player.vars[QuizVarBits.got_spiel] != 0 ->
@@ -513,3 +517,6 @@ internal object QuizVarBits : VarBitReferences() {
     val kalphite = find("vm_nathis_kalphite_display")
     val leech = find("vm_nathis_leech_display")
 }
+
+/** Varrock Hard's kudos threshold (Wiki). */
+private const val HARD_KUDOS = 153

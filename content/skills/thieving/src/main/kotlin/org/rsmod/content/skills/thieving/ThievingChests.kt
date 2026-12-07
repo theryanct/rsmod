@@ -104,6 +104,8 @@ constructor(
         giveLoot(chest.loot)
         statAdvance(stats.thieving, chest.xp * xpMods.get(player, stats.thieving))
         mes("You steal from the chest.")
+        // Ardougne Hard: "Steal from a chest in Ardougne Castle." (trapchest5, the castle's first floor).
+        if (ARDOUGNE_CASTLE_CHEST in chest.locs) diaries.complete(player, DiaryTask.ArdyCastleChest)
         // Kandarin Medium: "Steal from the chest in Hemenster." (Wiki "Chest (steel arrowtips)":
         // the pickchest3 at 2639,3424)
         val at = loc.coords
@@ -111,6 +113,7 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinHemensterChest)
         }
     }
+
 
     private fun ProtectedAccess.springTrap() {
         mes("You have activated a trap on the chest.")
@@ -152,6 +155,7 @@ constructor(
 
     private companion object {
         const val PPM = 1_000_000
+        const val ARDOUGNE_CASTLE_CHEST = "trapchest5"
     }
 }
 

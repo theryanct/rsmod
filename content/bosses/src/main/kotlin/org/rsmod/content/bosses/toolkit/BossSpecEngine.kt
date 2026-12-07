@@ -28,6 +28,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
@@ -125,6 +126,7 @@ constructor(
             val percent = (special.trigger["on_attack_percent"] as Number).toInt()
             if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
             BossSpecEngine.fired += "${spec.key}:${special.name}"
+            CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
             val p = special.params
             when (special.effect) {
                 "stat_drain" -> {
@@ -212,6 +214,7 @@ constructor(
                     val percent = (special.trigger["on_attack_percent"] as? Number)?.toInt() ?: 0
                     if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
                     BossSpecEngine.fired += "${spec.key}:${special.name}"
+                    CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
                     val max = (p["max_hit"] as? Number)?.toInt() ?: spec.attacks.firstOrNull()?.maxHit ?: 0
                     val protectedMax = (p["max_hit_protected"] as? Number)?.toInt() ?: max
                     val prayed = target.vars[varbits.protect_from_melee] == 1
@@ -281,6 +284,7 @@ constructor(
                 } ?: return
             } else special
         BossSpecEngine.fired += "${p.spec.key}:${resolved.name}"
+        CombatHooks.notify { this.special(npc, "${p.spec.key}:${resolved.name}", resolved.trigger) }
         val repeats = (resolved.params["repeats"] as? List<*>)?.let {
             this@BossSpecEngineScript.random.of((it[0] as Number).toInt(), (it[1] as Number).toInt())
         } ?: 1
@@ -398,6 +402,7 @@ constructor(
 
     private fun fire(spec: BossSpec, special: SpecSpecial, npc: Npc, attacker: Player?) {
         BossSpecEngine.fired += "${spec.key}:${special.name}"
+        CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
         when (special.effect) {
             "burrow",
             "teleport" -> {

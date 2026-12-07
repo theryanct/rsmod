@@ -42,6 +42,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionOp
@@ -92,6 +93,7 @@ constructor(
      */
     public fun setNextAttackDelay(player: Player, cycles: Int) {
         player.actionDelay = player.currentMapClock + cycles
+        CombatHooks.notify { this.attackDelay(player, cycles) }
     }
 
     /**
@@ -517,7 +519,7 @@ constructor(
         blockType: MeleeAttackType?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        val success = when (target) {
             is Npc -> {
                 rollMeleeAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
@@ -525,6 +527,8 @@ constructor(
                 rollMeleeAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
         }
+        CombatHooks.notify { this.accuracy(source, target, "melee", success) }
+        return success
     }
 
     private fun rollMeleeAccuracy(
@@ -585,6 +589,7 @@ constructor(
         multiplier: Double,
     ): Int {
         val maxHit = calculateMeleeMaxHit(source, target, attackType, attackStyle, multiplier)
+        CombatHooks.notify { this.maxHit(source, target, "melee", maxHit) }
         return random.of(1..maxHit)
     }
 
@@ -768,12 +773,14 @@ constructor(
         blockType: RangedAttackType?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        val success = when (target) {
             is Npc -> {
                 rollRangedAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
             is Player -> rollRangedAccuracy(source, target, attackType, attackStyle, multiplier)
         }
+        CombatHooks.notify { this.accuracy(source, target, "ranged", success) }
+        return success
     }
 
     private fun rollRangedAccuracy(
@@ -843,6 +850,7 @@ constructor(
                 multiplier = multiplier,
                 boltSpecDamage = boltSpecDamage,
             )
+        CombatHooks.notify { this.maxHit(source, target, "ranged", maxHit) }
         return random.of(1..maxHit)
     }
 
@@ -1108,11 +1116,15 @@ constructor(
         spell: ObjType,
         spellbook: Spellbook?,
         sunfireRune: Boolean,
-    ): Boolean =
-        when (target) {
-            is Npc -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
-            is Player -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
-        }
+    ): Boolean {
+        val success =
+            when (target) {
+                is Npc -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
+                is Player -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
+            }
+        CombatHooks.notify { this.accuracy(source, target, "magic", success) }
+        return success
+    }
 
     private fun rollSpellAccuracy(
         source: Player,
@@ -1184,6 +1196,7 @@ constructor(
                 attackRate = attackRate,
                 sunfireRune = sunfireRune,
             )
+        CombatHooks.notify { this.maxHit(source, target, "magic", hitRange.last) }
         return random.of(hitRange)
     }
 
@@ -1293,10 +1306,12 @@ constructor(
         attackStyle: MagicAttackStyle?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        val success = when (target) {
             is Npc -> rollStaffAccuracy(source, target, attackStyle, multiplier)
             is Player -> rollStaffAccuracy(source, target, attackStyle, multiplier)
         }
+        CombatHooks.notify { this.accuracy(source, target, "magic", success) }
+        return success
     }
 
     private fun rollStaffAccuracy(
@@ -1347,6 +1362,7 @@ constructor(
         multiplier: Double,
     ): Int {
         val maxHit = calculateStaffMaxHit(source, target, baseMaxHit, multiplier)
+        CombatHooks.notify { this.maxHit(source, target, "magic", maxHit) }
         return random.of(1..maxHit)
     }
 

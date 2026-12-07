@@ -168,6 +168,9 @@ obstacle	shayzien	6	shayzien_agility_low_rope_walk_2	1	9	walk	human_walk_logbala
 obstacle	shayzien	7	shayzien_agility_low_end_jump	1	106	climb	agility_shortcut_wall_jumpdown	2	1554,3639,0	-
 # Barbarian Outpost entrance pipe (2004Scape: 35 Agility from the north, 10 xp; squeezes 3 tiles, 2552,3561 <-> 3558).
 shortcut	agility_obstical_pipe_barbarian	35	10	human_doublepipesqueeze	3	2552,3561,0	2552,3558,0
+# Edgeville Dungeon obstacle pipe to the Varrock Sewers (Wiki: 51 Agility, 10 xp, 7 ticks either way; the 2-wide pipe locs cover 3150-3151 and 3153-3154,9906, so the far ends are 3149 and 3155).
+# Not built: the 1-6 damage when stuck.
+shortcut	varrock_dungeon_pipe_sc	51	10	human_doublepipesqueeze	7	3149,9906,0	3155,9906,0
 
 shortcut	fai_falador_castle_crumble_mid	5	0.5	human_jump_hurdle	2	2934,3355,0	2936,3355,0
 # Low-level shortcuts (wiki "Shortcuts" levels/xp; sides from the cache loc positions/orientation).
@@ -253,3 +256,7 @@ shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
 shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0
 # Dwarven Mine narrow crevice (Wiki "Shortcuts": 42 Agility, 0 xp; cracks at 3029,9806 / 3034,9806 join the mine's two arms).
 shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	3035,9806,0
+# Zanaris jutting walls (Wiki "Jutting wall (Zanaris)": Squeeze-past, medium 46 at 2400,4403 / advanced 66 at
+# 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
+shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
+shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City

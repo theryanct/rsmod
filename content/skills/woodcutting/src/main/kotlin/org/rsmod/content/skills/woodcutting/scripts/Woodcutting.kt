@@ -172,6 +172,12 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Varrock Hard: "Chop some yew logs in Varrock and burn them at the top of the Varrock
+            // church." Part 0: yew logs chopped in Varrock (authored bounds: the city, the palace
+            // yews included); Firemaking sets part 1 on the church roof.
+            if (product.internalName == "yew_logs" && c.x in VARROCK_X && c.z in VARROCK_Z && c.level == 0) {
+                diaries.progressPart(player, DiaryTask.VarrockChurchYew, 0, parts = 2)
+            }
             // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
             // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
             if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
@@ -438,3 +444,7 @@ internal object WoodcuttingQueues : QueueReferences() {
 
 private const val RESUME_RETRIES = 10
 private const val NEST_DURATION = 200
+
+/** Varrock (Varrock Hard church-yew task: where the yew must be chopped; authored bounds). */
+private val VARROCK_X = 3175..3290
+private val VARROCK_Z = 3380..3510

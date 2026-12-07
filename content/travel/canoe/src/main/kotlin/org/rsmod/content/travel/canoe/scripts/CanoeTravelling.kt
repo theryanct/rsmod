@@ -2,6 +2,8 @@ package org.rsmod.content.travel.canoe.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.ClientScripts.highlightingOff
 import org.rsmod.api.player.output.ClientScripts.highlightingOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -33,7 +35,9 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class CanoeTravelling @Inject private constructor(private val cutscene: CanoeCutscene) :
+class CanoeTravelling
+@Inject
+private constructor(private val cutscene: CanoeCutscene, private val diaries: AchievementDiaries) :
     PluginScript() {
     var ProtectedAccess.disabledPondWarning by boolVarBit(canoe_varbits.disable_wild_pond_warning)
 
@@ -139,6 +143,10 @@ class CanoeTravelling @Inject private constructor(private val cutscene: CanoeCut
         val startingInWilderness = station.currentLocation() in CanoeDestination.wilderness
         val wilderness = destinationInWilderness || startingInWilderness
 
+        // Lumbridge & Draynor Hard: "Travel from Lumbridge to Edgeville on a Waka Canoe."
+        if (canoe == Canoe.Waka && station == Station.Lumbridge && destination == CanoeDestination.Edgeville) {
+            diaries.complete(player, DiaryTask.LumbWakaEdgeville)
+        }
         val cutsceneType = if (wilderness) CutsceneType.Wilderness else CutsceneType.Grass
         cutscene.start(this, destination, cutsceneType)
     }
