@@ -660,7 +660,7 @@ constructor(
             if (!offer) return@startDialogue
             val help = choice2("I'd like to help clean up the village.", true, "No thanks.", false) // Authored.
             if (!help) return@startDialogue
-            chatPlayer(neutral, "I'd like to help clean up the village.")
+            chatPlayer(neutral, "I'd like to help clean up the village.") // Authored.
             chatNpc(happy, "Thank you Bwana! The whole village is grateful for your help.") // Authored.
             diaries.complete(player, DiaryTask.KaramjaCleanup)
         }
