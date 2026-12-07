@@ -28,9 +28,9 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.game.hit.HitType
 
 /**
  * Giant Mole burrow (Ryan 12-06): below half health she re-dug almost at once, over and over, and
@@ -82,6 +82,7 @@ class GiantMoleBurrowTest {
                     if (seq == down.id && mole.coords == before) sawDownInPlace = true
                     if (seq == up.id && mole.coords != before) sawUpMoved = true
                     if (seq == down.id || seq == up.id) log += "t$tick seq=$seq at=${mole.coords} (was $before)"
+                    if (tick < 24) log += "t$tick fired=$fired hp=${mole.hitpoints} seq=$seq at=${mole.coords} q=${mole.queueList}"
                 }
                 assertTrue(digs >= 2) { "she dug $digs times in 80 ticks of hits (expected 2+); $log" }
                 val gaps = digTicks.zipWithNext { a, b -> b - a }
