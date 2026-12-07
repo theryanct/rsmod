@@ -1,0 +1,6 @@
+# Vet'ion in Vet'ion's Rest (lair under the Bone Yard; exit at 3294,10190,1).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'vetion'
+coords = '1_51_159_31_27'

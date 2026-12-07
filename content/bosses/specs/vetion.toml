@@ -1,0 +1,155 @@
+# Vet'ion. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Vet'ion" + "/Strategies" (2023 rework): every attack is AoE. Lightning: five bolts, one on
+# or next to the player's tile, the rest around it, each a 3x3 blast after the tiles glow (max 44).
+# Shield bash (only in melee distance): the tiles in front of and under him (max 35).
+# Hook `vetion`: at half health two skeletal hellhounds (greater ones in his second form) make him
+# immune until killed; at 0 hp in his first form he charges lightning in a ring around him, heals to
+# full and fights on as his enraged form (attack speed 6 -> 5).
+# Authored: bolt spread 5, 3-tick glow, bash weight 2:1 when adjacent; the stronger enraged max hit
+# has no Wiki number (kept at 44). Not built: the bash's 4.8 s attack lockout (backlog).
+key = "vetion"
+index = 26
+display = "Vet'ion"
+kc_key = "vet'ion"
+wiki_page = "Vet'ion"
+hooks = ["spec_attacks", "vetion"]
+
+[npc]
+main = "vetion"
+variants = ["vetion_2"]
+size = 3
+respawn_ticks = 15
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 430
+strength = 430
+defence = 395
+magic = 300
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 201
+def_slash = 200
+def_crush = -10
+def_magic = 250
+def_light = 270
+def_standard = 270
+def_heavy = 270
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "lightning"
+style = "magic"
+max_hit = 44
+range = 10
+speed = 6
+anim = "npc_vetion_attack_magic_01"
+special = "lightning"
+when = "vetion"
+
+[[attacks]]
+name = "shield_bash"
+style = "melee_slash"
+max_hit = 35
+range = 1
+speed = 6
+weight = 2
+anim = "npc_vetion_attack_melee_01"
+special = "shield_bash"
+when = "vetion"
+
+[[attacks]]
+name = "lightning_enraged"
+style = "magic"
+max_hit = 44
+range = 10
+speed = 5
+anim = "npc_vetion_attack_magic_02"
+special = "lightning_enraged"
+when = "vetion_2"
+
+[[attacks]]
+name = "shield_bash_enraged"
+style = "melee_slash"
+max_hit = 35
+range = 1
+speed = 5
+weight = 2
+anim = "npc_vetion_attack_melee_02"
+special = "shield_bash_enraged"
+when = "vetion_2"
+
+[[specials]]
+name = "lightning"
+effect = "aoe_target"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_magic_01"
+count = 5
+spread = 5
+radius = 1
+land_ticks = 3
+damage = [0, 44]
+
+[[specials]]
+name = "shield_bash"
+effect = "aoe_tiles"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_melee_01"
+damage = [0, 35]
+
+[[specials]]
+name = "lightning_enraged"
+effect = "aoe_target"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_magic_02"
+count = 5
+spread = 5
+radius = 1
+land_ticks = 3
+damage = [0, 44]
+
+[[specials]]
+name = "shield_bash_enraged"
+effect = "aoe_tiles"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_melee_02"
+damage = [0, 35]
+
+[arena]
+# Vet'ion's Rest, under the Bone Yard (Wiki LocLine pin 3219,3788 = the cave mouth). The crevice
+# (wild_vetion_entrance01, "Jump-Down") leads to the lair by its exit (wild_vetion_exit01 at
+# 3294,10190,1); multi-way combat.
+area = [[3284, 10186], [3306, 10216], 1]
+spawn = [3295, 10203, 1]
+spawn_mode = "world"
+entry = { kind = "loc_op", target = ["wild_vetion_entrance01"], op = "Jump-Down", land = [3294, 10192, 1], message = "You jump down into Vet'ion's Rest." }
+exit = { kind = "loc_op", target = ["wild_vetion_exit01"], op = "Exit", land = [3222, 3785, 0] }
+safe_logout = [3222, 3785, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6611"
+
+[tips]
+lines = [
+  "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+  "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+  "Beaten once, he rises enraged at full health and attacks faster.",
+]
