@@ -172,10 +172,13 @@ CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
 # Names shared by two rooms' furniture (Treasure space's chest vs the games room prize chest).
 XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000, ("games", "Mahogany chest"): 860}
 
+# DBROW furniture whose guessed loc name differs from the cache's (Guard space table).
+LOC_RENAMES = {"poh_guard_dog": "poh_guarddog", "poh_dragon": "poh_babyreddragon"}
+
 XP_OVERRIDES = {
     # Monster space / Treasure space tables (the guards' and chests' pages have no infobox xp).
     "Demon": 707, "Kalphite Soldier": 866, "Tok-xil": 2236, "Dagannoth": 2738, "Steel dragon": 3162,
-    "Rune dragon": 5000, "Wooden crate": 143, "Oak chest": 340, "Teak chest": 530,
+    "Rune dragon": 5000, "Guard dog": 273, "Baby red dragon": 387, "Hellhound": 2236, "Wooden crate": 143, "Oak chest": 340, "Teak chest": 530,
     "Crawling hand": 31, "Cockatrice head": 44, "Basilisk head": 63, "Kurask head": 77, "Abyssal head": 109,
     "KBD heads": 223, "KQ head": 223, "Vorkath's Head": 223, "Alchemical Hydra head": 223,
     "Teak display": 180, "Mahogany display": 280, "Gilded display": 600, "Oak display": 120,
@@ -535,6 +538,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             locs = []
             for suffix in sorted(suffixes[group]):
                 built = (resolve_dbrow(option) if not suffix else None) if rule == DBROW else rule(tier, suffix)
+                built = LOC_RENAMES.get(built, built)
                 # Single-tile furniture: the Wiki's built loc wins over the family guess
                 # (crests pick the Saradomin variant to match the altars).
                 if built is not None and not suffix and wiki_locs and built not in wiki_locs:

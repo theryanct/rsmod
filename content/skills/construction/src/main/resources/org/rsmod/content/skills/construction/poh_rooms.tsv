@@ -651,9 +651,12 @@ option	oubliette	1	3	Steel cage	75	1100	steel_bar:20	0	poh_cage_dungeon_steel	_d
 option	oubliette	1	4	Spiked cage	80	500	steel_bar:25	0	poh_cage_dungeon_steel+spikes	_door=poh_cage_dungeon_steel+spikes_door;_front=poh_cage_dungeon_steel+spikes	
 option	oubliette	1	5	Bone cage	85	603	plank_oak:10,bones:10	0	poh_cage_dungeon_bones	_door=poh_cage_dungeon_bones_door;_front=poh_cage_dungeon_bones	
 option	oubliette	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
+option	oubliette	2	2	Guard dog	74	273	coins:75000	0	poh_guard_dog	=poh_guarddog	
 option	oubliette	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
+option	oubliette	2	4	Baby red dragon	82	387	coins:150000	0	poh_dragon	=poh_babyreddragon	
 option	oubliette	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	oubliette	2	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	oubliette	2	7	Hellhound	94	2236	coins:5000000	0	poh_hellhound	=poh_hellhound	
 option	oubliette	3	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch	
 option	oubliette	3	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch	
 option	oubliette	4	1	Oak ladder	68	300	plank_oak:5	0	poh_dungeon_ladder_oak	=poh_dungeon_ladder_oak	
@@ -680,9 +683,12 @@ spot	corridor	poh_dungeon_5r	4	r
 spot	corridor	poh_dungeon_6	5	
 spot	corridor	poh_dungeon_7	6	
 option	corridor	0	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
+option	corridor	0	2	Guard dog	74	273	coins:75000	0	poh_guard_dog	=poh_guarddog	
 option	corridor	0	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
+option	corridor	0	4	Baby red dragon	82	387	coins:150000	0	poh_dragon	=poh_babyreddragon	
 option	corridor	0	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	corridor	0	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	corridor	0	7	Hellhound	94	2236	coins:5000000	0	poh_hellhound	=poh_hellhound	
 option	corridor	1	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1	
 option	corridor	1	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2	
 option	corridor	1	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3	
@@ -722,9 +728,12 @@ spot	junction	poh_dungeon_5r	4	r
 spot	junction	poh_dungeon_6	5	
 spot	junction	poh_dungeon_7	6	
 option	junction	0	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
+option	junction	0	2	Guard dog	74	273	coins:75000	0	poh_guard_dog	=poh_guarddog	
 option	junction	0	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
+option	junction	0	4	Baby red dragon	82	387	coins:150000	0	poh_dragon	=poh_babyreddragon	
 option	junction	0	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	junction	0	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	junction	0	7	Hellhound	94	2236	coins:5000000	0	poh_hellhound	=poh_hellhound	
 option	junction	1	1	Spike trap	72	223	coins:50000	0	poh_spike_trap	=poh_trap_1	
 option	junction	1	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2	
 option	junction	1	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3	
@@ -774,13 +783,19 @@ option	dstairs	0	5	Spiral staircase	67	1040	plank_teak:10,limestonebrick:7	0	poh
 option	dstairs	0	6	Marble staircase	82	3200	plank_mahogany:5,marble_block:5	0	poh_stairs_marble	_stairs_up=poh_stairs_5	
 option	dstairs	0	7	Marble spiral	97	4400	plank_teak:10,marble_block:7	0	poh_spiralstairs_marble	_stairs_up=poh_spiralstairs_2	
 option	dstairs	1	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
+option	dstairs	1	2	Guard dog	74	273	coins:75000	0	poh_guard_dog	=poh_guarddog	
 option	dstairs	1	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
+option	dstairs	1	4	Baby red dragon	82	387	coins:150000	0	poh_dragon	=poh_babyreddragon	
 option	dstairs	1	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	dstairs	1	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	dstairs	1	7	Hellhound	94	2236	coins:5000000	0	poh_hellhound	=poh_hellhound	
 option	dstairs	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
+option	dstairs	2	2	Guard dog	74	273	coins:75000	0	poh_guard_dog	=poh_guarddog	
 option	dstairs	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
+option	dstairs	2	4	Baby red dragon	82	387	coins:150000	0	poh_dragon	=poh_babyreddragon	
 option	dstairs	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	dstairs	2	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	dstairs	2	7	Hellhound	94	2236	coins:5000000	0	poh_hellhound	=poh_hellhound	
 option	dstairs	3	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
 option	dstairs	3	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
 option	dstairs	3	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	

@@ -308,6 +308,17 @@ constructor(
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
+        PohHouseApi.furnitureLocs = { player ->
+            val house = houses[player.uid.packed]
+            house
+                ?.tiles
+                ?.keys
+                ?.map { it.first }
+                ?.distinct()
+                ?.flatMap { coords -> locRepo.findAll(coords).filter { it.coords == coords } }
+                ?.distinct()
+                .orEmpty()
+        }
         PohHouseApi.menageries = { player ->
             val house = houses[player.uid.packed]
             house
