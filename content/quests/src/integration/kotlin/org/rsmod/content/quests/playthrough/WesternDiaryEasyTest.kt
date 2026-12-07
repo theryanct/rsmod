@@ -56,8 +56,24 @@ class WesternDiaryEasyTest {
             )
         )
 
+    /**
+     * The playthrough runner spawns npcs per step, so the snare's bird is placed first at its real
+     * Piscatoris spawn (0_36_56_41_17; setup, not the task). The task itself is the real Lay and
+     * Check ops.
+     */
     @Test
-    fun GameTestState.`1 a copper longtail in the piscatoris hunter area`() = task(Hunter::class) {
+    fun GameTestState.`1 a copper longtail in the piscatoris hunter area`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, Hunter::class) {
+                longtail()
+            }
+        ) {
+            val bird = npcTypes.values.first { it.internalName == "hunting_bird_woodland" }
+            allocZoneCollision(LONGTAIL_SPAWN)
+            spawnNpc(LONGTAIL_SPAWN, bird)
+        }
+
+    private fun PlaythroughBuilder.longtail() {
         // 99 Hunter: the snare always catches (hunter.tsv chart, high 390/256).
         setLevel("hunter", 99)
         give("hunting_ojibway_bird_snare")
@@ -214,8 +230,9 @@ class WesternDiaryEasyTest {
     }
 
     private companion object {
-        /** Beside the Piscatoris copper longtails (2341,3599-3604 and 2345,3601). */
+        /** Beside the Piscatoris copper longtails (2341,3599-3604 and 2345,3601): short grass only. */
         val LONGTAIL_STAND = CoordGrid(2343, 3600, 0)
+        val LONGTAIL_SPAWN = CoordGrid(2345, 3601, 0)
         /** ironrock1 (2339,3640) of the Piscatoris mine; the tile between its three iron rocks. */
         val PISCATORIS_IRON = CoordGrid(2339, 3640, 0)
         val PISCATORIS_IRON_STAND = CoordGrid(2338, 3640, 0)
