@@ -116,22 +116,20 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
     /**
      * Teleport Menu: the real jewellery box interface (poh_jewellery_box, Ryan 2026-12-06 so
      * RuneLite's teleport-menu plugins see it). It has no onLoad: the server runs clientscript
-     * poh_jewellery_box_init(tier, title, unlocks), which draws all six boxes and adds a button
-     * per destination for the boxes the tier has. A pick comes back as a resume_pausebutton on that
-     * jewellery's box component; its buttons start at sub [BOX_FIRST_BUTTON] (prepbox makes five
-     * children first) in the script's destination order, which is jewellery.tsv's.
+     * poh_jewellery_box_init(tier, title, unlocks), which draws all six boxes and adds a button per
+     * destination for the boxes the tier has. A click (poh_jewellery_box_op -> _activate) resumes
+     * on `poh_jewellery_box:universe`, sub = the destination's index over all 27 (dueling 0-3,
+     * games 4-8, combat 9-12, skills 13-18, wealth 19-22, glory 23-26: [BOX_FAMILIES] order with
+     * jewellery.tsv's destination order, as the script lists them).
      */
     private suspend fun ProtectedAccess.boxInterface(tier: Int) {
-        val boxes = BOX_COMPONENTS.take(TIERS_BOXES[tier])
+        val dests = BOX_FAMILIES.take(TIERS_BOXES[tier]).flatMap { JewelleryData.families[it]?.dests.orEmpty() }
         ifOpenMainModal(JewelleryBoxInterfaces.box)
         runClientScript(BOX_INIT_SCRIPT, tier + 1, BOX_TITLE, BOX_ALL_UNLOCKED)
-        for ((family, component) in boxes) {
-            val count = JewelleryData.families[family]?.dests?.size ?: continue
-            ifSetEvents(component, BOX_FIRST_BUTTON until BOX_FIRST_BUTTON + count, IfEvent.PauseButton)
-        }
+        ifSetEvents(JewelleryBoxComponents.universe, dests.indices, IfEvent.PauseButton)
         val input = pauseButton()
-        val (family, _) = boxes.firstOrNull { input.isComponentType(it.second) } ?: return
-        val dest = JewelleryData.families[family]?.dests?.getOrNull(input.subcomponent - BOX_FIRST_BUTTON) ?: return
+        if (!input.isComponentType(JewelleryBoxComponents.universe)) return
+        val dest = dests.getOrNull(input.subcomponent) ?: return
         ifClose()
         go(dest)
     }
@@ -187,19 +185,11 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
          * all set: the destinations aren't gated here (the jewellery's own aren't either).
          */
         const val BOX_ALL_UNLOCKED = 0x1F
-        const val BOX_FIRST_BUTTON = 5
-        /** The boxes the tiers show (basic 2, fancy 4, ornate 6), in [BOX_COMPONENTS] order. */
+        /** The boxes the tiers show (basic 2, fancy 4, ornate 6), in [BOX_FAMILIES] order. */
         val TIERS_BOXES = listOf(2, 4, 6)
-        val BOX_COMPONENTS by lazy {
-            listOf(
-                "ring_of_dueling" to JewelleryBoxComponents.dueling,
-                "games_necklace" to JewelleryBoxComponents.gaming,
-                "combat_bracelet" to JewelleryBoxComponents.combat,
-                "skills_necklace" to JewelleryBoxComponents.skills,
-                "ring_of_wealth" to JewelleryBoxComponents.wealth,
-                "amulet_of_glory" to JewelleryBoxComponents.glory,
-            )
-        }
+        /** poh_jewellery_box_init's box order. */
+        val BOX_FAMILIES =
+            listOf("ring_of_dueling", "games_necklace", "combat_bracelet", "skills_necklace", "ring_of_wealth", "amulet_of_glory")
         const val MORE = "More..."
         const val PAGE = 5
         const val TELEPORT_DELAY = 3
@@ -232,12 +222,7 @@ internal object JewelleryBoxInterfaces : InterfaceReferences() {
 }
 
 internal object JewelleryBoxComponents : ComponentReferences() {
-    val dueling = find("poh_jewellery_box:dueling")
-    val gaming = find("poh_jewellery_box:gaming")
-    val combat = find("poh_jewellery_box:combat")
-    val skills = find("poh_jewellery_box:skills")
-    val wealth = find("poh_jewellery_box:wealth")
-    val glory = find("poh_jewellery_box:glory")
+    val universe = find("poh_jewellery_box:universe")
 }
 
 internal object JewelleryBoxLocs : LocReferences() {

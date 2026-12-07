@@ -55,7 +55,9 @@ class JewelleryBoxTest {
     /**
      * Ryan's P2 (2026-12-06, RuneLite's teleport-menu plugins): Teleport Menu opens the real
      * poh_jewellery_box interface, runs its init clientscript (1685) with the box tier, and the
-     * client's resume_pausebutton on the glory box's first button (sub 5) goes to Edgeville.
+     * client's resume_pausebutton for the glory box's first button goes to Edgeville: cs2
+     * poh_jewellery_box_activate resumes on poh_jewellery_box:universe, sub = the destination's
+     * index over all 27 (Edgeville = 23).
      */
     @Test
     fun GameTestState.`an ornate jewellery box opens the real interface and teleports`() =
@@ -72,12 +74,12 @@ class JewelleryBoxTest {
                 advance(ticks = 1)
                 sent += client.filterIsInstance<RunClientScript>()
             }
-            val glory = component("poh_jewellery_box:glory")
-            val open = player.ui.containsModal(cacheTypes.interfaces.getValue(glory.interfaceId))
+            val universe = component("poh_jewellery_box:universe")
+            val open = player.ui.containsModal(cacheTypes.interfaces.getValue(universe.interfaceId))
             assertTrue(open) { "poh_jewellery_box should be open" }
             val init = sent.lastOrNull { it.id == BOX_INIT } ?: error("cs2 $BOX_INIT not sent: ${sent.map { it.id }}")
             assertTrue(init.values.first() == 3) { "init tier: ${init.values}" }
-            client.queue(deps.resume, ResumePauseButton(CombinedId(glory.interfaceId, glory.component), 5))
+            client.queue(deps.resume, ResumePauseButton(CombinedId(universe.interfaceId, universe.component), EDGEVILLE_INDEX))
             advance(ticks = 8)
             assertTrue(player.coords.chebyshevDistance(EDGEVILLE) <= 3) { "glory Edgeville: at ${player.coords}" }
         }
@@ -114,5 +116,6 @@ class JewelleryBoxTest {
         /** jewellery.tsv amulet_of_glory 1. */
         val EDGEVILLE = CoordGrid(3087, 3496, 0)
         const val BOX_INIT = 1685
+        const val EDGEVILLE_INDEX = 23
     }
 }
