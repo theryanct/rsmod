@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
+import org.rsmod.content.generic.shops.ItemPacks
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.map.CoordGrid
@@ -20,7 +21,20 @@ class GardenerShopTest {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, GenericShopsScript::class) {
                 npcOp("farming_gardener_bush_1", "Trade", at = DREVEN, expectDialogue = false)
-                server("Farming Supplies is open") { check(it.openedShop != null) { "Trade opened no shop" } }
+                server("Farming Supplies is open") {
+                    check(it.openedShop != null) { "Trade opened no shop" }
+                }
+            }
+        )
+
+    /** Ryan's find (2026-12-07): shop packs' Open did nothing. Wiki "Item pack": 100, noted. */
+    @Test
+    fun GameTestState.`an empty bucket pack opens into 100 noted buckets`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ItemPacks::class) {
+                give("pack_bucket")
+                heldOp("pack_bucket", "Open")
+                expectCarrying("cert_bucket_empty", 100)
             }
         )
 
