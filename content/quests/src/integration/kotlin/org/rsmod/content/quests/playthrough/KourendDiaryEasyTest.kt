@@ -18,9 +18,13 @@ import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.KourendEasyScript
 import org.rsmod.content.quests.clientofkourend.VeosBoat
+import org.rsmod.content.quests.arceuuslibrary.ArceuusLibrary
+import org.rsmod.content.quests.arceuuslibrary.ArceuusLibraryLayout
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.framework.ArceuusLibraryShelves
 import org.rsmod.content.quests.framework.NpcBarriers
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.construction.Construction
 import org.rsmod.content.skills.fishing.scripts.Fishing
 import org.rsmod.content.skills.herblore.Herblore
@@ -173,8 +177,57 @@ class KourendDiaryEasyTest {
     }
 
     @Test
+    fun GameTestState.`3 a book found for villia and handed in`() = task(ArceuusLibraryShelves::class, ArceuusLibrary::class) {
+        talk("arceuus_library_customer_2", at = VILLIA, options = listOf("Sure, what book do you want?"))
+        server("villia asked for a book; it sits on the test shelf") { p ->
+            assertEquals(1, ArceuusLibraryLayout.customerOf(p), "customer")
+            val book = ArceuusLibraryLayout.requestedBook(p)
+            check(book in 0 until 16) { "no book asked for" }
+            ArceuusLibraryLayout.pin(book, SHELF)
+        }
+        locOp(SHELF_LOC, "Search", near = SHELF, radius = 1)
+        idle(4)
+        server("the requested book was found") { p ->
+            val id = ArceuusLibraryLayout.bookObjId(ArceuusLibraryLayout.requestedBook(p))
+            assertEquals(1, p.inv.indices.count { p.inv[it]?.id == id }, "book carried")
+        }
+        talk("arceuus_library_customer_2", at = VILLIA)
+        expectCarrying("arceuus_library_reward")
+        expectVarbit("zeah_library_bookhunter", 0)
+        expectOnlyBit(3)
+    }
+
+    @Test
+    fun GameTestState.`10 a lap of the shayzien basic course`() = task(Agility::class) {
+        setLevel("agility", 1)
+        standAt(SHAYZIEN_START, teleport = true)
+        locOp("shayzien_agility_both_start_ladder", "Climb", near = SHZ_LADDER, radius = 1)
+        idle(4)
+        expectNear(SHZ_LADDER_TOP, 0)
+        locOp("shayzien_agility_both_rope_climb", "Climb", near = SHZ_MONKEYBARS, radius = 1, from = SHZ_BARS_STAND)
+        idle(10)
+        expectNear(SHZ_BARS_END, 0)
+        locOp("shayzien_agility_both_rope_walk", "Cross", near = SHZ_ROPE_1, radius = 1, from = SHZ_BARS_END)
+        idle(11)
+        expectNear(SHZ_ROPE_1_END, 0)
+        locOp("shayzien_agility_low_bar_climb", "Climb", near = SHZ_BAR, radius = 1, from = SHZ_BAR_STAND)
+        idle(7)
+        expectNear(SHZ_BAR_END, 0)
+        locOp("shayzien_agility_low_rope_walk_1", "Cross", near = SHZ_ROPE_2, radius = 1, from = SHZ_BAR_END)
+        idle(16)
+        expectNear(SHZ_ROPE_2_END, 0)
+        locOp("shayzien_agility_low_rope_walk_2", "Cross", near = SHZ_ROPE_3, radius = 1, from = SHZ_ROPE_2_END)
+        idle(14)
+        expectNear(SHZ_ROPE_3_END, 0)
+        locOp("shayzien_agility_low_end_jump", "Jump", near = SHZ_GAP, radius = 1, from = SHZ_GAP_STAND)
+        idle(4)
+        expectNear(SHZ_LANDING, 0)
+        expectOnlyBit(10)
+    }
+
+    @Test
     fun GameTestState.`elise gives rada's blessing 1 once all easy tasks are done`() = task {
-        // QH KourendEasy bits 1-12 (3 and 10 set by hand: their content is BACKLOG).
+        // QH KourendEasy bits 1-12 (each has its own hook test above).
         setVarp("kourend_achievement_diary", 0x1FFE)
         relogHere()
         talk("elise_kourend_kebos_diary", at = ELISE, options = listOf("Bye!"))
@@ -234,5 +287,29 @@ class KourendDiaryEasyTest {
         val RIVER_MOLCH_SPOT = CoordGrid(1271, 3707, 0)
         val ELISE = CoordGrid(1648, 3665, 0)
         val WOODLAND = CoordGrid(1555, 3456, 0)
+        /** Villia's spawn (0_25_59_27_39) and a bottom-floor bookcase beside her. */
+        val VILLIA = CoordGrid(1627, 3815, 0)
+        const val SHELF_LOC = "archeuus_library_bookcase_g1_middle_01"
+        val SHELF = CoordGrid(1632, 3807, 0)
+        /** Shayzien Agility Course, basic tier (agility.tsv rows; cache loc tiles). */
+        val SHAYZIEN_START = CoordGrid(1554, 3630, 0)
+        val SHZ_LADDER = CoordGrid(1554, 3631, 0)
+        val SHZ_LADDER_TOP = CoordGrid(1554, 3632, 3)
+        val SHZ_MONKEYBARS = CoordGrid(1552, 3633, 3)
+        /** Plane-3 decking beside the bars' start. */
+        val SHZ_BARS_STAND = CoordGrid(1553, 3633, 3)
+        val SHZ_BARS_END = CoordGrid(1537, 3633, 2)
+        val SHZ_ROPE_1 = CoordGrid(1536, 3633, 2)
+        val SHZ_ROPE_1_END = CoordGrid(1528, 3633, 2)
+        val SHZ_BAR = CoordGrid(1523, 3640, 2)
+        val SHZ_BAR_STAND = CoordGrid(1523, 3639, 2)
+        val SHZ_BAR_END = CoordGrid(1524, 3644, 3)
+        val SHZ_ROPE_2 = CoordGrid(1525, 3644, 3)
+        val SHZ_ROPE_2_END = CoordGrid(1540, 3644, 2)
+        val SHZ_ROPE_3 = CoordGrid(1541, 3644, 2)
+        val SHZ_ROPE_3_END = CoordGrid(1552, 3644, 2)
+        val SHZ_GAP = CoordGrid(1554, 3641, 2)
+        val SHZ_GAP_STAND = CoordGrid(1554, 3642, 2)
+        val SHZ_LANDING = CoordGrid(1554, 3639, 0)
     }
 }

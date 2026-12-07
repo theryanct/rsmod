@@ -47,12 +47,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Mining (Mount Karuulm iron), Thieving (Hosidius fruit stall), GenericShopsScript (Warrens General
  * Store), VeosBoat (Land's End), AltarPraying (Kourend Castle altar), Construction (the Hosidius
  * house portal), Herblore (strength potion in The Deeper Lode), Fishing (River Molch trout; Rada's
- * blessing's extra fish).
+ * blessing's extra fish), ArceuusLibrary (a customer's book handed in), Agility (a Shayzien basic
+ * lap).
  *
  * Tier-reward perks (Wiki "Kourend & Kebos Diary" Easy rewards): the blessing's 3 daily Woodland
  * teleports (here) and 2% extra fish (Fishing); Xeric's talisman 1/125 from lizardmen (here);
  * Eodan's 20% off (Tanning, by the reward varbits). The Hosidius Kitchen ranges' Easy-diary gate is
- * DEFERRED (BACKLOG): the tier can't complete yet (2 blocked tasks), so it would lock everyone out. Hosidius patches never diseasing: disease is off on this server (Farming). Crabclaw
+ * still DEFERRED (BACKLOG, manager's call): it would lock out players who haven't done the tier. Hosidius patches never diseasing: disease is off on this server (Farming). Crabclaw
  * Isle's 5,000 fee: the isle isn't built (BACKLOG).
  *
  * - "Kill a Sandcrab." (Great Kourend and Kebos only: z 3328+, x < 2000; Varlamore's crabs share
@@ -62,9 +63,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   one at a time, moving when depleted, with Konoo digging it; Konoo isn't spawned).
  * - Rada's blessing 1 (Wiki): "Kourend Woodland" (held and worn) teleports 3 times a day
  *   (`zeah_blessing_woodland_teleport`, reset with the other diary dailies).
- * - BACKLOG: "Hand in a book at the Arceuus Library." (the library's customers and their book
- *   requests aren't built) and "Do a lap of either tier of the Shayzien Agility Course." (the
- *   course isn't in agility.tsv). Neither is credited, so the tier can't complete yet.
  */
 class KourendEasyScript
 @Inject
@@ -88,15 +86,6 @@ constructor(
         for (deposit in KourendLocs.saltpetre) onLocOpLabel(locTypes, deposit, "Dig") { digSaltpetre() }
         onPlayerLogin { placeDeposits() }
         bindBlessing()
-        // Blocked tasks (BACKLOG, never credited): the content they need isn't built.
-        logger.info {
-            "diary task KourendLibraryBook blocked: the Arceuus Library's customers (Professor " +
-                "Gracklebone, Villia, Sam) and their book requests aren't built"
-        }
-        logger.info {
-            "diary task KourendShayzienAgility blocked: the Shayzien Agility Course isn't built " +
-                "(not in agility.tsv)"
-        }
     }
 
     private fun killed(npc: Npc, hero: Player) {
