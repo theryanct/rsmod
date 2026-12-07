@@ -104,6 +104,7 @@ public object BossSpecFiles {
             "spindel",
             "chaos_elemental",
             "chaos_fanatic",
+            "crazy_archaeologist",
         )
 }
 

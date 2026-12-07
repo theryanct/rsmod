@@ -1,0 +1,6 @@
+# Crazy archaeologist in the west Ruins (Wiki LocLine pin 2977,3702, Wilderness level 23).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'crazy_archaeologist'
+coords = '0_46_57_33_54'
