@@ -269,7 +269,7 @@ constructor(
                     val k = GcObjs.kittens
                     // Authored colour labels (the interface shows the kittens themselves).
                     choice5("Grey and white", k[0], "White", k[1], "Brown", k[2], "Black", k[3], "More...", null)
-                        ?: choice2("Brown and grey", k[4], "Blue and grey", k[5])
+                        ?: choice2("Brown and grey", k[4], "Blue and grey", k[5]) // Authored (colour labels).
                 }
         }
         val chosen = kitten ?: return

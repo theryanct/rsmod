@@ -1,0 +1,44 @@
+# Generated from the OSRS Wiki page "Transcript:Gertrude" by tools/quests/transcript_to_dialogue.py (Trimmed: post-quest kitten sale only; GertrudesCat.kt sells kittens from it)
+0	section	Standard dialogue
+0	section	On pay-to-play worlds
+1	line	Player	Hello again.
+1	line	Gertrude	Did you ever get to talk to those ratcatchers I told you about?
+1	line	Player	Yes, they were... interesting...
+1	line	Gertrude	Well, my dear. Is there anything I can do for you?
+1	select	Select an option
+1	option	Do you have any more kittens?
+2	line	Player	Do you have any more kittens?
+2	line	Gertrude	Indeed I have. They are 100 coins each, do you want one?
+2	cond	If the player has at least 100 coins:
+3	select	Select an option
+3	option	Yes please.
+4	line	Player	Yes please.
+4	line	Gertrude	Okay then, here you go.
+4	line	Player	Thanks.
+4	box	Gertrude gives you another kitten.
+4	action	end
+3	option	No thanks.
+4	line	Player	No thanks, I've paid that boy enough already.
+4	action	end
+3	option	[Charm] I'm quite fussy over cats - can I pick my own?
+4	line	Player	I'm quite fussy over cats - can I pick my own?
+4	line	Gertrude	Well okay, but they're all just as cuddly as each other.
+4	action	
+2	cond	If the player does not have at least 100 coins:
+3	line	Player	Oops, looks like I'm a bit short. I'll have to come back later.
+3	action	end
+1	option	I'll be off. See you another time.
+2	line	Player	I'll be off. See you another time.
+2	action	end
+0	section	Right click Kitten option
+1	cond	While wearing the Ring of Charos(a)
+2	action	
+2	action	continues
+1	box	Gertrude gives you another kitten.
+1	action	end
+1	cond	Without 100 coins:
+2	line	Gertrude	I'll want 100 coins for a kitten.
+2	action	end
+1	cond	While already owning a kitten:
+2	line	Gertrude	Aren't you still raising that other kitten? Only once it's fully grown and it no longer needs your attention will I let you have another kitten.
+2	action	end
