@@ -94,6 +94,8 @@ class KaramjaDiaryHardTest {
     @Test
     fun GameTestState.`5 a karambwan cooked thoroughly`() = task(Cooking::class) {
         setLevel("cooking", 99)
+        // Tinsay's lesson (Tai Bwo Wannai Trio, tbwt_tiadeche bit 27): before it raw karambwan cooks to poison karambwan.
+        setVarp("tbwt_tiadeche", 1 shl 27)
         // A karambwan can still burn at 99: a few, one at a time.
         repeat(4) {
             give("tbwt_raw_karambwan")
@@ -146,6 +148,8 @@ class KaramjaDiaryHardTest {
     fun GameTestState.`9 a slayer task from duradel`() = task(Slayer::class) {
         for (stat in listOf("attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer")) setLevel(stat, 99)
         setLevel("slayer", 50)
+        // setLevel leaves the cached combat level alone (as RemoteSlayerTest); Duradel needs 100.
+        server("combat level 126") { it.appearance.combatLevel = 126 }
         npcOp("slayer_master_5_duradel", "Assignment", at = DURADEL, expectDialogue = false)
         idle(2)
         expectHard(DiaryTask.KaramjaDuradel, "atjun_hard_duradel")

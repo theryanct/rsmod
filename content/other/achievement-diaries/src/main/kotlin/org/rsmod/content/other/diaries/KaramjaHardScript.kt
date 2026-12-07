@@ -13,6 +13,7 @@ import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -64,7 +65,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, KaramjaHardNpcs.mej_kah, "Talk-to") { mejKah(it) }
-        onLocOpLabel(locTypes, KaramjaHardLocs.strong_tree, "Grapple") { strongTree() }
+        // Grapple (op1) is fired from range (OSRS): walking stops short of the tree, so bind the approach.
+        onApLoc1(KaramjaHardLocs.strong_tree) { if (isWithinApRange(it.loc, GRAPPLE_RANGE)) strongTree() }
         onLocOpLabel(locTypes, KaramjaHardLocs.leafy_palm, "Shake") { shakePalm(it) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
@@ -158,6 +160,7 @@ constructor(
         const val GRAPPLE_RANGED = 42
         const val GRAPPLE_STRENGTH = 21
         const val BAREHANDED_AGILITY = 78
+        const val GRAPPLE_RANGE = 8
         /** The tree's row (cache map: xbows_jungletree_karamja_basic at 2873,3134). */
         const val TREE_Z = 3134
         /** The ends of the cache's xbows_inv_floor_noblock crossing (authored; confirm in-game). */
