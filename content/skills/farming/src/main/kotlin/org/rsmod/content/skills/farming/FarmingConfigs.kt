@@ -139,3 +139,30 @@ internal object FarmingNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<FarmingNpcSpawns>("npcs.toml")
     }
 }
+
+/** Wiki "Scarecrow" / "Hay sack": the build's items. */
+internal object ScarecrowObjs : ObjReferences() {
+    val sack = find("sack_empty")
+    /** "Hay sack" (an empty sack filled at a haystack). */
+    val hay_sack = find("scarecrow_torso")
+    /** "Hay sack" with the bronze spear through it. */
+    val torso_spear = find("scarecrow_torso_spear")
+    val scarecrow = find("scarecrow_complete")
+    val bronze_spear = find("bronze_spear")
+    val watermelon = find("watermelon")
+    /** Wiki trivia: any other spear gets "Waste this spear on a scarecrow? ...". */
+    val other_spears =
+        listOf(
+            find("iron_spear"), find("steel_spear"), find("black_spear"), find("mithril_spear"),
+            find("adamant_spear"), find("rune_spear"), find("dragon_spear"),
+        )
+}
+
+/** Wiki "Hay sack": an empty sack used on a haystack or hay bale. */
+internal object ScarecrowLocs : LocReferences() {
+    val hay =
+        listOf(
+            find("haystack"), find("haystack2"), find("haystack3"), find("haybail"),
+            find("hay_bale"), find("hay_bale_stack"),
+        )
+}
