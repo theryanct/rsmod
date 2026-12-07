@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -53,6 +54,7 @@ constructor(
     private val worldRepo: WorldRepository,
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
+    private val mapClock: MapClock,
 ) : PluginScript() {
     private class State(var attacks: Int = 0, val thresholds: MutableSet<Int> = HashSet(), val spawns: MutableList<Npc> = ArrayList())
 
@@ -79,11 +81,14 @@ constructor(
     private fun chooseAttack(npc: Npc, target: Player): NpcAttackChoice? {
         if (!BossArenas.isBoss(npc)) return null
         val state = states.getOrPut(npc) { State() }
-        if (state.attacks >= WEB_EVERY) {
+        // NvPCombatScript asks every tick: the web cadence counts attacks, so only a choice that
+        // swings now (her actionDelay is up) may advance it (the Venenatis fix, b7629f9a1).
+        val ready = npc.actionDelay <= mapClock.cycle
+        if (ready && state.attacks >= WEB_EVERY) {
             state.attacks = 0
             return NpcAttackChoice.Special(ATTACK_SPEED) { boss, player -> web(boss, player) }
         }
-        state.attacks++
+        if (ready) state.attacks++
         return if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee else ranged
     }
 

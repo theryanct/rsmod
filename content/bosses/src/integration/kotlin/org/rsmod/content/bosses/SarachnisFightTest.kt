@@ -60,6 +60,24 @@ class SarachnisFightTest {
             advanceUntil({ player.isFrozen() }, timeoutTicks = WEB_TICKS) { "Sarachnis never webbed the player; ${state(sara)}" }
         }
 
+    /**
+     * The web cadence counts attacks, not ticks (NvPCombatScript asks the chooser every tick): four
+     * swings 4 ticks apart come first, so nothing binds within 12 ticks of her first swing; a
+     * per-tick count webbed by tick 5.
+     */
+    @Test
+    fun GameTestState.`the web waits for four real attacks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val sara = setUp(gap = 0)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
+            sara.opPlayer2(player, deps.ai)
+            repeat(EARLY_TICKS) { tick ->
+                advance(ticks = 1)
+                assertTrue(!player.isFrozen()) { "webbed at tick ${tick + 1}, before four attacks; ${state(sara)}" }
+            }
+            advanceUntil({ player.isFrozen() }, timeoutTicks = WEB_TICKS) { "Sarachnis never webbed the player; ${state(sara)}" }
+        }
+
     @Test
     fun GameTestState.`aranea boots negate the web`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -140,6 +158,8 @@ class SarachnisFightTest {
         const val KILL_TICKS = 60
         const val HOLD_TICKS = 300
         const val WEB_TICKS = 40
+        /** Three attack cycles (speed 4): the fifth attack (the web) cannot land before this. */
+        const val EARLY_TICKS = 12
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
