@@ -43,6 +43,8 @@ class LegendsQuestPlaythroughTest {
                 )
                 expectNear(INSIDE_GATE, 1)
                 // Radimus in his study starts the quest with his notes.
+                // Radimus stands just inside his hut's east door (poshdoor 2726,3368): open it first.
+                locOp("poshdoor", "Open", near = HUT_DOOR, radius = 1)
                 talk("radimus_erkle_hut", at = RADIMUS, options = listOf("Yes actually, what's involved?", "Yes."))
                 expectState(LegendsQuest.STARTED)
                 expectCarrying("thkaramjamap")
@@ -359,7 +361,7 @@ class LegendsQuestPlaythroughTest {
                     near = GATE,
                     radius = 2,
                     expectDialogue = true,
-                    options = listOf("What is this place?", "Can I go on the quest?", "Some other time perhaps."),
+                    options = listOf("What is this place?", "Can I go on the quest?"),
                 )
                 expectNear(OUTSIDE_GATE, 1)
                 expectState(0)
@@ -368,6 +370,7 @@ class LegendsQuestPlaythroughTest {
 
     private companion object {
         val GATE = CoordGrid(2728, 3349, 0)
+        val HUT_DOOR = CoordGrid(2726, 3368, 0)
         val INSIDE_GATE = CoordGrid(2728, 3350, 0)
         val OUTSIDE_GATE = CoordGrid(2728, 3348, 0)
         val RADIMUS = CoordGrid(2726, 3368, 0)
