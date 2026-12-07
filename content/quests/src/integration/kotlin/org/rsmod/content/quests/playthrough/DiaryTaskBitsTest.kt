@@ -244,6 +244,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.DesertSarcophagus, "notOpenSarc", 9, "Sarcophagus"),
             Row(DiaryTask.DesertCactus, "notCutCactus", 10, "cactus"),
             Row(DiaryTask.DesertCarpet, "notMagicCarpet", 11, "magic carpet"),
+            // QH DesertMedium (DESERT_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.DesertPyramidSummit, "notAgiPyramid", 12, "Agility Pyramid"),
+            Row(DiaryTask.DesertLizard, "notDesertLizard", 13, "desert lizard"),
+            Row(DiaryTask.DesertOrangeSalamander, "notOrangeSally", 14, "Orange Salamander"),
+            Row(DiaryTask.DesertPhoenixFeather, "notPhoenixFeather", 15, "Phoenix"),
+            Row(DiaryTask.DesertCarpetUzer, "notMagicCarpet", 16, "Uzer"),
+            Row(DiaryTask.DesertEagle, "notEagleTravel", 17, "Eagle"),
+            Row(DiaryTask.DesertElidinis, "notPrayElidinis", 18, "Elidinis"),
+            Row(DiaryTask.DesertCombatPotion, "notCombatPot", 19, "combat potion"),
+            Row(DiaryTask.DesertCamulet, "notTPEnakhra", 20, "Camulet"),
+            Row(DiaryTask.DesertGenie, "notVisitGenie", 21, "Genie"),
+            Row(DiaryTask.DesertPollnivneachTablet, "notTPPollnivneach", 22, "Pollnivneach"),
+            Row(DiaryTask.DesertUzerTeak, "notChopTeak", 23, "Teak"),
         )
 
     @Test
@@ -325,6 +338,7 @@ class DiaryTaskBitsTest {
         assertEquals(12, DiaryTask.of(DiaryRegion.Ardougne, DiaryTier.Medium).size)
         assertEquals(12, DiaryTask.of(DiaryRegion.Lumbridge, DiaryTier.Medium).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Medium).size)
+        assertEquals(12, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Medium).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)

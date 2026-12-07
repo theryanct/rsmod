@@ -125,6 +125,8 @@ constructor(
         mes("You've caught a ${trap.creature.title}.")
         // Morytania Medium: "Catch a swamp lizard."
         if (trap.creature == Salamander.SwampLizard) diaries.complete(player, DiaryTask.MorytaniaSwampLizard)
+        // Desert Medium: "Catch an Orange Salamander."
+        if (trap.creature == Salamander.Orange) diaries.complete(player, DiaryTask.DesertOrangeSalamander)
     }
 
     private suspend fun ProtectedAccess.dismantle(loc: BoundLocInfo) {

@@ -126,6 +126,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val desert_easy_count = find("desert_easy_count")
     val desert_easy_complete = find("desert_diary_easy_complete")
     val desert_easy_reward = find("desert_easy_reward")
+    val desert_med_count = find("desert_med_count")
+    val desert_medium_complete = find("desert_diary_medium_complete")
+    val desert_medium_reward = find("desert_medium_reward")
     /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
     val atjun_easy_banana = find("atjun_easy_banana")
     val atjun_easy_swing = find("atjun_easy_swing")
@@ -372,7 +375,13 @@ internal object DiaryVars {
                             DiaryVarBits.desert_easy_count,
                             DiaryVarBits.desert_easy_complete,
                             DiaryVarBits.desert_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.desert_med_count,
+                            DiaryVarBits.desert_medium_complete,
+                            DiaryVarBits.desert_medium_reward,
+                        ),
                 ),
         )
 }

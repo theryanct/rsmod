@@ -535,7 +535,20 @@ public enum class DiaryTask(
     DesertArtefact(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
     DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
     DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
-    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet.");
+    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet."),
+    // Desert Medium (Wiki order and text; real bits 12-23 per Quest Helper DesertMedium).
+    DesertPyramidSummit(DiaryRegion.Desert, DiaryTier.Medium, 12, "Climb to the summit of the Agility Pyramid."),
+    DesertLizard(DiaryRegion.Desert, DiaryTier.Medium, 13, "Slay a desert lizard."),
+    DesertOrangeSalamander(DiaryRegion.Desert, DiaryTier.Medium, 14, "Catch an Orange Salamander."),
+    DesertPhoenixFeather(DiaryRegion.Desert, DiaryTier.Medium, 15, "Steal a feather from the Desert Phoenix."),
+    DesertCarpetUzer(DiaryRegion.Desert, DiaryTier.Medium, 16, "Travel to Uzer via Magic Carpet."),
+    DesertEagle(DiaryRegion.Desert, DiaryTier.Medium, 17, "Travel to the Desert via Eagle."),
+    DesertElidinis(DiaryRegion.Desert, DiaryTier.Medium, 18, "Pray at the Elidinis statuette in Nardah."),
+    DesertCombatPotion(DiaryRegion.Desert, DiaryTier.Medium, 19, "Create a combat potion in the desert."),
+    DesertCamulet(DiaryRegion.Desert, DiaryTier.Medium, 20, "Teleport to Enakhra's Temple with the Camulet."),
+    DesertGenie(DiaryRegion.Desert, DiaryTier.Medium, 21, "Visit the Genie."),
+    DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
+    DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

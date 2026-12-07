@@ -173,6 +173,11 @@ constructor(
             if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
                 diaries.complete(player, DiaryTask.LumbDraynorWillow)
             }
+            // Desert Medium: "Chop some Teak Logs near Uzer." (authored bounds around the ruins
+            // and their teak trees, 3460-3525 x 3060-3115).
+            if (product.internalName == "teak_logs" && c.x in 3460..3525 && c.z in 3060..3115) {
+                diaries.complete(player, DiaryTask.DesertUzerTeak)
+            }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
