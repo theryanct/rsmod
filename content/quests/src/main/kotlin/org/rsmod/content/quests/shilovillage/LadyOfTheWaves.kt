@@ -6,6 +6,7 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestTalk
@@ -41,6 +42,8 @@ constructor(
             default(npcTypes, LotwNpcs.shanks) { talkShanks(it) }
             default(npcTypes, LotwNpcs.seravel) { talkSeravel(it) }
         }
+        // Using the ticket on Shanks opens his sailing talk (he takes it when you set sail).
+        onOpNpcU(LotwNpcs.shanks, LotwObjs.ticket) { talkShanks(it.npc) }
     }
 
     private val ProtectedAccess.shiloDone: Boolean
