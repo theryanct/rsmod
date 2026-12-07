@@ -97,6 +97,17 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.VarrockWhiteTreeFruit, "notWhiteFruit", 26, "White tree fruit"),
             Row(DiaryTask.VarrockBalloon, "notBalloon", 27, "balloon"),
             Row(DiaryTask.VarrockAgility, "notVarrAgi", 28, "Agility course"),
+            // QH VarrockHard (bits 29-31, then VARROCK_ACHIEVEMENT_DIARY2 0-6 = 32-38).
+            Row(DiaryTask.VarrockSpottierCape, "notSpottyCape", 29, "spottier cape"),
+            Row(DiaryTask.VarrockKudos, "not153Kudos", 30, "153 Kudos"),
+            Row(DiaryTask.VarrockWakaEdgeville, "notWakkaEdge", 31, "Waka"),
+            Row(DiaryTask.VarrockPaddewwa, "notPaddewwaTP", 32, "Paddewwa"),
+            Row(DiaryTask.VarrockSkullSceptre, "notSkullSceptre", 33, "Skull sceptre"),
+            Row(DiaryTask.VarrockChurchYew, "notYewChurch", 34, "church"),
+            Row(DiaryTask.VarrockFancyStone, "notFancyStone", 35, "Fancy Stone"),
+            Row(DiaryTask.VarrockYewRoots, "notYewRoots", 36, "yew roots"),
+            Row(DiaryTask.VarrockSmiteAltar, "notSmiteAltar", 37, "Smite"),
+            Row(DiaryTask.VarrockObstaclePipe, "notPipe", 38, "obstacle pipe"),
             // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
             Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),
