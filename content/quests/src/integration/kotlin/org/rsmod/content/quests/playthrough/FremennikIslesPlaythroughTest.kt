@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fremennikisles.FremennikIsles
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
 import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
+import org.rsmod.content.quests.fremennikisles.FremennikIslesNeitiznot
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.map.CoordGrid
 
@@ -20,7 +21,12 @@ import org.rsmod.map.CoordGrid
 class FremennikIslesPlaythroughTest {
     private fun GameTestState.isles(block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
-            playthrough(FREMENNIK_ISLES, FremennikIsles::class, FremennikIslesFerries::class) {
+            playthrough(
+                FREMENNIK_ISLES,
+                FremennikIsles::class,
+                FremennikIslesFerries::class,
+                FremennikIslesNeitiznot::class,
+            ) {
                 completeOtherQuest(FREMENNIK_TRIALS)
                 block()
             }
@@ -103,6 +109,71 @@ class FremennikIslesPlaythroughTest {
         expectNear(NEITIZNOT_JETTY, radius = 4)
     }
 
+    @Test
+    fun GameTestState.`slug sends the jester in and the burgher's council gives away its plans`() =
+        isles {
+            forceState(FremennikIsles.SPY_MISSION)
+            for (piece in JESTER) {
+                give(piece)
+                wear(piece)
+            }
+            talk("fris_spymaster", at = SLUG, options = listOf("Free stuff please.", "I am ready."))
+            expectState(FremennikIslesNeitiznot.PERFORM)
+            talk("fris_r_burgher", at = MAWNIS)
+            expectVarbit("minimap_state", FremennikIslesNeitiznot.MINIMAP_HIDDEN)
+            idle(4)
+            // Mawnis calls the moves in the transcript's order; each answered in time.
+            for (round in 0 until FremennikIslesNeitiznot.ROUNDS) {
+                ifButton("frisd_jestertask:" + CALLS[round % CALLS.size], settle = false)
+                idle(3)
+            }
+            expectState(FremennikIslesNeitiznot.PERFORMED)
+            expectVarbit("minimap_state", 0)
+            talk(
+                "fris_spymaster",
+                at = SLUG,
+                options =
+                    listOf(
+                        "Yes I have.",
+                        "They will be ready in two days.",
+                        "Seventeen militia have been trained.",
+                        "There are two bridges to repair.",
+                    ),
+            )
+            expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
+            expectState(FremennikIslesNeitiznot.MAWNIS_OFFER)
+        }
+
+    @Test
+    fun GameTestState.`a wrong move ends the act and slug refuses a wrong answer`() = isles {
+        forceState(FremennikIslesNeitiznot.PERFORM)
+        for (piece in JESTER) {
+            give(piece)
+            wear(piece)
+        }
+        talk("fris_r_burgher", at = MAWNIS)
+        idle(4)
+        // The first call is "Talk, fool": a bow is wrong.
+        ifButton("frisd_jestertask:frisd_bowbutton", settle = false)
+        idle(2)
+        expectVarbit("minimap_state", 0)
+        expectState(FremennikIslesNeitiznot.PERFORM)
+        forceState(FremennikIslesNeitiznot.PERFORMED)
+        talk(
+            "fris_spymaster",
+            at = SLUG,
+            options =
+                listOf(
+                    "Yes I have.",
+                    "They are ready now.",
+                    "Seventeen militia have been trained.",
+                    "There are two bridges to repair.",
+                ),
+        )
+        expectNotCarrying("coins")
+        expectState(FremennikIslesNeitiznot.PERFORMED)
+    }
+
     private companion object {
         /* Quest Helper TheFremennikIsles WorldPoints. */
         val MORD_RELLEKKA = CoordGrid(2644, 3709, 0)
@@ -110,5 +181,23 @@ class FremennikIslesPlaythroughTest {
         val CHEST = CoordGrid(2407, 3800, 0)
         val JATIZSO_JETTY = CoordGrid(2420, 3782, 0)
         val NEITIZNOT_JETTY = CoordGrid(2311, 3782, 0)
+        val SLUG = CoordGrid(2336, 3811, 0)
+        val MAWNIS = CoordGrid(2335, 3799, 0)
+        val JESTER =
+            listOf(
+                "frisd_jester_hat",
+                "frisd_jester_top",
+                "frisd_jester_legs",
+                "frisd_jester_boots",
+            )
+        val CALLS =
+            listOf(
+                "frisd_talkbutton",
+                "frisd_dancebutton",
+                "frisd_jugglebutton",
+                "frisd_skipbutton",
+                "frisd_piebutton",
+                "frisd_jigbutton",
+            )
     }
 }

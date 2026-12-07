@@ -1,0 +1,540 @@
+package org.rsmod.content.quests.fremennikisles
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.config.refs.seqs
+import org.rsmod.api.invtx.invAddOrDrop
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.ui.ifOpenOverlay
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.COMPLETE
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.SPY_MISSION
+import org.rsmod.content.quests.fremenniktrials.fremennikName
+import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfEvent
+import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.seq.SeqType
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * The Fremennik Isles on Neitiznot, the spymaster's first task (states 50-90; transcript sections
+ * "First meetings in Neitiznot" to "After relaying the information"):
+ * - 50 Slug Hemligssen's password ("Free stuff please.") and briefing; "I am ready." in the full
+ *   silly jester costume with empty hands -> 55.
+ * - 55 the performance for Mawnis Burowgar (from 60 an encore is still allowed): the
+ *   `frisd_jestertask` panel replaces the emote tab while Mawnis calls the moves ("Talk, fool",
+ *   ...); meanwhile Fridleif and Thakkrad discuss their plans (two days, seventeen militia, two
+ *   bridges). Every move done in time -> 60; a wrong move or none -> "Useless fool!".
+ * - 60 Slug's questions (two days / seventeen / two bridges; wrong answers are heard out, then
+ *   refused) -> 2,500 coins, 90.
+ *
+ * The performance's pace isn't on the Wiki: [ROUNDS] moves, [RESPONSE_TICKS] to answer each
+ * (authored), the calls in the transcript's order ("Mawnis' instructions"), repeating. A move
+ * clicked before a call is only a move; a wrong one, or none in time, fails. OSRS plays it as a
+ * cutscene with copies of the court (frisd_iznotking etc.); here the real Mawnis, Fridleif and
+ * Thakkrad speak overhead (the plans also go to the chatbox), and the minimap is hidden
+ * (`minimap_state` 2, Quest Helper's "jestering" check) for its length.
+ */
+class FremennikIslesNeitiznot
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val npcRepo: NpcRepository,
+    private val objRepo: ObjRepository,
+    private val events: EventBus,
+) : PluginScript() {
+    private val dialogue by lazy {
+        QuestDialogue.load(FremennikIsles::class.java, "the_fremennik_isles")
+    }
+
+    /** A performance in progress, per player (the soft timer drives it). */
+    private class Show(val mawnis: Npc) {
+        var round = 0
+        var expected: Move? = null
+        var ticksLeft = 0
+        /** Ticks until the next call (the last move's animation plays out first). */
+        var pause = FIRST_CALL_DELAY
+        var clicked: Move? = null
+    }
+
+    private val shows = HashMap<Long, Show>()
+
+    /** Other speakers in the Burgher's hall (the transcript's "Guard"/"Honourguard" lines). */
+    private val hall: Map<String, NpcType> by lazy {
+        mapOf(
+            "Guard" to FrisNeitNpcs.honour_guards[0],
+            "Honourguard" to FrisNeitNpcs.honour_guards[0],
+            "Honour guard" to FrisNeitNpcs.honour_guards[0],
+            "Mawnis Burowgar" to FrisNeitNpcs.mawnis[0],
+        )
+    }
+
+    internal enum class Move(
+        val call: String,
+        val button: () -> ComponentType,
+        val seq: () -> SeqType,
+    ) {
+        Talk("Talk, fool", { FrisJesterComponents.talk }, { FrisSeqs.talk }),
+        Dance("Dance, fool", { FrisJesterComponents.dance }, { seqs.emote_dance }),
+        Juggle("Juggle, fool", { FrisJesterComponents.juggle }, { FrisSeqs.juggle }),
+        Skip("Skip, fool", { FrisJesterComponents.skip }, { FrisSeqs.skip }),
+        Pie("Pie in your face", { FrisJesterComponents.pie }, { FrisSeqs.pie }),
+        Jig("Jig, you fool", { FrisJesterComponents.jig }, { FrisSeqs.jig }),
+        /** Never called for: a bow mid-routine is a wrong move. */
+        Bow("", { FrisJesterComponents.bow }, { seqs.emote_bow }),
+    }
+
+    override fun ScriptContext.startup() {
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                FrisNeitNpcs.slug,
+                FREMENNIK_ISLES,
+                wants = { state in SPY_MISSION until COMPLETE },
+            ) {
+                talkSlug(it)
+            }
+            for (mawnis in FrisNeitNpcs.mawnis) {
+                default(
+                    npcTypes,
+                    mawnis,
+                    FREMENNIK_ISLES,
+                    wants = { state in SPY_MISSION until MAWNIS_OFFER },
+                ) {
+                    talkMawnis(it)
+                }
+            }
+            default(npcTypes, FrisNeitNpcs.thakkrad) { talkAdviser(it, thakkrad = true) }
+            default(npcTypes, FrisNeitNpcs.fridleif) { talkAdviser(it, thakkrad = false) }
+            for (bouncer in FrisNeitNpcs.bouncers) default(npcTypes, bouncer) { talkBouncer(it) }
+            for (guard in FrisNeitNpcs.honour_guards) {
+                default(npcTypes, guard) {
+                    runQuestSection(it, dialogue, "Talking to an honour guard")
+                }
+            }
+        }
+        for (move in Move.entries) {
+            onIfOverlayButton(move.button()) { shows[player.uid.packed]?.clicked = move }
+        }
+        onPlayerSoftTimer(FrisTimers.jester) { showTick(player) }
+    }
+
+    private val ProtectedAccess.state: Int
+        get() = player.questState(FREMENNIK_ISLES)
+
+    private fun ProtectedAccess.setState(value: Int) {
+        player.setQuestState(FREMENNIK_ISLES, value)
+    }
+
+    private fun ProtectedAccess.rewrite(text: String): String {
+        val male = player.appearance.bodyType == constants.bodytype_a
+        return text
+            .replace("[Fremennik name]", player.fremennikName)
+            .replace("[Fremmenik name]", player.fremennikName)
+            .replace("[boy/girl]", if (male) "boy" else "girl")
+    }
+
+    private fun ProtectedAccess.wearsJester(): Boolean =
+        FrisObjs.jester.all { (obj, _) -> invTotal(worn, obj) > 0 }
+
+    private fun ProtectedAccess.handsFree(): Boolean =
+        player.worn[Wearpos.RightHand.slot] == null && player.worn[Wearpos.LeftHand.slot] == null
+
+    /* Slug */
+
+    private suspend fun ProtectedAccess.talkSlug(npc: Npc) {
+        when (state) {
+            SPY_MISSION -> {
+                val ready = { wearsJester() && handsFree() }
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If not wearing the full jester outfit or holding something:" to
+                                    {
+                                        !ready()
+                                    },
+                                "If wearing the full jester outfit and not holding anything:" to
+                                    ready,
+                            ),
+                        options =
+                            mapOf("I am ready." to suspend { if (ready()) setState(PERFORM) }),
+                        rewrites = { rewrite(it) },
+                    )
+                runQuestSection(npc, dialogue, "Meeting Slug", hooks, hall)
+            }
+            PERFORM ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Slug again",
+                    SimpleQuestHooks(rewrites = { rewrite(it) }),
+                    hall,
+                )
+            in PERFORMED until MAWNIS_OFFER -> report(npc)
+            else ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Slug again (2)",
+                    SimpleQuestHooks(rewrites = { rewrite(it) }),
+                )
+        }
+    }
+
+    /**
+     * "Reporting to Slug": every question is asked whatever the answer (the transcript nests the
+     * later questions under the right answers only); any wrong answer is refused at the end.
+     */
+    private suspend fun ProtectedAccess.report(npc: Npc) {
+        var paid = false
+        startDialogue(npc) {
+            chatNpc(neutral, "Have you obtained the information we require?")
+            val start = choice2("Yes I have.", 1, "I need to make a fool of myself again.", 2)
+            if (start == 2) {
+                chatPlayer(neutral, "I need to make a fool of myself again.")
+                chatNpc(neutral, "You'd better go back to the Burgher and get entertaining.")
+                chatPlayer(neutral, "I shall, Mr Nighthawk.")
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes I have.")
+            chatNpc(
+                neutral,
+                "Now I will ask you some questions, but be warned I have other sources of information that will corroborate your answers.",
+            )
+            chatPlayer(neutral, "I am ready to answer your questions, Operative Nighthawk.")
+            var right = 0
+            for ((question, answers, correct) in REPORT) {
+                chatNpc(neutral, question)
+                val picked = choice3(answers[0], 0, answers[1], 1, answers[2], 2)
+                chatPlayer(neutral, answers[picked])
+                if (picked == correct) right++
+            }
+            if (right < REPORT.size) {
+                chatNpc(
+                    neutral,
+                    "Do not think you can lie to me. Come back when you are more inclined to give me the information I require.",
+                )
+                return@startDialogue
+            }
+            chatNpc(neutral, "Hmmm. I believe you're telling me the truth.")
+            chatPlayer(neutral, "I would not lie to you.")
+            chatNpc(
+                neutral,
+                "Well done! I shall inform the King of your good work. I have been authorised to give you this...",
+            )
+            paid = true
+            mesbox("Slug Hemligssen hands you 2500 coins.")
+        }
+        if (!paid || state >= MAWNIS_OFFER) return
+        invAddOrDrop(objRepo, FrisObjs.coins, REPORT_REWARD)
+        setState(MAWNIS_OFFER)
+        // The rest of the scene (Big Daddy's orders): the right answers' branch after the coins.
+        val answered = dialogue.branch("Reporting to Slug", "There are two bridges to repair.")
+        val right =
+            answered.firstOrNull { it is QuestDialogue.Node.Cond && it.text.startsWith("If all") }
+        val rest = right?.children.orEmpty().dropWhile { it !is QuestDialogue.Node.Box }.drop(1)
+        if (rest.isNotEmpty()) {
+            startDialogue(npc) {
+                QuestDialogueRunner(SimpleQuestHooks(rewrites = { rewrite(it) }), hall)
+                    .run(this, rest)
+            }
+        }
+    }
+
+    /* Mawnis */
+
+    private suspend fun ProtectedAccess.talkMawnis(npc: Npc) {
+        if (!wearsJester()) {
+            runQuestSection(
+                npc,
+                dialogue,
+                "Talking to Mawnis",
+                SimpleQuestHooks(rewrites = { rewrite(it) }),
+                hall,
+            )
+            return
+        }
+        if (state < PERFORM) {
+            runQuestSection(
+                npc,
+                dialogue,
+                "Talking to Mawnis",
+                SimpleQuestHooks(rewrites = { rewrite(it) }),
+                hall,
+            )
+            return
+        }
+        val free = handsFree()
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player is holding something:" to { !free },
+                        "If the player's hands are free:" to { free },
+                        "First performance:" to { state == PERFORM },
+                        "Subsequent performances:" to { state > PERFORM },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Talking to Mawnis (2)", hooks, hall)
+        if (free) startShow(npc)
+    }
+
+    private fun ProtectedAccess.startShow(mawnis: Npc) {
+        if (shows.containsKey(player.uid.packed)) return
+        shows[player.uid.packed] = Show(mawnis)
+        VarPlayerIntMapSetter.set(player, FrisNeitVarBits.minimap_state, MINIMAP_HIDDEN)
+        ifOpenOverlay(FrisJesterInterfaces.task, components.toplevel_target_side12)
+        // The moves are op1 clicks on the panel (the server drops clicks without events).
+        for (move in Move.entries) ifSetEvents(move.button(), -1..-1, IfEvent.Op1)
+        softTimer(FrisTimers.jester, 1)
+    }
+
+    private fun showTick(player: Player) {
+        val show = shows[player.uid.packed]
+        if (show == null) {
+            player.clearSoftTimer(FrisTimers.jester)
+            return
+        }
+        if (
+            player.coords.level != show.mawnis.coords.level ||
+                player.coords.chebyshevDistance(show.mawnis.coords) > SHOW_RANGE
+        ) {
+            endShow(player, show, success = false)
+            return
+        }
+        val clicked = show.clicked
+        show.clicked = null
+        if (clicked != null) {
+            player.anim(clicked.seq())
+            val expected = show.expected
+            if (expected == null) return
+            if (clicked != expected) {
+                endShow(player, show, success = false)
+                return
+            }
+            show.expected = null
+            show.pause = MOVE_TICKS
+            if (show.round >= ROUNDS) {
+                endShow(player, show, success = true)
+            }
+            return
+        }
+        if (show.expected != null) {
+            if (--show.ticksLeft <= 0) endShow(player, show, success = false)
+            return
+        }
+        if (--show.pause > 0) return
+        // Next call, and the next line of the council's talk (in order, as the Wiki quotes it).
+        val move = CALLABLE[show.round % CALLABLE.size]
+        show.expected = move
+        show.ticksLeft = RESPONSE_TICKS
+        show.mawnis.say(move.call)
+        PLANS.getOrNull(show.round)?.let { (thakkrad, line) ->
+            val speaker =
+                nearby(show.mawnis, if (thakkrad) FrisNeitNpcs.thakkrad else FrisNeitNpcs.fridleif)
+            speaker?.say(line)
+            val name = if (thakkrad) "Thakkrad Sigmundson" else "Fridleif Shieldson"
+            player.mes("$name: $line")
+        }
+        show.round++
+    }
+
+    private fun nearby(mawnis: Npc, type: NpcType): Npc? =
+        npcRepo.findAll(ZoneKey.from(mawnis.coords), 1).firstOrNull { it.type.id == type.id }
+
+    private fun endShow(player: Player, show: Show, success: Boolean) {
+        shows.remove(player.uid.packed)
+        player.clearSoftTimer(FrisTimers.jester)
+        VarPlayerIntMapSetter.set(player, FrisNeitVarBits.minimap_state, 0)
+        player.ifOpenOverlay(interfaces.emote, components.toplevel_target_side12, events)
+        if (!success) {
+            show.mawnis.say("Useless fool! Return when you routine is more polished!")
+            return
+        }
+        show.mawnis.say("Well, thank you, that was much better than the last jester.")
+        if (player.questState(FREMENNIK_ISLES) == PERFORM)
+            player.setQuestState(FREMENNIK_ISLES, PERFORMED)
+    }
+
+    /* The court */
+
+    private suspend fun ProtectedAccess.talkAdviser(npc: Npc, thakkrad: Boolean) {
+        val jester = wearsJester()
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "With the full jester outfit equipped:" to { jester },
+                        "Without the full jester outfit equipped:" to { !jester },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        val section =
+            when {
+                state >= MAWNIS_OFFER -> "Fridleif Shieldson"
+                thakkrad -> "Talking to Thakkrad"
+                else -> "Talking to Fridleif"
+            }
+        runQuestSection(npc, dialogue, section, hooks, hall)
+    }
+
+    private suspend fun ProtectedAccess.talkBouncer(npc: Npc) {
+        val jester = wearsJester()
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "With the full jester outfit equipped:" to { jester },
+                        "Without the full jester outfit equipped:" to { !jester },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        val section =
+            when {
+                state >= MAWNIS_OFFER -> "Talking to Kjedelig or Trogen (3)"
+                state >= PERFORMED -> "Talking to Kjedelig or Trogen after the performance"
+                state == PERFORM && jester -> "Talking to Kjedelig or Trogen (2)"
+                else -> "Talking to Kjedelig or Trogen"
+            }
+        runQuestSection(npc, dialogue, section, hooks, hall)
+    }
+
+    companion object {
+        /* Quest Helper stage values. */
+        const val PERFORM = 55
+        const val PERFORMED = 60
+        const val MAWNIS_OFFER = 90
+
+        /** Wiki: "Slug rewards you with 2,500 coins." */
+        const val REPORT_REWARD = 2500
+
+        /* The performance's pace (authored: the Wiki gives none). */
+        const val ROUNDS = 10
+        const val RESPONSE_TICKS = 6
+        const val MOVE_TICKS = 3
+        const val FIRST_CALL_DELAY = 2
+        const val MINIMAP_HIDDEN = 2
+        /** Walking away from the Burgher ends the act. */
+        const val SHOW_RANGE = 8
+
+        private val CALLABLE = Move.entries.filter { it != Move.Bow }
+
+        /** "Friedleif and Thakkrad's plans" in order: (Thakkrad speaking, line). */
+        private val PLANS =
+            listOf(
+                false to "When do we assault the caves?",
+                true to "I can be ready in two days.",
+                false to "Good, my recruits are nearly ready",
+                true to "How many militia have you trained?",
+                false to "Seventeen, so far",
+                true to "More shields will be completed by noon.",
+                false to "And the armour?",
+                true to "I will finish their armour tomorrow",
+                false to "And the two bridges we need repaired?",
+                true to "I will fix them as soon as I can.",
+            )
+
+        /** Slug's questions, their answers and the right one ("Reporting to Slug"). */
+        private val REPORT =
+            listOf(
+                Triple(
+                    "How soon does Thakkrad think Neitiznot's troops can be ready?",
+                    listOf(
+                        "They are ready now.",
+                        "They will be ready tomorrow.",
+                        "They will be ready in two days.",
+                    ),
+                    2,
+                ),
+                Triple(
+                    "How many militia have been trained?",
+                    listOf(
+                        "Sixteen militia have been trained.",
+                        "Seventeen militia have been trained.",
+                        "Eighteen militia have been trained.",
+                    ),
+                    1,
+                ),
+                Triple(
+                    "How many bridges does Thakkrad need repairing?",
+                    listOf(
+                        "There are two bridges to repair.",
+                        "There are three bridges to repair.",
+                        "There are four bridges to repair.",
+                    ),
+                    0,
+                ),
+            )
+    }
+}
+
+internal object FrisNeitNpcs : NpcReferences() {
+    val slug = find("fris_spymaster")
+    /** Children of the `fris_r_burgher` multinpc (varbit fris_king: 0 crown, 1 no crown). */
+    val mawnis = listOf(find("fris_r_burgher_crown"), find("fris_r_burgher_nocrown"))
+    val thakkrad = find("fris_r_engineer")
+    val fridleif = find("fris_r_gaurdcaptain")
+    val bouncers = listOf(find("frisb_bouncer_1"), find("frisb_bouncer_2"))
+    val honour_guards = listOf(find("frisb_n_brg_grd_inside"), find("frisb_n_brg_grd_outside"))
+}
+
+internal object FrisJesterInterfaces : InterfaceReferences() {
+    val task = find("frisd_jestertask")
+}
+
+internal object FrisJesterComponents : ComponentReferences() {
+    val talk = find("frisd_jestertask:frisd_talkbutton")
+    val dance = find("frisd_jestertask:frisd_dancebutton")
+    val juggle = find("frisd_jestertask:frisd_jugglebutton")
+    val skip = find("frisd_jestertask:frisd_skipbutton")
+    val pie = find("frisd_jestertask:frisd_piebutton")
+    val jig = find("frisd_jestertask:frisd_jigbutton")
+    val bow = find("frisd_jestertask:frisd_bowbutton")
+}
+
+internal object FrisSeqs : SeqReferences() {
+    val talk = find("human_fris_talk")
+    val juggle = find("fris_juggling")
+    val skip = find("human_fris_skip")
+    val pie = find("fris_human_pie")
+    val jig = find("fris_human_jig")
+}
+
+internal object FrisNeitVarBits : VarBitReferences() {
+    val minimap_state = find("minimap_state")
+}
+
+internal object FrisTimers : TimerReferences() {
+    /** Custom timer (65594): one tick of the jester performance. */
+    val jester = find("fris_jester")
+}
