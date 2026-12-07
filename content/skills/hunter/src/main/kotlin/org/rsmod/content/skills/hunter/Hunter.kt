@@ -185,7 +185,9 @@ constructor(
         invDel(inv, trapKind.item(), 1)
         addTrapLoc(coords, trapKind.laid())
         traps[coords] = Trap(player, trapKind, State.Laid, creature = null, tries = 0)
-        softQueue(HunterQueues.snare_check, random.of(8, 16), coords)
+        // A normal queue: the check is bound with onPlayerQueueWithArgs (a protected event); a
+        // softQueue publishes PlayerQueueEvents.Soft instead, so no trap ever resolved.
+        queue(HunterQueues.snare_check, random.of(8, 16), coords)
     }
 
     private fun ProtectedAccess.resolveTrap(coords: CoordGrid) {
@@ -203,7 +205,7 @@ constructor(
         if (creature == null) {
             trap.tries++
             if (trap.tries < MAX_TRIES) {
-                softQueue(HunterQueues.snare_check, random.of(10, 20), coords)
+                queue(HunterQueues.snare_check, random.of(10, 20), coords)
             }
             return
         }
@@ -257,6 +259,12 @@ constructor(
             // Desert Easy: "Catch a Golden Warbler."
             if (creature.title.equals(GOLDEN_WARBLER, ignoreCase = true)) {
                 diaries.complete(player, DiaryTask.DesertWarbler)
+            }
+            // Western Provinces Easy: "Catch a Copper Longtail." (Wiki: in the Piscatoris Hunter
+            // area; authored bounds around its longtail spawns, 2305-2364 x 3584-3604).
+            val c = loc.coords
+            if (creature.title == COPPER_LONGTAIL && c.x in 2295..2375 && c.z in 3570..3615) {
+                diaries.complete(player, DiaryTask.WesternLongtail)
             }
         }
         invAddOrDrop(objRepo, (trap?.kind ?: trapKindOf(loc)).item())
@@ -314,5 +322,7 @@ constructor(
         const val TRAP_LIFE = 300
         const val SNARE_DROP_DURATION = 200
         const val BUTTERFLY_RESPAWN = 50
+        /** hunter.tsv's title for hunting_bird_woodland. */
+        const val COPPER_LONGTAIL = "Copper longtail"
     }
 }

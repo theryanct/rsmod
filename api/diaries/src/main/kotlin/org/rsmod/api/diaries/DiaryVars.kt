@@ -15,6 +15,8 @@ internal object DiaryVarps : VarpReferences() {
     val varrock2 = find("varrock_achievement_diary2")
     val falador1 = find("falador_achievement_diary")
     val falador2 = find("falador_achievement_diary2")
+    val western1 = find("western_achievement_diary")
+    val western2 = find("western_achievement_diary2")
     /** Counted varp-bit tasks' progress, 4 bits per [AchievementDiaries.COUNTED] slot. */
     val counts = find("diary_counts")
     /** Slots 8-15 (world 65816, b149: Wilderness/Desert Easy filled slots 4-6, Kandarin Medium 7-8). */
@@ -85,6 +87,10 @@ internal object DiaryVarBits : VarBitReferences() {
     val falador_elite_count = find("falador_elite_count")
     val falador_elite_complete = find("falador_diary_elite_complete")
     val falador_elite_reward = find("falador_elite_reward")
+    val western_started = find("started_western_diary")
+    val western_easy_count = find("western_easy_count")
+    val western_easy_complete = find("western_diary_easy_complete")
+    val western_easy_reward = find("western_easy_reward")
     // Karamja: the cache names its tier flags atjun_* (count is karamja_easy_count).
     val karamja_started = find("atjun_started")
     val karamja_easy_count = find("karamja_easy_count")
@@ -134,6 +140,7 @@ internal object DiaryVars {
             DiaryRegion.Lumbridge to listOf(DiaryVarps.lumbridge1, DiaryVarps.lumbridge2),
             DiaryRegion.Varrock to listOf(DiaryVarps.varrock1, DiaryVarps.varrock2),
             DiaryRegion.Falador to listOf(DiaryVarps.falador1, DiaryVarps.falador2),
+            DiaryRegion.Western to listOf(DiaryVarps.western1, DiaryVarps.western2),
             DiaryRegion.Kandarin to listOf(DiaryVarps.kandarin1, DiaryVarps.kandarin2),
             DiaryRegion.Fremennik to listOf(DiaryVarps.fremennik1, DiaryVarps.fremennik2),
             DiaryRegion.Kourend to listOf(DiaryVarps.kourend1, DiaryVarps.kourend2),
@@ -163,6 +170,7 @@ internal object DiaryVars {
             DiaryRegion.Lumbridge to DiaryVarBits.lumbridge_started,
             DiaryRegion.Varrock to DiaryVarBits.varrock_started,
             DiaryRegion.Falador to DiaryVarBits.falador_started,
+            DiaryRegion.Western to DiaryVarBits.western_started,
             DiaryRegion.Karamja to DiaryVarBits.karamja_started,
             DiaryRegion.Kandarin to DiaryVarBits.kandarin_started,
             DiaryRegion.Fremennik to DiaryVarBits.fremennik_started,
@@ -248,6 +256,15 @@ internal object DiaryVars {
                             DiaryVarBits.falador_elite_complete,
                             DiaryVarBits.falador_elite_reward,
                         ),
+                ),
+            DiaryRegion.Western to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.western_easy_count,
+                            DiaryVarBits.western_easy_complete,
+                            DiaryVarBits.western_easy_reward,
+                        )
                 ),
             DiaryRegion.Lumbridge to
                 mapOf(

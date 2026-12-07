@@ -1,10 +1,13 @@
 package org.rsmod.content.travel.minigames
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.ui.ifOpenSub
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -37,8 +40,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class MinigameTeleportScript
 @Inject
-constructor(private val eventBus: EventBus, private val protectedAccess: ProtectedAccessLauncher) :
-    PluginScript() {
+constructor(
+    private val eventBus: EventBus,
+    private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private class Minigame(val name: String, val spots: List<Pair<String, CoordGrid>>)
 
     private val minigames =
@@ -55,7 +61,7 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
             Minigame("Mage Training Arena", listOf("" to CoordGrid(3363, 3295))),
             Minigame("Mastering Mixology", listOf("" to CoordGrid(1388, 2918))),
             Minigame("Nightmare Zone", listOf("" to CoordGrid(2609, 3114))),
-            Minigame("Pest Control", listOf("" to CoordGrid(2658, 2663))),
+            Minigame(PEST_CONTROL, listOf("" to CoordGrid(2658, 2663))),
             Minigame(
                 "Rat Pits",
                 listOf(
@@ -133,6 +139,11 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         player.lastMinute = currentMinute()
         telejump(spot)
         resetAnim()
+        // Western Provinces Easy: "Teleport to Pest Control using the Minigame Teleport." (Wiki: 40
+        // combat, the destination's requirement; this menu doesn't refuse below it, so the credit does).
+        if (minigame.name == PEST_CONTROL && PlayerSkillXP.calculateCombatLevel(player) >= PEST_CONTROL_COMBAT) {
+            diaries.complete(player, DiaryTask.WesternPestTeleport)
+        }
     }
 
     private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()
@@ -141,6 +152,8 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         const val COOLDOWN_MINUTES = 20
         const val CAST_TICKS = 8
         const val TELEPORT_TICKS = 4
+        const val PEST_CONTROL = "Pest Control"
+        const val PEST_CONTROL_COMBAT = 40
     }
 }
 

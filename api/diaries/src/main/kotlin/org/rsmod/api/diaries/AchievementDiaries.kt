@@ -229,6 +229,12 @@ public enum class DiaryRegion(
         "Speak to Sir Rebral in the courtyard of the White Knights' Castle to claim your reward.",
         areaIndex = 2,
     ),
+    // areaIndex 10: cs2 proc diary_completion_info (2200)'s switch, case 10 -> western_easy_count.
+    Western(
+        "Western Provinces",
+        "Speak to the Elder Gnome child in the Tree Gnome Stronghold to claim your reward.", // Authored (not Wiki).
+        areaIndex = 10,
+    ),
     Karamja(
         "Karamja",
         "Speak to Pirate Jackie the Fruit in Brimhaven to claim your reward.",
@@ -347,6 +353,18 @@ public enum class DiaryTask(
     FaladorStrut(DiaryRegion.Falador, DiaryTier.Easy, 8, "Repair a broken strut in the Motherlode Mine."),
     FaladorSecurityBook(DiaryRegion.Falador, DiaryTier.Easy, 9, "Claim a security book from the Security guard at Port Sarim jail."),
     FaladorBluriteLimbs(DiaryRegion.Falador, DiaryTier.Easy, 10, "Smith some Blurite Limbs on Doric's anvil."),
+    // Western Provinces Easy (Wiki order and text; real bits 1-11 per Quest Helper WesternEasy).
+    WesternLongtail(DiaryRegion.Western, DiaryTier.Easy, 1, "Catch a Copper Longtail."),
+    WesternPestControl(DiaryRegion.Western, DiaryTier.Easy, 2, "Complete a novice game of Pest Control."),
+    WesternIron(DiaryRegion.Western, DiaryTier.Easy, 3, "Mine some Iron Ore near Piscatoris."),
+    WesternGnomeAgility(DiaryRegion.Western, DiaryTier.Easy, 4, "Complete a lap of the Gnome agility course."),
+    WesternGnomeball(DiaryRegion.Western, DiaryTier.Easy, 5, "Score a goal in a Gnomeball match."),
+    WesternChompyHat(DiaryRegion.Western, DiaryTier.Easy, 6, "Claim any Chompy bird hat from Rantz."),
+    WesternPestTeleport(DiaryRegion.Western, DiaryTier.Easy, 7, "Teleport to Pest Control using the Minigame Teleport."),
+    WesternSwampToad(DiaryRegion.Western, DiaryTier.Easy, 8, "Collect a swamp toad at the Gnome Stronghold."),
+    WesternBrimstail(DiaryRegion.Western, DiaryTier.Easy, 9, "Have Brimstail teleport you to the Essence Mine."),
+    WesternOakShortbow(DiaryRegion.Western, DiaryTier.Easy, 10, "Fletch an Oak Shortbow in the Gnome Stronghold."),
+    WesternTerrorbird(DiaryRegion.Western, DiaryTier.Easy, 11, "Kill a Terrorbird in the Terrorbird enclosure."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),

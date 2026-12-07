@@ -171,6 +171,8 @@ constructor(
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
+        // Western Provinces Easy: "Complete a lap of the Gnome agility course."
+        if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
         if (course.markChance <= 0) {
             return
         }

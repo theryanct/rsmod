@@ -14,6 +14,7 @@ internal fun ProtectedAccess.diaryDailyReset() {
     val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()
     if (vars[DailyVarBits.last_check_day] == today) return
     vars[DailyVarBits.last_check_day] = today
+    vars[DailyVarBits.western_rantz_arrows] = 0
     vars[DailyVarBits.lumbridge_energy_used] = 0
     vars[DailyVarBits.lumbridge_alchs_used] = 0
     vars[DailyVarBits.falador_shield_used] = 0
@@ -28,6 +29,8 @@ private const val DAY_WRAP = 8192L
 /** The cache's server varbits for the diary rewards' daily uses (saved: Perm varps). */
 internal object DailyVarBits : VarBitReferences() {
     val last_check_day = find("daily_reset_lastcheckday")
+    /** Western banner: Rantz's free ogre arrows claimed today. */
+    val western_rantz_arrows = find("western_rantz_arrows")
     val lumbridge_energy_used = find("lumbridge_energy_restore")
     val lumbridge_alchs_used = find("lumbridge_free_alchs")
     val falador_shield_used = find("falador_shield_recharge")

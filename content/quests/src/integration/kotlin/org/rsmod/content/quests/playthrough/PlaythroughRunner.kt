@@ -2056,6 +2056,12 @@ class PlaythroughRunner(
             if1Button(step, packed, comp)
             return
         }
+        // A spell click (Minigame Teleport): the live gameframe keeps the spellbook open in side6,
+        // the headless player has none until we open it (as castOnObjFrom does).
+        if (packed ushr 16 == interfaces.magic_spellbook.id && !player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
         // A modal, or an overlay tab (the penguin emote tab): both take If3Button clicks.
         if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to click ${step.component}")
         // The server drops a click on a button with no static or server-set events: fail here
@@ -2071,6 +2077,10 @@ class PlaythroughRunner(
         val message =
             If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = step.obj?.let { objType(it).id } ?: -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
+        }
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
     }
 
