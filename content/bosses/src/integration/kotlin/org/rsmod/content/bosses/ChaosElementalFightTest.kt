@@ -108,10 +108,10 @@ class ChaosElementalFightTest {
 
     /**
      * One attack type per attack (Discord, Confusion or Madness), never a special on top of a
-     * Discord; equal thirds from range (authored: the Wiki gives no weights), every 4 ticks.
+     * Discord; 1 in 6 each from range (authored: the Wiki gives no weights), every 4 ticks.
      */
     @Test
-    fun GameTestState.`over 600 attacks a third are confusion and a third madness`() =
+    fun GameTestState.`over 600 attacks a sixth are confusion and a sixth madness`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, DiscordRecorder::class) { deps ->
             val boss = setUp()
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
@@ -158,8 +158,8 @@ class ChaosElementalFightTest {
                 "mean gap between attacks = $meanGap over ${gaps.size} (speed 4); ${summary()}"
             }
             assertTrue(stacked == 0) { "a special landed with a Discord on the same tick; ${summary()}" }
-            assertTrue(confusions in 150..250) { "confusion = $confusions of ${attackTicks.size} (a third ~200); ${summary()}" }
-            assertTrue(madnesses in 150..250) { "madness = $madnesses of ${attackTicks.size} (a third ~200); ${summary()}" }
+            assertTrue(confusions in 65..140) { "confusion = $confusions of ${attackTicks.size} (a sixth ~100); ${summary()}" }
+            assertTrue(madnesses in 65..140) { "madness = $madnesses of ${attackTicks.size} (a sixth ~100); ${summary()}" }
         }
 
     /** Confusion moves the player away; put them back so every attack is from range. */

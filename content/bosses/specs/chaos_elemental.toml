@@ -4,9 +4,9 @@
 # from it; Madness unequips up to four worn items. The three are alternative attacks, one per
 # attack, and a full inventory makes it "never use its Madness attack" (Discord and Confusion "in
 # turn" instead), so madness has skip_if_inv_full.
-# Authored: the Wiki gives no weights, so equal thirds from range: discord magic 1 + ranged 1
-# (melee 1 more when adjacent), confusion 2, madness 2 (Ryan 2026-12-07 via the manager: they were
-# rolled on top of every Discord, 1 in 6 each).
+# Authored: the Wiki gives no weights. From range Discord 4 (magic 2 + ranged 2; melee 2 more when
+# adjacent), confusion 1, madness 1: each special 1 in 6 attacks, never on top of a Discord (Ryan
+# 2026-12-07 via the manager: they were rolled on top of every Discord, too often).
 key = "chaos_elemental"
 index = 22
 display = "Chaos Elemental"
@@ -53,6 +53,7 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
 
 [[attacks]]
 name = "discord_ranged"
@@ -62,6 +63,7 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
 
 [[attacks]]
 name = "discord_melee"
@@ -71,6 +73,7 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
 
 [[attacks]]
 name = "confusion"
@@ -79,7 +82,7 @@ max_hit = 28   # Wiki infobox; the teleport deals no damage
 range = 8
 speed = 4
 anim = "chaoselemental_attack"
-weight = 2
+weight = 1
 special = "confusion"
 
 [[attacks]]
@@ -89,7 +92,7 @@ max_hit = 28   # Wiki infobox; the unequip deals no damage
 range = 8
 speed = 4
 anim = "chaoselemental_attack"
-weight = 2
+weight = 1
 special = "madness"
 
 [[specials]]
