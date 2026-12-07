@@ -49,7 +49,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
 ) : PluginScript() {
-    private val owners = HashMap<Npc, Long>()
+    private val owners = HashMap<Npc, Player>()
 
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> { killed(npc, hero) }
@@ -59,14 +59,13 @@ constructor(
     private fun killed(npc: Npc, hero: Player) {
         if (npc.type.id != EntNpcs.ent.id) return
         owners.keys.removeAll { !it.isSlotAssigned }
-        val owner = hero.uuid ?: return
         val trunk = Npc(npcTypes[EntNpcs.trunk], npc.coords)
         npcRepo.add(trunk, TRUNK_TICKS)
-        owners[trunk] = owner
+        owners[trunk] = hero
     }
 
     private suspend fun ProtectedAccess.chop(trunk: Npc) {
-        if (owners[trunk] != player.uuid) {
+        if (owners[trunk] !== player) {
             mes("This isn't your ent to chop.") // Authored (not Wiki).
             return
         }

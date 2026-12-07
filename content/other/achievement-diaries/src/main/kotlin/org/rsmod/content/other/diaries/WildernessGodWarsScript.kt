@@ -58,14 +58,15 @@ constructor(private val diaries: AchievementDiaries, private val xpMods: XpModif
 
     private suspend fun ProtectedAccess.crevice2(loc: BoundLocInfo) {
         when (loc.coords) {
-            BANDOS_CREVICE -> telejump(AGILITY_SIDE)
-            ARMADYL_CREVICE -> telejump(STRENGTH_SIDE)
+            BANDOS_CREVICE -> telejumpNear(AGILITY_SIDE, radius = 2)
+            ARMADYL_CREVICE -> telejumpNear(STRENGTH_SIDE, radius = 2)
             else -> mes("You can't squeeze through there.") // Authored (not Wiki).
         }
     }
 
     private fun ProtectedAccess.enterMain(dest: CoordGrid) {
-        telejump(dest)
+        // The crevice tiles sit in a tight cave mouth: land on the nearest free tile.
+        telejumpNear(dest, radius = 3)
         diaries.complete(player, DiaryTask.WildernessGodWars)
     }
 

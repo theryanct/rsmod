@@ -95,11 +95,11 @@ class WildernessDiaryMediumTest {
         standAt(AGILITY_SIDE, teleport = true)
         locOp("wilderness_gwd_crevice", "Use", near = AGILITY_CREVICE, radius = 1)
         idle(2)
-        expectNear(BANDOS_LANDING, 0, walkable = true)
+        expectNear(BANDOS_LANDING, 3, walkable = true)
         expectOnlyBit(15)
         locOp("wilderness_gwd_crevice2", "Use", near = BANDOS_CREVICE, radius = 1)
         idle(2)
-        expectNear(AGILITY_SIDE, 0, walkable = true)
+        expectNear(AGILITY_SIDE, 2, walkable = true)
     }
 
     @Test
@@ -112,7 +112,7 @@ class WildernessDiaryMediumTest {
         standAt(STRENGTH_SIDE, teleport = true)
         locOp("wilderness_gwd_crevice", "Use", near = STRENGTH_CREVICE, radius = 1)
         idle(2)
-        expectNear(ARMADYL_LANDING, 0, walkable = true)
+        expectNear(ARMADYL_LANDING, 3, walkable = true)
         expectOnlyBit(15)
     }
 
@@ -129,15 +129,15 @@ class WildernessDiaryMediumTest {
     fun GameTestState.`16 a lap of the wilderness agility course`() = task(Agility::class) {
         setLevel("agility", 99)
         standAt(PIPE_START, teleport = true)
-        locOp("obstical_pipe2", "Squeeze-through", near = PIPE, radius = 2)
+        locOp("obstical_pipe2", "Squeeze-through", near = PIPE, radius = 2, from = PIPE_START)
         idle(8)
-        locOp("obstical_ropeswing2", "Swing-on", near = ROPESWING, radius = 2)
+        locOp("obstical_ropeswing2", "Swing-on", near = ROPESWING, radius = 2, from = CoordGrid(3005, 3953, 0))
         idle(4)
-        locOp("steppingstone1", "Cross", near = STEPPING_STONE, radius = 2)
+        locOp("steppingstone1", "Cross", near = STEPPING_STONE, radius = 2, from = CoordGrid(3002, 3960, 0))
         idle(7)
-        locOp("wilderness_log_balance1", "Walk-across", near = LOG, radius = 2)
+        locOp("wilderness_log_balance1", "Walk-across", near = LOG, radius = 2, from = CoordGrid(3002, 3945, 0))
         idle(9)
-        locOp("wildclimbingrock", "Climb", near = ROCKS, radius = 2)
+        locOp("wildclimbingrock", "Climb", near = ROCKS, radius = 2, from = CoordGrid(2994, 3937, 0))
         idle(3)
         expectOnlyBit(16)
     }
@@ -158,6 +158,7 @@ class WildernessDiaryMediumTest {
         setLevel("mining", 99)
         give("rune_pickaxe")
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
         standAt(WILD_MITHRIL.translateX(1), teleport = true)
         locOp("mithrilrock1", "Mine", near = WILD_MITHRIL, radius = 2)
         idle(40)
