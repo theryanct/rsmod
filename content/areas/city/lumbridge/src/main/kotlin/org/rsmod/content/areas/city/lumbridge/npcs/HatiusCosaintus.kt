@@ -70,6 +70,27 @@ class HatiusCosaintus @Inject constructor(private val diaries: AchievementDiarie
             }
             return
         }
+        // Transcript:Mikasi, "Medium tasks completed" (needs Easy claimed first here).
+        if (diaries.claimed(player, region, DiaryTier.Easy) && diaries.tierComplete(player, region, DiaryTier.Medium) &&
+            !diaries.claimed(player, region, DiaryTier.Medium)) {
+            if (inv.freeSpace() < 2) {
+                mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+                return
+            }
+            startDialogue(npc) {
+                chatPlayer(happy, "I've completed all of the medium tasks in my Lumbridge & Draynor achievement diary!")
+                chatNpc(neutral, "Quite... You'll be wanting a reward then.")
+                chatPlayer(happy, "Yes please!")
+            }
+            invAdd(inv, MikasiObjs.explorers_ring_2)
+            invAdd(inv, MikasiObjs.medium_lamp)
+            diaries.setClaimed(player, region, DiaryTier.Medium)
+            startDialogue(npc) {
+                chatNpc(happy, "I've upgraded your Explorer's ring for you. It can restore half of your run energy and teleport you to the Draynor cabbage patch three times per day.")
+                chatPlayer(happy, "Wow, thanks!")
+            }
+            return
+        }
         val ring = MikasiObjs.explorers_ring_1
         val lostRing = diaries.claimed(player, region, DiaryTier.Easy) &&
             invTotal(inv, ring) == 0 && invTotal(bank, ring) == 0 && invTotal(worn, ring) == 0
@@ -261,4 +282,6 @@ class HatiusCosaintus @Inject constructor(private val diaries: AchievementDiarie
 internal object MikasiObjs : ObjReferences() {
     val explorers_ring_1 = find("lumbridge_ring_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val explorers_ring_2 = find("lumbridge_ring_medium")
+    val medium_lamp = find("diary_med_lamp")
 }
