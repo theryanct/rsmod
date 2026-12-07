@@ -40,6 +40,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -139,7 +140,7 @@ constructor(
      * chathead is the master's npc type.
      */
     private inner class Speaker(val npc: Npc?, val master: Master) {
-        val type: NpcType get() = npcTypes[SlayerNpcs.byName.getValue(master.npc)]
+        val type: UnpackedNpcType get() = npcTypes[SlayerNpcs.byName.getValue(master.npc)]
     }
 
     private suspend fun ProtectedAccess.talk(who: Speaker, block: suspend Dialogue.() -> Unit) {

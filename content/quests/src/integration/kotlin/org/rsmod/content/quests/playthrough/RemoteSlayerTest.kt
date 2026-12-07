@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -33,11 +34,11 @@ class RemoteSlayerTest {
         combat40()
         give("slayer_gem")
         server("Turael task, streak 5") {
-            it.vars[SlayerVarps.task] = stableId("cows")
-            it.vars[SlayerVarps.count] = 10
-            it.vars[SlayerVarps.streak] = 5
-            it.vars[SlayerVarps.master] = stableId("Turael")
-            it.vars[SlayerVarps.current_master] = stableId("Turael")
+            VarPlayerIntMapSetter.set(it, SlayerVarps.task, stableId("cows"))
+            VarPlayerIntMapSetter.set(it, SlayerVarps.count, 10)
+            VarPlayerIntMapSetter.set(it, SlayerVarps.streak, 5)
+            VarPlayerIntMapSetter.set(it, SlayerVarps.master, stableId("Turael"))
+            VarPlayerIntMapSetter.set(it, SlayerVarps.current_master, stableId("Turael"))
         }
         heldOp("slayer_gem", "Activate", options = listOf("I'd like to change Slayer master.", "Mazchna"), expectDialogue = true)
         expectHeard("Your unfinished task has been cancelled and your task streak reset.")
@@ -53,10 +54,10 @@ class RemoteSlayerTest {
     fun GameTestState.`the last kill of a task assigns the next one`() = run {
         give("slayer_gem")
         server("one cow to go for Turael") {
-            it.vars[SlayerVarps.task] = stableId("cows")
-            it.vars[SlayerVarps.count] = 1
-            it.vars[SlayerVarps.master] = stableId("Turael")
-            it.vars[SlayerVarps.current_master] = stableId("Turael")
+            VarPlayerIntMapSetter.set(it, SlayerVarps.task, stableId("cows"))
+            VarPlayerIntMapSetter.set(it, SlayerVarps.count, 1)
+            VarPlayerIntMapSetter.set(it, SlayerVarps.master, stableId("Turael"))
+            VarPlayerIntMapSetter.set(it, SlayerVarps.current_master, stableId("Turael"))
         }
         kill("cow", at = LUMBRIDGE_COWS)
         expectHeard("Turael has assigned you a new task: kill ")
@@ -69,7 +70,7 @@ class RemoteSlayerTest {
     @Test
     fun GameTestState.`the gem opens the rewards shop`() = run {
         give("slayer_gem")
-        server("1000 points") { it.vars[SlayerVarps.points] = 1000 }
+        server("1000 points") { VarPlayerIntMapSetter.set(it, SlayerVarps.points, 1000) }
         heldOp("slayer_gem", "Activate", options = listOf("Rewards (points, cancel or block a task)."), expectDialogue = true)
         // The shop is checked by buying from it (a click fails with no interface open).
         ifButton("slayer_rewards:buy_items", sub = 0, op = 2)
