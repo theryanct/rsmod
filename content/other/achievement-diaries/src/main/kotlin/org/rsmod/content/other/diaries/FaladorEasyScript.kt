@@ -15,6 +15,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpc4
@@ -317,7 +318,7 @@ constructor(
 
     private fun Dialogue.setCrest(crest: String, coins: Int) {
         access.invDel(access.inv, FaladorObjs.coins, coins)
-        player.vars[FaladorVarps.family_crest] = CRESTS.indexOf(crest) + 1
+        VarPlayerIntMapSetter.set(player, FaladorVarps.family_crest, CRESTS.indexOf(crest) + 1)
         if (crest == "Saradomin") diaries.complete(player, DiaryTask.FaladorSaradominCrest)
     }
 
