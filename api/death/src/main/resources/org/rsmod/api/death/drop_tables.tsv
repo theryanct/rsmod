@@ -1780,6 +1780,38 @@ sharedref	rdt	1	16
 tertiary	5940	1	1	0	10	128	# weapon_poison++
 tertiary	11941	1	1	0	1	3	# looting_bag
 
+table	6619	# Chaos Fanatic
+# Hand-added 2026-12-07 (world, Chaos Fanatic boss) from the Wiki table; the Zamorak robe top and bottom (dropped together on the Wiki) roll as two 4/128 slots.
+always	526	1	1	0	# bones
+tertiary	11928	1	1	0	1	256	# odium_shard1
+tertiary	11931	1	1	0	1	256	# malediction_shard1
+main	1391	5	5	1	5	128	# battlestaff
+main	3387	1	1	0	5	128	# splitbark_body
+main	3389	1	1	0	5	128	# splitbark_legs
+main	1035	1	1	0	4	128	# zamrobetop
+main	1033	1	1	0	4	128	# zamrobebottom
+main	4675	1	1	0	1	128	# staff_of_zaros
+main	554	250	250	0	4	128	# firerune
+main	4697	30	30	0	4	128	# smokerune
+main	562	175	175	0	4	128	# chaosrune
+main	565	50	50	0	4	128	# bloodrune
+main	7946	3	3	0	8	128	# monkfish
+main	385	1	1	0	8	128	# shark
+main	2434	1	1	0	8	128	# 4doseprayerrestore
+main	2297	8	8	1	4	128	# anchovie_pizza
+main	995	499	3998	0	18	128	# coins
+main	2485	4	4	1	8	128	# unidentified_lantadyme
+main	2570	1	1	0	7	128	# ring_of_life
+main	1452	1	1	0	6	128	# chaos_talisman
+main	245	10	10	1	6	128	# wine_of_zamorak
+main	1621	6	6	1	5	128	# uncut_emerald
+main	1623	4	4	1	5	128	# uncut_sapphire
+main	993	1	1	0	4	128	# sinister_key
+main	7936	250	250	1	2	128	# blankrune_high
+sharedref	rdt	4	128
+sharedref	gem	4	128
+tertiary	11941	1	1	0	1	3	# looting_bag
+
 table	10689	# Chaos Golem
 main	434	3	4	0	3	26	# clay
 main	440	3	4	0	3	26	# iron_ore

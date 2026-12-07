@@ -99,6 +99,7 @@ public object BossSpecFiles {
             "dagannoth_prime",
             "dagannoth_supreme",
             "chaos_elemental",
+            "chaos_fanatic",
         )
 }
 
