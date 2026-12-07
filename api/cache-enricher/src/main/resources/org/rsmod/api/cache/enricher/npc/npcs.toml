@@ -2552,6 +2552,10 @@ examine = 'A servant to Iban.'
 [[config]]
 npc = 'deathwing'
 examine = 'A shadowy, barely visible flying entity from some evil place.'
+# The bat skeleton (1153; ready anim bat_rework_ready): the bat family's anims (the gate's fix).
+death_anim = 4917
+attack_anim = 4915
+defend_anim = 4916
 
 [[config]]
 npc = 'bearded_dark_wizard'
