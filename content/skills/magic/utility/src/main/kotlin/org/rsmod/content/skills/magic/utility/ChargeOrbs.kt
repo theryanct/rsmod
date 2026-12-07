@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLocT
@@ -32,6 +34,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Orb(
         val obelisk: LocType,
@@ -74,6 +77,8 @@ constructor(
         invAdd(inv, orb.orb)
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
         mes("You charge the orb with the power of ${orb.name}.")
+        // Kandarin Hard: "Charge a Water Orb."
+        if (orb.orb == OrbObjs.water_orb) diaries.complete(player, DiaryTask.KandarinWaterOrb)
         delay(6)
     }
 }

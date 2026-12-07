@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.shilovillage
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
@@ -41,7 +43,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class ShiloAccess
 @Inject
-constructor(private val locTypes: LocTypeList, private val npcTypes: NpcTypeList) : PluginScript() {
+constructor(
+    private val locTypes: LocTypeList,
+    private val npcTypes: NpcTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private val vigroyDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "vigroy") }
     private val hajedyDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "hajedy") }
     private val yanniDialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "yanni_salika") }
@@ -118,6 +124,8 @@ constructor(private val locTypes: LocTypeList, private val npcTypes: NpcTypeList
         if (ride && carries(SvObjs.coins, fare)) {
             invDel(inv, SvObjs.coins, fare)
             telejump(if (toBrimhaven) BRIMHAVEN_CART else SHILO_CART)
+            // Karamja Medium: "Use Vigroy and Hajedy's cart service."
+            diaries.complete(player, DiaryTask.KaramjaCart)
         }
     }
 
@@ -132,6 +140,7 @@ constructor(private val locTypes: LocTypeList, private val npcTypes: NpcTypeList
         }
         invDel(inv, SvObjs.coins, MAX_FARE)
         telejump(if (toBrimhaven) BRIMHAVEN_CART else SHILO_CART)
+        diaries.complete(player, DiaryTask.KaramjaCart)
         mes("You feel tired from the journey, but at least you didn't have to walk all that distance.") // Wiki {{mes}}
     }
 

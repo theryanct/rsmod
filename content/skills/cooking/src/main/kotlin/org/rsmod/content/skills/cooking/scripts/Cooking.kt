@@ -312,6 +312,11 @@ constructor(
             if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
                 diaries.progressPart(player, bass, part = 1, parts = 2)
             }
+            // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
+            // anywhere).
+            if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
+                diaries.complete(player, DiaryTask.KaramjaSpider)
+            }
         } else {
             invAdd(inv, job.burnt!!)
             spam("You accidentally burn the $name.")

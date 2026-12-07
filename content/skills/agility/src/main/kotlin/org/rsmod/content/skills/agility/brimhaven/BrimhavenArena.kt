@@ -6,6 +6,7 @@ import net.rsprot.protocol.game.outgoing.misc.client.HintArrow
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.minigamePoints
@@ -62,7 +63,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Pirate Jackie the Fruit: tickets for 345 xp each; vouchers for noted toadflax/snapdragon,
  *   the pirate's hook, the dark blue graceful recolour and amylase (as 100 crystals). A dialogue
  *   menu stands in for the store interface.
- * Not yet: the dart traps, Karamja gloves/diary bonuses, re-entry delay after teleporting out.
+ * Karamja gloves 2+ add 10% to obstacle and ticket xp (Wiki). Not yet: the dart traps, re-entry
+ * delay after teleporting out.
  */
 class BrimhavenArena
 @Inject
@@ -292,7 +294,7 @@ constructor(
                 arena.padRest = BrimhavenTuning.PAD_COOLDOWN
             }
         }
-        player.statAdvance(stats.agility, trapStats.xp * xpMods.get(player, stats.agility))
+        player.statAdvance(stats.agility, trapStats.xp * player.glovesBonus() * xpMods.get(player, stats.agility))
     }
 
     private fun trapFailMessage(kind: String): String =
@@ -359,6 +361,8 @@ constructor(
         invAddOrDrop(objRepo, BrimhavenObjs.ticket, count)
         invAddOrDrop(objRepo, BrimhavenObjs.voucher, count)
         mes("You have received an Agility Arena Ticket and Brimhaven Voucher!")
+        // Karamja Medium: "Claim a ticket from the Agility Arena in Brimhaven."
+        diaries.complete(player, DiaryTask.KaramjaArenaTicket)
     }
 
     private suspend fun ProtectedAccess.cross(cross: ArenaCross) {
@@ -386,7 +390,7 @@ constructor(
         }
         val end = land(cross.landing)
         move(family.anim, family.ticks, end)
-        statAdvance(stats.agility, family.xp * xpMods.get(player, stats.agility))
+        statAdvance(stats.agility, family.xp * glovesBonus() * xpMods.get(player, stats.agility))
     }
 
     private suspend fun ProtectedAccess.wall(wall: ArenaWall) {
@@ -394,7 +398,7 @@ constructor(
         val here = player.coords
         val end = if (distance(here, wall.a) <= distance(here, wall.b)) wall.b else wall.a
         move(family.anim, family.ticks, end)
-        statAdvance(stats.agility, family.xp * xpMods.get(player, stats.agility))
+        statAdvance(stats.agility, family.xp * glovesBonus() * xpMods.get(player, stats.agility))
     }
 
     /** [pin] if walkable, else the nearest walkable tile within [BrimhavenTuning.LAND_RADIUS]. */
@@ -463,40 +467,88 @@ constructor(
     }
 
     /**
-     * Karamja Easy reward (Transcript:Pirate Jackie the Fruit, "I have a question about my
-     * Achievement Diary"): Karamja gloves 1 and the Karamja lamp once every Easy task is done, or
-     * another pair if they're lost. Simplified: offered on Talk-to before her ticket menu.
+     * Karamja Easy and Medium rewards (Transcript:Pirate Jackie the Fruit, "I have a question about
+     * my Achievement Diary"): Karamja gloves 1 and the Karamja lamp once every Easy task is done,
+     * then Karamja gloves 2 and the medium lamp once every Medium task is done, or another pair of
+     * the best gloves claimed if they're lost. Simplified: offered on Talk-to before her ticket menu.
      */
     private suspend fun ProtectedAccess.karamjaClaim(npc: Npc): Boolean {
         val region = DiaryRegion.Karamja
-        if (!diaries.tierComplete(player, region, DiaryTier.Easy)) return false
-        val claimed = diaries.claimed(player, region, DiaryTier.Easy)
-        val gloves = BrimhavenObjs.karamja_gloves_1
-        if (claimed && (invTotal(inv, gloves) > 0 || invTotal(bank, gloves) > 0 || invTotal(worn, gloves) > 0)) return false
+        val easyDone = diaries.tierComplete(player, region, DiaryTier.Easy)
+        val easyClaimed = diaries.claimed(player, region, DiaryTier.Easy)
+        val medDone = diaries.tierComplete(player, region, DiaryTier.Medium)
+        val medClaimed = diaries.claimed(player, region, DiaryTier.Medium)
+        val tier =
+            when {
+                easyDone && !easyClaimed -> DiaryTier.Easy
+                medDone && !medClaimed -> DiaryTier.Medium
+                medClaimed -> DiaryTier.Medium
+                easyClaimed -> DiaryTier.Easy
+                else -> return false
+            }
+        val claimed = diaries.claimed(player, region, tier)
+        val medium = tier == DiaryTier.Medium
+        val gloves = if (medium) BrimhavenObjs.karamja_gloves_2 else BrimhavenObjs.karamja_gloves_1
+        if (claimed && owns(gloves)) return false
         startDialogue(npc) {
             chatPlayer(neutral, "I have a question about my Achievement Diary.")
-            chatPlayer(happy, "I've done all the easy tasks in my Karamja Achievement Diary.")
-            chatNpc(happy, "Arr, ye have that, I see yer list. I s'pose ye'll be wantin' yer reward then!")
-            chatPlayer(happy, "Yes please.")
+            if (claimed) {
+                chatPlayer(quiz, "Can I have another set of Karamja gloves?")
+            } else if (medium) {
+                chatPlayer(happy, "I've done all the medium tasks in my Karamja Achievement Diary.")
+                chatNpc(happy, "Arr, so ye have. I s'pose ye'll be wantin' yer reward upgraded then!")
+                chatPlayer(happy, "Yes please.")
+            } else {
+                chatPlayer(happy, "I've done all the easy tasks in my Karamja Achievement Diary.")
+                chatNpc(happy, "Arr, ye have that, I see yer list. I s'pose ye'll be wantin' yer reward then!")
+                chatPlayer(happy, "Yes please.")
+            }
             val need = if (claimed) 1 else 2
             if (access.inv.freeSpace() < need) {
                 chatNpc(neutral, "Arrr, ye'll 'ave ta come back when ye has more space in yer pack.")
                 return@startDialogue
             }
             access.invAdd(access.inv, gloves)
-            if (!claimed) {
-                access.invAdd(access.inv, BrimhavenObjs.karamja_easy_lamp)
-                diaries.setClaimed(player, region, DiaryTier.Easy)
+            if (claimed) {
+                mesbox("Pirate Jackie gives you another pair of gloves.")
+                return@startDialogue
             }
-            chatNpc(
-                happy,
-                "These 'ere Karamja gloves be a symbol of yer explorin' on the island. I'll 'ave a word " +
-                    "with some of the seafarin' folk who sail to Port Sarim and Ardougne, so they'll take ye " +
-                    "on board half price if ye be wearin' them.",
-            )
+            access.invAdd(access.inv, if (medium) BrimhavenObjs.karamja_med_lamp else BrimhavenObjs.karamja_easy_lamp)
+            diaries.setClaimed(player, region, tier)
+            if (medium) {
+                chatNpc(
+                    happy,
+                    "The enchantment on these 'ere Karamja gloves be a symbol of yer further explorin' on " +
+                        "the island. They'll take ye to an underground mine in Shilo, Cap'n Izzy's arranged it " +
+                        "so ye gets a little extra benefit in our",
+                )
+                chatNpc(happy, "Agility Arena. Ye can have this lamp too.")
+                chatPlayer(happy, "Wow, thanks!")
+            } else {
+                chatNpc(
+                    happy,
+                    "These 'ere Karamja gloves be a symbol of yer explorin' on the island. I'll 'ave a word " +
+                        "with some of the seafarin' folk who sail to Port Sarim and Ardougne, so they'll take ye " +
+                        "on board half price if ye be wearin' them.",
+                )
+            }
         }
         return true
     }
+
+    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
+        invTotal(inv, obj) > 0 || invTotal(bank, obj) > 0 || invTotal(worn, obj) > 0
+
+    /**
+     * Karamja gloves 2+ worn: 10% more Agility xp from the arena's obstacles and from tickets
+     * (Wiki "Karamja gloves 2").
+     */
+    private fun Player.glovesBonus(): Double {
+        val ids = BrimhavenObjs.karamja_gloves_2_plus.map { it.id }
+        return if (worn.any { it != null && it.id in ids }) GLOVES_BONUS else 1.0
+    }
+
+    private fun ProtectedAccess.glovesBonus(): Double = player.glovesBonus()
 
     private suspend fun ProtectedAccess.exchangeTickets() {
         val tickets = invTotal(inv, BrimhavenObjs.ticket)
@@ -507,7 +559,7 @@ constructor(
         val count = countDialog("How many tickets? (You have $tickets.)").coerceIn(0, tickets)
         if (count <= 0) return
         invDel(inv, BrimhavenObjs.ticket, count)
-        statAdvance(stats.agility, BrimhavenTuning.TICKET_XP * count * xpMods.get(player, stats.agility))
+        statAdvance(stats.agility, BrimhavenTuning.TICKET_XP * count * glovesBonus() * xpMods.get(player, stats.agility))
         mes("You exchange $count ticket${if (count == 1) "" else "s"} for Agility experience.")
     }
 
@@ -565,6 +617,8 @@ constructor(
     }
 
     private companion object {
+        /** Karamja gloves 2+: +10% Agility xp in the arena (Wiki "Karamja gloves 2"). */
+        const val GLOVES_BONUS = 1.1
         val AP_LOCS = setOf("agilityarena_handholds", "agilityarena_ropeswing")
         const val AP_REACH = 2
         const val FAIL_ROLL = 10_000

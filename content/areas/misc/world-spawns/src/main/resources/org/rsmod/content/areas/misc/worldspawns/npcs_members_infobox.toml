@@ -7069,10 +7069,11 @@ coords = '0_43_43_9_19'
 npc = 'tbwt_tinsay_multinpc_island'
 coords = '0_43_46_16_31'
 
-# Captain Shanks
+# Captain Shanks (on the Lady of the Waves' deck, plane 1 up the ladder at 2763,2952; GregHib/void
+# karamja.npc-spawns 2763,2961,1; the Wiki infobox's plane-0 pin is the ship's map square)
 [[spawn]]
 npc = 'captain_shanks'
-coords = '0_43_46_9_12'
+coords = '1_43_46_11_17'
 
 # Tinsay
 [[spawn]]

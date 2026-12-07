@@ -17,3 +17,48 @@ stock	coal_bag	1	1
 stock	gem_bag	1	1
 stock	pack_softclay	1000	1
 stock	reward_gem_bag	100	1
+
+shop	tai_bwo_wannai_cooperative	30	0	1200	600	20	Gabooty's Tai Bwo Wannai Cooperative	village_trade_sticks
+npc	tbwcu_gabooty	3
+npc	tbwcu_gabooty_nosticks	3
+stock	tbw_villager_shirt_cream	50	100
+stock	tbw_villager_robe_cream	50	100
+stock	tbw_villager_hat_cream	50	100
+stock	tbw_villager_sandals_cream	50	100
+stock	tbw_villager_armband_cream	50	100
+stock	machette_opal	50	100
+stock	machette_jade	50	100
+stock	machette_redtopaz	50	100
+stock	tbw_villager_shirt_blue	50	100
+stock	tbw_villager_robe_blue	50	100
+stock	tbw_villager_hat_blue	50	100
+stock	tbw_villager_sandals_blue	50	100
+stock	tbw_villager_armband_blue	50	100
+stock	uncut_opal	0	50
+stock	uncut_jade	0	50
+stock	uncut_red_topaz	0	50
+stock	tbw_villager_shirt_yellow	50	100
+stock	tbw_villager_robe_yellow	50	100
+stock	tbw_villager_hat_yellow	50	100
+stock	tbw_villager_sandals_yellow	50	100
+stock	tbw_villager_armband_yellow	50	100
+stock	opal	0	50
+stock	jade	0	50
+stock	red_topaz	0	50
+stock	tbw_villager_shirt_purple	50	100
+stock	tbw_villager_robe_purple	50	100
+stock	tbw_villager_hat_purple	50	100
+stock	tbw_villager_sandals_purple	50	100
+stock	tbw_villager_armband_purple	50	100
+stock	village_rare_tuber	0	15
+
+shop	tai_bwo_wannai_drinksies	7	0	1000	600	20	Gabooty's Tai Bwo Wannai Drinky Store	village_trade_sticks
+npc	tbwcu_gabooty	4
+npc	tbwcu_gabooty_nosticks	4
+stock	fruit_blast	0	50
+stock	drunk_dragon	0	50
+stock	pineapple_punch	0	50
+stock	wizard_blizzard	0	50
+stock	blurberry_special	0	50
+stock	chocolate_saturday	0	50
+stock	sgg	0	50

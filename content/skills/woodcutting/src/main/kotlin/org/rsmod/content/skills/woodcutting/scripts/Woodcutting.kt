@@ -39,6 +39,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.woodcutting.configs.HardwoodObjs
 import org.rsmod.content.skills.woodcutting.configs.TreeLocs
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams
 import org.rsmod.events.UnboundEvent
@@ -177,6 +178,13 @@ constructor(
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
             }
+            // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
+            // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
+            if (c.x in 2740..2970 && c.z in 2880..3230) {
+                if (product.id == HardwoodObjs.teak_logs.id) diaries.complete(player, DiaryTask.KaramjaTeak)
+                if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
+            }
+            seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
@@ -246,6 +254,20 @@ constructor(
         val task = DiaryTask.WesternApeTeak
         if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
         diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Kandarin Hard: "Create a Yew Longbow from scratch around Seers' Village." Step 1 of 3, yew
+     * logs cut in Seers' Village (Quest Helper KandarinHard's seers zone, 2682-2742 x 3455-3510);
+     * Fletching cuts (step 2) and strings (step 3) the bow there.
+     */
+    private fun ProtectedAccess.seersYewStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.yew_logs.id || c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        val task = DiaryTask.KandarinYewLongbow
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 3)
         mes("Achievement Diary Stage Task - Current stage: 1.")
     }
 

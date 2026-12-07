@@ -3,7 +3,7 @@
 # npc name<TAB>x,z,level (or * for every spawn)<TAB>reason
 troll_eadgar	2827,10082,0	Troll Stronghold cell copy: freed by unlocking troll_celldoor_eadgar (Unlock + cell key); Eadgar's Ruse talks to him at his cave
 elem2_cart_npc	1952,5146,2	PENDING ui (Elemental Workshop II)
-captain_shanks	2761,2956,0	PENDING skilling (One Small Favour)
+captain_shanks	*	On the Lady of the Waves' deck (plane 1): reached up the ladder at 2763,2952 (a loc transport)
 port_task_master_pandemonium	3062,2985,0	PENDING skilling (Pandemonium)
 deal_island_pete	2158,5114,0	PENDING skilling (Rum Deal)
 mort_afflicted_man	3476,3288,0	PENDING skilling (Shades of Mort'ton)

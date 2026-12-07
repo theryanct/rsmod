@@ -166,6 +166,8 @@ constructor(
         val course = courses[obstacle.course] ?: return
         // Kandarin Medium: "Complete a lap of the Barbarian agility course."
         if (course.key == "barbarian") diaries.complete(player, DiaryTask.KandarinBarbarianAgility)
+        // Kandarin Hard: "Complete a lap of the Seers' Village agility course."
+        if (course.key == "seers") diaries.complete(player, DiaryTask.KandarinSeersRooftop)
         if (course.lapBonusXp > 0) {
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }
