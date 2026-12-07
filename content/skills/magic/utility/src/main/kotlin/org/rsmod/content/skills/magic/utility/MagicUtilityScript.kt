@@ -7,8 +7,6 @@ import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.Constants
-import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
