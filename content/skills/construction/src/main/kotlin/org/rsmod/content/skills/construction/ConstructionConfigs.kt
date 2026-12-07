@@ -108,6 +108,10 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // The superior garden topiary's clipped shape (index into TopiaryShape; 0 = the bush).
         // Skilling 65595.
         build("poh_topiary_shape")
+        // The treasure room chest's stored coins, and when the chest was built (minutes since the
+        // epoch: treasure can be added five minutes later). Skilling 65596-65597.
+        build("poh_treasure_coins")
+        build("poh_treasure_built_at")
     }
 }
 
@@ -134,6 +138,8 @@ internal object ConstructionVarps : VarpReferences() {
     val floors = (1..FLOOR_VARPS).map { find("poh_room_floor_$it") }
     val teleport_outside = find("poh_teleport_outside")
     val topiary_shape = find("poh_topiary_shape")
+    val treasure_coins = find("poh_treasure_coins")
+    val treasure_built_at = find("poh_treasure_built_at")
     val default_build_mode = find("poh_default_build_mode")
 }
 

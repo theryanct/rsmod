@@ -1254,6 +1254,7 @@ constructor(
         anim(ConstructionSeqs.build)
         delay(2)
         setTier(player, tile.slot, room, tile.group, furniture.tier)
+        if (room == "treasure" && tile.group == TREASURE_GROUP) PohTreasureChest.onBuilt(player)
         // A newly built topiary bush starts unclipped.
         if (TopiaryShape.Bush.loc in furniture.locs.values) {
             VarPlayerIntMapSetter.set(player, ConstructionVarps.topiary_shape, 0)
@@ -1442,10 +1443,32 @@ constructor(
             mes("You can only remove furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
-        val tier = tier(player, tile.slot, placed.room.key, tile.group)
-        val built = option(placed.room.key, tile.group, tier) ?: return
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        val built =
+            if (tile == null || placed == null) null
+            else
+                option(
+                    placed.room.key,
+                    tile.group,
+                    tier(player, tile.slot, placed.room.key, tile.group),
+                )
+        if (tile == null || placed == null || built == null) {
+            logger.warn {
+                "Remove: no built furniture for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("There's nothing here you can remove.") // Authored (not Wiki).
+            return
+        }
+        // The treasure chest's coins would be lost with it.
+        if (
+            placed.room.key == "treasure" &&
+                tile.group == TREASURE_GROUP &&
+                player.vars[ConstructionVarps.treasure_coins] > 0
+        ) {
+            mes("You should take the treasure out of the chest first.") // Authored (not Wiki).
+            return
+        }
         var confirmed = false
         startDialogue {
             confirmed =
@@ -1460,6 +1483,8 @@ constructor(
 
     private companion object {
         const val PERMANENT = Int.MAX_VALUE
+        /** The treasure room's treasure space (its chest holds coins). */
+        const val TREASURE_GROUP = 0
         const val NOT_IN_HOUSE = "You can only do that in your own house." // Authored (not Wiki).
         /** The rev 243 build menu's rows (enum 1461: slots 1..31; the list scrolls). */
         const val MENU_ENTRIES = 31
