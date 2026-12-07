@@ -58,6 +58,32 @@ class PohSuperiorGardenTest {
         val dbRows: DbRowTypeList,
     )
 
+    /**
+     * Ryan's find (b146 live: "I can't upgrade any of the items in the house, like in the
+     * workshop"; Upgrade on poh_tools1 did nothing). Wiki "Tool store": stores 2-5 are upgrades of
+     * the one before. Builds a workshop north of the garden, Tool store 1 from its hotspot, then
+     * "Upgrade" (op 4) on the built store makes Tool store 2.
+     */
+    @Test
+    fun GameTestState.`tool store 1 upgrades to tool store 2`() = garden(room = "workshop") {
+        val centre = superior(3 to 3)
+        val storeA = findNear(centre, "poh_workshop_3a", 6) ?: error("no tool store hotspot a in the workshop ${messages()}")
+        val storeB = findNear(centre, "poh_workshop_3b", 6) ?: error("no tool store hotspot b in the workshop ${messages()}")
+        give(TOOLS + listOf("plank_oak" to 2))
+        standAt(storeA.coords.translate(0, -1))
+        openFurnitureMenu { op(5, storeA) }
+        resumeFurniture(1)
+        idle(4)
+        val built = findIn(storeA.coords, "poh_tools1") ?: error("tool store 1 not built ${messages()}")
+        give(TOOLS + listOf("plank_oak" to 2))
+        val menu = openFurnitureMenu { op(4, built) }
+        check(menu.size == 1) { "upgrade menu: ${menu.size} entries, expected only Tool store 2" }
+        resumeFurniture(1)
+        idle(4)
+        check(findIn(storeA.coords, "poh_tools1") != null) { "tool store 2 keeps shelf a ${messages()}" }
+        check(findIn(storeB.coords, "poh_tools2") != null) { "tool store 2: no poh_tools2 at ${storeB.coords} ${messages()}" }
+    }
+
     @Test
     fun GameTestState.`ornate pool is built by upgrading and restores everything`() = garden {
         buildPool()
@@ -148,7 +174,7 @@ class PohSuperiorGardenTest {
         val real: CollisionFlagMap,
     )
 
-    private fun GameTestState.garden(body: House.() -> Unit) {
+    private fun GameTestState.garden(room: String = "superior", body: House.() -> Unit) {
         val mapLocs = realMapLocs() ?: error("no booted map loc registry")
         val real = realCollision() ?: error("no booted map collision")
         runInjectedGameTest(
@@ -160,12 +186,12 @@ class PohSuperiorGardenTest {
             FairyRingScript::class,
         ) { deps ->
             val house = House(this, deps, mapLocs, real)
-            house.setUp()
+            house.setUp(room)
             house.body()
         }
     }
 
-    private fun House.setUp() {
+    private fun House.setUp(room: String) {
         // The room templates (basic wood: zones 232..239 x 880..888, plane 0) and the void zone.
         for (x in TEMPLATE_X) for (z in TEMPLATE_Z) loadZone(ZoneKey(x, z, 0))
         val portal = PohHouse.LOCATIONS.first().outside
@@ -183,14 +209,15 @@ class PohSuperiorGardenTest {
         check(findIn(garden(EXIT_PORTAL), "poh_exit_portal") != null) {
             "no exit portal in the garden at ${garden(EXIT_PORTAL)} (template not loaded); at ${p.coords} ${messages()}"
         }
-        // The garden's north door hotspot: "Build" -> "Superior garden".
+        // The garden's north door hotspot: "Build" -> "Superior garden" (or [room]).
         give(listOf("coins" to SUPERIOR_COINS))
         val door = findIn(garden(NORTH_DOOR), "poh_hotspot_doorr_rimmington") ?: error("no north door hotspot at ${garden(NORTH_DOOR)}")
         standAt(garden(NORTH_DOOR))
         op(5, door)
         idle(2)
-        menu(superiorMenuIndex())
+        menu(roomMenuIndex(room))
         idle(3)
+        if (room != "superior") return
         check(findIn(superior(RING), "poh_superior_garden_hotspot_treering") != null) {
             "no superior garden north of the garden (treering hotspot at ${superior(RING)}) ${messages()}"
         }
@@ -439,11 +466,11 @@ class PohSuperiorGardenTest {
         }
     }
 
-    private fun House.superiorMenuIndex(): Int {
+    private fun House.roomMenuIndex(room: String): Int {
         // Construction's room menu: every ground-floor room in poh_rooms.tsv order.
         val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
         val rooms = text.lines().map { it.split('\t') }.filter { it[0] == "room" }.map { it[1] }.filter { it !in DUNGEON_ROOMS }
-        return rooms.indexOf("superior").also { check(it >= 0) { "no superior garden room row" } }
+        return rooms.indexOf(room).also { check(it >= 0) { "no $room room row" } }
     }
 
     private companion object {

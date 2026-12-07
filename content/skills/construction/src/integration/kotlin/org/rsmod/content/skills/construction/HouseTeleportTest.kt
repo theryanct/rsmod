@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.ifOpenSide
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
@@ -103,10 +104,7 @@ class HouseTeleportTest {
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
             val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
-            fun option(name: String) =
-                eventBus.publish(
-                    IfOverlayButton(player, cacheTypes.components.values.first { it.internalName == name }, -1, null, IfButtonOp.Op1)
-                )
+            fun option(name: String) = clickOption(name)
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             option("poh_options:tele_off")
@@ -128,12 +126,7 @@ class HouseTeleportTest {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
             val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
             val buildMode = cacheTypes.varbits.values.first { it.internalName == "poh_building_mode" }
-            fun option(name: String) {
-                eventBus.publish(
-                    IfOverlayButton(player, cacheTypes.components.values.first { it.internalName == name }, -1, null, IfButtonOp.Op1)
-                )
-                advance(ticks = 2)
-            }
+            fun option(name: String) = clickOption(name)
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             castHouse(button, IfButtonOp.Op1, runes)
@@ -149,6 +142,23 @@ class HouseTeleportTest {
             assertEquals(1, player.vars[buildMode]) { "default building mode: teleport lands in building mode" }
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "in the house: ${player.coords}" }
         }
+
+    /**
+     * Ryan's find (b146 live: every House Options button logged UNHANDLED): the options open in the
+     * side modal (Settings > House Options), so a click is a modal If3Button. Opens them the way
+     * the settings button does and sends the client's packet through the real handler.
+     */
+    private fun GameTestScope.clickOption(name: String) {
+        val component = cacheTypes.components.values.first { it.internalName == name }
+        val options = cacheTypes.interfaces.values.first { it.internalName == "poh_options" }
+        if (!player.ui.containsModal(options)) {
+            player.ifOpenSide(options, eventBus)
+            advance(ticks = 1)
+        }
+        assertTrue(player.ui.containsModal(options)) { "House Options open as a modal" }
+        player.ifButton(component)
+        advance(ticks = 2)
+    }
 
     /** Ryan's find (b144: ghostly windows): every style swaps the template's ghost window for a real one. */
     @Test
