@@ -11,3 +11,5 @@ hybrid	kalphite_flyingqueen	10
 # Callisto / Artio: melee when adjacent, ranged when he cannot reach the player (Wiki); the den.
 hybrid	callisto	10
 hybrid	callisto_singles	10
+hybrid	venenatis	10
+hybrid	venenatis_singles	10

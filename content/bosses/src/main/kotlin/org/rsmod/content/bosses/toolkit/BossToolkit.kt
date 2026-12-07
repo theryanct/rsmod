@@ -31,7 +31,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * One boss. [npcs] are internal names (every form the boss takes); [kcName] is its key in the
  * collection log's kill counts (the npc name, lower case); [protect] is the protection prayer the
  * auto-prayer turns on against it; [tip] is shown once, the first time the player fights it.
- * [index] is the boss's bit in `boss_tips_seen`: append only.
+ * [index] is the boss's tips bit (`boss_tips_seen`, then `boss_tips_seen_2` from 32): append only.
  */
 public class BossDef(
     public val index: Int,
@@ -274,6 +274,33 @@ public object Bosses {
                         "At 66% and 33% health she roars and scatters bear traps: don't step on them.",
                     ),
             ),
+            // 32+: the tips bit lives in boss_tips_seen_2 (index / 32 picks the varp).
+            BossDef(
+                index = 32,
+                display = "Venenatis",
+                kcName = "venenatis",
+                npcs = listOf("venenatis"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Venenatis fires 8 ranged then 8 magic attacks: switch protection prayers and fight from range.",
+                        "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+                        "Step out of the sticky web: it drains your prayer and run energy.",
+                    ),
+            ),
+            BossDef(
+                index = 33,
+                display = "Spindel",
+                kcName = "spindel",
+                npcs = listOf("venenatis_singles"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Spindel is a smaller Venenatis: 8 ranged then 8 magic attacks, so switch protection prayers.",
+                        "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+                        "Step out of the sticky web: it drains your prayer and run energy.",
+                    ),
+            ),
         )
 }
 
@@ -335,10 +362,12 @@ constructor(
     }
 
     private fun firstTimeTip(player: Player, boss: BossDef) {
-        val seen = player.vars[BossVarps.tips_seen]
-        val bit = 1 shl boss.index
+        // 32 bits per varp: index / 32 picks the varp, index % 32 the bit (an Int shl wraps at 32).
+        val varp = BossVarps.tips_seen.getOrNull(boss.index / 32) ?: return
+        val seen = player.vars[varp]
+        val bit = 1 shl (boss.index % 32)
         if (seen and bit != 0) return
-        VarPlayerIntMapSetter.set(player, BossVarps.tips_seen, seen or bit)
+        VarPlayerIntMapSetter.set(player, varp, seen or bit)
         player.mes("<col=ef1020>${boss.display} tip:</col>")
         for (line in boss.tip) player.mes(line)
     }
@@ -369,6 +398,9 @@ constructor(
 }
 
 internal object BossVarps : VarpReferences() {
-    /** Custom varp (65814, world range): one bit per [BossDef.index], tip shown. */
-    val tips_seen = find("boss_tips_seen")
+    /**
+     * Custom varps, one bit per [BossDef.index] whose tip was shown: boss_tips_seen (65814) holds
+     * 0-31, boss_tips_seen_2 (65817, given by world) 32-63.
+     */
+    val tips_seen = listOf(find("boss_tips_seen"), find("boss_tips_seen_2"))
 }

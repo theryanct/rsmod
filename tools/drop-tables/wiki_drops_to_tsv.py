@@ -97,7 +97,7 @@ DROP_TABLE_PAGE_SECTIONS = {
     "treeherbseed": "Tree-herb seed drop table",
 }
 # Sections that are an extra roll without saying so in the heading (the page text does).
-EXTRA_ROLL_SECTIONS = {("Artio", "supplies")}
+EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 log, stats = [], Counter()
 
 

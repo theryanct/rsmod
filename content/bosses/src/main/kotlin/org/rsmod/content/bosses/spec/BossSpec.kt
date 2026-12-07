@@ -100,6 +100,8 @@ public object BossSpecFiles {
             "dagannoth_supreme",
             "callisto",
             "artio",
+            "venenatis",
+            "spindel",
         )
 }
 
