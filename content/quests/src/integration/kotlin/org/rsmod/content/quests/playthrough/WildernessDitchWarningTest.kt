@@ -30,7 +30,7 @@ class WildernessDitchWarningTest {
     @Test
     fun GameTestState.`yes on the warning screen (resume_pausebutton) jumps the ditch and remembers it`() = ditch {
         standAt(SOUTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, settle = false)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.South, settle = false)
         expectWarningOpen(true)
         expectNear(SOUTH, radius = 0)
         pauseButton("wilderness_warningscreen:universe", 1)
@@ -38,19 +38,10 @@ class WildernessDitchWarningTest {
         expectWarningOpen(false)
         expectNear(NORTH, radius = 0)
         // Back south and north again: no second warning (wilderness_ditch_warned remembered).
-        var before = ""
-        server("state before the return jump") { p ->
-            before = "at=${p.coords} delayed=${p.isDelayed} modals=${p.ui.modals.backing} active=${p.activeCoroutine}"
-        }
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.North)
         idle(6)
-        server("the return jump lands south") { p ->
-            check(p.coords == SOUTH) {
-                "return jump: at=${p.coords} delayed=${p.isDelayed} modals=${p.ui.modals.backing}; before: $before"
-            }
-        }
         expectNear(SOUTH, radius = 0)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.South)
         idle(4)
         expectWarningOpen(false)
         expectNear(NORTH, radius = 0)
@@ -59,19 +50,20 @@ class WildernessDitchWarningTest {
     @Test
     fun GameTestState.`the warning's other sub (live sub 0) also crosses`() = ditch {
         standAt(SOUTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, settle = false)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.South, settle = false)
         expectWarningOpen(true)
         pauseButton("wilderness_warningscreen:universe", 0)
         idle(4)
         expectNear(NORTH, radius = 0)
     }
 
-    // Diagnostics for the return jump (CI 47756622728: from NORTH, the op moved nobody).
+    // Both directions once warned. Each op names its side: the runner otherwise approaches from
+    // the nearest ring tile, the south one, and a "return" op would cross northwards again.
     @Test
     fun GameTestState.`already warned, a jump from the north lands south`() = ditch {
         setVarp("wilderness_ditch_warned", 1)
         standAt(NORTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.North)
         idle(4)
         expectNear(SOUTH, radius = 0)
     }
@@ -80,11 +72,11 @@ class WildernessDitchWarningTest {
     fun GameTestState.`already warned, north then back south`() = ditch {
         setVarp("wilderness_ditch_warned", 1)
         standAt(SOUTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.South)
         idle(4)
         expectWarningOpen(false)
         expectNear(NORTH, radius = 0)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.North)
         idle(4)
         expectNear(SOUTH, radius = 0)
     }
