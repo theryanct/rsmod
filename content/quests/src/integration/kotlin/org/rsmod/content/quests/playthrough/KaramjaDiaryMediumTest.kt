@@ -3,6 +3,8 @@ package org.rsmod.content.quests.playthrough
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -34,6 +36,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * cache varbit (atjun_med_*, Quest Helper KaramjaMedium) and its synthetic bit; Pirate Jackie's
  * claim; the underground Shilo mine ladder (the medium perk).
  */
+@Execution(ExecutionMode.SAME_THREAD) // the fruit tree test skews the shared farming clock
 class KaramjaDiaryMediumTest {
     /** [task]'s own varbit is set, the synthetic bits hold only it, and the medium count is 1. */
     private fun PlaythroughBuilder.expectMedium(task: DiaryTask, varbit: String) {
@@ -49,10 +52,13 @@ class KaramjaDiaryMediumTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, *scripts, block = block)
         )
 
-    /** One free slot ends a gathering auto-repeat after one product (noted gathering off). */
-    private fun PlaythroughBuilder.oneSlotFree() {
+    /**
+     * One free slot ends a gathering auto-repeat after one product (noted gathering off); [held]
+     * is how many slots the test already filled.
+     */
+    private fun PlaythroughBuilder.oneSlotFree(held: Int = 1) {
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
-        give("bronze_bar", 26)
+        give("bronze_bar", INV_SIZE - 1 - held)
     }
 
     @Test
@@ -160,7 +166,7 @@ class KaramjaDiaryMediumTest {
         setLevel("fishing", 99)
         give("tbwt_karambwan_vessel_loaded_with_karambwanji")
         give("tbwt_raw_karambwanji", 10)
-        oneSlotFree()
+        oneSlotFree(held = 2)
         npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = false)
         idle(300)
         expectCarrying("tbwt_raw_karambwan")
@@ -239,8 +245,11 @@ class KaramjaDiaryMediumTest {
     fun GameTestState.`19 a red topaz from a shilo gem rock`() = task(SpecialRocks::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
-        oneSlotFree()
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         standAt(GEM_STAND, teleport = true)
+        // The first swing's rolls: the success chart (randomDouble 0.0), then the weighted gem
+        // (1..128: opal 1-60, jade 61-90, red topaz 91-105).
+        pinRandom(0, RED_TOPAZ_ROLL)
         locOpUntil("gemrock", "Mine", near = GEM_ROCK, obj = "uncut_red_topaz", count = 1, radius = 1, attempts = 200)
         expectVarbit("atjun_med_topaz", 1)
     }
@@ -281,6 +290,8 @@ class KaramjaDiaryMediumTest {
         const val GRAND_TREE_DONE = 160
         /** Dispensers sorted by z then x (BrimhavenArena): 2805,9579 is index 19. */
         const val PILLAR_INDEX = 19
+        const val RED_TOPAZ_ROLL = 95
+        const val INV_SIZE = 28
 
         /** Cap'n Izzy No-Beard and the hut ladder (0_43_49_57_57). */
         val IZZY = CoordGrid(2809, 3193, 0)
