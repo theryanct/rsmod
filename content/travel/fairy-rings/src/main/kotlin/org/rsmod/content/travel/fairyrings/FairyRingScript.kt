@@ -167,6 +167,8 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         if (code == MCGRUBORS_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KandarinFairyRing)
         // Fremennik Medium: "Travel to Miscellania by Fairy ring." (code CIP)
         if (code == MISCELLANIA_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.FremennikMiscellania)
+        // Kourend & Kebos Medium: "Travel to the Fairy Ring south of Mount Karuulm." (code CIR)
+        if (code == KARUULM_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KourendFairyRing)
     }
 
     private fun codeOf(state: Int): String =
@@ -179,6 +181,7 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         /** McGrubor's Wood (Kandarin Medium's fairy ring task). */
         private const val MCGRUBORS_CODE = "ALS"
         private const val MISCELLANIA_CODE = "CIP"
+        private const val KARUULM_CODE = "CIR"
         private const val STATE = 1
         private const val DEST = 2
         private const val CODE = 3
