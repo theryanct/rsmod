@@ -106,6 +106,8 @@ constructor(
         VarPlayerIntMapSetter.set(player, GliderVarBits.previous, dest.index)
         // Western Medium: "Travel to the Feldip Hills by Gnome Glider."
         if (dest == Glider.LemantollyUndri) diaries.complete(player, DiaryTask.WesternGliderFeldip)
+        // Karamja Medium: "Use the gnome glider to travel to Karamja."
+        if (dest == Glider.Gandius) diaries.complete(player, DiaryTask.KaramjaGlider)
         if (dest == Glider.LemantoAndra) {
             mes("The glider becomes uncontrollable and crash-lands west of the Digsite!")
         }

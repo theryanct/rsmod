@@ -212,6 +212,8 @@ constructor(
         mes("You've caught a ${prey.title}.")
         // Western Medium: "Trap a Spined Larupia."
         if (prey == Prey.Larupia) diaries.complete(player, DiaryTask.WesternLarupia)
+        // Karamja Medium: "Trap a horned graahk."
+        if (prey == Prey.Graahk) diaries.complete(player, DiaryTask.KaramjaGraahk)
     }
 
     /**

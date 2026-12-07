@@ -2,6 +2,8 @@ package org.rsmod.content.skills.mining.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
@@ -54,6 +56,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Rock tile -> map clock it can be mined again. */
     private val emptyUntil = HashMap<CoordGrid, Int>()
@@ -103,6 +106,11 @@ constructor(
                 val obj = SpecialRockObjs.byName.getValue(product.obj)
                 invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
                 statAdvance(stats.mining, product.xp * xpMods.get(player, stats.mining))
+                // Karamja Medium: "Mine a red topaz from a gem rock." (Shilo Village's mine and its
+                // underground part; authored bounds.)
+                val c = loc.coords
+                val shilo = c.x in 2810..2880 && (c.z in 2940..3010 || c.z in 9360..9420)
+                if (product.obj == "uncut_red_topaz" && shilo) diaries.complete(player, DiaryTask.KaramjaRedTopaz)
                 val rolled = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
                 val depletes = rolled && !player.isFeatureOn(Feature.ResourcesNeverDeplete)
                 if (depletes && deplete != null) {

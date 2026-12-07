@@ -39,6 +39,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.woodcutting.configs.HardwoodObjs
 import org.rsmod.content.skills.woodcutting.configs.TreeLocs
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams
 import org.rsmod.events.UnboundEvent
@@ -176,6 +177,12 @@ constructor(
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
+            }
+            // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
+            // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
+            if (c.x in 2740..2970 && c.z in 2880..3230) {
+                if (product.id == HardwoodObjs.teak_logs.id) diaries.complete(player, DiaryTask.KaramjaTeak)
+                if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
