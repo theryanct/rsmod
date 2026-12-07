@@ -31,7 +31,7 @@ class LegendsDarkPathTest {
                 expectCarrying("deathdaggerdone")
                 standAt(SOURCE_STAND, teleport = true)
                 npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
-                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10)
+                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10, mes = "Nezikchened's unearthly frame crumbles into dust.")
                 expectState(LegendsQuest.SOURCE_FREED)
                 expectNotCarrying("deathdaggerdone")
                 // On to the totem (the tree is the Light Path test's): the heroes rise first.
