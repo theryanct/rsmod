@@ -5,9 +5,11 @@ import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.components
-import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.poison.curePoison
 import org.rsmod.api.player.poison.isPoisoned
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -40,6 +42,7 @@ constructor(
     private val runes: MagicRuneManager,
     private val xpMods: XpModifiers,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onIfOverlayButtonT(ExtraComponents.plank_make, components.inv_items) {
@@ -85,6 +88,12 @@ constructor(
         invDel(inv, ExtraObjs.coins, cost)
         anim(LunarSeqs.cast)
         inv[slot] = InvObj(product)
+        // Varrock Elite: "Use Lunar magic to make 20 mahogany planks at the Lumberyard." (Quest
+        // Helper VarrockElite's lumb zone, 3300-3313 x 3493-3501: past the fence).
+        val c = player.coords
+        if (plank.key.internalName == "mahogany_logs" && c.level == 0 && c.x in 3300..3313 && c.z in 3493..3501) {
+            diaries.progress(player, DiaryTask.VarrockPlankMake, need = VARROCK_ELITE_PLANKS)
+        }
     }
 
     private suspend fun ProtectedAccess.cureGroup() {
@@ -133,6 +142,7 @@ constructor(
     }
 
     private companion object {
+        const val VARROCK_ELITE_PLANKS = 20
         const val OFFERING_COUNT = 3
         const val OFFERING_MULTIPLIER = 3.0
     }

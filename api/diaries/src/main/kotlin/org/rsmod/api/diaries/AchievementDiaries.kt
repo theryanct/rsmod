@@ -95,15 +95,18 @@ public class AchievementDiaries @Inject constructor() {
         return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
     }
 
+    private fun slotMask(task: DiaryTask): Int = if (task in WIDE) (1 shl (2 * COUNTER_BITS)) - 1 else COUNTER_MASK
+
     private fun readSlot(player: Player, task: DiaryTask): Int {
         val (varp, shift) = slotOf(task)
-        return (player.vars[varp] ushr shift) and COUNTER_MASK
+        return (player.vars[varp] ushr shift) and slotMask(task)
     }
 
     private fun writeSlot(player: Player, task: DiaryTask, value: Int) {
         val (varp, shift) = slotOf(task)
+        val mask = slotMask(task)
         val old = player.vars[varp]
-        VarPlayerIntMapSetter.set(player, varp, (old and (COUNTER_MASK shl shift).inv()) or (value shl shift))
+        VarPlayerIntMapSetter.set(player, varp, (old and (mask shl shift).inv()) or ((value and mask) shl shift))
     }
 
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
@@ -209,7 +212,21 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // Varrock Elite: mahogany planks Plank Made in the Lumber Yard, to 20 (a WIDE
+                // counter: slots 17 and 18), then the rune dart tips smithed (0) and the darts
+                // fletched (1) in Varrock (part mask).
+                DiaryTask.VarrockPlankMake to 17,
+                DiaryTask.VarrockRuneDarts to 19,
             )
+
+        /**
+         * Counted tasks past 15: their slot and the next one hold one 8-bit count (the next slot
+         * is never assigned: it's in [WIDE_HIGH_SLOTS]).
+         */
+        public val WIDE: Set<DiaryTask> = setOf(DiaryTask.VarrockPlankMake)
+
+        /** The high-nibble slots of the [WIDE] counters (taken; never assign them). */
+        public val WIDE_HIGH_SLOTS: Set<Int> = WIDE.map { COUNTED_SLOTS.getValue(it) + 1 }.toSet()
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
@@ -449,6 +466,12 @@ public enum class DiaryTask(
     VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
     VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
     VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
+    // Varrock Elite (Wiki order; QH VarrockElite VARROCK_ACHIEVEMENT_DIARY2 bits 7-11 = 39-43).
+    VarrockSuperCombat(DiaryRegion.Varrock, DiaryTier.Elite, 39, "Create a super combat potion in Varrock west bank."),
+    VarrockPlankMake(DiaryRegion.Varrock, DiaryTier.Elite, 40, "Use Lunar magic to make 20 mahogany planks at the Lumberyard."),
+    VarrockSummerPie(DiaryRegion.Varrock, DiaryTier.Elite, 41, "Bake a summer pie in the Cooking Guild."),
+    VarrockRuneDarts(DiaryRegion.Varrock, DiaryTier.Elite, 42, "Smith and fletch ten rune darts within Varrock."),
+    VarrockEarthRunes(DiaryRegion.Varrock, DiaryTier.Elite, 43, "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),

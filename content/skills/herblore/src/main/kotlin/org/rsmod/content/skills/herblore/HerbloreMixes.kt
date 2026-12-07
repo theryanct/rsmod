@@ -3,6 +3,8 @@ package org.rsmod.content.skills.herblore
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
@@ -33,7 +35,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class HerbloreMixes
 @Inject
-constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) : PluginScript() {
+constructor(
+    private val xpMods: XpModifiers,
+    private val objTypes: ObjTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         for (mix in HerbloreData.doseMixes) {
             val secondary = HerbloreObjs.byName.getValue(mix.secondary)
@@ -154,6 +160,10 @@ constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) 
         anim(HerbloreSeqs.mix)
         statAdvance(stats.herblore, SUPER_COMBAT_XP * xpMods.get(player, stats.herblore))
         mes("You mix the ingredients to make a super combat potion.")
+        // Varrock Elite: "Create a super combat potion in Varrock west bank." (Quest Helper
+        // VarrockElite's bank zone, 3179-3191 x 3432-3448).
+        val c = player.coords
+        if (c.level == 0 && c.x in 3179..3191 && c.z in 3432..3448) diaries.complete(player, DiaryTask.VarrockSuperCombat)
     }
 
     private fun ProtectedAccess.stamina(doses: Int, energy: ObjType, product: ObjType) {
