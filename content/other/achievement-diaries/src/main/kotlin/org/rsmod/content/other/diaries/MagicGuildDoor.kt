@@ -23,14 +23,16 @@ import org.rsmod.plugin.scripts.ScriptContext
 class MagicGuildDoor @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         for (door in listOf(MagicGuildLocs.door_l, MagicGuildLocs.door_r)) {
-            if (!isLocOpBound(door, 1)) onOpLoc1(door) { pass() }
+            if (!isLocOpBound(door, 1)) onOpLoc1(door) { pass(it.loc.coords) }
         }
     }
 
-    private suspend fun ProtectedAccess.pass() {
+    /** [door]: the clicked leaf's tile; the crossing keeps its row (3087 or 3088). */
+    private suspend fun ProtectedAccess.pass(door: CoordGrid) {
         val c = player.coords
+        val west = door.x <= MIDDLE
         if (c.x in WEST_INSIDE..EAST_INSIDE) {
-            telejump(CoordGrid(if (c.x <= MIDDLE) WEST_OUTSIDE else EAST_OUTSIDE, c.z, c.level))
+            telejump(CoordGrid(if (west) WEST_OUTSIDE else EAST_OUTSIDE, door.z, door.level))
             return
         }
         if (player.magicLvl < MAGIC) {
@@ -38,7 +40,7 @@ class MagicGuildDoor @Inject constructor(private val diaries: AchievementDiaries
             return
         }
         delay(1)
-        telejump(CoordGrid(if (c.x <= MIDDLE) WEST_INSIDE else EAST_INSIDE, c.z, c.level))
+        telejump(CoordGrid(if (west) WEST_INSIDE else EAST_INSIDE, door.z, door.level))
         diaries.complete(player, DiaryTask.ArdyMagicGuild)
     }
 

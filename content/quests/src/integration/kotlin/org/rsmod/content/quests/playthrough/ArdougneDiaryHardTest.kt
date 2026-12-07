@@ -49,7 +49,7 @@ class ArdougneDiaryHardTest {
     fun GameTestState.`27 entering the magic guild`() = task(MagicGuildDoor::class) {
         setLevel("magic", 66)
         standAt(GUILD_OUTSIDE, teleport = true)
-        locOp("magicguild_door_r", "Open", near = GUILD_OUTSIDE, radius = 1)
+        locOp("magicguild_door_r", "Open", near = GUILD_OUTSIDE, radius = 1, from = GUILD_OUTSIDE)
         idle(3)
         expectNear(GUILD_INSIDE, 0)
         expectOnlyBit(27)
@@ -59,7 +59,7 @@ class ArdougneDiaryHardTest {
     fun GameTestState.`leaving the magic guild is not entering it`() = task(MagicGuildDoor::class) {
         setLevel("magic", 66)
         standAt(GUILD_INSIDE, teleport = true)
-        locOp("magicguild_door_r", "Open", near = GUILD_INSIDE, radius = 1)
+        locOp("magicguild_door_r", "Open", near = GUILD_INSIDE, radius = 1, from = GUILD_INSIDE)
         idle(3)
         expectNear(GUILD_OUTSIDE, 0)
         expectNoBits()
