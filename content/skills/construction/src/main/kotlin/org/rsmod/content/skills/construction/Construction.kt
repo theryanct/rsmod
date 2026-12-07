@@ -129,8 +129,8 @@ constructor(
         // Every town's house portal; only the house's own town lets you in (the estate agent moves it).
         for (town in PohHouse.LOCATIONS) {
             val portal = town.portal()
-            onLocOp(portal, "enter") { townPortal(town, buildMode = false) }
-            onLocOp(portal, "home") { townPortal(town, buildMode = false) }
+            onLocOp(portal, "enter") { townPortal(town, buildMode = defaultBuildMode()) }
+            onLocOp(portal, "home") { townPortal(town, buildMode = defaultBuildMode()) }
             onLocOp(portal, "build mode") { townPortal(town, buildMode = true) }
         }
         onLocOp(ConstructionLocs.exit_portal, "enter") { leaveHouse() }
@@ -167,6 +167,25 @@ constructor(
             protectedAccess.launch(player) { castHouseTeleport(lands) }
         }
         onIfOverlayButton(ConstructionComponents.options_tele_on) { player.setTeleportInside(true) }
+        // House Options (Wiki "Settings#House options"). Building Mode works only inside the house:
+        // it rebuilds the house in (or out of) building mode with the player on the same tile.
+        onIfOverlayButton(ConstructionComponents.options_build_mode_on) { protectedAccess.launch(player) { setBuildMode(true) } }
+        onIfOverlayButton(ConstructionComponents.options_build_mode_off) { protectedAccess.launch(player) { setBuildMode(false) } }
+        onIfOverlayButton(ConstructionComponents.options_default_build_on) { player.setDefaultBuildMode(true) }
+        onIfOverlayButton(ConstructionComponents.options_default_build_off) { player.setDefaultBuildMode(false) }
+        onIfOverlayButton(ConstructionComponents.options_leave_house) {
+            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE) }
+        }
+        // Guests can't enter houses here (no house visiting), so there is nobody to expel.
+        onIfOverlayButton(ConstructionComponents.options_expel_guests) { player.mes("There are no guests in your house.") } // Authored (not Wiki).
+        onIfOverlayButton(ConstructionComponents.options_call_servant) {
+            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE) }
+        }
+        // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
+        onIfOverlayButton(ConstructionComponents.options_viewer) { player.mes("The house viewer isn't available yet.") } // Authored (not Wiki).
+        for (doors in ConstructionComponents.options_doors) {
+            onIfOverlayButton(doors) { player.mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
+        }
         onIfOverlayButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
@@ -332,6 +351,23 @@ constructor(
             }
         }
 
+    private fun ProtectedAccess.setBuildMode(on: Boolean) {
+        val house = houses[player.uid.packed]
+        if (house == null) {
+            mes(NOT_IN_HOUSE)
+            return
+        }
+        if (house.buildMode == on) return
+        rebuild(house, buildMode = on)
+        mes(if (on) "You enter building mode." else "You leave building mode.") // Authored (not Wiki).
+    }
+
+    private fun Player.setDefaultBuildMode(on: Boolean) {
+        VarPlayerIntMapSetter.set(this, ConstructionVarps.default_build_mode, if (on) 1 else 0)
+        VarPlayerIntMapSetter.set(this, ConstructionVarBits.teleport_building_mode, if (on) 1 else 0)
+        mes(if (on) "You will now enter your house in building mode." else "You will now enter your house normally.") // Authored (not Wiki).
+    }
+
     private fun Player.setTeleportInside(inside: Boolean) {
         VarPlayerIntMapSetter.set(this, ConstructionVarps.teleport_outside, if (inside) 0 else 1)
         mes(if (inside) "You will now teleport inside your house." else "You will now teleport outside your house.") // Authored (not Wiki).
@@ -346,7 +382,7 @@ constructor(
         delay(TELEPORT_DELAY)
         resetAnim()
         spotanim(null)
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
     }
 
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
@@ -355,8 +391,11 @@ constructor(
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)
         resetAnim()
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
     }
+
+    /** House Options "Default Building Mode". */
+    private fun ProtectedAccess.defaultBuildMode(): Boolean = vars[ConstructionVarps.default_build_mode] == 1
 
     private fun ProtectedAccess.enterHouse(buildMode: Boolean) {
         val house = buildHouse(player, buildMode) ?: return
@@ -392,6 +431,7 @@ constructor(
         }
         val house = House(region, buildMode, rooms, tiles)
         houses[player.uid.packed] = house
+        vars[ConstructionVarBits.building_mode] = if (buildMode) 1 else 0
         return house
     }
 
@@ -406,7 +446,12 @@ constructor(
         val sw = region.zoneSw(placed)
         val locs = locRepo.findAll(ZoneKey.from(sw)).toList()
         val entrance = placed.slot == rooms.first().slot
+        val window = EstateAgentLocs.windows.getValue(PohHouse.style(player).window)
         for (loc in locs) {
+            if (loc.id == locTypes[EstateAgentLocs.dynamic_window].id) {
+                locRepo.change(loc, window, PERMANENT)
+                continue
+            }
             if (loc.id in doorIds) {
                 val edge = edgeOf(loc, sw) ?: continue
                 if (!buildMode && connected(rooms, placed, edge)) locRepo.del(loc, PERMANENT)
@@ -497,6 +542,7 @@ constructor(
 
     private fun ProtectedAccess.leaveHouse() {
         houses.remove(player.uid.packed)
+        vars[ConstructionVarBits.building_mode] = 0
         for (hook in PohHouseApi.onLeave) hook(player)
         telejump(PohHouse.location(player).outside)
     }
@@ -510,11 +556,11 @@ constructor(
     }
 
     /** Rebuilds the house after a layout change and puts the player back on the same tile. */
-    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords) {
+    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords, buildMode: Boolean = old.buildMode) {
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
         val dl = at.level - old.region.southWest.level
-        val house = buildHouse(player, old.buildMode) ?: return
+        val house = buildHouse(player, buildMode) ?: return
         val back = house.region.southWest.translate(dx, dz, dl)
         telejump(back)
         for (hook in PohHouseApi.onEnter) hook(player, back)
@@ -974,6 +1020,7 @@ constructor(
 
     private companion object {
         const val PERMANENT = Int.MAX_VALUE
+        const val NOT_IN_HOUSE = "You can only do that in your own house." // Authored (not Wiki).
         const val MENU_ENTRIES = 7
         /** Portal room hotspot groups 3-5 are its three portal frames. */
         const val FIRST_PORTAL_GROUP = 3

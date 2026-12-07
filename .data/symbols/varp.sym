@@ -3297,6 +3297,7 @@
 65425	feature_slayer_points
 65430	migration_flags
 65502	poh_teleport_outside
+65503	poh_default_build_mode
 65504	music_playlist
 65505	music_temp_state_3
 65506	music_temp_state_2
