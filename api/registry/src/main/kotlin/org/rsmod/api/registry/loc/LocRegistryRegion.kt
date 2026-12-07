@@ -359,7 +359,11 @@ constructor(
                         continue
                     }
 
-                    val loc = LocInfo(regionLocKey.layer, regionCoords, entity)
+                    // The map loc turns with its zone, as in `findType` and `add`: callers that
+                    // respawn it (`LocRepository.change`) must get the angle the client draws.
+                    val rotatedAngle = (entity.angle + copiedZone.rotation) and ANGLE_BIT_MASK
+                    val loc =
+                        LocInfo(regionLocKey.layer, regionCoords, entity.copy(angle = rotatedAngle))
                     yield(loc)
                 }
             }
