@@ -104,12 +104,14 @@ class PohSuperiorGardenTest {
         openFurnitureMenu { op(5, spot) }
         resumeFurniture(3)
         idle(4)
-        val nexus = findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
+        findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
         // Varrock (bit 0) and Camelot (bit 3) added: the saved bitset (one bit per teleport spell).
         scope.player.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = 0b1001
         fun open() {
-            standAt(nexus.coords.translate(0, -2))
-            op(1, nexus)
+            // Re-entering the house rebuilds it: find the nexus again rather than reuse the old loc.
+            val here = findNear(superior(3 to 3), "poh_nexus_portal_3", 6) ?: error("nexus gone after re-entering ${messages()}")
+            standAt(here.coords.translate(0, -2))
+            op(1, here)
             idle(2)
             val p = scope.player
             check(p.ui.containsModal(nexusInterface())) { "telenexus_teleport not open ${messages()}" }
