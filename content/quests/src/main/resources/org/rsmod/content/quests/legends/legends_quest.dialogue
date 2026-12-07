@@ -351,7 +351,7 @@
 1	line	Player	Hello there.
 1	line	Gujuo	Greetings, Bwana. Why do you make such strange sounds and disturb the peace of the jungle?
 1	select	Select an option
-2	option	I was hoping to attract the attention of a Kharazi tribe member.
+1	option	I was hoping to attract the attention of a Kharazi tribe member.
 2	line	Player	I was hoping to attract the attention of a Kharazi tribe member.
 2	line	Gujuo	Well, it worked! I am Gujuo, proud member of the Kharazi tribe. What did you want to talk about, Bwana?
 2	select	Select an option
