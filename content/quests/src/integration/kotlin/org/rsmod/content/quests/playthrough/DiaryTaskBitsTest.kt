@@ -102,6 +102,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FremennikBucket, "notFillBucket", 8, "bucket"),
             Row(DiaryTask.FremennikTrollStronghold, "notEnterTrollStronghold", 9, "Troll Stronghold"),
             Row(DiaryTask.FremennikOak, "notChopAndBurnOak", 10, "oak logs"),
+            // QH KourendEasy (KOUREND_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.KourendIron, "notMineIron", 1, "Mount Karuulm"),
+            Row(DiaryTask.KourendSandCrab, "notSandCrab", 2, "Sandcrab"),
+            Row(DiaryTask.KourendLibraryBook, "notArceuusBook", 3, "Arceuus Library"),
+            Row(DiaryTask.KourendFruitStall, "notStealFruit", 4, "Hosidius Food Stall"),
+            Row(DiaryTask.KourendWarrensStore, "notWarrensStore", 5, "Warrens General Store"),
+            Row(DiaryTask.KourendLandsEnd, "notBoatLandsEnd", 6, "Land's End"),
+            Row(DiaryTask.KourendCastleAltar, "notPrayCastle", 7, "Kourend Castle"),
+            Row(DiaryTask.KourendSaltpetre, "notDigSaltpetre", 8, "Saltpetre"),
+            Row(DiaryTask.KourendPoh, "notEnterPoh", 9, "Player Owned House"),
+            Row(DiaryTask.KourendShayzienAgility, "notDoneAgilityCourse", 10, "Shayzien Agility"),
+            Row(DiaryTask.KourendStrengthPotion, "notStrengthPotion", 11, "Strength potion"),
+            Row(DiaryTask.KourendTrout, "notFishTrout", 12, "Trout"),
         )
 
     @Test
@@ -121,5 +134,13 @@ class DiaryTaskBitsTest {
             assertTrue(pinned.containsAll(tasks), "$region Easy has unpinned tasks")
             assertEquals(tasks.size, tasks.map { it.bit }.toSet().size, "$region Easy bit collision")
         }
+    }
+
+    /** The cs2 `diary_completion_info` (proc 2200) reads kourend_easy_count in case 11, total 12. */
+    @Test
+    fun `kourend sits on cs2 area 11 with its 12 easy tasks`() {
+        assertEquals(11, DiaryRegion.Kourend.areaIndex)
+        assertEquals(12, DiaryTask.of(DiaryRegion.Kourend, DiaryTier.Easy).size)
+        assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
     }
 }

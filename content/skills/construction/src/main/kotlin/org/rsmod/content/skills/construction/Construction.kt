@@ -3,6 +3,8 @@ package org.rsmod.content.skills.construction
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
@@ -19,6 +21,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
@@ -96,6 +99,7 @@ constructor(
     private val runes: MagicRuneManager,
     private val protectedAccess: ProtectedAccessLauncher,
     private val dbRows: DbRowTypeList,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -153,6 +157,23 @@ constructor(
                 for (name in option.locs.values.distinct()) onLocOp(loc(name), "upgrade") { upgradeFurniture(it) }
             }
         }
+        // Every other built furniture whose cache loc has an "Upgrade" op (tool stores 1-4,
+        // workbenches, clockmaking benches, cape racks, ...): Upgrade builds the group's next tier in
+        // place (Wiki "Tool store": stores 2-5 are upgrades of the one before). The last tier has
+        // no next option and says so.
+        // Not here: the trophy mounts (hall) and achievement-gallery altars, whose groups aren't a
+        // tier-by-tier chain (BACKLOG).
+        val upgradeable =
+            ConstructionData.options
+                .filter { it.room !in NON_CHAIN_UPGRADE_ROOMS }
+                .flatMap { it.locs.values }
+                .distinct()
+        for (name in upgradeable) {
+            val type = loc(name)
+            if (locTypes[type].op.any { it.equals("upgrade", ignoreCase = true) }) {
+                onLocOp(type, "upgrade") { upgradeFurniture(it) }
+            }
+        }
         for (focus in PohFurnitureLocs.focus.values) {
             onLocOp(focus, "direct-portal") { directPortal(it) }
         }
@@ -168,27 +189,29 @@ constructor(
             val lands = outside || player.vars[ConstructionVarps.teleport_outside] == 1
             protectedAccess.launch(player) { castHouseTeleport(lands) }
         }
-        onIfOverlayButton(ConstructionComponents.options_tele_on) { player.setTeleportInside(true) }
-        // House Options (Wiki "Settings#House options"). Building Mode works only inside the house:
-        // it rebuilds the house in (or out of) building mode with the player on the same tile.
-        onIfOverlayButton(ConstructionComponents.options_build_mode_on) { protectedAccess.launch(player) { setBuildMode(true) } }
-        onIfOverlayButton(ConstructionComponents.options_build_mode_off) { protectedAccess.launch(player) { setBuildMode(false) } }
-        onIfOverlayButton(ConstructionComponents.options_default_build_on) { player.setDefaultBuildMode(true) }
-        onIfOverlayButton(ConstructionComponents.options_default_build_off) { player.setDefaultBuildMode(false) }
-        onIfOverlayButton(ConstructionComponents.options_leave_house) {
-            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE) }
+        // House Options (Wiki "Settings#House options") opens in the side modal, so the client sends
+        // modal-button packets for it (overlay bindings logged UNHANDLED live, b146). Building Mode
+        // works only inside the house: it rebuilds the house in (or out of) building mode with the
+        // player on the same tile.
+        onIfModalButton(ConstructionComponents.options_tele_on) { player.setTeleportInside(true) }
+        onIfModalButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
+        onIfModalButton(ConstructionComponents.options_build_mode_on) { setBuildMode(true) }
+        onIfModalButton(ConstructionComponents.options_build_mode_off) { setBuildMode(false) }
+        onIfModalButton(ConstructionComponents.options_default_build_on) { player.setDefaultBuildMode(true) }
+        onIfModalButton(ConstructionComponents.options_default_build_off) { player.setDefaultBuildMode(false) }
+        onIfModalButton(ConstructionComponents.options_leave_house) {
+            if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE)
         }
         // Guests can't enter houses here (no house visiting), so there is nobody to expel.
-        onIfOverlayButton(ConstructionComponents.options_expel_guests) { player.mes("There are no guests in your house.") } // Authored (not Wiki).
-        onIfOverlayButton(ConstructionComponents.options_call_servant) {
-            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE) }
+        onIfModalButton(ConstructionComponents.options_expel_guests) { mes("There are no guests in your house.") } // Authored (not Wiki).
+        onIfModalButton(ConstructionComponents.options_call_servant) {
+            if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE)
         }
         // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
-        onIfOverlayButton(ConstructionComponents.options_viewer) { player.mes("The house viewer isn't available yet.") } // Authored (not Wiki).
+        onIfModalButton(ConstructionComponents.options_viewer) { mes("The house viewer isn't available yet.") } // Authored (not Wiki).
         for (doors in ConstructionComponents.options_doors) {
-            onIfOverlayButton(doors) { player.mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
+            onIfModalButton(doors) { mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
         }
-        onIfOverlayButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
         onOpHeldLabel(objTypes, tab, "Inside") { breakTab(outside = false) }
@@ -540,6 +563,10 @@ constructor(
             return
         }
         enterHouse(buildMode)
+        // Kourend & Kebos Easy: "Enter your Player Owned House from Hosidius." (its house portal).
+        if (town.key == "hosidius" && houses.containsKey(player.uid.packed)) {
+            diaries.complete(player, DiaryTask.KourendPoh)
+        }
     }
 
     private fun ProtectedAccess.leaveHouse() {
@@ -869,7 +896,11 @@ constructor(
         val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
         val room = placed.room.key
         val tier = tier(player, tile.slot, room, tile.group)
-        val next = option(room, tile.group, tier + 1) ?: return
+        val next = option(room, tile.group, tier + 1)
+        if (next == null) {
+            mes("This can't be upgraded any further.") // Authored (not Wiki).
+            return
+        }
         val furniture = chooseFurniture(listOf(next)) ?: return
         buildOption(house, tile, room, furniture)
     }
@@ -1076,6 +1107,7 @@ constructor(
         val EDGE_NAMES = listOf("north", "east", "south", "west")
         /** (room, group)s built tier by tier: the superior garden's pools (Wiki "Superior garden"). */
         val UPGRADE_GROUPS = setOf("superior" to 2)
+        val NON_CHAIN_UPGRADE_ROOMS = setOf("hall", "gallery")
     }
 }
 
