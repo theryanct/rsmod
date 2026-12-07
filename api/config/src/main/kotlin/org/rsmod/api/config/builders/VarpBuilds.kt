@@ -15,6 +15,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("diary_counts")
         // Slots 8-15 (world 65816).
         build("diary_counts2")
+        // Sir Renitee's family crest (1-16 = his list; 0 = not yet changed, the name-picked one) (world 65818).
+        build("family_crest")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }

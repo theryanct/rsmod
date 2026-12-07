@@ -440,6 +440,18 @@ public enum class DiaryTask(
     FaladorTaverleyWillow(DiaryRegion.Falador, DiaryTier.Medium, 23, "Chop and burn some Willow logs in Taverley."),
     FaladorFruitBasket(DiaryRegion.Falador, DiaryTier.Medium, 24, "Craft a fruit basket on the Falador Farm loom."),
     FaladorTeleport(DiaryRegion.Falador, DiaryTier.Medium, 25, "Teleport to Falador."),
+    // Falador Hard (Wiki order; real bits 26-36 per Quest Helper FaladorHard: 32+ in the second varp).
+    FaladorMindRunes(DiaryRegion.Falador, DiaryTier.Hard, 26, "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."),
+    FaladorSaradominCrest(DiaryRegion.Falador, DiaryTier.Hard, 27, "Change your family crest to the Saradomin symbol."),
+    FaladorGiantMole(DiaryRegion.Falador, DiaryTier.Hard, 28, "Kill the Giant Mole beneath Falador Park."),
+    FaladorSkeletalWyvern(DiaryRegion.Falador, DiaryTier.Hard, 29, "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon."),
+    FaladorRooftop(DiaryRegion.Falador, DiaryTier.Hard, 30, "Complete a lap of the Falador rooftop agility course."),
+    FaladorMiningGuildProspector(DiaryRegion.Falador, DiaryTier.Hard, 31, "Enter the mining guild while wearing a Prospector helmet."),
+    FaladorBlueDragon(DiaryRegion.Falador, DiaryTier.Hard, 32, "Kill the Blue Dragon under the Heroes' Guild."),
+    FaladorWallSafe(DiaryRegion.Falador, DiaryTier.Hard, 33, "Crack a wall safe within Rogues Den."),
+    FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
+    FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
+    FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),

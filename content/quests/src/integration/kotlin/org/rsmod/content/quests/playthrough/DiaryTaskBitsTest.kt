@@ -135,6 +135,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorTaverleyWillow, "notChopBurnWillowTav", 23, "Willow logs"),
             Row(DiaryTask.FaladorFruitBasket, "notBasketFalLoom", 24, "fruit basket"),
             Row(DiaryTask.FaladorTeleport, "notTeleportFalador", 25, "Teleport to Falador"),
+            // QH FaladorHard (bits 26-31, then FALADOR_ACHIEVEMENT_DIARY2 0-4 = 32-36).
+            Row(DiaryTask.FaladorMindRunes, "notCraftedMindRunes", 26, "140 Mind runes"),
+            Row(DiaryTask.FaladorSaradominCrest, "notChangedFamilyCrest", 27, "Saradomin"),
+            Row(DiaryTask.FaladorGiantMole, "notKilledMole", 28, "Giant Mole"),
+            Row(DiaryTask.FaladorSkeletalWyvern, "notKilledWyvern", 29, "Skeletal Wyvern"),
+            Row(DiaryTask.FaladorRooftop, "notCompleteAgiCourse", 30, "rooftop"),
+            Row(DiaryTask.FaladorMiningGuildProspector, "notEnterMiningGuildWithProspector", 31, "Prospector"),
+            Row(DiaryTask.FaladorBlueDragon, "notKilledBlueDragon", 32, "Blue Dragon"),
+            Row(DiaryTask.FaladorWallSafe, "notCrackedWallSafe", 33, "wall safe"),
+            Row(DiaryTask.FaladorProselyteAltar, "notPraySarimAltarProsy", 34, "Proselyte"),
+            Row(DiaryTask.FaladorWarriorsGuild, "notEnterWarriorsGuild", 35, "Warriors' Guild"),
+            Row(DiaryTask.FaladorDwarvenHelmet, "notDwarvenHelmetDwarvenMines", 36, "dwarven helmet"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),

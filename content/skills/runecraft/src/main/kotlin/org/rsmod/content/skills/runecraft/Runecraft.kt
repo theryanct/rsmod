@@ -234,6 +234,10 @@ constructor(
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
         // Varrock Easy: "Craft some Earth runes from Essence."
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
+        // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
+            diaries.complete(player, DiaryTask.FaladorMindRunes)
+        }
     }
 
     /**
@@ -420,3 +424,6 @@ private const val LOST_CITY_COMPLETE = 6
 private const val COSMIC = "cosmic"
 private const val ARRIVAL_RADIUS = 6
 private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+
+/** Falador Hard: mind runes crafted in one bind (Wiki). */
+private const val FALADOR_HARD_MIND_RUNES = 140

@@ -14,6 +14,8 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -37,6 +39,7 @@ constructor(
     private val statTypes: StatTypeList,
     private val locInteractions: LocInteractions,
     private val diaries: AchievementDiaries,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -78,6 +81,14 @@ constructor(
             val d = row.dest
             if (d.level == 0 && d.x in 1984..2047 && d.z in 5184..5247) {
                 diaries.complete(player, DiaryTask.VarrockStronghold)
+            }
+            // Falador Hard: "Enter the mining guild while wearing a Prospector helmet." (the guild's
+            // 60-Mining door and ladders, loc_transports.tsv; the gold helmet counts too).
+            if (row.skills.any { (lvl, skill) -> lvl == MINING_GUILD_LEVEL && skill.equals("mining", ignoreCase = true) }) {
+                val hat = player.worn[Wearpos.Hat.slot]?.id
+                if (hat != null && objTypes[hat].internalName?.startsWith("motherlode_reward_hat") == true) {
+                    diaries.complete(player, DiaryTask.FaladorMiningGuildProspector)
+                }
             }
             // Karamja Easy: "Use the rope swing to travel to the small island north-west of
             // Karamja, where the moss giants are." (the swing at 2709,3209 lands at 2704,3209)
@@ -169,3 +180,6 @@ internal object LocTransports {
     /** Resources read by [load]: the generated rows, then the hand-kept ones. */
     val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv")
 }
+
+/** The Mining Guild's entry level (its door and ladders in loc_transports.tsv). */
+private const val MINING_GUILD_LEVEL = 60
