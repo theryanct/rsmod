@@ -103,6 +103,7 @@ public object BossSpecFiles {
             "venenatis",
             "spindel",
             "chaos_elemental",
+            "chaos_fanatic",
         )
 }
 

@@ -34,6 +34,7 @@ import org.rsmod.game.inv.isType
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
@@ -156,11 +157,13 @@ constructor(
                     PathingEntityCommon.telejump(target, collision, dest)
                     (p["message"] as? String)?.let { target.mes(it) }
                 }
-                // Chaos Elemental's Madness: up to `max` worn items go to free inventory slots; a
+                // Chaos Elemental's Madness / Chaos Fanatic's disarm: up to `max` worn items go to free inventory slots; a
                 // full inventory blocks it (Wiki strategies: inventory-blocking food).
                 "unequip" -> {
                     val max = (p["max"] as? Number)?.toInt() ?: 4
-                    val slots = (0 until target.worn.size).filter { target.worn[it] != null }.toMutableList()
+                    // Optional `slots`: Wearpos names (e.g. ["RightHand"]) the effect may take from.
+                    val only = (p["slots"] as? List<*>)?.mapNotNull { n -> Wearpos.entries.firstOrNull { it.name.equals(n as? String, ignoreCase = true) }?.slot }
+                    val slots = (0 until target.worn.size).filter { target.worn[it] != null && (only == null || it in only) }.toMutableList()
                     // Fisher-Yates on the game random (tests can pin it).
                     for (i in slots.size - 1 downTo 1) {
                         val j = random.of(0, i)
