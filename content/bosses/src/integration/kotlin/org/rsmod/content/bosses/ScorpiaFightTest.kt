@@ -56,7 +56,10 @@ class ScorpiaFightTest {
             assertTrue(guardians(deps, boss).isEmpty()) { "guardians before the summon" }
             boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
             boss.queueHit(player, 1, HitType.Melee, 0)
-            advance(ticks = 2)
+            // The queued hit lands a few ticks on (CI 47906580579: not yet after 2).
+            advanceUntil({ guardians(deps, boss).isNotEmpty() }, timeoutTicks = HIT_WAIT) {
+                "no guardians after the hit; ${state(boss)}"
+            }
             assertTrue(guardians(deps, boss).size == 2) { "guardians after the hit: ${guardians(deps, boss).size}; ${state(boss)}" }
             val healsBefore = ScorpiaGuardians.heals
             val hp = boss.hitpoints
@@ -71,12 +74,15 @@ class ScorpiaFightTest {
             val boss = setUp()
             boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
             boss.queueHit(player, 1, HitType.Melee, 0)
-            advance(ticks = 2)
+            advanceUntil({ guardians(deps, boss).isNotEmpty() }, timeoutTicks = HIT_WAIT) {
+                "no guardians after the first hit; ${state(boss)}"
+            }
             for (g in guardians(deps, boss)) deps.npcRepo.del(g, Int.MAX_VALUE)
             advance(ticks = 1)
             boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
             boss.queueHit(player, 1, HitType.Melee, 0)
-            advance(ticks = 2)
+            // Long enough for the second hit to land (it would summon by now).
+            advance(ticks = HIT_WAIT)
             assertTrue(guardians(deps, boss).isEmpty()) { "killed guardians came back" }
         }
 
@@ -125,6 +131,8 @@ class ScorpiaFightTest {
         val SPOT = CoordGrid(6400, 6400)
         const val PLAYER_HP = 99
         const val GAP = 3
+        /** Ticks for a queued player hit to land. */
+        const val HIT_WAIT = 8
         const val FIGHT_TICKS = 40
         const val DODGE = 6
         const val LAND_WAIT = 8

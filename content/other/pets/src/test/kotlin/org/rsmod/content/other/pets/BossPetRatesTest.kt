@@ -5,7 +5,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * pets.tsv boss rows with per-boss rates: Pet chaos elemental drops from the Chaos Elemental at
- * 1/300 and from the Chaos Fanatic at 1/1000 (Wiki), one pet (one saved index) for both.
+ * 1/300 and from the Chaos Fanatic at 1/1000 (Wiki), one pet (one saved index) for both. A unit
+ * test (src/test): PetData is internal, which the integration source set can't see.
  */
 class BossPetRatesTest {
     @Test

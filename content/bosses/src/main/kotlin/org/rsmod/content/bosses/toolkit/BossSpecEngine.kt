@@ -429,7 +429,10 @@ constructor(
         if (npc.hitpoints <= 0) return
         val p = special.params
         val out = (p["out_anim"] as? String)?.let { seqsByName[it] }
-        out?.let { anim(it) }
+        out?.let {
+            anim(it)
+            BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
+        }
         (p["out_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
         if (p["douse_lights"] == true) {
             for (player in players) {
@@ -455,6 +458,9 @@ constructor(
             if (npc.hitpoints <= 0) return
             npc.telejump(collision, spots[random.of(spots.size)])
             animNamed(npc, p["in_anim"])
+            (p["in_anim"] as? String)?.let { seqsByName[it] }?.let {
+                BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
+            }
             (p["in_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
         } finally {
             npc.showAllOps()
@@ -537,6 +543,14 @@ constructor(
 public object BossSpecEngine {
     /** Every special fired, as "boss:special" (tests assert each fires). */
     public val fired: MutableList<String> = ArrayList()
+
+    /**
+     * Every burrow/teleport out and in anim, with where the npc stood when it played (tests: an
+     * npc's pending sequence is cleared by the end of the tick, so it can't be read afterwards).
+     */
+    public val relocationAnims: MutableList<RelocationAnim> = ArrayList()
+
+    public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 
     /** Tests: every chance roll succeeds and after_attacks specials come on the first attack. */
     public var alwaysTrigger: Boolean = false

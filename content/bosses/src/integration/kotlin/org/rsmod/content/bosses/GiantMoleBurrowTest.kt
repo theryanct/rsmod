@@ -70,6 +70,7 @@ class GiantMoleBurrowTest {
                 var sawDownInPlace = false
                 var sawUpMoved = false
                 var digs = 0
+                BossSpecEngine.relocationAnims.clear()
                 for (tick in 0 until 80) {
                     player.setCurrentLevel(stats.hitpoints, 99)
                     // She surfaces at one of her real burrow spots, far from SPOT: follow her (as a
@@ -84,11 +85,16 @@ class GiantMoleBurrowTest {
                     advance(ticks = 1)
                     val fired = BossSpecEngine.fired.count { it == "giant_mole:burrow" }
                     if (fired > digs) { digs = fired; digTicks += tick }
-                    val seq = mole.pendingSequence.id
-                    if (seq == down.id && mole.coords == before) sawDownInPlace = true
-                    if (seq == up.id && mole.coords != before) sawUpMoved = true
-                    if (seq == down.id || seq == up.id) log += "t$tick seq=$seq at=${mole.coords} (was $before)"
-                    if (tick < 24) log += "t$tick fired=$fired hp=${mole.hitpoints} seq=$seq at=${mole.coords} q=${mole.queueList}"
+                    // The engine records each dig/surface anim where she stood (her pending sequence is
+                    // cleared by the end of the tick: CI 47906580579 read 65535 every tick).
+                    val played = BossSpecEngine.relocationAnims.toList()
+                    BossSpecEngine.relocationAnims.clear()
+                    for (anim in played) {
+                        if (anim.seq == down.internalName && anim.at == before) sawDownInPlace = true
+                        if (anim.seq == up.internalName && anim.at != before) sawUpMoved = true
+                        log += "t$tick ${anim.seq} at=${anim.at} (was $before)"
+                    }
+                    if (tick < 24) log += "t$tick fired=$fired hp=${mole.hitpoints} at=${mole.coords}"
                 }
                 assertTrue(digs >= 2) { "she dug $digs times in 80 ticks of hits (expected 2+); $log" }
                 val gaps = digTicks.zipWithNext { a, b -> b - a }
