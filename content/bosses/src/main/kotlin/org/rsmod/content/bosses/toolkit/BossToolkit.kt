@@ -185,6 +185,20 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 11,
+                display = "Kalphite Queen",
+                kcName = "kalphite queen",
+                npcs = listOf("kalphite_queen", "kalphite_flyingqueen"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "The Kalphite Queen fights in two forms: when the first dies, she rises again at full health.",
+                        "The crawling form resists magic and ranged; the airborne form resists melee.",
+                        "Her ranged spines drain a prayer point each hit; Protect from Magic is the usual choice.",
+                        "Use a rope on each tunnel entrance once and it stays tied.",
+                    ),
+            ),
+            BossDef(
                 index = 12,
                 display = "Sarachnis",
                 kcName = "sarachnis",

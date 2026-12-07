@@ -9796,3 +9796,43 @@ main	9431	1	1	0	1	64	# xbows_crossbow_limbs_runite
 main	314	250	500	0	1	128	# feather
 sharedref	rdt	1	16
 tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	963	# Kalphite Queen
+main	1391	10	10	1	5	126	# battlestaff
+main	1113	1	1	0	2	63	# rune_chainbody
+main	2501	1	1	0	2	63	# red_dragonhide_body
+main	5667	25	25	0	2	63	# rune_knife_p++
+main	3053	1	1	0	1	63	# lava_battlestaff
+main	560	150	150	0	1	21	# deathrune
+main	565	100	100	0	1	21	# bloodrune
+main	888	500	500	0	5	126	# mithril_arrow
+main	892	250	250	0	1	42	# rune_arrow
+main	3049	25	25	1	1	63	# unidentified_toadflax
+main	207	25	25	1	1	63	# unidentified_ranarr
+main	3051	25	25	1	1	63	# unidentified_snapdragon
+main	219	25	25	1	1	63	# unidentified_torstol
+main	5304	2	2	0	2	63	# torstol_seed
+main	5321	25	25	0	1	42	# watermelon_seed
+main	5288	2	2	0	1	42	# papaya_tree_seed
+main	5289	2	2	0	1	42	# palm_tree_seed
+main	5316	2	2	0	1	42	# magic_tree_seed
+main	2363	3	3	1	5	126	# runite_bar
+main	1783	100	100	1	2	63	# bucket_sand
+main	444	250	250	1	2	63	# gold_ore
+main	1513	60	60	1	2	63	# magic_logs
+main	1621	25	25	1	1	42	# uncut_emerald
+main	1619	25	25	1	1	42	# uncut_ruby
+main	1617	25	25	1	1	42	# uncut_diamond
+main	245	60	60	1	5	63	# wine_of_zamorak
+main	3138	100	100	1	4	63	# cactus_potato
+main	995	15000	20000	0	5	126	# coins
+main	1987	100	100	1	5	126	# grapes
+main	5940	5	5	1	5	126	# weapon_poison++
+main	6016	10	10	1	1	42	# cactus_spine
+sharedref	rdt	1	126
+tertiary	13489	1	1	0	1	20	# arceuus_corpse_kalphite_initial
+tertiary	7981	1	1	0	1	128	# poh_trophydrop_kalphitequeen
+tertiary	3140	1	1	0	1	128	# dragon_chainbody
+tertiary	7158	1	1	0	1	256	# dragon_2h_sword
+tertiary	11920	1	1	0	1	400	# dragon_pickaxe
+tertiary	12885	1	1	0	1	2000	# jar_of_sand

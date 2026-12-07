@@ -93,6 +93,7 @@ public object BossSpecFiles {
             "barrows_verac",
             "obor",
             "bryophyta",
+            "kalphite_queen",
             "sarachnis",
             "dagannoth_rex",
             "dagannoth_prime",

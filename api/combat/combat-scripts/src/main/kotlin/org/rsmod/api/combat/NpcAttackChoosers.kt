@@ -28,7 +28,14 @@ public sealed interface NpcAttackChoice {
     ) : NpcAttackChoice
 
     /** A magic attack: a spell projectile and a magic accuracy roll. */
-    public data class Magic(val maxHit: Int, val speed: Int) : NpcAttackChoice
+    /** A magic attack; [anim], [impact] and [travel] override the defaults like [Ranged]'s. */
+    public data class Magic(
+        val maxHit: Int,
+        val speed: Int,
+        val anim: SeqType? = null,
+        val impact: SpotanimType? = null,
+        val travel: SpotanimType? = null,
+    ) : NpcAttackChoice
 
     /**
      * A scripted attack instead of a normal one (e.g. Sarachnis's web): [action] runs now and the

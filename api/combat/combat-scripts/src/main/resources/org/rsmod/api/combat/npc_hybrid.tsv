@@ -5,3 +5,6 @@ hybrid	hillgiant_boss	10
 hybrid	gb_mossgiant	16
 # Sarachnis: melee when adjacent, ranged otherwise (Wiki).
 hybrid	sarachnis	10
+# Kalphite Queen: melee when adjacent, ranged/magic across her chamber (Wiki); both forms.
+hybrid	kalphite_queen	10
+hybrid	kalphite_flyingqueen	10

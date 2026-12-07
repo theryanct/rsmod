@@ -4681,6 +4681,9 @@ examine = "I don't think insect repellent will work..."
 [[config]]
 npc = 'kalphite_queen'
 examine = "I don't think insect repellent will work..."
+attack_anim = 6241
+death_anim = 6242
+defend_anim = 6232
 
 [[config]]
 npc = 'poh_hellpet'
@@ -4689,6 +4692,9 @@ examine = 'A fiery little pup!'
 [[config]]
 npc = 'kalphite_flyingqueen'
 examine = "I don't think insect repellent will work..."
+attack_anim = 6235
+death_anim = 6233
+defend_anim = 6237
 
 [[config]]
 npc = 'kalphite_larva'

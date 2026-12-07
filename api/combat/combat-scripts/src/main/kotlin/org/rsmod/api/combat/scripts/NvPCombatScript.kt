@@ -83,7 +83,19 @@ constructor(
             }
             is NpcAttackChoice.Magic -> {
                 val name = npc.type.internalName.orEmpty()
-                combat.attack(this, target, NpcRangedMagicData.Attack(name, NpcRangedMagicData.Style.Magic, choice.maxHit, choice.speed))
+                combat.attack(
+                    this,
+                    target,
+                    NpcRangedMagicData.Attack(
+                        name,
+                        NpcRangedMagicData.Style.Magic,
+                        choice.maxHit,
+                        choice.speed,
+                        anim = choice.anim,
+                        impact = choice.impact,
+                        travel = choice.travel,
+                    ),
+                )
                 return
             }
         }
