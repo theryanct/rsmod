@@ -97,6 +97,8 @@ class SpawnBlockedSweepTest {
         // CI keeps .data/quest-check (the quest-check artifact); gradle hides test stdout.
         File(repoRoot, ".data/quest-check").mkdirs()
         File(repoRoot, ".data/quest-check/spawn_on_water.txt").writeText(report.toString())
+        // DIAGNOSIS ONLY (drop before merge): gradle hides stdout, so surface the report as the failure.
+        check(System.getenv("CI") == null) { report.toString() }
     }
 
     /** A loc on the tile (not plain BLOCK_WALK: fishing spots and the like stand on water). */
