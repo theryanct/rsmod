@@ -497,7 +497,21 @@ public enum class DiaryTask(
     WesternChocolateBomb(DiaryRegion.Western, DiaryTier.Medium, 21, "Make a Chocolate Bomb at the Grand Tree."),
     WesternGnomeDelivery(DiaryRegion.Western, DiaryTier.Medium, 22, "Complete a delivery for the Gnome Restaurant."),
     WesternCrystalSaw(DiaryRegion.Western, DiaryTier.Medium, 23, "Turn your small crystal seed into a Crystal saw."),
-    WesternGrandTreeGold(DiaryRegion.Western, DiaryTier.Medium, 24, "Mine some Gold ore underneath the Grand Tree.");
+    WesternGrandTreeGold(DiaryRegion.Western, DiaryTier.Medium, 24, "Mine some Gold ore underneath the Grand Tree."),
+    // Kourend & Kebos Medium (Wiki order and text; real bits 13-25 per Quest Helper KourendMedium).
+    KourendFairyRing(DiaryRegion.Kourend, DiaryTier.Medium, 25, "Travel to the Fairy Ring south of Mount Karuulm."),
+    KourendLizardman(DiaryRegion.Kourend, DiaryTier.Medium, 13, "Kill a Lizardman."),
+    KourendMemoirs(DiaryRegion.Kourend, DiaryTier.Medium, 14, "Use Kharedst's memoirs to teleport to all five cities in Great Kourend."),
+    KourendSulphur(DiaryRegion.Kourend, DiaryTier.Medium, 15, "Mine some Volcanic Sulphur."),
+    KourendFarmingGuild(DiaryRegion.Kourend, DiaryTier.Medium, 21, "Enter the Farming Guild."),
+    KourendSpellbook(DiaryRegion.Kourend, DiaryTier.Medium, 16, "Switch to the Necromancy Spellbook at Tyss."),
+    KourendCrane(DiaryRegion.Kourend, DiaryTier.Medium, 17, "Repair a Piscarilius crane."),
+    KourendIntelligence(DiaryRegion.Kourend, DiaryTier.Medium, 18, "Deliver some intelligence to Captain Ginea."),
+    KourendBluegill(DiaryRegion.Kourend, DiaryTier.Medium, 19, "Catch a Bluegill on Molch Island."),
+    KourendBoulderLeap(DiaryRegion.Kourend, DiaryTier.Medium, 22, "Use the boulder leap shortcut in the Arceuus essence mine."),
+    KourendWintertodt(DiaryRegion.Kourend, DiaryTier.Medium, 20, "Subdue the Wintertodt."),
+    KourendChinchompa(DiaryRegion.Kourend, DiaryTier.Medium, 23, "Catch a Chinchompa in the Kourend Woodland."),
+    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
