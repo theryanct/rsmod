@@ -28,6 +28,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
@@ -58,6 +59,9 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -110,8 +114,14 @@ constructor(
             "Radimus Erkle" to LegendsNpcs.radimus,
             "Jungle forester" to LegendsNpcs.forester_m,
             "Gujuo" to LegendsNpcs.gujuo,
-            "Ungadulu" to LegendsNpcs.ungadulu_bad,
+            "Ungadulu" to LegendsNpcs.ungadulu_good,
             "Ungadulu (possessed)" to LegendsNpcs.ungadulu_bad,
+            "Nezikchened" to LegendsNpcs.nezikchened,
+            "Echned Zekin" to LegendsNpcs.echned,
+            "Viyeldi" to LegendsNpcs.viyeldi,
+            "Ranalph Devere" to LegendsNpcs.ranalph,
+            "Irvig Senay" to LegendsNpcs.irvig,
+            "San Tojalon" to LegendsNpcs.san,
         )
     }
 
@@ -217,6 +227,19 @@ constructor(
         onOpLocU(LegendsLocs.recess, LegendsObjs.heart) { talk(null, "Placing the inactive heart crystal in the recess") }
         onOpLocU(LegendsLocs.recess, LegendsObjs.heart_glow) { glowInRecess(it.loc) }
         bindLoc(LegendsLocs.barrier, "Walk-through") { walkBarrier(it) }
+        onNpcOpLabel(npcTypes, LegendsNpcs.boulder, "Push") { pushBoulder(it) }
+        bindTalk(LegendsNpcs.echned) { echnedTalk(it) }
+        onOpNpcU(LegendsNpcs.echned, LegendsObjs.dark_dagger) { talk(it.npc, "Using the dark dagger on Echned", darkDaggerBack()) }
+        onOpNpcU(LegendsNpcs.echned, LegendsObjs.glowing_dagger) { echnedTalk(it.npc) }
+        bindHeld(LegendsObjs.dark_dagger, "Investigate") { talk(null, "Investigating the dark dagger") }
+        bindHeld(LegendsObjs.glowing_dagger, "Investigate") { talk(null, "Investigating the dark dagger") }
+        bindHeld(LegendsObjs.holy_force, "Cast Spell") { castHolyForce() }
+        onOpNpcU(LegendsNpcs.ungadulu_good, LegendsObjs.dark_dagger) { daggerToUngadulu(it.npc) }
+        onOpObj3(LegendsObjs.blue_hat) { takeBlueHat(it.obj) }
+        bindTalk(LegendsNpcs.viyeldi) { talk(it, "Picking up the blue hat", SimpleQuestHooks(boxes = mapOf(HAT_TOUCH to { true }))) }
+        onOpNpcU(LegendsNpcs.viyeldi, LegendsObjs.dark_dagger) { stabViyeldi(it.npc) }
+        bindLoc(LegendsLocs.source_pool, "Look") { talk(null, "Looking at the sacred water") }
+        onOpLocU(LegendsLocs.source_pool, LegendsObjs.bowl_blessed) { scoopSource() }
         bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
         bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
         for (gate in LegendsLocs.lockpick_gates) {
@@ -954,6 +977,7 @@ constructor(
         talk(null, "Bravely climbing down the winch", hooks)
         if (!go) return
         telejump(collision.nearestWalkable(VIYELDI_LANDING, 2))
+        if (state in BRAVERY until IN_VIYELDI) setState(IN_VIYELDI)
         if (slip) hurt(WINCH_FALL_DAMAGE)
     }
 
@@ -1064,12 +1088,14 @@ constructor(
         val cleared = player.vars[LegendsVarps.progress] and (FURNACE_MASK shl FURNACE_SHIFT).inv()
         VarPlayerIntMapSetter.set(player, LegendsVarps.progress, cleared)
         invAddOrDrop(objRepo, LegendsObjs.heart)
+        if (state in BRAVERY until HEART) setState(HEART)
     }
 
     private suspend fun ProtectedAccess.glowInRecess(recess: BoundLocInfo) {
         if (!invDel(inv, LegendsObjs.heart_glow, 1).success) return
         talk(null, "Placing the activated heart crystal in the recess")
         setFlag(BARRIER_OPEN)
+        if (state in BRAVERY until AT_SOURCE) setState(AT_SOURCE)
         locRepo.change(recess, LegendsLocs.recess_full, RECESS_TICKS)
     }
 
@@ -1080,6 +1106,164 @@ constructor(
             return
         }
         passThroughWall(barrier)
+    }
+
+    /* The source (part D4): Echned Zekin, the dark dagger, Nezikchened again */
+
+    private suspend fun ProtectedAccess.pushBoulder(boulder: Npc) {
+        when {
+            state < AT_SOURCE -> talk(null, "Trying to push the boulder")
+            state < SOURCE_FREED -> echnedTalk(summonEchned(boulder))
+            else -> {
+                val pushed = flag(WATER_FLOWS)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "From the wrong angle:" to { false },
+                                "From the correct angle:" to { !pushed },
+                                "After it has already been pushed:" to { pushed },
+                            )
+                    )
+                talk(null, "Pushing a boulder", hooks)
+                setFlag(WATER_FLOWS)
+                val pool = collision.nearestWalkable(boulder.coords.translate(0, -1), 2)
+                locRepo.add(pool, LegendsLocs.source_pool, SOURCE_POOL_TICKS, LocAngle.West, LocShape.GroundDecor)
+            }
+        }
+    }
+
+    private fun ProtectedAccess.summonEchned(near: Npc): Npc {
+        spawns.active(player, ECHNED_KEY)?.let { return it }
+        val spot = collision.nearestWalkable(near.coords.translate(-1, 1), 2)
+        return spawns.spawn(player, ECHNED_KEY, LegendsNpcs.echned, spot, ECHNED_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.echnedTalk(echned: Npc) {
+        when {
+            state < BARGAINED -> {
+                val hadDagger = carries(LegendsObjs.dark_dagger) || carries(LegendsObjs.glowing_dagger)
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player doesn't have the dark dagger:" to { !hadDagger },
+                                "If the player has the dark dagger:" to { hadDagger },
+                            ),
+                        boxes =
+                            mapOf(
+                                "The spirit waves an arm and in front of you appears a dark dagger hewn from pure obsidian." to {
+                                    invAddOrDrop(objRepo, LegendsObjs.dark_dagger)
+                                    false
+                                }
+                            ),
+                        options = mapOf("Ok, I'll do it." to { if (state < BARGAINED) setState(BARGAINED) }),
+                    )
+                talk(echned, "The Source of the Spring", hooks)
+            }
+            carries(LegendsObjs.glowing_dagger) -> {
+                val section =
+                    if (flag(VIYELDI_SLAIN)) "Talking to Echned with the glowing dagger (Dark Path)"
+                    else "Talking to Echned after giving him the glowing dagger (Dark Path)"
+                talk(echned, section)
+                invDel(inv, LegendsObjs.glowing_dagger, 1)
+                revealNezikchened(echned)
+            }
+            carries(LegendsObjs.holy_force) -> {
+                val hooks = SimpleQuestHooks(boxes = mapOf("The spirit extends a wraithlike finger towards you. You feel a searing pain jolt through your body..." to { hurt(ECHNED_WRATH); false }))
+                talk(echned, "Talking to Echned with the Holy Force spell (Light Path)", hooks)
+            }
+            else -> talk(echned, "Talking to Echned again after agreeing to kill Viyeldi", SimpleQuestHooks(boxes = mapOf("The spirit slowly fades and then disappears." to { spawns.despawn(player, ECHNED_KEY); false })))
+        }
+    }
+
+    private fun ProtectedAccess.darkDaggerBack(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            options =
+                mapOf(
+                    "Yes, take the dagger back." to {
+                        invDel(inv, LegendsObjs.dark_dagger, 1)
+                        if (state == BARGAINED) setState(AT_SOURCE)
+                    }
+                )
+        )
+
+    /** The Light Path: Ungadulu turns the dark dagger into the Holy Force spell. */
+    private suspend fun ProtectedAccess.daggerToUngadulu(npc: Npc) {
+        if (state < BARGAINED || inv.isFull()) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        talk(npc, "Using the dark dagger on Ungadulu (Light Path)")
+        invReplace(inv, LegendsObjs.dark_dagger, 1, LegendsObjs.holy_force)
+    }
+
+    private suspend fun ProtectedAccess.castHolyForce() {
+        val echned = spawns.active(player, ECHNED_KEY)
+        if (echned == null || echned.coords.chebyshevDistance(player.coords) > HOLY_FORCE_RANGE) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        talk(echned, "Using the Holy Force spell on Echned (Light Path)")
+        invDel(inv, LegendsObjs.holy_force, 1)
+        revealNezikchened(echned)
+    }
+
+    /** Echned's true form: Nezikchened, the prayer halved (the Quick guide), fought at the source. */
+    private fun ProtectedAccess.revealNezikchened(echned: Npc) {
+        val spot = echned.coords
+        spawns.despawn(player, ECHNED_KEY)
+        statSub(stats.prayer, constant = 0, percent = 50)
+        spawns.spawn(player, NEZIKCHENED_SOURCE_KEY, LegendsNpcs.nezikchened, spot, NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedSourceKilled)
+    }
+
+    private fun nezikchenedSourceKilled(player: Player) {
+        if (player.questState(LEGENDS_QUEST) !in AT_SOURCE until SOURCE_FREED) return
+        player.setQuestState(LEGENDS_QUEST, SOURCE_FREED)
+        player.mes("Nezikchened: This isn't over, Vacu.")
+        player.mes("Nezikchened's unearthly frame crumbles into dust.")
+    }
+
+    /** The Dark Path: the blue hat raises Viyeldi's spirit, which the dark dagger can slay. */
+    private suspend fun ProtectedAccess.takeBlueHat(hat: Obj) {
+        if (flag(VIYELDI_SLAIN)) {
+            talk(null, "Trying to take the wizard hat after killing Viyeldi")
+            return
+        }
+        spawns.active(player, VIYELDI_KEY)?.let {
+            talk(null, "Trying to take the hat while Viyeldi is walking around")
+            return
+        }
+        val first = !flag(VIYELDI_MET)
+        val spirit = spawns.spawn(player, VIYELDI_KEY, LegendsNpcs.viyeldi, collision.nearestWalkable(hat.coords, 1), VIYELDI_TICKS)
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("First interaction:" to { first }, "Subsequent interactions:" to { !first })
+            )
+        // The spirit lingers a while: the Quick guide's stab is made while it's still about.
+        talk(spirit, "Picking up the blue hat", hooks)
+        setFlag(VIYELDI_MET)
+    }
+
+    private suspend fun ProtectedAccess.stabViyeldi(spirit: Npc) {
+        if (state != BARGAINED) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        talk(spirit, "Killing Viyeldi (Dark Path)")
+        invReplace(inv, LegendsObjs.dark_dagger, 1, LegendsObjs.glowing_dagger)
+        setFlag(VIYELDI_SLAIN)
+        spawns.despawn(player, VIYELDI_KEY)
+    }
+
+    private suspend fun ProtectedAccess.scoopSource() {
+        if (state < SOURCE_FREED || !flag(WATER_FLOWS)) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        talk(null, "Scooping up some sacred water")
+        invReplace(inv, LegendsObjs.bowl_blessed, 1, LegendsObjs.bowl_pure)
+        if (state < POOL_RESTORED) setState(POOL_RESTORED)
     }
 
     /* Deeper into the caves (part B2): the bookcase crevice to the binding book */
@@ -1399,6 +1583,16 @@ constructor(
         const val POOL_DRIED = 14
         /** Gujuo's bravery potion for the journey to the source (QH 15 reachingTheDeeperCaves). */
         const val BRAVERY = 15
+        /** Down the winch into the Viyeldi caves (QH 16 solvingViyeldiCaves). */
+        const val IN_VIYELDI = 16
+        /** The heart crystal fused (QH 17 useHeart). */
+        const val HEART = 17
+        /** Through the shimmering field to the source (QH 18 attemptToPushBoulder). */
+        const val AT_SOURCE = 18
+        /** Echned's bargain struck: the dark dagger in hand (QH 20). */
+        const val BARGAINED = 20
+        /** Nezikchened beaten at the source (QH 22 saveTheSource). */
+        const val SOURCE_FREED = 22
         /** The source cleansed: the pool runs pure again (QH 22 saveTheSource done). */
         const val POOL_RESTORED = 25
         const val COMPLETE = 75
@@ -1430,6 +1624,12 @@ constructor(
         const val FURNACE_MASK = 7
         /** Bit 18: the glowing heart in the recess; the shimmering field lets you through. */
         const val BARRIER_OPEN = 1 shl 18
+        /** Bit 19: Viyeldi slain with the dark dagger (his heroes rise again at the totem). */
+        const val VIYELDI_SLAIN = 1 shl 19
+        /** Bit 20: a boulder pushed off the source. */
+        const val WATER_FLOWS = 1 shl 20
+        /** Bit 21: Viyeldi's spirit already met once. */
+        const val VIYELDI_MET = 1 shl 21
 
         /** Quest Helper's map zones (westKharazi, middleKharazi, eastKharazi). */
         val WEST_X = 2753..2815
@@ -1467,6 +1667,16 @@ constructor(
         const val YOMMI_SEEDS = 3
         const val MAGIC_GATE_Z = 9315
         const val FURNACE_CRAFTING = 50
+        const val ECHNED_KEY = "legends_echned"
+        const val ECHNED_TICKS = 300
+        const val ECHNED_WRATH = 5
+        const val HOLY_FORCE_RANGE = 6
+        const val NEZIKCHENED_SOURCE_KEY = "legends_nezikchened_source"
+        const val VIYELDI_KEY = "legends_viyeldi"
+        const val VIYELDI_TICKS = 100
+        const val SOURCE_POOL_TICKS = 300
+        const val HAT_TOUCH =
+            "Your hand passes through the hat as though it wasn't there at all. Instantly, the other clothes begin to animate and walk towards you!"
         const val RECESS_TICKS = 200
 
         val PIECES

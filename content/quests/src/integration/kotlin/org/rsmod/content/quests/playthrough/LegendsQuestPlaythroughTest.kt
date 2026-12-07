@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-D3 - guild to the source cavern`() =
+    fun GameTestState.`legends quest parts A-D4 - guild to the freed source`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -277,6 +277,35 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("heartcrystal_glow", "heart_recess_empty", near = RECESS, radius = 1, expectDialogue = true)
                 locOp("legendsquest_force_barrier", "Walk-through", near = BARRIER, radius = 1)
                 expectNear(PAST_BARRIER, 2)
+                expectState(LegendsQuest.AT_SOURCE)
+                // Part D4 (the Light Path): Echned's bargain, Ungadulu's Holy Force, Nezikchened.
+                npcOp(
+                    "boulder_legends",
+                    "Push",
+                    at = SOURCE_BOULDER,
+                    options =
+                        listOf(
+                            "Er... me?",
+                            "Not really, I just wondered if I could push that big rock.",
+                            "Why are you tortured?",
+                            "What can I do about that?",
+                            "I'll do what I must to get the water.",
+                            "Ok, I'll do it.",
+                        ),
+                )
+                expectCarrying("deathdagger")
+                expectState(LegendsQuest.BARGAINED)
+                standAt(LegendsQuest.OCTAGRAM_INSIDE, teleport = true)
+                useOnNpc("deathdagger", "ungadulu_good")
+                expectCarrying("holyforce")
+                standAt(SOURCE_STAND, teleport = true)
+                heldOp("holyforce", "Cast Spell", expectDialogue = true)
+                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10)
+                expectState(LegendsQuest.SOURCE_FREED)
+                npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
+                useOnLoc("goldbowlbless_empty", "lgwaterpool", near = SOURCE_BOULDER, radius = 3, expectDialogue = true)
+                expectCarrying("goldbowlbless_pure")
+                expectState(LegendsQuest.POOL_RESTORED)
             }
         )
 
@@ -340,6 +369,9 @@ class LegendsQuestPlaythroughTest {
         val RECESS = CoordGrid(2422, 4691, 0)
         val BARRIER = CoordGrid(2420, 4690, 0)
         val PAST_BARRIER = CoordGrid(2420, 4689, 0)
+        /** QH pushBoulder 2393,4679 (the Wiki's south boulder 2392,4678). */
+        val SOURCE_BOULDER = CoordGrid(2392, 4678, 0)
+        val SOURCE_STAND = CoordGrid(2391, 4681, 0)
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)

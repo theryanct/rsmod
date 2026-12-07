@@ -13296,3 +13296,18 @@ coords = '0_37_73_45_9'
 [[spawn]]
 npc = 'lesser_demon'
 coords = '0_37_73_48_12'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_5_20'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_18_17'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_24_6'

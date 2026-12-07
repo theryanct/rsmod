@@ -35,6 +35,9 @@ internal object LegendsNpcs : NpcReferences() {
     val ranalph = find("ranalph_devere")
     val irvig = find("irvig_senay")
     val san = find("san_tojalon")
+    val boulder = find("boulder_legends")
+    val echned = find("echned_zekin")
+    val viyeldi = find("viyeldi")
 
     val guards = listOf(guard1, guard2)
     val foresters = listOf(forester_m, forester_f)
@@ -88,6 +91,10 @@ internal object LegendsObjs : ObjReferences() {
     val lump = find("heartcrystal_sectionc")
     val heart = find("heartcrystal")
     val heart_glow = find("heartcrystal_glow")
+    val dark_dagger = find("deathdagger")
+    val glowing_dagger = find("deathdaggerdone")
+    val holy_force = find("holyforce")
+    val blue_hat = find("viyeldihat")
     val rope = find("rope")
     val unpowered_orb = find("stafforb")
     val spell_water = find("56_charge_water_orb")
@@ -129,6 +136,7 @@ internal object LegendsLocs : LocReferences() {
     val recess = find("heart_recess_empty")
     val recess_full = find("heart_recess_full")
     val barrier = find("legendsquest_force_barrier")
+    val source_pool = find("lgwaterpool")
     val ledges = listOf(find("rocky_ledge"), find("rocky_ledge1"), find("rocky_ledge2"))
     val rocks = listOf(find("viycaves_climbrock1"), find("viycaves_climbrock2"), find("viycaves_climbrock3"))
 }
