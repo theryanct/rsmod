@@ -49,7 +49,8 @@ class ManagingMiscellaniaTest {
     fun GameTestState.`a day pays the subjects and the approval drops`() = kingdom {
         setVarp("misc_kingdom_day", TODAY - 1)
         setVarbit("misc_coffers", 500_000)
-        talk("misc_advisor_ghrim", at = GHRIM, options = listOf("How is the Kingdom faring?", "No"))
+        // No workers yet: the points accrue but nothing is gathered, so there is no collect prompt.
+        talk("misc_advisor_ghrim", at = GHRIM, options = listOf("How is the Kingdom faring?"))
         // pay min(5 + 50,000, 50,000) = 50,000; floor(50,000*100/8333) = 600; 600*127/100 = 762.
         expectVarbit("misc_coffers", 450_000)
         expectVarbit("misc_restotal_lowbits", 762)
