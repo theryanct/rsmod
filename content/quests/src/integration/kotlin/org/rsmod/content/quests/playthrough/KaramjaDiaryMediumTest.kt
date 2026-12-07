@@ -180,10 +180,6 @@ class KaramjaDiaryMediumTest {
         give("tbwt_raw_karambwanji", 10)
         oneSlotFree(held = 2)
         npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = false)
-        idle(10)
-        server("fishing started") { p ->
-            check(p.interaction != null) { "not fishing: at ${p.coords} (spot $KARAMBWAN_SPOT)" }
-        }
         idle(300)
         expectCarrying("tbwt_raw_karambwan")
         expectMedium(DiaryTask.KaramjaKarambwan, "atjun_med_karambwan")
@@ -361,7 +357,8 @@ class KaramjaDiaryMediumTest {
         setLevel("woodcutting", 10)
         give("bronze_axe")
         standAt(VINE1_OUTER, teleport = true)
-        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1, expectDialogue = true) // TEMP diagnosis: the failure lists the messages.
+        // From the outer tile: the runner would otherwise pick the vine's free inner side.
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1, from = VINE1_OUTER)
         idle(6)
         expectNear(VINE1_INNER, 0)
         expectMedium(DiaryTask.KaramjaVines, "atjun_med_shilo_vines")
@@ -371,11 +368,11 @@ class KaramjaDiaryMediumTest {
     fun GameTestState.`the vines need an axe going in but not going out`() = task(BrimhavenDungeon::class) {
         setLevel("woodcutting", 99)
         standAt(VINE1_OUTER, teleport = true)
-        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1, from = VINE1_OUTER)
         idle(6)
         expectNear(VINE1_OUTER, 0)
         standAt(VINE1_INNER, teleport = true)
-        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1, from = VINE1_INNER)
         idle(4)
         expectNear(VINE1_OUTER, 0)
         expectVarbit("atjun_med_shilo_vines", 0)
