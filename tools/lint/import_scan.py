@@ -231,6 +231,54 @@ def missing_extensions(src, path):
         if scopes & words:
             continue  # called inside a scope that declares it as a member extension
         missing.add(f"{name}() [import {' or '.join(sorted(fqs))}]")
+    return missing | missing_implicit(body, imports, wildcards, own, local)
+
+
+SCOPES = r"(?:ProtectedAccess|StandardNpcAccess)"
+# A top-level extension on an access scope: `fun ProtectedAccess.completeQuest(` at column 0. It
+# is called with an implicit receiver (`completeQuest(LEGENDS_QUEST)` inside an op handler).
+SCOPE_EXT = re.compile(rf"^(?:public |internal )?(?:inline |suspend )*fun {GENERICS}{SCOPES}\??\.(\w+)\s*[(<]", re.M)
+IMPLICIT_CALL = re.compile(r"(?<![\w.])([a-z]\w*)\s*(?:<[^>\n]*>)?\s*\(")
+_SCOPE_INDEX = None
+
+
+def scope_index():
+    """name -> fq imports of its top-level ProtectedAccess/StandardNpcAccess extensions (api/,
+    engine/, content/). Left out: names declared as any other function anywhere, including the
+    scopes' own members (`mes(` inside an op handler is ProtectedAccess.mes, no import)."""
+    global _SCOPE_INDEX
+    if _SCOPE_INDEX is not None:
+        return _SCOPE_INDEX
+    top, other = {}, set()
+    for f in kotlin_files("api", "engine", "content"):
+        text = strip_comments(open(f, encoding="utf-8").read())
+        pkg = PACKAGE.search(text)
+        exts = set(SCOPE_EXT.findall(text))
+        for name in exts:
+            top.setdefault(name, set()).add(f"{pkg.group(1)}.{name}" if pkg else name)
+        for m in ANY_FUN.finditer(text):
+            recv, name = m.group(1), m.group(2)
+            line_start = text.rfind("\n", 0, m.start()) + 1
+            top_level = m.start() == line_start or text[line_start:m.start()].strip() in ("public", "internal", "inline", "suspend", "public inline", "internal inline")
+            if name in exts and top_level and re.fullmatch(SCOPES, recv or ""):
+                continue
+            other.add(name)
+    _SCOPE_INDEX = {n: fq for n, fq in top.items() if n not in other}
+    return _SCOPE_INDEX
+
+
+def missing_implicit(body, imports, wildcards, own, local):
+    """Bare `name(` calls of a top-level ProtectedAccess/StandardNpcAccess extension (implicit
+    receiver) the file doesn't import (world's LegendsQuest: `completeQuest(` with no import)."""
+    index = scope_index()
+    missing = set()
+    for name in set(IMPLICIT_CALL.findall(body)):
+        if name not in index or name in local:
+            continue
+        fqs = index[name]
+        if fqs & imports or {fq.rsplit(".", 1)[0] for fq in fqs} & (wildcards | {own}):
+            continue
+        missing.add(f"{name}() [import {' or '.join(sorted(fqs))}]")
     return missing
 
 
