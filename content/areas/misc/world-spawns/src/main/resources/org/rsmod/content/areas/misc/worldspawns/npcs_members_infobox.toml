@@ -8742,7 +8742,7 @@ coords = '0_48_151_41_27'
 # Prospector Percy
 [[spawn]]
 npc = 'motherlode_percy'
-coords = '0_48_151_44_34'
+coords = '0_58_88_44_34' # Wiki mapID 6 draws the MLM (square 58_88) over 48_151: pin 3116,9698 -> 3756,5666, by the bank chest
 
 # Hell-Rat
 [[spawn]]
