@@ -7,13 +7,16 @@ import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.controllers
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.config.refs.varcons
 import org.rsmod.api.controller.vars.intVarCon
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
@@ -157,7 +160,7 @@ constructor(
 
         if (cutLogs) {
             val product = objTypes[type.treeLogs]
-            val xp = type.treeXp * xpMods.get(player, stats.woodcutting)
+            val xp = type.treeXp * xpMods.get(player, stats.woodcutting) * seersMapleBonus(tree, product.id)
             spam("You get some ${product.name.lowercase()}.")
             statAdvance(stats.woodcutting, xp)
             invAddGathered(product)
@@ -167,6 +170,12 @@ constructor(
             val c = tree.coords
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
+            }
+            apeTeakStep(product.id)
+            // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
+            // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
+            if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
+                diaries.complete(player, DiaryTask.KourendMahogany)
             }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
@@ -218,6 +227,33 @@ constructor(
 
         // Keep the controller alive.
         resetDuration()
+    }
+
+    /**
+     * Wiki "Kandarin Diary" medium reward: "10% increased experience from cutting maple trees in
+     * Seers' Village" (once claimed). Authored bounds: the village's maples, 2720-2749 x 3465-3501.
+     */
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 1, teak logs cut on the
+     * island (Quest Helper WesternMedium's apeAtoll zone, 2687-2817 x 2686-2814; the cache map's
+     * teak trees at 2773-2776 x 2698-2700); burning teak there (Firemaking) completes it. OSRS's
+     * stage message is the chat line Quest Helper reads. Simplified: other tasks in between don't
+     * reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.apeTeakStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.teak_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeTeak
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    private fun ProtectedAccess.seersMapleBonus(tree: BoundLocInfo, logs: Int): Double {
+        if (logs != objs.maple_logs.id) return 1.0
+        val c = tree.coords
+        if (c.level != 0 || c.x !in 2715..2755 || c.z !in 3460..3506) return 1.0
+        return if (diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)) 1.1 else 1.0
     }
 
     private fun treeSwingDespawnTick(tree: BoundLocInfo, type: UnpackedLocType) {

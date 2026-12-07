@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -34,6 +36,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         if (!isLocOpBound(CactusLocs.full, 1))
@@ -69,6 +72,8 @@ constructor(
             locRepo.change(cactus, dry, REGROW_TICKS)
         }
         mes("You top up your skin with water from the cactus.")
+        // Desert Easy: "Cut a desert cactus open to fill a waterskin."
+        diaries.complete(player, DiaryTask.DesertCactus)
     }
 
     /** A knife (carried, worn or belted) or a wielded weapon with a slash attack bonus. */

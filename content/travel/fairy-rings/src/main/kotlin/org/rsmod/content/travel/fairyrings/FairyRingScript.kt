@@ -1,6 +1,8 @@
 package org.rsmod.content.travel.fairyrings
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -46,7 +48,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FairyRingScript
 @Inject
-constructor(private val dbRows: DbRowTypeList) : PluginScript() {
+constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     private class Destination(val code: String, val coords: CoordGrid?)
 
     /** Dial state index (0..63) -> destination, from the `fairyring` dbtable. */
@@ -161,6 +163,12 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
         delay(VANISH_TICKS)
         telejump(coords)
         anim(FairyRingSeqs.appear)
+        // Kandarin Medium: "Travel to McGrubor's Wood by Fairy Ring." (code ALS)
+        if (code == MCGRUBORS_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KandarinFairyRing)
+        // Fremennik Medium: "Travel to Miscellania by Fairy ring." (code CIP)
+        if (code == MISCELLANIA_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.FremennikMiscellania)
+        // Kourend & Kebos Medium: "Travel to the Fairy Ring south of Mount Karuulm." (code CIR)
+        if (code == KARUULM_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KourendFairyRing)
     }
 
     private fun codeOf(state: Int): String =
@@ -170,6 +178,10 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
     private fun CoordGrid.isRealDestination(): Boolean = x > 100 && z > 100
 
     private companion object {
+        /** McGrubor's Wood (Kandarin Medium's fairy ring task). */
+        private const val MCGRUBORS_CODE = "ALS"
+        private const val MISCELLANIA_CODE = "CIP"
+        private const val KARUULM_CODE = "CIR"
         private const val STATE = 1
         private const val DEST = 2
         private const val CODE = 3

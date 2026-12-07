@@ -173,6 +173,8 @@ sealed class PlaythroughStep {
         /** Stand on exactly this tile instead (a wall used from its own tile: Olaf's gate). */
         val from: CoordGrid? = null,
         val closeAt: CloseAt? = null,
+        /** false: don't wait for the player to settle (the op suspends on an interface). */
+        val settle: Boolean = true,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc${closeAt.suffix()}"
@@ -457,9 +459,25 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
-    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1, val obj: String? = null) : PlaythroughStep() {
+    class IfButton(
+        val component: String,
+        val sub: Int = -1,
+        val op: Int = 1,
+        val obj: String? = null,
+        /** false: a click that opens a `menu()` (Minigame Teleport); the next step picks with pauseButton. */
+        val settle: Boolean = true,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
+    }
+
+    /**
+     * Casts [spell] (a spellbook component sym, `magic_spellbook:low_alchemy`) on the held [obj]:
+     * the client's spell-on-item (alchemy, superheat, enchant).
+     */
+    class CastOnHeld(val spell: String, val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $obj"
     }
 
     /** Takes worn [obj] off into the inventory. */
@@ -722,6 +740,7 @@ class PlaythroughBuilder {
         side: Side? = null,
         from: CoordGrid? = null,
         closeAt: CloseAt? = null,
+        settle: Boolean = true,
     ) {
         steps +=
             PlaythroughStep.LocOp(
@@ -734,6 +753,7 @@ class PlaythroughBuilder {
                 side = side,
                 from = from,
                 closeAt = closeAt,
+                settle = settle,
             )
     }
 
@@ -946,12 +966,17 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
-    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null) {
-        steps += PlaythroughStep.IfButton(component, sub, op, obj)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {
+        steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
     fun unequip(obj: String) {
         steps += PlaythroughStep.Unequip(obj)
+    }
+
+    /** See [PlaythroughStep.CastOnHeld]. */
+    fun castOnHeld(spell: String, obj: String) {
+        steps += PlaythroughStep.CastOnHeld(spell, obj)
     }
 
     fun pauseButton(component: String, sub: Int) {

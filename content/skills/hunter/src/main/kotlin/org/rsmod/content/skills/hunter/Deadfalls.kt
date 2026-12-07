@@ -88,7 +88,7 @@ constructor(
         }
         locRepo.change(boulder, DeadfallLocs.set, TRAP_LIFE)
         traps[boulder.coords] = Trap(player, boulder, caught = null)
-        softQueue(DeadfallQueues.deadfall_check, random.of(8, 16), boulder.coords)
+        queue(DeadfallQueues.deadfall_check, random.of(8, 16), boulder.coords)
     }
 
     private fun ProtectedAccess.resolve(coords: CoordGrid) {
@@ -102,7 +102,7 @@ constructor(
         }
         val prey = nearestPrey(coords)
         if (prey == null) {
-            softQueue(DeadfallQueues.deadfall_check, random.of(10, 20), coords)
+            queue(DeadfallQueues.deadfall_check, random.of(10, 20), coords)
             return
         }
         if (statRandom(stats.hunter, prey.low, prey.high, 0)) {

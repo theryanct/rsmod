@@ -32,6 +32,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -926,7 +927,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcOp -> step.closeAt == null
             is PlaythroughStep.UseOnNpc -> step.closeAt == null
             is PlaythroughStep.UseOnLoc -> step.closeAt == null
-            is PlaythroughStep.LocOp -> true
+            is PlaythroughStep.LocOp -> step.settle
             is PlaythroughStep.UseOnHeld -> true
             is PlaythroughStep.HeldOp -> step.settle && step.closeAt == null
             is PlaythroughStep.NpcKilled -> true
@@ -1187,6 +1188,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Idle -> repeat(step.ticks) { scope.advance() }
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
+            is PlaythroughStep.CastOnHeld -> castOnHeld(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
@@ -1650,6 +1652,10 @@ class PlaythroughRunner(
                 else -> player.opLoc5(loc)
             }
         }
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
+        }
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
         }
@@ -1878,6 +1884,40 @@ class PlaythroughRunner(
         drive(emptyList(), expectDialogue = false) { "${step.op} > ${step.subop} on ${step.obj}" }
     }
 
+    /** Spell-on-item: the client's targeting sends the spell component onto the inventory slot. */
+    private fun castOnHeld(step: PlaythroughStep.CastOnHeld) {
+        val (type, slot) = heldSlot(step.obj)
+        val spell = org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))
+        beginAction()
+        // IfButtonTHandler drops the packet unless both interfaces are open overlays (the live
+        // gameframe has them in side6 / side3; the headless player has none until we open them).
+        with(scope) {
+            if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+                player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6)
+            }
+            if (!player.ui.containsOverlay(interfaces.inventory)) {
+                player.ifOpenOverlay(interfaces.inventory, components.toplevel_target_side3)
+            }
+            // The handler also needs the slot's Target event, which the live InvOpenScript sets
+            // with the inventory (CI run 47748253371: the cast was dropped without it).
+            player.ifSetEvents(
+                components.inv_items,
+                player.inv.indices,
+                org.rsmod.game.type.interf.IfEvent.TgtCom,
+                org.rsmod.game.type.interf.IfEvent.Target,
+            )
+        }
+        val inv = components.inv_items.packed
+        // The client's spell-on-item packet (spell component -> inventory slot), not a server event.
+        val message =
+            net.rsprot.protocol.game.incoming.buttons.IfButtonT(
+                CombinedId(spell.packed ushr 16, spell.packed and 0xFFFF), -1, -1,
+                CombinedId(inv ushr 16, inv and 0xFFFF), slot, type.id,
+            )
+        scope.client.queue(deps.ifButtonT, message)
+        drive(emptyList(), expectDialogue = false) { "cast ${step.spell} on ${step.obj}" }
+    }
+
     private fun heldOp(step: PlaythroughStep.HeldOp) {
         val (type, slot) = heldSlot(step.obj)
         val labels = step.op.split('|')
@@ -2016,6 +2056,12 @@ class PlaythroughRunner(
             if1Button(step, packed, comp)
             return
         }
+        // A spell click (Minigame Teleport): the live gameframe keeps the spellbook open in side6,
+        // the headless player has none until we open it (as castOnObjFrom does).
+        if (packed ushr 16 == interfaces.magic_spellbook.id && !player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
         // A modal, or an overlay tab (the penguin emote tab): both take If3Button clicks.
         if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to click ${step.component}")
         // The server drops a click on a button with no static or server-set events: fail here
@@ -2031,6 +2077,10 @@ class PlaythroughRunner(
         val message =
             If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), step.sub, obj = step.obj?.let { objType(it).id } ?: -1, op = step.op)
         scope.client.queue(deps.if3Button, message)
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
+        }
         drive(emptyList(), expectDialogue = false) { "click ${step.component}" }
     }
 

@@ -11,6 +11,8 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
@@ -74,6 +76,7 @@ constructor(
     private val protectedAccess: ProtectedAccessLauncher,
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         teleport(MagicUtilityComponents.varrock_teleport, MagicUtilitySpells.varrock_teleport, CoordGrid(3213, 3424))
@@ -316,6 +319,8 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
+        if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {
@@ -355,6 +360,12 @@ constructor(
             invAdd(inv, pay?.coins ?: MagicUtilityObjs.coins, coins * casts) // Authored (pay)
         }
         repeat(casts) { magicXp(spell) }
+        // Wilderness Easy: "Cast Low Alchemy at the Fountain of Rune." (Quest Helper's zone
+        // 3366-3380 x 3890-3902 around the fountain).
+        val at = player.coords
+        if (!high && at.level == 0 && at.x in FOUNTAIN_X && at.z in FOUNTAIN_Z) {
+            diaries.complete(player, DiaryTask.WildernessLowAlch)
+        }
         // Authored: a hooked item (the Alchemists' Playground) gives Low the High cooldown (Wiki).
         delay(if (high || pay != null) 5 else 3)
     }
@@ -598,6 +609,9 @@ constructor(
     }
 
     private companion object {
+        /** Quest Helper WildernessEasy's Fountain of Rune zone. */
+        val FOUNTAIN_X = 3366..3380
+        val FOUNTAIN_Z = 3890..3902
         const val TELEGRAB_RANGE = 10
         const val OBJ_DURATION = 200
 

@@ -44,6 +44,7 @@ dependencies {
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)
     integrationImplementation(projects.content.skills.construction)
+    integrationImplementation(projects.content.other.levelup)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
     integrationImplementation(projects.content.interfaces.gameframe)
@@ -73,6 +74,7 @@ dependencies {
     integrationImplementation(libs.logback.classic)
     // Strict mode's planner uses the charter ships (TransportGraph).
     integrationImplementation(projects.content.travel.charter)
+    integrationImplementation(projects.content.travel.desert)
     // Strict mode loads every live PluginScript (StrictScripts: the server's ClassGraph scan;
     // server:shared already puts every content/api plugin module on this classpath).
     integrationImplementation(libs.classgraph)

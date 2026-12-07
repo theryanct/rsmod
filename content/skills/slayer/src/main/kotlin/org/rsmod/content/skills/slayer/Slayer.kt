@@ -5,6 +5,10 @@ import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.commons.slayer.SlayerTaskResolver
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -67,6 +71,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private var Player.slayerTask: Int by intVarp(SlayerVarps.task)
     private var Player.slayerTaskCount: Int by intVarp(SlayerVarps.count)
@@ -302,6 +307,8 @@ constructor(
         player.slayerTaskCount = amount
         player.slayerTaskMaster = master.id
         player.slayerCurrentMaster = master.id
+        // Morytania Easy: "Get a slayer task from the Slayer Master in Canifis." (Mazchna).
+        if (master.key == "Mazchna") diaries.complete(player, DiaryTask.MorytaniaMazchna)
         val firstGem = player.slayerGemGiven == 0
         // The caller hands the first gem over (the dialogue path; auto-assign only follows a task).
         if (firstGem) player.slayerGemGiven = 1
@@ -446,6 +453,17 @@ constructor(
         return superior.normals.any { SlayerSuperiorNpcs.byName.getValue(it).id in npcs }
     }
 
+    /**
+     * Morytania Easy (Transcript:Le-sabrè): "a 2.5% increase in Slayer XP when on assignment in the
+     * Slayer Tower" (authored bounds: the tower's three floors, 3403-3452 x 3527-3579).
+     */
+    private fun towerBonus(hero: Player, npc: Npc): Double {
+        val c = npc.coords
+        val inTower = c.level in 0..2 && c.x in 3403..3452 && c.z in 3527..3579
+        if (!inTower || !diaries.tierComplete(hero, DiaryRegion.Morytania, DiaryTier.Easy)) return 1.0
+        return MORYTANIA_EASY_TOWER_BONUS
+    }
+
     private fun onKill(hero: Player, npc: Npc) {
         val count = hero.slayerTaskCount
         if (count <= 0) {
@@ -461,7 +479,7 @@ constructor(
         // Superiors give their own Wiki Slayer xp and count as one task kill.
         val xp = superior?.xp ?: (xpByNpcId[npc.id] ?: 0.0)
         if (xp > 0) {
-            hero.statAdvance(stats.slayer, xp * xpMods.get(hero, stats.slayer))
+            hero.statAdvance(stats.slayer, xp * towerBonus(hero, npc) * xpMods.get(hero, stats.slayer))
         }
         hero.slayerTaskCount = count - 1
         if (count - 1 > 0) {
@@ -515,6 +533,8 @@ constructor(
     }
 
     internal companion object {
+        /** Morytania Easy's Slayer Tower xp bonus (+2.5%). */
+        const val MORYTANIA_EASY_TOWER_BONUS = 1.025
         const val DURADEL = "slayer_master_5_duradel"
         const val TASK_ROLL = 1_000_000
         const val MAX_CHOICES = 5

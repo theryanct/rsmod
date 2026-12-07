@@ -5,11 +5,14 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statSub
@@ -61,6 +64,7 @@ constructor(
     private val death: NpcDeath,
     private val aiInteractions: AiPlayerInteractions,
     private val objRepo: ObjRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Queens currently in the airborne form (identity). */
     private val airborne: MutableSet<Npc> =
@@ -82,7 +86,8 @@ constructor(
             val hero = findHero(players)
             val at = npc.coords
             death.deathWithDrops(this)
-            hero?.let { dropConsumable(it, at) }
+            // One consumables roll per drop-table roll (the boss drop multiplier, default 1x).
+            hero?.let { h -> repeat(h.bossDropMultiplier.coerceAtLeast(1)) { dropConsumable(h, at) } }
             resetForm(npc)
         }
         BossArenas.onReset(KEY) { airborne.toList().forEach { resetForm(it) } }
@@ -166,6 +171,8 @@ constructor(
 
     private fun ProtectedAccess.climbDown() {
         telejump(LAIR_TOP)
+        // Desert Easy: "Enter the Kalphite Hive." (the burrow's tunnels: Quest Helper's zone).
+        diaries.complete(player, DiaryTask.DesertKalphiteHive)
     }
 
     private companion object {

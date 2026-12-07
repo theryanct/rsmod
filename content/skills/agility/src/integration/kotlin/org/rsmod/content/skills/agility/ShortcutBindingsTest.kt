@@ -301,7 +301,6 @@ class ShortcutBindingsTest {
         val WIDE_ALLOWLIST =
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
-                "gnome_stronghold_sc_rock_" to "Wiki agility shortcut, not built yet",
                 "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
                 "trollheim_wildy_climb_rocks" to "Wiki agility shortcut, not built yet",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",

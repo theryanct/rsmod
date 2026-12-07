@@ -450,6 +450,7 @@ constructor(
 internal object PohHouseApi {
     var bedroomsWithBeds: (Player) -> Int = { 0 }
     var inHouse: (Player) -> Boolean = { false }
+    var inBuildMode: (Player) -> Boolean = { false }
     /** The middle tile of each menagerie with a pet house built, in the player's live house. */
     var menageries: (Player) -> List<CoordGrid> = { emptyList() }
     /** Called with the player and their arrival tile after entering their house. */

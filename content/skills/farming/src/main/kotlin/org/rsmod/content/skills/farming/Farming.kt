@@ -6,7 +6,9 @@ import kotlin.math.abs
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
@@ -22,6 +24,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -161,6 +164,7 @@ constructor(
             }
         }
         bindKeldaPatch()
+        bindScarecrowBuild()
         onPlayerLogin { refresh(player) }
         onPlayerSoftTimer(FarmingTimers.refresh) { refresh(player) }
         installHooks()
@@ -186,6 +190,7 @@ constructor(
     }
 
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
+        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { placeScarecrow(patch) }
         onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
         onOpLocU(base, FarmingObjs.spade) { clear(patch) }
         onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
@@ -273,7 +278,8 @@ constructor(
     }
 
     /* Patch state: [state varp] bits 0-1 weeds (3 = clear), 2-7 crop (index + 1), 8-9 compost,
-     * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump; [time varp] minute
+     * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump, 16 protected, 17 a
+     * scarecrow stands in the (flower) patch; [time varp] minute
      * the crop was planted (trees, once checked: minute the tree was cut down). */
 
     private class State(
@@ -284,6 +290,7 @@ constructor(
         var lives: Int,
         var stump: Boolean = false,
         var protected: Boolean = false,
+        var scarecrow: Boolean = false,
     ) {
         fun pack(): Int =
             (weeds and 3) or
@@ -292,7 +299,8 @@ constructor(
                 ((if (watered) 1 else 0) shl 10) or
                 ((lives and 15) shl 11) or
                 ((if (stump) 1 else 0) shl 15) or
-                ((if (protected) 1 else 0) shl 16)
+                ((if (protected) 1 else 0) shl 16) or
+                ((if (scarecrow) 1 else 0) shl 17)
     }
 
     private fun unpack(value: Int): State =
@@ -304,6 +312,7 @@ constructor(
             lives = (value shr 11) and 15,
             stump = (value shr 15) and 1 == 1,
             protected = (value shr 16) and 1 == 1,
+            scarecrow = (value shr 17) and 1 == 1,
         )
 
     private fun Player.state(patch: Patch): State =
@@ -342,6 +351,7 @@ constructor(
 
     private fun Player.displayValue(patch: Patch): Int {
         val state = state(patch)
+        if (state.scarecrow) return SCARECROW_VALUE
         val crop = state.crop ?: return state.weeds
         if (crop.kind in FarmingData.woodKinds && state.watered) {
             return if (isStump(patch, state)) crop.stumpValue else crop.checkedValue
@@ -595,7 +605,7 @@ constructor(
         auguste: Boolean = false,
     ) {
         val state = player.state(patch)
-        if (state.crop != null) {
+        if (state.crop != null || state.scarecrow) {
             mes("You can only plant ${crop.key} seeds in an empty ${patch.kind.noun}.")
             return
         }
@@ -697,7 +707,7 @@ constructor(
     /** Wiki "Plant pot": an empty pot used on a weeded, empty patch with a gardening trowel. */
     private fun ProtectedAccess.fillPot(patch: Patch) {
         val state = player.state(patch)
-        if (state.crop != null || state.weeds < 3) {
+        if (state.crop != null || state.scarecrow || state.weeds < 3) {
             mes("This ${patch.kind.noun} needs to be weeded and empty to fill a plant pot.")
             return
         }
@@ -765,6 +775,9 @@ constructor(
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
             mes("You harvest the ${patch.kind.noun}.")
+            // Kandarin Medium: "Pick some Limpwurt root from the farming patch in Catherby." (Wiki:
+            // the flower patch next to Dantaera)
+            if (patch.key == "catherby_flower" && crop.key == "limpwurt") diaries.complete(player, DiaryTask.KandarinLimpwurt)
             empty(patch)
             return
         }
@@ -781,7 +794,10 @@ constructor(
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
-            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0)
+            // Wiki "Kandarin Diary" medium reward: "5% increased chance to save a harvest life at
+            // the herb patch in Catherby" (once the medium reward is claimed).
+            val catherby = patch.key == "catherby_herb" && diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)
+            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0) * (if (catherby) 1.05 else 1.0)
             if (random.of(10_000) >= (save * 100).toInt()) {
                 state.lives--
             }
@@ -873,6 +889,80 @@ constructor(
         }
     }
 
+    /* Scarecrow (Wiki "Scarecrow") */
+
+    /**
+     * An empty sack on a haystack or hay bale makes a hay sack; a bronze spear goes into it, then a
+     * watermelon on top (Farming 23, 25 xp). Messages are authored (the Wiki gives none), except
+     * the wrong-spear line (Wiki trivia).
+     */
+    private fun ScriptContext.bindScarecrowBuild() {
+        for (hay in ScarecrowLocs.hay) onOpLocU(hay, ScarecrowObjs.sack) { fillHaySack() }
+        onOpHeldU(ScarecrowObjs.hay_sack, ScarecrowObjs.bronze_spear) { addSpear() }
+        for (spear in ScarecrowObjs.other_spears) {
+            onOpHeldU(ScarecrowObjs.hay_sack, spear) {
+                mes("Waste this spear on a scarecrow? I think not - maybe I should find a bronze spear instead.")
+            }
+        }
+        onOpHeldU(ScarecrowObjs.torso_spear, ScarecrowObjs.watermelon) { addWatermelon() }
+    }
+
+    private fun ProtectedAccess.fillHaySack() {
+        if (invDel(inv, ScarecrowObjs.sack).failure) return
+        invAdd(inv, ScarecrowObjs.hay_sack)
+        mes("You fill the sack with hay.") // Authored (not Wiki).
+    }
+
+    private fun ProtectedAccess.addSpear() {
+        if (invDel(inv, ScarecrowObjs.bronze_spear).failure) return
+        invDel(inv, ScarecrowObjs.hay_sack)
+        invAdd(inv, ScarecrowObjs.torso_spear)
+        mes("You push the spear through the hay sack.") // Authored (not Wiki).
+    }
+
+    private fun ProtectedAccess.addWatermelon() {
+        if (player.farmingLvl < SCARECROW_LEVEL) {
+            mes("You need a Farming level of $SCARECROW_LEVEL to make a scarecrow.") // Authored (not Wiki).
+            return
+        }
+        if (invDel(inv, ScarecrowObjs.watermelon).failure) return
+        invDel(inv, ScarecrowObjs.torso_spear)
+        invAdd(inv, ScarecrowObjs.scarecrow)
+        statAdvance(stats.farming, SCARECROW_XP * xpMods.get(player, stats.farming))
+        mes("You stick the watermelon on top of the spear, finishing your scarecrow.") // Authored (not Wiki).
+    }
+
+    /** Wiki "Scarecrow": used on a flower patch; it protects nearby sweetcorn (no disease here). */
+    private fun ProtectedAccess.placeScarecrow(patch: Patch) {
+        val state = player.state(patch)
+        if (state.crop != null || state.scarecrow || state.weeds < 3) {
+            mes("This ${patch.kind.noun} needs to be weeded and empty first.") // Authored (not Wiki).
+            return
+        }
+        if (invDel(inv, ScarecrowObjs.scarecrow).failure) return
+        state.scarecrow = true
+        player.save(patch, state, planted = 0)
+        mes("You place the scarecrow in the ${patch.kind.noun}.") // Authored (not Wiki).
+        // Morytania Easy: "Place a Scarecrow in the Morytania flower patch."
+        if (patch.key == "morytania_flower") diaries.complete(player, DiaryTask.MorytaniaScarecrow)
+    }
+
+    /** Wiki "Scarecrow": a spade on the flower patch returns it to the inventory. */
+    private fun ProtectedAccess.digUpScarecrow(patch: Patch) {
+        if (!player.hasTool(FarmingObjs.spade)) {
+            mes("You need a spade to clear this ${patch.kind.noun}.")
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space to take the scarecrow.") // Authored (not Wiki).
+            return
+        }
+        anim(FarmingSeqs.dig)
+        empty(patch)
+        invAdd(inv, ScarecrowObjs.scarecrow)
+        mes("You dig up the scarecrow.") // Authored (not Wiki).
+    }
+
     private fun ProtectedAccess.empty(patch: Patch) {
         val cleared = State(weeds = 3, crop = null, compost = 0, watered = false, lives = 0)
         player.save(patch, cleared, planted = 0)
@@ -880,6 +970,10 @@ constructor(
 
     private fun ProtectedAccess.clear(patch: Patch) {
         val state = player.state(patch)
+        if (state.scarecrow) {
+            digUpScarecrow(patch)
+            return
+        }
         if (state.crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
             return
@@ -902,6 +996,10 @@ constructor(
                 2 -> "supercompost"
                 else -> "no compost"
             }
+        if (state.scarecrow) {
+            mes("A scarecrow stands in this ${patch.kind.noun}.") // Authored (not Wiki).
+            return
+        }
         if (crop == null) {
             val weeds = if (state.weeds >= 3) "is empty" else "needs weeding"
             mes("This ${patch.kind.noun} $weeds and has been treated with $compost.")
@@ -1337,6 +1435,11 @@ constructor(
     }
 
     private companion object {
+        /** The flower patches' multiloc child for a scarecrow (farming_scarecrow; 33-35 are it with weeds). */
+        const val SCARECROW_VALUE = 36
+        /** Wiki "Scarecrow": Farming 23, 25 xp. */
+        const val SCARECROW_LEVEL = 23
+        const val SCARECROW_XP = 25.0
         /** Barbarian Training lesson states (cache varbits, content/quests barbariantraining). */
         const val BARBARIAN_TAUGHT = 1
         const val BARBARIAN_DONE = 2

@@ -8,6 +8,8 @@ import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -41,11 +43,14 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
         var pick = 0
         startDialogue(npc) {
             chatNpc(neutral, "Hello. Welcome to the Gielinor Housing Agency! What can I do for you?")
+            // Wiki "Cape of Accomplishment": every estate agent sells the Construction cape (the
+            // option and talk are Alwyn's, Transcript:Alwyn).
             pick =
-                choice4(
+                choice5(
                     "Can you move my house please?", 1,
                     "Can you redecorate my house please?", 2,
                     "Tell me about houses!", 3,
+                    skillcapeOption(player, stats.construction) ?: "Tell me about skillcapes.", 4,
                     "Nothing, thanks.", 0, // Authored (not Wiki): a way out of the menu.
                 )
         }
@@ -53,6 +58,7 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             1 -> move(npc)
             2 -> redecorate(npc)
             3 -> aboutHouses(npc)
+            4 -> skillcapeTalk(npc, stats.construction)
         }
     }
 

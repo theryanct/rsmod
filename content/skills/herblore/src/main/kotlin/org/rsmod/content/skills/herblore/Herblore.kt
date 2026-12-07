@@ -224,6 +224,7 @@ constructor(
         invDel(inv, obj(recipe.first))
         invDel(inv, obj(recipe.second))
         invAdd(inv, obj(recipe.product))
+        superAntipoisonStep(recipe.product)
         if (recipe.xp > 0) {
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
@@ -237,6 +238,23 @@ constructor(
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
+        }
+    }
+
+    /**
+     * Kandarin Medium: "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."
+     * (Quest Helper's seersCath zone, 2687-2839 x 3430-3510): the unfinished irit potion made there
+     * is step 1, the superantipoison mixed there after it completes the task. Simplified: other
+     * tasks in between don't reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.superAntipoisonStep(product: String) {
+        val here = player.coords
+        if (here.x !in 2687..2839 || here.z !in 3430..3510) return
+        val task = DiaryTask.KandarinSuperAntipoison
+        when (product) {
+            UNF_IRIT -> diaries.progressPart(player, task, part = 0, parts = 2)
+            SUPER_ANTIPOISON ->
+                if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
         }
     }
 
@@ -373,6 +391,8 @@ constructor(
         val DEEPER_LODE_Z = 3752..3765
         const val DRUIDIC_RITUAL_COMPLETE = 4
         const val MIX_LESSON_TAUGHT = 1
+        const val UNF_IRIT = "iritvial"
+        const val SUPER_ANTIPOISON = "3dose2antipoison"
         const val MIX_LESSON_DONE = 2
         const val DRINK_DELAY = 3
     }

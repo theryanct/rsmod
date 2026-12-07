@@ -4,11 +4,12 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.mesanims
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.features.FollowerRegistry
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -127,7 +128,7 @@ constructor(
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
         onEvent<NpcKilledEvent> {
             if (!BossRewards.eligible(npc)) return@onEvent
-            bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) }
+            bossPets[npc.id]?.let { rollBoss(hero, it) }
         }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
         onPlayerLogin { restoreFollower(player) }
@@ -178,6 +179,17 @@ constructor(
         // A gain of `xp` counts as xp / actionXp typical actions.
         val odds = perAction * pet.actionXp / xp
         roll(player, pet, odds)
+    }
+
+    /**
+     * Ryan 2026-12-06: a boss pet honours the boss drop multiplier (::features): one roll per
+     * multiple, stopping at the first hit, so at most one pet per kill.
+     */
+    private fun rollBoss(player: Player, pet: PetData.Pet) {
+        val odds = pet.rate.coerceAtLeast(1)
+        if (PetRolls.anyHit(player.bossDropMultiplier) { odds <= 1 || random.of(odds) == 0 }) {
+            player.queue(PetQueues.award, 1, pet.key)
+        }
     }
 
     private fun roll(player: Player, pet: PetData.Pet, odds: Double) {
@@ -899,4 +911,13 @@ object PetsObtained {
         PetData.pets.withIndex()
             .filter { (index, _) -> (player.vars[PetVarps.obtained[index / 31]] ushr (index % 31)) and 1 == 1 }
             .mapNotNull { PetNpcs.byName[it.value.npc] }
+}
+
+/** Boss pet rolls under the boss drop multiplier. */
+public object PetRolls {
+    /** Runs [roll] up to [rolls] times (at least once); true at the first hit, which ends the rolls. */
+    public fun anyHit(rolls: Int, roll: () -> Boolean): Boolean {
+        repeat(rolls.coerceAtLeast(1)) { if (roll()) return true }
+        return false
+    }
 }

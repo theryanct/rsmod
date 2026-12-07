@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -72,6 +74,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
     private val npcInteractions: NpcInteractions,
 ) : PluginScript() {
     private enum class State {
@@ -182,7 +185,9 @@ constructor(
         invDel(inv, trapKind.item(), 1)
         addTrapLoc(coords, trapKind.laid())
         traps[coords] = Trap(player, trapKind, State.Laid, creature = null, tries = 0)
-        softQueue(HunterQueues.snare_check, random.of(8, 16), coords)
+        // A normal queue: the check is bound with onPlayerQueueWithArgs (a protected event); a
+        // softQueue publishes PlayerQueueEvents.Soft instead, so no trap ever resolved.
+        queue(HunterQueues.snare_check, random.of(8, 16), coords)
     }
 
     private fun ProtectedAccess.resolveTrap(coords: CoordGrid) {
@@ -200,7 +205,7 @@ constructor(
         if (creature == null) {
             trap.tries++
             if (trap.tries < MAX_TRIES) {
-                softQueue(HunterQueues.snare_check, random.of(10, 20), coords)
+                queue(HunterQueues.snare_check, random.of(10, 20), coords)
             }
             return
         }
@@ -251,6 +256,21 @@ constructor(
             }
             statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
             mes("You've caught a ${creature.title.lowercase()}.")
+            // Desert Easy: "Catch a Golden Warbler."
+            if (creature.title.equals(GOLDEN_WARBLER, ignoreCase = true)) {
+                diaries.complete(player, DiaryTask.DesertWarbler)
+            }
+            // Western Provinces Easy: "Catch a Copper Longtail." (Wiki: in the Piscatoris Hunter
+            // area; authored bounds around its longtail spawns, 2305-2364 x 3584-3604).
+            val c = loc.coords
+            if (creature.title == COPPER_LONGTAIL && c.x in 2295..2375 && c.z in 3570..3615) {
+                diaries.complete(player, DiaryTask.WesternLongtail)
+            }
+            // Kourend & Kebos Medium: "Catch a Chinchompa in the Kourend Woodland." (its grey
+            // chinchompas spawn at 1479-1487 x 3501-3508, npcs_members.toml; authored bounds around them).
+            if ("hunting_chinchompa" in creature.npcs && c.x in 1465..1505 && c.z in 3485..3525) {
+                diaries.complete(player, DiaryTask.KourendChinchompa)
+            }
         }
         invAddOrDrop(objRepo, (trap?.kind ?: trapKindOf(loc)).item())
         if (trap?.state == State.Caught && creature != null) {
@@ -290,6 +310,8 @@ constructor(
             invAddGathered(HunterObjs.byName.getValue(entry.obj), entry.min)
         }
         statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
+        // Fremennik Medium: "Catch a Snowy knight."
+        if ("butterfly_snowy" in creature.npcs) diaries.complete(player, DiaryTask.FremennikSnowyKnight)
         npcRepo.despawn(npc, BUTTERFLY_RESPAWN)
     }
 
@@ -298,6 +320,7 @@ constructor(
     }
 
     private companion object {
+        const val GOLDEN_WARBLER = "Golden warbler"
         val TRAP_OPS = listOf("Check", "Dismantle", "Take", "Reset")
         const val MAX_TRAPS = 5
         const val MAX_TRIES = 10
@@ -306,5 +329,7 @@ constructor(
         const val TRAP_LIFE = 300
         const val SNARE_DROP_DURATION = 200
         const val BUTTERFLY_RESPAWN = 50
+        /** hunter.tsv's title for hunting_bird_woodland. */
+        const val COPPER_LONGTAIL = "Copper longtail"
     }
 }
