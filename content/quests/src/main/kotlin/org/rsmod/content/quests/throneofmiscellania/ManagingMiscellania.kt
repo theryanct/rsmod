@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.output.mes
@@ -176,6 +177,7 @@ constructor(
         catchUp(player)
         val flags = player.vars[MmVarps.visit] and DAY_MASK.inv()
         player.setVar(MmVarps.visit, flags or today())
+        fullSupport(player)
     }
 
     private fun ceilDiv(a: Int, b: Int): Int = (a + b - 1) / b
@@ -191,6 +193,12 @@ constructor(
         if (after == before) return
         player.setVar(TomVarBits.approval, after)
         if (delta > 0 && thanks != null) nearest(player, thanks)?.say("Thanks!")
+        fullSupport(player)
+    }
+
+    /** Fremennik Hard: "Obtain 100% support from your kingdom subjects." (approval at 127). */
+    private fun fullSupport(player: Player) {
+        if (player.vars[TomVarBits.approval] >= METER_MAX) diaries.complete(player, DiaryTask.FremennikMiscSupport)
     }
 
     /** 50% chance actions: Fremennik Medium adds 10%, Elite 15% (Wiki). */

@@ -16,7 +16,8 @@ import org.rsmod.map.CoordGrid
 /**
  * Managing Miscellania (before Royal Trouble): Ghrim's collect into the bank, the daily pay /
  * points / approval drop (Module:Miscellania calculator), the 30-day pause, the manage interface's
- * worker buttons and 10-subject cap, raking the castle herb plot and a gem for Miner Magnus.
+ * worker buttons and 10-subject cap, raking the castle herb plot, a gem for Miner Magnus and Fremennik
+ * Hard's "Obtain 100% support".
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ManagingMiscellaniaTest {
@@ -100,6 +101,16 @@ class ManagingMiscellaniaTest {
         idle(2)
         expectNotCarrying("uncut_sapphire")
         expectVarbit("misc_approval", 66)
+    }
+
+    @Test
+    fun GameTestState.`reaching 100 percent completes the fremennik hard task`() = kingdom {
+        setVarbit("misc_approval", 125)
+        give("uncut_sapphire")
+        useOnNpc("uncut_sapphire", "misc_miner", at = MAGNUS, expectDialogue = false)
+        idle(2)
+        expectVarbit("misc_approval", 127)
+        expectVarbit("fremennik_hard_count", 1)
     }
 
     private companion object {
