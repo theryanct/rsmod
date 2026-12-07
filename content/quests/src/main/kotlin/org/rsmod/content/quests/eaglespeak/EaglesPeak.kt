@@ -3,6 +3,8 @@ package org.rsmod.content.quests.eaglespeak
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -104,6 +106,7 @@ constructor(
     private val locRepo: LocRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(EaglesPeak::class.java, "eagles_peak") }
 
@@ -850,6 +853,10 @@ constructor(
         mes("You lasso the eagle with your rope and climb onto its back.") // Authored (not Wiki).
         delay(2)
         telejump(if (atPeak) eyrie.landing else eyrie.peakLanding)
+        // Fremennik Medium: "Travel to the Snowy Hunter Area via Eagle." (the polar eyrie)
+        if (atPeak && eyrie == Eyrie.Polar) diaries.complete(player, DiaryTask.FremennikSnowyEagle)
+        // Western Medium: "Travel from Eagles' Peak to the Feldip Hills by Eagle." (the jungle eyrie)
+        if (atPeak && eyrie == Eyrie.Jungle) diaries.complete(player, DiaryTask.WesternEagleFeldip)
     }
 
     private fun ProtectedAccess.enterDesertEyrie() {

@@ -171,6 +171,7 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            apeTeakStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
@@ -227,6 +228,22 @@ constructor(
      * Wiki "Kandarin Diary" medium reward: "10% increased experience from cutting maple trees in
      * Seers' Village" (once claimed). Authored bounds: the village's maples, 2720-2749 x 3465-3501.
      */
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 1, teak logs cut on the
+     * island (Quest Helper WesternMedium's apeAtoll zone, 2687-2817 x 2686-2814; the cache map's
+     * teak trees at 2773-2776 x 2698-2700); burning teak there (Firemaking) completes it. OSRS's
+     * stage message is the chat line Quest Helper reads. Simplified: other tasks in between don't
+     * reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.apeTeakStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.teak_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeTeak
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
     private fun ProtectedAccess.seersMapleBonus(tree: BoundLocInfo, logs: Int): Double {
         if (logs != objs.maple_logs.id) return 1.0
         val c = tree.coords

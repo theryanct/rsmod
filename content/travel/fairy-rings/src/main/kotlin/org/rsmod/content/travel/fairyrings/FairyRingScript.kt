@@ -165,6 +165,8 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         anim(FairyRingSeqs.appear)
         // Kandarin Medium: "Travel to McGrubor's Wood by Fairy Ring." (code ALS)
         if (code == MCGRUBORS_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KandarinFairyRing)
+        // Fremennik Medium: "Travel to Miscellania by Fairy ring." (code CIP)
+        if (code == MISCELLANIA_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.FremennikMiscellania)
     }
 
     private fun codeOf(state: Int): String =
@@ -176,6 +178,7 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
     private companion object {
         /** McGrubor's Wood (Kandarin Medium's fairy ring task). */
         private const val MCGRUBORS_CODE = "ALS"
+        private const val MISCELLANIA_CODE = "CIP"
         private const val STATE = 1
         private const val DEST = 2
         private const val CODE = 3

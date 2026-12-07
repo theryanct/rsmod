@@ -534,8 +534,11 @@ constructor(
         npcRepo.add(chompy, CHOMPY_TICKS)
         chompy.say("Sqwirk!")
         // Western banner 1 perk (Wiki Western Provinces Diary, Easy): a 25% chance of two chompy
-        // birds appearing when hunting (after the quest; the Easy tier complete).
-        if (state >= COMPLETE && diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Easy) && random.of(0, 3) == 0) {
+        // birds appearing when hunting (after the quest; the Easy tier complete). Banner 2 (Medium
+        // tier complete): 50%.
+        val medium = diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Medium)
+        val outOf = if (medium) MEDIUM_DOUBLE_OUT_OF else EASY_DOUBLE_OUT_OF
+        if (state >= COMPLETE && diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Easy) && random.of(0, outOf - 1) == 0) {
             val second = Npc(npcTypes[BcNpcs.chompy], at.translate(-1, 0))
             npcRepo.add(second, CHOMPY_TICKS)
             second.say("Sqwirk!")
@@ -653,6 +656,9 @@ constructor(
         const val MISSED = 40
         const val BOW = 45
         const val KILLED = 50
+        /** Western Provinces Diary: a 1 in 4 (Easy, 25%) or 1 in 2 (Medium, 50%) double chompy. */
+        const val EASY_DOUBLE_OUT_OF = 4
+        const val MEDIUM_DOUBLE_OUT_OF = 2
         const val COOK = 55
         const val COMPLETE = 65
 

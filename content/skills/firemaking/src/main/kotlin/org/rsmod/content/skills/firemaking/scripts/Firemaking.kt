@@ -116,6 +116,18 @@ constructor(
         diaries.complete(player, DiaryTask.FremennikOak)
     }
 
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 2: teak burnt on the island
+     * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
+     */
+    private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
+        if (log != firemaking_objs.teak_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeTeak
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
     private fun ProtectedAccess.feed(
         fire: BoundLocInfo,
         fireType: LocType,
@@ -149,6 +161,7 @@ constructor(
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
+        apeTeakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -257,6 +270,7 @@ constructor(
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
         fremennikOakDiary(log.obj)
+        apeTeakDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)

@@ -189,6 +189,8 @@ public class AchievementDiaries @Inject constructor() {
                 // caught, then the finished potion / the bass cooked).
                 DiaryTask.KandarinSuperAntipoison,
                 DiaryTask.KandarinBass,
+                // Western Medium: the teak chopped on Ape Atoll, then burnt there.
+                DiaryTask.WesternApeTeak,
             )
     }
 }
@@ -469,7 +471,33 @@ public enum class DiaryTask(
     DesertArtefact(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
     DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
     DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
-    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet.");
+    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet."),
+
+    // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
+    FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
+    FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),
+    FremennikCoal(DiaryRegion.Fremennik, DiaryTier.Medium, 13, "Mine some coal in Rellekka."),
+    FremennikFishStall(DiaryRegion.Fremennik, DiaryTier.Medium, 14, "Steal from the Rellekka Fish stalls."),
+    FremennikMiscellania(DiaryRegion.Fremennik, DiaryTier.Medium, 15, "Travel to Miscellania by Fairy ring."),
+    FremennikSnowyKnight(DiaryRegion.Fremennik, DiaryTier.Medium, 17, "Catch a Snowy knight."),
+    FremennikPetRock(DiaryRegion.Fremennik, DiaryTier.Medium, 18, "Pick up your Pet Rock from your POH Menagerie."),
+    FremennikLighthouse(DiaryRegion.Fremennik, DiaryTier.Medium, 19, "Visit the Lighthouse from Waterbirth island."),
+    FremennikArzinianGold(DiaryRegion.Fremennik, DiaryTier.Medium, 20, "Mine some gold at the Arzinian mine."),
+
+    // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
+    WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),
+    WesternSpiritTree(DiaryRegion.Western, DiaryTier.Medium, 13, "Travel to the Gnome Stronghold by Spirit Tree."),
+    WesternLarupia(DiaryRegion.Western, DiaryTier.Medium, 14, "Trap a Spined Larupia."),
+    WesternApeBass(DiaryRegion.Western, DiaryTier.Medium, 15, "Fish some Bass on Ape Atoll."),
+    WesternApeTeak(DiaryRegion.Western, DiaryTier.Medium, 16, "Chop and burn some teak logs on Ape Atoll."),
+    WesternIntermediatePest(DiaryRegion.Western, DiaryTier.Medium, 17, "Complete an intermediate game of Pest Control."),
+    WesternGliderFeldip(DiaryRegion.Western, DiaryTier.Medium, 18, "Travel to the Feldip Hills by Gnome Glider."),
+    WesternChompyHat125(DiaryRegion.Western, DiaryTier.Medium, 19, "Claim a Chompy bird hat from Rantz after registering at least 125 kills."),
+    WesternEagleFeldip(DiaryRegion.Western, DiaryTier.Medium, 20, "Travel from Eagles' Peak to the Feldip Hills by Eagle."),
+    WesternChocolateBomb(DiaryRegion.Western, DiaryTier.Medium, 21, "Make a Chocolate Bomb at the Grand Tree."),
+    WesternGnomeDelivery(DiaryRegion.Western, DiaryTier.Medium, 22, "Complete a delivery for the Gnome Restaurant."),
+    WesternCrystalSaw(DiaryRegion.Western, DiaryTier.Medium, 23, "Turn your small crystal seed into a Crystal saw."),
+    WesternGrandTreeGold(DiaryRegion.Western, DiaryTier.Medium, 24, "Mine some Gold ore underneath the Grand Tree.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

@@ -74,8 +74,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
-    private val npcInteractions: NpcInteractions,
     private val diaries: AchievementDiaries,
+    private val npcInteractions: NpcInteractions,
 ) : PluginScript() {
     private enum class State {
         Laid,
@@ -305,6 +305,8 @@ constructor(
             invAddGathered(HunterObjs.byName.getValue(entry.obj), entry.min)
         }
         statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
+        // Fremennik Medium: "Catch a Snowy knight."
+        if ("butterfly_snowy" in creature.npcs) diaries.complete(player, DiaryTask.FremennikSnowyKnight)
         npcRepo.despawn(npc, BUTTERFLY_RESPAWN)
     }
 
