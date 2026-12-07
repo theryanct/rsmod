@@ -681,6 +681,9 @@ class PlaythroughRunner(
     /** The game messages the last [drive] saw (the strict walker reads a transport's refusal). */
     private var driveMessages: List<String> = emptyList()
 
+    /** The game messages the last idle step saw (shown when a following server check fails). */
+    private var idleMessages: List<String> = emptyList()
+
     /**
      * A teleport edge for the strict walker, through the real input: a spell is the magic tab's
      * button (If3Button through the handler; runes and Magic level granted if missing, the level
@@ -1185,7 +1188,16 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
-            is PlaythroughStep.Idle -> repeat(step.ticks) { scope.advance() }
+            is PlaythroughStep.Idle -> {
+                // Keep the game messages an idle step sees (a background action's own, e.g. a
+                // chop loop) for later failure messages: they only live one tick.
+                val seen = ArrayList<String>()
+                repeat(step.ticks) {
+                    scope.advance()
+                    seen += scope.client.filterIsInstance<MessageGame>().map { it.message }
+                }
+                idleMessages = seen
+            }
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.CastOnHeld -> castOnHeld(step)
@@ -1198,7 +1210,11 @@ class PlaythroughRunner(
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
-                step.action(player)
+                try {
+                    step.action(player)
+                } catch (e: IllegalStateException) {
+                    fail("${e.message}; messages during the last idle: ${idleMessages.takeLast(LINES_SHOWN)}")
+                }
                 scope.advance()
             }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
