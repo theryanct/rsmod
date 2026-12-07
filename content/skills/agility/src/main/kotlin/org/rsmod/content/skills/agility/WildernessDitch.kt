@@ -28,8 +28,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * long side being the ditch's thickness, as on the real ditch.
  *
  * The first jump INTO the Wilderness (northwards) opens the warning screen
- * (`wilderness_warningscreen`); "Yes" jumps and remembers it (server varp
- * `wilderness_ditch_warned`), "No" closes it. Later jumps skip the warning.
+ * (`wilderness_warningscreen`). The rev 243 client's cs2 answers "Yes" with resume_pausebutton on
+ * `wilderness_warningscreen:universe` (live log 12-06 23:03: comp 1, sub 1 then sub 0; no
+ * If3Button), so the jump waits on [pauseButton]; any resume on `universe` jumps and remembers it
+ * (server varp `wilderness_ditch_warned`). "No" closes the modal client-side. The If3Button
+ * handlers stay for clients that send button ops instead. Later jumps skip the warning.
  */
 class WildernessDitch @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
     /** The ditch loc each player clicked before the warning screen opened. */
@@ -53,6 +56,10 @@ class WildernessDitch @Inject constructor(private val locRepo: LocRepository) : 
             ifOpenMainModal(DitchInterfaces.warning)
             ifSetEvents(DitchComponents.yes, 0..0, IfEvent.Op1)
             ifSetEvents(DitchComponents.no, 0..0, IfEvent.Op1)
+            ifSetEvents(DitchComponents.universe, 0..1, IfEvent.PauseButton)
+            val input = pauseButton()
+            if (!DitchComponents.universe.isType(input.component)) return
+            confirm()
             return
         }
         jump(start, dest)
@@ -156,6 +163,7 @@ internal object DitchInterfaces : InterfaceReferences() {
 internal object DitchComponents : ComponentReferences() {
     val yes = find("wilderness_warningscreen:yes")
     val no = find("wilderness_warningscreen:no")
+    val universe = find("wilderness_warningscreen:universe")
 }
 
 /** Saved per character (varp 65690): 1 once the ditch warning has been accepted. */
