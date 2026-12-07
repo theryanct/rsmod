@@ -39,6 +39,7 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -98,8 +99,7 @@ constructor(
 
     private fun ScriptContext.bindHeatSources() {
         val lumbridgeRange = locTypes[cooking_locs.lumbridge_range].id
-        val hosidiusRanges =
-            setOf(locTypes[cooking_locs.hosidius_range].id, locTypes[cooking_locs.hosidius_range_02].id)
+        val hosidiusRanges = setOf(locTypes[cooking_locs.hosidius_oven].id)
         var ranges = 0
         var fires = 0
         var cookOps = 0
@@ -211,14 +211,19 @@ constructor(
             else -> null
         }
 
+    private fun inHosidiusKitchen(c: CoordGrid): Boolean = c.level == 0 && c.x in 1674..1684 && c.z in 3614..3624
+
     private suspend fun ProtectedAccess.cookAll(
         loc: BoundLocInfo,
         locType: UnpackedLocType,
         heat: HeatSource,
         recipe: CookingData.Heat,
-        bonus: RangeBonus,
+        typeBonus: RangeBonus,
         quantity: Int? = null,
     ) {
+        // The Hosidius Kitchen's two clay ovens (Wiki map 1679,3618); the same type elsewhere is
+        // an ordinary range.
+        val bonus = if (typeBonus == RangeBonus.Hosidius && !inHosidiusKitchen(loc.coords)) RangeBonus.None else typeBonus
         // Wiki "Hosidius Kitchen": its ranges "require completion of the easy Kourend & Kebos
         // Diary in order to use" (Rada's blessing 1 tier reward).
         if (bonus == RangeBonus.Hosidius && !diaries.tierComplete(player, DiaryRegion.Kourend, DiaryTier.Easy)) {

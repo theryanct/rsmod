@@ -12,7 +12,6 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statSub
-import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
@@ -100,7 +99,9 @@ class KourendDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`5 browsing the warrens general store`() = task(GenericShopsScript::class, ShopScript::class, NpcBarriers::class) {
+    fun GameTestState.`5 browsing the warrens general store`() = task(GenericShopsScript::class, NpcBarriers::class) {
+        // No ShopScript: its shop_main close hook clears openedShop when the server step closes the
+        // idle modal (the Fremennik stonemason test does the same).
         npcOp("warrens_shopkeeper", "Trade", at = WARRENS_SHOPKEEPER, expectDialogue = false)
         server("the shop is open") { check(it.openedShop != null) { "Trade opened no shop" } }
         expectOnlyBit(5)
@@ -263,13 +264,13 @@ class KourendDiaryEasyTest {
     fun GameTestState.`the hosidius kitchen range needs the easy diary`() = task(Cooking::class) {
         setLevel("cooking", 99)
         give("raw_shrimp")
-        useOnLoc("raw_shrimp", "hos_cooking_range", near = HOSIDIUS_KITCHEN, radius = 10)
+        useOnLoc("raw_shrimp", "iznot_clay_range", near = HOSIDIUS_KITCHEN, radius = 10)
         idle(5)
         expectCarrying("raw_shrimp")
         // QH KourendEasy bits 1-12: the tier is complete.
         setVarp("kourend_achievement_diary", 0x1FFE)
         relogHere()
-        useOnLoc("raw_shrimp", "hos_cooking_range", near = HOSIDIUS_KITCHEN, radius = 10)
+        useOnLoc("raw_shrimp", "iznot_clay_range", near = HOSIDIUS_KITCHEN, radius = 10)
         idle(8)
         expectNotCarrying("raw_shrimp")
         expectCarrying("shrimp")
