@@ -168,6 +168,8 @@ constructor(
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Western Provinces Easy: "Complete a lap of the Gnome agility course."
+        if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
         if (course.markChance <= 0) {
             return
         }

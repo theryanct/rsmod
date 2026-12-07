@@ -91,6 +91,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinStew, "notBuyStew", 9, "stew"),
             Row(DiaryTask.KandarinSherlock, "notTalkSherlock", 10, "Sherlock"),
             Row(DiaryTask.KandarinLogShortcut, "notLogShortcut", 11, "log shortcut"),
+            // QH WesternEasy (WESTERN_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WesternLongtail, "notCopperLongtail", 1, "Copper Longtail"),
+            Row(DiaryTask.WesternPestControl, "notNovicePest", 2, "novice game of Pest Control"),
+            Row(DiaryTask.WesternIron, "notMineIron", 3, "Iron Ore"),
+            Row(DiaryTask.WesternGnomeAgility, "notGnomeAgi", 4, "Gnome agility"),
+            Row(DiaryTask.WesternGnomeball, "notGnomeBall", 5, "Gnomeball"),
+            Row(DiaryTask.WesternChompyHat, "notChompyHat", 6, "Chompy bird hat"),
+            Row(DiaryTask.WesternPestTeleport, "notTPPest", 7, "Minigame Teleport"),
+            Row(DiaryTask.WesternSwampToad, "notSwampToadCollect", 8, "swamp toad"),
+            Row(DiaryTask.WesternBrimstail, "notBrimstailEssence", 9, "Brimstail"),
+            Row(DiaryTask.WesternOakShortbow, "notOakShortbow", 10, "Oak Shortbow"),
+            Row(DiaryTask.WesternTerrorbird, "notTerrorbird", 11, "Terrorbird"),
             // QH FremennikEasy (FREMENNIK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FremennikTwitch, "notCatchCerulean", 1, "Cerulean"),
             Row(DiaryTask.FremennikBoots, "notChangeBoots", 2, "boots"),

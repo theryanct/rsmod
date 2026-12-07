@@ -177,6 +177,11 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {
             diaries.complete(player, DiaryTask.VarrockIron)
         }
+        // Western Provinces Easy: "Mine some Iron Ore near Piscatoris." (Wiki: the Piscatoris mine;
+        // its three iron rocks at 2337-2339 x 3639-3640, and their approach tiles).
+        if (ore.isType(mining_objs.iron_ore) && c.x in 2330..2346 && c.z in 3632..3647) {
+            diaries.complete(player, DiaryTask.WesternIron)
+        }
         // Karamja Easy: "Mine some gold from the rocks on the north-west peninsula of Karamja."
         // (the map's four gold rocks at 2731-2734 x 3223-3227, and their approach tiles).
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {

@@ -1,0 +1,242 @@
+package org.rsmod.content.quests.playthrough
+
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.other.diaries.WesternEasyScript
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.fletching.Fletching
+import org.rsmod.content.skills.hunter.Hunter
+import org.rsmod.content.skills.mining.scripts.Mining
+import org.rsmod.content.skills.runecraft.EssenceMine
+import org.rsmod.content.travel.minigames.MinigameTeleportScript
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Western Provinces Easy (skilling 2026-12-06). Each task runs through its REAL hook; the region's
+ * task varps (`western_achievement_diary`, Quest Helper WesternEasy bits 1-11) must then hold
+ * exactly that task's bit. Pest Control, Gnome Ball and the chompy hat are blocked (BACKLOG): the
+ * claim test sets the bits as a finished diary would.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class WesternDiaryEasyTest {
+    private fun PlaythroughBuilder.expectOnlyBit(bit: Int) {
+        server("Western task varps == QH bit $bit only") { p ->
+            assertEquals(1L shl bit, AchievementDiaries().taskBits(p, DiaryRegion.Western), "bits")
+        }
+        expectVarbit("western_easy_count", 1)
+    }
+
+    private fun PlaythroughBuilder.expectNoBits() {
+        server("no Western task bits") { p ->
+            assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Western), "bits")
+        }
+    }
+
+    private fun GameTestState.task(
+        vararg scripts: KClass<out PluginScript>,
+        block: PlaythroughBuilder.() -> Unit,
+    ) =
+        runPlaythrough(
+            playthrough(
+                COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class,
+                *scripts, block = block,
+            )
+        )
+
+    @Test
+    fun GameTestState.`1 a copper longtail in the piscatoris hunter area`() = task(Hunter::class) {
+        // 99 Hunter: the snare always catches (hunter.tsv chart, high 390/256).
+        setLevel("hunter", 99)
+        give("hunting_ojibway_bird_snare")
+        standAt(LONGTAIL_STAND, teleport = true)
+        heldOp("hunting_ojibway_bird_snare", "Lay")
+        idle(40)
+        locOp("hunting_ojibway_trap_full_woodland", "Check", near = LONGTAIL_STAND, radius = 2)
+        idle(4)
+        expectCarrying("hunting_ojibway_bird_snare")
+        expectOnlyBit(1)
+    }
+
+    @Test
+    fun GameTestState.`3 iron ore at the piscatoris mine`() = task(Mining::class) {
+        setLevel("mining", 99)
+        give("bronze_pickaxe")
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 26)
+        standAt(PISCATORIS_IRON_STAND, teleport = true)
+        locOp("ironrock1", "Mine", near = PISCATORIS_IRON, radius = 2)
+        idle(60)
+        expectCarrying("iron_ore")
+        expectOnlyBit(3)
+    }
+
+    @Test
+    fun GameTestState.`4 a lap of the gnome agility course`() = task(Agility::class) {
+        standAt(GNOME_START, teleport = true)
+        locOp("gnome_log_balance1", "Walk-across", near = CoordGrid(2474, 3435, 0), radius = 2)
+        idle(10)
+        locOp("obstical_net2", "Climb-over", near = CoordGrid(2473, 3425, 0), radius = 3)
+        idle(5)
+        locOp("climbing_branch", "Climb", near = CoordGrid(2473, 3422, 1), radius = 3)
+        idle(5)
+        locOp("balancing_rope", "Walk-on", near = CoordGrid(2478, 3420, 2), radius = 3)
+        idle(10)
+        locOp("climbing_tree", "Climb-down", near = CoordGrid(2486, 3419, 2), radius = 3)
+        idle(5)
+        locOp("obstical_net3", "Climb-over", near = CoordGrid(2485, 3426, 0), radius = 3)
+        idle(5)
+        locOp("obstical_pipe3_1", "Squeeze-through", near = CoordGrid(2484, 3431, 0), radius = 2)
+        idle(12)
+        expectOnlyBit(4)
+    }
+
+    @Test
+    fun GameTestState.`7 the minigame teleport to pest control`() = task(MinigameTeleportScript::class) {
+        // The Wiki's 40+ combat for the Pest Control destination.
+        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
+        ifButton("magic_spellbook:teleport_minigame_standard")
+        // The menu's 13th row (0-based 12): Pest Control.
+        pauseButton("menu:lj_layer1", 12)
+        idle(20)
+        expectNear(PEST_CONTROL_LANDING, radius = 3)
+        expectOnlyBit(7)
+    }
+
+    @Test
+    fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = task(MinigameTeleportScript::class) {
+        ifButton("magic_spellbook:teleport_minigame_standard")
+        pauseButton("menu:lj_layer1", 12)
+        idle(20)
+        expectNear(PEST_CONTROL_LANDING, radius = 3)
+        expectNoBits()
+    }
+
+    @Test
+    fun GameTestState.`8 a swamp toad from the pen north-west of the grand tree`() = task(WesternEasyScript::class) {
+        pickUp("swamp_toad", near = TOAD_PEN, radius = 3)
+        expectCarrying("swamp_toad")
+        expectOnlyBit(8)
+    }
+
+    @Test
+    fun GameTestState.`a swamp toad south of the stronghold sets nothing`() = task(WesternEasyScript::class) {
+        pickUp("swamp_toad", near = SOUTH_TOADS, radius = 3)
+        expectCarrying("swamp_toad")
+        expectNoBits()
+    }
+
+    @Test
+    fun GameTestState.`9 brimstail's essence mine teleport`() = task(EssenceMine::class) {
+        completeOtherQuest(RUNE_MYSTERIES)
+        npcOp("gnome_brimstail_2op", "Teleport", at = BRIMSTAIL, expectDialogue = false)
+        expectOnlyBit(9)
+    }
+
+    @Test
+    fun GameTestState.`10 an oak shortbow strung in the gnome stronghold`() = task(Fletching::class) {
+        setLevel("fletching", 20)
+        give("unstrung_oak_shortbow")
+        give("bow_string")
+        standAt(STRONGHOLD, teleport = true)
+        useOnHeld("bow_string", "unstrung_oak_shortbow", expectDialogue = true)
+        idle(4)
+        expectCarrying("oak_shortbow")
+        expectOnlyBit(10)
+    }
+
+    @Test
+    fun GameTestState.`an oak shortbow outside the stronghold sets nothing`() = task(Fletching::class) {
+        setLevel("fletching", 20)
+        give("unstrung_oak_shortbow")
+        give("bow_string")
+        useOnHeld("bow_string", "unstrung_oak_shortbow", expectDialogue = true)
+        idle(4)
+        expectCarrying("oak_shortbow")
+        expectNoBits()
+    }
+
+    @Test
+    fun GameTestState.`11 a terrorbird in the enclosure`() = task(WesternEasyScript::class) {
+        npcKilled("terrorbird", at = ENCLOSURE_TERRORBIRD)
+        expectOnlyBit(11)
+    }
+
+    @Test
+    fun GameTestState.`the terrorbird outside the enclosure sets nothing`() = task(WesternEasyScript::class) {
+        npcKilled("terrorbird", at = OTHER_TERRORBIRD)
+        expectNoBits()
+    }
+
+    @Test
+    fun GameTestState.`the elder gnome child gives western banner 1 once all easy tasks are done`() =
+        task(WesternEasyScript::class) {
+            // QH WesternEasy bits 1-11.
+            setVarp("western_achievement_diary", 0xFFE)
+            relogHere()
+            talk("western_gnome_child_diary", at = ELDER_GNOME_CHILD, options = listOf("Bye!"))
+            expectCarrying("western_banner_easy")
+            expectCarrying("diary_easy_lamp")
+            expectVarbit("western_easy_reward", 1)
+            relog()
+            expectVarbit("western_easy_count", 11)
+            expectVarbit("western_diary_easy_complete", 1)
+        }
+
+    @Test
+    fun GameTestState.`rantz gives 25 ogre arrows once a day after the easy tier`() = task(WesternEasyScript::class) {
+        setVarp("western_achievement_diary", 0xFFE)
+        npcOp("rantz_pre_quest", "Claim-arrows", at = RANTZ)
+        expectCarrying("ogre_arrow", 25)
+        expectVarbit("western_rantz_arrows", 1)
+        // Already claimed today: no more.
+        npcOp("rantz_pre_quest", "Claim-arrows", at = RANTZ)
+        expectCarrying("ogre_arrow", 25)
+    }
+
+    @Test
+    fun GameTestState.`rantz gives no arrows before the easy tier`() = task(WesternEasyScript::class) {
+        npcOp("rantz_pre_quest", "Claim-arrows", at = RANTZ, expectDialogue = false)
+        expectNotCarrying("ogre_arrow")
+        expectVarbit("western_rantz_arrows", 0)
+    }
+
+    private companion object {
+        /** Beside the Piscatoris copper longtails (2341,3599-3604 and 2345,3601). */
+        val LONGTAIL_STAND = CoordGrid(2343, 3600, 0)
+        /** ironrock1 (2339,3640) of the Piscatoris mine; the tile between its three iron rocks. */
+        val PISCATORIS_IRON = CoordGrid(2339, 3640, 0)
+        val PISCATORIS_IRON_STAND = CoordGrid(2338, 3640, 0)
+        /** South of the gnome_log_balance1 (2474,3435), the course's first obstacle. */
+        val GNOME_START = CoordGrid(2474, 3437, 0)
+        /** Wiki Minigame Teleport: the Pest Control arrival spot. */
+        val PEST_CONTROL_LANDING = CoordGrid(2658, 2663, 0)
+        /** A swamp_toad spawn in the pen north-west of the Grand Tree (0_37_54_39_60). */
+        val TOAD_PEN = CoordGrid(2407, 3516, 0)
+        /** A swamp_toad spawn south of the Stronghold (0_37_53_13_22): not the pen. */
+        val SOUTH_TOADS = CoordGrid(2381, 3414, 0)
+        /** Brimstail's spawn in his cave under the Stronghold (0_37_153_41_25). */
+        val BRIMSTAIL = CoordGrid(2409, 9817, 0)
+        /** By the Grand Tree, inside Quest Helper's stronghold zone. */
+        val STRONGHOLD = CoordGrid(2465, 3490, 0)
+        /** Terrorbird spawns: the enclosure's (0_37_53_10_37) and the one north-east of it (0_38_53_4_42). */
+        val ENCLOSURE_TERRORBIRD = CoordGrid(2378, 3429, 0)
+        val OTHER_TERRORBIRD = CoordGrid(2436, 3434, 0)
+        /** Wiki {{Map}} of the Elder Gnome child. */
+        val ELDER_GNOME_CHILD = CoordGrid(2467, 3459, 0)
+        /** Quest Helper WesternEasy's Rantz tile. */
+        val RANTZ = CoordGrid(2628, 2979, 0)
+    }
+}
