@@ -959,7 +959,7 @@ constructor(
     /** By model_obj alone (lowest row id), for an option whose name differs from its row's. */
     private val furnitureRowsByObj: Map<Int, Int> by lazy {
         val out = HashMap<Int, Int>()
-        for ((key, row) in furnitureRows) out.merge(key.first, row, ::minOf)
+        for ((key, row) in furnitureRows) out.merge(key.first, row) { a, b -> minOf(a, b) }
         out
     }
 

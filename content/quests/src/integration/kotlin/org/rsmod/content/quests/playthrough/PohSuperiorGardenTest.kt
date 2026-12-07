@@ -245,7 +245,8 @@ class PohSuperiorGardenTest {
         check(menu.size == RING_LOCS.size) { "tree ring menu: ${menu.size} entries, expected ${RING_LOCS.size}" }
         // Slot 0 has no row in the rev 243 menu: the client can't send it, and the server drops it.
         resumeFurniture(0)
-        check(findIn(superior(RING), "poh_superior_garden_hotspot_treering") != null) { "sub 0 built something" }
+        val menuInterface = PlaythroughNames.component("poh_furniture_creation:contents") ushr 16
+        check(scope.player.ui.modals.backing.containsValue(menuInterface)) { "sub 0 closed the furniture menu ${messages()}" }
         resumeFurniture(tier)
         idle(4)
         check(findIn(superior(RING), RING_LOCS[tier - 1]) != null) {
