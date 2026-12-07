@@ -65,15 +65,16 @@ public class AchievementDiaries @Inject constructor() {
     }
 
     /**
-     * One part of a "one of each" varp-bit task ("Defeat one of each elemental"): [part] (0-3) is
-     * set in the task's 4-bit `diary_counts` slot; all four done completes the task.
+     * One part of a "one of each" varp-bit task ("Defeat one of each elemental"): [part] (0 until
+     * [parts], at most 4) is set in the task's 4-bit `diary_counts` slot; all [parts] done
+     * completes the task.
      */
-    public fun progressPart(player: Player, task: DiaryTask, part: Int) {
+    public fun progressPart(player: Player, task: DiaryTask, part: Int, parts: Int = COUNTER_BITS) {
         if (isDone(player, task)) return
-        require(part in 0 until COUNTER_BITS) { "part $part" }
+        require(parts in 1..COUNTER_BITS && part in 0 until parts) { "part $part of $parts" }
         val mask = readSlot(player, task) or (1 shl part)
         writeSlot(player, task, mask)
-        if (mask == COUNTER_MASK) complete(player, task)
+        if (mask == (1 shl parts) - 1) complete(player, task)
     }
 
     /** A counted task's steps so far (tests). */
