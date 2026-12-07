@@ -79,7 +79,7 @@ class BossDropMultiplierTest {
     /** Big typeless hits until the npc is gone (KQ: through her crawling -> airborne form swap). */
     private fun GameTestScope.killOff(boss: Npc) {
         var ticks = 0
-        while (npcList[boss.slotId] === boss && ticks < 60) {
+        while (npcRepo.findAll(boss.coords).any { it === boss } && ticks < 60) {
             player.setCurrentLevel(stats.hitpoints, 99)
             if (boss.hitpoints > 0) {
                 boss.heroPoints(player, boss.hitpoints)
