@@ -143,6 +143,14 @@ constructor(
         for (name in ConstructionData.options.flatMap { it.locs.values }.distinct()) {
             onLocOp(loc(name), "remove") { removeFurniture(it) }
         }
+        // Wiki "Superior garden": each pool is an upgrade of the one before ("Upgrade" on the
+        // built pool); the ornate pool is the last and has no Upgrade op.
+        for ((room, group) in UPGRADE_GROUPS) {
+            val tiers = ConstructionData.optionsByGroup[room to group].orEmpty()
+            for (option in tiers.dropLast(1)) {
+                for (name in option.locs.values.distinct()) onLocOp(loc(name), "upgrade") { upgradeFurniture(it) }
+            }
+        }
         for (focus in PohFurnitureLocs.focus.values) {
             onLocOp(focus, "direct-portal") { directPortal(it) }
         }
@@ -792,7 +800,33 @@ constructor(
         val room = placed.room.key
         if (tier(player, tile.slot, room, tile.group) > 0) return
         val options = ConstructionData.optionsByGroup[room to tile.group] ?: return
-        val furniture = chooseFurniture(options) ?: return
+        // An upgrade chain (the pools) starts at its first tier; the rest are Upgrades.
+        val chain = (room to tile.group) in UPGRADE_GROUPS
+        val furniture = chooseFurniture(options) { !chain || it.tier == 1 } ?: return
+        if (chain && furniture.tier != 1) {
+            mes("You need to build the ${options.first().name.lowercase()} first, then upgrade it.") // Authored (not Wiki).
+            return
+        }
+        buildOption(house, tile, room, furniture)
+    }
+
+    /** Wiki "Superior garden": Upgrade on a built pool builds the next pool in its place. */
+    private suspend fun ProtectedAccess.upgradeFurniture(loc: BoundLocInfo) {
+        val house = houses[player.uid.packed]
+        if (house == null || !house.buildMode) {
+            mes("You can only build furniture in your own house in building mode.")
+            return
+        }
+        val tile = house.tiles[loc.coords to loc.layer] ?: return
+        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
+        val room = placed.room.key
+        val tier = tier(player, tile.slot, room, tile.group)
+        val next = option(room, tile.group, tier + 1) ?: return
+        val furniture = chooseFurniture(listOf(next)) ?: return
+        buildOption(house, tile, room, furniture)
+    }
+
+    private suspend fun ProtectedAccess.buildOption(house: House, tile: Tile, room: String, furniture: Option) {
         // Wiki "Flatpack": a carried flatpack builds the furniture without materials or xp.
         val pack = furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.takeIf { invTotal(inv, it) > 0 }
         if (!canBuild(furniture, flatpack = pack != null)) return
@@ -801,7 +835,11 @@ constructor(
         delay(2)
         setTier(player, tile.slot, room, tile.group, furniture.tier)
         placeGroup(house, tile.slot, tile.group, furniture)
-        if (pack == null) statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
+        if (pack == null) {
+            statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
+            // Wiki "Spirit tree (Construction)", "Spirit tree & fairy ring": the same xp in Farming.
+            if (farmingNeeded(furniture) > 0) statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
+        }
         mes("You build a ${furniture.name.lowercase()}.")
     }
 
@@ -820,7 +858,10 @@ constructor(
     }
 
     /** The OSRS furniture build menu: model, name, level and materials per option. */
-    private suspend fun ProtectedAccess.chooseFurniture(options: List<Option>): Option? {
+    private suspend fun ProtectedAccess.chooseFurniture(
+        options: List<Option>,
+        buildable: (Option) -> Boolean = { true },
+    ): Option? {
         val shown = options.take(MENU_ENTRIES)
         val entries =
             shown.map { furniture ->
@@ -829,7 +870,8 @@ constructor(
                     level = furniture.level,
                     materials = materialLines(furniture),
                     available =
-                        player.constructionLvl >= furniture.level &&
+                        buildable(furniture) &&
+                            player.constructionLvl >= furniture.level &&
                             player.farmingLvl >= farmingNeeded(furniture) &&
                             (hasMaterials(furniture) || carriesFlatpack(furniture)),
                 )
@@ -939,6 +981,8 @@ constructor(
         /** Destinations (3 bits per portal) sit above the room's furniture bits (< 16). */
         const val PORTAL_SHIFT = 16
         val EDGE_NAMES = listOf("north", "east", "south", "west")
+        /** (room, group)s built tier by tier: the superior garden's pools (Wiki "Superior garden"). */
+        val UPGRADE_GROUPS = setOf("superior" to 2)
     }
 }
 
