@@ -3,11 +3,14 @@ package org.rsmod.api.inv
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.enums
 import org.rsmod.api.player.interact.WornInteractions
+import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.IfOverlaySubOp
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onIfOverlaySubOp
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.enums.EnumTypeMapResolver
@@ -29,6 +32,7 @@ constructor(
         val mappedComponents = mappedComponents()
         for ((wearpos, component) in mappedComponents) {
             onIfOverlayButton(component) { opWornButton(wearpos.slot, op) }
+            onIfOverlaySubOp(component) { opWornSubOp(wearpos.slot) }
         }
     }
 
@@ -39,6 +43,27 @@ constructor(
             return
         }
         protectedAccess.launch(this) { interactions.interact(this, worn, wornSlot, op) }
+    }
+
+    /**
+     * Rev 243 worn sub-menu (e.g. Construction cape > Teleport > Rimmington): [WornSubOps] gets the
+     * 0-based sub-op; unregistered objs run the parent op. Before this the click was only logged
+     * as unhandled.
+     */
+    private fun IfOverlaySubOp.opWornSubOp(wornSlot: Int) {
+        val obj = player.worn[wornSlot] ?: return
+        player.ifClose(eventBus)
+        if (player.isAccessProtected) {
+            resendSlot(player.worn, 0)
+            return
+        }
+        val handler = WornSubOps.handler(obj.id)
+        val parent = op
+        val slotOp = parent.slot
+        protectedAccess.launch(player) {
+            val handled = handler != null && handler.invoke(this, wornSlot, slotOp, subop)
+            if (!handled) interactions.interact(this, worn, wornSlot, parent)
+        }
     }
 
     private fun IfOverlayButton.opWornButton(wornSlot: Int, op: IfButtonOp) {

@@ -7,6 +7,8 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.interact.HeldSubOps
+import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -23,12 +25,16 @@ import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onOpWorn3
+import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
@@ -215,6 +221,27 @@ constructor(
         onIfModalButton(ConstructionComponents.options_viewer) { mes("The house viewer isn't available yet.") } // Authored (not Wiki).
         for (doors in ConstructionComponents.options_doors) {
             onIfModalButton(doors) { mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
+        }
+        // Wiki "Construction cape": unlimited teleports. "Tele to POH" (inventory op4, worn op4)
+        // lands inside the house; "Teleport" (op3) lists Home and the house portal towns, and its
+        // right-click sub-menu (inventory isubop3, worn sub-ops in the same order) goes straight
+        // there. Ryan 2026-12-06: the worn op did nothing.
+        for (cape in ConstructionObjs.construction_capes) {
+            onOpHeld4(cape) { capeTeleport(CAPE_HOME_INSIDE) }
+            onOpWorn4(cape) { capeTeleport(CAPE_HOME_INSIDE) }
+            onOpHeld3(cape) { capeTeleportMenu() }
+            onOpWorn3(cape) { capeTeleportMenu() }
+            HeldSubOps.register(cape) { _, label ->
+                val index = CAPE_DESTINATIONS.indexOfFirst { it.equals(label, ignoreCase = true) }
+                if (index < 0) return@register false
+                capeTeleport(index)
+                true
+            }
+            WornSubOps.register(cape) { _, op, subop ->
+                if (op != CAPE_TELEPORT_OP || subop !in CAPE_DESTINATIONS.indices) return@register false
+                capeTeleport(subop)
+                true
+            }
         }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
@@ -412,6 +439,39 @@ constructor(
         resetAnim()
         spotanim(null)
         if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
+    }
+
+    private suspend fun ProtectedAccess.capeTeleportMenu() {
+        val picked = menu("Where would you like to teleport to?", hotkeys = true, choices = CAPE_DESTINATIONS)
+        if (picked in CAPE_DESTINATIONS.indices) capeTeleport(picked)
+    }
+
+    /**
+     * [index] into [CAPE_DESTINATIONS] (0 = Home: outside the player's own house portal), or
+     * [CAPE_HOME_INSIDE]. Aldarin and Prifddinas houses can't be reached here (no Varlamore
+     * portal, no Song of the Elves), so those refuse. Anim and graphic are the house teleport
+     * spell's (Authored: not the cape's own).
+     */
+    private suspend fun ProtectedAccess.capeTeleport(index: Int) {
+        val town =
+            when (index) {
+                CAPE_HOME_INSIDE, 0 -> null
+                else -> PohHouse.LOCATIONS.firstOrNull { it.label == CAPE_DESTINATIONS[index] }
+            }
+        if (index > 0 && (town == null || town.key == "prifddinas")) {
+            mes("You can't teleport there.") // Authored (not Wiki).
+            return
+        }
+        anim(ConstructionSeqs.cast_teleport)
+        spotanim(ConstructionSpots.teleport, height = TELEPORT_SPOT_HEIGHT)
+        delay(TELEPORT_DELAY)
+        resetAnim()
+        spotanim(null)
+        when {
+            index == CAPE_HOME_INSIDE -> enterHouse(buildMode = defaultBuildMode())
+            town == null -> telejump(PohHouse.location(player).outside)
+            else -> telejump(town.outside)
+        }
     }
 
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
@@ -1167,6 +1227,13 @@ constructor(
 }
 
 private const val TELEPORT_DELAY = 3
+
+/** The cape's Teleport sub-menu (cache isubop3 of skillcape_construction), in order. */
+private val CAPE_DESTINATIONS =
+    listOf("Home", "Rimmington", "Taverley", "Pollnivneach", "Hosidius", "Aldarin", "Rellekka", "Brimhaven", "Yanille", "Prifddinas")
+private const val CAPE_HOME_INSIDE = -1
+/** The worn "Teleport" op (If3Button op 3: op 1 Remove, op 2 Boost, op 3 Teleport, op 4 Tele to POH). */
+private const val CAPE_TELEPORT_OP = 3
 private const val TELEPORT_SPOT_HEIGHT = 92
 
 /** Beside the Rimmington house portal (the tablet's "Outside"). */
