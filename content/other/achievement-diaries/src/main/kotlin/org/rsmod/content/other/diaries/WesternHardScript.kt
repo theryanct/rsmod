@@ -38,7 +38,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - "Claim a Chompy bird hat from Rantz after registering at least 300 kills." Stand-in (Ryan Easy
  *   rule, manager 2026-12-07): Rantz's Claim-hats (WesternEasyScript) ticks it, no kill count.
  *
- * Blocked (logged at startup): the Ape Atoll Agility Course isn't built; Zulrah isn't built.
+ * The Ape Atoll Agility Course lap is hooked in Agility. Blocked (logged at startup): Zulrah isn't
+ * built.
  */
 class WesternHardScript
 @Inject
@@ -52,7 +53,6 @@ constructor(
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, WesternHardLocs.veteran_gangplank, "Cross") { boardVeteranLander() }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        logger.info { "diary task WesternApeAgility blocked: the Ape Atoll Agility Course isn't built" }
         logger.info { "diary task WesternZulrah blocked: Zulrah isn't built" }
         logger.info { "diary perk Western Hard (crystal halberd, Ape Atoll door, Void upgrade, hunting ground, Piscatoris teleport) blocked: not built" }
     }

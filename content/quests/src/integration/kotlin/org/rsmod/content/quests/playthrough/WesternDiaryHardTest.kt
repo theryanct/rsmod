@@ -19,6 +19,7 @@ import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.firemaking.scripts.Firemaking
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
@@ -31,9 +32,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Western Provinces Hard (skilling 2026-12-07): each task runs through its REAL hook; the region's
  * task varps (Quest Helper WesternHard: `western_achievement_diary` bits 25-31,
- * `western_achievement_diary2` bits 0-5 = 32-37) must then hold exactly that task's bit. The Ape
- * Atoll course, the 300-kill chompy hat and Zulrah are blocked: the claim test sets the bits as a
- * finished diary would.
+ * `western_achievement_diary2` bits 0-5 = 32-37) must then hold exactly that task's bit. Zulrah
+ * is blocked: the claim test sets the bits as a finished diary would.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WesternDiaryHardTest {
@@ -162,6 +162,45 @@ class WesternDiaryHardTest {
     }
 
     @Test
+    fun GameTestState.`28 a lap of the ape atoll agility course`() = task(Agility::class) {
+        setLevel("agility", 48)
+        give("mm_monkey_greegree_for_small_ninja_monkey")
+        wear("mm_monkey_greegree_for_small_ninja_monkey")
+        standAt(APE_START, teleport = true)
+        locOp("100_ilm_stepping_stone", "Jump-to", near = APE_STONE, radius = 1)
+        idle(4)
+        expectNear(APE_STONE_END, 0)
+        locOp("100_ilm_climbable_tree", "Climb", near = APE_TREE, radius = 1)
+        idle(4)
+        expectNear(APE_TREE_TOP, 0)
+        locOp("100_ilm_monkeybars_start", "Swing across|Swing Across", near = APE_BARS, radius = 1)
+        idle(8)
+        expectNear(APE_BARS_END, 0)
+        locOp("100_ilm_cliff_climb_1", "Climb-up", near = APE_SLOPE, radius = 1)
+        idle(5)
+        expectNear(APE_SLOPE_END, 0)
+        standAt(APE_ROPE_STAND, teleport = true)
+        locOp("100_ilm_rope_swing", "Swing", near = APE_ROPE, radius = 3)
+        idle(6)
+        expectNear(APE_ROPE_END, 0)
+        standAt(APE_TREE2_STAND, teleport = true)
+        locOp("100_ilm_agility_tree_base", "Climb-down", near = APE_TREE2, radius = 2)
+        idle(6)
+        expectNear(APE_END, 0)
+        expectOnlyBit(28)
+    }
+
+    @Test
+    fun GameTestState.`the ape atoll course refuses a player without a ninja greegree`() = task(Agility::class) {
+        setLevel("agility", 48)
+        standAt(APE_START, teleport = true)
+        locOp("100_ilm_stepping_stone", "Jump-to", near = APE_STONE, radius = 1)
+        idle(4)
+        expectNear(APE_START, 0)
+        expectNoBits()
+    }
+
+    @Test
     fun GameTestState.`36 teleport to ape atoll`() = task(MagicUtilityScript::class) {
         setLevel("magic", 64)
         give("lawrune", 2)
@@ -237,6 +276,22 @@ class WesternDiaryHardTest {
         val TIRANNWN_ROCK = CoordGrid(2279, 3159, 0)
         /** npcs_members.toml: a gnome at 0_37_52_32_28. */
         val GNOME = CoordGrid(37 * 64 + 32, 52 * 64 + 28, 0)
+        /** Cache map: the 100_ilm_* course locs; landings follow the Wiki's course line. */
+        val APE_START = CoordGrid(2755, 2742, 0)
+        val APE_STONE = CoordGrid(2754, 2742, 0)
+        val APE_STONE_END = CoordGrid(2753, 2742, 0)
+        val APE_TREE = CoordGrid(2753, 2741, 0)
+        val APE_TREE_TOP = CoordGrid(2752, 2741, 2)
+        val APE_BARS = CoordGrid(2752, 2741, 2)
+        val APE_BARS_END = CoordGrid(2747, 2741, 0)
+        val APE_SLOPE = CoordGrid(2746, 2741, 0)
+        val APE_SLOPE_END = CoordGrid(2742, 2741, 0)
+        val APE_ROPE = CoordGrid(2752, 2731, 0)
+        val APE_ROPE_STAND = CoordGrid(2751, 2732, 0)
+        val APE_ROPE_END = CoordGrid(2756, 2731, 0)
+        val APE_TREE2 = CoordGrid(2757, 2734, 0)
+        val APE_TREE2_STAND = CoordGrid(2757, 2733, 0)
+        val APE_END = CoordGrid(2770, 2747, 0)
         val ELDER_GNOME_CHILD = CoordGrid(2467, 3459, 0)
         val RANTZ = CoordGrid(2628, 2979, 0)
         /** QH WesternEasy bits 1-11, Medium 12-24, Hard 25-31 (varp 1) and 0-5 (varp 2). */
