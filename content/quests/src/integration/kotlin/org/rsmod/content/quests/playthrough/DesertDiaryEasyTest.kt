@@ -87,12 +87,12 @@ class DesertDiaryEasyTest {
             wear(piece)
         }
         standAt(PASS_NORTH, teleport = true)
-        locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2)
+        locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2, side = Side.North)
         expectNear(PASS_SOUTH, radius = 1)
         expectNotCarrying("shantay_pass")
         expectOnlyBit(4)
         // Back north is free.
-        locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2)
+        locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2, side = Side.South)
         expectNear(PASS_NORTH, radius = 1)
     }
 
@@ -100,10 +100,10 @@ class DesertDiaryEasyTest {
     fun GameTestState.`the shantay pass without robes sets nothing, without a pass stays shut`() =
         task(ShantayPass::class) {
             standAt(PASS_NORTH, teleport = true)
-            locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2, side = Side.North)
             expectNear(PASS_NORTH, radius = 1)
             give("shantay_pass")
-            locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2)
+            locOp("shantay_pass_henge_doorway", "Go-through", near = PASS, radius = 2, side = Side.North)
             expectNear(PASS_SOUTH, radius = 1)
             expectNoBits()
         }
