@@ -143,7 +143,8 @@ class KaramjaDiaryMediumTest {
         give("bronze_axe")
         oneSlotFree()
         standAt(GROVE, teleport = true)
-        locOp("teaktree", "Chop down", near = TEAK, radius = 1)
+        // Rev 243 may hold the updated teak (teaktree_update) where the older cache had teaktree.
+        locOp("teaktree|teaktree_update", "Chop down", near = TEAK, radius = 1)
         idle(60)
         expectCarrying("teak_logs")
         expectMedium(DiaryTask.KaramjaTeak, "atjun_med_teak")
@@ -155,7 +156,7 @@ class KaramjaDiaryMediumTest {
         give("bronze_axe")
         oneSlotFree()
         standAt(GROVE, teleport = true)
-        locOp("mahoganytree", "Chop down", near = MAHOGANY, radius = 1)
+        locOp("mahoganytree|mahoganytree_update", "Chop down", near = MAHOGANY, radius = 1)
         idle(80)
         expectCarrying("mahogany_logs")
         expectMedium(DiaryTask.KaramjaMahogany, "atjun_med_mahogany")
@@ -168,6 +169,10 @@ class KaramjaDiaryMediumTest {
         give("tbwt_raw_karambwanji", 10)
         oneSlotFree(held = 2)
         npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = false)
+        idle(10)
+        server("fishing started") { p ->
+            check(p.interaction != null) { "not fishing: at ${p.coords} (spot $KARAMBWAN_SPOT)" }
+        }
         idle(300)
         expectCarrying("tbwt_raw_karambwan")
         expectMedium(DiaryTask.KaramjaKarambwan, "atjun_med_karambwan")
@@ -246,6 +251,8 @@ class KaramjaDiaryMediumTest {
         setLevel("mining", 99)
         give("bronze_pickaxe")
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        // One free slot: the gem fills it and the mining loop stops (else it never settles).
+        oneSlotFree()
         standAt(GEM_STAND, teleport = true)
         // The first swing's rolls: the success chart (randomDouble 0.0), then the weighted gem
         // (1..128: opal 1-60, jade 61-90, red topaz 91-105).
