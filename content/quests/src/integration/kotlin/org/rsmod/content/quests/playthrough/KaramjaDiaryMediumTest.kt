@@ -18,7 +18,9 @@ import org.rsmod.content.other.diaries.KaramjaMediumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer.DragonSlayer
+import org.rsmod.content.quests.shilovillage.LadyOfTheWaves
 import org.rsmod.content.quests.shilovillage.ShiloAccess
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure
@@ -369,6 +371,34 @@ class KaramjaDiaryMediumTest {
         expectMedium(DiaryTask.KaramjaStairs, "atjun_med_shilo_stairs")
     }
 
+    @Test
+    fun GameTestState.`16 the lady of the waves to port khazard`() = task(LadyOfTheWaves::class) {
+        completeOtherQuest(SHILO_VILLAGE)
+        give("coins", 100)
+        give("karamja_rum")
+        standAt(SHANKS_DECK, teleport = true)
+        talk("captain_shanks", at = SHANKS, options = listOf("Yes, I'll buy a ticket for the ship.", "Khazard Port please."))
+        idle(2)
+        expectNear(PORT_KHAZARD, 2)
+        expectNotCarrying("shiloshipticket")
+        expectNotCarrying("karamja_rum")
+        expectMedium(DiaryTask.KaramjaLadyOfTheWaves, "atjun_med_khazard")
+    }
+
+    @Test
+    fun GameTestState.`seravel's ticket to port sarim sets nothing`() = task(LadyOfTheWaves::class) {
+        completeOtherQuest(SHILO_VILLAGE)
+        give("coins", 25)
+        talk("shiloshiptickets", at = SERAVEL, options = listOf("Yes, that sounds great!"))
+        expectCarrying("shiloshipticket")
+        expectNotCarrying("coins")
+        standAt(SHANKS_DECK, teleport = true)
+        talk("captain_shanks", at = SHANKS, options = listOf("Port Sarim please."))
+        idle(2)
+        expectNear(PORT_SARIM, 2)
+        expectVarbit("atjun_med_khazard", 0)
+    }
+
     private companion object {
         /** World spawns (npcs_members_infobox.toml) tribesman_doorman. */
         val SANIBOCH = CoordGrid(2744, 3152, 0)
@@ -384,6 +414,14 @@ class KaramjaDiaryMediumTest {
         val STAIRS = CoordGrid(2648, 9592, 0)
         val STAIRS_FOOT = CoordGrid(2649, 9591, 0)
         val STAIRS_TOP = CoordGrid(2643, 9595, 2)
+        /** Captain Shanks's spawn (the ship's deck, plane 1) and a deck tile beside him. */
+        val SHANKS = CoordGrid(2763, 2961, 1)
+        val SHANKS_DECK = CoordGrid(2763, 2960, 1)
+        /** Seravel's spawn (Shilo Village, plane 1). */
+        val SERAVEL = CoordGrid(2870, 2973, 1)
+        /** charter.tsv berths. */
+        val PORT_KHAZARD = CoordGrid(2674, 3143, 0)
+        val PORT_SARIM = CoordGrid(3038, 3191, 0)
         /** MyArmsBigAdventurePlaythroughTest's Murcaily spawn (toml). */
         val MURCAILY = CoordGrid(0, 44, 48, 0, 12)
         const val WRECKED = 8
