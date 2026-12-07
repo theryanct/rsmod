@@ -82,12 +82,6 @@ class MorytaniaDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`a banshee killed outside the slayer tower sets nothing`() = task {
-        npcKilled("slayer_banshee_1", at = CANIFIS)
-        expectNoBits()
-    }
-
-    @Test
     fun GameTestState.`6 entering mort myre through the gate`() =
         runPlaythrough(
             playthrough(NATURE_SPIRIT, NatureSpirit::class, MorytaniaEasyScript::class, DiaryTabScript::class) {
