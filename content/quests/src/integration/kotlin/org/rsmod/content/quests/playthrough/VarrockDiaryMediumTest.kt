@@ -115,9 +115,11 @@ class VarrockDiaryMediumTest {
             "Travel",
             near = GE_TREE,
             radius = 3,
-            options = listOf("Tree Gnome Village"),
-            expectDialogue = true,
+            settle = false,
         )
+        // Farming's SpiritTrees opens the "Spirit Tree Locations" menu() interface (not a chat menu).
+        // Row 0 is Tree Gnome Village: SpiritTreeData.network minus the Grand Exchange tree itself.
+        pauseButton("menu:lj_layer1", 0)
         idle(4)
         expectNear(TGV_TREE, 2)
         expectOnlyBit(19)
