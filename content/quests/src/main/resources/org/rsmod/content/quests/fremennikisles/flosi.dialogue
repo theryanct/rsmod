@@ -1,0 +1,11 @@
+# Generated from the OSRS Wiki page "Transcript:Flosi Dalksson" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After completing The Fremennik Isles
+1	line	Flosi Dalksson	Oh, hello again. Want some fish?
+1	select	Select an Option
+1	option	Yes, show me the fish.
+2	line	Player	Yes, show me the fish.
+2	action	
+1	option	Not right now.
+2	line	Player	Not right now.
+2	action	end

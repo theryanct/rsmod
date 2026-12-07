@@ -64,6 +64,12 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         QuestDialogue.load(FremennikIsles::class.java, "jester_chest")
     }
 
+    /** The townsfolk's own transcripts (Transcript:<name>): post-quest greetings, item use. */
+    private val npcDialogues: Map<String, QuestDialogue> by lazy {
+        listOf("gjuki", "thorkel", "keepa", "vanligga", "flosi", "hring", "skuli", "raum")
+            .associateWith { QuestDialogue.load(FremennikIsles::class.java, it) }
+    }
+
     private val court: Map<String, NpcType> by lazy {
         mapOf(
             "Hrafn" to FrisNpcs.hrafn,
@@ -92,15 +98,19 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 talkThorkel(it)
             }
             default(npcTypes, FrisNpcs.throne_guard) { talkThroneGuard(it) }
-            default(npcTypes, FrisNpcs.keepa) { talkTownsfolk(it, "Talking to Keepa Kettilon") }
-            default(npcTypes, FrisNpcs.vanligga) {
-                talkTownsfolk(it, "Talking to Vanligga Gastfrihet")
+            default(npcTypes, FrisNpcs.keepa) {
+                talkTownsfolk(it, "Talking to Keepa Kettilon", "keepa")
             }
-            default(npcTypes, FrisNpcs.flosi) { talkTownsfolk(it, "Talking to Flosi Dalksson") }
+            default(npcTypes, FrisNpcs.vanligga) {
+                talkTownsfolk(it, "Talking to Vanligga Gastfrihet", null)
+            }
+            default(npcTypes, FrisNpcs.flosi) {
+                talkTownsfolk(it, "Talking to Flosi Dalksson", "flosi")
+            }
             default(npcTypes, FrisNpcs.brendt) { talkRedAxe(it, brendt = true) }
             default(npcTypes, FrisNpcs.grundt) { talkRedAxe(it, brendt = false) }
             for (merchant in FrisNpcs.ore_weapon_armour) {
-                register(
+                default(
                     npcTypes,
                     merchant,
                     FREMENNIK_ISLES,
@@ -109,6 +119,11 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     talkMerchant(it)
                 }
             }
+        }
+        // Hand-ins also work by using the item on the King or Thorkel (else their item lines).
+        for (obj in FrisObjs.court_items) {
+            onOpNpcU(FrisNpcs.gjuki, obj) { useOnCourt(it.npc, king = true) }
+            onOpNpcU(FrisNpcs.thorkel, obj) { useOnCourt(it.npc, king = false) }
         }
         onOpNpcU(FrisNpcs.hrafn, FrisObjs.raw_tuna) { feedHrafn(it.npc, FrisObjs.raw_tuna) }
         onOpNpcU(FrisNpcs.hrafn, FrisObjs.tuna) { feedHrafn(it.npc, FrisObjs.tuna) }
@@ -191,7 +206,30 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 play(npc, KING_ORE, base, from = { nodes -> afterBox(nodes, COINS_BOX) })
                 if (state == ORE_GIVEN) setState(SPY_MISSION)
             }
-            else -> play(npc, KING_WAITING, base)
+            in SPY_MISSION until COMPLETE -> play(npc, KING_WAITING, base)
+            // Authored (not Wiki): no audience before Mord brings you (no transcript).
+            else -> mes("The King is too busy to speak with you.")
+        }
+    }
+
+    private suspend fun ProtectedAccess.useOnCourt(npc: Npc, king: Boolean) {
+        val wanted =
+            state == TUNA_ASKED || state == TUNA_FED || state == ORE_ASKED || state == ORE_GIVEN
+        when {
+            wanted && king -> talkKing(npc)
+            wanted -> talkThorkel(npc)
+            king ->
+                runQuestSection(
+                    npc,
+                    npcDialogues.getValue("gjuki"),
+                    "Using any item on King Sorvott",
+                )
+            else ->
+                runQuestSection(
+                    npc,
+                    npcDialogues.getValue("thorkel"),
+                    "Using any non-quest item on Thorkel",
+                )
         }
     }
 
@@ -292,7 +330,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 play(npc, "Talking to Thorkel (3)", hooks)
                 if (oreCarried(task) >= task.count) deliverOre(npc, fromThorkel = true)
             }
-            else -> play(npc, "Talking to Thorkel (4)", base)
+            in SPY_MISSION until COMPLETE -> play(npc, "Talking to Thorkel (4)", base)
+            else -> runQuestSection(npc, npcDialogues.getValue("thorkel"), AFTER_QUEST)
         }
     }
 
@@ -313,15 +352,31 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         )
     }
 
-    private suspend fun ProtectedAccess.talkTownsfolk(npc: Npc, section: String) {
-        val shop = SHOPS[npc.type.id]
-        val hooks =
-            SimpleQuestHooks(
-                // Keepa's and Flosi's transcripts end on the store opening (an empty action).
-                actions = mapOf("" to suspend { if (shop != null) ShopDirectory.open(this, shop) }),
-                rewrites = { rewrite(it) },
-            )
-        runQuestSection(npc, dialogue, section, hooks, townSpeakers)
+    /** [section] of the quest transcript; after the quest, [own]'s "After completing" greeting. */
+    private suspend fun ProtectedAccess.talkTownsfolk(npc: Npc, section: String, own: String?) {
+        val hooks = shopHooks(npc)
+        if (own != null && state >= COMPLETE) {
+            runQuestSection(npc, npcDialogues.getValue(own), AFTER_QUEST, hooks)
+        } else {
+            runQuestSection(npc, dialogue, section, hooks, townSpeakers)
+        }
+    }
+
+    /** The transcripts' empty action / "Trade interface opens" open the npc's generic store. */
+    private fun ProtectedAccess.shopHooks(
+        npc: Npc,
+        conditions: Map<String, () -> Boolean> = emptyMap(),
+    ): SimpleQuestHooks {
+        val access = this
+        val open = suspend {
+            SHOPS[npc.type.id]?.let { ShopDirectory.open(access, it) }
+            Unit
+        }
+        return SimpleQuestHooks(
+            conditions = conditions,
+            actions = mapOf("" to open, "Trade interface opens" to open),
+            rewrites = { rewrite(it) },
+        )
     }
 
     private suspend fun ProtectedAccess.talkRedAxe(npc: Npc, brendt: Boolean) {
@@ -340,22 +395,30 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         )
     }
 
+    /**
+     * Hring, Skuli and Raum: the costume remarks while the King's spy mission is on; otherwise
+     * their own transcript's greeting (the Wiki has it only for after the quest; used throughout).
+     */
     private suspend fun ProtectedAccess.talkMerchant(npc: Npc) {
-        val shop = SHOPS[npc.type.id]
-        val hooks =
-            SimpleQuestHooks(
-                conditions =
+        if (state in SPY_MISSION until BRIDGES_DONE) {
+            val hooks =
+                shopHooks(
+                    npc,
                     mapOf(
                         "Without the full jester outfit equipped:" to { !wearsJesterOutfit() },
                         "With the full jester outfit equipped:" to { wearsJesterOutfit() },
                     ),
-                actions =
-                    mapOf(
-                        "Trade interface opens" to
-                            suspend { if (shop != null) ShopDirectory.open(this, shop) }
-                    ),
-            )
-        runQuestSection(npc, dialogue, "Talking to Skuli, Raum, or Hring", hooks)
+                )
+            runQuestSection(npc, dialogue, "Talking to Skuli, Raum, or Hring", hooks)
+            return
+        }
+        val own =
+            when (npc.type.id) {
+                FrisNpcs.hring.id -> "hring"
+                FrisNpcs.skuli.id -> "skuli"
+                else -> "raum"
+            }
+        runQuestSection(npc, npcDialogues.getValue(own), AFTER_QUEST, shopHooks(npc))
     }
 
     /* The jester costume chest */
@@ -444,6 +507,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         /** Wiki "The Fremennik Isles": "The king's reward for the ores is 5,000 coins." */
         const val ORE_REWARD = 5000
 
+        private const val AFTER_QUEST = "After completing The Fremennik Isles"
         private const val KING_FIRST = "Talking to King Sorvott IV"
         private const val KING_TUNA = "Talking to King Sorvott IV (2)"
         private const val KING_ORE = "Talking to King Sorvott IV (3)"
@@ -523,6 +587,10 @@ internal object FrisObjs : ObjReferences() {
     val cert_mithril_ore = find("cert_mithril_ore")
     val coins = find("coins")
     val helm = find("fris_kingly_helm")
+
+    /** Items the court takes (used on the King or Thorkel): the tuna and the three ores. */
+    val court_items: List<ObjType> =
+        listOf(raw_tuna, tin_ore, cert_tin_ore, coal, cert_coal, mithril_ore, cert_mithril_ore)
 
     /** The silly jester costume and the chest's option for each piece. */
     val jester: List<Pair<ObjType, String>> =
