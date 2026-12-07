@@ -44,8 +44,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   BACKLOG: Stealing artefacts): talking to Captain Khaled with 49 Thieving (Wiki "Stealing
  *   artefacts").
  *
- * Blocked (logged at startup): the Shayzien Crypts (Dragon Slayer II) aren't built; Monster
- * Examine is a Lunar spell (Lunar Diplomacy isn't built).
+ * Monster Examine on a troll is hooked in MonsterExamineScript (magic utility).
+ *
+ * Blocked (logged at startup): the Shayzien Crypts (Dragon Slayer II) aren't built.
  */
 class KourendHardScript
 @Inject
@@ -62,7 +63,6 @@ constructor(
         with(QuestTalk) { default(npcTypes, KourendHardNpcs.khaled) { khaled(it) } }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         logger.info { "diary task KourendCryptZombie blocked: the Shayzien Crypts (Dragon Slayer II) aren't built" }
-        logger.info { "diary task KourendMonsterExamine blocked: Monster Examine is a Lunar spell (Lunar Diplomacy isn't built)" }
         logger.info { "diary perk Kourend Hard (Mount Karuulm teleports, slayer helm, herb yield, 40 dynamite, ash sanctifier) blocked: not built" }
     }
 

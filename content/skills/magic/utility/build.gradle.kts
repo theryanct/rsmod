@@ -6,6 +6,10 @@ plugins {
 dependencies {
     implementation(libs.fastutil)
     implementation(projects.api.pluginCommons)
+    // Monster Examine: npc attack style / max hit / speed.
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatScripts)
+    implementation(projects.api.combatMaxhit)
     implementation(projects.api.spells)
     implementation(projects.api.spellsRunes)
     // TelegrabTargetTest drives Telekinetic Grab through the real OpObjTHandler.
