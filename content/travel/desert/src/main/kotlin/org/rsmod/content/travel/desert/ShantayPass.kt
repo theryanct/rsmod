@@ -4,7 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onLocOpLabel
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.loc.BoundLocInfo
@@ -33,7 +33,7 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onLocOpLabel(locTypes, ShantayLocs.doorway, "Go-through") { goThrough(it) }
+        onOpLoc1(ShantayLocs.doorway) { goThrough(it.loc) } // op1 "Go-through"
     }
 
     private suspend fun ProtectedAccess.goThrough(door: BoundLocInfo) {
