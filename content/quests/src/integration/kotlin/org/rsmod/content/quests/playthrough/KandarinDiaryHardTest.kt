@@ -57,7 +57,7 @@ class KandarinDiaryHardTest {
         setLevel("defence", 70)
         setVarbit("prayer_piety", 1)
         standAt(COURTHOUSE_OUTSIDE, teleport = true)
-        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2)
+        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2, from = COURTHOUSE_OUTSIDE)
         idle(3)
         expectNear(COURTHOUSE_INSIDE, radius = 0)
         expectOnlyBit(29)
@@ -66,10 +66,10 @@ class KandarinDiaryHardTest {
     @Test
     fun GameTestState.`the courthouse without piety lets you in without the task`() = task(KandarinHardScript::class) {
         standAt(COURTHOUSE_OUTSIDE, teleport = true)
-        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2)
+        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2, from = COURTHOUSE_OUTSIDE)
         idle(3)
         expectNear(COURTHOUSE_INSIDE, radius = 0)
-        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2)
+        locOp("kr_courthouse_double_door_r", "Open", near = COURTHOUSE_DOOR, radius = 2, from = COURTHOUSE_INSIDE)
         idle(3)
         expectNear(COURTHOUSE_OUTSIDE, radius = 0)
         expectNoBits()
