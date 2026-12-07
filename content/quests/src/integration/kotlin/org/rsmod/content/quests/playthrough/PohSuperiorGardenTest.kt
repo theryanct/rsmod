@@ -163,6 +163,40 @@ class PohSuperiorGardenTest {
         check(p.inv.count(obj("lawrune")) == 0) { "law runes left" }
     }
 
+    /**
+     * Wiki "Player-owned house": a chosen room shows as a ghost that "will be able to rotate ...
+     * provided that the doorways line up". The workshop (doors north and south) fits the garden's
+     * north doorway facing 0 or 2: one "Rotate clockwise" then "Build" saves facing 2.
+     */
+    @Test
+    fun GameTestState.`a rotated room preview builds with that rotation`() = garden(room = "workshop", turns = 1) {
+        val saved = savedRoom(4, 5) ?: error("no workshop saved north of the garden ${messages()}")
+        check(saved.second == 2) { "saved rotation ${saved.second}, expected 2 after one clockwise turn" }
+        check(scope.player.inv.count(obj("coins")) == 0) { "the workshop's coins were not taken" }
+    }
+
+    /** Cancel on the ghost: nothing saved, no coins taken, the doorway still empty. */
+    @Test
+    fun GameTestState.`a cancelled room preview saves nothing`() = garden(room = "workshop", cancel = true) {
+        check(savedRoom(4, 5) == null) { "a room was saved north of the garden after Cancel" }
+        val coins = roomRow("workshop")[4].toInt()
+        check(scope.player.inv.count(obj("coins")) == coins) { "coins ${scope.player.inv.count(obj("coins"))}, expected $coins" }
+        check(findNear(superior(3 to 3), "poh_workshop_3a", 6) == null) { "the ghost workshop is still shown" }
+    }
+
+    /** The saved (room id, rotation) at room grid ([x], [z]) from the poh_layout varps. */
+    private fun House.savedRoom(x: Int, z: Int): Pair<Int, Int>? {
+        for (n in 1..LAYOUT_VARPS) {
+            val value = scope.player.vars.backing[PlaythroughNames.varp("poh_layout_$n")]
+            for (half in 0..1) {
+                val bits = (value ushr (half * ROOM_SLOT_BITS)) and ((1 shl ROOM_SLOT_BITS) - 1)
+                if (bits == 0 || bits and 0xF != x || (bits shr 4) and 0xF != z) continue
+                return ((bits shr 8) and 0x1F) to ((bits shr 13) and 3)
+            }
+        }
+        return null
+    }
+
     private fun House.varbit(name: String): Int =
         scope.player.vars[deps.varbits.getValue(PlaythroughNames.varbit(name))]
 
@@ -264,7 +298,12 @@ class PohSuperiorGardenTest {
         val real: CollisionFlagMap,
     )
 
-    private fun GameTestState.garden(room: String = "superior", body: House.() -> Unit) {
+    private fun GameTestState.garden(
+        room: String = "superior",
+        turns: Int = 0,
+        cancel: Boolean = false,
+        body: House.() -> Unit,
+    ) {
         val mapLocs = realMapLocs() ?: error("no booted map loc registry")
         val real = realCollision() ?: error("no booted map collision")
         runInjectedGameTest(
@@ -276,12 +315,12 @@ class PohSuperiorGardenTest {
             FairyRingScript::class,
         ) { deps ->
             val house = House(this, deps, mapLocs, real)
-            house.setUp(room)
+            house.setUp(room, turns, cancel)
             house.body()
         }
     }
 
-    private fun House.setUp(room: String) {
+    private fun House.setUp(room: String, turns: Int, cancel: Boolean) {
         // The room templates (basic wood: zones 232..239 x 880..888, plane 0) and the void zone.
         for (x in TEMPLATE_X) for (z in TEMPLATE_Z) loadZone(ZoneKey(x, z, 0))
         val portal = PohHouse.LOCATIONS.first().outside
@@ -306,15 +345,15 @@ class PohSuperiorGardenTest {
         op(5, door)
         idle(2)
         menu(roomMenuIndex(room))
-        if (room != "superior") {
-            // A two-door room (the workshop: doors 0 and 2) fits the doorway both ways round, so
-            // Construction asks "Which way should it face?": the first facing. A four-door room
-            // (the portal nexus) just builds.
-            if (roomRow(room)[7] != "0,1,2,3") menu(0)
-            idle(3)
-            return
+        idle(2)
+        // The ghost room: Rotate clockwise [turns] times, then Build (or Cancel).
+        repeat(turns) {
+            menu(PREVIEW_CLOCKWISE)
+            idle(2)
         }
+        menu(if (cancel) PREVIEW_CANCEL else PREVIEW_BUILD)
         idle(3)
+        if (room != "superior" || cancel) return
         check(findIn(superior(RING), "poh_superior_garden_hotspot_treering") != null) {
             "no superior garden north of the garden (treering hotspot at ${superior(RING)}) ${messages()}"
         }
@@ -577,6 +616,13 @@ class PohSuperiorGardenTest {
     }
 
     private companion object {
+        /** The room ghost's menu: Rotate clockwise, Rotate anticlockwise, Build, Cancel. */
+        const val PREVIEW_CLOCKWISE = 0
+        const val PREVIEW_BUILD = 2
+        const val PREVIEW_CANCEL = 3
+        /** Construction's saved layout: 2 rooms of 15 bits per poh_layout_N varp. */
+        const val LAYOUT_VARPS = 19
+        const val ROOM_SLOT_BITS = 15
         const val FURNITURE_ENTRY_SCRIPT = 1404
         const val FURNITURE_LAYOUT_SCRIPT = 1406
         val TEMPLATE_X = 231..241

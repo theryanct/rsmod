@@ -65,10 +65,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   door there are removed so the rooms connect (build mode keeps them: they don't block walking
  *   and are where rooms are built and removed).
  * - Build mode: "Build" on a door hotspot whose far side is empty offers the rooms (Wiki/cache
- *   level and coins, the Wiki's room count and yard size limits), then a facing if more than one
- *   keeps a door back through that doorway; on a doorway to an existing room it offers to remove
- *   that room (never the first garden, which holds the exit portal). The house is rebuilt and the
- *   player put back at the same spot.
+ *   level and coins, the Wiki's room count and yard size limits), then (Wiki "Player-owned
+ *   house": "the player will see a ghost version of the new room and will be able to rotate the
+ *   room to any desired rotation provided that the doorways line up") the room is shown unsaved
+ *   in build mode with Rotate clockwise / Rotate anticlockwise / Build / Cancel, turning only
+ *   through the facings that keep a door back through that doorway (a room built from stairs,
+ *   out of sight on another floor, keeps the facing text menu); on a doorway to an existing
+ *   room it offers to remove that room (never the first garden, which holds the exit portal).
+ *   The house is rebuilt and the player put back at the same spot.
  * - Furniture: "Build" on any hotspot offers that hotspot group's options (cache levels and
  *   materials, Wiki xp; hammer and saw), "Remove" (build mode) puts the hotspots back.
  *
@@ -443,8 +447,9 @@ constructor(
     }
 
     /** Builds the player's house region; null (with a message) when no region is free. */
-    private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean): House? {
-        val rooms = layout(player)
+    /** [preview]: an unsaved room shown in the house (the room-build ghost); never in the varps. */
+    private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean, preview: Placed? = null): House? {
+        val rooms = layout(player) + listOfNotNull(preview)
         val region = regionRepo.add(template(rooms, PohHouse.style(player)))
         if (region == null) {
             mes("Your house can't be loaded right now. Try again in a few seconds.")
@@ -585,13 +590,19 @@ constructor(
     }
 
     /** Rebuilds the house after a layout change and puts the player back on the same tile. */
-    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords, buildMode: Boolean = old.buildMode) {
+    private fun ProtectedAccess.rebuild(
+        old: House,
+        at: CoordGrid = player.coords,
+        buildMode: Boolean = old.buildMode,
+        preview: Placed? = null,
+    ) {
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
         val dl = at.level - old.region.southWest.level
-        val house = buildHouse(player, buildMode) ?: return
+        val house = buildHouse(player, buildMode, preview) ?: return
         val back = house.region.southWest.translate(dx, dz, dl)
         telejump(back)
+        // Every rebuild is a new region: pets and the servant (clear-then-spawn hooks) follow it.
         for (hook in PohHouseApi.onEnter) hook(player, back)
     }
 
@@ -715,26 +726,70 @@ constructor(
             mes("A ${room.name.lowercase()} has no door that could face that doorway.")
             return
         }
-        val rotation =
-            if (rotations.size == 1 || room.doors.size == 4) {
-                rotations.first()
-            } else {
-                val facing =
-                    rotations.map { r ->
-                        "Doors: " + room.doors(r).sorted().joinToString(", ") { EDGE_NAMES[it] }
-                    }
-                rotations.getOrNull(menu("Which way should it face?", hotkeys = false, choices = facing))
-                    ?: return
-            }
         val slot =
             (0 until ConstructionData.MAX_SLOTS).firstOrNull { s -> house.rooms.none { it.slot == s } }
                 ?: return
+        val rotation =
+            when {
+                fromEdge != null -> previewRotation(house, Placed(slot, x, z, room, rotations.first(), floor), rotations)
+                rotations.size == 1 || room.doors.size == 4 -> rotations.first()
+                else -> {
+                    val facing =
+                        rotations.map { r ->
+                            "Doors: " + room.doors(r).sorted().joinToString(", ") { EDGE_NAMES[it] }
+                        }
+                    rotations.getOrNull(menu("Which way should it face?", hotkeys = false, choices = facing))
+                }
+            } ?: return
+        // The coins may have gone while the preview was up (the inventory is still usable).
+        if (invTotal(inv, ConstructionObjs.coins) < room.coins) {
+            mes("You need ${"%,d".format(room.coins)} coins to build a ${room.name.lowercase()}.")
+            return
+        }
         invDel(inv, ConstructionObjs.coins, room.coins)
         setSlot(player, slot, x, z, room, rotation)
         setFloor(player, slot, floor)
         VarPlayerIntMapSetter.set(player, ConstructionVarps.furniture[slot], 0)
         mes("You build a ${room.name.lowercase()}.")
-        rebuild(house)
+        // A preview rebuilt the house: put the player back relative to the live one.
+        rebuild(houses[player.uid.packed] ?: house)
+    }
+
+    /**
+     * The room-build ghost: [ghost] shown unsaved in the house, turned through [rotations] (quarter
+     * turns clockwise, the ones that keep a door back through the doorway) until Build (its
+     * rotation) or Cancel (null, the house shown again without it). Option text authored (the
+     * Wiki only says the room can be rotated before it is built).
+     */
+    private suspend fun ProtectedAccess.previewRotation(house: House, ghost: Placed, rotations: List<Int>): Int? {
+        var index = 0
+        var shown = false
+        try {
+            while (true) {
+                val rotation = rotations[index]
+                val live = houses[player.uid.packed] ?: house
+                rebuild(live, preview = Placed(ghost.slot, ghost.x, ghost.z, ghost.room, rotation, ghost.floor))
+                shown = true
+                val picked =
+                    menu(
+                        "Select an Option",
+                        hotkeys = false,
+                        choices = listOf("Rotate clockwise", "Rotate anticlockwise", "Build", "Cancel"),
+                    )
+                when (picked) {
+                    0 -> index = (index + 1) % rotations.size
+                    1 -> index = (index + rotations.size - 1) % rotations.size
+                    2 -> {
+                        shown = false
+                        return rotation
+                    }
+                    else -> return null
+                }
+            }
+        } finally {
+            // Cancel, or the menu closed (walked off, logged out): the ghost goes. Never saved.
+            if (shown) houses[player.uid.packed]?.let { runCatching { rebuild(it) } }
+        }
     }
 
     /** The Wiki's yard limit: every room inside a [size] x [size] square. */
