@@ -1,0 +1,455 @@
+package org.rsmod.content.quests.playthrough
+
+import jakarta.inject.Inject
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.util.CombinedId
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.registry.loc.LocRegistry
+import org.rsmod.api.registry.region.RegionRegistry
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.construction.Construction
+import org.rsmod.content.skills.construction.PohFurniture
+import org.rsmod.content.skills.construction.PohHouse
+import org.rsmod.content.skills.farming.SpiritTrees
+import org.rsmod.content.travel.fairyrings.FairyRingScript
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * Max-house group 2, the superior garden (OSRS Wiki "Superior garden"): each item is built at its
+ * hotspot and then used, through the packets the client sends (OpLoc, resume_pausebutton on the
+ * room menu, the furniture build menu and chat menus):
+ * 1. The Rimmington house portal's "Build mode".
+ * 2. The garden's north door hotspot "Build" -> room menu "Superior garden" (75,000 coins, level 65).
+ * 3. The hotspot's "Build" -> the furniture menu entry (pools: Restoration, then "Upgrade" x4).
+ * 4. Out through the exit portal, back in with the house portal's "Enter" (no build-mode toggle
+ *    exists in House Options here, so leaving is the client path), then the item's own ops.
+ *
+ * The test world has no map locs: the POH room templates (basic wood, plane 0) and the Rimmington
+ * portal's zone are copied in from the booted server's map first, as strict playthroughs do
+ * (StrictWalk.loadZone). Walking inside the house is not under test: the player is put next to
+ * each target before the click (as non-strict playthroughs approach).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class PohSuperiorGardenTest {
+    class Deps
+    @Inject
+    constructor(
+        val resume: ResumePauseButtonHandler,
+        val regions: RegionRegistry,
+        val collision: CollisionFlagMap,
+    )
+
+    @Test
+    fun GameTestState.`ornate pool is built by upgrading and restores everything`() = garden {
+        buildPool()
+        leaveAndEnter()
+        drain()
+        val pool = loc(superior(POOL), "poh_pool_regeneration")
+        standAt(superior(POOL).translate(-1, 0))
+        op(1, pool)
+        idle(4)
+        val p = scope.player
+        check(p.vars[varps.sa_energy] == SPECIAL_FULL) { "spec ${p.vars[varps.sa_energy]}" }
+        check(p.runEnergy == constants.run_max_energy) { "run ${p.runEnergy}" }
+        check(p.stat(stats.prayer) == 99) { "prayer ${p.stat(stats.prayer)}" }
+        check(p.stat(stats.attack) == 99) { "attack ${p.stat(stats.attack)}" }
+        check(p.stat(stats.hitpoints) == 99) { "hitpoints ${p.stat(stats.hitpoints)}" }
+    }
+
+    @Test
+    fun GameTestState.`spirit tree is built with farming 83 and travels`() = garden {
+        val farming = scope.player.statMap.getFineXP(stats.farming)
+        buildRing(TIER_TREE, listOf("plantpot_spirit_tree_sapling" to 1))
+        // Wiki "Spirit tree (Construction)": Farming xp as well.
+        val gained = scope.player.statMap.getFineXP(stats.farming) - farming
+        check(gained > 0) { "no Farming xp for building the spirit tree" }
+        leaveAndEnter()
+        val tree = loc(superior(RING), "poh_spirit_tree")
+        standAt(superior(RING).translate(0, -1))
+        op(1, tree)
+        idle(2)
+        menu(GRAND_EXCHANGE)
+        idle(3)
+        expectNear(GE_TREE, 5, "spirit tree Travel to the Grand Exchange")
+    }
+
+    @Test
+    fun GameTestState.`fairy ring is built and its zanaris op travels`() = garden {
+        buildRing(TIER_RING, listOf("bittercap_mushroom" to 10, "poh_fairy_enchantment" to 1))
+        leaveAndEnter()
+        wieldDramen()
+        val ring = loc(superior(RING), "poh_fairy_ring")
+        standAt(superior(RING).translate(0, -1))
+        op(1, ring)
+        idle(6)
+        expectNear(ZANARIS, 3, "fairy ring Zanaris")
+    }
+
+    @Test
+    fun GameTestState.`spirit tree and fairy ring has both the tree and the ring`() = garden {
+        buildRing(
+            TIER_COMBO,
+            listOf("plantpot_spirit_tree_sapling" to 1, "bittercap_mushroom" to 10, "poh_fairy_enchantment" to 1),
+        )
+        leaveAndEnter()
+        wieldDramen()
+        standAt(superior(RING).translate(0, -1))
+        op(1, loc(superior(RING), "poh_spirit_ring"))
+        idle(2)
+        menu(GRAND_EXCHANGE)
+        idle(3)
+        expectNear(GE_TREE, 5, "spirit ring Tree")
+        // Back home (house portal Enter) for the ring half.
+        enterFromPortal(op = 1)
+        standAt(superior(RING).translate(0, -1))
+        op(2, loc(superior(RING), "poh_spirit_ring"))
+        idle(6)
+        expectNear(ZANARIS, 3, "spirit ring Ring-Zanaris")
+    }
+
+    @Test
+    fun GameTestState.`obelisk is built and activate lands at a wilderness obelisk`() = garden {
+        buildRing(TIER_OBELISK, listOf("wild_cave_obelisk_crystal" to 4, "marble_block" to 4))
+        leaveAndEnter()
+        standAt(superior(RING).translate(0, -1))
+        op(1, loc(superior(RING), "poh_wilderness_obelisk"))
+        idle(2)
+        chatChoice(1)
+        idle(3)
+        val at = scope.player.coords
+        check(WILDERNESS_OBELISKS.any { it.chebyshevDistance(at) <= 2 }) { "Activate landed at $at ${messages()}" }
+    }
+
+    /* House driver */
+
+    private class House(
+        val scope: GameTestScope,
+        val deps: Deps,
+        val mapLocs: LocRegistry,
+        val real: CollisionFlagMap,
+    )
+
+    private fun GameTestState.garden(body: House.() -> Unit) {
+        val mapLocs = realMapLocs() ?: error("no booted map loc registry")
+        val real = realCollision() ?: error("no booted map collision")
+        runInjectedGameTest(
+            Deps::class,
+            StrictScripts.childModule(all = false),
+            Construction::class,
+            PohFurniture::class,
+            SpiritTrees::class,
+            FairyRingScript::class,
+        ) { deps ->
+            val house = House(this, deps, mapLocs, real)
+            house.setUp()
+            house.body()
+        }
+    }
+
+    private fun House.setUp() {
+        // The room templates (basic wood: zones 232..239 x 880..888, plane 0) and the void zone.
+        for (x in TEMPLATE_X) for (z in TEMPLATE_Z) loadZone(ZoneKey(x, z, 0))
+        val portal = PohHouse.LOCATIONS.first().outside
+        for (dx in -1..1) for (dz in -1..1) loadZone(ZoneKey.from(portal.translate(dx * 8, dz * 8)))
+        val tree = mapLocs.findAll(ZoneKey.from(SUPERIOR_TEMPLATE_RING)).any { it.coords == SUPERIOR_TEMPLATE_RING }
+        check(tree) { "the booted map has no superior garden template loc at $SUPERIOR_TEMPLATE_RING" }
+        val p = scope.player
+        with(scope) {
+            for (stat in listOf(stats.construction, stats.farming, stats.magic)) {
+                p.setBaseLevel(stat, 99)
+                p.setCurrentLevel(stat, 99)
+            }
+        }
+        enterFromPortal(op = 3)
+        check(findIn(garden(EXIT_PORTAL), "poh_exit_portal") != null) {
+            "no exit portal in the garden at ${garden(EXIT_PORTAL)} (template not loaded); at ${p.coords} ${messages()}"
+        }
+        // The garden's north door hotspot: "Build" -> "Superior garden".
+        give(listOf("coins" to SUPERIOR_COINS))
+        val door = findIn(garden(NORTH_DOOR), "poh_hotspot_doorr_rimmington") ?: error("no north door hotspot at ${garden(NORTH_DOOR)}")
+        standAt(garden(NORTH_DOOR))
+        op(5, door)
+        idle(2)
+        menu(superiorMenuIndex())
+        idle(3)
+        check(findIn(superior(RING), "poh_superior_garden_hotspot_treering") != null) {
+            "no superior garden north of the garden (treering hotspot at ${superior(RING)}) ${messages()}"
+        }
+    }
+
+    /** Copies zone [zone]'s real collision and locs into the test world (StrictWalk.loadZone). */
+    private fun House.loadZone(zone: ZoneKey) {
+        val base = zone.toCoords()
+        if (real.isZoneAllocated(base.x, base.z, base.level)) {
+            deps.collision.allocateIfAbsent(base.x, base.z, base.level)
+            for (dx in 0 until 8) {
+                for (dz in 0 until 8) {
+                    val flags = real[base.x + dx, base.z + dz, base.level] and OCCUPANCY.inv()
+                    if (flags != 0) deps.collision.add(base.x + dx, base.z + dz, base.level, flags)
+                }
+            }
+        }
+        val present = scope.findLocs(base).map { it.coords to it.layer }.toHashSet()
+        for (loc in mapLocs.findAll(zone)) {
+            if (!present.add(loc.coords to loc.layer)) continue
+            val type = scope.locTypes.types[loc.id] ?: continue
+            scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+        }
+    }
+
+    /** Clicks the house portal's [op] (1 Enter, 3 Build mode) from beside it. */
+    private fun House.enterFromPortal(op: Int) {
+        val portal = findNear(PORTAL, "poh_rimmington_portal", 4) ?: error("no Rimmington house portal near $PORTAL")
+        standAt(PORTAL_FRONT)
+        op(op, portal)
+        idle(3)
+        check(RegionRegistry.inWorkingArea(scope.player.coords)) { "portal op$op: still at ${scope.player.coords} ${messages()}" }
+    }
+
+    /** Out through the exit portal and back in with Enter: building mode off. */
+    private fun House.leaveAndEnter() {
+        val exit = findIn(garden(EXIT_PORTAL), "poh_exit_portal") ?: error("no exit portal ${messages()}")
+        // West of the 2x2 portal (the build-mode garden spaces sit south of it).
+        standAt(garden(EXIT_PORTAL).translate(-1, 0))
+        op(1, exit)
+        idle(3)
+        check(!RegionRegistry.inWorkingArea(scope.player.coords)) { "exit portal: still in the house ${messages()}" }
+        enterFromPortal(op = 1)
+    }
+
+    /** Builds group 0 (the tree ring) option [tier] (menu entry tier - 1) with [materials]. */
+    private fun House.buildRing(tier: Int, materials: List<Pair<String, Int>>) {
+        give(TOOLS + materials)
+        val hotspot = findIn(superior(RING), "poh_superior_garden_hotspot_treering") ?: error("no treering hotspot")
+        standAt(superior(RING).translate(0, -1))
+        op(5, hotspot)
+        idle(2)
+        furniture(tier - 1)
+        idle(4)
+        check(findIn(superior(RING), RING_LOCS[tier - 1]) != null) {
+            "tier $tier: ${RING_LOCS[tier - 1]} not built at ${superior(RING)} ${messages()}"
+        }
+    }
+
+    /** Restoration from the hotspot, then "Upgrade" on each pool up to the ornate pool. */
+    private fun House.buildPool() {
+        give(TOOLS + POOL_MATERIALS[0])
+        val hotspot = findIn(superior(POOL), "poh_superior_garden_hotspot_pool") ?: error("no pool hotspot")
+        standAt(superior(POOL).translate(-1, 0))
+        op(5, hotspot)
+        idle(2)
+        furniture(0)
+        idle(4)
+        for (tier in 1 until POOL_LOCS.size) {
+            val built = findIn(superior(POOL), POOL_LOCS[tier - 1]) ?: error("${POOL_LOCS[tier - 1]} not built ${messages()}")
+            give(TOOLS + POOL_MATERIALS[tier])
+            standAt(superior(POOL).translate(-1, 0))
+            op(4, built)
+            idle(2)
+            furniture(0)
+            idle(4)
+        }
+        check(findIn(superior(POOL), POOL_LOCS.last()) != null) { "no ornate pool ${messages()}" }
+    }
+
+    private fun House.drain() {
+        val p = scope.player
+        with(scope) {
+            for (stat in listOf(stats.prayer, stats.attack, stats.hitpoints)) p.setBaseLevel(stat, 99)
+            p.setCurrentLevel(stats.prayer, 1)
+            p.setCurrentLevel(stats.attack, 10)
+            p.setCurrentLevel(stats.hitpoints, 20)
+            p.setVarp(varps.sa_energy, 0)
+        }
+        p.runEnergy = 0
+    }
+
+    private fun House.wieldDramen() {
+        scope.player.worn[WEAPON_SLOT] = InvObj(obj("dramen_staff"), 1)
+    }
+
+    /* Coordinates: rooms by their layout zone (garden 4,4; the superior garden north of it). */
+
+    private fun House.roomSw(x: Int, z: Int): CoordGrid {
+        val region = deps.regions[scope.player.coords] ?: error("not in a house region: ${scope.player.coords}")
+        val sw = region.southWest
+        return sw.translate(x * 8, z * 8, GROUND_PLANE - sw.level)
+    }
+
+    private fun House.garden(local: Pair<Int, Int>): CoordGrid = roomSw(4, 4).translate(local.first, local.second)
+
+    private fun House.superior(local: Pair<Int, Int>): CoordGrid = roomSw(4, 5).translate(local.first, local.second)
+
+    /* Finding locs */
+
+    private fun House.findIn(at: CoordGrid, name: String): BoundLocInfo? {
+        val id = locId(name)
+        val loc = scope.findLocs(at).firstOrNull { it.id == id && it.coords == at } ?: return null
+        return BoundLocInfo(loc, scope.locTypes[loc])
+    }
+
+    private fun House.findNear(at: CoordGrid, name: String, radius: Int): BoundLocInfo? {
+        val id = locId(name)
+        for (dx in -1..1) {
+            for (dz in -1..1) {
+                val loc =
+                    scope.findLocs(at.translate(dx * 8, dz * 8)).firstOrNull {
+                        it.id == id && it.coords.chebyshevDistance(at) <= radius
+                    } ?: continue
+                return BoundLocInfo(loc, scope.locTypes[loc])
+            }
+        }
+        return null
+    }
+
+    private fun House.loc(at: CoordGrid, name: String): BoundLocInfo =
+        findIn(at, name) ?: error("no $name at $at (built and kept outside build mode?) ${messages()}")
+
+    private fun House.locId(name: String): Int =
+        scope.locTypes.types.values.firstOrNull { it.internalName == name }?.id ?: error("no loc type $name")
+
+    private fun House.obj(name: String) =
+        scope.objTypes.types.values.firstOrNull { it.internalName == name } ?: error("no obj type $name")
+
+    /* Client actions */
+
+    private fun House.standAt(at: CoordGrid) {
+        with(scope) { player.teleport(at) }
+        idle(1)
+    }
+
+    private fun House.idle(ticks: Int) = scope.advance(ticks)
+
+    private fun House.give(items: List<Pair<String, Int>>) {
+        val p = scope.player
+        with(scope) { p.clearInv() }
+        var slot = 0
+        for ((name, count) in items) {
+            val type = obj(name)
+            if (type.isStackable || count == 1) {
+                p.inv[slot++] = InvObj(type, count)
+            } else {
+                repeat(count) { p.inv[slot++] = InvObj(type, 1) }
+            }
+        }
+    }
+
+    private fun House.resume(button: ComponentType, sub: Int) =
+        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(button.interfaceId, button.component), sub))
+
+    /** A `menu()` list pick (menu:lj_layer1, sub = 0-based index). */
+    private fun House.menu(index: Int) {
+        resume(components.menu_list, index)
+        idle(1)
+    }
+
+    /** A chat menu pick (chatmenu:options, sub = 1-based option). */
+    private fun House.chatChoice(option: Int) {
+        resume(components.chatmenu_pbutton, option)
+        idle(1)
+    }
+
+    /** "Build" on the furniture build menu's entry [index] (poh_furniture_creation:contents). */
+    private fun House.furniture(index: Int) {
+        val packed = PlaythroughNames.component("poh_furniture_creation:contents")
+        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), index))
+        idle(1)
+    }
+
+    private fun House.messages(): String =
+        "messages=" + scope.client.filterIsInstance<MessageGame>().map { it.message }.takeLast(6)
+
+    private fun House.expectNear(target: CoordGrid, radius: Int, what: String) {
+        val at = scope.player.coords
+        check(at.level == target.level && at.chebyshevDistance(target) <= radius) { "$what: landed at $at, not near $target ${messages()}" }
+    }
+
+    /** The client's OpLoc packet for op [n] on [loc]. */
+    private fun House.op(n: Int, loc: BoundLocInfo) {
+        with(scope) {
+            when (n) {
+                1 -> player.opLoc1(loc)
+                2 -> player.opLoc2(loc)
+                3 -> player.opLoc3(loc)
+                4 -> player.opLoc4(loc)
+                else -> player.opLoc5(loc)
+            }
+        }
+    }
+
+    private fun House.superiorMenuIndex(): Int {
+        // Construction's room menu: every ground-floor room in poh_rooms.tsv order.
+        val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
+        val rooms = text.lines().map { it.split('\t') }.filter { it[0] == "room" }.map { it[1] }.filter { it !in DUNGEON_ROOMS }
+        return rooms.indexOf("superior").also { check(it >= 0) { "no superior garden room row" } }
+    }
+
+    private companion object {
+        val TEMPLATE_X = 231..241
+        val TEMPLATE_Z = 879..889
+        /** The superior garden template's teleport space (zone 237,880; tile 3,3). */
+        val SUPERIOR_TEMPLATE_RING = CoordGrid(1899, 7043, 0)
+        val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
+        /** The house ground floor's plane. */
+        const val GROUND_PLANE = 1
+        val PORTAL = CoordGrid(2951, 3222, 0)
+        /** East of the 2x5 Rimmington portal (x 2951..2952, z 3222..3226). */
+        val PORTAL_FRONT = CoordGrid(2953, 3224, 0)
+        /** Room-local tiles (rotation 0, from the Rimmington template scan). */
+        val EXIT_PORTAL = 3 to 3
+        val NORTH_DOOR = 3 to 7
+        val RING = 3 to 3
+        val POOL = 6 to 0
+        const val SUPERIOR_COINS = 75_000
+        const val TIER_TREE = 1
+        const val TIER_RING = 2
+        const val TIER_COMBO = 3
+        const val TIER_OBELISK = 4
+        val RING_LOCS = listOf("poh_spirit_tree", "poh_fairy_ring", "poh_spirit_ring", "poh_wilderness_obelisk")
+        val POOL_LOCS =
+            listOf("poh_pool_restoration", "poh_pool_revitalisation", "poh_pool_rejuvenation", "poh_pool_recovery", "poh_pool_regeneration")
+        /** poh_rooms.tsv superior group 2 (Wiki "Superior garden" pools, each upgrading the last). */
+        val POOL_MATERIALS =
+            listOf(
+                listOf("limestonebrick" to 5, "bucket_water" to 5, "soulrune" to 1000, "bodyrune" to 1000),
+                listOf("4dosestamina" to 10),
+                listOf("4doseprayerrestore" to 10),
+                listOf("4dose2restore" to 10, "marble_block" to 2),
+                listOf("antivenom4" to 10, "gold_leaf" to 5, "bloodrune" to 1000),
+            )
+        val TOOLS = listOf("hammer" to 1, "poh_saw" to 1)
+        val DUNGEON_ROOMS = setOf("oubliette", "corridor", "junction", "dstairs", "treasure")
+        /** SpiritTreeData.network order: Tree Gnome Village, Gnome Stronghold, Khazard, GE, Feldip. */
+        const val GRAND_EXCHANGE = 3
+        val GE_TREE = CoordGrid(3184, 3509, 0)
+        /** Fairy ring BKS (the Zanaris hub). */
+        val ZANARIS = CoordGrid(2412, 4434, 0)
+        const val SPECIAL_FULL = 1000
+        const val WEAPON_SLOT = 3
+        val WILDERNESS_OBELISKS =
+            listOf(
+                CoordGrid(3156, 3620, 0),
+                CoordGrid(3227, 3667, 0),
+                CoordGrid(3035, 3732, 0),
+                CoordGrid(3106, 3794, 0),
+                CoordGrid(2980, 3866, 0),
+                CoordGrid(3307, 3916, 0),
+            )
+    }
+}

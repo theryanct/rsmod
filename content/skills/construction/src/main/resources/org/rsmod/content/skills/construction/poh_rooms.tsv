@@ -308,7 +308,7 @@ spot	superior	poh_superior_garden_hotspot_topiary	1
 spot	superior	poh_superior_garden_hotspot_treering	0	
 option	superior	0	1	Spirit tree	75	350	plantpot_spirit_tree_sapling:1	0	poh_superior_garden_teleport_tree	=poh_spirit_tree	
 option	superior	0	2	Fairy ring	85	535	bittercap_mushroom:10,poh_fairy_enchantment:1	0	poh_superior_garden_teleport_ring	=poh_fairy_ring	
-option	superior	0	3	Spirit tree & fairy ring	95	1770	plantpot_spirit_tree_sapling:1,bittercap_mushroom:10,poh_fairy_enchantment:1	0	poh_superior_garden_teleport_treering	=poh_spirit_ring	
+option	superior	0	3	Spirit tree & fairy ring	95	885	plantpot_spirit_tree_sapling:1,bittercap_mushroom:10,poh_fairy_enchantment:1	0	poh_superior_garden_teleport_treering	=poh_spirit_ring	
 option	superior	0	4	Obelisk	80	3000	wild_cave_obelisk_crystal:4,marble_block:4	0	poh_superior_garden_wilderness_obelisk	=poh_wilderness_obelisk	
 option	superior	2	1	Restoration pool	65	706	limestonebrick:5,bucket_water:5,soulrune:1000,bodyrune:1000	0	poh_superior_garden_pool_restoration	=poh_pool_restoration	
 option	superior	2	2	Revitalisation pool	70	850	4dosestamina:10	0	poh_superior_garden_pool_revitalisation	=poh_pool_revitalisation	

@@ -165,6 +165,10 @@ DBROW_LOCS = {
     "poh_trophy_castlewars_3": "poh_armour_castlewars_gold_6",
 }
 
+# Wiki infobox xp that is a two-skill total: "Spirit tree & fairy ring" gives 1,770 = 885 Farming +
+# 885 Construction (Construction.kt adds the Farming half itself).
+CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
+
 # Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
 # space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
 XP_OVERRIDES = {
@@ -468,6 +472,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
             if xp is None:
                 xp = XP_OVERRIDES.get(fname)
+            xp = CONSTRUCTION_XP.get(fname, xp)
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
