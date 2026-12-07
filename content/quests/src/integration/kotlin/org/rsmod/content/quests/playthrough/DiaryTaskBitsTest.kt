@@ -293,7 +293,7 @@ class DiaryTaskBitsTest {
     /**
      * `diary_counts` slots are saved: b148's four stay where they were (no save migration), new
      * counted tasks only append, no two tasks share a slot, and every slot fits a counts varp (8 per
-     * varp: `diary_counts`, `diary_counts2`).
+     * varp: `diary_counts`, `diary_counts2`, `diary_counts3`, `diary_counts4`).
      */
     @Test
     fun `counted task slots are append-only, unique and fit the counts varps`() {
@@ -306,12 +306,15 @@ class DiaryTaskBitsTest {
                 DiaryTask.KandarinElementals,
             )
         assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
+        // World's claimed Varrock slots (rsmod-QUEUE.md slot table).
+        assertEquals(DiaryTask.VarrockStrongholdEmotes, counted.getOrNull(10), "slot 10 moved")
+        assertEquals(DiaryTask.VarrockChurchYew, counted.getOrNull(11), "slot 11 moved")
         val tasks = counted.filterNotNull()
         assertEquals(tasks.size, tasks.toSet().size, "a task holds two slots")
         assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
             "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
         }
-        assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
+        assertEquals(32, AchievementDiaries.COUNTER_CAPACITY, "four counts varps of 8 slots")
     }
 
     @Test
