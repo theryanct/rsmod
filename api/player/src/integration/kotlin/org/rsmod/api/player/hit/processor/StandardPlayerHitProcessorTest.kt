@@ -7,6 +7,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
 import org.rsmod.game.hit.HitType
@@ -58,7 +59,7 @@ class StandardPlayerHitProcessorTest {
             player.setCurrentLevel(stats.hitpoints, 20)
             player.setBaseLevel(stats.prayer, 49)
             player.setCurrentLevel(stats.prayer, 49)
-            player.vars[varbits.redemption] = 1
+            VarPlayerIntMapSetter.set(player, varbits.redemption, 1)
 
             player.queueHit(npc, delay = 1, HitType.Melee, damage = 11)
             advance(ticks = 1)
@@ -77,7 +78,7 @@ class StandardPlayerHitProcessorTest {
             player.setCurrentLevel(stats.hitpoints, 20)
             player.setBaseLevel(stats.prayer, 49)
             player.setCurrentLevel(stats.prayer, 49)
-            player.vars[varbits.redemption] = 1
+            VarPlayerIntMapSetter.set(player, varbits.redemption, 1)
 
             player.queueHit(npc, delay = 1, HitType.Melee, damage = 10)
             advance(ticks = 1)
