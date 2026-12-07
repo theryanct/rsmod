@@ -22,6 +22,7 @@ dependencies {
     integrationImplementation(projects.content.interfaces.prayerTab)
     integrationImplementation(projects.content.interfaces.collectionLog)
     integrationImplementation(projects.engine.routefinder)
+    integrationImplementation(projects.api.registry)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.

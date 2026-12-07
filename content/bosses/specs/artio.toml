@@ -1,0 +1,94 @@
+# Artio, Hunter's End (level 21 Wilderness): the weaker, singles variant of Callisto. Format:
+# SCHEMA.md. [wiki]/[cache] keys are importer-owned. Same hook as Callisto (`wild_bear_attacks`,
+# content/bosses wildbears/WildBears.kt): melee min hit 15 (Mod Ash, Wiki), otherwise as Callisto.
+key = "artio"
+index = 31
+display = "Artio"
+kc_key = "artio"
+wiki_page = "Artio"
+hooks = ["wild_bear_attacks"]
+
+[npc]
+main = "callisto_singles"
+variants = []
+size = 3
+respawn_ticks = 11
+aggressive = true
+
+[stats.normal]
+hitpoints = 450
+attack = 250
+strength = 270
+defence = 150
+magic = 90
+ranged = 120
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 60
+def_stab = 125
+def_slash = 110
+def_crush = 110
+def_magic = 0
+def_light = 40
+def_standard = 40
+def_heavy = 40
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 35
+range = 1
+speed = 5
+anim = "npc_callisto_attack_melee01"
+impact_delay = 0
+
+# Person: the Wiki infobox gives ranged 17 (its "Magic 50" is the knockback orb, the hook's).
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 17
+range = 10
+speed = 5
+anim = "npc_callisto_attack_ranged01"
+projectile = "fx_callisto_ranged_projectile"
+impact_spotanim = "fx_callisto_ranged_impact"
+impact_delay = 2
+
+[estimates]
+# As Callisto (the Wiki describes Artio as the same fight, weaker).
+knockback_one_in = 5
+stun_ticks = 3
+trap_count = 5
+trap_ticks = 10
+trap_bind_ticks = 5
+
+[arena]
+# Hunter's End's normal map squares. Artio spawns south by the exit cave; players enter north.
+area = [[1750, 11531], [1769, 11553], 0]
+spawn = [1758, 11533, 0]
+spawn_mode = "on_entry"
+# The hard Wilderness diary gate (Wiki: "To enter Artio's lair, players must have completed the
+# hard Wilderness diary") is wired but off until Wilderness Hard ships (requires.diary_live).
+requires = { diary = "wilderness_hard", diary_live = false }
+entry = { kind = "loc_op", target = "wild_callisto_singles_entrance01", op = "Enter", land = [1759, 11549, 0], message = "You enter Hunter's End." }
+# Wiki "Cave (Callisto)": leaving Hunter's End puts the player one tile south of the entrance.
+exit = { kind = "loc_op", target = "wild_callisto_exit01", op = "Exit", land = [3116, 3675, 0] }
+safe_logout = [3116, 3675, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "11992"
+
+[tips]
+lines = [
+  "Artio is a smaller Callisto: Protect from Melee only halves her swipe, so fight from range.",
+  "Pray Protect from Magic against the slow white orb, or it knocks you back and stuns you.",
+  "At 66% and 33% health she roars and scatters bear traps: don't step on them.",
+]

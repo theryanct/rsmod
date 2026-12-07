@@ -1,0 +1,108 @@
+# Spindel, the Web Chasm (level 29 Wilderness): the weaker, singles-plus variant of Venenatis.
+# Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned. Wiki "Spindel": the same fight, weaker.
+# Hook `wild_spider_attacks` (content/bosses wildspiders/WildSpiders.kt, shared with Venenatis), per
+# Wiki "Venenatis" and "Venenatis/Strategies": melee when adjacent, otherwise 8 ranged then 8 magic
+# attacks; spiderlings on the 1st ranged attack of a cycle and the sticky web on the 3rd magic one.
+# Protection prayers fully block her attacks unless spiderlings are alive.
+# Not built: her shuffling to a new position every four attacks, the 10+ player variant.
+key = "spindel"
+index = 33
+display = "Spindel"
+kc_key = "spindel"
+wiki_page = "Spindel"
+hooks = ["wild_spider_attacks"]
+
+[npc]
+main = "venenatis_singles"
+variants = []
+size = 4
+respawn_ticks = 9
+aggressive = true
+
+[stats.normal]
+hitpoints = 515
+attack = 200
+strength = 130
+defence = 225
+magic = 235
+ranged = 286
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 70
+def_slash = 70
+def_crush = 10
+def_magic = 205
+def_light = 103
+def_standard = 103
+def_heavy = 103
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 14
+range = 1
+speed = 4
+anim = "npc_venenatis_melee_01"
+impact_delay = 0
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 31
+range = 10
+speed = 4
+anim = "npc_venenatis_ranged_01"
+projectile = "fx_venenatis_ranged_projectile"
+impact_spotanim = "fx_venenatis_ranged_impact"
+impact_delay = 2
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 24
+range = 10
+speed = 4
+anim = "npc_venenatis_magic_01"
+projectile = "fx_venenatis_magic_projectile"
+impact_spotanim = "fx_venenatis_magic_impact"
+impact_delay = 2
+
+[estimates]
+# The Wiki gives no numbers for how much each spiderling weakens prayer or adds to her max hit,
+# nor how long the web lasts and how often it hits ("rapid hits", "every few ticks").
+spiderling_prayer_pierce_percent = 25
+spiderling_max_hit_bonus = 2
+web_ticks = 10
+web_hit_every = 2
+
+[arena]
+# The Web Chasm floor is level 2 (cache): the Silk Chasm's layout, a 17x19 chamber with a corridor
+# south to the exit cave. "All players who enter the arena will appear to the north."
+area = [[1623, 11528], [1639, 11557], 2]
+spawn = [1629, 11545, 2]
+spawn_mode = "on_entry"
+# The hard Wilderness diary gate (Wiki: "To enter Spindel's lair, players must have completed the
+# hard Wilderness diary") is wired but off until it ships (requires.diary_live).
+requires = { diary = "wilderness_hard", diary_live = false }
+entry = { kind = "loc_op", target = "wild_venenatis_singles_entrance01", op = "Enter", land = [1631, 11555, 2], message = "You enter the Web Chasm." }
+exit = { kind = "loc_op", target = "wild_venanatis_exit", op = "Exit", land = [3184, 3743, 0] }
+safe_logout = [3184, 3743, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "11998"
+
+[tips]
+lines = [
+  "Spindel fires 8 ranged then 8 magic attacks: pray accordingly, and fight from range.",
+  "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+  "Step out of the sticky web: it drains your prayer and run energy.",
+]
