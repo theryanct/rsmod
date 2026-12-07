@@ -11,6 +11,8 @@ import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.back
 import org.rsmod.api.player.events.EmoteSelected
 import org.rsmod.api.player.events.PlayEmote
@@ -53,6 +55,7 @@ private constructor(
     private val npcRepo: NpcRepository,
     private val seqTypes: SeqTypeList,
     private val skillCapeEmotes: SkillCapeEmoteResolver,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private lateinit var emoteSlots: EnumTypeMap<Int, String>
     private lateinit var emoteSlotRange: IntRange
@@ -185,7 +188,7 @@ private constructor(
                 lockedLoopAnimDialog(
                     seqs.emote_slap_head,
                     seqs.emote_slap_head_loop,
-                    varbits.sos_emote_idea,
+                    varbits.sos_emote_doh,
                     "You can't use that emote yet - visit the Stronghold of Security to unlock it.",
                     op = op,
                 )
@@ -361,6 +364,7 @@ private constructor(
             mesbox(text)
             return
         }
+        sosEmote(varbit)
         simpleAnim(seq, spot)
     }
 
@@ -378,7 +382,24 @@ private constructor(
             mesbox(text)
             return
         }
+        sosEmote(varbit)
         loopAnim(seqOp1, seqOp2, op, spot)
+    }
+
+    /**
+     * Varrock Medium: "Perform the 4 emotes from the Stronghold of Security." Each of Flap, Slap
+     * Head, Idea and Stamp sets its part; the fourth completes the task.
+     */
+    private fun ProtectedAccess.sosEmote(varbit: VarBitType) {
+        val part =
+            when {
+                varbit.id == varbits.sos_emote_flap.id -> 0
+                varbit.id == varbits.sos_emote_doh.id -> 1
+                varbit.id == varbits.sos_emote_idea.id -> 2
+                varbit.id == varbits.sos_emote_stamp.id -> 3
+                else -> return
+            }
+        diaries.progressPart(player, DiaryTask.VarrockStrongholdEmotes, part, parts = 4)
     }
 
     private suspend fun ProtectedAccess.skillCapeEmote() {

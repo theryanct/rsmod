@@ -3,6 +3,8 @@ package org.rsmod.content.other.teleportjewellery
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.WornObjEvents
 import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.output.mes
@@ -42,7 +44,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Teleport anim/gfx: the standard jewellery teleport (human_castteleport + teleport_casting).
  * Destinations in unbuilt areas still teleport.
  */
-class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeList) :
+class TeleportJewelleryScript
+@Inject
+constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) :
     PluginScript() {
     override fun ScriptContext.startup() {
         for (item in JewelleryData.items) {
@@ -183,6 +187,10 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         resetAnim()
         spotanim(null)
         useCharge(item, inventory, slot, worn)
+        // Varrock Medium: "Teleport to the digsite using a Digsite pendant."
+        if (item.family == "digsite_pendant" && dest.label.contains("Digsite", ignoreCase = true)) {
+            diaries.complete(player, DiaryTask.VarrockDigsitePendant)
+        }
     }
 
     private fun ProtectedAccess.useCharge(item: JewelleryItem, inventory: Inventory, slot: Int, worn: Boolean) {

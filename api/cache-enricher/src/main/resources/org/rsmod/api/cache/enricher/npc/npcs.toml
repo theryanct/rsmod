@@ -2261,11 +2261,17 @@ slayer_req = 22
 [[config]]
 npc = 'slayer_lizard_large2_sandy'
 examine = 'A cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]
 npc = 'slayer_lizard_large3_sandy'
 examine = 'A cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]

@@ -39,6 +39,8 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -74,6 +76,7 @@ constructor(
     private val random: GameRandom,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(BetweenARock::class.java, "between_a_rock") }
 
@@ -673,11 +676,19 @@ constructor(
                 invAdd(inv, RockObjs.helmet)
                 statAdvance(stats.smithing, HELMET_XP * xpMods.get(player, stats.smithing))
                 mes("You hammer the gold bars into a solid gold helmet.") // Authored (not Wiki).
+                // Wilderness Medium: "Smith a Golden helmet in the Resource Area."
+                val c = player.coords
+                if (c.level == 0 && c.x in RESOURCE_AREA_X && c.z in RESOURCE_AREA_Z) {
+                    diaries.complete(player, DiaryTask.WildernessGoldHelmet)
+                }
             }
         }
     }
 
     companion object {
+        /** The Wilderness Resource Area's walls (Wiki map, ~3174-3196 x 3923-3945). */
+        val RESOURCE_AREA_X = 3174..3196
+        val RESOURCE_AREA_Z = 3923..3945
         const val STARTED = 10
         const val ROLAD = 20
         const val PAGES = 30

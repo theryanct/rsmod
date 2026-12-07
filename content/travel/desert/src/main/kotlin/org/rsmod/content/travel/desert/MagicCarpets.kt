@@ -162,6 +162,8 @@ constructor(
         if (from == Station.Shantay && to == Station.PollnivneachNorth) {
             diaries.complete(player, DiaryTask.DesertCarpet)
         }
+        // Desert Medium: "Travel to Uzer via Magic Carpet."
+        if (to == Station.Uzer) diaries.complete(player, DiaryTask.DesertCarpetUzer)
     }
 
     /** Wiki "Magic carpet" travel times (ticks). */

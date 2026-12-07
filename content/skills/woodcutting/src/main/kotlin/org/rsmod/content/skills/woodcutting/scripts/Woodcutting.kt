@@ -172,6 +172,16 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
+            // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
+            if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
+                diaries.complete(player, DiaryTask.LumbDraynorWillow)
+            }
+            // Desert Medium: "Chop some Teak Logs near Uzer." (authored bounds around the ruins
+            // and their teak trees, 3460-3525 x 3060-3115).
+            if (product.internalName == "teak_logs" && c.x in 3460..3525 && c.z in 3060..3115) {
+                diaries.complete(player, DiaryTask.DesertUzerTeak)
+            }
             apeTeakStep(product.id)
             // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).

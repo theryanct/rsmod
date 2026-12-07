@@ -2,6 +2,8 @@ package org.rsmod.content.quests.ghostsahoy
 
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
@@ -56,6 +58,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     // transient: the chest's giant lobster (temp npc), despawned on logout; the kill is saved in
     // the killed_lobster varbit, and opening the chest again sends a new lobster.
@@ -342,7 +345,8 @@ constructor(
                     chatNpc(happy, "Yes, climb in.")
                 }
             }
-            sailTo(
+            rowTo(
+                toIsland,
                 dest,
                 fare = 0,
                 message = "The ghost captain rows you across.",
@@ -386,12 +390,25 @@ constructor(
                 return
             }
         }
-        sailTo(
+        rowTo(
+            toIsland,
             dest,
             fare = 0,
             message = "The ghost captain rows you across.",
             collision = collision,
         )
+    }
+
+    /** The captain's crossing; Morytania Medium: "Travel to Dragontooth Isle." */
+    private suspend fun ProtectedAccess.rowTo(
+        toIsland: Boolean,
+        dest: CoordGrid,
+        fare: Int,
+        message: String,
+        collision: CollisionFlagMap,
+    ) {
+        val arrived = sailTo(dest, fare = fare, message = message, collision = collision)
+        if (arrived && toIsland) diaries.complete(player, DiaryTask.MorytaniaDragontooth)
     }
 
     private suspend fun ProtectedAccess.followMap() {

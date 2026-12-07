@@ -20,6 +20,17 @@ obstacle	gnome	5	climbing_tree	1	6.5	climb	human_reachforladder	2	2487,3420,0	-
 obstacle	gnome	6	obstical_net3	1	10	climb	human_reachforladder	2	*,3427,0	-
 obstacle	gnome	7	obstical_pipe3_1,obstical_pipe3_2	1	7.5	walk	human_crawling	7	*,3437,0	*,3430,0
 
+# Wilderness Agility Course (Wiki: 49 Agility for the obstacles; lap 571.4 xp = 12.5 + 20 x3 + 498.9 rocks bonus,
+# modelled as rocks 0 xp + 498.9 lap bonus; no marks of grace). Locs from the rev-237 map: pipe 3004,3938, ropeswing
+# 3005,3952, stepping stones 2997..3001,3960, log 2995..3001,3945, climbing rocks 2993..2995,3936. Landing tiles follow
+# the loc geometry (confirm in game). Not built: the 52 Agility entry gate check, failures, the dispenser.
+course	wilderness	Wilderness Agility Course	498.9	0	-
+obstacle	wilderness	1	obstical_pipe2	49	12.5	walk	human_crawling	7	3004,3950,0	3004,3937,0
+obstacle	wilderness	2	obstical_ropeswing2	49	20	walk	human_ropeswing_long	3	3005,3958,0	3005,3953,0
+obstacle	wilderness	3	steppingstone1	49	20	walk	human_steppingstonejump	6	2996,3960,0	3002,3960,0
+obstacle	wilderness	4	wilderness_log_balance1	49	20	walk	human_walk_logbalance	8	2994,3945,0	3002,3945,0
+obstacle	wilderness	5	wildclimbingrock	49	0	climb	human_reachforladder	2	*,3933,0	-
+
 course	draynor	Draynor Village Rooftop Course	0	4	3101,3279,3
 obstacle	draynor	1	rooftops_draynor_wallclimb	1	5	climb	human_reachforladder	2	3102,3279,3	-
 obstacle	draynor	2	rooftops_draynor_tightrope_1	1	8	walk	human_walk_logbalance	9	3090,3277,3	3099,3277,3
@@ -240,3 +251,5 @@ shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachfo
 shortcut	hosidiusquest_stone	18	0	human_steppingstonejump	3	1708,9800,0	1702,9800,0
 shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
 shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0
+# Dwarven Mine narrow crevice (Wiki "Shortcuts": 42 Agility, 0 xp; cracks at 3029,9806 / 3034,9806 join the mine's two arms).
+shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	3035,9806,0

@@ -60,6 +60,7 @@ internal object MagicUtilitySpells : ObjReferences() {
 
 internal object MagicUtilityObjs : ObjReferences() {
     val coins = find("coins")
+    val wine_of_zamorak = find("wine_of_zamorak")
     val bones = find("bones")
     val banana = find("banana")
     val peach = find("peach") // Authored

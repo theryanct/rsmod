@@ -341,6 +341,8 @@ constructor(
                 .coerceAtMost(PyramidTuning.BONUS_CAP)
         statAdvance(stats.agility, bonus * xpMods.get(player, stats.agility))
         mes("You find a golden pyramid!")
+        // Desert Medium: "Climb to the summit of the Agility Pyramid."
+        diaries.complete(player, DiaryTask.DesertPyramidSummit)
     }
 
     private suspend fun ProtectedAccess.leave() {

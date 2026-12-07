@@ -3,6 +3,8 @@ package org.rsmod.content.skills.hunter
 import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -58,6 +60,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val collision: CollisionFlagMap,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private var spawned = false
 
@@ -125,6 +128,8 @@ constructor(
         val xp = if (puro) imp.puroXp else imp.worldXp
         statAdvance(stats.hunter, xp * xpMods.get(player, stats.hunter))
         mes("You manage to catch the impling and squeeze it into a jar.")
+        // Lumbridge & Draynor Medium: "Catch an Essence or Eclectic impling in Puro-Puro."
+        if (puro && (imp.type == ESSENCE || imp.type == ECLECTIC)) diaries.complete(player, DiaryTask.LumbPuroImpling)
         if (puro) npcRepo.despawn(npc, PURO_RESPAWN) else npcRepo.del(npc, Int.MAX_VALUE)
     }
 
@@ -273,6 +278,9 @@ constructor(
         const val STARTER_JARS = 7
         const val JAR_PRICE = 2000
         const val PURO_RESPAWN = 100
+        /** implings.tsv types (Essence, Eclectic): Lumbridge & Draynor Medium. */
+        const val ESSENCE = 5
+        const val ECLECTIC = 6
         const val MAX_BUY = 1000
         const val PPM = 1_000_000
         const val WORLD_SPAWN_TICKS = 300

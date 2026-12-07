@@ -309,6 +309,10 @@ constructor(
         player.slayerCurrentMaster = master.id
         // Morytania Easy: "Get a slayer task from the Slayer Master in Canifis." (Mazchna).
         if (master.key == "Mazchna") diaries.complete(player, DiaryTask.MorytaniaMazchna)
+        // Varrock Medium: "Get a Slayer task from Vannaka."
+        if (master.key == "Vannaka") diaries.complete(player, DiaryTask.VarrockVannaka)
+        // Lumbridge & Draynor Medium: "Get a slayer task from Chaeldar."
+        if (master.key == "Chaeldar") diaries.complete(player, DiaryTask.LumbChaeldar)
         // Karamja Hard: "Be assigned a Slayer task by the Slayer Master in Shilo Village."
         if (master.key == "Duradel") diaries.complete(player, DiaryTask.KaramjaDuradel)
         val firstGem = player.slayerGemGiven == 0
