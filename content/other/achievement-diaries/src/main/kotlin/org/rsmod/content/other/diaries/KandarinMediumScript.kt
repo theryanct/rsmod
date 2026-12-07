@@ -232,9 +232,10 @@ constructor(
                 reward = KandarinMediumObjs.kandarin_headgear_2,
                 lamp = KandarinMediumObjs.medium_lamp,
                 claimAsk = "I've completed all of the medium tasks in my Kandarin achievement diary!",
-                // Authored (not Wiki): the transcript has {{tmissing}} here.
+                // Authored (not Wiki): the transcript has {{tmissing}} here; the line is a sibling
+                // taskmaster's (Transcript:Elise, medium tasks before the easy ones).
                 previousIncomplete =
-                    "You need to complete all of the easy tasks too before I can reward you for the medium ones.",
+                    "You need to complete all of the easy tasks too before I can reward you for the more difficult sets.",
                 claimed =
                     listOf(
                         "I've upgraded your Kandarin headgear for you. Cutting maples in Seers' village " +
