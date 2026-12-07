@@ -76,7 +76,6 @@ constructor(
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
     private val npcInteractions: NpcInteractions,
-    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private enum class State {
         Laid,
