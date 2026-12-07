@@ -13,10 +13,12 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -27,6 +29,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.BRIDGES_DONE
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.COMPLETE
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.SPY_MISSION
@@ -85,7 +88,9 @@ constructor(
         var clicked: Move? = null
     }
 
-    private val shows = HashMap<Long, Show>()
+    // transient: a show is a minute-long act; logout ends it (minimap restored), and a lost act
+    // is simply performed again (state only moves on success).
+    private val shows = HashMap<Int, Show>()
 
     /** Other speakers in the Burgher's hall (the transcript's "Guard"/"Honourguard" lines). */
     private val hall: Map<String, NpcType> by lazy {
@@ -94,6 +99,9 @@ constructor(
             "Honourguard" to FrisNeitNpcs.honour_guards[0],
             "Honour guard" to FrisNeitNpcs.honour_guards[0],
             "Mawnis Burowgar" to FrisNeitNpcs.mawnis[0],
+            "Fridleif" to FrisNeitNpcs.fridleif,
+            "Fridleif Shieldson" to FrisNeitNpcs.fridleif,
+            "Thakkrad Sigmundson" to FrisNeitNpcs.thakkrad,
         )
     }
 
@@ -127,7 +135,7 @@ constructor(
                     npcTypes,
                     mawnis,
                     FREMENNIK_ISLES,
-                    wants = { state in SPY_MISSION until MAWNIS_OFFER },
+                    wants = { state in SPY_MISSION until BRIDGES_DONE },
                 ) {
                     talkMawnis(it)
                 }
@@ -145,6 +153,12 @@ constructor(
             onIfOverlayButton(move.button()) { shows[player.uid.packed]?.clicked = move }
         }
         onPlayerSoftTimer(FrisTimers.jester) { showTick(player) }
+        onPlayerLogout {
+            val show = shows.remove(player.uid.packed) ?: return@onPlayerLogout
+            player.clearSoftTimer(FrisTimers.jester)
+            VarPlayerIntMapSetter.set(player, FrisNeitVarBits.minimap_state, 0)
+            show.expected = null
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -200,11 +214,18 @@ constructor(
                     hall,
                 )
             in PERFORMED until MAWNIS_OFFER -> report(npc)
-            else ->
+            MAWNIS_OFFER ->
                 runQuestSection(
                     npc,
                     dialogue,
                     "Talking to Slug again (2)",
+                    SimpleQuestHooks(rewrites = { rewrite(it) }),
+                )
+            else ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Slug",
                     SimpleQuestHooks(rewrites = { rewrite(it) }),
                 )
         }
@@ -273,6 +294,10 @@ constructor(
     /* Mawnis */
 
     private suspend fun ProtectedAccess.talkMawnis(npc: Npc) {
+        if (state >= MAWNIS_OFFER) {
+            talkMawnisTasks(npc)
+            return
+        }
         if (!wearsJester()) {
             runQuestSection(
                 npc,
@@ -386,6 +411,146 @@ constructor(
             player.setQuestState(FREMENNIK_ISLES, PERFORMED)
     }
 
+    /* Mawnis's tasks (90-160): the rope, the split logs, the bridges. */
+
+    private fun ProtectedAccess.hasSpace(): Boolean =
+        inv.freeSpace() > 0 || invTotal(inv, FrisObjs.coins) > 0
+
+    private fun ProtectedAccess.pay(amount: Int, next: Int): suspend () -> Boolean = {
+        if (hasSpace()) {
+            invAddOrDrop(objRepo, FrisObjs.coins, amount)
+            setState(next)
+        }
+        true
+    }
+
+    private fun ProtectedAccess.ropes(): Int = invTotal(inv, FrisNeitObjs.rope)
+
+    private suspend fun ProtectedAccess.talkMawnisTasks(npc: Npc) {
+        when (state) {
+            MAWNIS_OFFER -> introduce(npc)
+            in ROPE_ASKED until LOGS_ASKED -> deliverRope(npc)
+            in LOGS_ASKED until REPAIRING -> deliverLogs(npc, fromThakkrad = false)
+            in REPAIRING until BRIDGES_REPAIRED ->
+                runQuestSection(npc, dialogue, "Talking to Mawnis (3)", plainHooks(), hall)
+            in BRIDGES_REPAIRED until BRIDGES_DONE -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions = spaceConditions(),
+                        boxes = mapOf(THAKKRAD_PAYS_BRIDGES to pay(BRIDGES_REWARD, BRIDGES_DONE)),
+                        rewrites = { rewrite(it) },
+                    )
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Mawnis after repairing both bridges",
+                    hooks,
+                    hall,
+                )
+            }
+            else -> runQuestSection(npc, dialogue, "Talking to Mawnis again", plainHooks(), hall)
+        }
+    }
+
+    private fun ProtectedAccess.plainHooks() = SimpleQuestHooks(rewrites = { rewrite(it) })
+
+    private fun ProtectedAccess.spaceConditions(): Map<String, () -> Boolean> =
+        mapOf(
+            "Without free inventory space:" to { !hasSpace() },
+            "With free inventory space:" to { hasSpace() },
+        )
+
+    /**
+     * 90: "Talking to Mawnis Burowgar" (a jester is sent off; otherwise the Burgher's test and
+     * Thakkrad's rope task -> 100). Eight ropes already carried are shown at once (they're kept) ->
+     * 1,000 coins, 110, and the rest of "Rope delivery".
+     */
+    private suspend fun ProtectedAccess.introduce(npc: Npc) {
+        val jester = wearsJester()
+        val carried = ropes() >= ROPES
+        val noted = !carried && invTotal(inv, FrisNeitObjs.cert_rope) >= ROPES
+        val banked = !carried && !noted && invTotal(bank, FrisNeitObjs.rope) >= ROPES
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "With the full jester outfit equipped:" to { jester },
+                        "After giving Slug the info but before being tasked with gaining the trust of Mawnis:" to
+                            {
+                                false
+                            },
+                        "After giving Slug the info and tasked with gaining the trust of Mawnis:" to
+                            {
+                                true
+                            },
+                        "If the player doesn't have 8 ropes in the inventory or bank:" to
+                            {
+                                !carried && !noted && !banked
+                            },
+                        "If the player has at least 8 ropes in their bank:" to { banked },
+                        "If the player has at least 8 noted ropes in their inventory:" to { noted },
+                        "If the player has at least 8 ropes in their inventory:" to { carried },
+                    ) + spaceConditions(),
+                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD, LOGS_ASKED)),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar", hooks, hall)
+        if (jester) return
+        if (state == MAWNIS_OFFER) setState(ROPE_ASKED)
+        if (state == LOGS_ASKED) playAfter(npc, "Rope delivery", THAKKRAD_PAYS_ROPE)
+    }
+
+    /** 100: "Rope delivery" with eight ropes (kept) -> 1,000 coins, 110; else "Rope gathering". */
+    private suspend fun ProtectedAccess.deliverRope(npc: Npc) {
+        if (ropes() < ROPES) {
+            runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (2)", plainHooks(), hall)
+            return
+        }
+        val hooks =
+            SimpleQuestHooks(
+                conditions = spaceConditions(),
+                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD, LOGS_ASKED)),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Rope delivery", hooks, hall)
+    }
+
+    /**
+     * 110: "Split log delivery" (to Mawnis or Thakkrad) with eight split logs (kept) -> 1,500, 140.
+     */
+    private suspend fun ProtectedAccess.deliverLogs(npc: Npc, fromThakkrad: Boolean) {
+        val logs = invTotal(inv, FrisNeitObjs.split_log) >= SPLIT_LOGS
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If speaking to Mawnis:" to { !fromThakkrad },
+                        "If speaking to Thakkrad:" to { fromThakkrad },
+                        "Without the items in your inventory:" to { !logs },
+                        "With the items in your inventory:" to { logs },
+                    ) + spaceConditions(),
+                boxes = mapOf(THAKKRAD_PAYS_LOGS to pay(LOGS_REWARD, REPAIRING)),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Split log delivery", hooks, hall)
+    }
+
+    /** Plays [section] from just after its [box] (a scene the transcript continues into). */
+    private suspend fun ProtectedAccess.playAfter(npc: Npc, section: String, box: String) {
+        fun after(nodes: List<QuestDialogue.Node>): List<QuestDialogue.Node>? {
+            for ((i, node) in nodes.withIndex()) {
+                if (node is QuestDialogue.Node.Box && node.text == box) return nodes.drop(i + 1)
+                after(node.children)?.let {
+                    return it
+                }
+            }
+            return null
+        }
+        val rest = after(dialogue.section(section)).orEmpty()
+        if (rest.isEmpty()) return
+        startDialogue(npc) { QuestDialogueRunner(plainHooks(), hall).run(this, rest) }
+    }
+
     /* The court */
 
     private suspend fun ProtectedAccess.talkAdviser(npc: Npc, thakkrad: Boolean) {
@@ -399,8 +564,17 @@ constructor(
                     ),
                 rewrites = { rewrite(it) },
             )
+        if (thakkrad && state in LOGS_ASKED until REPAIRING) {
+            deliverLogs(npc, fromThakkrad = true)
+            return
+        }
         val section =
             when {
+                state >= BRIDGES_DONE ->
+                    if (thakkrad) "Talking to Thakkrad (3)" else "Talking to Fridleif (2)"
+                state >= LOGS_ASKED ->
+                    if (thakkrad) "Talking to Thakkrad (2)" else "Talking to Fridleif Shieldson"
+                state >= ROPE_ASKED -> "Talking to Fridleif or Thakkrad"
                 state >= MAWNIS_OFFER -> "Fridleif Shieldson"
                 thakkrad -> "Talking to Thakkrad"
                 else -> "Talking to Fridleif"
@@ -421,6 +595,7 @@ constructor(
             )
         val section =
             when {
+                state >= ROPE_ASKED -> "Talking to Kjedelig or Trogen (4)"
                 state >= MAWNIS_OFFER -> "Talking to Kjedelig or Trogen (3)"
                 state >= PERFORMED -> "Talking to Kjedelig or Trogen after the performance"
                 state == PERFORM && jester -> "Talking to Kjedelig or Trogen (2)"
@@ -434,6 +609,21 @@ constructor(
         const val PERFORM = 55
         const val PERFORMED = 60
         const val MAWNIS_OFFER = 90
+        const val ROPE_ASKED = 100
+        const val LOGS_ASKED = 110
+        const val REPAIRING = FremennikIslesBridges.REPAIRING
+        const val BRIDGES_REPAIRED = FremennikIslesBridges.BRIDGES_REPAIRED
+
+        /** Thakkrad wants eight ropes, then eight split logs (both kept for the bridges). */
+        const val ROPES = 8
+        const val SPLIT_LOGS = 8
+        /** Wiki: 1,000 coins for the rope, 1,500 for the logs, 1,500 for the bridges. */
+        const val ROPE_REWARD = 1000
+        const val LOGS_REWARD = 1500
+        const val BRIDGES_REWARD = 1500
+        private const val THAKKRAD_PAYS_ROPE = "Thakkrad Sigmundson hands you 1000 coins."
+        private const val THAKKRAD_PAYS_LOGS = "Thakkrad Sigmundson hands you 1500 coins."
+        private const val THAKKRAD_PAYS_BRIDGES = THAKKRAD_PAYS_LOGS
 
         /** Wiki: "Slug rewards you with 2,500 coins." */
         const val REPORT_REWARD = 2500
@@ -506,6 +696,12 @@ internal object FrisNeitNpcs : NpcReferences() {
     val fridleif = find("fris_r_gaurdcaptain")
     val bouncers = listOf(find("frisb_bouncer_1"), find("frisb_bouncer_2"))
     val honour_guards = listOf(find("frisb_n_brg_grd_inside"), find("frisb_n_brg_grd_outside"))
+}
+
+internal object FrisNeitObjs : ObjReferences() {
+    val rope = find("rope")
+    val cert_rope = find("cert_rope")
+    val split_log = find("arctic_pine_split")
 }
 
 internal object FrisJesterInterfaces : InterfaceReferences() {

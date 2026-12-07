@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fremennikisles.FremennikIsles
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
+import org.rsmod.content.quests.fremennikisles.FremennikIslesBridges
 import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
 import org.rsmod.content.quests.fremennikisles.FremennikIslesNeitiznot
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
@@ -26,6 +27,7 @@ class FremennikIslesPlaythroughTest {
                 FremennikIsles::class,
                 FremennikIslesFerries::class,
                 FremennikIslesNeitiznot::class,
+                FremennikIslesBridges::class,
             ) {
                 completeOtherQuest(FREMENNIK_TRIALS)
                 block()
@@ -174,6 +176,69 @@ class FremennikIslesPlaythroughTest {
         expectState(FremennikIslesNeitiznot.PERFORMED)
     }
 
+    @Test
+    fun GameTestState.`the burgher's rope and split logs, then both bridges repaired`() = isles {
+        forceState(FremennikIslesNeitiznot.MAWNIS_OFFER)
+        // Eight ropes carried: shown at once (kept), 1,000 coins, and the split-log task.
+        give("rope", 8)
+        talk("fris_r_burgher", at = MAWNIS)
+        expectCarrying("coins", FremennikIslesNeitiznot.ROPE_REWARD)
+        expectCarrying("rope", 8)
+        expectState(FremennikIslesNeitiznot.LOGS_ASKED)
+        // Eight arctic pine logs split on the stump (3 ticks each).
+        setLevel("woodcutting", 56)
+        give("bronze_axe")
+        give("arctic_pine_log", 8)
+        locOp("iznot_shield_stump", "Cut-wood", near = STUMP, settle = false)
+        idle(28)
+        expectCarrying("arctic_pine_split", 8)
+        talk("fris_r_engineer", at = THAKKRAD)
+        expectCarrying(
+            "coins",
+            FremennikIslesNeitiznot.ROPE_REWARD + FremennikIslesNeitiznot.LOGS_REWARD,
+        )
+        expectState(FremennikIslesBridges.REPAIRING)
+        setLevel("construction", 20)
+        give("knife")
+        locOp("frisb_bridge_3_s", "Repair", near = BRIDGE_3, settle = false)
+        idle(5)
+        expectVarbit("fris_m_b3", 1)
+        expectCarrying("rope", 4)
+        // A repaired bridge crosses to the northern isle.
+        locOp("frisb_bridge_3_s", "Walk-across", near = BRIDGE_3)
+        server("crossed north of bridge 3") { p ->
+            check(p.coords.z > BRIDGE_3.z + 1) { "still south of the bridge at ${p.coords}" }
+        }
+        locOp("frisb_bridge_4_s", "Repair", near = BRIDGE_4, settle = false)
+        idle(5)
+        expectVarbit("fris_m_b4", 1)
+        expectNotCarrying("rope")
+        expectNotCarrying("arctic_pine_split")
+        expectState(FremennikIslesBridges.BRIDGES_REPAIRED)
+        talk("fris_r_burgher", at = MAWNIS)
+        expectCarrying(
+            "coins",
+            FremennikIslesNeitiznot.ROPE_REWARD +
+                FremennikIslesNeitiznot.LOGS_REWARD +
+                FremennikIslesNeitiznot.BRIDGES_REWARD,
+        )
+        expectState(FremennikIsles.BRIDGES_DONE)
+    }
+
+    @Test
+    fun GameTestState.`a broken bridge turns you back and the stump splits arctic pine`() = isles {
+        forceState(FremennikIslesNeitiznot.LOGS_ASKED)
+        locOp("frisb_bridge_3_s", "Repair", near = BRIDGE_3, expectDialogue = true)
+        expectVarbit("fris_m_b3", 0)
+        setLevel("woodcutting", 56)
+        give("bronze_axe")
+        give("arctic_pine_log", 2)
+        locOp("iznot_shield_stump", "Cut-wood", near = STUMP, settle = false)
+        idle(8)
+        expectNotCarrying("arctic_pine_log")
+        expectCarrying("arctic_pine_split", 2)
+    }
+
     private companion object {
         /* Quest Helper TheFremennikIsles WorldPoints. */
         val MORD_RELLEKKA = CoordGrid(2644, 3709, 0)
@@ -183,6 +248,12 @@ class FremennikIslesPlaythroughTest {
         val NEITIZNOT_JETTY = CoordGrid(2311, 3782, 0)
         val SLUG = CoordGrid(2336, 3811, 0)
         val MAWNIS = CoordGrid(2335, 3799, 0)
+        val THAKKRAD = CoordGrid(2334, 3798, 0)
+        /** Quest Helper's repair steps. */
+        val BRIDGE_3 = CoordGrid(2314, 3840, 0)
+        val BRIDGE_4 = CoordGrid(2355, 3840, 0)
+        /** Wiki "Woodcutting stump" map pin. */
+        val STUMP = CoordGrid(2343, 3808, 0)
         val JESTER =
             listOf(
                 "frisd_jester_hat",
