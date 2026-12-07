@@ -146,8 +146,14 @@ constructor(
             onLocOp(focus, "direct-portal") { directPortal(it) }
         }
         onIfOverlayButton(ConstructionComponents.house_teleport) {
-            if (op != IfButtonOp.Op1) return@onIfOverlayButton
-            protectedAccess.launch(player) { castHouseTeleport() }
+            // Op1 "Cast" lands inside; op2 "Outside" by the house portal (Ryan 12-06, as in OSRS).
+            val outside =
+                when (op) {
+                    IfButtonOp.Op1 -> false
+                    IfButtonOp.Op2 -> true
+                    else -> return@onIfOverlayButton
+                }
+            protectedAccess.launch(player) { castHouseTeleport(outside) }
         }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
@@ -313,7 +319,7 @@ constructor(
             }
         }
 
-    private suspend fun ProtectedAccess.castHouseTeleport() {
+    private suspend fun ProtectedAccess.castHouseTeleport(outside: Boolean) {
         val spell = spells.getObjSpell(objs.spell_poh_teleport) ?: return
         if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
@@ -322,7 +328,7 @@ constructor(
         delay(TELEPORT_DELAY)
         resetAnim()
         spotanim(null)
-        enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
     }
 
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {

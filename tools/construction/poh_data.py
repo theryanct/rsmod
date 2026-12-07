@@ -27,7 +27,7 @@ loc_syms = {int(l.split("\t")[0]): l.rstrip("\n").split("\t")[1] for l in open(l
 loc_names = set(loc_syms.values())
 obj_names = {l.rstrip("\n").split("\t")[1] for l in open(obj_sym_path, encoding="utf-8") if "\t" in l}
 
-BASE_ZONE = (232, 712)  # poh_room source_offset (0,0): the Rimmington template block
+BASE_ZONE = (232, 880)  # poh_room source_offset (0,0): the Rimmington template block (rev 243 map; it was z 712)
 
 # room key -> (cache room dbrow, scan key, hotspot loc prefix)
 ROOMS = {

@@ -6,6 +6,8 @@ import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
@@ -15,8 +17,11 @@ import org.rsmod.api.spells.runes.staves.StaffSubstituteRepository
 import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.region.zone.RegionZoneCopy
+import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -74,6 +79,49 @@ class HouseTeleportTest {
             assertTrue(player.coords.chebyshevDistance(START) > 64) { "still at ${player.coords}" }
         }
 
+    /** Ryan 12-06: the spell's "Cast" (op1) lands inside, its "Outside" (op2) by the house portal. */
+    @Test
+    fun GameTestState.`teleport to house cast lands inside and outside lands by the portal`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
+            allocZoneCollision(START)
+            allocZoneCollision(RIMMINGTON_OUTSIDE)
+            castHouse(button, IfButtonOp.Op1)
+            assertTrue(player.coords.chebyshevDistance(START) > 64) { "Cast: still at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Cast went outside" }
+            castHouse(button, IfButtonOp.Op2)
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
+        }
+
+    @Test
+    fun GameTestState.`a house tablet's outside op lands by the house portal`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            allocZoneCollision(START)
+            allocZoneCollision(RIMMINGTON_OUTSIDE)
+            player.teleport(START)
+            player.clearInv()
+            player.inv[0] = InvObj(cacheTypes.objs.getValue(HOUSE_TAB), 1)
+            advance(ticks = 1)
+            player.withProtectedAccess { opHeld3(0) }
+            advance(ticks = 6)
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
+        }
+
+    private fun GameTestScope.castHouse(button: ComponentType, op: IfButtonOp) {
+        player.teleport(START)
+        player.clearInv()
+        player.setBaseLevel(stats.magic, 40)
+        player.setCurrentLevel(stats.magic, 40)
+        for ((rune, count) in listOf("lawrune" to 1, "earthrune" to 1, "airrune" to 1)) {
+            val slot = player.inv.indices.first { player.inv[it] == null }
+            player.inv[slot] = InvObj(cacheTypes.objs.values.first { it.internalName == rune }, count)
+        }
+        advance(ticks = 1)
+        // The spellbook button's event (the client sends it for Cast / Outside on the spell).
+        eventBus.publish(IfOverlayButton(player, button, -1, null, op))
+        advance(ticks = 8)
+    }
+
     private object SpellModule : AbstractModule() {
         override fun configure() {
             install(MagicSpellModule())
@@ -90,5 +138,8 @@ class HouseTeleportTest {
         /** poh_tablet_teleporttohouse. */
         const val HOUSE_TAB = 8013
         val START = CoordGrid(0, 50, 50, 10, 10)
+        const val HOUSE_SPELL = "magic_spellbook:teleport_to_your_house"
+        /** PohHouse's Rimmington "outside" tile (the default house location). */
+        val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
     }
 }

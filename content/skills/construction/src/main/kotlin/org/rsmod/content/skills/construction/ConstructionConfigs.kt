@@ -111,7 +111,7 @@ internal object PohTemplates {
      * "draw nothing" colour, so copying it around the rooms gives OSRS's black surround instead of
      * the white of unmapped zones.
      */
-    val void = ZoneKey(236, 713, 0)
+    val void = ZoneKey(236, 881, 0)
 
     /** Zones per side of a small region (128 tiles). */
     const val REGION_ZONES = 16
