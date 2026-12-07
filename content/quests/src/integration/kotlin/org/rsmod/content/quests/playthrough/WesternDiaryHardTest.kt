@@ -15,6 +15,8 @@ import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.WesternEasyScript
 import org.rsmod.content.other.diaries.WesternHardScript
 import org.rsmod.content.other.diaries.WesternMediumScript
+import org.rsmod.content.quests.bigchompy.BigChompy
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.skills.cooking.scripts.Cooking
@@ -181,6 +183,19 @@ class WesternDiaryHardTest {
             idle(12)
         }
         expectOnlyBit(37)
+    }
+
+    /** Stand-in (Ryan Easy rule, manager 2026-12-07): Rantz's Claim-hats, no kill count. */
+    @Test
+    fun GameTestState.`33 claiming a chompy hat from rantz`() = task(WesternEasyScript::class) {
+        setOtherQuestState(BIG_CHOMPY, BigChompy.COMPLETE)
+        npcOp("rantz_post_quest", "Claim-hats", at = RANTZ)
+        idle(2)
+        expectCarrying("cbhat1")
+        server("hard chompy hat ticked") { p ->
+            assertEquals(true, AchievementDiaries().isDone(p, DiaryTask.WesternChompyHat300), "done")
+        }
+        expectVarbit("western_hard_count", 1)
     }
 
     @Test

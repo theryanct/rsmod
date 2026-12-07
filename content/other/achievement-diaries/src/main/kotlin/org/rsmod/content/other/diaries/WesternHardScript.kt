@@ -35,8 +35,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   lander, Ryan Easy rule; Pest Control is BACKLOG): crossing the veteran lander's gangplank at
  *   combat 100 (Wiki "Pest Control").
  *
- * Blocked (logged at startup): the Ape Atoll Agility Course isn't built; chompy kill counts
- * (Rantz's 300-kill hat) aren't tracked; Zulrah isn't built.
+ * - "Claim a Chompy bird hat from Rantz after registering at least 300 kills." Stand-in (Ryan Easy
+ *   rule, manager 2026-12-07): Rantz's Claim-hats (WesternEasyScript) ticks it, no kill count.
+ *
+ * Blocked (logged at startup): the Ape Atoll Agility Course isn't built; Zulrah isn't built.
  */
 class WesternHardScript
 @Inject
@@ -51,7 +53,6 @@ constructor(
         onLocOpLabel(locTypes, WesternHardLocs.veteran_gangplank, "Cross") { boardVeteranLander() }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         logger.info { "diary task WesternApeAgility blocked: the Ape Atoll Agility Course isn't built" }
-        logger.info { "diary task WesternChompyHat300 blocked: chompy bird kill counts (Rantz's 300-kill hat) aren't tracked" }
         logger.info { "diary task WesternZulrah blocked: Zulrah isn't built" }
         logger.info { "diary perk Western Hard (crystal halberd, Ape Atoll door, Void upgrade, hunting ground, Piscatoris teleport) blocked: not built" }
     }
