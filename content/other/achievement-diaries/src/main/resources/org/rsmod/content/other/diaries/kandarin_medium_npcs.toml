@@ -55,3 +55,8 @@ coords = '0_40_154_20_34'
 [[spawn]]
 npc = 'firegiant2'
 coords = '0_40_154_21_39'
+
+# Captain Cain (Barbarian Assault lobby; Ryan-style stand-in 2026-12-06), Wiki infobox map x=2534 y=3570.
+[[spawn]]
+npc = 'barbassault_barbarian_captain'
+coords = '0_39_55_38_50'

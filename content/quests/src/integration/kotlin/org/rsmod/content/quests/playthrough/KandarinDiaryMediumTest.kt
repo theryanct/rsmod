@@ -37,8 +37,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Kandarin Medium (skilling 2026-12-06). Each task runs through its REAL hook; the region's task
  * varps (`kandarin_achievement_diary`, Quest Helper KandarinMedium bits 12-25) must then hold
- * exactly that task's bit. The grapple shortcut and Barbarian Assault are blocked (BACKLOG): the
- * claim tests set the bits as a finished diary would.
+ * exactly that task's bit. Barbarian Assault is a Ryan-style stand-in (2026-12-06, talking
+ * to Captain Cain); the claim tests set the bits as a finished diary would.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KandarinDiaryMediumTest {
@@ -128,6 +128,40 @@ class KandarinDiaryMediumTest {
             expectCarrying("3dose2antipoison")
             expectNoBits()
         }
+
+    @Test
+    fun GameTestState.`15 grappling from the water obelisk island to catherby`() = task(KandarinMediumScript::class) {
+        setLevel("agility", 36)
+        setLevel("strength", 22)
+        setLevel("ranged", 39)
+        give("xbows_crossbow_mithril")
+        give("xbows_grapple_tip_bolt_mithril_rope")
+        wear("xbows_crossbow_mithril")
+        wear("xbows_grapple_tip_bolt_mithril_rope")
+        standAt(OBELISK_ISLAND, teleport = true)
+        locOp("xbows_beach_to_island_tree_basic", "Grapple", near = CROSSBOW_TREE, radius = 2, from = OBELISK_ISLAND)
+        idle(4)
+        expectNear(GRAPPLE_LANDING, radius = 1)
+        expectOnlyBit(15)
+    }
+
+    @Test
+    fun GameTestState.`the crossbow tree barehanded at 72 agility crosses without the task`() = task(KandarinMediumScript::class) {
+        setLevel("agility", 72)
+        standAt(OBELISK_ISLAND, teleport = true)
+        locOp("xbows_beach_to_island_tree_basic", "Grapple", near = CROSSBOW_TREE, radius = 2, from = OBELISK_ISLAND)
+        idle(4)
+        expectNear(GRAPPLE_LANDING, radius = 1)
+        expectNoBits()
+    }
+
+    /** Ryan-style stand-in 2026-12-06: talking to Captain Cain. */
+    @Test
+    fun GameTestState.`22 talking to captain cain`() = task(KandarinMediumScript::class) {
+        npcOp("barbassault_barbarian_captain", "Talk-to", at = CAPTAIN_CAIN)
+        idle(3)
+        expectOnlyBit(22)
+    }
 
     @Test
     fun GameTestState.`14 entering the ranging guild`() = task(KandarinMediumScript::class) {
@@ -383,6 +417,13 @@ class KandarinDiaryMediumTest {
         }
 
     private companion object {
+        /** Quest Helper KandarinMedium obIsland (2833-2849 x 3415-3427), its north shore. */
+        val OBELISK_ISLAND = CoordGrid(2842, 3426, 0)
+        /** Cache map: xbows_beach_to_island_tree_basic (2x2) on the Catherby shore. */
+        val CROSSBOW_TREE = CoordGrid(2841, 3434, 0)
+        val GRAPPLE_LANDING = CoordGrid(2841, 3433, 0)
+        /** Wiki infobox "Captain Cain" map x=2534 y=3570. */
+        val CAPTAIN_CAIN = CoordGrid(2534, 3570, 0)
         /** QH KandarinEasy bits 1-11 / KandarinMedium bits 12-25. */
         const val ALL_EASY = 0xFFE
         const val ALL_MEDIUM = 0x3FFF000

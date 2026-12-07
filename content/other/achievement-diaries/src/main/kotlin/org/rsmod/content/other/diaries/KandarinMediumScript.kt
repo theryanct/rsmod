@@ -2,6 +2,7 @@ package org.rsmod.content.other.diaries
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.categories
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -9,20 +10,28 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.rangedLvl
+import org.rsmod.api.player.stat.strengthLvl
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -36,6 +45,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * II, ThievingChests, FairyRingScript, Mining); the other perks in Agility (marks of grace),
  * Woodcutting (maples), Farming (Catherby herbs) and Crafting (the Seers' spinning wheel).
  *
+ * - "Use the grapple shortcut to get from the water obelisk to Catherby shore." (built: the
+ *   crossbow tree, [grappleTree])
+ * - "Complete a wave of Barbarian Assault." (Ryan-style stand-in 2026-12-06: talking to Captain
+ *   Cain; the minigame is BACKLOG)
  * - "Enter the Ranging guild." (Wiki "Ranging Guild": 40 Ranged to enter; the door at 2658,3438)
  * - "Kill a Fire Giant inside Baxtorian Waterfall." (Quest Helper's waterfall zone, 2534-2613 x
  *   9860-9918; the dungeon's fire giants are spawned here, [KandarinMediumSpawns])
@@ -50,6 +63,7 @@ class KandarinMediumScript
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -61,11 +75,11 @@ constructor(
         onLocOpLabel(locTypes, KandarinMediumLocs.rope_rock, "Take") { takeRope(ROPE_ROCK_LANDING) }
         onLocOpLabel(locTypes, KandarinMediumLocs.rope_tree, "Take") { takeRope(ROPE_TREE_LANDING) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        logger.info {
-            "diary task KandarinGrapple blocked: the crossbow grapple shortcuts (water obelisk island " +
-                "to Catherby shore) aren't built"
-        }
-        logger.info { "diary task KandarinBarbarianAssault blocked: the Barbarian Assault minigame isn't built" }
+        // The crossbow tree is across the water from the island: the op runs from approach range.
+        onOpLoc1(KandarinMediumLocs.crossbow_tree) { grappleTree() }
+        onApLoc1(KandarinMediumLocs.crossbow_tree) { if (isWithinApRange(it.loc, GRAPPLE_REACH)) grappleTree() }
+        // Ryan-style stand-in 2026-12-06 (BACKLOG: the real Barbarian Assault later).
+        onNpcOpLabel(npcTypes, KandarinMediumNpcs.captain_cain, "Talk-to") { captainCain(it) }
         logger.info { "diary perk Kandarin coal trucks (140 / 280 coal) blocked: the coal trucks aren't built" }
     }
 
@@ -87,6 +101,53 @@ constructor(
         if (entering && insideRangingGuild(player.coords)) {
             diaries.complete(player, DiaryTask.KandarinRangingGuild)
         }
+    }
+
+    /**
+     * Wiki "Crossbow Tree" (Shortcuts): one-way from the Water Obelisk island to the Catherby shore.
+     * With a crossbow and a mith grapple equipped: 36 Agility, 22 Strength, 39 Ranged, and it's the
+     * Medium task ("Crossing it without the grapple doesn't complete the task"). Barehanded: 72
+     * Agility, no task. Quest Helper's obIsland zone is the island.
+     */
+    private suspend fun ProtectedAccess.grappleTree() {
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2833..2849 || c.z !in 3415..3427) {
+            mes("You can only grapple to this tree from the Water Obelisk island.") // Authored (not Wiki).
+            return
+        }
+        val weapon = player.worn[Wearpos.RightHand.slot]?.let { objTypes[it] }
+        val grapple = player.worn[Wearpos.Quiver.slot].isType(KandarinMediumObjs.mith_grapple)
+        val equipped = weapon != null && weapon.isCategoryType(categories.crossbow) && grapple
+        if (equipped) {
+            if (player.agilityLvl < GRAPPLE_AGILITY || player.strengthLvl < GRAPPLE_STRENGTH || player.rangedLvl < GRAPPLE_RANGED) {
+                mes("You need 36 Agility, 22 Strength and 39 Ranged to use this shortcut.") // Authored (not Wiki).
+                return
+            }
+        } else if (player.agilityLvl < BAREHANDED_AGILITY) {
+            mes("You need a crossbow and a mith grapple equipped, or 72 Agility, to cross here.") // Authored (not Wiki).
+            return
+        }
+        if (equipped) anim(KandarinMediumSeqs.fire_grapple)
+        delay(2)
+        telejump(GRAPPLE_LANDING)
+        if (equipped) diaries.complete(player, DiaryTask.KandarinGrapple)
+    }
+
+    /**
+     * Ryan-style stand-in 2026-12-06: talking to Captain Cain (Transcript:Captain Cain's opening)
+     * ticks "Complete a wave of Barbarian Assault." The minigame is BACKLOG.
+     */
+    private suspend fun ProtectedAccess.captainCain(npc: Npc) {
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hello. What's this place?")
+            chatNpc(
+                angry,
+                "Why you wretched Son-of-a-Big-Nosed-Warty-Smelly- Goblin! How dare you speak to a " +
+                    "commanding officer like that?",
+            )
+        }
+        diaries.complete(player, DiaryTask.KandarinBarbarianAssault)
+        mes("Captain Cain puts you through a wave of drills.") // Authored (not Wiki).
     }
 
     /** South-east of the line x - z = 2657 - 3437 (the door's wall). */
@@ -215,6 +276,13 @@ constructor(
 
     companion object {
         const val RANGING_GUILD_LEVEL = 40
+        const val GRAPPLE_REACH = 12
+        const val GRAPPLE_AGILITY = 36
+        const val GRAPPLE_STRENGTH = 22
+        const val GRAPPLE_RANGED = 39
+        const val BAREHANDED_AGILITY = 72
+        /** The Catherby shore south of the crossbow tree (2841-2842 x 3434-3435). // Authored tile. */
+        val GRAPPLE_LANDING = CoordGrid(2841, 3433, 0)
         /** x - z on the door's wall line (2657,3437 - 2660,3440). */
         const val RANGING_GUILD_WALL = 2657 - 3437
         /** The tiles south (inside) and north (outside) of the door at 2658,3438. */
@@ -264,6 +332,7 @@ object KandarinMediumSpawns : MapNpcSpawnBuilder() {
 
 internal object KandarinMediumNpcs : NpcReferences() {
     val flax_keeper = find("diary_flax_keeper")
+    val captain_cain = find("barbassault_barbarian_captain")
     val fire_giants =
         listOf(
             find("firegiant_big"),
@@ -277,6 +346,7 @@ internal object KandarinMediumNpcs : NpcReferences() {
 
 internal object KandarinMediumLocs : LocReferences() {
     val ranging_guild_door = find("ranging_guild_door")
+    val crossbow_tree = find("xbows_beach_to_island_tree_basic")
     /** The ropes' "Take" variants (multilocs of diary_waterfall_rope_rock / _tree). */
     val rope_rock = find("diary_waterfall_rope_rock_op")
     val rope_tree = find("diary_waterfall_rope_tree_op")
@@ -289,4 +359,9 @@ internal object KandarinMediumObjs : ObjReferences() {
     val flax_note = find("cert_flax")
     val bow_string = find("bow_string")
     val bow_string_note = find("cert_bow_string")
+    val mith_grapple = find("xbows_grapple_tip_bolt_mithril_rope")
+}
+
+internal object KandarinMediumSeqs : SeqReferences() {
+    val fire_grapple = find("xbows_human_fire_and_climb_grapple_fast")
 }
