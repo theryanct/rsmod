@@ -1036,6 +1036,10 @@ constructor(
         }
         statAdvance(stats.farming, crop.checkXp * xpMods.get(player, stats.farming))
         mes("You examine the tree for signs of disease and find that it is in perfect health.")
+        // Karamja Medium: "Grow a healthy fruit tree in the patch near Brimhaven."
+        if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
+            diaries.complete(player, DiaryTask.KaramjaFruitTree)
+        }
     }
 
     /**

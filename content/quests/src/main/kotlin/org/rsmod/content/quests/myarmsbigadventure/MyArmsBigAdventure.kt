@@ -3,6 +3,8 @@ package org.rsmod.content.quests.myarmsbigadventure
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
@@ -111,6 +113,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MyArmsBigAdventure::class.java, "my_arms_big_adventure") }
 
@@ -640,7 +643,37 @@ constructor(
             BRIMHAVEN,
             VILLAGE -> talk(npc, "Talking to Murcaily before talking to My Arm")
             in MURCAILY..TUBERS_GIVEN -> askMurcaily(npc)
-            else -> startDialogue(npc) { chatNpc(neutral, "Is there anything I can do for you, Bwana?") }
+            else -> murcailyCleanup(npc)
+        }
+    }
+
+    /**
+     * Stand-in (manager 2026-12-06, BACKLOG "KARAMJA MEDIUM PLAN"): Tai Bwo Wannai Cleanup isn't
+     * built, so helping Murcaily earns the Karamja Medium "Earn 100% favour" task directly. Wiki
+     * "Tai Bwo Wannai Cleanup": the minigame needs Jungle Potion. Favour (varbit 907) isn't
+     * written: nothing reads it here. The offer line and reply are authored.
+     *
+     * Stand-in (manager 2026-12-07): a gout tuber's only source is hacking jungle in the Cleanup,
+     * so helping also hands over one gout tuber (Safta Doc's machete needs it); asking again gives
+     * another while the player holds none and hasn't bought a machete from Safta Doc yet.
+     */
+    private suspend fun ProtectedAccess.murcailyCleanup(npc: Npc) {
+        val favour = !diaries.isDone(player, DiaryTask.KaramjaCleanup)
+        val tuber = !diaries.isDone(player, DiaryTask.KaramjaMachete) && !carries(MabaObjs.gout_tuber)
+        val offer = player.isQuestComplete(JUNGLE_POTION) && (favour || tuber)
+        startDialogue(npc) {
+            chatNpc(neutral, "Is there anything I can do for you, Bwana?")
+            if (!offer) return@startDialogue
+            val help = choice2("I'd like to help clean up the village.", true, "No thanks.", false) // Authored.
+            if (!help) return@startDialogue
+            chatPlayer(neutral, "I'd like to help clean up the village.") // Authored.
+            chatNpc(happy, "Thank you Bwana! The whole village is grateful for your help.") // Authored.
+            if (favour) diaries.complete(player, DiaryTask.KaramjaCleanup)
+            if (tuber) {
+                access.invAddOrDrop(objRepo, MabaObjs.gout_tuber)
+                // Authored line (not Wiki): the stand-in's tuber.
+                objbox(MabaObjs.gout_tuber, "Murcaily hands you an unusual plant he dug up while clearing the jungle.")
+            }
         }
     }
 

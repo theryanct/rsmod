@@ -99,3 +99,7 @@ heat	snail_corpse1	snail_corpse_cooked1	burnt_snail	12	70.0	1	93	444	103	464	-	-
 heat	snail_corpse2	snail_corpse_cooked2	burnt_snail	17	80.0	1	85	428	95	448	-	-	97	440	-
 heat	snail_corpse3	snail_corpse_cooked3	burnt_snail	22	95.0	1	73	402	83	422	-	-	85	414	-
 combine	spit_iron	raw_chompy	spit_skewered_chompy	1	0.0	-	-
+heat	tbw_spider_on_stick_raw	tbw_spider_on_stick_cooked	tbw_spider_on_stick_burnt	16	80.0	1	91	438	-	-	-	-	-	-	-
+heat	tbw_spider_on_shaft_raw	tbw_spider_on_shaft_cooked	tbw_spider_on_shaft_burnt	16	80.0	1	91	438	-	-	-	-	-	-	-
+combine	tbw_skewer_stick	village_spider_carcass	tbw_spider_on_stick_raw	1	0.0	-	-
+combine	arrow_shaft	village_spider_carcass	tbw_spider_on_shaft_raw	1	0.0	-	-

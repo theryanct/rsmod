@@ -99,6 +99,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val karamja_easy_count = find("karamja_easy_count")
     val karamja_easy_complete = find("atjun_easy_done")
     val karamja_easy_reward = find("atjun_easy_reward")
+    val karamja_med_count = find("karamja_med_count")
+    val karamja_med_complete = find("atjun_med_done")
+    val karamja_med_reward = find("atjun_med_reward")
     val kandarin_started = find("started_kandarin_diary")
     val kandarin_easy_count = find("kandarin_easy_count")
     val kandarin_easy_complete = find("kandarin_diary_easy_complete")
@@ -143,6 +146,26 @@ internal object DiaryVarBits : VarBitReferences() {
     val atjun_easy_seaweed = find("atjun_easy_seaweed")
     val atjun_easy_tzhaar = find("atjun_easy_tzhaar")
     val atjun_easy_jogre = find("atjun_easy_jogre")
+    /** Karamja Medium: one cache varbit per task (Quest Helper KaramjaMedium). */
+    val atjun_med_agility = find("atjun_med_agility")
+    val atjun_med_volcano = find("atjun_med_volcano")
+    val atjun_med_crandor = find("atjun_med_crandor")
+    val atjun_med_cart = find("atjun_med_cart")
+    val atjun_med_cleanup = find("atjun_med_cleanup")
+    val atjun_med_spider = find("atjun_med_spider")
+    val atjun_med_khazard = find("atjun_med_khazard")
+    val atjun_med_teak = find("atjun_med_teak")
+    val atjun_med_mahogany = find("atjun_med_mahogany")
+    val atjun_med_karambwan = find("atjun_med_karambwan")
+    val atjun_med_machette = find("atjun_med_machette")
+    val atjun_med_glider = find("atjun_med_glider")
+    val atjun_med_farming = find("atjun_med_farming")
+    val atjun_med_graahk = find("atjun_med_graahk")
+    val atjun_med_shilo_vines = find("atjun_med_shilo_vines")
+    val atjun_med_shilo_lava = find("atjun_med_shilo_lava")
+    val atjun_med_shilo_stairs = find("atjun_med_shilo_stairs")
+    val atjun_med_charter = find("atjun_med_charter")
+    val atjun_med_topaz = find("atjun_med_topaz")
 }
 
 internal object DiaryVars {
@@ -174,6 +197,25 @@ internal object DiaryVars {
             DiaryTask.KaramjaSeaweed to DiaryVarBits.atjun_easy_seaweed,
             DiaryTask.KaramjaTzhaar to DiaryVarBits.atjun_easy_tzhaar,
             DiaryTask.KaramjaJogre to DiaryVarBits.atjun_easy_jogre,
+            DiaryTask.KaramjaArenaTicket to DiaryVarBits.atjun_med_agility,
+            DiaryTask.KaramjaHiddenWall to DiaryVarBits.atjun_med_volcano,
+            DiaryTask.KaramjaCrandor to DiaryVarBits.atjun_med_crandor,
+            DiaryTask.KaramjaCart to DiaryVarBits.atjun_med_cart,
+            DiaryTask.KaramjaCleanup to DiaryVarBits.atjun_med_cleanup,
+            DiaryTask.KaramjaSpider to DiaryVarBits.atjun_med_spider,
+            DiaryTask.KaramjaLadyOfTheWaves to DiaryVarBits.atjun_med_khazard,
+            DiaryTask.KaramjaTeak to DiaryVarBits.atjun_med_teak,
+            DiaryTask.KaramjaMahogany to DiaryVarBits.atjun_med_mahogany,
+            DiaryTask.KaramjaKarambwan to DiaryVarBits.atjun_med_karambwan,
+            DiaryTask.KaramjaMachete to DiaryVarBits.atjun_med_machette,
+            DiaryTask.KaramjaGlider to DiaryVarBits.atjun_med_glider,
+            DiaryTask.KaramjaFruitTree to DiaryVarBits.atjun_med_farming,
+            DiaryTask.KaramjaGraahk to DiaryVarBits.atjun_med_graahk,
+            DiaryTask.KaramjaVines to DiaryVarBits.atjun_med_shilo_vines,
+            DiaryTask.KaramjaLava to DiaryVarBits.atjun_med_shilo_lava,
+            DiaryTask.KaramjaStairs to DiaryVarBits.atjun_med_shilo_stairs,
+            DiaryTask.KaramjaShipyardCharter to DiaryVarBits.atjun_med_charter,
+            DiaryTask.KaramjaRedTopaz to DiaryVarBits.atjun_med_topaz,
         )
 
     val started: Map<DiaryRegion, VarBitType> =
@@ -318,7 +360,13 @@ internal object DiaryVars {
                             DiaryVarBits.karamja_easy_count,
                             DiaryVarBits.karamja_easy_complete,
                             DiaryVarBits.karamja_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.karamja_med_count,
+                            DiaryVarBits.karamja_med_complete,
+                            DiaryVarBits.karamja_med_reward,
+                        ),
                 ),
             DiaryRegion.Kandarin to
                 mapOf(

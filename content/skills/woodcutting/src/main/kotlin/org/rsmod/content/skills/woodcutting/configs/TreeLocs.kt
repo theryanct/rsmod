@@ -426,6 +426,8 @@ internal object TreeLocs : LocReferences() {
 
 internal object HardwoodObjs : ObjReferences() {
     val jatoba_logs = find("jatoba_logs")
+    val teak_logs = find("teak_logs")
+    val mahogany_logs = find("mahogany_logs")
     val camphor_logs = find("camphor_logs")
     val ironwood_logs = find("ironwood_logs")
     val rosewood_logs = find("rosewood_logs")

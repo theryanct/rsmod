@@ -37,6 +37,7 @@ dependencies {
     // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
     integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)
+    integrationImplementation(projects.content.areas.misc.brimhavenDungeon)
     // Varrock diary: the Lumber Yard's dying tree (VarrockDiaryEasyTest).
     integrationImplementation(projects.content.skills.woodcutting)
     // Falador Easy blurite limbs at Doric's anvil (FaladorDiaryEasyTest).
@@ -75,6 +76,7 @@ dependencies {
     // Strict mode's planner uses the charter ships (TransportGraph).
     integrationImplementation(projects.content.travel.charter)
     integrationImplementation(projects.content.travel.desert)
+    integrationImplementation(projects.content.travel.gliders)
     // Strict mode loads every live PluginScript (StrictScripts: the server's ClassGraph scan;
     // server:shared already puts every content/api plugin module on this classpath).
     integrationImplementation(libs.classgraph)
