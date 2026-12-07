@@ -132,6 +132,11 @@ jobs:
       - name: Runtime quest npc spawn check
         run: python3 -I tools/quest-check/runtime_npc_spawns.py
 
+      # Loc handlers / playthrough steps must target an op the client can click (the cache loc's
+      # ops, multiloc children included). World 2026-12-06: Merlin's star op was unclickable.
+      - name: Loc clickable check
+        run: python3 -I tools/quest-check/loc_clickable_check.py .data/cache/vanilla
+
       # Real OSRS quest values (Ryan 2026-11-29): a quest's setState values must be Quest Helper's
       # (tools/quest-check/qh_state_values.tsv). Fails on a quest using own numbers that isn't in
       # the migration backlog (real_state_values_baseline.tsv, which only shrinks).
