@@ -37,8 +37,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Falador Achievement Diary, Easy tier (Ryan 2026-11-30, P2b): the tasks whose content didn't exist
  * yet, each from its OSRS Wiki transcript, plus Sir Rebral's claim and Falador shield 1. The other
  * hooked tasks are where their content is (Agility's crumbling wall, the Sarah's shop open,
- * WaterSources' pump, Runecraft's mind tiara, Lost City's Entrana boat, Motherlode's strut). The
- * blurite limbs (10) aren't built (no blurite smithing), so no live player completes the tier yet.
+ * WaterSources' pump, Runecraft's mind tiara, Lost City's Entrana boat, Motherlode's strut,
+ * Smithing's blurite limbs on Doric's anvil only (Wiki; Thurgo's anvil doesn't count).
  *
  * - Duck kill: NpcKilledEvent (the hero of a drop-rolling death) in Falador Park.
  * - Sir Renitee (Transcript:Sir Renitee): the family crest needs Construction 16 (boostable); the
@@ -466,7 +466,14 @@ constructor(
 }
 
 internal object FaladorNpcs : NpcReferences() {
-    val ducks = listOf(find("duck"), find("duck_female"))
+    // Ryan (b142): the park also spawns the on-land duck/drake types (2990,3379 / 2993,3386).
+    val ducks =
+        listOf(
+            find("duck"),
+            find("duck_female"),
+            find("duck_update_on_land_duck"),
+            find("duck_update_on_land_drake"),
+        )
     val sir_renitee = find("poh_herald_of_falador")
     val security_guard = find("sos_guard")
     val hairdresser = find("hairdresser")

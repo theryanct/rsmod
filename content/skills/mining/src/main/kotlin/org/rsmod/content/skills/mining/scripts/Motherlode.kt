@@ -94,6 +94,9 @@ constructor(
         bindLoc1(MotherlodeLocs.hopper) { deposit() }
         onOpLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) { deposit() }
         bindLoc1(MotherlodeLocs.strut_broken) { repairStrut(it) }
+        // Using a hammer on the strut repairs it too (Ryan's find: OpLocT was unhandled).
+        onOpLocU(MotherlodeLocs.strut_broken, MotherlodeObjs.hammer) { repairStrut(it.loc) }
+        onOpLocU(MotherlodeLocs.strut_broken, MotherlodeObjs.imcando_hammer) { repairStrut(it.loc) }
         bindLoc1(MotherlodeLocs.sack) { searchSack() }
         bindLoc1(MotherlodeLocs.rockfall_1) { clearRockfall(it) }
         bindLoc1(MotherlodeLocs.rockfall_2) { clearRockfall(it) }

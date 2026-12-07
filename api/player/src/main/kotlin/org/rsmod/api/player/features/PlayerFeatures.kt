@@ -140,6 +140,18 @@ public enum class Feature(
         defaultOn = true,
         slot = 19,
         declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * Authored (not Wiki; Ryan): the enchanted gem's Contact gives the full Slayer master menu from
+     * anywhere (task, cancel, block, rewards, switching masters), and finishing a task assigns the
+     * next one at once. Off = visit masters the OSRS way.
+     */
+    RemoteSlayer(
+        "remoteslayer",
+        "Remote Slayer",
+        defaultOn = true,
+        slot = 18,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

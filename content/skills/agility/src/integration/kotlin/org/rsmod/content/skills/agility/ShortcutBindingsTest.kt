@@ -246,6 +246,7 @@ class ShortcutBindingsTest {
                 "anglers_retreat_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "laguna_aurorae_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
+                "area_sanguine_outer_crumble" to "Sanguinesti ruins jump 3604,3163 (restored by the LINK_BELOW map fix): not in the Wiki Shortcuts list, no Shortest Path row",
                 "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
                 "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
                 // Quest or area not built.
