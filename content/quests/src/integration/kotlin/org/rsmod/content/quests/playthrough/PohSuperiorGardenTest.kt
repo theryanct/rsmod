@@ -298,7 +298,7 @@ class PohSuperiorGardenTest {
             "no exit portal in the garden at ${garden(EXIT_PORTAL)} (template not loaded); at ${p.coords} ${messages()}"
         }
         // The garden's north door hotspot: "Build" -> "Superior garden" (or [room]).
-        give(listOf("coins" to SUPERIOR_COINS))
+        give(listOf("coins" to roomRow(room)[4].toInt()))
         val door = findIn(garden(NORTH_DOOR), "poh_hotspot_doorr_rimmington") ?: error("no north door hotspot at ${garden(NORTH_DOOR)}")
         standAt(garden(NORTH_DOOR))
         op(5, door)
@@ -306,8 +306,9 @@ class PohSuperiorGardenTest {
         menu(roomMenuIndex(room))
         if (room != "superior") {
             // A two-door room (the workshop: doors 0 and 2) fits the doorway both ways round, so
-            // Construction asks "Which way should it face?": the first facing.
-            menu(0)
+            // Construction asks "Which way should it face?": the first facing. A four-door room
+            // (the portal nexus) just builds.
+            if (roomRow(room)[7] != "0,1,2,3") menu(0)
             idle(3)
             return
         }
@@ -560,6 +561,12 @@ class PohSuperiorGardenTest {
         }
     }
 
+    /** The room's poh_rooms.tsv row: room, key, name, level, cost, template x, template z, doors. */
+    private fun roomRow(room: String): List<String> {
+        val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
+        return text.lines().map { it.split('\t') }.first { it[0] == "room" && it[1] == room }
+    }
+
     private fun House.roomMenuIndex(room: String): Int {
         // Construction's room menu: every ground-floor room in poh_rooms.tsv order.
         val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
@@ -592,7 +599,6 @@ class PohSuperiorGardenTest {
         val NORTH_DOOR = 3 to 7
         val RING = 3 to 3
         val POOL = 6 to 0
-        const val SUPERIOR_COINS = 75_000
         const val TIER_TREE = 1
         const val TIER_RING = 2
         const val TIER_COMBO = 3
