@@ -401,6 +401,7 @@ class FishingSpotTilesTest {
         )
 
     private companion object {
+        // Authored (not Wiki): pin tolerance; spots relocate up to 5 tiles from their spawn.
         const val WIKI_PIN_RADIUS = 10
     }
 }
