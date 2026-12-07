@@ -9,6 +9,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
@@ -269,7 +270,9 @@ constructor(
         val counts = IntArray(MotherlodeData.ores.size)
         repeat(count) {
             val ore = rollOre()
-            counts[ore]++
+            // Golden nuggets are MLM's reward currency: x the minigame point multiplier (Ryan
+            // 12-06; 1x = the Wiki's one per roll). Ores and xp are unchanged.
+            counts[ore] += if (ore == MotherlodeData.NUGGET) player.minigamePoints(1) else 1
             xp += MotherlodeData.ores[ore].bonusXp
         }
         for ((i, varp) in MotherlodeVarps.sack.withIndex()) vars[varp] = vars[varp] + counts[i]

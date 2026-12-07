@@ -263,7 +263,8 @@ public const val MAX_SLAYER_POINT_MULTIPLIER: Int = 1000
 
 /**
  * Whole-number multiplier on minigame reward points (one global rate: MTA pizazz, GotR, Tempoross
- * permits, Wintertodt, Tithe Farm, ...); default 1 (Ryan: every multiplier defaults to 1x).
+ * permits, Wintertodt, Tithe Farm, Motherlode Mine golden nuggets (nuggets only, not ores), ...);
+ * default 1 (Ryan: every multiplier defaults to 1x).
  */
 public val Player.minigamePointMultiplier: Int
     get() = vars[FeatureVarps.minigamePoints].takeIf { it > 0 } ?: 1
