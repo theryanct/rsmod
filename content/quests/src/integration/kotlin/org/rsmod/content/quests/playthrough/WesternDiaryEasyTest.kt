@@ -12,6 +12,8 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.WesternEasyScript
+import org.rsmod.content.quests.bigchompy.BigChompy
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
@@ -211,6 +213,40 @@ class WesternDiaryEasyTest {
             expectVarbit("western_diary_easy_complete", 1)
         }
 
+    /** Ryan stand-in 2026-12-06: crossing the novice lander's gangplank (40+ combat). */
+    @Test
+    fun GameTestState.`2 crossing the novice lander gangplank`() = task(WesternEasyScript::class) {
+        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
+        locOp("pest_lander_gangplank", "Cross", near = NOVICE_GANGPLANK, radius = 3)
+        idle(3)
+        expectOnlyBit(2)
+    }
+
+    @Test
+    fun GameTestState.`the novice gangplank below 40 combat sets nothing`() = task(WesternEasyScript::class) {
+        locOp("pest_lander_gangplank", "Cross", near = NOVICE_GANGPLANK, radius = 3)
+        idle(3)
+        expectNoBits()
+    }
+
+    /** Ryan stand-in 2026-12-06: talking to the Gnome Coach. */
+    @Test
+    fun GameTestState.`5 talking to the gnome coach`() = task(WesternEasyScript::class) {
+        npcOp("gnome_ball_coach", "Talk-to", at = GNOME_COACH)
+        idle(3)
+        expectOnlyBit(5)
+    }
+
+    /** Ryan stand-in 2026-12-06: Rantz's Claim-hats after Big Chompy Bird Hunting. */
+    @Test
+    fun GameTestState.`6 claiming a chompy bird hat from rantz`() = task(WesternEasyScript::class) {
+        setOtherQuestState(BIG_CHOMPY, BigChompy.COMPLETE)
+        npcOp("rantz_post_quest", "Claim-hats", at = RANTZ)
+        idle(2)
+        expectCarrying("cbhat1")
+        expectOnlyBit(6)
+    }
+
     @Test
     fun GameTestState.`rantz gives 25 ogre arrows once a day after the easy tier`() = task(WesternEasyScript::class) {
         setVarp("western_achievement_diary", 0xFFE)
@@ -255,5 +291,9 @@ class WesternDiaryEasyTest {
         val ELDER_GNOME_CHILD = CoordGrid(2467, 3459, 0)
         /** Quest Helper WesternEasy's Rantz tile. */
         val RANTZ = CoordGrid(2628, 2979, 0)
+        /** Cache map: the novice lander's gangplank (pest_lander_gangplank), Void Knights' Outpost. */
+        val NOVICE_GANGPLANK = CoordGrid(2658, 2639, 0)
+        /** npcs_members_infobox.toml gnome_ball_coach (0_37_54_38_42). */
+        val GNOME_COACH = CoordGrid(2406, 3498, 0)
     }
 }

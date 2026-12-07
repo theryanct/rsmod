@@ -9,13 +9,17 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.obj.plugin.ObjTakenEvent
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -37,14 +41,18 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Perks gate on the Easy tier being complete (as Ourania's Ardougne Medium perk does), not on the
  * banner being claimed.
  *
- * BLOCKED (BACKLOG, never credited): "Complete a novice game of Pest Control." (the minigame isn't
- * built), "Score a goal in a Gnomeball match." (Gnome Ball isn't built), "Claim any Chompy bird hat
- * from Rantz." (post-quest chompy hunting has no kill count, no "Check Kills" and no Claim-hats).
- * The tier can't complete yet.
+ * Ryan stand-in 2026-12-06 (BACKLOG: the real content later): "Complete a novice game of Pest
+ * Control." = crossing the novice lander's gangplank at 40+ combat; "Score a goal in a Gnomeball
+ * match." = talking to the Gnome Coach; "Claim any Chompy bird hat from Rantz." = Rantz's
+ * Claim-hats (post-quest), which gives the first hat with no kill count.
  */
 class WesternEasyScript
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private val logger = InlineLogger()
     private val elderGnomeChild by lazy {
         DiaryTaskmaster(diaries, ELDER_GNOME_CHILD, WesternObjs.western_banner_1, WesternObjs.easy_lamp)
@@ -55,13 +63,54 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
         for (rantz in WesternNpcs.rantzes) onNpcOpLabel(npcTypes, rantz, "Claim-arrows") { claimArrows(it) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
-        // Blocked tasks (BACKLOG, never credited): the content they need isn't built.
-        logger.info { "diary task WesternPestControl blocked: the Pest Control minigame isn't built" }
-        logger.info { "diary task WesternGnomeball blocked: the Gnome Ball minigame isn't built" }
-        logger.info {
-            "diary task WesternChompyHat blocked: post-quest chompy bird hunting (kill count, the ogre " +
-                "bow's Check Kills, Rantz's Claim-hats) isn't built"
+        // Ryan stand-in 2026-12-06 (BACKLOG: the real Pest Control, Gnome Ball and chompy kill
+        // counts later): simple actions that tick the three tasks whose content isn't built.
+        onNpcOpLabel(npcTypes, WesternNpcs.rantz_post_quest, "Claim-hats") { claimHat(it) }
+        with(QuestTalk) { default(npcTypes, WesternNpcs.gnome_coach) { gnomeCoach(it) } }
+        onLocOpLabel(locTypes, WesternLocs.novice_gangplank, "Cross") { boardNoviceLander() }
+    }
+
+    /**
+     * Ryan stand-in 2026-12-06: Rantz's "Claim-hats" gives the first chompy bird hat (Wiki "Chompy
+     * bird hat": the ogre bowman hat, normally 30 kills) with no kill count, and ticks "Claim any
+     * Chompy bird hat from Rantz." Real chompy kill counts are BACKLOG.
+     */
+    private suspend fun ProtectedAccess.claimHat(npc: Npc) {
+        if (inv.isFull()) {
+            startDialogue(npc) { chatNpc(neutral, "No space 'uman. Make some for da hatsie.") } // Authored (not Wiki).
+            return
         }
+        invAdd(inv, WesternObjs.chompy_hat_1)
+        diaries.complete(player, DiaryTask.WesternChompyHat)
+        startDialogue(npc) { chatNpc(happy, "Here's da hatsie for da good shooter!") } // Authored (not Wiki).
+    }
+
+    /**
+     * Ryan stand-in 2026-12-06: talking to the Gnome Coach (Transcript:Gnome Coach's opening) ticks
+     * "Score a goal in a Gnomeball match." The Gnome Ball minigame is BACKLOG.
+     */
+    private suspend fun ProtectedAccess.gnomeCoach(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(neutral, "Run faster! Faster!")
+            chatPlayer(neutral, "Excuse me?")
+            chatNpc(neutral, "Oh, sorry, I didn't notice you there.")
+        }
+        diaries.complete(player, DiaryTask.WesternGnomeball)
+        mes("The coach lets you take a shot at the goal, and you score!") // Authored (not Wiki).
+    }
+
+    /**
+     * Ryan stand-in 2026-12-06: crossing the novice lander's gangplank at the Void Knights' Outpost
+     * (Wiki: the novice lander needs combat level 40) ticks "Complete a novice game of Pest
+     * Control." The Pest Control minigame is BACKLOG; the player stays on the pier.
+     */
+    private fun ProtectedAccess.boardNoviceLander() {
+        if (PlayerSkillXP.calculateCombatLevel(player) < NOVICE_COMBAT) {
+            mes("You need a combat level of 40 to board this lander.") // Authored (not Wiki).
+            return
+        }
+        diaries.complete(player, DiaryTask.WesternPestControl)
+        mes("The Void Knights thank you for helping defend the outpost.") // Authored (not Wiki).
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -102,6 +151,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
     }
 
     private companion object {
+        /** Wiki "Pest Control": the novice lander's combat level. */
+        const val NOVICE_COMBAT = 40
         /** Wiki Rantz: the Easy tier's daily ogre arrows. */
         const val EASY_ARROWS = 25
 
@@ -181,7 +232,14 @@ internal object WesternNpcs : NpcReferences() {
     val elder_gnome_child = find("western_gnome_child_diary")
     val terrorbird = find("terrorbird")
     /** Children of the `rantz` multi (pre-quest, and post-quest at exactly 65): both "Claim-arrows". */
-    val rantzes = listOf(find("rantz_pre_quest"), find("rantz_post_quest"))
+    val rantz_post_quest = find("rantz_post_quest")
+    val rantzes = listOf(find("rantz_pre_quest"), rantz_post_quest)
+    val gnome_coach = find("gnome_ball_coach")
+}
+
+internal object WesternLocs : LocReferences() {
+    /** The novice lander's gangplank (intermediate/veteran are pest_lander_gangplank_2/_3). */
+    val novice_gangplank = find("pest_lander_gangplank")
 }
 
 internal object WesternObjs : ObjReferences() {
@@ -189,4 +247,6 @@ internal object WesternObjs : ObjReferences() {
     val easy_lamp = find("diary_easy_lamp")
     val swamp_toad = find("swamp_toad")
     val ogre_arrow = find("ogre_arrow")
+    /** Wiki "Chompy bird hat": cbhat1, the ogre bowman hat. */
+    val chompy_hat_1 = find("cbhat1")
 }
