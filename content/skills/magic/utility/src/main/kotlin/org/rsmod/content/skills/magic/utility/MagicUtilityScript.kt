@@ -195,6 +195,12 @@ constructor(
         if (take.success) {
             take.commitAll()
             afterTaken(obj)
+            // Falador Medium: "Telegrab some Wine of Zamorak at the Chaos Temple by the
+            // Wilderness." (authored bounds: the Asgarnian temple, 2925-2940 x 3510-3522).
+            val c = obj.coords
+            if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
+                diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+            }
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }

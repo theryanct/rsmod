@@ -87,6 +87,11 @@ constructor(
         if (FaladorNpcs.ducks.any { it.id == npc.id } && c.level == 0 && c.x in 2975..3026 && c.z in 3353..3393) {
             diaries.complete(hero, DiaryTask.FaladorDuck)
         }
+        // Falador Medium: "Kill a Mogre at Mudskipper Point." (authored bounds: the point,
+        // 2975-3015 x 3095-3135).
+        if (npc.id == FaladorNpcs.mogre.id && c.x in 2975..3015 && c.z in 3095..3135) {
+            diaries.complete(hero, DiaryTask.FaladorMogre)
+        }
     }
 
     /* Sir Renitee (White Knights' Castle, 1st floor) */
@@ -467,6 +472,7 @@ constructor(
 
 internal object FaladorNpcs : NpcReferences() {
     // Ryan (b142): the park also spawns the on-land duck/drake types (2990,3379 / 2993,3386).
+    val mogre = find("mudskipper_ogre")
     val ducks =
         listOf(
             find("duck"),

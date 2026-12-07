@@ -245,6 +245,10 @@ constructor(
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
         }
+        // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
+        if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
+        }
     }
 
     /** Tiles from the player to the nearer side of [row]. */

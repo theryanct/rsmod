@@ -937,6 +937,8 @@ constructor(
         mes("You place the scarecrow in the ${patch.kind.noun}.") // Authored (not Wiki).
         // Morytania Easy: "Place a Scarecrow in the Morytania flower patch."
         if (patch.key == "morytania_flower") diaries.complete(player, DiaryTask.MorytaniaScarecrow)
+        // Falador Medium: "Place a Scarecrow in the Falador farm flower patch."
+        if (patch.key == "falador_flower") diaries.complete(player, DiaryTask.FaladorScarecrow)
     }
 
     /** Wiki "Scarecrow": a spade on the flower patch returns it to the inventory. */
