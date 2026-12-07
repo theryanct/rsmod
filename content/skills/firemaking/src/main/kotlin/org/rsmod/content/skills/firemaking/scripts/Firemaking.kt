@@ -116,6 +116,16 @@ constructor(
         diaries.complete(player, DiaryTask.FremennikOak)
     }
 
+    /**
+     * Falador Medium: "Chop and burn some Willow logs in Taverley." (burning one there; authored
+     * bounds around the village and its willows, 2875-2945 x 3400-3465).
+     */
+    private fun ProtectedAccess.taverleyWillowDiary(log: ObjType) {
+        if (log != firemaking_objs.willow_logs) return
+        if (player.coords.x !in 2875..2945 || player.coords.z !in 3400..3465) return
+        diaries.complete(player, DiaryTask.FaladorTaverleyWillow)
+    }
+
     private fun ProtectedAccess.feed(
         fire: BoundLocInfo,
         fireType: LocType,
@@ -149,6 +159,7 @@ constructor(
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
+        taverleyWillowDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -257,6 +268,7 @@ constructor(
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
         fremennikOakDiary(log.obj)
+        taverleyWillowDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)

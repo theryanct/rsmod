@@ -321,6 +321,8 @@ constructor(
         magicXp(spell)
         // Varrock Medium: "Cast the teleport to Varrock spell."
         if (spellObj.id == MagicUtilitySpells.varrock_teleport.id) diaries.complete(player, DiaryTask.VarrockTeleportSpell)
+        // Falador Medium: "Teleport to Falador."
+        if (spellObj.id == MagicUtilitySpells.falador_teleport.id) diaries.complete(player, DiaryTask.FaladorTeleport)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

@@ -386,6 +386,21 @@ public enum class DiaryTask(
     WesternBrimstail(DiaryRegion.Western, DiaryTier.Easy, 9, "Have Brimstail teleport you to the Essence Mine."),
     WesternOakShortbow(DiaryRegion.Western, DiaryTier.Easy, 10, "Fletch an Oak Shortbow in the Gnome Stronghold."),
     WesternTerrorbird(DiaryRegion.Western, DiaryTier.Easy, 11, "Kill a Terrorbird in the Terrorbird enclosure."),
+    // Falador Medium (Wiki order; real bits 11-18, 20-25 per Quest Helper FaladorMedium).
+    FaladorLantern(DiaryRegion.Falador, DiaryTier.Medium, 11, "Light a Bullseye lantern at the Chemist's in Rimmington."),
+    FaladorTelegrabWine(DiaryRegion.Falador, DiaryTier.Medium, 12, "Telegrab some Wine of Zamorak at the Chaos Temple by the Wilderness."),
+    FaladorCrystalChest(DiaryRegion.Falador, DiaryTier.Medium, 13, "Unlock the Crystal chest in Taverley."),
+    FaladorScarecrow(DiaryRegion.Falador, DiaryTier.Medium, 14, "Place a Scarecrow in the Falador farm flower patch."),
+    FaladorMogre(DiaryRegion.Falador, DiaryTier.Medium, 15, "Kill a Mogre at Mudskipper Point."),
+    FaladorRatPits(DiaryRegion.Falador, DiaryTier.Medium, 16, "Visit the Port Sarim Rat Pits."),
+    FaladorNorthWall(DiaryRegion.Falador, DiaryTier.Medium, 17, "Grapple up and then jump off the north Falador wall."),
+    FaladorPickpocketGuard(DiaryRegion.Falador, DiaryTier.Medium, 18, "Pickpocket a Falador guard."),
+    FaladorGuthixAltar(DiaryRegion.Falador, DiaryTier.Medium, 20, "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate."),
+    FaladorCraftingGuildGold(DiaryRegion.Falador, DiaryTier.Medium, 21, "Mine some Gold ore at the Crafting Guild."),
+    FaladorDwarvenCrevice(DiaryRegion.Falador, DiaryTier.Medium, 22, "Squeeze through the crevice in the Dwarven mines."),
+    FaladorTaverleyWillow(DiaryRegion.Falador, DiaryTier.Medium, 23, "Chop and burn some Willow logs in Taverley."),
+    FaladorFruitBasket(DiaryRegion.Falador, DiaryTier.Medium, 24, "Craft a fruit basket on the Falador Farm loom."),
+    FaladorTeleport(DiaryRegion.Falador, DiaryTier.Medium, 25, "Teleport to Falador."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),

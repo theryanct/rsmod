@@ -187,6 +187,11 @@ constructor(
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {
             diaries.complete(player, DiaryTask.KaramjaGold)
         }
+        // Falador Medium: "Mine some Gold ore at the Crafting Guild." (authored bounds: the guild,
+        // 2926-2943 x 3275-3291, ground floor).
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2926..2943 && c.z in 3275..3291) {
+            diaries.complete(player, DiaryTask.FaladorCraftingGuildGold)
+        }
         // Kourend & Kebos Easy: "Mine some Iron at the Mount Karuulm mine." (authored bounds around
         // Quest Helper's 1275,3817).
         if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {

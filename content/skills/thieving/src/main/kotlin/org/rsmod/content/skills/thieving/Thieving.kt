@@ -235,6 +235,11 @@ constructor(
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
             }
+            // Falador Medium: "Pickpocket a Falador guard." (authored bounds: the city, 2935-3070 x
+            // 3305-3400).
+            if (name == "guard" && npc.coords.x in 2935..3070 && npc.coords.z in 3305..3400) {
+                diaries.complete(player, DiaryTask.FaladorPickpocketGuard)
+            }
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }
