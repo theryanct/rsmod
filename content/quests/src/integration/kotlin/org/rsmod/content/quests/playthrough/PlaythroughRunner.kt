@@ -1503,7 +1503,11 @@ class PlaythroughRunner(
             if (handOver) {
                 npcFor(resume!!.first, resume.second, scripted = step.scripted)
             } else {
-                npcFor(step.npc, step.at, scripted = step.scripted, from = step.from)
+                // scripted: click the game's OWN live spawn near `at` when there is one (an ent's
+                // trunk belongs to its killer), as npcKilled does; otherwise stage one as before.
+                val live = if (step.scripted) step.at?.let { spawnedNear(step.npc, it, KILL_LOOKUP) } else null
+                live?.also { npc -> val from = step.from; if (from != null) standFrom(from, describe(npc)) else approachNpc(npc) }
+                    ?: npcFor(step.npc, step.at, scripted = step.scripted, from = step.from)
             }
         val diagnosis =
             try {

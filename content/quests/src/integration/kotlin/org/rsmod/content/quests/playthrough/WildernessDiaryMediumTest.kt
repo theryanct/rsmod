@@ -148,7 +148,7 @@ class WildernessDiaryMediumTest {
         setLevel("attack", 99)
         give("rune_axe")
         kill("wilderness_ent", at = ENT)
-        npcOp("ent_trunk", "Chop", at = ENT, expectDialogue = false)
+        npcOp("ent_trunk", "Chop", at = ENT, expectDialogue = false, scripted = true)
         idle(100)
         expectOnlyBit(14)
     }
