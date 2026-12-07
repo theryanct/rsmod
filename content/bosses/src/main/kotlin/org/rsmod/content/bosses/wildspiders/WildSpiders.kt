@@ -30,6 +30,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -66,6 +67,7 @@ public class WildSpidersScript
 @Inject
 constructor(
     private val random: GameRandom,
+    private val mapClock: MapClock,
     private val npcList: NpcList,
     private val players: PlayerList,
     private val npcTypes: NpcTypeList,
@@ -138,13 +140,16 @@ constructor(
         if (!BossArenas.isBoss(npc)) return null
         if (NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee
         val state = states.getOrPut(npc) { State() }
+        // NvPCombatScript asks every tick; only an attack that swings now (its actionDelay is up)
+        // counts toward the 8+8 cycle, summons or webs.
+        val ready = npc.actionDelay <= mapClock.cycle
         val at = state.attacks % CYCLE
-        state.attacks++
+        if (ready) state.attacks++
         val forced = WildSpiders.forcePhase
         val ranged = forced?.let { it == HitType.Ranged } ?: (at < PHASE)
         val bonus = estimates(spider).bonus * liveSpiderlings(state)
         if (ranged) {
-            if (at == SPIDERLING_ATTACK || WildSpiders.forceSpiderlings) summon(spider, npc, target, state)
+            if (ready && (at == SPIDERLING_ATTACK || WildSpiders.forceSpiderlings)) summon(spider, npc, target, state)
             return NpcAttackChoice.Ranged(
                 maxHit = spider.rangedMax + bonus,
                 speed = spider.speed,
@@ -153,7 +158,7 @@ constructor(
                 travel = SpiderSpots.ranged_projectile,
             )
         }
-        if (at == WEB_ATTACK || WildSpiders.forceWeb) {
+        if (ready && (at == WEB_ATTACK || WildSpiders.forceWeb)) {
             return NpcAttackChoice.Special(spider.speed) { boss, player -> sendWeb(boss, player) }
         }
         return NpcAttackChoice.Magic(

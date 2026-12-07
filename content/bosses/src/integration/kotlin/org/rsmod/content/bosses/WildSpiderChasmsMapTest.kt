@@ -52,7 +52,7 @@ class WildSpiderChasmsMapTest {
         val TILES =
             listOf(
                 "venenatis entry land" to CoordGrid(3423, 10211, 2),
-                "venenatis exit land" to CoordGrid(3321, 3793, 0),
+                "venenatis exit land" to CoordGrid(3321, 3792, 0),
                 "spindel entry land" to CoordGrid(1631, 11555, 2),
                 "spindel exit land" to CoordGrid(3184, 3743, 0),
             )

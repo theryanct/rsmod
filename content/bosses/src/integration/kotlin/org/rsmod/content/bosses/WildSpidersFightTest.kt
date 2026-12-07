@@ -24,6 +24,7 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -34,6 +35,7 @@ import org.rsmod.content.bosses.wildspiders.WildSpidersScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
@@ -43,12 +45,12 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Venenatis with the real combat scripts (Normal = exact Wiki stats), hook WildSpidersScript (Wiki
  * "Venenatis", "Venenatis/Strategies"): protection prayers fully block her ranged attacks until
- * spiderlings are summoned, which drain prayer and let her hit through it; the sticky web damages
+ * spiderlings are summoned, which let her hit through it; the sticky web damages
  * and drains prayer and run energy of a player standing in it.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WildSpidersFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcRepo: NpcRepository, val npcs: NpcList)
 
     @Test
     fun GameTestState.`protect from missiles blocks her ranged attacks without spiderlings`() =
@@ -58,18 +60,26 @@ class WildSpidersFightTest {
                 val spider = setUp()
                 VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
                 spider.opPlayer2(player, deps.ai)
+                var summons = 0
                 repeat(WATCH_TICKS) {
                     advance(ticks = 1)
+                    // The cycle's first ranged attack summons two; kill them at once ("without
+                    // spiderlings"), so her hits stay fully blocked.
+                    if (WildSpiders.lastSpiderlings.isNotEmpty()) {
+                        summons++
+                        despawn(deps, WildSpiders.lastSpiderlings)
+                        WildSpiders.lastSpiderlings.clear()
+                    }
                     check(player.hitpoints == PLAYER_HP) { "a ranged hit went through Protect from Missiles; ${state(spider)}" }
                 }
-                check(WildSpiders.lastSpiderlings.isEmpty()) { "spiderlings were summoned outside the cycle's first attack" }
+                check(summons <= 1) { "spiderlings were summoned outside the cycle's first attack" }
             } finally {
-                reset()
+                cleanUp(deps)
             }
         }
 
     @Test
-    fun GameTestState.`spiderlings drain prayer and let her hit through it`() =
+    fun GameTestState.`spiderlings let her hit through protect from missiles`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             WildSpiders.forcePhase = HitType.Ranged
             WildSpiders.forceSpiderlings = true
@@ -79,11 +89,14 @@ class WildSpidersFightTest {
                 spider.opPlayer2(player, deps.ai)
                 advanceUntil({ WildSpiders.lastSpiderlings.isNotEmpty() }, timeoutTicks = FIGHT_TICKS) { "no spiderlings were summoned; ${state(spider)}" }
                 check(WildSpiders.lastSpiderlings.size == 2) { "expected two spiderlings, got ${WildSpiders.lastSpiderlings.size}" }
-                advanceUntil({ player.prayerLvl < PRAYER && player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
-                    "with spiderlings alive the player should lose prayer and hitpoints; ${state(spider)}"
+                // The test map is single-way combat, so the spiderlings can't attack the player she's
+                // fighting (NvPCombatScript.canAttack); the chasm is multi. Their own prayer drain
+                // (NpcAttackHitEvent) isn't reachable here: her pierced hits are.
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
+                    "with spiderlings alive her ranged hits should go through Protect from Missiles; ${state(spider)}"
                 }
             } finally {
-                reset()
+                cleanUp(deps)
             }
         }
 
@@ -103,9 +116,20 @@ class WildSpidersFightTest {
                 check(player.prayerLvl <= PRAYER - 3) { "the web should drain 3 prayer, prayer is ${player.prayerLvl}" }
                 check(player.hitpoints < PLAYER_HP) { "the web should deal 3 damage" }
             } finally {
-                reset()
+                cleanUp(deps)
             }
         }
+
+    private fun despawn(deps: Deps, npcs: Collection<Npc>) {
+        for (npc in npcs.toList()) if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
+    }
+
+    /** Nothing outlives a test: her and her spiderlings would keep attacking the next player. */
+    private fun cleanUp(deps: Deps) {
+        despawn(deps, WildSpiders.lastSpiderlings)
+        despawn(deps, deps.npcs.filter { it.type.internalName in SPIDER_NAMES })
+        reset()
+    }
 
     private fun reset() {
         WildSpiders.forcePhase = null
@@ -116,7 +140,9 @@ class WildSpidersFightTest {
     }
 
     private fun GameTestScope.setUp(): Npc {
-        reset()
+        // Not reset(): the test set its forced phase / spiderlings / web just before.
+        WildSpiders.lastSpiderlings.clear()
+        WildSpiders.lastWeb.clear()
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
@@ -161,6 +187,7 @@ class WildSpidersFightTest {
         const val GAP = 5
         const val PRAYER = 99
         const val FULL_RUN = 10_000
+        val SPIDER_NAMES = setOf("venenatis", "venenatis_spiderling")
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

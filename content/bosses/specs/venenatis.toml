@@ -91,8 +91,8 @@ spawn_mode = "on_entry"
 # completed the medium Wilderness Diary tasks") is wired but off until it ships (requires.diary_live).
 requires = { diary = "wilderness_medium", diary_live = false }
 entry = { kind = "loc_op", target = "wild_venanatis_entrance01", op = "Enter", land = [3423, 10211, 2], message = "You enter the Silk Chasm." }
-exit = { kind = "loc_op", target = "wild_venanatis_exit", op = "Exit", land = [3321, 3793, 0] }
-safe_logout = [3321, 3793, 0]
+exit = { kind = "loc_op", target = "wild_venanatis_exit", op = "Exit", land = [3321, 3792, 0] }
+safe_logout = [3321, 3792, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 
