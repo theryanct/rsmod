@@ -5,6 +5,8 @@ import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.commons.slayer.SlayerTaskResolver
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -67,6 +69,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val random: GameRandom,
     private val mapClock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private var Player.slayerTask: Int by intVarp(SlayerVarps.task)
     private var Player.slayerTaskCount: Int by intVarp(SlayerVarps.count)
@@ -302,6 +305,8 @@ constructor(
         player.slayerTaskCount = amount
         player.slayerTaskMaster = master.id
         player.slayerCurrentMaster = master.id
+        // Morytania Easy: "Get a slayer task from the Slayer Master in Canifis." (Mazchna).
+        if (master.key == "Mazchna") diaries.complete(player, DiaryTask.MorytaniaMazchna)
         val firstGem = player.slayerGemGiven == 0
         // The caller hands the first gem over (the dialogue path; auto-assign only follows a task).
         if (firstGem) player.slayerGemGiven = 1

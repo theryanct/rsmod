@@ -2,6 +2,8 @@ package org.rsmod.content.skills.prayer.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
@@ -36,7 +38,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Server varp `ecto_tokens_owed` (65784) holds the uncollected tokens. Port Phasmatys's barrier,
  * trapdoor and stairs are in the quests module (content/quests/.../phasmatys/PortPhasmatys.kt).
  */
-class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
+class Ectofuntus
+@Inject
+constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         for ((bone, _) in EctoObjs.meals) {
             onOpLocU(EctoLocs.loader, bone) { grindAll() }
@@ -122,6 +126,8 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         invAdd(inv, EctoObjs.pot)
         invAdd(inv, EctoObjs.bucket)
         statAdvance(stats.prayer, xp * WORSHIP_MULTIPLIER)
+        // Morytania Easy: "Offer some bonemeal at the Ectofuntus."
+        diaries.complete(player, DiaryTask.MorytaniaEctofuntus)
         val owed = player.vars[EctoVarps.tokens_owed] + TOKENS_PER_WORSHIP
         VarPlayerIntMapSetter.set(player, EctoVarps.tokens_owed, owed)
         if (worshipped == 0) {

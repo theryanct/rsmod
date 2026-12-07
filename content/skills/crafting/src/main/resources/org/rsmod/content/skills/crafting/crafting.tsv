@@ -148,3 +148,12 @@ recipe	wheel	-	piedish_unfired	1	7	15.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	bowl_unfired	1	8	18.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	plantpot_unfired	1	19	20.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	potlid_unfired	1	25	20.0	3	human_potterywheel	-	softclay	1
+recipe	chisel	chisel	snelm_round_swamp	1	15	32.5	2	-	-	shellround_swamp	1
+recipe	chisel	chisel	snelm_round_red+black	1	15	32.5	2	-	-	shellround_red+black	1
+recipe	chisel	chisel	snelm_round_yellow	1	15	32.5	2	-	-	shellround_yellow	1
+recipe	chisel	chisel	snelm_round_blue	1	15	32.5	2	-	-	shellround_blue	1
+recipe	chisel	chisel	snelm_round_orange	1	15	32.5	2	-	-	shellround_orange	1
+recipe	chisel	chisel	snelm_point_swamp	1	15	32.5	2	-	-	shellpoint_swamp	1
+recipe	chisel	chisel	snelm_point_red+black	1	15	32.5	2	-	-	shellpoint_red+black	1
+recipe	chisel	chisel	snelm_point_yellow	1	15	32.5	2	-	-	shellpoint_yellow	1
+recipe	chisel	chisel	snelm_point_blue	1	15	32.5	2	-	-	shellpoint_blue	1
