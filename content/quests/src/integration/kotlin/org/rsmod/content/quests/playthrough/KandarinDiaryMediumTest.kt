@@ -58,7 +58,7 @@ class KandarinDiaryMediumTest {
     /** Only the Medium tier's bits (12-25): a bass catch can also net an Easy-tier mackerel. */
     private fun PlaythroughBuilder.expectMediumBits(vararg bits: Int) {
         server("Kandarin medium bits == ${bits.toList()}") { p ->
-            val medium = AchievementDiaries().taskBits(p, DiaryRegion.Kandarin) and ALL_MEDIUM
+            val medium = AchievementDiaries().taskBits(p, DiaryRegion.Kandarin) and ALL_MEDIUM.toLong()
             assertEquals(bits.fold(0L) { m, b -> m or (1L shl b) }, medium, "medium bits")
         }
     }
