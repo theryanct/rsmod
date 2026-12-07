@@ -22,7 +22,11 @@ class WildSpiderChasmsMapTest {
             val locs = advanced.readOnly.locRegistry
             val bad = ArrayList<String>()
             for ((what, at, id) in LOCS) if (locs.findType(at, id) == null) bad += "no $what (loc $id) at $at"
-            for ((what, c) in TILES) if (!walkable(real, c)) bad += "$what $c is not walkable"
+            for ((what, c) in TILES) {
+                if (walkable(real, c)) continue
+                val near = (-3..3).flatMap { dx -> (-3..3).map { dz -> c.translate(dx, dz) } }.filter { walkable(real, it) }
+                bad += "$what $c is not walkable; walkable within 3: ${near.joinToString { "${it.x},${it.z}" }}"
+            }
             for ((what, sw, size) in SPAWNS) {
                 for (x in 0 until size) for (z in 0 until size) {
                     val c = sw.translate(x, z)
