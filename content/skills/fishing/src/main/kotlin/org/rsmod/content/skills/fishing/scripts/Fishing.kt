@@ -637,6 +637,9 @@ constructor(
                     "snakeboss_fishingspot" to mapOf("bait" to SacredEel),
                     "piscariliusfish" to mapOf("bait" to Anglerfish),
                     "_crabs" to mapOf("cage" to DarkCrab),
+                    // Jatizso: Net/Harpoon in the cache, a big net + shark spot on the Wiki
+                    // ("Fishing spot (big net, harpoon)" lists id 5821).
+                    "0_37_59_tuna" to mapOf("net" to BigNet, "big net" to BigNet, "harpoon" to SharkHarpoon),
                 )
             }
 
