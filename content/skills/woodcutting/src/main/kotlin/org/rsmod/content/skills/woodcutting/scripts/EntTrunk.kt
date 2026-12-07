@@ -57,14 +57,17 @@ constructor(
     }
 
     private fun killed(npc: Npc, hero: Player) {
+        println("ENT-DIAG killed type=${npc.type.internalName} id=${npc.type.id} entId=${EntNpcs.ent.id} at=${npc.coords} hero=${hero.username}")
         if (npc.type.id != EntNpcs.ent.id) return
         owners.keys.removeAll { !it.isSlotAssigned }
         val trunk = Npc(npcTypes[EntNpcs.trunk], npc.coords)
         npcRepo.add(trunk, TRUNK_TICKS)
         owners[trunk] = hero
+        println("ENT-DIAG trunk slot=${trunk.slotId} assigned=${trunk.isSlotAssigned} at=${trunk.coords}")
     }
 
     private suspend fun ProtectedAccess.chop(trunk: Npc) {
+        println("ENT-DIAG chop trunk slot=${trunk.slotId} at=${trunk.coords} owner=${owners[trunk]?.username} me=${player.username} owners=${owners.size}")
         if (owners[trunk] !== player) {
             mes("This isn't your ent to chop.") // Authored (not Wiki).
             return
