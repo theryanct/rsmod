@@ -225,6 +225,28 @@ for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _
 
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
 FAMILIES = {
+    # Superior garden (Ryan's P0 2026-12-07: these groups had no options, Build did nothing).
+    # Themes: the template's role suffix -> the theme's loc part (Volcanic has numbered paths, its
+    # fourth is the path corner).
+    "theme_hotspot": lambda t, s: {
+        1: {"_edge": "poh_theme_zen_edge", "_feature": "poh_theme_zen_hero",
+            "_innercorner": "poh_theme_zen_inner_corner", "_outercorner": "poh_theme_zen_outer_corner",
+            "_path_1": "poh_theme_zen_path", "_path_2": "poh_theme_zen_path", "_path_3": "poh_theme_zen_path",
+            "_pathcorner": "poh_theme_zen_path_corner"},
+        2: {"_edge": "poh_theme_zanaris_edge", "_feature": "poh_theme_zanaris_hero",
+            "_innercorner": "poh_theme_zanaris_inner_corner", "_outercorner": "poh_theme_zanaris_outer_corner",
+            "_path_1": "poh_theme_zanaris_path", "_path_2": "poh_theme_zanaris_path",
+            "_path_3": "poh_theme_zanaris_path", "_pathcorner": "poh_theme_zanaris_path_corner"},
+        3: {"_edge": "poh_theme_tzhaar_edge", "_feature": "poh_theme_tzhaar_hero",
+            "_innercorner": "poh_theme_tzhaar_inner_corner", "_outercorner": "poh_theme_tzhaar_outer_corner",
+            "_path_1": "poh_theme_tzhaar_path_1", "_path_2": "poh_theme_tzhaar_path_2",
+            "_path_3": "poh_theme_tzhaar_path_3", "_pathcorner": "poh_theme_tzhaar_path_4"},
+    }.get(t, {}).get(s),
+    "fencing_2_hotspot": lambda t, s: {1: f"poh_redwood_fence{s}", 2: "poh_fencing7", 3: f"poh_obsidian_fence{s}"}.get(t),
+    "garden_bench_hotspot": lambda t, s: {1: "teak", 2: "gnome", 3: "marble", 4: "obsidian"}.get(t) and
+        f"poh_garden_bench_{ {1: 'teak', 2: 'gnome', 3: 'marble', 4: 'obsidian'}[t] }{s}",
+    # The unclipped bush (its Clip op picks a boss shape; not built yet).
+    "topiary_hotspot": lambda t, s: "poh_topiary_null" if t == 1 else None,
     "armchair_hotspot": n("poh_chair{n}"),
     "bookcase_hotspot": n("poh_bookcase{n}"),
     "rug_hotspot": RUG,

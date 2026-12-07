@@ -310,11 +310,26 @@ option	superior	0	1	Spirit tree	75	350	plantpot_spirit_tree_sapling:1	0	poh_supe
 option	superior	0	2	Fairy ring	85	535	bittercap_mushroom:10,poh_fairy_enchantment:1	0	poh_superior_garden_teleport_ring	=poh_fairy_ring	
 option	superior	0	3	Spirit tree & fairy ring	95	885	plantpot_spirit_tree_sapling:1,bittercap_mushroom:10,poh_fairy_enchantment:1	0	poh_superior_garden_teleport_treering	=poh_spirit_ring	
 option	superior	0	4	Obelisk	80	3000	wild_cave_obelisk_crystal:4,marble_block:4	0	poh_superior_garden_wilderness_obelisk	=poh_wilderness_obelisk	
+option	superior	1	1	Topiary bush	65	141	poh_sapling_hedge4:1	0	poh_superior_garden_topiary	=poh_topiary_null	
 option	superior	2	1	Restoration pool	65	706	limestonebrick:5,bucket_water:5,soulrune:1000,bodyrune:1000	0	poh_superior_garden_pool_restoration	=poh_pool_restoration	
 option	superior	2	2	Revitalisation pool	70	850	4dosestamina:10	0	poh_superior_garden_pool_revitalisation	=poh_pool_revitalisation	
 option	superior	2	3	Rejuvenation pool	80	900	4doseprayerrestore:10	0	poh_superior_garden_pool_rejuvenation	=poh_pool_rejuvenation	
 option	superior	2	4	Fancy rejuvenation pool	85	1950	4dose2restore:10,marble_block:2	0	poh_superior_garden_pool_recovery	=poh_pool_recovery	
 option	superior	2	5	Ornate rejuvenation pool	90	3107	antivenom4:10,gold_leaf:5,bloodrune:1000	0	poh_superior_garden_pool_regeneration	=poh_pool_regeneration	
+option	superior	3	1	Zen theme	65	474	bucket_sand:6,handsand_pink_dye:1,poh_sapling_tree_2:1	0	poh_superior_garden_theme_zen	_edge=poh_theme_zen_edge;_feature=poh_theme_zen_hero;_innercorner=poh_theme_zen_inner_corner;_outercorner=poh_theme_zen_outer_corner;_path_1=poh_theme_zen_path;_path_2=poh_theme_zen_path;_path_3=poh_theme_zen_path;_pathcorner=poh_theme_zen_path_corner	
+option	superior	3	2	Otherworldly theme	75	316	bucket_supercompost:8,bluedye:1,bittercap_mushroom:4,fairy_enchanted_secateurs:1	0	poh_superior_garden_theme_zanaris	_edge=poh_theme_zanaris_edge;_feature=poh_theme_zanaris_hero;_innercorner=poh_theme_zanaris_inner_corner;_outercorner=poh_theme_zanaris_outer_corner;_path_1=poh_theme_zanaris_path;_path_2=poh_theme_zanaris_path;_path_3=poh_theme_zanaris_path;_pathcorner=poh_theme_zanaris_path_corner	
+option	superior	3	3	Volcanic theme	85	4464	enakh_granite_medium:2,onyx:6,firerune:1000,lavarune:2000	0	poh_superior_garden_theme_tzhaar	_edge=poh_theme_tzhaar_edge;_feature=poh_theme_tzhaar_hero;_innercorner=poh_theme_tzhaar_inner_corner;_outercorner=poh_theme_tzhaar_outer_corner;_path_1=poh_theme_tzhaar_path_1;_path_2=poh_theme_tzhaar_path_2;_path_3=poh_theme_tzhaar_path_3;_pathcorner=poh_theme_tzhaar_path_4	
+option	superior	4	1	Redwood fence	75	240	redwood_logs:10,steel_bar:2	0	poh_superior_garden_redwood_fence	_middle=poh_redwood_fence_middle;_post=poh_redwood_fence_post;_post_m=poh_redwood_fence_post_m	
+option	superior	4	2	Marble wall	79	4000	marble_block:8	0	poh_fencing7	_middle=poh_fencing7;_post=poh_fencing7;_post_m=poh_fencing7	
+option	superior	4	3	Obsidian fence	83	2741	tzhaar_staff:10,tzhaar_maul:2,tzhaar_throwingring:25	0	poh_superior_garden_obsidian_fence	_middle=poh_obsidian_fence_middle;_post=poh_obsidian_fence_post;_post_m=poh_obsidian_fence_post_m	
+option	superior	5	1	Teak garden bench	66	540	plank_teak:6	0	poh_superior_garden_bench_teak	_left=poh_garden_bench_teak_left;_right=poh_garden_bench_teak_right	
+option	superior	5	2	Gnome bench	77	840	plank_mahogany:6	0	poh_superior_garden_bench_mahogany	_left=poh_garden_bench_gnome_left;_right=poh_garden_bench_gnome_right	
+option	superior	5	3	Marble decorative bench	88	3000	marble_block:6	0	poh_superior_garden_bench_marble	_left=poh_garden_bench_marble_left;_right=poh_garden_bench_marble_right	
+option	superior	5	4	Obsidian decorative bench	98	2331	marble_block:3,onyx:1,firerune:250,lavarune:500	0	poh_superior_garden_bench_obsidian	_left=poh_garden_bench_obsidian_left;_right=poh_garden_bench_obsidian_right	
+option	superior	6	1	Teak garden bench	66	540	plank_teak:6	0	poh_superior_garden_bench_teak	_left=poh_garden_bench_teak_left;_right=poh_garden_bench_teak_right	
+option	superior	6	2	Gnome bench	77	840	plank_mahogany:6	0	poh_superior_garden_bench_mahogany	_left=poh_garden_bench_gnome_left;_right=poh_garden_bench_gnome_right	
+option	superior	6	3	Marble decorative bench	88	3000	marble_block:6	0	poh_superior_garden_bench_marble	_left=poh_garden_bench_marble_left;_right=poh_garden_bench_marble_right	
+option	superior	6	4	Obsidian decorative bench	98	2331	marble_block:3,onyx:1,firerune:250,lavarune:500	0	poh_superior_garden_bench_obsidian	_left=poh_garden_bench_obsidian_left;_right=poh_garden_bench_obsidian_right	
 room	gallery	Achievement gallery	80	200000	233	888	0,2
 reserve	gallery	0	4
 reserve	gallery	1	3

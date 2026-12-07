@@ -109,24 +109,49 @@ class PohSuperiorGardenTest {
         }
 
     /**
-     * Ryan's P0 (2026-12-07): Build on a superior garden hotspot with no furniture data (the theme
-     * feature) did nothing at all. It must say why, never return silently.
+     * Ryan's P1 (2026-12-07): the superior garden's seating, theme, fence and topiary spaces build.
+     * Seating a: a Teak garden bench (Construction 66, 6 teak planks) on both its halves.
      */
     @Test
-    fun GameTestState.`build on a hotspot without furniture data says why`() = garden {
-        val hotspot =
-            findNear(superior(3 to 3), "poh_superior_garden_hotspot_theme_feature", 8)
-                ?: error("no theme feature hotspot ${messages()}")
-        give(TOOLS)
-        standAt(hotspot.coords)
-        op(5, hotspot)
-        val said = mutableListOf<String>()
-        repeat(3) {
-            idle(1)
-            said += scope.client.filterIsInstance<MessageGame>().map { it.message }
+    fun GameTestState.`a superior garden teak bench builds on both halves`() = garden {
+        val left =
+            findNear(superior(3 to 3), "poh_superior_garden_hotspot_seating_a_left", 8)
+                ?: error("no seating a left hotspot ${messages()}")
+        give(TOOLS + listOf("plank_teak" to 6))
+        standAt(left.coords)
+        val menu = openFurnitureMenu { op(5, left) }
+        check(menu.size == 4) { "bench menu: ${menu.size} entries, expected 4 benches" }
+        resumeFurniture(1)
+        idle(4)
+        check(findIn(left.coords, "poh_garden_bench_teak_left") != null) {
+            "no teak bench left ${messages()}"
         }
-        check(said.any { "can't be built yet" in it }) { "no refusal message: $said" }
+        check(findNear(left.coords, "poh_garden_bench_teak_right", 3) != null) {
+            "no teak bench right ${messages()}"
+        }
+        check(scope.player.inv.count(obj("plank_teak")) == 0) { "teak planks not used" }
     }
+
+    /**
+     * Ryan's P0 (2026-12-07): Build on a hotspot with no furniture data did nothing at all. It must
+     * say why, never return silently. (The kitchen's cat basket space has no data yet.)
+     */
+    @Test
+    fun GameTestState.`build on a hotspot without furniture data says why`() =
+        garden(room = "kitchen") {
+            val hotspot =
+                findNear(superior(3 to 3), "poh_kitchen_4", 8)
+                    ?: error("no cat basket hotspot ${messages()}")
+            give(TOOLS)
+            standAt(hotspot.coords)
+            op(5, hotspot)
+            val said = mutableListOf<String>()
+            repeat(3) {
+                idle(1)
+                said += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            }
+            check(said.any { "can't be built yet" in it }) { "no refusal message: $said" }
+        }
 
     /**
      * Ryan's P0 (2026-12-07, "can't build anything"; his rooms are turned): in a rotated room,
