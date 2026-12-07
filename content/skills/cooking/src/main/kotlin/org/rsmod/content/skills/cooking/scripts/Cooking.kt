@@ -4,9 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
-import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -219,12 +217,6 @@ constructor(
         bonus: RangeBonus,
         quantity: Int? = null,
     ) {
-        // Wiki "Hosidius Kitchen": its ranges "require completion of the easy Kourend & Kebos
-        // Diary in order to use" (Rada's blessing 1 tier reward).
-        if (bonus == RangeBonus.Hosidius && !diaries.tierComplete(player, DiaryRegion.Kourend, DiaryTier.Easy)) {
-            mes("You need to complete the easy Kourend & Kebos Diary to use this range.") // Authored (not Wiki).
-            return
-        }
         val raw = obj(recipe.raw)
         // A quest may swap the product (Tai Bwo Wannai Trio: poison karambwan; CookingOverrides).
         val swap = CookingOverrides.product(player, raw)
